@@ -100,13 +100,13 @@ object protointernal extends anteprotointernal:
       type Operand = Double
       type Result = quanta
 
-      def multiply(left: quanta, right: Double): quanta = fromLong((left.long*right + 0.5).toLong)
+      def multiply(left: quanta, right: Double): quanta = fromLong(Math.round(left.long*right))
 
     given divisible: [base <: AnyUnit, quanta <: Quanta[base]] => quanta is Divisible:
       type Operand = Double
       type Result = quanta
 
-      def divide(left: quanta, right: Double): quanta = fromLong((left.long/right + 0.5).toLong)
+      def divide(left: quanta, right: Double): quanta = fromLong(Math.round(left.long/right))
 
     given negatable: [base <: AnyUnit, quanta <: Quanta[base]] => quanta is Negatable to quanta =
       count => fromLong(-count.long)
@@ -124,8 +124,8 @@ object protointernal extends anteprotointernal:
         val nonzero = named.filter(_(0)(1) != 0)
         val shown = if nonzero.isEmpty then named.takeRight(1) else nonzero
 
-        shown.map { case ((_, value), name) => value.toString+name.s }
-        . mkString(names.separator.s).tt
+        val text = shown.map { case ((_, value), name) => value.toString+name.s }
+        (names.prefix.s+text.mkString(names.separator.s)).tt
 
       case _ =>
         count =>

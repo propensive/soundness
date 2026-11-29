@@ -91,12 +91,12 @@ object Tests extends Suite("count", m"Abacist Tests"):
       test(m"Convert a Quanta to a Quantity"):
         val weight: Weight = Quanta(5, 6)
         weight.quantity
-      . assert(_ == 2.438057*Kilo(Gram))
+      . assert(_ === 2.43805898875*Kilo(Gram) +/- 1e-9*Kilo(Gram))
 
       test(m"Convert a Quanta to a Quantity in pounds"):
         val weight: Weight = Quanta(5, 6)
         weight.quantity.convert[Pounds]
-      . assert(_ == 5.375*Pound)
+      . assert(_ === 5.375*Pound +/- 1e-9*Pound)
 
       test(m"Add two Quantas"):
         val weight: Weight = Quanta(12, 9)
@@ -141,6 +141,18 @@ object Tests extends Suite("count", m"Abacist Tests"):
         val result = weight2 - weight
         (result[Stones], result[Pounds], result[Ounces])
       . assert(_ == (0, -12, -7))
+
+      test(m"Multiplying a negative Quanta rounds to the nearest unit"):
+        val weight: Weight = Quanta(0, 0, 3)
+        val result = (-weight)*0.9
+        result[Ounces]
+      . assert(_ == -3)
+
+      test(m"Dividing a negative Quanta rounds to the nearest unit"):
+        val weight: Weight = Quanta(0, 0, 8)
+        val result = (-weight)/3.0
+        result[Ounces]
+      . assert(_ == -3)
 
       test(m"Multiply a Quanta by a double"):
         val weight: Weight = Quanta(12, 9)
@@ -215,6 +227,14 @@ object Tests extends Suite("count", m"Abacist Tests"):
           given UnitsNames[Height] = () => List(t"'", t"\"")
           (Quanta(0, 0): Height).show
         . assert(_ == t"0\"")
+
+        test(m"A prefix precedes the named components"):
+          given UnitsNames[Height]:
+            override def prefix: Text = t"height "
+            def units(): List[Text] = List(t"'", t"\"")
+
+          (Quanta(5, 9): Height).show
+        . assert(_ == t"height 5' 9\"")
 
         test(m"A zero quantity is shown in its smallest unit"):
           (Quanta(0): Weight).show
