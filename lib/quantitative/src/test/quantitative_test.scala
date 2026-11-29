@@ -320,9 +320,57 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         (constants.BoltzmannConstant/(1.0*Joule/Kelvin))
       . assert(close(1.380649e-23))
 
-      test(m"The magnetic constant is 4π×10⁻⁷"):
+      test(m"The magnetic constant is the CODATA 2022 value"):
         (constants.MagneticConstant/(1.0*Newton/(Ampere*Ampere)))
-      . assert(close(4*Math.PI*1e-7))
+      . assert(close(1.25663706127e-6))
+
+      test(m"The electric and magnetic constants give the speed of light"):
+        val electric: Double = constants.ElectricConstant/(1.0*Farad/Metre)
+        val magnetic: Double = constants.MagneticConstant/(1.0*Newton/(Ampere*Ampere))
+        val light: Double = constants.SpeedOfLightInVacuum/(1.0*Metre/Second)
+        electric*magnetic*light*light
+      . assert(close(1.0))
+
+      test(m"The impedance of vacuum is the magnetic constant times c"):
+        val magnetic: Double = constants.MagneticConstant/(1.0*Newton/(Ampere*Ampere))
+        (constants.CharacteristicImpedanceOfVacuum/(1.0*Ohm))/(magnetic*299792458.0)
+      . assert(close(1.0))
+
+      test(m"An emu is a thousandth of an ampere square metre"):
+        ((1.0*Emu)/(1.0*Ampere*Metre*Metre))
+      . assert(close(1e-3))
+
+      test(m"4π oersteds are a thousand amperes per metre"):
+        ((4*Math.PI*Oersted)/(1.0*Ampere/Metre))
+      . assert(close(1000.0))
+
+      test(m"4π gilberts are ten amperes"):
+        ((4*Math.PI*Gilbert)/(1.0*Ampere))
+      . assert(close(10.0))
+
+    suite(m"Imperial units"):
+      def close(expected: Double)(actual: Double): Boolean =
+        Math.abs(actual/expected - 1.0) < 1e-9
+
+      test(m"Fourteen pounds are a stone"):
+        ((14.0*Pound).convert[Stones]/Stone)
+      . assert(close(1.0))
+
+      test(m"Sixteen ounces are a pound"):
+        ((16.0*Ounce).convert[Pounds]/Pound)
+      . assert(close(1.0))
+
+      test(m"Seven thousand grains are a pound"):
+        ((7000.0*Grain).convert[Pounds]/Pound)
+      . assert(close(1.0))
+
+      test(m"A pound is exactly 0.45359237 kilograms"):
+        ((1.0*Pound).convert[Kilograms]/Kilo(Gram))
+      . assert(close(0.45359237))
+
+      test(m"A light-year is 9460730472580800 metres"):
+        ((1.0*Lightyear).convert[Metres]/Metre)
+      . assert(close(9460730472580800.0))
 
     suite(m"Rendering tests"):
       test(m"Show a value in metres"):
@@ -361,6 +409,14 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         (100*Newton).show
       . assert(_ == t"100 N")
 
+      test(m"Show a mass in tons"):
+        (2*Ton).show
+      . assert(_ == t"2.00 ton")
+
+      test(m"Show a time in sidereal days"):
+        Quantity[SiderealDays[1]](1.5).show
+      . assert(_ == t"1.50 sd")
+
     suite(m"Quantity descriptions"):
       test(m"describe a base dimension"):
         Metre.dimension
@@ -373,6 +429,14 @@ object Tests extends Suite("units", m"Quantitative Tests"):
       test(m"describe a complex compound dimension"):
         (Foot*Foot*Kilo(Gram)/(Second*Second*Mole)).dimension
       . assert(_ == t"chemical potential")
+
+      test(m"describe a capacitance"):
+        Farad.dimension
+      . assert(_ == t"capacitance")
+
+      test(m"describe an absement"):
+        (Metre*Second).dimension
+      . assert(_ == t"absement")
 
     suite(m"Quantifiability tests"):
       case class Pts(value: Double)
@@ -396,6 +460,16 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         import temperatureScales.fahrenheitScale
         (zero[Temperature] + 300*Kelvin).show
       . assert(_ == t"80.3 °F")
+
+      test(m"Extract a Celsius reading"):
+        Celsius(30.0) match
+          case Celsius(degrees) => degrees
+      . assert(degrees => Math.abs(degrees - 30.0) < 1e-9)
+
+      test(m"Extract a Fahrenheit reading"):
+        Celsius(100.0) match
+          case Fahrenheit(degrees) => degrees
+      . assert(degrees => Math.abs(degrees - 212.0) < 1e-9)
 
       test(m"Create Celsius value"):
         import temperatureScales.celsiusScale
