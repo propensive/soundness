@@ -450,7 +450,7 @@ entry .Amount   the physical name of a combination of dimensions: `velocity`, `e
   entry .luminosity   `luminosity`, `Units[1, Luminosity]`
   entry .information   `information`, `Units[1, Information]`
   entry .substance   `amount of substance`, `Units[1, AmountOfSubstance]`
-  entry .Absement   mass·time
+  entry .Absement   distance·time
   entry .absement   `absement`
   entry .AbsorbedDoseRate   distance²·time⁻³
   entry .absorbedDoseRate   `absorbed dose rate`
@@ -460,7 +460,7 @@ entry .Amount   the physical name of a combination of dimensions: `velocity`, `e
   entry .area   `area`
   entry .AreaDensity   distance⁻²·mass
   entry .areaDensity   `area density`
-  entry .Capacitance   distance⁻²·mass⁻¹·time⁴·current
+  entry .Capacitance   distance⁻²·mass⁻¹·time⁴·current²
   entry .capacitance   `capacitance`
   entry .ChemicalPotential   distance²·mass·time⁻²·substance⁻¹
   entry .chemicalPotential   `chemical potential`
@@ -768,13 +768,13 @@ entry .TemperatureScale   a scale a `Temperature` is read on: its suffix and its
   detail
       The trait the four scales implement — `Celsius`, `Fahrenheit`, `Rankine`, and the kelvin
       scale given in `temperatureScales` — and the given `Temperature.showable` needs in scope:
-      `suffix` is written after the reading (`°C`), `kelvin(temperature)` is the reading of a
-      temperature *on this scale* (despite its name: `Celsius.kelvin(Celsius(30))` is 30.0),
+      `suffix` is written after the reading (`°C`), `reading(temperature)` is the reading of a
+      temperature *on this scale* (`Celsius.reading(Celsius(30))` is 30.0),
       and `unapply` lets a scale be used as an extractor, `case Celsius(reading) =>`. Each
       scale object also has an `apply` making a `Temperature` from a reading on it.
   refer quantitative.temperatureScales
   entry #suffix   the text written after a reading: `K`, `°C`, `°F`, `°R`
-  entry #kelvin   the reading of a temperature on this scale, as a `Double`
+  entry #reading   the reading of a temperature on this scale, as a `Double`
   entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
 
 entry .Celsius   the Celsius scale: `Celsius(30)` is a `Temperature`, shown as `30.0 °C` under `celsiusScale`
@@ -882,22 +882,21 @@ entry .Dyne   the dyne, the CGS unit of force, a `MetricUnit`
 entry .Erg   the erg, the CGS unit of energy, a `MetricUnit`
 entry .Barye   the barye, a tenth of a pascal: the CGS unit of pressure, a `MetricUnit`
 entry .Poise   the poise, a tenth of a pascal-second: the CGS unit of dynamic viscosity, a `MetricUnit`
-    Defined as a tenth of a `Pascal`, so dimensionally a pressure rather than a viscosity.
 entry .Galileo   the gal, a centimetre per second squared: the CGS unit of acceleration, a `MetricUnit`
 entry .Stokes   the stokes, the CGS unit of kinematic viscosity, a `MetricUnit`
 entry .Gauss   the gauss, the CGS unit of magnetic flux density, a `MetricUnit`
 entry .Maxwell   the maxwell, the CGS unit of magnetic flux, a `MetricUnit`
-entry .Oersted   the oersted, 79.577 amperes per metre: the CGS unit of magnetic field strength, a `MetricUnit`
-entry .Gilbert   the gilbert, 0.796 amperes: the CGS unit of magnetomotive force, a `MetricUnit`
+entry .Oersted   the oersted, 1000/4π amperes per metre: the CGS unit of magnetic field strength, a `MetricUnit`
+entry .Gilbert   the gilbert, 10/4π amperes: the CGS unit of magnetomotive force, a `MetricUnit`
 entry .Biot   the biot, ten amperes: the CGS unit of current, a `MetricUnit`
-entry .Emu   the electromagnetic unit of magnetization, amperes per square metre, a `MetricUnit`
-entry .Franklin   the franklin, 3.34×10⁻¹⁰ coulombs: the CGS unit of charge, a `MetricUnit`
-entry .Debye   the debye, 3.335×10⁻³⁰ coulomb-metres: a unit of electric dipole moment, a `MetricUnit`
+entry .Emu   the electromagnetic unit of magnetic moment, 10⁻³ ampere square metres, a `MetricUnit`
+entry .Franklin   the franklin, 3.33564×10⁻¹⁰ coulombs: the CGS unit of charge, a `MetricUnit`
+entry .Debye   the debye, 3.33564×10⁻³⁰ coulomb-metres: a unit of electric dipole moment, a `MetricUnit`
 entry .Lambert   the lambert, the CGS unit of luminance, a `MetricUnit`
 entry .Phot   the phot, the CGS unit of illuminance, a `MetricUnit`
 entry .Langley   the langley, 41840 joules per square metre, a `MetricUnit`
 entry .Kayser   the kayser, a wavenumber of one per centimetre, a `MetricUnit`
-entry .Darcy   the darcy, 0.987×10⁻¹² square metres: a unit of permeability, a `MetricUnit`
+entry .Darcy   the darcy, 9.869233×10⁻¹³ square metres: a unit of permeability, a `MetricUnit`
 
 entry .Inch   the inch, one `Inches[1]`
 entry .Foot   the foot, one `Feet[1]`
@@ -959,7 +958,7 @@ entry .Lightyears   the light-year, a unit of `Distance`: `Lightyears[power]`
   detail
       Symbol `ly`. Its unit value is `Lightyear`.
   entry .designation   the symbol `ly`
-  entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.057E-16]`: a metre is 1.057×10⁻¹⁶ light-years
+  entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: a metre is 1.057×10⁻¹⁶ light-years
 entry .Points   the typographic point, a unit of `Distance`: `Points[power]`
   detail
       Symbol `pt`; a point is a seventy-second of an inch, 0.3528 millimetres. A real length,
@@ -976,23 +975,23 @@ entry .Grains   the grain, an imperial unit of `Mass`: `Grains[power]`
   detail
       Symbol `gr`; a grain is 64.8 milligrams. Its unit value is `Grain`.
   entry .designation   the symbol `gr`
-  entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.0000647989]`: a grain is that many kilograms
+  entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`: a grain is that many kilograms
 entry .Drams   the dram, an imperial unit of `Mass`: `Drams[power]`
   detail
       Symbol `dr`; a dram is 1.772 grams. It has no unit value; one is
       `Quantity[Drams[1]](1.0)`.
   entry .designation   the symbol `dr`
-  entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.00177184375]`: a dram is that many kilograms
+  entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`: a dram is that many kilograms
 entry .Ounces   the ounce, an imperial unit of `Mass`: `Ounces[power]`
   detail
       Symbol `oz`; an ounce is 28.35 grams. Its unit value is `Ounce`.
   entry .designation   the symbol `oz`
-  entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.0283495]`: an ounce is that many kilograms
+  entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`: an ounce is that many kilograms
 entry .Pounds   the pound, an imperial unit of `Mass`: `Pounds[power]`
   detail
       Symbol `lb`; a pound is 0.4536 kilograms. Its unit value is `Pound`.
   entry .designation   the symbol `lb`
-  entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.453592]`: a pound is 0.453592 kilograms
+  entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`: a pound is 0.45359237 kilograms
 entry .Stones   the stone, an imperial unit of `Mass`: `Stones[power]`
   detail
       Symbol `st`; a stone is fourteen pounds, 6.35 kilograms. Its unit value is `Stone`.
@@ -1002,7 +1001,7 @@ entry .Quarters   the quarter, an imperial unit of `Mass`: `Quarters[power]`
   detail
       Symbol `qr`; a quarter is two stone, 12.7 kilograms. It has no unit value.
   entry .designation   the symbol `qr`
-  entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.700586360000001]`: a quarter is 12.7 kilograms
+  entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`: a quarter is 12.7 kilograms
 entry .Hundredweights   the hundredweight, an imperial unit of `Mass`: `Hundredweights[power]`
   detail
       Symbol `cwt`; a hundredweight is eight stone, 50.8 kilograms. Its unit value is
@@ -1011,8 +1010,8 @@ entry .Hundredweights   the hundredweight, an imperial unit of `Mass`: `Hundredw
   entry .ratio   `Ratio[Kilograms[1] & Hundredweights[-1], 50.80234544]`: a hundredweight is 50.8 kilograms
 entry .Tons   the long ton, an imperial unit of `Mass`: `Tons[power]`
   detail
-      Twenty hundredweight, 1016 kilograms. Its unit value is `Ton`. It has no `Designation`,
-      so it renders by its type's name.
+      Symbol `ton`; twenty hundredweight, 1016 kilograms. Its unit value is `Ton`.
+  entry .designation   the symbol `ton`
   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`: a ton is 1016 kilograms
 
 entry .Minutes   the minute, a unit of `Time`: `Minutes[power]`
@@ -1035,8 +1034,9 @@ entry .Days   the solar day, a unit of `Time`: `Days[power]`
   entry .ratio   `Ratio[Seconds[1] & Days[-1], 86400.0]`: a day is 86400 seconds
 entry .SiderealDays   the sidereal day, a unit of `Time`: `SiderealDays[power]`
   detail
-      86164.0905 seconds, the Earth's rotation relative to the stars. No unit value and no
-      `Designation`.
+      Symbol `sd`; 86164.0905 seconds, the Earth's rotation relative to the stars. It has no
+      unit value.
+  entry .designation   the symbol `sd`
   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: a sidereal day is 86164.0905 seconds
 
 entry .Typometry   the dimension of the typographic em, with no ratio to any physical length
@@ -1068,9 +1068,9 @@ entry .constants   the physical constants, as quantities with their units
       (mass*constants.SpeedOfLightInVacuum*constants.SpeedOfLightInVacuum).show   // t"1.80×10¹⁷ J"
       ```
   entry .SpeedOfLightInVacuum   c, 299792458 m·s⁻¹
-  entry .MagneticConstant   μ₀, the vacuum permeability, in N·A⁻²
-  entry .ElectricConstant   ε₀, the vacuum permittivity, 8.854×10⁻¹² F·m⁻¹
-  entry .CharacteristicImpedanceOfVacuum   Z₀, 376.73 Ω
+  entry .MagneticConstant   μ₀, the vacuum permeability, 1.25663706127×10⁻⁶ N·A⁻²
+  entry .ElectricConstant   ε₀, the vacuum permittivity, 8.8541878188×10⁻¹² F·m⁻¹
+  entry .CharacteristicImpedanceOfVacuum   Z₀, 376.730313412 Ω
   entry .PlanckConstant   h, 6.626×10⁻³⁴ m²·kg·s⁻¹
   entry .GravitationalConstant   G, 6.674×10⁻¹¹ N·m²·kg⁻²
   entry .ElementaryCharge   e, 1.602×10⁻¹⁹ C

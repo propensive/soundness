@@ -1,0 +1,98 @@
+orthant 2 language
+
+@ 0 1 0 1f8691b1782495660b01673b3ac9d434
++   entry .Absement   distancia·tiempo
+
+@ 0 1 0 0edadcd7e13188130ec3c32ae9d558c0
++   entry .Capacitance   distancia⁻²·masa⁻¹·tiempo⁴·corriente²
+
+@ 0 6 0 161c3d23bcbbd1ec0e6853ee867cd79c
++       El trait que implementan las cuatro escalas —`Celsius`, `Fahrenheit`, `Rankine` y la
++       escala kelvin que se da en `temperatureScales`— y el given que `Temperature.showable`
++       necesita en el ámbito: `suffix` se escribe tras la lectura (`°C`), `reading(temperature)`
++       es la lectura de una temperatura *en esta escala*
++       (`Celsius.reading(Celsius(30))` es 30,0), y `unapply` permite usar una escala como
++       extractor, `case Celsius(reading) =>`. Cada objeto de escala tiene también un `apply` que
++       crea una `Temperature` a partir de una lectura en ella.
+
+@ 0 3 0 04812de87fd322af0d841a8215f10d35
++   entry #suffix   el texto que se escribe tras una lectura: `K`, `°C`, `°F`, `°R`
++   entry #reading   la lectura de una temperatura en esta escala, como un `Double`
++   entry #unapply   extrae la lectura en esta escala: `case Celsius(degrees) =>`
+
+@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
++ entry .Dyne   la dina, la unidad CGS de fuerza, un `MetricUnit`
++ entry .Erg   el ergio, la unidad CGS de energía, un `MetricUnit`
++ entry .Barye   la baria, la décima parte de un pascal: la unidad CGS de presión, un `MetricUnit`
++ entry .Poise   el poise, la décima parte de un pascal-segundo: la unidad CGS de viscosidad dinámica, un `MetricUnit`
++ entry .Galileo   el gal, un centímetro por segundo al cuadrado: la unidad CGS de aceleración, un `MetricUnit`
++ entry .Stokes   el stokes, la unidad CGS de viscosidad cinemática, un `MetricUnit`
++ entry .Gauss   el gauss, la unidad CGS de densidad de flujo magnético, un `MetricUnit`
++ entry .Maxwell   el maxwell, la unidad CGS de flujo magnético, un `MetricUnit`
++ entry .Oersted   el oersted, 1000/4π amperios por metro: la unidad CGS de intensidad de campo magnético, un `MetricUnit`
++ entry .Gilbert   el gilbert, 10/4π amperios: la unidad CGS de fuerza magnetomotriz, un `MetricUnit`
++ entry .Biot   el biot, diez amperios: la unidad CGS de corriente, un `MetricUnit`
++ entry .Emu   la unidad electromagnética de momento magnético, 10⁻³ amperios-metro cuadrado, un `MetricUnit`
++ entry .Franklin   el franklin, 3,33564×10⁻¹⁰ culombios: la unidad CGS de carga, un `MetricUnit`
++ entry .Debye   el debye, 3,33564×10⁻³⁰ culombios-metro: una unidad de momento dipolar eléctrico, un `MetricUnit`
++ entry .Lambert   el lambert, la unidad CGS de luminancia, un `MetricUnit`
++ entry .Phot   el phot, la unidad CGS de iluminancia, un `MetricUnit`
++ entry .Langley   el langley, 41840 julios por metro cuadrado, un `MetricUnit`
++ entry .Kayser   el kayser, un número de onda de uno por centímetro, un `MetricUnit`
++ entry .Darcy   el darcy, 9,869233×10⁻¹³ metros cuadrados: una unidad de permeabilidad, un `MetricUnit`
+
+@ 0 4 0 11dd2cb54430e583136b34be56733427
++       Símbolo `ly`. Su valor de unidad es `Lightyear`.
++   entry .designation   el símbolo `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: un metro son 1,057×10⁻¹⁶ años luz
++ entry .Points   el punto tipográfico, una unidad de `Distance`: `Points[power]`
+
+@ 0 4 0 06684336247de2650612dacbfebbbc39
++       Símbolo `gr`; un grano son 64,8 miligramos. Su valor de unidad es `Grain`.
++   entry .designation   el símbolo `gr`
++   entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`: un grano es esa cantidad de kilogramos
++ entry .Drams   el dracma, una unidad imperial de `Mass`: `Drams[power]`
+
+@ 0 3 0 16f56a75328c46bd108084892900e17f
++   entry .designation   el símbolo `dr`
++   entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`: un dracma es esa cantidad de kilogramos
++ entry .Ounces   la onza, una unidad imperial de `Mass`: `Ounces[power]`
+
+@ 0 4 0 1c659626824ed96b04fbdbfa23244631
++       Símbolo `oz`; una onza son 28,35 gramos. Su valor de unidad es `Ounce`.
++   entry .designation   el símbolo `oz`
++   entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`: una onza es esa cantidad de kilogramos
++ entry .Pounds   la libra, una unidad imperial de `Mass`: `Pounds[power]`
+
+@ 0 4 0 03d0034fee54f8a40b28d3214e5c0819
++       Símbolo `lb`; una libra son 0,4536 kilogramos. Su valor de unidad es `Pound`.
++   entry .designation   el símbolo `lb`
++   entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`: una libra son 0,45359237 kilogramos
++ entry .Stones   la stone, una unidad imperial de `Mass`: `Stones[power]`
+
+@ 0 4 0 1008a4c9eb8087b2018f81e92b30155e
++       Símbolo `qr`; un quarter son dos stones, 12,7 kilogramos. No tiene valor de unidad.
++   entry .designation   el símbolo `qr`
++   entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`: un quarter son 12,7 kilogramos
++ entry .Hundredweights   el quintal, una unidad imperial de `Mass`: `Hundredweights[power]`
+
+@ 0 3 0 12812edc6f5f501b11d72b235eb87bf8
++       Símbolo `ton`; veinte quintales, 1016 kilogramos. Su valor de unidad es `Ton`.
++   entry .designation   el símbolo `ton`
++   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`: una tonelada son 1016 kilogramos
+
+@ 0 4 0 0e85e9f1e929b9550cd3e5aa24c19a0d
++       Símbolo `sd`; 86164,0905 segundos, la rotación de la Tierra respecto a las estrellas. No
++       tiene valor de unidad.
++   entry .designation   el símbolo `sd`
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: un día sidéreo son 86164,0905 segundos
+
+@ 0 8 0 0ac2a745cbb856fb074b0f7f60753b17
++   entry .MagneticConstant   μ₀, la permeabilidad del vacío, 1,25663706127×10⁻⁶ N·A⁻²
++   entry .ElectricConstant   ε₀, la permitividad del vacío, 8,8541878188×10⁻¹² F·m⁻¹
++   entry .CharacteristicImpedanceOfVacuum   Z₀, 376,730313412 Ω
++   entry .PlanckConstant   h, 6,626×10⁻³⁴ m²·kg·s⁻¹
++   entry .GravitationalConstant   G, 6,674×10⁻¹¹ N·m²·kg⁻²
++   entry .ElementaryCharge   e, 1,602×10⁻¹⁹ C
++   entry .AvogadroConstant   N_A, 6,022×10²³ mol⁻¹
++   entry .BoltzmannConstant   k, la constante de Boltzmann, en J·K⁻¹
