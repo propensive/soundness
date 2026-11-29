@@ -39,7 +39,7 @@ package temperatureScales:
   given kelvinScale: TemperatureScale:
     def suffix: Text = t"K"
     def apply(value: Double): Temperature = Temperature(value)
-    def kelvin(value: Temperature): Double = value.kelvin
+    def reading(value: Temperature): Double = value.kelvin
 
   given celsiusScale: TemperatureScale = Celsius
   given rankineScale: TemperatureScale = Rankine

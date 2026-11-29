@@ -36,5 +36,5 @@ import anticipation.*
 
 trait TemperatureScale:
   def suffix: Text
-  def kelvin(value: Temperature): Double
-  def unapply(value: Temperature): Some[Double] = Some(kelvin(value))
+  def reading(value: Temperature): Double
+  def unapply(value: Temperature): Some[Double] = Some(reading(value))
