@@ -37,7 +37,7 @@ import anticipation.*
 object Grains:
   given designation: Designation[Grains[1]] = () => "gr".tt
 
-  erased given ratio: Ratio[Kilograms[1] & Grains[-1], 0.0000647989] =
-    Ratio.Evidence[Kilograms[1] & Grains[-1], 0.0000647989]()
+  erased given ratio: Ratio[Kilograms[1] & Grains[-1], 0.00006479891] =
+    Ratio.Evidence[Kilograms[1] & Grains[-1], 0.00006479891]()
 
 trait Grains[Power <: Nat] extends Units[Power, Mass]
