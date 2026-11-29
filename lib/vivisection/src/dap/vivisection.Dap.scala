@@ -132,7 +132,8 @@ object Dap:
   // counter. Each object is built in one total step from its field list (`type` is a keyword,
   // and `body` is present only when given), so no tactic is involved.
   private def message(fields: List[(String, Json)], body: Optional[Json]): Json =
-    Json.applyDynamicNamed("make")(body.lay(fields)(body => List.append(fields, "body" -> body))*)
+    val entries = body.lay(fields): body => List.append(fields, "body" -> body)
+    Json.applyDynamicNamed("make")(entries*)
 
   def response(seq: Int, request: Envelope, body: Optional[Json]): Json =
     message

@@ -217,8 +217,9 @@ object protointernal:
           m"$all; $next"
 
       halt(68, 8, m"the name $name is not a valid identifier in any namespace in scope$detail")
-    else planes.reduce(AndType(_, _)).asType.absolve match
-      case '[type plane; plane] => '{${Expr(name)}.asInstanceOf[Name[plane]]}
+    else
+      planes.reduce(AndType(_, _)).asType.absolve match
+        case '[type plane; plane] => '{${Expr(name)}.asInstanceOf[Name[plane]]}
 
   def makeName[system: Type](name: Expr[Text]): Macro[Name[system]] =
     import quotes.reflect.*

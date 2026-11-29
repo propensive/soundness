@@ -133,7 +133,7 @@ final class Bitset private[vexillology] (private val bits: ju.BitSet):
   private[vexillology] def vacant: Boolean = bits.isEmpty
 
   private[vexillology] def ordinals: Iterator[Ordinal]^ =
-    Iterator.iterate(bits.nextSetBit(0)) { index => bits.nextSetBit(index + 1) }
+    Iterator.iterate(bits.nextSetBit(0)): index => bits.nextSetBit(index + 1)
     . keep(_ >= 0)
     . map(_.z)
 

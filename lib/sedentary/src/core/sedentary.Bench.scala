@@ -35,10 +35,8 @@ package sedentary
 import java.lang as jl
 
 import scala.math
-import scala.reflect
-
-import galilei.*
 import scala.quoted.*
+import scala.reflect
 
 import ambience.*
 import anthology.*
@@ -47,6 +45,7 @@ import contingency.*
 import digression.*
 import distillate.*
 import fulminate.*
+import galilei.*
 import gossamer.*
 import hellenism.*
 import inimitable.*
@@ -539,7 +538,8 @@ extends Rig:
 
   def stage(out: Path on Local)(using Tactic[Rig.Error]): Path on Local = stageOn(device, out)
 
-  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] = Scalac(List(scalacOptions.experimental))
+  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] =
+    Scalac(List(scalacOptions.experimental))
 
   protected def invoke[output](stage: Stage[output, Text, Path on Local])(using Tactic[Rig.Error])
   :   output =

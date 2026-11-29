@@ -138,8 +138,6 @@ object internal:
     def isin: Text = t"$countryCode$nsin"
 
   def interpolator(context: Expr[StringContext]): Macro[Isin] =
-    import quotes.reflect.*
-
     val text: String = context.valueOrAbort.parts.head
 
     given Diagnostics = Diagnostics.omit

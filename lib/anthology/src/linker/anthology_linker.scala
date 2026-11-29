@@ -141,6 +141,7 @@ object jarEdges:
       try
         jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
         val entries = List(Classpath.Directory(directory))
+
         val jarfile =
           mitigate:
             case error: Zip.Error =>

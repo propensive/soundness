@@ -41,7 +41,6 @@ import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
-import vacuous.*
 
 object internal:
   // Where in a version's text a fault of the given kind lies, as an offset and a length. The
@@ -51,7 +50,10 @@ object internal:
 
     def digits(from: Int): Int =
       var index = from
-      while index < text.length && text.charAt(index) >= '0' && text.charAt(index) <= '9' do index += 1
+
+      while index < text.length && text.charAt(index) >= '0' && text.charAt(index) <= '9'
+      do index += 1
+
       index
 
     def identifiers(from: Int, to: Int): scala.List[(Int, Int)] =
@@ -69,8 +71,8 @@ object internal:
       found.reverse
 
     def valid(char: Char): Boolean =
-      (char >= '0' && char <= '9') || (char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')
-      || char == '-'
+      (char >= '0' && char <= '9') || (char >= 'A' && char <= 'Z') ||
+        (char >= 'a' && char <= 'z') || char == '-'
 
     // The three numbers, each as its start and end, or the place where the form is broken.
     var numbers: scala.List[(Int, Int)] = scala.Nil
@@ -109,8 +111,8 @@ object internal:
         if broken >= 0 then (broken.min((text.length - 1).max(0)), 1)
         else if index < text.length && text.charAt(index) != '-' && text.charAt(index) != '+'
         then (index, 1)
-        else if index < text.length && text.charAt(index) == '-'
-          && (index + 1 == text.length || text.charAt(index + 1) == '+')
+        else if index < text.length && text.charAt(index) == '-' &&
+          (index + 1 == text.length || text.charAt(index + 1) == '+')
         then (index, 1)
         else if plus >= 0 && plus + 1 == text.length then (plus, 1)
         else
@@ -144,7 +146,6 @@ object internal:
         . getOrElse(whole)
 
   def semver(context0: Expr[StringContext]): Macro[Semver] =
-    import quotes.reflect.*
     import unsafeExceptions.canThrowAny
 
     val versionText = context0.valueOrAbort match

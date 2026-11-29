@@ -253,10 +253,18 @@ object JavascriptSupervisor extends Supervisor:
   def strand(): Strand = Strand.Eager
 
   def park(blocker: AnyRef): Unit =
-    panic(m"a wait can never end under the eager single-threaded model: every forked task has already run to completion, so this promise can no longer be settled")
+    panic:
+      m"""
+        a wait can never end under the eager single-threaded model: every forked task has
+        already run to completion, so this promise can no longer be settled
+      """
 
   def park(blocker: AnyRef, deadline: Long): Unit =
-    panic(m"a timed wait can never be settled under the eager single-threaded model, and cannot block without halting the event loop")
+    panic:
+      m"""
+        a timed wait can never be settled under the eager single-threaded model, and cannot
+        block without halting the event loop
+      """
 
   def sleep(nanoseconds: Long): Unit = ()
   def interrupted(): Boolean = false

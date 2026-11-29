@@ -44,12 +44,12 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
+import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
-import ambience.systems.javaBaseSystem
 
 // Linked worktrees, in git's layout: each has a directory under `worktrees/` in the common git
 // directory holding its own HEAD, index and `gitdir` file (naming the `.git` file in the working

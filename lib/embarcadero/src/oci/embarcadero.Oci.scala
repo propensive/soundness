@@ -424,7 +424,6 @@ object Oci:
     import symbolism.*
     import vacuous.*
 
-
     // The config blob narrowed to whichever form it takes; each is `Unset` for an image of
     // the other kind, so a caller that knows which it built can read the typed document
     // without a match.

@@ -39,9 +39,9 @@ import stenography.*
 import vacuous.*
 
 extension (message: SemanticMessage)
-  /** Render the message with every type re-rendered through stenography,
-   *  abbreviated according to the given `Imports`; anything that cannot be
-   *  reified falls back to the compiler-printed text. */
+  // Render the message with every type re-rendered through stenography,
+  // abbreviated according to the given `Imports`; anything that cannot be
+  // reified falls back to the compiler-printed text.
   def render(reifier: Reifier)(using Imports): Text =
     def recur(nodes: List[Markup]): Text = nodes.map(node).join
 

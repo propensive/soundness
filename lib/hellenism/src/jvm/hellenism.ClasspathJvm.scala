@@ -39,7 +39,6 @@ import contingency.*
 import distillate.*
 import galilei.*
 import prepositional.*
-import rudiments.*
 import serpentine.*
 import vacuous.*
 
@@ -85,7 +84,9 @@ extension (classpath: Classpath.type)
 // because an `apply` extension exported to `soundness` would clash with rudiments' generic one.
 extension (entry: Classpath.Entry.type)
   def classify[path: Abstractable across Paths to Text](path: path)
-    ( using pathTactic: Tactic[Path.Error], ioTactic: Tactic[Io.Error], symlinks: DereferenceSymlinks )
+    ( using pathTactic: Tactic[Path.Error],
+            ioTactic:   Tactic[Io.Error],
+            symlinks:   DereferenceSymlinks )
   :   Classpath.Entry.Directory | Classpath.Entry.Jar =
 
     // The entry is on this JVM's own filesystem, so its separator is this JVM's own.
@@ -115,8 +116,8 @@ extension (classpath: Classpath.type)
 
         // [scan] a backwards signature search over a fixed window; the trailer's offset is the goal
         while index >= 0 &&
-            !(bytes(index) == 0x50 && bytes(index + 1) == 0x4b && bytes(index + 2) == 0x05 &&
-              bytes(index + 3) == 0x06)
+          !(bytes(index) == 0x50 && bytes(index + 1) == 0x4b && bytes(index + 2) == 0x05 &&
+            bytes(index + 3) == 0x06)
         do index -= 1
 
         index >= 0

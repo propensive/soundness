@@ -97,17 +97,23 @@ object Completions:
           m"The $shell shell is not installed."
 
         case Unconfirmed(Shell.Zsh, path) =>
-          m"""The zsh completion script was installed to $path, but that directory is not on zsh's
-              fpath (or zsh did not answer in time), so zsh will not find it until it is added."""
+          m"""
+            The zsh completion script was installed to $path, but that directory is not on zsh's
+            fpath (or zsh did not answer in time), so zsh will not find it until it is added.
+          """
 
         case Unconfirmed(Shell.Bash, path) =>
-          m"""The bash completion script was installed to $path, but bash does not load
-              bash-completion (or bash did not answer in time), so it will not be used until
-              bash-completion is installed and enabled."""
+          m"""
+            The bash completion script was installed to $path, but bash does not load
+            bash-completion (or bash did not answer in time), so it will not be used until
+            bash-completion is installed and enabled.
+          """
 
         case Unconfirmed(Shell.Fish, path) =>
-          m"""The fish completion script was installed to $path, but that directory is not on
-              fish's completion path (or fish did not answer in time)."""
+          m"""
+            The fish completion script was installed to $path, but that directory is not on
+            fish's completion path (or fish did not answer in time).
+          """
 
         case Unconfirmed(shell, path) =>
           m"The $shell completion script was installed to $path, but $shell may not load it."

@@ -32,7 +32,6 @@
                                                                                                   */
 package anticipation
 
-
 // The `Text` fast path of murmuration's generic `subsumes`: substring containment through
 // `String.indexOf`, with no traversal and no interim collections — this sits on hot
 // per-record validation paths. The generic collection form is deliberately NOT re-exported

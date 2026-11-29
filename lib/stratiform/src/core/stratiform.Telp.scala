@@ -170,7 +170,7 @@ object Telp:
   private def resolved(t: Tels.Type, schema: Tels): Optional[Tels.Type] = t match
     case Tels.Reference(name) =>
       schema.records.seek(_.name == name)
-      . let { record => Tels.Struct(record.members, record.validators) }
+      . let: record => Tels.Struct(record.members, record.validators)
       . or:
           schema.scalars.seek(_.name == name)
           . let(_.scalar)

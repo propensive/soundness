@@ -287,7 +287,7 @@ class Session
         else Unset
 
       frame match
-        case frame: Data =>
+        case frame: Data @unchecked =>
           try
             out.write(Array.unsafeJvm(frame))
             out.flush()
@@ -346,7 +346,7 @@ class Session
 
     // [field-purity] reading callback over session stored in stream's field
     val reading0: () -> Unit =
-      if stream == t"stdin" then caps.unsafe.unsafeAssumePure(() => reading()) else () => ()
+      if stream == t"stdin" then caps.unsafe.unsafeAssumePure { () => reading() } else () => ()
 
     val stream0 = SessionInput(stream, credit, reading0)
     inputs(stream) = stream0
@@ -449,7 +449,8 @@ class Session
 
           // A `WINCH` or `CONT` carries the terminal's size, recorded before the signal is
           // dispatched so that a trap, or the termcap, reads the new size and not the old.
-          columns.let: columns => rows.let { rows => windowSize() = (columns, rows) }
+          columns.let: columns =>
+            rows.let: rows => windowSize() = (columns, rows)
 
           val signal: Signal =
             Signal(interrupt, columns, rows, deadline.let(_.toDouble*Milli(Second)))

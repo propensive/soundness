@@ -45,9 +45,9 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 
+import ambience.systems.javaBaseSystem
 import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.overwritePreexisting
-import ambience.systems.javaBaseSystem
 
 // The backend that reads and writes a repository's files itself, with no `git` binary: objects,
 // refs, configuration and notes are complete; the index, working-tree and transport operations

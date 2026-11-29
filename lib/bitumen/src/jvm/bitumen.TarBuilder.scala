@@ -203,10 +203,10 @@ extends caps.ExclusiveCapability:
 
     insert(Tar.Entry.File
       ( name, UnixMode(), UnixUser(0), UnixGroup(0), 0.bits.u32,
-        Archive.Body.deferred { () =>
+        Archive.Body.deferred: () =>
           iterator.next().absolve match
-            case Iterator.Exhausted => Unset
-            case chunk: Data        => chunk } ))
+            case Iterator.Exhausted     => Unset
+            case chunk: Data @unchecked => chunk ))
 
   // Author one entry with a streamed, unknown-length body: the block writes
   // chunks through the lent `TarEntryWriter`. On an uncompressed target the

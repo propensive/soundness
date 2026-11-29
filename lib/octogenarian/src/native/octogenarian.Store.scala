@@ -47,6 +47,7 @@ import turbulence.*
 import vacuous.*
 
 import alphabets.hexLowerCase
+import ambience.systems.javaBaseSystem
 import cryptoPermits.permitDeprecatedCrypto
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
@@ -54,7 +55,6 @@ import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import providers.javaBaseProvider
-import ambience.systems.javaBaseSystem
 
 // The object database of a repository: loose objects under `objects/xx/`, packfiles under
 // `objects/pack/`, and the stores named in `objects/info/alternates`. Objects are immutable and
@@ -100,15 +100,15 @@ private[octogenarian] object Store:
                     ( rest,
                       same.or(Packfile(pack, Packfile.loadIndex(path.read[Data]))) :: acc )
 
-                else recur(rest, acc)
+                else
+                  recur(rest, acc)
 
               case _ => acc.reverse
 
           recur(directory.children.to[List], Nil)
 
       // A pack which is no longer listed is read no more, and gives up its mapping.
-      known.each: pack =>
-        if !listed.exists(_ eq pack) then pack.retire()
+      known.each: pack => if !listed.exists(_ eq pack) then pack.retire()
 
       loaded.put(key, listed)
       listed

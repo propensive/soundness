@@ -46,11 +46,11 @@ extension (message: SemanticMessage)
   // rendering, used in a dozen modules. This one takes an explicit `Reifier`, and
   // every call site already spells it `delicious.teletype(…)`.
   @unexported
-  /** Render the message as styled terminal text: embedded code samples are
-   *  syntax-highlighted by harlequin, and types are re-rendered through
-   *  stenography (abbreviated according to the given `Imports`) and then
-   *  highlighted in type position. Anything that cannot be reified falls back
-   *  to the compiler-printed text. */
+  // Render the message as styled terminal text: embedded code samples are
+  // syntax-highlighted by harlequin, and types are re-rendered through
+  // stenography (abbreviated according to the given `Imports`) and then
+  // highlighted in type position. Anything that cannot be reified falls back
+  // to the compiler-printed text.
   def teletype(reifier: Reifier)(using Imports, ScalaSyntaxPalette, Highlight): Teletype =
     // The compiler may have styled the shown text with ANSI escapes; harlequin
     // re-highlights from scratch, so they must not survive into the tokens.
@@ -86,7 +86,7 @@ extension (message: SemanticMessage)
           case Markup.Role.Found     => (Chroma(0x00af00), Chroma(0x87ff5f))
 
         val remarks: Optional[Text] =
-          if !repeated then note else note.lay(t"as above") { text => t"$text, as above" }
+          if !repeated then note else note.lay(t"as above"): text => t"$text, as above"
 
         val remark = remarks.lay(e""): text => e" ${Fg(Chroma(0x767676))}(($Italic($text)))"
 

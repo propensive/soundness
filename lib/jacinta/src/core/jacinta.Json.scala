@@ -1084,9 +1084,11 @@ object Json extends Json1, Dynamic:
 
         case other =>
           panic
-            ( m"""staged sum parsing requires a field-discriminated sum (a `DiscriminantField`
-                 `Discriminable`, like `jsonByKindDiscriminable`); other shapes use
-                 `Json.Parsable.derived`""" )
+            ( m"""
+                staged sum parsing requires a field-discriminated sum (a `DiscriminantField`
+                `Discriminable`, like `jsonByKindDiscriminable`); other shapes use
+                `Json.Parsable.derived`
+              """ )
 
     def fromField[value](field0: (value is Json.Parsing)^)
     :   ((value is Json.Parsable)^{field0}) =

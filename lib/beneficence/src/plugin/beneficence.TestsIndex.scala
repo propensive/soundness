@@ -231,12 +231,12 @@ object TestsIndex:
 
     // The ids of the suite classes of this unit, given or derived.
     val suites: mutable.HashMap[Symbol, String] = mutable.HashMap()
-    val content: Array[Char] = unit.source.content
+    val content: String = unit.source.textContent
     val topicName: TypeName = typeName("Topic")
 
     def source(tree: tpd.Tree): String =
       if tree.span.exists && tree.source == unit.source && tree.span.end <= content.length
-      then new String(content, tree.span.start, tree.span.end - tree.span.start)
+      then content.substring(tree.span.start, tree.span.end).nn
       else ""
 
     def line(tree: tpd.Tree): String =

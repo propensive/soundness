@@ -282,6 +282,7 @@ extends Git.Backend:
     try throwErrors[Exec.Error]:
       val job = executable.fork[Exit]()
       input.lay(()): data => safely(job.stdin[Data](Stream(Chain(data))))
+
       val stdout: Data =
         mitigate:
           case error: Truncation.Error =>
@@ -289,6 +290,7 @@ extends Git.Backend:
               ( using error.diagnostics )
 
         . protect(job.stdout().memoize)
+
       val stderr = job.errorText()
       (job.exitStatus(), stdout, stderr)
 

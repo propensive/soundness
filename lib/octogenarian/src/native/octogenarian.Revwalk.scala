@@ -44,8 +44,8 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
-import sortingAlgorithms.timsort
 import ambience.systems.javaBaseSystem
+import sortingAlgorithms.timsort
 
 // Revisions and history: resolving `gitrevisions(7)` expressions, walking commits in date order,
 // and finding merge bases.
@@ -306,7 +306,7 @@ private[octogenarian] object Revwalk:
     mark(right, fromRight)
     val found = recur(Nil)
 
-    if !only then found.filter { hash => (marked(hash) & stale) == 0 }
+    if !only then found.filter: hash => (marked(hash) & stale) == 0
     else if settled.or(false) then List(left)
     else Nil
 
