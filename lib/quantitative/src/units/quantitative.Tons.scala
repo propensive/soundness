@@ -32,7 +32,11 @@
                                                                                                   */
 package quantitative
 
+import anticipation.*
+
 object Tons:
+  given designation: Designation[Tons[1]] = () => "ton".tt
+
   erased given ratio: Ratio[Kilograms[1] & Tons[-1], 1016.0469088] =
     Ratio.Evidence[Kilograms[1] & Tons[-1], 1016.0469088]()
 
