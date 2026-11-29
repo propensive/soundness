@@ -81,7 +81,7 @@ object Amount:
   type ThermalResistance =
     Units[-2, Distance] & Units[-1, Mass] & Units[3, Time] & Units[1, Heat]
 
-  type Capacitance = Units[-2, Distance] & Units[-1, Mass] & Units[4, Time] & Units[1, Current]
+  type Capacitance = Units[-2, Distance] & Units[-1, Mass] & Units[4, Time] & Units[2, Current]
   type CurrentDensity = Units[-2, Distance] & Units[1, Current]
   type ElectricDisplacementField = Units[-2, Distance] & Units[1, Time] & Units[1, Current]
   type Illuminance = Units[-2, Distance] & Units[1, Luminosity]
@@ -101,7 +101,7 @@ object Amount:
   type Radiance = Units[1, Mass] & Units[-3, Time]
   type MagneticFluxDensity = Units[1, Mass] & Units[-2, Time] & Units[-1, Current]
   type SurfaceTension = Units[1, Mass] & Units[-2, Time]
-  type Absement = Units[1, Mass] & Units[1, Time]
+  type Absement = Units[1, Distance] & Units[1, Time]
   type Pop = Units[1, Distance] & Units[-6, Time]
   type Crackle = Units[1, Distance] & Units[-5, Time]
   type Jounce = Units[1, Distance] & Units[-4, Time]
