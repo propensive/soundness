@@ -38,4 +38,4 @@ import gossamer.*
 object Fahrenheit extends TemperatureScale:
   def suffix: Text = t"°F"
   def apply(value: Double): Temperature = Temperature((value - 32)*5/9 + 273.15)
-  def kelvin(value: Temperature): Double = value.fahrenheit
+  def reading(value: Temperature): Double = value.fahrenheit

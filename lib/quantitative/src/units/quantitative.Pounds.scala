@@ -37,7 +37,7 @@ import anticipation.*
 object Pounds:
   given designation: Designation[Pounds[1]] = () => "lb".tt
 
-  erased given ratio: Ratio[Kilograms[1] & Pounds[-1], 0.453592] =
-    Ratio.Evidence[Kilograms[1] & Pounds[-1], 0.453592]()
+  erased given ratio: Ratio[Kilograms[1] & Pounds[-1], 0.45359237] =
+    Ratio.Evidence[Kilograms[1] & Pounds[-1], 0.45359237]()
 
 trait Pounds[Power <: Nat] extends Units[Power, Mass]

@@ -1,0 +1,13 @@
+orthant 2 release
+
+@ 0 4 0 06452f63bebf9719022a57976ca70fc2
++       by `#separator`, after `#prefix`. Zero components are omitted, as with the default
++       rendering, and each name stays with its own unit: `Quanta(5, 0)` as a `Height` shows as
++       `5'`. A value whose components are all zero shows as a zero of its smallest unit, `0"`.
+
+@ 0 1 0 1d21295a835d71c00258a0a75aedca1d
++   entry #prefix   the text which precedes the shown components: empty by default
+
+@ 0 1 0 1dbd08e9a2075ff30537df7b6ce89574
++         (`1st 3lb 2oz`); a value whose components are all zero shows as a zero of its smallest
++         unit (`0oz`).

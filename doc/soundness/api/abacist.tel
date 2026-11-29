@@ -205,12 +205,11 @@ entry .UnitsNames   how a `Quanta` type's components are labelled when shown, in
       ```
 
       Each shown component is its number followed by its name, and the components are joined
-      by `#separator`. Zero components are omitted, as with the default rendering, and the
-      names are matched to the remaining components from the smallest unit upwards. So a
-      value with a zero component *below* a non-zero one is mislabelled: `Quanta(5, 0)` as a
-      `Height` shows as `5"`, not `5'`.
+      by `#separator`, after `#prefix`. Zero components are omitted, as with the default
+      rendering, and each name stays with its own unit: `Quanta(5, 0)` as a `Height` shows as
+      `5'`. A value whose components are all zero shows as a zero of its smallest unit, `0"`.
   refer abacist.Quanta
-  entry #prefix   text intended to precede the rendering; empty by default, and not currently used by `show`
+  entry #prefix   the text which precedes the shown components: empty by default
   entry #separator   the text between shown components: a space by default
   entry #units   the names of the cascade's units, largest first
 
@@ -278,7 +277,8 @@ entry .protointernal   the home of the opaque `Quanta` type, and of the extensio
     entry .showQuanta   builds the `Showable` for a `Quanta` type: a `UnitsNames` given's names, or the units' symbols
         The implementation behind `.showable` and `.showableBare`. Without a `UnitsNames`, each
         non-zero component is its number and its unit's symbol, joined by spaces
-        (`1st 3lb 2oz`); a value whose components are all zero shows as empty text.
+        (`1st 3lb 2oz`); a value whose components are all zero shows as a zero of its smallest
+        unit (`0oz`).
     entry .inspectQuanta   builds the `Inspectable` for a `Quanta` type: every component, zeroes included
         The implementation behind `.inspectable` and `.inspectableBare`, rendering
         `Quanta(0st 3lb 2oz)`, so that a packed `Long` is never inspected as a bare number.

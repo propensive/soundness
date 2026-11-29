@@ -149,8 +149,8 @@ object internal:
 
     val long = '{$count.asInstanceOf[Long]}
 
-    if division then '{Quanta.fromLong[quanta](($long/$multiplier + 0.5).toLong)}
-    else '{Quanta.fromLong[quanta](($long*$multiplier + 0.5).toLong)}
+    if division then '{Quanta.fromLong[quanta](Math.round($long/$multiplier))}
+    else '{Quanta.fromLong[quanta](Math.round($long*$multiplier))}
 
 
   def toQuantity[quanta: Type](count: Expr[quanta]): Macro[Any] =
@@ -173,7 +173,7 @@ object internal:
     val quantityUnit = readUnitPower(TypeRepr.of[quantity].dealias)
     val ratioExpr = ratio(quantityUnit.ref, lastUnit.ref, lastUnit.power)
 
-    '{($quantity.value*$ratioExpr + 0.5).toLong.asInstanceOf[result]}
+    '{Math.round($quantity.value*$ratioExpr).asInstanceOf[result]}
 
 
   def get[quanta: Type, unit <: Units[1, ? <: Dimension]: Type]

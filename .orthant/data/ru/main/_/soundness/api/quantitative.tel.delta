@@ -1,0 +1,100 @@
+orthant 2 language
+
+@ 0 1 0 1f8691b1782495660b01673b3ac9d434
++   entry .Absement   расстояние·время
+
+@ 0 1 0 0edadcd7e13188130ec3c32ae9d558c0
++   entry .Capacitance   расстояние⁻²·масса⁻¹·время⁴·ток²
+
+@ 0 6 0 161c3d23bcbbd1ec0e6853ee867cd79c
++       Трейт, который реализуют четыре шкалы — `Celsius`, `Fahrenheit`, `Rankine` и шкала
++       Кельвина, given которой находится в `temperatureScales`, — и given, который нужен
++       `Temperature.showable` в области видимости: `suffix` пишется после показания (`°C`),
++       `reading(temperature)` — показание температуры *на этой шкале*
++       (`Celsius.reading(Celsius(30))` равно 30.0), а `unapply` позволяет использовать шкалу как
++       экстрактор, `case Celsius(reading) =>`. У каждого объекта шкалы есть также `apply`,
++       создающий `Temperature` из показания на ней.
+
+@ 0 3 0 04812de87fd322af0d841a8215f10d35
++   entry #suffix   текст, пишущийся после показания: `K`, `°C`, `°F`, `°R`
++   entry #reading   показание температуры на этой шкале, как `Double`
++   entry #unapply   извлекает показание на этой шкале: `case Celsius(degrees) =>`
+
+@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
++ entry .Dyne   дина, единица силы СГС, `MetricUnit`
++ entry .Erg   эрг, единица энергии СГС, `MetricUnit`
++ entry .Barye   бар (barye), десятая доля паскаля: единица давления СГС, `MetricUnit`
++ entry .Poise   пуаз, десятая доля паскаль-секунды: единица динамической вязкости СГС, `MetricUnit`
++ entry .Galileo   гал, сантиметр на секунду в квадрате: единица ускорения СГС, `MetricUnit`
++ entry .Stokes   стокс, единица кинематической вязкости СГС, `MetricUnit`
++ entry .Gauss   гаусс, единица магнитной индукции СГС, `MetricUnit`
++ entry .Maxwell   максвелл, единица магнитного потока СГС, `MetricUnit`
++ entry .Oersted   эрстед, 1000/4π ампера на метр: единица напряжённости магнитного поля СГС, `MetricUnit`
++ entry .Gilbert   гильберт, 10/4π ампера: единица магнитодвижущей силы СГС, `MetricUnit`
++ entry .Biot   био, десять ампер: единица тока СГС, `MetricUnit`
++ entry .Emu   электромагнитная единица магнитного момента, 10⁻³ ампер-квадратного метра, `MetricUnit`
++ entry .Franklin   франклин, 3,33564×10⁻¹⁰ кулона: единица заряда СГС, `MetricUnit`
++ entry .Debye   дебай, 3,33564×10⁻³⁰ кулон-метра: единица электрического дипольного момента, `MetricUnit`
++ entry .Lambert   ламберт, единица яркости СГС, `MetricUnit`
++ entry .Phot   фот, единица освещённости СГС, `MetricUnit`
++ entry .Langley   ленгли, 41840 джоулей на квадратный метр, `MetricUnit`
++ entry .Kayser   кайзер, волновое число, равное единице на сантиметр, `MetricUnit`
++ entry .Darcy   дарси, 9,869233×10⁻¹³ квадратного метра: единица проницаемости, `MetricUnit`
+
+@ 0 4 0 11dd2cb54430e583136b34be56733427
++       Обозначение `ly`. Его значение-единица — `Lightyear`.
++   entry .designation   обозначение `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: метр равен 1,057×10⁻¹⁶ светового года
++ entry .Points   типографский пункт, единица `Distance`: `Points[power]`
+
+@ 0 4 0 06684336247de2650612dacbfebbbc39
++       Обозначение `gr`; гран равен 64,8 миллиграмма. Его значение-единица — `Grain`.
++   entry .designation   обозначение `gr`
++   entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`: столько килограммов в одном гране
++ entry .Drams   драхма, имперская единица `Mass`: `Drams[power]`
+
+@ 0 5 0 103598ef8008ad601813f577497716b8
++       Обозначение `dr`; драхма равна 1,772 грамма. Значения-единицы у неё нет; одна драхма —
++       это `Quantity[Drams[1]](1.0)`.
++   entry .designation   обозначение `dr`
++   entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`: столько килограммов в одной драхме
++ entry .Ounces   унция, имперская единица `Mass`: `Ounces[power]`
+
+@ 0 4 0 1c659626824ed96b04fbdbfa23244631
++       Обозначение `oz`; унция равна 28,35 грамма. Её значение-единица — `Ounce`.
++   entry .designation   обозначение `oz`
++   entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`: столько килограммов в одной унции
++ entry .Pounds   фунт, имперская единица `Mass`: `Pounds[power]`
+
+@ 0 4 0 03d0034fee54f8a40b28d3214e5c0819
++       Обозначение `lb`; фунт равен 0,4536 килограмма. Его значение-единица — `Pound`.
++   entry .designation   обозначение `lb`
++   entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`: фунт равен 0,45359237 килограмма
++ entry .Stones   стоун, имперская единица `Mass`: `Stones[power]`
+
+@ 0 4 0 1008a4c9eb8087b2018f81e92b30155e
++       Обозначение `qr`; квартер — это два стоуна, 12,7 килограмма. Значения-единицы у него нет.
++   entry .designation   обозначение `qr`
++   entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`: квартер равен 12,7 килограмма
++ entry .Hundredweights   хандредвейт, имперская единица `Mass`: `Hundredweights[power]`
+
+@ 0 3 0 12812edc6f5f501b11d72b235eb87bf8
++       Обозначение `ton`; двадцать хандредвейтов, 1016 килограммов. Её значение-единица — `Ton`.
++   entry .designation   обозначение `ton`
++   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`: тонна равна 1016 килограммам
+
+@ 0 3 0 18c1dfa6a4f5b5321bd2d572c50d8bdd
++       Обозначение `sd`; 86164,0905 секунды — период вращения Земли относительно звёзд. У них нет
++       значения-единицы.
++   entry .designation   обозначение `sd`
+
+@ 0 9 0 0cd1948c730d586e12cf0af90491a3e8
++   entry .SpeedOfLightInVacuum   c, 299792458 м·с⁻¹
++   entry .MagneticConstant   μ₀, магнитная проницаемость вакуума, 1,25663706127×10⁻⁶ Н·А⁻²
++   entry .ElectricConstant   ε₀, диэлектрическая проницаемость вакуума, 8,8541878188×10⁻¹² Ф·м⁻¹
++   entry .CharacteristicImpedanceOfVacuum   Z₀, 376,730313412 Ом
++   entry .PlanckConstant   h, 6,626×10⁻³⁴ м²·кг·с⁻¹
++   entry .GravitationalConstant   G, 6,674×10⁻¹¹ Н·м²·кг⁻²
++   entry .ElementaryCharge   e, 1,602×10⁻¹⁹ Кл
++   entry .AvogadroConstant   N_A, 6,022×10²³ моль⁻¹
++   entry .BoltzmannConstant   k, постоянная Больцмана, в Дж·К⁻¹

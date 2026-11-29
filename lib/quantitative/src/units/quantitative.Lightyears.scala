@@ -37,7 +37,7 @@ import anticipation.*
 object Lightyears:
   given designation: Designation[Lightyears[1]] = () => "ly".tt
 
-  erased given ratio: Ratio[Lightyears[1] & Metres[-1], 1.057E-16] =
-    Ratio.Evidence[Lightyears[1] & Metres[-1], 1.057E-16]()
+  erased given ratio: Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16] =
+    Ratio.Evidence[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]()
 
 trait Lightyears[Power <: Nat] extends Units[Power, Distance]

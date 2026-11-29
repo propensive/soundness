@@ -38,4 +38,4 @@ import gossamer.*
 object Rankine extends TemperatureScale:
   def suffix: Text = t"°R"
   def apply(value: Double): Temperature = Temperature(value*5/9)
-  def kelvin(value: Temperature): Double = value.rankine
+  def reading(value: Temperature): Double = value.rankine

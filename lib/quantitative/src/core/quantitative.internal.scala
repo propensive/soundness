@@ -60,7 +60,7 @@ object internal extends protointernal:
     def apply(value: Double): Temperature = value
 
     given showable: (scale: TemperatureScale, decimalizer: Decimalizer) => Temperature is Showable =
-      temperature => t"${scale.kelvin(temperature)} ${scale.suffix}"
+      temperature => t"${scale.reading(temperature)} ${scale.suffix}"
 
     given zeroic: Temperature is Zeroic:
       inline def zero: Temperature = Temperature(0)

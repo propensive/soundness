@@ -37,7 +37,7 @@ import anticipation.*
 object Ounces:
   given designation: Designation[Ounces[1]] = () => "oz".tt
 
-  erased given ratio: Ratio[Kilograms[1] & Ounces[-1], 0.0283495] =
-    Ratio.Evidence[Kilograms[1] & Ounces[-1], 0.0283495]()
+  erased given ratio: Ratio[Kilograms[1] & Ounces[-1], 0.028349523125] =
+    Ratio.Evidence[Kilograms[1] & Ounces[-1], 0.028349523125]()
 
 trait Ounces[Power <: Nat] extends Units[Power, Mass]
