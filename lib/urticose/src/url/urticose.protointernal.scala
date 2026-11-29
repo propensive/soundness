@@ -46,7 +46,6 @@ import fulminate.*
 import gossamer.*
 import prepositional.*
 import spectacular.*
-import symbolism.*
 import vacuous.*
 
 object protointernal:
@@ -120,6 +119,7 @@ object protointernal:
             Expr.summon[Insertion[Url.Fragment, tpe]].getOrElse:
               // The type as it would be written, not the singleton type of the `val` it is.
               val name = TypeRepr.of[tpe].widen.dealias.typeSymbol.name
+
               val shown: String =
                 if name.isEmpty || name.contains("$") then TypeRepr.of[tpe].widen.show else name
 
@@ -259,7 +259,8 @@ object protointernal:
         case ((start, pieces), index) =>
           val before =
             if holeStart(index) > start
-            then List(Piece.Literal(check.substring(start, holeStart(index)).nn)) else Nil
+            then List(Piece.Literal(check.substring(start, holeStart(index)).nn))
+            else Nil
 
           (holeEnd(index), pieces ++ before :+ Piece.Hole(index))
 
@@ -310,16 +311,17 @@ object protointernal:
           if !literal(hostPieces) then
             if bracketed then '{Runtime.ipv6(${text(hostPieces)})}
             else '{Runtime.host(${text(hostPieces)})}
-          else (parsed.host: Any).asMatchable.absolve match
-            case hostname: Hostname => Expr(hostname)
-            case ipv6: Ipv6         => Expr(ipv6)
-            case ipv4: Int          => '{Ipv4(${Expr(ipv4)})}
+          else
+            (parsed.host: Any).asMatchable.absolve match
+              case hostname: Hostname => Expr(hostname)
+              case ipv6: Ipv6         => Expr(ipv6)
+              case ipv4: Int          => '{Ipv4(${Expr(ipv4)})}
 
         val port: Expr[Optional[Int]] =
           if portStart < 0 then '{Unset} else pieces(portStart, pathStart) match
-            case List(Piece.Hole(index)) => '{Runtime.port(${holes(index)(0)})}
+            case List(Piece.Hole(index))           => '{Runtime.port(${holes(index)(0)})}
             case portPieces if literal(portPieces) => Expr(parsed.port.assume)
-            case portPieces => '{Runtime.port(${text(portPieces)})}
+            case portPieces                        => '{Runtime.port(${text(portPieces)})}
 
         // Named, so that the substitutions are evaluated in the order they are written.
         '{Authority(userInfo = $userInfo, host = $host, port = $port)}

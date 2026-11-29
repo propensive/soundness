@@ -253,6 +253,7 @@ private[octogenarian] class Packfile(val pack: Path on Local, val index: Packfil
   // unmapped once the pack is retired and nothing is reading from it.
   @caps.unsafe.untrackedCaptures // [synchronized] replaced under this pack's monitor
   private var mapping: FilesystemBackend.Mapping | Null = null
+
   private val readers: java.util.concurrent.atomic.AtomicInteger =
     java.util.concurrent.atomic.AtomicInteger(0)
 

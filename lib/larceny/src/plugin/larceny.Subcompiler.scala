@@ -100,8 +100,8 @@ object Subcompiler:
               position = outer
               outer = position.outer
 
-        val content = context.compilationUnit.source.content
-        val focus = String(content.slice(position.start, position.end))
+        val content = context.compilationUnit.source.textContent
+        val focus = content.slice(position.start, position.end)
 
         val offset = position.point - position.start
         val ordinal = diagnostic.msg.errorId.ordinal

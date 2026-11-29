@@ -220,11 +220,11 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
       val out: () -> Unit =
         // [closure-capture] stdout relay thunk over adapter and console
-        caps.unsafe.unsafeAssumePure(() => relay(console.stdout, t"stdout"))
+        caps.unsafe.unsafeAssumePure: () => relay(console.stdout, t"stdout")
 
       val err: () -> Unit =
         // [closure-capture] stderr relay thunk over adapter and console
-        caps.unsafe.unsafeAssumePure(() => relay(console.stderr, t"stderr"))
+        caps.unsafe.unsafeAssumePure: () => relay(console.stderr, t"stderr")
 
       val exit: () -> Unit =
         // [closure-capture] exit relay thunk over adapter and console
@@ -848,4 +848,3 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
         case _ =>
           Unset
-

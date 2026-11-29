@@ -1980,7 +1980,7 @@ object Ratel:
     given uuid: ("uuid" is Intensional in Ratel.Provider from Cell to Text) = Intensional(text(_))
 
     given f64: ("f64" is Intensional in Ratel.Provider from Cell to Double) =
-      Intensional { cell => java.lang.Double.parseDouble(text(cell).s) }
+      Intensional: cell => java.lang.Double.parseDouble(text(cell).s)
 
     given blake3: ("blake3-256" is Intensional in Ratel.Provider from Cell to Text) =
       Intensional(text(_))
@@ -2126,7 +2126,6 @@ object Ratel:
         case ValueHashMismatch     => m"the document does not have the value hash in its header"
         case InvalidState          => m"the file is in no valid state, or is sealed and not compact"
         case Dirty                 => m"the file is being changed, or was not closed by its owner"
-        case BadRowHeader          => m"the header of a row disagrees with the slot which reaches it"
         case NestingLimitExceeded  => m"the document is nested more deeply than a reader may follow"
         case Unencodable           => m"the document is not one its schema describes"
         case Oversized             => m"the image is larger than can be held in memory"
@@ -2136,6 +2135,9 @@ object Ratel:
         case Unwritable            => m"an image is read-only and is replaced by publishing another"
         case Mismatched            => m"the image was not written with the schema it is read by"
         case Inapplicable(keyword) => m"the member $keyword is not of the kind which was asked for"
+
+        case BadRowHeader =>
+          m"the header of a row disagrees with the slot which reaches it"
 
     // The conditions of RaTEL §14, each numbered as its ↯/t.5 code is, followed by those which
     // are outside that taxonomy: the limits of this implementation, and misuse of a reader.

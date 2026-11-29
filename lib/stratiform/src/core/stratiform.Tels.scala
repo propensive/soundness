@@ -324,7 +324,8 @@ object Tels extends Tels2:
           field("description", stringRef, required = Loose)),
 
         record("Scalar",
-          "A scalar declaration: a named scalar definition constrained by validators and/or RE2 patterns, with an optional encoding and optional storage-layout annotations.",
+          "A scalar declaration: a named scalar definition constrained by validators and/or RE2 " +
+            "patterns, with an optional encoding and optional storage-layout annotations.",
           field("name", typeNameRef),
           // §21.8 made `validate` optional and added `pattern`; both members are
           // optional, and a scalar may declare neither (E224 is withdrawn).
@@ -404,7 +405,8 @@ object Tels extends Tels2:
         ScalarDefinition
           ( t"Signature",
             Array.empty,
-            t"A schema signature (BinTEL §8.2): a palimpsest of component hashes at the pinned parameters.",
+            t"A schema signature (BinTEL §8.2): a palimpsest of component hashes at the " +
+              t"pinned parameters.",
             encoding = t"schema-signature" ),
         ScalarDefinition
           ( t"Component",

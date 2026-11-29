@@ -1539,7 +1539,7 @@ case class Bytecode
         var prev: Optional[List[Bytecode.Frame]] = Nil
 
         instructions.each: instr =>
-          prev.let { frames => stacks(instr.offset) = frames }
+          prev.let: frames => stacks(instr.offset) = frames
           prev = instr.stack
 
     val receivers: List[Optional[Int]] = instructions.map: instr =>

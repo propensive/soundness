@@ -52,7 +52,6 @@ import nomenclature.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import stenography.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
@@ -84,21 +83,24 @@ object internal:
 
   private[honeycomb] def kind(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
     repr.dealias.typeSymbol.name match
-      case "Url"                          => t"a URL"
-      case "Integral"                     => t"an integer"
-      case "PositiveInt"                  => t"a positive integer"
-      case "Decimal"                      => t"a number"
+      case "Url"                           => t"a URL"
+      case "Integral"                      => t"an integer"
+      case "PositiveInt"                   => t"a positive integer"
+      case "Decimal"                       => t"a number"
       case "Presence" | "Switch" | "Truth" => t"a Boolean"
-      case "Textual"                      => t"text"
-      case "Id"                           => t"an identifier"
-      case "Ids"                          => t"identifiers"
-      case "CssClassList"                 => t"CSS class names"
-      case "Css"                          => t"CSS declarations"
+      case "Textual"                       => t"text"
+      case "Id"                            => t"an identifier"
+      case "Ids"                           => t"identifiers"
+      case "CssClassList"                  => t"CSS class names"
+      case "Css"                           => t"CSS declarations"
 
       case name =>
         // The words of the kind's name, as `ButtonType` is `a button type`.
         val words = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").nn.toLowerCase.nn
-        val article = if words.nonEmpty && "aeiou".indexOf(words.charAt(0)) >= 0 then "an " else "a "
+
+        val article =
+          if words.nonEmpty && "aeiou".indexOf(words.charAt(0)) >= 0 then "an " else "a "
+
         (if words.isEmpty then "another kind of value" else article+words).tt
 
   // The names of a `ClassList[name]()`: each label of the type is checked against `CssClass`'s
@@ -472,8 +474,11 @@ object internal:
       def member(repr: TypeRepr, name: String): Optional[TypeRepr] = repr.dealias match
         case Refinement(_, `name`, TypeBounds(_, upper)) => upper
         case Refinement(parent, _, _)                    => member(parent, name)
-        case AndType(left, right)                        => member(left, name).or(member(right, name))
-        case _                                           => Unset
+
+        case AndType(left, right) =>
+          member(left, name).or(member(right, name))
+
+        case _ => Unset
 
       // Refuses HTML which may be an element the parent does not admit, given the type which
       // lists the elements it may be. Nothing is refused where that type does not say, or where
@@ -533,15 +538,16 @@ object internal:
               if element <:< TypeRepr.of[Html] then
                 admit(tag, member(element.widen, "Topic"), position)
                 '{Html.Fragment(Html.nodes($items.asInstanceOf[proscenium.List[Html]])*)}
-              else renderer[element](tag, position).let: renderable =>
-                ' {
-                    val renderer = $renderable
+              else
+                renderer[element](tag, position).let: renderable =>
+                  ' {
+                      val renderer = $renderable
 
-                    Html.Fragment
-                      ( Html.nodes
-                          ( $items.map: item =>
-                              renderer.render(item.asInstanceOf[renderer.Self]): Html )* )
-                  }
+                      Html.Fragment
+                        ( Html.nodes
+                            ( $items.map: item =>
+                                renderer.render(item.asInstanceOf[renderer.Self]): Html )* )
+                    }
 
       // The quotes API's own lists are walked through the stdlib's iterator (a reflect boundary).
       val iterator: scala.collection.Iterator[Expr[Any]] =
@@ -623,10 +629,13 @@ object internal:
                   // Widened eagerly: joining the branch types under capture checking decorates
                   // the summoned evidence's skolem, which then fails to unify (the macro only
                   // needs `Expr[Any]`).
-                  ' {
-                      val renderer = $renderable
-                      renderer.render($expr.asInstanceOf[renderer.Self]): Html
-                    }: Expr[Any]
+                  val rendered: Expr[Any] =
+                    ' {
+                        val renderer = $renderable
+                        renderer.render($expr.asInstanceOf[renderer.Self]): Html
+                      }
+
+                  rendered
 
                 . or:
                     Expr.summon[(? >: value) is Showable] match

@@ -42,7 +42,7 @@ object Srgb:
     color =>
       def clamp(v: Double): Double = if v > 0.04045 then ((v + 0.055)/1.055)**2.4 else v/12.92
 
-      val List(r, g, b) = List(color.red, color.green, color.blue).map(clamp(_)*100)
+      val List(r, g, b) = List(color.red, color.green, color.blue).map(clamp(_)*100): @unchecked
       val x = r*0.4124 + g*0.3576 + b*0.1805
       val y = r*0.2126 + g*0.7152 + b*0.0722
       val z = r*0.0193 + g*0.1192 + b*0.9505

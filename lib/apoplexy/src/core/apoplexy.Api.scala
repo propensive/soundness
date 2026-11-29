@@ -142,9 +142,11 @@ object Api:
 
     val empty: Spring[Data] = Spring(Iterator.empty[Data].stream)
 
-    val (contentType, body): (Optional[MediaType], Spring[Data]) = request.body match
+    val payload: (Optional[MediaType], Spring[Data]) = request.body match
       case Api.Body.Empty                  => (Unset, empty)
       case Api.Body.Content(media, spring) => (media, spring)
+
+    val (contentType, body) = payload
 
     val contentTypeHeader: List[Http.Header] = contentType.lay(Nil): media =>
       List(Http.Header(t"content-type", media.show))

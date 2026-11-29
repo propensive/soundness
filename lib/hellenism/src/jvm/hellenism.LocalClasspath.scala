@@ -111,8 +111,10 @@ object LocalClasspath:
 
     // Each once, in the order first named.
     def once(paths: List[Text], seen: Set[Text]): List[Text] = paths.absolve match
-      case Nil          => Nil
-      case head :: tail => if seen.has(head) then once(tail, seen) else head :: once(tail, seen + Set(head))
+      case Nil => Nil
+
+      case head :: tail =>
+        if seen.has(head) then once(tail, seen) else head :: once(tail, seen + Set(head))
 
     val entries: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
       once(urls(classloader) + system, Set()).map: (path: Text) =>

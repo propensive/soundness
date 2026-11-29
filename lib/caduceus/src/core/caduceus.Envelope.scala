@@ -40,7 +40,7 @@ import vacuous.*
 object Envelope:
   def many[entity: Distinct from List[Any]](value: entity | List[entity]): List[entity] =
     value match
-      case many: List[`entity` @unchecked] => many
+      case many: List[`entity`] @unchecked => many
       case one: (`entity` @unchecked)      => List(one)
 
 case class Envelope

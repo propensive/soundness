@@ -118,7 +118,9 @@ def cli[bus <: Matchable](using executive: Executive)
         Out.println(e"Build one with:")
         Out.println(e"    xek build $Italic($relativeJar) $Italic(<name>)")
         Out.println()
-        Out.println(e"Install `xek` with $Italic(curl -fsSL https://propensive.dev/xek | sh); see $Italic(https://github.com/propensive/xek)")
+        val install = e"$Italic(curl -fsSL https://propensive.dev/xek | sh)"
+        val repository = e"$Italic(https://github.com/propensive/xek)"
+        Out.println(e"Install `xek` with $install; see $repository")
         Exit.Fail(1).terminate()
 
     . protect(System.properties.ethereal.name[Text]())
@@ -269,6 +271,7 @@ def cli[bus <: Matchable](using executive: Executive)
     // Every connection opens with one BinTEL document of the launcher schema
     // (`Launcher.schemaText`); the bytes that follow it belong to the message.
     val document: Optional[Data] = if peerRefused then Unset else Launcher.readDocument(in)
+
     val recognized: Optional[(Launcher.Message, Launcher.Composition)] =
       document.let(Launcher.recognize(_))
 
@@ -316,9 +319,9 @@ def cli[bus <: Matchable](using executive: Executive)
           if !fresh then drain()
 
       case _: (Launcher.Message.SignalAck | Launcher.Message.Verdict | Launcher.Message.Mode |
-               Launcher.Message.ExitStatus | Launcher.Message.Open | Launcher.Message.Data |
-               Launcher.Message.End | Launcher.Message.Credit | Launcher.Message.Closed |
-               Launcher.Message.Signal) =>
+        Launcher.Message.ExitStatus | Launcher.Message.Open | Launcher.Message.Data |
+        Launcher.Message.End | Launcher.Message.Credit | Launcher.Message.Closed |
+        Launcher.Message.Signal) =>
         // Replies travel from the daemon to the launcher, never the other way, and the rest
         // belong inside a session, after `init`.
         Log.warn(DaemonLogEvent.UnrecognizedMessage)
@@ -377,7 +380,8 @@ def cli[bus <: Matchable](using executive: Executive)
         val session: Session =
           Session(connection, in, descriptors, dispatch0, log0, composition, guarded)
 
-        columns.let: columns => rows.let { rows => session.windowSize() = (columns, rows) }
+        columns.let: columns =>
+          rows.let: rows => session.windowSize() = (columns, rows)
         session.start()
 
         given environment: Environment = LazyEnvironment(env)

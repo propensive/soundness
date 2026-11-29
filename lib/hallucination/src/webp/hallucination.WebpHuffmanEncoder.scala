@@ -32,9 +32,9 @@
                                                                                                   */
 package hallucination
 
-import scala.collection.mutable as scm
 // A stdlib `PriorityQueue` orders its elements with a stdlib `Ordering`, so this is one of the
 // few places that still names it rather than using `symbolism.Comparable`.
+import scala.collection.mutable as scm
 import scala.math.Ordering
 
 // Builds and writes length-limited canonical Huffman codes in the VP8L format, ported from

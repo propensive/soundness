@@ -88,7 +88,7 @@ object internal:
 
         val content: Text =
           val sourceCode = sources.establish(position.source.toString.tt):
-            Scala.highlight(new String(position.source.content()).tt)
+            Scala.highlight(position.source.textContent.tt)
 
           // An inlined tree may be positioned in a source whose content is unavailable, so the
           // line may not exist at all: the read is inside the `try` as well as the segment.

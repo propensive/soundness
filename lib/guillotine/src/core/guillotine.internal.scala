@@ -32,8 +32,8 @@
                                                                                                   */
 package guillotine
 
-import scala.collection.immutable.Seq
 import scala.collection.immutable as sci
+import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil}
 import scala.language.experimental.pureFunctions
 import scala.quoted.*
@@ -151,8 +151,8 @@ object internal:
         val before = current.current
         current = rethrow(Sh.Runtime.parse(current, part.charAt(index).toString.tt))
 
-        if current.current != before
-          && (current.current == Sh.Context.Quotes1 || current.current == Sh.Context.Quotes2)
+        if current.current != before &&
+          (current.current == Sh.Context.Quotes1 || current.current == Sh.Context.Quotes2)
         then quoted = quoted + (current.arguments.length - 1)
 
         index += 1
@@ -175,6 +175,7 @@ object internal:
             Expr.summon[Insertion[Sh.Parameters, tpe]].getOrElse:
               // The type as it would be written, not the singleton type of the `val` it is.
               val name = TypeRepr.of[tpe].widen.dealias.typeSymbol.name
+
               val shown: String =
                 if name.isEmpty || name.contains("$") then TypeRepr.of[tpe].widen.show else name
 

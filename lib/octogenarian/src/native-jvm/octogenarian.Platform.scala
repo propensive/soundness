@@ -40,6 +40,6 @@ import serpentine.*
 // repositories through: galilei's `java.nio.file` backend on the JVM, Scala Native's javalib one
 // in `native-native`. A same-package top-level given, so every file of the backend sees it.
 private[octogenarian] given octogenarianFilesystem: [plane: Filesystem]
-=>    FilesystemBackend on plane =
+=>  FilesystemBackend on plane =
 
   filesystemBackends.javaBaseFilesystem[plane]

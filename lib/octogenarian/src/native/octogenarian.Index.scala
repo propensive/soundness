@@ -49,6 +49,7 @@ import turbulence.*
 import vacuous.*
 
 import alphabets.hexLowerCase
+import ambience.systems.javaBaseSystem
 import cryptoPermits.permitDeprecatedCrypto
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
@@ -57,7 +58,6 @@ import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import providers.javaBaseProvider
 import sortingAlgorithms.timsort
-import ambience.systems.javaBaseSystem
 
 // The index (`DIRC`), versions 2, 3 and 4: the staged tree with the stat data that lets a status
 // skip hashing unchanged files. Read whole and written whole, through `index.lock`, with the

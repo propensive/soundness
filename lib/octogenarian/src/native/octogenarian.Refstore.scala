@@ -46,13 +46,13 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
+import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
 import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import sortingAlgorithms.timsort
-import ambience.systems.javaBaseSystem
 
 // The refs of a repository: loose files under `refs/`, the `packed-refs` file, and the pseudo-refs
 // (`HEAD`, `ORIG_HEAD`, …) at the top of the git directory. A ref is written by taking its

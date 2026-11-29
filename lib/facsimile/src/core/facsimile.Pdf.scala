@@ -512,8 +512,8 @@ object Pdf:
       val month: Int = ts.month.ordinal + 1
       val day: Int = ts.day.apply()
 
-      val stamp =
-        t"D:${pad(year, 4)}${pad(month, 2)}${pad(day, 2)}${pad(ts.hour, 2)}${pad(ts.minute, 2)}${pad(ts.second, 2)}"
+      val calendarDay = t"D:${pad(year, 4)}${pad(month, 2)}${pad(day, 2)}"
+      val stamp = t"$calendarDay${pad(ts.hour, 2)}${pad(ts.minute, 2)}${pad(ts.second, 2)}"
 
       val zone = timing.offset.lay(t""): duration =>
         val seconds = duration.value.toInt
