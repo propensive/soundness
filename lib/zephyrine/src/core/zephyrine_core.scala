@@ -882,8 +882,8 @@ private def intakeThroughDuct[in, out, upTransport, downTransport]
             range =>
               Slate.over[out, Duct.Progress](using duct.output)
                 ( intake.unsafeBuffer(using Unsafe).asInstanceOf[duct.output.Storage^],
-                  intake.mark, intake.mark + free )
-                ( slate => slateSpace => duct.step(region)(range)(slate)(slateSpace) )
+                  intake.mark, intake.mark + free ): slate =>
+                  slateSpace => duct.step(region)(range)(slate)(slateSpace)
 
         intake.commit(progress.produced)
         offset += progress.consumed
@@ -901,8 +901,8 @@ private def intakeThroughDuct[in, out, upTransport, downTransport]
         produced =
           Slate.over[out, Int](using duct.output)
             ( intake.unsafeBuffer(using Unsafe).asInstanceOf[duct.output.Storage^],
-              intake.mark, intake.mark + free )
-            ( slate => slateSpace => duct.flush(slate)(slateSpace) )
+              intake.mark, intake.mark + free ): slate =>
+              slateSpace => duct.flush(slate)(slateSpace)
 
         if produced > 0 then intake.commit(produced)
 

@@ -208,8 +208,7 @@ object Jose:
     // it does not understand.
     private[sigillate] def vet()(using Tactic[Jose.Error], Diagnostics): Unit =
       critical.let: names =>
-        names.each: name =>
-          abort(Jose.Error(Error.Reason.Critical(name)))
+        names.each: name => abort(Jose.Error(Error.Reason.Critical(name)))
 
   object Encryption:
     def apply[cipher <: Cipher](name0: Text, cipher0: cipher & Authenticated)

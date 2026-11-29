@@ -44,12 +44,12 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
+import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
-import ambience.systems.javaBaseSystem
 
 // The operations which move HEAD by replaying or combining commits — merge, cherry-pick, revert,
 // rebase and the stash — and the state files in `.git` through which they stop on a conflict
@@ -646,10 +646,7 @@ private[octogenarian] object Sequencer:
 
       case _ => outcome
 
-  private def rebaseOptionSet
-    ( context: Context, name: Text )(using Tactic[Git.Error])
-  :   Boolean =
-
+  private def rebaseOptionSet(context: Context, name: Text)(using Tactic[Git.Error]): Boolean =
     present(context, t"$rebaseDir/$name")
 
   // Replays the picks left in the todo list, stopping at the first conflict.

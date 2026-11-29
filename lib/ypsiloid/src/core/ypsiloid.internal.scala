@@ -114,8 +114,11 @@ object internal:
 
     def firstOrigin[tuple: Type]: Int = Type.of[tuple] match
       case '[head *: tail] => TypeRepr.of[head].dealias match
-        case AppliedType(_, ConstantType(IntConstant(start)) :: _) => start
-        case _                                                     => 0
+        case AppliedType(_, scala.List(ConstantType(IntConstant(start)), _*)) =>
+          start
+
+        case _ =>
+          0
 
       case _ => 0
 
@@ -167,7 +170,8 @@ object internal:
       Type.of[tuple] match
         case '[head *: tail] =>
           val pair = TypeRepr.of[head].dealias match
-            case AppliedType(_, List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e)))) =>
+            case AppliedType
+              ( _, scala.List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e))) ) =>
               (s, e)
 
             case _ =>

@@ -96,9 +96,7 @@ object nativeEdges:
     val targets: List[Triple] =
       // An unrecognized build host cannot name its own triple, and in any case has no Scala
       // Native runtime; report it as the C toolchain's absence.
-      if triples.nil
-      then List(Triple.host.or(abort(Toolchain.Error(t"clang"))))
-      else List(triples*)
+      if triples.nil then List(Triple.host.or(abort(Toolchain.Error(t"clang")))) else List(triples*)
 
     targets.map: triple => Edge(Universe.Nir, Binary(triple), NativeTool(triple, clang, clangpp))
 
@@ -158,6 +156,7 @@ object nativeEdges:
           . withCompilerConfig(settings)
 
         val artifact = Await.result(Build.build(config), 1800.seconds)
+
         val path: Path on Local =
           mitigate:
             case error: Path.Error =>

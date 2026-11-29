@@ -39,7 +39,6 @@ import java.util as ju
 import scala.quoted.*
 
 import ambience.*
-import anticipation.*
 import contingency.*
 import prepositional.*
 import systems.javaBaseSystem

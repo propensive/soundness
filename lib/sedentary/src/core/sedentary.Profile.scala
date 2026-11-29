@@ -231,7 +231,8 @@ extends Rig:
 
   def stage(out: Path on Local)(using Tactic[Rig.Error]): Path on Local = stageOn(device, out)
 
-  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] = Scalac(List(scalacOptions.experimental))
+  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] =
+    Scalac(List(scalacOptions.experimental))
 
   protected def invoke[output](stage: Stage[output, Text, Path on Local])(using Tactic[Rig.Error])
   :   output =

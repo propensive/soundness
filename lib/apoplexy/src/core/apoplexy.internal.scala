@@ -257,7 +257,11 @@ object Apoplexy:
     import quotes.reflect.*
 
     val definition = doc.components.let(_.securitySchemes(scheme)).or:
-      halt(m"apoplexy: $verb $key requires the security scheme $scheme, which the spec does not define")
+      halt:
+        m"""
+          apoplexy: $verb $key requires the security scheme $scheme, which the spec does not
+          define
+        """
 
     credentialFor(scheme).absolve match
       case Unset => Unset
@@ -292,7 +296,12 @@ object Apoplexy:
 
             val tactic = Expr.summon[Tactic[OAuth.Error]].getOrElse:
               val advice = t"a `Tactic[OAuth.Error]` is needed, for a token lacking a scope"
-              halt(m"apoplexy: $verb $key requires the scopes ${scopes.join(t", ")} of $scheme; $advice")
+
+              halt:
+                m"""
+                  apoplexy: $verb $key requires the scopes ${scopes.join(t", ")} of $scheme;
+                  $advice
+                """
 
             val diagnostics = Expr.summon[Diagnostics].getOrElse:
               halt(m"apoplexy: a `Diagnostics` is needed where an API is called")
@@ -300,13 +309,21 @@ object Apoplexy:
             Left('{Api.tokenAuth($typed, $scopesExpr)(using $tactic, $diagnostics)})
 
           case OpenApi.SecurityScheme.Kind.MutualTls =>
-            halt(m"apoplexy: $verb $key requires $scheme, a mutual-TLS scheme, which is not supported")
+            halt:
+              m"""
+                apoplexy: $verb $key requires $scheme, a mutual-TLS scheme, which is not supported
+              """
 
           case kind =>
             val shown = result.show
             val kindName = kind.show
-            val advice = t"an API key is a `Credential to Text`, HTTP authentication a `Credential to Auth`, a token a `Credential to Authorization`"
-            halt(m"apoplexy: the credential for $scheme (a $kindName scheme) has the type $shown; $advice")
+
+            halt:
+              m"""
+                apoplexy: the credential for $scheme (a $kindName scheme) has the type $shown; an
+                API key is a `Credential to Text`, HTTP authentication a `Credential to Auth`, a
+                token a `Credential to Authorization`
+              """
 
   private type Presentation = Either[Expr[Http.Header], Expr[(Text, Text)]]
   private type Presentations = scala.collection.immutable.List[Presentation]
@@ -1363,7 +1380,10 @@ object Apoplexy:
     val code0: Expr[Int] = '{$response.status.code}
 
     val violationTactic = Expr.summon[Tactic[Api.Violation]].getOrElse:
-      halt(m"apoplexy: a `Tactic[Api.Violation]` is needed, for a status $verb $key does not declare")
+      halt:
+        m"""
+          apoplexy: a `Tactic[Api.Violation]` is needed, for a status $verb $key does not declare
+        """
 
     val truncation = Expr.summon[Tactic[Truncation.Error]].getOrElse:
       halt(m"apoplexy: a `Tactic[Truncation.Error]` is needed, for a response body cut short")

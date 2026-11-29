@@ -640,7 +640,8 @@ object WasmInvoke extends Materializer:
         // element-wise recursion, constructed as the scala-wasm `TupleN` of the element carriers —
         // the mirror of the decode path. Nested tuples, `option<T>` and `Wasm.Case` elements are
         // handled by the per-element recursion into `encodedArgument`.
-        case elements: List[Foreign.Type] if isTuple(value.tpe.widen.dealias, elements.length) =>
+        case elements: List[Foreign.Type @unchecked]
+          if isTuple(value.tpe.widen.dealias, elements.length) =>
           // Explicit loop, not a mapping lambda: minted quote capabilities must not leak into a
           // closure's capture set (macro-under-cc precedent, rep/DECISIONS.md).
           val encodedBuffer = List.newBuilder[(TypeRepr, Term)]
