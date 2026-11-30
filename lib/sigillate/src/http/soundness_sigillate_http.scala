@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export sigillate.retrieve
+export sigillate.{flattenedJwsPostable, retrieve}

@@ -35,7 +35,9 @@ package sigillate
 import anticipation.*
 import contingency.*
 import fulminate.*
+import gesticulate.*
 import gossamer.*
+import hieroglyph.*
 import jacinta.*
 import prepositional.*
 import spectacular.*
@@ -43,6 +45,14 @@ import telekinesis.*
 import urticose.*
 import vacuous.*
 import zephyrine.*
+
+// A JWS in its flattened JSON serialization is posted as `application/jose+json`, which is what
+// ACME (RFC 8555 §6.2) requires of every request. It is at the top level, under a name of its
+// own, because neither companion can hold it: `Jws.Flattened` is defined in `core`, which knows
+// nothing of HTTP, and `Postable` in telekinesis, which knows nothing of JOSE.
+given flattenedJwsPostable: (encoder: Codepage, formatting: Json.Formatting)
+=>  Jws.Flattened is Postable =
+  Postable(media"application/jose+json", value => value.in[Json].show.in[Data].stream)
 
 // A key set from the URL its owner publishes it at — an identity provider's `jwks_uri`, or
 // the `jku` of a header one has decided to trust. The request goes through whichever

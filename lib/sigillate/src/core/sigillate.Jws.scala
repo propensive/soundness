@@ -100,11 +100,18 @@ object Jws:
       header:                              Optional[Jose.Header],
       signature:                           Text )
 
-  private case class Flattened
+  // The flattened JSON serialization (RFC 7515 §7.2.2) as a value of its own: one signature,
+  // with every binary member already base64url. A `Jws` has two serializations, so it is this
+  // type, not `Jws`, which is posted as `application/jose+json`.
+  case class Flattened
     ( payload:                             Text,
       @name[Json](t"protected") protection: Optional[Text],
       header:                              Optional[Jose.Header],
-      signature:                           Text )
+      signature:                           Text ):
+
+    // The object this is a serialization of.
+    def jws(using Tactic[Jose.Error], Diagnostics): Jws =
+      Jws(protection, header, payload, Jose.decode(signature))
 
   private case class General(payload: Text, signatures: List[Signatory])
 
@@ -141,14 +148,7 @@ object Jws:
                 general.payload,
                 Jose.decode(signatory.signature) )
         else
-          val flattened = json.as[Flattened]
-
-          List:
-            Jws
-              ( flattened.protection,
-                flattened.header,
-                flattened.payload,
-                Jose.decode(flattened.signature) )
+          List(json.as[Flattened].jws)
 
 case class Jws
   ( protection:  Optional[Text],
@@ -161,9 +161,11 @@ case class Jws
   def header(using Tactic[Jose.Error], Diagnostics): Jose.Header =
     protection.lay(Jose.Header())(Jose.Header.read(_))
 
-  // The flattened JSON serialization (RFC 7515 §7.2.2).
-  def flattened: Json =
-    Jws.Flattened(content, protection, unprotected, Jose.encode(signature)).in[Json]
+  // The flattened JSON serialization (RFC 7515 §7.2.2): as a value, and as its JSON.
+  def flatten: Jws.Flattened =
+    Jws.Flattened(content, protection, unprotected, Jose.encode(signature))
+
+  def flattened: Json = flatten.in[Json]
 
   // The algorithm the object names — in its protected header or, failing that, its
   // unprotected one — checked against the one the key's type stands for.

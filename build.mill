@@ -3352,7 +3352,7 @@ object sigillate extends Library:
     override def scalaJs = false // transitively JVM-only (networking)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, http, server, gossamer.codec, eucalyptus.core):
+  object test extends Tests(core, http, server, gossamer.codec, eucalyptus.core, telekinesis.jvm):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 
