@@ -100,7 +100,8 @@ object internal:
 
         if !jnf.Files.exists(target) then
           try jnf.Files.createLink(target, path)
-          catch case _: Throwable => jnf.Files.copy(path, target)
+          catch case _: (java.io.IOException | UnsupportedOperationException) =>
+            jnf.Files.copy(path, target)
 
         hashes += hex
 

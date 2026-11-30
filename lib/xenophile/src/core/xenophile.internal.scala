@@ -36,6 +36,7 @@ import scala.collection.immutable.Seq
 import scala.quoted.*
 
 import anticipation.*
+import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
 import fulminate.*
@@ -66,9 +67,8 @@ object Xenophile:
     // singleton is the static `MODULE$` field. `Class.forName/1` uses the macro's own classloader.
     val className = dialectType.typeSymbol.fullName.replaceAll("\\$\\.", "\\$").nn
 
-    try Class.forName(className).nn.getField("MODULE$").nn.get(null).nn.asInstanceOf[Dialect]
-    catch case _: Throwable =>
-      halt(m"xenophile: could not load the grammar for the foreign source language")
+    harmlessly(Class.forName(className).nn.getField("MODULE$").nn.get(null).nn.asInstanceOf[Dialect])
+    . or(halt(m"xenophile: could not load the grammar for the foreign source language"))
 
   // Resolves the emission backend for a source language by reading the `Emission` member of its
   // `Ecosystem` — the fully-qualified names of `Materializer` objects — and loading the first that
@@ -104,10 +104,9 @@ object Xenophile:
     // class. A candidate that is simply absent is skipped — that is the other platform's backend,
     // which this build did not depend on.
     def load(name: Text): Optional[Materializer] =
-      try
+      harmlessly:
         val module = Class.forName(name.s+"$").nn
         module.getField("MODULE$").nn.get(null).nn.asInstanceOf[Materializer]
-      catch case _: Throwable => Unset
 
     var found: Optional[Materializer] = Unset
 

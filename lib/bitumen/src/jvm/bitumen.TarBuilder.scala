@@ -115,7 +115,7 @@ object TarBuilder:
             val temporary =
               target.resolveSibling(t".${filename.s.split('/').nn.last.nn}.part".s).nn
 
-            try
+            rescind(jnf.Files.deleteIfExists(temporary)):
               val out = ji.RandomAccessFile(temporary.toFile, "rw")
 
               val outcome =
@@ -132,9 +132,6 @@ object TarBuilder:
                 jnf.StandardCopyOption.REPLACE_EXISTING)
 
               outcome
-            catch case throwable: Throwable =>
-              try jnf.Files.deleteIfExists(temporary) catch case _: Exception => ()
-              throw throwable
           catch
             case error: ji.IOException =>
               abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn.tt)))
@@ -156,6 +153,8 @@ object TarBuilder:
 
       val temporary = target.resolveSibling(t".${filename.s.split('/').nn.last.nn}.part".s).nn
 
+      // Not `rescind`: the stream is consumed here, and separation checking forbids consuming a
+      // parameter inside the by-name block `rescind` would take.
       try
         val out = ji.FileOutputStream(temporary.toFile)
 

@@ -33,6 +33,7 @@
 package eucalyptus
 
 import anticipation.*
+import contingency.*
 import digression.*
 import escapade.*
 import fulminate.*
@@ -57,17 +58,21 @@ package logFormats:
 
   given ansiTimestampedLogFormat: (palette: LogPalette) => Message is Inscribable in Teletype =
     (event, level, timestamp) =>
-      try
-        event.teletype.cut(t"\n").bind(_.slices(76)).absolve match
-          case Nil => e""
+      insulate(timestamped(event, level, timestamp)): error =>
+        e"${error.stackTrace.show}"
 
-          case head :: tail =>
-            val date = dateFormat.format(java.time.Instant.ofEpochMilli(timestamp)).nn.tt
-            val color = palette.subdued
-            val first = e"$color($date) $level > $head"
+  private def timestamped(event: Message, level: Log.Level, timestamp: Long)(using LogPalette)
+  :   Teletype =
 
-            (first :: tail.map(indent+_)).join(e"", e"\n", e"\n")
-      catch case error: Throwable => e"${error.stackTrace.show}"
+    event.teletype.cut(t"\n").bind(_.slices(76)).absolve match
+      case Nil => e""
+
+      case head :: tail =>
+        val date = dateFormat.format(java.time.Instant.ofEpochMilli(timestamp)).nn.tt
+        val color = summon[LogPalette].subdued
+        val first = e"$color($date) $level > $head"
+
+        (first :: tail.map(indent+_)).join(e"", e"\n", e"\n")
 
 type LogPalette = Palette:
   type Form = Srgb

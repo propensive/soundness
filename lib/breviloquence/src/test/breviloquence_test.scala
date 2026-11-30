@@ -570,6 +570,16 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
           case _                                        => (-1L, -1)
       . assert(_ == (0L, 28))
 
+      test(m"a text string of malformed UTF-8 reports its offset"):
+        capture[Cbor.Error](Cbor.Ast.parse(hex("62 ff fe"))).reason match
+          case Cbor.Error.Reason.InvalidUtf8(offset) => offset
+          case _                                     => -1L
+      . assert(_ == 0L)
+
+      test(m"a text string holding a genuine U+FFFD is accepted"):
+        safely(Cbor.Ast.parse(hex("63 ef bf bd"))).present
+      . assert(identity)
+
     suite(m"Dynamic access"):
       import dynamicAccess.dynamicCbor
 

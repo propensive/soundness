@@ -365,6 +365,80 @@ object Tests extends Suite("errors", m"Contingency"):
         catch case error: OutOfMemoryError => t"propagated"
       . assert(_ == t"propagated")
 
+    suite(m"Survivable / harmlessly / rescind / insulate"):
+      test(m"a linkage error is survivable"):
+        Survivable.unapply(NoClassDefFoundError("illyria/Duke")).isDefined
+      . assert(_ == true)
+
+      test(m"an interrupt is not survivable"):
+        Survivable.unapply(InterruptedException()).isDefined
+      . assert(_ == false)
+
+      test(m"an exhausted heap is not survivable"):
+        Survivable.unapply(OutOfMemoryError("spent")).isDefined
+      . assert(_ == false)
+
+      test(m"harmlessly returns the value when nothing is thrown"):
+        harmlessly(succeed(t"present"))
+      . assert(_ == t"present")
+
+      test(m"harmlessly gives Unset for a raised error"):
+        harmlessly(failA(2))
+      . assert(_ == Unset)
+
+      test(m"harmlessly gives Unset for a linkage error"):
+        harmlessly((throw NoClassDefFoundError("illyria/Duke")): Int)
+      . assert(_ == Unset)
+
+      test(m"harmlessly does not capture an exhausted heap"):
+        try
+          harmlessly((throw OutOfMemoryError("spent")): Int)
+          t"captured"
+        catch case error: OutOfMemoryError => t"propagated"
+      . assert(_ == t"propagated")
+
+      test(m"rescind does not undo a block which completes"):
+        var undone = false
+        rescind { undone = true } (7)
+        undone
+      . assert(_ == false)
+
+      test(m"rescind undoes a block which throws, and rethrows"):
+        var undone = false
+        val outcome = try rescind { undone = true } (throw IllegalStateException("adrift"))
+        catch case error: IllegalStateException => error.getMessage
+
+        (undone, outcome)
+      . assert(_ == (true, "adrift"))
+
+      test(m"rescind undoes a block which aborts"):
+        var undone = false
+        safely(rescind { undone = true } (failA(4)))
+        undone
+      . assert(_ == true)
+
+      test(m"a failure to undo does not hide the block's own"):
+        val outcome =
+          try rescind(throw IllegalStateException("undo"))(throw IllegalStateException("block"))
+          catch case error: IllegalStateException => error.getMessage
+
+        outcome
+      . assert(_ == "block")
+
+      test(m"insulate returns the value when nothing is thrown"):
+        insulate(7)(_ => 0)
+      . assert(_ == 7)
+
+      test(m"insulate passes a survivable throwable to its handler"):
+        insulate[Text](throw AssertionError("not so"))(_.getMessage.nn.tt)
+      . assert(_ == t"not so")
+
+      test(m"insulate lets an interrupt through"):
+        try
+          insulate[Text](throw InterruptedException())(_ => t"handled")
+        catch case error: InterruptedException => t"propagated"
+      . assert(_ == t"propagated")
+
     suite(m"safely / unsafely"):
       test(m"safely returns the value when no error is raised"):
         safely(succeed(t"present"))

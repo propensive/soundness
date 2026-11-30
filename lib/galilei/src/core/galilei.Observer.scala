@@ -114,10 +114,7 @@ object Observer:
       // lifetime is managed by hand: it is lent only within `map`, and unmapped by `release`.
       val mapping: FilesystemBackend.Mapping = caps.unsafe.unsafeAssumePure(backend.mapping(path))
 
-      val after =
-        try editionOf(path, backend) catch case throwable: Throwable =>
-          mapping.unmap()
-          throw throwable
+      val after = rescind(mapping.unmap())(editionOf(path, backend))
 
       if before == after then Version(mapping, after) else
         mapping.unmap()
@@ -182,7 +179,7 @@ object Observer:
       // `Sync`, so that the version's bytes are on the device before its name leads to them.
       val flags = List(OpenFlag.Write, OpenFlag.Create, OpenFlag.Truncate, OpenFlag.Sync)
 
-      try
+      rescind(safely(backend.deleteIfExists(part))):
         mitigate:
           case error: Truncation.Error =>
             given Diagnostics = error.diagnostics
@@ -193,9 +190,6 @@ object Observer:
               handle.writer(Chain(data))
 
         backend.move(part, path, true, false)
-      catch case throwable: Throwable =>
-        safely(backend.deleteIfExists(part))
-        throw throwable
 
       editionOf(path, backend)
 

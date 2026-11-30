@@ -96,7 +96,7 @@ extends RequestServable:
             val connection = Connections(exchange.nn)
 
             connection.respond:
-              try handler(using connection) catch case throwable: Throwable =>
+              try handler(using connection) catch case Survivable(throwable) =>
                 errorPage.handle(throwable, connection)
 
       catch case NonFatal(exception) =>

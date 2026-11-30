@@ -92,12 +92,9 @@ object PdfFile:
       val part: Text = t".${target.name}.part"
       val temporary = target.peer(part)
 
-      try
+      rescind(safely(temporary.wipe())):
         temporary.write(bytes)
         temporary.moveTo(target)
-      catch case throwable: Throwable =>
-        safely(temporary.wipe())
-        throw throwable
 
   // A named class rather than an anonymous given instance, for the reasons documented on
   // galilei's `FileOpenable`. Documents open read-only: a future write mode is a staged

@@ -79,7 +79,8 @@ object ForeignLibrary:
   def apply(header: Text, paths: List[Text])(using arena: Arena): ForeignLibrary =
     def attempt(remaining: List[Text]): SymbolLookup = remaining.absolve match
       case path :: rest =>
-        try SymbolLookup.libraryLookup(path.s, arena).nn catch case _: Throwable => attempt(rest)
+        try SymbolLookup.libraryLookup(path.s, arena).nn
+        catch case _: IllegalArgumentException => attempt(rest)
 
       case Nil =>
         throw IllegalArgumentException(t"no native library could be loaded from $paths".s)
@@ -128,7 +129,7 @@ object ForeignLibrary:
     def attempt(remaining: List[Text]): SymbolLookup = remaining.absolve match
       case path :: rest =>
         try SymbolLookup.libraryLookup(path.s, Arena.global().nn).nn
-        catch case _: Throwable => attempt(rest)
+        catch case _: IllegalArgumentException => attempt(rest)
 
       case Nil =>
         throw IllegalArgumentException("no native library could be loaded from "+paths)

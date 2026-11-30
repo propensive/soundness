@@ -142,10 +142,7 @@ object Creation:
             val stem: Path on filesystem = value
             val atoms: Set[Mode] = Set(aperture.Read, aperture.Write)
 
-        try block(using handle)
-        catch case throwable: Throwable =>
-          safely(wipe(value))
-          throw throwable
+        rescind(safely(wipe(value)))(block(using handle))
       finally AccessRegister.release(real, atoms)
 
   class FileCreatable[filesystem <: Platform: Filesystem, path <: Path on filesystem]
@@ -188,7 +185,7 @@ object Creation:
         safely(value.parent).let(_.unsafeChild(t".${value.name}.part")(using Unsafe))
           .or(abort(Io.Error(value, Operation.Create, Reason.Unsupported)))
 
-      try
+      rescind(safely(backend.deleteIfExists(temporary))):
         val outcome =
           backend.open
             ( temporary, List(OpenFlag.Write, OpenFlag.Create), umask.mode(Umask.fileBits) ):
@@ -197,9 +194,6 @@ object Creation:
 
         backend.move(temporary, value, true, false)
         outcome
-      catch case throwable: Throwable =>
-        safely(backend.deleteIfExists(temporary))
-        throw throwable
 
   class FifoCreatable[filesystem <: Platform: Filesystem, path <: Path on filesystem]
     ( policy: Optional[CreateParents on filesystem] )

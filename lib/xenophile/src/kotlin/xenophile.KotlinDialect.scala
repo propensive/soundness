@@ -36,6 +36,7 @@ import scala.collection.mutable as scm
 import scala.jdk.CollectionConverters.*
 
 import anticipation.*
+import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
 import gossamer.*
@@ -122,10 +123,9 @@ object KotlinDialect extends Dialect:
   // nesting levels with `$`, tried rightmost-first.
   private def loadable(name: Text): Optional[Class[?]] =
     def attempt(name: Text): Optional[Class[?]] =
-      try
+      harmlessly:
         val loader = KotlinDialect.getClass.getClassLoader
         if loader == null then Unset else Optional(Class.forName(name.s, false, loader))
-      catch case _: Throwable => Unset
 
     def nested(name: Text): Optional[Class[?]] =
       attempt(name).or:
@@ -139,7 +139,7 @@ object KotlinDialect extends Dialect:
   private def compute(typeName: Text): Optional[Resolution] =
     loadable(typeName).let: cls =>
       metadataOf(cls).let: metadata =>
-        try
+        harmlessly:
           metadata match
             case metadata: KotlinClassMetadata.Class =>
               val kmClass = metadata.getKmClass.nn
@@ -187,7 +187,6 @@ object KotlinDialect extends Dialect:
             case _ =>
               Unset
 
-        catch case _: Throwable => Unset
 
       . or(javaResolution(typeName, cls))
 
@@ -205,7 +204,7 @@ object KotlinDialect extends Dialect:
     recur(definite.length - 1, Nil)
 
   private def javaResolution(typeName: Text, cls: Class[?]): Optional[Resolution] =
-    try
+    harmlessly:
       val methods = listOf(cls.getMethods).filter(!_.isSynthetic)
 
       val entries = methods.map: method =>
@@ -240,7 +239,6 @@ object KotlinDialect extends Dialect:
 
       collate(entries + fieldEntries + constructorEntries, Map(), Nil, Unset, Nil)
 
-    catch case _: Throwable => Unset
 
   private def descriptorOf(method: java.lang.reflect.Method): Text =
     def encode(cls: Class[?]): String =
@@ -279,8 +277,9 @@ object KotlinDialect extends Dialect:
     // Plain Java classes (android.jar et al.) carry no `@Metadata`; a reflection-based fallback
     // for them is deliberately deferred.
     Optional(cls.getAnnotation(classOf[kotlin.Metadata])).let: annotation =>
+      // `readStrict` refuses metadata of a version it does not support, or which is malformed.
       try KotlinClassMetadata.readStrict(annotation).nn
-      catch case _: Throwable => Unset
+      catch case _: IllegalArgumentException => Unset
 
   private def functions(owner: Text, functions: List[KmFunction], static: Boolean): List[Entry] =
     functions.flatMap: function =>

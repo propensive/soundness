@@ -324,7 +324,7 @@ object Reactor:
 
         connection.respond:
           try reactor.invoke(connection)
-          catch case throwable: Throwable => reactor.errors.handle(throwable, connection)
+          catch case Survivable(throwable) => reactor.errors.handle(throwable, connection)
 
     // Queue an error response and close once it drains.
     private update def refuse(status: Http.Status): Unit =
