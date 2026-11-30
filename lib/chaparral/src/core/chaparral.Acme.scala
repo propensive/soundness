@@ -151,7 +151,7 @@ object Acme:
       case Storage(detail: Text)                              extends Reason(16)
 
   case class Error(reason: Error.Reason)(using Diagnostics)
-  extends fulminate.Error(149, 1, reason.number)
+  extends fulminate.Error(150, 1, reason.number)
     ( m"the certificate could not be obtained because $reason" )
 
   object Event:

@@ -94,6 +94,7 @@ of the related tutorials, and most link to the philosophy behind their design:
 - [Sockets](sockets.md) — serving, clients, TLS and conversations
 - [HTTP Client](http-client.md) — requests, headers, bodies and sessions
 - [HTTP Server](http-server.md) — servers, responses, WebSockets and HTTP/2
+- [Automatic HTTPS](automatic-https.md) — certificates obtained and renewed from an ACME authority
 - [RPC](rpc.md) — interfaces over JSON-RPC, gRPC and server-sent events
 - [Email](email.md) — composing and sending
 - [OAuth 2](oauth.md) — tokens and credentials

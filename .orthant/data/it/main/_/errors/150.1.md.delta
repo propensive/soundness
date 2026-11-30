@@ -1,0 +1,99 @@
+orthant 2 language
+
+% 0 1 0 07e670edfc09bb670ccb313fae1e9b80
+
+@ 0 1 0 10a5d1f2cd7a4d5517ae50b4ff4c6549
++ Sollevato quando non è possibile ottenere un certificato da un'autorità di certificazione ACME.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 1637ac5d2accd7ef0593f0efd191ddb7
++ Chaparral registra un account presso un'autorità di certificazione, ordina un certificato,
++ dimostra il controllo di ciascun nome e scarica ciò che l'autorità emette. Questo errore copre
++ un rifiuto da parte dell'autorità, che arriva come documento di problema; un nome il cui
++ controllo non è stato dimostrato; un'autorità che non può essere raggiunta, non può essere
++ compresa o non finisce in tempo; e una chiave o uno store che non possono essere usati.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varianti
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Codice
++ column  Motivo
++ column  Messaggio
+
+% 0 1 0 0443d6c7fc58182b0ade7c29c14563dd
+
+% 0 1 0 00221f3c4dd22f3817cadcf563a9cc31
+
+% 0 1 0 091deb2d2dfd062518397bb21693a667
+
+% 0 1 0 133d1475e6b153fd00909feebae5b024
+
+% 0 1 0 1d0a61330054c06705c6d5061bc5eb82
+
+% 0 1 0 021d3aa967ab669609b3505b885c787a
+
+% 0 1 0 016c13ac616c3cec15febbd8d4c3080d
+
+% 0 1 0 1286cb193a56cd0d17e57f69180afec8
+
+% 0 1 0 19b6dc441d31ef3617f23a092cf0bd8b
+
+% 0 1 0 1e469e49b97212a00e452ed138fedac2
+
+% 0 1 0 0b21af4833c83e740556115f42ed0e70
+
+% 0 1 0 05a7350636dbddf90bc0ed13037705e6
+
+% 0 1 0 1afaf4a75fa07b5e1b2e0f3321fdc66e
+
+% 0 1 0 19c928eb4243c4e604f27bcc29fb0c7f
+
+% 0 1 0 0038d1b55913872d0dcc873b59fb7416
+
+% 0 1 0 052ee8130c22fae300421f8896e06565
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Soluzione
+
+@ 0 3 0 0653c2de8e8410310a2407e18cf8ed26
++ `RateLimited` porta il numero di secondi chiesto dall'autorità, quando ne ha indicato uno. Attendi
++ altrettanto. Un ciclo che chiede di nuovo subito non fa che prolungare il limite. Usa il servizio
++ di staging di un'autorità durante lo sviluppo, poiché i suoi limiti sono molto più alti.
+
+@ 0 5 0 0c1f93c725d0d19d0d54c687c40e5134
++ `Invalid` significa che l'autorità ha cercato la risposta a una sfida e non l'ha trovata. Per
++ la sfida HTTP, il nome deve risolversi in questo server, la porta 80 deve essere raggiungibile
++ da internet, e la richiesta deve raggiungere `acmeChallenge`. Per la sfida DNS, il record `TXT`
++ deve essere visibile prima che la sfida venga accettata. Il dettaglio è il resoconto che
++ l'autorità stessa dà di ciò che ha trovato.
+
+@ 0 2 0 0cb5f7971528141419e7c42b924ca404
++ `BadCsr` è il più delle volte un certificato chiesto sulla chiave stessa dell'account. Genera
++ una chiave separata per ciascun certificato.
+
+@ 0 2 0 05a8bb39d48e96be045e3830c4abfda7
++ `ExternalAccountRequired` significa che gli account li emette l'autorità stessa. Crea il legame con
++ `authority.bind`, dall'identificatore di chiave e dal segreto che ha emesso, e passalo a `register`.
+
+@ 0 2 0 1622ec9047785fc415d75e843e8cefaa
++ `Unsupported` significa che l'autorizzazione non offre la sfida richiesta. A un wildcard viene
++ offerta la sola sfida DNS.
+
+@ 0 2 0 13c368520961d6150fe17a9a97822490
++ `Storage` significa che uno store non ha potuto scrivere ciò che è stato ottenuto. Il certificato
++ non va perso se il processo continua a girare, ma verrà ottenuto di nuovo dopo un riavvio.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Vedi anche
+
+@ 0 3 0 09f66a1752d0d72b02abb3275a64eb16
++ - Sorgente: `lib/chaparral/src/core/chaparral.Acme.scala`
++ - `↯/s.147.1` — `Jose.Error`, per le richieste firmate sottostanti
++ - `↯/s.105.5` — `Certificate.Error`, per la richiesta di firma inviata all'autorità
