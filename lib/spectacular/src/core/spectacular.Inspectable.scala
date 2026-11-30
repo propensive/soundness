@@ -465,6 +465,21 @@ object Inspectable extends Inspectable2:
     val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
     list => Showable.enclose(list.map(insp().text(_)), "[", ", ", "]")
 
+  // A list written out as a literal, or one which has been found to be occupied, carries the
+  // brand `& Populated`, which is not the exact `Self` of `list` above: without an instance of
+  // its own it would miss that one, and be shown by the fallback, as `⸢[1, 2]⸣`. The same is
+  // so of a set which carries the brand. Each of these keeps an exact `Self` too, for the
+  // reason given at `set`.
+  given populatedList: [element] => (inspectable: => element is Inspectable)
+  =>  (List[element] & Populated) is Inspectable =
+
+    list[element](using inspectable).contramap(list => list)
+
+  given populatedSet: [element] => (inspectable: => element is Inspectable)
+  =>  (Set[element] & Populated) is Inspectable =
+
+    set[element](using inspectable).contramap(set => set)
+
   given array: [element] => (inspectable: => element is Inspectable)
   =>  scala.Array[element] is Inspectable =
 

@@ -268,6 +268,28 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         chain.inspect
       . assert(_ == t"1 ⋰ 2 ⋰ 3 ⋰ ..?")
 
+      // A list literal is a `List[element] & Populated`, which must be shown as a list is.
+      test(m"a list literal is shown as a list"):
+        List(1, 2).inspect
+      . assert(_ == t"[1, 2]")
+
+      test(m"a list literal of texts shows each as a text"):
+        List(t"one", t"two").inspect
+      . assert(_ == t"""[t"one", t"two"]""")
+
+      test(m"a list literal bound to a value is shown as a list"):
+        val list = List(1, 2)
+        list.inspect
+      . assert(_ == t"[1, 2]")
+
+      test(m"a list literal within a list is shown as a list"):
+        List(List(1), List(2, 3)).inspect
+      . assert(_ == t"[[1], [2, 3]]")
+
+      test(m"a list literal in a case class is shown as a list"):
+        Branch(1, List(Branch(2, Nil))).inspect
+      . assert(_ == t"Branch(value:1 ╱ kids:[Branch(value:2 ╱ kids:[])])")
+
       test(m"serialize set of strings"):
         Set(t"one", t"two", t"three").inspect
       . assert(_ == t"""{t"one", t"two", t"three"}""")
