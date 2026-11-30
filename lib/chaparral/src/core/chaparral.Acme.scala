@@ -37,6 +37,8 @@ import java.util.concurrent.atomic as juca
 
 import adversaria.*
 import anticipation.*
+import aviation.*
+import coaxial.*
 import contingency.*
 import denominative.*
 import distillate.*
@@ -47,10 +49,13 @@ import gossamer.*
 import hieroglyph.*
 import jacinta.*
 import monotonous.*
+import parasite.*
 import prepositional.*
+import quantitative.*
 import rudiments.*
 import sigillate.*
 import spectacular.*
+import symbolism.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
@@ -123,6 +128,7 @@ object Acme:
       case Reason.Malformed(detail)          => m"the authority's response was malformed: $detail"
       case Reason.Timeout(what)              => m"the authority did not finish $what in time"
       case Reason.Key(detail)                => m"the key could not be used: $detail"
+      case Reason.Storage(detail)            => m"what was obtained could not be stored: $detail"
 
     // The authority's own refusals are the types of its problem documents (RFC 8555 §6.7,
     // `urn:ietf:params:acme:error:…`); the rest are failures to reach it or to understand it.
@@ -142,6 +148,7 @@ object Acme:
       case Malformed(detail: Text)                            extends Reason(13)
       case Timeout(what: Text)                                extends Reason(14)
       case Key(detail: Text)                                  extends Reason(15)
+      case Storage(detail: Text)                              extends Reason(16)
 
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(149, 1, reason.number)
@@ -219,6 +226,234 @@ object Acme:
   // A certificate presented to a TLS client which asks for it by ALPN (RFC 8737).
   sealed trait TlsAlpn01
 
+  // What must outlive the process for `maintain` to carry on where it left off: the account
+  // with each authority (its key, and the URL the authority knows it by), and each
+  // certificate with its key. Without them every start is a new account and a new order, and
+  // an authority's rate limits are met within the day. Where they are kept is the caller's:
+  // `Store.memory()` keeps them nowhere, and suits a test; a `Store` over files is in a
+  // component of its own. A key reaches a store as its PEM, which `maintain` was given a
+  // `Divulgence` to make; a store which writes one somewhere must see that nobody else can
+  // read it.
+  object Store:
+    case class Enrolment(url: Text, key: Pem)
+    case class Holding(key: Pem, chain: List[Certificate])
+
+    // A store which lasts as long as it is referred to.
+    def memory(): Store = new Store:
+      private val enrolments: juc.ConcurrentHashMap[Text, Enrolment] = juc.ConcurrentHashMap()
+      private val holdings: juc.ConcurrentHashMap[Text, Holding] = juc.ConcurrentHashMap()
+
+      def enrolment(authority: Text): Optional[Enrolment] = Optional(enrolments.get(authority))
+      def holding(names: List[Text]): Optional[Holding] = Optional(holdings.get(names.join(t",")))
+
+      def enrol(authority: Text, enrolment: Enrolment)(using Tactic[Acme.Error]): Unit =
+        enrolments.put(authority, enrolment)
+
+      def hold(names: List[Text], holding: Holding)(using Tactic[Acme.Error]): Unit =
+        holdings.put(names.join(t","), holding)
+
+  trait Store:
+    // The account with the authority whose directory is at the given URL. Reading gives
+    // nothing where there is nothing readable; writing raises what stops it.
+    def enrolment(authority: Text): Optional[Store.Enrolment]
+    def enrol(authority: Text, enrolment: Store.Enrolment)(using Tactic[Acme.Error]): Unit
+
+    // The certificate for exactly these names, with its key.
+    def holding(names: List[Text]): Optional[Store.Holding]
+    def hold(names: List[Text], holding: Store.Holding)(using Tactic[Acme.Error]): Unit
+
+  // How often `maintain` looks at the clock, how long it waits after a failure before trying
+  // again (doubling with each failure in a row, up to the ceiling, unless the authority says
+  // how long), all in milliseconds.
+  case class Upkeep(check: Long = 60000L, retry: Long = 60000L, ceiling: Long = 3600000L)
+
+  // The span in which an authority suggests a certificate be renewed (RFC 9773 §4.2).
+  case class Window(start: Instant over Unix, finish: Instant over Unix)
+
+  // When a certificate is due to be renewed if its authority does not say: two-thirds of the
+  // way through its life, from its own dates, whatever that life is.
+  def due(certificate: Certificate): Optional[Instant over Unix] =
+    certificate.notBefore.let: start =>
+      certificate.notAfter.let: finish =>
+        Instant.of[Unix](start.long + (finish.long - start.long)*2L/3L)
+
+  // What `maintain` gives: the identities it keeps current, as a `Tls` to serve with, and the
+  // answers to the challenges the authority is setting, for a server on port 80 to give
+  // (`acmeChallenge` is that server's part). `cancel` stops the renewals; the identities it
+  // has published stay.
+  final class Certified private[chaparral]
+    ( val identities: Tls.Identities, files: juc.ConcurrentHashMap[Text, Text], task: Daemon ):
+
+    val tls: Tls = Tls.keyed(identities)
+
+    // What to answer a request for `path` with, if it is one of the authority's.
+    def response(path: Text): Optional[Text] = Optional(files.get(path))
+    def cancel(): Unit = task.cancel()
+
+  // Keeps a certificate for `hosts` current for as long as the enclosing `supervise` lasts:
+  // what the store holds is published at once; what is missing or due is obtained from the
+  // authority, each name shown over HTTP by whatever serves `acmeChallenge`; and it is renewed,
+  // by the clock in scope, in the window the authority suggests if it suggests one (RFC 9773),
+  // and otherwise two-thirds of the way through its life. Each certificate is published into
+  // the identities as it arrives, so a server over `certified.tls` presents it from its next
+  // handshake, without stopping.
+  //
+  // A failure changes nothing: the certificate already published stays, the failure is
+  // logged, and the attempt is made again later, after as long as the authority asks or a
+  // wait which doubles. Nothing is raised once this has returned, since there is nobody left
+  // to raise it to.
+  //
+  // `consent` agrees to the authority's terms, should an account have to be made; `divulgence`
+  // licenses the keys' being given to the store.
+  def maintain
+    ( authority:  Acme,
+      store:      Store^,
+      hosts:      List[Hostname],
+      consent:    Consent.type,
+      divulgence: Divulgence.type,
+      contacts:   List[Text] = Nil,
+      upkeep:     Upkeep     = Upkeep() )
+    ( using cipher: Ecdsa[256], algorithm: Ecdsa[256] is Jose.Algorithm, hash: Hash in Sha2[256] )
+    ( using digest: Signature.Digest, cloak: Cloak^, clock: Clock )
+    ( using Online, (Http.Event is Loggable)^, Http.Client onto Origin["http" | "https"] )
+    ( using (Acme.Event is Loggable)^, Monitor, Probate, Diagnostics )
+  :   Certified =
+
+    val names = hosts.map(_.show)
+    val identities = Tls.Identities()
+    val files: juc.ConcurrentHashMap[Text, Text] = juc.ConcurrentHashMap()
+    val current: juca.AtomicReference[Store.Holding | Null] = juca.AtomicReference(null)
+    val deadline: juca.AtomicLong = juca.AtomicLong(Long.MinValue)
+    val failures: juca.AtomicInteger = juca.AtomicInteger(0)
+
+    def unusable(detail: Text): Acme.Error = Error(Error.Reason.Key(detail))
+
+    // Serves a certificate and its key to every name it was asked for.
+    def publish(holding: Store.Holding)(using Tactic[Acme.Error]): Unit =
+      val identity =
+        mitigate:
+          case PrivateKey.Error(_)       => unusable(t"the stored key could not be read")
+          case Certificate.Path.Error(_) => unusable(t"the stored chain could not be read")
+
+        . protect:
+            val key = PrivateKey.pemDecodable[Ecdsa[256]].decoded(holding.key)
+            Tls.Identity.certified(key, holding.chain)
+
+      hosts.each: host => identities(host) = identity
+
+    // The account with this authority: the one the store has, or a new one, which it is given.
+    def account()(using Tactic[Acme.Error]): Account^{cloak} =
+      val known: Optional[Store.Enrolment] = store.enrolment(authority.url.show)
+
+      if known.absent then
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val made = authority.register(key, consent, contacts)
+        store.enrol(authority.url.show, Store.Enrolment(made.url, key.pem(divulgence)))
+        made
+      else
+        val enrolment = known.or(panic(m"the enrolment was present"))
+
+        val key =
+          mitigate:
+            case PrivateKey.Error(_) => unusable(t"the stored account key could not be read")
+
+          . protect(PrivateKey.pemDecodable[Ecdsa[256]].decoded(enrolment.key))
+
+        authority.account(key, enrolment.url)
+
+    // A new certificate: an order, each name shown over HTTP, and a fresh key certified.
+    def obtain()(using Tactic[Acme.Error]): Store.Holding =
+      val holder = account()
+      val order = holder.order(hosts)
+
+      holder.authorizations(order).each: authorization =>
+        if authorization.status != Status.Valid then
+          val challenge = authorization.challenge[Http01]
+          files.put(challenge.path, challenge.response)
+
+          try
+            holder.accept(challenge)
+            holder.await(authorization)
+          finally files.remove(challenge.path)
+
+      val key = PrivateKey.generate[Ecdsa[256]]()
+
+      val request =
+        mitigate:
+          case Certificate.Error(_) => unusable(t"the new key cannot sign a request")
+          case Asn1.Error(_)        => unusable(t"the new key is not well-formed")
+
+        . protect(Certificate.Request(key, names))
+
+      Store.Holding(key.pem(divulgence), holder.conclude(order, request))
+
+    // The moment, in milliseconds, at which a certificate is to be renewed.
+    def renewal(holding: Store.Holding): Long =
+      val leaf: Optional[Certificate] = holding.chain.head
+
+      val suggested: Optional[Long] = leaf.let: leaf =>
+        safely(authority.window(leaf)).let: window =>
+          val span = window.finish.long - window.start.long
+          val random = juc.ThreadLocalRandom.current().nn
+          window.start.long + (if span <= 0L then 0L else random.nextLong(span))
+
+      suggested.or(leaf.let(due(_)).let(_.long).or(clock().long))
+
+    // One look at the clock, and whatever it calls for; the answer is how long to wait before
+    // the next. It raises nothing: a failure of any kind is logged and waited out.
+    def step(): Long =
+      val held: Optional[Store.Holding] = Optional(current.get())
+
+      held.let: holding => if deadline.get() == Long.MinValue then deadline.set(renewal(holding))
+
+      if held.present && clock().long < deadline.get() then upkeep.check else
+        val outcome: Optional[fulminate.Error] =
+          try
+            attempt[Acme.Error]:
+              val holding = obtain()
+              store.hold(names, holding)
+              publish(holding)
+              current.set(holding)
+              deadline.set(renewal(holding))
+            match
+              case Attempt.Success(_)     => Unset
+              case Attempt.Failure(error) => error
+          catch
+            case error: fulminate.Error => error
+            case error: Exception       => Error(Error.Reason.Connection(error.toString.tt))
+
+        if outcome.absent then
+          failures.set(0)
+          // The issue itself was logged where it happened; that it was a renewal is known here.
+          if held.present then Log.info(Event.Renewed(names))
+          upkeep.check
+        else
+          val error = outcome.or(panic(m"the error was present"))
+          val count = failures.incrementAndGet()
+          Log.warn(Event.Failed(names, error))
+
+          val asked: Optional[Long] = error match
+            case Acme.Error(Error.Reason.RateLimited(seconds, _)) => seconds.let(_*1000L)
+            case _                                                => Unset
+
+          val doubled = upkeep.retry << (if count > 16 then 16 else count - 1)
+          asked.or(if doubled > upkeep.ceiling || doubled <= 0L then upkeep.ceiling else doubled)
+
+    // What the store already holds is served from the first handshake.
+    val stored: Optional[Store.Holding] = store.holding(names)
+
+    stored.let: holding => safely(publish(holding)).let(_ => current.set(holding))
+
+    // The daemon's body must be a pure context function, so the step crosses into it as an
+    // `AnyRef` rim (the recipe `SocketServer` uses for its handler).
+    val step0: AnyRef = (() => step()).asInstanceOf[AnyRef]
+
+    val task = daemon[Async.Error]:
+      val step1 = step0.asInstanceOf[() => Long]
+      while true do snooze(step1().toDouble*Milli(Second))
+
+    Certified(identities, files, task)
+
   // The members of the authority's JSON, as it sends them.
   private[chaparral] object Wire:
     case class Problem
@@ -260,6 +495,9 @@ object Acme:
         expires:    Optional[Text]    = Unset )
 
     case class Finalization(csr: Text)
+
+    case class Span(start: Text, end: Text)
+    case class Renewal(suggestedWindow: Span)
 
   // An authority's answer: its status, its headers, and its body as text.
   private[chaparral] case class Reply(status: Int, headers: List[Http.Header], body: Text):
@@ -472,17 +710,26 @@ object Acme:
       ( using (Acme.Event is Loggable)^, Tactic[Acme.Error], Diagnostics )
     :   List[Certificate] =
 
+      val request =
+        mitigate:
+          case Certificate.Error(_) => Error(Error.Reason.Key(t"it cannot sign a request"))
+          case Asn1.Error(_)        => Error(Error.Reason.Key(t"it is not well-formed"))
+
+        . protect(Certificate.Request(key, order.names))
+
+      conclude(order, request)
+
+    // Concludes an order with a signing request made beforehand, which must be for exactly the
+    // order's names. Nothing of the key is needed here but the request it signed.
+    def conclude(order: Order, request: Certificate.Request)
+      ( using Online, (Http.Event is Loggable)^, Http.Client onto Origin["http" | "https"] )
+      ( using (Acme.Event is Loggable)^, Tactic[Acme.Error], Diagnostics )
+    :   List[Certificate] =
+
       val ready = settle(order, List(Status.Ready, Status.Processing, Status.Valid), t"validating")
 
       val issuing =
         if ready.status != Status.Ready then ready else
-          val request =
-            mitigate:
-              case Certificate.Error(_) => Error(Error.Reason.Key(t"it cannot sign a request"))
-              case Asn1.Error(_)        => Error(Error.Reason.Key(t"it is not well-formed"))
-
-            . protect(Certificate.Request(key, order.names))
-
           val payload = Wire.Finalization(encode(request.in[Der].data)).in[Json].show
           Order(order.url, Acme.order(post(ready.wire.conclusion, payload).json))
 
@@ -655,6 +902,42 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
   :   Optional[Text] =
 
     directory.meta.let(_.termsOfService)
+
+  // The span in which the authority suggests a certificate of its be renewed (RFC 9773), if it
+  // offers such suggestions. The certificate is named, as §4.1 has it, by its authority's key
+  // identifier and its own serial number, each base64url, with a period between.
+  def window(certificate: Certificate)
+    ( using Online, (Http.Event is Loggable)^, Http.Client onto Origin["http" | "https"] )
+    ( using Tactic[Acme.Error], Diagnostics )
+  :   Optional[Acme.Window] =
+
+    val identifier: Optional[Data] = certificate.extension(List(2, 5, 29, 35)).let: value =>
+      safely(Der(value).as[Asn1]) match
+        case Asn1.Sequence(Asn1.Unknown(2, 0, false, identifier) :: _) => identifier
+        case _                                                         => Unset
+
+    directory.renewalInfo.let: base =>
+      identifier.let: identifier =>
+        certificate.serial.let: serial =>
+          val bytes = serial.toByteArray.nn
+          val number: Data = Data.fill(bytes.length)(bytes(_))
+          val target = t"$base/${Acme.encode(identifier)}.${Acme.encode(number)}"
+          val reply = read(reach(target)(locate(target).fetch()))
+
+          if reply.status != 200 then Unset else
+            val span =
+              mitigate:
+                case Json.Error(_) =>
+                  Error(Error.Reason.Malformed(t"the body was not renewal information"))
+
+              . protect(reply.json.as[Wire.Renewal].suggestedWindow)
+
+            def moment(text: Text): Instant over Unix =
+              try Instant.of[Unix](java.time.Instant.parse(text.s).nn.toEpochMilli)
+              catch case _: java.time.format.DateTimeParseException =>
+                abort(Error(Error.Reason.Malformed(t"$text is not a time")))
+
+            Acme.Window(moment(span.start), moment(span.end))
 
   // A nonce the authority issued and has not yet seen back. Every response carries one for
   // the next request; `newNonce` is asked only when there is none in hand.
