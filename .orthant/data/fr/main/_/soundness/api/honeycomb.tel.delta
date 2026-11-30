@@ -1,0 +1,11 @@
+orthant 2 language
+
+@ 0 4 0 1335ce17a9dc4d6916310168123c071b
++   entry #Noscript
++     info
++         `<noscript>` : un repli pour quand les scripts sont désactivés ; transparent, plus des
++         enfants `<link>`, `<style>` et `<meta>`
++     detail
++         Dans un `<body>`, il accepte ce qu'accepte son parent. La spécification n'autorise que
++         `<link>`, `<style>` et `<meta>` dans un `<head>`, qui n'admet de toute façon rien d'autre ;
++         les trois sont admis où que se trouve l'élément.

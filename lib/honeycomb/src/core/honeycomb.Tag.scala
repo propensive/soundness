@@ -190,10 +190,13 @@ object Tag:
     type Result = Html.Element & Html.Transparent of Topic over Transport in Form
 
 
-    def applyDynamic[className <: Label: ValueOf](method: className)
-      ( children: Optional[Html of (? <: Transport)]* )
+    // As `Html.Transparent#apply` has it for a tag which has been given attributes: the children
+    // may be whatever the context admits, as well as the tag's own, and the element is typed by
+    // their labels, so that it is admissible only where each of them is.
+    def applyDynamic[className <: Label: ValueOf, labels <: Label](method: className)
+      ( children: Optional[Html of (? <: (labels | Transport))]* )
       ( using attribution: Attribution of (? >: className) )
-    :   Html.Element of Topic in Form =
+    :   Html.Element of labels in Form =
 
       val presets2 =
         if attribution.attribute == t"" then presets
@@ -208,7 +211,7 @@ object Tag:
           presets.define(attribution.attribute, value)
 
       val nodes: Array[Html.Node]^{} = children.compact.nodes
-      Html.Element(label, Attributes.from(presets2), nodes, foreign).of[Topic].in[Form]
+      Html.Element(label, Attributes.from(presets2), nodes, foreign).of[labels].in[Form]
 
 
     def node(attributes: Attributes): Result =

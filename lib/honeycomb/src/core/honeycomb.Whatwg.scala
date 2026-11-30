@@ -590,7 +590,12 @@ class Whatwg() extends Dom:
 
   val Meter = Tag.container["meter", Phrasing, Whatwg]()
   val Nav = Tag.container["nav", Flow, Whatwg]()
-  val Noscript = Tag.container["noscript", "link" | "style" | "meta", Whatwg]()
+  // Transparent, as the specification has it outside a `<head>`: in a `<body>` it takes what its
+  // parent takes. Inside a `<head>` the specification allows only `<link>`, `<style>` and
+  // `<meta>`, each of which is admitted here wherever the element is, since a tag has one
+  // content model; in a `<head>`, anything else is refused as the head's own content model
+  // refuses it.
+  val Noscript = Tag.transparent["noscript", "link" | "style" | "meta", Whatwg]()
   val Object = Tag.transparent["object", "", Whatwg](boundary = true)
   val Ol = Tag.container["ol", "li" | ScriptSupporting, Whatwg](mode = Html.Mode.Whitespace)
 

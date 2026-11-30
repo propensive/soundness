@@ -1672,9 +1672,10 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Meter   `<meter>`: a scalar measurement in a known range, over phrasing content
       Takes `value`, `min`, `max`, `low`, `high` and `optimum`, each a `Decimal`.
   entry #Nav   `<nav>`: navigation links, over flow content
-  entry #Noscript   `<noscript>`: fallback for when scripting is off, over `<link>`, `<style>` and `<meta>`
-      The vocabulary gives it the `<head>` form; the specification's flow-content form in a
-      `<body>` is not typed.
+  entry #Noscript   `<noscript>`: fallback for when scripting is off; transparent, plus `<link>`, `<style>` and `<meta>` children
+      In a `<body>` it takes what its parent takes. The specification allows only `<link>`,
+      `<style>` and `<meta>` in a `<head>`, which admits nothing else in any case; the three
+      are admitted wherever the element is.
   entry #Object   `<object>`: an external resource; transparent, with `data`, `type`, `name`, `form`, `width` and `height`
       A boundary tag for formatting elements.
   entry #Ol   `<ol>`: an ordered list, over `<li>` elements; whitespace only between them

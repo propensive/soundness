@@ -805,6 +805,52 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
           Head(Meta).show
         . assert(_ == t"<head><meta></head>")
 
+        test(m"a noscript in a body takes flow content"):
+          Body(Noscript(P("Enable JavaScript"))).show
+        . assert(_ == t"<body><noscript><p>Enable JavaScript</p></noscript></body>")
+
+        test(m"a noscript in a paragraph takes phrasing content"):
+          P(Noscript(Em("x"))).show
+        . assert(_ == t"<p><noscript><em>x</em></noscript></p>")
+
+        test(m"a noscript in a head takes metadata"):
+          Head(Noscript(Meta)).show
+        . assert(_ == t"<head><noscript><meta></noscript></head>")
+
+        test(m"a noscript of flow content is not admissible in a head"):
+          demilitarize:
+            Head(Noscript(P("Enable JavaScript")))
+          . nil
+        . assert(_ == false)
+
+        test(m"a noscript of flow content is not admissible in a paragraph"):
+          demilitarize:
+            P(Noscript(Div("x")))
+          . nil
+        . assert(_ == false)
+
+        test(m"a noscript of flow content is read in a body"):
+          t"<body><noscript><p>x</p></noscript></body>".read[Html of "body"].show
+        . assert(_ == t"<body><noscript><p>x</p></noscript></body>")
+
+        test(m"a noscript of metadata is read in a head"):
+          t"""<head><noscript><link rel="stylesheet"></noscript></head>""".read[Html of "head"].show
+        . assert(_ == t"""<head><noscript><link rel="stylesheet"></noscript></head>""")
+
+        test(m"a noscript of flow content is not read in a head"):
+          try t"<head><noscript><p>x</p></noscript></head>".read[Html of "head"]
+          catch case exception: Exception => exception
+        . assert:
+            case Parse.Error(_, _, Html.Issue.InadmissibleTag("p", "noscript")) => true
+            case _                                                            => false
+
+        test(m"a noscript of flow content is not read in a paragraph"):
+          try t"<p><noscript><div>x</div></noscript></p>".read[Html of "p"]
+          catch case exception: Exception => exception
+        . assert:
+            case Parse.Error(_, _, Html.Issue.InadmissibleTag("div", "noscript")) => true
+            case _                                                              => false
+
       suite(m"Template content"):
         test(m"a template shows its children"):
           Template(P("x")).show
