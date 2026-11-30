@@ -167,5 +167,5 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
   :   Unit =
 
     if request != null && response != null then try handle(request, response) catch
-      case error: Throwable =>
+      case Survivable(error) =>
         error.printStackTrace(System.out)

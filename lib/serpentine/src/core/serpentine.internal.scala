@@ -98,11 +98,12 @@ object internal:
 
     limit[left].present && limit[left] == limit[right] || plane[left] == plane[right] &&
       {
-        try plane[left].let(_.typeMember("UniqueRoot").typeRef.dealias).lay(false):
+        val uniqueRoot = plane[left].let(_.typeMember("UniqueRoot")).let: member =>
+          if member.exists then member.typeRef.dealias else Unset
+
+        uniqueRoot.lay(false):
           case ConstantType(BooleanConstant(boolean)) => boolean
           case _                                      => false
-        catch
-          case _: Throwable => false
       }
 
 

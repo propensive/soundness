@@ -286,7 +286,7 @@ extends Rig:
 
                 catch
                   case error: java.lang.OutOfMemoryError => oom.set(true)
-                  case error: Throwable                  => failure.compareAndSet(null, error)
+                  case Survivable(error)                 => failure.compareAndSet(null, error)
 
               val thread =
                 if ${Expr(virtual2)} then java.lang.Thread.ofVirtual.nn.start(runnable).nn

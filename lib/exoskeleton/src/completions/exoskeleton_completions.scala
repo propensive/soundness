@@ -392,8 +392,7 @@ package executives:
       case invocation: Invocation =>
         given Stdio = invocation.stdio
 
-        try execution(using invocation).exitStatus
-        catch case error: Throwable => backstop.handle(error)(using invocation.stdio)
+        insulate(execution(using invocation).exitStatus)(backstop.handle(_)(using invocation.stdio))
 
 
     override def help

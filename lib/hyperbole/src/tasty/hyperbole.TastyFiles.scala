@@ -33,6 +33,7 @@
 package hyperbole
 
 import anticipation.*
+import contingency.*
 import vacuous.*
 
 private[hyperbole] object TastyFiles:
@@ -40,7 +41,7 @@ private[hyperbole] object TastyFiles:
   // this reader does not understand, a truncated file, a section that is absent—means falling
   // back to what the stack trace already said, never failing.
   def apply(data: Data): Optional[Tasty.File] =
-    try
+    harmlessly:
       val bytes = new scala.Array[Byte](data.length)
       System.arraycopy(Array.unsafeJvm(data), 0, bytes, 0, data.length)
       // `tasty-core`'s reader takes a pure array; `bytes` is freshly allocated just above.
@@ -52,4 +53,3 @@ private[hyperbole] object TastyFiles:
         val path: Optional[Text] = unpickler.unpickle(stacksInternal.AttributeSection())
         Tasty.File(path, definitions)
 
-    catch case error: Throwable => Unset
