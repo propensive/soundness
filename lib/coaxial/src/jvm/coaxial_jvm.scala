@@ -464,7 +464,16 @@ package socketBackends:
           channel.bind(jn.InetSocketAddress(local, 0))
 
         channel.connect(address)
-      catch case error: ji.IOException => abort(Socket.Error(connectReason(error)))
+      catch
+        // A channel reports a name which did not resolve with an exception of its own, which is
+        // not an `IOException`.
+        case error: jnc.UnresolvedAddressException =>
+          channel.close()
+          abort(Socket.Error(Socket.Error.Reason.Dns))
+
+        case error: ji.IOException =>
+          channel.close()
+          abort(Socket.Error(connectReason(error)))
 
       channelDuplex(channel)
 

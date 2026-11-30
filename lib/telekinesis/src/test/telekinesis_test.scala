@@ -852,6 +852,76 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       . assert(_ == List(t"h2-native", t"h2-native"))
 
+    // Why a connection could not be made, under each backend. Nothing here leaves the machine:
+    // `.invalid` is reserved never to resolve, and the refused port is one just closed.
+    suite(m"Connection failures"):
+      import socketBackends.javaBaseSockets
+      import Connect.Error.Reason.*
+
+      val java: Http.Backend = httpBackends.javaNetHttp
+      val native: Http.Backend = httpBackends.soundnessHttp
+
+      def closedPort(): Int =
+        val socket = _root_.java.net.ServerSocket(0)
+        try socket.getLocalPort finally socket.close()
+
+      def reason(backend: Http.Backend, url: Text): Connect.Error.Reason =
+        capture[Connect.Error]:
+          backend.request
+            ( url,
+              Http.Get,
+              Nil,
+              new Spring[Data]:
+                def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
+                  Http.emptyBody() )
+
+        . reason
+
+      test(m"The JDK backend reports a name which does not resolve"):
+        reason(java, t"http://no-such-host.invalid/")
+
+      . assert(_ == Dns)
+
+      test(m"The JDK backend reports an unresolved name over TLS"):
+        reason(java, t"https://no-such-host.invalid/")
+
+      . assert(_ == Dns)
+
+      test(m"The JDK backend reports a refused connection"):
+        reason(java, t"http://127.0.0.1:${closedPort()}/")
+
+      . assert(_ == Refused)
+
+      test(m"The JDK backend reports a refused connection over TLS"):
+        reason(java, t"https://127.0.0.1:${closedPort()}/")
+
+      . assert(_ == Refused)
+
+      test(m"The socket backend reports a name which does not resolve"):
+        reason(native, t"http://no-such-host.invalid/")
+
+      . assert(_ == Dns)
+
+      test(m"The socket backend reports an unresolved name over TLS"):
+        reason(native, t"https://no-such-host.invalid/")
+
+      . assert(_ == Dns)
+
+      test(m"The socket backend reports a refused connection"):
+        reason(native, t"http://127.0.0.1:${closedPort()}/")
+
+      . assert(_ == Refused)
+
+      test(m"The socket backend reports a refused connection over TLS"):
+        reason(native, t"https://127.0.0.1:${closedPort()}/")
+
+      . assert(_ == Refused)
+
+      test(m"A fetch of an unresolved name raises a DNS error"):
+        capture[Connect.Error](url"http://no-such-host.invalid/".fetch()).reason
+
+      . assert(_ == Dns)
+
     // The suites below depend on external services (httpbin.org, badssl.com)
     // whose availability and configuration fluctuate; they are aspirational
     // pending #676, which replaces them with assertions about telekinesis's

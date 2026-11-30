@@ -35,6 +35,7 @@ package telekinesis
 import java.io as ji
 import java.net as jn
 import java.net.http as jnh
+import java.nio.channels as jnc
 import java.util.concurrent as juc
 import javax.net.ssl as jns
 
@@ -109,28 +110,55 @@ private def buildJavaRequest
 
   request.build().nn
 
+// Why the JDK's client could not make a connection. It reports most such failures as a
+// `ConnectException` with no message of its own, and the reason only in the chain of causes: an
+// `UnresolvedAddressException` for a name which does not resolve, and a `ClosedChannelException`
+// for a connection which was refused. A failure of another kind (no route to the host, say)
+// keeps its own exception and message as the cause, so it is not taken for a refusal.
+private def connectReason(error: ji.IOException): Connect.Error.Reason =
+  import Connect.Error.Reason.*, Ssl.Reason.*
+
+  // Bounded, since nothing stops a chain of causes from being a cycle.
+  def chain(error: Throwable | Null, limit: Int): List[Throwable] = error match
+    case null             => Nil
+    case error: Throwable => if limit == 0 then Nil else error :: chain(error.getCause, limit - 1)
+
+  val causes: List[Throwable] = chain(error, 8)
+
+  def message(text: String): Boolean = causes.exists: cause =>
+    cause.getMessage match
+      case null            => false
+      case message: String => message.toLowerCase.nn.contains(text)
+
+  error match
+    case error: jns.SSLHandshakeException      => Ssl(Handshake)
+    case error: jns.SSLProtocolException       => Ssl(Protocol)
+    case error: jns.SSLPeerUnverifiedException => Ssl(Peer)
+    case error: jns.SSLKeyException            => Ssl(Key)
+
+    case _ =>
+      val unresolved: Boolean = causes.exists:
+        case _: jn.UnknownHostException         => true
+        case _: jnc.UnresolvedAddressException  => true
+        case _                                  => false
+
+      val refused: Boolean = causes.exists:
+        case _: jnc.ClosedChannelException => true
+        case _                             => false
+
+      if unresolved then Dns
+      else if causes.exists(_.isInstanceOf[jnh.HttpTimeoutException]) then Timeout
+      else if !error.isInstanceOf[jn.ConnectException] then Unknown
+      else if message("refused") then Refused
+      else if message("timed out") then Timeout
+      else if refused then Refused
+      else Unknown
+
 private def send(request: jnh.HttpRequest)(using Tactic[Connect.Error], TlsAcceptance)
 :   jnh.HttpResponse[ji.InputStream] =
 
-  import Connect.Error.Reason.*, Ssl.Reason.*
-
-  try javaClient.send(request, jnh.HttpResponse.BodyHandlers.ofInputStream()).nn catch
-    case error: jns.SSLHandshakeException       => abort(Connect.Error(Ssl(Handshake)))
-    case error: jns.SSLProtocolException        => abort(Connect.Error(Ssl(Protocol)))
-    case error: jns.SSLPeerUnverifiedException  => abort(Connect.Error(Ssl(Peer)))
-    case error: jns.SSLKeyException             => abort(Connect.Error(Ssl(Key)))
-    case error: jn.UnknownHostException         => abort(Connect.Error(Dns))
-    case error: jnh.HttpConnectTimeoutException => abort(Connect.Error(Timeout))
-
-    case error: jn.ConnectException =>
-      error.getMessage() match
-        case "Connection refused"                    => abort(Connect.Error(Refused))
-        case "Connection timed out"                  => abort(Connect.Error(Timeout))
-        case "HTTP connect timed out"                => abort(Connect.Error(Timeout))
-        case error                                   => abort(Connect.Error(Unknown))
-
-    case error: ji.IOException =>
-      abort(Connect.Error(Unknown))
+  try javaClient.send(request, jnh.HttpResponse.BodyHandlers.ofInputStream()).nn
+  catch case error: ji.IOException => abort(Connect.Error(connectReason(error)))
 
 private def buildResponse(response: jnh.HttpResponse[ji.InputStream])(using Tactic[Connect.Error])
 :   Http.Response =
