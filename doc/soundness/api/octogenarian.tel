@@ -182,7 +182,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/repo"
       Git.init(directory, initialBranch = Git.Branch(t"main"))
 
       directory.open[Git.Repo](): repo ?=>
@@ -220,7 +220,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val seen = worktree.head()
@@ -432,7 +432,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val hash = worktree.commit(t"Release", worktree.head(), allowEmpty = true)
@@ -576,7 +576,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Repo](): repo ?=>
           val tip = repo.head().value.commit.or(Git.Hash.zero)
@@ -629,7 +629,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Repo](): repo ?=>
           repo.head().value match
@@ -683,7 +683,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import threads.virtualThreads
         import probates.cancelProbate
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
         val activity: Git.Activity^ = Git.Activity()
 
         supervise:
@@ -747,7 +747,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
         val key = Git.Config.Key.parse(t"octogenarian.answer")
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -832,7 +832,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           worktree.rebase(Git.Branch(t"main"), worktree.head()) match
@@ -875,7 +875,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
         val main = Git.Refs.heads(t"main")
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -1061,7 +1061,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Repo](Read & Write): repo ?=>
           val tip = repo.head().value.commit.or(Git.Hash.zero)
@@ -1102,7 +1102,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           import logging.silentLogging
           import strategies.throwUnsafely
 
-          val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+          val directory: Path on Linux = p"/tmp/repo"
           ```
 
           ```scala fuel
@@ -1163,7 +1163,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           import logging.silentLogging
           import strategies.throwUnsafely
 
-          val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+          val directory: Path on Linux = p"/tmp/repo"
 
           directory.open[Git.Repo](): repo ?=>
             repo.log(limit = 10).value.map(_.message)
@@ -1246,7 +1246,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           import logging.silentLogging
           import strategies.throwUnsafely
 
-          val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+          val directory: Path on Linux = p"/tmp/repo"
 
           directory.open[Git.Worktree](Read & Write): worktree ?=>
             val hash = worktree.head().value.commit.or(Git.Hash.zero)
@@ -1322,7 +1322,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val head = worktree.head()
@@ -1463,7 +1463,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/repo"
       Git.init(directory, initialBranch = Git.Branch(t"main"))
       Git.init(directory / "mirror.git", bare = true)
       ```
@@ -1486,7 +1486,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/repo"
       val target = directory / "clone"
       Git.clone(directory, target)
 
@@ -1564,7 +1564,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+        val directory: Path on Linux = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           (worktree / "notes.txt").overwrite(t"Remember the milk and the eggs")
@@ -1596,7 +1596,7 @@ entry .Commit   a commit as stored: its hash, tree, parents, author, committer, 
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/repo"
 
       directory.open[Git.Repo](): repo ?=>
         repo.log(limit = 1).value.map: commit =>
@@ -1662,7 +1662,7 @@ entry .NoteRef   the address of a note: `Path on Notes under Git.Hash`, a commit
     import logging.silentLogging
     import strategies.throwUnsafely
 
-    val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+    val directory: Path on Linux = p"/tmp/repo"
 
     directory.open[Git.Worktree](Read & Write): worktree ?=>
       val hash = worktree.head().value.commit.or(Git.Hash.zero)
@@ -1795,7 +1795,7 @@ entry .Gpg   signing and verifying with OpenPGP keys through `gpg`, as git does
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/repo"
       given Git.Verifier = Gpg.Verifier()
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -1829,7 +1829,7 @@ entry .SmartHttp   remote repositories over HTTP(S) by git's smart protocol, as 
 
       given Git.Backend = Native(List(SmartHttp()))
 
-      val directory: Path on Linux = t"/tmp/soundness".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/soundness"
       Git.clone(t"https://github.com/propensive/soundness", directory, depth = 1)
       ```
 
@@ -1874,7 +1874,7 @@ entry .SshCommand   remote repositories through a spawned `ssh`, as `gitTranspor
 
       given Git.Backend = Native(List(SshCommand()))
 
-      val directory: Path on Linux = t"/tmp/soundness".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/soundness"
       Git.clone(t"git@github.com:propensive/soundness.git", directory, depth = 1)
       ```
   refer octogenarian.gitTransports
@@ -1914,9 +1914,9 @@ entry .SshKeygen   signing and verifying with OpenSSH keys through `ssh-keygen -
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = t"/tmp/repo".as[Path on Linux]
-      val key: Path on Linux = t"/home/hamlet/.ssh/id_ed25519".as[Path on Linux]
-      val allowed: Path on Linux = t"/home/hamlet/.ssh/allowed_signers".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/repo"
+      val key: Path on Linux = p"/home/hamlet/.ssh/id_ed25519"
+      val allowed: Path on Linux = p"/home/hamlet/.ssh/allowed_signers"
       given Git.Verifier = SshKeygen.Verifier(allowed)
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -1955,7 +1955,7 @@ entry .SshNative   remote repositories over the native SSH client, with no `ssh`
 
       given Git.Backend = Native(List(soundnessSsh))
 
-      val directory: Path on Linux = t"/tmp/soundness".as[Path on Linux]
+      val directory: Path on Linux = p"/tmp/soundness"
       Git.clone(t"ssh://git@github.com/propensive/soundness.git", directory, depth = 1)
       ```
 
@@ -1992,7 +1992,7 @@ entry .gitCommands   where the `git` executable is, each a given to import by na
   entry .searchpathGitCommand   the `git` found on the search path, by `which git`
       Resolved when the given is first used, in the `WorkingDirectory` and `Environment` in
       scope, and logged as a `Commandline.Event`. It needs a `Tactic[Exec.Error]`,
-      `Tactic[Path.Error]`, `Tactic[Io.Error]` and `Tactic[Name.Error]` in scope — which
+      `Tactic[Path.Error]` and `Tactic[Io.Error]` in scope — which
       `strategies.throwUnsafely` covers — and a `Path on Linux` instantiable from text.
 
 entry .gitBackends   the two implementations of `Git.Backend`, each a given to import by name

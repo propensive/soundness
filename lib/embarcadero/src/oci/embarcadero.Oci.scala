@@ -444,21 +444,22 @@ object Oci:
     // `blobs/sha256/`. Suitable for `ctr images import`, `podman load`, or
     // `skopeo copy oci-archive:…`.
     def archive: Tarfile =
-      def entry(path: Text, content: Data): Tar.Entry =
+      def entry(path: Relative on Tar, content: Data): Tar.Entry =
         Tar.Entry.File
-          ( path  = path.as[Relative on Tar],
+          ( path  = path,
             mode  = UnixMode(),
             user  = UnixUser(0),
             group = UnixGroup(0),
             mtime = 0.bits.u32,
             data  = Archive.Body(content) )
 
-      val layoutEntry = entry(t"oci-layout", t"""{"imageLayoutVersion":"1.0.0"}""".in[Data])
-      val indexEntry  = entry(t"index.json", indexBytes)
+      val layoutEntry = entry(? / "oci-layout", t"""{"imageLayoutVersion":"1.0.0"}""".in[Data])
+      val indexEntry  = entry(? / "index.json", indexBytes)
 
       val blobEntries: List[bitumen.Tar.Entry] = blobs.map: (digest, content) =>
         val hex = digest.s.stripPrefix("sha256:").tt
-        entry(t"blobs/sha256/$hex", content)
+        // The digest is one this image computed, in hexadecimal, so it is a valid name.
+        entry(contingency.unsafely(? / "blobs" / "sha256" / hex), content)
 
       Tarfile(List(layoutEntry, indexEntry) + blobEntries)
 

@@ -67,7 +67,12 @@ object Relative:
     new Conversion[from, to]:
       def apply(from: from): to = fn(from)
 
-  given decodable: [filesystem: Filesystem] => (Relative on filesystem) is Decodable in Text =
+  // As for a `Path`, each name is checked with the plane's `Admissible`, which the decoder
+  // retains: the parent's name is read as a step of ascent only where it leads the text, and
+  // is refused anywhere after a name.
+  given decodable: [filesystem: Filesystem]
+  =>  ( admissible: (Text is Admissible on filesystem)^ )
+  =>  ( ((Relative on filesystem) is Decodable in Text)^{admissible} ) =
     text =>
       if text == filesystem.self then ? else
         text.cut(filesystem.separator).stdlib.pipe: parts =>
@@ -76,6 +81,7 @@ object Relative:
               (if parts.head == filesystem.self then parts.tail else parts).pipe: parts =>
                 val ascent = parts.takeWhile(_ == filesystem.parent).length
                 val descent = parts.drop(ascent).reverse
+                descent.foreach(admissible.check(_))
 
                 Relative(ascent, descent*)
 
@@ -158,7 +164,7 @@ case class Relative(ascent: Int, descent: List[Text] = Nil) extends Planar, Topi
       case _: (head *: tail) =>
         path match
           case first :: rest =>
-            infer[head is Admissible on filesystem].check(first)
+            Admissible.admit[head, filesystem](first)
             check[tail, filesystem](rest).unit
 
           case _ =>

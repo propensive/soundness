@@ -499,7 +499,7 @@ lib/sedentary/src/core/sedentary.Bench.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/sedentary/src/core/sedentary.Stress.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/serpentine/src/core/anticipation_serpentine_core.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
-lib/serpentine/src/core/serpentine.Path.scala	0	0	0	2	0	0	0	0	0	0	2	0	0	0	0	0	0
+lib/serpentine/src/core/serpentine.Path.scala	0	0	0	2	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/serpentine/src/core/serpentine.Relative.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0	0	0
 lib/serpentine/src/core/serpentine.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/sibylline/src/core/sibylline.Anthropic.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0

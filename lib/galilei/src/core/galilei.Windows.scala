@@ -47,6 +47,7 @@ object Windows:
     MustNotContain["\\"] & MustNotContain["/"] & MustNotContain[":"] &
       MustNotContain["*"] & MustNotContain["?"] & MustNotContain["\""] & MustNotContain["<"] &
       MustNotContain[">"] & MustNotContain["|"] & MustNotEnd["."] & MustNotEnd[" "] &
+      MustNotEqual[""] &
       MustNotMatch["(?i)CON(\\.[^.]+)?"] & MustNotMatch["(?i)PRN(\\.[^.]+)?"] &
       MustNotMatch["(?i)AUX(\\.[^.]+)?"] & MustNotMatch["(?i)NUL(\\.[^.]+)?"] &
       MustNotMatch["(?i)COM[0-9](\\.[^.]+)?"] & MustNotMatch["(?i)LPT[0-9](\\.[^.]+)?"]
@@ -74,8 +75,8 @@ object Windows:
 
       def decode(text: Text): Drive =
         if text.length >= 3 && text(Sec) == ':' && text(Ter) == '\\'
-        then text.head.let(Drive(_)).or(abort(Path.Error(_.InvalidRoot)))
-        else abort(Path.Error(_.InvalidRoot))
+        then text.head.let(Drive(_)).or(abort(Path.Error(_.InvalidRoot, text)))
+        else abort(Path.Error(_.InvalidRoot, text))
 
       def length(text: Text): Int = 3
 

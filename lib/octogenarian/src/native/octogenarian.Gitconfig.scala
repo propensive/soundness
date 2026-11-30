@@ -230,9 +230,9 @@ private[octogenarian] object Gitconfig:
     // The lock is the file's sibling; a name too long once suffixed is reported, not thrown.
     val lockFile: Path on Local =
       mitigate:
-        case error: Name.Error => Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
+        case error: Path.Error => Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
 
-      . protect(parent / Name[Local](t"${file.name}.lock"))
+      . protect(parent / t"${file.name}.lock")
 
     try lockFile.open[File](Write, OpenFlag.Create, OpenFlag.Exclusive): handle ?=> ()
     catch case error: Io.Error => abort(Git.Error(Git.Error.Reason.Locked(file.encode)))

@@ -86,7 +86,6 @@ object Installer:
       case Path.Error(_, _)     => Install.Error(Install.Error.Reason.Environment)
       case Environment.Error(_) => Install.Error(Install.Error.Reason.Environment)
       case Io.Error(_, _, _, _) => Install.Error(Install.Error.Reason.Io)
-      case Name.Error(_, _, _)  => Install.Error(Install.Error.Reason.Io)
 
     . protect:
         val paths: List[Path on Local] = Environment.path
@@ -121,7 +120,6 @@ object Installer:
       case Property.Error(_)                => Install.Error(Install.Error.Reason.Environment)
       case Number.Error(_, _, _)            => Install.Error(Install.Error.Reason.Environment)
       case Io.Error(_, _, _, _)             => Install.Error(Install.Error.Reason.Io)
-      case Name.Error(_, _, _)              => Install.Error(Install.Error.Reason.Io)
       case guillotine.Exec.Error(_, _, _)   => Install.Error(Install.Error.Reason.Io)
       case Truncation.Error(_)              => Install.Error(Install.Error.Reason.Io)
       case Zip.Error(_)                     => Install.Error(Install.Error.Reason.Io)

@@ -319,7 +319,7 @@ case class Toolchain private (edges: List[Edge]):
           // A declared artifact's id is the user's; one that is not a file name is reported.
           val directory =
             mitigate:
-              case error: Name.Error =>
+              case error: Path.Error =>
                 Link.Error(Link.Error.Reason.Packaging(error.message.text))(using error.diagnostics)
 
             . protect(out / edge.target.id)

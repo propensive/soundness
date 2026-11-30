@@ -57,29 +57,42 @@ object Path:
     type Topic = EmptyTuple
     type Limit = %.type
 
-  // The decoders retain the `Eradicable` they read the root with, and with it whatever tactic
-  // that instance retains: a root which cannot be malformed gives a pure decoder.
+  // The decoders retain the `Eradicable` they read the root with, and the `Admissible` they
+  // check each name with, and with them whatever tactics those instances retain: a root which
+  // cannot be malformed, on a plane which admits every name, gives a pure decoder. A name the
+  // plane forbids — `..`, or an empty name where two separators meet — is refused here exactly
+  // as `/` refuses it, so that a decoded path is as valid as one written as a literal.
   given decodable: [filesystem: Filesystem, root]
-  =>  ( radical: root is Radical on filesystem, eradicable: (root is Eradicable on filesystem)^ )
-  =>  ( ((Path on filesystem) is Decodable in Text)^{eradicable} ) =
+  =>  ( radical:    root is Radical on filesystem,
+        eradicable: (root is Eradicable on filesystem)^,
+        admissible: (Text is Admissible on filesystem)^ )
+  =>  ( ((Path on filesystem) is Decodable in Text)^{eradicable, admissible} ) =
 
-    text =>
-      val root = radical.encode(eradicable.decode(text))
-      val parts = text.skip(eradicable.length(text)).cut(filesystem.separator).stdlib
-      val parts2 = if parts.last == t"" then parts.init else parts
-
-      Path(root, (parts2.reverse.map(filesystem.unescape(_))).to(List))
+    text => parse[filesystem, root, Tuple](text, admissible)
 
   given decodable2: [filesystem: Filesystem, root]
-  =>  ( radical: root is Radical on filesystem, eradicable: (root is Eradicable on filesystem)^ )
-  =>  ( ((Path on filesystem under root) is Decodable in Text)^{eradicable} ) =
+  =>  ( radical:    root is Radical on filesystem,
+        eradicable: (root is Eradicable on filesystem)^,
+        admissible: (Text is Admissible on filesystem)^ )
+  =>  ( ((Path on filesystem under root) is Decodable in Text)^{eradicable, admissible} ) =
 
-    text =>
-      val root = radical.encode(eradicable.decode(text))
-      val parts = text.skip(eradicable.length(text)).cut(filesystem.separator).stdlib
-      val parts2 = if parts.last == t"" then parts.init else parts
+    text => parse[filesystem, root, Tuple](text, admissible)
 
-      Path(root, (parts2.reverse.map(filesystem.unescape(_))).to(List))
+  // Reads a path's root and its names from text, checking each name with `admissible`. One
+  // trailing separator is allowed, as a directory is often written.
+  private def parse[filesystem: Filesystem, root, topic <: Tuple]
+    ( text: Text, admissible: (Text is Admissible on filesystem)^ )
+    ( using radical:    root is Radical on filesystem,
+            eradicable: (root is Eradicable on filesystem)^ )
+  :   Path on filesystem of topic under root =
+
+    val root = radical.encode(eradicable.decode(text))
+    val parts = text.skip(eradicable.length(text)).cut(filesystem.separator).stdlib
+    val parts2 = if parts.last == t"" then parts.init else parts
+    val names = parts2.map(filesystem.unescape(_))
+    names.foreach(admissible.check(_))
+
+    Path(root, names.reverse.to(List))
 
   given nominable: [filesystem] => (Path on filesystem) is Nominable = path =>
     path.descent.to(List).head.or(path.root)
@@ -93,13 +106,15 @@ object Path:
     // minted per call by `unsafely`, so the instance captures only the `eradicable` context.
     trusted => unsafely:
       given reading: ((root is Eradicable on filesystem)^{eradicable, caps.any}) = eradicable
-      trusted.text.as[Path on filesystem]
+      parse[filesystem, root, Tuple](trusted.text, Admissible.unchecked[Text, filesystem])
 
   given instantiable: [filesystem: Filesystem, root]
-  =>  ( radical: root is Radical on filesystem, eradicable: (root is Eradicable on filesystem)^ )
-  =>  ( ((Path on filesystem) is Instantiable across Paths from Text)^{eradicable} ) =
+  =>  ( radical:    root is Radical on filesystem,
+        eradicable: (root is Eradicable on filesystem)^,
+        admissible: (Text is Admissible on filesystem)^ )
+  =>  ( ((Path on filesystem) is Instantiable across Paths from Text)^{eradicable, admissible} ) =
 
-    _.as[Path on filesystem]
+    text => parse[filesystem, root, Tuple](text, admissible)
 
   def unplatformed[root, topic <: Tuple](root: Text, descent: Text*): Path of topic under root =
     new Path(root, descent*):
@@ -159,6 +174,24 @@ object Path:
           else Some((root, Relative(0, path.descent*))) )
     :   path is Quotient of root over (Relative on filesystem) | Text
 
+  // A path whose type does not say what its root is, such as a `Path on Linux`, is taken apart
+  // in the same way, with the root read as whichever type roots a path on that plane. The root
+  // of a path which exists was read once already, so reading it again cannot fail, and needs
+  // no tactic where the pattern is written.
+  transparent inline given quotient2: [filesystem, root, path <: Path on filesystem]
+  =>  ( radical:    root is Radical on filesystem,
+        eradicable: (tactic: Tactic[Path.Error]) ?=> (root is Eradicable on filesystem)^{tactic} )
+  =>  path is Quotient =
+
+    ( path =>
+        if path.nil then None
+        else
+          val root = unsafely(eradicable.decode(path.root))
+
+          if path.descent.length == 1 then Some((root, path.descent.head))
+          else Some((root, Relative(0, path.descent*))) )
+    :   path is Quotient of root over (Relative on filesystem) | Text
+
   // These carried a `Precise` bound which, resolved through the prelude's export, silently did
   // nothing (#1811) — so this is what they have always meant. It cannot simply be corrected to
   // `scala.Precise`: with the bound actually in force, the parameter's singleton type acquires a
@@ -196,7 +229,8 @@ object Path:
 
   case class Error(reason: Path.Error.Reason, path: Optional[Text])(using Diagnostics)
   extends fulminate.Error(70, 1, reason.number)
-    ( m"the path ${path.lay(t"")(_+t" ")}was invalid because $reason" )
+    ( path.lay(m"the path was invalid because $reason"): path =>
+        m"the path $path was invalid because $reason" )
 
 case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
   type Topic <: Tuple
@@ -237,9 +271,9 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
     path.root == root && path.descent.drop(path.descent.length - descent.length) == descent
 
   transparent inline def depth: Int = inline scala.compiletime.erasedValue[Topic] match
-    case Zero         => 0
-    case head *: tail => valueOf[Tuple.Size[Topic]]
-    case _            => descent.length
+    case _: Zero           => 0
+    case _: (head *: tail) => valueOf[Tuple.Size[Topic]]
+    case _                 => descent.length
 
   private inline def check[topic, filesystem](path: List[Text]): Unit =
     inline scala.compiletime.erasedValue[topic] match
@@ -248,7 +282,7 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
       case _: (head *: tail) =>
         path match
           case first :: rest =>
-            infer[head is Admissible on filesystem].check(first)
+            Admissible.admit[head, filesystem](first)
             check[tail, filesystem](rest)
 
           case _ =>
@@ -265,20 +299,31 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
       check[Topic, filesystem](descent.to(List))
 
       summonFrom:
-        case limit: (Limit is Submissible on `filesystem`)                 => limit.check(root)
-
-        // `root` already belongs to a valid `Path`, so re-validating it cannot fail in
-        // practice; the check is scoped `unsafely` (a genuine mismatch throws), which also
-        // supplies the tactic a fallible root's `Eradicable` retains, so `on` stays total and
-        // usable from `Conversion`.
+        // A root which is a value, such as `%`, is written as the new plane writes it: `/` on
+        // Linux, and nothing at all in a ZIP archive, whose entries are named from its root. A
+        // path made with `%` is then equal to the same path decoded from text.
         case radical: (Limit is Radical on `filesystem`) =>
-          unsafely:
-            summonInline[(Limit is Eradicable on filesystem)^].decode(root)
+          summonFrom:
+            case limit: ValueOf[Limit] =>
+              Path[filesystem, Limit, Topic](radical.encode(limit.value), descent.to(List))
+
+            case _ =>
+              // `root` already belongs to a valid `Path`, so re-validating it cannot fail in
+              // practice; the check is scoped `unsafely` (a genuine mismatch throws), which
+              // also supplies the tactic a fallible root's `Eradicable` retains, so `on` stays
+              // total and usable from `Conversion`.
+              unsafely:
+                summonInline[(Limit is Eradicable on filesystem)^].decode(root)
+
+              this.asInstanceOf[Path of Topic under Limit on filesystem]
+
+        case limit: (Limit is Submissible on `filesystem`) =>
+          limit.check(root)
+          this.asInstanceOf[Path of Topic under Limit on filesystem]
 
         case filesystem: (`filesystem` is (Filesystem { type UniqueRoot = true })) =>
           infer[Plane is (Filesystem { type UniqueRoot = true })]
-
-      this.asInstanceOf[Path of Topic under Limit on filesystem]
+          this.asInstanceOf[Path of Topic under Limit on filesystem]
 
   def graft[radical: Radical on Plane](root: radical): Path of Topic under root.type =
     Path(radical.encode(root), descent.to(List))
@@ -323,8 +368,8 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
 
   transparent inline def parent: Optional[Path on Plane under Limit] =
     inline scala.compiletime.erasedValue[Topic] match
-      case head *: tail => Path[Plane, Limit, tail.type](root, descent.tail.to(List))
-      case EmptyTuple   => Unset
+      case _: (head *: tail) => Path[Plane, Limit, tail](root, descent.tail.to(List))
+      case _: EmptyTuple     => Unset
 
       case _ =>
         if descent.isEmpty then Unset else Path[Plane, Limit, Tuple](root, descent.tail.to(List))
@@ -366,7 +411,23 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
             (infer[child.type is Navigable on Plane].follow(child) +: descent.drop(1)).to(List) )
 
 
+  // A relative path which climbs further than this path is deep has nowhere to go. Where the
+  // depth of the one and the ascent of the other are both in their types, as they are for
+  // paths written as literals, that is decided as the code compiles: it is an error, or it
+  // needs no check at all. Where they are not, it is checked when the paths are added, and
+  // raised as a `Path.Error`, so only then is a tactic needed.
   transparent inline def + (relative: Relative): Path =
+    inline constValueOpt[ops.int.>[relative.Limit, Tuple.Size[Topic]]] match
+      case Some(true) =>
+        error("serpentine: the relative path ascends beyond the root of the path it is added to")
+
+      case Some(false) =>
+        ()
+
+      case _ =>
+        if relative.ascent > descent.length
+        then abort(Path.Error(_.RootParent, root))(using summonInline[Tactic[Path.Error]])
+
     type Base = Tuple.Reverse[Tuple.Take[Tuple.Reverse[Topic], relative.Limit]]
     type Topic2 = Tuple.Concat[relative.Topic, Base]
 

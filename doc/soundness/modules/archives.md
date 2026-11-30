@@ -76,11 +76,13 @@ not help:
 
 ```scala
 val zipPath = work / "hello.zip"
-val entry = Zip.Entry(t"hello.txt".as[Path on Zip], t"Hello world".in[Data])
+val entry = Zip.Entry(% / "hello.txt", t"Hello world".in[Data])
 zipPath.write(Zipfile(List(entry)))
 ```
 
-The path of an entry is a `Path on Zip`, which is relative to the root of the archive.
+The path of an entry is a `Path on Zip`, which is relative to the root of the archive. It is
+written from that root, as `% / "hello.txt"`, and neither a literal nor a text which is decoded
+can name an absolute path, or climb above the root with `..`.
 
 An archive reads from a path or from bytes. An entry is looked up by its path, and its content
 reads as any type:
@@ -91,7 +93,7 @@ run
 val hello = Zipfile.read(zipPath)
 
 hello.entries.each(entry => Out.println(entry.ref.encode))
-Out.println(hello.entry(t"hello.txt".as[Path on Zip]).read[Text])
+Out.println(hello.entry(% / "hello.txt").read[Text])
 ```
 
 An entry read from an archive carries the metadata of its header around its content as well.
@@ -159,7 +161,7 @@ ZIP archive at all:
 run
 errors show
 ##
-hello.entry(t"missing.txt".as[Path on Zip])
+hello.entry(% / "missing.txt")
 ```
 
 ### Tar
@@ -171,10 +173,10 @@ builds the common case, a file, with a default mode and owner, stamped with the 
 explicitly:
 
 ```scala
-val readme = Tar.Entry(t"README".as[Relative on Tar], t"Read me first".in[Data])
+val readme = Tar.Entry(? / "README", t"Read me first".in[Data])
 
 val script = Tar.Entry.File
-  ( path  = t"bin/run".as[Relative on Tar],
+  ( path  = ? / "bin" / "run",
     mode  = UnixMode(ownerExec = true, groupExec = true, otherExec = true),
     user  = UnixUser(1000, t"hamlet"),
     group = UnixGroup(1000, t"hamlet"),

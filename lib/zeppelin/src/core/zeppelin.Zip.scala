@@ -56,7 +56,7 @@ object Zip:
   type Rules =
     MustNotContain["\\"] & MustNotContain["\""] & MustNotContain["/"] & MustNotContain[":"] &
       MustNotContain["*"] & MustNotContain["?"] & MustNotContain["<"] & MustNotContain[">"] &
-      MustNotContain["|"] & MustNotEqual["."] & MustNotEqual[".."]
+      MustNotContain["|"] & MustNotEqual["."] & MustNotEqual[".."] & MustNotEqual[""]
 
   inline given compliant: Linux is Compliant on Zip = !!
   inline given compliant2: MacOs is Compliant on Zip = !!
@@ -128,11 +128,8 @@ object Zip:
           val ref: Path on Zip =
             mitigate:
               case Path.Error(_, _)    => Zip.Error(Zip.Error.Reason.InvalidName(name))
-              case Name.Error(_, _, _) => Zip.Error(Zip.Error.Reason.InvalidName(name))
 
-            . protect:
-              name.cut(t"/").each(Name[Zip](_))
-              name.as[Path on Zip]
+            . protect(name.as[Path on Zip])
 
           val stat = backend.stat(path, true)
 

@@ -38,7 +38,7 @@ detail
     built on a value which already has a plane (`Drive('C') / "Windows"`) stays on it, and
     each name added is checked as it is added. Where the names are literals the check, and
     the arithmetic of `+`, `toward` and `conjunction`, happens as the code compiles; where
-    they are runtime text, a `Tactic[Name.Error]` must be in scope.
+    they are runtime text, a `Tactic[Path.Error]` must be in scope.
 
     The typeclasses describe what a plane provides: `Filesystem` (its separator, and its self
     and parent names), `Radical` and `Eradicable` (how a root type is written as text and read
@@ -100,16 +100,16 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       Linux` is wanted. Text decodes to a path only when the plane is named (`as[Path on
       Linux]`), since the plane decides the separator and the rules; the root is read by the
       plane's `Eradicable`, which raises `Path.Error` reason `InvalidRoot` through the
-      `Tactic[Path.Error]` in scope. A trailing separator is ignored.
+      `Tactic[Path.Error]` in scope. A trailing separator is ignored. Each name is checked
+      against the plane's rules, as `/` checks it.
 
       A path matches with the `/:` extractor, peeling the root and then each name from the
       top (`.quotient`):
 
       ```scala
       import soundness.*
-      import strategies.throwUnsafely
 
-      val path = t"/home/work".as[Path on Linux under %.type]
+      val path: Path on Linux = % / "home" / "work"
 
       path match
         case root /: t"home" /: rest => rest   // t"work"
@@ -118,9 +118,8 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
 
       A trap: a name whose type is refined at the call site — `dir / t"$name.txt"`, or a path
       built off a lambda parameter — gives a `Topic` that some givens over plain `Path on
-      Linux` do not match. Bind the path to a `val` ascribed `Path on Linux`, call `on[Linux]`
-      straight after composing off a stable value, or build it from text:
-      `t"${dir.encode}/$name".as[Path on Linux]`.
+      Linux` do not match. Bind the path to a `val` ascribed `Path on Linux`, or call
+      `on[Linux]` straight after composing off a stable value.
   refer serpentine.Relative
   refer serpentine.Filesystem
   refer serpentine.Radical
@@ -147,9 +146,12 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   entry .decodable   reads a `Path on filesystem` from text, with the plane's separator and root
       Needs the plane's `Filesystem`, and a `Radical` and an `Eradicable` for its root type.
       The root is read by the `Eradicable`, the rest split on the separator, a trailing empty
-      name dropped, and each name unescaped. The instance retains the `Eradicable`, and with it
-      whatever `Tactic[Path.Error]` it took: a plane whose root cannot be malformed (a zip
-      archive, the web) gives a decoder which needs no tactic.
+      name dropped, and each name unescaped. Each name is then checked with the plane's
+      `Admissible` for `Text`, so a name the plane forbids, such as `..` or the empty name
+      between two separators, is refused as `/` refuses it; the instance retains the
+      `Eradicable` and the `Admissible`, and with them whatever tactics they took, so a plane
+      whose root cannot be malformed and which admits every name (the web) gives a decoder
+      which needs no tactic.
   entry .decodable2   reads a `Path on filesystem under root` from text, keeping the root type
       As `.decodable`, for a target type which also names the root, such as `Path on Linux
       under %.type`, which a pattern match with `/:` needs.
@@ -188,9 +190,11 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   entry .quotient   the `/:` extractor for a path: its root, then the rest as a name or a `Relative`
       A path with no names does not match. A path of one name matches as `root /: name`, and
       one of more as `root /: relative`, where the `Relative` matches again with `/:`, peeling
-      the top name each time. The root is decoded with the plane's `Eradicable`, so a match
-      needs the path's `Limit` to be known (`Path on Linux under %.type`) and, for a root which
-      can be malformed, a `Tactic[Path.Error]`.
+      the top name each time. The root is decoded with the plane's `Eradicable`. Where the
+      path's `Limit` is known (`Path on Linux under %.type`) the root has that type, and a
+      root which can be malformed needs a `Tactic[Path.Error]`; a path whose type names only
+      its plane (`Path on Linux`) matches through `.quotient2`, which takes the root's type
+      from the plane and needs no tactic.
   entry .conjunction   the deepest common ancestor of two paths, computed as the code compiles where it can
       An extension on any `Path`. Where both paths' names are known and they share a root, the
       result's names are in its type: `(% / "home" / "work" / "data").conjunction(% / "home"
@@ -235,8 +239,9 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
         ```
 
         It is raised by a plane's `Eradicable` when text is decoded as a path, and by
-        `Path#resolve`. A name which breaks a plane's rules when it is *added* to a path is a
-        `Name.Error`, not this.
+        `Path#resolve`. A name which breaks a plane's rules, whether it is added to a path or
+        read as part of one, raises it too, with the reason `InvalidName` and the name as its
+        path.
 
         ```scala
         import soundness.*
@@ -300,7 +305,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   entry #depth   how many names the path has, computed from the `Topic` where it is known
   entry #on   this path bound to a plane, checking each name against its rules
       `path.on[Linux]` checks each name with its `Admissible on Linux` instance — at compile
-      time for a literal, and through a `Tactic[Name.Error]` for runtime text — and checks the
+      time for a literal, and through a `Tactic[Path.Error]` for runtime text — and checks the
       root: that its type is `Submissible` on the plane, or decodes with the plane's
       `Eradicable`, or that the plane has a unique root. A path already on the plane is
       returned as it is. A root of another plane is a compile error, so `(Drive('C') /
@@ -316,7 +321,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       The child may be a literal string, `Text`, a `Name`, or any value with a `Navigable`
       instance (a `Uuid`, an `Ordinal` on a JSON pointer). If the child is `Admissible` on the
       path's plane, the result stays on the plane, and the name is checked — at compile time
-      for a literal, through a `Tactic[Name.Error]` for runtime text. Otherwise the result is
+      for a literal, through a `Tactic[Path.Error]` for runtime text. Otherwise the result is
       platform-neutral, with the child's singleton type added to the `Topic`.
 
       ```scala
@@ -337,7 +342,10 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   entry #ancestors   every ancestor of this path, nearest first, up to the root
   entry #+   this path with a relative path applied: its ascent climbed, then its names descended
       `(% / "home" / "work" / "data") + (? / ^ / "more")` is `% / "home" / "work" / "more"`,
-      with the result's `Topic` computed from both.
+      with the result's `Topic` computed from both. A relative path which ascends further
+      than this path is deep is an error as the code compiles, where both are known from their
+      types, and no tactic is needed; where they are not, it raises `Path.Error` with the
+      reason `RootParent`, through the `Tactic[Path.Error]` which must then be in scope.
 
       ```scala
       import soundness.*
@@ -420,7 +428,8 @@ entry .Relative   a relative path: a number of steps up, then a descent of names
   entry .decodable   reads a `Relative on filesystem` from text, with the plane's self, parent and separator
       Text equal to the self name is `?`; otherwise it is split on the separator, a trailing
       empty name and a leading self name dropped, the leading parent names counted as the
-      ascent, and the rest taken as the descent. It raises nothing.
+      ascent, and the rest taken as the descent. Each name of the descent is checked with the
+      plane's `Admissible` for `Text`, so a parent name after the first name is refused.
   entry .encodable   renders a relative path in its plane's notation: `../verona` on Linux, `..\verona` on Windows
       The self-relative path is the self name (`.`), and a path with an ascent and no names is
       the parent name repeated (`../..`).
@@ -554,15 +563,15 @@ entry .Admissible   which values may be a name on a plane, and the check each mu
       `value is Admissible on plane` checks text about to become a name in a path on `plane`,
       as `Path#/`, `Path#peer` and `on` add it. A literal string is checked at compile time
       against the plane's `Nominative` rules (`.admissible`), so `% / "fo/o"` on Linux does not
-      compile; runtime `Text` is checked when it is added, raising `Name.Error` through the
-      `Tactic[Name.Error]` in scope (`.text`), unless it is already a `Name` of the plane.
+      compile; runtime `Text` is checked when it is added, raising `Path.Error` through the
+      `Tactic[Path.Error]` in scope (`.text`), unless it is already a `Name` of the plane.
 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
 
       val dir: Text = t"work"
-      (% / dir).on[Linux]          // checked at runtime: needs a Tactic[Name.Error]
+      (% / dir).on[Linux]          // checked at runtime: needs a Tactic[Path.Error]
       (% / "fo/o").on[Linux]       // does not compile
       ```
 
@@ -572,9 +581,9 @@ entry .Admissible   which values may be a name on a plane, and the check each mu
   refer serpentine.Navigable
   entry .unchecked   an instance which accepts every value, for a name type which cannot be invalid
   entry .apply   an instance from a checking function, which raises if the text is not a valid name
-  entry .text   checks runtime `Text` against the plane's rules, through a `Tactic[Name.Error]`
+  entry .text   checks runtime `Text` against the plane's rules, through a `Tactic[Path.Error]`
       A `Name` of the plane needs no check and no tactic; any other text is checked as a
-      `Name` when it is added to a path, raising `Name.Error` if it breaks a rule.
+      `Name` when it is added to a path, raising `Path.Error` if it breaks a rule.
   entry .admissible   checks a literal string against the plane's `Nominative` rules as the code compiles
   entry #check   checks the text of a name, raising if it is not admissible
 

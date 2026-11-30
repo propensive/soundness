@@ -592,7 +592,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
               Scalac[3.8](Nil).on(classpath).session:
                 val process = alpha.compile()
                 process.complete()
-                process.classfiles.defines(t"/Alpha.class".as[Path on Classpath])
+                process.classfiles.defines(Classpath / "Alpha.class")
             . check(_ == true)
 
             test(m"A session compile's updates report progress and completion"):

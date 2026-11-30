@@ -164,7 +164,6 @@ object Completions:
 
     mitigate:
       case Path.Error(_, _)               => Install.Error(Install.Error.Reason.Environment)
-      case Name.Error(_, _, _)            => Install.Error(Install.Error.Reason.Environment)
       case guillotine.Exec.Error(_, _, _) => Install.Error(Install.Error.Reason.Environment)
 
     . protect:
@@ -305,14 +304,12 @@ object Completions:
 
     mitigate:
       case Io.Error(_, _, _, _) => Install.Error(Install.Error.Reason.Io)
-      case Name.Error(_, _, _)  => Install.Error(Install.Error.Reason.Io)
       case Path.Error(_, _)     => Install.Error(Install.Error.Reason.Io)
       case Truncation.Error(_)  => Install.Error(Install.Error.Reason.Io)
 
     . protect:
-        val scriptName = Name[Linux](scriptName0)
         if !directory.existent() then directory.create[Directory]()
-        val target = directory/scriptName
+        val target = directory/scriptName0
         val existed = target.existent()
         if !existed then target.write(script(shell, command).sysData)
 
@@ -409,7 +406,6 @@ object Completions:
 
     mitigate:
       case Io.Error(_, _, _, _)     => Install.Error(Install.Error.Reason.Io)
-      case Name.Error(_, _, _)      => Install.Error(Install.Error.Reason.Io)
       case Path.Error(_, _)         => Install.Error(Install.Error.Reason.Io)
       case Truncation.Error(_)      => Install.Error(Install.Error.Reason.Io)
 

@@ -48,7 +48,7 @@ import systems.javaBaseSystem
 package gitCommands:
   // The `git` executable found on the search path.
   given searchpathGitCommand: ( WorkingDirectory, Environment, Commandline.Event is Loggable,
-                                Tactic[Name.Error], Tactic[Path.Error], Tactic[Io.Error],
+                                Tactic[Path.Error], Tactic[Io.Error],
                                 Tactic[Exec.Error] )
   =>  ( ((Path on Local) is Instantiable across Paths from Text)^ )
   =>  Commandline.Command =

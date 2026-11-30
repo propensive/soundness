@@ -34,8 +34,11 @@ package serpentine
 
 import anticipation.*
 import contingency.*
+import fulminate.*
 import nomenclature.*
 import prepositional.*
+import rudiments.*
+import vacuous.*
 
 object Admissible:
   def unchecked[child, filesystem]: child is Admissible on filesystem = new Admissible:
@@ -44,12 +47,38 @@ object Admissible:
 
     def check(name: Text): Unit = ()
 
+  // Checks one name of a path as it is moved onto a plane. A name written as a literal, on a
+  // plane which has rules for its names, is verified directly, as the code compiles, so that
+  // the error is the rule the name broke; found through a given, the same failure would be
+  // reported only as a given which is missing.
+  inline def admit[name, filesystem](text: Text): Unit = scala.compiletime.summonFrom:
+    case nominative: (`filesystem` is Nominative) =>
+      inline scala.compiletime.constValueOpt[name] match
+        case Some(literal: String) => Name.verifyLiteral[name, filesystem]
+        case _                     => infer[name is Admissible on filesystem].check(text)
+
+    case _ =>
+      infer[name is Admissible on filesystem].check(text)
+
   inline def apply[self, filesystem](fn: Text => Unit): self is Admissible on filesystem = fn(_)
 
+  // A text which is not known to be a name is checked against the plane's rules when the path
+  // is made, and a name they forbid is raised as a `Path.Error` whose reason is `InvalidName`:
+  // whether a name is added to a path or read as part of one, code which makes a path from
+  // text has one kind of error to answer for.
   transparent inline given text: [text <: Text, filesystem] => text is Admissible on filesystem =
     inline scala.compiletime.erasedValue[text] match
-      case _: Name[`filesystem`] => unchecked[text, filesystem]
-      case _                     => provide[Tactic[Name.Error]](Name[filesystem](_))
+      case _: Name[`filesystem`] =>
+        unchecked[text, filesystem]
+
+      case _ =>
+        scala.compiletime.summonFrom:
+          case tactic: Tactic[Path.Error] =>
+            val admissible: (text is Admissible on filesystem)^{tactic} = name =>
+              if !Name.admits[filesystem](name)
+              then abort(Path.Error(_.InvalidName, name))(using tactic)
+
+            admissible
 
   inline given admissible: [string <: Label, filesystem] => (nominative: filesystem is Nominative)
   =>  string is Admissible on filesystem =

@@ -255,7 +255,7 @@ entry .Posix   the POSIX platform: `/`-rooted paths whose names may not contain 
       import strategies.throwUnsafely
 
       val path: Path on Posix = p"/home/user/data.csv"
-      val linux: Path on Linux = t"/home/user/data.csv".as[Path on Linux]
+      val linux: Path on Linux = p"/home/user/data.csv"
       ```
   refer galilei.Linux
   refer galilei.MacOs
@@ -354,7 +354,7 @@ entry .Local   the platform of the running machine, whichever it is
       import strategies.throwUnsafely
       import systems.javaBaseSystem
 
-      val path: Path on Local = t"/tmp/data".as[Path on Local]
+      val path: Path on Local = p"/tmp/data"
       val other: Path on Local = t"C:\\Data".as[Path on Local]
       ```
   entry .Rules   `Windows.Rules & MacOs.Rules`: a name valid on every platform

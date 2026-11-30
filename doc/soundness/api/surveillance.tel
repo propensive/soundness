@@ -203,7 +203,7 @@ entry .Watch   a registration of watched paths, its events, and the `open[Watch]
         import soundness.*
         import filesystemBackends.javaBaseFilesystem
 
-        val target = t"/nonexistent/child".as[Path on Local]
+        val target: Path on Local = p"/nonexistent/child"
         capture[Watch.Error](target.open[Watch]() { () }).reason   // Watch.Error.Reason.Nonexistent
         ```
     entry .Reason   why a path could not be watched: a limit, a missing path, a non-directory or a permission

@@ -81,7 +81,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
     suite(m"Repackager partition"):
       val published = url"https://repo1.maven.org/maven2/g/a/1/a-1.jar"
       val resolve: Text -> Optional[HttpUrl] = h => if h == t"aaa" then published else Unset
-      val classEntry = Zip.Entry(t"pkg/X.class".as[Path on Zip], t"bytes".in[Data])
+      val classEntry = Zip.Entry(% / "pkg" / "X.class", t"bytes".in[Data])
       val cached: Text -> Optional[List[Zip.Entry]] =
         h => if h == t"bbb" then (List(classEntry): List[Zip.Entry]) else Unset
 
@@ -230,16 +230,16 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
-        ( Zip.Entry(t"META-INF/MANIFEST.MF".as[Path on Zip], manifestText.in[Data])
-          #:: Zip.Entry(t"META-INF/burdock.deps".as[Path on Zip], t"aaa\nbbb".in[Data])
-          #:: Zip.Entry(t"com/example/Main.class".as[Path on Zip], t"main".in[Data])
+        ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"aaa\nbbb".in[Data])
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
           #:: Chain() ).to[List]))
 
       val resolve: Repackager.Resolver =
         h => if h == t"aaa" then url"https://repo1.maven.org/maven2/g/a/1/a-1.jar" else Unset
 
       val cached: Text -> Optional[List[Zip.Entry]] =
-        h => if h == t"bbb" then (List(Zip.Entry(t"dep/Lib.class".as[Path on Zip], t"lib".in[Data])): List[Zip.Entry])
+        h => if h == t"bbb" then (List(Zip.Entry(% / "dep" / "Lib.class", t"lib".in[Data])): List[Zip.Entry])
              else Unset
 
       Repackager.repackage(inputJar, outputJar, resolve, cached, t"bootstrap-bytes".in[Data])
@@ -285,10 +285,10 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
-        ( Zip.Entry(t"META-INF/MANIFEST.MF".as[Path on Zip], manifestText.in[Data])
-          #:: Zip.Entry(t"META-INF/burdock.deps".as[Path on Zip], t"".in[Data])
-          #:: Zip.Entry(t"com/example".as[Path on Zip], t"".in[Data]).asDirectory
-          #:: Zip.Entry(t"com/example/Main.class".as[Path on Zip], t"main".in[Data])
+        ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"".in[Data])
+          #:: Zip.Entry(% / "com" / "example", t"".in[Data]).asDirectory
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
           #:: Chain() ).to[List]))
 
       val resolve: Repackager.Resolver = _ => Unset
@@ -330,11 +330,11 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
-        ( Zip.Entry(t"META-INF/MANIFEST.MF".as[Path on Zip], manifestText.in[Data])
-          #:: Zip.Entry(t"META-INF/burdock.deps".as[Path on Zip], t"bbb".in[Data])
-          #:: Zip.Entry(t"com/example/Main.class".as[Path on Zip], t"main".in[Data])
-          #:: Zip.Entry(t"burdock/Bootstrap.class".as[Path on Zip], t"stale-bootstrap".in[Data])
-          #:: Zip.Entry(t"dep/Lib.class".as[Path on Zip], t"bundled-lib".in[Data])
+        ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"bbb".in[Data])
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
+          #:: Zip.Entry(% / "burdock" / "Bootstrap.class", t"stale-bootstrap".in[Data])
+          #:: Zip.Entry(% / "dep" / "Lib.class", t"bundled-lib".in[Data])
           #:: Chain() ).to[List]))
 
       val resolve: Repackager.Resolver = _ => Unset
@@ -342,8 +342,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       val cached: Text -> Optional[List[Zip.Entry]] = h =>
         if h == t"bbb"
         then proscenium.List
-             ( Zip.Entry(t"dep/Lib.class".as[Path on Zip], t"cached-lib".in[Data]),
-               Zip.Entry(t"burdock/Bootstrap.class".as[Path on Zip], t"cached-bootstrap".in[Data]) )
+             ( Zip.Entry(% / "dep" / "Lib.class", t"cached-lib".in[Data]),
+               Zip.Entry(% / "burdock" / "Bootstrap.class", t"cached-bootstrap".in[Data]) )
         else Unset
 
       Repackager.repackage(inputJar, outputJar, resolve, cached, t"real-bootstrap".in[Data])
@@ -375,11 +375,11 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
       inputJar.write(Zipfile(
-        ( Zip.Entry(t"META-INF/MANIFEST.MF".as[Path on Zip], manifestText.in[Data])
-          #:: Zip.Entry(t"META-INF/burdock.deps".as[Path on Zip], t"pub\nunpub".in[Data])
-          #:: Zip.Entry(t"com/example/Main.class".as[Path on Zip], t"main".in[Data])
-          #:: Zip.Entry(t"published/Lib.class".as[Path on Zip], t"published-bytes".in[Data])
-          #:: Zip.Entry(t"unpublished/Lib.class".as[Path on Zip], t"unpublished-bytes".in[Data])
+        ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"pub\nunpub".in[Data])
+          #:: Zip.Entry(% / "com" / "example" / "Main.class", t"main".in[Data])
+          #:: Zip.Entry(% / "published" / "Lib.class", t"published-bytes".in[Data])
+          #:: Zip.Entry(% / "unpublished" / "Lib.class", t"unpublished-bytes".in[Data])
           #:: Chain() ).to[List]))
 
       val published = url"https://repo1.maven.org/maven2/g/a/1/a-1.jar"
@@ -387,8 +387,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
 
       // The published dep's cached JAR lists the class bundled in the assembly (so it can be
       // identified and stripped); the unpublished dep stays bundled.
-      val pubEntry = Zip.Entry(t"published/Lib.class".as[Path on Zip], t"x".in[Data])
-      val unpubEntry = Zip.Entry(t"unpublished/Lib.class".as[Path on Zip], t"y".in[Data])
+      val pubEntry = Zip.Entry(% / "published" / "Lib.class", t"x".in[Data])
+      val unpubEntry = Zip.Entry(% / "unpublished" / "Lib.class", t"y".in[Data])
 
       val cached: Text -> Optional[List[Zip.Entry]] = h =>
         if h == t"pub" then (List(pubEntry): List[Zip.Entry])
@@ -434,15 +434,15 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       // deflate actually wins and the method is recorded as `Deflate`).
       val storedEntry: Zip.Entry =
         given Zip.Compression = Zip.Compression.Stored
-        Zip.Entry(t"pkg/Stored.class".as[Path on Zip], t"stored-payload".in[Data])
+        Zip.Entry(% / "pkg" / "Stored.class", t"stored-payload".in[Data])
 
       val deflateEntry: Zip.Entry =
         given Zip.Compression = Zip.Compression.Deflate(-1)
-        Zip.Entry(t"pkg/Deflated.class".as[Path on Zip], (t"a"*2000).in[Data])
+        Zip.Entry(% / "pkg" / "Deflated.class", (t"a"*2000).in[Data])
 
       inputJar.write(Zipfile(
-        ( Zip.Entry(t"META-INF/MANIFEST.MF".as[Path on Zip], manifestText.in[Data])
-          #:: Zip.Entry(t"META-INF/burdock.deps".as[Path on Zip], t"".in[Data])
+        ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", manifestText.in[Data])
+          #:: Zip.Entry(% / "META-INF" / "burdock.deps", t"".in[Data])
           #:: storedEntry
           #:: deflateEntry
           #:: Chain() ).to[List]))
@@ -554,9 +554,9 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
         val jar: Path on Local = root/name
 
         jar.write(Zipfile(
-          ( Zip.Entry(t"META-INF/MANIFEST.MF".as[Path on Zip], data(out.toByteArray.nn))
-            #:: Zip.Entry(t"burdock/Bootstrap.class".as[Path on Zip], data(resource("/burdock/Bootstrap.class")))
-            #:: Zip.Entry(t"burdock/Probe.class".as[Path on Zip], data(resource("/burdock/Probe.class")))
+          ( Zip.Entry(% / "META-INF" / "MANIFEST.MF", data(out.toByteArray.nn))
+            #:: Zip.Entry(% / "burdock" / "Bootstrap.class", data(resource("/burdock/Bootstrap.class")))
+            #:: Zip.Entry(% / "burdock" / "Probe.class", data(resource("/burdock/Probe.class")))
             #:: Chain() ).to[List]))
 
         jar

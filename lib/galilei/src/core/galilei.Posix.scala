@@ -67,7 +67,7 @@ object Posix:
       def length(text: Text): Int = 1
 
       def decode(text: Text): %.type =
-        if text.starts(t"/") then % else abort(Path.Error(_.InvalidRoot))
+        if text.starts(t"/") then % else abort(Path.Error(_.InvalidRoot, text))
 
   given submissible: %.type is Submissible on Posix = _ => ()
 
