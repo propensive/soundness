@@ -766,6 +766,7 @@ object Mcp:
       // The service's methods declare no tactic: a supervision failure throws in place, for the
       // dispatcher's catch, which answers it as an internal error.
       import threads.platformThreads
+      import probates.cancelProbate
       given Tactic[Async.Error] = ThrowTactic()
 
       val messages = supervise(spec.invokePrompt(server, client, name, arguments.or(Map()))).map:
@@ -803,6 +804,7 @@ object Mcp:
       // in `prompts/get`, the method declares no tactic: a supervision failure throws in place
       // for the dispatcher's catch, and a protocol failure is rethrown the same way.
       given Tactic[Async.Error] = ThrowTactic()
+      import probates.cancelProbate
 
       try
         val result = supervise(spec.invokeTool(server, client, name, arguments))

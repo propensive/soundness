@@ -45,7 +45,7 @@ class Containment
   ( handler: PartialFunction[Error, Remedy]^{scala.caps.any.only[anticipation.Durable]},
     outer:   Probate.Shared )
 extends Probate:
-  def cleanup(worker: Worker): Unit = outer.cleanup(worker)
+  def cleanup(monitor: Monitor): Unit = outer.cleanup(monitor)
 
   override def trap(worker: Worker, error: Error): Remedy =
     if handler.isDefinedAt(error) then handler(error) match
