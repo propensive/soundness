@@ -98,8 +98,9 @@ object supervisors extends anticipation.Durable uses PlatformSupervisor:
 // platform thread and supervises nothing. A deliberate, explicitly-imported escape hatch for
 // call sites (daemon lifecycles, process-lifetime waits) where no supervision scope can exist;
 // prefer `supervise` wherever the blocking region is already scoped. (An object, not a `package`,
-// because a top-level field of capability type must live in an object extending `Capability`.)
-object unsupervised extends caps.ExclusiveCapability uses PlatformSupervisor:
+// because a top-level field of capability type must live in an object extending `Capability`;
+// `Durable`, like the monitor it holds, so that a durable class may start a task under it.)
+object unsupervised extends anticipation.Durable uses PlatformSupervisor:
   given orphanMonitor: Monitor = Root(PlatformSupervisor)
 
 package retryTenacities:

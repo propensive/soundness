@@ -52,28 +52,30 @@ import vacuous.*
 // .WatchService`). A single service and a single polling thread are shared across every
 // registration; keys are reference-counted so the service is closed only once nothing is being
 // watched.
-object JavaBaseWatcher extends Watcher uses parasite.threads:
+object JavaBaseWatcher extends Watcher uses parasite.unsupervised:
   private case class WatchService
-    (watchService: jnf.WatchService, pollLoop: Loop^{}) uses parasite.threads:
+    (watchService: jnf.WatchService, pollLoop: Loop^{}) uses parasite.unsupervised:
     import probates.awaitProbate
 
     def stop(): Unit =
       pollLoop.stop()
       try watchService.close() catch case _: ji.IOException => ()
 
-    // Registry-lifetime storage of the poll task's handle (held only to keep the supervised
-    // task alive); sealed inside the block, per the pure-façade convention (D6 ruling).
+    // The poll task lives as long as the service, not as long as any block, so it has no
+    // supervision scope to belong to: it is started under the orphan monitor, and `stop` ends
+    // it. Its handle is sealed, per the pure-façade convention (D6 ruling).
     val async: Optional[Task[Unit]] =
+      import unsupervised.orphanMonitor
       // [registry-lifetime] poll task handle held for registry lifetime
-      safely(supervise(caps.unsafe.unsafeAssumePure(task(n"surveillance")(pollLoop.run()))))
+      safely(caps.unsafe.unsafeAssumePure(task(n"surveillance")(pollLoop.run())))
 
   private val serviceMutex: Mutex = Mutex()
   private val watchesMutex: Mutex = Mutex()
   // [synchronized] volatile WatchService var in watcher
   @volatile @scala.caps.unsafe.untrackedCaptures
-  private var serviceValue: Optional[WatchService^{parasite.threads}] = Unset
+  private var serviceValue: Optional[WatchService^{parasite.unsupervised}] = Unset
 
-  private def service: WatchService^{parasite.threads} = serviceValue.or:
+  private def service: WatchService^{parasite.unsupervised} = serviceValue.or:
     serviceMutex:
       serviceValue.or:
         jnf.FileSystems.getDefault.nn.newWatchService().nn.pipe: watchService =>
