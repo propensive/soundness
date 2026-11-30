@@ -32,6 +32,13 @@ detail
     place of the compiler's own (and of any `@implicitNotFound`). Under a compiler without the
     annotation the catch-all is not usable.
 
+    The compiler treats the annotation so only under its option `-Zdiagnostic-givens`, so a
+    program which has the catch-all in scope, as every program which imports `soundness.*`
+    does, must be compiled with that option. Without it the catch-all is an ordinary candidate.
+    In the body of an `inline` method, where it is not expanded, it is then chosen in place of
+    a given from a companion, and the search's result has the type `Nothing`: an operator
+    such as `*` fails there with `Nothing#Result is not defined in inferred type`.
+
     The catch-all is brought into scope in either of two ways:
 
     - `import soundness.*` brings in `soundness.explainMissingContext`, an old-style `implicit
