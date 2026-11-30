@@ -2,7 +2,7 @@ tel 1.0
 
 # Checked literals in Soundness: a presentation, shown with
 #
-#   fuel present doc/talks/literals/literals.tel --transcript doc/talks/literals/literals.md
+#   fuel present talks/literals/literals.tel --transcript talks/literals/literals.md
 #
 # Each state has an id, a slide's on its line and a frame's on its own, which the transcript
 # cues. A slide of code shows the code alone: what is said of it is in the transcript. Each

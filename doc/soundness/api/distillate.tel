@@ -153,9 +153,9 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
   refer anticipation.Encodable
   entry .int   decodes an `Int` from decimal text, distinguishing unparseable from out-of-range
       Needs a `Tactic[Number.Error]`. Parses with `Numerals.int`, so the text must be an
-      optionally-signed integer of ASCII decimal digits with no surrounding space. Text which is not an
-      integer raises `Number.Error` with `Reason.Unparseable`; an integer outside the range
-      of an `Int` raises it with `Reason.OutOfRange`.
+      optionally-signed integer of ASCII decimal digits with no surrounding space. Text which
+      is not an integer raises `Number.Error` with `Reason.Unparseable`; an integer outside
+      the range of an `Int` raises it with `Reason.OutOfRange`.
   entry .byte   decodes a `Byte` from decimal text, distinguishing unparseable from out-of-range
       Needs a `Tactic[Number.Error]`. Text which is not an integer raises `Number.Error` with
       `Reason.Unparseable`; an integer outside −128 to 127 raises it with `Reason.OutOfRange`.

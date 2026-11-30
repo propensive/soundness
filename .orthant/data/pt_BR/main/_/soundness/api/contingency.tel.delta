@@ -1,0 +1,52 @@
+orthant 2 language
+
+@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
++ entry .harmlessly   executa um bloco na base do melhor esforço: o valor, ou `Unset` em qualquer falha à qual possa sobreviver
++     `harmlessly(block)` é `safely` ampliado para os throwables aos quais um processo pode
++     sobreviver: um erro que o bloco relata, uma `Exception` que ele lança e todo outro throwable
++     que `Survivable` casa — um `LinkageError` por uma classe ausente em tempo de execução, um
++     `AssertionError`, um `StackOverflowError` — se tornam `Unset`. Um `boundary.Break` passa
++     direto até a sua fronteira, e uma interrupção ou um heap esgotado se propaga. Serve para
++     trabalho cuja falha não deve perturbar quem o chama: um diagnóstico, uma linha de log, uma
++     busca por reflexão que pode falhar na ligação.
+
+% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
+
+% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
+
+% 0 1 0 04de48d65c1391981c2d3af460ba5616
+
+% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
+
+% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
+
+@ 0 6 0 1500429999b276a813bba92c26dfcb49
++ entry .rescind   executa um bloco, e executa uma ação de desfazer apenas se o bloco falhar
++     `rescind(undo)(block)` retorna o valor do bloco; se, em vez disso, o bloco lançar uma
++     exceção ou abortar, `undo` é executado antes de a falha se propagar, de modo que uma
++     mudança feita pela metade é retirada: um arquivo temporário apagado, uma trava liberada, um
++     canal fechado. Uma falha do próprio `undo` é suprimida, então é a falha original que se
++     propaga. Não tem `catch`: a falha nunca é tratada, apenas acompanhada.
+
+% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
+
+% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
+
+% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
+
+% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
+
+@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
++ entry .insulate   executa um bloco, e passa a um tratador qualquer falha à qual possa sobreviver
++     `insulate(block)(handler)` retorna o valor do bloco, ou o de `handler` para um throwable
++     que `Survivable` casa: a fronteira de um supervisor, que deve relatar uma falha e seguir em
++     frente, mas não deveria engolir uma interrupção nem um heap esgotado. Esses se
++     propagam.
+
+@ 0 6 0 01e317797f49a5eb16cf51043f840de7
++ entry .Survivable   um extrator que casa os throwables aos quais um processo pode sobreviver
++     `case Survivable(error) =>` casa todo throwable `NonFatal`, e também `LinkageError`,
++     `AssertionError` e `StackOverflowError`, que um supervisor relata em vez de morrer deles.
++     Não casa uma `InterruptedException`, um `VirtualMachineError` como `OutOfMemoryError`,
++     `ThreadDeath`, nem um throwable de controle como `boundary.Break`. É a regra que `pacify`,
++     `harmlessly` e `insulate` aplicam.

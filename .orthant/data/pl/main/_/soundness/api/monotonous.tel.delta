@@ -1,0 +1,8 @@
+orthant 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       Obiekt `Hex` jest też ekstraktorem dla liczby szesnastkowej zapisanej jako tekst (`.unapply`).
++   entry .unapply   dopasowuje tekst będący liczbą szesnastkową, dając jej wartość jako `Int`
++       `case Hex(n)` dopasowuje tekst, który odczytuje `Numerals.int(text, 16)` – szesnastkowe
++       cyfry ASCII w dowolnej wielkości liter, z opcjonalnym znakiem – i wiąże jego wartość;
++       żaden inny tekst ani liczba zbyt duża dla `Int` nie zostaje dopasowana.
