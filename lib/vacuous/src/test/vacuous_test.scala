@@ -153,3 +153,68 @@ object Tests extends Suite("optional", m"Vacuous Tests"):
 
       . map(_.message)
     . assert(_ == Nil)
+
+    // `or` takes its receiver inline, to splice a default into a receiver which ends in an
+    // `optimizable` call. A receiver which is any other inline call, as `Optional(…)` is, must
+    // still be evaluated once: its argument may be an effect.
+    test(m"The receiver of `or` is evaluated once when it is present"):
+      val count = java.util.concurrent.atomic.AtomicInteger(0)
+
+      def ghost(): String | Null =
+        count.incrementAndGet()
+        "Hamlet"
+
+      val value: String = Optional(ghost()).or("nobody")
+      (value, count.get())
+    . assert(_ == ("Hamlet", 1))
+
+    test(m"The receiver of `or` is evaluated once when it is absent"):
+      val count = java.util.concurrent.atomic.AtomicInteger(0)
+
+      def ghost(): String | Null =
+        count.incrementAndGet()
+        null
+
+      val value: String = Optional(ghost()).or("nobody")
+      (value, count.get())
+    . assert(_ == ("nobody", 1))
+
+    test(m"An element polled from a queue is the one `or` gives"):
+      val queue = java.util.concurrent.ConcurrentLinkedQueue[String]()
+      queue.add("Yorick")
+      val value: String = Optional(queue.poll()).or("nobody")
+      (value, queue.size)
+    . assert(_ == ("Yorick", 0))
+
+    test(m"The default of `or` is not evaluated when the receiver is present"):
+      val count = java.util.concurrent.atomic.AtomicInteger(0)
+      val present: Optional[String] = "Hamlet"
+
+      val value: String = present.or:
+        count.incrementAndGet()
+        "nobody"
+
+      (value, count.get())
+    . assert(_ == ("Hamlet", 0))
+
+    test(m"The default of `or` is evaluated once when the receiver is absent"):
+      val count = java.util.concurrent.atomic.AtomicInteger(0)
+      val absent: Optional[String] = Unset
+
+      val value: String = absent.or:
+        count.incrementAndGet()
+        "nobody"
+
+      (value, count.get())
+    . assert(_ == ("nobody", 1))
+
+    test(m"A receiver of nested inline calls is evaluated once"):
+      val count = java.util.concurrent.atomic.AtomicInteger(0)
+
+      def ghost(): String | Null =
+        count.incrementAndGet()
+        "Hamlet"
+
+      val value: String = Optional(Optional(ghost()).or("nobody")).or("nothing")
+      (value, count.get())
+    . assert(_ == ("Hamlet", 1))
