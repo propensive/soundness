@@ -232,7 +232,8 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
       // frames, and on the request HEADERS replies with response HEADERS (200 +
       // content-type), a DATA frame, and trailing HEADERS carrying a grpc-status
       // trailer. Returned as a Daemon so the caller can cancel it.
-      def runServer(serverSide: Duplex)(using Monitor, Probate): Daemon = daemon:
+      def runServer(serverSide: Duplex)(using monitor: Monitor, probate: Probate)
+      :   Daemon^{monitor} = daemon:
         safely:
           serverSide.send(zephyrine.Stream(Frame.Settings(Nil, ack = false).serialize))
 

@@ -134,8 +134,8 @@ transparent inline def monitor: Monitor^ = infer[Monitor^]
 // reaches the nearest `contain`/`Probate`.
 def daemon[error <: Hazard](using Codepoint)
   ( evaluate: (Worker, Tactic[error]) ?->{} Unit )
-  ( using Monitor^, Probate.Shared )
-:   Daemon =
+  ( using monitor: Monitor^, probate: Probate.Shared )
+:   Daemon^{monitor, probate} =
 
   val tactic = AsyncTactic[error]()
   Daemon: worker => evaluate(using worker, tactic)

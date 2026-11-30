@@ -121,13 +121,15 @@ object Task:
     async(snooze(time))
 
 
-  extension [result](tasks: List[Task[result]])
-    // Part of the pure façade (see `monad` above): the fresh handle is sealed once here.
-    def sequence(using Monitor^, Probate.Shared)
-    :   (Task[List[result]] & Cancellable) emits Async.Error =
+  // The joined handle captures what each task does, and the scope it is started under: like
+  // any task, it cannot leave the `supervise` block. `scope` is the tasks' common capture set.
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: List[Task[result]^{scope}] )
 
-      // [construction-fresh] fresh sequence Task handle sealed for pure fa\u00e7ade
-      caps.unsafe.unsafeAssumePure(async(relent(tasks.map(_.join()))))
+    def sequence(using monitor: Monitor^, probate: Probate.Shared)
+    :   ((Task[List[result]] & Cancellable) emits Async.Error)^{scope, monitor, probate} =
+
+      async(relent(tasks.map(_.join())))
 
   // The native collections are not `Iterable`: a `Traversable`-receiver twin materialises them.
   extension [self, result](tasks: self)
