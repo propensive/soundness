@@ -13,6 +13,9 @@ style  ../soundness.css
 script  ../soundness.js
 
 slide
+  video  ../soundness.webm
+
+slide title
   markdown
       # Checked literals
 

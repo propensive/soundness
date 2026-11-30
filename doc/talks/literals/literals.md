@@ -1,8 +1,8 @@
 # Checked literals
 
-Soundness is a set of libraries for Scala. It is built so that code which compiles does not fail
-by surprise. One of the ways it does this is with literals: values which are written directly in
-the source code, and checked by the compiler.
+[Soundness](@title) is a set of libraries for Scala. It is built so that code which compiles
+does not fail by surprise. One of the ways it does this is with literals: values which are
+written directly in the source code, and checked by the compiler.
 
 [Here is what follows](@overview). First, the reason that literals matter. Then a quick tour of
 the literals in Soundness. Then what happens when a literal is wrong. Then how other values are
