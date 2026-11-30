@@ -39,6 +39,7 @@ import scala.math.Ordering
 
 import anticipation.*
 import denominative.*
+import distillate.*
 import fulminate.*
 import kaleidoscope.*
 import rudiments.*
@@ -49,7 +50,7 @@ object Unicode:
 
   private object Hex:
     def unapply(text: Text): Option[Int] =
-      try Some(Integer.parseInt(text.s, 16)) catch case error: NumberFormatException => None
+      Numerals.int(text, 16)(Unset).option
 
   private val smallCapsAlphabet: String = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ"
 

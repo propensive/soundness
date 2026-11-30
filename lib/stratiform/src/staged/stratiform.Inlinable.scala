@@ -36,6 +36,7 @@ import scala.quoted.*
 
 import anticipation.*
 import contingency.*
+import distillate.*
 import gossamer.*
 import prepositional.*
 import vacuous.*
@@ -161,8 +162,7 @@ object Inlinable:
 
       ' {
           $reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); 0.0 }): atom =>
-            try java.lang.Double.parseDouble(atom.s)
-            catch case _: NumberFormatException =>
+            Numerals.double(atom):
               $reader.fault(Tel.Error.Reason.NotScalar(atom, t"Double"))
               0.0
         }

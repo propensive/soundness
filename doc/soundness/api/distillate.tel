@@ -152,8 +152,8 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
   refer distillate.Parsable
   refer anticipation.Encodable
   entry .int   decodes an `Int` from decimal text, distinguishing unparseable from out-of-range
-      Needs a `Tactic[Number.Error]`. Parses with `Integer.parseInt`, so the text must be an
-      optionally-signed decimal integer with no surrounding space. Text which is not an
+      Needs a `Tactic[Number.Error]`. Parses with `Numerals.int`, so the text must be an
+      optionally-signed integer of ASCII decimal digits with no surrounding space. Text which is not an
       integer raises `Number.Error` with `Reason.Unparseable`; an integer outside the range
       of an `Int` raises it with `Reason.OutOfRange`.
   entry .byte   decodes a `Byte` from decimal text, distinguishing unparseable from out-of-range
@@ -164,14 +164,14 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
       `Reason.Unparseable`; an integer outside the range of a `Short` raises it with
       `Reason.OutOfRange`.
   entry .long   decodes a `Long` from decimal text, distinguishing unparseable from out-of-range
-      Needs a `Tactic[Number.Error]`; parses with `java.lang.Long.parseLong`. Text which is
+      Needs a `Tactic[Number.Error]`; parses with `Numerals.long`. Text which is
       not an integer raises `Number.Error` with `Reason.Unparseable`; an integer outside the
       range of a `Long` raises it with `Reason.OutOfRange`.
   entry .double   decodes a `Double` from text, raising `Number.Error` if it is unparseable
-      Needs a `Tactic[Number.Error]`; parses with `java.lang.Double.parseDouble`, so exponents,
+      Needs a `Tactic[Number.Error]`; parses with `Numerals.double`, so exponents,
       `NaN` and `Infinity` are accepted as Java accepts them.
   entry .float   decodes a `Float` from text, raising `Number.Error` if it is unparseable
-      Needs a `Tactic[Number.Error]`; parses with `java.lang.Float.parseFloat`.
+      Needs a `Tactic[Number.Error]`; parses with `Numerals.float`.
   entry .char   decodes a `Char` as the first character of the text
       Needs no tactic. Any text beyond the first character is ignored, and empty text is not
       checked for: prefer `As[Char]`, which matches only text of exactly one character.
@@ -493,6 +493,40 @@ entry .Number   the home of `Number.Error`, raised when text cannot be decoded a
     entry #text   the text which could not be decoded
     entry #specializable   the numeric type the text was decoded as
     entry #reason   why it could not be decoded, as a `Number.Error.Reason`
+
+entry .Numerals   parsers reading numbers out of text without exceptions, each with a fallback
+  detail
+      Each parser takes the text and, by name, the value to yield when the text is not a number
+      of its type. So `Numerals.int(text)(Unset)` is an `Optional[Int]`, `Numerals.int(text)
+      (abort(…))` raises, and `Numerals.int(text)(0)` is a plain `Int`, unboxed. The parsers are
+      inline, and replace `try Integer.parseInt(…) catch case _: NumberFormatException => …`;
+      the numeric `Decodable` and `Extractable` instances are built on them.
+
+      ```scala
+      import soundness.*
+
+      Numerals.int(t"42")(Unset)        // 42
+      Numerals.int(t"ff", 16)(Unset)    // 255
+      Numerals.int(t"forty")(-1)        // -1
+      Numerals.double(t"1e3")(Unset)    // 1000.0
+      ```
+  entry .int   reads an `Int` in a radix from 2 to 36, or yields the fallback
+      An optional `+` or `-`, then one or more digits of the radix, which are the ASCII digits
+      and, above ten, the ASCII letters of either case. Unlike `Integer.parseInt`, a digit of
+      another script is not read. A number outside the range of an `Int` yields the fallback.
+  entry .long   reads a `Long` in a radix from 2 to 36, or yields the fallback
+      As `int`, over the range of a `Long`.
+  entry .short   reads a `Short` in a radix from 2 to 36, or yields the fallback
+      As `int`, over the range of a `Short`.
+  entry .byte   reads a `Byte` in a radix from 2 to 36, or yields the fallback
+      As `int`, over the range of a `Byte`.
+  entry .double   reads a `Double` as `Double.parseDouble` reads it, or yields the fallback
+      The text is checked against the grammar `Double.parseDouble` accepts — surrounding
+      whitespace, a sign, then `NaN`, `Infinity`, a decimal significand with an optional
+      exponent, or a hexadecimal one with a binary exponent, and an optional `f`, `F`, `d` or
+      `D` — and then converted by it, so the result is correctly rounded.
+  entry .float   reads a `Float` as `Float.parseFloat` reads it, or yields the fallback
+      As `double`, converted by `Float.parseFloat`.
 
 entry .Truth   a spelling of truth and falsity, accepted by the `Boolean` decoder when in scope
   detail

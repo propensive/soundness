@@ -413,6 +413,46 @@ entry .unsafely   runs a block whose error is asserted not to happen: the value,
     type is widened by `unsafely`'s type variable; put the scoped check inside the API rather
     than around the call.
 
+entry .harmlessly   runs a best-effort block: the value, or `Unset` on any failure it can survive
+    `harmlessly(block)` is `safely` widened to the throwables a process can survive: an error
+    the block raises, an `Exception` it throws, and every other throwable `Survivable` matches
+    — a `LinkageError` from a class which is absent at runtime, an `AssertionError`, a
+    `StackOverflowError` — become `Unset`. A `boundary.Break` passes through to its boundary,
+    and an interrupt or an exhausted heap propagates. It is for work whose failure must not
+    disturb its caller: a diagnostic, a log line, a reflective lookup which may fail to link.
+
+    ```scala
+    import soundness.*
+
+    harmlessly(t"42".as[Int])                                   // 42
+    harmlessly((throw NoClassDefFoundError("Dogberry")): Int)   // Unset
+    ```
+
+entry .rescind   runs a block, and runs an undoing action only if the block fails
+    `rescind(undo)(block)` returns the block's value; if the block throws or aborts instead,
+    `undo` runs before the failure propagates, so a partly-made change is withdrawn: a
+    temporary file deleted, a lock released, a channel closed. A failure of `undo` itself is
+    suppressed, so the original failure is the one which propagates. It has no `catch`: the
+    failure is never handled, only accompanied.
+
+    ```scala
+    import soundness.*
+
+    rescind(scratch.delete())(write(scratch))
+    ```
+
+entry .insulate   runs a block, and passes any failure it can survive to a handler
+    `insulate(block)(handler)` returns the block's value, or `handler`'s for a throwable
+    `Survivable` matches: the boundary of a supervisor, which must report a failure and go
+    on, but should not swallow an interrupt or an exhausted heap. Those propagate.
+
+entry .Survivable   an extractor matching the throwables a process can survive
+    `case Survivable(error) =>` matches every `NonFatal` throwable, and also `LinkageError`,
+    `AssertionError` and `StackOverflowError`, which a supervisor reports rather than dies of.
+    It does not match an `InterruptedException`, a `VirtualMachineError` such as
+    `OutOfMemoryError`, `ThreadDeath`, or a control throwable such as `boundary.Break`. It
+    is the rule `pacify`, `harmlessly` and `insulate` apply.
+
 entry .throwErrors   runs a block under a `ThrowTactic`, given a `CanThrow[error]`
     `throwErrors[error](block)` supplies a `ThrowTactic[error]` to the block, so an error is
     thrown; unlike `unsafely`, it requires a `CanThrow[error]` capability in scope, so the

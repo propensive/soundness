@@ -1,0 +1,6 @@
+orthant 2 release
+
+@ 0 3 0 0ed27750b91bf1630f7dda4b09817322
++       `case Hex(n)` matches text which `Numerals.int(text, 16)` reads — ASCII hexadecimal
++       digits of either case, with an optional sign — and binds its value; any other text, or a
++       number too large for an `Int`, does not match.

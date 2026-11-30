@@ -33,9 +33,11 @@
 package monotonous
 
 import anticipation.*
+import distillate.*
+import vacuous.*
 
 object Hex:
   def unapply(text: Text): Option[Int] =
-    try Some(Integer.parseInt(text.s, 16)) catch case error: NumberFormatException => None
+    Numerals.int(text, 16)(Unset).option
 
 sealed trait Hex extends Serialization

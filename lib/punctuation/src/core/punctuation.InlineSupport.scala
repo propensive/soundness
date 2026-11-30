@@ -36,6 +36,7 @@ import java.util.regex as jur
 
 import anticipation.*
 import denominative.*
+import distillate.*
 import gossamer.*
 import rudiments.*
 import vacuous.*
@@ -87,8 +88,7 @@ private[punctuation] object InlineSupport:
       val numStr = s.substring(digitStart, i).nn
 
       val codePoint =
-        try Integer.parseInt(numStr, if isHex then 16 else 10)
-        catch case _: NumberFormatException => return Unset
+        Numerals.int(numStr.tt, if isHex then 16 else 10)(return Unset)
 
       val ch =
         if codePoint == 0 || codePoint > 0x10FFFF then "�"

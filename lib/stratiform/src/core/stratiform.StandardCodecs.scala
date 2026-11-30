@@ -37,6 +37,7 @@ import java.math.BigInteger
 import scala.language.unsafeNulls
 
 import anticipation.*
+import distillate.*
 import gossamer.*
 import rudiments.*
 import vacuous.*
@@ -145,7 +146,7 @@ private[stratiform] object StandardCodecs:
           // A cheap filter for what `parseDouble` would accept and the grammar does not
           // (`NaN`, hexadecimal, a type suffix); the canonical rendering is the real test.
           if string.isEmpty || string.length > 32 || !string.forall(pattern) then Unset
-          else try java.lang.Double.parseDouble(string) catch case _: NumberFormatException => Unset
+          else Numerals.double(string.tt)(Unset)
 
       value.let: value =>
         if render(value) != string then Unset else

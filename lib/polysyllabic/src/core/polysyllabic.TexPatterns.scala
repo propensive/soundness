@@ -33,6 +33,7 @@
 package polysyllabic
 
 import anticipation.*
+import distillate.*
 import vacuous.*
 
 private[polysyllabic] object TexPatterns:
@@ -146,10 +147,7 @@ private[polysyllabic] object TexPatterns:
       val start = i
       while i < content.length && Character.isDigit(content.charAt(i)) do i += 1
 
-      if i == start then Unset
-      else
-        try content.substring(start, i).nn.toInt
-        catch case _: NumberFormatException => Unset
+      Numerals.int(content.substring(start, i).nn.tt)(Unset)
 
   // Parse a hyphenation pattern file in the TeX wire format. Recognises
   // `\patterns{…}`, `\hyphenation{…}`, and optional `\lefthyphenmin`/

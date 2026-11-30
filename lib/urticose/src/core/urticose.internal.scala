@@ -189,8 +189,7 @@ object internal:
           case head :: tail =>
             if head.length != 2 then raise(MacAddress.Error(WrongGroupLength(index, head.length)))
 
-            val value = try Integer.parseInt(head.s, 16) catch case error: NumberFormatException =>
-              abort(MacAddress.Error(NotHex(index, head)))
+            val value = Numerals.int(head, 16)(abort(MacAddress.Error(NotHex(index, head))))
 
             recur(tail, index + 1, (acc << 8) + value)
 

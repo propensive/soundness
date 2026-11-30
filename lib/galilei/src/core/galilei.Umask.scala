@@ -63,7 +63,7 @@ object Umask extends UmaskPriority:
 
   // The conventional octal rendering, as `umask` prints it: `022`, `077`.
   def parse(text: Text): Optional[Umask] =
-    try Umask(Integer.parseInt(text.s, 8)) catch case _: NumberFormatException => Unset
+    Numerals.int(text, 8)(Unset).let(Umask(_))
 
   given provided: (provider: Provider^) => Umask = provider.umask.or(process)
   given showable: Umask is Showable = _.octal

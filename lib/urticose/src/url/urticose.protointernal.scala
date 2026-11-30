@@ -77,8 +77,7 @@ object protointernal:
       case other                        => port(text(other))
 
     def port(text: Text): Int =
-      try checked(text.s.toInt) catch case error: NumberFormatException =>
-        throw UrlInterpolatorError(m"the port $text is not a number")
+      checked(Numerals.int(text)(throw UrlInterpolatorError(m"the port $text is not a number")))
 
     private def checked(port: Int): Int =
       if port >= 0 && port <= 65535 then port

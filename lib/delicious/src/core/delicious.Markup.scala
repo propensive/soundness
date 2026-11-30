@@ -35,6 +35,7 @@ package delicious
 import scala.collection.mutable
 
 import anticipation.*
+import distillate.*
 import gossamer.*
 import rudiments.*
 import vacuous.*
@@ -57,12 +58,14 @@ object Markup:
         val char = text.s.charAt(index)
 
         if char == '%' && index + 4 < text.length then
-          try
-            builder.append(Integer.parseInt(text.s.substring(index + 1, index + 5), 16).toChar)
-            index += 5
-          catch case _: NumberFormatException =>
+          val code = Numerals.int(text.s.substring(index + 1, index + 5).nn.tt, 16)(-1)
+
+          if code < 0 then
             builder.append(char)
             index += 1
+          else
+            builder.append(code.toChar)
+            index += 5
         else
           builder.append(char)
           index += 1
@@ -129,8 +132,7 @@ object Markup:
       case "code" => Code(rendition, children)
 
       case "tree" =>
-        val omitted: Int = attr(t"omitted").lay(0): count =>
-          try count.s.toInt catch case _: NumberFormatException => 0
+        val omitted: Int = attr(t"omitted").lay(0)(Numerals.int(_)(0))
 
         Tree(omitted, children)
 
