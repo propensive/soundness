@@ -1,0 +1,10 @@
+orthant 2 release
+
+@ 2 0 0 1e66a6e7c5ef1dc61f0e87624a6daeac
++     The compiler treats the annotation so only under its option `-Zdiagnostic-givens`, so a
++     program which has the catch-all in scope, as every program which imports `soundness.*`
++     does, must be compiled with that option. Without it the catch-all is an ordinary candidate.
++     In the body of an `inline` method, where it is not expanded, it is then chosen in place of
++     a given from a companion, and the search's result has the type `Nothing`: an operator
++     such as `*` fails there with `Nothing#Result is not defined in inferred type`.
++
