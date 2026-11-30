@@ -826,10 +826,12 @@ trait Bundle(components: Bundled*) extends BaseScalaModule, SonatypeCentralPubli
 
 // A compile-time aggregate of other modules: no sources, no artifact. Used for the platform and
 // whole-build roots (`soundness.jvm`, `soundness.all`) that exist so that one `mill` invocation
-// compiles everything.
+// compiles everything. Naming the module alone (`mill soundness.all`) therefore compiles it: a
+// Scala module's default task is `run`, which an aggregate, having no main class, can only fail.
 trait Aggregate(dependencies: JavaModule*) extends BaseScalaModule:
   def sources = Task.Sources()
   def moduleDeps = dependencies
+  override def defaultTask(): String = "compile"
 
 // ------------------------ GROUPS ------------------------
 object soundness extends Fork:
