@@ -151,9 +151,10 @@ object Jose:
       . protect(json.as[Header])
 
   // The header parameters RFC 7515 §4.1, RFC 7516 §4.1 and RFC 7518 §4 register, by the names
-  // the standards give them. A parameter that is absent is `Unset`, and is left out when the
-  // header is written; a parameter this type does not name is ignored when a header is read —
-  // unless the header lists it in `crit`, which makes it an error.
+  // the standards give them, with the `nonce` and `url` which ACME adds (RFC 8555 §6.4, §6.5).
+  // A parameter that is absent is `Unset`, and is left out when the header is written; a
+  // parameter this type does not name is ignored when a header is read — unless the header
+  // lists it in `crit`, which makes it an error.
   case class Header
     ( @name[Json](t"alg")      algorithm:        Optional[Text]       = Unset,
       @name[Json](t"enc")      encryption:       Optional[Text]       = Unset,
@@ -174,7 +175,9 @@ object Jose:
       @name[Json](t"iv")       vector:           Optional[Text]       = Unset,
       @name[Json](t"tag")      tag:              Optional[Text]       = Unset,
       @name[Json](t"p2s")      salt:             Optional[Text]       = Unset,
-      @name[Json](t"p2c")      iterations:       Optional[Int]        = Unset ):
+      @name[Json](t"p2c")      iterations:       Optional[Int]        = Unset,
+      @name[Json](t"nonce")    nonce:            Optional[Text]       = Unset,
+      @name[Json](t"url")      url:              Optional[Text]       = Unset ):
 
     // This header, with any parameter it lacks taken from another.
     private[sigillate] def merge(other: Header): Header =
@@ -198,7 +201,9 @@ object Jose:
           vector.or(other.vector),
           tag.or(other.tag),
           salt.or(other.salt),
-          iterations.or(other.iterations) )
+          iterations.or(other.iterations),
+          nonce.or(other.nonce),
+          url.or(other.url) )
 
     // The header as the base64url text of its compact JSON.
     private[sigillate] def encoded: Text = encode(ascii(this.in[Json].show))
