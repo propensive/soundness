@@ -35,13 +35,25 @@ version=${SOUNDNESS_SCALA_VERSION:-$version}
 if [[ -n "${SOUNDNESS_SCALA_HOME:-}" ]]; then lib="$SOUNDNESS_SCALA_HOME/lib"
 else lib="$HOME/.cache/soundness/proscala/$version/lib"; fi
 
-if [[ ! -f "$lib/scala3-compiler.jar" ]]; then
+# The build now resolves the release's jars through coursier, which leaves them in its own cache
+# under their published names and not in `lib`; they are read from there where `lib` has none.
+coursier=""
+if [[ ! -f "$lib/scala3-compiler.jar" && -z "${SOUNDNESS_SCALA_HOME:-}" ]]; then
+  for cache in "${COURSIER_CACHE:-}" "$HOME/Library/Caches/Coursier/v1" "$HOME/.cache/coursier/v1"; do
+    dir="$cache/https/github.com/propensive/proscala/releases/download/${version##*-pro-}"
+    [[ -n "$cache" && -f "$dir/scala3-compiler_3-$version.jar" ]] && coursier="$dir" && break
+  done
+fi
+
+if [[ -z "$coursier" && ! -f "$lib/scala3-compiler.jar" ]]; then
   echo "rep/toolchain.sh: no compiler at $lib" >&2
   echo "  fetch it with:  SOUNDNESS_SCALA_RELEASE=$release SOUNDNESS_SCALA_BASE=$base ./mill toolchain.distribution" >&2
   exit 2
 fi
 
-if [[ "$version" == 3.10* ]]
+if [[ "$version" == 3.11* ]]
+then asm=(org.ow2.asm:asm-util:9.11.1 org.ow2.asm:asm-commons:9.11.1)
+elif [[ "$version" == 3.10* ]]
 then asm=(org.ow2.asm:asm-util:9.10.1 org.ow2.asm:asm-commons:9.10.1)
 else asm=(org.scala-lang.modules:scala-asm:9.9.0-scala-1); fi
 third=$(cs fetch --classpath "${asm[@]}" \
@@ -51,6 +63,9 @@ cp=""
 for jar in scala3-compiler scala3-interfaces tasty-core scala3-library scala-library \
            proscala-library scala3-directives-parser scala3-staging; do
   [[ -f "$lib/$jar.jar" ]] && cp="$cp${cp:+:}$lib/$jar.jar"
+  for published in "$coursier/${jar}_3-$version.jar" "$coursier/$jar-$version.jar"; do
+    [[ -n "$coursier" && -f "$published" ]] && cp="$cp${cp:+:}$published"
+  done
 done
 cp="$cp:$third"
 
