@@ -24,6 +24,7 @@ cardinality: refinement-types numeric-range bounded-numbers ranges
 cartouche: label-placement captions obstacles arranger collision-avoidance chart-labels
 cataclysm: css stylesheet selectors keyframes media-queries fonts typesafe-css
 charisma: chemistry periodic-table chemical-equation molecule chemical-formula
+chaparral: acme https tls certificate letsencrypt renewal sni rfc8555 automatic
 chatelaine: webauthn passkey fido2 authentication passwordless security-key attestation
 chiaroscuro: diff comparison contrast similarity test-assertions decomposition
 clavichord: keyboard keypress keys modifiers input

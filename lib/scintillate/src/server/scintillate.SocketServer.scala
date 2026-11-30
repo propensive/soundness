@@ -37,6 +37,7 @@ import java.net as jn
 import javax.net.ssl as jns
 
 import anticipation.*
+import coaxial.Tls
 import contingency.*
 import denominative.*
 import gossamer.*
@@ -56,8 +57,9 @@ import zephyrine.*
 // — a `(connection: Http.Connection) ?=> Http.Response^{connection}` — so the two
 // backends are interchangeable. The connection loop supports keep-alive and pipelining,
 // `Content-Length` and chunked request bodies, `100-continue`, request-size
-// limits, and `101` protocol upgrades. Supplying an `SSLContext` as `ssl` serves
-// over TLS instead of cleartext.
+// limits, and `101` protocol upgrades. Supplying a `Tls` as `tls` serves over TLS
+// instead of cleartext: `Tls.keyed(identity)` presents one certificate, and
+// `Tls.keyed(identities)` chooses one for each handshake by the name its client asks for.
 object SocketServer:
   // Case-insensitive substring search over the raw strings, allocation-free: the
   // header facts below are computed on every request, and `.lower` would allocate a
@@ -144,7 +146,7 @@ object SocketServer:
       case _                      => Http.BadRequest
 
 case class SocketServer
-  ( port: Int, local: Boolean = true, ssl: Optional[jns.SSLContext] = Unset )
+  ( port: Int, local: Boolean = true, tls: Optional[Tls] = Unset )
   ( using errorPage: WebserverErrorPage )
 extends RequestServable:
   import SocketServer.{HeadFacts, factsOf, keepAlive, isUpgrade,
@@ -316,7 +318,7 @@ extends RequestServable:
 
                   writeAll(out, bytes, flushEach = streaming(response))
 
-          val connection = new Http.Connection(request, ssl.present, port, respond)
+          val connection = new Http.Connection(request, tls.present, port, respond)
           Log.fine(Httpd.Event.Received(request))
           val started = System.currentTimeMillis
 
@@ -385,7 +387,7 @@ extends RequestServable:
   :   Service^ =
 
     frontend match
-      case Frontend.Reactive if ssl.absent =>
+      case Frontend.Reactive if tls.absent =>
         // The reactor (which captures the handler and log evidence for its lifetime)
         // crosses into the service's cancel thunk as a neutral carrier, so the fresh
         // `Service^` does not hide the method's parameters — the same boundary idiom
@@ -418,18 +420,24 @@ extends RequestServable:
         // clients wait out a retransmit or a connect timeout. `0` would mean the JDK's default
         // of fifty — far below what a keep-alive fleet opens at once; the kernel caps it
         // (macOS `kern.ipc.somaxconn`, 128 by default; Linux 4096).
-        ssl.lay(jn.ServerSocket(port, backlog, address)): context =>
+        tls.lay(jn.ServerSocket(port, backlog, address)): tls =>
+          val context = tls.context.or(jns.SSLContext.getDefault.nn)
+
           val socket =
             context.getServerSocketFactory.nn.createServerSocket(port, backlog, address).nn
 
           // Offer `h2` then `http/1.1` by ALPN, so a client that speaks HTTP/2
           // negotiates it during the TLS handshake; accepted sockets inherit
-          // these parameters. Plaintext servers have no ALPN.
+          // these parameters. Plaintext servers have no ALPN. The protocols are the server's
+          // own, whatever the `Tls` lists: they are the ones it can speak. Everything else the
+          // `Tls` asks of a listener (its versions, a client's certificate, the names it
+          // serves) is applied as a `SecurePort` applies it.
           socket match
-            case ssl: jns.SSLServerSocket =>
-              val params = ssl.getSSLParameters.nn
+            case secure: jns.SSLServerSocket =>
+              val params = secure.getSSLParameters.nn
               params.setApplicationProtocols(scala.Array[String | Null]("h2", "http/1.1"))
-              ssl.setSSLParameters(params)
+              tls.constrain(params)
+              secure.setSSLParameters(params)
 
             case _ =>
               ()
