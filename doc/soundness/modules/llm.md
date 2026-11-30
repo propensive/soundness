@@ -100,8 +100,9 @@ early. `usage` holds the tokens which the last turn cost.
 
 A `Reply` is pure data: its message, its stop reason, its usage, and the model and identifier
 which the provider reported. It may therefore leave the block, as may a snapshot of
-`llm.history` or the folded `llm.usage`. The session itself belongs to the block. The connection
-closes when the block ends, so the session must not be kept beyond it.
+`llm.history` or the folded `llm.usage`. The session itself is a [capability], confined by
+capture checking to the block which owns it. The connection closes when the block ends, so
+returning the session, or anything which captures it, is a compile error.
 
 ### Streaming
 
@@ -121,7 +122,8 @@ claude.session:
   response.reply()
 ```
 
-The response, like the session, is confined to the block.
+The response, like the session, is confined to the block: it reads from the connection, so it
+cannot be the block's result either.
 
 ### Tools
 

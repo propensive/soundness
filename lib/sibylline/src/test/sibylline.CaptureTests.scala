@@ -34,6 +34,9 @@ package sibylline
 
 import soundness.*
 
+import errorDiagnostics.stackTracesDiagnostics
+import internetAccess.online
+import logging.silentLogging
 import strategies.throwUnsafely
 
 // The session and its in-flight streamed response are capabilities scoped to the block a
@@ -68,4 +71,123 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
       demilitarize:
         def attempt(using session: Llm.Session^): List[Llm.Message] =
           session.history
+    . assert(_.nil)
+
+    // The block's own result is the other way out of a session (#2459). Each provider's
+    // `Sessional` is checked, since each declares its own `Result`; the HTTP backend is a
+    // parameter, so that these units need nothing from the suite's other files.
+    test(m"the session cannot be a block's result: Anthropic"):
+      demilitarize:
+        def attempt(provider: Anthropic)(using Http.Backend): Unit =
+          val escaped = provider.session(llm)
+          escaped.ask(t"late").unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a closure over the session cannot leave: Anthropic"):
+      demilitarize:
+        def attempt(provider: Anthropic)(using Http.Backend): () => Llm.Reply =
+          provider.session(() => llm.ask(t"late"))
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a streamed response cannot be a result: Anthropic"):
+      demilitarize:
+        def attempt(provider: Anthropic)(using Http.Backend): Unit =
+          val escaped = provider.session(llm.stream(t"go"))
+          escaped.reply().unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a pure reply may be a block's result: Anthropic"):
+      demilitarize:
+        def attempt(provider: Anthropic)(using Http.Backend): Llm.Reply =
+          provider.session(llm.ask(t"fine"))
+    . assert(_.nil)
+
+    test(m"the session cannot be a block's result: OpenAI"):
+      demilitarize:
+        def attempt(provider: OpenAI)(using Http.Backend): Unit =
+          val escaped = provider.session(llm)
+          escaped.ask(t"late").unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a closure over the session cannot leave: OpenAI"):
+      demilitarize:
+        def attempt(provider: OpenAI)(using Http.Backend): () => Llm.Reply =
+          provider.session(() => llm.ask(t"late"))
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a streamed response cannot be a result: OpenAI"):
+      demilitarize:
+        def attempt(provider: OpenAI)(using Http.Backend): Unit =
+          val escaped = provider.session(llm.stream(t"go"))
+          escaped.reply().unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a pure reply may be a block's result: OpenAI"):
+      demilitarize:
+        def attempt(provider: OpenAI)(using Http.Backend): Llm.Reply =
+          provider.session(llm.ask(t"fine"))
+    . assert(_.nil)
+
+    test(m"the session cannot be a block's result: OpenAI Responses"):
+      demilitarize:
+        def attempt(provider: OpenAI.Responses)(using Http.Backend): Unit =
+          val escaped = provider.session(llm)
+          escaped.ask(t"late").unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a closure over the session cannot leave: OpenAI Responses"):
+      demilitarize:
+        def attempt(provider: OpenAI.Responses)(using Http.Backend): () => Llm.Reply =
+          provider.session(() => llm.ask(t"late"))
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a streamed response cannot be a result: OpenAI Responses"):
+      demilitarize:
+        def attempt(provider: OpenAI.Responses)(using Http.Backend): Unit =
+          val escaped = provider.session(llm.stream(t"go"))
+          escaped.reply().unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a pure reply may be a block's result: OpenAI Responses"):
+      demilitarize:
+        def attempt(provider: OpenAI.Responses)(using Http.Backend): Llm.Reply =
+          provider.session(llm.ask(t"fine"))
+    . assert(_.nil)
+
+    test(m"the session cannot be a block's result: Gemini"):
+      demilitarize:
+        def attempt(provider: Gemini)(using Http.Backend): Unit =
+          val escaped = provider.session(llm)
+          escaped.ask(t"late").unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a closure over the session cannot leave: Gemini"):
+      demilitarize:
+        def attempt(provider: Gemini)(using Http.Backend): () => Llm.Reply =
+          provider.session(() => llm.ask(t"late"))
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a streamed response cannot be a result: Gemini"):
+      demilitarize:
+        def attempt(provider: Gemini)(using Http.Backend): Unit =
+          val escaped = provider.session(llm.stream(t"go"))
+          escaped.reply().unit
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"outlives its scope")))
+
+    test(m"a pure reply may be a block's result: Gemini"):
+      demilitarize:
+        def attempt(provider: Gemini)(using Http.Backend): Llm.Reply =
+          provider.session(llm.ask(t"fine"))
     . assert(_.nil)
