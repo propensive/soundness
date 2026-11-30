@@ -23,21 +23,31 @@ Together, the two rules mean that a program starts in a correct state, and never
 
 To keep these rules, every failure which can happen must be handled. Soundness enforces this.
 
-Here is [a method which reads a media type from text](@runtime-parse). The text comes from
-outside the program, so it may be wrong. The method says so, in its type: it raises a media type
-error. Code which calls this method cannot ignore that.
+[Here is some text](@parse-text). It arrives while the program runs, and it should be XML. So
+the text is [read](@parse-read), [as XML](@parse-unhandled).
 
-[It must handle the failure](@must-handle), or pass it on. Here the failure is handled, and the
-result is a value which may be absent.
+And the code does not compile. Reading can fail: the text might not be XML at all. Nothing here
+handles that failure, and the compiler will not let a possible failure be ignored.
+
+So the failure must be handled. This is how it is written in Soundness.
+
+It starts with the word [recover](@recover). Next comes the failure which may happen:
+[a parse error](@recover-case). Then comes the answer to that failure:
+[an empty element](@recover-value), which is used instead. And last comes the word
+[protect](@parse-handled), in front of the code which may fail.
+
+Now the failure has an answer, and the code compiles.
 
 How errors are handled in Soundness is the subject of a later video. For now, one fact is
 enough. A failure which is possible must be handled, and the compiler insists on it.
 
-But [look at the last line](@literal-cannot-fail). It is the same media type, written as a
-literal. It is the same parser, and it checks the same rules. The difference is that this text
-is fixed. The compiler can read it, and the compiler can see that it is valid. This line cannot
-fail when the program runs. So there is nothing to handle, and Soundness does not ask for
-anything to be handled.
+But this text is not unknown. It is written in the source code.
+[So write it as a literal](@literal-handled). It is the same XML, read by the same parser, with
+the same rules. The difference is that the compiler reads it, as the code compiles, and the
+compiler can see that it is valid. This line cannot fail when the program runs.
+
+That leaves a handler for an error which can never be raised. [So remove it](@literal-alone).
+There is nothing to handle, and Soundness does not ask for anything to be handled.
 
 This idea has a name: [exact handling](@exact-handling).
 
@@ -55,57 +65,37 @@ Soundness has many literals. Each one is a short prefix, followed by a string. H
 them, quickly.
 
 [Text](@tour-text). [A URL](@tour-url). [An email address](@tour-email).
-[A hostname](@tour-host). [An IP address](@tour-ip). [A MAC address](@tour-mac).
-[A TCP port](@tour-port).
+[An IP address](@tour-ip). [A UUID](@tour-uuid). [A colour](@tour-colour).
+[A date](@tour-date).
 
-[A UUID](@tour-uuid). [A version number](@tour-version). [An ISIN](@tour-isin), which
-identifies a share. [A media type](@tour-media). [A colour](@tour-colour).
-[Bytes, in hexadecimal](@tour-hex). [A byte, in binary](@tour-binary).
-[A time zone](@tour-timezone). [A date](@tour-date). [A length of time](@tour-duration).
-
-[A regular expression](@tour-regex). [A path](@tour-path) to a file.
-[A command](@tour-command) for the shell. [A JSON document](@tour-json).
-[A YAML document](@tour-yaml). [An XML document](@tour-xml). [An HTML document](@tour-html).
+[A regular expression](@tour-regex). [A command](@tour-command) for the shell.
+[A JSON document](@tour-json). [An HTML document](@tour-html).
 [And a CSS stylesheet](@tour-css).
 
-That is twenty-five literals, and there are more. Every one of them is checked as the code
+That is twelve literals, and there are many more. Every one of them is checked as the code
 compiles. Not one of them needs any error handling.
 
 ## A literal which is wrong
 
 A check is only useful if it can fail. So here is what happens when a literal is wrong.
 
-[This is not a UUID](@uuid-wrong). The code does not compile, and the compiler says why.
-[Correct it](@uuid-right), and it compiles.
+[The thirtieth of February](@date-wrong) is not a date. The code does not compile, and the
+compiler says why: it knows the calendar. [The twenty-ninth](@date-right), in a leap year, is a
+date, and it compiles.
 
-[The thirtieth of February](@date-wrong) is not a date. The compiler knows the calendar.
-[The twenty-ninth](@date-right), in a leap year, is a date.
-
-[This ISIN](@isin-wrong) looks right. But its last digit is a check digit, and the check fails.
-[Change one digit](@isin-right), and it passes.
+[A port number](@port-wrong) of seventy thousand is too large. Port numbers stop at sixty-five
+thousand, five hundred and thirty-five. [Seven thousand](@port-right) is allowed.
 
 [Here is a media type with a spelling mistake](@media-wrong). The compiler knows the registered
 media types, and it suggests the right one. [With the right spelling](@media-right), it compiles.
-
-[And a port number](@port-wrong) of seventy thousand. Port numbers stop at sixty-five thousand,
-five hundred and thirty-five. [Seven thousand](@port-right) is allowed.
 
 In every case, the mistake never reaches a running program. It is found by the compiler, a few
 seconds after it is typed.
 
 In a longer literal, it matters where the mistake is. So the error says where.
 
-[One character here is not hexadecimal](@hex-wrong), and the compiler says which one.
-[Now it is correct](@hex-right).
-
 [This regular expression has a group which is never closed](@regex-wrong). The compiler gives
 the position where the group should have ended. [Close it](@regex-right), and the error goes.
-
-[This shell command has a quote which is never closed](@shell-wrong). The compiler says so.
-[Close the quote](@shell-right).
-
-[In this XML, the closing tag does not match the opening tag](@xml-wrong). The compiler names
-both tags, and it gives the line and the column. [Now the two match](@xml-right).
 
 [And this is HTML](@html-wrong). It is well formed, but it is not valid: a paragraph cannot be a
 child of a list. Soundness knows the rules of HTML, so this is a compile error as well.
@@ -136,47 +126,32 @@ showable, and so this is a compile error.
 and any special characters in it are escaped. The number becomes a JSON number. Nothing was
 pasted in. Each value was encoded as JSON, according to its type.
 
+[Print the value](@json-printed), and the result is there to see: the name in quotes, and the
+number without them.
+
 [Here is the same name, inside a JSON string](@json-in-string). In this place it is part of a
 string, so it is encoded as text.
-
-[A list, followed by a star](@json-spread), adds each of its elements to an array.
 
 [A case class](@json-record) becomes a JSON object. Its encoder is derived by the compiler, from
 the fields of the class.
 
-[And the lute](@json-rejected). There is no way to encode a lute as JSON, so this does not
-compile. The message says what is missing.
-
 [HTML](@html-child) is stricter, because HTML has more rules. Text inside a list item becomes a
-text node, and it is escaped. [An element inside a list](@html-nested) becomes a child of that
-list.
+text node, and it is escaped.
 
-Attributes are typed, too. [A link takes a URL](@html-url), and a URL is what it is given.
-[A table cell can span a number of columns](@html-number), and a number is what it is given.
-
-[The same attribute on a paragraph](@html-wrong-tag) is an error, because a paragraph has no
-such attribute. [And a lute inside a paragraph](@html-rejected) is an error, because there is no
-way to show it.
-
-The other document formats follow the same rules. [In XML](@xml-values), a value may be used as
-an attribute, or as a node. [In YAML](@yaml-values), a number becomes a YAML number.
+Attributes are typed, too. [A table cell can span a number of columns](@html-number), and a
+number is what it is given. [The same attribute on a paragraph](@html-wrong-tag) is an error,
+because a paragraph has no such attribute.
 
 [CSS](@css-colour) checks each value against its property. A colour is accepted where a colour
 belongs. [But a colour is not a width](@css-wrong-type), so this is rejected.
-[And this spelling of colour](@css-unknown) is not a CSS property at all. CSS spells it the
-American way, and the compiler knows that.
 
-[A shell command](@shell-text) is a classic source of mistakes. Here, a file name has a space in
-it. In a shell script, that would become two arguments. Here it is one value, so it is one
-argument, always.
-
-[A list of two files](@shell-list) becomes two arguments.
-[The same list, inside quotes](@shell-quoted), becomes one argument. The quotes decide, as they
-do in a shell. But nothing is ever split by accident.
+[A shell command](@shell-list) is a classic source of mistakes. Here, each file name has a space
+in it. In a shell script, the two names would become four arguments. Here, a list of two files
+becomes two arguments, always. [The same list, inside quotes](@shell-quoted), becomes one
+argument. The quotes decide, as they do in a shell. But nothing is ever split by accident.
 
 [Last, a URL](@url-text). The title has a space in it, and a space is not allowed in a URL. So
-the value is encoded for the place where it is used. [And a number](@url-port) can be used as a
-port.
+the value is encoded for the place where it is used.
 
 In all of these examples, the rule is the same. A substitution is typed. The same value may mean
 different things in different places. And a value which means nothing is rejected, as the code
@@ -187,13 +162,10 @@ compiles.
 A literal can also give back more than a general type.
 
 [This URL](@type-url) does not only have the type of a URL. It is an HTTPS URL, and its type
-says so. [This port](@type-port) has its number in its type.
+says so.
 
 [A date literal](@type-date) is a date. [Add a time](@type-moment), and the same prefix gives a
 timestamp.
-
-[An address written in version four](@type-ip) is a version four address.
-[Written in version six](@type-ip6), it is a version six address.
 
 [And an XML literal](@type-xml) knows the name of its root element.
 
@@ -217,10 +189,6 @@ structure. It replaces the literal with
 child, with the substituted value in its place. Nothing is parsed when the program runs, because
 there is nothing left to parse.
 
-[The same is true of JSON](@cost-json).
-[The literal becomes the code which builds the object](@cost-json-constructed): the keys, which
-are fixed, and the values, with the substitution encoded in its place.
-
 So a literal is as fast as the code which a careful programmer would write by hand. It is only
 much easier to read. And it has been checked.
 
@@ -234,21 +202,16 @@ literal is called interpolation. Taking values out of one can be called extrapol
 the title should be. If the value has that shape, the title is given a name. The last gap takes
 all the other fields.
 
-[A pattern can also contain fixed values](@match-json-exact). This one matches only if the year
-is sixteen hundred and two.
-
-[And a pattern can look deeper](@match-json-array). Here it looks into an array. It names the
-first element, and then all the others.
+[A pattern can look deeper](@match-json-array). Here it looks into an array. It names the first
+element, and then all the others.
 
 [XML works in the same way](@match-xml). The value of an attribute is given as text, and the
-child is given as a node. [A pattern can take every attribute at once](@match-xml-element), as a
-map, and it can take a whole element. [HTML has patterns too](@match-html), and there the type
-of each value comes from the rules of HTML.
+child is given as a node.
 
 [Regular expressions](@match-regex) are the oldest kind of pattern. In Soundness, a name before
 a group takes whatever that group matches, and the type follows from the pattern. A group which
 matches once gives text. [A group which may be absent](@match-regex-optional) gives an optional
-value. [And a match which repeats](@match-regex-repeated) gives a list.
+value.
 
 Patterns are checked like every other literal: a pattern which is wrong does not compile. And
 patterns are fast for the same reason as before. The compiler reads the pattern, and it writes

@@ -141,3 +141,22 @@ body.pyro-stage {
 .pyro-stage .pyro-deck-counter {
   display: none;
 }
+
+/* What an example prints, beneath it: set as the code is, in line with it, and without the rule
+   or the panel Pyrocosm gives it. */
+.pyro-stage .pyro-leaf .pyro-code-ran > .pyro-output {
+  background: transparent;
+  border-top: none;
+  border-radius: 0;
+  color: #9fb8b8;
+  font-family: var(--pyro-font-mono);
+  font-size: 0.95em;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0.6em 0 0 1.22em;
+}
+
+/* The tick of a frame which compiles, where the error of the frame before it was: as large
+   as the code, and green. */
+.pyro-stage .pyro-leaf .pyro-marker-sound { color: #7ee0a1; }
+.pyro-stage .pyro-leaf .pyro-marker-sound .pyro-marker-caption { font-size: 1em; padding-top: 0.1em; }
