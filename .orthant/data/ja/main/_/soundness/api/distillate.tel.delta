@@ -1,0 +1,75 @@
+orthant 2 language
+
+@ 0 30 0 1d656877d513d8041fb518737b4deec2
++   entry .int   十進のテキストから `Int` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要である。
++       `Numerals.int` でパースするので、テキストは前後に空白のない、符号を任意に付けた ASCII の十進数字からなる整数でなければならない。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       `Int` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .byte   十進のテキストから `Byte` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要である。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       −128 から 127 の外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .short   十進のテキストから `Short` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要である。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       `Short` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .long   十進のテキストから `Long` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要であり、`Numerals.long` でパースする。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       `Long` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .double   テキストから `Double` をデコードする。パースできなければ `Number.Error` を発生させる
++       `Tactic[Number.Error]` が必要である。
++       `Numerals.double` でパースするので、指数、`NaN`、`Infinity` は Java が受け付けるとおりに受け付けられる。
++   entry .float   テキストから `Float` をデコードする。パースできなければ `Number.Error` を発生させる
++       `Tactic[Number.Error]` が必要である。
++       `Numerals.float` でパースする。
++   entry .char   テキストの最初の文字として `Char` をデコードする
++       戦術は必要ない。
++       最初の文字より後のテキストは無視され、空のテキストは検査されない。
++       ちょうど一文字のテキストにだけマッチする `As[Char]` を使うほうがよい。
++   entry .boolean   スコープ内の任意の `Truth` の綴りから、大文字小文字を問わず `Boolean` をデコードする。`Truth.Error` を発生させる
++       `Tactic[Truth.Error]` が必要で、スコープ内のすべての `Truth` を集める（`Every[Truth]`）。
++       テキストはトリムされて小文字にされ、それから各綴りに順に渡される。
++       どれも認識しないテキストは `Truth.Error` を発生させる。
++       `Truth` のコンパニオンにある `Truth.trueFalse` は常にスコープ内にあり、インポートした `truths` の given はそれぞれ、それを置き換えるのではなく、その横に綴りを加える。
+
+@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
++ entry .Numerals   例外を使わずにテキストから数値を読むパーサー。それぞれがフォールバック値を伴う
+
+% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+
+@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
++       各パーサーは、テキストと、テキストがその型の数値でないときに生成する値とを受け取る。後者は名前渡しである。
++       したがって `Numerals.int(text)(Unset)` は `Optional[Int]` であり、`Numerals.int(text)(abort(…))` はエラーを発生させ、`Numerals.int(text)(0)` はボックス化されない素の `Int` である。
++       パーサーはインラインであり、`try Integer.parseInt(…) catch case _: NumberFormatException => …` を置き換える。数値の `Decodable` と `Extractable` のインスタンスは、これらの上に作られている。
+
+% 2 1 0 159167428bdb263d13c151308a9a6584
+
+% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+
+% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+
+% 0 1 0 14ca14ef91aee5471c81d476282a5430
+
+% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+
+% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+
+% 1 1 0 0d33b8976d74933016eabb561934c4c5
+
+@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
++   entry .int   2 から 36 の基数で `Int` を読むか、フォールバック値を返す
++       省略可能な `+` または `-` の後に、その基数の数字が一つ以上続く。数字とは ASCII の数字であり、十を超える基数では大文字小文字どちらかの ASCII の英字も含む。
++       `Integer.parseInt` と違い、他の文字体系の数字は読まない。
++       `Int` の範囲外の数はフォールバック値を返す。
++   entry .long   2 から 36 の基数で `Long` を読むか、フォールバック値を返す
++       `int` と同様だが、範囲は `Long` の範囲である。
++   entry .short   2 から 36 の基数で `Short` を読むか、フォールバック値を返す
++       `int` と同様だが、範囲は `Short` の範囲である。
++   entry .byte   2 から 36 の基数で `Byte` を読むか、フォールバック値を返す
++       `int` と同様だが、範囲は `Byte` の範囲である。
++   entry .double   `Double.parseDouble` が読むとおりに `Double` を読むか、フォールバック値を返す
++       テキストは、`Double.parseDouble` が受け付ける文法（前後の空白、符号、それに続く `NaN`、`Infinity`、省略可能な指数を伴う十進の仮数、または二進の指数を伴う十六進の仮数、そして省略可能な `f`、`F`、`d`、`D`）に照らして検査され、それから `Double.parseDouble` によって変換されるので、結果は正しく丸められる。
++   entry .float   `Float.parseFloat` が読むとおりに `Float` を読むか、フォールバック値を返す
++       `double` と同様だが、`Float.parseFloat` によって変換される。
