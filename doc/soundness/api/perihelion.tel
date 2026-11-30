@@ -144,6 +144,10 @@ entry .webSocket   upgrades the request being served to a WebSocket, handled as 
     with the reason's close code, and the peer's `Close` ends it with the initial state's
     type as the task's result.
 
+    A request which has no `Sec-WebSocket-Key` cannot be upgraded, so `webSocket` needs a
+    `Tactic[Websocket.Error]`, and raises the reason `Handshake` for one before any
+    response is made. A handler which recovers from it can answer `400 Bad Request`.
+
 entry .Websocket   the server-side WebSocket: the handshake response, its channel and its handler task
   detail
       `Websocket[message, state]` is what `webSocket` returns: a `Servable` value whose
@@ -173,10 +177,9 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
           websocket
       ```
 
-      The constructor takes the request, the initial state, a decoder from `Message` to
-      the handler's type, and the handler; `webSocket` builds the decoder and is the
-      intended way to make one. A request with no `Sec-WebSocket-Key` header is a panic:
-      the handler should only upgrade a request which asked to be. The companion holds the
+      The constructor takes the request, its key, the initial state, a decoder from
+      `Message` to the handler's type, and the handler; `webSocket` reads the key with
+      `.key`, builds the decoder, and is the intended way to make one. The companion holds the
       protocol's other pieces: the client's `.Url` and `.Connection`, the wire-level
       `.Frame`, and the `.Error` and `.Event` types.
   refer perihelion.webSocket
@@ -187,6 +190,9 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
       `Sec-WebSocket-Accept` is the Base64 of the SHA-1 of the client's `Sec-WebSocket-Key`
       followed by this text; the server computes it in `.servable` and the client checks it
       in `wsClient`.
+  entry .key   the `Sec-WebSocket-Key` of a request to upgrade
+      Raises a `Websocket.Error` with the reason `Handshake` for a request whose header is
+      missing or empty: the header is the client's to send, so its absence is bad input.
   entry .servable   serves a `Websocket` as the `101` handshake whose body is the outgoing frame stream
       The given which lets a handler return a `Websocket`. The body is `Flowing`, and its
       source is the channel's single reader endpoint, materialized exactly once by the
@@ -269,7 +275,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  close code 1002: no extension was negotiated
           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  close code 1002: a one-byte close payload, or an invalid close code
           row  `Masked`  9  _the server sent a masked frame_  close code 1002
-          row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  close code 1002: the URL had no host, the server did not answer `101`, or its `Sec-WebSocket-Accept` was wrong
+          row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  close code 1002: the URL had no host, the server did not answer `101`, its `Sec-WebSocket-Accept` was wrong, or a request to upgrade had no `Sec-WebSocket-Key`
           row  `Truncated`  11  _the connection closed before the frame was complete_  close code 1006: the connection's bytes ended mid-frame
           ```
       entry #number   the reason's number, which is the error's detail number

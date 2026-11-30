@@ -1,0 +1,18 @@
+orthant 2 release
+
+@ 2 0 0 16fe51af58c37d800edbb978c18a5a29
++ A request can be upgraded only if it has a `Sec-WebSocket-Key` header, which is the client's
++ to send. For a request without one, `webSocket` raises a `Websocket.Error`, so a handler
++ which recovers from it can answer `400 Bad Request` instead:
++
++ ```scala
++ def careful(): Unit = supervise:
++   SocketServer(8080).handle:
++     recover:
++       case Websocket.Error(_) => Http.Response(Http.BadRequest)()
++
++     . protect[Http.Response]:
++       webSocket(): (ping: Ping over Json) =>
++         Control.Reply(Ping(ping.value + 1).over[Json], ())
++ ```
++

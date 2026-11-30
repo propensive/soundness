@@ -1,0 +1,52 @@
+orthant 2 language
+
+@ 0 3 0 0aca68f72ad8780301275b74365a3673
++     Eine Anfrage ohne `Sec-WebSocket-Key` kann nicht hochgestuft werden; `webSocket` benötigt daher
++     eine `Tactic[Websocket.Error]` und löst für sie den Grund `Handshake` aus, bevor irgendeine
++     Antwort erzeugt wird. Ein Handler, der ihn abfängt, kann mit `400 Bad Request` antworten.
+
+@ 0 5 0 1012511b7e0bd4f815e9491f27af77ab
++       Der Konstruktor nimmt die Anfrage, ihren Schlüssel, den Anfangszustand, einen Decoder von
++       `Message` in den Typ des Handlers und den Handler; `webSocket` liest den Schlüssel mit `.key`,
++       baut den Decoder und ist der vorgesehene Weg, einen zu erzeugen. Das Begleitobjekt enthält die
++       übrigen Teile des Protokolls: die `.Url` und die `.Connection` des Clients, den `.Frame` auf
++       Übertragungsebene sowie die Typen `.Error` und `.Event`.
+
+@ 0 20 0 1efd62ca3403bea8031b1b674f31c404
++   entry .magic   die GUID, die RFC 6455 an den Schlüssel anhängt, `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`
++       `Sec-WebSocket-Accept` ist das Base64 des SHA-1 des `Sec-WebSocket-Key` des Clients,
++       gefolgt von diesem Text; der Server berechnet es in `.servable`, und der Client prüft es in
++       `wsClient`.
++   entry .key   der `Sec-WebSocket-Key` einer Anfrage zur Hochstufung
++       Löst einen `Websocket.Error` mit dem Grund `Handshake` für eine Anfrage aus, deren Header
++       fehlt oder leer ist: Den Header hat der Client zu senden, sein Fehlen ist also eine
++       fehlerhafte Eingabe.
++   entry .servable   stellt einen `Websocket` als Handshake `101` bereit, dessen Body der ausgehende Frame-Stream ist
++       Das Given, mit dem ein Handler einen `Websocket` zurückgeben kann. Der Body ist `Flowing`,
++       und seine Quelle ist der einzige Leser-Endpunkt des Kanals, den der Response-Writer des
++       Servers genau einmal materialisiert.
++   entry .Url   eine `ws://`- oder `wss://`-URL: `urticose.Url["ws" | "wss"]`
++       Wird aus Text dekodiert wie jede `Url` (`t"ws://localhost:8080/".as[Websocket.Url]`),
++       ohne eigene Schema-Mechanik; der Port ist standardmäßig `80` für `ws` und `443` für `wss`,
++       wenn die Authority ihn weglässt. Eine `wss://`-Verbindung wird über TLS mittels
++       `SecureEndpoint` von Coaxial geöffnet, konfiguriert durch das `Tls`-Given im
++       Geltungsbereich — standardmäßig der Trust Store des Systems mit Prüfung des Hostnamens, oder
++       `Tls(context, verify = false)` für einen selbstsignierten Testserver. Mit `wsClient` im
++       Geltungsbereich ist die URL ein `Duplexable`-Transport,
++       sodass `url.react`, `url.exchange` und (mit `wsSessional`) `url.session` auf sie anwendbar sind.
++   entry .Connection   eine aktive Client-Verbindung: wieder zusammengesetzte eingehende Nachrichten, `send` und `close`
+
+@ 0 13 0 1f67fbef56e4023e16913daf9b2426fb
++           column  Meldung
++           column  Anmerkung
++           row  `Unmasked`  1  _the client sent an unmasked frame_  Close-Code 1002
++           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  Close-Code 1002
++           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  Close-Code 1002
++           row  `BadFragmentation`  4  _the message fragmentation was invalid_  Close-Code 1002: Ein Daten-Frame kam an, während eine fragmentierte Nachricht offen war, oder eine Fortsetzung hatte nichts fortzusetzen
++           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  Close-Code 1009: Nutzdaten über 16 MiB
++           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  Close-Code 1007: auch ein ungültiger Close-Grund
++           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  Close-Code 1002: Es wurde keine Erweiterung ausgehandelt
++           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  Close-Code 1002: Close-Nutzdaten von einem Byte oder ein ungültiger Close-Code
++           row  `Masked`  9  _the server sent a masked frame_  Close-Code 1002
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  Close-Code 1002: die URL hatte keinen Host, der Server antwortete nicht mit `101`, sein `Sec-WebSocket-Accept` war falsch, oder eine Anfrage zur Hochstufung hatte keinen `Sec-WebSocket-Key`
++           row  `Truncated`  11  _the connection closed before the frame was complete_  Close-Code 1006: Die Bytes der Verbindung endeten mitten in einem Frame

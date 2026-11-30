@@ -82,6 +82,16 @@ object Websocket:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 websocket.channel.stream )
 
+  // The `Sec-WebSocket-Key` of a request to upgrade, which the handshake's response answers.
+  // The header is the client's to send, so a request without it (or with an empty one) is bad
+  // input rather than a broken invariant: RFC 6455 §4.2.1 has a server answer it with `400`.
+  def key(request: Http.Request): Text raises Websocket.Error =
+    given key0: ("secWebsocketKey" is Directive of Text) = identity(_)
+
+    request.headers.secWebsocketKey.head.let(_.trim).or(t"") match
+      case t""       => abort(Error(Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key")))
+      case key: Text => key
+
   // WsUrl → Websocket.Url
   // A `ws://` or `wss://` URL. `Url` decoding is scheme-generic, so a `Websocket.Url` parses
   // with no bespoke scheme machinery; the port defaults to 80 (`ws`) or 443 (`wss`) when the
@@ -530,6 +540,7 @@ object Websocket:
 // Coaxial's `Control` until the peer closes, the handler concludes, or it errors.
 class Websocket[message, state]
   ( request: Http.Request,
+    val key: Text,
     initial: state,
     decode:  Websocket.Message => message,
     handle:  (state: state) ?=> message => Control[state] )
@@ -540,11 +551,6 @@ class Websocket[message, state]
 
   // A server sends unmasked frames and requires the peer's to be masked.
   given Websocket.Masking = Websocket.Masking.Server
-
-  given key0: ("secWebsocketKey" is Directive of Text) = identity(_)
-
-  val key: Text =
-    request.headers.secWebsocketKey.head.or(panic(m"the Sec-WebSocket-Key was missing"))
 
   val channel: Channel = Channel()
 

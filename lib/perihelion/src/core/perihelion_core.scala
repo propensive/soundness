@@ -79,12 +79,13 @@ private type RawMessage[message] <: Boolean = message match
 // Message) => …`, or any `Ingressive` type — a `Text`, a `Json`/`Tel` value, or a
 // typed payload `(value: MyAdt over Json) => …`. Every reply is serialised (by its
 // `Transmissible`) to a complete frame before reaching the loop, so the loop just
-// spools it. The result is `Servable` (the `101` handshake response).
+// spools it. The result is `Servable` (the `101` handshake response). A request which has no
+// `Sec-WebSocket-Key` cannot be upgraded, and raises a `Websocket.Error`.
 inline def webSocket[state](initial: state = ())[message]
   ( handle: (state: state) ?=> message => Control[state] )
   ( using ingressive: message is Ingressive )
   ( using request: Http.Request )
-  ( using Monitor, Probate )
+  ( using Monitor, Probate, Tactic[Websocket.Error] )
 :   Websocket[message, state] =
 
   val decode: Message => message =
@@ -92,7 +93,7 @@ inline def webSocket[state](initial: state = ())[message]
     then ((incoming: Message) => incoming).asInstanceOf[Message => message]
     else (incoming: Message) => ingressive.deserialize(incoming.bytes)
 
-  Websocket(request, initial, decode, handle)
+  Websocket(request, Websocket.key(request), initial, decode, handle)
 
 // A reply value `MyAdt over Json`/`over Tel`: there is no automatic
 // `Encodable in Json` ⇒ `Encodable in Text` bridge, so compose the value↔transport
