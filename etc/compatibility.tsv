@@ -47,6 +47,7 @@ capricious	yes	yes	yes	wasi
 cardinality	yes	yes	yes	js		
 cartouche	yes	yes	yes	js		
 cataclysm	yes	yes	yes	js		
+chaparral	yes	no	no	no		ACME over `sigillate`, whose JWS needs RSA or ECDSA account keys; those are JVM-only
 charisma	yes	yes	yes	js		
 chatelaine	yes	no	no	no		WebAuthn over `enigmatic.cose` and `enigmatic.x509`; ECDSA and RSA, which every credential uses, are JVM-only
 chiaroscuro	yes	yes	yes	js		
