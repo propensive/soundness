@@ -1,0 +1,29 @@
+orthant 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Tout vient du package `soundness`. Un coursier et un expéditeur sont dans la portée. Aucun coursier
++ n'est fourni : les exemples de cette page en utilisent donc un qui ne distribue rien, et qui rend
++ compte de ce qu'on lui a confié :
+
+% 0 7 0 18434f1b442ff15a0e8bbafadee7e870
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Un coursier est une [capacité] : le given en crée donc un chaque fois qu'on le lui demande, avec
++ `() =>`, plutôt que d'en conserver un dans un champ.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ Le résultat de `send` est ce que renvoie le coursier, ici un `Text`. Un document HTML s'envoie de la
++ même façon, comme message HTML. Un coursier qui ne parvient pas à distribuer peut lever une
++ `Courier.Error`, qui nomme l'expéditeur, le destinataire et l'objet en cause.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ Le coursier est le mécanisme de distribution, et il est fourni sous forme de [given]. Aucun n'est
++ proposé : un service de distribution se branche en implémentant le trait `Courier`, comme le fait
++ `Herald` ci-dessus, sans toucher au code qui compose les messages. Le trait a une méthode, `send`,
++ qui reçoit l'e-mail sous la forme d'un document dont les métadonnées sont son `Envelope`, et un
++ membre de type, `Result`, qui est ce que renvoie `send` : un accusé de réception portant
++ l'identifiant du message auprès du service, par exemple, ou `Unit`.

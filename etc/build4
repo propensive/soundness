@@ -109,7 +109,6 @@ echo —————————— STAGE 4 ——————————
   lib/umbrageous/src/plugin/*.scala \
   lib/octogenarian/src/core/*.scala \
   lib/caduceus/src/core/*.scala \
-  lib/caduceus/src/resend/*.scala \
   lib/scintillate/src/server/*.scala \
   lib/perihelion/src/core/*.scala \
   lib/eucalyptus/src/gcp/*.scala \

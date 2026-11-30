@@ -40,7 +40,7 @@ bitumen	yes	core	core	core	JVM-only: jvm	the filesystem-backed archive operation
 breviloquence	yes	yes	yes	js	JVM-only: staged	
 burdock	yes	no	no	no		packaging; depends on JVM-only `telekinesis.jvm` and `galilei.jvm`
 cacophony	yes	no	no	no		audio (`javax.sound.sampled`)
-caduceus	yes	yes	yes	js	JVM-only: resend	`resend` is over `telekinesis.jvm`
+caduceus	yes	yes	yes	js		
 caesura	yes	yes	yes	js		
 camouflage	yes	yes	yes	js		
 capricious	yes	yes	yes	wasi		

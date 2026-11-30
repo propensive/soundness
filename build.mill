@@ -922,7 +922,6 @@ object soundness extends Fork:
     telekinesis.jvm, telekinesis.sockets, plutocrat.core, eucalyptus.gcp,
     perihelion.core,
     legerdemain.core, legerdemain.query, telekinesis.forms, jacinta.optics, caduceus.core,
-    caduceus.resend,
     orthodoxy.core, orthodoxy.server, orthodoxy.oidc, chatelaine.core, chatelaine.server,
     sigillate.core, sigillate.http, sigillate.server,
     jacinta.http, xylophone.http, ypsiloid.http,
@@ -1531,11 +1530,6 @@ object cacophony extends Library:
 
 object caduceus extends Library:
   object core extends Component(gesticulate.core, turbulence.core, urticose.url):
-    override def scalacOptions = Task:
-      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object resend
-      extends Component(core, telekinesis.jvm, jacinta.core, ambience.core, fulminate.print):
-    override def scalaJs = false // transitively JVM-only (networking/crypto/fs/process)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -4222,7 +4216,7 @@ object release extends Module:
   private val docsClasspath: Seq[JavaModule] = Seq(
     ambience.wasi, aviation.wasi, capricious.wasi, coaxial.wasi, galilei.wasi, telekinesis.wasi,
     turbulence.wasi, telekinesis.forms, breviloquence.http, caesura.http, locomotion.http,
-    eucalyptus.gcp, caduceus.resend, orthodoxy.server)
+    eucalyptus.gcp, orthodoxy.server)
 
   // What a compile of the documentation reads, besides those jars: the store, its live tree,
   // Fuel's configuration and the fixtures of the fences.
