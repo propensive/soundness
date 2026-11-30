@@ -1967,6 +1967,256 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         (outcome, chainOk)
       . assert(_ == (t"", t""))
 
+      // Certificate signing requests (PKCS#10). The JDK has no public reader of them, so its part
+      // here is the one that matters: an independent provider checking the signature, under the
+      // key the request names, over the bytes of the `CertificationRequestInfo`.
+      val names = List(t"elsinore.example", t"www.elsinore.example")
+
+      def info(request: Certificate.Request): Data = request.asn1 match
+        case Asn1.Sequence(List(info, _, _)) => info.in[Der].data
+        case _                               => Data()
+
+      def signature(request: Certificate.Request): Data = request.asn1 match
+        case Asn1.Sequence(List(_, _, Asn1.BitString(bytes, 0))) => bytes
+        case _                                                   => Data()
+
+      def jdkChecks(request: Certificate.Request, family: String, scheme: String): Boolean =
+        val spec = js.spec.X509EncodedKeySpec(Array.unsafeJvm(request.publicKey.or(Data())))
+        val key = js.KeyFactory.getInstance(family).nn.generatePublic(spec)
+        val verifier = js.Signature.getInstance(scheme).nn
+        verifier.initVerify(key)
+        verifier.update(Array.unsafeJvm(info(request)))
+        verifier.verify(Array.unsafeJvm(signature(request)))
+
+      // The same request with one bit of its signature changed.
+      def tamper(request: Certificate.Request): Certificate.Request =
+        val data = request.in[Der].data
+        val last = data.length - 1
+        val bytes = Array.allocate[Byte](data.length)
+        bytes.place(data)
+        bytes(last) = (bytes.readUnchecked(last) ^ 0xff.toByte).toByte
+        Der(Array.freeze(bytes)).as[Certificate.Request]
+
+      test(m"The JDK checks an ECDSA signing request's signature"):
+        val request = Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)
+        jdkChecks(request, "EC", "SHA256withECDSA")
+      . assert(identity)
+
+      test(m"The JDK checks an RSA signing request's signature"):
+        val request = Certificate.Request(PrivateKey.generate[Rsa[2048]](), names)
+        jdkChecks(request, "RSA", "SHA256withRSA")
+      . assert(identity)
+
+      test(m"The JDK checks an Ed25519 signing request's signature"):
+        jdkChecks(Certificate.Request(PrivateKey.generate[Ed25519](), names), "Ed25519", "Ed25519")
+      . assert(identity)
+
+      test(m"The JDK refuses a tampered signing request"):
+        val request = tamper(Certificate.Request(PrivateKey.generate[Rsa[2048]](), names))
+        jdkChecks(request, "RSA", "SHA256withRSA")
+      . assert(!_)
+
+      test(m"A signing request is a well-formed PKCS#10 structure of version 0"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).asn1 match
+          case Asn1.Sequence
+            ( List
+                ( Asn1.Sequence(List(Asn1.Integer(version), _: Asn1.Sequence, _: Asn1.Sequence, _)),
+                  _: Asn1.Sequence,
+                  _: Asn1.BitString ) ) =>
+            version
+
+          case _ =>
+            BigInt(-1)
+      . assert(_ == BigInt(0))
+
+      test(m"A signing request names the key it is signed by"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        Certificate.Request(key, names).publicKey.let(Der(_)) == Der(key.public.bytes)
+      . assert(identity)
+
+      test(m"A signing request's key is read as a key of its cipher"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        Der(Certificate.Request(key, names).key[Ecdsa[256]].bytes) == Der(key.public.bytes)
+      . assert(identity)
+
+      test(m"A signing request's alternative names are read back in order"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).alternatives
+      . assert(_ == names)
+
+      test(m"A signing request's names are in a subjectAltName extension"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val request = Certificate.Request(key, List(t"dunsinane.example"))
+        val name: Asn1 = Asn1.Tagged(2, false, Asn1.Ia5String(t"dunsinane.example"))
+        val expected: Asn1 = Asn1.Sequence(List(name))
+        request.extension(List(2, 5, 29, 17)).let(Der(_)) == expected.in[Der]
+      . assert(identity)
+
+      test(m"A signing request asks for no extension it was not given"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).extension(List(2, 5, 29, 15))
+      . assert(_ == Unset)
+
+      test(m"A signing request without names has none, and empty attributes"):
+        val request = Certificate.Request(PrivateKey.generate[Ecdsa[256]]())
+
+        val attributes = request.asn1 match
+          case Asn1.Sequence(List(Asn1.Sequence(List(_, _, _, attributes)), _, _)) =>
+            attributes.in[Der].data.serialize[Hex]
+
+          case _ =>
+            t""
+
+        (request.alternatives, attributes)
+      . assert(_ == (Nil, t"A000"))
+
+      test(m"A signing request's subject is empty unless one is given"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).subject
+      . assert(_ == Distinguished())
+
+      test(m"A signing request's subject is read back"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names, subject).subject
+      . assert(_ == subject)
+
+      test(m"A signing request round-trips through DER byte-exactly"):
+        val der = Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).in[Der]
+        der.as[Certificate.Request].in[Der] == der
+      . assert(identity)
+
+      test(m"A signing request without names round-trips through DER byte-exactly"):
+        val der = Certificate.Request(PrivateKey.generate[Ecdsa[256]]()).in[Der]
+        der.as[Certificate.Request].in[Der] == der
+      . assert(identity)
+
+      test(m"A signing request read from DER keeps its names and its proof"):
+        val der = Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).in[Der]
+        val request = der.as[Certificate.Request]
+        (request.alternatives, request.verify[Ecdsa[256]], request.proven)
+      . assert(_ == (names, true, true))
+
+      test(m"A signing request's PEM is labelled as a certificate request"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).pem.serialize.cut(t"\n").head
+      . assert(_ == t"-----BEGIN CERTIFICATE REQUEST-----")
+
+      test(m"A signing request round-trips through PEM"):
+        val original = Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)
+        val pem = original.pem.serialize.read[Pem]
+        (pem.label, pem.as[Der].as[Certificate.Request].in[Der] == original.in[Der])
+      . assert(_ == (Pem.Label.CertificateRequest, true))
+
+      test(m"A signing request verifies under the key it names"):
+        Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).verify[Ecdsa[256]]
+      . assert(identity)
+
+      test(m"An RSA signing request verifies under the key it names"):
+        Certificate.Request(PrivateKey.generate[Rsa[2048]](), names).verify[Rsa[2048]]
+      . assert(identity)
+
+      test(m"An Ed25519 signing request verifies under the key it names"):
+        Certificate.Request(PrivateKey.generate[Ed25519](), names).verify[Ed25519]
+      . assert(identity)
+
+      test(m"A tampered signing request does not verify"):
+        tamper(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)).verify[Ecdsa[256]]
+      . assert(!_)
+
+      test(m"A signing request is proven by the algorithm it names"):
+        List
+          ( Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names).proven,
+            Certificate.Request(PrivateKey.generate[Rsa[2048]](), names).proven,
+            Certificate.Request(PrivateKey.generate[Ed25519](), names).proven )
+      . assert(_ == List(true, true, true))
+
+      test(m"A tampered signing request is not proven"):
+        tamper(Certificate.Request(PrivateKey.generate[Ed25519](), names)).proven
+      . assert(!_)
+
+      test(m"A signing request whose key is swapped for another's is not proven"):
+        val request = Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)
+        val other = Der(PrivateKey.generate[Ecdsa[256]]().public.bytes).as[Asn1]
+
+        val swapped = request.asn1 match
+          case Asn1.Sequence(List(Asn1.Sequence(List(version, name, _, rest)), algorithm, bits)) =>
+            val info = Asn1.Sequence(List(version, name, other, rest))
+            Asn1.Sequence(List(info, algorithm, bits))
+
+          case other =>
+            other
+
+        Certificate.Request(swapped).proven
+      . assert(!_)
+
+      test(m"A value that is not a signing request has no fields and no proof"):
+        val request = Certificate.Request(Asn1.Sequence(Nil))
+        (request.publicKey, request.subject, request.alternatives, request.proven)
+      . assert(_ == (Unset, Unset, Nil, false))
+
+      test(m"A signing request under a digest with no assigned algorithm is refused"):
+        capture[Certificate.Error]:
+          given Signature.Digest = Signature.Digest(t"MD5")
+          Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names)
+        . reason
+      . assert(_ == Certificate.Error.Reason.UnknownAlgorithm(t"MD5"))
+
+      test(m"A certificate's alternative names are read back"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        Certificate.selfSigned(subject, key, period, BigInt(11), alternatives = names).alternatives
+      . assert(_ == names)
+
+      test(m"A certificate without alternative names has none"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        Certificate.selfSigned(subject, key, period, BigInt(12)).alternatives
+      . assert(_ == Nil)
+
+      // `openssl req -verify` is a second, wholly independent reader: it parses the PKCS#10
+      // structure itself, which the JDK cannot. It runs only where there is an `openssl`.
+      def openssl(arguments: String*): Optional[(Int, Text)] =
+        try
+          val command = "openssl" +: arguments
+          val builder = java.lang.ProcessBuilder(command*)
+          builder.redirectErrorStream(true)
+          val process = builder.start().nn
+          val output = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").tt
+          (process.waitFor(), output)
+        catch case _: ji.IOException => Unset
+
+      if openssl("version").absent
+      then
+        val notice = "No openssl installed; skipping its signing-request checks."
+        java.lang.System.out.nn.println(notice)
+      else
+        def examine(request: Certificate.Request): (Int, Text) =
+          val file = java.nio.file.Files.createTempFile("enigmatic", ".csr").nn
+
+          try
+            java.nio.file.Files.writeString(file, request.pem.serialize.s)
+
+            openssl("req", "-inform", "PEM", "-in", file.toString, "-verify", "-noout", "-text")
+            . or((-1, t""))
+          finally java.nio.file.Files.delete(file)
+
+        test(m"OpenSSL verifies an ECDSA signing request"):
+          examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names))(0)
+        . assert(_ == 0)
+
+        test(m"OpenSSL verifies an RSA signing request"):
+          examine(Certificate.Request(PrivateKey.generate[Rsa[2048]](), names, subject))(0)
+        . assert(_ == 0)
+
+        test(m"OpenSSL verifies an Ed25519 signing request"):
+          examine(Certificate.Request(PrivateKey.generate[Ed25519]()))(0)
+        . assert(_ == 0)
+
+        test(m"OpenSSL reads a signing request's names"):
+          examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names))(1)
+        . assert(_.contains(t"DNS:elsinore.example, DNS:www.elsinore.example"))
+
+        test(m"OpenSSL reads a signing request's subject"):
+          examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names, subject))(1)
+        . assert(_.contains(t"asn1.example.com"))
+
+        test(m"OpenSSL refuses a tampered signing request"):
+          examine(tamper(Certificate.Request(PrivateKey.generate[Rsa[2048]](), names)))(0)
+        . assert(_ != 0)
+
     suite(m"COSE signatures and keys"):
       val payload: Data = pangram.in[Data]
 
