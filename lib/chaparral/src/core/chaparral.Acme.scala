@@ -280,15 +280,21 @@ object Acme:
   // What `maintain` gives: the identities it keeps current, as a `Tls` to serve with, and the
   // answers to the challenges the authority is setting, for a server on port 80 to give
   // (`acmeChallenge` is that server's part). `cancel` stops the renewals; the identities it
-  // has published stay.
+  // has published stay. It is a plain value, holding no task: the task which renews belongs to
+  // the `supervise` it was started under, and is told to stop through a flag they share.
   final class Certified private[chaparral]
-    ( val identities: Tls.Identities, files: juc.ConcurrentHashMap[Text, Text], task: Daemon ):
+    ( val identities: Tls.Identities,
+      files:          juc.ConcurrentHashMap[Text, Text],
+      stopped:        juca.AtomicBoolean ):
 
     val tls: Tls = Tls.keyed(identities)
 
     // What to answer a request for `path` with, if it is one of the authority's.
     def response(path: Text): Optional[Text] = Optional(files.get(path))
-    def cancel(): Unit = task.cancel()
+
+    // The renewals stop at their next look at the clock. An attempt which is under way is
+    // finished, and what it obtains is published and stored.
+    def cancel(): Unit = stopped.set(true)
 
   // Keeps a certificate for `hosts` current for as long as the enclosing `supervise` lasts:
   // what the store holds is published at once; what is missing or due is obtained from the
@@ -325,6 +331,7 @@ object Acme:
     val current: juca.AtomicReference[Store.Holding | Null] = juca.AtomicReference(null)
     val deadline: juca.AtomicLong = juca.AtomicLong(Long.MinValue)
     val failures: juca.AtomicInteger = juca.AtomicInteger(0)
+    val stopped: juca.AtomicBoolean = juca.AtomicBoolean(false)
 
     def unusable(detail: Text): Acme.Error = Error(Error.Reason.Key(detail))
 
@@ -448,11 +455,11 @@ object Acme:
     // `AnyRef` rim (the recipe `SocketServer` uses for its handler).
     val step0: AnyRef = (() => step()).asInstanceOf[AnyRef]
 
-    val task = daemon[Async.Error]:
+    daemon[Async.Error]:
       val step1 = step0.asInstanceOf[() => Long]
-      while true do snooze(step1().toDouble*Milli(Second))
+      while !stopped.get() do snooze(step1().toDouble*Milli(Second))
 
-    Certified(identities, files, task)
+    Certified(identities, files, stopped)
 
   // The members of the authority's JSON, as it sends them.
   private[chaparral] object Wire:
