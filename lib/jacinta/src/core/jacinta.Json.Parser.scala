@@ -41,6 +41,7 @@ import scala.{caps, math}
 import anticipation.*
 import contingency.*
 import denominative.*
+import distillate.*
 import hypotenuse.Bcd
 import prepositional.*
 import proscenium.*
@@ -536,8 +537,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   protected def decodeBcdLongToScalar(value: Long): Any =
     val text = Bcd.bcdLongText(value)
 
-    try java.lang.Long.parseLong(text)
-    catch case _: NumberFormatException => java.lang.Double.parseDouble(text)
+    Numerals.long(text.tt)(java.lang.Double.parseDouble(text))
 
   protected update def getBcdIntBuffer(): Scroll[Int] =
     bcdIntBufferId += 1
@@ -1517,9 +1517,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         val v = src(i)
         val text = Bcd.bcdLongText(v)
 
-        val ast: Any =
-          try java.lang.Long.parseLong(text)
-          catch case _: NumberFormatException => java.lang.Double.parseDouble(text)
+        val ast: Any = Numerals.long(text.tt)(java.lang.Double.parseDouble(text))
 
         dst += ast
         i += 1

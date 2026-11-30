@@ -2425,8 +2425,7 @@ object Json extends Json1, Dynamic:
           val v = bcds.readUnchecked(index)
           val text = Bcd.bcdLongText(v)
 
-          try Json.Ast(java.lang.Long.parseLong(text))
-          catch case _: NumberFormatException => Json.Ast(java.lang.Double.parseDouble(text))
+          Json.Ast(Numerals.long(text.tt)(return Json.Ast(java.lang.Double.parseDouble(text))))
 
         case smalls: (Array[Int]^{}) @unchecked =>
           Json.Ast(smalls.readUnchecked(index))
@@ -2774,16 +2773,14 @@ object Json extends Json1, Dynamic:
             walkIndex
               ( ast.objectValue(k), data, offset + entryOff + 3, segments, i + 1, keyMode )
       else if ast.isArray then
-        try
-          val k = Integer.parseInt(seg)
+        val k = Numerals.int(seg.tt)(-1)
 
-          if k < 0 || k >= ast.arrayLength then Unset
-          else
-            val childOff = data.readUnchecked(offset + 5 + k)
+        if k < 0 || k >= ast.arrayLength then Unset
+        else
+          val childOff = data.readUnchecked(offset + 5 + k)
 
-            walkIndex
-              ( ast.arrayElement(k), data, offset + childOff, segments, i + 1, keyMode )
-        catch case _: NumberFormatException => Unset
+          walkIndex
+            ( ast.arrayElement(k), data, offset + childOff, segments, i + 1, keyMode )
       else
         Unset
 

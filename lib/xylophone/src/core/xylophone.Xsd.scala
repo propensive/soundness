@@ -38,6 +38,7 @@ import scala.collection.mutable as scm
 import anticipation.*
 import contingency.*
 import denominative.*
+import distillate.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
@@ -318,8 +319,7 @@ object Xsd:
 
     private def occurs(element: Xml.Element): Occurs =
       def count(value: Text): Int =
-        try Integer.parseInt(value.s)
-        catch case _: NumberFormatException => fail(Error.Reason.BadOccurs(value))
+        Numerals.int(value)(fail(Error.Reason.BadOccurs(value)))
 
       val min = attribute(element, "minOccurs").lay(1)(count(_))
 
@@ -332,8 +332,7 @@ object Xsd:
     private def integer(element: Xml.Element, facet: String): Int =
       val value = required(element, "value")
 
-      try Integer.parseInt(value.s)
-      catch case _: NumberFormatException => fail(Error.Reason.BadFacet(facet.tt, value))
+      Numerals.int(value)(fail(Error.Reason.BadFacet(facet.tt, value)))
 
     private def documentation(element: Xml.Element): List[Text] =
       children(element).bind: child =>

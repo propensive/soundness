@@ -364,8 +364,7 @@ object Xml extends Tag.Container
   // `Int` would otherwise `abort` with `Number.Error` and break accrual.
   given int: (tactic: Tactic[Xml.Error]) => ((Int is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      try Integer.parseInt(text.s).nn
-      catch case _: NumberFormatException =>
+      Numerals.int(text):
         raise(Xml.Error(Reason.Malformed(text, t"Int"))) yet 0
 
     . or:
@@ -373,8 +372,7 @@ object Xml extends Tag.Container
 
   given long: (tactic: Tactic[Xml.Error]) => ((Long is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      try jl.Long.parseLong(text.s).nn
-      catch case _: NumberFormatException =>
+      Numerals.long(text):
         raise(Xml.Error(Reason.Malformed(text, t"Long"))) yet 0L
 
     . or:
@@ -382,8 +380,7 @@ object Xml extends Tag.Container
 
   given short: (tactic: Tactic[Xml.Error]) => ((Short is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      try jl.Short.parseShort(text.s).nn
-      catch case _: NumberFormatException =>
+      Numerals.short(text):
         raise(Xml.Error(Reason.Malformed(text, t"Short"))) yet 0.toShort
 
     . or:
@@ -391,8 +388,7 @@ object Xml extends Tag.Container
 
   given byte: (tactic: Tactic[Xml.Error]) => ((Byte is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      try jl.Byte.parseByte(text.s).nn
-      catch case _: NumberFormatException =>
+      Numerals.byte(text):
         raise(Xml.Error(Reason.Malformed(text, t"Byte"))) yet 0.toByte
 
     . or:
@@ -400,8 +396,7 @@ object Xml extends Tag.Container
 
   given double: (tactic: Tactic[Xml.Error]) => ((Double is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      try jl.Double.parseDouble(text.s).nn
-      catch case _: NumberFormatException =>
+      Numerals.double(text):
         raise(Xml.Error(Reason.Malformed(text, t"Double"))) yet 0.0
 
     . or:
@@ -409,8 +404,7 @@ object Xml extends Tag.Container
 
   given float: (tactic: Tactic[Xml.Error]) => ((Float is Decodable in Xml)^{tactic}) = xml =>
     textOf(xml).let: text =>
-      try jl.Float.parseFloat(text.s).nn
-      catch case _: NumberFormatException =>
+      Numerals.float(text):
         raise(Xml.Error(Reason.Malformed(text, t"Float"))) yet 0.0f
 
     . or:
@@ -1958,8 +1952,7 @@ object Xml extends Tag.Container
       raise(Xml.Error(Reason.Absent(t"Int"))) yet 0
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Int =
-      try Integer.parseInt(text.s)
-      catch case _: NumberFormatException =>
+      Numerals.int(text):
         raise(Xml.Error(Reason.Malformed(text, t"Int"))) yet 0
 
   given longParsable: Long is Xml.Parsable = new Xml.Parsable:
@@ -1972,15 +1965,14 @@ object Xml extends Tag.Container
       raise(Xml.Error(Reason.Absent(t"Long"))) yet 0L
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Long =
-      try jl.Long.parseLong(text.s)
-      catch case _: NumberFormatException =>
+      Numerals.long(text):
         raise(Xml.Error(Reason.Malformed(text, t"Long"))) yet 0L
 
   given shortParsable: Short is Xml.Parsable = primitiveParsable(0.toShort, t"Short"): text =>
-    try jl.Short.parseShort(text.s) catch case _: NumberFormatException => Unset
+    Numerals.short(text)(Unset)
 
   given byteParsable: Byte is Xml.Parsable = primitiveParsable(0.toByte, t"Byte"): text =>
-    try jl.Byte.parseByte(text.s) catch case _: NumberFormatException => Unset
+    Numerals.byte(text)(Unset)
 
   given doubleParsable: Double is Xml.Parsable = new Xml.Parsable:
     type Self = Double
@@ -1992,12 +1984,11 @@ object Xml extends Tag.Container
       raise(Xml.Error(Reason.Absent(t"Double"))) yet 0.0
 
     override def attribute(text: BaseText)(using Tactic[Xml.Error], Foci[Xml.Focus]): Double =
-      try jl.Double.parseDouble(text.s)
-      catch case _: NumberFormatException =>
+      Numerals.double(text):
         raise(Xml.Error(Reason.Malformed(text, t"Double"))) yet 0.0
 
   given floatParsable: Float is Xml.Parsable = primitiveParsable(0.0f, t"Float"): text =>
-    try jl.Float.parseFloat(text.s) catch case _: NumberFormatException => Unset
+    Numerals.float(text)(Unset)
 
   given booleanParsable: Boolean is Xml.Parsable = new Xml.Parsable:
     type Self = Boolean
@@ -4944,7 +4935,7 @@ object Xml extends Tag.Container
         case null       => Unset
 
         case text: BaseText @unchecked =>
-          try Optional(jl.Long.parseLong(text.s)) catch case _: NumberFormatException => Unset
+          Numerals.long(text)(Unset)
 
     private[xylophone] update def directTextLong()(using Tactic[Parse.Error]): Optional[Long] =
       if directEmpty then
@@ -4998,8 +4989,7 @@ object Xml extends Tag.Container
         case null       => Unset
 
         case text: BaseText @unchecked =>
-          try Optional(jl.Double.parseDouble(text.s))
-          catch case _: NumberFormatException => Unset
+          Numerals.double(text)(Unset)
 
     private[xylophone] update def directTextDouble()(using Tactic[Parse.Error]): Optional[Double] =
       if directEmpty then

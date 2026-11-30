@@ -1835,7 +1835,7 @@ object degustation extends Library:
       super.generatedSources() :+ workspaceSource(Task.dest, "degustation", xek = false)
 
 object delicious extends Library:
-  object core extends Component(gossamer.core, vacuous.core):
+  object core extends Component(gossamer.core, vacuous.core, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
@@ -2010,7 +2010,7 @@ object escritoire extends Library:
       settings.sep(super.scalacOptions())
 
 object polysyllabic extends Library:
-  object core extends Component(gossamer.core, gossamer.lexicon):
+  object core extends Component(gossamer.core, gossamer.lexicon, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -2552,7 +2552,7 @@ object hyperbole extends Library:
       super.generatedSources() :+ workspaceSource(Task.dest, "hyperbole", xek = false)
 
 object hypotenuse extends Library:
-  object core extends Component(anticipation.opaque, contingency.core):
+  object core extends Component(anticipation.opaque, contingency.core, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object check extends Component(core):
@@ -2736,7 +2736,7 @@ object metamorphose extends Library:
       settings.sep(super.scalacOptions())
 
 object monotonous extends Library:
-  object core extends Component(gossamer.core, zephyrine.core):
+  object core extends Component(gossamer.core, zephyrine.core, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, capricious.core):
@@ -3829,7 +3829,7 @@ object xenophile extends Library:
   // The platform-neutral C front end (the `Native` ecosystem type markers and the `CHeader.Dialect`
   // header parser); shared by the JVM Panama backend and the Scala Native backend, so it carries no
   // platform runtime and cross-compiles to both.
-  object cffi extends Component(core):
+  object cffi extends Component(core, distillate.core):
     override def scalaJs = false // no JS relevance (its consumers are the native/Panama backends)
     override def scalaNative = true // but it is the shared front end of the native backend
     override def scalacOptions = Task:

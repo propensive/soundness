@@ -36,6 +36,7 @@ import scala.quoted.*
 
 import anticipation.*
 import contingency.*
+import distillate.*
 import gossamer.*
 import prepositional.*
 
@@ -120,7 +121,7 @@ object BintelInlinable:
       ' {
           val atom = $reader.scalar()
 
-          try atom.s.toInt catch case _: NumberFormatException =>
+          Numerals.int(atom):
             raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Int")))
               ( using infer[Tactic[Tel.Error]] )
 
@@ -137,7 +138,7 @@ object BintelInlinable:
       ' {
           val atom = $reader.scalar()
 
-          try atom.s.toLong catch case _: NumberFormatException =>
+          Numerals.long(atom):
             raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Long")))
               ( using infer[Tactic[Tel.Error]] )
 
@@ -177,7 +178,7 @@ object BintelInlinable:
       ' {
           val atom = $reader.scalar()
 
-          try atom.s.toDouble catch case _: NumberFormatException =>
+          Numerals.double(atom):
             raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Double")))
               ( using infer[Tactic[Tel.Error]] )
 

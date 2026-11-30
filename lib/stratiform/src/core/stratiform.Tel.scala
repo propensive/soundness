@@ -4248,7 +4248,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // then ASCII digits, in `Long` range) — accumulating as a negative so
     // `Long.MinValue` is representable. Sets `directPrimaryLongVal` and returns
     // whether the slice parsed; on `false` the caller reproduces the AST path's
-    // `NumberFormatException => Unset`, so semantics match byte-for-byte.
+    // `Unset` for an unparseable number, so semantics match byte-for-byte.
     private update def parseArenaLong(off: Int, len: Int): Boolean =
       if len == 0 then false else
         var i = 0
@@ -5276,16 +5276,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if dot <= 0 || dot == s.length - 1
       then recoverAt(Reason.BadVersion, line, column, s.length)((0, 0))
       else
-        try
-          val major = s.substring(0, dot).toInt
-          val minor = s.substring(dot + 1).toInt
+        // An unparseable part reads as -1, which the range check below rejects.
+        val major = Numerals.int(s.substring(0, dot).nn.tt)(-1)
+        val minor = Numerals.int(s.substring(dot + 1).nn.tt)(-1)
 
-          if major < 0 || minor < 0
-          then recoverAt(Reason.BadVersion, line, column, s.length)((0, 0))
-          else (major, minor)
-
-        catch case _: NumberFormatException =>
-          recoverAt(Reason.BadVersion, line, column, s.length)((0, 0))
+        if major < 0 || minor < 0
+        then recoverAt(Reason.BadVersion, line, column, s.length)((0, 0))
+        else (major, minor)
 
     // Splits a pragma line into its phrases, pairing each with its 0-based
     // character offset within the line so that an error in one phrase — a bad

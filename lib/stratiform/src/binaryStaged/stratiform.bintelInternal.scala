@@ -624,7 +624,7 @@ object bintelInternal:
           ' {
               val atom = Text($parser.directScalar()(using $btactic))
 
-              try atom.s.toInt catch case _: NumberFormatException =>
+              Numerals.int(atom):
                 raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Int")))(using $tactic)
                 0
             }
@@ -633,7 +633,7 @@ object bintelInternal:
           ' {
               val atom = Text($parser.directScalar()(using $btactic))
 
-              try atom.s.toLong catch case _: NumberFormatException =>
+              Numerals.long(atom):
                 raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Long")))(using $tactic)
                 0L
             }
@@ -655,7 +655,7 @@ object bintelInternal:
           ' {
               val atom = Text($parser.directScalar()(using $btactic))
 
-              try atom.s.toDouble catch case _: NumberFormatException =>
+              Numerals.double(atom):
                 raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Double")))(using $tactic)
                 0.0
             }

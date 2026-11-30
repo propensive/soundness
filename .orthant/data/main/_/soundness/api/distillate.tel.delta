@@ -1,0 +1,50 @@
+orthant 2 release
+
+@ 0 2 0 0796026287815eac124def6cbc237cf1
++       Needs a `Tactic[Number.Error]`. Parses with `Numerals.int`, so the text must be an
++       optionally-signed integer of ASCII decimal digits with no surrounding space. Text which is not an
+
+@ 0 1 0 07e19d73dae5ca8512921fc5c94e2886
++       Needs a `Tactic[Number.Error]`; parses with `Numerals.long`. Text which is
+
+@ 0 1 0 061f955dfdfbac88088b65420be911fc
++       Needs a `Tactic[Number.Error]`; parses with `Numerals.double`, so exponents,
+
+@ 0 1 0 07edd3b698cb85d30189fd33b3d58546
++       Needs a `Tactic[Number.Error]`; parses with `Numerals.float`.
+
+@ 2 0 0 11a2e1dac5e0588d155c36d1f0e7d89f
++ entry .Numerals   parsers reading numbers out of text without exceptions, each with a fallback
++   detail
++       Each parser takes the text and, by name, the value to yield when the text is not a number
++       of its type. So `Numerals.int(text)(Unset)` is an `Optional[Int]`, `Numerals.int(text)
++       (abort(…))` raises, and `Numerals.int(text)(0)` is a plain `Int`, unboxed. The parsers are
++       inline, and replace `try Integer.parseInt(…) catch case _: NumberFormatException => …`;
++       the numeric `Decodable` and `Extractable` instances are built on them.
++
++       ```scala
++       import soundness.*
++
++       Numerals.int(t"42")(Unset)        // 42
++       Numerals.int(t"ff", 16)(Unset)    // 255
++       Numerals.int(t"forty")(-1)        // -1
++       Numerals.double(t"1e3")(Unset)    // 1000.0
++       ```
++   entry .int   reads an `Int` in a radix from 2 to 36, or yields the fallback
++       An optional `+` or `-`, then one or more digits of the radix, which are the ASCII digits
++       and, above ten, the ASCII letters of either case. Unlike `Integer.parseInt`, a digit of
++       another script is not read. A number outside the range of an `Int` yields the fallback.
++   entry .long   reads a `Long` in a radix from 2 to 36, or yields the fallback
++       As `int`, over the range of a `Long`.
++   entry .short   reads a `Short` in a radix from 2 to 36, or yields the fallback
++       As `int`, over the range of a `Short`.
++   entry .byte   reads a `Byte` in a radix from 2 to 36, or yields the fallback
++       As `int`, over the range of a `Byte`.
++   entry .double   reads a `Double` as `Double.parseDouble` reads it, or yields the fallback
++       The text is checked against the grammar `Double.parseDouble` accepts — surrounding
++       whitespace, a sign, then `NaN`, `Infinity`, a decimal significand with an optional
++       exponent, or a hexadecimal one with a binary exponent, and an optional `f`, `F`, `d` or
++       `D` — and then converted by it, so the result is correctly rounded.
++   entry .float   reads a `Float` as `Float.parseFloat` reads it, or yields the fallback
++       As `double`, converted by `Float.parseFloat`.
++

@@ -67,22 +67,22 @@ object Extractable:
     text => if (text: Text).s.length == 1 then (text: Text).s.head else Unset
 
   given textByte: [text <: Text] => text is Extractable to Byte =
-    text => try (text: Text).s.toByte catch case _: NumberFormatException => Unset
+    text => Numerals.byte(text)(Unset)
 
   given textShort: [text <: Text] => text is Extractable to Short =
-    text => try (text: Text).s.toShort catch case _: NumberFormatException => Unset
+    text => Numerals.short(text)(Unset)
 
   given textInt: [text <: Text] => text is Extractable to Int =
-    text => try (text: Text).s.toInt catch case e: NumberFormatException => Unset
+    text => Numerals.int(text)(Unset)
 
   given textLong: [text <: Text] => text is Extractable to Long =
-    text => try (text: Text).s.toLong catch case e: NumberFormatException => Unset
+    text => Numerals.long(text)(Unset)
 
   given textFloat: [text <: Text] => text is Extractable to Float = text =>
-    try (text: Text).s.toFloat catch case e: NumberFormatException => Unset
+    Numerals.float(text)(Unset)
 
   given textDouble: [text <: Text] => text is Extractable to Double = text =>
-    try (text: Text).s.toDouble catch case _: NumberFormatException => Unset
+    Numerals.double(text)(Unset)
 
   given textBoolean: [text <: Text] => text is Extractable to Boolean = v =>
     if (v: Text).s == "true" then true else if (v: Text).s == "false" then false else Unset

@@ -35,6 +35,7 @@ package stratiform
 import anticipation.*
 import aviation.*
 import contingency.*
+import distillate.*
 import prepositional.*
 
 // Aviation integration: encode TEL atom values to/from Aviation's
@@ -54,11 +55,10 @@ package decodables:
   given instantTelDecodable: (tactic: Tactic[Tel.Error])
   =>  ( ((Instant over Unix) is Tel.Decodable)^{tactic} ) =
     Tel.Decodable({ () => Morphology.Whole }): tel =>
-      try Instant.of[Unix](tel.primaryAtom.s.toLong)
-      catch case _: NumberFormatException => abort(Tel.Error(Tel.Error.Reason.BadVersion))
+      Instant.of[Unix]:
+        Numerals.long(tel.primaryAtom)(abort(Tel.Error(Tel.Error.Reason.BadVersion)))
 
   given durationTelDecodable: (tactic: Tactic[Tel.Error])
   =>  ( (Duration is Tel.Decodable)^{tactic} ) =
     Tel.Decodable({ () => Morphology.Whole }): tel =>
-      try Duration(tel.primaryAtom.s.toLong)
-      catch case _: NumberFormatException => abort(Tel.Error(Tel.Error.Reason.BadVersion))
+      Duration(Numerals.long(tel.primaryAtom)(abort(Tel.Error(Tel.Error.Reason.BadVersion))))
