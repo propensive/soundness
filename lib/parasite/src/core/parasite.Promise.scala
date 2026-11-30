@@ -60,6 +60,9 @@ final class Promise[value]():
 
   def cancelled: Boolean = state() == Cancelled
 
+  // `@distinct`: for a promise of an `Optional`, "not yet complete" and "completed with
+  // `Unset`" are one answer, which is reported under `-Zdistinct-unions`.
+  @scala.annotation.internal.distinct
   def apply(): Optional[value] = state() match
     case Complete(value) => value
     case _               => Unset
