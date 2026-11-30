@@ -710,7 +710,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val certificate =
           Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"localhost"))
 
-        Tls.keyed(Tls.Identity(key, List(certificate)))
+        Tls.keyed(Tls.Identity.certified(key, List(certificate)))
 
       val serverContext = serverTls.context.or(javax.net.ssl.SSLContext.getDefault.nn)
 

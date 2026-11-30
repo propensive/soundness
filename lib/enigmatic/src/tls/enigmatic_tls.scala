@@ -55,8 +55,12 @@ import vacuous.*
 // `Certificate.Path.Error`; a key which is not the one the first certificate certifies, or
 // which the JDK cannot use, is a `PrivateKey.Error`. Either would otherwise be found only as a
 // handshake that fails for no stated reason.
+//
+// It is `Tls.Identity.certified`, and not `Tls.Identity.apply`, because it is an extension, and
+// an extension is exported into `soundness` by its name alone: one called `apply` would stand
+// in the place of every other `apply` exported there.
 extension (identity: Tls.Identity.type)
-  def apply[cipher <: Cipher](key: PrivateKey[cipher], chain: List[Certificate])
+  def certified[cipher <: Cipher](key: PrivateKey[cipher]^, chain: List[Certificate])
     ( using cipher: cipher )
     ( using Tactic[Certificate.Path.Error], Tactic[PrivateKey.Error], Diagnostics )
   :   Tls.Identity =

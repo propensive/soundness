@@ -424,7 +424,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         val certificate =
           Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = names)
 
-        Tls.Identity(key, List(certificate))
+        Tls.Identity.certified(key, List(certificate))
 
       val elsinore = mint(List(t"elsinore.example", t"www.elsinore.example"))
       val verona = mint(List(t"*.verona.example"))

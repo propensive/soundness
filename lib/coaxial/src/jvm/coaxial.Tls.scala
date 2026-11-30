@@ -112,8 +112,7 @@ object Tls:
     // A private key with the chain which certifies it, the certificate over the key itself
     // first and each followed by its issuer's. These are the JDK's own types, which is all a
     // TLS stack needs; `enigmatic` builds one from a `PrivateKey` and its `Certificate`s, as
-    // `Tls.Identity(key, chain)`, which is why this is not called `apply`: an extension is
-    // not looked for where a member of the name already is.
+    // `Tls.Identity.certified(key, chain)`.
     def of(key: js.PrivateKey, chain: List[jsc.X509Certificate]): Identity =
       new Held(key, chain, t"identity-${counter.incrementAndGet()}")
 
@@ -144,8 +143,7 @@ object Tls:
 
       names.reverse
 
-  // Abstract, so that it has no constructor to be applied: `Tls.Identity(key, chain)` is then
-  // free to be the extension which builds one from enigmatic's types.
+  // Abstract, so that the only ways to one are `of` and `certified`.
   sealed abstract class Identity
     ( val key:                  js.PrivateKey,
       val chain:                List[jsc.X509Certificate],
