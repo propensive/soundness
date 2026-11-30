@@ -180,14 +180,6 @@ object Certificate:
       if authority then Asn1.BitString(Array[Byte](0x06.toByte), 1)
       else Asn1.BitString(Array[Byte](0xa0.toByte), 5)
 
-    // `dNSName` is `[2] IMPLICIT IA5String`, which is exactly what an implicit tag is for: the
-    // choice is identified by its tag, and the string type never appears on the wire.
-    val alternativeNames: Optional[Asn1] =
-      if alternatives.nil then Unset else
-        val names = alternatives.map: name => Asn1.Tagged(2, false, Asn1.Ia5String(name))
-
-        entry(SubjectAltName, false, Asn1.Sequence(names))
-
     val identity0 = Asn1.OctetString(keyIdentifier(publicBits.bytes))
 
     val extensions =
@@ -196,7 +188,7 @@ object Certificate:
           entry(KeyUsage, true, usage),
           entry(SubjectKeyIdentifier, false, identity0),
           authorityKey.let(entry(AuthorityKeyIdentifier, false, _)),
-          alternativeNames )
+          alternativeNames(alternatives) )
 
     val fields =
       List
@@ -215,6 +207,208 @@ object Certificate:
     val signed = issuerKey.sign(tbs.in[Der].data)
 
     Certificate(Asn1.Sequence(List(tbs, identifier, Asn1.BitString(signed.bytes, 0))))
+
+  // The `subjectAltName` extension over `dNSName`s, or nothing if there are none to name.
+  // `dNSName` is `[2] IMPLICIT IA5String`, which is exactly what an implicit tag is for: the
+  // choice is identified by its tag, and the string type never appears on the wire.
+  private def alternativeNames(alternatives: List[Text])(using Tactic[Asn1.Error])
+  :   Optional[Asn1] =
+
+    if alternatives.nil then Unset else
+      val names = alternatives.map: name => Asn1.Tagged(2, false, Asn1.Ia5String(name))
+
+      entry(SubjectAltName, false, Asn1.Sequence(names))
+
+  // The `dNSName`s of a `subjectAltName` extension's value. An implicitly-tagged primitive is
+  // read back as its tag and content, since nothing on the wire says what type it replaced;
+  // names of the other kinds (addresses, URIs, directory names) are passed over.
+  private def dnsNames(value: Data): List[Text] = safely(Der(value).as[Asn1]) match
+    case Asn1.Sequence(names) => names.sweep { case Asn1.Unknown(2, 2, false, name) => name.ascii }
+    case _                    => Nil
+
+  // The value of the extension with the given object identifier among `extensions`: the
+  // content of its `extnValue`. A match rather than `sweep`: a lambda that returns the frozen
+  // bytes gives them a capture set the result cannot carry.
+  private def find(entries: List[Asn1], identifier: List[Int]): Optional[Data] = entries match
+    case Asn1.Sequence(List(Asn1.ObjectId(arcs), Asn1.OctetString(value))) :: _
+      if arcs == identifier =>
+      value
+
+    case Asn1.Sequence(List(Asn1.ObjectId(arcs), Asn1.Boolean(_), Asn1.OctetString(value))) :: _
+      if arcs == identifier =>
+      value
+
+    case _ :: rest =>
+      find(rest, identifier)
+
+    case _ =>
+      Unset
+
+  // Whether `signature` was made over `signed` by the private half of `key`, a
+  // `SubjectPublicKeyInfo`, under the algorithm `algorithm` identifies. An algorithm that is not
+  // RSA PKCS#1 v1.5 or ECDSA over SHA-2, or Ed25519, is not verified.
+  private def attests(signed: Asn1, algorithm: List[Int], signature: Data, key: Data)
+    ( using crypto: Verification )
+  :   Boolean =
+
+    val scheme: Optional[Crypto.SignatureScheme] =
+      if algorithm == RsaSha256 then crypto.rsaSignature(t"SHA256")
+      else if algorithm == RsaSha384 then crypto.rsaSignature(t"SHA384")
+      else if algorithm == RsaSha512 then crypto.rsaSignature(t"SHA512")
+      else if algorithm == EcdsaSha256 then crypto.ecdsa(t"SHA256")
+      else if algorithm == EcdsaSha384 then crypto.ecdsa(t"SHA384")
+      else if algorithm == EcdsaSha512 then crypto.ecdsa(t"SHA512")
+      else if algorithm == Ed25519Signature then crypto.ed25519
+      else Unset
+
+    scheme.lay(false): scheme =>
+      // A key of another algorithm than the signature's is refused by the provider with an
+      // exception, which is one more way of not having signed it.
+      try scheme.verify(signed.in[Der].data, signature, key)
+      catch case error: Exception => false
+
+  // A certificate signing request (PKCS#10, RFC 2986): a public key, the names a certificate
+  // over it should carry, and a signature by the private half which proves that whoever asks
+  // holds it. It is what a certificate authority is sent, and what ACME's `finalize` takes;
+  // like a certificate it is held as its ASN.1, so it encodes to DER and to PEM, and one read
+  // from the wire re-encodes byte-for-byte.
+  object Request:
+    given encodable: Request is Encodable in Der = _.asn1.in[Der]
+
+    given decodable: (tactic: Tactic[Asn1.Error]^)
+    =>  ( (Request is Decodable in Der)^{tactic, caps.any} ) =
+      der => Request(der.as[Asn1])
+
+    // The `extensionRequest` attribute (RFC 2985 §5.4.2), which carries the extensions asked for.
+    private val ExtensionRequest: List[Int] = List(1, 2, 840, 113549, 1, 9, 14)
+
+    // A request for a certificate over `key`, naming `alternatives` as its `dNSName` subject
+    // alternative names. The subject may be left empty, as a certificate authority which
+    // validates names (every ACME one) takes them from the alternatives alone.
+    //
+    // `CertificationRequestInfo ::= SEQUENCE { version INTEGER (0), subject Name,
+    // subjectPKInfo SubjectPublicKeyInfo, attributes [0] IMPLICIT SET OF Attribute }`, and the
+    // attributes are there even when there are none.
+    def apply[cipher <: Cipher]
+      ( key:          PrivateKey[cipher],
+        alternatives: List[Text]    = Nil,
+        subject:      Distinguished = Distinguished() )
+      ( using algorithm:     cipher & Signing,
+              signature:     cipher is SignatureAlgorithm,
+              digest:        Signature.Digest,
+              erased permit: Permit[Weakness[cipher]] )
+      ( using Tactic[Certificate.Error], Tactic[Asn1.Error], Diagnostics )
+    :   Request =
+
+      val unknown = Certificate.Error(Reason.UnknownAlgorithm(digest.token))
+      val identifier = signature.identifier(digest).lay(abort(unknown))(identity)
+      val publicKey = Der(key.public.bytes).as[Asn1]
+
+      publicKey match
+        case Asn1.Sequence(List(_, bits: Asn1.BitString)) => ()
+        case _                                            => abort(Error(Reason.BadPublicKey))
+
+      // An implicit tag over a `SET` leaves only the tag and the set's members on the wire, so
+      // the attributes are written in the form they are read back in: a set of one attribute as
+      // that attribute under the tag, and the empty set as the tag alone. A request that was
+      // built and one that was decoded are then the same value.
+      val attributes: Asn1 =
+        alternativeNames(alternatives).lay(Asn1.Unknown(2, 0, true, Data())): names =>
+          val extensions = Asn1.Set(List(Asn1.Sequence(List(names))))
+
+          Asn1.Tagged(0, true, Asn1.Sequence(List(Asn1.ObjectId(ExtensionRequest), extensions)))
+
+      val info: Asn1 =
+        Asn1.Sequence
+          ( List
+              ( Asn1.Integer(BigInt(0)),
+                Distinguished.sequence(subject),
+                publicKey,
+                attributes ) )
+
+      val signed = key.sign(info.in[Der].data)
+
+      Request(Asn1.Sequence(List(info, identifier, Asn1.BitString(signed.bytes, 0))))
+
+  case class Request(asn1: Asn1):
+    // The armored form, labelled `CERTIFICATE REQUEST`.
+    def pem: Pem = Pem(Pem.Label.CertificateRequest, asn1.in[Der])
+
+    // The fields of the `CertificationRequestInfo`; empty for a value that is not a request.
+    private def fields: List[Asn1] = asn1 match
+      case Asn1.Sequence(List(Asn1.Sequence(fields), _, _)) => fields
+      case _                                                => Nil
+
+    // Whom the certificate is asked to certify, which may be nobody: an empty name.
+    def subject: Optional[Distinguished] = fields match
+      case _ :: name :: _ => Distinguished.read(name)
+      case _              => Unset
+
+    // The key to be certified, as the `SubjectPublicKeyInfo` document every provider takes.
+    def publicKey: Optional[Data] = fields match
+      case _ :: _ :: key :: _ => key.in[Der].data
+      case _                  => Unset
+
+    // The key to be certified, as a key of a named cipher, which it must agree with.
+    def key[cipher <: Cipher: KeyAlgorithm](using Tactic[PublicKey.Error], Diagnostics)
+    :   PublicKey[cipher] =
+
+      val document = publicKey.or:
+        abort(PublicKey.Error(PublicKey.Error.Reason.Malformed(t"the request carries no key")))
+
+      PublicKey.adopt[cipher](document)
+
+    // The extensions asked for. A request with other attributes beside its `extensionRequest`
+    // is not one this type writes, and its extensions are not found.
+    private def extensions: List[Asn1] = fields match
+      case _ :: _ :: _ :: Asn1.Tagged(0, true, attribute) :: _ => attribute match
+        case Asn1.Sequence
+          ( List
+              ( Asn1.ObjectId(arcs),
+                Asn1.Set(List(Asn1.Sequence(extensions))) ) ) if arcs == Request.ExtensionRequest =>
+
+          extensions
+
+        case _ =>
+          Nil
+
+      case _ =>
+        Nil
+
+    // The value of the extension asked for under the given object identifier.
+    def extension(identifier: List[Int]): Optional[Data] = find(extensions, identifier)
+
+    // The `dNSName`s the certificate is asked to carry.
+    def alternatives: List[Text] = extension(SubjectAltName).lay(Nil)(dnsNames(_))
+
+    // Whether the signature was made, over this request's `CertificationRequestInfo`, by the
+    // private half of the key it asks to have certified, taken as a key of the named cipher.
+    // The digest is the `Signature.Digest` in scope, as it is for `Certificate#verify`.
+    def verify[cipher <: Cipher]
+      ( using algorithm: cipher & Signing, erased weakness: ProcessingPermit[Weakness[cipher]] )
+    :   Boolean =
+
+      asn1 match
+        case Asn1.Sequence(List(info, _, Asn1.BitString(bytes, 0))) =>
+          publicKey.lay(false): key =>
+            PublicKey[cipher](key).verify(info.in[Der].data, Signature[cipher](bytes))
+
+        case _ =>
+          false
+
+    // Whether the signature was made by the key the request names, under the algorithm the
+    // request names — which is what an authority, not knowing the cipher beforehand, checks.
+    def proven(using crypto: Verification): Boolean = asn1 match
+      case Asn1.Sequence
+        ( List
+            ( info,
+              Asn1.Sequence(Asn1.ObjectId(algorithm) :: _),
+              Asn1.BitString(signature, 0) ) ) =>
+
+        publicKey.lay(false)(attests(info, algorithm, signature, _))
+
+      case _ =>
+        false
 
   // RFC 5280's `critical` field defaults to `FALSE`, and DER forbids encoding a field that holds
   // its default, so a non-critical extension omits it entirely.
@@ -432,24 +626,12 @@ case class Certificate(asn1: Asn1):
       case _ =>
         Nil
 
-    // A match rather than `sweep`: a lambda that returns the frozen bytes gives them a
-    // capture set the result cannot carry.
-    def find(entries: List[Asn1]): Optional[Data] = entries match
-      case Asn1.Sequence(List(Asn1.ObjectId(arcs), Asn1.OctetString(value))) :: _
-        if arcs == identifier =>
-        value
+    Certificate.find(extensions, identifier)
 
-      case Asn1.Sequence(List(Asn1.ObjectId(arcs), Asn1.Boolean(_), Asn1.OctetString(value))) :: _
-        if arcs == identifier =>
-        value
-
-      case _ :: rest =>
-        find(rest)
-
-      case _ =>
-        Unset
-
-    find(extensions)
+  // The `dNSName` subject alternative names, which are what a TLS client checks the name it
+  // asked for against.
+  def alternatives: List[Text] =
+    this.extension(Certificate.SubjectAltName).lay(Nil)(Certificate.dnsNames(_))
 
   // Whether the certificate is a certificate authority's: its basic constraints say so
   // (RFC 5280 §4.2.1.9). A certificate without the extension is not one.
@@ -470,22 +652,7 @@ case class Certificate(asn1: Asn1):
               Asn1.Sequence(Asn1.ObjectId(algorithm) :: _),
               Asn1.BitString(signature, 0) ) ) =>
 
-        val scheme: Optional[Crypto.SignatureScheme] =
-          if algorithm == Certificate.RsaSha256 then crypto.rsaSignature(t"SHA256")
-          else if algorithm == Certificate.RsaSha384 then crypto.rsaSignature(t"SHA384")
-          else if algorithm == Certificate.RsaSha512 then crypto.rsaSignature(t"SHA512")
-          else if algorithm == Certificate.EcdsaSha256 then crypto.ecdsa(t"SHA256")
-          else if algorithm == Certificate.EcdsaSha384 then crypto.ecdsa(t"SHA384")
-          else if algorithm == Certificate.EcdsaSha512 then crypto.ecdsa(t"SHA512")
-          else if algorithm == Certificate.Ed25519Signature then crypto.ed25519
-          else Unset
-
-        issuer.publicKey.lay(false): key =>
-          scheme.lay(false): scheme =>
-            // A key of another algorithm than the signature's is refused by the provider with
-            // an exception, which is one more way of not having signed it.
-            try scheme.verify(tbs.in[Der].data, signature, key)
-            catch case error: Exception => false
+        issuer.publicKey.lay(false)(Certificate.attests(tbs, algorithm, signature, _))
 
       case _ =>
         false
