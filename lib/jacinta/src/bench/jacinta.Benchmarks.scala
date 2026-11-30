@@ -209,6 +209,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   // The derived and staged instances, generated here rather than in a benchmark body, so that
   // each macro expands once, at its definition.
   val usersDecodable: BenchUsers is Json.Decodable = summon[BenchUsers is Json.Decodable]
+  val playsDecodable: BenchPlays is Json.Decodable = summon[BenchPlays is Json.Decodable]
   val stagedUserParsable: BenchUser is Json.Parsable = Json.Parsable.staged
   val stagedUsersParsable: BenchUsers is Json.Parsable = Json.Parsable.staged
   val stagedPlayParsable: BenchPlay is Json.Parsable = Json.Parsable.staged
@@ -557,6 +558,26 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
             jacinta.Benchmarks.playsBytes.read[BenchPlays in Json]
         }
 
+      // The tree alone, the tree and its decoding, and the decoding alone: the second less the
+      // first is what the derived `Decodable` costs, and the third measures it directly.
+      bench(m"Parse wide records into the Json AST")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.playsBytes.length*Byte ):
+        '{ jacinta.Benchmarks.playsBytes.read[Json] }
+
+      bench(m"Decode wide records via the Json AST")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.playsBytes.length*Byte ):
+        '{
+            given BenchPlays is Json.Decodable = jacinta.Benchmarks.playsDecodable
+            jacinta.Benchmarks.playsBytes.read[Json].as[BenchPlays]
+        }
+
+      bench(m"Decode wide records from a parsed Json AST")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.playsBytes.length*Byte ):
+        '{
+            given BenchPlays is Json.Decodable = jacinta.Benchmarks.playsDecodable
+            jacinta.Benchmarks.playsJson.as[BenchPlays]
+        }
+
     suite(m"Decode example 4 into records (100 user records)"):
       bench(m"Decode via the Json AST")(target = 1*Second, operationSize = size4):
         '{
@@ -774,6 +795,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     text.toString.nn
 
   lazy val playsBytes: Data = Array.unsafeFrozen(playsText.getBytes("UTF-8").nn)
+  lazy val playsJson: Json = playsBytes.read[Json]
 
   // Example 5: a longer NDJSON-style log array with 500 entries; 6 keys per
   // entry, all repeating across entries. Larger than Example 4 and stresses
