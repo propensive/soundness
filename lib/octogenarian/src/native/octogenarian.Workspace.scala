@@ -44,14 +44,14 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
+import ambience.systems.javaBaseSystem
+import dissonance.Diff.{Del, Edit, Ins, Par}
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
 import sortingAlgorithms.timsort
-import dissonance.Diff.{Del, Edit, Ins, Par}
-import ambience.systems.javaBaseSystem
 
 // The working tree and the index together: what differs between HEAD, the index and the files,
 // and the operations that move content between them. Paths are worktree-relative, slash-separated.
@@ -885,14 +885,18 @@ private[octogenarian] object Workspace:
       case _ =>
         right.at(path) match
           case (mode: Int, hash: Git.Hash) =>
-            Git.Delta(Unset, path, Git.Delta.Status.Added, hunks(Data(), rightContent(path, mode, hash)))
+            Git.Delta
+              ( Unset,
+                path,
+                Git.Delta.Status.Added,
+                hunks(Data(), rightContent(path, mode, hash)) )
 
           case _ => Unset
 
     def recur(remaining: List[Text], acc: List[Git.Delta]): List[Git.Delta] = remaining match
       case path :: rest => describe(path) match
         case diff: Git.Delta => recur(rest, diff :: acc)
-        case _              => recur(rest, acc)
+        case _               => recur(rest, acc)
 
       case _ => acc.reverse
 

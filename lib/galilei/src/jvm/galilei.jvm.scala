@@ -82,10 +82,8 @@ object SocketCreation:
       channel.bind(address)
 
       try
-        try block(using new Sock(channel) with Granting[Grant.Read & Grant.Write] {})
-        catch case throwable: Throwable =>
-          try backend.deleteIfExists(value) catch case _: Exception => ()
-          throw throwable
+        rescind(safely(backend.deleteIfExists(value))):
+          block(using new Sock(channel) with Granting[Grant.Read & Grant.Write] {})
       finally channel.close()
 
   inline given socket: [filesystem <: Posix: Filesystem, path <: Path on filesystem]

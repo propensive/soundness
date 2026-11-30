@@ -115,7 +115,7 @@ object TarBuilder:
             val temporary =
               target.resolveSibling(t".${filename.s.split('/').nn.last.nn}.part".s).nn
 
-            try
+            rescind(jnf.Files.deleteIfExists(temporary)):
               val out = ji.RandomAccessFile(temporary.toFile, "rw")
 
               val outcome =
@@ -132,9 +132,6 @@ object TarBuilder:
                 jnf.StandardCopyOption.REPLACE_EXISTING)
 
               outcome
-            catch case throwable: Throwable =>
-              try jnf.Files.deleteIfExists(temporary) catch case _: Exception => ()
-              throw throwable
           catch
             case error: ji.IOException =>
               abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn.tt)))
@@ -156,6 +153,8 @@ object TarBuilder:
 
       val temporary = target.resolveSibling(t".${filename.s.split('/').nn.last.nn}.part".s).nn
 
+      // Not `rescind`: the stream is consumed here, and separation checking forbids consuming a
+      // parameter inside the by-name block `rescind` would take.
       try
         val out = ji.FileOutputStream(temporary.toFile)
 
@@ -203,10 +202,10 @@ extends caps.ExclusiveCapability:
 
     insert(Tar.Entry.File
       ( name, UnixMode(), UnixUser(0), UnixGroup(0), 0.bits.u32,
-        Archive.Body.deferred { () =>
+        Archive.Body.deferred: () =>
           iterator.next().absolve match
-            case Iterator.Exhausted => Unset
-            case chunk: Data        => chunk } ))
+            case Iterator.Exhausted     => Unset
+            case chunk: Data @unchecked => chunk ))
 
   // Author one entry with a streamed, unknown-length body: the block writes
   // chunks through the lent `TarEntryWriter`. On an uncompressed target the

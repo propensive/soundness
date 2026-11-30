@@ -1317,7 +1317,7 @@ object Acp:
       // forbids embedded newlines. The observer sees the encoded body, not the terminator.
       // The writer task owns the sink it frames messages onto, and the reader task the read
       // loop; the dispatchers are pure, closing only over the (pure-typed) serving client.
-      val writer: Task[Unit] = async[Unit, Truncation.Error]: (_, tactic) ?=>
+      val writer = async[Relenting[Unit], Truncation.Error]: (_, tactic) ?=>
         val sink0 = writing.sink(using tactic)
 
         // The stdlib view is drained element by element, without memoizing the live chain; the
@@ -1329,6 +1329,8 @@ object Acp:
             sink0.put(Transport.frame(body))
             sink0.flush()
         finally sink0.finish()
+
+        relent()
 
       // Runs one dispatch and sends its conclusion. Faults become error responses; a message the
       // dispatcher cannot decode is answered rather than dropped, so the agent never hangs
@@ -1357,7 +1359,7 @@ object Acp:
       // decision for minutes, and running it here would stall both update streaming and response
       // correlation. (This is the deliberate divergence from LSP's single-loop server, whose
       // reverse direction is notifications-only for exactly that reason.)
-      val reader: Task[Unit] = async[Unit, Truncation.Error]: (_, tactic) ?=>
+      val reader = async[Relenting[Unit], Truncation.Error]: (_, tactic) ?=>
         given Tactic[Truncation.Error] = tactic
 
         reading.read: message =>
@@ -1375,6 +1377,8 @@ object Acp:
                 // hangs, and a notification is ignored, as the protocol allows.
                 Acp.identifier(json).let: id =>
                   connection.put(JsonRpc.failure(-32601, t"Method not found", id))
+
+        relent()
 
       try lambda(connection) finally
         reader.cancel()

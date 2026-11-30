@@ -171,7 +171,7 @@ object Mcp:
                 case error: Mcp.Error     => failure(InvalidParams, error.message.text)
                 case error: JsonRpc.Error => failure(MethodNotFound, error.message.text)
 
-                case error: Throwable =>
+                case Survivable(error) =>
                   failure(InternalError, t"Internal error: ${error.toString}")
 
             case _ =>
@@ -181,7 +181,7 @@ object Mcp:
                   mcpSessionId       = id )
                 (  )
         catch
-          case error: Throwable =>
+          case Survivable(error) =>
             Http.Response(Http.Ok, mcpSessionId = id):
               JsonRpc.failure(InternalError, t"Internal error: ${error.toString}")
 
@@ -808,9 +808,10 @@ object Mcp:
         val result = supervise(spec.invokeTool(server, client, name, arguments))
         CallTool(content = List(TextContent(result.show)), structuredContent = result)
       catch
-        case error: Mcp.Error => ThrowTactic[Mcp.Error]().abort(error)
+        case error: Mcp.Error     => ThrowTactic[Mcp.Error]().abort(error)
+        case error: JsonRpc.Error => ThrowTactic[JsonRpc.Error]().abort(error)
 
-        case error: Throwable =>
+        case Survivable(error) =>
           val message = error.getMessage match
             case null            => error.toString.tt
             case message: String => message.tt

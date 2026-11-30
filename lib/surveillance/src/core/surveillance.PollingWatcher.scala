@@ -110,24 +110,27 @@ extends Watcher uses parasite.threads:
 
     // Sealed per the pure-façade convention (D6), like `JavaBaseWatcher`: the handle is held
     // only to keep the supervised poll task alive for the registration's lifetime.
-    val async: Optional[Task[Unit]] = safely:
-      supervise:
-        val polling = task(n"surveillance-poll"):
-          try
-            while true do
-              snooze(interval)
-
-              directories.each: (directory, filter) =>
-                val current = scan(directory, filter)
-                diff(directory, snapshots.at(directory).or(Map()), current, spool)
-                snapshots(directory) = current
-
-          catch case _: InterruptedException => ()
-
+    val async: Optional[Task[Unit] & Cancellable] = safely:
+      supervise[Task[Unit] & Cancellable]:
         // [registry-lifetime] poll task handle held for registration lifetime
-        caps.unsafe.unsafeAssumePure(polling)
+        caps.unsafe.unsafeAssumePure[Task[Unit] & Cancellable]:
+          task(n"surveillance-poll"):
+            try
+              while true do
+                snooze(interval)
+
+                directories.each: (directory, filter) =>
+                  val current = scan(directory, filter)
+                  diff(directory, snapshots.at(directory).or(Map()), current, spool)
+                  snapshots(directory) = current
+
+            catch case _: InterruptedException => ()
+
+            relent()
 
     Registration(async)
 
-  private class Registration(async: Optional[Task[Unit]]) extends Watcher.Registration:
+  private class Registration(async: Optional[Task[Unit] & Cancellable])
+  extends Watcher.Registration:
+
     def cancel(): Unit = async.let(_.cancel())

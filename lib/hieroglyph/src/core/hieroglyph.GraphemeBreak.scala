@@ -38,6 +38,7 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
+import distillate.*
 import fulminate.*
 import kaleidoscope.*
 import rudiments.*
@@ -51,7 +52,7 @@ object GraphemeBreak:
 
   private object Hex:
     def unapply(text: Text): Option[Int] =
-      try Some(Integer.parseInt(text.s, 16)) catch case _: NumberFormatException => None
+      Numerals.int(text, 16)(Unset).option
 
   private case class Entry(start: Int, end: Int, prop: Int)
 

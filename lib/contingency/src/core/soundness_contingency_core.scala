@@ -37,11 +37,11 @@ export
   . { abort, abortive, accrual, Accrual, accrue, amalgamate, AmalgamateTactic, Attempt, attempt,
       AttemptTactic, capture, certify, dare, deferAccrue, deferHandle, deferMitigate, deferRecover,
       Disturbance, EitherTactic, Emit, Errors, Expectation, Fatal,
-      Foci, focus, guard, Guard, HaltTactic, handle, Handler, lest, Mitigable,
-      mitigate, Mitigation, mitigates, OptionalTactic, pacify, Pointer, raise, raises, recover,
-      Recovery, safely, survive, Tactic, throwErrors, ThrowTactic, track, TrackFoci, Tracking,
-      tracks, TrackTactic, Unchecked, UncheckedTactic, unsafely, Validate, validate, Validation,
-      venture, Venture, Venturer, VentureTactic }
+      Foci, focus, guard, Guard, HaltTactic, handle, Handler, harmlessly, insulate, lest,
+      Mitigable, mitigate, Mitigation, mitigates, OptionalTactic, pacify, Pointer, raise, raises,
+      recover, Recovery, rescind, safely, survive, Survivable, Tactic, throwErrors, ThrowTactic,
+      track, TrackFoci, Tracking, tracks, TrackTactic, Unchecked, UncheckedTactic, unsafely,
+      Validate, validate, Validation, venture, Venture, Venturer, VentureTactic }
 
 package strategies:
   // A delegating given rather than an export forwarder: a forwarder is a method, and the

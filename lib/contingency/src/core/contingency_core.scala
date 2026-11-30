@@ -138,11 +138,49 @@ def unsafely[error <: Hazard](using erased void: Void)[success]
 // close over the by-name block, which separation checking forbids of an unconsumed parameter.
 def pacify[result](block: => result)(using tactic: Tactic[Disturbance]^): result =
   try block catch
-    case error: (LinkageError | AssertionError | StackOverflowError) =>
-      abort(Disturbance(error))
+    case Survivable(error) if !error.isInstanceOf[fulminate.Error] => abort(Disturbance(error))
 
-    case NonFatal(error) if !error.isInstanceOf[fulminate.Error | boundary.Break[?]] =>
-      abort(Disturbance(error))
+// `safely`, for a block which may also fail as foreign code does: it yields `Unset` for any
+// `Survivable` throwable — a linkage error from a class which cannot be loaded, say — and not
+// only for an `Exception`. For best-effort reflection, classloading and the like, whose failure
+// means only that the result is unavailable.
+def harmlessly[error <: Hazard](using erased void: Void)[success]
+  ( block: ( diagnostics: Diagnostics,
+             tactic:      OptionalTactic[error, success]^,
+             canThrow:    CanThrow[Exception] )
+           ?=> success )
+:   Optional[success] =
+
+  try boundary: label ?=>
+    block(using Diagnostics.omit, OptionalTactic(label), summon[CanThrow[Exception]])
+  catch
+    case error: boundary.Break[?] => throw error
+    case _: Exception             => Unset
+    case Survivable(_)            => Unset
+
+
+// Runs `block`, and if it fails in any way, runs `undo` before the failure continues on its way:
+// the half-written file is deleted, or the arena closed, only if what was begun cannot finish.
+// An `abort` is a failure too, so `undo` runs when a tactic leaves the block. A failure of `undo`
+// itself, an `abort` included, is suppressed, so that the block's failure is the one reported;
+// and its result, if it has one, is discarded.
+def rescind[result](undo: => Any)(block: => result): result =
+  var completed = false
+
+  try
+    val result = block
+    completed = true
+    result
+  finally
+    if !completed then
+      try undo catch case Survivable(_) | _: boundary.Break[?] => ()
+
+// The boundary of a supervisor — a request handler, a command-line entry point, a worker — which
+// must answer any failure of `block` and carry on: every `Survivable` throwable, a Soundness
+// error included, is passed to `handler`, whose result stands in for the block's. An interrupt,
+// a `Break` and a fatal error are not survivable, and continue on their way.
+def insulate[result](block: => result)(handler: Throwable => result): result =
+  try block catch case Survivable(error) => handler(error)
 
 
 def throwErrors[error <: Hazard](using CanThrow[error])[success]

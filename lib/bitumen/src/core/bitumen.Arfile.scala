@@ -37,6 +37,7 @@ import scala.caps
 import anticipation.*
 import contingency.*
 import denominative.*
+import distillate.*
 import gossamer.*
 import hieroglyph.*, codepages.asciiCodepage
 import murmuration.Traversable
@@ -151,9 +152,7 @@ object Arfile:
           nameTable.lay(abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw))))(identity)
 
         val offset: Int =
-          try Integer.parseInt(reference)
-          catch case _: NumberFormatException =>
-            abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw)))
+          Numerals.int(reference.tt)(abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw))))
 
         if offset < 0 || offset >= table.length
         then abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw)))

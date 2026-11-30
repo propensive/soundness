@@ -112,6 +112,78 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       summon[Decodable.Absence in Text].strict
     . assert(_ == true)
 
+    suite(m"Numerals"):
+      // Every string up to a given length over an alphabet, for comparison with the JDK.
+      // The stdlib `List`, for its concatenation; the corpus never leaves the test.
+      def strings(alphabet: String, length: Int): scala.List[String] =
+        if length == 0 then scala.List("")
+        else
+          val shorter = strings(alphabet, length - 1)
+          val longest = shorter.filter(_.length == length - 1)
+          shorter ++ longest.flatMap { string => alphabet.map(string + _) }
+
+      def jdkInt(string: String, radix: Int): Optional[Int] =
+        try Integer.parseInt(string, radix) catch case _: NumberFormatException => Unset
+
+      def jdkLong(string: String): Optional[Long] =
+        try java.lang.Long.parseLong(string) catch case _: NumberFormatException => Unset
+
+      def jdkDouble(string: String): Optional[Double] =
+        try java.lang.Double.parseDouble(string) catch case _: NumberFormatException => Unset
+
+      // NaN is unequal to itself, so parsed doubles are compared by a rendering.
+      def rendered(double: Optional[Double]): String = double.let(_.toString).or("unset")
+
+      val bounds = scala.List
+        ( "2147483647", "2147483648", "-2147483648", "-2147483649", "9223372036854775807",
+          "9223372036854775808", "-9223372036854775808", "-9223372036854775809", "+0", "-0",
+          "007", "", "-", "+", "+-1", "1_000" )
+
+      test(m"Ints agree with the JDK over short strings and the bounds"):
+        (strings("019-+a ", 4) ++ bounds).filter: string =>
+          Numerals.int(string.tt)(Unset) != jdkInt(string, 10)
+      . assert(_ == Nil)
+
+      test(m"Longs agree with the JDK over short strings and the bounds"):
+        (strings("019-+", 4) ++ bounds).filter: string =>
+          Numerals.long(string.tt)(Unset) != jdkLong(string)
+      . assert(_ == Nil)
+
+      test(m"Hexadecimal ints agree with the JDK"):
+        (strings("0fF-g", 4) ++ scala.List("7fffffff", "80000000", "-80000000", "-80000001")).filter:
+          string => Numerals.int(string.tt, 16)(Unset) != jdkInt(string, 16)
+      . assert(_ == Nil)
+
+      test(m"A short out of range falls back"):
+        (Numerals.short(t"32767")(0), Numerals.short(t"32768")(0), Numerals.short(t"-32768")(0))
+      . assert(_ == (32767, 0, -32768))
+
+      test(m"A byte out of range falls back"):
+        (Numerals.byte(t"127")(0), Numerals.byte(t"128")(0), Numerals.byte(t"-129")(0))
+      . assert(_ == (127, 0, 0))
+
+      test(m"Digits from another script are not read"):
+        Numerals.int("\u0661\u0662\u0663".tt)(Unset)
+      . assert(_ == Unset)
+
+      test(m"An Int fallback is used in place of an unparseable Int"):
+        Numerals.int(t"twelve")(-1)
+      . assert(_ == -1)
+
+      test(m"Doubles agree with the JDK over short strings"):
+        strings("01.eE-+xpaNfd ", 4).filter: string =>
+          rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
+      . assert(_ == Nil)
+
+      test(m"Doubles agree with the JDK on special forms"):
+        List
+          ( "NaN", "-NaN", "Infinity", "-Infinity", "+Infinity", "Infinityx", "nan", "0x1p3",
+            "0x.8p1", "0X1.8P-1f", "0x1.8", "0xp1", "0x.p1", " 1.5 ", "1e", "1.", ".", ".5",
+            "1e+", "1e+5d", "1.5F", "1.5fd", "\t2\n", "1e5e5", "--1", "0x1p", "1,5" )
+        . filter: string =>
+            rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
+      . assert(_ == Nil)
+
     suite(m"Integer decoding errors"):
       test(m"An Int too large to represent is out of range"):
         capture[Number.Error](t"3000000000".as[Int]).reason

@@ -44,11 +44,11 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
+import ambience.systems.javaBaseSystem
+import dissonance.Diff.{Edit, Par}
 import filesystemOptions.deleteRecursively
 import filesystemOptions.overwritePreexisting
 import sortingAlgorithms.timsort
-import dissonance.Diff.{Edit, Par}
-import ambience.systems.javaBaseSystem
 
 // Three-way merging: of trees, path by path, and of text, line by line (diff3). A merge either
 // settles every path or leaves some in conflict, with the stages git records for them and the

@@ -77,9 +77,12 @@ object internal:
       case Inlined(_, _, body)        => literal(body)
       case Typed(body, _)             => literal(body)
       case Block(_, body)             => literal(body)
-      case Apply(function, arguments) => (function :: arguments).iterator.flatMap(literal(_)).nextOption
-      case Repeated(elements, _)      => elements.iterator.flatMap(literal(_)).nextOption
-      case _                          => None
+
+      case Apply(function, arguments) =>
+        (function :: arguments).iterator.flatMap(literal(_)).nextOption()
+
+      case Repeated(elements, _) => elements.iterator.flatMap(literal(_)).nextOption()
+      case _                     => None
 
     given Diagnostics = Diagnostics.omit
 

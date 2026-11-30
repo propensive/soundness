@@ -325,7 +325,7 @@ extends RequestServable:
           scala.caps.unsafe.unsafeAssumeSeparate:
             connection.respond:
               try handler(using connection)
-              catch case throwable: Throwable => errorPage.handle(throwable, connection)
+              catch case Survivable(throwable) => errorPage.handle(throwable, connection)
 
           Log.info(Httpd.Event.Processed(request, System.currentTimeMillis - started))
 

@@ -118,7 +118,9 @@ def cli[bus <: Matchable](using executive: Executive)
         Out.println(e"Build one with:")
         Out.println(e"    xek build $Italic($relativeJar) $Italic(<name>)")
         Out.println()
-        Out.println(e"Install `xek` with $Italic(curl -fsSL https://propensive.dev/xek | sh); see $Italic(https://github.com/propensive/xek)")
+        val install = e"$Italic(curl -fsSL https://propensive.dev/xek | sh)"
+        val repository = e"$Italic(https://github.com/propensive/xek)"
+        Out.println(e"Install `xek` with $install; see $repository")
         Exit.Fail(1).terminate()
 
     . protect(System.properties.ethereal.name[Text]())
@@ -184,8 +186,8 @@ def cli[bus <: Matchable](using executive: Executive)
   // mid-flight; exit must happen regardless, or the broken daemon lingers and
   // serves silent no-ops to every new client.
   lazy val termination: Unit =
-    try wipeState() catch case _: jl.Throwable => ()
-    finally jl.System.exit(0)
+    // No `catch`: whatever `wipeState` throws, `exit` in the `finally` ends the process first.
+    try wipeState() finally jl.System.exit(0)
 
   val scriptPath: Optional[Path on Local] =
     safely(System.properties.ethereal.script[Text]().as[Path on Local])
@@ -239,7 +241,7 @@ def cli[bus <: Matchable](using executive: Executive)
   // have been rewritten underneath this JVM, and the exit must not depend on a class loading.
   def drain(): Unit logs DaemonLogEvent =
     if !draining.swap(true) then
-      try Log.warn(DaemonLogEvent.Draining) catch case _: jl.Throwable => ()
+      harmlessly(Log.warn(DaemonLogEvent.Draining))
 
       val limit: Runnable = () =>
         jl.Thread.sleep(drainLimit)
@@ -269,6 +271,7 @@ def cli[bus <: Matchable](using executive: Executive)
     // Every connection opens with one BinTEL document of the launcher schema
     // (`Launcher.schemaText`); the bytes that follow it belong to the message.
     val document: Optional[Data] = if peerRefused then Unset else Launcher.readDocument(in)
+
     val recognized: Optional[(Launcher.Message, Launcher.Composition)] =
       document.let(Launcher.recognize(_))
 
@@ -316,9 +319,9 @@ def cli[bus <: Matchable](using executive: Executive)
           if !fresh then drain()
 
       case _: (Launcher.Message.SignalAck | Launcher.Message.Verdict | Launcher.Message.Mode |
-               Launcher.Message.ExitStatus | Launcher.Message.Open | Launcher.Message.Data |
-               Launcher.Message.End | Launcher.Message.Credit | Launcher.Message.Closed |
-               Launcher.Message.Signal) =>
+        Launcher.Message.ExitStatus | Launcher.Message.Open | Launcher.Message.Data |
+        Launcher.Message.End | Launcher.Message.Credit | Launcher.Message.Closed |
+        Launcher.Message.Signal) =>
         // Replies travel from the daemon to the launcher, never the other way, and the rest
         // belong inside a session, after `init`.
         Log.warn(DaemonLogEvent.UnrecognizedMessage)
@@ -377,7 +380,8 @@ def cli[bus <: Matchable](using executive: Executive)
         val session: Session =
           Session(connection, in, descriptors, dispatch0, log0, composition, guarded)
 
-        columns.let: columns => rows.let { rows => session.windowSize() = (columns, rows) }
+        columns.let: columns =>
+          rows.let: rows => session.windowSize() = (columns, rows)
         session.start()
 
         given environment: Environment = LazyEnvironment(env)
@@ -509,9 +513,10 @@ def cli[bus <: Matchable](using executive: Executive)
           else
             exitStatus = Exit.Ok
 
-        // `Throwable`, not `Exception`: a `java.lang.Error` (a linkage error from a stale class
+        // `Survivable`, not `Exception`: a `java.lang.Error` (a linkage error from a stale class
         // file, say) would otherwise escape. The backstop already distinguishes the two,
-        // exiting with status 2 for a non-exception throwable.
+        // exiting with status 2 for a non-exception throwable. An interrupt is not survivable,
+        // and ends the invocation.
         catch
           // A write to a stream whose reader is gone ends the invocation as `SIGPIPE` would
           // end a process, with the status a shell reports for that death (128 + 13). The
@@ -519,7 +524,7 @@ def cli[bus <: Matchable](using executive: Executive)
           case error: Egress.Error =>
             exitStatus = Exit(141)
 
-          case throwable: Throwable =>
+          case Survivable(throwable) =>
             Log.fail(DaemonLogEvent.Failure(throwable.toString.tt))
             exitStatus = handler.handle(throwable)(using stdio)
 

@@ -443,9 +443,8 @@ object Mdns:
         loans -= 1
 
         if loans > 0 then Unset else
-          val ending =
-            live.let: transport =>
-              handles.let: handles2 => (transport, handles2)
+          val ending = live.let: transport =>
+            handles.let: handles2 => (transport, handles2)
 
           live = Unset
           handles = Unset
@@ -698,7 +697,7 @@ object Mdns:
 
       val transport = acquire()
 
-      try
+      rescind(release()):
         val txt =
           recover:
             case error: Dns.Error =>
@@ -712,10 +711,6 @@ object Mdns:
         val claim = Claim(instance, description, txt, records2)
         establish(claim, transport, 0)
         claim
-
-      catch case error: Throwable =>
-        release()
-        throw error
 
     // A goodbye: every record with a TTL of zero (§10.1). A claim mid-way through re-probing
     // has nothing established to say goodbye to, and its re-probe stops at the flag.
@@ -848,7 +843,7 @@ object Mdns:
         safely(snooze(interval()))
         interval() = (interval()*2).min(3_600_000L)
 
-      val requery = async(requerying.run())
+      val requery = async(relent(requerying.run()))
 
       val browse =
         Browse(service, browsing, requerying.asInstanceOf[AnyRef], requery.asInstanceOf[AnyRef])
@@ -864,7 +859,7 @@ object Mdns:
       found.each: browse =>
         browse.requerying.asInstanceOf[Loop].stop()
         browse.channel.stop()
-        browse.requery.asInstanceOf[Task[Unit]].cancel()
+        browse.requery.asInstanceOf[Task[Unit] & Cancellable].cancel()
 
       release()
 

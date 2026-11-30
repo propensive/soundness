@@ -78,8 +78,10 @@ object internal:
 
         if !argument.symbol.exists || !argument.symbol.flags.is(Flags.Module)
         then halt
-          ( m"""a layer must be named by its singleton object, declared as
-                `object <name> extends Tel.Layer("<name>")`""",
+          ( m"""
+              a layer must be named by its singleton object, declared as
+              `object <name> extends Tel.Layer("<name>")`
+            """,
             argument0.pos )
 
         argument.tpe.widen.baseType(TypeRepr.of[Tel.Layer[?]].typeSymbol) match
@@ -241,8 +243,10 @@ object internal:
       scalars.headOption.foreach: annotation =>
         if structural(parameter.info)
         then halt
-          ( m"""the field ${parameter.name} is not a scalar, so it has no encoding, width or
-                interning to declare""",
+          ( m"""
+              the field ${parameter.name} is not a scalar, so it has no encoding, width or
+              interning to declare
+            """,
             annotation.pos )
 
       if widths.nonEmpty && interns.nonEmpty
@@ -303,8 +307,10 @@ object internal:
         val last = annotations.filter{ (label, _) => retracted.exists(_(0) == label) }.last(1)
 
         halt
-          ( m"""the layer $layer retracts every case of ${sum.name}, which would leave nothing a
-                member of type ${sum.name} could hold under that layer (E212)""",
+          ( m"""
+              the layer $layer retracts every case of ${sum.name}, which would leave nothing a
+              member of type ${sum.name} could hold under that layer (E212)
+            """,
             last.pos )
 
     Expr.ofList(pairs.map { (label, layer) => '{(${Expr(label)}.tt, ${Expr(layer)}.tt)} })
@@ -724,7 +730,7 @@ object internal:
   :   Boolean =
 
     pattern.coextent(input).lay(false): shared =>
-      pattern.spot { index => !matchBlock(pattern(index), input(shared(index)), marker, out) }
+      pattern.spot: index => !matchBlock(pattern(index), input(shared(index)), marker, out)
       . absent
 
   private def matchBlock

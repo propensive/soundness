@@ -160,7 +160,6 @@ object Chain extends scala.caps.Pure:
 
   def iterator[element](chain: Chain[element]): Iterator[element] = chain.iterator
 
-
 // The lazy cons constructor. As with `List`'s `::`, right-associative extensions read in usage
 // order, so the receiver is the HEAD; it rides on a given (a top-level name would clash with the
 // extractor object). The head is by-value (call sites hoist it), but the TAIL is by-name so the

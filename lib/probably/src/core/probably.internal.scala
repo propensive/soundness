@@ -35,6 +35,7 @@ package probably
 import scala.quoted.*
 
 import anticipation.*
+import contingency.*
 import denominative.*
 import fulminate.*
 import gigantism.*
@@ -228,14 +229,14 @@ object internal:
         val site = Diagnosis.Site(owner, start, end, source)
 
         val details: List[Verdict.Detail] =
-          try
+          harmlessly:
             Diagnostician().lay(Nil): diagnostician =>
               val locals: List[(Text, Any)] = captures.lay(Nil): thunk =>
                 names.cut(",".tt).zip(thunk())
 
               diagnostician.diagnose(site, value, locals, request)
 
-          catch case error: Throwable => Nil
+          . or(Nil)
 
         val details2: List[Verdict.Detail] =
           if !details.nil then details

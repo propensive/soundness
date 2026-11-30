@@ -52,7 +52,6 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import stenography.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
@@ -71,21 +70,24 @@ object internal:
 
   private[xylophone] def kind(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
     repr.dealias.typeSymbol.name match
-      case "Url"                          => t"a URL"
-      case "Integral"                     => t"an integer"
-      case "PositiveInt"                  => t"a positive integer"
-      case "Decimal"                      => t"a number"
+      case "Url"                           => t"a URL"
+      case "Integral"                      => t"an integer"
+      case "PositiveInt"                   => t"a positive integer"
+      case "Decimal"                       => t"a number"
       case "Presence" | "Switch" | "Truth" => t"a Boolean"
-      case "Textual"                      => t"text"
-      case "Id"                           => t"an identifier"
-      case "Ids"                          => t"identifiers"
-      case "CssClassList"                 => t"CSS class names"
-      case "Css"                          => t"CSS declarations"
+      case "Textual"                       => t"text"
+      case "Id"                            => t"an identifier"
+      case "Ids"                           => t"identifiers"
+      case "CssClassList"                  => t"CSS class names"
+      case "Css"                           => t"CSS declarations"
 
       case name =>
         // The words of the kind's name, as `ButtonType` is `a button type`.
         val words = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").nn.toLowerCase.nn
-        val article = if words.nonEmpty && "aeiou".indexOf(words.charAt(0)) >= 0 then "an " else "a "
+
+        val article =
+          if words.nonEmpty && "aeiou".indexOf(words.charAt(0)) >= 0 then "an " else "a "
+
         (if words.isEmpty then "another kind of value" else article+words).tt
 
   def extractor[parts <: Tuple: Type, origins <: Tuple: Type]
@@ -216,7 +218,7 @@ object internal:
                   // for before it is read: `pick` throws for a key which is not there.
                   ' {
                       Attributes.holds
-                        ( $scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)} ) &&
+                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)}) &&
                         {
                           $array(${Expr(index)}) =
                             Attributes.pick
@@ -229,11 +231,11 @@ object internal:
                 case text: Text =>
                   ' {
                       Attributes.holds
-                        ( $scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)} ) &&
+                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)}) &&
                         Attributes.pick
                           ( $scrutinee.attributes.asInstanceOf[Attributes],
                             ${Expr(head)} ) ==
-                          ${Expr(text)}
+                        ${Expr(text)}
                     }
 
               '{$expr && $boolean}

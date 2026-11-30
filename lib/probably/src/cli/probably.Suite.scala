@@ -35,6 +35,7 @@ package probably
 import java.lang as jl
 
 import anticipation.*
+import contingency.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
@@ -238,7 +239,7 @@ extends Testable(suiteName, Nil, Unset, key0):
                 scheduled.axes.map(TestEvent.AxisSchedule.of(_)) )
 
         0
-      catch case error: Throwable => 2
+      catch case Survivable(error) => 2
     else
       runner0 = makeRunner(selection, sink)
 
@@ -251,6 +252,6 @@ extends Testable(suiteName, Nil, Unset, key0):
         runner.complete()
         if runner.report.passed then 0 else 1
 
-      catch case error: Throwable =>
+      catch case Survivable(error) =>
         runner.terminate(error)
         2

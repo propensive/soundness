@@ -1,0 +1,5 @@
+orthant 2 language
+
+@ 0 3 0 12f890510a033627114fb4b0b90f6827
++ Dane wejściowe nie były składniowo poprawną liczbą dla typu docelowego: dla liczby całkowitej
++ – opcjonalny znak i cyfry dziesiętne ASCII, tak jak odczytuje je `Numerals`.

@@ -46,7 +46,8 @@ trait Decodable2:
   given generic: [value] => value is Decodable in value = identity(_)
 
 object Decodable extends Decodable2:
-  // Why an integer failed to parse: well-formed digits can only have been out of range.
+  // Why an integer failed to parse: well-formed digits can only have been out of range. Only
+  // ASCII digits are well-formed, as in `Numerals`.
   private def reason(text: Text): Number.Error.Reason =
     if text.s.matches("[+-]?[0-9]+") then Number.Error.Reason.OutOfRange
     else Number.Error.Reason.Unparseable
@@ -56,46 +57,32 @@ object Decodable extends Decodable2:
   // tactic is a capability; Jon, 2026-07-12). See rep/DECISIONS.md.
   given int: (number: Tactic[Number.Error]^) => ((Int is Decodable in Text)^{number, caps.any}) =
     text =>
-      try Integer.parseInt(text.s) catch case _: NumberFormatException =>
-        abort(Number.Error(text, Int, reason(text)))
+      Numerals.int(text)(abort(Number.Error(text, Int, reason(text))))
 
   given byte: (tactic: Tactic[Number.Error]^)
   =>  ( (Byte is Decodable in Text)^{tactic, caps.any} ) =
     text =>
-      val int = try Integer.parseInt(text.s) catch case _: NumberFormatException =>
-        abort(Number.Error(text, Byte, reason(text)))
-
-      if int < Byte.MinValue || int > Byte.MaxValue
-      then abort(Number.Error(text, Byte, Number.Error.Reason.OutOfRange))
-      else int.toByte
+      Numerals.byte(text)(abort(Number.Error(text, Byte, reason(text))))
 
   given short: (tactic: Tactic[Number.Error]^)
   =>  ( (Short is Decodable in Text)^{tactic, caps.any} ) =
     text =>
-      val int = try Integer.parseInt(text.s) catch case _: NumberFormatException =>
-        abort(Number.Error(text, Short, reason(text)))
-
-      if int < Short.MinValue || int > Short.MaxValue
-      then abort(Number.Error(text, Short, Number.Error.Reason.OutOfRange))
-      else int.toShort
+      Numerals.short(text)(abort(Number.Error(text, Short, reason(text))))
 
   given long: (tactic: Tactic[Number.Error]^)
   =>  ( (Long is Decodable in Text)^{tactic, caps.any} ) =
     text =>
-      try java.lang.Long.parseLong(text.s) catch case _: NumberFormatException =>
-        abort(Number.Error(text, Long, reason(text)))
+      Numerals.long(text)(abort(Number.Error(text, Long, reason(text))))
 
   given double: (tactic: Tactic[Number.Error]^)
   =>  ( (Double is Decodable in Text)^{tactic, caps.any} ) =
     text =>
-      try java.lang.Double.parseDouble(text.s) catch case _: NumberFormatException =>
-        abort(Number.Error(text, Double, Number.Error.Reason.Unparseable))
+      Numerals.double(text)(abort(Number.Error(text, Double, Number.Error.Reason.Unparseable)))
 
   given float: (tactic: Tactic[Number.Error]^)
   =>  ( (Float is Decodable in Text)^{tactic, caps.any} ) =
     text =>
-      try java.lang.Float.parseFloat(text.s) catch case _: NumberFormatException =>
-        abort(Number.Error(text, Float, Number.Error.Reason.Unparseable))
+      Numerals.float(text)(abort(Number.Error(text, Float, Number.Error.Reason.Unparseable)))
 
   given char: Char is Decodable in Text = _.s.charAt(0)
 

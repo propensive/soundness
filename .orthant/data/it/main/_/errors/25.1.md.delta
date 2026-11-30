@@ -1,0 +1,5 @@
+orthant 2 language
+
+@ 0 3 0 12f890510a033627114fb4b0b90f6827
++ L'input non era un numero sintatticamente valido per il tipo di destinazione: per un intero,
++ un segno opzionale e cifre decimali ASCII, come le legge `Numerals`.

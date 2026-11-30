@@ -895,7 +895,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           Conduit[Data]() match
            case (intake, stream) =>
             val big = Data.fill(100000)(_.toByte)
-            val writer = intake.transfer: (intake, _, _) ?=> intake().put(big)
+            val writer = intake.transfer: (intake, _, _) ?=> relent(intake().put(big))
             writer.cancel()
             true
       . assert(identity)
@@ -1037,6 +1037,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             // Never read: the pumps fill the queue and park, and only cancellation
             // of this scope may release them. The sleep is interrupted by `cancel`.
             Thread.sleep(3600000)
+            relent()
 
           awaitStability(counters)
           outer.cancel()

@@ -324,8 +324,7 @@ object Svg:
       val numbers = ListBuffer[Float]()
 
       elem.attributes(t"points").or(t"").s.split("[\\s,]+").nn.iterator.map(_.nn).foreach: number =>
-        if !number.isEmpty then
-          try numbers += number.toFloat catch case _: NumberFormatException => ()
+        Numerals.float(number.tt)(Unset).let(numbers += _)
 
       val points = ListBuffer[Point]()
       var index = 0
@@ -434,8 +433,7 @@ object Svg:
 
         if start == pos then abort(Svg.Error(Svg.Error.Reason.MalformedPathData(d)))
         else
-          try s.substring(start, pos).nn.toFloat
-          catch case _: NumberFormatException =>
+          Numerals.float(s.substring(start, pos).nn.tt):
             abort(Svg.Error(Svg.Error.Reason.MalformedPathData(d)))
 
       var lastCmd: Char = ' '
@@ -542,7 +540,7 @@ object Svg:
 
         if start == pos || (pos == start + 1 && (s.charAt(start) == '-' || s.charAt(start) == '+'))
         then Unset
-        else try s.substring(start, pos).nn.toFloat catch case _: NumberFormatException => Unset
+        else Numerals.float(s.substring(start, pos).nn.tt)(Unset)
 
       while pos < s.length do
         skipWs()
@@ -598,36 +596,33 @@ object Svg:
     private def parseColor(c: Text)(using Tactic[Svg.Error]): Color in Srgb =
       val s = c.s.trim.nn
 
+      def malformed: Nothing = abort(Svg.Error(Svg.Error.Reason.MalformedColor(c)))
+
       def hex2(off: Int): Double =
-        Integer.parseInt(s.substring(off, off + 2).nn, 16)/255.0
+        Numerals.int(s.substring(off, off + 2).nn.tt, 16)(malformed)/255.0
 
       def hex1(off: Int): Double =
-        val n = Integer.parseInt(s.substring(off, off + 1).nn, 16)
+        val n = Numerals.int(s.substring(off, off + 1).nn.tt, 16)(malformed)
         (n*16 + n)/255.0
 
       if s.startsWith("#") then
         val hex = s.substring(1).nn
 
-        try
-          if hex.length == 3 then Srgb(hex1(1), hex1(2), hex1(3))
-          else if hex.length == 6 then Srgb(hex2(1), hex2(3), hex2(5))
-          else abort(Svg.Error(Svg.Error.Reason.MalformedColor(c)))
-        catch case _: NumberFormatException =>
-          abort(Svg.Error(Svg.Error.Reason.MalformedColor(c)))
+        if hex.length == 3 then Srgb(hex1(1), hex1(2), hex1(3))
+        else if hex.length == 6 then Srgb(hex2(1), hex2(3), hex2(5))
+        else malformed
       else if s.startsWith("rgb(") && s.endsWith(")") then
         val inner = s.substring(4, s.length - 1).nn
         val parts = inner.split(",").nn.iterator.map(_.nn.trim.nn).toList
 
         def parseChannel(part: String): Double =
-          if part.endsWith("%") then part.substring(0, part.length - 1).nn.toDouble/100.0
-          else part.toDouble/255.0
+          if part.endsWith("%")
+          then Numerals.double(part.substring(0, part.length - 1).nn.tt)(malformed)/100.0
+          else Numerals.double(part.tt)(malformed)/255.0
 
-        if parts.length == 3 then
-          try Srgb(parseChannel(parts(0)), parseChannel(parts(1)), parseChannel(parts(2)))
-          catch case _: NumberFormatException =>
-            abort(Svg.Error(Svg.Error.Reason.MalformedColor(c)))
-        else
-          abort(Svg.Error(Svg.Error.Reason.MalformedColor(c)))
+        if parts.length == 3
+        then Srgb(parseChannel(parts(0)), parseChannel(parts(1)), parseChannel(parts(2)))
+        else malformed
       else
         (s.toLowerCase.nn: @unchecked) match
           case "red"     => Srgb(1.0, 0.0, 0.0)

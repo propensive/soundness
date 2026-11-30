@@ -758,7 +758,7 @@ object Jdwp:
       val connection: Connection = caps.unsafe.unsafeAssumePure(Connection(monitor, diagnostics))
 
       // A single writer drains outgoing packets so writes never interleave.
-      val writer: Task[Unit] = async:
+      val writer: Task[Unit] & Cancellable = async:
         @scala.annotation.tailrec
         def drain(packets: Chain[Data]): Unit = packets match
           case packet #:: rest =>
@@ -769,10 +769,11 @@ object Jdwp:
             ()
 
         drain(connection.outgoing.chain)
+        relent()
 
       // The reader owns the read side: it is minted and consumed here, which also keeps the caller
       // thread off the channel's first (blocking) refill before the writer has started.
-      val reader: Task[Unit] = async:
+      val reader: Task[Unit] & Cancellable = async:
         val source = duplex.source
         // Reset and refilled with the leftover of each partial packet, so field-held; see
         // `Writer` above.
@@ -812,11 +813,12 @@ object Jdwp:
           accumulator.write(bytes, offset, bytes.length - offset)
 
         connection.disconnect()
+        relent()
 
       // The dispatcher: the sole consumer of composites. Handlers run here, never on the reader
       // task — a handler's first command would otherwise wait on the very task that must deliver
       // its reply. Started with this session's clean monitor, capturing the laundered connection.
-      val dispatcher: Task[Unit] = async(connection.pump())
+      val dispatcher: Task[Unit] & Cancellable = async(relent(connection.pump()))
 
       try
         connection.negotiate()

@@ -130,8 +130,10 @@ object TestsIndex:
         case '\\' if index + 1 < part.length =>
           part.charAt(index + 1) match
             case 'u' if index + 6 <= part.length =>
-              try builder.append(Integer.parseInt(part.substring(index + 2, index + 6), 16).toChar)
-              catch case _: NumberFormatException => ()
+              // Four digits, each one `parseInt` reads, cannot fail to parse or overflow.
+              val hex = part.substring(index + 2, index + 6).nn
+              if hex.forall(Character.digit(_, 16) >= 0)
+              then builder.append(Integer.parseInt(hex, 16).toChar)
 
               index += 6
 
@@ -231,12 +233,12 @@ object TestsIndex:
 
     // The ids of the suite classes of this unit, given or derived.
     val suites: mutable.HashMap[Symbol, String] = mutable.HashMap()
-    val content: Array[Char] = unit.source.content
+    val content: String = unit.source.textContent
     val topicName: TypeName = typeName("Topic")
 
     def source(tree: tpd.Tree): String =
       if tree.span.exists && tree.source == unit.source && tree.span.end <= content.length
-      then new String(content, tree.span.start, tree.span.end - tree.span.start)
+      then content.substring(tree.span.start, tree.span.end).nn
       else ""
 
     def line(tree: tpd.Tree): String =

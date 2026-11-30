@@ -38,6 +38,7 @@ import scala.quoted.*
 import dotty.tools.dotc.*
 
 import anticipation.*
+import contingency.*
 import gigantism.*
 import gossamer.*
 import proscenium.*
@@ -60,11 +61,13 @@ object internal:
 
       import quotes.reflect.*
 
-      try
+      // The unchecked test admits any tree, so selecting from one which is not `Inlined` fails.
+      harmlessly:
         scrutinee match
           case inlined: Inlined @unchecked => Some((inlined.call, inlined.bindings, inlined.body))
           case _                           => None
-      catch case error: Throwable => None
+
+      . or(None)
 
   object NoCandidates:
     def unapply(using Quotes)(scrutinee: quotes.reflect.ImplicitSearchFailure): Option[Text] =
@@ -81,13 +84,13 @@ object internal:
     val self: List[Symbol] =
       List("frontier.context.explainMissingContext", "soundness.explainMissingContext")
       . flatMap: path =>
-          try List(Symbol.requiredMethod(path)) catch case _: Throwable => Nil
+          harmlessly(List(Symbol.requiredMethod(path))).or(Nil)
 
       . concat:
         // The `soundness` catch-all is a top-level definition, so it may only
         // be reachable as a member of the package's synthetic file object.
-        try Symbol.requiredPackage("soundness").methodMember("explainMissingContext")
-        catch case _: Throwable => Nil
+        harmlessly(Symbol.requiredPackage("soundness").methodMember("explainMissingContext"))
+        . or(Nil)
 
     sealed trait Result
 
@@ -537,39 +540,41 @@ object internal:
             // so Frontier degrades to a plain `missing` rather than crashing
             // expansion on any tree shape it doesn't recognise.
             case apply: Apply @unchecked =>
-              try apply match
-                case Apply(function, arguments) =>
-                  // A given of context-function type fails as `name.apply(…)`:
-                  // the candidate is the given, and its parameter types come
-                  // from the application (where the function's type arguments
-                  // are instantiated), not from `ContextFunctionN.apply`.
-                  val (symbol, info) = function match
-                    case Select(qualifier, "apply") if isContextFunction(qualifier.tpe) =>
-                      (underlyingSymbol(qualifier), function.tpe.widen)
+              harmlessly:
+                apply match
+                  case Apply(function, arguments) =>
+                    // A given of context-function type fails as `name.apply(…)`:
+                    // the candidate is the given, and its parameter types come
+                    // from the application (where the function's type arguments
+                    // are instantiated), not from `ContextFunctionN.apply`.
+                    val (symbol, info) = function match
+                      case Select(qualifier, "apply") if isContextFunction(qualifier.tpe) =>
+                        (underlyingSymbol(qualifier), function.tpe.widen)
 
-                    case _ =>
-                      (function.symbol, function.symbol.info)
+                      case _ =>
+                        (function.symbol, function.symbol.info)
 
-                  def resolve(methodType: TypeRepr): Missing = methodType match
-                    case PolyType(_, _, _) =>
-                      resolve(function.tpe.simplified)
+                    def resolve(methodType: TypeRepr): Missing = methodType match
+                      case PolyType(_, _, _) =>
+                        resolve(function.tpe.simplified)
 
-                    case MethodType(_, types, more) =>
-                      val candidate =
-                        Candidate(renderSymbol(symbol), symbol, types.map(seek(_, Nil, depth + 1)))
+                      case MethodType(_, types, more) =>
+                        val requirements = types.map(seek(_, Nil, depth + 1))
+                        val candidate = Candidate(renderSymbol(symbol), symbol, requirements)
 
-                      val candidates = seek(repr, symbol :: exclusions, depth) match
-                        case Missing(_, _, candidates) => candidate :: candidates
-                        case _                         => Nil
+                        val candidates = seek(repr, symbol :: exclusions, depth) match
+                          case Missing(_, _, candidates) => candidate :: candidates
+                          case _                         => Nil
 
-                      missing(repr, dedupeCandidates(candidates))
+                        missing(repr, dedupeCandidates(candidates))
 
-                    case _ =>
-                      missing(repr, Nil)
+                      case _ =>
+                        missing(repr, Nil)
 
-                  resolve(info)
+                    resolve(info)
 
-              catch case _: Throwable => missing(repr, Nil)
+
+              . or(missing(repr, Nil))
 
             case _ =>
               missing(repr, Nil)
@@ -594,10 +599,9 @@ object internal:
       // which is the one the user has to remove (or guard against).
       case Prohibited(name, Some(Found(_, expr))) =>
         val label: Optional[Text] =
-          try
+          harmlessly:
             val symbol = underlyingSymbol(expr.asTerm)
             if symbol.isNoSymbol || !symbol.isTerm then Unset else renderSymbol(symbol)
-          catch case _: Throwable => Unset
 
         val found = Diagnostic.Found(name, label, proscenium.Nil)
         Diagnostic.Prohibits(name, Unset, proscenium.List(found))

@@ -47,6 +47,8 @@ etc/migration.md
 etc/fixtures
 etc/compatibility.tsv
 sample
+# Presentations: Fuel slides and transcripts, outside the documentation store.
+talks
 **/doc
 **/images
 **/*.md

@@ -160,7 +160,7 @@ extends Cli:
       . order(_.core)
 
   def flagSuggestions(longOnly: Boolean): List[Suggestion] =
-    (flags.keySet -- seenFlags).to(List).bind: flag =>
+    flags.keySet.filterNot(seenFlags.contains).to(List).bind: flag =>
       val allFlags = (flag.name :: flag.aliases)
 
       if longOnly then
@@ -283,7 +283,8 @@ extends Cli:
         val sole = items.count(!_.hidden) == 1
 
         items.bind:
-          case suggestion@Suggestion(core, description, hidden, incomplete, aliases, _, _, _, _, _, _) =>
+          case suggestion@Suggestion
+            ( core, description, hidden, incomplete, aliases, _, _, _, _, _, _ ) =>
             if hidden then Nil else
               // Named methods, not lambdas: an interpolation inside a lambda passed to a
               // collection combinator runs its implicit search while the combinator's element

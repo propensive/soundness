@@ -237,8 +237,11 @@ object xekRelease extends Module:
       // Several tasks resolve the builder at once — every test module recording it in its
       // `Workspace` — so on a cold cache several fetch it together. Each downloads to a file of
       // its own, and the pin and the copy are put in place by atomic moves, so that no task reads
-      // a file another is writing or has just moved away.
-      if !(os.exists(pinned) && sha(pinned) == want) then
+      // a file another is writing or has just moved away. The moves are `os.move` with
+      // `replaceExisting`, a single rename: `os.move.over` deletes the target first, which leaves
+      // a moment when another task finds no file at all (the 0.80.0 release failed that way).
+      val refetched = !(os.exists(pinned) && sha(pinned) == want)
+      if refetched then
         os.makeDir.all(dir)
         val tmp = os.temp(dir = dir, prefix = "xek.", suffix = ".part", deleteOnExit = false)
         // The pin names a release from 1.0.0, tagged with the bare version.
@@ -253,13 +256,12 @@ object xekRelease extends Module:
         if got != want then
           os.remove(tmp)
           throw new Exception(s"xek SHA-256 mismatch (expected $want, got $got)")
-        os.move.over(tmp, pinned, atomicMove = true)
-        os.remove(path)
-      if !os.exists(path) then
+        os.move(tmp, pinned, replaceExisting = true, atomicMove = true)
+      if refetched || !os.exists(path) then
         val copy = os.temp(dir = dir, prefix = "xek.", suffix = ".copy", deleteOnExit = false)
-        os.copy.over(pinned, copy)
+        os.copy(pinned, copy, replaceExisting = true)
         os.perms.set(copy, "rwxr-xr-x")
-        os.move.over(copy, path, atomicMove = true)
+        os.move(copy, path, replaceExisting = true, atomicMove = true)
       path
 
 // The checkout a test module was built from, compiled into it as `<package>.Workspace` for the
@@ -1833,7 +1835,7 @@ object degustation extends Library:
       super.generatedSources() :+ workspaceSource(Task.dest, "degustation", xek = false)
 
 object delicious extends Library:
-  object core extends Component(gossamer.core, vacuous.core):
+  object core extends Component(gossamer.core, vacuous.core, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
@@ -2008,7 +2010,7 @@ object escritoire extends Library:
       settings.sep(super.scalacOptions())
 
 object polysyllabic extends Library:
-  object core extends Component(gossamer.core, gossamer.lexicon):
+  object core extends Component(gossamer.core, gossamer.lexicon, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -2550,7 +2552,7 @@ object hyperbole extends Library:
       super.generatedSources() :+ workspaceSource(Task.dest, "hyperbole", xek = false)
 
 object hypotenuse extends Library:
-  object core extends Component(anticipation.opaque, contingency.core):
+  object core extends Component(anticipation.opaque, contingency.core, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object check extends Component(core):
@@ -2734,7 +2736,7 @@ object metamorphose extends Library:
       settings.sep(super.scalacOptions())
 
 object monotonous extends Library:
-  object core extends Component(gossamer.core, zephyrine.core):
+  object core extends Component(gossamer.core, zephyrine.core, distillate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, capricious.core):
@@ -3827,7 +3829,7 @@ object xenophile extends Library:
   // The platform-neutral C front end (the `Native` ecosystem type markers and the `CHeader.Dialect`
   // header parser); shared by the JVM Panama backend and the Scala Native backend, so it carries no
   // platform runtime and cross-compiles to both.
-  object cffi extends Component(core):
+  object cffi extends Component(core, distillate.core):
     override def scalaJs = false // no JS relevance (its consumers are the native/Panama backends)
     override def scalaNative = true // but it is the shared front end of the native backend
     override def scalacOptions = Task:

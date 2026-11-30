@@ -133,6 +133,10 @@ final class Probe private (cursor: Cursor[Data, {}]^) extends scala.caps.Mutable
         whitespace()
 
   private[gesticulate] update def attempt(detect: Probe^ => Boolean): Boolean =
+    // A throw out of `cursor.hold` would leave the cursor held, and the next detector reads
+    // it, so the failure is carried out of the hold as a value and rethrown after it. `hold`
+    // cannot release itself in a `finally`: a `try` may not yield a fresh capability, which
+    // is what `take` returns through it, and the workarounds box or allocate on its hot path.
     val outcome: Boolean | Throwable = cursor.hold:
       val start = cursor.mark
       origin = cursor.position.n0

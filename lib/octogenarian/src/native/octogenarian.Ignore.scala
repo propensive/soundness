@@ -43,8 +43,8 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 
-import filesystemOptions.dereferenceSymlinks
 import ambience.systems.javaBaseSystem
+import filesystemOptions.dereferenceSymlinks
 
 // `.gitignore` semantics: a pattern with a slash (other than a trailing one) is anchored to the
 // directory of the file it came from, a pattern without one matches a path's final component

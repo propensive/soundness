@@ -91,12 +91,14 @@ object Dap:
     val outgoing: Relay[Json] = Relay()
 
     // The writer task owns the standard streams it frames the messages onto.
-    val writer: Task[Unit] = stdio.transfer: (stdio, _, _) ?=>
+    val writer: Task[Unit] & Cancellable = stdio.transfer: (stdio, _, _) ?=>
       outgoing.chain.each: json =>
         val body: Text = json.encode
         observer(body)
         stdio().write(DapTransport.frame(body))
         stdio().out.flush()
+
+      relent()
 
     val session = DapSession(outgoing.put(_))
 
@@ -132,7 +134,8 @@ object Dap:
   // counter. Each object is built in one total step from its field list (`type` is a keyword,
   // and `body` is present only when given), so no tactic is involved.
   private def message(fields: List[(String, Json)], body: Optional[Json]): Json =
-    Json.applyDynamicNamed("make")(body.lay(fields)(body => List.append(fields, "body" -> body))*)
+    val entries = body.lay(fields): body => List.append(fields, "body" -> body)
+    Json.applyDynamicNamed("make")(entries*)
 
   def response(seq: Int, request: Envelope, body: Optional[Json]): Json =
     message

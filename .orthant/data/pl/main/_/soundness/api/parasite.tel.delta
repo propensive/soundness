@@ -1,0 +1,74 @@
+orthant 2 language
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     **Anulowanie** jest kooperacyjne. `task.cancel()` przerywa zadanie tam, gdzie *pauzuje* –
++     w `snooze`, `await`, `attend` – i zatrzymuje je tam, gdzie *ustępuje*: w wywołaniu
++     `relent()` w ciele, które w inny sposób nie pauzuje. `sleep` to nieprzerywalna pauza,
++     która odczekuje cały swój termin, cokolwiek się stanie; anulowane zadanie zatrzymuje się
++     wtedy przy następnym `snooze` lub `relent()`. Tylko zadanie, o którego ciele wiadomo, że
++     dociera do takiego punktu, w ogóle ma `cancel`: `async` daje `Task[result] & Cancellable`,
++     gdy jego ciało jest `Relenting[result]` – takim, które kończy się na `relent()`,
++     `relent(value)` lub `snooze` – a w przeciwnym razie zwykłe `Task[result]`.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       Typ uchwytu podąża za typem ciała. Ciało, które jest `Relenting[result]` – jego ostatnim
++       wyrażeniem jest `relent(value)`, `relent()` lub `snooze` – daje
++       `Task[result] & Cancellable`. Każde inne ciało daje `Task` o własnym typie ciała, bez
++       `cancel`. Wyboru dokonuje instancja `Spawnable` dla typu ciała.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     Jego wynikiem jest `Relenting[Unit]`, które jest też `Unit`. `relent(value)` robi to
++     samo, a potem zwraca `value` jako `Relenting`. Zadanie, którego ciało kończy się jednym
++     z nich, jest `Cancellable`.
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 8 0 0e63169125f775730118ad8b466a094d
++ entry .Cancellable   uchwyt, przez który można anulować pracę: `task.cancel()`
++     `Task` jest nim tylko wtedy, gdy jego ciało było `Relenting`, więc `async(relent(6*7))` to
++     `Task[Int] & Cancellable`, a `async(6*7)` to `Task[Int]`, na którym `cancel` się nie
++     kompiluje. `map`, `bind`, `sequence`, `Promise#task` i `Task.sleep` dają zadania, które
++     można anulować, ponieważ każde z nich czeka w punkcie anulowania.
++   entry #cancel   anuluje zadanie: przerywa je tam, gdzie pauzuje, zatrzymuje tam, gdzie ustępuje
++       Zadanie, które się zakończyło, pozostaje nienaruszone. Wywołanie czeka na zakończenie
++       pasma zadania, więc po powrocie nic z ciała już nie działa; jego `await` zgłasza wtedy
+
+% 0 1 0 0c76796821c45ebd162c8c28d24964c3
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   wartość, która przeszła przez punkt anulowania
++     Typ nieprzezroczysty, `Relenting[+result] <: result`. Nic poza `parasite` nie może
++     utworzyć go ze zwykłej wartości: jego źródłami są `relent()` i `snooze`, które dają
++     `Relenting[Unit]`, oraz `relent(value)`, które daje `Relenting` swojego argumentu.
++     Ciało zadania tego typu tworzy zadanie `Cancellable`, więc ten, kto chce anulować zadanie,
++     musi zdecydować, gdzie jego ciało miałoby się zatrzymać.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     Dowodzi niewiele: ciało, które przez godzinę wykonuje pętlę, a potem raz ustępuje, jest
++     `Relenting`. Długo działające ciało nadal potrzebuje `relent()` wewnątrz swojej pętli.
++     `Relenting[result]` jest `result`, więc `snooze` i `relent()` pozostają użyteczne
++     wszędzie tam, gdzie wymagany jest `Unit`.
+
+@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
++ entry .Spawnable   rozstrzyga typ uchwytu zadania na podstawie typu jego ciała: `body is Spawnable`
++     `async`, `task` i `transfer` przyjmują jedną dla typu swojego ciała. Dla
++     `Relenting[result]` ma ona `Result = result` i `Mark = Cancellable`; dla każdego innego
++     typu ma `Result` równe temu typowi i `Mark = Any`. Uchwyt to
+
+% 0 1 0 1d627bc247e069ea059891663c606ba6
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   uchwyt uruchomionego obliczenia, na którego wynik się oczekuje
+
+@ 0 3 0 1e18c124a4036fc202c8cbeffba277fe
++   entry #Error   błędy, które ciało może zgłosić, dostarczane przy `await`; w najszerszym przypadku `Hazard`
++   entry #ready   czy zadanie się zakończyło, zawiodło lub zostało anulowane
++   entry #attend   czeka na rozstrzygnięcie zadania, bez wyniku i bez błędu

@@ -75,9 +75,9 @@ final class Promise[value]():
   // The promise's completion, reified as a `Task`: the monadic form of `await`, composable with
   // `bind`/`map` without suspending the calling strand.
   def task(using monitor: Monitor^, probate: Probate.Shared, codepoint: Codepoint)
-  :   (Task[value] emits Async.Error)^{monitor, probate} =
+  :   ((Task[value] & Cancellable) emits Async.Error)^{monitor, probate} =
 
-    async(await())
+    async(relent(await()))
 
   // `ere` may re-run the transition under contention, so `supplied` — a by-name — is forced
   // ONCE here rather than inside it. `ere` yields the state THIS call displaced, so the waiters

@@ -202,7 +202,7 @@ object Ram:
               jnf.StandardOpenOption.WRITE ).nn
 
         try
-          try
+          rescind(safely(backend.deleteIfExists(value))):
             // Extend the new, empty file to its mapped size by writing its final byte.
             channel.write(jn.ByteBuffer.wrap(scala.Array[Byte](0)).nn, size - 1)
 
@@ -210,9 +210,6 @@ object Ram:
               new RamHandle(channel, true, size) with Granting[Grant.Read & Grant.Write] {}
 
             try block(using handle) finally try handle.flush() finally handle.unmap()
-          catch case throwable: Throwable =>
-            try backend.deleteIfExists(value) catch case _: Exception => ()
-            throw throwable
         finally channel.close()
 
   inline given creatable: [filesystem <: Platform: Filesystem, path <: Path on filesystem]

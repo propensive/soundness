@@ -43,7 +43,11 @@ extension [medium, transport](consume stream: (Stream[medium] over transport)^)
   // The detached pump: `pump` on its own parasite task, for fire-and-forget
   // transfers and genuinely concurrent pipeline halves. This is the "one
   // pumping thread" of a pipeline with an asynchronous boundary.
-  def convey(consume intake: (Intake[medium] over transport)^)(using Monitor, Probate): Task[Unit] =
+  // The task is `Cancellable`: its body ends at a cancellation point, and a pump which is
+  // parked on a full or an empty endpoint is released by its interrupt.
+  def convey(consume intake: (Intake[medium] over transport)^)(using Monitor, Probate)
+  :   Task[Unit] & Cancellable =
+
     // Both endpoints move onto the pump fiber as neutral carriers (a consume parameter
     // cannot be consumed from inside the spawned closure); single ownership transfers
     // with the spawn.
@@ -53,3 +57,5 @@ extension [medium, transport](consume stream: (Stream[medium] over transport)^)
     async:
       streamRef.asInstanceOf[(Stream[medium] over transport)^]
       . pump(intakeRef.asInstanceOf[(Intake[medium] over transport)^])
+
+      relent()

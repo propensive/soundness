@@ -39,6 +39,7 @@ import scala.quoted.*
 
 import anticipation.*
 import chiaroscuro.*
+import contingency.*
 import rudiments.*
 import spectacular.*
 import vacuous.*
@@ -172,7 +173,7 @@ object Dissector extends Diagnostician:
 
         compiled.lay(Nil)(evaluate(site, _, value, captures, request))
 
-      catch case error: Throwable =>
+      catch case Survivable(error) =>
         discard(error)
         Nil
 
@@ -195,7 +196,7 @@ object Dissector extends Diagnostician:
       // Whether the predicate, evaluated again, did what it did the first time: fail, or throw.
       val reproducible: Boolean =
         try !compiled.function(value, locals, recorder)
-        catch case error: Throwable =>
+        catch case Survivable(error) =>
           recorder.values.put(-1, ("threw "+error).tt)
           true
 
@@ -247,7 +248,7 @@ object Dissector extends Diagnostician:
 
     def attempt(depth: Depth): Optional[Compiled] =
       try stage(site, shown, contrasted, depth)
-      catch case error: Throwable =>
+      catch case Survivable(error) =>
         discard(error)
         compiler = null
 
@@ -290,8 +291,7 @@ object Dissector extends Diagnostician:
         . asInstanceOf[Tree]
 
       def spanned(tree: Tree): Boolean =
-        try tree.pos.start == site.start && tree.pos.end == site.end
-        catch case error: Throwable => false
+        harmlessly(tree.pos.start == site.start && tree.pos.end == site.end).or(false)
 
       var found: Option[(ValDef, Term)] = None
 
@@ -333,7 +333,7 @@ object Dissector extends Diagnostician:
         val context2 = context.withOwner(owner.asInstanceOf[dotty.tools.dotc.core.Symbols.Symbol])
 
         def before(tree: Tree): Boolean =
-          try tree.pos.end <= site.start catch case error: Throwable => false
+          harmlessly(tree.pos.end <= site.start).or(false)
 
         // A wildcard selector is not replayed. It imports no givens, which are all that is
         // wanted here; what it does import are old-style implicits, and one of those — the
@@ -421,8 +421,7 @@ object Dissector extends Diagnostician:
         counter += 1
 
         val (start, end) =
-          try (term.pos.start - site.start, term.pos.end - site.start)
-          catch case error: Throwable => (-1, -1)
+          harmlessly((term.pos.start - site.start, term.pos.end - site.start)).or((-1, -1))
 
         nodes = Node(id, parent, start, end) :: nodes
         id

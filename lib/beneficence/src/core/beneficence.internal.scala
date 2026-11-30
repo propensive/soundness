@@ -83,4 +83,4 @@ object internal:
           if field.exists then Some(field) else None
 
   private def attempt[A](thunk: => A): Option[A] =
-    try Option(thunk) catch case _: Throwable => None
+    try Option(thunk) catch case _: Exception => None

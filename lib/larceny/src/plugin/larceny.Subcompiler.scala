@@ -35,6 +35,7 @@ package larceny
 import scala.collection.mutable as scm
 import scala.language.adhocExtensions
 import scala.util.chaining.*
+import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, reporting.*, core.*, config.Settings, Contexts.*
 
@@ -43,74 +44,81 @@ object Subcompiler:
     val errors: scm.ListBuffer[CompileError] = scm.ListBuffer()
 
     def doReport(diagnostic: Diagnostic)(using context: Context): Unit =
-      try
-        // Find the position to report. Inline / macro position chains have a
-        // delicate structure:
-        //   - the innermost link is in the macro's *definition* source; the
-        //     outermost is the user's call site. We want a position in the
-        //     user's source.
-        //   - macros that synthesise a Position(sourceFile, start, end)
-        //     (e.g. hypotenuse's bin/hex macros) emit numbers computed in
-        //     their *own* source's coordinate space; dotty may relabel that
-        //     position's source as the compilation unit's, which makes the
-        //     numbers look user-source-shaped while pointing at unrelated
-        //     content.
-        //
-        // Strategy: first walk to the outermost cuSource position — that's
-        // the user's call-site span and therefore a trustworthy outer bound.
-        // Then walk the chain again from the innermost end, preferring the
-        // narrowest cuSource position that fits *inside* that bound. That
-        // gives us the precise span when one exists (e.g. the splice in
-        // x"<a>$bad</a>") while rejecting bogus inner positions whose
-        // numbers don't fall inside the call site's span.
-        val cuSource = context.compilationUnit.source
+      val ordinal = diagnostic.msg.errorId.ordinal
 
-        var outermostInCu: SourcePosition | Null = null
-        var cur = diagnostic.pos
+      // An error is always recorded: if refining its position fails, it is reported at the
+      // unrefined position, with no focus, rather than dropped, which would leave a check that
+      // expects it seeing no error at all.
+      val (focus, start, offset) =
+        try located(diagnostic) catch case NonFatal(_) =>
+          val position = diagnostic.pos
+          if position.exists then ("", position.start, position.point - position.start)
+          else ("", 0, 0)
 
-        while cur.exists do
-          if cur.source == cuSource then outermostInCu = cur
-          val outer = cur.outer
-          cur = if outer == null || outer == NoSourcePosition then NoSourcePosition else outer
+      val message = diagnostic.msg.message
+      errors += CompileError(ordinal, message, focus, start, offset, diagnostic.level)
 
-        var position = diagnostic.pos
+    private def located(diagnostic: Diagnostic)(using context: Context): (String, Int, Int) =
+      // Find the position to report. Inline / macro position chains have a
+      // delicate structure:
+      //   - the innermost link is in the macro's *definition* source; the
+      //     outermost is the user's call site. We want a position in the
+      //     user's source.
+      //   - macros that synthesise a Position(sourceFile, start, end)
+      //     (e.g. hypotenuse's bin/hex macros) emit numbers computed in
+      //     their *own* source's coordinate space; dotty may relabel that
+      //     position's source as the compilation unit's, which makes the
+      //     numbers look user-source-shaped while pointing at unrelated
+      //     content.
+      //
+      // Strategy: first walk to the outermost cuSource position — that's
+      // the user's call-site span and therefore a trustworthy outer bound.
+      // Then walk the chain again from the innermost end, preferring the
+      // narrowest cuSource position that fits *inside* that bound. That
+      // gives us the precise span when one exists (e.g. the splice in
+      // x"<a>$bad</a>") while rejecting bogus inner positions whose
+      // numbers don't fall inside the call site's span.
+      val cuSource = context.compilationUnit.source
 
-        outermostInCu match
-          case bound: SourcePosition =>
-            var found: SourcePosition = bound
-            var c = diagnostic.pos
+      var outermostInCu: SourcePosition | Null = null
+      var cur = diagnostic.pos
 
-            while c.exists do
-              if
-                c.source == cuSource &&
-                  c.start >= bound.start &&
-                  c.end <= bound.end &&
-                  (c.end - c.start) < (found.end - found.start)
-              then found = c
+      while cur.exists do
+        if cur.source == cuSource then outermostInCu = cur
+        val outer = cur.outer
+        cur = if outer == null || outer == NoSourcePosition then NoSourcePosition else outer
 
-              val outer = c.outer
-              c = if outer == null || outer == NoSourcePosition then NoSourcePosition else outer
+      var position = diagnostic.pos
 
-            position = found
+      outermostInCu match
+        case bound: SourcePosition =>
+          var found: SourcePosition = bound
+          var c = diagnostic.pos
 
-          case null =>
-            var outer = position.outer
+          while c.exists do
+            if
+              c.source == cuSource &&
+                c.start >= bound.start &&
+                c.end <= bound.end &&
+                (c.end - c.start) < (found.end - found.start)
+            then found = c
 
-            while outer != null && outer != NoSourcePosition do
-              position = outer
-              outer = position.outer
+            val outer = c.outer
+            c = if outer == null || outer == NoSourcePosition then NoSourcePosition else outer
 
-        val content = context.compilationUnit.source.content
-        val focus = String(content.slice(position.start, position.end))
+          position = found
 
-        val offset = position.point - position.start
-        val ordinal = diagnostic.msg.errorId.ordinal
+        case null =>
+          var outer = position.outer
 
-        errors +=
-          CompileError
-            ( ordinal, diagnostic.msg.message, focus, position.start, offset, diagnostic.level )
+          while outer != null && outer != NoSourcePosition do
+            position = outer
+            outer = position.outer
 
-      catch case error: Throwable => ()
+      val content = context.compilationUnit.source.textContent
+      val focus = content.slice(position.start, position.end)
+
+      (focus, position.start, position.point - position.start)
 
 
   def compile

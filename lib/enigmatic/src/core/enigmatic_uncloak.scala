@@ -148,7 +148,10 @@ extension [cipher <: Cipher](key: PrivateKey[cipher]^)
     key.secret.uncloak: bytes => block(using Decryptor(Array.unsafeFrozen(bytes)))
 
 extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
-  def uncloak[result](block: (encryptor: Encryptor[cipher]^, decryptor: Decryptor[cipher]^) ?=> result): result =
+  def uncloak[result]
+    ( block: (encryptor: Encryptor[cipher]^, decryptor: Decryptor[cipher]^) ?=> result )
+  :   result =
+
     key.secret.uncloak: bytes =>
       val data = Array.unsafeFrozen(bytes)
       block(using Encryptor(data), Decryptor(data))

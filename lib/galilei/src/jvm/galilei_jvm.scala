@@ -359,13 +359,10 @@ package filesystemBackends:
           try
             val arena = java.lang.foreign.Arena.ofShared().nn
 
-            try
+            rescind(arena.close()):
               val mode = jnc.FileChannel.MapMode.READ_ONLY.nn
               val segment = channel.map(mode, 0L, channel.size, arena).nn
               new SegmentMapping(arena, segment.asReadOnly.nn)
-            catch case throwable: Throwable =>
-              arena.close()
-              throw throwable
           finally channel.close()
 
       def holding(path: Path on Plane, reserve: Long, mode: Optional[Int])
@@ -393,22 +390,16 @@ package filesystemBackends:
               abort(Io.Error(path, Operation.Open, Reason.Busy))
 
             case Some(held) =>
-              try
+              rescind(try held.release() finally channel.close()):
                 if channel.size < reserve
                 then channel.write(java.nio.ByteBuffer.wrap(scala.Array[Byte](0)).nn, reserve - 1)
 
                 val arena = java.lang.foreign.Arena.ofShared().nn
 
-                try
+                rescind(arena.close()):
                   val mapMode = jnc.FileChannel.MapMode.READ_WRITE.nn
                   val mapping = channel.map(mapMode, 0L, channel.size, arena).nn
                   new SegmentHolding(channel, held, arena, mapping)
-                catch case throwable: Throwable =>
-                  arena.close()
-                  throw throwable
-              catch case throwable: Throwable =>
-                try held.release() finally channel.close()
-                throw throwable
 
       private def attributeView(path: Path on Plane)(using Tactic[Io.Error])
       :   jnf.attribute.UserDefinedFileAttributeView =

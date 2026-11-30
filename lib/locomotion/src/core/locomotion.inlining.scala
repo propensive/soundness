@@ -1655,13 +1655,13 @@ object inlining:
 
             def nominal: Expr[Int] = printableFor[fieldType] match
               case Some(printable) =>
-                framedSize
-                  ( number,
-                    ' {
-                        Protobuf.Printable.measureField[fieldType]
-                          ( $printable.asInstanceOf[AnyRef], $typed, $sizes )
-                      },
-                    sizes )
+                val body: Expr[Int] =
+                  ' {
+                      Protobuf.Printable.measureField[fieldType]
+                        ( $printable.asInstanceOf[AnyRef], $typed, $sizes )
+                    }
+
+                framedSize(number, body, sizes)
 
               case None =>
                 seam
@@ -1746,13 +1746,13 @@ object inlining:
                         printableFor[element] match
                           case Some(printable) =>
                             def framed(item: Expr[element]): Expr[Int] =
-                              framedSize
-                                ( number,
-                                  ' {
-                                      Protobuf.Printable.measureField[element]
-                                        ( $printable.asInstanceOf[AnyRef], $item, $sizes )
-                                    },
-                                  sizes )
+                              val body: Expr[Int] =
+                                ' {
+                                    Protobuf.Printable.measureField[element]
+                                      ( $printable.asInstanceOf[AnyRef], $item, $sizes )
+                                  }
+
+                              framedSize(number, body, sizes)
 
                             sumOver(framed)
 
@@ -1857,13 +1857,13 @@ object inlining:
 
             def nominal: Expr[Unit] = printableFor[fieldType] match
               case Some(printable) =>
-                framedWrite
-                  ( number,
-                    ' {
-                        Protobuf.Printable.writeField[fieldType]
-                          ( $printable.asInstanceOf[AnyRef], $typed, $printer, $sizes )
-                      },
-                    printer, sizes )
+                val body: Expr[Unit] =
+                  ' {
+                      Protobuf.Printable.writeField[fieldType]
+                        ( $printable.asInstanceOf[AnyRef], $typed, $printer, $sizes )
+                    }
+
+                framedWrite(number, body, printer, sizes)
 
               case None =>
                 seam
@@ -1945,13 +1945,13 @@ object inlining:
                         printableFor[element] match
                           case Some(printable) =>
                             def framed(item: Expr[element]): Expr[Unit] =
-                              framedWrite
-                                ( number,
-                                  ' {
-                                      Protobuf.Printable.writeField[element]
-                                        ( $printable.asInstanceOf[AnyRef], $item, $printer, $sizes )
-                                    },
-                                  printer, sizes )
+                              val body: Expr[Unit] =
+                                ' {
+                                    Protobuf.Printable.writeField[element]
+                                      ( $printable.asInstanceOf[AnyRef], $item, $printer, $sizes )
+                                  }
+
+                              framedWrite(number, body, printer, sizes)
 
                             eachOver(framed)
 

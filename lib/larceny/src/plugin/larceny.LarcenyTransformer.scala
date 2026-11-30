@@ -191,7 +191,7 @@ class LarcenyTransformer() extends PluginPhase:
 
     collector.transform(unit.untpdTree)
     val regions = collector.regions.to(Set)
-    val source = String(unit.source.content)
+    val source = unit.source.textContent
 
     // Propagate the outer compilation's `-Xplugin` flags to the
     // sub-compilation, except for larceny itself — otherwise every

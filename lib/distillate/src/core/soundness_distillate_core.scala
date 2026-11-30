@@ -35,7 +35,7 @@ package soundness
 export
   distillate
   . { As, as, Codecs, Decodable, Decodable2, Enumerable, Extractable, Identifiable,
-      Irrefutable, Number, Parsable, Truth }
+      Irrefutable, Number, Numerals, Parsable, Truth }
 
 package truths:
   export distillate.truths.{onOffTruth, oneZeroTruth, yesNoTruth}

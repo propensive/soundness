@@ -286,7 +286,7 @@ extends Rig:
 
                 catch
                   case error: java.lang.OutOfMemoryError => oom.set(true)
-                  case error: Throwable                  => failure.compareAndSet(null, error)
+                  case Survivable(error)                 => failure.compareAndSet(null, error)
 
               val thread =
                 if ${Expr(virtual2)} then java.lang.Thread.ofVirtual.nn.start(runnable).nn
@@ -470,7 +470,8 @@ extends Rig:
 
   def stage(out: Path on Local)(using Tactic[Rig.Error]): Path on Local = stageOn(device, out)
 
-  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] = Scalac(List(scalacOptions.experimental))
+  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] =
+    Scalac(List(scalacOptions.experimental))
 
   protected def invoke[output](stage: Stage[output, Text, Path on Local])(using Tactic[Rig.Error])
   :   output =

@@ -424,8 +424,18 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     ( using Tactic[Cbor.Error] )
   :   String =
 
-    try new String(source, start, length, java.nio.charset.StandardCharsets.UTF_8)
-    catch case _: Throwable => abort(Cbor.Error(Reason.InvalidUtf8(errorOffset)))
+    import java.nio.charset.StandardCharsets.UTF_8
+
+    // `String` never fails on malformed UTF-8: it substitutes U+FFFD. So the strict decoder,
+    // which reports it, runs whenever U+FFFD appears, to tell a substitution from a genuine one.
+    val text = new String(source, start, length, UTF_8)
+
+    if text.indexOf('\uFFFD') < 0 then text else
+      val decoder = UTF_8.nn.newDecoder().nn
+
+      try decoder.decode(java.nio.ByteBuffer.wrap(source, start, length)).nn.toString
+      catch case _: java.nio.charset.CharacterCodingException =>
+        abort(Cbor.Error(Reason.InvalidUtf8(errorOffset)))
 
   // IEEE 754 half precision (16-bit) → Double, per RFC 8949 §3.3.
   // Assembles the 64-bit pattern directly rather than going through
@@ -483,7 +493,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if head >= 0x60 && head < 0x78 then
       val length = head & 0x1F
       expect(length)
-      val str = new String(cells, pos, length, java.nio.charset.StandardCharsets.UTF_8)
+      val str = decodeUtf8(cells, pos, length, headOffset)
       pos += length
       return Cbor.Ast(str)
 
@@ -698,9 +708,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     if head >= 0x60 && head < 0x78 then
       val length = head & 0x1F
+      val headOffset = position
       pos += 1
       expect(length)
-      val str = new String(cells, pos, length, java.nio.charset.StandardCharsets.UTF_8)
+      val str = decodeUtf8(cells, pos, length, headOffset)
       pos += length
       str
     else if (head >>> 5) == 3 then

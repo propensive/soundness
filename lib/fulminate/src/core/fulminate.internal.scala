@@ -66,10 +66,11 @@ object internal:
       if current + 4 > part.length
       then report.errorAndAbort("the unicode escape is incomplete")
       else
-        try Integer.parseInt(part.substring(current, current + 4), 16).toChar
-        catch case _: NumberFormatException =>
-          val seq = part.substring(current, current + 4)
-          report.errorAndAbort(s"invalid unicode escape: \\u$seq")
+        // Four digits, each one `parseInt` reads, cannot fail to parse or overflow.
+        val seq = part.substring(current, current + 4).nn
+
+        if seq.forall(Character.digit(_, 16) >= 0) then Integer.parseInt(seq, 16).toChar
+        else report.errorAndAbort(s"invalid unicode escape: \\u$seq")
 
     def decodeEscape(char: Char): Char = char match
       case 'n'   => '\n'
