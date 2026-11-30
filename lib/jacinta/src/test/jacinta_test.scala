@@ -81,6 +81,12 @@ enum Status derives CanEqual:
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)
 
+// A default which is not a constant: each absent `line` takes the next number.
+object Prompter:
+  val cues: java.util.concurrent.atomic.AtomicInteger = java.util.concurrent.atomic.AtomicInteger()
+
+case class Cue(act: Int, line: Int = Prompter.cues.incrementAndGet())
+
 case class Person(name: Text, age: Int)
 case class Court(lords: List[Person], king: Person, heir: Option[Person])
 
@@ -582,6 +588,66 @@ object Tests extends Suite("json", m"Jacinta Tests"):
         import dynamicAccess.dynamicJson, conversions.encodableToJson
         play.lens(_.extra = 9).selectDynamic("extra").as[Int]
       . assert(_ == 9)
+
+    suite(m"Derived decoding of the tree"):
+      test(m"Fields are found in any order"):
+        t"""{"age": 50, "name": "Nym"}""".read[Json].as[Person]
+      . assert(_ == Person(t"Nym", 50))
+
+      test(m"Unknown keys among the fields are passed over"):
+        t"""{"rank": 3, "name": "Nym", "sword": [1, {"x": null}], "age": 50, "last": true}"""
+        . read[Json].as[Person]
+      . assert(_ == Person(t"Nym", 50))
+
+      test(m"The last of a duplicated key is the one decoded"):
+        t"""{"name": "Nym", "name": "Pistol", "age": 50}""".read[Json].as[Person]
+      . assert(_ == Person(t"Pistol", 50))
+
+      test(m"A duplicated key does not stand in for a missing field"):
+        capture[Json.Error](t"""{"name": "Nym", "name": "Pistol"}""".read[Json].as[Person])
+      . assert(_.reason match
+          case Json.Error.Reason.Absent => true
+          case _                       => false)
+
+      test(m"A key in another field's place is not taken for it"):
+        t"""{"age": 50, "name": "Nym"}""".read[Json].as[WithDefault]
+      . assert(_ == WithDefault(t"Nym", 50))
+
+      test(m"A missing field takes its declared default"):
+        t"""{"name": "Puck"}""".read[Json].as[WithDefault]
+      . assert(_ == WithDefault(t"Puck", 18))
+
+      test(m"A missing field with no default raises Absent"):
+        capture[Json.Error](t"""{"age": 50}""".read[Json].as[Person])
+      . assert(_.reason match
+          case Json.Error.Reason.Absent => true
+          case _                       => false)
+
+      test(m"A default is evaluated for each value which needs it"):
+        val decodable = summon[Cue is Json.Decodable]
+        val absent = t"""{"act": 1}""".read[Json]
+        val first = decodable.decoded(absent).line
+        val second = decodable.decoded(absent).line
+        second - first
+      . assert(_ == 1)
+
+      test(m"A default is not evaluated for a field which is present"):
+        val decodable = summon[Cue is Json.Decodable]
+        val before = Prompter.cues.get
+        decodable.decoded(t"""{"act": 1, "line": 7}""".read[Json])
+        Prompter.cues.get - before
+      . assert(_ == 0)
+
+      test(m"One instance decodes many values"):
+        val decodable = summon[Person is Json.Decodable]
+
+        List(t"""{"name": "Nym", "age": 50}""", t"""{"age": 4, "name": "Puck"}""").map: text =>
+          decodable.decoded(text.read[Json])
+      . assert(_ == List(Person(t"Nym", 50), Person(t"Puck", 4)))
+
+      test(m"@name renames are read back from the tree"):
+        t"""{"first_name": "Nym", "yob": 1599}""".read[Json].as[Renamed]
+      . assert(_ == Renamed(t"Nym", 1599))
 
     suite(m"Recursive derivation tests"):
       val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
