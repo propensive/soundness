@@ -34,6 +34,8 @@ package hypotenuse
 
 import scala.caps
 
+import anticipation.*
+import distillate.*
 import vacuous.*
 
 // A packed binary-coded-decimal number, moved here from `jacinta.internal` so that a YAML
@@ -394,8 +396,5 @@ object Bcd:
     def toDouble:     Double     = java.lang.Double.parseDouble(bcd.text)
 
     // Returns the value as a `Long` if it represents an exact integer that
-    // fits in `Long`'s range; `Unset` otherwise. Lightweight: a non-fitting
-    // value is detected by `Long.parseLong`'s `NumberFormatException`.
-    def toLong: Optional[Long] =
-      val s = bcd.text
-      try java.lang.Long.parseLong(s) catch case _: NumberFormatException => Unset
+    // fits in `Long`'s range; `Unset` otherwise.
+    def toLong: Optional[Long] = Numerals.long(bcd.text.tt)(Unset)

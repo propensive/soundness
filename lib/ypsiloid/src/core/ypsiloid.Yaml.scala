@@ -1315,16 +1315,14 @@ object Yaml extends Yaml1, Dynamic:
               walkIndex
                 ( ast.objectValue(k), data, offset + entryOff + 3, segments, i + 1, keyMode )
         else if ast.isArray then
-          try
-            val k = Integer.parseInt(seg)
+          val k = Numerals.int(seg.tt)(-1)
 
-            if k < 0 || k >= ast.arrayLength then Unset
-            else
-              val childOff = data.readUnchecked(offset + 5 + k)
+          if k < 0 || k >= ast.arrayLength then Unset
+          else
+            val childOff = data.readUnchecked(offset + 5 + k)
 
-              walkIndex
-                ( ast.arrayElement(k), data, offset + childOff, segments, i + 1, keyMode )
-          catch case _: NumberFormatException => Unset
+            walkIndex
+              ( ast.arrayElement(k), data, offset + childOff, segments, i + 1, keyMode )
         else
           Unset
 
@@ -3406,14 +3404,13 @@ object Yaml extends Yaml1, Dynamic:
         return Yaml.Ast.BcdValue(Bcd.fromString(digits, negative))
 
       if digitCount == 19 then
-        try
-          val v = java.lang.Long.parseLong(s)
-          return Yaml.Ast.Integer(v)
-        catch case _: NumberFormatException =>
+        val v = Numerals.long(s.tt):
           // 19-digit boundary that overflows `Long` (e.g. `10000000000000000000`):
           // preserve precision in BCD instead of dropping the value.
           val digits = s.substring(i, len).nn
           return Yaml.Ast.BcdValue(Bcd.fromString(digits, negative))
+
+        return Yaml.Ast.Integer(v)
 
       var acc: Long = 0L
 
@@ -3493,22 +3490,20 @@ object Yaml extends Yaml1, Dynamic:
       // Try `Double.parseDouble` first; if the round-tripped value
       // differs from the source (precision loss) or the source has more
       // significant digits than `Double`'s ~17, fall back to BCD.
-      try
-        val d = java.lang.Double.parseDouble(s)
-        val significantDigits = countSignificantDigits(s)
+      val d = Numerals.double(s.tt)(return null)
+      val significantDigits = countSignificantDigits(s)
 
-        if significantDigits > 17 then
-          val negative = s.length > 0 && s.charAt(0) == '-'
+      if significantDigits > 17 then
+        val negative = s.length > 0 && s.charAt(0) == '-'
 
-          val unsigned =
-            if s.length > 0 && (s.charAt(0) == '-' || s.charAt(0) == '+')
-            then s.substring(1).nn
-            else s
+        val unsigned =
+          if s.length > 0 && (s.charAt(0) == '-' || s.charAt(0) == '+')
+          then s.substring(1).nn
+          else s
 
-          Yaml.Ast.BcdValue(Bcd.fromString(unsigned, negative))
-        else
-          Yaml.Ast.Decimal(d)
-      catch case _: NumberFormatException => null
+        Yaml.Ast.BcdValue(Bcd.fromString(unsigned, negative))
+      else
+        Yaml.Ast.Decimal(d)
 
     private update def countSignificantDigits(s: String): Int =
       var count = 0

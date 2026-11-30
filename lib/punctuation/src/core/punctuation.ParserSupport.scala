@@ -34,6 +34,7 @@ package punctuation
 
 import anticipation.*
 import denominative.*
+import distillate.*
 import gossamer.*
 import hypotenuse.*
 import vacuous.*
@@ -363,8 +364,7 @@ private[punctuation] object ParserSupport:
     if markerEnd < n && !isSpaceTab(s.charAt(markerEnd)) then return Unset
 
     val start =
-      try Integer.parseInt(s.substring(indent, digitEnd))
-      catch case _: NumberFormatException => return Unset
+      Numerals.int(s.substring(indent, digitEnd).nn.tt)(return Unset)
 
     val markerColEnd = indent + digitCount + 1
     val (j, postCol) = postMarkerWhitespace(s, markerEnd, markerColEnd)

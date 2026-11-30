@@ -36,6 +36,7 @@ import scala.collection.immutable as sci
 
 import anticipation.*
 import denominative.*
+import distillate.*
 import rudiments.*
 import vacuous.*
 
@@ -85,7 +86,7 @@ object Smap:
 
   // A number, or `Unset` for anything else: the parser's only failure mode for a field.
   private def number(text: String): Optional[Int] =
-    try text.toInt catch case _: NumberFormatException => Unset
+    Numerals.int(text.tt)(Unset)
 
   // An `*L` line: `InputStartLine[#FileId][,RepeatCount]:OutputStartLine[,OutputLineIncrement]`,
   // where an omitted file id inherits the previous entry's.

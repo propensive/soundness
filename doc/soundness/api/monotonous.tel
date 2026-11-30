@@ -192,9 +192,9 @@ entry .Hex   hexadecimal: four bits per character, two characters for each byte
 
       The `Hex` object is also an extractor for a hexadecimal number written as text (`.unapply`).
   entry .unapply   matches text which is a hexadecimal number, giving its value as an `Int`
-      `case Hex(n)` matches text which `Integer.parseInt(text, 16)` reads — digits of either
-      case, with an optional sign — and binds its value; any other text, or a number too
-      large for an `Int`, does not match.
+      `case Hex(n)` matches text which `Numerals.int(text, 16)` reads — ASCII hexadecimal
+      digits of either case, with an optional sign — and binds its value; any other text, or a
+      number too large for an `Int`, does not match.
 
       ```scala
       import soundness.*

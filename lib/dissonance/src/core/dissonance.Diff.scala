@@ -38,6 +38,7 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
+import distillate.*
 import fulminate.*
 import prepositional.*
 import rudiments.*
@@ -95,11 +96,12 @@ object Diff:
 
           else
             def unpair(string: String): (Int, Int) =
-              try string.split(",").nn.iterator.to(List) match
-                case List(start, end) => (start.nn.toInt - 1, end.nn.toInt)
-                case List(start)      => (start.nn.toInt - 1, start.nn.toInt)
+              def number(text: String): Int = Numerals.int(text.tt)(abort(Diff.Error(line, head)))
+
+              string.split(",").nn.iterator.to(List) match
+                case List(start, end) => (number(start.nn) - 1, number(end.nn))
+                case List(start)      => (number(start.nn) - 1, number(start.nn))
                 case _                => abort(Diff.Error(line, head))
-              catch case error: NumberFormatException => abort(Diff.Error(line, head))
 
             val pairs =
               head.s.split("[acd]").nn.iterator.to(List) match

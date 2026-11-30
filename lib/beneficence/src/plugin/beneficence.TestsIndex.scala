@@ -130,8 +130,10 @@ object TestsIndex:
         case '\\' if index + 1 < part.length =>
           part.charAt(index + 1) match
             case 'u' if index + 6 <= part.length =>
-              try builder.append(Integer.parseInt(part.substring(index + 2, index + 6), 16).toChar)
-              catch case _: NumberFormatException => ()
+              // Four digits, each one `parseInt` reads, cannot fail to parse or overflow.
+              val hex = part.substring(index + 2, index + 6).nn
+              if hex.forall(Character.digit(_, 16) >= 0)
+              then builder.append(Integer.parseInt(hex, 16).toChar)
 
               index += 6
 

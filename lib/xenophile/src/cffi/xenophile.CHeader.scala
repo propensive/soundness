@@ -33,6 +33,7 @@
 package xenophile
 
 import anticipation.*
+import distillate.*
 import fulminate.*
 
 // The C header front end: the declaration model a header parses to, the `Dialect` that
@@ -426,6 +427,22 @@ object CHeader:
 
       recur(tokens, SList())
 
+    // An enumerator's value in the forms `Long.decode` reads: an optional sign, then decimal,
+    // `0x`/`0X`/`#` hexadecimal, or octal after a leading `0`.
+    private def enumerator(value: String): Optional[Long] =
+      val negative = value.startsWith("-")
+      val unsigned = if negative || value.startsWith("+") then value.substring(1).nn else value
+
+      val (digits, radix) =
+        if unsigned.startsWith("0x") || unsigned.startsWith("0X")
+        then (unsigned.substring(2).nn, 16)
+        else if unsigned.startsWith("#") then (unsigned.substring(1).nn, 16)
+        else if unsigned.length > 1 && unsigned.startsWith("0") then (unsigned.substring(1).nn, 8)
+        else (unsigned, 10)
+
+      if digits.startsWith("-") || digits.startsWith("+") then Unset
+      else Numerals.long((if negative then "-"+digits else digits).tt, radix)(Unset)
+
     private def enumerators(tokens: SList[String])
     :   (List[(Text, Long)], SList[String]) raises Error =
 
@@ -438,9 +455,7 @@ object CHeader:
 
           case name :: "=" :: value :: rest =>
             val parsed =
-              try java.lang.Long.decode(value).nn.longValue
-              catch case _: NumberFormatException =>
-                fail(t"an enumerator value must be numeric", tokens)
+              enumerator(value).or(fail(t"an enumerator value must be numeric", tokens))
 
             recur(rest, parsed + 1, (name.tt, parsed) :: acc)
 
