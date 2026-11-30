@@ -214,7 +214,7 @@ object Tests extends Suite("jose", m"Sigillate tests"):
         (header.keyId, header.contentType)
       . assert(_ == (t"globe", t"text/plain"))
 
-      val prompter = t"https://globe.example/acme/new-order"
+      val prompter = t"https://globe.example/orders/new"
 
       test(m"A header's nonce and URL are kept in the protected header"):
         val key = PrivateKey.generate[Ecdsa[256]]()
