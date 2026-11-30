@@ -196,8 +196,8 @@ The handler's contract is unchanged, so an existing application serves HTTP/2 wi
 alteration:
 
 ```scala
-def secure(context: javax.net.ssl.SSLContext): Unit = supervise:
-  SocketServer(8443, ssl = context).handle:
+def secure(tls: Tls): Unit = supervise:
+  SocketServer(8443, tls = tls).handle:
     Http.Response(Http.Ok)(t"Hello over h2!")
 ```
 
@@ -212,6 +212,70 @@ backpressure.
 Cleartext h2c with prior knowledge is the flavor used between services. It is spoken over an
 `Http2.Endpoint`, which is also a transport for the [HTTP client](http-client.md), and which
 carries the [gRPC](rpc.md) support built on top of it.
+
+### Certificates by name
+
+A server over TLS is given a `Tls`, which says what it presents. An *identity* is a private
+key with the chain of certificates which certifies it, the certificate over the key itself
+first. `Tls.keyed` presents one identity to every client:
+
+```scala fuel
+typecheck
+##
+import cloaks.heapCloak, providers.javaBaseProvider, chronometries.unixChronometry
+
+def identity(name: Text): Tls.Identity =
+  val key = PrivateKey.generate[Ecdsa[256]]()
+  val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
+  val subject = Distinguished(commonName = name)
+
+  val certificate =
+    Certificate.selfSigned(subject, key, validity, BigInt(1), alternatives = List(name))
+
+  Tls.Identity.certified(key, List(certificate))
+
+def single(): Unit = supervise:
+  SocketServer(8443, tls = Tls.keyed(identity(t"elsinore.example"))).handle:
+    Http.Response(Http.Ok)(t"Hello over TLS!")
+```
+
+A server presents its certificate during the handshake, before any request has been sent.
+The `Host` header is inside the encrypted stream, and arrives too late to choose a
+certificate by. The name which a client asks for in the handshake itself, its
+[SNI](https://www.rfc-editor.org/rfc/rfc6066#section-3), is what there is to go on. A
+`Tls.Identities` holds an identity for each name, and each handshake is given the one for the
+name its client asked for:
+
+```scala fuel
+typecheck
+##
+val identities = Tls.Identities()
+identities(host"elsinore.example") = identity(t"elsinore.example")
+identities(host"dunsinane.example") = identity(t"dunsinane.example")
+
+def several(): Unit = supervise:
+  SocketServer(8443, tls = Tls.keyed(identities)).handle:
+    Http.Response(Http.Ok)(t"Hello, whichever name was asked for!")
+```
+
+The choice is made like this:
+
+```tabular
+column  The client asks for
+column  It is presented with
+row  a name an identity is registered under  that identity
+row  a name some identity's certificate covers  that identity; a wildcard covers one more label
+row  any other name, or no name  the fallback, if `Tls.Identities(fallback)` was given one
+row  any other name, with no fallback  nothing: the handshake fails as `unrecognized_name`
+```
+
+The store may be changed while the server runs. An identity which is replaced is presented
+from the next handshake, and a connection which is already open carries on with the one it
+began with. [Automatic HTTPS](automatic-https.md) uses this to renew certificates without a restart.
+
+A request's `Host` may differ from the name its connection was made for, since a client may
+reuse a connection for any name which its certificate covers. Routing is therefore still by
+`Host`.
 
 ### Front-ends
 

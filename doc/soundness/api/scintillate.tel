@@ -187,8 +187,8 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
       import probates.awaitProbate
       import webserverErrorPages.minimalErrorPage
 
-      def main(context: javax.net.ssl.SSLContext): Unit = supervise:
-        SocketServer(8443, ssl = context).handleSession: session ?=>
+      def main(tls: Tls): Unit = supervise:
+        SocketServer(8443, tls = tls).handleSession: session ?=>
           val counter = java.util.concurrent.atomic.AtomicInteger(0)
           session.handle:
             Http.Response(Http.Ok)(t"request ${counter.incrementAndGet} on this connection")

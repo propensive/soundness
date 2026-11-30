@@ -1,0 +1,55 @@
+tel 1.0
+
+base chaparral
+import soundness
+
+info   ACME: certificates obtained from a certificate authority, and kept current
+detail
+    _Chaparral_ implements [ACME](https://www.rfc-editor.org/rfc/rfc8555), the protocol by
+    which a certificate authority issues a certificate for a name to whoever shows that they
+    control it. An `Acme` is one authority, known by the URL of its directory. An
+    `Acme.Account` is a key registered with it, an `Acme.Order` a request for a certificate,
+    an `Acme.Authorization` the authority's requirement that control of one name be shown,
+    and an `Acme.Challenge` one way of showing it.
+
+    `Acme.maintain` does all of it, and keeps doing it: it publishes the certificates its
+    store holds, obtains what is missing, and renews each before it expires, into a
+    `Tls.Identities` which a server presents from:
+
+    ```scala fuel
+    typecheck
+    ##
+    import soundness.*
+    import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+    import cloaks.heapCloak
+    import errorDiagnostics.stackTracesDiagnostics
+    import formatting.compactJsonFormatting
+    import httpBackends.javaNetHttp
+    import internetAccess.online
+    import logging.silentLogging
+    import probates.awaitProbate
+    import providers.javaBaseProvider
+    import strategies.throwUnsafely
+    import threads.virtualThreads
+    import webserverErrorPages.minimalErrorPage
+
+    def site(): Unit = supervise:
+      val authority = Acme(url"https://acme-staging-v02.api.letsencrypt.org/directory")
+      val hosts = List(host"elsinore.example")
+      val certified = Acme.maintain(authority, Acme.Store.memory(), hosts, Acme.Consent, Divulgence)
+      val secure: HttpUrl = url"https://elsinore.example/"
+
+      SocketServer(80, local = false).handle:
+        acmeChallenge(certified)(Redirect(secure))
+
+      SocketServer(443, local = false, tls = certified.tls).handle:
+        Http.Response(Http.Ok)(t"Good night, sweet prince.")
+    ```
+
+    The library has three source sets:
+
+    - `chaparral.core` — `Acme`, with its accounts, orders, authorizations and challenges;
+      `Acme.maintain`; and `Acme.Store`, the interface to what must survive a restart.
+    - `chaparral.server` — `acmeChallenge`, the responder to the HTTP challenge, as
+      middleware for an HTTP server.
+    - `chaparral.file` — `Acme.Store.directory`, a store kept as files in a directory.
