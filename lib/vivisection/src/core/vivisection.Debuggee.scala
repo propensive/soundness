@@ -69,7 +69,7 @@ object Debuggee:
       socket.connect(jn.InetSocketAddress("localhost", port), 200)
       socket.close()
       true
-    catch case _: Throwable => false
+    catch case _: java.io.IOException => false
 
   // The port in the agent's "Listening for transport dt_socket at address: N" line, once the
   // line is complete.

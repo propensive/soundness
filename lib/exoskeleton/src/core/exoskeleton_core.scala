@@ -96,8 +96,7 @@ package executives:
 
 
     def process(invocation: Invocation)(exitStatus: Cli ?=> Exit): Exit =
-      try exitStatus(using invocation)
-      catch case error: Throwable => backstop.handle(error)(using invocation.stdio)
+      insulate(exitStatus(using invocation))(backstop.handle(_)(using invocation.stdio))
 
 inline def trap(handler: PartialFunction[Signal, SignalResponse])(using cli: Cli): Unit =
   cli.trap(handler)

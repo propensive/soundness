@@ -697,7 +697,7 @@ object Mdns:
 
       val transport = acquire()
 
-      try
+      rescind(release()):
         val txt =
           recover:
             case error: Dns.Error =>
@@ -711,10 +711,6 @@ object Mdns:
         val claim = Claim(instance, description, txt, records2)
         establish(claim, transport, 0)
         claim
-
-      catch case error: Throwable =>
-        release()
-        throw error
 
     // A goodbye: every record with a TTL of zero (§10.1). A claim mid-way through re-probing
     // has nothing established to say goodbye to, and its re-probe stops at the flag.

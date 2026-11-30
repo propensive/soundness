@@ -86,8 +86,8 @@ private lazy val shutdownHook: Unit =
         val stream = jnf.Files.walk(directory).nn
 
         try stream.sorted(ju.Comparator.reverseOrder).nn.forEach: path =>
-          try jnf.Files.deleteIfExists(path.nn) catch case _: Throwable => ()
-        catch case _: Throwable => ()
+          try jnf.Files.deleteIfExists(path.nn) catch case _: java.io.IOException => ()
+        catch case _: java.io.UncheckedIOException => ()
         finally stream.close()
 
       directory = doomed.poll()

@@ -83,12 +83,9 @@ object Cas:
         def replace(root: Path on plane, name: Text, data: Data): Unit raises Io.Error =
           val temporary: Path on plane = child(root, t".$name.${Uuid().show}.part")
 
-          try
+          rescind(safely(backend.deleteIfExists(temporary))):
             temporary.write(data)
             backend.move(temporary, child(root, name), true, false)
-          catch case throwable: Throwable =>
-            safely(backend.deleteIfExists(temporary))
-            throw throwable
 
         def names(root: Path on plane): List[Text] raises Io.Error =
           backend.children(root).to[List]
