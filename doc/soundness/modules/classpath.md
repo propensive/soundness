@@ -191,6 +191,18 @@ val isolated = plugin.classloader(Classloader.Delegation.Preferential, parent = 
 Here the plugin sees the contract it was written against through its parent, while everything
 else it bundles is its own.
 
+Classes need not be in files at all. A map from paths on the classpath to bytes builds a
+classloader in the same way, which defines each class from the bytes at its path, and offers
+every entry as a resource. It is how code which was compiled in memory is run:
+
+```scala
+def run(classes: Map[Path on Classpath, Data]): Classloader =
+  classes.classloader(Classloader.Delegation.Preferential, shared)
+```
+
+Its parent is always named, since code which has just been compiled was compiled against
+something.
+
 A resource is read from a loader directly, by its path. The result is an [optional] value which
 retains nothing, so the read can sit inside a `safely` block:
 

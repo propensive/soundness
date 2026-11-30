@@ -113,6 +113,13 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       val own = Classloader[Tests.type]
       val classpath = LocalClasspath.of(own)
       val name = t"hellenism.TestServiceA"
+      // The bytes of a class this suite defines, as a compiler would hand them over, and a
+      // resource of five bytes.
+      val classfile: Data = 
+        own.resource(t"hellenism/TestServiceA.class").or(panic(m"the suite's own class is read"))
+      val letter: Data =
+        import codepages.utf8Codepage
+        t"Romeo".in[Data]
 
       test(m"a preferential loader defines the class afresh"):
         val loader = classpath.classloader(Classloader.Delegation.Preferential, parent = own)
@@ -123,6 +130,52 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       test(m"a deferential loader defers to its parent's class"):
         val loader = classpath.classloader(Classloader.Delegation.Deferential, parent = own)
         loader.on(name).let(_ == classOf[TestServiceA])
+      . assert(_ == true)
+
+      test(m"a preferential loader over classes in memory defines the class afresh"):
+        val classes = Map(Classpath / "hellenism" / "TestServiceA.class" -> classfile)
+        val loader = classes.classloader(Classloader.Delegation.Preferential, own)
+        loader.on(name).let: cls =>
+          cls.getClassLoader == loader.java && cls != classOf[TestServiceA]
+      . assert(_ == true)
+
+      test(m"a deferential loader over classes in memory defers to its parent's class"):
+        val classes = Map(Classpath / "hellenism" / "TestServiceA.class" -> classfile)
+        val loader = classes.classloader(Classloader.Delegation.Deferential, own)
+        loader.on(name).let(_ == classOf[TestServiceA])
+      . assert(_ == true)
+
+      test(m"a class defined from memory is defined once"):
+        val classes = Map(Classpath / "hellenism" / "TestServiceA.class" -> classfile)
+        val loader = classes.classloader(Classloader.Delegation.Preferential, own)
+        loader.on(name) == loader.on(name)
+      . assert(_ == true)
+
+      test(m"a loader over memory reads an entry as a resource"):
+        val entries = Map(Classpath / "verona" / "juliet.txt" -> letter)
+        val loader = entries.classloader(Classloader.Delegation.Deferential, own)
+        loader.resource(t"verona/juliet.txt").let(_.length)
+      . assert(_ == 5)
+
+      test(m"a resource in memory is read through its URL"):
+        val entries = Map(Classpath / "verona" / "juliet.txt" -> letter)
+        val loader = entries.classloader(Classloader.Delegation.Deferential, own)
+
+        Optional(loader.java.getResource("verona/juliet.txt")).let: url =>
+          val stream = url.openStream().nn
+          try stream.readAllBytes().nn.length finally stream.close()
+      . assert(_ == 5)
+
+      test(m"a preferential loader over memory prefers its own resource"):
+        val entries = Map(Classpath / "hellenism" / "TestServiceA.class" -> letter)
+        val loader = entries.classloader(Classloader.Delegation.Preferential, own)
+        loader.resource(t"hellenism/TestServiceA.class").let(_.length)
+      . assert(_ == 5)
+
+      test(m"a deferential loader over memory prefers its parent's resource"):
+        val entries = Map(Classpath / "hellenism" / "TestServiceA.class" -> letter)
+        val loader = entries.classloader(Classloader.Delegation.Deferential, own)
+        loader.resource(t"hellenism/TestServiceA.class").let(_.length) == classfile.length
       . assert(_ == true)
 
       test(m"a built loader's parent is the chosen one"):

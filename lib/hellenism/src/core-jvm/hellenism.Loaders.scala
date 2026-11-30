@@ -40,7 +40,9 @@ import scala.caps
 
 import anticipation.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
+import serpentine.*
 import vacuous.*
 
 // The JVM half of the classpath model: everything that needs `java.net.URL`, `URLClassLoader` or
@@ -78,6 +80,22 @@ extension (classpath: Classpath)
 
   inline def services[service]: Set[service] =
     Loaders.servicesFor[service](classpath, reflectClass[service])
+
+// Classes and resources held in memory, by their paths on a classpath: `Classpath / "verona" /
+// "Juliet.class"` for the class `verona.Juliet`, and any other path for a resource. It is what a
+// compiler which writes no files produces, and a classloader is built over it as one is built
+// over a classpath, with the same choice of delegation, so running freshly compiled code needs
+// no subclass of `java.lang.ClassLoader`. The parent is always named: code which was compiled a
+// moment ago was compiled against something, and the platform's own classes are rarely all of it.
+// The map is of any type of path on the classpath, since a `Map` is invariant in its keys, and
+// the paths of a map written out as literals have their names in their types.
+extension [path <: Path on Classpath](entries: Map[path, Data])
+  def classloader(delegation: Classloader.Delegation, parent: Classloader): Classloader =
+
+    val bytes: ju.HashMap[String, Data] = ju.HashMap()
+    entries.each: (path, data) => bytes.put(path.encode.s, data)
+
+    new Classloader(Loaders.memoryClassloader(bytes, parent.java, delegation))
 
 private[hellenism] object Loaders:
   // The entry a `URLClassLoader` URL denotes, or `Unset` for a protocol the model has no case for.
@@ -154,3 +172,73 @@ private[hellenism] object Loaders:
                   try findClass(name) catch case error: ClassNotFoundException =>
                     super.loadClass(name, resolve)
 
+  // A URL which reads bytes held in memory. The protocol has no registered handler, so the URL
+  // carries its own, and it can be opened only through that: by `getResourceAsStream`, by a
+  // `ServiceLoader` reading `META-INF/services`, or by anything else which is handed the URL.
+  // The constructor which takes a handler is deprecated since Java 20 in favour of `URL.of`,
+  // which older JVMs do not have.
+  @scala.annotation.nowarn("cat=deprecation")
+  private def memoryUrl(name: String, content: Data): jn.URL =
+    val handler: jn.URLStreamHandler = new jn.URLStreamHandler:
+      protected def openConnection(url: jn.URL | Null): jn.URLConnection =
+        new jn.URLConnection(url):
+          def connect(): Unit = ()
+          // [java-boundary] frozen bytes read, never written, by a ByteArrayInputStream
+          override def getInputStream(): ji.InputStream =
+            ji.ByteArrayInputStream(Array.unsafeJvm(content))
+
+          override def getContentLengthLong(): Long = content.length.toLong
+
+    new jn.URL("memory", null, -1, "/"+name, handler)
+
+  // Defined here for the reason `delegatingClassloader` is: so that the anonymous subclass has
+  // no outer reference. A class is defined from the entry at its binary name's path, and every
+  // entry is a resource at its own path.
+  private[hellenism] def memoryClassloader
+    ( entries:    ju.HashMap[String, Data],
+      parent:     ClassLoader,
+      delegation: Classloader.Delegation )
+  :   ClassLoader =
+
+    new ClassLoader(parent):
+      private val preferential: Boolean = delegation == Classloader.Delegation.Preferential
+
+      // `ClassNotFoundException` is the contract of `findClass`, which `loadClass` relies on.
+      override protected def findClass(name: String | Null): Class[?] | Null =
+        import scala.unsafeExceptions.canThrowAny
+        val content = entries.get(name.nn.replace('.', '/').nn+".class")
+
+        // [java-boundary] frozen bytes read, never written, by defineClass
+        if content == null then throw ClassNotFoundException(name)
+        else defineClass(name, Array.unsafeJvm(content), 0, content.length)
+
+      override protected def findResource(name: String | Null): jn.URL | Null =
+        val content = entries.get(name)
+        if content == null then null else memoryUrl(name.nn, content)
+
+      override protected def findResources(name: String | Null)
+      :   ju.Enumeration[jn.URL] | Null =
+
+        val url = findResource(name)
+
+        if url == null then ju.Collections.emptyEnumeration[jn.URL]()
+        else ju.Collections.enumeration(ju.List.of(url))
+
+      // As for a preferential classloader over a classpath: its own entries first, under the
+      // per-name loading lock and after `findLoadedClass`, so that a class is defined once.
+      override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
+        if !preferential then super.loadClass(name, resolve) else
+          getClassLoadingLock(name).nn.synchronized:
+            val loaded = findLoadedClass(name)
+
+            if loaded != null then
+              if resolve then resolveClass(loaded)
+              loaded
+            else
+              try findClass(name) catch case error: ClassNotFoundException =>
+                super.loadClass(name, resolve)
+
+      override def getResource(name: String | Null): jn.URL | Null =
+        if !preferential then super.getResource(name) else
+          val own = findResource(name)
+          if own != null then own else super.getResource(name)

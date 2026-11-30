@@ -445,6 +445,20 @@ entry .classloader   builds a classloader over a classpath, with a chosen delega
       `Classloader.Delegation`. The parent is the platform classloader
       (`classloaders.platformClassloader`) unless another is given.
 
+      A second extension of the same name, on a `Map` from any `Path on Classpath` to `Data`,
+      builds a classloader over classes and resources held in memory. The class
+      `verona.Juliet` is defined from the bytes at `Classpath / "verona" / "Juliet.class"`,
+      and every entry is a resource at its own path, read with `Classloader#resource` or
+      through the URL which `getResource` gives. The delegation is chosen as above, and the
+      parent is required.
+
+      ```scala
+      import soundness.*
+
+      def run(classes: Map[Path on Classpath, Data], parent: Classloader): Optional[Class[?]] =
+        classes.classloader(Classloader.Delegation.Preferential, parent).on(t"verona.Juliet")
+      ```
+
 entry .services   the providers of a service interface declared on a classpath
   detail
       A JVM-only extension on `Classpath`. `classpath.services[Service]` finds every
