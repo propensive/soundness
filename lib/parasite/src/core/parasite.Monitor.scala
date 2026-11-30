@@ -117,6 +117,11 @@ sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
   def stack: Text
   def daemon: Boolean
   def attend()(using Monitor^): Unit = promise.attend()
+
+  // Applies a probate's policy to each live child of this scope. A daemon is never waited for:
+  // it is cancelled, whatever the policy.
+  def delegate(lambda: Monitor^ => Unit): Unit =
+    workers.each: child => if child.daemon then child.cancel() else lambda(child)
   def ready: Boolean = promise.ready
   def cancel(): Unit
   def supervisor: Supervisor^{this}
@@ -197,7 +202,9 @@ trait ThreadSupervisor extends Supervisor:
   def interrupted(): Boolean = Thread.interrupted()
 
 // The local root of a supervision tree, created by `supervise`. A `Monitor` (hence a capability),
-// but its lifetime is the `supervise` block, so it does not escape as a global capability.
+// but its lifetime is the `supervise` block, so it does not escape as a global capability. It has
+// no strand of its own: its block runs on the caller's, and `supervise` applies the probate to
+// its children when the block ends, as a worker's strand does for the worker's.
 class Root(supervisor0: Supervisor^) extends Monitor:
   type Result = Unit
 
@@ -209,7 +216,6 @@ class Root(supervisor0: Supervisor^) extends Monitor:
   def name: Optional[Name[Async]] = supervisor.name
   def stack: Text = (supervisor.name.s+":").tt
   def cancel(): Unit = ()
-  def shutdown(): Unit = workers.each(_.cancel())
 
 object PlatformSupervisor extends ThreadSupervisor:
   def name: Name[Async] = n"platform"
@@ -326,9 +332,6 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
   def apply(): Optional[Result] = promise()
   def relentlessness: Double = (jl.System.currentTimeMillis - startTime).toDouble/relents
 
-  def delegate(lambda: Monitor^ => Unit): Unit =
-    workers.each: child => if child.daemon then child.cancel() else lambda(child)
-
   def stack: Text =
     val ref = // The `(x: Text)` ascriptions widen singleton-bounded values (case-2 pure-value box).
       name.lay((frame.text: Text).s): name => (name: Text).s+"@"+(frame.text: Text).s
@@ -362,7 +365,9 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
     async(parasite.relent(lambda(join())))
 
 
-  def bind[result2](lambda: Result ->{caps.any.only[anticipation.Durable]} Task[result2])
+  def bind[result2]
+    ( lambda: Result ->{caps.any.only[anticipation.Durable]}
+                Task[result2]^{caps.any.only[anticipation.Durable]} )
     ( using monitor: Monitor^, probate: Probate.Shared )
   :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate} =
 

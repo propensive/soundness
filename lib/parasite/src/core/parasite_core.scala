@@ -77,19 +77,14 @@ uses PlatformSupervisor, VirtualSupervisor, AdaptiveSupervisor, PooledSupervisor
   given javascriptThreads: Threading = () => JavascriptSupervisor
 
 package probates:
-  // Cleanup runs on the completing worker's own strand, with no ambient `Monitor`: the dying
-  // worker itself licenses the suspension (a `Worker` IS a `Monitor`).
-  given awaitProbate: Probate = worker => worker.delegate(_.attend()(using worker))
+  // Cleanup runs on the completing scope's own strand, with no ambient `Monitor`: the scope
+  // itself — a dying worker, or the root of a `supervise` block — licenses the suspension.
+  given awaitProbate: Probate = monitor => monitor.delegate(_.attend()(using monitor))
 
   given cancelProbate: Probate = _.delegate(_.cancel())
 
   given panicProbate: Probate = _.delegate: child =>
     if !child.ready then fulminate.panic(m"asynchronous child task did not complete")
-
-  // The only capturing probate: its instance closes over the ambient `Tactic`, so it is
-  // `Probate.Shared`.
-  given failProbate: (tactic: Tactic[Async.Error]) => (Probate^{tactic}) = _.delegate: child =>
-    if !child.ready then raise(Async.Error(Async.Error.Reason.Incomplete))
 
 object supervisors extends anticipation.Durable uses PlatformSupervisor:
   given globalSupervisor: Supervisor = PlatformSupervisor
@@ -98,8 +93,9 @@ object supervisors extends anticipation.Durable uses PlatformSupervisor:
 // platform thread and supervises nothing. A deliberate, explicitly-imported escape hatch for
 // call sites (daemon lifecycles, process-lifetime waits) where no supervision scope can exist;
 // prefer `supervise` wherever the blocking region is already scoped. (An object, not a `package`,
-// because a top-level field of capability type must live in an object extending `Capability`.)
-object unsupervised extends caps.ExclusiveCapability uses PlatformSupervisor:
+// because a top-level field of capability type must live in an object extending `Capability`;
+// `Durable`, like the monitor it holds, so that a durable class may start a task under it.)
+object unsupervised extends anticipation.Durable uses PlatformSupervisor:
   given orphanMonitor: Monitor = Root(PlatformSupervisor)
 
 package retryTenacities:
@@ -133,8 +129,8 @@ transparent inline def monitor: Monitor^ = infer[Monitor^]
 // reaches the nearest `contain`/`Probate`.
 def daemon[error <: Hazard](using Codepoint)
   ( evaluate: (Worker, Tactic[error]) ?->{} Unit )
-  ( using Monitor^, Probate.Shared )
-:   Daemon =
+  ( using monitor: Monitor^, probate: Probate.Shared )
+:   Daemon^{monitor, probate} =
 
   val tactic = AsyncTactic[error]()
   Daemon: worker => evaluate(using worker, tactic)
@@ -292,11 +288,16 @@ extension [result](stream: Chain[result])
 
 // The block's parameter is named so that a capture-checking error about a task which would
 // outlive its supervisor names `monitor`, and not a synthetic `contextual$1`.
+//
+// The scope owns the tasks started directly under it: when the block ends, normally or not, the
+// probate decides the fate of each one still running — awaited, cancelled, or reported — exactly
+// as it does for the children of a task. So `supervise` does not return while a child runs.
 def supervise[result](block: (monitor: Monitor) ?=> result)
-  ( using threading: Threading, codepoint: Codepoint )
-:   (Tactic[Async.Error]^) ?->{block, threading} result =
+  ( using threading: Threading, codepoint: Codepoint, probate: Probate.Shared )
+:   (Tactic[Async.Error]^) ?->{block, threading, probate} result =
 
-  block(using Root(threading.supervisor()))
+  val root = Root(threading.supervisor())
+  try block(using root) finally probate.cleanup(root)
 
 
 // Runs the numbered jobs `job(0)` to `job(count - 1)` across at most `parallelism` tasks, each

@@ -54,7 +54,7 @@ import vacuous.*
 // inability to observe changes that leave size and modification time unchanged. A single background
 // task per registration does the scanning; cancelling the registration interrupts it.
 class PollingWatcher[duration: Abstractable across Durations to Long](interval: duration)
-extends Watcher uses parasite.threads:
+extends Watcher uses parasite.unsupervised:
 
   import probates.awaitProbate
 
@@ -108,25 +108,27 @@ extends Watcher uses parasite.threads:
 
     directories.each: (directory, filter) => snapshots(directory) = scan(directory, filter)
 
-    // Sealed per the pure-façade convention (D6), like `JavaBaseWatcher`: the handle is held
-    // only to keep the supervised poll task alive for the registration's lifetime.
-    val async: Optional[Task[Unit] & Cancellable] = safely:
-      supervise[Task[Unit] & Cancellable]:
-        // [registry-lifetime] poll task handle held for registration lifetime
-        caps.unsafe.unsafeAssumePure[Task[Unit] & Cancellable]:
-          task(n"surveillance-poll"):
-            try
-              while true do
-                snooze(interval)
+    // The poll task lives as long as the registration, not as long as any block, so — like
+    // `JavaBaseWatcher`'s — it is started under the orphan monitor, and the registration's
+    // `cancel` ends it. Its handle is sealed per the pure-façade convention (D6).
+    import unsupervised.orphanMonitor
 
-                directories.each: (directory, filter) =>
-                  val current = scan(directory, filter)
-                  diff(directory, snapshots.at(directory).or(Map()), current, spool)
-                  snapshots(directory) = current
+    val async: Task[Unit] & Cancellable =
+      // [registry-lifetime] poll task handle held for registration lifetime
+      caps.unsafe.unsafeAssumePure:
+        task(n"surveillance-poll"):
+          try
+            while true do
+              snooze(interval)
 
-            catch case _: InterruptedException => ()
+              directories.each: (directory, filter) =>
+                val current = scan(directory, filter)
+                diff(directory, snapshots.at(directory).or(Map()), current, spool)
+                snapshots(directory) = current
 
-            relent()
+          catch case _: InterruptedException => ()
+
+          relent()
 
     Registration(async)
 

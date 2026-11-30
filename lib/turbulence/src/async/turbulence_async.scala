@@ -45,8 +45,10 @@ extension [medium, transport](consume stream: (Stream[medium] over transport)^)
   // pumping thread" of a pipeline with an asynchronous boundary.
   // The task is `Cancellable`: its body ends at a cancellation point, and a pump which is
   // parked on a full or an empty endpoint is released by its interrupt.
-  def convey(consume intake: (Intake[medium] over transport)^)(using Monitor, Probate)
-  :   Task[Unit] & Cancellable =
+  // Its handle captures the scope it was started under, as any task's does.
+  def convey(consume intake: (Intake[medium] over transport)^)
+    ( using monitor: Monitor^, probate: Probate.Shared )
+  :   (Task[Unit] & Cancellable)^{monitor, probate} =
 
     // Both endpoints move onto the pump fiber as neutral carriers (a consume parameter
     // cannot be consumed from inside the spawned closure); single ownership transfers

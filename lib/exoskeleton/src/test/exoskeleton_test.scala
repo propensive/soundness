@@ -49,6 +49,7 @@ import temporaryDirectories.systemTemporaryDirectory
 import workingDirectories.javaBaseWorkingDirectory
 import logging.silentLogging
 import threads.platformThreads
+import probates.cancelProbate
 
 import strategies.throwUnsafely
 import backstops.silentBackstop

@@ -50,7 +50,7 @@ object threads:
       stackThreads, virtualThreads}
 
 package probates:
-  export parasite.probates.{awaitProbate, cancelProbate, failProbate, panicProbate}
+  export parasite.probates.{awaitProbate, cancelProbate, panicProbate}
 
 object supervisors:
   export parasite.supervisors.globalSupervisor

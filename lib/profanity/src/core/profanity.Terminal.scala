@@ -276,7 +276,7 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   // capability-typed keyboard crosses as an `AnyRef` rim (the `AnyRef`-rim recipe), and the
   // stdin stream is a `Chain`, which is not capture-tracked, so it crosses as a plain
   // value.
-  val pumpInput: Daemon =
+  val pumpInput: Daemon^{monitor} =
     val keyboard0: AnyRef = keyboard.asInstanceOf[AnyRef]
     val events0 = events
     val metrics0 = metrics

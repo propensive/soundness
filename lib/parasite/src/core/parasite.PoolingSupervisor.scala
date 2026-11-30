@@ -61,8 +61,10 @@ object PoolingSupervisor:
     @caps.unsafe.untrackedCaptures @volatile private var carrier: Thread | Null = null
     // [synchronized] volatile interrupt flag in Entry
     @caps.unsafe.untrackedCaptures @volatile private var interruptRequested: Boolean = false
-    // [synchronized] volatile joiner var in Entry
-    @caps.unsafe.untrackedCaptures @volatile private var joiner: Thread | Null = null
+    // Every thread waiting in `join`. More than one may wait at once — a task cancelled from
+    // outside while it cancels itself is joined by both — so a single slot would let one
+    // joiner's leaving erase the other's registration, and the finishing carrier wake nobody.
+    private val joiners: juc.ConcurrentLinkedQueue[Thread] = juc.ConcurrentLinkedQueue()
 
     // Requests cancellation of the task. Queued: remembered, and delivered when it mounts.
     // Running: delivered to the carrier under the `Interrupting` state, so the carrier cannot
@@ -84,11 +86,14 @@ object PoolingSupervisor:
     def join(): Unit =
       import unsafeExceptions.canThrowAny
 
-      while state.get() != State.Finished do
-        if Thread.interrupted() then throw InterruptedException()
-        joiner = Thread.currentThread.nn
-        if state.get() != State.Finished then jucl.LockSupport.park(this)
-        joiner = null
+      val self = Thread.currentThread.nn
+      joiners.add(self)
+
+      try
+        while state.get() != State.Finished do
+          if Thread.interrupted() then throw InterruptedException()
+          jucl.LockSupport.park(this)
+      finally joiners.remove(self)
 
     // A task waiting in `park` is woken through its carrier's strand, not this handle, so this
     // is only reached by a waiter set which recorded the entry itself; wake the carrier anyway.
@@ -117,8 +122,7 @@ object PoolingSupervisor:
         Thread.interrupted()
         carrier = null
         pool.running.decrementAndGet()
-        val waiting = joiner
-        if waiting != null then jucl.LockSupport.unpark(waiting)
+        joiners.forEach(jucl.LockSupport.unpark(_))
 
   // A carrier: the loop a pooled thread runs, and the strand identity of whatever task is
   // mounted on it, for waiter sets and parking.

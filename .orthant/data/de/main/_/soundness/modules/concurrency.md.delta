@@ -87,3 +87,26 @@ orthant 2 language
 + `safely` macht aus dem Fehler `Unset`, sodass der Aufrufer ein fehlendes Ergebnis sieht, wenn die
 + Frist verstreicht, bevor die Aufgabe fertig ist. Nur das Warten wird aufgegeben. Die Aufgabe wird
 + nicht abgebrochen und läuft weiter. Auf sie kann später erneut gewartet werden.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Nachlassregelung
++ column  Ein unfertiges Kind
++ row  `cancelProbate`  wird abgebrochen
++ row  `awaitProbate`  wird abgewartet
++ row  `panicProbate`  lässt das `await` des Elternteils eine Panic auslösen
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Arbeit, die Zustand ändert, will `awaitProbate`, damit jedes Kind bis zu seinem Ende läuft.
++   Schreiben auf eine Platte ist ein Beispiel, bei dem ein halb fertiger Schreibvorgang die Dinge
++   inkonsistent hinterlässt.
++ - Reine Arbeit ohne Seiteneffekte kann `cancelProbate` nehmen und anhalten, wo immer sie gerade
++   ist, da niemand den Unterschied bemerkt.
++ - Code, dessen Entwurf darin besteht, auf jede gestartete Aufgabe zu warten, will, dass ein
++   vergessenes `await` ein Fehler ist, kein stilles Warten. Dafür ist `panicProbate` da.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Ein Fehlschlag wandert nach oben, aber nur so weit, wie auf ihn gewartet wird. Eine Aufgabe,
++ die scheitert, liefert ihren Fehler an den, der auf sie wartet, und ihre Geschwister laufen
++ einstweilen weiter. Beendet der Fehler den Rumpf des Geltungsbereichs, entscheidet die
++ Nachlassregelung über die verbleibenden Aufgaben: Unter `cancelProbate` werden sie abgebrochen,
++ sodass sinnlos gewordene Arbeit anhält, und unter `awaitProbate` dürfen sie zu Ende laufen.
