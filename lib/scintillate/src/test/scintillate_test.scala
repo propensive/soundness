@@ -44,6 +44,10 @@ import webserverErrorPages.minimalErrorPage
 import threads.virtualThreads
 import probates.awaitProbate
 import denominative.dysasymptotics.linearSize
+import cloaks.heapCloak
+import errorDiagnostics.stackTracesDiagnostics
+import providers.javaBaseProvider
+import chronometries.unixChronometry
 
 // A value served as a streaming `text/plain` body: `Servable` synthesises an
 // `Http.Body.Flowing` whose source runs the text stream through the char-encoder
@@ -59,6 +63,111 @@ object TextPage:
     value => Stream(value.lines.to[Chain])
 
 object Tests extends Suite("httpd", m"Scintillate tests"):
+  import java.security.cert as jsc
+  import java.util as ju
+  import java.util.concurrent.atomic as juca
+  import javax.net.ssl as jns
+
+  // A throwaway identity: a fresh key under a self-signed certificate for the given names,
+  // told from any other by its serial number.
+  def identity(serial: Int, names: List[Text]): Tls.Identity =
+    val key = PrivateKey.generate[Ecdsa[256]]()
+    val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
+    val subject = Distinguished(commonName = names.head.or(t"localhost"))
+
+    val certificate =
+      Certificate.selfSigned(subject, key, period, BigInt(serial), alternatives = names)
+
+    Tls.Identity(key, List(certificate))
+
+  def rsaIdentity(serial: Int, names: List[Text]): Tls.Identity =
+    val key = PrivateKey.generate[Rsa[2048]]()
+    val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
+    val subject = Distinguished(commonName = names.head.or(t"localhost"))
+
+    val certificate =
+      Certificate.selfSigned(subject, key, period, BigInt(serial), alternatives = names)
+
+    Tls.Identity(key, List(certificate))
+
+  def serverTls(): Tls = Tls.keyed(identity(1, List(t"localhost")))
+
+  // A TLS client which accepts any certificate and records the serial number of the one it
+  // was presented with. A full handshake consults the trust manager; a resumed session does
+  // not, so each caller has a session cache of its own.
+  class Caller():
+    private type Chain = scala.Array[jsc.X509Certificate | Null] | Null
+    private val seen: juca.AtomicReference[Text] = juca.AtomicReference(t"")
+
+    private def record(chain: Chain): Unit =
+      if chain != null && chain.length > 0 then seen.set(chain(0).nn.getSerialNumber.nn.toString.tt)
+
+    private val trustManager = new jns.X509ExtendedTrustManager:
+      def getAcceptedIssuers: Chain = scala.Array.empty[jsc.X509Certificate | Null]
+      def checkClientTrusted(chain: Chain, kind: String | Null): Unit = ()
+      def checkServerTrusted(chain: Chain, kind: String | Null): Unit = record(chain)
+
+      def checkClientTrusted(chain: Chain, kind: String | Null, socket: java.net.Socket | Null)
+      :   Unit =
+        ()
+
+      def checkServerTrusted(chain: Chain, kind: String | Null, socket: java.net.Socket | Null)
+      :   Unit =
+        record(chain)
+
+      def checkClientTrusted(chain: Chain, kind: String | Null, engine: jns.SSLEngine | Null)
+      :   Unit =
+        ()
+
+      def checkServerTrusted(chain: Chain, kind: String | Null, engine: jns.SSLEngine | Null)
+      :   Unit =
+        record(chain)
+
+    val context: jns.SSLContext = jns.SSLContext.getInstance("TLS").nn
+    context.init(null, scala.Array(trustManager), java.security.SecureRandom())
+
+    // The SSL parameter setters take Java arrays of nullable `String`.
+    private def strings(values: List[Text]): scala.Array[String | Null] =
+      val array = new scala.Array[String | Null](List.size(values))
+      values.indexed.each: (value, index) => array(index.n0) = value.s
+      array
+
+    // An unconnected socket which will ask for `name`, or for no name at all.
+    def socket(port: Int, name: Optional[Text], versions: List[Text], suites: List[Text])
+    :   jns.SSLSocket =
+
+      val socket = context.getSocketFactory.nn.createSocket("127.0.0.1", port).nn
+      val secure = socket.asInstanceOf[jns.SSLSocket]
+      val parameters = secure.getSSLParameters.nn
+
+      val names: ju.List[jns.SNIServerName] =
+        name.lay(ju.List.of[jns.SNIServerName]().nn): name =>
+          ju.List.of(jns.SNIHostName(name.s)).nn
+
+      parameters.setServerNames(names)
+      if !versions.nil then parameters.setProtocols(strings(versions))
+      if !suites.nil then parameters.setCipherSuites(strings(suites))
+      secure.setSSLParameters(parameters)
+      secure
+
+    // The serial number of the certificate a handshake for `name` is given; `resumed` if the
+    // handshake resumed a session and so was given none; or how it was refused.
+    def call
+      ( port:     Int,
+        name:     Optional[Text],
+        versions: List[Text] = Nil,
+        suites:   List[Text] = Nil )
+    :   Text =
+
+      seen.set(t"resumed")
+      val secure = socket(port, name, versions, suites)
+
+      try
+        secure.startHandshake()
+        seen.get().nn
+      catch case error: jns.SSLException => t"refused: ${error.getMessage.nn}"
+      finally secure.close()
+
   def run(): Unit =
     def rawRequest(port: Int, request: Text): Text =
       val socket = java.net.Socket("localhost", port)
@@ -518,36 +627,8 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
     suite(m"TLS"):
       test(m"The server serves a request over TLS"):
         supervise:
-          // A throwaway self-signed certificate, generated with the JDK's keytool.
-          import galilei.Local.pathOnLocal, systems.javaBaseSystem
-          import temporaryDirectories.systemTemporaryDirectory
-          import filesystemBackends.javaBaseFilesystem
-
-          val password = "changeit".toCharArray.nn
-
-          // Read into memory before the scratch directory holding the keystore is deleted.
-          val keystore = temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
-            val path = (scratch.stem / "test.p12").encode.s
-
-            val keytool = java.lang.ProcessBuilder("keytool", "-genkeypair", "-alias", "test",
-                "-keyalg", "RSA", "-keysize", "2048", "-validity", "1", "-storetype", "PKCS12",
-                "-keystore", path, "-storepass", "changeit", "-dname", "CN=localhost")
-
-            keytool.redirectErrorStream(true)
-            keytool.redirectOutput(java.lang.ProcessBuilder.Redirect.DISCARD)
-            keytool.start().nn.waitFor()
-
-            val store = java.security.KeyStore.getInstance("PKCS12").nn
-            store.load(java.io.FileInputStream(path), password)
-            store
-
-          val keyManagers = javax.net.ssl.KeyManagerFactory.getInstance("SunX509").nn
-          keyManagers.init(keystore, password)
-          val serverContext = javax.net.ssl.SSLContext.getInstance("TLS").nn
-          serverContext.init(keyManagers.getKeyManagers, null, null)
-
           val server =
-            SocketServer(0, ssl = serverContext).handle(Http.Response(Http.Ok)(t"secure"))
+            SocketServer(0, tls = serverTls()).handle(Http.Response(Http.Ok)(t"secure"))
 
           val port = server.port
 
@@ -575,36 +656,232 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
       . assert(_.contains(t"secure"))
 
+    suite(m"Certificates chosen by server name"):
+      val elsinore = identity(11, List(t"elsinore.example"))
+      val dunsinane = identity(12, List(t"dunsinane.example"))
+      val verona = identity(13, List(t"*.verona.example"))
+      val fallback = identity(14, List(t"localhost"))
+
+      // Runs `scope` against a server presenting the identities of `store`.
+      def serving[result](store: Tls.Identities)(scope: Int => result): result =
+        supervise:
+          val server = SocketServer(0, tls = Tls.keyed(store)).handle(Http.Response(Http.Ok)(t"served"))
+          try scope(server.port) finally server.cancel()
+
+      def store(fallback: Optional[Tls.Identity]): Tls.Identities =
+        val store = Tls.Identities(fallback)
+        store(host"elsinore.example") = elsinore
+        store(host"dunsinane.example") = dunsinane
+        store.add(verona)
+        store
+
+      test(m"Each name is given its own certificate"):
+        serving(store(Unset)): port =>
+          List(Caller().call(port, t"elsinore.example"), Caller().call(port, t"dunsinane.example"))
+      . assert(_ == List(t"11", t"12"))
+
+      test(m"A name is matched whatever its case"):
+        serving(store(Unset)): port =>
+          Caller().call(port, t"ELSINORE.Example")
+      . assert(_ == t"11")
+
+      test(m"A wildcard certificate covers a name of one more label"):
+        serving(store(Unset)): port =>
+          Caller().call(port, t"www.verona.example")
+      . assert(_ == t"13")
+
+      test(m"A wildcard certificate does not cover the name beneath the wildcard"):
+        serving(store(fallback)): port =>
+          Caller().call(port, t"verona.example")
+      . assert(_ == t"14")
+
+      test(m"A wildcard certificate does not cover a name of two more labels"):
+        serving(store(fallback)): port =>
+          Caller().call(port, t"juliet.capulet.verona.example")
+      . assert(_ == t"14")
+
+      test(m"A name registered by hand outranks a wildcard which covers it"):
+        val identities = store(Unset)
+        identities(host"romeo.verona.example") = elsinore
+        serving(identities)(Caller().call(_, t"romeo.verona.example"))
+      . assert(_ == t"11")
+
+      test(m"An identity serves a name its certificate covers without being registered under it"):
+        val identities = Tls.Identities()
+        identities.add(elsinore)
+        serving(identities)(Caller().call(_, t"elsinore.example"))
+      . assert(_ == t"11")
+
+      test(m"A client which sends no name is given the fallback"):
+        serving(store(fallback))(Caller().call(_, Unset))
+      . assert(_ == t"14")
+
+      test(m"A client which sends no name is refused when there is no fallback"):
+        serving(store(Unset))(Caller().call(_, Unset))
+      . assert(_.starts(t"refused"))
+
+      test(m"An unknown name is given the fallback"):
+        serving(store(fallback))(Caller().call(_, t"arden.example"))
+      . assert(_ == t"14")
+
+      test(m"An unknown name is refused as unrecognized when there is no fallback"):
+        serving(store(Unset))(Caller().call(_, t"arden.example"))
+      . assert(_.contains(t"unrecognized_name"))
+
+      test(m"A single identity is presented whatever name is asked for"):
+        supervise:
+          val server = SocketServer(0, tls = Tls.keyed(elsinore)).handle(Http.Response(Http.Ok)(t"served"))
+
+          try
+            List
+              ( Caller().call(server.port, t"elsinore.example"),
+                Caller().call(server.port, t"arden.example"),
+                Caller().call(server.port, Unset) )
+          finally server.cancel()
+      . assert(_ == List(t"11", t"11", t"11"))
+
+      test(m"A replaced identity is presented to the next handshake"):
+        val identities = store(Unset)
+
+        serving(identities): port =>
+          val before = Caller().call(port, t"elsinore.example")
+          identities(host"elsinore.example") = identity(21, List(t"elsinore.example"))
+          (before, Caller().call(port, t"elsinore.example"))
+      . assert(_ == (t"11", t"21"))
+
+      test(m"A replaced fallback is presented to the next handshake"):
+        val identities = store(fallback)
+
+        serving(identities): port =>
+          val before = Caller().call(port, Unset)
+          identities.fallback = identity(22, List(t"localhost"))
+          (before, Caller().call(port, Unset))
+      . assert(_ == (t"14", t"22"))
+
+      test(m"A removed identity is no longer presented"):
+        val identities = store(Unset)
+
+        serving(identities): port =>
+          val before = Caller().call(port, t"elsinore.example")
+          val removed = identities.remove(host"elsinore.example")
+          (before, removed.present, Caller().call(port, t"elsinore.example"))
+      . assert: (before, removed, after) =>
+          before == t"11" && removed && after.contains(t"unrecognized_name")
+
+      test(m"A connection open when its identity is replaced carries on"):
+        val identities = store(Unset)
+
+        serving(identities): port =>
+          val caller = Caller()
+          val socket = caller.socket(port, t"elsinore.example", Nil, Nil)
+
+          try
+            socket.startHandshake()
+            identities(host"elsinore.example") = identity(23, List(t"elsinore.example"))
+            val replaced = Caller().call(port, t"elsinore.example")
+            val request = t"GET / HTTP/1.1\r\nHost: elsinore.example\r\nConnection: close\r\n\r\n"
+            socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+            socket.getOutputStream.nn.flush()
+            val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+            val peer = socket.getSession.nn.getPeerCertificates.nn(0).nn
+            val serial = peer.asInstanceOf[jsc.X509Certificate].getSerialNumber.nn.toString.tt
+            (replaced, serial, response.contains(t"served"))
+          finally socket.close()
+      . assert(_ == (t"23", t"11", true))
+
+      // JSSE asks the key manager once for each kind of key the client can verify. An identity
+      // whose key is of another kind is passed over for one which fits.
+      val ecdsaOnly = List(t"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256")
+      val rsaOnly = List(t"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256")
+
+      test(m"An identity whose key the handshake cannot use is not chosen"):
+        val identities = Tls.Identities(rsaIdentity(31, List(t"localhost")))
+        identities(host"elsinore.example") = elsinore
+
+        serving(identities): port =>
+          List
+            ( Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), ecdsaOnly),
+              Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), rsaOnly) )
+      . assert(_ == List(t"11", t"31"))
+
+      test(m"A handshake no identity's key suits is refused"):
+        serving(store(Unset)): port =>
+          Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), rsaOnly)
+      . assert(_.starts(t"refused"))
+
+      test(m"An RSA identity is chosen by name"):
+        val identities = Tls.Identities()
+        identities(host"elsinore.example") = rsaIdentity(32, List(t"elsinore.example"))
+        serving(identities)(Caller().call(_, t"elsinore.example"))
+      . assert(_ == t"32")
+
+      test(m"Identities replaced while handshakes are made are each presented whole"):
+        val identities = store(Unset)
+        val other = identity(41, List(t"elsinore.example"))
+
+        serving(identities): port =>
+          val running = juca.AtomicBoolean(true)
+
+          val writer = java.lang.Thread.ofVirtual.nn.start: () =>
+            var count = 0
+
+            while running.get() do
+              identities(host"elsinore.example") = if count%2 == 0 then other else elsinore
+              count += 1
+              java.lang.Thread.sleep(1)
+
+          val seen = java.util.concurrent.ConcurrentLinkedQueue[Text]()
+
+          val readers = List.range(0, 4).map: _ =>
+            java.lang.Thread.ofVirtual.nn.start: () =>
+              List.range(0, 25).each: _ =>
+                seen.add(Caller().call(port, t"elsinore.example"))
+
+          readers.each(_.nn.join())
+          running.set(false)
+          writer.nn.join()
+          var others = 0
+          seen.forEach { serial => if serial != t"11" && serial != t"41" then others += 1 }
+          (seen.size, others)
+      . assert(_ == (100, 0))
+
+      test(m"The server's TLS versions are those its configuration allows"):
+        supervise:
+          val tls = Tls.keyed(elsinore).copy(versions = List(t"TLSv1.3"))
+          val server = SocketServer(0, tls = tls).handle(Http.Response(Http.Ok)(t"served"))
+
+          try
+            ( Caller().call(server.port, t"elsinore.example", List(t"TLSv1.3")),
+              Caller().call(server.port, t"elsinore.example", List(t"TLSv1.2")).starts(t"refused") )
+          finally server.cancel()
+      . assert(_ == (t"11", true))
+
+      test(m"HTTP/2 is negotiated on a connection whose certificate was chosen by name"):
+        serving(store(Unset)): port =>
+          val socket = Caller().socket(port, t"dunsinane.example", Nil, Nil)
+
+          try
+            val parameters = socket.getSSLParameters.nn
+            parameters.setApplicationProtocols(scala.Array[String | Null]("h2", "http/1.1"))
+            socket.setSSLParameters(parameters)
+            socket.startHandshake()
+            socket.getApplicationProtocol.nn.tt
+          finally socket.close()
+      . assert(_ == t"h2")
+
+      test(m"A request is served over a connection whose certificate was chosen by name"):
+        serving(store(Unset)): port =>
+          val socket = Caller().socket(port, t"dunsinane.example", Nil, Nil)
+
+          try
+            val request = t"GET / HTTP/1.1\r\nHost: dunsinane.example\r\nConnection: close\r\n\r\n"
+            socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+            socket.getOutputStream.nn.flush()
+            String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+          finally socket.close()
+      . assert(_.contains(t"served"))
+
     suite(m"Native HTTP/2 server"):
-      // A throwaway self-signed certificate, shared by the h2 tests below.
-      def serverContext(): javax.net.ssl.SSLContext =
-        import galilei.Local.pathOnLocal, systems.javaBaseSystem
-        import temporaryDirectories.systemTemporaryDirectory, filesystemBackends.javaBaseFilesystem
-
-        val password = "changeit".toCharArray.nn
-
-        // Read into memory before the scratch directory holding the keystore is deleted.
-        val keystore = temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
-          val path = (scratch.stem / "test.p12").encode.s
-
-          val keytool = java.lang.ProcessBuilder("keytool", "-genkeypair", "-alias", "test",
-              "-keyalg", "RSA", "-keysize", "2048", "-validity", "1", "-storetype", "PKCS12",
-              "-keystore", path, "-storepass", "changeit", "-dname", "CN=localhost")
-
-          keytool.redirectErrorStream(true)
-          keytool.redirectOutput(java.lang.ProcessBuilder.Redirect.DISCARD)
-          keytool.start().nn.waitFor()
-
-          val store = java.security.KeyStore.getInstance("PKCS12").nn
-          store.load(java.io.FileInputStream(path), password)
-          store
-
-        val keyManagers = javax.net.ssl.KeyManagerFactory.getInstance("SunX509").nn
-        keyManagers.init(keystore, password)
-        val context = javax.net.ssl.SSLContext.getInstance("TLS").nn
-        context.init(keyManagers.getKeyManagers, null, null)
-        context
-
       // A client SSL context that trusts any certificate.
       def trustAllContext(): javax.net.ssl.SSLContext =
         val trustManager = new javax.net.ssl.X509TrustManager:
@@ -622,7 +899,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
       test(m"serves an HTTP/2 request negotiated by ALPN"):
         supervise:
           val server =
-            SocketServer(0, ssl = serverContext()).handle(Http.Response(Http.Ok)(t"h2-secure"))
+            SocketServer(0, tls = serverTls()).handle(Http.Response(Http.Ok)(t"h2-secure"))
 
           val port = server.port
 
@@ -643,7 +920,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
       test(m"serves several HTTP/2 requests on one multiplexed connection"):
         supervise:
-          val server = SocketServer(0, ssl = serverContext()).handle:
+          val server = SocketServer(0, tls = serverTls()).handle:
             Http.Response(Http.Ok)(t"multiplexed")
 
           val port = server.port
@@ -671,7 +948,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           // The scope sets up a per-connection counter, shared by every stream
           // handled on that connection; capture checking keeps it from leaking
           // to another connection.
-          val server = SocketServer(0, ssl = serverContext()).handleSession: session ?=>
+          val server = SocketServer(0, tls = serverTls()).handleSession: session ?=>
             val counter = java.util.concurrent.atomic.AtomicInteger(0)
 
             session.handle:

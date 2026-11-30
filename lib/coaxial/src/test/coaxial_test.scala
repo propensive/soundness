@@ -412,6 +412,195 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
               TlsAcceptance().pinning(fingerprint).tls() )
         . assert(_ == t"connected")
 
+    suite(m"TLS identities chosen by name"):
+      import cloaks.heapCloak, providers.javaBaseProvider, chronometries.unixChronometry
+      import strategies.throwUnsafely
+
+      def mint(names: List[Text]): Tls.Identity =
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
+        val subject = Distinguished(commonName = t"globe")
+
+        val certificate =
+          Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = names)
+
+        Tls.Identity(key, List(certificate))
+
+      val elsinore = mint(List(t"elsinore.example", t"www.elsinore.example"))
+      val verona = mint(List(t"*.verona.example"))
+      val anonymous = mint(Nil)
+      val fallback = mint(List(t"localhost"))
+
+      test(m"an identity's names are its certificate's alternative names"):
+        elsinore.names
+      . assert(_ == List(t"elsinore.example", t"www.elsinore.example"))
+
+      test(m"an identity's names are read in lower case"):
+        mint(List(t"Elsinore.Example")).names
+      . assert(_ == List(t"elsinore.example"))
+
+      test(m"an identity whose certificate has no alternative names has no names"):
+        anonymous.names
+      . assert(_ == Nil)
+
+      test(m"an identity covers the names its certificate carries, whatever their case"):
+        List(t"elsinore.example", t"WWW.Elsinore.Example", t"dunsinane.example")
+        . map(elsinore.covers(_))
+      . assert(_ == List(true, true, false))
+
+      test(m"a wildcard covers exactly one more label"):
+        List
+          ( t"www.verona.example", t"verona.example", t"juliet.capulet.verona.example",
+            t"wwwverona.example", t"example", t"*.verona.example" )
+        . map(verona.covers(_))
+      . assert(_ == List(true, false, false, false, false, true))
+
+      test(m"an identity suits the kind of key it holds, and no other"):
+        List(t"EC", t"ec", t"RSA", t"EdDSA").map(elsinore.suits(_))
+      . assert(_ == List(true, true, false, false))
+
+      test(m"an empty store serves no name"):
+        val store = Tls.Identities()
+        (store.serves(t"elsinore.example"), store.select(t"elsinore.example", t"EC").present)
+      . assert(_ == (false, false))
+
+      test(m"a name is given the identity registered under it"):
+        val store = Tls.Identities()
+        store(host"dunsinane.example") = elsinore
+        store.select(t"dunsinane.example", t"EC").lay(false)(_ eq elsinore)
+      . assert(identity)
+
+      test(m"a registered name is found whatever its case"):
+        val store = Tls.Identities()
+        store(host"dunsinane.example") = elsinore
+        store.select(t"DUNSINANE.example", t"EC").lay(false)(_ eq elsinore)
+      . assert(identity)
+
+      test(m"a registered identity serves the other names its certificate covers"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        store.select(t"www.elsinore.example", t"EC").lay(false)(_ eq elsinore)
+      . assert(identity)
+
+      test(m"an added identity serves the names its certificate covers and no others"):
+        val store = Tls.Identities()
+        store.add(verona)
+        List(t"www.verona.example", t"verona.example").map(store.serves(_))
+      . assert(_ == List(true, false))
+
+      test(m"a dropped identity serves nothing"):
+        val store = Tls.Identities()
+        store.add(verona)
+        store.drop(verona)
+        store.serves(t"www.verona.example")
+      . assert(!_)
+
+      test(m"the name registered outranks a certificate which covers it"):
+        val store = Tls.Identities()
+        store.add(verona)
+        store(host"www.verona.example") = elsinore
+        store.select(t"www.verona.example", t"EC").lay(false)(_ eq elsinore)
+      . assert(identity)
+
+      test(m"the fallback is given for a name nothing covers, and for no name"):
+        val store = Tls.Identities(fallback)
+        store(host"elsinore.example") = elsinore
+
+        List(store.select(t"arden.example", t"EC"), store.select(Unset, t"EC"))
+        . map(_.lay(false)(_ eq fallback))
+      . assert(_ == List(true, true))
+
+      test(m"without a fallback, no name is given nothing"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        store.select(Unset, t"EC").present
+      . assert(!_)
+
+      test(m"a handshake for a kind of key no identity holds is given nothing"):
+        val store = Tls.Identities(fallback)
+        store(host"elsinore.example") = elsinore
+        store.select(t"elsinore.example", t"RSA").present
+      . assert(!_)
+
+      test(m"the identity registered under a name is read back, and removed"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        val found = store(host"elsinore.example").lay(false)(_ eq elsinore)
+        val removed = store.remove(host"elsinore.example").lay(false)(_ eq elsinore)
+        (found, removed, store(host"elsinore.example").present, store.serves(t"elsinore.example"))
+      . assert(_ == (true, true, false, false))
+
+      test(m"removing a name which was not registered gives nothing"):
+        Tls.Identities().remove(host"elsinore.example").present
+      . assert(!_)
+
+      test(m"the fallback is replaced and withdrawn"):
+        val store = Tls.Identities(fallback)
+        store.fallback = elsinore
+        val replaced = store.fallback.lay(false)(_ eq elsinore)
+        store.fallback = Unset
+        (replaced, store.fallback.present, store.serves(t"arden.example"))
+      . assert(_ == (true, false, false))
+
+      test(m"a replaced identity is still answered for by the alias it was chosen under"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        val alias = store.select(t"elsinore.example", t"EC").lay(t"")(_.alias)
+        store(host"elsinore.example") = mint(List(t"elsinore.example"))
+        store.known(alias).lay(false)(_ eq elsinore)
+      . assert(identity)
+
+      test(m"an identity long since replaced is forgotten"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        val alias = elsinore.alias
+
+        List.range(0, 300).each: _ =>
+          store(host"elsinore.example") = mint(List(t"elsinore.example"))
+
+        store.known(alias).present
+      . assert(!_)
+
+      test(m"an identity still served under another name is not forgotten"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        store(host"www.elsinore.example") = elsinore
+
+        List.range(0, 300).each: _ =>
+          store(host"elsinore.example") = mint(List(t"elsinore.example"))
+
+        store.known(elsinore.alias).lay(false)(_ eq elsinore)
+      . assert(identity)
+
+      test(m"every identity has an alias of its own"):
+        List(elsinore.alias == verona.alias, verona.alias == anonymous.alias, elsinore.alias == anonymous.alias)
+      . assert(_ == List(false, false, false))
+
+      test(m"a store of identities is carried by the configuration built over it"):
+        val store = Tls.Identities(fallback)
+        val tls = Tls.keyed(store)
+        (tls.context.present, tls.identities.lay(false)(_ eq store))
+      . assert(_ == (true, true))
+
+      test(m"a listener's parameters refuse a name the store does not serve"):
+        val store = Tls.Identities()
+        store(host"elsinore.example") = elsinore
+        val parameters = javax.net.ssl.SSLParameters()
+        Tls.keyed(store).copy(versions = List(t"TLSv1.3"), mutual = true).constrain(parameters)
+        val matcher = parameters.getSNIMatchers.nn.iterator.nn.next().nn
+
+        ( matcher.matches(javax.net.ssl.SNIHostName("elsinore.example")),
+          matcher.matches(javax.net.ssl.SNIHostName("arden.example")),
+          parameters.getNeedClientAuth,
+          parameters.getProtocols.nn.length )
+      . assert(_ == (true, false, true, 1))
+
+      test(m"a configuration with no store sets no matcher"):
+        val parameters = javax.net.ssl.SSLParameters()
+        Tls().constrain(parameters)
+        (Optional(parameters.getSNIMatchers).absent, parameters.getNeedClientAuth)
+      . assert(_ == (true, false))
+
     supervise:
       suite(m"Datagram sockets"):
         val backend = summon[Socket.Backend]

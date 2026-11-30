@@ -699,32 +699,20 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       import java.net.InetSocketAddress
       import com.sun.net.httpserver as csnh
 
-      // A throwaway self-signed certificate, generated with the JDK's keytool.
-      import galilei.Local.pathOnLocal, systems.javaBaseSystem
-      import temporaryDirectories.systemTemporaryDirectory, filesystemBackends.javaBaseFilesystem
+      // A throwaway self-signed certificate for `localhost`, over a key generated here.
+      import cloaks.heapCloak, providers.javaBaseProvider, chronometries.unixChronometry
 
-      val password = "changeit".toCharArray.nn
+      val serverTls: Tls =
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
+        val subject = Distinguished(commonName = t"localhost")
 
-      // Read into memory before the scratch directory holding the keystore is deleted.
-      val keystore = temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
-        val path = (scratch.stem / "test.p12").encode.s
+        val certificate =
+          Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"localhost"))
 
-        val keytool = java.lang.ProcessBuilder("keytool", "-genkeypair", "-alias", "test",
-            "-keyalg", "RSA", "-keysize", "2048", "-validity", "1", "-storetype", "PKCS12",
-            "-keystore", path, "-storepass", "changeit", "-dname", "CN=localhost")
+        Tls.keyed(Tls.Identity(key, List(certificate)))
 
-        keytool.redirectErrorStream(true)
-        keytool.redirectOutput(java.lang.ProcessBuilder.Redirect.DISCARD)
-        keytool.start().nn.waitFor()
-
-        val store = java.security.KeyStore.getInstance("PKCS12").nn
-        store.load(java.io.FileInputStream(path), password)
-        store
-
-      val keyManagers = javax.net.ssl.KeyManagerFactory.getInstance("SunX509").nn
-      keyManagers.init(keystore, password)
-      val serverContext = javax.net.ssl.SSLContext.getInstance("TLS").nn
-      serverContext.init(keyManagers.getKeyManagers, null, null)
+      val serverContext = serverTls.context.or(javax.net.ssl.SSLContext.getDefault.nn)
 
       // A client that trusts any certificate, so the self-signed one is accepted.
       val trustManager = new javax.net.ssl.X509TrustManager:

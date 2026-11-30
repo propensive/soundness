@@ -86,13 +86,7 @@ object SecurePort:
       if !tls.protocols.nil
       then parameters.setApplicationProtocols(tls.protocols.stdlib.map(_.s).toArray)
 
-      if !tls.versions.nil then parameters.setProtocols(tls.versions.stdlib.map(_.s).toArray)
-
-      // A mutually-authenticated listener demands a certificate of every client; whether the
-      // one presented is accepted is the context's trust manager's decision, so a `Tls` from a
-      // pinning `TlsAcceptance#keyed` admits exactly the pinned client.
-      if tls.mutual then parameters.setNeedClientAuth(true)
-
+      tls.constrain(parameters)
       socket.setSSLParameters(parameters)
       socket
 
