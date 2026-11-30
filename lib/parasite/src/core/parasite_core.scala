@@ -86,11 +86,6 @@ package probates:
   given panicProbate: Probate = _.delegate: child =>
     if !child.ready then fulminate.panic(m"asynchronous child task did not complete")
 
-  // The only capturing probate: its instance closes over the ambient `Tactic`, so it is
-  // `Probate.Shared`.
-  given failProbate: (tactic: Tactic[Async.Error]) => (Probate^{tactic}) = _.delegate: child =>
-    if !child.ready then raise(Async.Error(Async.Error.Reason.Incomplete))
-
 object supervisors extends anticipation.Durable uses PlatformSupervisor:
   given globalSupervisor: Supervisor = PlatformSupervisor
 
