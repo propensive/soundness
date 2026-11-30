@@ -243,6 +243,13 @@ HTTP/1.1 driver over one socket. Offering nothing preserves the plain TLS handsh
 `wss` peers expect. [Cryptography](cryptography.md#certificates) generates the certificates
 which a server presents.
 
+A listener presents an *identity*: a private key with the chain of certificates which
+certifies it. `Tls.keyed(identity)` presents one identity whatever name a client asks for.
+`Tls.keyed(identities)` presents one of several, held in a `Tls.Identities` and chosen for
+each handshake by the name its client asks for. The store may be changed while the listener
+runs. [The HTTP server](http-server.md#certificates-by-name) describes how the choice is
+made.
+
 ### Socket options
 
 The socket options of the underlying platform, such as `SO_REUSEADDR`, keep-alive, the sizes

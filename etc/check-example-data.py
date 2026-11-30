@@ -53,6 +53,10 @@ EXEMPT = [
 
 # Files in which a column's words are the real thing, not an example: (path glob, column).
 GENUINE = [
+  ('lib/chaparral/*', 'people'),                          # ACME, the protocol of RFC 8555
+  ('out/doc/soundness/modules/automatic-https.md', 'people'),
+  ('out/doc/soundness/api/chaparral.tel', 'people'),
+  ('out/doc/errors/150.1.md', 'people'),
   ('lib/enigmatic/src/x509/enigmatic.Distinguished.scala', 'company'),   # X.509 `O=` attribute
   ('lib/scintillate/src/server/scintillate.Reactor.scala', 'company'),   # the reactor's boss thread
   ('lib/scintillate/src/bench/scintillate.RivalNetty.scala', 'company'), # Netty's boss group

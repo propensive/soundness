@@ -1,0 +1,27 @@
+orthant 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [Indirizzi di rete](network-addresses.md) — URL, nomi host, indirizzi IP e porte
++ - [Socket](sockets.md) — servire, client, TLS e conversazioni
++ - [Client HTTP](http-client.md) — richieste, intestazioni, corpi e sessioni
++ - [Server HTTP](http-server.md) — server, risposte, WebSocket e HTTP/2
++ - [HTTPS automatico](automatic-https.md) — certificati ottenuti e rinnovati da un'autorità ACME
++ - [RPC](rpc.md) — interfacce su JSON-RPC, gRPC e server-sent events
++ - [Email](email.md) — composizione e invio
++ - [OAuth 2](oauth.md) — token e credenziali
++ - [OpenAPI](openapi.md) — client tipizzati a partire da un documento
++ - [Individuazione dei servizi](service-discovery.md) — pubblicizzare ed esplorare servizi
++ - [Automazione web](web-automation.md) — pilotare un browser
++ - [HTML](html.md) — costruire, verificare, rendere e analizzare HTML
++ - [Pagine web](pages.md) — pagine intere a partire da archetipi
++ - [Il DOM del browser](dom.md) — scripting tipizzato della pagina
++ - [CSS](css.md) — scrivere, convalidare e rendere fogli di stile
++ - [Moduli](forms.md) — rendere e gestire moduli
++ - [SVG](svg.md) — forme, tracciati, trasformazioni e documenti
++ - [Grafici](charts.md) — serie, tipi di grafico e resa
++ - [Posizionamento delle etichette](label-placement.md) — didascalie che evitano i propri ostacoli
++ - [Immagini](images.md) — pixel, aree di disegno e conversione
++ - [Audio](audio.md) — lettura, scrittura, registrazione e riproduzione
++ - [Font](fonts.md) — caricamento, misurazione e sottoinsiemi
++ - [PDF](pdf.md) — creare, leggere e modificare documenti
++ - [Markup matematico](mathematical-markup.md) — alberi MathML

@@ -214,6 +214,110 @@ object Tests extends Suite("jose", m"Sigillate tests"):
         (header.keyId, header.contentType)
       . assert(_ == (t"globe", t"text/plain"))
 
+      val prompter = t"https://globe.example/orders/new"
+
+      test(m"A header's nonce and URL are kept in the protected header"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val jws = Jws(sonnet, key, Jose.Header(nonce = t"oFvnlFP1wIhRlYS2jTaXbA", url = prompter))
+        val header = jws.in[Text].as[Jws].header
+        (header.nonce, header.url)
+      . assert(_ == (t"oFvnlFP1wIhRlYS2jTaXbA", prompter))
+
+      test(m"A header's nonce and URL are written under their registered names"):
+        Jose.Header(nonce = t"oFvnlFP1wIhRlYS2jTaXbA", url = prompter).in[Json].show
+      . assert(_ == t"""{"nonce":"oFvnlFP1wIhRlYS2jTaXbA","url":"$prompter"}""")
+
+      test(m"A header without a nonce or URL writes neither"):
+        Jose.Header(keyId = t"globe").in[Json].show
+      . assert(_ == t"""{"kid":"globe"}""")
+
+      test(m"A nonce changed after signing fails verification"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val jws = Jws(sonnet, key, Jose.Header(nonce = t"first", url = prompter))
+        val forged = Jws(sonnet, key, Jose.Header(nonce = t"second", url = prompter)).protection
+        capture[Jose.Error](jws.copy(protection = forged).verify(key.public)).reason
+      . assert(_ == Jose.Error.Reason.BadSignature)
+
+      test(m"Merging headers takes a nonce and URL from whichever has them"):
+        val other = Jose.Header(nonce = t"second", url = prompter)
+        val merged = Jose.Header(nonce = t"first").merge(other)
+        (merged.nonce, merged.url)
+      . assert(_ == (t"first", prompter))
+
+      test(m"An empty payload is signed and verified"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val jws = Jws(t"", key, Jose.Header(keyId = t"globe"))
+        (jws.content, jws.verify(key.public).length)
+      . assert(_ == (t"", 0))
+
+      test(m"An empty payload survives the compact serialization"):
+        val key = PrivateKey.generate[Ed25519]()
+        Jws(t"", key).in[Text].as[Jws].verify(key.public).length
+      . assert(_ == 0)
+
+      test(m"An empty payload is an empty string in the flattened serialization"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        Jws(t"", key).flattened(t"payload").as[Text]
+      . assert(_ == t"")
+
+      test(m"The flattened value and the flattened JSON agree"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val jws = Jws(sonnet, key)
+        jws.flatten.in[Json].show == jws.flattened.show
+      . assert(identity)
+
+      test(m"A flattened value gives back the object it serializes"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        Jws(sonnet, key).flatten.jws.verify(key.public).read[Text]
+      . assert(_ == sonnet)
+
+      test(m"A flattened value with another's signature does not verify"):
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val other = Jws(wit, key).flatten.signature
+        capture[Jose.Error](Jws(sonnet, key).flatten.copy(signature = other).jws.verify(key.public))
+        . reason
+      . assert(_ == Jose.Error.Reason.BadSignature)
+
+    suite(m"Posting a JWS"):
+      import httpBackends.javaNetHttp
+      import internetAccess.online
+
+      val key = PrivateKey.generate[Ecdsa[256]]()
+      val jws = Jws(sonnet, key, Jose.Header(nonce = t"oFvnlFP1wIhRlYS2jTaXbA", url = t"/sign"))
+
+      test(m"A flattened JWS is of the media type ACME requires"):
+        summon[Jws.Flattened is Postable].mediaType(jws.flatten).show
+      . assert(_ == t"application/jose+json")
+
+      // The server answers with the content type it was sent and the body it received.
+      def post(): (Text, Text) =
+        supervise:
+          val server = SocketServer(0).handle:
+            val kind: Text =
+              request.textHeaders.seek(_.key.lower == t"content-type").lay(t"")(_.value)
+
+            Http.Response(Http.Ok)(t"$kind\n${request.body().memoize.utf8}")
+
+          try
+            val url = t"http://localhost:${server.port}/sign".as[HttpUrl]
+            url.submit(Http.Post)(jws.flatten).receive[Text].cut(t"\n") match
+              case List(kind, body) => (kind, body)
+              case other            => (t"", other.join(t"\n"))
+          finally server.cancel()
+
+      test(m"A flattened JWS is posted as application/jose+json"):
+        post()(0)
+      . assert(_ == t"application/jose+json")
+
+      test(m"A posted JWS is received as the flattened JSON, and verifies"):
+        Jws.read(post()(1).read[Json]).head.let(_.verify(key.public).read[Text])
+      . assert(_ == sonnet)
+
+      test(m"A posted JWS keeps its nonce and URL"):
+        Jws.read(post()(1).read[Json]).head.let(_.header).let: header =>
+          (header.nonce, header.url)
+      . assert(_ == (t"oFvnlFP1wIhRlYS2jTaXbA", t"/sign"))
+
     suite(m"JWE"):
       test(m"RFC 7516 A.1: the RSA-OAEP and A256GCM example decrypts"):
         val key = jwk(Vectors.rsaOaepKey).privateKey[RsaOaep[2048, Sha1]]

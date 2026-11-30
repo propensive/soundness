@@ -40,8 +40,8 @@ detail
     has, `pooledThreads` on reusable carrier threads for fine-grained fan-out, and
     `javascriptThreads` eagerly on a single strand for the event loop. The **probate**, from
     the `probates` package, decides the fate of a child still running when its parent's body
-    completes: `awaitProbate` waits for it, `cancelProbate` cancels it, `failProbate` raises
-    `Async.Error` at the parent's join, and `panicProbate` panics. Every suspension also needs
+    completes: `awaitProbate` waits for it, `cancelProbate` cancels it, and `panicProbate`
+    panics. Every suspension also needs
     a `Tactic[Async.Error]` in scope, which `strategies.throwUnsafely` or a `safely` block
     supplies.
 
@@ -109,9 +109,14 @@ entry .supervise   opens a supervised scope: a root `Monitor` under which tasks 
       every task ultimately stems from a `supervise`; the scope is the root of a tree whose
       branches are the tasks spawned beneath it, each a child of the innermost monitor in scope.
 
-      It needs a `Threading` (imported by name from `threads`) and a `Codepoint`, and its result
-      is a `Tactic[Async.Error] ?=> result`, so a `Tactic[Async.Error]` must be in scope where it
-      is called, which `strategies.throwUnsafely` or a `safely` block supplies.
+      When the block ends, by returning or by throwing, the `Probate` in scope settles every
+      task started directly under it which is still running, and every such daemon is
+      cancelled: no task outlives the block.
+
+      It needs a `Threading` (imported by name from `threads`), a `Probate` (from `probates`)
+      and a `Codepoint`, and its result is a `Tactic[Async.Error] ?=> result`, so a
+      `Tactic[Async.Error]` must be in scope where it is called, which
+      `strategies.throwUnsafely` or a `safely` block supplies.
 
       ```scala fuel
       frame
@@ -873,8 +878,8 @@ entry .Task   the handle on a spawned computation, awaited for its result
       the union of errors the body may raise, refined by the `emits` alias, so
       `async(abort(CueError(1)))` is a `Task[Nothing] emits (CueError | Async.Error)`, and
       `await` delivers a raised error through the caller's `Tactic[Error | Async.Error]`, still
-      typed. `Async.Error` is always possible — cancellation, a timeout, an incomplete child
-      under `probates.failProbate` — so it is added at the `await` site.
+      typed. `Async.Error` is always possible — cancellation, a timeout — so it is added at the
+      `await` site.
 
       ```scala
       import soundness.*
@@ -934,8 +939,8 @@ entry .Task   the handle on a spawned computation, awaited for its result
         List(async(1), async(2), async(3)).sequence.await()   // List(1, 2, 3)
       ```
   entry .race   the first result of a collection of tasks, cancelling the others
-      An extension on any collection `Traversable by Task[result]` — a `List`, a `Sequence`
-      — and on an `Iterable[Task[result]]`: `tasks.race()` awaits a promise each task offers
+      An extension on a `List`, `Sequence`, `Chain` or `Set` of tasks, and on an
+      `Iterable[Task[result]]`: `tasks.race()` awaits a promise each task offers
       its result to, returns the first offered, and cancels every task in a `finally`, since
       the other results were not wanted. A task already complete wins at once. Needs a
       `Monitor`, a `Probate.Shared` and a `Tactic[Async.Error]`.
@@ -957,9 +962,8 @@ entry .Task   the handle on a spawned computation, awaited for its result
       `Async.Error(Timeout)` if the task has not settled when the deadline passes, and
       abandons it at that point without cancelling it. Both need a `Monitor` and a
       `Tactic[Error | Async.Error]`: an error the body raised arrives typed as the body's
-      `Error`, cancellation as `Async.Error(Cancelled)`, and a child the probate found
-      incomplete under `probates.failProbate` as `Async.Error(Incomplete)`. A task may be
-      awaited any number of times; later joins return the delivered value directly.
+      `Error`, and cancellation as `Async.Error(Cancelled)`. A task may be awaited any number
+      of times; later joins return the delivered value directly.
 
       ```scala
       import soundness.*
@@ -1078,9 +1082,8 @@ entry .Async   the naming plane for tasks, and the home of `Async.Error`
     detail
         Raised through the `Tactic[Async.Error]` every `await`, `fulfill` and `supervise` needs.
         Its `#reason` says which: `Cancelled` from awaiting a cancelled task or promise, or
-        fulfilling a cancelled promise; `Incomplete` from a parent's `await` under
-        `probates.failProbate` when a child was still running, or `Worker#result` before the
-        body finished; `AlreadyComplete` from fulfilling a promise twice; and `Timeout` from
+        fulfilling a cancelled promise; `Incomplete` from `Worker#result` before the body
+        finished; `AlreadyComplete` from fulfilling a promise twice; and `Timeout` from
         `await(duration)` when the deadline passed.
 
         ```scala
@@ -1134,8 +1137,8 @@ entry .Probate   the policy for a task's unfinished children and escaped errors
 
       Which to choose follows from what the children do: work that mutates state wants
       `awaitProbate`, so every child runs to its end; pure work can take `cancelProbate`; and
-      code whose design is to await every task it spawns wants `failProbate` or `panicProbate`,
-      so a forgotten `await` is an error rather than a silent wait.
+      code whose design is to await every task it spawns wants `panicProbate`, so a forgotten
+      `await` is an error rather than a silent wait.
   refer parasite.probates
   refer parasite.Containment
   refer parasite.Remedy
@@ -1152,9 +1155,8 @@ entry .Probate   the policy for a task's unfinished children and escaped errors
   entry .Shared   a `Probate` which captures only `Durable` capabilities
       `Probate^{caps.any.only[anticipation.Durable]}`: what a `Worker` retains must be shared,
       since a worker is a shared `Monitor`, so every `(using Monitor^, Shared)` signature
-      takes a probate of this type. The pure probates of `probates` conform trivially, and
-      `failProbate`, which closes over a `Tactic`, is the one which needs the capture; a probate
-      closing over an exclusive resource cannot be handed to a task.
+      takes a probate of this type. The pure probates of `probates` conform trivially; a probate
+      closing over an exclusive resource, or over a `Tactic`, cannot be handed to a task.
 
 entry .Containment   the `Probate` which `contain` builds: a region whose escaped exceptions are handled
   detail
@@ -1485,8 +1487,8 @@ entry .probates   the four completion policies, each a `Probate` given to import
 
       Work that mutates state wants `awaitProbate`, so every child runs to its end; pure work
       can take `cancelProbate` and stop wherever it happens to be; and code whose design is to
-      await every task it spawns wants `failProbate` or `panicProbate`, so a forgotten `await`
-      is an error — checked or unchecked — rather than a silent wait.
+      await every task it spawns wants `panicProbate`, so a forgotten `await` is an error rather
+      than a silent wait.
   refer parasite.Probate
   entry .awaitProbate   the parent waits for each unfinished child before completing
       The child is attended on the completing worker's own strand; the parent's `await` returns
@@ -1495,9 +1497,6 @@ entry .probates   the four completion policies, each a `Probate` given to import
       The child is interrupted where it pauses and stops where it relents; the parent's result
       is unaffected.
   entry .panicProbate   an unfinished child is a panic: _asynchronous child task did not complete_
-  entry .failProbate   an unfinished child raises `Async.Error(Incomplete)` through the `Tactic` in scope
-      The one probate which captures something — the ambient `Tactic[Async.Error]` — so it
-      needs one in scope where it is imported; the error surfaces at the parent's `await`.
 
 entry .retryTenacities   six retry schedules, each a `Tenacity` given to import by name
   detail

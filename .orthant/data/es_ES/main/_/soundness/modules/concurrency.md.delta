@@ -85,3 +85,26 @@ orthant 2 language
 + `safely` convierte el error en `Unset`, así que quien llama ve un resultado ausente cuando el
 + plazo vence antes de que termine la tarea. Solo se abandona la espera. La tarea no se cancela,
 + y sigue ejecutándose. Puede volver a esperarse más tarde.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Testamentaría
++ column  Una hija sin terminar
++ row  `cancelProbate`  se cancela
++ row  `awaitProbate`  se espera
++ row  `panicProbate`  hace que el `await` del padre entre en pánico
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - El trabajo que cambia estado quiere `awaitProbate`, para que cada hija se ejecute hasta el
++   final. Escribir en un disco es un ejemplo, donde una escritura a medio terminar deja las
++   cosas en un estado incoherente.
++ - El trabajo puro, sin efectos secundarios, puede tomar `cancelProbate` y detenerse dondequiera
++   que esté, puesto que nada observa la diferencia.
++ - El código cuyo diseño consiste en esperar cada tarea que genera quiere que un `await`
++   olvidado sea un error, no una espera silenciosa. Para eso está `panicProbate`.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Un fallo viaja hacia arriba, pero solo hasta donde se lo espera. Una tarea que falla entrega
++ su error a quien la espera, y sus hermanas siguen ejecutándose mientras tanto. Si el error
++ pone fin al cuerpo del ámbito, la testamentaría decide la suerte de las tareas que quedan:
++ bajo `cancelProbate` se cancelan, así que el trabajo que ha perdido su sentido se detiene, y
++ bajo `awaitProbate` se les permite terminar.

@@ -1,5 +1,17 @@
 orthant 2 language
 
+@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
++     Duas escolhas são feitas importando um given pelo nome, e `import soundness.*` não faz
++     nenhuma delas por você, já que `import pkg.*` nunca importa givens. O **modelo de threads**
++     é um `Threading` do objeto `threads`: `virtualThreads` executa cada tarefa numa thread
++     virtual da JVM, `platformThreads` numa thread de plataforma, `adaptiveThreads` na que a JVM
++     tiver, `pooledThreads` em threads portadoras reutilizáveis para fan-out de granularidade
++     fina, e `javascriptThreads` de forma ansiosa num único fio para o laço de eventos. A
++     **sucessão**, do pacote `probates`, decide o destino de um filho que ainda está em execução
++     quando o corpo de seu pai termina: `awaitProbate` espera por ele, `cancelProbate` o cancela,
++     e `panicProbate` entra em pânico. Toda suspensão também precisa de uma `Tactic[Async.Error]`
++     no escopo, que `strategies.throwUnsafely` ou um bloco `safely` fornece.
+
 @ 0 8 0 0f41ee03345c69c70040603dcff55199
 +     O **cancelamento** é cooperativo. `task.cancel()` interrompe uma tarefa onde ela *pausa*
 +     — um `snooze`, um `await`, um `attend` — e a detém onde ela *cede*: uma chamada a
@@ -9,6 +21,17 @@ orthant 2 language
 +     desses tem um `cancel`: `async` dá uma `Task[result] & Cancellable` quando seu corpo é um
 +     `Relenting[result]` — um que termina em `relent()`, `relent(value)` ou um `snooze` — e
 +     uma simples `Task[result]` caso contrário.
+
+@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
++       Quando o bloco termina, retornando ou lançando uma exceção, a `Probate` no escopo decide
++       o destino de toda tarefa iniciada diretamente sob ele que ainda esteja em execução, e
++       todo daemon nessa situação é cancelado: nenhuma tarefa sobrevive ao bloco.
+
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
++       Ele precisa de um `Threading` (importado pelo nome de `threads`), de uma `Probate` (de
++       `probates`) e de um `Codepoint`, e seu resultado é um `Tactic[Async.Error] ?=> result`, então
++       uma `Tactic[Async.Error]` precisa estar no escopo onde ele é chamado, o que
++       `strategies.throwUnsafely` ou um bloco `safely` fornece.
 
 @ 0 4 0 161802d8d46b836a04c0056fd43db0e3
 +       O tipo do handle acompanha o do corpo. Um corpo que é um `Relenting[result]` — sua
@@ -66,7 +89,69 @@ orthant 2 language
 @ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
 + entry .Task   o handle de uma computação criada, aguardado pelo seu resultado
 
+@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
++       Um `Task[result]` é o que `async` e `task` retornam: um `Worker` sob o monitor no escopo,
++       que executa seu corpo num fio do supervisor. Seu membro de tipo `Error` carrega a união
++       dos erros que o corpo pode lançar, refinada pelo alias `emits`, de modo que
++       `async(abort(CueError(1)))` é um `Task[Nothing] emits (CueError | Async.Error)`, e
++       `await` entrega um erro lançado pelo `Tactic[Error | Async.Error]` de quem chama, ainda
++       tipado. `Async.Error` é sempre possível — cancelamento, um timeout —, por isso é
++       acrescentado no ponto do `await`.
+
+@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
++   entry .race   o primeiro resultado de uma coleção de tarefas, cancelando as demais
++       Uma extensão sobre uma `List`, uma `Sequence`, uma `Chain` ou um `Set` de tarefas, e
++       sobre um `Iterable[Task[result]]`: `tasks.race()` aguarda uma promessa à qual cada
++       tarefa oferece seu resultado, retorna o primeiro oferecido e cancela todas as tarefas
++       num `finally`, já que os outros resultados não eram desejados. Uma tarefa já concluída
++       vence de imediato. Precisa de um `Monitor`, de um `Probate.Shared` e de um
++       `Tactic[Async.Error]`.
+
 @ 0 3 0 1e18c124a4036fc202c8cbeffba277fe
 +   entry #Error   os erros que o corpo pode lançar, entregues no `await`; `Hazard` no caso mais amplo
 +   entry #ready   se a tarefa terminou, falhou ou foi cancelada
 +   entry #attend   espera que a tarefa se resolva, sem resultado e sem erro
+
+@ 0 7 0 082b20faf50059800de86b2dddb8be5b
++   entry #await   espera o resultado, entregando um erro lançado pela tática de quem chama
++       `task.await()` espera sem limite; `task.await(duration)` lança `Async.Error(Timeout)` se
++       a tarefa não tiver se resolvido quando o prazo passar, e a abandona nesse ponto sem
++       cancelá-la. Ambos precisam de um `Monitor` e de um `Tactic[Error | Async.Error]`: um erro
++       que o corpo lançou chega tipado como o `Error` do corpo, e o cancelamento como
++       `Async.Error(Cancelled)`. Uma tarefa pode ser aguardada qualquer número de vezes; os
++       joins seguintes retornam diretamente o valor entregue.
+
+@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
++         Lançado pelo `Tactic[Async.Error]` de que todo `await`, `fulfill` e `supervise`
++         precisa. Seu `#reason` diz qual: `Cancelled` ao aguardar uma tarefa ou promessa
++         cancelada, ou ao cumprir uma promessa cancelada; `Incomplete` em `Worker#result` antes
++         de o corpo terminar; `AlreadyComplete` ao cumprir uma promessa duas vezes; e `Timeout`
++         em `await(duration)` quando o prazo passou.
+
+@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
++       Qual escolher decorre do que os filhos fazem: trabalho que altera estado pede
++       `awaitProbate`, para que todo filho execute até o fim; trabalho puro pode usar
++       `cancelProbate`; e código cujo design é aguardar toda tarefa que cria pede
++       `panicProbate`, para que um `await` esquecido seja um erro, e não uma espera silenciosa.
+
+@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
++   entry .Shared   uma `Probate` que captura apenas capabilities `Durable`
++       `Probate^{caps.any.only[anticipation.Durable]}`: o que um `Worker` retém precisa ser
++       compartilhado, já que um worker é um `Monitor` compartilhado, de modo que toda assinatura
++       `(using Monitor^, Shared)` recebe uma sucessão desse tipo. As sucessões puras de
++       `probates` se conformam trivialmente; uma sucessão que fecha sobre um recurso exclusivo,
++       ou sobre um `Tactic`, não pode ser entregue a uma tarefa.
+
+@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
++       Trabalho que altera estado pede `awaitProbate`, para que todo filho execute até o fim;
++       trabalho puro pode usar `cancelProbate` e parar onde quer que esteja; e código cujo
++       design é aguardar toda tarefa que cria pede `panicProbate`, para que um `await`
++       esquecido seja um erro, e não uma espera silenciosa.
+
+@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
++   entry .awaitProbate   o pai espera cada filho inacabado antes de terminar
++       O filho é atendido no próprio fio do worker que termina; o `await` do pai só retorna
++       quando todos os filhos se resolveram.
++   entry .cancelProbate   o pai cancela cada filho inacabado
++       O filho é interrompido onde pausa e para onde cede; o resultado do pai não é afetado.
++   entry .panicProbate   um filho inacabado é um pânico: _asynchronous child task did not complete_

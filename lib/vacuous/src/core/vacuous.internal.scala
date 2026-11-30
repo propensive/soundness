@@ -115,22 +115,29 @@ object internal:
 
       . asTerm
 
-    def optimize(term: Term): Term = term match
+    // The receiver with its default spliced into an `optimizable` call it ends in, or nothing
+    // if it does not end in one. It is all or nothing: the fallback embeds the whole receiver,
+    // so it stands in place of the whole receiver, and never inside one of the receiver's own
+    // `Inlined` nodes, whose bindings (the receiver's arguments) would then be evaluated once
+    // for the node and once more for the copy within it.
+    def optimize(term: Term): Option[Term] = term match
       case
         ( inlined@Inlined
             ( call@Some(Apply(TypeApply(Ident("optimizable"), _), _)), bindings, term ) ) =>
 
         term match
           case Typed(Apply(select, List(_)), typeTree) =>
-            Inlined(call, bindings, Typed(Apply(select, List(default.asTerm)), typeTree))
+            Some(Inlined(call, bindings, Typed(Apply(select, List(default.asTerm)), typeTree)))
 
           case term =>
-            fallback
+            None
 
       case Inlined(call, bindings, term) =>
-        Inlined(call, bindings, optimize(term))
+        optimize(term).map(Inlined(call, bindings, _))
 
       case term =>
-        fallback
+        None
 
-    '{${optimize(optional.asTerm).asExpr}.asInstanceOf[value]}.asExprOf[value]
+    val optimized: Term = optimize(optional.asTerm).getOrElse(fallback)
+
+    '{${optimized.asExpr}.asInstanceOf[value]}.asExprOf[value]

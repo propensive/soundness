@@ -1,0 +1,27 @@
+orthant 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [Adresy sieciowe](network-addresses.md) – URL-e, nazwy hostów, adresy IP i porty
++ - [Gniazda](sockets.md) – serwery, klienci, TLS i konwersacje
++ - [Klient HTTP](http-client.md) – żądania, nagłówki, treści i sesje
++ - [Serwer HTTP](http-server.md) – serwery, odpowiedzi, WebSockety i HTTP/2
++ - [Automatyczny HTTPS](automatic-https.md) – certyfikaty uzyskiwane i odnawiane w urzędzie ACME
++ - [RPC](rpc.md) – interfejsy przez JSON-RPC, gRPC i zdarzenia wysyłane przez serwer
++ - [E-mail](email.md) – tworzenie i wysyłanie
++ - [OAuth 2](oauth.md) – tokeny i poświadczenia
++ - [OpenAPI](openapi.md) – typowane klienty z dokumentu
++ - [Wykrywanie usług](service-discovery.md) – ogłaszanie i przeglądanie usług
++ - [Automatyzacja webu](web-automation.md) – sterowanie przeglądarką
++ - [HTML](html.md) – konstruowanie, sprawdzanie, przedstawianie i parsowanie HTML
++ - [Strony WWW](pages.md) – całe strony z archetypów
++ - [DOM przeglądarki](dom.md) – typowane skryptowanie strony
++ - [CSS](css.md) – pisanie, walidacja i przedstawianie arkuszy stylów
++ - [Formularze](forms.md) – przedstawianie i obsługa formularzy
++ - [SVG](svg.md) – kształty, ścieżki, przekształcenia i dokumenty
++ - [Wykresy](charts.md) – serie, rodzaje wykresów i przedstawianie
++ - [Rozmieszczanie etykiet](label-placement.md) – podpisy, które omijają swoje przeszkody
++ - [Obrazy](images.md) – piksele, płótna i konwersja
++ - [Dźwięk](audio.md) – odczyt, zapis, nagrywanie i odtwarzanie
++ - [Fonty](fonts.md) – ładowanie, mierzenie i tworzenie podzbiorów
++ - [PDF](pdf.md) – tworzenie, odczyt i edycja dokumentów
++ - [Znaczniki matematyczne](mathematical-markup.md) – drzewa MathML
