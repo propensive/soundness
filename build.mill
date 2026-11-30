@@ -925,7 +925,7 @@ object soundness extends Fork:
     caduceus.resend,
     orthodoxy.core, orthodoxy.server, orthodoxy.oidc, chatelaine.core, chatelaine.server,
     sigillate.core, sigillate.http, sigillate.server,
-    chaparral.core,
+    chaparral.core, chaparral.server, chaparral.file,
     jacinta.http, xylophone.http, ypsiloid.http,
     stratiform.http, stratiform.optics, stratiform.duplex, obligatory.core, obligatory.json,
     sibylline.core,
@@ -1664,13 +1664,23 @@ object cataclysm extends Library:
 object chaparral extends Library:
   // ACME (RFC 8555): accounts, orders, authorizations and challenges with a certificate
   // authority, over sigillate's JWS, enigmatic's keys and signing requests, and telekinesis.
-  object core extends Component(sigillate.core, sigillate.http, enigmatic.x509, telekinesis.core,
-      jacinta.core):
+  object core extends Component(sigillate.core, sigillate.http, enigmatic.x509, enigmatic.tls,
+      telekinesis.core, jacinta.core, parasite.core, aviation.core):
     override def scalaJs = false // transitively JS-incapable, through `sigillate`
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, scintillate.server, telekinesis.jvm, enigmatic.tls,
-      eucalyptus.core, urticose.url):
+  // The `http-01` responder as scintillate middleware
+  object server extends Component(core, scintillate.server):
+    override def scalaJs = false // transitively JVM-only (networking)
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  // A `Store` kept in a directory of files
+  object file extends Component(core):
+    override def scalaJs = false // transitively JS-incapable, through `core`
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object test extends Tests(core, server, file, scintillate.server, telekinesis.jvm, enigmatic.tls,
+      eucalyptus.core, urticose.url, galilei.jvm):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 

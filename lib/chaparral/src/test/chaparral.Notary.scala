@@ -55,7 +55,7 @@ import chronometries.unixChronometry
 // request's proof and names and key), and its failures are injected by the test.
 object Notary:
   // One request as the authority received it.
-  case class Call(path: Text, header: Jose.Header, payload: Text)
+  case class Call(path: Text, header: Jose.Header, payload: Text, at: Long)
 
   // A problem to answer the next request to a path with, in place of serving it.
   case class Fault(path: Text, status: Http.Status, kind: Text, detail: Text, retry: Optional[Long])
@@ -117,6 +117,13 @@ class Notary()(using Clock):
   val garbled: juc.ConcurrentHashMap[Text, Text] = juc.ConcurrentHashMap()
   val bindings: juc.ConcurrentHashMap[Text, SymmetricKey[HmacCipher[Sha2[256]]]] = juc.ConcurrentHashMap()
   val binding: juca.AtomicBoolean = juca.AtomicBoolean(false)
+
+  // Renewal information (RFC 9773): whether it is offered, the window suggested, in
+  // milliseconds, and what has been asked after.
+  val suggesting: juca.AtomicBoolean = juca.AtomicBoolean(false)
+  val windowStart: juca.AtomicLong = juca.AtomicLong(0L)
+  val windowFinish: juca.AtomicLong = juca.AtomicLong(0L)
+  val enquiries: juc.ConcurrentLinkedQueue[Text] = juc.ConcurrentLinkedQueue()
 
   private val nonces: juc.ConcurrentHashMap[Text, Text] = juc.ConcurrentHashMap()
   private val counter: juca.AtomicInteger = juca.AtomicInteger(0)
@@ -188,12 +195,24 @@ class Notary()(using Clock):
 
         val directory =
           Acme.Directory
-            ( t"$base/nonce", t"$base/new-account", t"$base/new-order", meta = meta )
+            ( t"$base/nonce", t"$base/new-account", t"$base/new-order",
+              renewalInfo = if suggesting.get() then t"$base/renewal" else Unset, meta = meta )
 
         Answer
           ( Http.Ok,
             List(Http.Header(t"content-type", t"application/json")),
             garbled.getOrDefault(path, directory.in[Json].show).nn )
+
+      else if path.starts(t"/renewal/") then
+        enquiries.add(path.skip(9))
+        val start = java.time.Instant.ofEpochMilli(windowStart.get()).toString.tt
+        val finish = java.time.Instant.ofEpochMilli(windowFinish.get()).toString.tt
+        val window = Wire.Renewal(Wire.Span(start, finish)).in[Json].show
+
+        Answer
+          ( Http.Ok,
+            List(Http.Header(t"content-type", t"application/json")),
+            garbled.getOrDefault(t"/renewal", window).nn )
 
       else if path == t"/nonce" then
         issued.incrementAndGet()
@@ -220,7 +239,8 @@ class Notary()(using Clock):
     val jws = Jws.read(body.read[Json]).head.or(throw IllegalStateException("no JWS"))
     val header = jws.header
     val live = header.nonce.lay(false) { nonce => nonces.remove(nonce) != null }
-    calls.add(Call(path, header, safely(decode(jws.content).utf8).or(t"")))
+    val payload = safely(decode(jws.content).utf8).or(t"")
+    calls.add(Call(path, header, payload, java.lang.System.currentTimeMillis))
     if !live then reused.incrementAndGet()
 
     val fault = Optional(faults.peek()).let { fault => if path.starts(fault.path) then fault else Unset }

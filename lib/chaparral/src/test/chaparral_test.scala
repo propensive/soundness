@@ -100,6 +100,111 @@ object Tests extends Suite("acme", m"Chaparral tests"):
 
   def reason(action: => Any): Acme.Error.Reason = capture[Acme.Error](action).reason
 
+  import java.util.concurrent.atomic as juca
+  import java.security.cert as jsc
+  import javax.net.ssl as jns
+
+  val day: Long = 86400000L
+  val upkeep = Acme.Upkeep(check = 5L, retry = 20L, ceiling = 80L)
+
+  // Waits, for as long as five seconds, for something to become so.
+  def eventually(condition: => Boolean): Boolean =
+    val deadline = java.lang.System.currentTimeMillis + 5000L
+    while !condition && java.lang.System.currentTimeMillis < deadline do java.lang.Thread.sleep(5)
+    condition
+
+  // Time to let something which should not happen have every chance to.
+  def settle(): Unit = java.lang.Thread.sleep(150)
+
+  def serial(certified: Acme.Certified): Optional[Text] =
+    certified.identities(host"elsinore.example").let: identity =>
+      identity.chain.head.let(_.getSerialNumber.nn.toString.tt)
+
+  def orders(authority: Notary): Int = authority.history.count(_.path == t"/new-order")
+
+  // Runs `scope` with an authority, a clock the test turns, the events `maintain` logs, and
+  // a way to start `maintain` over a store, its challenges answered by `acmeChallenge` on a
+  // responder the authority knows the port of.
+  def kept[result]
+    ( scope: (Notary, juca.AtomicLong, juc.ConcurrentLinkedQueue[Acme.Event],
+              Acme.Store => Acme.Certified) => result )
+  :   result =
+
+    val time: juca.AtomicLong = juca.AtomicLong(1_800_000_000_000L)
+    val events: juc.ConcurrentLinkedQueue[Acme.Event] = juc.ConcurrentLinkedQueue()
+
+    given Clock = new Clock():
+      def apply(): Instant over Unix = Instant.of[Unix](time.get())
+
+    // [test-harness] a logger which keeps what it is given, for the test to read
+    given (Acme.Event is Loggable) = scala.caps.unsafe.unsafeAssumePure:
+      new Loggable:
+        type Self = Acme.Event
+        def log(level: Log.Level, timestamp: Long, event: => Acme.Event): Unit = events.add(event)
+
+    supervise:
+      Notary.run: authority =>
+        val holder: juca.AtomicReference[Acme.Certified | Null] = juca.AtomicReference(null)
+        val elsewhere = Http.Response(Http.NotFound)(t"elsewhere")
+
+        val responder = SocketServer(0).handle:
+          val certified: Optional[Acme.Certified] = Optional(holder.get())
+          certified.lay(Http.Response(Http.NotFound)(t"not yet"))(acmeChallenge(_)(elsewhere))
+
+        authority.responder.set(responder.port)
+        val acme = Acme(authority.url, Acme.Polling(5L, 40))
+
+        def start(store: Acme.Store): Acme.Certified =
+          val certified =
+            Acme.maintain(acme, store, elsinore, Acme.Consent, Divulgence, upkeep = upkeep)
+
+          holder.set(certified)
+          certified
+
+        try
+          val result = scope(authority, time, events, start)
+          Optional(holder.get()).let(_.cancel())
+          result
+        finally responder.cancel()
+
+  def issued(events: juc.ConcurrentLinkedQueue[Acme.Event]): Int =
+    var count = 0
+    events.forEach: event =>
+      if event.nn == Acme.Event.Issued(List(t"elsinore.example")) then count += 1
+
+    count
+
+  def has(events: juc.ConcurrentLinkedQueue[Acme.Event])(predicate: Acme.Event => Boolean): Boolean =
+    var found = false
+    events.forEach { event => if predicate(event.nn) then found = true }
+    found
+
+
+  // The serial number of the certificate a TLS server presents to a client asking for `name`.
+  def presented(port: Int, name: Text): Text =
+    val seen = juca.AtomicReference[Text](t"")
+    type Chain = scala.Array[jsc.X509Certificate | Null] | Null
+
+    val trustManager = new jns.X509TrustManager:
+      def getAcceptedIssuers: Chain = scala.Array.empty[jsc.X509Certificate | Null]
+      def checkClientTrusted(chain: Chain, kind: String | Null): Unit = ()
+
+      def checkServerTrusted(chain: Chain, kind: String | Null): Unit =
+        if chain != null then seen.set(chain(0).nn.getSerialNumber.nn.toString.tt)
+
+    val context = jns.SSLContext.getInstance("TLS").nn
+    context.init(null, scala.Array(trustManager), java.security.SecureRandom())
+    val socket = context.getSocketFactory.nn.createSocket("127.0.0.1", port).nn
+    val secure = socket.asInstanceOf[jns.SSLSocket]
+
+    try
+      val parameters = secure.getSSLParameters.nn
+      parameters.setServerNames(java.util.List.of(jns.SNIHostName(name.s)))
+      secure.setSSLParameters(parameters)
+      secure.startHandshake()
+      seen.get().nn
+    finally secure.close()
+
   def run(): Unit =
     suite(m"The directory"):
       test(m"The directory names where each operation is asked for"):
@@ -723,6 +828,467 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       test(m"A certificate chain whose block is not a certificate is malformed"):
         reason(Acme.chain(t"-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"))
       . assert(_ == Acme.Error.Reason.Malformed(t"a certificate was not DER"))
+
+    suite(m"Renewal times"):
+      import chronometries.unixChronometry
+
+      def lasting(days: Long): Certificate =
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val period = Instant(1_800_000_000_000L) ~ Instant(1_800_000_000_000L + days*86400000L)
+        Certificate.selfSigned(Distinguished(commonName = t"elsinore.example"), key, period, BigInt(1))
+
+      test(m"A certificate is due two-thirds of the way through its life"):
+        Acme.due(lasting(90)).let(_.long)
+      . assert(_ == 1_800_000_000_000L + 60L*86400000L)
+
+      test(m"A short-lived certificate is due two-thirds of the way through its own life"):
+        Acme.due(lasting(6)).let(_.long)
+      . assert(_ == 1_800_000_000_000L + 4L*86400000L)
+
+      test(m"A value which is not a certificate is never due"):
+        Acme.due(Certificate(Asn1.Sequence(Nil)))
+      . assert(_ == Unset)
+
+      test(m"An authority which offers no renewal information suggests no window"):
+        scene(): (authority, acme, files) =>
+          val chain = obtain(enrol(acme), elsinore, files)
+          (acme.window(chain.sole), authority.enquiries.size)
+      . assert(_ == (Unset, 0))
+
+      test(m"The window an authority suggests is read"):
+        scene(): (authority, acme, files) =>
+          authority.suggesting.set(true)
+          authority.windowStart.set(1_900_000_000_000L)
+          authority.windowFinish.set(1_900_000_600_000L)
+          val chain = obtain(enrol(acme), elsinore, files)
+          acme.window(chain.sole).let { window => (window.start.long, window.finish.long) }
+      . assert(_ == (1_900_000_000_000L, 1_900_000_600_000L))
+
+      test(m"A certificate is asked after by its authority's key and its serial number"):
+        scene(): (authority, acme, files) =>
+          authority.suggesting.set(true)
+          val leaf = obtain(enrol(acme), elsinore, files).sole
+          acme.window(leaf)
+
+          // The JDK reads the same two things from the certificate, independently: the key
+          // identifier is the last twenty octets of the authority key identifier extension
+          // (an `OCTET STRING` of a `SEQUENCE` of a `[0]`, each with two octets of header).
+          val factory = java.security.cert.CertificateFactory.getInstance("X.509").nn
+          val pem = java.io.ByteArrayInputStream(leaf.pem.serialize.s.getBytes("US-ASCII"))
+          val parsed = factory.generateCertificate(pem).nn.asInstanceOf[java.security.cert.X509Certificate]
+          val extension = parsed.getExtensionValue("2.5.29.35").nn
+          val encoder = java.util.Base64.getUrlEncoder.nn.withoutPadding.nn
+          val key = encoder.encodeToString(java.util.Arrays.copyOfRange(extension, 6, extension.length)).nn
+          val number = encoder.encodeToString(parsed.getSerialNumber.nn.toByteArray).nn
+          authority.enquiries.peek() == t"$key.$number"
+      . assert(identity)
+
+      test(m"Renewal information which is not a window is malformed"):
+        scene(): (authority, acme, files) =>
+          authority.suggesting.set(true)
+          val leaf = obtain(enrol(acme), elsinore, files).sole
+          authority.garbled.put(t"/renewal", t"""{"suggestedWindow":{"start":"soon","end":"later"}}""")
+          reason(acme.window(leaf))
+      . assert(_ == Acme.Error.Reason.Malformed(t"soon is not a time"))
+
+    suite(m"Certificates kept current"):
+      test(m"A certificate which is missing is obtained and published"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val certified = start(store)
+          val arrived = eventually(serial(certified).present)
+          val identity = certified.identities(host"elsinore.example")
+          (arrived, identity.let(_.names), List.size(identity.let(_.chain).or(Nil)))
+      . assert(_ == (true, List(t"elsinore.example"), 2))
+
+      test(m"The certificate obtained and the account made are given to the store"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val certified = start(store)
+          eventually(serial(certified).present)
+          val holding = store.holding(List(t"elsinore.example"))
+          val enrolment = store.enrolment(authority.url.show)
+
+          ( holding.let(_.chain.head.let(_.alternatives)),
+            holding.let(_.key.label),
+            enrolment.let(_.url.starts(t"${authority.base}/account/")),
+            enrolment.let(_.key.label) )
+      . assert: found =>
+          found == (List(t"elsinore.example"), Pem.Label.PrivateKey, true, Pem.Label.PrivateKey)
+
+      test(m"The certificate's key is not the account's"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val running = start(store)
+          eventually(serial(running).present)
+          val holding = store.holding(List(t"elsinore.example")).sure
+          val enrolment = store.enrolment(authority.url.show).sure
+          Der(holding.key.data) == Der(enrolment.key.data)
+      . assert(!_)
+
+      test(m"The first certificate is logged as issued"):
+        kept: (authority, time, events, start) =>
+          val running = start(Acme.Store.memory())
+          eventually(serial(running).present)
+          eventually(issued(events) == 1)
+          (issued(events), has(events) { case Acme.Event.Renewed(_) => true; case _ => false })
+      . assert(_ == (1, false))
+
+      test(m"A server over the maintained identities presents the certificate by name"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+
+          supervise:
+            val server =
+              SocketServer(0, tls = certified.tls).handle(Http.Response(Http.Ok)(t"served"))
+
+            try
+              eventually(serial(certified).present)
+              val shown = presented(server.port, t"elsinore.example")
+              (shown != t"", shown == serial(certified).or(t"none"))
+            finally server.cancel()
+      . assert(_ == (true, true))
+
+      test(m"Before a certificate arrives, a name is not served"):
+        kept: (authority, time, events, start) =>
+          authority.fail(t"/new-account", Http.Forbidden, t"unauthorized")
+          val certified = start(Acme.Store.memory())
+          val before = certified.identities.fallback.present || serial(certified).present
+          (before, eventually(serial(certified).present))
+      . assert(_ == (false, true))
+
+      test(m"What the store holds is published at once, and nothing is asked of the authority"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val first = start(store)
+          eventually(serial(first).present)
+          val held = serial(first)
+          first.cancel()
+          val calls = List.size(authority.history)
+          val second = start(store)
+          val published = serial(second)
+          settle()
+          (published == held, published.present, List.size(authority.history) == calls)
+      . assert(_ == (true, true, true))
+
+      test(m"A stored account is used again for a certificate which is missing"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val first = start(store)
+          eventually(serial(first).present)
+          first.cancel()
+          val fresh = Acme.Store.memory()
+          unsafely(fresh.enrol(authority.url.show, store.enrolment(authority.url.show).sure))
+          val second = start(fresh)
+          eventually(serial(second).present)
+          (authority.members.size, orders(authority), serial(second) != serial(first))
+      . assert(_ == (1, 2, true))
+
+      test(m"A stored certificate whose key cannot be read is obtained again"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val first = start(store)
+          eventually(serial(first).present)
+          val held = serial(first)
+          first.cancel()
+          val holding = store.holding(List(t"elsinore.example")).sure
+          val spoiled = Acme.Store.Holding(Pem(Pem.Label.PrivateKey, t"not a key".in[Data]), holding.chain)
+          unsafely(store.hold(List(t"elsinore.example"), spoiled))
+          val second = start(store)
+          val arrived = eventually(serial(second).present)
+          (arrived, serial(second) != held)
+      . assert(_ == (true, true))
+
+      test(m"A certificate is not renewed before two-thirds of its life"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          time.addAndGet(59*day)
+          settle()
+          (orders(authority), serial(certified) == held)
+      . assert(_ == (1, true))
+
+      test(m"A certificate is renewed once two-thirds of its life has passed"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          time.addAndGet(61*day)
+          val renewed = eventually(serial(certified).present && serial(certified) != held)
+          settle()
+          (renewed, orders(authority), authority.members.size)
+      . assert(_ == (true, 2, 1))
+
+      test(m"A renewal is logged as one, and given to the store"):
+        kept: (authority, time, events, start) =>
+          val store = Acme.Store.memory()
+          val certified = start(store)
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          time.addAndGet(61*day)
+          eventually(serial(certified) != held)
+          val logged = eventually(has(events) { case Acme.Event.Renewed(_) => true; case _ => false })
+          val stored = store.holding(List(t"elsinore.example")).sure.chain.sole
+          (logged, issued(events), stored.serial.let(_.toString.tt) == serial(certified))
+      . assert(_ == (true, 2, true))
+
+      test(m"A short-lived certificate is renewed by its own life, not by ninety days"):
+        kept: (authority, time, events, start) =>
+          authority.lifetime.set(6*day)
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          time.addAndGet(3*day)
+          settle()
+          val early = orders(authority)
+          time.addAndGet(2*day)
+          (early, eventually(serial(certified) != held))
+      . assert(_ == (1, true))
+
+      test(m"A certificate is renewed in the window its authority suggests"):
+        kept: (authority, time, events, start) =>
+          authority.suggesting.set(true)
+          authority.windowStart.set(time.get() + 10*day)
+          authority.windowFinish.set(time.get() + 11*day)
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          time.addAndGet(9*day)
+          settle()
+          val early = orders(authority)
+          authority.windowStart.set(time.get() + 100*day)
+          authority.windowFinish.set(time.get() + 101*day)
+          time.addAndGet(3*day)
+          (early, eventually(serial(certified) != held), authority.enquiries.size >= 1)
+      . assert(_ == (1, true, true))
+
+      test(m"A failed renewal keeps the certificate there was, and is tried again"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          authority.fail(t"/new-order", Http.Forbidden, t"unauthorized")
+          authority.fail(t"/new-order", Http.InternalServerError, t"serverInternal")
+          time.addAndGet(61*day)
+          val failed = eventually(has(events) { case Acme.Event.Failed(_, _) => true; case _ => false })
+          val kept = serial(certified) == held
+          val renewed = eventually(serial(certified) != held)
+          var failures = 0
+          events.forEach { case Acme.Event.Failed(_, _) => failures += 1; case _ => () }
+          (failed, kept, renewed, failures)
+      . assert(_ == (true, true, true, 2))
+
+      test(m"A failure says for which names, and why"):
+        kept: (authority, time, events, start) =>
+          authority.fail(t"/new-account", Http.Forbidden, t"unauthorized")
+          start(Acme.Store.memory())
+          eventually(has(events) { case Acme.Event.Failed(_, _) => true; case _ => false })
+          var found: Optional[(List[Text], Text)] = Unset
+
+          events.forEach:
+            case Acme.Event.Failed(names, error) => found = (names, error.message.show)
+            case _                               => ()
+
+          found.let { (names, message) => (names, message.contains(t"the test asked for unauthorized")) }
+      . assert(_ == (List(t"elsinore.example"), true))
+
+      test(m"A rate limit is waited out for as long as the authority asks"):
+        kept: (authority, time, events, start) =>
+          authority.fail(t"/new-order", Http.TooManyRequests, t"rateLimited", 1L)
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val attempts = authority.history.filter(_.path == t"/new-order").map(_.at)
+          (List.size(attempts), attempts.last.sure - attempts.sole >= 1000L)
+      . assert(_ == (2, true))
+
+      test(m"Once cancelled, nothing more is renewed, and what was published stays"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val held = serial(certified)
+          certified.cancel()
+          time.addAndGet(80*day)
+          settle()
+          (orders(authority), serial(certified) == held)
+      . assert(_ == (1, true))
+
+      test(m"A request which is not the authority's goes to the server's own response"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+
+          def get(path: Text): Text =
+            val socket = java.net.Socket("localhost", authority.responder.get())
+
+            try
+              val request = t"GET $path HTTP/1.1\r\nHost: elsinore.example\r\nConnection: close\r\n\r\n"
+              socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+              socket.getOutputStream.nn.flush()
+              String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+            finally socket.close()
+
+          List(get(t"/"), get(t"/.well-known/acme-challenge/falstaff")).map: response =>
+            response.starts(t"HTTP/1.1 404") && response.ends(t"elsewhere")
+      . assert(_ == List(true, true))
+
+      test(m"No challenge is left answerable once it has been answered"):
+        kept: (authority, time, events, start) =>
+          val certified = start(Acme.Store.memory())
+          eventually(serial(certified).present)
+          val token = authority.proofs.values.nn.iterator.nn.next().nn.token
+          certified.response(t"/.well-known/acme-challenge/$token")
+      . assert(_ == Unset)
+
+    suite(m"A store of files"):
+      import java.nio.file as jnf
+
+      given (Text is Abstractable across Paths to Text) = identity(_)
+
+      def directory(): jnf.Path = jnf.Files.createTempDirectory("chaparral").nn
+
+      def clear(root: jnf.Path): Unit =
+        val entries = jnf.Files.list(root).nn
+        try entries.forEach { entry => jnf.Files.delete(entry) } finally entries.close()
+        jnf.Files.delete(root)
+
+      def stored[result](scope: (jnf.Path, Acme.Store) => result): result =
+        val root = directory()
+        try scope(root, Acme.Store.directory(root.toString.tt)) finally clear(root)
+
+      def sample(): (Acme.Store.Enrolment, Acme.Store.Holding) =
+        import chronometries.unixChronometry
+        val key = PrivateKey.generate[Ecdsa[256]]()
+        val period = Instant(1_800_000_000_000L) ~ Instant(1_900_000_000_000L)
+        val subject = Distinguished(commonName = t"elsinore.example")
+        val leaf = Certificate.selfSigned(subject, key, period, BigInt(5), alternatives = List(t"elsinore.example"))
+        val url = t"https://globe.example/account/1"
+        (Acme.Store.Enrolment(url, key.pem(Divulgence)), Acme.Store.Holding(key.pem(Divulgence), List(leaf, leaf)))
+
+      val authority = t"https://globe.example/directory"
+      val names = List(t"elsinore.example", t"dunsinane.example")
+
+      test(m"An empty directory holds nothing"):
+        stored: (root, store) =>
+          (store.enrolment(authority), store.holding(names))
+      . assert(_ == (Unset, Unset))
+
+      test(m"An account is read back as it was written"):
+        stored: (root, store) =>
+          val (enrolment, _) = sample()
+          unsafely(store.enrol(authority, enrolment))
+          val found = Acme.Store.directory(root.toString.tt).enrolment(authority).sure
+          (found.url, found.key.label, Der(found.key.data) == Der(enrolment.key.data))
+      . assert(_ == (t"https://globe.example/account/1", Pem.Label.PrivateKey, true))
+
+      test(m"A certificate and its key are read back as they were written"):
+        stored: (root, store) =>
+          val (_, holding) = sample()
+          unsafely(store.hold(names, holding))
+          val found = Acme.Store.directory(root.toString.tt).holding(names).sure
+
+          ( List.size(found.chain),
+            found.chain.sole.in[Der] == holding.chain.sole.in[Der],
+            Der(found.key.data) == Der(holding.key.data) )
+      . assert(_ == (2, true, true))
+
+      test(m"A certificate is held for exactly the names it is for"):
+        stored: (root, store) =>
+          unsafely(store.hold(names, sample()(1)))
+          (store.holding(List(t"elsinore.example")), store.holding(names.reverse))
+      . assert(_ == (Unset, Unset))
+
+      test(m"An account is held for the authority it is with"):
+        stored: (root, store) =>
+          unsafely(store.enrol(authority, sample()(0)))
+          store.enrolment(t"https://rose.example/directory")
+      . assert(_ == Unset)
+
+      test(m"What is written again takes the place of what was there"):
+        stored: (root, store) =>
+          val first = sample()(1)
+          val second = sample()(1)
+          unsafely(store.hold(names, first))
+          unsafely(store.hold(names, second))
+          Der(store.holding(names).sure.key.data) == Der(second.key.data)
+      . assert(identity)
+
+      test(m"Every file is readable by its owner alone"):
+        stored: (root, store) =>
+          val (enrolment, holding) = sample()
+          unsafely(store.enrol(authority, enrolment))
+          unsafely(store.hold(names, holding))
+          var modes: List[Text] = Nil
+          val entries = jnf.Files.list(root).nn
+
+          try entries.forEach: entry =>
+            val permissions = jnf.Files.getPosixFilePermissions(entry).nn
+            modes = jnf.attribute.PosixFilePermissions.toString(permissions).nn.tt :: modes
+          finally entries.close()
+
+          (List.size(modes), modes.distinct)
+      . assert(_ == (4, List(t"rw-------")))
+
+      test(m"No partial file is left behind"):
+        stored: (root, store) =>
+          unsafely(store.hold(names, sample()(1)))
+          var partial = false
+          val entries = jnf.Files.list(root).nn
+          try entries.forEach { entry => if entry.toString.endsWith(".partial") then partial = true }
+          finally entries.close()
+          partial
+      . assert(!_)
+
+      test(m"A file which is not what it should be is as good as missing"):
+        stored: (root, store) =>
+          unsafely(store.hold(names, sample()(1)))
+          val entries = jnf.Files.list(root).nn
+
+          try entries.forEach { entry => jnf.Files.writeString(entry, "the rest is silence") }
+          finally entries.close()
+
+          store.holding(names)
+      . assert(_ == Unset)
+
+      test(m"A directory which is not there is made"):
+        val root = directory()
+        val nested = root.resolve("deep").nn.resolve("nested").nn
+
+        try
+          val store = Acme.Store.directory(nested.toString.tt)
+          unsafely(store.enrol(authority, sample()(0)))
+          store.enrolment(authority).present
+        finally
+          clear(nested)
+          jnf.Files.delete(root.resolve("deep"))
+          jnf.Files.delete(root)
+      . assert(identity)
+
+      test(m"A store which cannot be written to is an error"):
+        val root = directory()
+        val file = root.resolve("occupied").nn
+        jnf.Files.writeString(file, "a file where a directory should be")
+
+        try reason(Acme.Store.directory(file.toString.tt).enrol(authority, sample()(0)))
+        finally clear(root)
+      . assert:
+          case Acme.Error.Reason.Storage(_) => true
+          case _                            => false
+
+      test(m"Certificates kept in files are published again after a restart"):
+        val root = directory()
+
+        try
+          kept: (authority, time, events, start) =>
+            val first = start(Acme.Store.directory(root.toString.tt))
+            eventually(serial(first).present)
+            val held = serial(first)
+            first.cancel()
+            val calls = List.size(authority.history)
+            val second = start(Acme.Store.directory(root.toString.tt))
+            (serial(second) == held, held.present, List.size(authority.history) == calls)
+        finally clear(root)
+      . assert(_ == (true, true, true))
 
     suite(m"Messages"):
       test(m"An error says why the certificate could not be obtained"):
