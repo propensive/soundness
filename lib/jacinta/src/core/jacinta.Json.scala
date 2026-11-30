@@ -332,141 +332,34 @@ trait Json2 extends Json3:
     inline def conjunction[derivation <: Product: ProductReflection]
     :   (derivation is Json.Decodable)^ =
 
-      // The object `Morphology` is built from the *field decoders'* own shapes, so it
-      // describes exactly what this decoder reads (a `… in Text`-branch field
-      // contributes a string shape, not its derived object shape), keeping a fused
-      // `Decodable & Schematic` coherent. A single `contexts` traversal (rather than
-      // one each for fields and required) keeps the inlined codegen within JVM class
-      // limits; it must be inlined here (not factored into a helper) so it does not
-      // perturb the `build` traversal below. Built by-name so recursive types compile.
-      // The capabilities are summoned at the derivation site and supplied explicitly to
-      // `decodeObject`, rather than re-summoned inside the decoder body via nested `provide`s
-      // (under capture checking those minted distinct root capabilities that failed to unify
-      // with `build`'s per-field lambda). The decode SAM closes over the resolution-scoped
-      // tactic, which the fresh (`^`) result honestly admits — no seal.
-      //
-      // `@name[Json]` / bare `@name` renames: field name -> JSON key, read back the same way
-      // they are written. A per-derivation constant, resolved once here and closed over by the
-      // decoder rather than rebuilt on every decode call.
-      val renames: Map[Text, Text] = relabelling[derivation, Json]
+      // The capabilities are summoned at the derivation site, and the fresh (`^`) result
+      // honestly admits the instance's capture of them — no seal. A single `contexts`
+      // traversal collects, per field, its label, its wire key (`@name`-aware, read back the
+      // same way it is written), its decoder and its declared default, in a method which
+      // `Json.Decodable.Product` runs once: these are constants of the derivation, and were
+      // once rebuilt for every value decoded (#2538). One traversal is load-bearing too: each
+      // one re-summons every field's decoder, so the inlined code of a large schema module
+      // (apoplexy's OpenAPI) grows with each. The engine owns the decode loop, the shape and
+      // the construction, positionally through the threaded `Mirror`.
+      val reflection = infer[ProductReflection[derivation]]
+      val make: Array[Any]^{} -> derivation = Json.Parsable.assemble(reflection, _)
 
-      Json.Decodable({
-        val fields: List[(Text, Morphology)] =
-          contexts[derivation](): [field] => context => (label, context.shape())
-          . pipe { array => array.stdlib.to(List) } // freshens the array
+      new Json.Decodable.Product[derivation](make)
+        ( using infer[Foci[Json.Focus]], infer[Tactic[Json.Error]] ):
 
-        Morphology.Obj(fields, fields.sweep { case (label, shape) if !shape.optional => label })
-      }):
-        json =>
-          decodeObject[derivation](json, renames)
-            ( using infer[ProductReflection[derivation]],
-                    infer[Foci[Json.Focus]],
-                    infer[Tactic[Json.Error]] )
+        protected def table(): Array[(Text, String, Json.Decodable, Default[Any])]^{} =
+          val renames: Map[Text, Text] = relabelling[derivation, Json]
 
-    // The per-field decode and focus construction, shared by the fail-fast and accruing
-    // traversals of `decodeObject` — plain methods, NOT part of the inline expansion: inlining
-    // the field body twice per derivation (once per traversal) blew up compilation of large
-    // schema modules (apoplexy's OpenAPI) and can exceed the JVM class-size limit.
-    private def decodeField[field]
-      ( context:  (Json.Decodable { type Self = field })^,
-        values:   Map[String, Json.Ast],
-        key:      Text,
-        fallback: Optional[field] )
-    :   field =
-
-      values.at(key.s).lay(fallback.or(context.decoded(new Json(Json.Ast(Unset))))): value =>
-        context.decoded(new Json(value))
-
-    // Scans the venture slots and constructs positionally through the threaded `Mirror` — a
-    // plain method: the argument buffer must not be allocated inside an inline expansion,
-    // where its fresh root capability leaks into the expansion site's capture sets. Returns
-    // an unused null when any slot failed: the caller's accruing scope is tainted, so the
-    // result is discarded.
-    private def gate[derivation <: Product]
-      ( reflection: ProductReflection[derivation],
-        slots:      Array[Venture[Any]]^{},
-        active:     Boolean )
-    :   derivation =
-
-      // `spot` stops at the first unready slot rather than scanning them all, and its index is
-      // confined to `slots`, so the read needs no bounds check.
-      val failed = active && slots.spot{ slot => !slots(slot).ready }.present
-      var slot = 0
-
-      if failed then null.asInstanceOf[derivation]
-      else
-        val arguments = Array.allocate[Any](slots.length)
-        slot = 0
-
-        while slot < slots.length do
-          arguments(slot) = slots.readUnchecked(slot).vouch
-          slot += 1
-
-        Json.Parsable.assemble[derivation](reflection, Array.freeze(arguments))
-
-    private def fieldFocus(prior: Optional[Json.Focus], key: Text): Json.Focus =
-      val base = prior.let(_.pointer).or(JsonPointer())
-
-      val pointer =
-        JsonPointer
-          ( Path[JsonPointer, JsonPointer.type, Tuple]
-              ( base.path.root, (base.path.descent :+ key).to(List) ) )
-
-      Json.Focus(pointer)
-
-    private inline def decodeObject[derivation <: Product]
-      ( json: Json, renames: Map[Text, Text] )
-      ( using reflection: ProductReflection[derivation],
-              foci:       Foci[Json.Focus],
-              tactic:     Tactic[Json.Error] )
-    :   derivation =
-
-      val root = json.root
-      val n = root.objectSize
-
-      // Filled in place, and immutable once filled: `build`'s per-field lambda is polymorphic
-      // (`[field] => …`) and must be pure, so it may only close over pure values — a map still
-      // being written would be a capability, and `Map.build` hands back one that is not.
-      val values: Map[String, Json.Ast] = Map.build[String, Json.Ast]: map =>
-        var i = 0
-
-        while i < n do
-          map(root.objectKey(i)) = root.objectValue(i)
-          i += 1
-
-      // A SINGLE field traversal serving both modes, branching on `foci.active` per field.
-      // One traversal is load-bearing: every wisteria traversal re-summons each field's decoder
-      // (`summonInline`), recursively deriving nested types, so traversals multiply
-      // EXPONENTIALLY with nesting depth at compile time — a second one sent apoplexy's OpenAPI
-      // derivation into the compiler's heap limit.
-      //
-      // Accruing mode: each slot is marked failed if its decode registered any focus (the field
-      // decoders capture the resolution-scoped tactic, so a venture tactic cannot be interposed
-      // here; the foci delta detects the same thing), and the product is constructed only when
-      // every slot is clean — user code in constructors never sees a garbage fallback value. On
-      // any failure, the returned value is never used: this decode's own caller sees its focus
-      // delta (or, at top level, the tracking scope is tainted), so the result is discarded,
-      // and siblings keep accruing in the meantime. Fail-fast mode: the first recorded error
-      // escapes through the tactic, so no focus bookkeeping and no failure scan are needed.
-      val active = foci.active
-
-      val slots: Array[Venture[Any]]^{} =
-        contexts[derivation]()[Venture[Any]]: [field] =>
-          context =>
-            val key: Text = renames(label).or(label)
-
-            if !active
-            then Venture(decodeField[field](context, values, key, default[Optional[field]]))
-            else
-              focus(fieldFocus(prior, key)):
-                val before = foci.length
-
-                val value: field =
-                  decodeField[field](context, values, key, default[Optional[field]])
-
-                if foci.length > before then Venture.failed else Venture(value)
-
-      gate[derivation](reflection, slots, active)
+          contexts[derivation]():
+            [field] => context =>
+              ( label,
+                renames(label).or(label).s,
+                context: Json.Decodable,
+                // `summon`, not `infer`: the field's default is a context argument of this
+                // lambda, in scope only while it is typed. Once it is inlined, a search finds
+                // `Default`'s own instances instead, which are covariant, so an `Int` field
+                // with no default would be given `0`.
+                summon[Default[Optional[field]]]: Default[Any] )
 
     inline def disjunction[derivation: SumReflection]: derivation is Json.Decodable =
       // A sum encodes as a discriminated object. Its precise per-variant schema is
@@ -884,6 +777,135 @@ object Json extends Json1, Dynamic:
         def decoded(json: Json): value = decoder.decoded(json)
         def shape(): Morphology = shape1()
 
+    // The derived product decoder's engine, as `Parsable.product` is the derived product
+    // parser's. `table` yields, per field, its label, its wire key, its decoder and its
+    // declared default: everything about the type that does not depend on the value being
+    // decoded. It is run once, on the first decode or the first `shape()` — never at
+    // derivation, when a recursive type's sibling instances are still being initialized. The
+    // decode loop lives here, in an ordinary method body, so a derivation expands to one small
+    // traversal, and no decoder, default or key is ever rebuilt for a record.
+    //
+    // A class to extend, not a method taking a thunk: the field decoders are resolved inside
+    // `table`, and under capture checking a nested by-name codec (`optional` of a `List` of
+    // `Text`) is rejected inside a function literal passed as an argument, where its capture
+    // set is estimated before the decoders' tactic is seen, but accepted in a method body.
+    abstract class Product[derivation](make: Array[Any]^{} -> derivation)
+      ( using foci: Foci[Json.Focus], tactic: Tactic[Json.Error] )
+    extends Json.Decodable:
+      type Self = derivation
+
+      protected def table(): Array[(Text, String, Json.Decodable, Default[Any])]^{}
+
+      private lazy val fields: Array[(Text, String, Json.Decodable, Default[Any])]^{} =
+        table()
+
+      private lazy val keys: Array[String]^{} = fields.remap(_(1))
+
+      // The object `Morphology` is built from the *field decoders'* own shapes, so it
+      // describes exactly what this decoder reads (a `… in Text`-branch field contributes a
+      // string shape, not its derived object shape), keeping a fused `Decodable & Schematic`
+      // coherent.
+      def shape(): Morphology =
+        val entries: List[(Text, Morphology)] =
+          fields.map { (label, _, decoder, _) => (label, decoder.shape()) }.to[List]
+
+        Morphology.Obj
+          ( entries, entries.sweep { case (label, shape) if !shape.optional => label } )
+
+      // Whether the object's keys are exactly the fields' keys, in the order the fields are
+      // declared, which is how an encoder writes them. The keys of one type are distinct, so
+      // such an object has no duplicate key either, and field `index` is at position `index`.
+      // Reference equality first: short keys come out of the tokenizer's intern cache.
+      private def aligned(root: Json.Ast): Boolean =
+        val named = keys
+
+        named.spot: index =>
+          val key = root.objectKey(index.n0)
+          val name = named(index)
+          !((key eq name) || key == name)
+
+        . absent
+
+      // The field a key names, or -1: the field after the one the key before it named, if
+      // that is the one, so that an object which only omits fields, or adds keys, is matched
+      // in one pass; and any other by a scan, by reference and then by value.
+      private def slot(key: String, expected: Int): Int =
+        val named = keys
+
+        if named.at(expected.z).lay(false) { name => (name eq key) || name == key } then expected
+        else
+          val identical = named.spot: index => named(index) eq key
+          identical.or(named.spot { index => named(index) == key }).lay(-1)(_.n0)
+
+      // One more than the position in the object of each field's value, or zero for a field
+      // with no key there. The object's keys are taken in order, so the last of a duplicated
+      // key is the one which stays. The loop is over the object's pairs, which have no
+      // confined index, and writes to a field's slot, which `slot` has found among the fields.
+      private def positions(root: Json.Ast, size: Int): Array[Int]^{} =
+        val found = Array.allocate[Int](keys.length)
+        var position = 0
+        var expected = 0
+
+        while position < size do
+          val field = slot(root.objectKey(position), expected)
+
+          if field >= 0 then
+            found(field) = position + 1
+            expected = field + 1
+
+          position += 1
+
+        Array.freeze(found)
+
+      // A field whose key is absent takes its declared default, evaluated only now; with
+      // none, its decoder is handed an absent value, and answers for it: an `Optional` reads
+      // `Unset`, and anything else raises `Absent`.
+      private def decodeField
+        ( entry: (Text, String, Json.Decodable, Default[Any]), root: Json.Ast, position: Int )
+      :   Any =
+
+        if position >= 0 then entry(2).decoded(new Json(root.objectValue(position)))
+        else
+          val fallback = entry(3)().asInstanceOf[Optional[Any]]
+          if fallback.present then fallback else entry(2).decoded(new Json(Json.Ast(Unset)))
+
+      def decoded(json: Json): derivation =
+        val entries = fields
+        val root = json.root
+        val size = root.objectSize
+
+        val places: Optional[Array[Int]^{}] =
+          if size == entries.length && aligned(root) then Unset else positions(root, size)
+
+        val values = Array.allocate[Any](entries.length)
+
+        // With the inert default `Foci`, wrapping each field in a `focus` would observably do
+        // nothing, so a fail-fast decode skips it: the first error escapes through the
+        // tactic. An accruing decode marks a field failed if decoding it registered any
+        // focus (the field decoders capture the resolution-scoped tactic, so a venture
+        // cannot be interposed here; the foci delta detects the same thing), and constructs
+        // the product only when every field is clean, so user code in a constructor never
+        // sees a garbage value. On a failure the returned value is never used: this decode's
+        // own caller sees its focus delta (or, at top level, the tracking scope is tainted),
+        // and the fields after it keep accruing in the meantime.
+        val focused = foci.active
+        var failed = false
+
+        entries.iterate: index =>
+          val entry = entries(index)
+
+          // `places` has a slot for each field, as `entries` has, and `index` is one of them.
+          val position = places.lay(index.n0)(_.readUnchecked(index.n0) - 1)
+
+          if !focused then values(index.n0) = decodeField(entry, root, position)
+          else
+            focus(Json.Parsable.descend(prior, entry(1).tt)):
+              val before = foci.length
+              values(index.n0) = decodeField(entry, root, position)
+              if foci.length > before then failed = true
+
+        if failed then null.asInstanceOf[derivation] else make(Array.freeze(values))
+
   // The decoding counterpart of `Json.Encodable`: a `Decodable in Json` that also
   // carries the `Morphology` of exactly what it reads, so `jsonSchematics.decodable` and
   // `verify` get a schema that is guaranteed coherent with the decoder.
@@ -1262,7 +1284,7 @@ object Json extends Json1, Dynamic:
     // The prior focus's pointer, extended by one step. Called inside
     // `focus`'s transform context, so it only runs at error-registration
     // time — the success path pays nothing.
-    private def descend(base0: Optional[Json.Focus], key: Text): Json.Focus =
+    private[jacinta] def descend(base0: Optional[Json.Focus], key: Text): Json.Focus =
       val base = base0.let(_.pointer).or(JsonPointer())
 
       val pointer =
