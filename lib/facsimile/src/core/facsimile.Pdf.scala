@@ -1465,16 +1465,27 @@ extends caps.ExclusiveCapability:
           decrypted.lay(pipeline(steps, Stream(ranges(start, end)))): data =>
             pipeline(steps, Stream(Iterator(data)))
 
+  // The tactic a decompressing duct retains: data which does not decompress is raised, as the
+  // stream is read, as a corrupt stream of the filter which could not read it.
+  private def corrupt(filter: Text)(using tactic: Tactic[Pdf.Error])
+  :   Tactic[pneumatic.Compression.Error]^{tactic} =
+
+    tactic.contramap: error =>
+      Pdf.Error(Pdf.Error.Reason.CorruptStream(filter))(using error.diagnostics)
+
   // Interprets a streaming plan, minting each duct at its `via` call site.
   private def pipeline[plan^]
     ( steps: List[Filter.Step^{plan}], consume stream: (Stream[Data] over Credit)^ )
+    ( using tactic: Tactic[Pdf.Error] )
   :   (Stream[Data] over Credit)^ =
 
     steps match
       case Filter.Step.Inflate :: rest =>
+        given compression: (Tactic[pneumatic.Compression.Error]^{tactic}) = corrupt(t"FlateDecode")
         pipeline(rest, stream.viaDuct(pneumatic.Zlib.compression.decompressor()))
 
       case Filter.Step.Unlzw(earlyChange) :: rest =>
+        given compression: (Tactic[pneumatic.Compression.Error]^{tactic}) = corrupt(t"LZWDecode")
         pipeline(rest, stream.viaDuct(pneumatic.Lzw.decompressor(earlyChange)))
 
       case Filter.Step.Gather(transform) :: rest =>

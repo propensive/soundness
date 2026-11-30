@@ -41,7 +41,7 @@ import strategies.throwUnsafely
 object DetectionTests extends Suite("zip-detection", m"Zeppelin detection tests"):
   def run(): Unit =
     val archive: Data =
-      Zipfile(List(Zip.Entry(t"hello.txt".as[Path on Zip], t"Hello world".in[Data]))).read[Data]
+      Zipfile(List(Zip.Entry(% / "hello.txt", t"Hello world".in[Data]))).read[Data]
 
     // An archive which follows something else, as a self-extracting archive follows a program.
     val prefixed: Data = Array.concat(t"#!/bin/sh\n".in[Data], archive)

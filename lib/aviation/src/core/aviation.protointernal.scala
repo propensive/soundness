@@ -175,7 +175,8 @@ object protointernal:
       val date = Date.julianDay((zonedTime.toLocalDate.nn.toEpochDay + 2440588L).toInt)
 
       val time = (zonedTime.getHour, zonedTime.getMinute, zonedTime.getSecond).absolve match
-        case (Base24(hour), Base60(minute), Base60(second)) => Clockface(hour, minute, second)
+        case (Base24(hour), Base60(minute), Base60(second)) =>
+          Clockface(hour, minute, second, zonedTime.getNano)
 
       // During a fall-back overlap the same wall-clock time occurs twice; if this instant uses the
       // post-transition (later) offset, it is the second occurrence — record that so grounding the

@@ -52,7 +52,7 @@ object Jar:
     // The main attributes of `META-INF/MANIFEST.MF`: continuation lines (a leading space)
     // rejoin the preceding attribute, and parsing stops at the first blank line, which ends
     // the main section. An archive without a manifest has no attributes.
-    def manifest: Map[Text, Text] =
+    def manifest(using Tactic[Zip.Error]): Map[Text, Text] =
       zipfile.entries.seek(_.ref.encode == ManifestName).let: entry =>
         val bytes: Data = entry.contents.memoize
         val text: Text = bytes.utf8

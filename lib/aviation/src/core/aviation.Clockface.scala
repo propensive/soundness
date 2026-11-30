@@ -57,8 +57,17 @@ object Clockface:
 
       val seconds0 = (clockface.second: Int).show.pad(2, Bidi.Rtl, '0')
 
+      // A fraction of a second is written only after the seconds it is a fraction of.
+      val fraction = summon[Specificity] match
+        case Specificity.Milliseconds =>
+          t".${(clockface.nanos/1_000_000).show.pad(3, Bidi.Rtl, '0')}"
+
+        case _ =>
+          t""
+
       val seconds =
-        if !summon[Format].seconds then t"" else t"${summon[Separation].secondSeparator}$seconds0"
+        if !summon[Format].seconds then t""
+        else t"${summon[Separation].secondSeparator}$seconds0$fraction"
 
       val meridiem = (clockface.hour/12) match
         case 0 => Meridiem.Am
@@ -80,7 +89,7 @@ object Clockface:
 
   // TimeSpecificity → Specificity
   enum Specificity:
-    case Minutes, Seconds
+    case Minutes, Seconds, Milliseconds
 
   // TimeSeparation → Separation
   trait Separation:

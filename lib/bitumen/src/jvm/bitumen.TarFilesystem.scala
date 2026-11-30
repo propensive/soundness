@@ -119,7 +119,11 @@ private[bitumen] object TarFilesystem:
 
     import errorDiagnostics.emptyDiagnostics
     val rel = relativeFromPath(base.encode.s, text)
-    base + rel
+
+    mitigate:
+      case Path.Error(_, _) => Tar.Error(Tar.Error.Reason.BadName(text.tt))
+
+    . protect(base + rel)
 
   private def relativeFromPath(rootText: String, fullText: String)
     ( using Tactic[Tar.Error] )

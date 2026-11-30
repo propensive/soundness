@@ -20,37 +20,32 @@ detail
     typecheck
     ##
     import soundness.*
-    import couriers.resendCourier
-    import internetAccess.online
-    import httpBackends.javaNetHttp
     import strategies.throwUnsafely
 
-    given Sender = Sender(email"noreply@example.com")
-    given Resend.ApiKey = Resend.ApiKey(t"re_123456789")
+    class Herald() extends Courier:
+      type Result = Text
 
-    val receipt: Resend.Receipt =
+      def send(message: Document[Email]): Text =
+        t"delivered: ${message.metadata.subject}"
+
+    given () => Herald = Herald()
+    given Sender = Sender(email"noreply@example.com")
+
+    val receipt: Text =
       t"Your order has shipped.".send(subject = t"Shipping", to = email"customer@example.com")
     ```
 
-    The result of `send` is the courier's own `Result` type: the Resend courier returns a
-    `Resend.Receipt`, and another courier may return something else, or `Unit`.
+    The result of `send` is the courier's own `Result` type: this one returns `Text`, and
+    another may return a receipt from its delivery service, or `Unit`.
 
-    The library has two source sets:
-
-    - `caduceus.core` — `Email`, `Envelope`, `Sender`, `Courier`, the `Sendable` and
-      `Attachable` typeclasses and the `send` extension. It needs a courier to do anything.
-    - `caduceus.resend` — `Resend` and the `couriers.resendCourier` given, which delivers
-      through the [Resend](https://resend.com/) HTTP API. JVM only, since it needs an HTTP
-      client.
-
-    Everything is exported to the `soundness` umbrella. A courier is selected by importing
-    it by name from the `couriers` choice package, since `import couriers.*` does not import
-    givens; the package merges with the umbrella's own.
+    The library has one source set, `caduceus.core`: `Email`, `Envelope`, `Sender`,
+    `Courier`, the `Sendable` and `Attachable` typeclasses and the `send` extension, all
+    exported to the `soundness` umbrella. It provides no courier: a program supplies one, as
+    a given, for the delivery service it uses.
 
 refer caduceus.Email
 refer caduceus.Courier
 refer caduceus.send
-refer caduceus.couriers
 refer urticose.EmailAddress
 
 entry .send   sends any `Sendable` value as an email, with a subject and recipients, through the `Courier` in scope
@@ -63,13 +58,16 @@ entry .send   sends any `Sendable` value as an email, with a subject and recipie
     typecheck
     ##
     import soundness.*
-    import couriers.resendCourier
-    import internetAccess.online
-    import httpBackends.javaNetHttp
     import strategies.throwUnsafely
 
+    class Herald() extends Courier:
+      type Result = Text
+
+      def send(message: Document[Email]): Text =
+        t"delivered: ${message.metadata.subject}"
+
+    given () => Herald = Herald()
     given Sender = Sender(email"reports@example.com")
-    given Resend.ApiKey = Resend.ApiKey(t"re_123456789")
 
     t"Sales rose 4% in August.".send
       ( subject = t"Monthly report",
@@ -77,8 +75,8 @@ entry .send   sends any `Sendable` value as an email, with a subject and recipie
         cc      = email"archive@example.com" )
     ```
 
-    The result type is the courier's `Result`, and failures are the courier's to report: the
-    Resend courier raises `Courier.Error`.
+    The result type is the courier's `Result`, and failures are the courier's to report: one
+    which cannot deliver may raise `Courier.Error`.
 
 entry .Sender   the address emails are sent from, as a contextual value
   detail
@@ -168,8 +166,7 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
   entry .Inline   content referred to from an HTML body by its content ID, such as an embedded image
     detail
         An inline part has a content ID, `cid`, which the HTML refers to as `cid:…`, a media
-        type, and a body. Its presence makes the content `multipart/related`. The Resend
-        courier does not send inline parts.
+        type, and a body. Its presence makes the content `multipart/related`.
     entry #cid   the content ID the HTML refers to
     entry #contentType   the media type of the inline content
     entry #body   the inline content
@@ -241,8 +238,8 @@ entry .Attachable   a typeclass for values which can be attached to an email
 entry .Courier   a delivery service for email, chosen as a contextual value
   detail
       A `Courier` sends a `Document[Email]` — the email and its `Envelope` — and returns a
-      `Result` of its own choosing. The provided one is `couriers.resendCourier`; another
-      service plugs in by implementing the one method:
+      `Result` of its own choosing. None is provided; a delivery service plugs
+      in by implementing the one method:
 
       ```scala
       import soundness.*
@@ -256,67 +253,12 @@ entry .Courier   a delivery service for email, chosen as a contextual value
 
       A courier is a capability: it is built from other capabilities (an HTTP client, a
       `Tactic`) and retains them.
-  refer caduceus.couriers
   entry .Error   raised when a courier cannot deliver an email
     detail
-        Error `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. The
-        Resend courier raises it for any failure to connect, an HTTP error status, or a
-        response it cannot read. The `to` is the first of the envelope's primary recipients.
+        Error `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. It
+        is a courier's to raise, for a failure to connect to its service or a response it
+        cannot read. It names one recipient, such as the first of the envelope's `to`.
     entry #from   the sender's address
     entry #to   the first primary recipient's address
     entry #subject   the subject of the email
   entry #send   delivers an email with its envelope, returning the courier's `Result`
-
-entry .Resend   the settings and results of the Resend courier
-  detail
-      [Resend](https://resend.com/) is an email-delivery service with an HTTP API. Its
-      courier, `couriers.resendCourier`, takes its API key from a `Resend.ApiKey` given and
-      returns a `Resend.Receipt` for each email sent.
-  refer caduceus.couriers.resendCourier
-  entry .ApiKey   the Resend API key, as a contextual value
-    detail
-        `given Resend.ApiKey = Resend.ApiKey(t"re_…")`. It is sent as a bearer token with
-        every request. Read it from the environment or a secret store rather than writing it
-        into the source.
-    entry #key   the key, as text
-  entry .Receipt   Resend's acknowledgement of an email it has accepted
-    detail
-        Decoded from the JSON response to a send. The ID identifies the email in Resend's
-        API and dashboard.
-    entry #id   the email's ID at Resend
-
-entry .couriers   the provided email couriers, each a given to import by name
-  detail
-      A choice package, merged with the umbrella's `couriers`. Which service delivers email
-      is decided by the `Courier` given in scope, and `import soundness.*` brings none in:
-      one is imported by name.
-
-      ```scala
-      import soundness.*
-      import couriers.resendCourier
-      ```
-  entry .resendCourier   delivers email through the Resend HTTP API, returning a `Resend.Receipt`
-      Posts each email, with its text and HTML bodies, its extra headers and its
-      attachments (encoded in Base64), to `https://api.resend.com/emails`, authorised by the
-      `Resend.ApiKey` in scope. It needs a `Tactic[Courier.Error]`, `Online` (from
-      `internetAccess`), an `Http.Client` (such as `httpBackends.javaNetHttp`) and the
-      API key, and logs its HTTP requests as `Http.Event`s.
-
-      ```scala fuel
-      typecheck
-      ##
-      import soundness.*
-      import couriers.resendCourier
-      import internetAccess.online
-      import httpBackends.javaNetHttp
-      import strategies.throwUnsafely
-
-      given Sender = Sender(email"noreply@example.com")
-      given Resend.ApiKey = Resend.ApiKey(t"re_123456789")
-
-      Email(t"hello").send(subject = t"Greetings", to = email"friend@example.com").id
-      ```
-
-      A failed connection, an error status or an unreadable response raises
-      `Courier.Error`; the underlying reason is printed to standard output first. Inline
-      parts are not sent, and an email with no `to` recipient fails rather than raising.

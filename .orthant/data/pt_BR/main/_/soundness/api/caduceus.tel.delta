@@ -1,0 +1,43 @@
+orthant 2 language
+
+% 8 7 0 09e99ceb466810141dc055d90dff4fcc
+
+% 0 1 0 0d3521f7ce74ec2d0812d9d92f42d70a
+
+@ 0 2 0 063de80885638ad60115bc802435e0d0
++     O resultado de `send` é o próprio tipo `Result` do courier: este devolve `Text`, e outro pode
++     devolver um recibo do seu serviço de entrega, ou `Unit`.
+
+@ 0 4 0 0d32317e41836fc6163c2c0de72d58b2
++     A biblioteca tem um source set, `caduceus.core`: `Email`, `Envelope`, `Sender`, `Courier`, as
++     classes de tipos `Sendable` e `Attachable` e a extensão `send`, todos exportados para o
++     guarda-chuva `soundness`. Ela não fornece nenhum courier: um programa fornece um, como given,
++     para o serviço de entrega que utiliza.
+
+% 8 7 0 133b9e628ffe12db17fc4f8d99a98800
+
+@ 0 2 0 14fdd37241415eae06a96ccf896233db
++     O tipo do resultado é o `Result` do courier, e cabe ao courier relatar as falhas: um que não
++     consiga entregar pode lançar `Courier.Error`.
+
+@ 0 6 0 1348ca02caf0ae2311be1d15d0d52a83
++         Uma parte inline tem um content ID, `cid`, ao qual o HTML se refere como `cid:…`, um tipo de
++         mídia e um corpo. Sua presença torna o conteúdo `multipart/related`.
++     entry #cid   o content ID ao qual o HTML se refere
++     entry #contentType   o tipo de mídia do conteúdo inline
++     entry #body   o conteúdo inline
++   entry .Content   um corpo com qualquer conteúdo inline ao qual ele se refere
+
+@ 0 3 0 07b4baf79f3bddd21c4bc0fa40db7055
++       Um `Courier` envia um `Document[Email]` — o e-mail e seu `Envelope` — e devolve um `Result` da
++       sua própria escolha. Nenhum é fornecido; um serviço de entrega se encaixa implementando o
++       único método:
+
+@ 0 7 0 14ec814b33b8694b0d3e507e91125d33
++         Erro `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. Cabe a
++         um courier lançá-lo, para uma falha de conexão com o seu serviço ou uma resposta que não
++         consegue ler. Ele nomeia um destinatário, como o primeiro dos `to` do envelope.
++     entry #from   o endereço do remetente
++     entry #to   o endereço do primeiro destinatário principal
++     entry #subject   o assunto do e-mail
++   entry #send   entrega um e-mail com seu envelope, devolvendo o `Result` do courier

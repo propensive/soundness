@@ -46,7 +46,7 @@ typecheck
 ##
 import classloaders.threadContextClassloader
 
-val font: Sfnt = Sfnt(t"/fonts/text.ttf".as[Path on Classpath])
+val font: Sfnt = Sfnt(Classpath / "fonts" / "text.ttf")
 
 val outlines: Text = font match
   case truetype: Truetype => t"TrueType outlines"
@@ -182,7 +182,7 @@ font, and which faces it can then set. It is declared once, as a [given]:
 typecheck
 ##
 object fonts:
-  val interFile: Sfnt = Sfnt(t"/fonts/Inter-Variable.ttf".as[Path on Classpath])
+  val interFile: Sfnt = Sfnt(Classpath / "fonts" / "Inter-Variable.ttf")
 
   given interProvision: (Typeface of "Inter") is Typesettable in Medium =
     Typesettable.embedded(interFile)

@@ -13,7 +13,7 @@ frame
       import formatting.compactJsonFormatting
 
       val file = Tar.Entry.File
-        ( t"prologue.txt".as[Relative on Tar], UnixMode(), UnixUser(0), UnixGroup(0),
+        ( ? / "prologue.txt", UnixMode(), UnixUser(0), UnixGroup(0),
           0.bits.u32, Archive.Body(t"Two households\n".in[Data]) )
 
       val layer = Oci.Layer(Tarfile(List(file)))
@@ -24,7 +24,7 @@ frame
       import formatting.compactJsonFormatting
 
       val file = Tar.Entry.File
-        ( t"prologue.txt".as[Relative on Tar], UnixMode(), UnixUser(0), UnixGroup(0),
+        ( ? / "prologue.txt", UnixMode(), UnixUser(0), UnixGroup(0),
           0.bits.u32, Archive.Body(t"Two households\n".in[Data]) )
 
       val layer = Oci.Layer(Tarfile(List(file)))
@@ -37,7 +37,7 @@ frame
       import formatting.compactJsonFormatting
 
       val file = Tar.Entry.File
-        ( t"prologue.txt".as[Relative on Tar], UnixMode(), UnixUser(0), UnixGroup(0),
+        ( ? / "prologue.txt", UnixMode(), UnixUser(0), UnixGroup(0),
           0.bits.u32, Archive.Body(t"Two households\n".in[Data]) )
 
       val layer = Oci.Layer(Tarfile(List(file)))

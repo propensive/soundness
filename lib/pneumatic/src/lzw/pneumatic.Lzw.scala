@@ -33,6 +33,7 @@
 package pneumatic
 
 import anticipation.*
+import contingency.*
 import zephyrine.*
 
 // LZW, the compression of TIFF and PDF streams, implemented natively (the JDK offers none)
@@ -46,17 +47,19 @@ object Lzw:
 
     LzwStage(LzwEncoder(earlyChange))
 
-  def decompressor(earlyChange: Boolean)(using Buffering): (Duct[Data, Data] {
-    type Transport = Credit
-    type Upstream = Credit })^ =
+  def decompressor(earlyChange: Boolean)(using Buffering, Tactic[Compression.Error])
+  :   (Duct[Data, Data] { type Transport = Credit; type Upstream = Credit })^ =
 
-    LzwStage(LzwDecoder(earlyChange))
+    new LzwStage(LzwDecoder(earlyChange)) with Guarded
 
   def compress(stream: Chain[Data], earlyChange: Boolean = true): Chain[Data] =
     drive(LzwEncoder(earlyChange), stream)
 
-  def decompress(stream: Chain[Data], earlyChange: Boolean = true): Chain[Data] =
-    drive(LzwDecoder(earlyChange), stream)
+  def decompress(stream: Chain[Data], earlyChange: Boolean = true)
+    ( using Tactic[Compression.Error] )
+  :   Chain[Data] =
+
+    Corruption.guarded(drive(LzwDecoder(earlyChange), stream))
 
   given compression: Lzw is Compression:
     def compressor()(using Buffering): (Duct[Data, Data] {
@@ -65,14 +68,15 @@ object Lzw:
 
       LzwStage(LzwEncoder(true))
 
-    def decompressor()(using Buffering): (Duct[Data, Data] {
+    def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
       type Transport = Credit
       type Upstream = Credit })^ =
 
-      LzwStage(LzwDecoder(true))
+      new LzwStage(LzwDecoder(true)) with Guarded
 
     override def compress(stream: Chain[Data]): Chain[Data] = Lzw.compress(stream)
-    override def decompress(stream: Chain[Data]): Chain[Data] = Lzw.decompress(stream)
+    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+      Lzw.decompress(stream)
 
   // Drives an engine over a lazy stream chunk by chunk, emitting each chunk's output as it
   // is produced. The engine argument is by-name, so the (exclusive, mutable) engine is

@@ -73,7 +73,6 @@ object Inspection:
     mitigate:
       case Io.Error(_, _, _, _) => failed(t"a file could not be read")
       case Path.Error(_, _)     => failed(t"a path was malformed")
-      case Name.Error(_, _, _)  => failed(t"a name was malformed")
       case Zip.Error(_)         => failed(t"a jar was malformed")
 
     . protect:
@@ -142,7 +141,7 @@ object Inspection:
   // A classpath directory, read through the filesystem backend.
   private class Directory(root: Path on Local)
     ( using backend: FilesystemBackend on Local, ioTactic: Tactic[Io.Error],
-            nameTactic: Tactic[Name.Error] )
+            pathTactic: Tactic[Path.Error] )
   extends Universe.Source:
     private def resolve(relative: Text): Path on Local =
       val names: List[Text] = relative.cut(t"/").filter(_ != t"")

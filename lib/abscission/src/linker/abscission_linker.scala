@@ -161,9 +161,6 @@ object shrinkEdges:
             case error: Truncation.Error =>
               Link.Error(Link.Error.Reason.Packaging(error.message.text))(using error.diagnostics)
 
-            case error: Name.Error =>
-              Link.Error(Link.Error.Reason.Packaging(error.message.text))(using error.diagnostics)
-
           . protect(Bundler.assemble(LocalClasspath(entries*), out / settings, main))
 
         Deliverable.Product(jarfile)

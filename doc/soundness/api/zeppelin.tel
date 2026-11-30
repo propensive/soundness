@@ -26,10 +26,10 @@ detail
     import textSanitizers.skipSanitizer
 
     val path: Path on Linux = temporaryDirectory[Path on Linux] / "hello.zip"
-    val entry = Zip.Entry(t"docs/hello.txt".as[Path on Zip], t"Hello world".in[Data])
+    val entry = Zip.Entry(% / "docs" / "hello.txt", t"Hello world".in[Data])
     path.write(Zipfile(List(entry)))
 
-    Zipfile.read(path).entry(t"docs/hello.txt".as[Path on Zip]).read[Text]
+    Zipfile.read(path).entry(% / "docs" / "hello.txt").read[Text]
     ```
 
     An archive is used in one of two ways. `Zipfile.read` gives a detached `Zipfile`, whose
@@ -76,7 +76,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
       import filesystemBackends.javaBaseFilesystem
       import strategies.throwUnsafely
 
-      val ref: Path on Zip = t"META-INF/services/app.Plugin".as[Path on Zip]
+      val ref: Path on Zip = % / "META-INF" / "services" / "app.Plugin"
 
       val archive: Data =
         Zipfile(List(Zip.Entry(ref, t"app.DefaultPlugin".in[Data]))).serialize.read[Data]
@@ -166,7 +166,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
           code
               import charsets.utf8Charset
 
-              Zip.Entry(t"log.txt".as[Path on Zip], (t"tick "*1000).in[Data]).method
+              Zip.Entry(% / "log.txt", (t"tick "*1000).in[Data]).method
               // Zip.Method.Deflate
         alternative Stored
           code
@@ -174,7 +174,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
 
               locally:
                 given Zip.Compression = Zip.Compression.Stored
-                Zip.Entry(t"log.txt".as[Path on Zip], (t"tick "*1000).in[Data]).method
+                Zip.Entry(% / "log.txt", (t"tick "*1000).in[Data]).method
                 // Zip.Method.Stored
         alternative `Deflate(0)`
           code
@@ -182,7 +182,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
 
               locally:
                 given Zip.Compression = Zip.Compression.Deflate(0)
-                Zip.Entry(t"log.txt".as[Path on Zip], (t"tick "*1000).in[Data]).method
+                Zip.Entry(% / "log.txt", (t"tick "*1000).in[Data]).method
                 // Zip.Method.Stored
         ##
         ```
@@ -201,7 +201,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         import soundness.*
         import charsets.utf8Charset
 
-        val ref: Path on Zip = t"notes/today.txt".as[Path on Zip]
+        val ref: Path on Zip = % / "notes" / "today.txt"
         val entry: Zip.Entry = Zip.Entry(ref, t"Hello world".in[Data])
         val stamped: Zip.Entry = Zip.Entry.at(ref, t"Hello world".in[Data], 1709214330000L)
 
@@ -233,7 +233,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         ```scala
         import soundness.*
 
-        Zip.Entry.at(t"a.txt".as[Path on Zip], t"x".in[Data], 1709214330000L)
+        Zip.Entry.at(% / "a.txt", t"x".in[Data], 1709214330000L)
         ```
     entry .streamable   reads an entry's decompressed content as bytes, or as any decodable type
         The `Streamable by Data over Credit` given, so an entry can be `read[Text]`, `read[Data]`
@@ -285,7 +285,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
 
         given Zip.Compression = Zip.Compression.Stored
 
-        Zip.Entry(t"lib/libapp.so".as[Path on Zip], t"payload".in[Data]).aligned(4096)
+        Zip.Entry(% / "lib" / "libapp.so", t"payload".in[Data]).aligned(4096)
         ```
     entry #asDirectory   the same entry, recorded as a directory
         Its name serializes with a trailing `/` and the DOS directory attribute is set.
@@ -299,7 +299,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         import soundness.*
         import charsets.utf8Charset
 
-        val entry = Zip.Entry(t"run.sh".as[Path on Zip], t"echo hi".in[Data])
+        val entry = Zip.Entry(% / "run.sh", t"echo hi".in[Data])
         entry.withHeaders(externalAttributes = 0x81ed0000L, versionMadeBy = 0x031e)
         ```
   entry .Error   a failure to read, write or open a ZIP archive, with the reason
@@ -336,6 +336,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
           row  `WriteUnsupported`  9  _ZIP archives cannot yet be opened for writing_  an archive opened in a mode with `Write`
           row  `AlreadyExists`  10  _an archive already exists at this path_
           row  `CannotWrite(detail)`  11  _the archive could not be written: `detail`_
+          row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  raised as the entry's content is read
           ```
       entry .DuplicateEntry   two entries in one archive share a path
         entry #path   the duplicated path
@@ -349,7 +350,9 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         entry #expected   the signature that was expected
       entry .CannotWrite   an archive could not be written
         entry #detail   what went wrong
-      entry #number   the reason's subcode, from 1 to 11
+      entry .CorruptEntry   an entry's compressed data could not be decompressed
+        entry #path   the path of the entry
+      entry #number   the reason's subcode, from 1 to 12
     entry .communicable   renders each `Zip.Error.Reason` as a sentence, such as _the ZIP archive ended unexpectedly_
     entry #reason   what was wrong, as a `Zip.Error.Reason`
   entry .Event   what reading a ZIP archive logs
@@ -375,11 +378,11 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         import strategies.throwUnsafely
         import charsets.utf8Charset
 
-        val archive: Path on Linux = t"/tmp/app.zip".as[Path on Linux]
+        val archive: Path on Linux = p"/tmp/app.zip"
 
         archive.open[Zip]():
           zipfile.entries.map(_.ref.encode)
-          zipfile.entry(t"README".as[Path on Zip]).read[Text]
+          zipfile.entry(% / "README").read[Text]
         ```
 
         It is a capability, so for callers compiled with capture checking the handle and the
@@ -418,13 +421,13 @@ entry .Zipfile   a ZIP archive as an immutable value: its entries, comment and l
       import temporaryDirectories.systemTemporaryDirectory
 
       val path: Path on Linux = temporaryDirectory[Path on Linux] / "notes.zip"
-      val entries = List(Zip.Entry(t"a.txt".as[Path on Zip], t"alpha".in[Data]))
+      val entries = List(Zip.Entry(% / "a.txt", t"alpha".in[Data]))
 
       path.write(Zipfile(entries, comment = t"generated"))
 
       val notes: Zipfile = Zipfile.read(path)
       notes.entries.map(_.ref.encode)
-      notes.entry(t"a.txt".as[Path on Zip]).read[Text]
+      notes.entry(% / "a.txt").read[Text]
       ```
 
       The entries of a `Zipfile` read from a path are detached: each read re-opens the file
@@ -544,7 +547,7 @@ entry .zipfile   the archive handle in scope, inside a `path.open[Zip]()` or `op
     import strategies.throwUnsafely
     import denominative.dysasymptotics.linearSize
 
-    val archive: Path on Linux = t"/tmp/app.zip".as[Path on Linux]
+    val archive: Path on Linux = p"/tmp/app.zip"
 
     archive.open[Zip]():
       zipfile.entries.size

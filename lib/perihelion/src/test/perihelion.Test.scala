@@ -386,6 +386,88 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
         . assert(_ == (true, 0x1, t"hello"))
 
+      // The key is the client's to send, so a request without one is bad input: the handler is
+      // told through its strategy, and the server carries on.
+      suite(m"WebSocket handshake errors"):
+        val keyless: Text =
+          t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+          + t"Sec-WebSocket-Version: 13\r\n\r\n"
+
+        def statusLine(port: Int, request: Text): Text =
+          val socket = java.net.Socket("localhost", port)
+          socket.setSoTimeout(5000)
+          socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+          socket.getOutputStream.nn.flush()
+          val head = readHead(socket.getInputStream.nn)
+          socket.close()
+          head.cut(t"\r\n").head
+
+        def request(headers: List[Http.Header]): Http.Request =
+          Http.Request(Http.Get, 1.1, t"localhost".as[Host], t"/", headers,
+              new Spring[Data]:
+                def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
+                  Http.emptyBody())
+
+        test(m"A request with no key raises a handshake error"):
+          capture[Websocket.Error](Websocket.key(request(Nil))).reason
+
+        . assert(_ == Websocket.Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key"))
+
+        test(m"A request with an empty key raises a handshake error"):
+          capture[Websocket.Error]:
+            Websocket.key(request(List(Http.Header(t"Sec-WebSocket-Key", t""))))
+
+          . reason
+
+        . assert(_ == Websocket.Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key"))
+
+        test(m"A request's key is read"):
+          Websocket.key(request(List(Http.Header(t"Sec-WebSocket-Key", t"dGhlIHNhbXBsZSBub25jZQ=="))))
+
+        . assert(_ == t"dGhlIHNhbXBsZSBub25jZQ==")
+
+        test(m"An upgrade handler needs a strategy for the handshake error"):
+          demilitarize:
+            import strategies.throwUnsafely as _
+
+            def handler(using Http.Request, Monitor, Probate): Unit =
+              webSocket(): (message: perihelion.Websocket.Message) => Continue(())
+
+          . nil
+
+        . assert(_ == false)
+
+        test(m"A handler can answer an upgrade with no key with 400"):
+          val server = SocketServer(0).handle:
+            recover:
+              case Websocket.Error(_) => Http.Response(Http.BadRequest)()
+
+            . protect[Http.Response]:
+              webSocket(): (ping: Ping over Json) =>
+                Reply(Ping(ping.value + 1).over[Json], ())
+
+          val line = statusLine(server.port, keyless)
+          server.cancel()
+          line
+
+        . assert(_.contains(t"400"))
+
+        test(m"A server survives an upgrade with no key, and serves the next"):
+          val server = SocketServer(0).handle:
+            webSocket(): (message: perihelion.Websocket.Message) => Continue(())
+
+          val first = statusLine(server.port, keyless)
+
+          val second = statusLine
+            ( server.port,
+              t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+              + t"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n" )
+
+          server.cancel()
+          (first.contains(t"101"), second.contains(t"101"))
+
+        . assert(_ == (false, true))
+
       suite(m"Typed echo"):
         test(m"A Ping message round-trips over the wire as JSON"):
           val server = SocketServer(0).handle:

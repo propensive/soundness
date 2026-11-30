@@ -1,0 +1,18 @@
+orthant 2 language
+
+@ 0 6 0 0e74e5e5c1174ba2137dd832459e0668
++       Drugie rozszerzenie o tej samej nazwie, na `Map` z dowolnej `Path on Classpath` do `Data`,
++       buduje classloader nad klasami i zasobami trzymanymi w pamięci. Klasa `verona.Juliet` jest
++       definiowana z bajtów pod `Classpath / "verona" / "Juliet.class"`, a każdy wpis jest zasobem
++       pod własną ścieżką, odczytywanym przez `Classloader#resource` albo przez URL, który daje
++       `getResource`. Delegację wybiera się jak wyżej, a rodzic jest wymagany.
+
+% 2 1 0 0529fe2797ca9c3200c60b894dc5a4d8
+
+% 3 1 0 130890554431a0101bbfd3eb297284f8
+
+% 0 1 0 1765c528d553ae4201fa43810d8e5572
+
+% 0 1 0 1ad369b6f0ba69ee0324b9f42bf7d9b8
+
+% 1 1 0 0500ceb2b264c40d0c7ef714806c2d9f

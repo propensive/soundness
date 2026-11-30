@@ -246,6 +246,35 @@ object protointernal:
         halt(68, 3, m"Couldn't find a `Nominative` instance on ${TypeRepr.of[system].show}")
 
 
+  // Whether a text satisfies every rule of the plane's names, with no error to raise: the
+  // conjunction of the same checks `makeName` makes one by one.
+  def admits[system: Type](name: Expr[Text]): Macro[Boolean] =
+    import quotes.reflect.*
+
+    Expr.summon[system is Nominative].absolve match
+      case Some('{type limit; $nominative: (Nominative { type Limit = limit })}) =>
+        decompose(TypeRepr.of[limit]).to(List).map(_.asType).foldLeft('{true}): (expr, next) =>
+          next.absolve match
+            case '[type param <: String; type rule <: Check[param]; rule] =>
+              anteprotointernal.staticCompanion[rule].absolve match
+                case '{$rule: Rule} =>
+                  TypeRepr.of[param].absolve match
+                    case ConstantType(StringConstant(string)) =>
+                      '{$rule.check($name, ${Expr(string)}.tt) && $expr}
+
+      case None =>
+        halt(68, 3, m"Couldn't find a `Nominative` instance on ${TypeRepr.of[system].show}")
+
+
+  // As `parse`, for a type which is not known to be a string's until the macro runs: the
+  // element of a path's type, which an inline method has only as an unbounded parameter.
+  def parseLiteral[plane: Type, name: Type]: Macro[Unit] =
+    Type.of[name].absolve match
+      case '[type literal <: String; literal] =>
+        parse[plane, literal]
+        '{()}
+
+
   def parse2[plane: Type, name <: String: Type](scrutinee: Expr[Name[plane]])
   :   Macro[Boolean] =
 
@@ -299,7 +328,7 @@ object protointernal:
           val rule = companion[Rule](repr.typeSymbol)
 
           if !rule.check(name, text)
-          then halt(68, 7, m"the name is not valid because it ${rule.describe(text)}")
+          then halt(68, 7, m"the name $name is not valid because it ${rule.describe(text)}")
 
       case _ =>
         halt(68, 5, m"Could not access constraint")

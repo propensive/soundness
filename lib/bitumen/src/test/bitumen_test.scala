@@ -47,8 +47,27 @@ import denominative.dysasymptotics.linearSize
 
 object Tests extends Suite("tar", m"Bitumen Tests"):
   def run(): Unit =
+    suite(m"Entry names"):
+      import errorDiagnostics.stackTracesDiagnostics
+
+      test(m"a name which climbs out of the archive is a bad name"):
+        capture[Tar.Error](Tarfile.decodePath(t"../escape.txt")).reason
+      . assert(_ == Tar.Error.Reason.BadName(t"../escape.txt"))
+
+      test(m"an absolute name is a bad name"):
+        capture[Tar.Error](Tarfile.decodePath(t"/etc/passwd")).reason
+      . assert(_ == Tar.Error.Reason.BadName(t"/etc/passwd"))
+
+      test(m"a name which climbs after a directory is a bad name"):
+        capture[Tar.Error](Tarfile.decodePath(t"bin/../../escape.txt")).reason
+      . assert(_ == Tar.Error.Reason.BadName(t"bin/../../escape.txt"))
+
+      test(m"a relative name decodes to the path its literal makes"):
+        Tarfile.decodePath(t"bin/run") == (? / "bin" / "run": Relative on Tar)
+      . assert(identity)
+
     val helloFile = Tar.Entry.File
-                     ( path  = t"hello.txt".as[Relative on Tar],
+                     ( path  = ? / "hello.txt",
                        mode  = UnixMode(),
                        user  = UnixUser(0),
                        group = UnixGroup(0),
@@ -56,7 +75,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
                        data  = Archive.Body(t"hello".in[Data]) )
 
     val emptyDir = Tar.Entry.Directory
-                    ( path  = t"data".as[Relative on Tar],
+                    ( path  = ? / "data",
                       mode  = UnixMode(),
                       user  = UnixUser(0),
                       group = UnixGroup(0),
@@ -92,13 +111,13 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
     suite(m"Entry construction"):
       test(m"an entry without a timestamp is stamped with the current time"):
-        Tar.Entry(t"README".as[Relative on Tar], t"Read me first".in[Data])
+        Tar.Entry(? / "README", t"Read me first".in[Data])
       . matches:
           case file: Tar.Entry.File if file.mtime.long > 0L =>
 
       test(m"an entry at an explicit timestamp records it in seconds"):
         import abstractables.epochMillisecondsAbstractable
-        Tar.Entry.at(t"README".as[Relative on Tar], t"Read me first".in[Data], 86400000L)
+        Tar.Entry.at(? / "README", t"Read me first".in[Data], 86400000L)
       . matches:
           case file: Tar.Entry.File if file.mtime.long == 86400L =>
 
@@ -159,7 +178,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
     suite(m"PAX extended headers for long link targets"):
       val longTarget: Text = "b".repeat(150).nn.tt
       val longSymlink = Tar.Entry.Symlink
-                         ( path   = t"link".as[Relative on Tar],
+                         ( path   = ? / "link",
                            mode   = UnixMode(),
                            user   = UnixUser(0),
                            group  = UnixGroup(0),
@@ -204,7 +223,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
     suite(m"Reader: large payloads stream in bounded chunks"):
       val big: Data = Array.fill[Byte](200000)(42)
       val bigFile = Tar.Entry.File
-                     ( path  = t"big.bin".as[Relative on Tar],
+                     ( path  = ? / "big.bin",
                        mode  = UnixMode(),
                        user  = UnixUser(0),
                        group = UnixGroup(0),
@@ -292,7 +311,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
     suite(m"Reader: PAX long linkpath round-trip"):
       val longTarget: Text = "b".repeat(150).nn.tt
       val longSymlink = Tar.Entry.Symlink
-                         ( path   = t"link".as[Relative on Tar],
+                         ( path   = ? / "link",
                            mode   = UnixMode(),
                            user   = UnixUser(0),
                            group  = UnixGroup(0),
@@ -314,7 +333,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
     suite(m"Reader: mode, user, group round-trip"):
       val executable = Tar.Entry.File
-                        ( path  = t"bin".as[Relative on Tar],
+                        ( path  = ? / "bin",
                           mode  = UnixMode(ownerExec = true, groupExec = true, otherExec = true),
                           user  = UnixUser(1000, t"hamlet"),
                           group = UnixGroup(1000, t"hamlet"),
@@ -415,7 +434,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       val longGroup: Text = "g".repeat(40).nn.tt
 
       val file = Tar.Entry.File
-                  ( path  = t"a".as[Relative on Tar],
+                  ( path  = ? / "a",
                     mode  = UnixMode(),
                     user  = UnixUser(1000, longName),
                     group = UnixGroup(1000, longGroup),
@@ -486,7 +505,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
     suite(m"GNU long-name: 'K' block emitted for long link target"):
       val longTarget: Text = "b".repeat(150).nn.tt
       val longSymlink = Tar.Entry.Symlink
-                         ( path   = t"link".as[Relative on Tar],
+                         ( path   = ? / "link",
                            mode   = UnixMode(),
                            user   = UnixUser(0),
                            group  = UnixGroup(0),
@@ -508,7 +527,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
     suite(m"PAX: atime / ctime / sub-second mtime round-trip via .pax field"):
       val file = Tar.Entry.File
-                  ( path  = t"clock".as[Relative on Tar],
+                  ( path  = ? / "clock",
                     mode  = UnixMode(),
                     user  = UnixUser(0),
                     group = UnixGroup(0),
@@ -615,7 +634,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         . check(_ == List(longPathB))
 
         val longSymlink = Tar.Entry.Symlink
-                           ( path   = t"link".as[Relative on Tar],
+                           ( path   = ? / "link",
                              mode   = UnixMode(),
                              user   = UnixUser(0),
                              group  = UnixGroup(0),
@@ -863,7 +882,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           // [by-name-receiver] create lambda shares ambient tactic with receiver
           scala.caps.unsafe.unsafeAssumeSeparate:
            target.create[Tar](): builder ?=>
-            builder.insert(t"hello.txt".as[Relative on Tar], t"hello".in[Data])
+            builder.insert(? / "hello.txt", t"hello".in[Data])
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
@@ -873,7 +892,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val target: Path on Local = createDir / "made.tar.gz"
 
           target.create[Tar](Tar.Flag.Gzip): builder ?=>
-            builder.insert(t"data.txt".as[Relative on Tar], t"payload".in[Data])
+            builder.insert(? / "data.txt", t"payload".in[Data])
 
           target.open[Tar](Tar.Flag.Gzip):
             bitumen.tar.entries.to[List].map(_.entryName)
@@ -885,7 +904,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           // [by-name-receiver] create lambda shares ambient tactic with receiver
           scala.caps.unsafe.unsafeAssumeSeparate:
            target.create[Tar](): builder ?=>
-            builder.file(t"chunks.bin".as[Relative on Tar]): entry ?=>
+            builder.file(? / "chunks.bin"): entry ?=>
               for i <- 1 to 5 do entry.put(Array.fill[Byte](1000)(i.toByte))
 
           target.open[Tar]():
@@ -900,10 +919,10 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           // [by-name-receiver] create lambda shares ambient tactic with receiver
           scala.caps.unsafe.unsafeAssumeSeparate:
            target.create[Tar](): builder ?=>
-            builder.insert(t"first.txt".as[Relative on Tar], t"one".in[Data])
-            builder.file(t"second.bin".as[Relative on Tar]): entry ?=>
+            builder.insert(? / "first.txt", t"one".in[Data])
+            builder.file(? / "second.bin"): entry ?=>
               entry.put(t"two".in[Data])
-            builder.insert(t"third.txt".as[Relative on Tar], t"three".in[Data])
+            builder.insert(? / "third.txt", t"three".in[Data])
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
@@ -913,7 +932,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val target: Path on Local = createDir / "streamed.tar.gz"
 
           target.create[Tar](Tar.Flag.Gzip): builder ?=>
-            builder.file(t"z.bin".as[Relative on Tar]): entry ?=>
+            builder.file(? / "z.bin"): entry ?=>
               entry.put(t"zipped".in[Data])
 
           target.open[Tar](Tar.Flag.Gzip):
@@ -930,7 +949,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
             // [by-name-receiver] create lambda shares ambient tactic with receiver
             scala.caps.unsafe.unsafeAssumeSeparate:
              target.create[Tar](): builder ?=>
-              builder.insert(t"x".as[Relative on Tar], t"data".in[Data])
+              builder.insert(? / "x", t"data".in[Data])
               abort(Tar.Error(Tar.Error.Reason.WriteUnsupported))
 
           target.existent()
@@ -938,7 +957,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
     suite(m"GNU sparse: round-trip a simple sparse file"):
       val sparseEntry = Tar.Entry.Sparse
-                         ( path     = t"sparse.bin".as[Relative on Tar],
+                         ( path     = ? / "sparse.bin",
                            mode     = UnixMode(),
                            user     = UnixUser(0),
                            group    = UnixGroup(0),
@@ -1002,7 +1021,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         SparseSegment((i*1000L), 50L)
 
       val sparseEntry = Tar.Entry.Sparse
-                         ( path     = t"bigsparse.bin".as[Relative on Tar],
+                         ( path     = ? / "bigsparse.bin",
                            mode     = UnixMode(),
                            user     = UnixUser(0),
                            group    = UnixGroup(0),

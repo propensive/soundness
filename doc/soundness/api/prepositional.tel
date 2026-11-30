@@ -265,7 +265,7 @@ entry .on   `refined on plane`: refines the `Plane` member
     ```scala
     import soundness.*
 
-    val path: Path on Linux = t"/etc/hosts".as[Path on Linux]
+    val path: Path on Linux = p"/etc/hosts"
     ```
 
 entry .by   `refined by operand`: refines the `Operand` member

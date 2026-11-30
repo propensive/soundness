@@ -282,14 +282,11 @@ object Zipfile:
 
         mitigate:
           case Path.Error(_, _)    => Zip.Error(Zip.Error.Reason.InvalidName(cleanName))
-          case Name.Error(_, _, _) => Zip.Error(Zip.Error.Reason.InvalidName(cleanName))
 
-        . protect:
-          // `decode` performs no per-segment validation, so check each name component
-          // against `Zip.Rules` (which also forbids the `.`/`..` traversal segments) to
-          // make `InvalidName` reachable and reject Zip-Slip / path-traversing entry names.
-          cleanName.cut(t"/").each(Name[Zip](_))
-          cleanName.as[Path on Zip]
+        // Decoding checks each name against `Zip.Rules`, which forbid the `.` and `..` of a
+        // path which traverses, and the empty name an absolute path begins with: the names a
+        // Zip-Slip archive relies on.
+        . protect(cleanName.as[Path on Zip])
 
       val payloadOffset = localOffset + prefixDelta
       if payloadOffset < earliestEntry then earliestEntry = payloadOffset
@@ -345,10 +342,9 @@ object Zipfile:
     bytes.utf8
 
   private def nameBytes(entry: Zip.Entry): Data =
-    val encoded: Text = entry.ref.encode
-    // ZIP entry names are relative; absolute `Path on Zip` values encode with a leading
-    // slash, which `java -jar` and the spec reject, so strip it.
-    val base: Text = if encoded.starts(t"/") then encoded.skip(1) else encoded
+    // A `Path on Zip` is rooted at the archive, and its root is written as nothing, so the
+    // encoded path is the relative name which the specification and `java -jar` require.
+    val base: Text = entry.ref.encode
     (if entry.directory then t"$base/" else base).in[Data]
 
   private def textBytes(text: Text): Data = text.in[Data]

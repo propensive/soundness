@@ -158,6 +158,25 @@ object Tests extends Suite("diff", m"Dissonance tests"):
         reverseStream.read[Diff[Text]].patch(List(t"Lear", t"Edgar", t"Edmund", t"Kent"))
       . assert(_.to[List] == start.to[List])
 
+    // A patched sequence is a lazy `Chain`, shown by converting it or by inspecting it once it
+    // has been evaluated (#2445).
+    suite(m"Showing a patched sequence"):
+      val changes = diff(Sequence(t"Lear", t"Fool"), Sequence(t"Lear", t"Kent"))
+
+      test(m"A patched sequence converts to a list"):
+        changes.patch(List(t"Lear", t"Fool")).to[List]
+      . assert(_ == List(t"Lear", t"Kent"))
+
+      test(m"A patched sequence is not evaluated by inspecting it"):
+        changes.patch(List(t"Lear", t"Fool")).inspect
+      . assert(_ == t"∿∿∿")
+
+      test(m"An evaluated patched sequence inspects as its elements"):
+        val patched = changes.patch(List(t"Lear", t"Fool"))
+        patched.each { element => () }
+        patched.inspect
+      . assert(_ == t"""t"Lear" ⋰ t"Kent" ⋰ ⯁ """)
+
     suite(m"Diff serialization tests"):
       val changes = diff(start, end)
       val reverseChanges = diff(end, start)

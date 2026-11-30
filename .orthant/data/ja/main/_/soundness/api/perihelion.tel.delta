@@ -1,0 +1,47 @@
+orthant 2 language
+
+@ 0 3 0 0aca68f72ad8780301275b74365a3673
++     `Sec-WebSocket-Key` のないリクエストはアップグレードできないため、`webSocket` は
++     `Tactic[Websocket.Error]` を必要とし、応答が作られる前に、理由 `Handshake` を発生させる。
++     それを回復するハンドラは `400 Bad Request` で応答できる。
+
+@ 0 5 0 1012511b7e0bd4f815e9491f27af77ab
++       コンストラクターは、リクエスト、そのキー、初期状態、`Message` からハンドラの型へのデコーダー、そしてハンドラを取る。
++       `webSocket` が `.key` でキーを読み、デコーダーを構築するので、これが意図された作り方である。
++       コンパニオンはプロトコルの他の部品を持つ。
++       クライアントの `.Url` と `.Connection`、ワイヤレベルの `.Frame`、そして `.Error` 型と `.Event` 型である。
+
+@ 0 20 0 1efd62ca3403bea8031b1b674f31c404
++   entry .magic   RFC 6455 がキーに付け加える GUID、`258EAFA5-E914-47DA-95CA-C5AB0DC85B11`
++       `Sec-WebSocket-Accept` は、クライアントの `Sec-WebSocket-Key` にこのテキストを続けたものの SHA-1 の Base64 である。
++       サーバーは `.servable` でこれを計算し、クライアントは `wsClient` でこれを検証する。
++   entry .key   アップグレードを求めるリクエストの `Sec-WebSocket-Key`
++       ヘッダーが欠けているか空であるリクエストに対して、理由 `Handshake` の `Websocket.Error` を発生
++       させる。ヘッダーはクライアントが送るべきものなので、その欠落は不正な入力である。
++   entry .servable   `Websocket` を、送信するフレームのストリームを本文とする `101` のハンドシェイクとして提供する
++       ハンドラが `Websocket` を返せるようにする given である。
++       本文は `Flowing` であり、その送り元はチャンネルの唯一の読み取り側エンドポイントで、サーバーのレスポンス書き込み器によってちょうど一度だけ実体化される。
++   entry .Url   `ws://` または `wss://` の URL：`urticose.Url["ws" | "wss"]`
++       他の `Url` と同様にテキストからデコードされ（`t"ws://localhost:8080/".as[Websocket.Url]`）、専用のスキームの仕組みはない。
++       オーソリティがポートを省略した場合、`ws` では `80`、`wss` では `443` がデフォルトになる。
++       `wss://` の接続は coaxial の `SecureEndpoint` を通じて TLS 上で開かれ、スコープにある `Tls` の given で構成される。
++       デフォルトはホスト名の検証付きのシステムのトラストストアであり、自己署名のテストサーバーには `Tls(context, verify = false)` を使う。
++       `wsClient` がスコープにあれば、URL は `Duplexable` なトランスポートになるので、`url.react`、`url.exchange`、そして（`wsSessional` があれば）`url.session` がそれに適用できる。
++   entry .Connection   生きたクライアント接続：再組み立てされた受信メッセージ、`send` と `close`
+
+@ 0 15 0 05db54e392aa24e615e89981cf69eca3
++           column  ケース
++           column  コード
++           column  メッセージ
++           column  注記
++           row  `Unmasked`  1  _the client sent an unmasked frame_  クローズコード 1002
++           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  クローズコード 1002
++           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  クローズコード 1002
++           row  `BadFragmentation`  4  _the message fragmentation was invalid_  クローズコード 1002：フラグメント化されたメッセージが開いている間にデータフレームが届いた、または継続フレームに継続すべきものがなかった
++           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  クローズコード 1009：16 MiB を超えるペイロード
++           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  クローズコード 1007：無効なクローズ理由も含む
++           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  クローズコード 1002：拡張は何も交渉されていない
++           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  クローズコード 1002：1 バイトのクローズペイロード、または無効なクローズコード
++           row  `Masked`  9  _the server sent a masked frame_  クローズコード 1002
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  クローズコード 1002：URL にホストがなかった、サーバーが `101` で応答しなかった、その `Sec-WebSocket-Accept` が誤っていた、またはアップグレードを求めるリクエストに `Sec-WebSocket-Key` がなかった
++           row  `Truncated`  11  _the connection closed before the frame was complete_  クローズコード 1006：接続のバイトがフレームの途中で終わった

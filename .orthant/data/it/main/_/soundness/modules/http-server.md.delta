@@ -1,0 +1,24 @@
+orthant 2 language
+
+@ 0 3 0 0269c9c35286868002e05e5a49a112ea
++ Una richiesta può essere promossa solo se ha un'intestazione `Sec-WebSocket-Key`, che spetta al
++ client inviare. Per una richiesta che ne è priva, `webSocket` solleva un `Websocket.Error`, così un
++ gestore che lo recupera può rispondere invece `400 Bad Request`:
+
+% 2 1 0 052645b927d4269418360abef326358b
+
+% 0 1 0 0a5daaf083d9e59e1d6e57499894748a
+
+% 1 1 0 080c014b953a628614d7142c2c2b2347
+
+% 0 1 0 142bc3e7400a208b0c178898c6eb8a18
+
+% 0 1 0 17df4fdc96fbe13906761e5c11b996fe
+
+% 0 1 0 0c0160d3257fb6a10c94550168644b54
+
+% 0 1 0 14f38f4227d8c55a17be001d4910d0bb
+
+% 0 1 0 0064bc44e8f85623061e01a48f034049
+
+% 1 1 0 1fcf5e788a80ff9313928575cdef19f8

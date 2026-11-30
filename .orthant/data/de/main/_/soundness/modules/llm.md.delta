@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 5 0 19c2106276534c8911e2e03ac0f35067
++ Eine `Reply` sind reine Daten: ihre Nachricht, ihr Stoppgrund, ihr Verbrauch sowie das Modell und
++ der Bezeichner, die der Provider gemeldet hat. Sie darf daher den Block verlassen, ebenso eine
++ Momentaufnahme von `llm.history` oder das aufsummierte `llm.usage`. Die Sitzung selbst ist eine
++ [Capability], die das Capture Checking auf den Block beschränkt, dem sie gehört. Die Verbindung wird
++ geschlossen, wenn der Block endet, daher ist es ein Kompilierfehler, die Sitzung zurückzugeben oder
++ irgendetwas, das sie erfasst.
+
+@ 0 2 0 08b7a68791aea9571bb189e63612ef1c
++ Die Response ist, wie die Sitzung, auf den Block beschränkt: Sie liest von der Verbindung und kann
++ daher ebenfalls nicht das Ergebnis des Blocks sein.

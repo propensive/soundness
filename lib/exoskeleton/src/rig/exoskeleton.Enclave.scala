@@ -221,7 +221,7 @@ extends Rig uses parasite.threads:
 
   def stage(out: Path on Local)(using Tactic[Rig.Error]): Path on Local =
     mitigate:
-      case error: Name.Error  => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
+      case error: Path.Error  => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
       case error: Link.Error  => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
       case error: Async.Error => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
       case error: Exec.Error  => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)

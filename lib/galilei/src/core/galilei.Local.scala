@@ -74,12 +74,12 @@ object Local:
       def length(text: Text): 1 | 3 =
         if text.starts(t"/") then 1
         else if driven(text) then 3
-        else abort(Path.Error(_.InvalidRoot))
+        else abort(Path.Error(_.InvalidRoot, text))
 
       def decode(text: Text): %.type | Drive =
         length(text) match
           case 1 => %
-          case 3 => Drive(text.s.charAt(0).lest(Path.Error(_.InvalidRoot)))
+          case 3 => Drive(text.s.charAt(0).lest(Path.Error(_.InvalidRoot, text)))
 
   // Whether the text begins with a drive's root, such as `C:\`.
   private def driven(text: Text): Boolean =
@@ -93,6 +93,6 @@ object Local:
   // cannot have come from a valid path on such a platform, and throws.
   given submissible: [root] => root is Submissible on Local = text =>
     if text != t"/" && !(text.length == 3 && driven(text))
-    then unsafely(abort(Path.Error(_.InvalidRoot)))
+    then unsafely(abort(Path.Error(_.InvalidRoot, text)))
 
 sealed trait Local extends Platform

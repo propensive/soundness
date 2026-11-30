@@ -59,6 +59,17 @@ Out.println(compressed.length.show)
 Out.println(compressed.decompress[Gzip].utf8.keep(43))
 ```
 
+Bytes which are not in the format which is named do not decompress. They raise a
+`Compression.Error` through the error [strategy] in scope, which says whether the data was
+corrupt, was cut short, or uses a part of the format which is not supported:
+
+```scala fuel
+run
+errors show
+##
+t"not gzip".in[Data].decompress[Gzip]
+```
+
 ### Compressing a stream
 
 The same names attach to a stream, where they become stages of a pipeline. The data is

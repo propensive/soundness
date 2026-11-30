@@ -411,6 +411,37 @@ object Tests extends Suite("zip", m"Zeppelin tests"):
         capture[Zip.Error](readEntries(writeRawZip(t"slip.zip", t"../escape.txt"))).reason
       . check(_ == Zip.Error.Reason.InvalidName(t"../escape.txt"))
 
+      test(m"an absolute entry name raises InvalidName"):
+        import errorDiagnostics.emptyDiagnostics
+        capture[Zip.Error](readEntries(writeRawZip(t"absolute.zip", t"/etc/passwd"))).reason
+      . check(_ == Zip.Error.Reason.InvalidName(t"/etc/passwd"))
+
+    suite(m"Paths in an archive"):
+      test(m"a text which climbs above the archive's root does not decode"):
+        safely(t"../etc/passwd".as[Path on Zip])
+      . assert(_ == Unset)
+
+      test(m"a text which names an absolute path does not decode"):
+        safely(t"/etc/passwd".as[Path on Zip])
+      . assert(_ == Unset)
+
+      test(m"a literal path is the path its text decodes to"):
+        val literal: Path on Zip = % / "sonnets" / "18.txt"
+        (literal.encode, literal == unsafely(t"sonnets/18.txt".as[Path on Zip]))
+      . assert(_ == (t"sonnets/18.txt", true))
+
+      test(m"an entry made with a literal path is found after a round trip"):
+        val sonnet = Zip.Entry(% / "sonnets" / "18.txt", t"Shall I compare thee".in[Data])
+        val copy = Zipfile.read(Zipfile(List(sonnet)).read[Data])
+        copy.entry(% / "sonnets" / "18.txt").ref.encode
+      . assert(_ == t"sonnets/18.txt")
+
+      test(m"a literal name the archive forbids does not compile"):
+        demilitarize:
+          val path: Path on Zip = % / ".." / "etc"
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"the name .. is not valid because")))
+
     suite(m"Entry reuse between archives"):
       val source = writeZip(t"src.zip", entry(t"x.txt", (t"reuse me "*32)))
       val reused: Zip.Entry = Zipfile.read(source).entries.head.or(panic(m"the source archive has an entry"))

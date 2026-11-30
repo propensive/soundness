@@ -77,8 +77,19 @@ object internal:
     inline def verify[NameType <: Label, plane] =
       ${protointernal.parse[plane, NameType]}
 
+    // Verifies a literal string type as a name on the plane, as `verify` does, for a type
+    // parameter which has no bound: an error if it is not a string's, or breaks a rule.
+    inline def verifyLiteral[name, plane]: Unit = ${protointernal.parseLiteral[plane, name]}
+
     transparent inline def apply[plane](name: Text): Name[plane] =
       ${protointernal.makeName[plane]('name)}
+
+    // Whether the text is a valid name on the plane, for a caller which will report an
+    // invalid one in its own way: `Name[plane](text)` raises a `Name.Error` instead. It is
+    // transparent, as `apply` is, so that it expands while a given which uses it is being
+    // sought: for a plane with no rules, that given is then not found, and not an error.
+    transparent inline def admits[plane](name: Text): Boolean =
+      ${protointernal.admits[plane]('name)}
 
     // NameError → Name.Error
     case class Error(name: Text, rule: Rule, parameter: Text)(using Diagnostics)

@@ -181,9 +181,11 @@ private[facsimile] object Filter:
       case _            => data
 
   private def lzw(data: Data, parms: Map[Text, Cos])(using Tactic[Pdf.Error]): Data =
-    try Lzw.decompress(Chain(data), earlyChange(parms)).flat.to[Array]
-    catch case _: IllegalStateException =>
-      abort(Pdf.Error(Pdf.Error.Reason.CorruptStream(t"LZWDecode")))
+    mitigate:
+      case error: Compression.Error =>
+        Pdf.Error(Pdf.Error.Reason.CorruptStream(t"LZWDecode"))(using error.diagnostics)
+
+    . protect(Lzw.decompress(Chain(data), earlyChange(parms)).flat.to[Array])
 
   private def earlyChange(parms: Map[Text, Cos]): Boolean =
     parms(t"EarlyChange").let(_.long).or(1L) == 1L
@@ -206,15 +208,14 @@ private[facsimile] object Filter:
   private def inflate(data: Data, nowrap: Boolean): Optional[Data] =
     val builder = DataBuilder()
 
-    try
+    // Forcing the stream incrementally means a truncated (but valid-so-far) input keeps
+    // whatever it decoded before the bytes ran out, matching the eager inflater's
+    // partial-on-truncation behaviour; so does corrupt data, up to where it went wrong.
+    safely[Compression.Error]:
       val chunks =
         if nowrap then Chain(data).decompress[Deflate] else Chain(data).decompress[Zlib]
 
-      // Forcing the stream incrementally means a truncated (but valid-so-far) input keeps
-      // whatever it decoded before the bytes ran out, matching the eager inflater's
-      // partial-on-truncation behaviour; corrupt data throws from the backend.
       chunks.each: chunk => builder.addAll(chunk)
-    catch case _: IllegalStateException => ()
 
     val result = builder.result()
     if result.length == 0 && data.length > 0 then Unset else result

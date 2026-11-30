@@ -182,7 +182,13 @@ private[octogenarian] object Packs:
 
           case _ => (0L, Unset, afterSize)
 
-        val (data, consumed) = Zlib.inflate(pack, dataStart)
+        val (data, consumed) =
+          mitigate:
+            case error: Compression.Error =>
+              Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
+
+          . protect(Zlib.inflate(pack, dataStart))
+
         activity.advance()
 
         entries

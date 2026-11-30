@@ -37,7 +37,7 @@ detail
     import workingDirectories.javaBaseWorkingDirectory
 
     val classpath: LocalClasspath = Bundler.applicationClasspath
-    val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+    val out: Path on Linux = p"/tmp/out"
     val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
 
     supervise:
@@ -130,7 +130,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
 
       supervise:
         val process = Javac(Nil)(classpath)(Map(t"Hello.java" -> t"class Hello {}"), out)
@@ -186,7 +186,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         import threads.virtualThreads
 
         val classpath: LocalClasspath = Bundler.applicationClasspath
-        val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+        val out: Path on Linux = p"/tmp/out"
 
         supervise:
           val process = Scalac[3.8](Nil)(classpath)(Map(t"bad.scala" -> t"class Bad:\n  def x: Int = \"nope\"\n"), out)
@@ -255,7 +255,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         import threads.virtualThreads
 
         val classpath: LocalClasspath = Bundler.applicationClasspath
-        val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+        val out: Path on Linux = p"/tmp/out"
 
         supervise:
           val process = Scalac[3.8](Nil)(classpath)(Map(t"a.scala" -> t"class A"), out)
@@ -399,7 +399,7 @@ entry .NirPlugin   the location of the Scala Native compiler plugin, as evidence
       import soundness.*
       import strategies.throwUnsafely
 
-      given NirPlugin = NirPlugin(t"/home/user/.cache/nscplugin_3-0.5.12.jar".as[Path on Linux])
+      given NirPlugin = NirPlugin(p"/home/user/.cache/nscplugin_3-0.5.12.jar")
       summon[Toolchain.Universe.Emission[Toolchain.Universe.Nir]].flags   // List(t"-Xplugin:/home/user/.cache/nscplugin_3-0.5.12.jar")
       ```
 
@@ -504,7 +504,7 @@ entry .Deliverable   the value flowing along a toolchain path: sources, an emiss
       import strategies.throwUnsafely
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
 
       val fromSource = Deliverable.Sources(Map(t"hello.scala" -> t"object Main"), classpath)
       val fromClasses = Deliverable.Emission(out, classpath)
@@ -683,8 +683,8 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val staged: Path on Linux = t"/tmp/staged".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val staged: Path on Linux = p"/tmp/staged"
 
       supervise:
         Toolchain(jarEdges(), dexEdges(), apkEdges()).produce
@@ -945,7 +945,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
 
       supervise:
         val compiler = Scalac[3.8](List(scalacOptions.newSyntax, scalacOptions.warnings.feature))
@@ -1126,7 +1126,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
 
           Scalac[3.8](Nil).on(classpath).session:
             val process = Map(t"alpha.scala" -> t"class Alpha").compile()
-            process.classfiles.defines(t"/Alpha.class".as[Path on Classpath])   // true
+            process.classfiles.defines(Classpath / "Alpha.class")   // true
           ```
       entry #save   writes the emitted artifacts below a directory, as `pkg/Name.class`
           Takes any path type `Abstractable across Paths to Text`, creating the package
@@ -1295,7 +1295,7 @@ entry .scalacEdges   the Scala compile edges of a toolchain: `Language.Scala` to
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val staged: Path on Linux = t"/tmp/staged".as[Path on Linux]
+      val staged: Path on Linux = p"/tmp/staged"
       val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
 
       supervise:
@@ -1409,7 +1409,7 @@ entry .Javac   the Java compiler as a value, over the running JDK's own compiler
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
 
       supervise:
         val javac = Javac(List(Javac.Option(t"-Xlint:all")))
@@ -1488,7 +1488,7 @@ entry .Kotlinc   the Kotlin compiler as a value: typed options and a language ve
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
       val greeting = t"package demo\n\nfun greet(): String = \"hello\"\n"
 
       supervise:
@@ -1641,11 +1641,11 @@ entry .Wasi   a standalone WebAssembly artifact bound to a version of the WASI i
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val linked: Path on Linux = t"/tmp/linked".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val linked: Path on Linux = p"/tmp/linked"
 
       given WasiToolchain = WasiToolchain()
-      given Wasi.World = Wasi.World(t"/home/user/project/wit".as[Path on Linux], t"my-world")
+      given Wasi.World = Wasi.World(p"/home/user/project/wit", t"my-world")
 
       supervise:
         Toolchain(sjsEdges(), List(sjsEdges.wasi()), ociEdges()).produce
@@ -1757,8 +1757,8 @@ entry .sjsEdges   the Scala.js link edges: `Sjsir` to each JavaScript module sys
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val linked: Path on Linux = t"/tmp/linked".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val linked: Path on Linux = p"/tmp/linked"
 
       supervise:
         Toolchain(sjsEdges()).produce
@@ -1847,8 +1847,8 @@ entry .Library   a JAR of one universe's unlinked compilation output, for downst
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val linked: Path on Linux = t"/tmp/linked".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val linked: Path on Linux = p"/tmp/linked"
 
       supervise:
         Toolchain(jarEdges()).produce
@@ -1894,8 +1894,8 @@ entry .jarEdges   the JAR-packaging edges: `Classfile` to `Artifact.Jar`, and ea
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val linked: Path on Linux = t"/tmp/linked".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val linked: Path on Linux = p"/tmp/linked"
 
       supervise:
         val jar: Path on Linux =
@@ -1970,8 +1970,8 @@ entry .nativeEdges   the native link edges: `Nir` to an `Artifact.Binary` per ta
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val linked: Path on Linux = t"/tmp/linked".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val linked: Path on Linux = p"/tmp/linked"
 
       supervise:
         Toolchain(nativeEdges(Toolchain.Triple.Arm64MacOs, Toolchain.Triple.X64Linux)).produce
@@ -2015,8 +2015,8 @@ entry .Dex   Dalvik bytecode bound to the Android runtime: an archive of `classe
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val linked: Path on Linux = t"/tmp/linked".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val linked: Path on Linux = p"/tmp/linked"
 
       supervise:
         Toolchain(dexEdges()).produce(Deliverable.Emission(out, classpath), Toolchain.Universe.Classfile, Dex, linked)
@@ -2079,8 +2079,8 @@ entry .Apk   a complete, installable Android package: dexed code, a binary manif
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = t"/tmp/out".as[Path on Linux]
-      val staged: Path on Linux = t"/tmp/staged".as[Path on Linux]
+      val out: Path on Linux = p"/tmp/out"
+      val staged: Path on Linux = p"/tmp/staged"
 
       supervise:
         Toolchain(dexEdges(), apkEdges()).produce
@@ -2300,7 +2300,7 @@ entry .ociEdges   the wrapping edge: the `wasip2` component to its `OciImage`
       import soundness.*
       import strategies.throwUnsafely
 
-      given Wasi.World = Wasi.World(t"/home/user/project/wit".as[Path on Linux], t"main")
+      given Wasi.World = Wasi.World(p"/home/user/project/wit", t"main")
       val toolchain = Toolchain(ociEdges())
       safely(toolchain.path(Toolchain.Universe.Sjsir, OciImage))   // Unset: the component edge is missing
       ```

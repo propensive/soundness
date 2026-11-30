@@ -95,7 +95,7 @@ private[pneumatic] object Inflater:
 // (operation, bits, value) flattened into an `Array[Int]`.
 // A streaming inflater with the same call pattern as `java.util.zip.Inflater`: feed input with
 // `setInput`, drain output with `inflate`, which returns the number of bytes produced. Corrupt
-// data throws `IllegalStateException`. The zlib wrapper (header and Adler-32 trailer) is parsed
+// data throws a `Corruption`. The zlib wrapper (header and Adler-32 trailer) is parsed
 // unless `nowrap` is set, in which case the stream is raw DEFLATE.
 //
 // JZlib splits the decompressor into mutually-referencing `ZStream`, `Inflate`, `InfBlocks`,
@@ -1404,7 +1404,7 @@ private[pneumatic] final class Inflater(nowrap: Boolean) extends InflateEngine:
     val produced = space - availOut
 
     if result == ZDataError || result == ZStreamError
-    then throw IllegalStateException("the compressed data is corrupt: "+msg)
+    then Corruption.corrupt(""+msg)
 
     produced
 

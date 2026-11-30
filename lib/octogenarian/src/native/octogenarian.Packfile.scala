@@ -190,8 +190,12 @@ private[octogenarian] object Packfile:
 
   // Inflates the zlib stream lying between `from` and `until` in the pack: the slice is exactly
   // the entry's compressed data, since the next entry begins where it ends.
-  def inflate(view: Expanse^, from: Long, until: Long): Data =
-    view.read(from, (until - from).toInt).decompress[Zlib]
+  def inflate(view: Expanse^, from: Long, until: Long)(using Tactic[Git.Error]): Data =
+    mitigate:
+      case error: Compression.Error =>
+        Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
+
+    . protect(view.read(from, (until - from).toInt).decompress[Zlib])
 
   // Applies a delta to its base: a source size, a target size, then copy and insert instructions.
   def applyDelta(base: Data, delta: Data): Data =

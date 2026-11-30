@@ -25,22 +25,28 @@ whose arguments name the recipients and the subject. A message which is assemble
 parts, with its addresses validated as the code compiles, is
 [safety by construction](../../philosophy/safety-by-construction.md) for mail.
 
-Everything comes from the `soundness` package. A courier and a sender are in scope:
+Everything comes from the `soundness` package. A courier and a sender are in scope. No courier
+is provided, so the samples on this page use one which delivers nothing, and reports what it
+was given:
 
 ```scala
 import soundness.*
 
 import codepages.utf8Codepage
-import couriers.resendCourier
-import httpBackends.javaNetHttp
-import internetAccess.online
 import strategies.throwUnsafely
 
+class Herald() extends Courier:
+  type Result = Text
+
+  def send(message: Document[Email]): Text =
+    t"delivered: ${message.metadata.subject}"
+
+given courier: () => Herald = Herald()
 given sender: Sender = Sender(email"noreply@example.com")
-given apiKey: Resend.ApiKey = Resend.ApiKey(t"re_123456789")
 ```
 
-The samples on this page would send real mail, so they are compiled but not run.
+A courier is a [capability], so the given makes one each time it is asked for, with `() =>`,
+rather than holding one in a field.
 
 ### Sending
 
@@ -61,13 +67,14 @@ row  `replyTo`  one `EmailAddress` or a list  none
 A message to one recipient:
 
 ```scala
-def notify(): Resend.Receipt =
+def confirm(): Text =
   t"Your order has shipped.".send
     ( subject = t"Shipping confirmation",
       to      = email"customer@example.com" )
 ```
 
-An HTML document is sent as an HTML message in the same way. A failure to deliver raises a
+The result of `send` is whatever the courier returns, which here is `Text`. An HTML document is
+sent as an HTML message in the same way. A courier which fails to deliver may raise a
 `Courier.Error`, which names the sender, the recipient and the subject at fault.
 
 An address which is not valid never gets that far, since it does not compile:
@@ -94,7 +101,7 @@ val report = Asset(t"report.csv", media"text/csv", Chain(t"month,sales\nAugust,1
 val message = Email(Map(), Email.Message(Email.Content(Email.Body(textVersion, htmlVersion))))
   . attach(report)
 
-def distribute(recipients: List[EmailAddress]): Resend.Receipt =
+def distribute(recipients: List[EmailAddress]): Text =
   message.send(subject = t"Monthly report", to = recipients)
 ```
 
@@ -117,11 +124,12 @@ before it goes.
 
 ### Couriers
 
-The courier is the mechanism of delivery, and is supplied as a [given]. The courier which is
-provided delivers through the HTTP API of [Resend](https://resend.com/), and returns a receipt
-with the provider's id for the message. Another delivery service is plugged in by
-implementing the `Courier` trait, which has one method, without touching any code which
-composes messages.
+The courier is the mechanism of delivery, and is supplied as a [given]. None is provided: a
+delivery service is plugged in by implementing the `Courier` trait, as `Herald` does above,
+without touching any code which composes messages. The trait has one method, `send`, which
+receives the email as a document whose metadata is its `Envelope`, and one type member,
+`Result`, which is what `send` returns: a receipt with the service's identifier for the
+message, perhaps, or `Unit`.
 
 ### Related
 

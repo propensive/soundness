@@ -54,7 +54,7 @@ package logFormats:
 
     e"${Bg(color)}[${palette.black}($Bold( ${level.show} ))]"
 
-  private val indent = e" "*46
+  private val indent = e" "*45
 
   given ansiTimestampedLogFormat: (palette: LogPalette) => Message is Inscribable in Teletype =
     (event, level, timestamp) =>
@@ -68,7 +68,7 @@ package logFormats:
       case Nil => e""
 
       case head :: tail =>
-        val date = dateFormat.format(java.time.Instant.ofEpochMilli(timestamp)).nn.tt
+        val date = timestampText(timestamp)
         val color = summon[LogPalette].subdued
         val first = e"$color($date) $level > $head"
 

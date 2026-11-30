@@ -101,7 +101,7 @@ row  A WASI interface  `wasi` + the interface  `wasiFilesystem` (`wasi:filesyste
 row  Scala Native, over libc/POSIX  `scalaNative`  `scalaNativeFilesystem`, `scalaNativeSockets`
 row  Scala.js  `javascript`  `javascriptThreads`
 row  Soundness's own pure-Scala code  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
-row  A third party  its own name  `opensslProvider`, `re2`, `resendCourier`
+row  A third party  its own name  `opensslProvider`, `re2`
 ```
 
 Java modules are named because that is what a `requires` clause names: Soundness

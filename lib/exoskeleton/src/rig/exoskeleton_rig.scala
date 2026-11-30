@@ -132,7 +132,6 @@ object rig:
       mitigate:
         case error@Io.Error(_, _, _, _) => unconfigured(error.message)
         case error@Path.Error(_, _)     => unconfigured(error.message)
-        case error@Name.Error(_, _, _)  => unconfigured(error.message)
 
       . protect:
           val parent = directory.fuse(home):

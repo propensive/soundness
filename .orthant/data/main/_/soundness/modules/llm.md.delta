@@ -1,0 +1,10 @@
+orthant 2 release
+
+@ 0 2 0 1d406032698e060b1929d43405b5e1d9
++ `llm.history` or the folded `llm.usage`. The session itself is a [capability], confined by
++ capture checking to the block which owns it. The connection closes when the block ends, so
++ returning the session, or anything which captures it, is a compile error.
+
+@ 0 1 0 1994a59f3249f5200e38ee721deded51
++ The response, like the session, is confined to the block: it reads from the connection, so it
++ cannot be the block's result either.

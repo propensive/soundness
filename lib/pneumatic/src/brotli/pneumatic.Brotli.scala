@@ -35,6 +35,7 @@ package pneumatic
 import scala.caps
 
 import anticipation.*
+import contingency.*
 import denominative.*
 import prepositional.*
 import zephyrine.*
@@ -203,17 +204,17 @@ object Brotli:
 
       BrotliStage(BrotliEncoderEngine())
 
-    def decompressor()(using Buffering): (Duct[Data, Data] {
+    def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
       type Transport = Credit
       type Upstream = Credit })^ =
 
-      BrotliStage(BrotliDecoderEngine())
+      new BrotliStage(BrotliDecoderEngine()) with Guarded
 
     override def compress(stream: Chain[Data]): Chain[Data] =
       drive(BrotliEncoderEngine(), stream)
 
-    override def decompress(stream: Chain[Data]): Chain[Data] =
-      drive(BrotliDecoderEngine(), stream)
+    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+      Corruption.guarded(drive(BrotliDecoderEngine(), stream))
 
   // Drives an engine over a lazy stream chunk by chunk, then collects its finished tail. The
   // engine argument is by-name, so the (exclusive, mutable) engine is minted inside the deferred

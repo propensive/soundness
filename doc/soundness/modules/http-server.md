@@ -174,6 +174,21 @@ row  `Control.Terminate`  no  closes at once
 The handler's state, which is `()` here, is passed from one message to the next. Where a
 state is optional, and is left out, the previous one carries over.
 
+A request can be upgraded only if it has a `Sec-WebSocket-Key` header, which is the client's
+to send. For a request without one, `webSocket` raises a `Websocket.Error`, so a handler
+which recovers from it can answer `400 Bad Request` instead:
+
+```scala
+def careful(): Unit = supervise:
+  SocketServer(8080).handle:
+    recover:
+      case Websocket.Error(_) => Http.Response(Http.BadRequest)()
+
+    . protect[Http.Response]:
+      webSocket(): (ping: Ping over Json) =>
+        Control.Reply(Ping(ping.value + 1).over[Json], ())
+```
+
 The implementation handles the protocol's sharp edges: masking, fragmentation, ping and pong,
 validation of UTF-8, and close codes. It conforms to the
 [Autobahn](https://github.com/crossbario/autobahn-testsuite) test suite.

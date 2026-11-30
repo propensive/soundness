@@ -35,6 +35,7 @@ package pneumatic
 import scala.caps
 
 import anticipation.*
+import contingency.*
 import zephyrine.*
 
 // LZMA2 wraps the raw LZMA symbol stream in self-describing chunks: each carries its uncompressed
@@ -66,17 +67,17 @@ object Lzma2:
 
       XzStage(compressorEngine(DefaultPreset))
 
-    def decompressor()(using Buffering): (Duct[Data, Data] {
+    def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
       type Transport = Credit
       type Upstream = Credit })^ =
 
-      XzStage(decompressorEngine(defaultDictSize))
+      new XzStage(decompressorEngine(defaultDictSize)) with Guarded
 
     override def compress(stream: Chain[Data]): Chain[Data] =
       Xz.drive(compressorEngine(DefaultPreset), stream)
 
-    override def decompress(stream: Chain[Data]): Chain[Data] =
-      Xz.drive(decompressorEngine(defaultDictSize), stream)
+    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+      Corruption.guarded(Xz.drive(decompressorEngine(defaultDictSize), stream))
 
   // Compress raw LZMA2 with an explicit preset (0..9).
   def compressor(preset: Int)(using Buffering): (Duct[Data, Data] {
@@ -90,14 +91,15 @@ object Lzma2:
 
   // Decompress raw LZMA2 with an explicit dictionary size — the size the producer used, as a raw
   // LZMA2 stream (unlike `.xz`) does not record it. The default forms assume the preset-6 size.
-  def decompressor(dictSize: Int)(using Buffering): (Duct[Data, Data] {
-    type Transport = Credit
-    type Upstream = Credit })^ =
+  def decompressor(dictSize: Int)(using Buffering, Tactic[Compression.Error])
+  :   (Duct[Data, Data] { type Transport = Credit; type Upstream = Credit })^ =
 
-    XzStage(decompressorEngine(dictSize))
+    new XzStage(decompressorEngine(dictSize)) with Guarded
 
-  def decompress(stream: Chain[Data], dictSize: Int): Chain[Data] =
-    Xz.drive(decompressorEngine(dictSize), stream)
+  def decompress(stream: Chain[Data], dictSize: Int)(using Tactic[Compression.Error])
+  :   Chain[Data] =
+
+    Corruption.guarded(Xz.drive(decompressorEngine(dictSize), stream))
 
 private enum Lzma2State:
   case Control, UncompressedHeader, UncompressedData, LzmaHeader, LzmaData, Ended
@@ -158,7 +160,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
 
   private update def dictRepeat(dist: Int, len: Int): Unit =
     if dist < 0 || dist >= dictFull then
-      throw IllegalStateException("the LZMA data is corrupt: invalid match distance")
+      Corruption.corrupt("invalid match distance")
 
     var left = if dictLimit - dictPos < len then dictLimit - dictPos else len
     pendingLength = len - left
@@ -558,7 +560,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
               stage = Lzma2State.UncompressedHeader
               progressing = true
             else
-              throw IllegalStateException("the LZMA2 data is corrupt: bad control byte")
+              Corruption.corrupt("bad control byte")
 
         case Lzma2State.UncompressedHeader =>
           if available >= 2 then
@@ -598,7 +600,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
 
             if chunkReset >= 2 then configureProperties(readByte())
             else if !modelReady then
-              throw IllegalStateException("the LZMA2 data is corrupt: no properties before chunk")
+              Corruption.corrupt("no properties before chunk")
             else if chunkReset == 1 then
               resetModel()
 
@@ -620,7 +622,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
               remaining -= flushed
 
             if rcInError then
-              throw IllegalStateException("the LZMA2 data is corrupt: range coder overran chunk")
+              Corruption.corrupt("range coder overran chunk")
 
             readPos += chunkCompressed
             consumedTotal += chunkCompressed

@@ -1,0 +1,28 @@
+orthant 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Todo procede del paquete `soundness`. Un mensajero y un remitente están en el ámbito. No se
++ proporciona ningún mensajero, así que los ejemplos de esta página usan uno que no entrega nada e
++ informa de lo que se le ha dado:
+
+% 0 7 0 18434f1b442ff15a0e8bbafadee7e870
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Un mensajero es una [capacidad], así que el given crea uno cada vez que se le pide, con `() =>`, en
++ lugar de guardar uno en un campo.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ El resultado de `send` es lo que devuelva el mensajero, que aquí es `Text`. Un documento HTML se
++ envía del mismo modo como mensaje HTML. Un mensajero que no consigue entregar puede lanzar un
++ `Courier.Error`, que nombra al remitente, al destinatario y el asunto en cuestión.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ El mensajero es el mecanismo de entrega, y se proporciona como un [given]. No se incluye ninguno: un
++ servicio de entrega se conecta implementando el trait `Courier`, como hace `Herald` más arriba, sin
++ tocar ningún código que componga mensajes. El trait tiene un método, `send`, que recibe el correo
++ como un documento cuyos metadatos son su `Envelope`, y un miembro de tipo, `Result`, que es lo que
++ devuelve `send`: un recibo con el identificador que el servicio asigna al mensaje, quizá, o `Unit`.

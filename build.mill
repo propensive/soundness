@@ -826,10 +826,12 @@ trait Bundle(components: Bundled*) extends BaseScalaModule, SonatypeCentralPubli
 
 // A compile-time aggregate of other modules: no sources, no artifact. Used for the platform and
 // whole-build roots (`soundness.jvm`, `soundness.all`) that exist so that one `mill` invocation
-// compiles everything.
+// compiles everything. Naming the module alone (`mill soundness.all`) therefore compiles it: a
+// Scala module's default task is `run`, which an aggregate, having no main class, can only fail.
 trait Aggregate(dependencies: JavaModule*) extends BaseScalaModule:
   def sources = Task.Sources()
   def moduleDeps = dependencies
+  override def defaultTask(): String = "compile"
 
 // ------------------------ GROUPS ------------------------
 object soundness extends Fork:
@@ -922,7 +924,6 @@ object soundness extends Fork:
     telekinesis.jvm, telekinesis.sockets, plutocrat.core, eucalyptus.gcp,
     perihelion.core,
     legerdemain.core, legerdemain.query, telekinesis.forms, jacinta.optics, caduceus.core,
-    caduceus.resend,
     orthodoxy.core, orthodoxy.server, orthodoxy.oidc, chatelaine.core, chatelaine.server,
     sigillate.core, sigillate.http, sigillate.server,
     jacinta.http, xylophone.http, ypsiloid.http,
@@ -1533,11 +1534,6 @@ object caduceus extends Library:
   object core extends Component(gesticulate.core, turbulence.core, urticose.url):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object resend
-      extends Component(core, telekinesis.jvm, jacinta.core, ambience.core, fulminate.print):
-    override def scalaJs = false // transitively JVM-only (networking/crypto/fs/process)
-    override def scalacOptions = Task:
-      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
@@ -2089,7 +2085,8 @@ object ethereal extends Library:
       super.generatedSources() :+ workspaceSource(Task.dest, "ethereal", xek = true)
 
 object eucalyptus extends Library:
-  object core extends Component(turbulence.core, gossamer.core, digression.core, parasite.core):
+  object core
+  extends Component(turbulence.core, gossamer.core, digression.core, parasite.core, aviation.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object syslog extends Component(guillotine.core, core):
@@ -4222,7 +4219,7 @@ object release extends Module:
   private val docsClasspath: Seq[JavaModule] = Seq(
     ambience.wasi, aviation.wasi, capricious.wasi, coaxial.wasi, galilei.wasi, telekinesis.wasi,
     turbulence.wasi, telekinesis.forms, breviloquence.http, caesura.http, locomotion.http,
-    eucalyptus.gcp, caduceus.resend, orthodoxy.server)
+    eucalyptus.gcp, orthodoxy.server)
 
   // What a compile of the documentation reads, besides those jars: the store, its live tree,
   // Fuel's configuration and the fixtures of the fences.

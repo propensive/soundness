@@ -419,7 +419,7 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
     entry .verify   `Name.verify[literal, plane]`: a literal checked against one plane as the code compiles
         An `inline` method which takes the name as a literal string type and the plane as a
         type, and either expands to the literal cast to `Name[plane]` or fails compilation with
-        the rule's own words, _the name is not valid because it must not start with 0_. The
+        the rule's own words, _the name 0day is not valid because it must not start with 0_. The
         `n"…"` interpolator is the usual way to write a checked literal; `verify` is the form for
         code which has the plane in hand and does not want the inference over every plane in
         scope which `n"…"` performs.

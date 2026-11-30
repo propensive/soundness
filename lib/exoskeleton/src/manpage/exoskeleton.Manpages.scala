@@ -81,7 +81,6 @@ object Manpages:
 
     mitigate:
       case Io.Error(_, _, _, _) => Install.Error(Install.Error.Reason.Io)
-      case Name.Error(_, _, _)  => Install.Error(Install.Error.Reason.Io)
       case Path.Error(_, _)     => Install.Error(Install.Error.Reason.Io)
       case Truncation.Error(_)  => Install.Error(Install.Error.Reason.Io)
 

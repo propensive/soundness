@@ -33,13 +33,15 @@
 package pneumatic
 
 import anticipation.*
+import contingency.*
 import rudiments.*
 
 // One-shot gzip/gunzip for a whole `Data` block, over the pure-Scala DEFLATE implementation, and
 // therefore available on every platform.
 extension (bytes: Data)
   def gzip: Data = concatenate(Gzip.compression.compress(Chain(bytes)))
-  def gunzip: Data = concatenate(Gzip.compression.decompress(Chain(bytes)))
+  def gunzip(using Tactic[Compression.Error]): Data =
+    concatenate(Gzip.compression.decompress(Chain(bytes)))
 
 private def concatenate(stream: Chain[Data]): Data =
   val chunks: List[Data] = stream.to[List]

@@ -47,7 +47,7 @@ detail
           :   target =
             target(path.generic)
 
-          val path: Path on Linux = t"/home/work".as[Path on Linux]
+          val path: Path on Linux = p"/home/work"
           val nio: java.nio.file.Path = relocate[java.nio.file.Path](path)
     alternative `java.io.File`
       code
@@ -59,7 +59,7 @@ detail
           :   target =
             target(path.generic)
 
-          val path: Path on Linux = t"/home/work".as[Path on Linux]
+          val path: Path on Linux = p"/home/work"
           val file: java.io.File = relocate[java.io.File](path)
     ##
     ```

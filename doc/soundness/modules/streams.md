@@ -103,7 +103,7 @@ bytes, or a stream of either, and the destination's `Writable` instance receives
 ```scala fuel
 typecheck
 ##
-val destination = t"/tmp/streams-tutorial.txt".as[Path on Local]
+val destination: Path on Local = p"/tmp/streams-tutorial.txt"
 
 source.writeTo(destination)
 ```

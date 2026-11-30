@@ -46,7 +46,7 @@ import filesystemBackends.javaBaseFilesystem
 object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Watcher:
   def run(): Unit =
     test(m"Watching a path beneath a nonexistent directory raises a Watch.Error"):
-      val target = t"/surveillance-nonexistent-parent-9d3f17/child".as[Path on Local]
+      val target: Path on Local = % / "surveillance-nonexistent-parent-9d3f17" / "child"
       capture[Watch.Error](target.open[Watch]() { () }).reason
 
     // `check`, not `assert`: the body reaches the global default `Watcher`, a capability, so it
@@ -90,7 +90,7 @@ object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Wat
       val batch = Watch.Batch(List(NewFile(t"/x", t"a"), Modify(t"/x", t"a"), NewFile(t"/x", t"b")))
       batch.paths[Path on Local]
 
-    . assert(_ == List(t"/x/a".as[Path on Local], t"/x/b".as[Path on Local]))
+    . assert(_ == List[Path on Local](% / "x" / "a", % / "x" / "b"))
 
     // `check`, not `assert`: an `assert` may be deferred to run after the loan has wiped the
     // scratch directory, and `check` always runs inline, within it.

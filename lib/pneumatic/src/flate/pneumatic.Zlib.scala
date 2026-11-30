@@ -33,6 +33,7 @@
 package pneumatic
 
 import anticipation.*
+import contingency.*
 import zephyrine.*
 
 object Zlib:
@@ -43,16 +44,16 @@ object Zlib:
 
       Deflation(gzip = false, nowrap = false)
 
-    def decompressor()(using Buffering): (Duct[Data, Data] {
+    def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
       type Transport = Credit
       type Upstream = Credit })^ =
 
-      Inflation(gzip = false, nowrap = false)
+      new Inflation(gzip = false, nowrap = false) with Guarded
 
   // Inflates the one zlib stream which begins at `offset` in `data`, returning what it produced
   // and how many compressed bytes it consumed: for formats which concatenate zlib streams
   // without framing them, as git's packfiles do, so that the next one can be found.
-  def inflate(data: Data, offset: Int): (Data, Int) =
+  def inflate(data: Data, offset: Int)(using tactic: Tactic[Compression.Error]): (Data, Int) =
     val input = data.asInstanceOf[scala.Array[Byte]]
     val available = input.length - offset
     val output = java.io.ByteArrayOutputStream()
@@ -69,13 +70,13 @@ object Zlib:
 
         if produced > 0 then output.write(buffer, 0, produced)
         else if !engine.finished
-        then throw IllegalStateException("the compressed data is truncated")
+        then Corruption.truncated()
 
         recur(engine, buffer)
 
     val engine: InflateEngine^ = FlateBackend.inflater(false)
     engine.setInput(input, offset, available)
-    val consumed = recur(engine, new scala.Array[Byte](65536))
+    val consumed = Corruption.guard(tactic)(recur(engine, new scala.Array[Byte](65536)))
     (output.toByteArray.nn.asInstanceOf[Data], consumed)
 
 sealed trait Zlib extends Compressor

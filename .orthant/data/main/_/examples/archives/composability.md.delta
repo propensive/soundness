@@ -1,0 +1,10 @@
+orthant 2 release
+
+@ 7 1 0 1b4223c260b7818415bd0b65eb5c220a
++       val entry = Zip.Entry(% / "hamlet.json", t"""{"title": "Hamlet", "acts": 5}""")
+
+@ 7 1 0 14ca4fd72718f8fe0c505dafc0ea6044
++       val entry = Zip.Entry(% / "hamlet.json", t"""{"title": "Hamlet", "acts": 5}""")
+
+@ 0 1 0 095717f835dc5190165c62e5b47b4ad2
++       val play = folio.entry(% / "hamlet.json").read[Json].as[Play]

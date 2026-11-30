@@ -79,6 +79,6 @@ object Notes:
 
       def decode(text: Text): Git.Hash = text match
         case r"$hash([a-f0-9]{40})/.*" => Git.Hash.unsafe(hash)
-        case _                         => abort(Path.Error(_.InvalidRoot))
+        case _                         => abort(Path.Error(_.InvalidRoot, text))
 
 trait Notes

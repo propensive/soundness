@@ -1,0 +1,55 @@
+orthant 2 language
+
+@ 0 8 0 176fa41a55701d131b561e4999826db4
++   entry .militaryTimeFormat   `1430`: ventiquattro ore, due cifre, nessun separatore
++   entry .civilianTimeFormat   `02:30 PM`: dodici ore, due cifre, i due punti e un meridiano maiuscolo
++   entry .associatedPressTimeFormat   `2:30 p.m.`: dodici ore, nessun riempimento, i due punti e un meridiano con punti
++   entry .frenchTimeFormat   `14h30`: ventiquattro ore con una `h` in mezzo
++   entry .iso8601TimeFormat   `14:30:59`: ventiquattro ore, i due punti, e i secondi
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: ventiquattro ore, due punti, secondi e millisecondi
++   entry .ledgerTimeFormat   `14.30`: ventiquattro ore con un punto in mezzo
++   entry .railwayTimeFormat   `14:30`: ventiquattro ore con i due punti in mezzo
+
+@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
++   entry .millisecondsSpecificity   al millisecondo, dove i secondi sono scritti
+
+@ 0 8 0 1aa28fb067d779510d17f6cac7024116
++   entry .showable   rende un clockface a partire da `Format`, `Numerics`, `Separation` e `Specificity` nell'ambito
++       L'ora viene ridotta da 1 a 12 quando il `Format` è `halfDay`, riempita a due cifre con
++       `Numerics.FixedWidth`, seguita dal separatore della `Separation` e dai minuti a due cifre, poi
++       — quando il `Format` indica `seconds` — dal secondo separatore e dai secondi a due cifre, e
++       infine dal suffisso del `Format` per il meridiano (` PM`, o niente). Con
++       `Specificity.Milliseconds`, i secondi che vengono scritti sono seguiti da un punto e da tre
++       cifre di millisecondi.
++   entry .Format   se l'orologio ha dodici ore, se mostra i secondi, e che cosa segue l'orario
+
+@ 0 13 0 1f595ec0312383ff086af90d951d9df8
++         Un `Format` risponde a `#halfDay` (dodici ore, da 1 a 12, o ventiquattro, da 0 a 23),
++         `#seconds` (se vengono mostrati) e `#postfix(meridiem)` (che cosa segue l'orario: uno
++         spazio e il meridiano per un orologio a dodici ore, niente per uno a ventiquattro). Il
++         package `hourFormats` contiene i quattro standard.
++     entry #halfDay   se le ore vanno da 1 a 12 con un meridiano anziché da 0 a 23
++     entry #seconds   se i secondi vengono mostrati
++     entry #postfix   il testo dopo l'orario, dato il meridiano: ` PM`, o niente
++   entry .Numerics   se l'ora è riempita a due cifre: `FixedWidth` o `VariableWidth`
++       `timeNumerics.fixedWidthTimeNumerics` dà `02:30` e `variableWidthTimeNumerics`
++       `2:30`; i minuti e i secondi hanno sempre due cifre.
++   entry .Specificity   se un orario è dato al minuto, al secondo o al millisecondo
++       Uno dei quattro given di cui ha bisogno `Clockface.showable`, da `timeSpecificities`.
++   entry .Separation   il testo tra le ore e i minuti, e tra i minuti e i secondi
+
+@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
++   entry .apply   `Timezone(name)`: una zona per nome, o `Timezone.Error` se non ce n'è nessuna
++       Richiede una `Tactic[Timezone.Error]`; equivale a `name.as[Timezone]`.
++   entry .system   la zona su cui è impostata la piattaforma
++       Letta a ogni chiamata, poiché un programma può cambiare la zona della piattaforma. Il suo nome
++       è quello della piattaforma stessa, come `Europe/London`.
++   entry .unsafeFrom   avvolge un nome senza verificarlo; per le macro `tz"…"` e `ts"…"`
++       Prende la capability `Unsafe`. Le macro hanno già convalidato il nome durante l'espansione,
++       quindi il codice generato non verifica nulla di nuovo; il codice ordinario usa `.apply`.
++   entry .decodable   `text.as[Timezone]`, che solleva `Timezone.Error` per un nome sconosciuto
++       Verifica il nome con `ZoneId.of`; richiede una `Tactic[Timezone.Error]`.
++   entry .interpolable   il letterale `tz"Europe/London"`, verificato rispetto al database delle zone mentre il codice compila
++       Raggiunto tramite l'estensione `tz` su `StringContext`; il nome deve essere un letterale
++       senza sostituzioni, e uno sconosciuto è un errore di compilazione.
++   entry .Error   sollevato per un nome che non è una zona del database

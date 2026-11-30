@@ -343,9 +343,14 @@ object Oci:
       // A layer's content as the uncompressed tar byte stream, decompressing according to
       // the descriptor's media type; unrecognised types stream verbatim.
       def layer(descriptor: Descriptor)(using Tactic[Oci.Error]): (Stream[Data] over Credit)^ =
-        if descriptor.mediaType.suffixes.has(Media.Suffix.Gzip)
-        then compressed(descriptor).decompress[Gzip]
-        else compressed(descriptor)
+        if !descriptor.mediaType.suffixes.has(Media.Suffix.Gzip) then compressed(descriptor) else
+          // A layer which does not decompress is reported, as it is read, as an invalid blob.
+          mitigate:
+            case error: pneumatic.Compression.Error =>
+              val reason = Oci.Error.Reason.InvalidBlob(descriptor.digest, error.message.text)
+              Oci.Error(reason)(using error.diagnostics)
+
+          . protect(compressed(descriptor).decompress[Gzip])
 
       // A blob gathered eagerly and checked against its descriptor's digest and size — the
       // opt-in verified path, since checking a stream would force draining it.
@@ -444,21 +449,22 @@ object Oci:
     // `blobs/sha256/`. Suitable for `ctr images import`, `podman load`, or
     // `skopeo copy oci-archive:…`.
     def archive: Tarfile =
-      def entry(path: Text, content: Data): Tar.Entry =
+      def entry(path: Relative on Tar, content: Data): Tar.Entry =
         Tar.Entry.File
-          ( path  = path.as[Relative on Tar],
+          ( path  = path,
             mode  = UnixMode(),
             user  = UnixUser(0),
             group = UnixGroup(0),
             mtime = 0.bits.u32,
             data  = Archive.Body(content) )
 
-      val layoutEntry = entry(t"oci-layout", t"""{"imageLayoutVersion":"1.0.0"}""".in[Data])
-      val indexEntry  = entry(t"index.json", indexBytes)
+      val layoutEntry = entry(? / "oci-layout", t"""{"imageLayoutVersion":"1.0.0"}""".in[Data])
+      val indexEntry  = entry(? / "index.json", indexBytes)
 
       val blobEntries: List[bitumen.Tar.Entry] = blobs.map: (digest, content) =>
         val hex = digest.s.stripPrefix("sha256:").tt
-        entry(t"blobs/sha256/$hex", content)
+        // The digest is one this image computed, in hexadecimal, so it is a valid name.
+        entry(contingency.unsafely(? / "blobs" / "sha256" / hex), content)
 
       Tarfile(List(layoutEntry, indexEntry) + blobEntries)
 

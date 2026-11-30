@@ -80,7 +80,8 @@ private final class JavaInflateEngine(nowrap: Boolean) extends InflateEngine:
 
   update def inflate(target: scala.Array[Byte]^, offset: Int, space: Int): Int =
     try inflater.inflate(target.asInstanceOf[scala.Array[Byte]], offset, space)
-    catch case error: juz.DataFormatException => throw IllegalStateException(error)
+    catch case error: juz.DataFormatException =>
+      Corruption.corrupt(""+error.getMessage)
 
   def getRemaining: Int = inflater.getRemaining
   def finished: Boolean = inflater.finished

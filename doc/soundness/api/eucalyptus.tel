@@ -193,11 +193,6 @@ entry .mute   runs a block with logging of one event type suppressed, whatever l
       backup(t"/var")
     ```
 
-entry .dateFormat   the date and time pattern of the timestamped formats: `2026-Nov-04 09:30:00.250`
-    A `java.time.format.DateTimeFormatter` for `yyyy-MMM-dd HH:mm:ss.SSS` in the JVM's
-    default time zone, used by `timestampedLogFormat` and `ansiTimestampedLogFormat`. It is
-    immutable, so it is safe to use from several threads.
-
 entry .LogPalette   the colours `ansiTimestampedLogFormat` paints levels and dates with
     A `Palette` in `Srgb` with four further colours: `error` for `Fail`, `warning` for
     `Warn`, `informative` for `Info`, and `subdued` for `Fine` and for the date. No palette
@@ -263,7 +258,7 @@ entry .logFormats   the standard log formats, each a given to import by name
 
             val format = summon[Message is Inscribable in Text]
             format.formatter(m"server listening on 8080", Log.Level.Info, System.currentTimeMillis)
-            // t"2026-Nov-04 09:30:00.250 [INFO] server listening on 8080\n"
+            // t"2026-11-04 09:30:00.250 [INFO] server listening on 8080\n"
       alternative Untimestamped
         code
             import soundness.*
@@ -288,8 +283,8 @@ entry .logFormats   the standard log formats, each a given to import by name
       `Logger[…, Message]` transcribes every event to. `textLevelLogFormat` and
       `teletypeableLogFormat`, which render a `Log.Level`, are used by the others.
   entry .timestampedLogFormat   a line of text: date and time, the level in brackets, and the message
-      `2026-Nov-04 09:30:00.250 [INFO] server listening on 8080`, ending with a newline, for
-      any `Communicable` event, with the timestamp formatted by `dateFormat`.
+      `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, ending with a newline, for
+      any `Communicable` event, with the date and time in the system's timezone.
   entry .untimestampedLogFormat   a line of text: the level in brackets, and the message
       `[INFO] server listening on 8080`, ending with a newline, for any `Communicable`
       event. Suits a destination which adds its own timestamp, such as `Syslog`.

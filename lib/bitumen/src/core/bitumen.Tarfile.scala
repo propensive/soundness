@@ -369,10 +369,15 @@ object Tarfile:
   private[bitumen] def decodePath(text: Text): Tar.Ref raises Tar.Error =
     import errorDiagnostics.emptyDiagnostics
 
-    mitigate:
-      case Path.Error(_, _) => Tar.Error(Tar.Error.Reason.BadName(text))
+    val ref: Tar.Ref =
+      mitigate:
+        case Path.Error(_, _) => Tar.Error(Tar.Error.Reason.BadName(text))
 
-    . protect(text.as[Relative on Tar])
+      . protect(text.as[Relative on Tar])
+
+    // A `Relative` may ascend, but an entry of an archive may not: a name which begins with
+    // `..` would be written outside the directory the archive is extracted into.
+    if ref.ascent > 0 then abort(Tar.Error(Tar.Error.Reason.BadName(text))) else ref
 
   private val structuralPaxKeys: Set[Text] = Set(t"path", t"linkpath", t"uname", t"gname")
 

@@ -195,7 +195,16 @@ extends Duct[Data, Data]:
 
   // Consume one header byte, returning the successor state.
   private update def advance(byte: Int, position: Int): Header = header match
+    // The first three bytes say that this is gzip, and that what follows is deflated: bytes
+    // which are not gzip at all are refused here, and not as whatever error the inflater
+    // would make of them.
     case Header.Fixed(remaining) =>
+      if position == 0 && byte != 0x1f || position == 1 && byte != 0x8b
+      then Corruption.corrupt("it does not begin with the gzip magic bytes")
+
+      if position == 2 && byte != 8
+      then Corruption.unsupported("a gzip compression method other than deflate")
+
       if position == 3 then flags = byte
 
       if remaining > 1 then Header.Fixed(remaining - 1)
@@ -297,5 +306,11 @@ extends Duct[Data, Data]:
       while run > 0 && produced < targetSpace && !inflater.finished do
         run = inflater.inflate(out, targetOffset + produced, targetSpace - produced)
         produced += run
+
+      // The input has ended. A header which is unfinished, or an inflater which wants more
+      // input than there is, or a trailer which is not all there, is a stream cut short.
+      if header != Header.Done then Corruption.truncated()
+      if run == 0 && !inflater.finished then Corruption.truncated()
+      if inflater.finished && trailer > 0 then Corruption.truncated()
 
       produced

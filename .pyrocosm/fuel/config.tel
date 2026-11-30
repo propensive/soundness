@@ -46,7 +46,6 @@ classpath out/breviloquence/http/jar.dest/out.jar
 classpath out/caesura/http/jar.dest/out.jar
 classpath out/locomotion/http/jar.dest/out.jar
 classpath out/eucalyptus/gcp/jar.dest/out.jar
-classpath out/caduceus/resend/jar.dest/out.jar
 classpath out/orthodoxy/server/jar.dest/out.jar
 
 # The options Soundness's own code compiles with (settings.scalaOptions in build.mill, less

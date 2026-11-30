@@ -85,7 +85,6 @@ object Upgrade:
       case Path.Error(_, _)     => Upgrade.Error(Upgrade.Error.Reason.CannotResolveName)
       case Property.Error(_)    => Upgrade.Error(Upgrade.Error.Reason.CannotResolveName)
       case Io.Error(_, _, _, _) => Upgrade.Error(Upgrade.Error.Reason.CannotWritePending)
-      case Name.Error(_, _, _)  => Upgrade.Error(Upgrade.Error.Reason.CannotWritePending)
       case Truncation.Error(_)  => Upgrade.Error(Upgrade.Error.Reason.CannotReadSource)
 
     . protect:
@@ -135,7 +134,7 @@ object Upgrade:
   // `Directories.cacheHome` resolves to there (`Directories.dataHome` would be the roaming
   // `%APPDATA%`, which the launcher does not look at).
   private def directory()(using Environment, System)
-  :   Path on Local raises Path.Error raises Property.Error raises Name.Error =
+  :   Path on Local raises Path.Error raises Property.Error =
 
     val name: Text = System.properties.ethereal.name[Text]()
 

@@ -147,6 +147,9 @@ Out.println((Drive('D') / "Verona").encode)
 Out.println(t"/home/work".as[Path on Linux].encode)
 ```
 
+A path which is read from text is as valid as one which is written in code. Its root must be
+the platform's, and each of its names must be one which `/` would accept.
+
 Text which breaks the platform's rules is not a path, and does not
 [decode](decoding.md#decoding-a-value):
 
@@ -163,7 +166,7 @@ A path is matched in a pattern with the extractor `/:`, which peels names from t
 path can therefore be taken apart as readily as it is built:
 
 ```scala
-val path = t"/home/work".as[Path on Linux under %.type]
+val path: Path on Linux = % / "home" / "work"
 
 val remainder = path match
   case root /: t"home" /: rest => rest

@@ -669,6 +669,75 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
             Lzma2Options.preset(1).dictSize).flat.to[List]
       . assert(_ == lzma2Varied.to[List])
 
+    // Data which is not what its format requires is raised as a `Compression.Error` through the
+    // strategy in scope, and never thrown as a raw exception (#2454).
+    suite(m"Decompression error tests"):
+      import Compression.Error.Reason
+
+      val prose: Data = (t"the quick brown fox "*40).in[Data]
+      val plain: Data = t"not gzip".in[Data]
+      val noise: Data = Data.fill(64) { index => (index*37 + 11).toByte }
+
+      test(m"Bytes which are not gzip raise a Compression.Error"):
+        capture[Compression.Error](plain.decompress[Gzip]).reason
+      . assert(_ == Reason.Corrupt(t"it does not begin with the gzip magic bytes"))
+
+      test(m"Bytes which are not gzip are an absent value under safely"):
+        safely(plain.decompress[Gzip])
+      . assert(_ == Unset)
+
+      test(m"The error says why the data could not be decompressed"):
+        capture[Compression.Error](plain.decompress[Gzip]).message.text
+      . assert(_ == t"the data could not be decompressed because it is corrupt: it does not "+
+            t"begin with the gzip magic bytes")
+
+      test(m"Gzip which is cut short raises Truncated"):
+        val whole = prose.compress[Gzip]
+        val cut: Data = Data.fill(whole.length - 12) { index => whole.at(index.z).or(0.toByte) }
+        capture[Compression.Error](cut.decompress[Gzip]).reason
+      . assert(_ == Reason.Truncated)
+
+      test(m"Empty input is not a gzip stream"):
+        capture[Compression.Error](Data().decompress[Gzip]).reason
+      . assert(_ == Reason.Truncated)
+
+      test(m"An empty value still makes the round trip through gzip"):
+        Data().compress[Gzip].decompress[Gzip].length
+      . assert(_ == 0)
+
+      test(m"Bytes which are not deflated raise a corruption"):
+        capture[Compression.Error](noise.decompress[Deflate]).reason.number
+      . assert(_ == 1)
+
+      test(m"Bytes which are not zlib raise a corruption"):
+        capture[Compression.Error](noise.decompress[Zlib]).reason.number
+      . assert(_ == 1)
+
+      test(m"Bytes which are not XZ raise a corruption"):
+        capture[Compression.Error](prose.decompress[Xz]).reason
+      . assert(_ == Reason.Corrupt(t"it does not begin with the XZ magic bytes"))
+
+      test(m"Bytes which are not Brotli raise a Compression.Error"):
+        safely(noise.decompress[Brotli])
+      . assert(_ == Unset)
+
+      test(m"A chain which is not gzip raises when it is evaluated"):
+        capture[Compression.Error](proscenium.Chain(plain).decompress[Gzip].to[List]).reason
+      . assert(_ == Reason.Corrupt(t"it does not begin with the gzip magic bytes"))
+
+      test(m"A chain which is not XZ raises when it is evaluated"):
+        capture[Compression.Error](proscenium.Chain(prose).decompress[Xz].to[List]).reason
+      . assert(_ == Reason.Corrupt(t"it does not begin with the XZ magic bytes"))
+
+      test(m"A stream which is not gzip raises as it is read"):
+        capture[Compression.Error]:
+          val gathered = Gather2().ingest:
+            summon[Data is Streamable by Data over Credit].stream(plain).decompress[Gzip]
+
+          gathered.data.length
+        . reason
+      . assert(_ == Reason.Corrupt(t"it does not begin with the gzip magic bytes"))
+
     suite(m"Compression duct tests"):
       val mixed: Data =
         Array.from:

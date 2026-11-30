@@ -320,6 +320,8 @@ entry .Inspectable   the typeclass of debug renderings, which every value has, a
       `Map`'s is not, and the rendering must say which a value is.
   entry .sequence   renders a `Sequence` as `⟨ 1 2 3 ⟩`
   entry .list   renders a `List` as `[a, b]`
+  entry .populatedList   renders a `List` which is known to be populated, as a literal is, as `.list` does
+  entry .populatedSet   renders a `Set` which is known to be populated as `.set` does
   entry .array   renders a Scala array as `⦋…⦌`, with its element kind and subscripted indices
       The prefix names the JVM element type (`🅸` for `Int`, `🅻` for objects, …) and the
       dimension, and each element is preceded by its index in subscript digits.

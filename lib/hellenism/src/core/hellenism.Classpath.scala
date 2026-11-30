@@ -46,7 +46,10 @@ import zephyrine.*
 
 object Classpath extends Root(t""):
   type Plane = Classpath
-  type Rules = MustNotContain["/"] & MustNotMatch["[0-9].*"] & MustMatch["[a-zA-Z0-9_$.]+"]
+  // A resource's name is any text between separators: `META-INF`, `3rd-party.txt` and
+  // `ethereal-launcher.tel` are all resources, though none could be a package's or a class's
+  // name. Only the names which could not be one step of a path are refused.
+  type Rules = MustNotContain["/"] & MustNotEqual[""] & MustNotEqual["."] & MustNotEqual[".."]
 
   inline given nominative: Classpath is Nominative under Rules = !!
 
@@ -63,7 +66,7 @@ object Classpath extends Root(t""):
       def length(text: Text): Int = 1
 
       def decode(text: Text): Classpath.type =
-        if text.starts(t"/") then Classpath else abort(Path.Error(_.InvalidRoot))
+        if text.starts(t"/") then Classpath else abort(Path.Error(_.InvalidRoot, text))
 
   object Directory:
     def apply[path: Abstractable across Paths to Text](path: path): Classpath.Entry.Directory =
