@@ -703,17 +703,73 @@ object Tests extends Suite("threads", m"Parasite tests"):
           (first, task.await())
         . assert(_ == (Unset, 7))
 
-        test(m"A supervise block returns while a child is still running"):
+        test(m"With await probate a supervise block waits for its child"):
+          import probates.awaitProbate
           val finished = juca.AtomicBoolean(false)
           supervise:
             async:
-              sleep(100.0*Milli(Second))
+              snooze(100.0*Milli(Second))
               finished.set(true)
 
             ()
 
           finished.get()
-        . assert(_ == false)
+        . assert(_ == true)
+
+        test(m"With cancel probate a supervise block cancels its child"):
+          import probates.cancelProbate
+          val finished = juca.AtomicBoolean(false)
+          val stopped = juca.AtomicBoolean(false)
+          supervise:
+            // A task cancelled before its body starts never runs it, so wait for the start.
+            val started = Promise[Unit]()
+            async:
+              started.fulfill(())
+              try snooze(10.0*Second) finally stopped.set(true)
+              finished.set(true)
+
+            started.await()
+
+          (finished.get(), stopped.get())
+        . assert(_ == (false, true))
+
+        test(m"With fail probate a supervise block raises for its child"):
+          import probates.failProbate
+          capture[Async.Error]:
+            supervise:
+              async(snooze(10.0*Second))
+              ()
+        . assert(_ == Async.Error(Async.Error.Reason.Incomplete))
+
+        test(m"A supervise block cancels its daemons when it ends"):
+          import probates.awaitProbate
+          val stopped = juca.AtomicBoolean(false)
+          supervise:
+            val started = Promise[Unit]()
+            daemon:
+              started.fulfill(())
+              try snooze(10.0*Second) finally stopped.set(true)
+
+            started.await()
+
+          stopped.get()
+        . assert(_ == true)
+
+        test(m"A supervise block settles its child when the block fails"):
+          import probates.cancelProbate
+          val stopped = juca.AtomicBoolean(false)
+          capture[CueError]:
+            supervise:
+              val started = Promise[Unit]()
+              async:
+                started.fulfill(())
+                try snooze(10.0*Second) finally stopped.set(true)
+
+              started.await()
+              abort(CueError(1))
+
+          stopped.get()
+        . assert(_ == true)
 
       suite(m"Probates"):
         test(m"With await probate parent waits for incomplete child"):
@@ -2066,7 +2122,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         // replaced underneath a long-running daemon. The strand dies either way; what must never
         // happen is that its promise is left unsettled, parking every joiner on it forever.
         object brokenProbate extends Probate:
-          def cleanup(worker: Worker): Unit = ()
+          def cleanup(monitor: Monitor): Unit = ()
 
           override def trap(worker: Worker, error: Error): Remedy =
             throw RuntimeException("trap failed")

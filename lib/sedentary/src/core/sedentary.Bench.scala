@@ -563,6 +563,7 @@ private[sedentary] def stageOn(device: BenchmarkDevice, out: Path on Local)
 
   . protect:
     val uuid = Uuid()
+    import probates.cancelProbate
 
     val jarfile = supervise:
       Toolchain(jarEdges()).produce

@@ -77,9 +77,9 @@ uses PlatformSupervisor, VirtualSupervisor, AdaptiveSupervisor, PooledSupervisor
   given javascriptThreads: Threading = () => JavascriptSupervisor
 
 package probates:
-  // Cleanup runs on the completing worker's own strand, with no ambient `Monitor`: the dying
-  // worker itself licenses the suspension (a `Worker` IS a `Monitor`).
-  given awaitProbate: Probate = worker => worker.delegate(_.attend()(using worker))
+  // Cleanup runs on the completing scope's own strand, with no ambient `Monitor`: the scope
+  // itself — a dying worker, or the root of a `supervise` block — licenses the suspension.
+  given awaitProbate: Probate = monitor => monitor.delegate(_.attend()(using monitor))
 
   given cancelProbate: Probate = _.delegate(_.cancel())
 
@@ -292,11 +292,16 @@ extension [result](stream: Chain[result])
 
 // The block's parameter is named so that a capture-checking error about a task which would
 // outlive its supervisor names `monitor`, and not a synthetic `contextual$1`.
+//
+// The scope owns the tasks started directly under it: when the block ends, normally or not, the
+// probate decides the fate of each one still running — awaited, cancelled, or reported — exactly
+// as it does for the children of a task. So `supervise` does not return while a child runs.
 def supervise[result](block: (monitor: Monitor) ?=> result)
-  ( using threading: Threading, codepoint: Codepoint )
-:   (Tactic[Async.Error]^) ?->{block, threading} result =
+  ( using threading: Threading, codepoint: Codepoint, probate: Probate.Shared )
+:   (Tactic[Async.Error]^) ?->{block, threading, probate} result =
 
-  block(using Root(threading.supervisor()))
+  val root = Root(threading.supervisor())
+  try block(using root) finally probate.cleanup(root)
 
 
 // Runs the numbered jobs `job(0)` to `job(count - 1)` across at most `parallelism` tasks, each

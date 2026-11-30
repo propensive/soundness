@@ -48,8 +48,9 @@ object Probate:
 // `Probate` instance may still capture a capability where needed (e.g. `failProbate` closes over a
 // `Tactic`), written `Probate.Shared` — exactly as any ordinary class captures (`Logger^{fs}`).
 trait Probate:
-  // The fate of an unfinished child when its parent completes (await it, cancel it, …).
-  def cleanup(worker: Worker): Unit
+  // The fate of an unfinished child when its parent completes (await it, cancel it, …). The
+  // parent is a task's worker, or the root of a `supervise` block.
+  def cleanup(monitor: Monitor): Unit
 
   // The fate of an error that escaped a fire-and-forget worker. A plain probate is the end of the
   // trap chain, so its default escalates: absent an installed `trap`, an escaped error is rethrown
