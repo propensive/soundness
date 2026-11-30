@@ -30,6 +30,14 @@ orthant 2 release
 @ 0 1 0 1414bc1c113341ec1d7137992d78882d
 +         val entry = Zip.Entry(% / "run.sh", t"echo hi".in[Data])
 
+@ 1 0 0 06eefce5ebc9bdf9143d81cdaad67e8c
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  raised as the entry's content is read
+
+@ 0 1 0 02953ddee7ee496a1fd2b596d47f026d
++       entry .CorruptEntry   an entry's compressed data could not be decompressed
++         entry #path   the path of the entry
++       entry #number   the reason's subcode, from 1 to 12
+
 @ 0 1 0 0ce457194c18199d0a664f021fe2a429
 +         val archive: Path on Linux = p"/tmp/app.zip"
 

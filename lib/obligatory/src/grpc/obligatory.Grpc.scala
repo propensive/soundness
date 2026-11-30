@@ -290,8 +290,13 @@ object Grpc:
   object Framing:
     private def gzip(message: Data): Data = Gzip.compression.compress(Chain(message)).read[Data]
 
-    private def gunzip(message: Data): Data =
-      Gzip.compression.decompress(Chain(message)).read[Data]
+    private def gunzip(message: Data)(using Tactic[Error]): Data =
+      mitigate:
+        case error: Compression.Error =>
+          val detail = t"the gRPC message could not be decompressed"
+          Error(Grpc.Status.Internal, detail)(using error.diagnostics)
+
+      . protect(Gzip.compression.decompress(Chain(message)).read[Data])
 
     // Prefix one message for the wire, optionally gzip-compressing the payload.
     def encode(message: Data, compress: Boolean = false): Data =

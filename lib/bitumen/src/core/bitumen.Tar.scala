@@ -588,6 +588,7 @@ object Tar:
       case WriteUnsupported extends Reason(11)
       case AlreadyExists extends Reason(12)
       case CannotWrite(detail: Text) extends Reason(13)
+      case BadCompression extends Reason(14)
 
     given communicable: Reason is Communicable =
       case Reason.NameTooLong(field, length, maximum) =>
@@ -633,6 +634,9 @@ object Tar:
       case Reason.CannotWrite(detail) =>
         m"the archive could not be written: $detail"
 
+      case Reason.BadCompression =>
+        m"the compressed archive could not be decompressed"
+
   case class Error(reason: Tar.Error.Reason)(using Diagnostics)
   extends fulminate.Error(93, 1, reason.number)
     ( m"the TAR archive could not be read or written because $reason" )
@@ -654,11 +658,17 @@ object Tar:
               buffering:    Buffering )
     :   Iterator[Tar.Entry]^ =
 
+      // The tactic the decompressor retains turns data which does not decompress into a
+      // `Tar.Error`, raised as the archive is read.
+      val compression: Tactic[pneumatic.Compression.Error]^{tarTactic} =
+        tarTactic.contramap: error =>
+          Tar.Error(Tar.Error.Reason.BadCompression)(using error.diagnostics)
+
       Tarfile.read:
         flags.head match
-          case Tar.Flag.Gzip    => stream.decompress[Gzip]
-          case Tar.Flag.Zlib    => stream.decompress[Zlib]
-          case Tar.Flag.Deflate => stream.decompress[Deflate]
+          case Tar.Flag.Gzip    => stream.decompress[Gzip](using tactic = compression)
+          case Tar.Flag.Zlib    => stream.decompress[Zlib](using tactic = compression)
+          case Tar.Flag.Deflate => stream.decompress[Deflate](using tactic = compression)
           case _                => stream
 
   // TarHandle → Tar.Handle

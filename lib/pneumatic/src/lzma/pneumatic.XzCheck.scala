@@ -49,7 +49,7 @@ private[pneumatic] object XzCheck:
     case Crc32Type  => 4
     case Crc64Type  => 8
     case Sha256Type => 32
-    case _          => throw IllegalStateException("the XZ data is corrupt: unknown check type")
+    case _          => Corruption.unsupported("an unknown XZ check type")
 
   // A fresh running check for the given type, used by both the encoder (to emit the trailer) and
   // the decoder (to verify it). Every standard check type is supported.
@@ -58,7 +58,7 @@ private[pneumatic] object XzCheck:
     case Crc32Type  => Crc32Checker()
     case Crc64Type  => Crc64Checker()
     case Sha256Type => Sha256Checker()
-    case _          => throw IllegalStateException("the XZ data uses an unknown check type")
+    case _          => Corruption.unsupported("an unknown XZ check type")
 
   def encoder(checkType: Int): XzChecker^ = checker(checkType)
 

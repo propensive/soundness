@@ -20,6 +20,29 @@ orthant 2 language
 
 % 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
 
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  sollevato quando viene letto il contenuto della voce
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   due voci di uno stesso archivio condividono un percorso
++         entry #path   il percorso duplicato
++       entry .NotFound   l'archivio non ha alcuna voce al percorso richiesto
++         entry #path   il percorso che è stato richiesto
++       entry .InvalidName   un nome di voce non è un percorso valido all'interno di un archivio
++         entry #name   il nome, come lo scriveva l'archivio
++       entry .UnsupportedMethod   una voce usa un metodo di compressione diverso da stored o deflate
++         entry #method   il numero del metodo, dall'intestazione della voce
++       entry .BadSignature   la firma di un record non è quella attesa in quella posizione
++         entry #expected   la firma che era attesa
++       entry .CannotWrite   non è stato possibile scrivere un archivio
++         entry #detail   che cosa è andato storto
++       entry .CorruptEntry   non è stato possibile decomprimere i dati compressi di una voce
++         entry #path   il percorso della voce
++       entry #number   il sottocodice del motivo, da 1 a 12
++     entry .communicable   rende ogni `Zip.Error.Reason` come una frase, ad esempio _the ZIP archive ended unexpectedly_
++     entry #reason   che cosa non andava, come `Zip.Error.Reason`
++   entry .Event   che cosa registra nel log la lettura di un archivio ZIP
+
 % 0 1 0 0013d9a72fb63abb09136e501b0aa165
 
 % 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8

@@ -336,6 +336,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
           row  `WriteUnsupported`  9  _ZIP archives cannot yet be opened for writing_  an archive opened in a mode with `Write`
           row  `AlreadyExists`  10  _an archive already exists at this path_
           row  `CannotWrite(detail)`  11  _the archive could not be written: `detail`_
+          row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  raised as the entry's content is read
           ```
       entry .DuplicateEntry   two entries in one archive share a path
         entry #path   the duplicated path
@@ -349,7 +350,9 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         entry #expected   the signature that was expected
       entry .CannotWrite   an archive could not be written
         entry #detail   what went wrong
-      entry #number   the reason's subcode, from 1 to 11
+      entry .CorruptEntry   an entry's compressed data could not be decompressed
+        entry #path   the path of the entry
+      entry #number   the reason's subcode, from 1 to 12
     entry .communicable   renders each `Zip.Error.Reason` as a sentence, such as _the ZIP archive ended unexpectedly_
     entry #reason   what was wrong, as a `Zip.Error.Reason`
   entry .Event   what reading a ZIP archive logs

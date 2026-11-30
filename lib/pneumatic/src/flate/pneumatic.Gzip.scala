@@ -33,6 +33,7 @@
 package pneumatic
 
 import anticipation.*
+import contingency.*
 import zephyrine.*
 
 object Gzip:
@@ -43,10 +44,10 @@ object Gzip:
 
       Deflation(gzip = true, nowrap = true)
 
-    def decompressor()(using Buffering): (Duct[Data, Data] {
+    def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
       type Transport = Credit
       type Upstream = Credit })^ =
 
-      Inflation(gzip = true, nowrap = true)
+      new Inflation(gzip = true, nowrap = true) with Guarded
 
 sealed trait Gzip extends Compressor

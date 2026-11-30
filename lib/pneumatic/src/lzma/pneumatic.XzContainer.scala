@@ -56,12 +56,12 @@ private[pneumatic] object XzContainer:
     var continue = true
 
     while continue do
-      if pos >= buffer.length then throw IllegalStateException("the XZ data is corrupt: truncated")
+      if pos >= buffer.length then Corruption.truncated()
       val byte = buffer(pos) & 0xff
       pos += 1
       result |= (byte & 0x7f).toLong << shift
       if (byte & 0x80) == 0 then continue = false else shift += 7
-      if shift > 63 then throw IllegalStateException("the XZ data is corrupt: oversized integer")
+      if shift > 63 then Corruption.corrupt("oversized integer")
 
     (result, pos)
 
@@ -71,12 +71,12 @@ private[pneumatic] object XzContainer:
 
     while i < 6 do
       if buffer(pos + i) != magic.readUnchecked(i) then
-        throw IllegalStateException("the data is not in XZ format: bad magic bytes")
+        Corruption.corrupt("it does not begin with the XZ magic bytes")
 
       i += 1
 
     if buffer(pos + 6) != 0 then
-      throw IllegalStateException("the XZ data is corrupt: reserved flag set")
+      Corruption.corrupt("reserved flag set")
 
     buffer(pos + 7) & 0xff
 
@@ -91,7 +91,7 @@ private[pneumatic] object XzContainer:
     val uncompressedSizePresent = (flags & 0x80) != 0
 
     if (flags & 0x3c) != 0 then
-      throw IllegalStateException("the XZ data is corrupt: reserved block flags set")
+      Corruption.corrupt("reserved block flags set")
 
     var cursor = pos + 2
     if compressedSizePresent then cursor = readVli(buffer, cursor)(1)
@@ -105,17 +105,17 @@ private[pneumatic] object XzContainer:
       val (propsSize, afterProps) = readVli(buffer, afterId)
 
       if filterId != Lzma2FilterId then
-        throw IllegalStateException("this XZ stream uses an unsupported filter")
+        Corruption.unsupported("a filter other than LZMA2")
 
       if propsSize != 1L then
-        throw IllegalStateException("the XZ data is corrupt: bad LZMA2 properties size")
+        Corruption.corrupt("bad LZMA2 properties size")
 
       dictSizeByte = buffer(afterProps) & 0xff
       cursor = afterProps + 1
       filter += 1
 
     if dictSizeByte < 0 then
-      throw IllegalStateException("the XZ data is corrupt: missing LZMA2 filter")
+      Corruption.corrupt("missing LZMA2 filter")
 
     Lzma2Options.byteToDictSize(dictSizeByte)
 

@@ -20,6 +20,16 @@ orthant 2 language
 
 % 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
 
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  levée à la lecture du contenu de l'entrée
+
+@ 0 3 0 1792989f32eaefb81014cd5f2c86b84b
++       entry .CorruptEntry   les données compressées d'une entrée n'ont pas pu être décompressées
++         entry #path   le chemin de l'entrée
++       entry #number
++         info
++             le sous-code de la raison, de 1 à 12
+
 % 0 1 0 0013d9a72fb63abb09136e501b0aa165
 
 % 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8

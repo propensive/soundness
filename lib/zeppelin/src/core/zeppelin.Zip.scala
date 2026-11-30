@@ -242,7 +242,8 @@ object Zip:
           directory, comment, 1, flags, versionMadeBy, localVersion, centralVersion,
           internalAttributes, externalAttributes, localExtra, centralExtra, localSizes)
 
-    given streamable: Entry is Streamable by Data over Credit = entry => entry.contents
+    given streamable: Tactic[Zip.Error] => Entry is Streamable by Data over Credit =
+      entry => entry.contents
 
   // The header fields after `alignment` exist so that an archive read apart can be written back
   // byte for byte: `Unset` means the value zeppelin derives itself (the UTF-8 flag exactly when
@@ -281,9 +282,17 @@ object Zip:
     // The decompressed content of the entry: a fresh stream per call, inflated
     // incrementally through the `Deflate` duct, so a payload of any size is read,
     // inflated and consumed in bounded chunks.
-    def contents: Stream[Data] over Credit = method match
-      case Method.Stored  => storedBytes()
-      case Method.Deflate => storedBytes().decompress[Deflate]
+    // An entry whose deflated data does not inflate raises a `Zip.Error`, as the stream is read.
+    def contents(using Tactic[Zip.Error]): Stream[Data] over Credit = method match
+      case Method.Stored =>
+        storedBytes()
+
+      case Method.Deflate =>
+        mitigate:
+          case error: pneumatic.Compression.Error =>
+            Zip.Error(Zip.Error.Reason.CorruptEntry(ref))(using error.diagnostics)
+
+        . protect(storedBytes().decompress[Deflate])
 
     // The same entry, its data required to begin at a byte offset that is a multiple of
     // `multiple` in the written archive — achieved by padding the local header's extra field.
@@ -395,6 +404,7 @@ object Zip:
       case WriteUnsupported                    extends Reason(9)
       case AlreadyExists                       extends Reason(10)
       case CannotWrite(detail: Text)           extends Reason(11)
+      case CorruptEntry(path: Path on Zip)     extends Reason(12)
 
     given communicable: Reason is Communicable =
       case Reason.DuplicateEntry(path)    => m"the path $path is a duplicate entry"
@@ -408,6 +418,7 @@ object Zip:
       case Reason.WriteUnsupported        => m"ZIP archives cannot yet be opened for writing"
       case Reason.AlreadyExists           => m"an archive already exists at this path"
       case Reason.CannotWrite(detail)     => m"the archive could not be written: $detail"
+      case Reason.CorruptEntry(path)      => m"the compressed data of $path could not be read"
 
   case class Error(reason: Zip.Error.Reason)(using Diagnostics)
   extends fulminate.Error(136, 1, reason.number)(m"the ZIP operation failed because $reason")

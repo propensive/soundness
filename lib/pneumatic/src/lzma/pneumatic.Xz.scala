@@ -36,6 +36,7 @@ import scala.caps
 import scala.collection.mutable as scm
 
 import anticipation.*
+import contingency.*
 import denominative.*
 import prepositional.*
 import zephyrine.*
@@ -253,7 +254,7 @@ private[pneumatic] final class XzDecompressorEngine extends XzEngine:
 
               while c < checkSize do
                 if at(cursor + c) != (expected(c) & 0xff) then
-                  throw IllegalStateException("the XZ data is corrupt: integrity check failed")
+                  Corruption.corrupt("integrity check failed")
 
                 c += 1
 
@@ -284,7 +285,7 @@ private[pneumatic] final class XzDecompressorEngine extends XzEngine:
           decompressor.resetOutput()
 
         if !decompressor.ended then
-          throw IllegalStateException("the XZ data is corrupt: block did not terminate")
+          Corruption.corrupt("block did not terminate")
 
         cursor = blockDataStart + decompressor.consumed + ((-decompressor.consumed) & 3)
         phase = XzPhase.BlockCheck
@@ -292,13 +293,13 @@ private[pneumatic] final class XzDecompressorEngine extends XzEngine:
 
       phase match
         case XzPhase.StreamHeader =>
-          throw IllegalStateException("the XZ data is corrupt: truncated header")
+          Corruption.truncated()
 
         case XzPhase.BlockCheck | XzPhase.BlockData =>
-          throw IllegalStateException("the XZ data is corrupt: truncated")
+          Corruption.truncated()
 
         case XzPhase.BlockHeader =>
-          if available > 0 then throw IllegalStateException("the XZ data is corrupt: truncated")
+          if available > 0 then Corruption.truncated()
 
         case XzPhase.Index => ()
 
@@ -374,17 +375,17 @@ object Xz:
 
       XzStage(encoderEngine(DefaultPreset))
 
-    def decompressor()(using Buffering): (Duct[Data, Data] {
+    def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
       type Transport = Credit
       type Upstream = Credit })^ =
 
-      XzStage(decoderEngine())
+      new XzStage(decoderEngine()) with Guarded
 
     override def compress(stream: Chain[Data]): Chain[Data] =
       drive(encoderEngine(DefaultPreset), stream)
 
-    override def decompress(stream: Chain[Data]): Chain[Data] =
-      drive(decoderEngine(), stream)
+    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+      Corruption.guarded(drive(decoderEngine(), stream))
 
   // Compress with an explicit preset level (0..9); presets 0..3 favour speed, 4..9 favour ratio.
   def compressor(preset: Int)(using Buffering): (Duct[Data, Data] {
@@ -396,7 +397,8 @@ object Xz:
   def compress(stream: Chain[Data], preset: Int): Chain[Data] =
     drive(encoderEngine(preset), stream)
 
-  def decompress(stream: Chain[Data]): Chain[Data] = drive(decoderEngine(), stream)
+  def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+    Corruption.guarded(drive(decoderEngine(), stream))
 
   // Drives an engine over a lazy stream chunk by chunk, then collects its finished tail. The
   // engine argument is by-name, so the (exclusive, mutable) engine is minted inside the deferred

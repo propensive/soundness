@@ -20,6 +20,29 @@ orthant 2 language
 
 % 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
 
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  порождается при чтении содержимого записи
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   две записи в одном архиве имеют один и тот же путь
++         entry #path   повторяющийся путь
++       entry .NotFound   в архиве нет записи по запрошенному пути
++         entry #path   путь, который был запрошен
++       entry .InvalidName   имя записи не является допустимым путём внутри архива
++         entry #name   имя в написании архива
++       entry .UnsupportedMethod   запись использует метод сжатия, отличный от stored или deflate
++         entry #method   номер метода из заголовка записи
++       entry .BadSignature   сигнатура записи не та, что ожидалась в этой позиции
++         entry #expected   сигнатура, которая ожидалась
++       entry .CannotWrite   архив не удалось записать
++         entry #detail   что пошло не так
++       entry .CorruptEntry   сжатые данные записи не удалось распаковать
++         entry #path   путь записи
++       entry #number   подкод причины, от 1 до 12
++     entry .communicable   отображает каждый `Zip.Error.Reason` как предложение, например _the ZIP archive ended unexpectedly_
++     entry #reason   что было не так, в виде `Zip.Error.Reason`
++   entry .Event   что записывает в журнал чтение ZIP-архива
+
 % 0 1 0 0013d9a72fb63abb09136e501b0aa165
 
 % 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8

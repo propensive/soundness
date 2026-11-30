@@ -36,6 +36,7 @@ import scala.annotation.*
 import scala.language.adhocExtensions
 
 import anticipation.*
+import contingency.*
 import prepositional.*
 import zephyrine.*
 
@@ -51,7 +52,9 @@ extension (data: Data)
 
   @targetName("decompressWholeData")
   def decompress[format <: Compressor]
-    ( using compression: format is Compression, buffering: Buffering )
+    ( using compression: format is Compression,
+            buffering:   Buffering,
+            tactic:      Tactic[Compression.Error] )
   :   Data =
 
     Duct.feed(data, compression.decompressor())
@@ -63,7 +66,9 @@ extension (consume stream: (Stream[Data] over Credit)^)
     stream.viaDuct(compression.compressor()).asInstanceOf[(Stream[Data] over Credit)^]
 
   def decompress[format <: Compressor]
-    ( using compression: format is Compression, buffering: Buffering )
+    ( using compression: format is Compression,
+            buffering:   Buffering,
+            tactic:      Tactic[Compression.Error] )
   :   (Stream[Data] over Credit)^ =
 
     stream.viaDuct(compression.decompressor()).asInstanceOf[(Stream[Data] over Credit)^]
@@ -72,5 +77,7 @@ extension (stream: Chain[Data])
   def compress[compression <: Compressor: Compression]: Chain[Data] =
     compression.compress(stream)
 
-  def decompress[compression <: Compressor: Compression]: Chain[Data] =
+  def decompress[compression <: Compressor: Compression](using Tactic[Compression.Error])
+  :   Chain[Data] =
+
     compression.decompress(stream)

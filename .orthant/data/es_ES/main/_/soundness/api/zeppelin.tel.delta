@@ -20,6 +20,29 @@ orthant 2 language
 
 % 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
 
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  se lanza al leer el contenido de la entrada
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   dos entradas de un mismo archivo comparten ruta
++         entry #path   la ruta duplicada
++       entry .NotFound   el archivo no tiene ninguna entrada en la ruta pedida
++         entry #path   la ruta que se pidió
++       entry .InvalidName   un nombre de entrada no es una ruta válida dentro de un archivo
++         entry #name   el nombre, tal como lo escribía el archivo
++       entry .UnsupportedMethod   una entrada usa un método de compresión distinto del almacenamiento sin comprimir o la deflación
++         entry #method   el número del método, tomado de la cabecera de la entrada
++       entry .BadSignature   la firma de un registro no es la que se esperaba en esa posición
++         entry #expected   la firma que se esperaba
++       entry .CannotWrite   no se pudo escribir un archivo
++         entry #detail   qué salió mal
++       entry .CorruptEntry   los datos comprimidos de una entrada no se pudieron descomprimir
++         entry #path   la ruta de la entrada
++       entry #number   el subcódigo del motivo, de 1 a 12
++     entry .communicable   representa cada `Zip.Error.Reason` como una frase, por ejemplo _the ZIP archive ended unexpectedly_
++     entry #reason   qué estaba mal, como un `Zip.Error.Reason`
++   entry .Event   lo que registra la lectura de un archivo ZIP
+
 % 0 1 0 0013d9a72fb63abb09136e501b0aa165
 
 % 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8

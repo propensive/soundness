@@ -131,12 +131,14 @@ private[hallucination] object PngCodec:
       val inflated: Array[Byte]^{} =
         val deflated = Array.unsafeFrozen(idat.result())
 
-        // The frozen form keeps the `try` result free of the fresh read capability
-        // a raw array result would carry.
-        try
-          concatenate(Zlib.compression.decompress(Chain(deflated)))
-          . asInstanceOf[Array[Byte]^{}]
-        catch case _: IllegalStateException => abort(Raster.Error(Png(), Reason.Truncated))
+        // Image data which does not inflate is reported as the image's own fault.
+        mitigate:
+          case error: Compression.Error =>
+            Raster.Error(Png(), Reason.Truncated)(using error.diagnostics)
+
+        . protect:
+            concatenate(Zlib.compression.decompress(Chain(deflated)))
+            . asInstanceOf[Array[Byte]^{}]
 
       val channels = colorType match
         case 0 => 1

@@ -77,11 +77,9 @@ detail
       is to `Gzip`. Both take a preset from 0 (fastest) to 9 (smallest), defaulting to 6.
     - `Lzw` is the compression of TIFF and PDF streams, which the JDK does not implement.
 
-    Corrupt or truncated input is reported by the decoders as a thrown `IllegalStateException`
-    whose message begins _the compressed data is corrupt_, _the XZ data is corrupt_, _the
-    LZMA2 data is corrupt_ or _the Brotli data is corrupt_; there is no `Error` type to handle
-    through a `Tactic`, so a decoder reading untrusted input is wrapped in a `safely` or a
-    `try` at the call site.
+    Input which is not in its format, is corrupt, or is cut short is raised by the decoders as
+    a `Compression.Error`, through the `Tactic` in scope where the decompressor was made. Its
+    reason is `Corrupt`, with a detail, `Truncated`, or `Unsupported`.
 
     The library is one package in several components, so a consumer of one format need not
     compile the others:
@@ -180,8 +178,9 @@ entry .Compression   the typeclass a compression format implements: a compressor
   entry #decompress   a lazy chain of compressed chunks, decompressed chunk by chunk
       `compression.decompress(chain)` is what `chain.decompress[format]` calls, through
       `#decompressor`. Input may be split at any byte boundary: a gzip header or an LZMA2 chunk
-      header fed one byte at a time is reassembled by the stage. Corrupt input throws
-      `IllegalStateException` when the chain is forced, not when it is built.
+      header fed one byte at a time is reassembled by the stage. Corrupt input raises
+      `Compression.Error` when the chain is forced, not when it is built, so the tactic must
+      still be in scope then.
   entry #compressor   a fresh compressing `Duct[Data, Data]` stage, for a streaming pipeline
       The factory `stream.compress[format]` and `data.compress[format]` use. It takes a
       `Buffering` and returns a duct whose `Transport` and `Upstream` are both `Credit`: demand
@@ -192,7 +191,9 @@ entry .Compression   the typeclass a compression format implements: a compressor
       The factory `stream.decompress[format]` and `data.decompress[format]` use, taking a
       `Buffering`. The DEFLATE family stops at the end of its stream and consumes a gzip
       trailer without verifying it; `Xz` verifies the CRC-32, CRC-64 or SHA-256 check of every
-      block, and a truncated stream is an error.
+      block, and a truncated stream is an error. It also takes a `Tactic[Compression.Error]`,
+      which the duct retains and raises through; a gzip, zlib or deflate stream which ends
+      early is an error too.
 
 entry .Compressor   the marker type every compression format extends
     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` and `Lzw` are each a `sealed trait
@@ -251,11 +252,10 @@ entry .decompress   `value.decompress[Format]`: decompresses a value, a chain of
 
       The forms interoperate: what `compress` produced as a whole decompresses through a
       stream, and the other way round. Input which is not in the named format, is corrupt, or
-      is truncated throws an `IllegalStateException` — when the `Data` form returns, or when
-      the chain or stream is forced — with a message naming the format and the fault; a
-      decoder over untrusted bytes is wrapped in `safely` or a `try`. Raw `Lzma2` carries no
-      dictionary size, so `decompress[Lzma2]` assumes the preset-6 dictionary of 8 MiB;
-      `Lzma2.decompress(chain, dictSize)` takes another.
+      is truncated raises a `Compression.Error` through the `Tactic` in scope — when the
+      `Data` form returns, or when the chain or stream is forced — whose reason says which. Raw
+      `Lzma2` carries no dictionary size, so `decompress[Lzma2]` assumes the preset-6
+      dictionary of 8 MiB; `Lzma2.decompress(chain, dictSize)` takes another.
   refer pneumatic.compress
   refer pneumatic.Compression
 
@@ -277,7 +277,7 @@ entry .Deflate   the raw DEFLATE stream, with no header or checksum
       The deflater has a single compression level, zlib's default of 6: there is no parameter
       to choose another. On the JVM the stream is produced by `java.util.zip`; elsewhere by
       the pure-Scala port in `pneumatic.core`, with byte-identical output. A corrupt stream
-      throws `IllegalStateException`, _the compressed data is corrupt: …_, as it is read.
+      raises `Compression.Error` as it is read.
   refer pneumatic.Zlib
   refer pneumatic.Gzip
   entry .compression   the `Deflate is Compression` given, in implicit scope through the companion
@@ -360,8 +360,8 @@ entry .Zlib   DEFLATE in the zlib wrapper: a two-byte header and an Adler-32 tra
       one.to[List] == List[Byte](1, 2, 3) && two.to[List] == List[Byte](4, 5, 6)
       ```
 
-      A stream which ends before its data is complete throws `IllegalStateException`, _the
-      compressed data is truncated_.
+      A stream which ends before its data is complete raises `Compression.Error` with the
+      reason `Truncated`.
 
 entry .gzip   `data.gzip`: a whole value compressed as gzip, in one call
     An extension on `Data` which compresses the whole value in the `Gzip` format and returns
@@ -379,8 +379,8 @@ entry .gzip   `data.gzip`: a whole value compressed as gzip, in one call
 
 entry .gunzip   `data.gunzip`: a whole gzip value decompressed, in one call
     An extension on `Data` which decompresses a whole `Gzip` value and returns the original
-    bytes as one `Data`, with no contextual values needed; `data.decompress[Gzip]` is the same
-    transformation through the duct. Input which is not gzip throws `IllegalStateException`.
+    bytes as one `Data`; `data.decompress[Gzip]` is the same transformation through the duct.
+    Input which is not gzip raises `Compression.Error` through the `Tactic` in scope.
 
 entry .Xz   LZMA2 in the `.xz` container, with a CRC-64 check: what the `xz` tool produces
   detail
@@ -412,11 +412,10 @@ entry .Xz   LZMA2 in the `.xz` container, with a CRC-64 check: what the `xz` too
       Java implementation.
 
       `Lzma2` is the same codec without the container framing, standing to `Xz` as `Deflate`
-      stands to `Gzip`. Corrupt input throws `IllegalStateException`: _the data is not in XZ
-      format: bad magic bytes_ for something which is not `.xz` at all, _the XZ data is
-      corrupt: integrity check failed_ for a check mismatch, and _the XZ data is corrupt:
-      truncated_ for a stream which ends early. A stream using a filter other than LZMA2 (the
-      BCJ branch filters, delta) throws _this XZ stream uses an unsupported filter_.
+      stands to `Gzip`. Corrupt input raises `Compression.Error`: its reason is `Corrupt` for
+      something which is not `.xz` at all or whose check does not match, and `Truncated` for a
+      stream which ends early. A stream using a filter other than LZMA2 (the BCJ branch
+      filters, delta) has the reason `Unsupported`.
   refer pneumatic.Lzma2
   refer pneumatic.Compression
   entry .DefaultPreset   the preset `compress[Xz]` uses: 6, the `xz` tool's default
@@ -471,12 +470,11 @@ entry .Lzma2   raw LZMA2 with no container: the codec inside `.xz`, as `Deflate`
       `.compress` or `.compressor` is decoded with `.decompress` or `.decompressor` given the
       dictionary size that preset used: 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB,
       16 MiB, 32 MiB and 64 MiB for presets 0 to 9. A size too small for the stream's
-      backward references fails as corrupt, _the LZMA data is corrupt: invalid match distance_.
+      backward references fails as corrupt, with the detail _invalid match distance_.
 
       Unlike `Xz`, the raw encoder buffers its whole input before encoding, since there is no
       block framing to segment it by; the decoder is incremental and holds no more than one
-      chunk's compressed payload. Corrupt input throws `IllegalStateException` with a message
-      beginning _the LZMA2 data is corrupt_.
+      chunk's compressed payload. Corrupt input raises `Compression.Error`.
   refer pneumatic.Xz
   entry .UncompressedSizeMax   the most uncompressed bytes one LZMA2 chunk may carry: 2 MiB
   entry .CompressedSizeMax   the most compressed bytes one LZMA chunk may carry: 64 KiB
@@ -592,8 +590,7 @@ entry .Brotli   the Brotli format of RFC 7932: the web's content encoding, with 
       sides build it without transmitting it. Decoding the prefix and the continuation as one
       stream yields the base followed by the successor.
 
-      Corrupt input throws `IllegalStateException` with a message beginning _the Brotli data
-      is corrupt_.
+      Corrupt input raises `Compression.Error`.
   refer pneumatic.Compression
   refer pneumatic.Gzip
   entry .Window   the largest window Brotli allows, as WBITS: 24, the default for `.prefix` and `.continuation`

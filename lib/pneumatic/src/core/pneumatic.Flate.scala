@@ -70,7 +70,7 @@ private[pneumatic] object Flate:
   val emptyShorts: Array[Short]^{} = Array.empty[Short]
 
   def corrupt(message: String): Nothing =
-    throw IllegalStateException("the compressed data is corrupt: "+message)
+    Corruption.corrupt(message)
 
 // The engine interfaces the `flate` formats compile against. Each platform supplies a
 // `FlateBackend` returning its own implementations: `java.util.zip` on the JVM (native zlib),

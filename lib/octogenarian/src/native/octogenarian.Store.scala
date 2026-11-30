@@ -226,8 +226,13 @@ private[octogenarian] object Store:
     result.asInstanceOf[Data]
 
   // A loose object: zlib-compressed `type size\0content`.
-  def parseLoose(compressed: Data): Optional[(Git.Object.Kind, Data)] =
-    val whole = compressed.decompress[Zlib].asInstanceOf[scala.Array[Byte]]
+  def parseLoose(compressed: Data)(using Tactic[Git.Error]): Optional[(Git.Object.Kind, Data)] =
+    val whole =
+      mitigate:
+        case error: Compression.Error =>
+          Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
+
+      . protect(compressed.decompress[Zlib].asInstanceOf[scala.Array[Byte]])
 
     def nul(index: Int): Int =
       if index >= whole.length || whole(index) == 0 then index else nul(index + 1)

@@ -81,7 +81,7 @@ private[pneumatic] object Lzma2Options:
 
   def decodeProperties(byte: Int): (Int, Int, Int) =
     if byte < 0 || byte > (4*5 + 4)*9 + 8 then
-      throw IllegalStateException("the LZMA data is corrupt: invalid properties byte")
+      Corruption.corrupt("invalid properties byte")
 
     var props = byte
     val lc = props % 9
@@ -89,7 +89,7 @@ private[pneumatic] object Lzma2Options:
     val lp = props % 5
     val pb = props / 5
 
-    if lc + lp > 4 then throw IllegalStateException("the LZMA data is corrupt: lc + lp exceeds 4")
+    if lc + lp > 4 then Corruption.corrupt("lc + lp exceeds 4")
 
     (lc, lp, pb)
 
@@ -105,7 +105,7 @@ private[pneumatic] object Lzma2Options:
 
   def byteToDictSize(byte: Int): Int =
     if byte < 0 || byte > 40 then
-      throw IllegalStateException("the LZMA data is corrupt: invalid dictionary-size byte")
+      Corruption.corrupt("invalid dictionary-size byte")
 
     if byte == 40 then DictSizeMax
     else

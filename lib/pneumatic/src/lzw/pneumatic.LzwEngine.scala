@@ -176,7 +176,7 @@ private[pneumatic] class LzwDecoder(earlyChange: Boolean) extends LzwEngine:
         val entry: scala.Array[Byte] =
           if code < table.length then table(code).nn
           else if code == table.length && previous.length > 0 then previous :+ previous(0)
-          else throw IllegalStateException("the LZW data is corrupt")
+          else Corruption.corrupt("an LZW code is not in the table")
 
         pending.append(entry, 0, entry.length)
 

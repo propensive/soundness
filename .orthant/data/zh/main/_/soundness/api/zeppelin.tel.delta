@@ -20,6 +20,29 @@ orthant 2 language
 
 % 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
 
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  在读取条目内容时抛出
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   一个归档中有两个条目共用同一路径
++         entry #path   重复的路径
++       entry .NotFound   归档在所要求的路径上没有条目
++         entry #path   所要求的路径
++       entry .InvalidName   条目名称不是归档内的有效路径
++         entry #name   该名称，按归档中的写法
++       entry .UnsupportedMethod   条目使用了存储或 deflate 以外的压缩方法
++         entry #method   该方法的编号，来自条目的头部
++       entry .BadSignature   记录的签名不是该位置上预期的签名
++         entry #expected   预期的签名
++       entry .CannotWrite   无法写入归档
++         entry #detail   出了什么问题
++       entry .CorruptEntry   条目的压缩数据无法解压
++         entry #path   条目的路径
++       entry #number   原因的子代码，从 1 到 12
++     entry .communicable   把每个 `Zip.Error.Reason` 渲染为一句话，例如 _the ZIP archive ended unexpectedly_
++     entry #reason   出了什么问题，以 `Zip.Error.Reason` 表示
++   entry .Event   读取 ZIP 归档时记录的日志
+
 % 0 1 0 0013d9a72fb63abb09136e501b0aa165
 
 % 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8

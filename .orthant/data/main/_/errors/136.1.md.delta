@@ -1,0 +1,4 @@
+orthant 2 release
+
+@ 1 0 0 10398566eb1458ae000bf8dd6cef5c2a
++ row  `↯/s.136.1.12`  `CorruptEntry`  The compressed data of an entry could not be decompressed.  `[↯/s.136.1.12] the compressed data of hamlet/act1.txt could not be read`  The archive is damaged. Obtain it again.

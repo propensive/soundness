@@ -1,0 +1,4 @@
+orthant 2 language
+
+@ 0 1 0 1ce5395ae1dd6df410345cc976d04114
++ row  `↯/s.136.1.12`  `CorruptEntry`  Les données compressées d'une entrée n'ont pas pu être décompressées.  `[↯/s.136.1.12] the compressed data of hamlet/act1.txt could not be read`  L'archive est endommagée. Récupérez-la de nouveau.

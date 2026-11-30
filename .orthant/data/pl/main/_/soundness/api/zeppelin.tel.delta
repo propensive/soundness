@@ -20,6 +20,29 @@ orthant 2 language
 
 % 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
 
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  zgłaszany podczas odczytu zawartości wpisu
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   dwa wpisy w jednym archiwum mają tę samą ścieżkę
++         entry #path   zduplikowana ścieżka
++       entry .NotFound   archiwum nie ma wpisu pod żądaną ścieżką
++         entry #path   żądana ścieżka
++       entry .InvalidName   nazwa wpisu nie jest poprawną ścieżką wewnątrz archiwum
++         entry #name   nazwa w zapisie archiwum
++       entry .UnsupportedMethod   wpis używa metody kompresji innej niż przechowywanie bez kompresji lub deflacja
++         entry #method   numer metody z nagłówka wpisu
++       entry .BadSignature   sygnatura rekordu nie jest tą, której oczekiwano na tej pozycji
++         entry #expected   oczekiwana sygnatura
++       entry .CannotWrite   nie udało się zapisać archiwum
++         entry #detail   co poszło nie tak
++       entry .CorruptEntry   skompresowanych danych wpisu nie udało się zdekompresować
++         entry #path   ścieżka wpisu
++       entry #number   podkod przyczyny, od 1 do 12
++     entry .communicable   przedstawia każdą `Zip.Error.Reason` jako zdanie, takie jak _the ZIP archive ended unexpectedly_
++     entry #reason   co było nie tak, jako `Zip.Error.Reason`
++   entry .Event   co rejestruje w logu odczyt archiwum ZIP
+
 % 0 1 0 0013d9a72fb63abb09136e501b0aa165
 
 % 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8
