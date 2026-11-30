@@ -365,7 +365,9 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
     async(parasite.relent(lambda(join())))
 
 
-  def bind[result2](lambda: Result ->{caps.any.only[anticipation.Durable]} Task[result2])
+  def bind[result2]
+    ( lambda: Result ->{caps.any.only[anticipation.Durable]}
+                Task[result2]^{caps.any.only[anticipation.Durable]} )
     ( using monitor: Monitor^, probate: Probate.Shared )
   :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate} =
 

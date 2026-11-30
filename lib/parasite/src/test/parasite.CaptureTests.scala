@@ -94,6 +94,24 @@ object CaptureTests extends Suite("concurrency-capture", m"Task confinement test
         supervise(daemon(snooze(0.01*Second)).attend())
     . assert(_ == Nil)
 
+    test(m"tracked tasks in a list can be raced"):
+      demilitarize:
+        val winner: Int = supervise(List(async(6), async(7)).race())
+      . map(_.message)
+    . assert(_ == Nil)
+
+    test(m"tracked tasks in a sequence can be raced"):
+      demilitarize:
+        val winner: Int = supervise(Sequence(async(6), async(7)).race())
+      . map(_.message)
+    . assert(_ == Nil)
+
+    test(m"a task can be bound to a tracked task"):
+      demilitarize:
+        val answer: Int = supervise(async(6).bind(value => async(value*7)).await())
+      . map(_.message)
+    . assert(_ == Nil)
+
     // Cancellation is cooperative, so a task's handle is `Cancellable` only if its body is
     // `Relenting`: one which ends at a cancellation point, `relent` or `snooze` (#2458).
     test(m"a task whose body has no cancellation point has no cancel"):
