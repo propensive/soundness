@@ -962,6 +962,7 @@ entry .timeFormats   how a `Clockface` shows, as a whole convention, a given to 
   entry .associatedPressTimeFormat   `2:30 p.m.`: twelve hours, no padding, a colon and a punctuated meridiem
   entry .frenchTimeFormat   `14h30`: twenty-four hours with an `h` between
   entry .iso8601TimeFormat   `14:30:59`: twenty-four hours, colons, and seconds
+  entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: twenty-four hours, colons, seconds and milliseconds
   entry .ledgerTimeFormat   `14.30`: twenty-four hours with a dot between
   entry .railwayTimeFormat   `14:30`: twenty-four hours with a colon between
 
@@ -993,6 +994,7 @@ entry .timeSpecificities   whether a shown time goes to minutes or seconds, a gi
       Whether seconds are actually written is decided by the `Clockface.Format`'s `seconds`.
   entry .minutesSpecificity   to the minute
   entry .secondsSpecificity   to the second
+  entry .millisecondsSpecificity   to the millisecond, where seconds are written
 
 entry .timeNumerics   whether a shown time's hour is padded to two digits, a given to import by name
   detail
@@ -1387,8 +1389,9 @@ entry .Clockface   a time of day: hours, minutes, seconds and nanoseconds
       The hour is reduced to 1 to 12 when the `Format` is `halfDay`, padded to two digits
       under `Numerics.FixedWidth`, followed by the `Separation`'s separator and the two-digit
       minutes, then — when the `Format` says `seconds` — the second separator and two-digit
-      seconds, and finally the `Format`'s postfix for the meridiem (` PM`, or nothing). The
-      `Specificity` is required but does not alter the rendering.
+      seconds, and finally the `Format`'s postfix for the meridiem (` PM`, or nothing). Under
+      `Specificity.Milliseconds`, seconds which are written are followed by a point and three
+      digits of milliseconds.
   entry .Format   whether the clock has twelve hours, shows seconds, and what follows the time
     detail
         A `Format` answers `#halfDay` (twelve hours, 1 to 12, or twenty-four, 0 to 23),
@@ -1401,7 +1404,7 @@ entry .Clockface   a time of day: hours, minutes, seconds and nanoseconds
   entry .Numerics   whether the hour is padded to two digits: `FixedWidth` or `VariableWidth`
       `timeNumerics.fixedWidthTimeNumerics` gives `02:30` and `variableWidthTimeNumerics`
       `2:30`; minutes and seconds are always two digits.
-  entry .Specificity   whether a time is given to the minute or the second: `Minutes` or `Seconds`
+  entry .Specificity   whether a time is given to the minute, the second or the millisecond
       One of the four givens `Clockface.showable` needs, from `timeSpecificities`.
   entry .Separation   the text between hours and minutes, and between minutes and seconds
     detail
@@ -3125,6 +3128,9 @@ entry .Timezone   a named zone of the tz database, `Europe/London`, checked when
   refer aviation.Tzdb
   entry .apply   `Timezone(name)`: a zone by name, or `Timezone.Error` if there is none
       Needs a `Tactic[Timezone.Error]`; the same as `name.as[Timezone]`.
+  entry .system   the zone the platform is set to
+      Read each time it is called, since a program can change the platform's zone. Its name
+      is the platform's own, such as `Europe/London`.
   entry .unsafeFrom   wraps a name without checking it; for the `tz"…"` and `ts"…"` macros
       Takes the `Unsafe` capability. The macros have already validated the name at expansion,
       so the generated code re-checks nothing; ordinary code uses `.apply`.

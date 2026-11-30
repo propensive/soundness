@@ -1155,6 +1155,27 @@ object Tests extends Suite("time", m"Aviation Tests"):
         time.show
       . assert(_ == t"1430")
 
+      test(m"ISO 8601 format to the millisecond"):
+        import timeFormats.iso8601MillisecondsTimeFormat
+        Clockface(14, 30, 59, 250_000_000).show
+      . assert(_ == t"14:30:59.250")
+
+      test(m"ISO 8601 format to the millisecond pads the fraction"):
+        import timeFormats.iso8601MillisecondsTimeFormat
+        Clockface(9, 5, 7, 4_000_000).show
+      . assert(_ == t"09:05:07.004")
+
+      test(m"ISO 8601 format to the millisecond of a whole second"):
+        import timeFormats.iso8601MillisecondsTimeFormat
+        time.show
+      . assert(_ == t"14:30:59.000")
+
+      test(m"Milliseconds are not shown by a format without seconds"):
+        import hourFormats.twentyFourHourClock, timeNumerics.fixedWidthTimeNumerics
+        import timeSeparators.colonTimeSeparator, timeSpecificities.millisecondsSpecificity
+        Clockface(14, 30, 59, 250_000_000).show
+      . assert(_ == t"14:30")
+
       test(m"civilian format at 14:30"):
         import timeFormats.civilianTimeFormat
         time.show
@@ -2440,6 +2461,22 @@ object Tests extends Suite("time", m"Aviation Tests"):
         val summer = t"2024-07-15T12:00:00Z".as[Instant over Unix](using instantDecodables.iso8601InstantDecodable)
         summer.in(tz"America/New_York").time.hour
       . assert(_ == 8)
+
+      test(m"An instant in a timezone keeps its milliseconds"):
+        Instant.of[Unix](1_721_044_800_250L).in(tz"America/New_York").time
+      . assert(_ == Clockface(8, 0, 0, 250_000_000))
+
+      test(m"An instant with milliseconds round-trips through a timezone"):
+        Instant.of[Unix](1_721_044_800_250L).in(tz"Europe/London").instant.long
+      . assert(_ == 1_721_044_800_250L)
+
+      test(m"The system timezone is the platform's"):
+        Timezone.system().name
+      . assert(_ == java.time.ZoneId.systemDefault.nn.getId.nn.tt)
+
+      test(m"The system timezone is one an instant can be read in"):
+        Instant.of[Unix](1_721_044_800_250L).in(Timezone.system()).instant.long
+      . assert(_ == 1_721_044_800_250L)
 
       test(m"Timestamp.instant round-trips through London"):
         given Timezone = tz"Europe/London"

@@ -92,6 +92,61 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
 
     . assert(_ == List(t"[WARN] gamma\n", t"[FAIL] delta\n"))
 
+    // The timestamped format against the JDK's own rendering of the same instant in the same
+    // zone, which is what it was once made with.
+    def expected(millis: Long): Text =
+      val formatter =
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").nn
+        . withZone(java.time.ZoneId.systemDefault).nn
+
+      formatter.format(java.time.Instant.ofEpochMilli(millis)).nn.tt
+
+    def timestamped(millis: Long): Text =
+      logFormats.timestampedLogFormat[Message].formatter(m"hello", Log.Level.Info, millis)
+
+    test(m"A timestamped record has the date and time to the millisecond"):
+      timestamped(1_721_044_800_250L)
+
+    . assert(_ == t"${expected(1_721_044_800_250L)} [INFO] hello\n")
+
+    test(m"A timestamp with no milliseconds still shows them"):
+      timestamped(1_721_044_800_000L)
+
+    . assert(_ == t"${expected(1_721_044_800_000L)} [INFO] hello\n")
+
+    test(m"A timestamp in winter is in the zone's winter time"):
+      timestamped(1_705_320_000_007L)
+
+    . assert(_ == t"${expected(1_705_320_000_007L)} [INFO] hello\n")
+
+    test(m"A timestamp is the same width for every time"):
+      List(0L, 1_705_320_000_007L, 1_721_044_800_250L, 4_102_444_799_999L).map: millis =>
+        timestamped(millis).length
+
+    . assert(_ == List(37, 37, 37, 37))
+
+    // The formatter runs on the thread which logs, so one shared between threads must be safe.
+    test(m"Timestamps formatted on many threads at once are all right"):
+      val wrong = juc.atomic.AtomicInteger(0)
+
+      def worker(thread: Int): Thread =
+        val task: Runnable = () =>
+          var index = 0
+          while index < 500 do
+            val millis = 1_700_000_000_000L + thread*86_400_000L + index*1_234_567L
+            val right = t"${expected(millis)} [INFO] hello\n"
+            if timestamped(millis) != right then wrong.incrementAndGet()
+            index += 1
+
+        new Thread(task)
+
+      val threads: List[Thread] = List.range(0, 8).map(worker(_))
+      threads.each(_.start())
+      threads.each(_.join())
+      wrong.get
+
+    . assert(_ == 0)
+
     test(m"Two loggers in scope both receive the message"):
       supervise:
         val first = Capture()

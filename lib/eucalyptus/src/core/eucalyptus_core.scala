@@ -32,11 +32,10 @@
                                                                                                   */
 package eucalyptus
 
-import java.time as jt
-
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
+import aviation.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
@@ -51,16 +50,21 @@ package logFormats:
 
   given timestampedLogFormat: [event: Communicable] => event is Inscribable in Text =
     (event, level, timestamp) =>
-      t"${dateFormat.format(jt.Instant.ofEpochMilli(timestamp)).nn} [$level] ${event.communicate}\n"
+      t"${timestampText(timestamp)} [$level] ${event.communicate}\n"
 
   given untimestampedLogFormat: [event: Communicable] => event is Inscribable in Text =
     (event, level, timestamp) => t"[$level] ${event.communicate}\n"
 
-// A `DateTimeFormatter` is immutable, so it is safe to share between the threads which log; the
-// `SimpleDateFormat` it replaces was not.
-val dateFormat: jt.format.DateTimeFormatter =
-  jt.format.DateTimeFormatter.ofPattern(t"yyyy-MMM-dd HH:mm:ss.SSS".s).nn
-  . withZone(jt.ZoneId.systemDefault).nn
+// The time a record was logged, as the timestamped formats write it: the date and the time of
+// day to the millisecond, in the system's timezone, as `2026-11-04 09:30:00.250`. The text has
+// the same width for every time, which `ansiTimestampedLogFormat` relies on to indent.
+private[eucalyptus] def timestampText(millis: Long): Text =
+  import calendars.gregorianCalendar
+  import dateFormats.iso8601DateFormat, timeFormats.iso8601MillisecondsTimeFormat
+
+  val moment: Moment = Instant.of[Unix](millis) in Timezone.system()
+
+  t"${moment.date} ${moment.time}"
 
 // Runs `lambda` with logging of `event` suppressed, regardless of any ambient `LogSink`s. The
 // silent

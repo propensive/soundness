@@ -51,6 +51,10 @@ object Timezone:
 
   def apply(name: Text): Timezone raises Timezone.Error = name.as[Timezone]
 
+  // The zone the platform is set to, read each time since a program can change it. Its name is
+  // the platform's own, so there is no name to check.
+  def system(): Timezone = new Timezone(jt.ZoneId.systemDefault.nn.getId.nn.tt)
+
   // For the `tz"…"` and `ts"…"` macros, which have validated the name at expansion with the
   // same `ZoneId.of` check: the gate asserts that, and the generated code re-checks nothing.
   def unsafeFrom(name: Text)(using erased unsafe: Unsafe): Timezone = new Timezone(name)

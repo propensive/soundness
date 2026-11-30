@@ -340,6 +340,11 @@ package timeFormats:
     import timeSeparators.colonTimeSeparator, timeSpecificities.secondsSpecificity
     Clockface.showable.text(_)
 
+  given iso8601MillisecondsTimeFormat: Clockface is Showable =
+    import hourFormats.twentyFourHourSecondsClock, timeNumerics.fixedWidthTimeNumerics
+    import timeSeparators.colonTimeSeparator, timeSpecificities.millisecondsSpecificity
+    Clockface.showable.text(_)
+
   given ledgerTimeFormat: Clockface is Showable =
     import hourFormats.twentyFourHourClock, timeNumerics.fixedWidthTimeNumerics
     import timeSeparators.dotTimeSeparator
@@ -393,6 +398,7 @@ package hourFormats:
 package timeSpecificities:
   given minutesSpecificity: Clockface.Specificity = Clockface.Specificity.Minutes
   given secondsSpecificity: Clockface.Specificity = Clockface.Specificity.Seconds
+  given millisecondsSpecificity: Clockface.Specificity = Clockface.Specificity.Milliseconds
 
 package timeNumerics:
   given fixedWidthTimeNumerics: Clockface.Numerics = Clockface.Numerics.FixedWidth

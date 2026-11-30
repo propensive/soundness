@@ -106,8 +106,8 @@ package monthFormats:
 package timeFormats:
   export
     aviation.timeFormats
-    . { associatedPressTimeFormat, civilianTimeFormat, frenchTimeFormat, iso8601TimeFormat,
-        ledgerTimeFormat, militaryTimeFormat, railwayTimeFormat }
+    . { associatedPressTimeFormat, civilianTimeFormat, frenchTimeFormat, iso8601MillisecondsTimeFormat,
+        iso8601TimeFormat, ledgerTimeFormat, militaryTimeFormat, railwayTimeFormat }
 
 package timespanFormats:
   export
@@ -126,7 +126,8 @@ package hourFormats:
       twentyFourHourSecondsClock}
 
 package timeSpecificities:
-  export aviation.timeSpecificities.{minutesSpecificity, secondsSpecificity}
+  export aviation.timeSpecificities.{millisecondsSpecificity, minutesSpecificity,
+      secondsSpecificity}
 
 package timeMeridiems:
   export aviation.timeMeridiems.{lowerMeridiem, lowerPunctuatedMeridiem, upperMeridiem,

@@ -1,0 +1,55 @@
+orthant 2 language
+
+@ 0 8 0 176fa41a55701d131b561e4999826db4
++   entry .militaryTimeFormat   `1430`: vierundzwanzig Stunden, zweistellig, ohne Trennzeichen
++   entry .civilianTimeFormat   `02:30 PM`: zwölf Stunden, zweistellig, ein Doppelpunkt und ein großgeschriebenes Meridiem
++   entry .associatedPressTimeFormat   `2:30 p.m.`: zwölf Stunden, ohne Auffüllung, ein Doppelpunkt und ein Meridiem mit Punkten
++   entry .frenchTimeFormat   `14h30`: vierundzwanzig Stunden mit einem `h` dazwischen
++   entry .iso8601TimeFormat   `14:30:59`: vierundzwanzig Stunden, Doppelpunkte und Sekunden
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: vierundzwanzig Stunden, Doppelpunkte, Sekunden und Millisekunden
++   entry .ledgerTimeFormat   `14.30`: vierundzwanzig Stunden mit einem Punkt dazwischen
++   entry .railwayTimeFormat   `14:30`: vierundzwanzig Stunden mit einem Doppelpunkt dazwischen
+
+@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
++   entry .millisecondsSpecificity   auf die Millisekunde, wo Sekunden geschrieben werden
+
+@ 0 8 0 1aa28fb067d779510d17f6cac7024116
++   entry .showable   stellt ein Zifferblatt aus dem `Format`, `Numerics`, `Separation` und `Specificity` im Geltungsbereich dar
++       Die Stunde wird auf 1 bis 12 reduziert, wenn das `Format` `halfDay` ist, unter
++       `Numerics.FixedWidth` auf zwei Stellen aufgefüllt, gefolgt vom Trennzeichen der `Separation`
++       und den zweistelligen Minuten, dann — wenn das `Format` `seconds` vorsieht — dem zweiten
++       Trennzeichen und den zweistelligen Sekunden und schließlich dem Postfix des `Format` für das
++       Meridiem (` PM` oder nichts). Unter `Specificity.Milliseconds` folgen auf geschriebene
++       Sekunden ein Punkt und drei Stellen Millisekunden.
++   entry .Format   ob die Uhr zwölf Stunden hat, Sekunden anzeigt und was der Uhrzeit folgt
+
+@ 0 13 0 1f595ec0312383ff086af90d951d9df8
++         Ein `Format` beantwortet `#halfDay` (zwölf Stunden, 1 bis 12, oder vierundzwanzig, 0
++         bis 23), `#seconds` (ob sie angezeigt werden) und `#postfix(meridiem)` (was der Uhrzeit
++         folgt: ein Leerzeichen und das Meridiem bei einer Zwölf-Stunden-Uhr, nichts bei einer
++         Vierundzwanzig-Stunden-Uhr). Das Paket `hourFormats` enthält die vier Standardformate.
++     entry #halfDay   ob die Stunden mit einem Meridiem von 1 bis 12 statt von 0 bis 23 laufen
++     entry #seconds   ob die Sekunden angezeigt werden
++     entry #postfix   der Text nach der Uhrzeit, abhängig vom Meridiem: ` PM` oder nichts
++   entry .Numerics   ob die Stunde auf zwei Stellen aufgefüllt wird: `FixedWidth` oder `VariableWidth`
++       `timeNumerics.fixedWidthTimeNumerics` ergibt `02:30` und `variableWidthTimeNumerics`
++       `2:30`; Minuten und Sekunden sind immer zweistellig.
++   entry .Specificity   ob eine Uhrzeit auf die Minute, die Sekunde oder die Millisekunde genau angegeben wird
++       Eines der vier Givens, die `Clockface.showable` braucht, aus `timeSpecificities`.
++   entry .Separation   der Text zwischen Stunden und Minuten sowie zwischen Minuten und Sekunden
+
+@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
++   entry .apply   `Timezone(name)`: eine Zone nach Namen, oder `Timezone.Error`, wenn es keine gibt
++       Benötigt eine `Tactic[Timezone.Error]`; dasselbe wie `name.as[Timezone]`.
++   entry .system   die Zone, auf die die Plattform eingestellt ist
++       Wird bei jedem Aufruf gelesen, da ein Programm die Zone der Plattform ändern kann. Ihr Name
++       ist der der Plattform, etwa `Europe/London`.
++   entry .unsafeFrom   umhüllt einen Namen, ohne ihn zu prüfen; für die Makros `tz"…"` und `ts"…"`
++       Nimmt die Capability `Unsafe`. Die Makros haben den Namen bei der Expansion bereits validiert,
++       daher prüft der erzeugte Code nichts erneut; gewöhnlicher Code verwendet `.apply`.
++   entry .decodable   `text.as[Timezone]`, löst `Timezone.Error` für einen unbekannten Namen aus
++       Prüft den Namen mit `ZoneId.of`; benötigt eine `Tactic[Timezone.Error]`.
++   entry .interpolable   das Literal `tz"Europe/London"`, gegen die Zonendatenbank geprüft, während der Code kompiliert wird
++       Erreicht über die Erweiterung `tz` auf `StringContext`; der Name muss ein Literal ohne
++       Ersetzungen sein, und ein unbekannter ist ein Kompilierfehler.
++   entry .Error   ausgelöst für einen Namen, der keine Zone in der Datenbank ist

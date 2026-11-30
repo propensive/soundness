@@ -2085,7 +2085,8 @@ object ethereal extends Library:
       super.generatedSources() :+ workspaceSource(Task.dest, "ethereal", xek = true)
 
 object eucalyptus extends Library:
-  object core extends Component(turbulence.core, gossamer.core, digression.core, parasite.core):
+  object core
+  extends Component(turbulence.core, gossamer.core, digression.core, parasite.core, aviation.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object syslog extends Component(guillotine.core, core):
