@@ -1,0 +1,72 @@
+orthant 2 language
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     O **cancelamento** é cooperativo. `task.cancel()` interrompe uma tarefa onde ela *pausa*
++     — um `snooze`, um `await`, um `attend` — e a detém onde ela *cede*: uma chamada a
++     `relent()` num corpo que não pausa de outra forma. `sleep` é a pausa ininterruptível, que
++     espera todo o seu prazo aconteça o que acontecer; a tarefa cancelada então para no seu
++     próximo `snooze` ou `relent()`. Só uma tarefa cujo corpo sabidamente chega a um ponto
++     desses tem um `cancel`: `async` dá uma `Task[result] & Cancellable` quando seu corpo é um
++     `Relenting[result]` — um que termina em `relent()`, `relent(value)` ou um `snooze` — e
++     uma simples `Task[result]` caso contrário.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       O tipo do handle acompanha o do corpo. Um corpo que é um `Relenting[result]` — sua
++       última expressão é `relent(value)`, `relent()` ou um `snooze` — dá uma
++       `Task[result] & Cancellable`. Qualquer outro corpo dá uma `Task` do próprio tipo do
++       corpo, sem `cancel`. A escolha é feita pela instância de `Spawnable` do tipo do corpo.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     Seu resultado é um `Relenting[Unit]`, que também é um `Unit`. `relent(value)` faz o
++     mesmo e então entrega `value` como um `Relenting`. Uma tarefa cujo corpo termina em
++     qualquer um dos dois é `Cancellable`.
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 8 0 0e63169125f775730118ad8b466a094d
++ entry .Cancellable   um handle através do qual um trabalho pode ser cancelado: `task.cancel()`
++     Uma `Task` só é um se seu corpo era um `Relenting`, então `async(relent(6*7))` é uma
++     `Task[Int] & Cancellable` e `async(6*7)` é uma `Task[Int]` sobre a qual `cancel` não
++     compila. `map`, `bind`, `sequence`, `Promise#task` e `Task.sleep` dão tarefas canceláveis,
++     já que cada um espera num ponto de cancelamento.
++   entry #cancel   cancela a tarefa: interrompe-a onde ela pausa, para-a onde ela cede
++       Uma tarefa que já terminou não é afetada. A chamada espera o fim do fio da tarefa, de
++       modo que, no retorno, nada do corpo ainda está em execução; seu `await` então lança
+
+% 0 1 0 0c76796821c45ebd162c8c28d24964c3
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   um valor que passou por um ponto de cancelamento
++     Um tipo opaco, `Relenting[+result] <: result`. Nada fora de `parasite` pode criar um a
++     partir de um valor comum: suas fontes são `relent()` e `snooze`, que dão um
++     `Relenting[Unit]`, e `relent(value)`, que dá um `Relenting` do seu argumento. Um corpo de
++     tarefa desse tipo produz uma tarefa `Cancellable`, então quem queira cancelar uma tarefa
++     tem de decidir onde seu corpo pararia.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     Ele prova pouco: um corpo que fica num laço por uma hora e então cede uma vez é um
++     `Relenting`. Um corpo de longa duração ainda precisa de um `relent()` dentro do seu laço.
++     Um `Relenting[result]` é um `result`, então `snooze` e `relent()` continuam utilizáveis
++     onde quer que se queira um `Unit`.
+
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
++ entry .Spawnable   decide o tipo do handle de uma tarefa a partir do tipo do seu corpo: `body is Spawnable`
++     `async`, `task` e `transfer` recebem uma para o tipo do seu corpo. Para um
++     `Relenting[result]`, ela tem `Result = result` e `Mark = Cancellable`; para qualquer outro
++     tipo, tem `Result` como esse tipo e `Mark = Any`. O handle é uma `Task[Result] & Mark`.
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   o handle de uma computação criada, aguardado pelo seu resultado
+
+@ 0 3 0 1e18c124a4036fc202c8cbeffba277fe
++   entry #Error   os erros que o corpo pode lançar, entregues no `await`; `Hazard` no caso mais amplo
++   entry #ready   se a tarefa terminou, falhou ou foi cancelada
++   entry #attend   espera que a tarefa se resolva, sem resultado e sem erro

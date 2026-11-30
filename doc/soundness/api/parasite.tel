@@ -49,7 +49,10 @@ detail
     a `snooze`, an `await`, an `attend` — and stops it where it *relents*: a `relent()` call
     in a body which does not otherwise pause. `sleep` is the uninterruptible pause, which
     waits out its whole deadline whatever happens; the cancelled task then stops at its next
-    `snooze` or `relent()`. A task which neither pauses nor relents runs to completion.
+    `snooze` or `relent()`. Only a task whose body is known to reach such a point has a
+    `cancel` at all: `async` gives a `Task[result] & Cancellable` when its body is a
+    `Relenting[result]` — one which ends in `relent()`, `relent(value)` or a `snooze` — and
+    a plain `Task[result]` otherwise.
 
     **Errors** travel in two directions. A task body raises through its own `Tactic`, and
     the error arrives at `await` typed as the body declared it (`Task[Int] emits CueError`);
@@ -167,6 +170,11 @@ entry .async   spawns a task as a child of the monitor in scope, and returns its
       the body raises, inferred exactly as for a synchronous `raises`. The handle's type carries
       that union as `Task[result] emits (error | Async.Error)`, so `await` delivers a raised
       error, still typed, through the caller's `Tactic`.
+
+      The handle's type follows the body's. A body which is a `Relenting[result]` — its
+      last expression is `relent(value)`, `relent()` or a `snooze` — gives a
+      `Task[result] & Cancellable`. Any other body gives a `Task` of the body's own type, with
+      no `cancel`. The choice is made by the `Spawnable` instance of the body's type.
 
       ```scala
       import soundness.*
@@ -300,6 +308,10 @@ entry .relent   a cancellation point in a body which does not otherwise pause
     a `Worker` in scope, so it is only callable inside a task body, and it also counts towards
     `Worker#relentlessness`.
 
+    Its result is a `Relenting[Unit]`, which is also a `Unit`. `relent(value)` does the
+    same and then yields `value` as a `Relenting`. A task whose body ends in either is
+    `Cancellable`.
+
     ```scala
     import soundness.*
     import threads.virtualThreads
@@ -308,11 +320,15 @@ entry .relent   a cancellation point in a body which does not otherwise pause
 
     supervise:
       val task = async:
+        var total = 0
+
         for i <- 0 to 10 do
           relent()
-          i*i
+          total += i*i
 
-      task.await()
+        relent(total)
+
+      task.cancel()   // compiles, because the body ends in `relent(total)`
     ```
 
 entry .cancel   cancels the monitor in scope
@@ -377,6 +393,7 @@ entry .sleep   pauses for a duration or until an instant, and always waits out i
             val task = async:
               snooze(10.0*Second)
               written += 1
+              relent()
             task.cancel()   // a task already snoozing wakes to its cancellation at once
 
           written   // 0
@@ -389,6 +406,8 @@ entry .sleep   pauses for a duration or until an instant, and always waits out i
                 sleep(0.1*Second)
                 relent()
                 written += 1
+
+              relent()
             task.cancel()   // a sleep already begun is waited out; the body then stops at relent()
 
           written   // 0
@@ -520,6 +539,34 @@ entry .emits   `Task[result] emits error`: a task whose body may raise `error`
     `Async.Error` is usable where `emits CueError` is expected. For anything else it is the
     obligation `Emit[error] ?=> left`, the weaker sibling of `raises`. Not exported to the
     `soundness` umbrella: write `parasite.emits`, or let `async`'s result type be inferred.
+
+entry .Cancellable   a handle through which work may be cancelled: `task.cancel()`
+    A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
+    `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
+    compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
+    since each waits at a cancellation point.
+  entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
+      A task which has finished is unaffected. The call waits for the task's strand to end, so
+      on return nothing of the body is still running; its `await` then raises
+      `Async.Error(Cancelled)`.
+
+entry .Relenting   a value which has passed a cancellation point
+    An opaque type, `Relenting[+result] <: result`. Nothing outside `parasite` can make
+    one from a plain value: its sources are `relent()` and `snooze`, which give a
+    `Relenting[Unit]`, and `relent(value)`, which gives a `Relenting` of its argument.
+    A task body of this type makes a `Cancellable` task, so whoever wants to cancel a task has
+    to decide where its body would stop.
+
+    It proves little: a body which loops for an hour and then relents once is a
+    `Relenting`. A long-running body still needs a `relent()` inside its loop. A
+    `Relenting[result]` is a `result`, so `snooze` and `relent()` remain usable wherever a
+    `Unit` is wanted.
+
+entry .Spawnable   decides a task handle's type from its body's: `body is Spawnable`
+    `async`, `task` and `transfer` take one for the type of their body. For a
+    `Relenting[result]` it has `Result = result` and `Mark = Cancellable`; for any other
+    type it has `Result` as that type and `Mark = Any`. The handle is a
+    `Task[Result] & Mark`.
 
 entry .Monitor   a node of the supervision tree: the capability every suspension demands
   detail
@@ -819,7 +866,7 @@ entry .Strand   the handle on a unit of execution a supervisor forked: interrupt
   entry #join   blocks until the strand has terminated
   entry #unpark   releases the strand from a `Supervisor#park`
 
-entry .Task   the handle on a spawned computation: awaited for its result, or cancelled
+entry .Task   the handle on a spawned computation, awaited for its result
   detail
       A `Task[result]` is what `async` and `task` return: a `Worker` under the monitor in
       scope, running its body on a strand of the supervisor. Its `Error` type member carries
@@ -905,10 +952,6 @@ entry .Task   the handle on a spawned computation: awaited for its result, or ca
   entry #Error   the errors the body may raise, delivered at `await`; `Hazard` at its widest
   entry #ready   whether the task has completed, failed or been cancelled
   entry #attend   waits for the task to settle, with no result and no error
-  entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
-      A task which has finished is unaffected. The call waits for the task's strand to end, so
-      on return nothing of the body is still running; its `await` then raises
-      `Async.Error(Cancelled)`.
   entry #await   waits for the result, delivering a raised error through the caller's tactic
       `task.await()` waits without limit; `task.await(duration)` raises
       `Async.Error(Timeout)` if the task has not settled when the deadline passes, and

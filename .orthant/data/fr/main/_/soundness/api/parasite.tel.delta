@@ -1,0 +1,90 @@
+orthant 2 language
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     L'**annulation** est coopérative. `task.cancel()` interrompt une tâche là où elle *fait une
++     pause* — un `snooze`, un `await`, un `attend` — et l'arrête là où elle *cède* : un appel à
++     `relent()` dans un corps qui ne fait pas de pause par ailleurs. `sleep` est la pause
++     ininterruptible, qui attend jusqu'au bout de son échéance quoi qu'il arrive ; la tâche
++     annulée s'arrête alors à son prochain `snooze` ou `relent()`. Seule une tâche dont on sait
++     que le corps atteint un tel point possède un `cancel` : `async` donne une
++     `Task[result] & Cancellable` lorsque son corps est un `Relenting[result]` — un corps qui se
++     termine par `relent()`, `relent(value)` ou un `snooze` — et une simple `Task[result]`
++     sinon.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       Le type de la poignée suit celui du corps. Un corps qui est un `Relenting[result]` — sa
++       dernière expression est `relent(value)`, `relent()` ou un `snooze` — donne une
++       `Task[result] & Cancellable`. Tout autre corps donne une `Task` du type même du corps,
++       sans `cancel`. Le choix est fait par l'instance de `Spawnable` du type du corps.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++       Son résultat est un `Relenting[Unit]`, qui est aussi un `Unit`. `relent(value)` fait de
++       même, puis renvoie `value` sous la forme d'un `Relenting`. Une tâche dont le corps se
++       termine par l'un ou l'autre est `Cancellable`.
+
+@ 0 1 0 0274b1109e1e706f1ab22509bdb243e3
++           var total = 0
+
+@ 0 1 0 10a6454bce7daecd0360304f519f5116
++             total += i*i
+
+@ 0 3 0 0ae91147ad5b55b41971697b3c4733fd
++           relent(total)
++
++         task.cancel()   // compiles, because the body ends in `relent(total)`
+
+@ 1 1 0 039c9989a016fb8415faf7cac209c85f
++                 relent()
+
+@ 1 1 0 17d99950e1ff6c89124976139c2413a0
++                 relent()
+
+@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
++ entry .Cancellable
++   info
++       une poignée par laquelle un travail peut être annulé : `task.cancel()`
++   detail
++       Une `Task` n'en est une que si son corps était un `Relenting`, si bien que
++       `async(relent(6*7))` est une `Task[Int] & Cancellable` et `async(6*7)` une `Task[Int]`
++       sur laquelle `cancel` ne compile pas. `map`, `bind`, `sequence`, `Promise#task` et
++       `Task.sleep` donnent des tâches annulables, puisque chacun attend à un point
++       d'annulation.
++   entry #cancel
++     info
++         annule la tâche : l'interrompt là où elle fait une pause, l'arrête là où elle cède
++     detail
++         Une tâche qui s'est terminée n'est pas affectée. L'appel attend la fin du brin de la
++         tâche, si bien qu'au retour plus rien du corps ne s'exécute ; son `await` lève alors
++         `Async.Error(Cancelled)`.
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting
++   info
++       une valeur qui a franchi un point d'annulation
++   detail
++       Un type opaque, `Relenting[+result] <: result`. Rien en dehors de `parasite` ne peut en
++       fabriquer un à partir d'une simple valeur : ses sources sont `relent()` et `snooze`, qui
++       donnent un `Relenting[Unit]`, et `relent(value)`, qui donne un `Relenting` de son
++       argument. Un corps de tâche de ce type produit une tâche `Cancellable`, si bien que
++       quiconque veut annuler une tâche doit décider où son corps s'arrêterait.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++       Il prouve peu : un corps qui boucle pendant une heure puis cède une seule fois est un
++       `Relenting`. Un corps de longue durée a toujours besoin d'un `relent()` dans sa boucle.
++       Un `Relenting[result]` est un `result`, si bien que `snooze` et `relent()` restent
++       utilisables partout où un `Unit` est voulu.
+
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
++ entry .Spawnable
++   info
++       décide du type d'une poignée de tâche d'après celui de son corps : `body is Spawnable`
++   detail
++       `async`, `task` et `transfer` en prennent une pour le type de leur corps. Pour un
++       `Relenting[result]`, elle a `Result = result` et `Mark = Cancellable` ; pour tout autre
++       type, elle a `Result` égal à ce type et `Mark = Any`. La poignée est une
++       `Task[Result] & Mark`.
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task
++   info
++       la poignée sur un calcul lancé, attendue pour son résultat
