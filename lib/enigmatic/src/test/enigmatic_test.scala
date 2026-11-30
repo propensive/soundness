@@ -2189,30 +2189,28 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       // `openssl req -verify` is a second, wholly independent reader: it parses the PKCS#10
       // structure itself, which the JDK cannot. It runs only where there is an `openssl`.
-      def openssl(arguments: String*): Optional[(Int, Text)] =
+      def openssl(input: Text, arguments: String*): Optional[(Int, Text)] =
         try
           val command = "openssl" +: arguments
           val builder = java.lang.ProcessBuilder(command*)
           builder.redirectErrorStream(true)
           val process = builder.start().nn
+          val stdin = process.getOutputStream.nn
+          stdin.write(input.s.getBytes("US-ASCII"))
+          stdin.close()
           val output = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").tt
           (process.waitFor(), output)
         catch case _: ji.IOException => Unset
 
-      if openssl("version").absent
+      if openssl(t"", "version").absent
       then
         val notice = "No openssl installed; skipping its signing-request checks."
         java.lang.System.out.nn.println(notice)
       else
+        // The request is piped to `openssl req`, which reads its standard input.
         def examine(request: Certificate.Request): (Int, Text) =
-          val file = java.nio.file.Files.createTempFile("enigmatic", ".csr").nn
-
-          try
-            java.nio.file.Files.writeString(file, request.pem.serialize.s)
-
-            openssl("req", "-inform", "PEM", "-in", file.toString, "-verify", "-noout", "-text")
-            . or((-1, t""))
-          finally java.nio.file.Files.delete(file)
+          openssl(request.pem.serialize, "req", "-inform", "PEM", "-verify", "-noout", "-text")
+          . or((-1, t""))
 
         test(m"OpenSSL verifies an ECDSA signing request"):
           examine(Certificate.Request(PrivateKey.generate[Ecdsa[256]](), names))(0)

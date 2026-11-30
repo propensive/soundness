@@ -1145,16 +1145,19 @@ object Tests extends Suite("acme", m"Chaparral tests"):
 
       given (Text is Abstractable across Paths to Text) = identity(_)
 
-      def directory(): jnf.Path = jnf.Files.createTempDirectory("chaparral").nn
+      // A directory which is deleted, with what is in it, when `scope` is done.
+      def within[result](scope: jnf.Path => result): result =
+        import galilei.Local.pathOnLocal, systems.javaBaseSystem
+        import temporaryDirectories.systemTemporaryDirectory
+        import filesystemBackends.javaBaseFilesystem
 
-      def clear(root: jnf.Path): Unit =
-        val entries = jnf.Files.list(root).nn
-        try entries.forEach { entry => jnf.Files.delete(entry) } finally entries.close()
-        jnf.Files.delete(root)
+        temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
+          scope(jnf.Path.of(scratch.stem.encode.s).nn)
 
       def stored[result](scope: (jnf.Path, Acme.Store) => result): result =
-        val root = directory()
-        try scope(root, Acme.Store.directory(root.toString.tt)) finally clear(root)
+        within: scratch =>
+          val root = scratch.resolve("store").nn
+          scope(root, Acme.Store.directory(root.toString.tt))
 
       def sample(): (Acme.Store.Enrolment, Acme.Store.Holding) =
         import chronometries.unixChronometry
@@ -1251,34 +1254,24 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       . assert(_ == Unset)
 
       test(m"A directory which is not there is made"):
-        val root = directory()
-        val nested = root.resolve("deep").nn.resolve("nested").nn
-
-        try
+        within: root =>
+          val nested = root.resolve("deep").nn.resolve("nested").nn
           val store = Acme.Store.directory(nested.toString.tt)
           unsafely(store.enrol(authority, sample()(0)))
-          store.enrolment(authority).present
-        finally
-          clear(nested)
-          jnf.Files.delete(root.resolve("deep"))
-          jnf.Files.delete(root)
-      . assert(identity)
+          (store.enrolment(authority).present, jnf.Files.isDirectory(nested))
+      . assert(_ == (true, true))
 
       test(m"A store which cannot be written to is an error"):
-        val root = directory()
-        val file = root.resolve("occupied").nn
-        jnf.Files.writeString(file, "a file where a directory should be")
-
-        try reason(Acme.Store.directory(file.toString.tt).enrol(authority, sample()(0)))
-        finally clear(root)
+        within: root =>
+          val file = root.resolve("occupied").nn
+          jnf.Files.writeString(file, "a file where a directory should be")
+          reason(Acme.Store.directory(file.toString.tt).enrol(authority, sample()(0)))
       . assert:
           case Acme.Error.Reason.Storage(_) => true
           case _                            => false
 
       test(m"Certificates kept in files are published again after a restart"):
-        val root = directory()
-
-        try
+        within: root =>
           kept: (authority, time, events, start) =>
             val first = start(Acme.Store.directory(root.toString.tt))
             eventually(serial(first).present)
@@ -1287,7 +1280,6 @@ object Tests extends Suite("acme", m"Chaparral tests"):
             val calls = List.size(authority.history)
             val second = start(Acme.Store.directory(root.toString.tt))
             (serial(second) == held, held.present, List.size(authority.history) == calls)
-        finally clear(root)
       . assert(_ == (true, true, true))
 
     suite(m"Messages"):
