@@ -349,16 +349,16 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
 
   def map[result2](lambda: Result ->{caps.any.only[anticipation.Durable]} result2)
     ( using monitor: Monitor^, probate: Probate.Shared )
-  :   (Task[result2] emits Async.Error)^{this, lambda, monitor, probate} =
+  :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate} =
 
-    async(lambda(join()))
+    async(parasite.relent(lambda(join())))
 
 
   def bind[result2](lambda: Result ->{caps.any.only[anticipation.Durable]} Task[result2])
     ( using monitor: Monitor^, probate: Probate.Shared )
-  :   (Task[result2] emits Async.Error)^{this, lambda, monitor, probate} =
+  :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate} =
 
-    async(lambda(join()).join())
+    async(parasite.relent(lambda(join()).join()))
 
 
   // `ere` yields the state THIS call displaced, which is what makes the cancellation effects

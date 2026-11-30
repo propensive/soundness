@@ -848,7 +848,7 @@ object Mdns:
         safely(snooze(interval()))
         interval() = (interval()*2).min(3_600_000L)
 
-      val requery = async(requerying.run())
+      val requery = async(relent(requerying.run()))
 
       val browse =
         Browse(service, browsing, requerying.asInstanceOf[AnyRef], requery.asInstanceOf[AnyRef])
@@ -864,7 +864,7 @@ object Mdns:
       found.each: browse =>
         browse.requerying.asInstanceOf[Loop].stop()
         browse.channel.stop()
-        browse.requery.asInstanceOf[Task[Unit]].cancel()
+        browse.requery.asInstanceOf[Task[Unit] & Cancellable].cancel()
 
       release()
 

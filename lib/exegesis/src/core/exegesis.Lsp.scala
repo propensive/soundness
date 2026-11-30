@@ -1653,12 +1653,14 @@ object Lsp:
     // rather than the session.
     val outgoing = session.outgoing
 
-    val writer: Task[Unit] = async:
+    val writer: Task[Unit] & Cancellable = async:
       outgoing.each: json =>
         val body: Text = json.encode
         observer.or(Observer.Silent).sent(body)
         summon[Stdio].write(LspTransport.frame(body))
         summon[Stdio].out.flush()
+
+      relent()
 
     LspTransport.pump(summon[Stdio].in.source[Data], observer.or(Observer.Silent)): message =>
       safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
@@ -2554,7 +2556,7 @@ object Lsp:
 
         // On its own task, because it may await what it asks, and the loop below must not wait for
         // it: an editor's first request arrives before a server has finished starting up.
-        val startup = if connected0 == null then null else async(connected0.nn())
+        val startup = if connected0 == null then null else async(relent(connected0.nn()))
 
         try LspTransport.pump(stdio.in.source[Data], observer.or(Lsp.Observer.Silent)): message =>
           safely(message.as[Json]).let: json =>

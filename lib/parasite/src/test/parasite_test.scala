@@ -121,7 +121,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           while round < 500 do
             val gate = Promise[Unit]()
             val victim = async:
-              gate.await()
+              relent(gate.await())
             victim.cancel()
             safely(victim.await())
             // The next task very likely lands on the carrier the victim just released.
@@ -134,7 +134,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           var leaked = 0
           var round = 0
           while round < 2000 do
-            val victim = async(round)
+            val victim = async(relent(round))
             victim.cancel()
             safely(victim.await())
             if async(Thread.currentThread.nn.isInterrupted).await() then leaked += 1
@@ -146,7 +146,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           var settled = 0
           var round = 0
           while round < 500 do
-            val task = async(round)
+            val task = async(relent(round))
             task.cancel()
             safely(task.await()).let(_ => ())
             if task.ready then settled += 1
@@ -157,7 +157,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         test(m"Cancelling one of two tasks leaves the other running"):
           val gate = Promise[Unit]()
           val survivorStarted = Promise[Unit]()
-          val victim = async(gate.await())
+          val victim = async(relent(gate.await()))
           val survivor = async:
             survivorStarted.fulfill(())
             gate.await()
@@ -195,9 +195,9 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val before = PooledSupervisor.active
           var round = 0
           while round < 100 do
-            val task: Task[Int] = async:
+            val task: Task[Int] & Cancellable = async:
               monitor.cancel()
-              42
+              relent(42)
             task.cancel()
             safely(task.await())
             round += 1
@@ -532,7 +532,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val gate = Promise[Unit]()
           val task = async:
             gate.attend()
-            42
+            relent(42)
           task.cancel()
           gate.fulfill(())
           capture(task.await())
@@ -541,14 +541,14 @@ object Tests extends Suite("threads", m"Parasite tests"):
         test(m"Cancelling an already-cancelled task is a no-op"):
           val task = async:
             snooze(0.05*Second)
-            ()
+            relent()
           task.cancel()
           task.cancel()
           safely(task.await())
         . assert(_ == Unset)
 
         test(m"Cancelling a completed task does not affect its result"):
-          val task = async(11)
+          val task = async(relent(11))
           task.attend()
           task.cancel()
           task.await()
@@ -567,7 +567,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val task = async:
             started.fulfill(())
             snooze(10.0*Second)
-            42
+            relent(42)
           started.await()
           task.cancel()
           safely(task.await())
@@ -584,6 +584,8 @@ object Tests extends Suite("threads", m"Parasite tests"):
               counter.incrementAndGet()
               relent()
 
+            relent()
+
           started.await()
           task.cancel()
           canStart.fulfill(())
@@ -596,7 +598,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val unblocker = Promise[Int]()
           val task = async:
             outerStarted.fulfill(())
-            unblocker.await()
+            relent(unblocker.await())
 
           outerStarted.await()
           task.cancel()
@@ -612,12 +614,106 @@ object Tests extends Suite("threads", m"Parasite tests"):
               childGate.await()
               5
             child.await()
-            10
+            relent(10)
 
           parentStarted.await()
           task.cancel()
           safely(task.await())
         . assert(_ == Unset)
+
+      suite(m"Cooperative cancellation"):
+        test(m"Under the cancel probate a snoozing child stops early"):
+          val started = Promise[Unit]()
+          val written = juca.AtomicInteger(0)
+          val parent = async:
+            async:
+              started.offer(())
+              for i <- 0 to 10 do
+                snooze(20.0*Milli(Second))
+                written.incrementAndGet()
+
+            started.attend()
+            t"complete"
+
+          val result = parent.await()
+          val before = written.get()
+          snooze(100.0*Milli(Second))
+          (result, before < 11, written.get() == before)
+        . assert(_ == (t"complete", true, true))
+
+        test(m"Under the cancel probate a sleeping child finishes its loop"):
+          val started = Promise[Unit]()
+          val written = juca.AtomicInteger(0)
+          val parent = async:
+            async:
+              started.offer(())
+              for i <- 0 to 10 do
+                sleep(5.0*Milli(Second))
+                written.incrementAndGet()
+
+            started.attend()
+            t"complete"
+
+          (parent.await(), written.get())
+        . assert(_ == (t"complete", 11))
+
+        test(m"Cancelling a body which relents only at its end waits for it"):
+          val started = Promise[Unit]()
+          val finished = juca.AtomicBoolean(false)
+          val task = async:
+            started.offer(())
+            val end = jl.System.nanoTime + 100_000_000L
+            while jl.System.nanoTime < end do ()
+            finished.set(true)
+            relent(7)
+
+          started.await()
+          task.cancel()
+          val done = finished.get()
+          (done, capture[Async.Error](task.await()).reason)
+        . assert(_ == (true, Async.Error.Reason.Cancelled))
+
+        test(m"A timed await on a snoozing task raises Timeout"):
+          val task = async(snooze(10.0*Second))
+          val reason = capture[Async.Error](task.await(50.0*Milli(Second))).reason
+          task.cancel()
+          reason
+        . assert(_ == Async.Error.Reason.Timeout)
+
+        test(m"A timed await on a sleeping task raises Timeout"):
+          val task = async(sleep(0.3*Second))
+          capture[Async.Error](task.await(50.0*Milli(Second))).reason
+        . assert(_ == Async.Error.Reason.Timeout)
+
+        test(m"A timed await under safely gives Unset"):
+          val task = async(snooze(10.0*Second))
+          val result: Optional[Unit] = safely(task.await(50.0*Milli(Second)))
+          task.cancel()
+          result
+        . assert(_ == Unset)
+
+        test(m"A timed await which times out leaves its task running"):
+          val gate = Promise[Unit]()
+          val task = async:
+            gate.await()
+            7
+
+          val first: Optional[Int] = safely(task.await(50.0*Milli(Second)))
+          gate.fulfill(())
+          (first, task.await())
+        . assert(_ == (Unset, 7))
+
+        test(m"A supervise block returns while a child is still running"):
+          val finished = juca.AtomicBoolean(false)
+          supervise:
+            async:
+              sleep(100.0*Milli(Second))
+              finished.set(true)
+
+            ()
+
+          finished.get()
+        . assert(_ == false)
 
       suite(m"Probates"):
         test(m"With await probate parent waits for incomplete child"):
@@ -955,6 +1051,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             async:
               started.countDown()
               try gate.await() catch case _: Async.Error => cancelled.incrementAndGet()
+              relent()
 
           started.await()
           tasks.each(_.cancel())
@@ -1076,7 +1173,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
       suite(m"Cancellation edge cases"):
         test(m"Cancelling a task before it has started still works"):
           val task = async:
-            42
+            relent(42)
           task.cancel()
           val res = safely(task.await())
           res
@@ -1091,9 +1188,9 @@ object Tests extends Suite("threads", m"Parasite tests"):
         . assert(r => r == Unset || r == 42)
 
         test(m"Concurrent self-cancel and external cancel"):
-          val task: Task[Int] = async:
+          val task: Task[Int] & Cancellable = async:
             monitor.cancel()
-            42
+            relent(42)
           task.cancel()
           safely(task.await())
         . assert(r => r == Unset || r == 42)
@@ -1102,7 +1199,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val gate = Promise[Unit]()
           val task = async:
             gate.attend()
-            42
+            relent(42)
           task.cancel()
           gate.fulfill(())
           capture(task.await())
@@ -1133,7 +1230,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val started = juc.CountDownLatch(3)
           val completed = juca.AtomicInteger(0)
           val task = async:
-            async:
+            val depth = async:
               started.countDown()
               async:
                 started.countDown()
@@ -1144,6 +1241,8 @@ object Tests extends Suite("threads", m"Parasite tests"):
                 . await()
               . await()
             . await()
+
+            relent(depth)
           started.await()
           task.cancel()
           safely(task.await())
@@ -1230,7 +1329,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           ready.attend()
           val later = async:
             snooze(1.0*Second)
-            -1
+            relent(-1)
           val result = async(Sequence(ready, later).race()).await()
           later.cancel()
           result
@@ -1347,7 +1446,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val task = async:
             started.fulfill(())
             snooze(jl.System.currentTimeMillis + 10_000L)
-            42
+            relent(42)
           started.await()
           task.cancel()
           safely(task.await())
@@ -1361,6 +1460,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             val start = jl.System.currentTimeMillis
             sleep(100.0*Milli(Second))
             gate.fulfill(jl.System.currentTimeMillis - start)
+            relent()
           started.await()
           task.cancel()
           safely(task.await())
@@ -1372,7 +1472,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val task = async:
             started.fulfill(())
             snooze(10.0*Second)
-            ()
+            relent()
           started.await()
           task.cancel()
           safely(task.await())
@@ -1699,6 +1799,8 @@ object Tests extends Suite("threads", m"Parasite tests"):
               if v == 42 then sawFulfilled.set(true)
             catch case _: Async.Error => sawCancelled.set(true)
 
+            relent()
+
           val rounds = 100
           var fulfillFirst = 0
           var cancelFirst = 0
@@ -1766,7 +1868,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val tasks = (1 to 20).map: _ =>
             async:
               started.countDown()
-              gate.await()
+              relent(gate.await())
           started.await()
           tasks.head.cancel()
           gate.fulfill(7)
@@ -1796,13 +1898,15 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val completed = juca.AtomicInteger(0)
           val started = juc.CountDownLatch(1)
 
-          def make(d: Int)(using Monitor, Probate): Task[Unit] = async:
+          def make(d: Int)(using Monitor, Probate): Task[Unit] & Cancellable = async:
             if d == 0 then
               started.countDown()
               gate.await()
               completed.incrementAndGet()
             else
               make(d - 1).await()
+
+            relent()
 
           val task = make(depth)
           started.await()
@@ -1836,7 +1940,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val good = async(1)
           val bad = async:
             snooze(1.0*Second)
-            2
+            relent(2)
           bad.cancel()
           val seq = List(good, bad).sequence
           val result = capture[Async.Error](seq.await())
@@ -1891,7 +1995,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         test(m"Cancellation surfaces as Async.Error, not the body's error type"):
           val task = async:
             snooze(1.0*Second)
-            abort(CueError(1))
+            relent(abort(CueError(1)))
           task.cancel()
           capture[Async.Error](task.await()).reason
         . assert(_ == Async.Error.Reason.Cancelled)
