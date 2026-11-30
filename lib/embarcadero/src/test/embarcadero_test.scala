@@ -350,8 +350,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       // A fake containerd: completes the HTTP/2 handshake, records the namespace header
       // from the request, and replies to the `Version` call with a framed response.
       def runServer(serverSide: Duplex, namespace: Promise[Text], body: Data)
-          ( using Monitor, Probate )
-      :   Daemon =
+          ( using monitor: Monitor, probate: Probate )
+      :   Daemon^{monitor} =
 
         daemon:
           safely:
@@ -587,8 +587,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
             calls:      scala.collection.mutable.ArrayBuffer[Text],
             responses:  Map[Text, Data],
             failures:   Set[Text] = Set() )
-          ( using Monitor, Probate )
-      :   Daemon =
+          ( using monitor: Monitor, probate: Probate )
+      :   Daemon^{monitor} =
 
         daemon:
           safely:

@@ -69,6 +69,31 @@ object CaptureTests extends Suite("concurrency-capture", m"Task confinement test
         val answers: List[Int] = supervise(List(async(6), async(7)).map(_.await()))
     . assert(_ == Nil)
 
+    // The handles of the combinators and of a daemon are tasks like any other: each captures
+    // the monitor it was started under. `Task.sequence` is named because, with `soundness.*`
+    // imported, `.sequence` on a list is mercator's, through the pure `Monad[Task]`.
+    test(m"a sequence of tasks cannot outlive its supervisor"):
+      demilitarize:
+        val task = supervise(Task.sequence(List(async(6), async(7))))
+      . map(_.message)
+    . assert(_.exists(_.contains("capability `monitor` cannot flow into capture set")))
+
+    test(m"a sequence awaited under its supervisor compiles"):
+      demilitarize:
+        val answers: List[Int] = supervise(Task.sequence(List(async(6), async(7))).await())
+    . assert(_ == Nil)
+
+    test(m"a daemon cannot outlive its supervisor"):
+      demilitarize:
+        val handle = supervise(daemon(snooze(0.01*Second)))
+      . map(_.message)
+    . assert(_.exists(_.contains("outlives its scope")))
+
+    test(m"a daemon attended under its supervisor compiles"):
+      demilitarize:
+        supervise(daemon(snooze(0.01*Second)).attend())
+    . assert(_ == Nil)
+
     // Cancellation is cooperative, so a task's handle is `Cancellable` only if its body is
     // `Relenting`: one which ends at a cancellation point, `relent` or `snooze` (#2458).
     test(m"a task whose body has no cancellation point has no cancel"):

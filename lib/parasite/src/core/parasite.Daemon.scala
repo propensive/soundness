@@ -42,12 +42,12 @@ import vacuous.*
 object Daemon:
   def apply(evaluate: Worker => Unit)
     ( using monitor: Monitor^, codepoint: Codepoint, probate: Probate.Shared )
-  :   Daemon =
+  :   Daemon^{monitor, probate} =
 
     // The body closure may capture a stack-scoped error tactic; that is enforced at the `daemon`/
-    // `async` entry point and laundered to pure here. The daemon *handle* is likewise laundered to
-    // a pure `Daemon` (it is freely shared, like a `Task`); the worker remains a supervised child
-    // of `monitor`, and the effect capabilities its body uses are still tracked at the entry point.
+    // `async` entry point and laundered to pure here. The daemon *handle* captures the scope it
+    // was started under, like a `Task`, so it cannot leave the `supervise` block; only the fresh
+    // worker's own identity is sealed, at the factory.
     // [by-name-capture] daemon body thunk laundered to pure function
     val evaluate0: Worker -> Unit = caps.unsafe.unsafeAssumePure(evaluate)
 
