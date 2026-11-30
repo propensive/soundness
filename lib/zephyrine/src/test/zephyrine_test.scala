@@ -147,7 +147,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             producer().put("12345678901234567890")
             producer().finish()
 
-          reader.to[List]
+          // Joined before the scope ends: the fiber finishes a moment after the reader does.
+          val result = reader.to[List]
+          fiber.await()
+          result
       . assert(_ == List("1234", "5678", "9012", "3456", "7890"))
 
       test(m"Single long message, with blocking; incomplete final block"):
@@ -159,7 +162,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             producer().put("123456789012345678")
             producer().finish()
 
-          reader.to[List]
+          val result = reader.to[List]
+          fiber.await()
+          result
       . assert(_ == List("1234", "5678", "9012", "3456", "78"))
 
       for i <- 0 to 30 do
@@ -173,7 +178,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
               producer().put(string)
               producer().finish()
 
-            reader.fold("")(_ + _)
+            val result = reader.fold("")(_ + _)
+            fiber.await()
+            result
         . assert(_ == string)
 
         test(m"String length $i, sent unitarily, async puts"):
@@ -186,7 +193,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
                 producer().put(char.toString)
               producer().finish()
 
-            reader.fold("")(_ + _)
+            val result = reader.fold("")(_ + _)
+            fiber.await()
+            result
         . assert(_ == string)
 
         test(m"String length $i, sent whole, put from a task"):
@@ -198,7 +207,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
               producer().put(string)
               producer().finish()
 
-            reader.fold("")(_ + _)
+            val result = reader.fold("")(_ + _)
+            fiber.await()
+            result
         . assert(_ == string)
 
         test(m"String length $i, sent unitarily, put from a task"):
@@ -211,7 +222,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
                 producer().put(char.toString)
               producer().finish()
 
-            reader.fold("")(_ + _)
+            val result = reader.fold("")(_ + _)
+            fiber.await()
+            result
         . assert(_ == string)
 
       test(m"Bytes producer copies a non-zero-offset put correctly"):

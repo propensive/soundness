@@ -1049,6 +1049,10 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       // other subscriber drains freely. Draining the stalled subscriber then releases
       // the pump and both must receive the complete payload.
       test(m"the slowest subscriber gates the divergence pump"):
+        // A divergence gives no handle to its pump, which ends a moment after its last
+        // subscriber does: the scope waits for it.
+        import probates.awaitProbate
+
         supervise:
           given Buffering = probeBuffering(16, 2)
           val counter = AtomicLong(0)
@@ -1078,6 +1082,10 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       // abandoned subscriber, is released, its later offers to that ring are
       // discarded, and the surviving subscriber still receives the full payload.
       test(m"closing a divergence subscriber releases the pump"):
+        // A divergence gives no handle to its pump, which ends a moment after its last
+        // subscriber does: the scope waits for it.
+        import probates.awaitProbate
+
         supervise:
           given Buffering = probeBuffering(16, 2)
           val counter = AtomicLong(0)
