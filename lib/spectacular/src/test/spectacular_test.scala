@@ -237,6 +237,37 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         (List(t"one", t"two", t"three"): List[Text]).inspect
       . assert(_ == t"""[t"one", t"two", t"three"]""")
 
+      // A chain is never evaluated in order to show it (#2445): inspecting must not block, run
+      // an effect, or fail to return for one which has no end. Only what has been evaluated
+      // already is shown.
+      test(m"a chain which has not been evaluated shows none of its elements"):
+        Chain(t"one", t"two").inspect
+      . assert(_ == t"∿∿∿")
+
+      test(m"inspecting a chain does not evaluate it"):
+        var evaluated: Int = 0
+        val chain = Chain(1, 2, 3).map { number => evaluated += 1 yet number }
+        (chain.inspect, evaluated)
+      . assert(_ == (t"∿∿∿", 0))
+
+      test(m"a chain evaluated to its end shows its elements and its end"):
+        val chain = Chain(t"one", t"two")
+        chain.each { element => () }
+        chain.inspect
+      . assert(_ == t"""t"one" ⋰ t"two" ⋰ ⯁ """)
+
+      test(m"a chain evaluated in part shows only that part"):
+        val chain = Chain(1, 2, 3)
+        chain.head
+        chain.inspect
+      . assert(_ == t"1 ⋰ ∿∿∿")
+
+      test(m"a long evaluated chain shows its first three elements"):
+        val chain = Chain(1, 2, 3, 4, 5)
+        chain.each { element => () }
+        chain.inspect
+      . assert(_ == t"1 ⋰ 2 ⋰ 3 ⋰ ..?")
+
       test(m"serialize set of strings"):
         Set(t"one", t"two", t"three").inspect
       . assert(_ == t"""{t"one", t"two", t"three"}""")
