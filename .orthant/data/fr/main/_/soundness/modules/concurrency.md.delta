@@ -90,3 +90,26 @@ orthant 2 language
 + lorsque l'échéance passe avant que la tâche ne se termine. Seule l'attente est abandonnée.
 + La tâche n'est pas annulée, et continue de s'exécuter. Elle peut être attendue de nouveau
 + plus tard.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Homologation
++ column  Un enfant inachevé
++ row  `cancelProbate`  est annulé
++ row  `awaitProbate`  est attendu
++ row  `panicProbate`  fait paniquer le `await` du parent
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Un travail qui modifie un état demande `awaitProbate`, pour que chaque enfant s'exécute
++   jusqu'au bout. L'écriture sur un disque en est un exemple : une écriture à moitié
++   terminée laisse les choses dans un état incohérent.
++ - Un travail pur, sans effets de bord, peut prendre `cancelProbate`, et s'arrêter là où il
++   se trouve, puisque rien n'observe la différence.
++ - Un code conçu pour attendre chaque tâche qu'il lance veut qu'un `await` oublié soit une
++   erreur, et non une attente silencieuse. C'est à cela que sert `panicProbate`.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Un échec remonte, mais seulement jusqu'où il est attendu. Une tâche qui échoue remet son
++ erreur à quiconque l'attend, et ses sœurs continuent de s'exécuter entre-temps. Si
++ l'erreur met fin au corps de la portée, l'homologation règle le sort des tâches qui
++ restent : sous `cancelProbate` elles sont annulées, si bien qu'un travail devenu inutile
++ s'arrête, et sous `awaitProbate` elles peuvent se terminer.

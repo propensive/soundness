@@ -1,0 +1,6 @@
+orthant 2 language
+
+@ 0 3 0 05f90c953e10148c0318449609ec29b3
++       Zadania, które należą do zasięgu, który je uruchomił. Zasięg nie kończy się, dopóki nie
++       skończą się jego zadania, niepowodzenie dociera do kodu, który na nie czeka, a zadania
++       nie można uruchomić tam, gdzie nic go nie nadzoruje.

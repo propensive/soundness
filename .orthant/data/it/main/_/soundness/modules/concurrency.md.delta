@@ -87,3 +87,26 @@ orthant 2 language
 + `safely` trasforma l'errore in `Unset`, quindi il chiamante vede un risultato assente quando la
 + scadenza passa prima che il task termini. Solo l'attesa viene abbandonata. Il task non viene
 + annullato, e prosegue. Può essere atteso di nuovo più tardi.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Successione
++ column  Un figlio non terminato
++ row  `cancelProbate`  viene annullato
++ row  `awaitProbate`  viene atteso
++ row  `panicProbate`  fa andare in panic l'`await` del genitore
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Il lavoro che cambia lo stato vuole `awaitProbate`, così che ogni figlio arrivi fino in fondo.
++   Scrivere su un disco ne è un esempio, dove una scrittura a metà lascia le cose
++   incoerenti.
++ - Il lavoro puro, senza effetti collaterali, può prendere `cancelProbate`, e fermarsi ovunque si
++   trovi, dato che nulla osserva la differenza.
++ - Il codice progettato per attendere ogni task che genera vuole che un `await` dimenticato sia
++   un errore, non un'attesa silenziosa. A questo serve `panicProbate`.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Un fallimento viaggia verso l'alto, ma solo fin dove viene atteso. Un task che fallisce consegna
++ il suo errore a chi lo attende, e i suoi fratelli nel frattempo continuano a eseguire. Se
++ l'errore pone fine al corpo dell'ambito, la successione decide la sorte dei task che restano:
++ sotto `cancelProbate` vengono annullati, così il lavoro diventato inutile si ferma, e sotto
++ `awaitProbate` possono arrivare alla fine.

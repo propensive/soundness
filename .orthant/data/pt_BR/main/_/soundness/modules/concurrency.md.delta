@@ -84,3 +84,24 @@ orthant 2 language
 + `safely` transforma o erro em `Unset`, de modo que quem chama vê um resultado ausente quando o
 + prazo passa antes de a tarefa terminar. Só a espera é abandonada. A tarefa não é cancelada, e
 + continua rodando. Ela pode ser aguardada de novo mais tarde.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Sucessão
++ column  Um filho inacabado
++ row  `cancelProbate`  é cancelado
++ row  `awaitProbate`  é aguardado
++ row  `panicProbate`  faz o `await` do pai entrar em pânico
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Um trabalho que altera estado pede `awaitProbate`, para que todo filho rode até o fim. Gravar
++   num disco é um exemplo, em que uma gravação feita pela metade deixa as coisas inconsistentes.
++ - Um trabalho puro, sem efeitos colaterais, pode usar `cancelProbate` e parar onde quer que
++   esteja, já que nada observa a diferença.
++ - Um código cujo design é aguardar toda tarefa que cria quer que um `await` esquecido seja um
++   erro, não uma espera silenciosa. É para isso que serve `panicProbate`.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Uma falha sobe, mas só até onde é aguardada. Uma tarefa que falha entrega seu erro a quem a
++ aguarda, e suas irmãs continuam executando enquanto isso. Se o erro encerra o corpo do escopo, a
++ sucessão decide o destino das tarefas que restam: sob `cancelProbate` elas são canceladas, de modo
++ que um trabalho que perdeu o sentido para, e sob `awaitProbate` elas podem terminar.

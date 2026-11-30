@@ -1,0 +1,6 @@
+orthant 2 language
+
+@ 0 3 0 05f90c953e10148c0318449609ec29b3
++       Task che appartengono all'ambito che li ha avviati. Un ambito non termina finché i suoi
++       task non sono terminati, un fallimento raggiunge il codice che lo attende, e un task non
++       può essere avviato dove nulla lo supervisiona.
