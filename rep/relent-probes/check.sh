@@ -1,0 +1,1 @@
+../sepcheck-probes/check.sh
