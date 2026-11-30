@@ -175,6 +175,27 @@ object TlsAcceptance:
           versions = acceptance.versions.map(_.id),
           mutual = mutual )
 
+    // One identity, presented under this acceptance's trust whatever name is asked for.
+    def keyed(identity: Tls.Identity): Tls = keyed(Tls.Identities(identity))
+
+    def keyed(identity: Tls.Identity, protocols: List[Text], mutual: Boolean): Tls =
+      keyed(Tls.Identities(identity), protocols, mutual)
+
+    // The identities of a store, presented under this acceptance's trust: each handshake is
+    // given the one the store holds, at that moment, for the name its client asked for.
+    def keyed(identities: Tls.Identities): Tls = keyed(identities, Nil, false)
+
+    def keyed(identities: Tls.Identities, protocols: List[Text], mutual: Boolean): Tls =
+      val keys: scala.Array[jns.KeyManager | Null] = scala.Array(IdentityManager(identities))
+
+      Tls
+        ( acceptance.context(keys),
+          verify = acceptance.trust.hostname,
+          protocols = protocols,
+          versions = acceptance.versions.map(_.id),
+          mutual = mutual,
+          identities = identities )
+
     // An `SSLContext` presenting `keys` (none, for a peer that does not authenticate itself)
     // under this acceptance's trust. The strict default with no keys is exactly the platform's
     // own context; only a relaxed acceptance pays for a custom trust manager, and key material

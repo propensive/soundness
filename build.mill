@@ -916,7 +916,7 @@ object soundness extends Fork:
     abscission.linker):
     def summary = "Developer tools: compilers, build tooling, source analysis and version control"
 
-  object web extends Bundle(archimedes.core, cacophony.core, cataclysm.core, cataclysm.fonts, coaxial.core, coaxial.jvm, coaxial.dns, susurration.core, syndesis.core, cosmopolite.core, gesticulate.core,
+  object web extends Bundle(archimedes.core, cacophony.core, cataclysm.core, cataclysm.fonts, coaxial.core, coaxial.jvm, coaxial.dns, enigmatic.tls, susurration.core, syndesis.core, cosmopolite.core, gesticulate.core,
     honeycomb.core, urticose.core, urticose.url, urticose.ansi, urticose.dns, hallucination.core,
     phoenicia.core, phoenicia.media,
     punctuation.core, savagery.core, cartouche.core, tasseomancy.core, scintillate.server,
@@ -1719,7 +1719,7 @@ object coaxial extends Library:
   object dns extends Component(core, urticose.dns):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, jvm, dns, galilei.jvm):
+  object test extends Tests(core, jvm, dns, galilei.jvm, enigmatic.tls, urticose.url):
     // `-Ycc-new` is inert for a file without the `captureChecking` import, and selects the new
     // checker for `CaptureTests`, which has it (as `enigmatic.test` does).
     override def scalacOptions = Task:
@@ -1951,6 +1951,12 @@ object enigmatic extends Library:
   object x509 extends Component(core, aviation.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  // A TLS identity from a `PrivateKey` and its `Certificate`s: the bridge to coaxial's `Tls`,
+  // kept out of `x509` so that nothing which only wants certificates carries a socket layer.
+  object tls extends Component(x509, coaxial.jvm):
+    override def scalaJs = false // the JDK's TLS stack, through `coaxial.jvm`
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object cose extends Component(core, breviloquence.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
@@ -1963,7 +1969,7 @@ object enigmatic extends Library:
     override def nativeModuleDeps = super.nativeModuleDeps :+ xenophile.scalanative.native
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, cose, openssl, x509, gossamer.codec, galilei.jvm):
+  object test extends Tests(core, cose, openssl, x509, tls, gossamer.codec, galilei.jvm):
     // Not `settings.cc`: the suite's `NoPadding` tests trip the tactic-capturing
     // padding given (pure `using cipher` params can't accept capturing evidence
     // yet); `CaptureTests` opts into capture checking per-file instead. `-Ycc-new`
@@ -2921,7 +2927,8 @@ object perihelion extends Library:
     override def scalaJs = false // transitively JVM-only (networking/crypto/fs/process)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, jacinta.core, scintillate.server, eucalyptus.core, galilei.jvm)
+  object test extends Tests(core, jacinta.core, scintillate.server, eucalyptus.core, galilei.jvm,
+      enigmatic.tls)
 
 object phoenicia extends Library:
   object core extends Component(quantitative.units, zephyrine.layout, turbulence.core):
@@ -3263,7 +3270,8 @@ object scintillate extends Library:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
     def mvnDeps = Seq(mvn"jakarta.servlet:jakarta.servlet-api:6.0.0")
 
-  object test extends Tests(server, servlet, eucalyptus.core, galilei.jvm):
+  object test extends Tests(server, servlet, eucalyptus.core, galilei.jvm, enigmatic.tls,
+      urticose.url):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
   // The real-socket comparison pulls its rival servers from Maven Central, exactly as
@@ -3613,7 +3621,7 @@ object telekinesis extends Library:
   object wasi extends Component(core, xenophile.wasm, xenophile.wit, hellenism.core):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
-  object test extends Tests(core, jvm, http2, sockets, eucalyptus.core, galilei.jvm):
+  object test extends Tests(core, jvm, http2, sockets, eucalyptus.core, galilei.jvm, enigmatic.tls):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 

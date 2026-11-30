@@ -54,36 +54,20 @@ case class Ping(value: Int) derives CanEqual
 
 object Tests extends Suite("websocket", m"Perihelion tests"):
   def run(): Unit =
-    // A throwaway self-signed `CN=localhost` certificate (via the JDK's keytool) and the
-    // matching contexts: a server context that presents it, and a trust-all client context
-    // (used with `verify = false`, since the cert carries no SAN). Mirrors the scintillate
-    // TLS test.
-    def tlsContexts(): (javax.net.ssl.SSLContext, javax.net.ssl.SSLContext) =
-      import galilei.Local.pathOnLocal, systems.javaBaseSystem
-      import temporaryDirectories.systemTemporaryDirectory, filesystemBackends.javaBaseFilesystem
+    // A throwaway self-signed certificate for `localhost` and the matching configurations:
+    // one for a server which presents it, and a trust-all client context (used with
+    // `verify = false`, since nothing vouches for the certificate).
+    def tlsContexts(): (Tls, javax.net.ssl.SSLContext) =
+      import cloaks.heapCloak, providers.javaBaseProvider, chronometries.unixChronometry
 
-      val password = "changeit".toCharArray.nn
+      val key = PrivateKey.generate[Ecdsa[256]]()
+      val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
+      val subject = Distinguished(commonName = t"localhost")
 
-      // Read into memory before the scratch directory holding the keystore is deleted.
-      val keystore = temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
-        val path = (scratch.stem / "test.p12").encode.s
+      val certificate =
+        Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"localhost"))
 
-        val keytool = java.lang.ProcessBuilder("keytool", "-genkeypair", "-alias", "test",
-            "-keyalg", "RSA", "-keysize", "2048", "-validity", "1", "-storetype", "PKCS12",
-            "-keystore", path, "-storepass", "changeit", "-dname", "CN=localhost")
-
-        keytool.redirectErrorStream(true)
-        keytool.redirectOutput(java.lang.ProcessBuilder.Redirect.DISCARD)
-        keytool.start().nn.waitFor()
-
-        val store = java.security.KeyStore.getInstance("PKCS12").nn
-        store.load(java.io.FileInputStream(path), password)
-        store
-
-      val keyManagers = javax.net.ssl.KeyManagerFactory.getInstance("SunX509").nn
-      keyManagers.init(keystore, password)
-      val serverContext = javax.net.ssl.SSLContext.getInstance("TLS").nn
-      serverContext.init(keyManagers.getKeyManagers, null, null)
+      val serverTls = Tls.keyed(Tls.Identity(key, List(certificate)))
 
       val trustManager = new javax.net.ssl.X509TrustManager:
         type Certs = scala.Array[java.security.cert.X509Certificate | Null] | Null
@@ -94,7 +78,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
       val clientContext = javax.net.ssl.SSLContext.getInstance("TLS").nn
       clientContext.init(null, scala.Array(trustManager), java.security.SecureRandom())
 
-      (serverContext, clientContext)
+      (serverTls, clientContext)
 
     // Build a masked client frame (clients must mask).
     def clientFrame(opcode: Int, payload: scala.Array[Byte]): scala.Array[Byte] =
@@ -551,8 +535,8 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         // that trusts it (verification off for the self-signed cert). Proves the TLS
         // `Duplex` carries the handshake and framed, masked messages.
         test(m"A wss:// client completes a TLS handshake and round-trips a message"):
-          val (serverContext, clientContext) = tlsContexts()
-          val server = SocketServer(0, ssl = serverContext).handle:
+          val (serverTls, clientContext) = tlsContexts()
+          val server = SocketServer(0, tls = serverTls).handle:
             webSocket(): (ping: Ping over Json) =>
               Reply(Ping(ping.value + 1).over[Json], ())
 
