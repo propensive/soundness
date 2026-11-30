@@ -51,7 +51,7 @@ Neither replaces the run-time fact that a `cancel` waits on a task which does no
 
 P1's brand was adopted, as `parasite.Relenting[result]`, but not as an obligation on every
 task: most tasks are never cancelled through their handle. It decides the handle's type
-instead. `async` gives a `Task[result] & Cancellable` when its body is an
+instead. `async` gives a `Task[result] & Cancellable` when its body is a
 `Relenting[result]` and a plain `Task` otherwise, and `cancel` is a member of
 `Cancellable` alone, so only a task which is to be cancelled must say where it would stop. The
 choice is made by a typeclass on the body's type (`Spawnable`), with a fallback instance for
