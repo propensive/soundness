@@ -110,7 +110,9 @@ Nothing stands between the parent and its result. Were `await` to return at once
 would be read while the child was still counting. Instead, `parent.await()` does not return
 until the child has settled. Under `awaitProbate` that means all eleven increments have been
 made. Under `cancelProbate`, the child is canceled instead, and the parent still does not
-finish until that has happened.
+finish until that has happened. The child stops early only because it pauses in a `snooze`,
+where a cancellation is noticed. With `sleep` in its place, it would make all eleven
+increments before it stopped, for the reason which [Cancellation](#cancellation) gives.
 
 That is the invariant in general. Once a task has been awaited, no further execution can
 take place on the resources which were captured in its body, including any which escaped
@@ -185,15 +187,22 @@ thread number.
 
 ### Cancellation
 
-A task is canceled with `cancel`. A task which can be canceled cooperates, by pausing at
-points where it can be interrupted. A `snooze` is such a point, so a task which is sleeping
-in one wakes to its cancellation, and does not run on:
+A task is canceled with `cancel`, but cancellation is cooperative. `cancel` marks the task
+as canceled, and waits for it to stop. Nothing stops the task from outside: its body runs on
+until it reaches a *cancellation point*, and stops there. There are three:
+
+- `snooze`, which pauses the task
+- `await`, on another task or on a promise
+- `relent()`, which does nothing else
+
+A `snooze` is the simplest, so a task which is pausing in one wakes to its cancellation, and
+does not run on:
 
 ```scala
 val interrupted = supervise:
   val task = async:
     snooze(10.0*Second)
-    expensiveComputation()
+    relent(expensiveComputation())
 
   task.cancel()
   t"canceled without waiting ten seconds"
@@ -205,10 +214,38 @@ run
 Out.println(interrupted)
 ```
 
-Work which does not pause has to volunteer its own cancellation points. `relent()` is such a
-point. While the task is running normally, it does nothing. If the task has been canceled,
-it stops there, without producing a value. A task whose body never calls `relent()`, and
-never pauses, cannot be canceled at all, and must run to completion.
+Work which neither pauses nor waits has to volunteer its own cancellation points, with
+`relent()`. While the task is running normally, it does nothing. If the task has been
+canceled, it stops there, without producing a value.
+
+Not every task has a `cancel` to call. It is a member of `Cancellable`, and a task is
+`Cancellable` only if its body is `Relenting`, a type which only a cancellation point
+makes. `snooze` and `relent()` each give a `Relenting[Unit]`. `relent(value)` checks for
+cancellation, and then gives its argument as a `Relenting`. A body which ends in one of
+the three makes a `Task[result] & Cancellable`. That is why the body above ends in
+`relent(expensiveComputation())`. Any other body makes a plain `Task[result]`, which cannot
+be canceled through its handle:
+
+```scala fuel
+compile
+errors show
+##
+supervise(async(expensiveComputation()).cancel())
+```
+
+An `await` is a cancellation point too, but what it gives is the value which was awaited. A
+body which ends in one says so with `relent(task.await())`.
+
+The type promises little. It shows that the body reaches a cancellation point once, and it
+makes whoever wants to cancel a task choose where its body would stop. It cannot show that
+the body reaches one often enough.
+
+A body whose only cancellation point is its last line runs all the way there, however long
+that takes. The `cancel` which was called on it does not return until then, and the value
+which the body produced is discarded: to await the task raises an `Async.Error`, as it does
+for any task which was canceled. One `relent()` is therefore not enough for a long
+computation. A task can stop only at the moments when it is called, so it belongs inside the
+loop, where every iteration reaches it:
 
 ```scala fuel
 typecheck
@@ -220,12 +257,15 @@ supervise:
       relent()
       written += 1
 
+    relent()
+
   task.cancel()
 ```
 
-A task which is canceled at the `relent()` never reaches the increment on the next line. It
-does still wait out the pause first, because `sleep` cannot be interrupted, which is the
-distinction that the next section is about.
+A task which is canceled at the `relent()` in the loop never reaches the increment on the
+next line. It does still wait out the pause first, because `sleep` cannot be interrupted,
+which is the distinction that the next section is about. The last `relent()` is the one
+which makes the task `Cancellable`. The loop's own are the ones which let it stop in time.
 
 ### Pausing
 
@@ -393,7 +433,7 @@ A long-lived service is a different thing, which [Daemons](daemons.md) describes
 ### Timeouts
 
 An `await` may be given a duration, after which it raises an `Async.Error` instead of
-waiting on. A task which has taken too long is thereby abandoned, at a point which the code
+waiting on. A wait which has taken too long is thereby abandoned, at a point which the code
 chooses:
 
 ```scala
@@ -403,7 +443,8 @@ def abandoned(): Optional[Unit] = supervise:
 ```
 
 `safely` turns the error into `Unset`, so the caller sees an absent result when the deadline
-passes before the task finishes.
+passes before the task finishes. Only the wait is abandoned. The task is not canceled, and
+runs on. It may be awaited again later.
 
 ### Cancellation in both directions
 

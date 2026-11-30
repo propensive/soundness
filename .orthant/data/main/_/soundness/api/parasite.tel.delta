@@ -1,0 +1,74 @@
+orthant 2 release
+
+@ 0 1 0 0edf8978b1c051011b39f192d09d294e
++     `snooze` or `relent()`. Only a task whose body is known to reach such a point has a
++     `cancel` at all: `async` gives a `Task[result] & Cancellable` when its body is a
++     `Relenting[result]` — one which ends in `relent()`, `relent(value)` or a `snooze` — and
++     a plain `Task[result]` otherwise.
+
+@ 2 0 0 1f4318df7cf7646811fb2796848555e3
++       The handle's type follows the body's. A body which is a `Relenting[result]` — its
++       last expression is `relent(value)`, `relent()` or a `snooze` — gives a
++       `Task[result] & Cancellable`. Any other body gives a `Task` of the body's own type, with
++       no `cancel`. The choice is made by the `Spawnable` instance of the body's type.
++
+
+@ 2 0 0 1265f278ec4dd9500f850f411672383d
++     Its result is a `Relenting[Unit]`, which is also a `Unit`. `relent(value)` does the
++     same and then yields `value` as a `Relenting`. A task whose body ends in either is
++     `Cancellable`.
++
+
+@ 1 0 0 0ea19bb3239b87bd02f692476d15c7d4
++         var total = 0
++
+
+@ 0 1 0 1a23f8f148464cd713b15f4f2f84d39d
++           total += i*i
+
+@ 0 1 0 1880bda0730213cc0017fdf8ef03714d
++         relent(total)
++
++       task.cancel()   // compiles, because the body ends in `relent(total)`
+
+@ 1 0 0 02158b3edc1d7df505f95270765b90f4
++               relent()
+
+@ 1 0 0 0e3a1e5970a0a94611274bcb9945e870
++
++               relent()
+
+@ 2 0 0 0a30b2eb21278dfa1ea49e03225f6083
++ entry .Cancellable   a handle through which work may be cancelled: `task.cancel()`
++     A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
++     `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
++     compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
++     since each waits at a cancellation point.
++   entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
++       A task which has finished is unaffected. The call waits for the task's strand to end, so
++       on return nothing of the body is still running; its `await` then raises
++       `Async.Error(Cancelled)`.
++
++ entry .Relenting   a value which has passed a cancellation point
++     An opaque type, `Relenting[+result] <: result`. Nothing outside `parasite` can make
++     one from a plain value: its sources are `relent()` and `snooze`, which give a
++     `Relenting[Unit]`, and `relent(value)`, which gives a `Relenting` of its argument.
++     A task body of this type makes a `Cancellable` task, so whoever wants to cancel a task has
++     to decide where its body would stop.
++
++     It proves little: a body which loops for an hour and then relents once is a
++     `Relenting`. A long-running body still needs a `relent()` inside its loop. A
++     `Relenting[result]` is a `result`, so `snooze` and `relent()` remain usable wherever a
++     `Unit` is wanted.
++
++ entry .Spawnable   decides a task handle's type from its body's: `body is Spawnable`
++     `async`, `task` and `transfer` take one for the type of their body. For a
++     `Relenting[result]` it has `Result = result` and `Mark = Cancellable`; for any other
++     type it has `Result` as that type and `Mark = Any`. The handle is a
++     `Task[Result] & Mark`.
++
+
+@ 0 1 0 170f6db8ee0fe60a08499f994262916d
++ entry .Task   the handle on a spawned computation, awaited for its result
+
+@ 0 4 0 1f2c17394787781d1e25f6d63db053de

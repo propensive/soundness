@@ -1,0 +1,81 @@
+orthant 2 language
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     La **cancelación** es cooperativa. `task.cancel()` interrumpe una tarea donde se *pausa*
++     —un `snooze`, un `await`, un `attend`— y la detiene donde *cede*: una llamada a `relent()`
++     en un cuerpo que no se pausa de otro modo. `sleep` es la pausa ininterrumpible, que agota
++     su plazo completo pase lo que pase; la tarea cancelada se detiene entonces en su siguiente
++     `snooze` o `relent()`. Solo una tarea de cuyo cuerpo se sabe que llega a uno de esos puntos
++     tiene siquiera un `cancel`: `async` da una `Task[result] & Cancellable` cuando su cuerpo es
++     un `Relenting[result]` —uno que termina en `relent()`, `relent(value)` o un `snooze`— y
++     una simple `Task[result]` en caso contrario.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       El tipo del descriptor sigue al del cuerpo. Un cuerpo que es un `Relenting[result]` —su
++       última expresión es `relent(value)`, `relent()` o un `snooze`— da una
++       `Task[result] & Cancellable`. Cualquier otro cuerpo da una `Task` del tipo del propio
++       cuerpo, sin `cancel`. La elección la hace la instancia de `Spawnable` del tipo del cuerpo.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     Su resultado es un `Relenting[Unit]`, que también es un `Unit`. `relent(value)` hace lo
++     mismo y después entrega `value` como un `Relenting`. Una tarea cuyo cuerpo termina en
++     cualquiera de los dos es `Cancellable`.
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
++ entry .Cancellable   un descriptor a través del cual puede cancelarse un trabajo: `task.cancel()`
++     Una `Task` solo lo es si su cuerpo era un `Relenting`, así que `async(relent(6*7))` es una
++     `Task[Int] & Cancellable` y `async(6*7)` es una `Task[Int]` sobre la que `cancel` no
++     compila. `map`, `bind`, `sequence`, `Promise#task` y `Task.sleep` dan tareas cancelables,
++     puesto que cada uno espera en un punto de cancelación.
++   entry #cancel   cancela la tarea: la interrumpe donde se pausa y la detiene donde cede
++       Una tarea que ya ha terminado no se ve afectada. La llamada espera a que termine la hebra
++       de la tarea, de modo que al volver no queda nada del cuerpo en ejecución; su `await` lanza
++       entonces `Async.Error(Cancelled)`.
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   un valor que ha pasado por un punto de cancelación
++     Un tipo opaco, `Relenting[+result] <: result`. Nada fuera de `parasite` puede crear uno a
++     partir de un valor corriente: sus fuentes son `relent()` y `snooze`, que dan un
++     `Relenting[Unit]`, y `relent(value)`, que da un `Relenting` de su argumento. Un cuerpo de
++     tarea de este tipo produce una tarea `Cancellable`, así que quien quiera cancelar una tarea
++     tiene que decidir dónde se detendría su cuerpo.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     Demuestra poco: un cuerpo que itera durante una hora y después cede una vez es un
++     `Relenting`. Un cuerpo de larga duración sigue necesitando un `relent()` dentro de su
++     bucle. Un `Relenting[result]` es un `result`, así que `snooze` y `relent()` siguen pudiendo
++     usarse allí donde se quiera un `Unit`.
+
+@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
++ entry .Spawnable   decide el tipo del descriptor de una tarea a partir del de su cuerpo: `body is Spawnable`
++     `async`, `task` y `transfer` toman una para el tipo de su cuerpo. Para un
++     `Relenting[result]` tiene `Result = result` y `Mark = Cancellable`; para cualquier otro
++     tipo tiene `Result` como ese tipo y `Mark = Any`. El descriptor es una
+
+% 0 1 0 1d627bc247e069ea059891663c606ba6
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   el descriptor de un cómputo generado, cuyo resultado se espera
+
+@ 0 11 0 0e1b3d92e5ddac8803c87741ffa5003a
++   entry #Error   los errores que el cuerpo puede lanzar, entregados en `await`; `Hazard` en su forma más amplia
++   entry #ready   si la tarea ha terminado, ha fallado o se ha cancelado
++   entry #attend   espera a que la tarea concluya, sin resultado y sin error
++   entry #await   espera el resultado, entregando un error lanzado a través de la táctica de quien llama
++       `task.await()` espera sin límite; `task.await(duration)` lanza `Async.Error(Timeout)` si
++       la tarea no ha concluido cuando vence el plazo, y en ese punto la abandona sin
++       cancelarla. Ambas necesitan un `Monitor` y una `Tactic[Error | Async.Error]`: un error
++       que lanzó el cuerpo llega tipado como el `Error` del cuerpo, una cancelación como
++       `Async.Error(Cancelled)`, y una hija que la testamentaría encontró incompleta bajo
++       `probates.failProbate` como `Async.Error(Incomplete)`. Una tarea puede esperarse cualquier
++       número de veces; las uniones posteriores devuelven directamente el valor entregado.

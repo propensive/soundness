@@ -1,0 +1,63 @@
+orthant 2 language
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     **キャンセル**は協調的である。
++     `task.cancel()` は、タスクが*一時停止*する場所（`snooze`、`await`、`attend`）でタスクに割り込み、タスクが*譲る*場所、つまり他に一時停止しない本体の中の `relent()` 呼び出しでタスクを止める。
++     `sleep` は割り込めない一時停止で、何が起きても期限まで待ち切る。キャンセルされたタスクは、その後の次の `snooze` か `relent()` で止まる。
++     そもそも `cancel` を持つのは、本体がそのような地点に達すると分かっているタスクだけである。`async` は、本体が `Relenting[result]`（`relent()`、`relent(value)`、`snooze` のいずれかで終わるもの）であれば `Task[result] & Cancellable` を与え、そうでなければ素の `Task[result]` を与える。
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++         ハンドルの型は本体の型に従う。
++         `Relenting[result]` である本体（最後の式が `relent(value)`、`relent()`、`snooze` のいずれかであるもの）は `Task[result] & Cancellable` を与える。
++         それ以外の本体は、本体自身の型の `Task` を与え、それには `cancel` がない。
++         この選択は、本体の型の `Spawnable` インスタンスによってなされる。
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     その結果は `Relenting[Unit]` であり、これは `Unit` でもある。`relent(value)` は同じことをしてから、`value` を `Relenting` として返す。
++     本体がどちらかで終わるタスクは `Cancellable` である。
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
++ entry .Cancellable   処理をキャンセルできるハンドル：`task.cancel()`
++     `Task` がこれであるのは本体が `Relenting` だった場合だけなので、`async(relent(6*7))` は `Task[Int] & Cancellable` であり、`async(6*7)` は `cancel` がコンパイルできない `Task[Int]` である。
++     `map`、`bind`、`sequence`、`Promise#task`、`Task.sleep` はキャンセル可能なタスクを与える。それぞれがキャンセル地点で待つからである。
++   entry #cancel   タスクをキャンセルする：一時停止する場所で割り込み、譲る場所で止める
++       すでに終了したタスクには影響しない。
++       この呼び出しはタスクのストランドが終わるまで待つので、戻ったときには本体の何もまだ実行されていない。その後、その `await` は `Async.Error(Cancelled)` を発生させる。
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   キャンセル地点を通過した値
++     不透明型 `Relenting[+result] <: result` である。`parasite` の外では、素の値からこれを作ることはできない。その源は、`Relenting[Unit]` を与える `relent()` と `snooze`、そして引数の `Relenting` を与える `relent(value)` である。
++     この型のタスク本体は `Cancellable` なタスクを作るので、タスクをキャンセルしたい者は、その本体がどこで止まるかを決めなければならない。
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     これが証明することはわずかである。一時間ループしてから一度だけ譲る本体も `Relenting` である。
++     長時間実行される本体には、やはりループの中に `relent()` が必要である。
++     `Relenting[result]` は `result` であるので、`snooze` と `relent()` は `Unit` が求められる場所ではどこでも引き続き使える。
+
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
++ entry .Spawnable   本体の型からタスクのハンドルの型を決める：`body is Spawnable`
++     `async`、`task`、`transfer` は、本体の型に対するこれを一つ取る。
++     `Relenting[result]` に対しては `Result = result` と `Mark = Cancellable` を持ち、それ以外の型に対しては、その型を `Result` とし、`Mark = Any` を持つ。
++     ハンドルは `Task[Result] & Mark` である。
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   生成された計算のハンドル。結果を得るために待つ
+
+@ 0 11 0 0e1b3d92e5ddac8803c87741ffa5003a
++   entry #Error   本体が発生させうるエラーで、`await` で届けられる。最も広い場合は `Hazard`
++   entry #ready   タスクが完了したか、失敗したか、キャンセルされたか
++   entry #attend   タスクが決着するのを待つ。結果もエラーもない
++   entry #await   結果を待ち、発生したエラーを呼び出し側の戦術を通して届ける
++       `task.await()` は無制限に待つ。`task.await(duration)` は、期限が過ぎたときにタスクが決着していなければ `Async.Error(Timeout)` を発生させ、その時点でタスクをキャンセルせずに見捨てる。
++       どちらも `Monitor` と `Tactic[Error | Async.Error]` が必要である。本体が発生させたエラーは本体の `Error` として型付けされて届き、キャンセルは `Async.Error(Cancelled)` として、`probates.failProbate` のもとで検認が未完了と判断した子は `Async.Error(Incomplete)` として届く。
++       タスクは何度でも待つことができ、後の合流は届けられた値を直接返す。
