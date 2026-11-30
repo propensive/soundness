@@ -290,7 +290,7 @@ object Certificate:
     // subjectPKInfo SubjectPublicKeyInfo, attributes [0] IMPLICIT SET OF Attribute }`, and the
     // attributes are there even when there are none.
     def apply[cipher <: Cipher]
-      ( key:          PrivateKey[cipher],
+      ( key:          PrivateKey[cipher]^,
         alternatives: List[Text]    = Nil,
         subject:      Distinguished = Distinguished() )
       ( using algorithm:     cipher & Signing,

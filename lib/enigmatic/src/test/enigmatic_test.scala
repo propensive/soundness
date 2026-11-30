@@ -1871,7 +1871,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val (_, leaf, rootCertificate, leafCertificate) = chain()
 
         val serverContext =
-          Tls.keyed(Tls.Identity(leaf, List(leafCertificate, rootCertificate))).context
+          Tls.keyed(Tls.Identity.certified(leaf, List(leafCertificate, rootCertificate))).context
           . or(jns.SSLContext.getDefault.nn)
 
         type Chain = scala.Array[jsc.X509Certificate | Null] | Null
@@ -1960,7 +1960,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
           Certificate.selfSigned
             ( subject, key, period, BigInt(21), alternatives = List(t"Elsinore.example") )
 
-        val identity = Tls.Identity(key, List(certificate0))
+        val identity = Tls.Identity.certified(key, List(certificate0))
         (identity.names, identity.key.getAlgorithm.nn.tt, identity.covers(t"elsinore.example"))
       . assert(_ == (List(t"elsinore.example"), t"EC", true))
 
@@ -1969,23 +1969,23 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val edwards = PrivateKey.generate[Ed25519]()
 
         List
-          ( Tls.Identity(rsa, List(Certificate.selfSigned(subject, rsa, period, BigInt(22)))),
-            Tls.Identity(edwards, List(Certificate.selfSigned(subject, edwards, period, BigInt(23)))) )
+          ( Tls.Identity.certified(rsa, List(Certificate.selfSigned(subject, rsa, period, BigInt(22)))),
+            Tls.Identity.certified(edwards, List(Certificate.selfSigned(subject, edwards, period, BigInt(23)))) )
         . map(_.key.getAlgorithm.nn.tt)
       . assert(_ == List(t"RSA", t"EdDSA"))
 
       test(m"A TLS identity with no certificate is refused"):
-        capture[Certificate.Path.Error](Tls.Identity(PrivateKey.generate[Ecdsa[256]](), Nil)).reason
+        capture[Certificate.Path.Error](Tls.Identity.certified(PrivateKey.generate[Ecdsa[256]](), Nil)).reason
       . assert(_ == Certificate.Path.Error.Reason.Empty)
 
       test(m"A TLS identity whose key is not the one certified is refused"):
         val certificate0 = Certificate.selfSigned(subject, PrivateKey.generate[Ecdsa[256]](), period, BigInt(24))
-        capture[PrivateKey.Error](Tls.Identity(PrivateKey.generate[Ecdsa[256]](), List(certificate0))).reason
+        capture[PrivateKey.Error](Tls.Identity.certified(PrivateKey.generate[Ecdsa[256]](), List(certificate0))).reason
       . assert(_ == PrivateKey.Error.Reason.Mismatch(t"the certified", t"another"))
 
       test(m"A TLS identity over something that is not a certificate is refused"):
         val key = PrivateKey.generate[Ecdsa[256]]()
-        capture[Certificate.Path.Error](Tls.Identity(key, List(Certificate(Asn1.Sequence(Nil))))).reason
+        capture[Certificate.Path.Error](Tls.Identity.certified(key, List(Certificate(Asn1.Sequence(Nil))))).reason
       . assert(_ == Certificate.Path.Error.Reason.Malformed)
 
       // Certificate signing requests (PKCS#10). The JDK has no public reader of them, so its part

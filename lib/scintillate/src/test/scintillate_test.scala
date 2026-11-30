@@ -78,7 +78,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
     val certificate =
       Certificate.selfSigned(subject, key, period, BigInt(serial), alternatives = names)
 
-    Tls.Identity(key, List(certificate))
+    Tls.Identity.certified(key, List(certificate))
 
   def rsaIdentity(serial: Int, names: List[Text]): Tls.Identity =
     val key = PrivateKey.generate[Rsa[2048]]()
@@ -88,7 +88,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
     val certificate =
       Certificate.selfSigned(subject, key, period, BigInt(serial), alternatives = names)
 
-    Tls.Identity(key, List(certificate))
+    Tls.Identity.certified(key, List(certificate))
 
   def serverTls(): Tls = Tls.keyed(identity(1, List(t"localhost")))
 

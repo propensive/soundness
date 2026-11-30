@@ -67,7 +67,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
       val certificate =
         Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"localhost"))
 
-      val serverTls = Tls.keyed(Tls.Identity(key, List(certificate)))
+      val serverTls = Tls.keyed(Tls.Identity.certified(key, List(certificate)))
 
       val trustManager = new javax.net.ssl.X509TrustManager:
         type Certs = scala.Array[java.security.cert.X509Certificate | Null] | Null

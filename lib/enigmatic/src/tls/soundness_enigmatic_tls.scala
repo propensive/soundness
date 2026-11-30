@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export enigmatic.apply
+export enigmatic.certified
