@@ -1,8 +1,10 @@
 orthant 2 release
 
-@ 0 2 0 0796026287815eac124def6cbc237cf1
+@ 0 4 0 049a3978c7dcd0f418260326e22615dc
 +       Needs a `Tactic[Number.Error]`. Parses with `Numerals.int`, so the text must be an
-+       optionally-signed integer of ASCII decimal digits with no surrounding space. Text which is not an
++       optionally-signed integer of ASCII decimal digits with no surrounding space. Text which
++       is not an integer raises `Number.Error` with `Reason.Unparseable`; an integer outside
++       the range of an `Int` raises it with `Reason.OutOfRange`.
 
 @ 0 1 0 07e19d73dae5ca8512921fc5c94e2886
 +       Needs a `Tactic[Number.Error]`; parses with `Numerals.long`. Text which is
