@@ -34,10 +34,11 @@ package soundness
 
 export
   parasite
-  . { AdaptiveSupervisor, async, Async, cancel, Probate, Daemon, daemon, transfer,
+  . { AdaptiveSupervisor, async, Async, cancel, Cancellable, Probate, Daemon, daemon, transfer,
       Destruction, Fault, Fulfillment, Hook, intercept,
-      Interceptable, JavascriptSupervisor, Lane, Monitor, monitor, Observation, Perseverance,
-      PlatformSupervisor, PooledSupervisor, PoolingSupervisor, Promise,
+      Interceptable, JavascriptSupervisor, Lane, Monitor, monitor, Observation,
+      Perseverance,
+      PlatformSupervisor, PooledSupervisor, PoolingSupervisor, Promise, Relenting,
       relent, retry, Schedulable, Shutdown, sleep, snooze, StackSupervisor, Strand, supervise,
       Supervisor, Task,
       task, Tenacity, Threading, Timeout, Transgression, contain, Containment, VirtualSupervisor,

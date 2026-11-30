@@ -130,7 +130,7 @@ object LspSessional:
     // A single writer, so writes never interleave. The observer sees the encoded body, not the
     // framing, matching `listen`.
     // The writer task owns the sink it frames messages onto.
-    val writer: Task[Unit] = async[Unit, Truncation.Error]: (_, tactic) ?=>
+    val writer = async[Relenting[Unit], Truncation.Error]: (_, tactic) ?=>
       val sink0 = writing.sink(using tactic)
 
       // The stdlib view is drained element by element, without memoizing the live chain; the
@@ -143,11 +143,13 @@ object LspSessional:
           sink0.flush()
       finally sink0.finish()
 
+      relent()
+
     // The channel is read by a partly-applied `pump`, rather than by handing the stream over: the
     // stream is single-owner, so it is minted and consumed within the reader task, which also
     // keeps this thread off the channel's first refill — a blocking read that would otherwise
     // happen before the writer that unblocks it has started.
-    val reader: Task[Unit] = async[Unit, Framing.Error | Truncation.Error]: (_, tactic) ?=>
+    val reader = async[Relenting[Unit], Framing.Error | Truncation.Error]: (_, tactic) ?=>
       given Tactic[Framing.Error | Truncation.Error] = tactic
 
       reading.read: message =>
@@ -161,6 +163,8 @@ object LspSessional:
               val params: Json = Lsp.params(json)
               val answer = listener.request(method, params).or(Json.ast(Json.Ast(Unset)))
               connection.put(JsonRpc.Response("2.0", answer, id).in[Json])
+
+      relent()
 
     try lambda(connection) finally
       reader.cancel()

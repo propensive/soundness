@@ -167,27 +167,35 @@ infix type emits[left, error <: Hazard] = left match
 // `raises`, and carried in the task's `Error` member so it can be delivered, still typed, at the
 // join. The body is evaluated with an `AsyncTactic[error]` that records a raised error as the
 // worker's `Failed` outcome instead of trying to break a stack-confined `boundary` across threads.
-def async[result, error <: Hazard](using Codepoint)
-  ( evaluate: (Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} result )
-  ( using monitor: Monitor^, probate: Probate.Shared )
-:   (Task[result] emits (error | Async.Error))^{evaluate, monitor, probate} =
+//
+// The handle's type follows the body's (`Spawnable`): a body which is `Relenting[result]` —
+// one which ends at a cancellation point — gives a `Task[result] & Cancellable`, and any other
+// body gives a `Task` which cannot be cancelled through its handle.
+def async[body, error <: Hazard](using Codepoint)
+  ( evaluate: (Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} body )
+  ( using monitor: Monitor^, probate: Probate.Shared, spawnable: body is Spawnable )
+:   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate, monitor,
+      probate} =
 
   // The tactic is per-task bookkeeping owned by the worker; laundered so the handle's
   // capture set need not name a local.
   // [construction-fresh] fresh AsyncTactic per task laundered
   val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
-  Task[result, error | Async.Error](worker => evaluate(using worker, tactic), name = Unset)
+  Task[spawnable.Result, error | Async.Error]
+    ( worker => spawnable.result(evaluate(using worker, tactic)), name = Unset )
 
 
-def task[result, error <: Hazard](using Codepoint)(name: Name[Async])
-  ( evaluate: (Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} result )
-  ( using monitor: Monitor^, probate: Probate.Shared )
-:   (Task[result] emits (error | Async.Error))^{evaluate, monitor, probate} =
+def task[body, error <: Hazard](using Codepoint)(name: Name[Async])
+  ( evaluate: (Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} body )
+  ( using monitor: Monitor^, probate: Probate.Shared, spawnable: body is Spawnable )
+:   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate, monitor,
+      probate} =
 
   // As in `async` above.
   // [construction-fresh] fresh AsyncTactic per task laundered
   val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
-  Task[result, error | Async.Error](worker => evaluate(using worker, tactic), name = name)
+  Task[spawnable.Result, error | Async.Error]
+    ( worker => spawnable.result(evaluate(using worker, tactic)), name = name )
 
 
 // A task that OWNS an exclusive resource. A task body may capture only shared capabilities
@@ -201,10 +209,12 @@ def task[result, error <: Hazard](using Codepoint)(name: Name[Async])
 // The worker's retention of the resource is asserted here, once: the transfer is what makes
 // it honest.
 extension [resource](consume resource: resource^)
-  def transfer[result, error <: Hazard](using Codepoint)
-    ( evaluate: (Task.Owned[resource], Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} result )
-    ( using monitor: Monitor^, probate: Probate.Shared )
-  :   (Task[result] emits (error | Async.Error))^{evaluate, monitor, probate} =
+  def transfer[body, error <: Hazard](using Codepoint)
+    ( evaluate: (Task.Owned[resource], Worker, Tactic[error])
+                  ?->{caps.any.only[anticipation.Durable]} body )
+    ( using monitor: Monitor^, probate: Probate.Shared, spawnable: body is Spawnable )
+  :   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate,
+        monitor, probate} =
 
     // [construction-fresh] fresh AsyncTactic per task laundered
     val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
@@ -212,36 +222,49 @@ extension [resource](consume resource: resource^)
 
     // Pure by assertion: the body's only non-shared capture is the resource just transferred,
     // whose previous owner consumed it.
-    val body: Worker -> result =
+    val run: Worker -> spawnable.Result =
       // [transfer] body captures resource consumed by previous owner
-      caps.unsafe.unsafeAssumePure: (worker: Worker) => evaluate(using owned, worker, tactic)
+      caps.unsafe.unsafeAssumePure: (worker: Worker) =>
+        spawnable.result(evaluate(using owned, worker, tactic))
 
-    Task[result, error | Async.Error](body, name = Unset)
+    Task[spawnable.Result, error | Async.Error](run, name = Unset)
 
   // As `transfer`, for a named task.
-  def transfer[result, error <: Hazard](using Codepoint)(name: Name[Async])
-    ( evaluate: (Task.Owned[resource], Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} result )
-    ( using monitor: Monitor^, probate: Probate.Shared )
-  :   (Task[result] emits (error | Async.Error))^{evaluate, monitor, probate} =
+  def transfer[body, error <: Hazard](using Codepoint)(name: Name[Async])
+    ( evaluate: (Task.Owned[resource], Worker, Tactic[error])
+                  ?->{caps.any.only[anticipation.Durable]} body )
+    ( using monitor: Monitor^, probate: Probate.Shared, spawnable: body is Spawnable )
+  :   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate,
+        monitor, probate} =
 
     // [construction-fresh] fresh AsyncTactic per task laundered
     val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
     val owned = Task.Owned[resource](resource.asInstanceOf[AnyRef])
 
-    val body: Worker -> result =
+    val run: Worker -> spawnable.Result =
       // [transfer] body captures resource consumed by previous owner
-      caps.unsafe.unsafeAssumePure: (worker: Worker) => evaluate(using owned, worker, tactic)
+      caps.unsafe.unsafeAssumePure: (worker: Worker) =>
+        spawnable.result(evaluate(using owned, worker, tactic))
 
-    Task[result, error | Async.Error](body, name = name)
+    Task[spawnable.Result, error | Async.Error](run, name = name)
 
 
-def relent[result]()(using Worker): Unit = monitor.relent()
+// The cancellation point: a cancelled task stops here. The second form yields its argument, for
+// the last line of a body whose result is computed before it. Each gives a `Relenting`,
+// which is what makes a task whose body ends in one `Cancellable`.
+def relent()(using Worker): Relenting[Unit] = Relenting(monitor.relent())
+
+def relent[result](value: result)(using Worker): Relenting[result] =
+  monitor.relent()
+  Relenting(value)
+
 def cancel[result]()(using Monitor^): Unit = monitor.cancel()
 
 // Pauses the current strand until a duration has elapsed or an instant has arrived, whichever
 // kind of value is given (`Schedulable`). A snooze is a cancellation point: a cancelled task wakes
 // from it at once.
-def snooze[time: Schedulable](time: time)(using Monitor^): Unit = monitor.snooze(time.remaining)
+def snooze[time: Schedulable](time: time)(using Monitor^): Relenting[Unit] =
+  Relenting(monitor.snooze(time.remaining))
 
 // As `snooze`, but waits out its whole deadline. It parks through the supervisor rather than
 // the monitor, whose `snooze` would refuse a cancelled task at once, and an early wakeup —

@@ -49,7 +49,7 @@ object Task:
   def apply[result, error <: Hazard]
     ( evaluate: Worker ->{caps.any.only[anticipation.Durable]} result, name: Optional[Name[Async]] )
     ( using monitor: Monitor^, codepoint: Codepoint, probate: Probate.Shared )
-  :   (Task[result] { type Error = error })^{monitor, probate, evaluate} =
+  :   ((Task[result] & Cancellable) { type Error = error })^{monitor, probate, evaluate} =
 
     // The handle is a fresh (`^`) capability — a `Task` IS a `Worker` — so both the handle
     // and its body closure are honestly tracked (D6 ruling, 2026-07-16). Composition over
@@ -63,11 +63,12 @@ object Task:
     // that set, so it is laundered away here, once, at the construction site.
     // [construction-fresh] new Worker with Task handle laundered at construction
     scala.caps.unsafe.unsafeAssumePure:
-      new Worker(codepoint, monitor, probate) with Task[result]:
+      new Worker(codepoint, monitor, probate) with Task[result] with Cancellable:
         type Result = result
         type Error = error
         def name: Optional[Name[Async]] = name0
         def daemon: Boolean = false
+        protected[parasite] def halt(): Unit = cancel()
         def evaluate(worker: Worker): Result = evaluate0(worker)
 
         def await()(using monitor: Monitor^)
@@ -115,16 +116,18 @@ object Task:
   // with `bind`/`map` without suspending the calling strand.
   def sleep[time: Schedulable](time: time)
     ( using monitor: Monitor^, probate: Probate.Shared, codepoint: Codepoint )
-  :   (Task[Unit] emits Async.Error)^{monitor, probate} =
+  :   ((Task[Unit] & Cancellable) emits Async.Error)^{monitor, probate} =
 
     async(snooze(time))
 
 
   extension [result](tasks: List[Task[result]])
     // Part of the pure façade (see `monad` above): the fresh handle is sealed once here.
-    def sequence(using Monitor^, Probate.Shared): Task[List[result]] emits Async.Error =
+    def sequence(using Monitor^, Probate.Shared)
+    :   (Task[List[result]] & Cancellable) emits Async.Error =
+
       // [construction-fresh] fresh sequence Task handle sealed for pure fa\u00e7ade
-      caps.unsafe.unsafeAssumePure(async(tasks.map(_.join())))
+      caps.unsafe.unsafeAssumePure(async(relent(tasks.map(_.join()))))
 
   // The native collections are not `Iterable`: a `Traversable`-receiver twin materialises them.
   extension [self, result](tasks: self)
@@ -140,7 +143,7 @@ object Task:
         task.map(promise.offer(_))
         ()
 
-      try promise.await() finally list.each(_.cancel())
+      try promise.await() finally list.each(_.halt())
 
   extension [result](tasks: Iterable[Task[result]])
     def race()(using monitor: Monitor^, probate: Probate.Shared)
@@ -158,7 +161,11 @@ trait Task[+result]:
 
   def ready: Boolean
   def attend()(using Monitor^): Unit
-  def cancel(): Unit
+
+  // Cancellation is not a member: a task is `Cancellable` only if its body was `Relenting`
+  // (see `Spawnable`). This is the same operation for parasite's own combinators, which may
+  // cancel any task: `race` cancels its losers, whatever they are.
+  protected[parasite] def halt(): Unit
 
   def await()(using monitor: Monitor^): (Tactic[Error | Async.Error]^) ?->{this, monitor} result
 
@@ -176,8 +183,8 @@ trait Task[+result]:
 
   def bind[result2](lambda: result ->{caps.any.only[anticipation.Durable]} Task[result2])
     ( using monitor: Monitor^, probate: Probate.Shared )
-  :   (Task[result2] emits Async.Error)^{this, lambda, monitor, probate}
+  :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate}
 
   def map[result2](lambda: result ->{caps.any.only[anticipation.Durable]} result2)
     ( using monitor: Monitor^, probate: Probate.Shared )
-  :   (Task[result2] emits Async.Error)^{this, lambda, monitor, probate}
+  :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate}

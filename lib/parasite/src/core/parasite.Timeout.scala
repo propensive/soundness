@@ -58,12 +58,13 @@ object Timeout:
     // handle is held only to cancel it, never returned, so it is laundered to pure to avoid
     // threading a per-call `fresh` result through the stored `makeProcess` factory.
     // [construction-fresh] fresh watchdog task handle laundered
-    def process(expiry: Atomic[Long]): Task[Unit] = caps.unsafe.unsafeAssumePure:
+    def process(expiry: Atomic[Long]): Task[Unit] & Cancellable = caps.unsafe.unsafeAssumePure:
       task(n"timeout"):
         while jl.System.currentTimeMillis < expiry() do snooze(expiry())
 
         expiry() = Long.MinValue
         action
+        relent()
 
     // As for `Task.apply`: the declared result tracks the retained capabilities; the
     // instance's own fresh capability is laundered.
@@ -75,13 +76,13 @@ object Timeout:
 // connection handler of a server, say — and its state is an atomic deadline.
 class Timeout private
   ( duration: Long,
-    makeProcess: Atomic[Long] ->{caps.any.only[anticipation.Durable]} Task[Unit] )
+    makeProcess: Atomic[Long] ->{caps.any.only[anticipation.Durable]} Task[Unit] & Cancellable )
 extends anticipation.Durable:
   private val expiry: Atomic[Long] = Atomic(jl.System.currentTimeMillis + duration)
 
   // [synchronized] process task var in non-Stateful Timeout
   @scala.caps.unsafe.untrackedCaptures
-  private var process: Task[Unit] = makeProcess(expiry)
+  private var process: Task[Unit] & Cancellable = makeProcess(expiry)
 
   def alive: Boolean = expiry() != Long.MinValue
 

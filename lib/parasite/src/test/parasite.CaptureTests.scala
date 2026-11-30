@@ -68,3 +68,41 @@ object CaptureTests extends Suite("concurrency-capture", m"Task confinement test
       demilitarize:
         val answers: List[Int] = supervise(List(async(6), async(7)).map(_.await()))
     . assert(_ == Nil)
+
+    // Cancellation is cooperative, so a task's handle is `Cancellable` only if its body is
+    // `Relenting`: one which ends at a cancellation point, `relent` or `snooze` (#2458).
+    test(m"a task whose body has no cancellation point has no cancel"):
+      demilitarize:
+        supervise(async(6*7).cancel())
+      . map(_.message)
+    . assert(_.exists(_.contains("cancel is not a member")))
+
+    test(m"a task whose body ends in a relent can be cancelled"):
+      demilitarize:
+        supervise(async(relent(6*7)).cancel())
+    . assert(_ == Nil)
+
+    test(m"a task whose body ends in a snooze can be cancelled"):
+      demilitarize:
+        supervise(async(snooze(0.01*Second)).cancel())
+    . assert(_ == Nil)
+
+    test(m"a cancellable task is still a task of its result"):
+      demilitarize:
+        val answer: Int = supervise:
+          val task: (Task[Int] & Cancellable)^ = async(relent(6*7))
+          task.await()
+    . assert(_ == Nil)
+
+    test(m"a task of an ordinary body is a task of that body's type"):
+      demilitarize:
+        val answer: Int = supervise:
+          val task: Task[Int]^ = async(6*7)
+          task.await()
+    . assert(_ == Nil)
+
+    test(m"an ordinary value is not Relenting"):
+      demilitarize:
+        val forged: Relenting[Int] = 42
+      . map(_.message)
+    . assert(_.exists(_.contains("Relenting")))
