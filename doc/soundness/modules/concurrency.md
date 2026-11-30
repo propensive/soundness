@@ -456,7 +456,6 @@ column  Probate
 column  An unfinished child
 row  `cancelProbate`  is canceled
 row  `awaitProbate`  is waited for
-row  `failProbate`  makes the parent's `await` raise a checked `Async.Error`
 row  `panicProbate`  makes the parent's `await` panic
 ```
 
@@ -468,13 +467,13 @@ Which to choose follows from what the children do:
 - Pure work, with no side effects, can take `cancelProbate`, and stop wherever it happens to
   be, since nothing observes the difference.
 - Code whose design is to await every task which it spawns wants a forgotten `await` to be
-  an error, not a silent wait. That is what `failProbate` and `panicProbate` are for,
-  checked or unchecked, according to how the program handles the unexpected.
+  an error, not a silent wait. That is what `panicProbate` is for.
 
-Cancellation also runs upward. A task which fails propagates its failure to the scope which
-owns it, and the scope cancels its other children. Work which has become pointless therefore
-stops, and does not go on consuming resources on behalf of a computation which has already
-failed.
+A failure travels upward, but only as far as it is awaited. A task which fails delivers its
+error to whoever awaits it, and its siblings run on in the meantime. If the error ends the
+body of the scope, the probate settles the tasks which remain: under `cancelProbate` they are
+canceled, so work which has become pointless stops, and under `awaitProbate` they are allowed
+to finish.
 
 ### Threads
 

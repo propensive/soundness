@@ -45,7 +45,7 @@ class Containment
   ( handler: PartialFunction[Error, Remedy]^{scala.caps.any.only[anticipation.Durable]},
     outer:   Probate.Shared )
 extends Probate:
-  def cleanup(worker: Worker): Unit = outer.cleanup(worker)
+  def cleanup(monitor: Monitor): Unit = outer.cleanup(monitor)
 
   override def trap(worker: Worker, error: Error): Remedy =
     if handler.isDefinedAt(error) then handler(error) match
@@ -56,4 +56,7 @@ extends Probate:
 
   // Installs this containment as the `Probate` in scope for `body`; daemons and abandoned tasks
   // spawned within it route their escaped exceptions here.
-  def protect[result](body: Probate.Shared ?=> result): result = body(using this)
+  // The probate given to the body is this containment, and is typed as it: a handle started
+  // within — which captures its probate — then captures the containment, a capability its
+  // caller holds, so the handle may be the body's result.
+  def protect[result](body: (Probate^{this}) ?=> result): result = body(using this)

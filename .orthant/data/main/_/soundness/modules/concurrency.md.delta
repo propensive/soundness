@@ -76,3 +76,15 @@ orthant 2 release
 @ 0 1 0 078e8a2ee7b0d27b0e0a8321b402babe
 + passes before the task finishes. Only the wait is abandoned. The task is not canceled, and
 + runs on. It may be awaited again later.
+
+@ 0 1 0 0cc750512b58c935106a568acf85221d
+
+@ 0 2 0 14a24950c20bddb605443d638fc16576
++   an error, not a silent wait. That is what `panicProbate` is for.
+
+@ 0 4 0 0974a0f13662fc480aa5cc09483a66ac
++ A failure travels upward, but only as far as it is awaited. A task which fails delivers its
++ error to whoever awaits it, and its siblings run on in the meantime. If the error ends the
++ body of the scope, the probate settles the tasks which remain: under `cancelProbate` they are
++ canceled, so work which has become pointless stops, and under `awaitProbate` they are allowed
++ to finish.

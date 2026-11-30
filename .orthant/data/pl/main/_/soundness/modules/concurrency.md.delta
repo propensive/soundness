@@ -86,3 +86,25 @@ orthant 2 language
 + `safely` zamienia błąd w `Unset`, więc wywołujący widzi brak wyniku, gdy termin upłynie,
 + zanim zadanie się zakończy. Porzucone zostaje tylko oczekiwanie. Zadanie nie zostaje anulowane
 + i działa dalej. Można na nie później oczekiwać ponownie.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Postępowanie spadkowe
++ column  Niedokończone dziecko
++ row  `cancelProbate`  zostaje anulowane
++ row  `awaitProbate`  jest wyczekiwane
++ row  `panicProbate`  sprawia, że `await` rodzica wpada w panikę
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Praca, która zmienia stan, wymaga `awaitProbate`, aby każde dziecko dobiegło końca.
++   Przykładem jest zapis na dysk, gdzie zapis zakończony w połowie pozostawia niespójny stan.
++ - Czysta praca, bez efektów ubocznych, może przyjąć `cancelProbate` i zatrzymać się
++   w dowolnym miejscu, ponieważ nic nie obserwuje różnicy.
++ - Kod zaprojektowany tak, by oczekiwać na każde uruchomione przez siebie zadanie, chce, aby
++   zapomniane `await` było błędem, a nie cichym czekaniem. Do tego służy `panicProbate`.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Niepowodzenie wędruje w górę, ale tylko tak daleko, jak ktoś na nie czeka. Zadanie, które
++ zawodzi, dostarcza swój błąd temu, kto na nie czeka, a jego rodzeństwo w tym czasie działa
++ dalej. Jeśli błąd kończy ciało zasięgu, postępowanie spadkowe rozstrzyga los pozostałych
++ zadań: pod `cancelProbate` zostają anulowane, więc praca, która straciła sens, zatrzymuje
++ się, a pod `awaitProbate` mogą dobiec końca.

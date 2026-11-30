@@ -1,0 +1,6 @@
+orthant 2 language
+
+@ 0 3 0 05f90c953e10148c0318449609ec29b3
++       Tarefas que pertencem ao escopo que as iniciou. Um escopo não termina até que as suas
++       tarefas tenham terminado, uma falha chega ao código que a aguarda, e uma tarefa não pode
++       ser iniciada onde nada a supervisiona.

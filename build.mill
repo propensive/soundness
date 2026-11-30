@@ -2924,10 +2924,10 @@ object parasite extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, jvm, quantitative.units):
-    // `-Ycc-new` is inert for a file without the `captureChecking` import, and selects the new
-    // checker for `CaptureTests`, which has it (as `enigmatic.test` does).
+    // Separation-checked like the library: a test of structured concurrency which let a task
+    // or its monitor escape would be testing something the library forbids.
     override def scalacOptions = Task:
-      super.scalacOptions() :+ "-Ycc-new"
+      settings.sep(super.scalacOptions())
   // The effect-runtime rivals: the cats-effect/fs2 and Kyo constructions of
   // github.com/stasimus/scala-effect-bench, each measured beside its direct-style Soundness
   // idiom. `zephyrine.core` supplies `Handoff`, the bounded hand-off ring the queue rows use.

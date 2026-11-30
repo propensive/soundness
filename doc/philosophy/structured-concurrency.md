@@ -2,7 +2,7 @@
 
 Concurrency in Soundness is structured: tasks are spawned within a scope that owns
 them, and that scope does not complete until its tasks have. A failure in one task
-propagates to its siblings and its parent rather than vanishing unnoticed, and
+reaches the code that awaits it rather than vanishing unnoticed, and
 cancelling a scope cancels everything beneath it. Concurrent lifetimes nest like the
 blocks of ordinary code, so parallel work has the same clear beginning and end as
 sequential work, and no task outlives the scope that launched it.
@@ -29,9 +29,9 @@ when something goes wrong, which is the only case worth designing for.
 
 **A failure has somewhere to go.** A thread that throws has nowhere to report to, so its
 exception is printed, or swallowed, or delivered to a handler that has no idea what was
-being attempted. A task's failure propagates to the scope that owns it, which cancels
-that scope's other children — because work undertaken on behalf of a computation that
-has already failed is work nobody wants finished.
+being attempted. A task's failure is delivered, with its type, to the code that awaits
+it. If that ends the scope's body, the scope settles the tasks still running before it
+returns, so nothing is left working on behalf of a computation that has already failed.
 
 **Cancellation reaches the whole subtree.** Cancelling a scope cancels its children,
 which cancel theirs. There is no set of thread references to maintain and no possibility
@@ -52,7 +52,6 @@ column  A child still running when the body finishes
 row  `probates.awaitProbate`  is waited for
 row  `probates.cancelProbate`  is cancelled
 row  `probates.panicProbate`  is a panic
-row  `probates.failProbate`  raises an `Async.Error`
 ```
 
 Each is defensible somewhere and none is safe to guess at, which is why there is no

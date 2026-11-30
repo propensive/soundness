@@ -281,7 +281,10 @@ given wsClient: ( online:            Online,
 
       // Once the handshake is read, one writer (this pump, draining the spool) and one
       // reader (`receive`, over `inbound`) share the connection.
-      val pump: Daemon = daemon(duplex.send(channel.stream))
+      // The connection is a plain value of `Duplexable`'s `Connection` member, which cannot name
+      // the scope it was opened under; the pump's handle is held only for `close` to attend.
+      // [registry-lifetime] pump daemon handle held for the connection's lifetime
+      val pump: Daemon = caps.unsafe.unsafeAssumePure(daemon(duplex.send(channel.stream)))
 
       Websocket.Connection(duplex, channel, masking, inboundRef, pump)
 

@@ -32,6 +32,7 @@
                                                                                                   */
 package parasite
 
+import scala.annotation.targetName
 import scala.caps
 import scala.language.experimental.pureFunctions
 
@@ -121,35 +122,75 @@ object Task:
     async(snooze(time))
 
 
-  extension [result](tasks: List[Task[result]])
-    // Part of the pure façade (see `monad` above): the fresh handle is sealed once here.
-    def sequence(using Monitor^, Probate.Shared)
-    :   (Task[List[result]] & Cancellable) emits Async.Error =
+  // The joined handle captures what each task does, and the scope it is started under: like
+  // any task, it cannot leave the `supervise` block. `scope` is the tasks' common capture set.
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: List[Task[result]^{scope}] )
 
-      // [construction-fresh] fresh sequence Task handle sealed for pure fa\u00e7ade
-      caps.unsafe.unsafeAssumePure(async(relent(tasks.map(_.join()))))
+    def sequence(using monitor: Monitor^, probate: Probate.Shared)
+    :   ((Task[List[result]] & Cancellable) emits Async.Error)^{scope, monitor, probate} =
 
-  // The native collections are not `Iterable`: a `Traversable`-receiver twin materialises them.
-  extension [self, result](tasks: self)
-    ( using traversable: self is murmuration.Traversable by Task[result] )
+      async(relent(tasks.map(_.join())))
+
+  // One `race` per collection, not one through `Traversable`: a typeclass instance resolved for
+  // an element type which captures (a tracked task) does not conform at the use site. As with
+  // `sequence`, `scope` is the tasks' common capture set.
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: List[Task[result]^{scope}] )
 
     def race()(using monitor: Monitor^, probate: Probate.Shared)
-    :   (Tactic[Async.Error]^) ?->{monitor, probate} result =
+    :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
 
-      val list: List[Task[result]] = traversable.traverse(tasks).to[List]
-      val promise: Promise[result] = Promise()
+      contest(tasks)
 
-      list.each: task =>
-        task.map(promise.offer(_))
-        ()
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: Sequence[Task[result]^{scope}] )
 
-      try promise.await() finally list.each(_.halt())
-
-  extension [result](tasks: Iterable[Task[result]])
+    @targetName("raceSequence")
     def race()(using monitor: Monitor^, probate: Probate.Shared)
-    :   (Tactic[Async.Error]^) ?->{monitor, probate} result =
+    :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
 
-      List.from(tasks).race()
+      contest(List.from(Sequence.iterator(tasks)))
+
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: Chain[Task[result]^{scope}] )
+
+    @targetName("raceChain")
+    def race()(using monitor: Monitor^, probate: Probate.Shared)
+    :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
+
+      contest(List.from(Chain.iterator(tasks)))
+
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: Set[Task[result]^{scope}] )
+
+    @targetName("raceSet")
+    def race()(using monitor: Monitor^, probate: Probate.Shared)
+    :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
+
+      contest(List.from(Set.iterator(tasks)))
+
+  extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( tasks: Iterable[Task[result]^{scope}] )
+
+    @targetName("raceIterable")
+    def race()(using monitor: Monitor^, probate: Probate.Shared)
+    :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
+
+      contest(List.from(tasks))
+
+  private def contest[result, scope^ <: {caps.any.only[anticipation.Durable]}]
+    ( list: List[Task[result]^{scope}] )
+    ( using monitor: Monitor^, probate: Probate.Shared )
+  :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
+
+    val promise: Promise[result] = Promise()
+
+    list.map: task =>
+      task.map(promise.offer(_))
+      ()
+
+    try promise.await() finally list.map(_.halt())
 
 // A task carries the error type its body may raise as the `Error` member, refined by the `emits`
 // alias (`Task[result] emits error` = `Task[result] { type Error <: error }`). It is preserved to
@@ -181,7 +222,11 @@ trait Task[+result]:
     ( using monitor: Monitor^ )
   :   (Tactic[Async.Error]^) ?->{this, monitor} result
 
-  def bind[result2](lambda: result ->{caps.any.only[anticipation.Durable]} Task[result2])
+  // The task the function returns is tracked, as any task is: it may capture what a task body
+  // may.
+  def bind[result2]
+    ( lambda: result ->{caps.any.only[anticipation.Durable]}
+                Task[result2]^{caps.any.only[anticipation.Durable]} )
     ( using monitor: Monitor^, probate: Probate.Shared )
   :   ((Task[result2] & Cancellable) emits Async.Error)^{this, lambda, monitor, probate}
 

@@ -30,11 +30,11 @@ alternative It is waited for
           t"Exeunt"
 
         parent.await()
-alternative It is an error
-  highlight failProbate
+alternative It is a bug
+  highlight panicProbate
   code
       import threads.virtualThreads, strategies.throwUnsafely
-      import probates.failProbate
+      import probates.panicProbate
 
       val scene = supervise:
         val parent = async:

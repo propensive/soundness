@@ -348,6 +348,7 @@ package executives:
             case t"await" =>
               Cli.prepare()
               import parasite.threads.platformThreads
+              import parasite.probates.cancelProbate
               safely(parasite.supervise(Cli.await())).or(Nil).map(Out.println(_))
               Exit.Ok
 
