@@ -162,10 +162,10 @@ case class Bolt
   // The code as it is written, `↯/s.87.3.2`; empty if there is none.
   def text: Text = if !coded then "".tt else ("↯"+group).tt
 
-  // The code in brackets, as it is written before a message.
-  def label: Text = if !coded then "".tt else s"[↯$group]".tt
+  // The code as it is written before a message: the same as `text`, with no brackets about it.
+  def label: Text = text
 
-  // The bracketed code in colour, for a terminal.
+  // The code in colour, for a terminal.
   def colorLabel: Text =
     if !coded then "".tt
     else
@@ -185,6 +185,6 @@ case class Bolt
         s"$gray/$orange${bolt.project}$gray.$cyan${bolt.subdivision}$gray.$cyan${bolt.error}" +
           third + fourth + rest
 
-      s"$gray[$orange↯${colored(this)}$gray]$reset".tt
+      s"$orange↯${colored(this)}$reset".tt
 
   override def toString: String = text.s

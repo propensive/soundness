@@ -177,12 +177,12 @@ object Tests extends Suite("manifest", m"Revolution Tests"):
       test(m"A version with a number missing is reported where it is missing"):
         demilitarize(v"1.2").map: error =>
           (error.message, error.focus)
-      . assert(_ == List((t"[↯/s.97.1.1] the version is not valid: the string did not match the SemVer 2.0 grammar", "2")))
+      . assert(_ == List((t"↯/s.97.1.1 the version is not valid: the string did not match the SemVer 2.0 grammar", "2")))
 
       test(m"A leading zero in a version is reported at the number"):
         demilitarize(v"1.02.3").map: error =>
           (error.message, error.focus)
-      . assert(_ == List((t"[↯/s.97.1.3] the version is not valid: a numeric identifier had a leading zero", "02")))
+      . assert(_ == List((t"↯/s.97.1.3 the version is not valid: a numeric identifier had a leading zero", "02")))
 
       test(m"An invalid character in a prerelease is reported at the character"):
         demilitarize(v"1.2.3-rc_1").map(_.focus)

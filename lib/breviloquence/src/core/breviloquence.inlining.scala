@@ -199,7 +199,7 @@ object inlining:
     type Self = value
 
     def parse(reader: Expr[Cbor.Reader])(using Quotes, Type[value]): Expr[value] =
-      quotes.reflect.report.errorAndAbort("breviloquence: a printer cannot parse")
+      quotes.reflect.report.errorAndAbort("a printer cannot parse")
 
     override def prints: Boolean = true
 
@@ -212,7 +212,7 @@ object inlining:
     type Self = value
 
     def parse(reader: Expr[Cbor.Reader])(using Quotes, Type[value]): Expr[value] =
-      quotes.reflect.report.errorAndAbort("breviloquence: a printer cannot parse")
+      quotes.reflect.report.errorAndAbort("a printer cannot parse")
 
     override def prints: Boolean = true
 
@@ -469,7 +469,7 @@ object inlining:
 
       case _ =>
         report.errorAndAbort
-          ( "breviloquence: an inlinable collection requires an applied collection type" )
+          ( "an inlinable collection requires an applied collection type" )
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic record parsing, mirroring the AST record
@@ -502,7 +502,7 @@ object inlining:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"breviloquence: ${tpe.show} is not an inlinable product (a non-generic, top-level " +
+        ( s"${tpe.show} is not an inlinable product (a non-generic, top-level " +
           "or object-nested case class with a single parameter list and no `@name` renames); " +
           "use a `Decodable in Cbor`" )
 
@@ -801,7 +801,7 @@ object inlining:
 
     val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
       report.errorAndAbort
-        ( s"breviloquence: ${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic " +
+        ( s"${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic " +
           "sealed type whose variants are all case classes without `@name` renames)" )
 
     val arity = variants.length
@@ -817,7 +817,7 @@ object inlining:
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
               report.errorAndAbort
-                ( s"breviloquence: no Inlinable for variant ${variants(index)(0)}" )
+                ( s"no Inlinable for variant ${variants(index)(0)}" )
 
             . asInstanceOf[Inlinable { type Self = variantType }]
 
@@ -862,7 +862,7 @@ object inlining:
 
       case _ =>
         val name = TypeRepr.of[fieldType].show
-        report.errorAndAbort(s"breviloquence: no Printable or Encodable in Cbor for $name")
+        report.errorAndAbort(s"no Printable or Encodable in Cbor for $name")
 
   // Writes one value through its printing instance.
   private def printed[fieldType: Type]
@@ -993,7 +993,7 @@ object inlining:
 
       case _ =>
         report.errorAndAbort
-          ( "breviloquence: an inlinable collection requires an applied collection type" )
+          ( "an inlinable collection requires an applied collection type" )
 
   private[breviloquence] def sumWrite[sum: Type](value: Expr[sum], out: Expr[AnyRef], key: String)
     ( using Quotes )
@@ -1037,7 +1037,7 @@ object inlining:
     val tpe = formless(TypeRepr.of[value])
 
     if productSupported(tpe) then '{Inlinable.Generates[value]()}
-    else report.errorAndAbort(s"breviloquence: ${tpe.show} has no generated codec")
+    else report.errorAndAbort(s"${tpe.show} has no generated codec")
 
   def inlinablePrintable[value: Type](using Quotes): Expr[value is Cbor.Printable] =
     import quotes.reflect.*
@@ -1056,14 +1056,14 @@ object inlining:
 
     val root: Inlinable = within(cache)(resolve[value](cache)).getOrElse:
       report.errorAndAbort
-        ( s"breviloquence: no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
+        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
           "an inlinable product, collection or key-discriminated sum; use an `Encodable in Cbor`" )
 
     val runtime = root.isInstanceOf[NominalPrinter[?]] || root.isInstanceOf[EncodedPrinter[?]]
 
     if !root.prints || runtime then
       report.errorAndAbort
-        ( s"breviloquence: ${TypeRepr.of[value].show} has no generated printer; use its " +
+        ( s"${TypeRepr.of[value].show} has no generated printer; use its " +
           "`Encodable in Cbor`" )
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]
@@ -1101,14 +1101,14 @@ object inlining:
 
     val root: Inlinable = resolve[value](cache).getOrElse:
       report.errorAndAbort
-        ( s"breviloquence: no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
+        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
           "an inlinable product, collection or key-discriminated sum; use a `Decodable in Cbor`" )
 
     // A runtime-tier root would find the very given under definition — an
     // infinite self-call — or add nothing over the instance it wraps.
     if root.isInstanceOf[RuntimeInlinable[?]] || root.isInstanceOf[DecodedInlinable[?]] then
       report.errorAndAbort
-        ( s"breviloquence: ${TypeRepr.of[value].show} has no generator of its own; use its " +
+        ( s"${TypeRepr.of[value].show} has no generator of its own; use its " +
           "existing instance directly rather than `Inlinable.parsable`" )
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]

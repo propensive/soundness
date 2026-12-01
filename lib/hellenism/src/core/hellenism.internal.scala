@@ -65,7 +65,7 @@ object internal extends Hellenism2:
     val name: String = context.valueOrAbort.parts.head
 
     val path = safely(name.tt.as[Path on Classpath]).or:
-      halt(m"hellenism: the path $name is not a valid classpath path")
+      halt(m"the path $name is not a valid classpath path")
 
     val relativeName = if name.startsWith("/") then name.substring(1) else name
     val contextLoader = Thread.currentThread.nn.getContextClassLoader()
@@ -75,7 +75,7 @@ object internal extends Hellenism2:
       else classOf[hellenism.internal.type].getResourceAsStream(name)
 
     Optional(stream).or:
-      halt(m"hellenism: the path $name is not on the classpath")
+      halt(m"the path $name is not on the classpath")
 
     // Lift the path components as `String`s and convert to `Text` at runtime (`.tt`), rather than
     // splicing lifted opaque-`Text` trees into the `Path` descent. Under capture checking a spliced
@@ -103,7 +103,7 @@ trait Hellenism2:
     val repr = TypeRepr.of[template]
 
     val symbol = repr.classSymbol.getOrElse:
-      halt(m"hellenism: the type ${repr.show} does not have a class")
+      halt(m"the type ${repr.show} does not have a class")
 
     // The JVM binary name: a nested member joins its owner with `$`, where `fullName` (the
     // source name) joins with `.`; a module class's own name already ends in `$`.

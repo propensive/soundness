@@ -195,7 +195,7 @@ object internal:
             . or(t"the typeface")
 
             coverage.complaint(name, weight, slant, Unset, Nil, enabled).let: reason =>
-              halt(m"phoenicia: the font at $path cannot set this face: $reason")
+              halt(m"the font at $path cannot set this face: $reason")
 
         case _ =>
           ()

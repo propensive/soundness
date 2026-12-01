@@ -55,7 +55,7 @@ object UnderivableTests extends Suite("xml-underivable", m"Xylophone underivable
     val encodable = t"an `Encodable in Text` instance would also serve"
 
     def wanted(instance: Text, hint: Text): Text =
-      t"wisteria: the field `contents` of `Vial` needs a $instance instance for `Poison`, but "
+      t"the field `contents` of `Vial` needs a $instance instance for `Poison`, but "
       + t"none could be found or derived: $reason; $hint"
 
     test(m"a field with no decoder is named, with its type"):
@@ -81,5 +81,5 @@ object UnderivableTests extends Suite("xml-underivable", m"Xylophone underivable
         summon[Poison is Decodable in Xml]
       . map(_.message).distinct
     . assert:
-        _ == List(t"wisteria: no $decoder instance for `Poison` could be found or derived: "+
+        _ == List(t"no $decoder instance for `Poison` could be found or derived: "+
             t"$reason; $decodable")

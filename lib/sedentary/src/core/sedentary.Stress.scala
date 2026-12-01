@@ -391,7 +391,7 @@ extends Rig:
             if failed then
               import turbulence.stdios.javaLangSystemStdio
               import termcapDefinitions.basicTermcap
-              turbulence.Err.println(s"sedentary: a worker failed at N=$n: ${failure.get}".tt)
+              turbulence.Err.println(s"a worker failed at N=$n: ${failure.get}".tt)
 
             val ok = !oom.get && !failed && !thrash && (!slo || compliantBp >= targetBp)
 

@@ -893,23 +893,23 @@ object internal:
     val tpe = TypeRepr.of[value].dealias
 
     val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("stratiform: staged parsing requires a case class")
+      report.errorAndAbort("staged parsing requires a case class")
 
     if !classSymbol.flags.is(Flags.Case) then
       report.errorAndAbort
-        ( "stratiform: staged parsing requires a case class; sums and other types use " +
+        ( "staged parsing requires a case class; sums and other types use " +
           "`Tel.Parsable.derived`" )
 
     if classSymbol.owner.isTerm then
       report.errorAndAbort
-        ( "stratiform: staged parsing requires a top-level or object-nested case class; " +
+        ( "staged parsing requires a top-level or object-nested case class; " +
           "method-local classes use `Tel.Parsable.derived`" )
 
     val ctor = classSymbol.primaryConstructor
 
     if ctor.paramSymss.filterNot(_.exists(_.isTypeParam)).length != 1 then
       report.errorAndAbort
-        ( "stratiform: staged parsing requires a single parameter list; use " +
+        ( "staged parsing requires a single parameter list; use " +
           "`Tel.Parsable.derived`" )
 
     def kindOf(fieldType: TypeRepr): StagedKind =
@@ -970,7 +970,7 @@ object internal:
         case '[fieldType] =>
           Expr.summon[fieldType is Tel.Field].getOrElse:
             report.errorAndAbort
-              ( s"stratiform: no Tel.Field instance for field ${field.name}: " +
+              ( s"no Tel.Field instance for field ${field.name}: " +
                 field.fieldType.show )
 
     def declaredDefault(field: Field): Expr[Any] = field.fieldType.asType.absolve match
@@ -1441,7 +1441,7 @@ object internal:
 
     def summonOrAbort[required: Type](role: String): Expr[required] =
       Expr.summon[required].getOrElse:
-        report.errorAndAbort(s"stratiform: staged parsing needs a contextual $role")
+        report.errorAndAbort(s"staged parsing needs a contextual $role")
 
     val fociExpr = summonOrAbort[Foci[Tel.Focus]]("Foci[Tel.Focus]")
     val tacticExpr = summonOrAbort[Tactic[Tel.Error]]("Tactic[Tel.Error]")

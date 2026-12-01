@@ -562,7 +562,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
       val reason = t"`Opaque` is not a case class, an enum or a sealed trait; or so"
 
       def wanted(site: Text): Text =
-        t"wisteria: the $site needs a `Tests.Outline` instance for `Opaque`, but none could be "
+        t"the $site needs a `Tests.Outline` instance for `Opaque`, but none could be "
         + t"found or derived: $reason"
 
       test(m"An underivable field is named, with its type and its owner"):
@@ -594,7 +594,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
           summon[Opaque is Outline]
         . map(_.message)
       . assert:
-          _ == List(t"wisteria: no `Tests.Outline` instance for `Opaque` could be found or "+
+          _ == List(t"no `Tests.Outline` instance for `Opaque` could be found or "+
               t"derived: $reason")
 
       test(m"A derivable product with a fallback given still derives"):

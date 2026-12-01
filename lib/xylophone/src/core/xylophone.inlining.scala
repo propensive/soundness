@@ -367,7 +367,7 @@ object inlining:
 
       case _ =>
         report.errorAndAbort
-          ( "xylophone: an inlinable collection requires an applied collection type" )
+          ( "an inlinable collection requires an applied collection type" )
 
   private[xylophone] def iterableAbsent[collection: Type](element0: Inlinable)(using Quotes)
   :   Expr[collection] =
@@ -386,7 +386,7 @@ object inlining:
 
       case _ =>
         report.errorAndAbort
-          ( "xylophone: an inlinable collection requires an applied collection type" )
+          ( "an inlinable collection requires an applied collection type" )
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic element parsing, mirroring the staged
@@ -482,7 +482,7 @@ object inlining:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"xylophone: ${tpe.show} is not an inlinable product (a non-generic, top-level or " +
+        ( s"${tpe.show} is not an inlinable product (a non-generic, top-level or " +
           "object-nested case class with a single parameter list and no `@name` or " +
           "`@attribute` annotations); use `Xml.Parsable.staged` or `derived`" )
 
@@ -578,7 +578,7 @@ object inlining:
                                   . asInstanceOf[scm.Builder[element, fieldType]]
                                 }
 
-                            case _ => report.errorAndAbort("xylophone: unreachable")
+                            case _ => report.errorAndAbort("unreachable")
 
                           case None =>
                             ' {
@@ -727,7 +727,7 @@ object inlining:
                       . asTerm
 
                 case _ =>
-                  report.errorAndAbort("xylophone: unreachable gather shape")
+                  report.errorAndAbort("unreachable gather shape")
 
             case Plan.Seam =>
               val seam = seams(index).get
@@ -881,7 +881,7 @@ object inlining:
                       Assign(Ref(slots(index)), '{$builderRef.result()}.asTerm)
 
                 case _ =>
-                  report.errorAndAbort("xylophone: unreachable gather shape")
+                  report.errorAndAbort("unreachable gather shape")
 
             case Plan.Seam =>
               val seam = seams(index).get
@@ -1040,7 +1040,7 @@ object inlining:
 
     val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
       report.errorAndAbort
-        ( s"xylophone: ${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic sealed " +
+        ( s"${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic sealed " +
           "type whose variants are all case classes without annotations)" )
 
     val arity = variants.length
@@ -1069,7 +1069,7 @@ object inlining:
         case '[type variantType <: sum; variantType] =>
           val instance = resolve[variantType](cache).getOrElse:
             report.errorAndAbort
-              ( s"xylophone: no Inlinable for variant ${variants(index)(0)}" )
+              ( s"no Inlinable for variant ${variants(index)(0)}" )
 
           . asInstanceOf[Inlinable { type Self = variantType }]
 
@@ -1212,7 +1212,7 @@ object inlining:
             }
 
         case failure: ImplicitSearchFailure =>
-          report.errorAndAbort(s"xylophone: no Encodable in Xml for ${tpe.show}")
+          report.errorAndAbort(s"no Encodable in Xml for ${tpe.show}")
 
     leafText[value](value) match
       case Some(text) =>
@@ -1317,7 +1317,7 @@ object inlining:
     val tpe = formless(TypeRepr.of[value])
 
     if printsRecord(tpe) then '{Inlinable.Generates[value]()}
-    else report.errorAndAbort(s"xylophone: ${tpe.show} has no generated codec")
+    else report.errorAndAbort(s"${tpe.show} has no generated codec")
 
   def inlinablePrintable[value: Type](using Quotes): Expr[value is Xml.Printable] =
     import quotes.reflect.*
@@ -1336,7 +1336,7 @@ object inlining:
 
     if !printsRecord(tpe) then
       report.errorAndAbort
-        ( s"xylophone: ${tpe.show} is not a printable record (a non-generic case class with no " +
+        ( s"${tpe.show} is not a printable record (a non-generic case class with no " +
           "`@name` or `@attribute` annotations, no namespace and no `Encodable in Text`); use " +
           "its `Encodable in Xml`" )
 
@@ -1378,7 +1378,7 @@ object inlining:
 
     if !productSupported(TypeRepr.of[value].dealias) then
       report.errorAndAbort
-        ( s"xylophone: ${TypeRepr.of[value].show} is not an inlinable product (a non-generic, " +
+        ( s"${TypeRepr.of[value].show} is not an inlinable product (a non-generic, " +
           "top-level or object-nested case class with a single parameter list and no `@name` " +
           "or `@attribute` annotations); use `Xml.Parsable.staged` or `derived`" )
 

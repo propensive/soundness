@@ -93,16 +93,16 @@ object KotlinInvoke extends Materializer:
     // `prim`/`sec` replace the `List(one)`/`Nil`/`_` match: the stdlib `List` extractor is the
     // one in scope here (this file works with `quotes.reflect` trees).
     val member =
-      members.head.lay(halt(m"xenophile: $owner has no $function matching these arguments")):
+      members.head.lay(halt(m"$owner has no $function matching these arguments")):
         first =>
           import denominative.dysasymptotics.linearAccess // the second element: a two-cell walk
 
           if members.at(Sec).present
-          then halt(m"xenophile: $owner.$function is overloaded; overloads are not yet supported")
+          then halt(m"$owner.$function is overloaded; overloads are not yet supported")
           else first
 
     if !member.static
-    then halt(m"xenophile: $owner.$function is an instance member, which is not yet supported")
+    then halt(m"$owner.$function is an instance member, which is not yet supported")
 
     // A Java static is a member of the class's companion module in the reflection model. The
     // owner is the *declaring* class: for a multi-file facade this is the part class, which
@@ -115,11 +115,11 @@ object KotlinInvoke extends Materializer:
     val method =
       module.methodMember(member.jvmName.s).filter(_.paramSymss.flatten.length == arity) match
         case method :: _ => method
-        case Nil         => halt(m"xenophile: no JVM method ${member.jvmName} on ${member.owner}")
+        case Nil         => halt(m"no JVM method ${member.jvmName} on ${member.owner}")
 
     val parameterTypes = Ref(module).tpe.memberType(method) match
       case MethodType(_, types, _) => types
-      case _                       => halt(m"xenophile: ${member.jvmName} is not a plain method")
+      case _                       => halt(m"${member.jvmName} is not a plain method")
 
     // Arguments erase to their JVM shapes: an argument whose Scala type does not already
     // conform to the parameter (e.g. an opaque `Text` against `String`) is cast, which is free

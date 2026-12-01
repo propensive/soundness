@@ -87,7 +87,7 @@ object internal:
     def partList[tuple: Type]: scala.collection.immutable.List[String] = Type.of[tuple] match
       case '[head *: tail] => TypeRepr.of[head] match
         case ConstantType(StringConstant(part)) => part :: partList[tail]
-        case _                                  => halt(m"cataclysm: a CSS part was not a literal")
+        case _                                  => halt(m"a CSS part was not a literal")
 
       case _ =>
         scala.collection.immutable.Nil
@@ -151,10 +151,10 @@ object internal:
             '{$convertible.value($value)}
 
           case None =>
-            halt(m"cataclysm: ${TypeRepr.of[tpe].show} cannot be used as a CSS value", pos)
+            halt(m"${TypeRepr.of[tpe].show} cannot be used as a CSS value", pos)
 
         case _ =>
-          halt(m"cataclysm: the substitution could not be read")
+          halt(m"the substitution could not be read")
 
     // The selector fragment for the next substitution, which must be a name: a
     // `Name[CssClass]` renders as `.class` and a `Name[DomId]` as `#id`.
@@ -169,10 +169,10 @@ object internal:
           then '{(${Expr(".")} + ${value.asExprOf[Text]}.s).tt}
           else if TypeRepr.of[tpe] <:< TypeRepr.of[Name[DomId]]
           then '{(${Expr("#")} + ${value.asExprOf[Text]}.s).tt}
-          else halt(m"cataclysm: only a CSS class or DOM id may be substituted in a selector", pos)
+          else halt(m"only a CSS class or DOM id may be substituted in a selector", pos)
 
         case _ =>
-          halt(m"cataclysm: the substitution could not be read")
+          halt(m"the substitution could not be read")
 
     // Rebuild a selector containing substitutions: split its rendered text at each
     // sentinel and interleave the (name-typed) holes between the literal segments.
@@ -191,11 +191,11 @@ object internal:
     // is an error. Shared by the stylesheet (`Css`) and inline-style (`Css.Style`) builds.
     def declarationValue(property: Text, value: Text): Expr[Text] =
       if has(property) then
-        halt(m"cataclysm: a substitution may only be a property value, not a property name")
+        halt(m"a substitution may only be a property value, not a property name")
       else if value == placeholder then
         hole(property)
       else if has(value) then
-        halt(m"cataclysm: a substitution must be a whole property value, not mixed with text")
+        halt(m"a substitution must be a whole property value, not mixed with text")
       else
         lift(value)
 
@@ -215,7 +215,7 @@ object internal:
 
       case Css.Node.At(name, prelude, body) =>
         if has(name) || has(prelude) then
-          halt(m"cataclysm: a substitution may only be a property value, not part of an at-rule")
+          halt(m"a substitution may only be a property value, not part of an at-rule")
 
         (body: @unchecked) match
           case Unset =>
@@ -234,7 +234,7 @@ object internal:
         '{(${lift(property)}, ${declarationValue(property, value)})}
 
       case _ =>
-        halt(m"cataclysm: only declarations may appear in an inline style")
+        halt(m"only declarations may appear in an inline style")
 
     // Detect the kind of CSS from its content: top-level declarations with no selector
     // or at-rule are an inline style set (`Css.Style`); anything with a rule or at-rule
@@ -245,7 +245,7 @@ object internal:
       else '{Css(${listExpr(css.rules)})}
 
     if holeIndex != insertions.length
-    then halt(m"cataclysm: a substitution is only allowed as a property value or in a selector")
+    then halt(m"a substitution is only allowed as a property value or in a selector")
 
     result
 
@@ -262,9 +262,9 @@ object internal:
       exprs match
         case '{type key <: Label; ($key: key, $value: value)} +: tail =>
           val convertible = Expr.summon[value is Css.Convertible].getOrElse:
-            halt(m"cataclysm: no CSS value is available for this property's value")
+            halt(m"no CSS value is available for this property's value")
 
-          val name = key.value.getOrElse(halt(m"cataclysm: the property name must be a literal"))
+          val name = key.value.getOrElse(halt(m"the property name must be a literal"))
           val property = name.tt.uncamel.kebab
           propertyIssue(property, topicOf(convertible)).let(halt(_))
 
@@ -309,7 +309,7 @@ object internal:
   // `Unset` if a value of VDS type `topic` is acceptable for `property`; otherwise
   // a `Message` describing why not (unknown property, or wrong value type).
   def propertyIssue(property: Text, topic: Text): Optional[Message] =
-    PropertyDef.of(property).lay(m"cataclysm: $property is not a known CSS property"): definition =>
+    PropertyDef.of(property).lay(m"$property is not a known CSS property"): definition =>
       // A wildcard topic (the CSS-wide keywords) is valid for any known property.
       if topic == t"*" then Unset
       else sample(topic).lay(Unset):
@@ -317,5 +317,5 @@ object internal:
           val outcome = safely(Css.Syntax.Matcher.check(definition, sampleText))
 
           if outcome.or(Outcome.Unsupported(Nil)) == Outcome.Invalid
-          then m"cataclysm: a $topic value is not valid for the $property property"
+          then m"a $topic value is not valid for the $property property"
           else Unset

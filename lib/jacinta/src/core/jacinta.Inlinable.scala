@@ -267,7 +267,7 @@ trait Inlinable extends Typeclass:
 
   def write(value: Expr[Self], out: Expr[AnyRef])(using Quotes, Type[Self]): Expr[Unit] =
     quotes.reflect.report.errorAndAbort
-      ( s"jacinta: the Inlinable for ${Type.show[Self]} generates no printer" )
+      ( s"the Inlinable for ${Type.show[Self]} generates no printer" )
 
   // What a field of this type yields when its key is absent from the object,
   // mirroring the runtime instances: an abort unless overridden.

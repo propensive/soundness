@@ -90,6 +90,6 @@ object JsInvoke extends Materializer:
     // The result crosses the boundary via its `Decodable in Js` codec, which reads the `js.Dynamic`
     // return value at its `Carrier` type (via `Js.as`) and lifts it to the Scala type.
     val decodable = Expr.summon[result is Decodable in Js].getOrElse:
-      halt(m"xenophile: no way to read a ${TypeRepr.of[result].show} from a JavaScript boundary")
+      halt(m"no way to read a ${TypeRepr.of[result].show} from a JavaScript boundary")
 
     '{$decodable.decoded(Js(${call.asExprOf[Any]}))}

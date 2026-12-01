@@ -69,7 +69,7 @@ object Apoplexy:
 
   private def resource(using Quotes)(source: Text): Text =
     val stream = Optional(getClass.getResourceAsStream(source.s)).or:
-      halt(m"apoplexy: could not read the OpenAPI spec at $source on the classpath")
+      halt(m"could not read the OpenAPI spec at $source on the classpath")
 
     scala.io.Source.fromInputStream(stream).mkString.tt
 
@@ -84,7 +84,7 @@ object Apoplexy:
       specs.at(key(source, content)).or:
         val doc =
           safely(content.read[OpenApi]).or:
-            halt(m"apoplexy: the OpenAPI spec at $source is not valid")
+            halt(m"the OpenAPI spec at $source is not valid")
 
         specs(key(source, content)) = doc
         doc
@@ -107,7 +107,7 @@ object Apoplexy:
 
     repr.absolve match
       case ConstantType(StringConstant(value)) => value.tt
-      case _                                   => halt(m"apoplexy: expected a string literal type")
+      case _                                   => halt(m"expected a string literal type")
 
   private def literalType(using quotes: Quotes)(value: Text): quotes.reflect.TypeRepr =
     import quotes.reflect.*
@@ -137,7 +137,7 @@ object Apoplexy:
 
     val members = refinements(self.asTerm.tpe.widen).to(Map)
     val locus = members(t"Locus").lay(t"/")(stringOf(_))
-    val source = members(t"Source").or(halt(m"apoplexy: the receiver has no spec `Source`"))
+    val source = members(t"Source").or(halt(m"the receiver has no spec `Source`"))
     val transport = members(t"Transport").or(TypeRepr.of[Json])
 
     (locus, stringOf(source), transport)
@@ -206,7 +206,7 @@ object Apoplexy:
     given HaltTactic[OpenApi.Error, Any] = new HaltTactic[OpenApi.Error, Any]:
       override def abort(error: Diagnostics ?=> OpenApi.Error): Nothing =
         val error0: OpenApi.Error = error
-        halt(m"apoplexy: ${error0.message}")
+        halt(m"${error0.message}")
 
     referable()
 
@@ -259,7 +259,7 @@ object Apoplexy:
     val definition = doc.components.let(_.securitySchemes(scheme)).or:
       halt:
         m"""
-          apoplexy: $verb $key requires the security scheme $scheme, which the spec does not
+          $verb $key requires the security scheme $scheme, which the spec does not
           define
         """
 
@@ -299,19 +299,19 @@ object Apoplexy:
 
               halt:
                 m"""
-                  apoplexy: $verb $key requires the scopes ${scopes.join(t", ")} of $scheme;
+                  $verb $key requires the scopes ${scopes.join(t", ")} of $scheme;
                   $advice
                 """
 
             val diagnostics = Expr.summon[Diagnostics].getOrElse:
-              halt(m"apoplexy: a `Diagnostics` is needed where an API is called")
+              halt(m"a `Diagnostics` is needed where an API is called")
 
             Left('{Api.tokenAuth($typed, $scopesExpr)(using $tactic, $diagnostics)})
 
           case OpenApi.SecurityScheme.Kind.MutualTls =>
             halt:
               m"""
-                apoplexy: $verb $key requires $scheme, a mutual-TLS scheme, which is not supported
+                $verb $key requires $scheme, a mutual-TLS scheme, which is not supported
               """
 
           case kind =>
@@ -320,7 +320,7 @@ object Apoplexy:
 
             halt:
               m"""
-                apoplexy: the credential for $scheme (a $kindName scheme) has the type $shown; an
+                the credential for $scheme (a $kindName scheme) has the type $shown; an
                 API key is a `Credential to Text`, HTTP authentication a `Credential to Auth`, a
                 token a `Credential to Authorization`
               """
@@ -427,7 +427,7 @@ object Apoplexy:
       List.from(describeAll(doc, schemes)).join(t" and ")
 
     val listed = described.join(t"; or ")
-    halt(m"apoplexy: $verb $key requires credentials; provide a given for $listed")
+    halt(m"$verb $key requires credentials; provide a given for $listed")
 
   // --- schema → Scala type -------------------------------------------------
 
@@ -596,7 +596,7 @@ object Apoplexy:
       // An error payload's record follows references two levels deep; beyond, raw `Json`
       val member: Member =
         safely(Json.Provider.memberOf(specJson(source), schemaNode(source, pointer), 2)).or:
-          halt(m"apoplexy: the schema at $pointer could not be read")
+          halt(m"the schema at $pointer could not be read")
 
       member match
         case Member.Record(fields, Multiplicity.One)  => Payload.Record(relaxed(fields), false)
@@ -721,7 +721,7 @@ object Apoplexy:
     responseContent(doc, operation).let(chosenMedia(_)).lay(TypeRepr.of[Unit]): media =>
       construable(media).or:
         report.warning
-          ( s"apoplexy: nothing in scope construes the $media response of $verb $locus, so " +
+          ( s"nothing in scope construes the $media response of $verb $locus, so " +
             "`call()` yields the raw `Http.Response`; import its entry from `construables` " +
             "(for example `construables.pngConstruable`) to read it as a value" )
 
@@ -764,7 +764,7 @@ object Apoplexy:
     val found = pathItem(doc, locus).let: (key, item) => item.operations(method).let((key, _))
 
     val (key, operation) = found.or:
-      halt(m"apoplexy: $locus defines no $verb operation")
+      halt(m"$locus defines no $verb operation")
 
     val params = parameters(doc, locus, method)
     val queryParams = params.filter(_.`in` == OpenApi.Parameter.In.Query)
@@ -777,14 +777,14 @@ object Apoplexy:
       val where = if param.`in` == OpenApi.Parameter.In.Query then t"query" else t"header"
 
       if !conforms(actual, expected)
-      then halt(m"apoplexy: the $where parameter $name expects ${expected.show}")
+      then halt(m"the $where parameter $name expects ${expected.show}")
 
       actual.asType.absolve match
         case '[argType] =>
           val value = argExpr.asExprOf[argType]
 
           val showable = Expr.summon[argType is Showable].getOrElse:
-            halt(m"apoplexy: the $where parameter $name cannot be rendered as text")
+            halt(m"the $where parameter $name cannot be rendered as text")
 
           '{(${Expr(name.s)}.tt, $showable.text($value))}
 
@@ -798,11 +798,11 @@ object Apoplexy:
 
     named.each: (name, _) =>
       if !queryParams.exists(_.name == name) && !headerParams.exists(_.name == name)
-      then halt(m"apoplexy: $verb $locus has no query or header parameter $name")
+      then halt(m"$verb $locus has no query or header parameter $name")
 
     List.concat(queryParams, headerParams).filter(_.required.or(false)).each: param =>
       if !named.exists(_(0) == param.name)
-      then halt(m"apoplexy: required parameter ${param.name} is missing")
+      then halt(m"required parameter ${param.name} is missing")
 
     val presented: Presentations = credentials(doc, verb, key, operation)
 
@@ -837,21 +837,21 @@ object Apoplexy:
     val bodyExpr: Expr[Api.Body] = positional match
       case Nil =>
         if requestBody.let(_.required.or(false)).or(false)
-        then halt(m"apoplexy: $verb $locus requires a request body")
+        then halt(m"$verb $locus requires a request body")
 
         '{Api.Body.Empty}
 
       case List(argExpr) =>
         val media = requestBody.let { body => chosenMedia(body.content) }.or:
-          halt(m"apoplexy: $verb $locus takes no request body")
+          halt(m"$verb $locus takes no request body")
 
         val carrierRepr = construable(media).or:
           val advice = t"import its entry from `construables`"
           val body = t"the $media request body of $verb $locus"
-          halt(m"apoplexy: nothing in scope construes $body; $advice")
+          halt(m"nothing in scope construes $body; $advice")
 
         val mediaExpr: Expr[MediaType] = mediaTypeExpr(media).or:
-          halt(m"apoplexy: the request media type $media of $verb $locus is not a media type")
+          halt(m"the request media type $media of $verb $locus is not a media type")
 
         val actual = argExpr.asTerm.tpe.widen
 
@@ -873,7 +873,7 @@ object Apoplexy:
               else Expr.summon[carrier is Postable].getOrElse:
                 val advice = t"import its entry from `postables`"
                 val body = t"the $carrierRepr request body of $verb $locus"
-                halt(m"apoplexy: no `Postable` for $body is in scope; $advice")
+                halt(m"no `Postable` for $body is in scope; $advice")
 
             if frozenData && actual <:< carrierRepr then
               val value = argExpr.asExprOf[Data]
@@ -887,13 +887,13 @@ object Apoplexy:
                   val value = argExpr.asExprOf[bodyType]
 
                   val encodable = Expr.summon[bodyType is Encodable in carrier].getOrElse:
-                    halt(m"apoplexy: the request body cannot be encoded as ${carrierRepr.show}")
+                    halt(m"the request body cannot be encoded as ${carrierRepr.show}")
 
                   val encoded = '{$encodable.encoded($value)}
                   '{Api.Body.content[carrier]($mediaExpr, $encoded)(using $postable)}
 
       case _ =>
-        halt(m"apoplexy: $verb $locus takes a single request body")
+        halt(m"$verb $locus takes a single request body")
 
     val mediaContent = escape(accept.or(t"application/json"))
 
@@ -955,10 +955,10 @@ object Apoplexy:
         invoke(self, doc, source, locus, method, named, positional)
 
       case Nil =>
-        halt(m"apoplexy: $locus has no invokable operation (use `.delete()` for a DELETE endpoint)")
+        halt(m"$locus has no invokable operation (use `.delete()` for a DELETE endpoint)")
 
       case _ =>
-        halt(m"apoplexy: $locus has several operations; use `.get`, `.post`, `.put` or `.patch`")
+        halt(m"$locus has several operations; use `.get`, `.post`, `.put` or `.patch`")
 
   // Extracts the (name, value) pairs from `applyDynamicNamed` arguments; a
   // positional argument arrives with an empty name.
@@ -969,13 +969,13 @@ object Apoplexy:
     // the `wildApprox` crash.
     def pair(expr: Expr[(String, Any)]): (Text, Expr[Any]) = expr match
       case '{($key: String, $value)} => (key.valueOrAbort.tt, value)
-      case _                         => halt(m"apoplexy: arguments must be passed directly")
+      case _                         => halt(m"arguments must be passed directly")
 
     args match
       case Lifts.Varargs(exprs) => exprs.map(pair)
 
       case _ =>
-        halt(m"apoplexy: arguments must be passed directly")
+        halt(m"arguments must be passed directly")
 
   private def defines(using Quotes)(doc: OpenApi, locus: Text, method: Http.Method): Boolean =
     pathItem(doc, locus).let(_(1).operations.defines(method)).or(false)
@@ -999,7 +999,7 @@ object Apoplexy:
       (refinements(resource.asTerm.tpe) ++ refinements(resource.asTerm.tpe.widen)).to(Map)
 
     val source =
-      members(t"Locus").lay(halt(m"apoplexy: the resource has no `Locus` path"))(stringOf(_))
+      members(t"Locus").lay(halt(m"the resource has no `Locus` path"))(stringOf(_))
 
     val doc = spec(source)
     val server = doc.servers.head.lay(t"")(_.resolved)
@@ -1008,13 +1008,13 @@ object Apoplexy:
     // A plain match: a quote inside an inline argument (`lay`'s lambda) crashes the pickler
     val baseExpr: Expr[HttpUrl] = base.absolve match
       case Unset =>
-        if server == t"" then halt(m"apoplexy: the spec declares no server; pass a `base` URL")
+        if server == t"" then halt(m"the spec declares no server; pass a `base` URL")
 
         if server.starts(t"/")
-        then halt(m"apoplexy: the spec's server URL $server is relative; pass a `base` URL")
+        then halt(m"the spec's server URL $server is relative; pass a `base` URL")
 
         safely(server.as[HttpUrl]).or:
-          halt(m"apoplexy: the spec's server URL $server is not valid")
+          halt(m"the spec's server URL $server is not valid")
 
         // Validated above, so the generated decoding cannot fail (see `mediaTypeExpr`).
         '{unsafeHttpUrl($serverExpr.tt)(using Unsafe)}
@@ -1053,7 +1053,7 @@ object Apoplexy:
     val newSegs = segments(newLocus)
     val keys = doc.paths.keys.map(segments).to[List]
 
-    if !keys.exists(isPrefix(newSegs, _)) then halt(m"apoplexy: no path begins with $newLocus")
+    if !keys.exists(isPrefix(newSegs, _)) then halt(m"no path begins with $newLocus")
 
     val locusExpr = Expr(newLocus.s)
 
@@ -1068,7 +1068,7 @@ object Apoplexy:
 
     val positional = args match
       case Lifts.Varargs(exprs) => exprs
-      case _                    => halt(m"apoplexy: arguments must be passed directly")
+      case _                    => halt(m"arguments must be passed directly")
 
     verbs(name) match
       case method: Http.Method if defines(doc, locus, method) =>
@@ -1079,7 +1079,7 @@ object Apoplexy:
         val newSegs = segments(newLocus)
         val keys = doc.paths.keys.map(segments).to[List]
 
-        if !keys.exists(isPrefix(newSegs, _)) then halt(m"apoplexy: no path begins with $newLocus")
+        if !keys.exists(isPrefix(newSegs, _)) then halt(m"no path begins with $newLocus")
 
         def deeper(key: List[Text]): Boolean =
           isPrefix(newSegs, key) && key.size > newSegs.size
@@ -1106,13 +1106,13 @@ object Apoplexy:
 
     val arg = positional match
       case List(only) => only
-      case _          => halt(m"apoplexy: path parameter $parameter needs one argument")
+      case _          => halt(m"path parameter $parameter needs one argument")
 
     val expected = pathParamType(doc, templatedLocus, parameter)
     val actual = arg.asTerm.tpe.widen
 
     if !conforms(actual, expected)
-    then halt(m"apoplexy: path parameter $parameter expects ${expected.show}")
+    then halt(m"path parameter $parameter expects ${expected.show}")
 
     val locusExpr = Expr(templatedLocus.s)
     val paramExpr = Expr(parameter.s)
@@ -1123,7 +1123,7 @@ object Apoplexy:
           val value = arg.asExprOf[argType]
 
           val showable = Expr.summon[argType is Showable].getOrElse:
-            halt(m"apoplexy: the path parameter $parameter cannot be rendered as text")
+            halt(m"the path parameter $parameter cannot be rendered as text")
 
           ' {
               val rendered = $showable.text($value)
@@ -1152,10 +1152,10 @@ object Apoplexy:
         val newSegs = segments(newLocus)
         val keys = doc.paths.keys.map(segments).to[List]
 
-        if !keys.exists(isPrefix(newSegs, _)) then halt(m"apoplexy: no path begins with $newLocus")
+        if !keys.exists(isPrefix(newSegs, _)) then halt(m"no path begins with $newLocus")
 
         if pathItem(doc, newLocus).absent
-        then halt(m"apoplexy: $newLocus is not a complete endpoint")
+        then halt(m"$newLocus is not a complete endpoint")
 
         shortcut(self, doc, source, newLocus, named, positional)
 
@@ -1171,7 +1171,7 @@ object Apoplexy:
       specJsons.at(key(source, content)).or:
         val json =
           safely(OpenApi.sourceJson(content)).or:
-            halt(m"apoplexy: the OpenAPI spec at $source is not valid")
+            halt(m"the OpenAPI spec at $source is not valid")
 
         specJsons(key(source, content)) = json
         json
@@ -1182,12 +1182,12 @@ object Apoplexy:
 
     segments.fold(specJson(source)): (node, segment) =>
       safely(node(segment.sub(t"~1", t"/").sub(t"~0", t"~"))).or:
-        halt(m"apoplexy: could not resolve the schema at $pointer")
+        halt(m"could not resolve the schema at $pointer")
 
   // Resolve the response-schema `JsonSchema` at a JSON-pointer into the spec.
   private def resolveSchema(using Quotes)(source: Text, pointer: Text): JsonSchema =
     safely(schemaNode(source, pointer).as[JsonSchema]).or:
-      halt(m"apoplexy: the response schema at $pointer is not valid")
+      halt(m"the response schema at $pointer is not valid")
 
   // The response's schema pointer and spec source, from its refinements, once the response is
   // known to be JSON
@@ -1197,16 +1197,16 @@ object Apoplexy:
     val members = (refinements(self.asTerm.tpe) ++ refinements(self.asTerm.tpe.widen)).to(Map)
 
     val transport = members(t"Transport").or:
-      halt(m"apoplexy: $what needs a response whose transport is known")
+      halt(m"$what needs a response whose transport is known")
 
     if !(transport =:= TypeRepr.of[Json]) then
       val shown = transport.show
-      halt(m"apoplexy: $what reads a JSON response, but this response is construed as $shown")
+      halt(m"$what reads a JSON response, but this response is construed as $shown")
 
     val pointer =
-      members(t"Result").lay(halt(m"apoplexy: missing response schema pointer"))(stringOf(_))
+      members(t"Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
 
-    val source = members(t"Form").lay(halt(m"apoplexy: missing spec source"))(stringOf(_))
+    val source = members(t"Form").lay(halt(m"missing spec source"))(stringOf(_))
 
     (pointer, source)
 
@@ -1217,7 +1217,7 @@ object Apoplexy:
 
     val member: Member =
       safely(Json.Provider.memberOf(specJson(source), schemaNode(source, pointer))).or:
-        halt(m"apoplexy: the schema at $pointer could not be read")
+        halt(m"the schema at $pointer could not be read")
 
     member match
       case Member.Record(fields, Multiplicity.One)  => (fields, false)
@@ -1225,7 +1225,7 @@ object Apoplexy:
 
       case _ =>
         val advice = t"use `call[T]()` for this response"
-        halt(m"apoplexy: $what needs a schema describing an object or an array of objects; $advice")
+        halt(m"$what needs a schema describing an object or an array of objects; $advice")
 
   // The cases of the dispatch, for the exactly-declared statuses and for the declared ranges.
   // Object-level recursion over the standard library's list: a lambda building a quote under a
@@ -1292,7 +1292,7 @@ object Apoplexy:
     val members = (refinements(self.asTerm.tpe) ++ refinements(self.asTerm.tpe.widen)).to(Map)
 
     def member(name: Text): Text =
-      members(name).lay(halt(m"apoplexy: the response has no `$name` member"))(stringOf(_))
+      members(name).lay(halt(m"the response has no `$name` member"))(stringOf(_))
 
     val source = member(t"Form")
     val key = member(t"Locus")
@@ -1301,7 +1301,7 @@ object Apoplexy:
 
     val operation =
       pathItem(doc, key).let(_(1)).let(_.operations(verbs(verb).or(Http.Get))).or:
-        halt(m"apoplexy: $key defines no $verb operation")
+        halt(m"$key defines no $verb operation")
 
     val declared = failures(doc, source, key, verb, operation)
 
@@ -1314,10 +1314,10 @@ object Apoplexy:
         case _ =>
           val shown = repr.show
           val advice = t"a `Tactic[$shown]` is needed"
-          halt(m"apoplexy: $verb $key may respond with $shown, which nothing handles here; $advice")
+          halt(m"$verb $key may respond with $shown, which nothing handles here; $advice")
 
     val diagnostics = Expr.summon[Diagnostics].getOrElse:
-      halt(m"apoplexy: a `Diagnostics` is needed where an API is called")
+      halt(m"a `Diagnostics` is needed where an API is called")
 
     // The payload of a failure, read from the response
     def payloadExpr(failure: Failure): Expr[Any] = failure.payload match
@@ -1328,7 +1328,7 @@ object Apoplexy:
           case '[carrier] =>
             val conformant = Expr.summon[(carrier is Conformant) over carrier].getOrElse:
               val shown = Type.show[carrier]
-              halt(m"apoplexy: the ${failure.key} response of $verb $key cannot be read as $shown")
+              halt(m"the ${failure.key} response of $verb $key cannot be read as $shown")
 
             '{$conformant.read($response)}
 
@@ -1339,11 +1339,11 @@ object Apoplexy:
 
         val parse = Expr.summon[Tactic[Parse.Error]].getOrElse:
           val advice = t"a `Tactic[Parse.Error]` is needed"
-          halt(m"apoplexy: reading the ${failure.key} response of $verb $key; $advice")
+          halt(m"reading the ${failure.key} response of $verb $key; $advice")
 
         val truncation = Expr.summon[Tactic[Truncation.Error]].getOrElse:
           val advice = t"a `Tactic[Truncation.Error]` is needed"
-          halt(m"apoplexy: reading the ${failure.key} response of $verb $key; $advice")
+          halt(m"reading the ${failure.key} response of $verb $key; $advice")
 
         refined.absolve match
           case '[type refined <: Record; refined] =>
@@ -1382,11 +1382,11 @@ object Apoplexy:
     val violationTactic = Expr.summon[Tactic[Api.Violation]].getOrElse:
       halt:
         m"""
-          apoplexy: a `Tactic[Api.Violation]` is needed, for a status $verb $key does not declare
+          a `Tactic[Api.Violation]` is needed, for a status $verb $key does not declare
         """
 
     val truncation = Expr.summon[Tactic[Truncation.Error]].getOrElse:
-      halt(m"apoplexy: a `Tactic[Truncation.Error]` is needed, for a response body cut short")
+      halt(m"a `Tactic[Truncation.Error]` is needed, for a response body cut short")
 
     val violation: Expr[Nothing] =
       ' {
@@ -1461,7 +1461,7 @@ object Apoplexy:
   // expanded: an array response which is not an array fails through it
   private def providerTactic(using Quotes)(reading: Message): Expr[Tactic[Json.Provider.Error]] =
     Expr.summon[Tactic[Json.Provider.Error]].getOrElse:
-      halt(m"apoplexy: $reading; a `Tactic[Json.Provider.Error]` is needed")
+      halt(m"$reading; a `Tactic[Json.Provider.Error]` is needed")
 
   // Compile-time check that `value` structurally matches the response schema.
   private def conformsTo(using quotes: Quotes)(value: quotes.reflect.TypeRepr, schema: JsonSchema)
@@ -1495,7 +1495,7 @@ object Apoplexy:
       case _ => true
 
     if !ok(value, schema)
-    then halt(m"apoplexy: ${value.show} does not conform to the response schema")
+    then halt(m"${value.show} does not conform to the response schema")
 
   // The inline entry point called from `Api.Response.call`: a splice cannot appear
   // as a mid-body statement in an inline method, so the macro is wrapped here.
@@ -1523,10 +1523,10 @@ object Apoplexy:
     if !raw then
 
       val pointer =
-        members(t"Result").lay(halt(m"apoplexy: missing response schema pointer"))(stringOf(_))
+        members(t"Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
 
       val source =
-        members(t"Form").lay(halt(m"apoplexy: missing spec source"))(stringOf(_))
+        members(t"Form").lay(halt(m"missing spec source"))(stringOf(_))
 
       conformsTo(valueRepr, resolveSchema(source, pointer))
 

@@ -106,6 +106,6 @@ extends Exception(message.text.s, cause, false, diagnostics.captureStack), caps.
     if !bolt.coded then message else m"${bolt.label} $message"
 
   override def getMessage: String =
-    if !bolt.coded then component.s+": "+message.text else bolt.label.s+" "+message.text
+    if !bolt.coded then message.text.s else bolt.label.s+" "+message.text
 
   override def getCause: Throwable | Null = cause

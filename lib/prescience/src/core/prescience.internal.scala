@@ -271,7 +271,7 @@ object internal:
             val duration = (System.nanoTime - started)/1000000L
 
             report.info
-              ( s"prescience: staged summon for ${classSymbol.fullName} took ${duration}ms" )
+              ( s"staged summon for ${classSymbol.fullName} took ${duration}ms" )
 
             reloaded match
               case instance: Inlinable => Some(instance)
@@ -297,14 +297,14 @@ object internal:
     val tpe = TypeRepr.of[value].dealias
 
     val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("prescience: reading requires a case class")
+      report.errorAndAbort("reading requires a case class")
 
     if !classSymbol.flags.is(Flags.Case) then
-      report.errorAndAbort("prescience: reading requires a case class")
+      report.errorAndAbort("reading requires a case class")
 
     tpe match
       case AppliedType(_, _) =>
-        report.errorAndAbort("prescience: generic case classes are out of scope for the PoC")
+        report.errorAndAbort("generic case classes are out of scope for the PoC")
 
       case _ =>
         ()
@@ -322,7 +322,7 @@ object internal:
           val instanceExpr: Expr[fieldType is Inlinable] =
             Expr.summon[fieldType is Inlinable].getOrElse:
               report.errorAndAbort
-                ( s"prescience: no Inlinable instance for field ${fields(index).name}: " +
+                ( s"no Inlinable instance for field ${fields(index).name}: " +
                   fieldTypes(index).show )
 
           def runtimeCall: Term = '{$instanceExpr.readRuntime($fieldExpr)}.asTerm

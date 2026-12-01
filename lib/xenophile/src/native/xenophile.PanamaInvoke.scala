@@ -73,15 +73,15 @@ object PanamaInvoke extends Materializer:
     val allDefinitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
 
     val members = allDefinitions(owner).or:
-      halt(m"xenophile: the foreign type $owner is not defined")
+      halt(m"the foreign type $owner is not defined")
 
     val prototype = members(function).or:
-      halt(m"xenophile: the foreign type $owner has no member $function")
+      halt(m"the foreign type $owner has no member $function")
 
     val parameterTypes: proscenium.List[Foreign.Type] = prototype.parameters.or(proscenium.Nil)
 
     if argumentTerms.length != parameterTypes.size then
-      halt(m"xenophile: wrong number of arguments for $owner.$function")
+      halt(m"wrong number of arguments for $owner.$function")
 
     // The FFM layout of each C type, spliced directly (this module compiles on the JVM, so the
     // Panama API is quotable): the same mapping as `ForeignLibrary.layout`, resolved at compile
@@ -121,7 +121,7 @@ object PanamaInvoke extends Materializer:
 
         paramType match
           case Foreign.Type.Named(t"string") =>
-            val place = arena.or(halt(m"xenophile: no arena for a string argument"))
+            val place = arena.or(halt(m"no arena for a string argument"))
             '{$place.allocateFrom($value.asInstanceOf[String]).nn}
 
           case Foreign.Type.Named(t"int" | t"long" | t"short" | t"char" | t"double" | t"float"
