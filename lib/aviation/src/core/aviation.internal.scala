@@ -149,7 +149,7 @@ object internal:
 
         if left == right then !strict else (left < right)^greaterThan
 
-  object Day extends Radix.Regular:
+  object Day extends RegularRadix(86400.0):
     inline def apply(day: Int): Day = day
 
     given multiplicable: Int is Multiplicable by Day.type to (Timespan of Day.type) =
