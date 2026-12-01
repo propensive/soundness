@@ -179,6 +179,38 @@ object Timespan:
       val updated = span.copy(seconds = span.seconds - quantity.normalize)
       updated.asInstanceOf[Timespan of (topic & Seconds[1])]
 
+  // A timespan with no irregular radices is a definite duration, so quantity arithmetic takes it
+  // as an operand, as it takes a bare `RegularRadix`: `Metre/(3*Minute)` is a speed. On the right
+  // it stands for its length in seconds under whatever the left operand does with a
+  // `Quantity[Seconds[1]]`, and on the left it does the same for a quantity on the right.
+  given divisor
+  :   [ dividend, topic <: Radix ]
+  =>  NotGiven[topic <:< Radix.Irregular]
+  =>  ( divisible: dividend is Divisible by Quantity[Seconds[1]] )
+  =>  dividend is Divisible by (Timespan of topic) to divisible.Result =
+    Divisible: (left, right) => divisible.divide(left, physicalSeconds(right))
+
+  given multiplier
+  :   [ multiplicand, topic <: Radix ]
+  =>  NotGiven[topic <:< Radix.Irregular]
+  =>  ( multiplicable: multiplicand is Multiplicable by Quantity[Seconds[1]] )
+  =>  multiplicand is Multiplicable by (Timespan of topic) to multiplicable.Result =
+    Multiplicable: (left, right) => multiplicable.multiply(left, physicalSeconds(right))
+
+  given dividend
+  :   [ topic <: Radix, units <: Measure, divisor <: Quantity[units] ]
+  =>  NotGiven[topic <:< Radix.Irregular]
+  =>  ( divisible: Quantity[Seconds[1]] is Divisible by divisor )
+  =>  (Timespan of topic) is Divisible by divisor to divisible.Result =
+    Divisible: (left, right) => divisible.divide(physicalSeconds(left), right)
+
+  given multiplicand
+  :   [ topic <: Radix, units <: Measure, multiplier <: Quantity[units] ]
+  =>  NotGiven[topic <:< Radix.Irregular]
+  =>  ( multiplicable: Quantity[Seconds[1]] is Multiplicable by multiplier )
+  =>  (Timespan of topic) is Multiplicable by multiplier to multiplicable.Result =
+    Multiplicable: (left, right) => multiplicable.multiply(physicalSeconds(left), right)
+
   // A timespan with no irregular radices (no Month/Year) is a definite physical duration, so it
   // round-trips through `Durations` (nanoseconds) like a duration `Quantity`.
   given generic: [topic <: Radix] => NotGiven[topic <:< Radix.Irregular]
