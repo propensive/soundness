@@ -1646,6 +1646,24 @@ object Tests extends Suite("time", m"Aviation Tests"):
         span
       . assert(_ == Timespan(minutes = 6))
 
+      test(m"A number divided by a radix is a frequency"):
+        val frequency: Quantity[Seconds[-1]] = 3/Minute
+        frequency
+      . assert(_ == 0.05/Second)
+
+      test(m"A fractional number multiplied by a radix is a quantity"):
+        val duration: Quantity[Seconds[1]] = 1.5*Minute
+        duration
+      . assert(_ == 90*Second)
+
+      test(m"A radix cannot be multiplied by a number"):
+        demilitarize(Hour*3)
+      . assert(!_.nil)
+
+      test(m"A timespan cannot be multiplied by a fractional number"):
+        demilitarize((3*Minute)*2.5)
+      . assert(!_.nil)
+
       test(m"A quantity cannot be divided by an irregular radix"):
         demilitarize(Second/Month)
       . assert(!_.nil)
