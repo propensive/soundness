@@ -1,0 +1,32 @@
+orthant 2 language
+
+@ 0 4 0 1810d836c4cc6d14055bc262ebb93fc3
++ Uma semana, um dia, uma hora e um minuto têm cada um um comprimento fixo, de modo que um período
++ contado apenas neles é tão definido quanto uma duração, e a unidade sozinha também. Qualquer um
++ dos dois pode ser um operando da aritmética de [grandezas](quantities.md), na qual representa seu
++ comprimento em segundos. Uma distância dividida por um deles é uma velocidade, e um tempo dividido
++ por um deles é um simples número:
+
+% 2 1 0 1f03c72b38ccde7f12a673104e01a1a3
+
+% 0 1 0 0265c56edaf9fb4e1a6bce3e00c10551
+
+% 0 1 0 05c0e842ff1825cc07b4480288bb5ddf
+
+% 1 1 0 1abe326fce2e6c2a19179793aa6fcf41
+
+% 3 1 0 07634b44a6e99c001c036f28e9478ee5
+
+% 4 1 0 0b320fd76963c68d1086cdd01a4eb98e
+
+% 5 1 0 005937965cce4e0e1fe8c3f33b7d02dc
+
+% 0 1 0 1aa39b039d76d94b0e5db0c7adcf5368
+
+% 0 1 0 1822ec70b3a4d015020ad066124517e0
+
+% 1 1 0 1a4d23ccec3192d600362f0be424b32e
+
+@ 0 2 0 18d41f3182f85bed15a190941e6015c8
++ Um mês ou um ano não tem comprimento fixo, então nem `Month` nem um período que conta meses é
++ aceito, e `Second/Month` é um erro de compilação.
