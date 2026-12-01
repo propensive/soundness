@@ -59,6 +59,28 @@ object Lifts:
 
 inline def every[value]: Every[value] = ${Every.summonAll[value]}
 
+// A type the compiler inferred, where a macro expected one which was written, can arrive marked
+// `@scala.caps.internal.inferred` (Scala 3.11, as Proscala 1.3.0 builds it): the type argument
+// `"library"` as `"library" @inferred`, or an `Optional[value]` as `(Unset | value) @inferred`.
+// The annotation says nothing a macro which reads the type's shape wants to know, and hides the
+// shape from a pattern such as `ConstantType(_)` or `OrType(_, _)`. `uninferred` is the type
+// beneath it, and the type itself where there is no such annotation; a macro applies it to any
+// type whose shape it is about to match on. Other annotations are left in place.
+extension (using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
+  def uninferred: quotes.reflect.TypeRepr =
+    import quotes.reflect.*
+
+    repr match
+      case AnnotatedType(underlying, annotation) =>
+        val symbol = annotation.tpe.typeSymbol
+
+        if symbol.name == "inferred" && symbol.owner.fullName.startsWith("scala.caps.internal")
+        then underlying.uninferred
+        else repr
+
+      case _ =>
+        repr
+
 inline def metaprogramming(using quotes: Quotes): Metaprogramming(quotes) =
   Metaprogramming(quotes)
 

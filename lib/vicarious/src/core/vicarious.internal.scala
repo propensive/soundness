@@ -97,7 +97,7 @@ object internal:
 
     import quotes.reflect.*
 
-    val index = TypeRepr.of[id].asMatchable.absolve match
+    val index = TypeRepr.of[id].uninferred.asMatchable.absolve match
       case ConstantType(IntConstant(index)) => index
 
     val all = paths[key]

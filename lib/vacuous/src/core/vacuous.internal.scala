@@ -74,7 +74,7 @@ object internal:
 
     var seen = false
 
-    def recur(repr: TypeRepr): TypeRepr = repr match
+    def recur(repr: TypeRepr): TypeRepr = repr.uninferred match
       case OrType(left, right) =>
         if left <:< TypeRepr.of[Unset] then
           seen = true
@@ -84,11 +84,6 @@ object internal:
           recur(left)
         else
           OrType(recur(left), recur(right))
-
-      // An annotation on the union says nothing of its members: Proscala 1.3.0 marks the type
-      // of a transparent inline call `@inferred`, and the union beneath is as optional as before.
-      case AnnotatedType(underlying, _) =>
-        recur(underlying)
 
       case other =>
         other
