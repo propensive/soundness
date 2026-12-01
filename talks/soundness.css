@@ -164,3 +164,7 @@ body.pyro-stage {
    against their width, and their margins narrower, since a line of code has less room. */
 .pyro-stage .pyro-deck[data-aspect^="0."] { font-size: calc(var(--pyro-canvas) / 34); }
 .pyro-stage .pyro-deck[data-aspect^="0."] .pyro-leaf { padding: 3em 1.5em; }
+
+/* A slide of an upright presentation which is a video alone has no margins: the video is made
+   at the slide's own size, and fills it. */
+.pyro-stage .pyro-deck[data-aspect^="0."] .pyro-leaf:has(> .pyro-video:only-child) { padding: 0; }

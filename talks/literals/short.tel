@@ -56,4 +56,4 @@ slide
             j"""{"title": "Twelfth Night"}"""
 
 slide logo
-  video  ../soundness.webm
+  video  ../short.webm
