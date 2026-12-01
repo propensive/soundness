@@ -567,7 +567,13 @@ object Xenophile:
   def root[name <: Label: Type, origin: Type]: Macro[Foreign] =
     import quotes.reflect.*
 
-    val nameRepr = TypeRepr.of[name]
+    // The compiler of Proscala 1.3.0 can mark a type argument `@Inferred`; the literal type is
+    // beneath the annotation.
+    def unannotated(repr: TypeRepr): TypeRepr = repr match
+      case AnnotatedType(underlying, _) => unannotated(underlying)
+      case other                        => other
+
+    val nameRepr = unannotated(TypeRepr.of[name])
 
     val name = nameRepr.absolve match
       case ConstantType(StringConstant(string)) => string
