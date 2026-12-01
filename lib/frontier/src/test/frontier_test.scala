@@ -487,3 +487,21 @@ object Tests extends Suite("givens", m"Frontier Tests"):
           m.contains("resolving") && m.contains("Readable")
           && m.contains("candidate") && m.contains("Aggregable")
 
+    // A given may take its context in more than one clause. What a later clause requires is
+    // a requirement of the candidate too, and where it is all the closest candidate lacks, the
+    // headline names it.
+    test(m"what a candidate's later context clause lacks is listed, and named in the headline"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Opening
+        trait Closing
+        trait Wanted
+        given opening: Opening = new Opening {}
+        given wanted: (opening: Opening) => (closing: Closing) => Wanted = new Wanted {}
+        summon[Wanted]
+      . map(_.message)
+    . assert: msgs =>
+        msgs.exists: m =>
+          m.contains("contextual value not found: ") && m.linesIterator.next().contains("Closing")
+          && !m.linesIterator.next().contains("Opening") && m.contains("Opening")
+
