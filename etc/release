@@ -33,6 +33,14 @@ migration  etc/migration
 # runs; the gates are the only commands which run before the build, and this one installs it.
 verify     ./etc/shared tools.sh
 
+# No documentation in this release: `release.docsOutput` compiles nothing and no `soundness-docs`
+# jar is staged. Fuel reads the API from the jars with the compiler it was itself built with, and
+# every Fuel yet released (0.14.0, on Proscala 1.1.4) was built before Soundness moved to Scala's
+# 3.11 line, so it reads next to nothing from them and fails every overlay and fence. A Fuel on
+# the current compiler needs a Soundness built with it, which is this release. Delete this line
+# once etc/tools pins such a Fuel.
+env        SOUNDNESS_SKIP_DOCS 1
+
 # The trust boundary is the signed attestation note on refs/notes/ci-attestation, not the runner.
 verify     ./mill groupCheck.validate
 verify     ./etc/ci/verify-attest.sh
