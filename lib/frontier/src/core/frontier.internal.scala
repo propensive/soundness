@@ -559,7 +559,19 @@ object internal:
                         resolve(function.tpe.simplified)
 
                       case MethodType(_, types, more) =>
-                        val requirements = types.map(seek(_, Nil, depth + 1))
+                        // A given may take its context in several clauses, as one whose
+                        // later parameters are captured by its result does: what each
+                        // requires is a requirement of the candidate, not the first's alone.
+                        def later(tpe: TypeRepr): List[TypeRepr] = tpe match
+                          case clause: MethodType =>
+                            val MethodType(_, types, more) = clause
+                            (if clause.isImplicit then types else Nil) ::: later(more)
+
+                          case _ =>
+                            Nil
+
+                        val required: List[TypeRepr] = types ::: later(more)
+                        val requirements = required.map(seek(_, Nil, depth + 1))
                         val candidate = Candidate(renderSymbol(symbol), symbol, requirements)
 
                         val candidates = seek(repr, symbol :: exclusions, depth) match
@@ -625,7 +637,38 @@ object internal:
     // rendered tree becomes the authoritative message if the overall search
     // fails.
     def emit(missing: Missing): Expr[target] =
-      report.errorAndAbort(message(buildDiagnostic(missing), t"contextual value not found"))
+      report.errorAndAbort(message(buildDiagnostic(missing), headline(missing)))
+
+    // How many of a result's requirements, however deep, were found.
+    def met(result: Result): Int = result match
+      case Found(_, _)               => 1
+      case Candidate(_, _, missing)  => missing.map(met).sum
+      case Missing(_, _, candidates) => candidates.map(met).maxOption.getOrElse(0)
+      case _                         => 0
+
+    // What is wanting at the leaves of a result, by the candidate which comes closest: the one
+    // with the fewest requirements unmet and, of those, the most met. A requirement which no
+    // candidate was tried for is itself what is wanting.
+    def unmet(result: Result): List[Text] = result match
+      case Candidate(_, _, missing) =>
+        missing.flatMap(unmet)
+
+      case Missing(name, _, candidates) =>
+        candidates.map { candidate => (unmet(candidate), met(candidate)) }.filter(_(0).nonEmpty)
+        . sortBy { (wanting, found) => (wanting.length, -found) }
+        . headOption.map(_(0)).getOrElse(List(name))
+
+      case _ =>
+        Nil
+
+    // The headline says what was not found: the requirements which the closest candidate
+    // lacks, where they are not simply what was sought, so that the cause is said before the
+    // tree which shows how it was arrived at.
+    def headline(missing: Missing): Text =
+      val wanting: List[Text] = unmet(missing).distinct
+
+      if wanting.isEmpty || wanting == List(missing.name) then t"contextual value not found"
+      else t"contextual value not found: ${wanting.map(_.s).mkString(", ").tt}"
 
     // Under `-Zsemantic-diagnostics` the compiler's messages carry markup which says what
     // each part of them is, and whoever compiles is going to parse it; so the tree is written
