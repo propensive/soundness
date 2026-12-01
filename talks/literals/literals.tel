@@ -1,6 +1,6 @@
 tel 1.0
 
-# Checked literals in Soundness: a presentation, shown with
+# Proof by Construction, on checked literals in Soundness: a presentation, shown with
 #
 #   fuel present talks/literals/literals.tel --transcript talks/literals/literals.md
 #
@@ -8,7 +8,7 @@ tel 1.0
 # cues. A slide of code shows the code alone: what is said of it is in the transcript. Each
 # frame holds one example, or one more step of the example before it; a step which edits
 # the code before it is `typed`. What the code needs but does not show is in the fixture.
-title  Checked literals
+title  Proof by Construction
 fixture  literals.scala
 style  ../soundness.css
 script  ../soundness.js
@@ -18,26 +18,7 @@ slide
 
 slide title
   markdown
-      # Checked literals
-
-      Exact handling in Soundness
-
-slide overview
-  markdown
-      ## What follows
-
-      - Literals for many types of value
-      - Mistakes which do not compile
-      - Substitutions which are typed
-      - Construction at no cost
-      - The same literals as patterns
-
-slide golden-rules
-  markdown
-      ## Two golden rules
-
-      1. Impossible states should be unrepresentable.
-      2. Transitions between states should be total.
+      # Proof by Construction
 
 slide
   syntax scala
@@ -107,14 +88,6 @@ slide
           val play: Xml =
             x"<play>Twelfth Night</play>"
 
-slide exact-handling
-  markdown
-      ## Exact handling
-
-      Handle every failure which is possible.
-
-      Never handle a failure which is impossible.
-
 slide
   syntax scala
     compile
@@ -122,36 +95,47 @@ slide
       code
           val name = t"Viola"
     frame tour-url
+      swept
       code
           val site = url"https://illyria.example.com/court"
     frame tour-email
+      swept
       code
           val mail = email"viola@illyria.example.com"
     frame tour-ip
+      swept
       code
           val address = ip"192.168.1.12"
     frame tour-uuid
+      swept
       code
           val id = uuid"7a0c2f5e-1b6d-4c3a-9e8f-2d4b6a8c0e1f"
     frame tour-colour
+      swept
       code
           val indigo = rgb"#4b0082"
     frame tour-date
+      swept
       code
           val day = ts"1602-02-02"
     frame tour-regex
+      swept
       code
           val word = r"[A-Z][a-z]+"
     frame tour-command
+      swept
       code
           val list = sh"ls -l letters"
     frame tour-json
+      swept
       code
           val json = j"""{"name": "Feste", "songs": 4}"""
     frame tour-html
+      swept
       code
           val html = h"<ul><li>Oberon</li><li>Titania</li></ul>"
     frame tour-css
+      swept
       code
           val style = css"p { color: red }"
 
@@ -178,6 +162,7 @@ slide
           val port = tcp"7000"
     frame media-wrong
       errors show
+      swept
       code
           val kind = media"text/plian"
     frame media-right
@@ -207,14 +192,6 @@ slide
       typed
       code
           val fairies = h"<ul><li>Oberon</li></ul>"
-
-slide typed-substitutions
-  markdown
-      ## A substitution is a value
-
-      It is never turned into a string first.
-
-      `toString` is never called.
 
 slide
   syntax scala
@@ -411,18 +388,6 @@ slide
             case r"Enter [A-Z][a-z]+$aside( aside)?" => aside
             case _ => Unset
 
-slide wrap-up
-  markdown
-      ## A checked literal is
-
-      - **checked**, as the code compiles
-      - **typed**, in what it takes and what it gives
-      - **fast**, with nothing left to parse
-
-      Handle every failure which is possible.
-
-      Never handle a failure which is impossible.
-
 slide
   syntax scala
     compile
@@ -443,8 +408,8 @@ slide links
       ## Soundness
 
       - **soundness.dev**
-      - **github.com/propensive/soundness**
-      - **propensive.com/discord**
-      - **propensive** on YouTube, Instagram and TikTok
+      - ![GitHub](../logos/github.svg) **github.com/propensive/soundness**
+      - ![Discord](../logos/discord.svg) **propensive.com/discord**
+      - ![YouTube](../logos/youtube.svg) ![Instagram](../logos/instagram.svg) ![TikTok](../logos/tiktok.svg) **propensive**
 
       Consultancy and training: **propensive.com**
