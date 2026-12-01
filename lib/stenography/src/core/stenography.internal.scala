@@ -156,7 +156,18 @@ object internal:
         val designators =
           sci.Set(Designator("scala"), Designator("scala.Predef")) ++ imports ++ outer
 
-        Syntax(typeRepr).text(using Imports(designators, direct, aliases, pureFuns))
+        // The tree is built first, because building it is what finds the forwarders the type
+        // names: a second `export` of a type some scope here already exports, which is written by
+        // its leaf like the first (`anticipation.Text`, where `soundness.Text` is in scope and
+        // both forward to `anticipation.internal.Text`).
+        val syntax = Syntax(typeRepr)
+
+        val siblings = cache.bindings.forwarded: target =>
+          direct.contains(target) || target.parent.lay(false)(designators.contains(_))
+
+        val direct2 = if siblings.isEmpty then direct else direct ++ siblings
+
+        syntax.text(using Imports(designators, direct2, aliases, pureFuns))
 
       case _ =>
         given Bindings = Bindings()
@@ -191,19 +202,17 @@ object internal:
     (exported.flatMap(exportedTarget), aliasDecls.filter(_.is(Flags.Infix)).flatMap(refiningAlias))
 
 
-  private def exportedTarget(using Quotes, dotty.tools.dotc.core.Contexts.Context)
-    ( decl: dotty.tools.dotc.core.Symbols.Symbol )
-  :   List[Designator] =
+  // A re-export's target, when the forwarder is a plain renaming of it: a simple alias of a
+  // `TypeRef`, or a polymorphic one whose body applies a `TypeRef` to exactly its own
+  // parameters in order (an exported `infix type on[a, b]`, say). Other polymorphic aliases
+  // (tuple types, `Some`, `<:<`, …) reshape their parameters, so their target is not
+  // reachable by the forwarder's leaf, and they are skipped.
+  private[stenography] def renamed(tpe: dotty.tools.dotc.core.Types.Type)
+  :   Option[dotty.tools.dotc.core.Types.TypeRef] =
 
     import dotty.tools.dotc.core.Types
-    import quotes.reflect.TypeRepr
 
-    // A re-export's target, when the forwarder is a plain renaming of it: a simple alias of a
-    // `TypeRef`, or a polymorphic one whose body applies a `TypeRef` to exactly its own
-    // parameters in order (an exported `infix type on[a, b]`, say). Other polymorphic aliases
-    // (tuple types, `Some`, `<:<`, …) reshape their parameters, so their target is not
-    // reachable by the forwarder's leaf, and they are skipped.
-    def target(tpe: Types.Type): Option[Types.TypeRef] = tpe match
+    tpe match
       case ref: Types.TypeRef => Some(ref)
 
       case lambda: Types.HKTypeLambda => lambda.resType match
@@ -219,8 +228,16 @@ object internal:
 
       case _ => None
 
+  private def exportedTarget(using Quotes, dotty.tools.dotc.core.Contexts.Context)
+    ( decl: dotty.tools.dotc.core.Symbols.Symbol )
+  :   List[Designator] =
+
+    import dotty.tools.dotc.core.Flags
+    import dotty.tools.dotc.core.Types
+    import quotes.reflect.TypeRepr
+
     decl.info match
-      case alias: Types.TypeAlias => target(alias.alias) match
+      case alias: Types.TypeAlias => renamed(alias.alias) match
         case Some(ref) =>
           Syntax(ref.asInstanceOf[TypeRepr]) match
             // Add both forms so the same import path can shorten references
@@ -230,6 +247,18 @@ object internal:
             case _                         => Nil
 
         case None =>
+          Nil
+
+      // An object with no companion class is re-exported as a term alone, with no type alias
+      // to stand for it above; its forwarder has the object's singleton type. Without this,
+      // a type nested in such an object (`zephyrine.Parse.Error`) kept its package (#2596).
+      case info if decl.isTerm => info.widenExpr match
+        case ref: Types.TermRef if ref.symbol.is(Flags.Module) =>
+          Syntax(ref.asInstanceOf[TypeRepr]) match
+            case Syntax.Value(designator) => List(designator)
+            case _                        => Nil
+
+        case _ =>
           Nil
 
       case _ =>

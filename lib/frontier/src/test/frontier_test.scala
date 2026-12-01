@@ -257,6 +257,33 @@ object Tests extends Suite("givens", m"Frontier Tests"):
           m.contains("resolving") && m.contains("DecimalConverter")
           && m.contains("decimalConverters.javaDecimalConverter")
 
+    // Types the umbrella exports are written as code under `import soundness.*` writes them,
+    // however the type which is missing happens to name them (#2596).
+
+    test(m"a second forwarder to an exported type is written by its leaf"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Quarto[value]
+        trait Folio
+        given folio(using Quarto[anticipation.Text]): Folio = new Folio {}
+        summon[Folio]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists(_.contains("Quarto[Text]"))
+        && !messages.exists(_.contains("anticipation.Text"))
+
+    test(m"a type nested in an exported object is written through the object"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Quarto[value]
+        trait Folio
+        given folio(using Quarto[zephyrine.Parse.Error]): Folio = new Folio {}
+        summon[Folio]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists(_.contains("Quarto[Parse.Error]"))
+        && !messages.exists(_.contains("zephyrine."))
+
     // Regression tests for the old deferred-fail scheme, which made failing
     // searches spuriously succeed: with the catch-all in scope, constructs
     // that depend on ordinary search *failure* must still compile.

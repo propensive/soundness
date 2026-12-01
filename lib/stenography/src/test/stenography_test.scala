@@ -196,6 +196,18 @@ object Tests extends Suite("typenames", m"Stenography Tests"):
       stenographyProbe.Probe.companionName
     . assert(_ == t"Syntax.type")
 
+    test(m"A type nested in an exported object is written through the object"):
+      stenographyProbe.Probe.nestedInExportedObjectName
+    . assert(_ == t"Parse.Error")
+
+    test(m"A type nested in an exported object is written so as an argument"):
+      stenographyProbe.Probe.appliedToNestedName
+    . assert(_ == t"Tactic[Parse.Error]")
+
+    test(m"A second forwarder to an exported type renders by its leaf name"):
+      stenographyProbe.Probe.siblingForwarderName
+    . assert(_ == t"Text")
+
     test(m"Write an infix alias reached through a re-export infix, by its leaf"):
       stenographyProbe.Probe.infixExportName
     . assert(_ == t"Probe.Planar on Int")

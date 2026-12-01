@@ -48,6 +48,20 @@ final class Bindings():
   private val counters = scm.HashMap[Text, Int]()
   private[stenography] val cache = scm.HashMap[Any, Syntax]()
 
+  // Each `export` forwarder met while building a tree, with the type at the end of its chain of
+  // forwarders. A forwarder is recorded rather than replaced by its target, because whether the
+  // target is any shorter to write depends on the scope, which a tree does not know.
+  private[stenography] val forwarders = scm.HashMap[Designator, Designator]()
+
+  // The forwarders, and their companions, whose target `reachable` says can be written by its
+  // leaf alone, and which have that same leaf: they name the same type, so are written likewise.
+  def forwarded(reachable: Designator => Boolean): scala.collection.immutable.List[Designator] =
+    forwarders.iterator.collect:
+      case (forwarder, target) if forwarder.name == target.name && reachable(target) =>
+        scala.collection.immutable.List(forwarder, forwarder.companionObject)
+
+    . flatten.toList
+
   def nameFor(binder: Matchable, candidate: => Text): Text =
     val key = binder.asInstanceOf[AnyRef]
     val existing = names.get(key)
