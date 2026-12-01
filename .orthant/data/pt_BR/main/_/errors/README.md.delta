@@ -1,0 +1,6 @@
+orthant 2 language
+
+@ 0 4 0 0d123cb9f915c4430819da5b5b7442b0
++ O prefixo renderizado aparece na saída de compilação como `↯/s.m.n.v`, colorido se a
++ configuração `-color` do compilador estiver ativada. No código-fonte, os números são os primeiros
++ argumentos de `fulminate.Error` e de `halt`: `Error(118, 1, reason.number)`.

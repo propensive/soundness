@@ -1,0 +1,6 @@
+orthant 2 release
+
+@ 0 3 0 0b272d7b30ae3a8f07ece6f0c85bbfeb
++ row  `↯/s.134.2.2`  `ExpectedHash`  `↯/s.134.2.2 a YAML path must begin with '#'`
++ row  `↯/s.134.2.3`  `ExpectedSlash`  `↯/s.134.2.3 a YAML path fragment must begin with '/'`
++ row  `↯/s.134.2.4`  `BadEscape`  `↯/s.134.2.4 a '~' in a YAML path must be followed by '0' or '1'`

@@ -187,7 +187,7 @@ names the field, the case class it belongs to and the type which cannot be decod
 `Vial(label: Text, contents: Poison)`, where `Poison` is an ordinary class, is refused with:
 
 ```
-wisteria: the field `contents` of `Vial` needs a `Json.Decodable` instance for `Poison`, but
+the field `contents` of `Vial` needs a `Json.Decodable` instance for `Poison`, but
 none could be found or derived: `Poison` is not a case class, an enum or a sealed trait; a
 `Decodable in Text` instance would also serve
 ```

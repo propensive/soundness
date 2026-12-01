@@ -1,0 +1,19 @@
+orthant 2 language
+
+@ 0 16 0 1d81068f0f5cf2b018e1db4815f37e1d
++ column  Código
++ column  Motivo
++ column  Significado
++ column  Mensagem
++ column  Resolução
++ row  `↯/s.34.1.1`  `UnclosedGroup`  Um grupo de captura foi aberto com `(` mas nunca fechado com `)`.  `↯/s.34.1.1 the regular expression could not be parsed because a capturing group was not closed at 11`  Acrescente o `)` que falta, ou aplique escape ao `(` se a intenção for um parêntese literal.
++ row  `↯/s.34.1.2`  `ExpectedGroup`  Um padrão extrator foi usado num contexto que exige que um grupo de captura o siga, mas nenhum grupo foi encontrado.  `↯/s.34.1.2 the regular expression could not be parsed because a capturing group was expected immediately following an extractor at 0`  Envolva a parte extraída do padrão em `(…)`.
++ row  `↯/s.34.1.3`  `BadRepetition`  Um intervalo de repetição `{n,m}` tem `m < n`.  `↯/s.34.1.3 the regular expression could not be parsed because the maximum number of repetitions is less than the minimum at 5`  Troque os limites, ou use `{n,}` se não for preciso limite superior.
++ row  `↯/s.34.1.4`  `Uncapturable`  Um grupo de captura está aninhado dentro de um grupo que se repete, o que significa que ele não pode ser extraído sem ambiguidade.  `↯/s.34.1.4 the regular expression could not be parsed because a capturing group inside a repeating group can not be extracted at 7`  Remova a captura passando para um grupo sem captura `(?:…)`, ou reestruture o padrão para que a repetição fique dentro da captura e não fora dela.
++ row  `↯/s.34.1.5`  `UnexpectedChar`  Foi encontrado um caractere que não pertence a um intervalo de repetição.  `↯/s.34.1.5 the regular expression could not be parsed because the repetition range contained an unexpected character at 9`  Use apenas dígitos e uma única vírgula entre `{` e `}`.
++ row  `↯/s.34.1.6`  `NotInGroup`  Foi encontrado um `)` sem `(` correspondente.  `↯/s.34.1.6 the regular expression could not be parsed because a closing parenthesis was found without a corresponding opening parenthesis at 4`  Acrescente o `(` que falta, aplique escape ao `)` se ele deve ser literal, ou remova o parêntese de fechamento avulso.
++ row  `↯/s.34.1.7`  `IncompleteRepetition`  Um intervalo de repetição foi aberto com `{` mas nunca fechado com `}`.  `↯/s.34.1.7 the regular expression could not be parsed because the repetition range was not closed at 8`  Acrescente o `}` que falta.
++ row  `↯/s.34.1.8`  `InvalidPattern`  O padrão foi rejeitado pelo parser subjacente por um motivo que não se encaixa em nenhuma das variantes mais específicas.  `↯/s.34.1.8 the regular expression could not be parsed because the pattern was invalid at 3`  Revise o padrão em torno do índice relatado; consulte a sintaxe de regex para a construção em uso.
++ row  `↯/s.34.1.9`  `UnclosedEscape`  O padrão termina com uma `\` que não tem nada a que aplicar escape.  `` ↯/s.34.1.9 the regular expression could not be parsed because nothing followed the escape character `\` at 12 ``  Remova a barra invertida final, ou aplique escape ao caractere que deveria segui-la.
++ row  `↯/s.34.1.10`  `EmptyCharClass`  Uma classe de caracteres `[…]` não continha nenhum caractere.  `↯/s.34.1.10 the regular expression could not be parsed because the character class is empty at 2`  Acrescente pelo menos um caractere à classe, ou remova o `[]` vazio.
++ row  `↯/s.34.1.11`  `ZeroMaximum`  Um intervalo de repetição tinha máximo zero, como `{0,0}` ou `{0}`.  `↯/s.34.1.11 the regular expression could not be parsed because the maximum number of repetitions must be greater than zero at 6`  Use um máximo maior que zero, ou remova por completo o subpadrão repetido se ele nunca deve casar.

@@ -1,0 +1,7 @@
+orthant 2 language
+
+@ 0 1 0 0ad3421e4dd8b8980efbbc087e24f47d
++ **Przykład.** `↯/s.103.1.1 could not parse HTTP response because X was found when : was expected`
+
+@ 0 1 0 0ea468b7f07e6c9f181b4ecc47d468be
++ **Przykład.** `↯/s.103.1.2 could not parse HTTP response because the HTTP status code 12 was invalid`

@@ -18,7 +18,7 @@ An error which is reported on account of another project's carries that
 error's code after its own: Stratiform's `Tel.Error` for a document the TEL
 Specification rejects with `↯/t.1.7` is `↯/s.118.1/t.1.7`.
 
-The rendered prefix appears in compile output as `[↯/s.m.n.v]`, coloured if
+The rendered prefix appears in compile output as `↯/s.m.n.v`, coloured if
 the compiler's `-color` setting is on. In the source, the numbers are the
 first arguments of `fulminate.Error` and of `halt`: `Error(118, 1,
 reason.number)`.

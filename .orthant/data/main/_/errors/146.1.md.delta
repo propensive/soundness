@@ -1,0 +1,7 @@
+orthant 2 release
+
+@ 0 1 0 1ea7e942cbda33c20db5d8f6cad70bd9
++ **Example.** `↯/s.146.1.1 the classpath could not be shrunk because a problem was found: example.Main refers to render()Ljava/lang/String; of example.Page, which was removed`
+
+@ 0 1 0 03df6e2c0d24a7d11d98571df5e1a5ff
++ **Example.** `↯/s.146.1.2 the classpath could not be shrunk because the shrinker terminated abnormally`

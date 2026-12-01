@@ -1,0 +1,10 @@
+orthant 2 release
+
+@ 0 1 0 105e3c4dee51a790105a64c459096fa9
++ **Example.** `↯/s.106.2.2 the JSON reference was not valid because a JSON reference must begin with '#'`
+
+@ 0 1 0 1eebdd34b53ab9cd0b440a81e81db782
++ **Example.** `↯/s.106.2.3 the JSON reference was not valid because a JSON reference fragment must begin with '/'`
+
+@ 0 1 0 05c7364129967dc101f1e6e394871984
++ **Example.** `↯/s.106.2.4 the JSON reference was not valid because a '~' in a JSON reference must be followed by '0' or '1'`

@@ -1,0 +1,16 @@
+orthant 2 language
+
+@ 0 13 0 1d0d77212c0b2e9304a57f77e98950f1
++ column  コード
++ column  理由
++ column  意味
++ column  メッセージ
++ column  解決方法
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  行の時刻の値がパースできなかった。  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  元の TZDB ファイルを修復するか、別の写しを使う。
++ row  `↯/s.73.6.2`  `UnexpectedRule`  パーサーが予期していない場所に `Rule` の行が現れた。  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  ファイルが文書化された TZDB の構造に従っていることを確かめる。
++ row  `↯/s.73.6.3`  `UnexpectedLink`  予期しない位置に `Link` の行が現れた。  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  ファイルが文書化された TZDB の構造に従っていることを確かめる。
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  あるべきでない場所にゾーン情報の行が現れた。  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  ファイルが文書化された TZDB の構造に従っていることを確かめる。
++ row  `↯/s.73.6.5`  `UnparsableDate`  行の日付のフィールドがパースできなかった。  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  問題のある行を修復する。
++ row  `↯/s.73.6.6`  `BadZoneInfo`  ゾーン情報の行の内容が構造的に不正だった。  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  行の列の数と順序が正しいことを確かめる。
++ row  `↯/s.73.6.7`  `BadName`  名前（ゾーンまたはルール）が構文的に不正だった。  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  TZDB の構文が許す文字だけを使う。
++ row  `↯/s.73.6.8`  `NoTzdbFile`  指定された TZDB ファイルがクラスパス上に見つからなかった。  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  TZDB のリソースがクラスパスに同梱されていることを確かめる。Aviation のディストリビューションがそれを提供している。

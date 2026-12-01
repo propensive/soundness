@@ -1,0 +1,59 @@
+orthant 2 language
+
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
+
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       Um erro é identificado por três números, que formam o seu código bolt. `module` é o
++       número da biblioteca em que o erro está, conforme registrado no `s.tel` do registro
++       `bolt`; `number` é o número próprio do erro dentro dessa biblioteca, o próximo livre quando
++       o tipo de erro é escrito, e nunca é reutilizado (um número aposentado permanece no
++       registro, marcado como tal); e `variant` é o número do motivo do erro — o `number` do seu
++       caso de `Reason`, um enum que estende `Clarification` — ou 0 quando o erro não tem
++       motivos. O erro é documentado em `doc/work/errors/<module>.<number>.md` com a sua causa e as
++       soluções habituais, para que `↯/s.25.1` no relato de um usuário possa ser consultado em
++       vez de adivinhado. Um erro escrito como `Error(message)` tem `module = 0`: nenhum código,
++       e `getMessage` é apenas a sua mensagem. O código é o `↯/s.25.1.2` com que começam `#labelled`, `getMessage` e a mensagem de um `halt` em tempo de compilação.
+
+@ 0 11 0 000cbaad378af5e01b203f7247b049d1
++   entry #fullClass   o nome totalmente qualificado da classe do erro, como os seus segmentos
++   entry #className   o nome simples da classe do erro
++   entry #component   o primeiro segmento do nome da classe: a biblioteca que a define
++       O primeiro segmento do nome totalmente qualificado da classe, que é o pacote de nível
++       superior para um erro do Soundness. Um stack trace o nomeia junto com a classe do erro, para dizer de onde o erro veio; nenhuma mensagem o tem como prefixo.
++   entry #errorCode   o código como texto, `↯/s.25.1` ou `↯/s.25.1.2`; vazio para um erro sem número
++   entry #colourCode   o código como `↯/s.25.1.2`, com cores ANSI; vazio para um erro sem número
++   entry #labelled   a mensagem com o seu código como prefixo: `↯/s.25.1.2 message`
++       Apenas a mensagem quando o erro não tem número. É isso que `HaltTactic` informa quando um
++       erro se torna um erro de compilação.
+
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   a letra pela qual os códigos bolt nomeiam o Soundness, `s`
++   entry .Uncoded   o código de um diagnóstico que não tem código
++   entry .prefix   o código com que um texto começa, entre colchetes ou não, e quantos caracteres ele ocupa
++       `Uncoded` e zero se o texto não começa com um código. A contagem inclui um espaço que
++       venha depois do código, de modo que descartar essa quantidade de caracteres deixa a
++       mensagem.
++   entry .parse   o código em que um texto consiste; `Uncoded` se ele não for exatamente um código
++   entry #project   a letra do projeto
++   entry #subdivision   o número da parte do projeto: para o Soundness, o da biblioteca
++   entry #error   o número do erro dentro da subdivisão
++   entry #variant   o número da variante do erro, ou 0
++   entry #site   o número do local de onde o erro é informado, ou 0
++   entry #cause   o código por causa do qual este erro foi informado, ou `null`
++   entry #coded   se este é de fato um código: falso apenas para `Uncoded`
++   entry #carrier   o erro que foi informado, sem a sua causa
++   entry #carrying   este código carregando outro, que fica mais ao fundo em um composto
++   entry #text   o código como é escrito, `↯/s.25.1.2`; vazio para `Uncoded`
++   entry #label   o código como é escrito antes de uma mensagem: `#text`, sem colchetes
++   entry #colorLabel   o código com cores ANSI
+
+@ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
++     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — ou com o número do seu motivo como `↯/s.25.1.2 `: `halt(module, number,
++     reason, message)` e `halt(module, number, reason, message, position)`, em que `reason` é
++     uma `Clarification`. O parâmetro de posição das formas numeradas é `Matchable`, e um valor
++     que não é uma `quotes.reflect.Position` (ou `null`) informa sem posição. Todo código
++     lançado por uma macro tem uma página em `doc/work/errors`, como o de um erro em tempo de
++     execução.

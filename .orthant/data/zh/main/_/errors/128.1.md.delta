@@ -1,0 +1,14 @@
+orthant 2 language
+
+@ 0 6 0 0aaa5261434db0f9012492040d71c8de
++ column  代码
++ column  原因
++ column  含义
++ column  消息
++ column  解决方法
++ row  `↯/s.128.1.1`  `Malformed`  元素带有文本，但它不表示期望类型的值。  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  更正内容，或以能接受该内容的类型读取该字段。
+
+% 0 1 0 09b0a986568a7aa902266995b18767ba
+
+@ 0 1 0 153fb584f821941d12de62a5d958de13
++ row  `↯/s.128.1.6`  `UnknownVariant`  判别属性没有指明正在读取的和类型的任何变体。  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  使用该和类型的某个变体名称，或为变体重新设置标注。
