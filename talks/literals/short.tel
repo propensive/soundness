@@ -21,27 +21,34 @@ slide
       errors ignore
       code
           val play: Xml =
-            t"<play>Twelfth Night</play>".read[Xml]
+            t"<play>Twelfth Night</play>"
+            . read[Xml]
     frame unhandled
       errors show
       code
           val play: Xml =
-            t"<play>Twelfth Night</play>".read[Xml]
+            t"<play>Twelfth Night</play>"
+            . read[Xml]
     frame handled
       errors none
       typed
       code
-          val play: Xml =
+          val play: Optional[Xml] =
             recover:
-              case Parse.Error(_, _, _) => x"<play/>"
+              case Parse.Error(_, _, _) =>
+                Out.println("Unreadable play!")
+                Unset
 
             . protect:
-                t"<play>Twelfth Night</play>".read[Xml]
+                t"<play>Twelfth Night</play>"
+                . read[Xml]
     frame literal
       code
-          val play: Xml =
+          val play: Optional[Xml] =
             recover:
-              case Parse.Error(_, _, _) => x"<play/>"
+              case Parse.Error(_, _, _) =>
+                Out.println("Unreadable play!")
+                Unset
 
             . protect:
                 x"<play>Twelfth Night</play>"
@@ -49,11 +56,16 @@ slide
       code
           val play: Xml =
             x"<play>Twelfth Night</play>"
-    frame json
+    frame yaml
       swept
       code
+          val play: Yaml =
+            y"""play: Twelfth Night"""
+    frame json
+      swept
+      errors show
+      code
           val play: Json =
-            j"""{"title": "Twelfth Night"}"""
-
+            j"""{"title": Twelfth Night}"""
 slide logo
   video  ../short.webm
