@@ -148,5 +148,8 @@ trait Applicable extends Typeclass.Pure, Operable, Resultant:
 
   // The checked read as one call: the result at `index`, or `Unset`. Here it is the check and
   // then the access; a `Probing` instance overrides it with one step.
+  // `@distinct`: a call with a `Result` which may itself be `Unset` cannot tell a missing
+  // index from an absent value, and is reported under `-Zdistinct-unions`.
+  @scala.annotation.internal.distinct
   def probe(value: Self, index: Operand): Optional[Result] =
     if contains(value, index) then access(value, index) else Unset

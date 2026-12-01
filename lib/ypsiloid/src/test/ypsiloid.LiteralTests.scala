@@ -54,4 +54,4 @@ object LiteralTests extends Suite("yaml-literals", m"Ypsiloid literal error test
       demilitarize:
         y"{name: Hamlet, age: 30"
       . map(_.message.trim)
-    . assert(_ == List("[↯/s.60.2] the YAML is not valid because the flow mapping was not terminated"))
+    . assert(_ == List("↯/s.60.2 the YAML is not valid because the flow mapping was not terminated"))

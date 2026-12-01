@@ -257,6 +257,33 @@ object Tests extends Suite("givens", m"Frontier Tests"):
           m.contains("resolving") && m.contains("DecimalConverter")
           && m.contains("decimalConverters.javaDecimalConverter")
 
+    // Types the umbrella exports are written as code under `import soundness.*` writes them,
+    // however the type which is missing happens to name them (#2596).
+
+    test(m"a second forwarder to an exported type is written by its leaf"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Quarto[value]
+        trait Folio
+        given folio(using Quarto[anticipation.Text]): Folio = new Folio {}
+        summon[Folio]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists(_.contains("Quarto[Text]"))
+        && !messages.exists(_.contains("anticipation.Text"))
+
+    test(m"a type nested in an exported object is written through the object"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Quarto[value]
+        trait Folio
+        given folio(using Quarto[zephyrine.Parse.Error]): Folio = new Folio {}
+        summon[Folio]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists(_.contains("Quarto[Parse.Error]"))
+        && !messages.exists(_.contains("zephyrine."))
+
     // Regression tests for the old deferred-fail scheme, which made failing
     // searches spuriously succeed: with the catch-all in scope, constructs
     // that depend on ordinary search *failure* must still compile.
@@ -486,4 +513,22 @@ object Tests extends Suite("givens", m"Frontier Tests"):
         msgs.exists: m =>
           m.contains("resolving") && m.contains("Readable")
           && m.contains("candidate") && m.contains("Aggregable")
+
+    // A given may take its context in more than one clause. What a later clause requires is
+    // a requirement of the candidate too, and where it is all the closest candidate lacks, the
+    // headline names it.
+    test(m"what a candidate's later context clause lacks is listed, and named in the headline"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Opening
+        trait Closing
+        trait Wanted
+        given opening: Opening = new Opening {}
+        given wanted: (opening: Opening) => (closing: Closing) => Wanted = new Wanted {}
+        summon[Wanted]
+      . map(_.message)
+    . assert: msgs =>
+        msgs.exists: m =>
+          m.contains("contextual value not found: ") && m.linesIterator.next().contains("Closing")
+          && !m.linesIterator.next().contains("Opening") && m.contains("Opening")
 

@@ -631,7 +631,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
         to runs where that helps, and returns the teletype.
   entry .Error   the exception for a malformed interpolation: an unclosed span or a bad text escape
     detail
-        An `Exception` whose message is `escapade: ` followed by `#detail`. The `e"…"` macro
+        An `Exception` whose message is `#detail`. The `e"…"` macro
         runs the parser at compile time and reports the same detail as a compile error, so
         at runtime it arises only from driving `Runtime` directly.
     entry #detail   what was wrong, as a `Message`

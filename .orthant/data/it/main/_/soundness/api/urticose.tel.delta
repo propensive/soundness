@@ -1,0 +1,36 @@
+orthant 2 language
+
+@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
++ entry .host   l'interpolatore `host"…"`: un hostname, controllato mentre il codice compila
++     `host"www.example.com"` è un `Hostname`, e un testo che non è un hostname valido è un errore
++     di compilazione che porta il messaggio di `Hostname.Error` (`↯/s.100.10.4 the hostname is not
++     valid because a DNS label cannot be empty` per `host"www..com"`). L'interpolatore non
++     accetta sostituzioni. Dichiarato in `urticose.url`.
+
+@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
++ entry .subnet   l'interpolatore `subnet"…"`: una sottorete IPv4 o IPv6, controllata mentre il codice compila
++     `subnet"192.168.0.0/24"` è un `Ipv4Subnet` e `subnet"2001:db8::/32"` un `Ipv6Subnet`:
++     l'interpolatore è transparent e ricava la famiglia dalla presenza di un punto
++     nell'indirizzo. Il prefisso viene confrontato con l'intervallo della famiglia (0–32 o
++     0–128), perciò una maschera impossibile è un errore di compilazione (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
++     e i bit dell'host sotto il prefisso vengono mascherati. Non accetta sostituzioni.
+
+@ 0 5 0 0ec5184b37b702b211871fe5b5951ca8
++ entry .mac   l'interpolatore `mac"…"`: un indirizzo MAC, controllato mentre il codice compila
++     `mac"01-23-45-ab-cd-ef"` è un `MacAddress`; un testo che non è formato da sei coppie di
++     cifre esadecimali separate da trattini è un errore di compilazione che porta il messaggio di
++     `MacAddress.Error` (`↯/s.100.7.2 the MAC address is not valid because group 5 should be two hex digits, but
++     its length is 1`). Non accetta sostituzioni.
+
+@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
++ entry .tcp   l'interpolatore `tcp"…"`: una porta TCP per numero o per nome di servizio IANA, controllata mentre il codice compila
++     `tcp"443"` è una `Port over Tcp of 443` e `tcp"smtp"` una `Port over Tcp of 25`: un nome
++     viene cercato nel registro IANA dei nomi di servizio incluso nella libreria, specificamente
++     per il trasporto TCP, perciò un servizio registrato solo su UDP, o un nome sconosciuto, è un
++     errore di compilazione (`↯/s.100.11 abcdef is not a valid TCP port`), come lo è un numero
++     fuori da 1–65535 (`↯/s.100.5`). Non accetta sostituzioni.
+
+@ 0 3 0 073ad090b319d65916d515f6f03841f9
++ entry .udp   l'interpolatore `udp"…"`: una porta UDP per numero o per nome di servizio IANA, controllata mentre il codice compila
++     Come `tcp"…"`, per il trasporto UDP: `udp"53"` e `udp"domain"` sono ciascuno una `Port over Udp
++     of 53`, e un nome registrato solo su TCP non compila (`↯/s.100.11 docker is not a

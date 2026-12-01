@@ -43,6 +43,15 @@ object Probe:
   def exportedName: Text = Syntax.name[stenography.Syntax]
   def companionName: Text = Syntax.name[stenography.Syntax.type]
 
+  // `Parse` is an object with no companion class, so `soundness` re-exports it as a term alone;
+  // a type nested in it is written through that term (#2596).
+  def nestedInExportedObjectName: Text = Syntax.name[zephyrine.Parse.Error]
+  def appliedToNestedName: Text = Syntax.name[Tactic[zephyrine.Parse.Error]]
+
+  // `anticipation.Text` is not the type `soundness.Text` forwards to, but a second forwarder to
+  // the same `anticipation.internal.Text`: a sibling, which is written the same way (#2596).
+  def siblingForwarderName: Text = Syntax.name[anticipation.Text]
+
   // `on` reaches this scope only through `soundness`'s re-export of `prepositional.on`, so
   // its infix alias must be recognised through the forwarder, both when the alias is written
   // (and kept by the compiler) and when the refinement it expands to is met.

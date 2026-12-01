@@ -79,7 +79,7 @@ object inlining:
 
       case failure: ImplicitSearchFailure =>
         report.errorAndAbort
-          ( s"locomotion: no Decodable in Protobuf for ${TypeRepr.of[fieldType].show}: " +
+          ( s"no Decodable in Protobuf for ${TypeRepr.of[fieldType].show}: " +
             failure.explanation )
 
   // A nominal `Protobuf.Parsable` for a field type, resolved at expansion
@@ -605,7 +605,7 @@ object inlining:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"locomotion: ${tpe.show} is not an inlinable message (a non-generic, top-level or " +
+        ( s"${tpe.show} is not an inlinable message (a non-generic, top-level or " +
           "object-nested case class with a single parameter list and distinct, statically " +
           "readable field numbers); use a `Decodable in Protobuf`" )
 
@@ -945,7 +945,7 @@ object inlining:
                             }
 
                     case _ =>
-                      report.errorAndAbort("locomotion: an unreadable map entry")
+                      report.errorAndAbort("an unreadable map entry")
 
                 def entryAbsent(elem: Elem, tpe: TypeRepr): Expr[Any] = elem match
                   case Elem.Scalar(kind) => zeroValue(kind)
@@ -957,7 +957,7 @@ object inlining:
                         instance0.asInstanceOf[Inlinable { type Self = entry }].absent(tactic)
 
                   case _ =>
-                    report.errorAndAbort("locomotion: an unreadable map entry")
+                    report.errorAndAbort("an unreadable map entry")
 
                 (keyType.asType, valueType.asType, fieldTypes(index).asType).absolve match
                   case ('[keyT], '[valueT], '[fieldType]) =>
@@ -1322,7 +1322,7 @@ object inlining:
 
     val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
       report.errorAndAbort
-        ( s"locomotion: ${TypeRepr.of[sum].show} is not an inlinable oneof (a non-generic " +
+        ( s"${TypeRepr.of[sum].show} is not an inlinable oneof (a non-generic " +
           "sealed type whose variants are all case classes)" )
 
     val arity = variants.length
@@ -1337,7 +1337,7 @@ object inlining:
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
               report.errorAndAbort
-                ( s"locomotion: no Inlinable for variant ${variants(index)(0)}" )
+                ( s"no Inlinable for variant ${variants(index)(0)}" )
 
             . asInstanceOf[Inlinable { type Self = variantType }]
 
@@ -1411,7 +1411,7 @@ object inlining:
 
       case failure: ImplicitSearchFailure =>
         report.errorAndAbort
-          ( s"locomotion: no Encodable in Protobuf for ${TypeRepr.of[fieldType].show}: " +
+          ( s"no Encodable in Protobuf for ${TypeRepr.of[fieldType].show}: " +
             failure.explanation )
 
   // A nominal `Protobuf.Printable` for a field type — the recursion tie and
@@ -1603,7 +1603,7 @@ object inlining:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"locomotion: ${tpe.show} is not an inlinable message (a non-generic, top-level or " +
+        ( s"${tpe.show} is not an inlinable message (a non-generic, top-level or " +
           "object-nested case class with a single parameter list and distinct, statically " +
           "readable field numbers); use an `Encodable in Protobuf`" )
 
@@ -2049,18 +2049,18 @@ object inlining:
     active[sum, Expr[result]](cache):
       val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
         report.errorAndAbort
-          ( s"locomotion: ${TypeRepr.of[sum].show} is not an inlinable oneof (a non-generic " +
+          ( s"${TypeRepr.of[sum].show} is not an inlinable oneof (a non-generic " +
             "sealed type whose variants are all case classes)" )
 
       def dispatch(index: Int): Expr[result] =
         variants(index)(1).asType.absolve match
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
-              report.errorAndAbort(s"locomotion: no Inlinable for variant ${variants(index)(0)}")
+              report.errorAndAbort(s"no Inlinable for variant ${variants(index)(0)}")
 
             if !instance.prints then
               report.errorAndAbort
-                ( s"locomotion: the Inlinable for variant ${variants(index)(0)} generates no " +
+                ( s"the Inlinable for variant ${variants(index)(0)} generates no " +
                   "printer" )
 
             val typed = instance.asInstanceOf[Inlinable { type Self = variantType }]
@@ -2096,7 +2096,7 @@ object inlining:
         variants.map(_(1)).forall(productShaped(_))
 
     if structural then '{Inlinable.Generates[value]()}
-    else report.errorAndAbort(s"locomotion: ${tpe.show} has no generated codec")
+    else report.errorAndAbort(s"${tpe.show} has no generated codec")
 
   // A type with any `Form` refinement removed: a read of `Play in Protobuf` infers the
   // instance's type as `Play { type Form = Protobuf }`, whose codec is `Play`'s.
@@ -2127,12 +2127,12 @@ object inlining:
 
     val root: Inlinable = resolve[value](cache).getOrElse:
       report.errorAndAbort
-        ( s"locomotion: no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
+        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
           "an inlinable message or oneof; use an `Encodable in Protobuf`" )
 
     if root.isInstanceOf[Inlinable.IterableInlinable[?]] || !root.prints then
       report.errorAndAbort
-        ( s"locomotion: ${TypeRepr.of[value].show} has no generated printer; a Protobuf " +
+        ( s"${TypeRepr.of[value].show} has no generated printer; a Protobuf " +
           "message is the unit of direct printing" )
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]
@@ -2175,12 +2175,12 @@ object inlining:
 
     val root: Inlinable = resolve[value](cache).getOrElse:
       report.errorAndAbort
-        ( s"locomotion: no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
+        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
           "an inlinable message or oneof; use a `Decodable in Protobuf`" )
 
     if root.isInstanceOf[Inlinable.IterableInlinable[?]] then
       report.errorAndAbort
-        ( s"locomotion: ${TypeRepr.of[value].show} is a collection; a Protobuf message is the " +
+        ( s"${TypeRepr.of[value].show} is a collection; a Protobuf message is the " +
           "unit of direct parsing" )
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]

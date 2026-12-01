@@ -1198,7 +1198,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val total = juca.AtomicInteger(0)
           val started = juc.CountDownLatch(100)
 
-          val waiters = promises.zipWithIndex.bind: (promise, i) =>
+          val waiters = promises.zipWithIndex.flatMap: (promise, i) =>
             (1 to 10).map: _ =>
               async:
                 started.countDown()

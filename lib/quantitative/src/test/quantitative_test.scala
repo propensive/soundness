@@ -100,13 +100,13 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         demilitarize:
           Metre - 2*Second
         .map(_.message)
-      . assert(_ == List("quantitative: the left operand represents distance, but the right operand represents time; these are incompatible physical quantities"))
+      . assert(_ == List("the left operand represents distance, but the right operand represents time; these are incompatible physical quantities"))
 
       test(m"Add two different units"):
         demilitarize:
           Second*2 + Metre*3.0
         .map(_.message)
-      . assert(_.has(t"quantitative: the left operand represents time, but the right operand represents distance; these are incompatible physical quantities"))
+      . assert(_.has(t"the left operand represents time, but the right operand represents distance; these are incompatible physical quantities"))
 
       test(m"Units cancel out"):
         demilitarize:
@@ -132,19 +132,19 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         demilitarize:
           2*Metre + 2*Joule
         .map(_.message)
-      . assert(_ == List("quantitative: the left operand represents distance, but the right operand represents energy; these are incompatible physical quantities"))
+      . assert(_ == List("the left operand represents distance, but the right operand represents energy; these are incompatible physical quantities"))
 
       test(m"Different dimensions are incomparable"):
         demilitarize:
           7*Metre >= 2*Kilo(Gram)
         .map(_.message)
-      . assert(_ == List("quantitative: the left operand represents distance, but the right operand represents mass; these are incompatible physical quantities"))
+      . assert(_ == List("the left operand represents distance, but the right operand represents mass; these are incompatible physical quantities"))
 
       test(m"Different powers of the same dimension are incomparable"):
         demilitarize:
           7*Metre >= 2*Metre*Metre
         .map(_.message)
-      . assert(_ == List("quantitative: the left operand represents distance, but the right operand represents area; these are incompatible physical quantities"))
+      . assert(_ == List("the left operand represents distance, but the right operand represents area; these are incompatible physical quantities"))
 
       test(m"Same-dimension units found equal"):
         Mile === 1760*Yard
@@ -161,7 +161,7 @@ object Tests extends Suite("units", m"Quantitative Tests"):
           Mile === Joule
 
         . map(_.message)
-      . assert(_ == List("quantitative: the left operand represents distance, but the right operand represents energy; these are incompatible physical quantities"))
+      . assert(_ == List("the left operand represents distance, but the right operand represents energy; these are incompatible physical quantities"))
 
     suite(m"Automatic conversions"):
       test(m"Auto-conversion on RHS in multiplication"):

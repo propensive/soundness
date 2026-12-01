@@ -1,0 +1,7 @@
+orthant 2 release
+
+@ 0 1 0 1ee0e0f8701e12770593b89b2100b8b0
++ **Example.** `↯/s.102.2.1 the mDNS responder could not start because the multicast group 224.0.0.251:5353 could not be joined`
+
+@ 0 1 0 0a19999eb228f7471d3cc818882c0d0a
++ **Example.** `↯/s.102.2.2 the mDNS responder could not start because no interface is up and capable of multicast`

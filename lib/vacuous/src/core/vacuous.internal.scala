@@ -45,13 +45,13 @@ object internal:
 
     if TypeRepr.of[Unset.type] <:< TypeRepr.of[value].widen
     then '{null.asInstanceOf[Optionality[value]]}
-    else halt(20, 3, m"the type ${TypeRepr.of[value].widen.show} is not an `Optional`")
+    else halt(20, 3, m"the type ${TypeRepr.of[value].uninferred.widen.show} is not an `Optional`")
 
   def concrete[typeRef: Type]: Macro[typeRef is Concrete] =
     import quotes.reflect.*
 
     if TypeRepr.of[typeRef].typeSymbol.isAbstractType
-    then halt(20, 5, m"type ${TypeRepr.of[typeRef].show} is abstract")
+    then halt(20, 5, m"type ${TypeRepr.of[typeRef].uninferred.show} is abstract")
     else '{Concrete[typeRef]()}
 
   def distinct[typeRef: Type, union: Type]: Macro[typeRef is Distinct from union] =
@@ -63,8 +63,8 @@ object internal:
       halt
         ( 20, 2,
           m"""
-            type ${TypeRepr.of[typeRef].show} cannot be proven distinct from
-            ${TypeRepr.of[union].show}
+            type ${TypeRepr.of[typeRef].uninferred.show} cannot be proven distinct from
+            ${TypeRepr.of[union].uninferred.show}
           """ )
     else
       '{Distinct[typeRef, union]()}
@@ -74,7 +74,7 @@ object internal:
 
     var seen = false
 
-    def recur(repr: TypeRepr): TypeRepr = repr match
+    def recur(repr: TypeRepr): TypeRepr = repr.uninferred match
       case OrType(left, right) =>
         if left <:< TypeRepr.of[Unset] then
           seen = true

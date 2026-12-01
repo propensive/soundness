@@ -64,7 +64,7 @@ object KotlinFacade:
     import quotes.reflect.*
 
     val recorded = Xenophile.refinements(self.asTerm.tpe.widen).to(Map)(t"Transport").or:
-      halt(m"xenophile: the facade does not record its underlying type")
+      halt(m"the facade does not record its underlying type")
 
     // The companion of a Kotlin class, a nested Java class reached through a static field, can
     // be recorded as an intersection, `Outer#Companion & Outer.Companion`: the class itself and
@@ -81,7 +81,7 @@ object KotlinFacade:
     // A nested Java class's owner may surface as the module class (`Regex$.Companion`);
     // normalizing to plain dots leaves `KotlinDialect` to derive the `$`-separated binary name.
     repr.dealias.classSymbol.map(_.fullName.replace("$.", ".").nn.tt).getOrElse:
-      halt(m"xenophile: ${repr.show} does not name a class")
+      halt(m"${repr.show} does not name a class")
 
   // Renders a foreign type in Kotlin syntax — simple names, `?` for nullability — for
   // diagnostics that quote the API as its author declared it.
@@ -121,15 +121,15 @@ object KotlinFacade:
   private def mangled(using Quotes)(className: Text, member: KotlinDialect.JvmMember): Unit =
     if member.jvmName.s.contains("-") then
       val jvmName = member.jvmName
-      halt(m"xenophile: $jvmName of $className involves an unsupported Kotlin value class")
+      halt(m"$jvmName of $className involves an unsupported Kotlin value class")
 
   private def missing(using Quotes)(className: Text, name: Text): Nothing =
     val candidates = similar(className, name)
 
-    if candidates.nil then halt(m"xenophile: $className has no member $name")
+    if candidates.nil then halt(m"$className has no member $name")
     else
       val listed = candidates.join(t"; ")
-      halt(m"xenophile: $className has no member $name; did you mean: $listed")
+      halt(m"$className has no member $name; did you mean: $listed")
 
   // Whether the Kotlin-level result type is nullable, and its non-null form.
   private def denull(km: Foreign.Type): (Foreign.Type, Boolean) = km match
@@ -419,7 +419,7 @@ object KotlinFacade:
               '{args => Kotlin.Runtime.dispatch($lambda(args.nn(0), args.nn(1)))}
 
             case _ =>
-              halt(m"xenophile: functional interfaces above arity 2 are not yet supported")
+              halt(m"functional interfaces above arity 2 are not yet supported")
 
           // `classOf[Interface]` reaches the interface's runtime `Class` from its type, avoiding
           // any reconstruction of the JVM binary name (a nested interface such as
@@ -856,7 +856,7 @@ object KotlinFacade:
     val field = name.valueOrAbort.tt
     val repr = transport(self)
     val className = classNameOf(repr)
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
 
     // A stdlib view: matched with `Nil`/`member :: _`, whose extractors in scope are the stdlib's.
     KotlinDialect.members(className, field).stdlib.filter(_.property) match
@@ -877,7 +877,7 @@ object KotlinFacade:
               val instance = classSymbol.fieldMember(member.jvmName.s)
 
               if instance.exists then Select(receiver(self, repr), instance)
-              else halt(m"xenophile: no JVM field ${member.jvmName} on $className")
+              else halt(m"no JVM field ${member.jvmName} on $className")
 
           refined(term, prototype.result)
 
@@ -888,7 +888,7 @@ object KotlinFacade:
             classSymbol.methodMember(member.jvmName.s)
             . filter(parameterTypes(repr, _) == Optional(Nil)) match
               case method :: _ => method
-              case Nil         => halt(m"xenophile: no getter ${member.jvmName} on $className")
+              case Nil         => halt(m"no getter ${member.jvmName} on $className")
 
           refined(Apply(Select(receiver(self, repr), method), Nil), prototype.result)
 
@@ -906,11 +906,11 @@ object KotlinFacade:
     val setterName = t"set${capitalize(property)}"
     val repr = transport(self)
     val className = classNameOf(repr)
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
 
     val value = arguments match
       case Varargs(Seq(single)) => single.asTerm
-      case _                    => halt(m"xenophile: an assignment takes a single value")
+      case _                    => halt(m"an assignment takes a single value")
 
     def parameterOf(method: Symbol): Optional[TypeRepr] = parameterTypes(repr, method).or(Nil) match
       case parameter :: Nil => parameter
@@ -919,7 +919,7 @@ object KotlinFacade:
     // Find the setter and its parameter type in one pass, so the parameter accompanying the
     // matched method is the very one the match examined.
     def search(remaining: List[Symbol]): (Symbol, TypeRepr) = remaining match
-      case Nil => halt(m"xenophile: $className has no mutable property $property")
+      case Nil => halt(m"$className has no mutable property $property")
 
       case method :: rest =>
         parameterOf(method).lay(search(rest)): parameter =>
@@ -945,7 +945,7 @@ object KotlinFacade:
 
     val args = arguments match
       case Varargs(exprs) => exprs.to(List).map(_.asTerm)
-      case _              => halt(m"xenophile: the arguments must be passed directly")
+      case _              => halt(m"the arguments must be passed directly")
 
     val candidates = KotlinDialect.members(className, field).filter: member =>
       !member.property && member.arity == args.length
@@ -977,7 +977,7 @@ object KotlinFacade:
 
           val declared = rendered(field, prototype)
           val count = args.length
-          halt(m"xenophile: $className declares $declared, which does not take $count arguments")
+          halt(m"$className declares $declared, which does not take $count arguments")
 
     invocation(self, repr, className, field, args, prototype)
 
@@ -993,7 +993,7 @@ object KotlinFacade:
 
     import quotes.reflect.*
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
 
     val candidates = KotlinDialect.members(className, field).filter: member =>
       val fits = member.arity == args.length
@@ -1063,10 +1063,10 @@ object KotlinFacade:
       case Nil =>
         val declared = rendered(field, prototype)
         val supplied = args.map(_.tpe.widen.show.tt).join(t", ")
-        halt(m"xenophile: $className declares $declared, which cannot accept ($supplied)")
+        halt(m"$className declares $declared, which cannot accept ($supplied)")
 
       case _ =>
-        halt(m"xenophile: the call to $className.$field is ambiguous between overloads")
+        halt(m"the call to $className.$field is ambiguous between overloads")
 
     val adaptedArgs = types.lastOption.map(repeated).getOrElse(Unset) match
       case element: TypeRepr @unchecked =>
@@ -1112,13 +1112,13 @@ object KotlinFacade:
 
     val args = arguments match
       case Varargs(exprs) => exprs.to(List).map(_.asTerm)
-      case _              => halt(m"xenophile: the arguments must be passed directly")
+      case _              => halt(m"the arguments must be passed directly")
 
     // Ensures the class resolves as Kotlin (it has metadata) before construction.
     if KotlinDialect.resolve(className).absent
-    then halt(m"xenophile: $className is not a Kotlin class on the compile classpath")
+    then halt(m"$className is not a Kotlin class on the compile classpath")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
 
     // A generic class's constructor is polymorphic in the class's own type parameters, which
     // `memberType` does not substitute; applying the constructor tree to the facade's type
@@ -1145,7 +1145,7 @@ object KotlinFacade:
     val (application, types) = constructors match
       case List(one) => one
       case one :: _  => one
-      case Nil       => halt(m"xenophile: no constructor of $className accepts these arguments")
+      case Nil       => halt(m"no constructor of $className accepts these arguments")
 
     val adaptedArgs = args.zip(types).map: (argument, parameter) => adapted(argument, parameter)
 
@@ -1166,12 +1166,12 @@ object KotlinFacade:
     val className = classNameOf(repr)
 
     val name = KotlinDialect.companionName(className).or:
-      halt(m"xenophile: $className has no companion object")
+      halt(m"$className has no companion object")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
     val field = classSymbol.companionModule.fieldMember(name.s)
 
-    if !field.exists then halt(m"xenophile: the companion object of $className is not accessible")
+    if !field.exists then halt(m"the companion object of $className is not accessible")
 
     val term = Select(Ref(classSymbol.companionModule), field)
 
@@ -1193,7 +1193,7 @@ object KotlinFacade:
 
     import quotes.reflect.*
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
     val bridgeName = t"${member.jvmName}$$default"
 
     // The visible sibling: the real method, whose signature supplies the parameter types for
@@ -1202,11 +1202,11 @@ object KotlinFacade:
       classSymbol.methodMember(member.jvmName.s)
       . filter(parameterTypes(repr, _).let(_.length).or(-1) == member.arity) match
         case method :: _ => method
-        case Nil         => halt(m"xenophile: no JVM method ${member.jvmName} on $className")
+        case Nil         => halt(m"no JVM method ${member.jvmName} on $className")
 
     val (types, result) = repr.memberType(method) match
       case MethodType(_, types, result) => (types, result)
-      case _                            => halt(m"xenophile: ${member.jvmName} is unsupported")
+      case _                            => halt(m"${member.jvmName} is unsupported")
 
     def zero(parameter: TypeRepr): Expr[Any] =
       if parameter <:< TypeRepr.of[Int] then '{0}
@@ -1257,7 +1257,7 @@ object KotlinFacade:
     val repr = transport(self)
     val className = classNameOf(repr)
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
 
     // A Kotlin `var` setter, or — synthesized — a Java bean setter (`x = v` writes `setX(v)`).
     val jvmName: Text = KotlinDialect.setter(className, field).let(_.jvmName).or:
@@ -1267,7 +1267,7 @@ object KotlinFacade:
         !member.property && member.arity == 1
 
       setter.let(_.jvmName.s.tt).or:
-        halt(m"xenophile: $className has no mutable property $field")
+        halt(m"$className has no mutable property $field")
 
     // A setter may be overloaded (`Paint.setColor(int)` and `setColor(long)`); choose the one
     // whose parameter the assigned value fits, preferring an exact match over one reached by a
@@ -1287,8 +1287,8 @@ object KotlinFacade:
       candidates.find(fits(valueType <:< _))
       . orElse(candidates.find(fits(satisfies(value.asTerm, _))))
 
-    val method = chosen.getOrElse(halt(m"xenophile: no JVM setter $jvmName on $className"))
-    val parameter = parameterOf(method).or(halt(m"xenophile: $jvmName is not a setter"))
+    val method = chosen.getOrElse(halt(m"no JVM setter $jvmName on $className"))
+    val parameter = parameterOf(method).or(halt(m"$jvmName is not a setter"))
     val call = Apply(Select(receiver(self, repr), method), List(adapted(value.asTerm, parameter)))
 
     '{${call.asExpr}; ()}
@@ -1307,12 +1307,12 @@ object KotlinFacade:
     val className = classNameOf(repr)
 
     if KotlinDialect.resolve(className).absent
-    then halt(m"xenophile: $className is not a Kotlin class on the compile classpath")
+    then halt(m"$className is not a Kotlin class on the compile classpath")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
     val field = classSymbol.companionModule.fieldMember("INSTANCE")
 
-    if !field.exists then halt(m"xenophile: $className is not a Kotlin object")
+    if !field.exists then halt(m"$className is not a Kotlin object")
 
     val term = Select(Ref(classSymbol.companionModule), field)
 
@@ -1339,7 +1339,7 @@ object KotlinFacade:
         case other                        => (t"", other.asTerm)
 
       case _ =>
-        halt(m"xenophile: the arguments must be passed directly")
+        halt(m"the arguments must be passed directly")
 
     val prototype = KotlinDialect.memberPrototype(className, field).or:
       missing(className, field)
@@ -1347,7 +1347,7 @@ object KotlinFacade:
     val candidates = KotlinDialect.members(className, field).filter: member =>
       !member.property && !member.parameters.nil
 
-    val member = candidates.head.or(halt(m"xenophile: $className.$field takes no named arguments"))
+    val member = candidates.head.or(halt(m"$className.$field takes no named arguments"))
 
     val positions: Map[Text, Int] =
       member.parameters.indexed.map { (name, ordinal) => (name, ordinal.n0) }.to[Map]
@@ -1360,14 +1360,14 @@ object KotlinFacade:
 
           case (t"", term) :: rest =>
             val index = (0 until member.arity).find(!acc.defines(_)).getOrElse:
-              halt(m"xenophile: too many arguments for $className.$field")
+              halt(m"too many arguments for $className.$field")
 
             assign(rest, next, acc.define(index, term))
 
           case (key, term) :: rest =>
             val index = positions(key).or:
               val declared = member.parameters.join(t", ")
-              halt(m"xenophile: $className.$field has no parameter $key; it declares: $declared")
+              halt(m"$className.$field has no parameter $key; it declares: $declared")
 
             assign(rest, next, acc.define(index, term))
 
@@ -1391,7 +1391,7 @@ object KotlinFacade:
           parameter.or(t"")
 
         . join(t", ")
-        halt(m"xenophile: $className.$field requires arguments for: $names")
+        halt(m"$className.$field requires arguments for: $names")
 
       bridgeCall(self, repr, className, member, provided, prototype)
 
@@ -1412,12 +1412,12 @@ object KotlinFacade:
 
     if !entries.nil && !entries.has(entryName) then
       val listed = entries.join(t", ")
-      halt(m"xenophile: $className has no entry $entryName; its entries are: $listed")
+      halt(m"$className has no entry $entryName; its entries are: $listed")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"xenophile: not a class type"))
+    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
     val field = classSymbol.companionModule.fieldMember(entryName.s)
 
-    if !field.exists then halt(m"xenophile: $className has no entry $entryName")
+    if !field.exists then halt(m"$className has no entry $entryName")
 
     val term = Select(Ref(classSymbol.companionModule), field)
 
@@ -1436,7 +1436,7 @@ object KotlinFacade:
       else acc.reverse
 
     components(1, Nil) match
-      case Nil        => halt(m"xenophile: $className declares no components to destructure")
+      case Nil        => halt(m"$className declares no components to destructure")
       case components => Expr.ofTupleFromSeq(components)
 
   // Copies a Kotlin/Java collection out to the corresponding immutable Scala collection, with
@@ -1482,7 +1482,7 @@ object KotlinFacade:
               }
 
       case _ =>
-        halt(m"xenophile: ${repr.show} is not a collection type")
+        halt(m"${repr.show} is not a collection type")
 
   // The underlying value at the facade's full recorded Scala type, so handing it to plain
   // Java-level code needs no cast.

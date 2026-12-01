@@ -56,7 +56,7 @@ object Xenophile:
 
     val grammar = origin.typeSymbol.typeMember("Grammar")
 
-    if !grammar.exists then halt(m"xenophile: the source language does not define a `Grammar`")
+    if !grammar.exists then halt(m"the source language does not define a `Grammar`")
 
     val dialectType = origin.memberType(grammar) match
       case TypeBounds(_, hi) => hi
@@ -68,7 +68,7 @@ object Xenophile:
     val className = dialectType.typeSymbol.fullName.replaceAll("\\$\\.", "\\$").nn
 
     harmlessly(Class.forName(className).nn.getField("MODULE$").nn.get(null).nn.asInstanceOf[Dialect])
-    . or(halt(m"xenophile: could not load the grammar for the foreign source language"))
+    . or(halt(m"could not load the grammar for the foreign source language"))
 
   // Resolves the emission backend for a source language by reading the `Emission` member of its
   // `Ecosystem` — the fully-qualified names of `Materializer` objects — and loading the first that
@@ -86,7 +86,7 @@ object Xenophile:
     val emission = origin.typeSymbol.typeMember("Emission")
 
     if !emission.exists
-    then halt(m"xenophile: the source language names no materializer (it defines no `Emission`)")
+    then halt(m"the source language names no materializer (it defines no `Emission`)")
 
     // A union of candidates flattens to a list; a single candidate is a list of one.
     def candidates(repr: TypeRepr): Seq[Text] = repr.dealias match
@@ -94,7 +94,7 @@ object Xenophile:
       case ConstantType(StringConstant(name)) => Seq(name.tt)
 
       case _ =>
-        halt(m"xenophile: the source language's `Emission` is not a materializer's name")
+        halt(m"the source language's `Emission` is not a materializer's name")
 
     val names = origin.memberType(emission) match
       case TypeBounds(_, hi) => candidates(hi)
@@ -113,7 +113,7 @@ object Xenophile:
     names.foreach: name => if found.absent then found = load(name)
 
     found.or:
-      halt(m"xenophile: no materializer for this foreign source language is on the classpath")
+      halt(m"no materializer for this foreign source language is on the classpath")
 
   // The single terminal for every ecosystem: let the backend the build selected emit the call.
   def invoke[result: Type](self: Expr[Foreign]): Macro[result] =
@@ -151,7 +151,7 @@ object Xenophile:
       case other                             => stringOf(other)
 
     def notCall: Nothing =
-      halt(m"xenophile: `call` expects a foreign function invocation, `interface.function(…)`")
+      halt(m"`call` expects a foreign function invocation, `interface.function(…)`")
 
     val expression = strip(self.asTerm.underlyingArgument).absolve match
       case Apply(Select(_, "make"), Seq(argument)) => strip(argument)
@@ -202,7 +202,7 @@ object Xenophile:
     traverser.traverseTree(term)(Symbol.spliceOwner)
 
     found.or:
-      halt(m"xenophile: a foreign operand must be a Scala value with an `Interoperable` instance")
+      halt(m"a foreign operand must be a Scala value with an `Interoperable` instance")
 
   // Reads the definitions resource at `path` and parses it with the grammar for `origin`.
   // Parsed definitions are cached by resource path for the lifetime of a compilation run, so that
@@ -216,7 +216,7 @@ object Xenophile:
     parsed.synchronized:
       parsed.at(path).or:
         val stream = Optional(getClass.getResourceAsStream(path.s)).or:
-          halt(m"xenophile: could not read foreign definitions at $path on the classpath")
+          halt(m"could not read foreign definitions at $path on the classpath")
 
         val content = scala.io.Source.fromInputStream(stream).mkString.tt
         val result = dialectFor(origin).parse(content)
@@ -246,10 +246,10 @@ object Xenophile:
     val members = refinements(self.asTerm.tpe.widen).to(Map)
 
     val topic = members(t"Topic").or:
-      halt(m"xenophile: the receiver is not a foreign type (it has no `Topic`)")
+      halt(m"the receiver is not a foreign type (it has no `Topic`)")
 
     val origin = members(t"Origin").or:
-      halt(m"xenophile: the receiver does not record its source language (it has no `Origin`)")
+      halt(m"the receiver does not record its source language (it has no `Origin`)")
 
     (topic, origin)
 
@@ -262,7 +262,7 @@ object Xenophile:
       case ConstantType(StringConstant(name)) => name.tt
 
       case _ =>
-        halt(m"xenophile: a compound foreign type (such as a union) has no members to select")
+        halt(m"a compound foreign type (such as a union) has no members to select")
 
   // The receiver's recorded definitions path: the `Locus` member of its refinement, if the
   // navigation began from a root that had an `Interface` in scope to record it.
@@ -295,14 +295,14 @@ object Xenophile:
       case ConstantType(StringConstant(path)) => path.tt
 
       case _ =>
-        halt(m"xenophile: the definitions path is not a string literal type")
+        halt(m"the definitions path is not a string literal type")
 
   // The definitions path for a source language, from the summoned `Interface`; halts if none is
   // available.
   private[xenophile] def locusOf(using quotes: Quotes)(origin: quotes.reflect.TypeRepr): Text =
     locusText:
       summonedLocus(origin).or:
-        halt(m"xenophile: no `Interface` with a definitions path is in scope")
+        halt(m"no `Interface` with a definitions path is in scope")
 
   // Builds the type-level representation of a foreign type: a string-singleton for a named type, a
   // bare union for `Union`, and `constructor over (arguments…)` (the prepositional `over`, i.e.
@@ -376,7 +376,7 @@ object Xenophile:
     val argRepr = arg.asTerm.tpe.widen
 
     val argTopic = refinements(argRepr).to(Map)(t"Topic").or:
-      halt(m"xenophile: the foreign type of an argument to $method is not known")
+      halt(m"the foreign type of an argument to $method is not known")
 
     // The `ok` arm topic of a `result<ok, err>` parameter, if it is one — so a value of that arm's
     // foreign type satisfies the parameter (the terminal materializer wraps it as an `Ok`), used
@@ -398,7 +398,7 @@ object Xenophile:
     // Subsumption, not equality: a `string` (or a bare `none`) argument satisfies an
     // `option<string>` (`string|none`) parameter, and an `ok`-arm value a `result<…>` parameter.
     if argTopic <:< paramTopic || okArm.lay(false)(argTopic <:< _) || pointerOk then '{$arg.expr}
-    else halt(m"xenophile: $method expects an argument of foreign type ${paramType.text}")
+    else halt(m"$method expects an argument of foreign type ${paramType.text}")
 
   // The member prototypes for `topic`: resolved on demand by a self-resolving dialect (which
   // records no `Locus`), or read from the definitions resource at the receiver's — or the
@@ -411,16 +411,16 @@ object Xenophile:
 
     if dialect.resolves then
       val members = dialect.resolve(topic).or:
-        halt(m"xenophile: the foreign type $topic is not defined on the compile classpath")
+        halt(m"the foreign type $topic is not defined on the compile classpath")
 
       (members, Unset)
     else
       val locusRepr = receiverLocus(self).or:
         summonedLocus(originRepr).or:
-          halt(m"xenophile: no `Interface` with a definitions path is in scope")
+          halt(m"no `Interface` with a definitions path is in scope")
 
       val members = definitions(originRepr, locusText(locusRepr))(topic).or:
-        halt(m"xenophile: the foreign type $topic is not defined")
+        halt(m"the foreign type $topic is not defined")
 
       (members, locusRepr)
 
@@ -431,7 +431,7 @@ object Xenophile:
     val (typeMembers, locusRepr) = prototypes(self, originRepr, topic)
 
     val signature = typeMembers(fieldName).or:
-      halt(m"xenophile: the foreign type $topic has no member $fieldName")
+      halt(m"the foreign type $topic has no member $fieldName")
 
     // A method with parameters cannot be bare-selected, but a zero-parameter method can: the
     // selection is typed by its result, so a terminal materializer (e.g. WIT `call`) can treat it
@@ -439,7 +439,7 @@ object Xenophile:
     // avoidance when the navigation is re-inlined from an enclosing `inline` definition.
     signature.parameters.let: parameters =>
       if !parameters.nil
-      then halt(m"xenophile: $fieldName is a method of $topic and must be called with arguments")
+      then halt(m"$fieldName is a method of $topic and must be called with arguments")
 
     foreignType(signature.result, originRepr, locusRepr).asType.absolve match
       case '[type result <: Foreign; result] =>
@@ -469,10 +469,10 @@ object Xenophile:
           element
 
         case _ =>
-          halt(m"xenophile: this foreign type is not an indexable array type")
+          halt(m"this foreign type is not an indexable array type")
 
       case _ =>
-        halt(m"xenophile: this foreign type is not an indexable array type")
+        halt(m"this foreign type is not an indexable array type")
 
     val base =
       Refinement
@@ -497,19 +497,19 @@ object Xenophile:
     val (typeMembers, locusRepr) = prototypes(self, originRepr, topic)
 
     val signature = typeMembers(fieldName).or:
-      halt(m"xenophile: the foreign type $topic has no member $fieldName")
+      halt(m"the foreign type $topic has no member $fieldName")
 
     val parameters = signature.parameters.or:
-      halt(m"xenophile: $fieldName is not a method of $topic")
+      halt(m"$fieldName is not a method of $topic")
 
     val args = arguments match
       case Lifts.Varargs(exprs) => exprs
 
       case _ =>
-        halt(m"xenophile: the arguments to $fieldName must be passed directly")
+        halt(m"the arguments to $fieldName must be passed directly")
 
     if args.size != parameters.size then
-      halt(m"xenophile: $fieldName expects ${parameters.size} arguments, not ${args.size}")
+      halt(m"$fieldName expects ${parameters.size} arguments, not ${args.size}")
 
     val argTrees: List[Expr[Foreign.Expression]] = args.zip(parameters).map: (arg, paramType) =>
       argTree(arg, paramType, fieldName)
@@ -551,7 +551,7 @@ object Xenophile:
       (refinements(resource.asTerm.tpe) ++ refinements(resource.asTerm.tpe.widen)).to(Map)
 
     val locusRepr = members(t"Locus").or:
-      halt(m"xenophile: the resource does not carry a singleton path type (it has no `Locus`)")
+      halt(m"the resource does not carry a singleton path type (it has no `Locus`)")
 
     interfaceOf[form](locusRepr)
 
@@ -560,20 +560,20 @@ object Xenophile:
     import quotes.reflect.*
 
     val locus = path.value.getOrElse:
-      halt(m"xenophile: the definitions path must be a string literal")
+      halt(m"the definitions path must be a string literal")
 
     interfaceOf[form](ConstantType(StringConstant(locus)))
 
   def root[name <: Label: Type, origin: Type]: Macro[Foreign] =
     import quotes.reflect.*
 
-    val nameRepr = TypeRepr.of[name]
+    val nameRepr = TypeRepr.of[name].uninferred
 
     val name = nameRepr.absolve match
       case ConstantType(StringConstant(string)) => string
 
       case _ =>
-        halt(m"xenophile: the foreign type name must be a string literal type")
+        halt(m"the foreign type name must be a string literal type")
 
     // Record the definitions path in the root's type when an `Interface` is in scope here; a
     // root without one still navigates (each step summons the `Interface` afresh), but offers

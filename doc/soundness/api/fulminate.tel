@@ -39,7 +39,7 @@ detail
           case class PortError(port: Int)(using Diagnostics)
           extends Error(m"the port $port is not available")
 
-          PortError(80).getMessage   // the top-level package, then ": the port 80 is not available"
+          PortError(80).getMessage   // "the port 80 is not available"
     frame
       label With a number, for the catalogue
       code
@@ -49,7 +49,7 @@ detail
           extends Error(900, 1, 0)(m"the port $port is not available")
 
           PortError(80).errorCode    // t"↯/s.900.1"
-          PortError(80).getMessage   // "[↯/s.900.1] the port 80 is not available"
+          PortError(80).getMessage   // "↯/s.900.1 the port 80 is not available"
     frame
       label With a reason, numbered within it
       code
@@ -133,9 +133,9 @@ entry .Error   the base of every Soundness error: a number, a structured message
       enum extending `Clarification` — or 0 when the error has no reasons. The error is
       documented at `doc/errors/<module>.<number>.md` with its cause and the usual remedies,
       so that `↯/s.25.1` in a user's report can be looked up rather than guessed at. An error
-      written `Error(message)` has `module = 0`: no code, and `getMessage` prefixes its
-      component instead. The code renders in the `[↯/s.25.1.2]` prefix of `#labelled`, of
-      `getMessage` and of a compile-time `halt`.
+      written `Error(message)` has `module = 0`: no code, and `getMessage` is its message
+      alone. The code is the `↯/s.25.1.2` which begins `#labelled`, `getMessage` and the
+      message of a compile-time `halt`.
 
       An `Error` is `caps.Pure`: it may never hold a live capability, because `throw` is the
       one channel capture checking cannot see, and an exception caught outside a scope
@@ -174,11 +174,11 @@ entry .Error   the base of every Soundness error: a number, a structured message
   entry #className   the error class's simple name
   entry #component   the first segment of the class's name: the library which defines it
       The first segment of the class's fully-qualified name, which is the top-level package
-      for a Soundness error. It is the prefix of `getMessage` for an error with no number, so
-      a message such as `galilei: the path is not a directory` says where the error came from.
+      for a Soundness error. A stack trace names it with the error's class, to say where the
+      error came from; no message is prefixed with it.
   entry #errorCode   the code as text, `↯/s.25.1` or `↯/s.25.1.2`; empty for an unnumbered error
-  entry #colourCode   the code as `[↯/s.25.1.2]`, with ANSI colours; empty for an unnumbered error
-  entry #labelled   the message with its code prefixed: `[↯/s.25.1.2] message`
+  entry #colourCode   the code as `↯/s.25.1.2`, with ANSI colours; empty for an unnumbered error
+  entry #labelled   the message with its code prefixed: `↯/s.25.1.2 message`
       The message alone when the error has no number. This is what `HaltTactic` reports when
       an error becomes a compile error.
 
@@ -235,8 +235,8 @@ entry .Bolt   a bolt code: the name of a diagnostic, such as `↯/s.25.1.2` or `
   entry #carrier   the error which was reported, without its cause
   entry #carrying   this code carrying another, which goes innermost in a compound
   entry #text   the code as it is written, `↯/s.25.1.2`; empty for `Uncoded`
-  entry #label   the code in brackets, as it is written before a message
-  entry #colorLabel   the bracketed code with ANSI colours
+  entry #label   the code as it is written before a message: `#text`, with no brackets
+  entry #colorLabel   the code with ANSI colours
 
 entry .Hazard   the domain of raisable values: any pure `Exception`
     `type Hazard = Exception & caps.Pure`. `Error` is pure by inheritance, so every Soundness
@@ -479,8 +479,8 @@ entry .halt   reports a compile error from a macro and aborts the expansion
     `Message`'s text (coloured, through `Message#colorText`, when the compiler's `-color`
     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
     position. The numbered overloads prefix the diagnostic with the error's code as
-    `[↯/s.25.1] ` — `halt(module, number, message)`, `halt(module, number, message,
-    position)` — or with its reason's number as `[↯/s.25.1.2] `: `halt(module, number,
+    `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
+    position)` — or with its reason's number as `↯/s.25.1.2 `: `halt(module, number,
     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
     is a `Clarification`. The position parameter of the numbered
     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)

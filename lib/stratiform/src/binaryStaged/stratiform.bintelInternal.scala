@@ -207,7 +207,7 @@ object bintelInternal:
         result match
           case instance: BintelInlinable =>
             report.info
-              ( s"stratiform: staged summon for ${TypeRepr.of[field].show} took " +
+              ( s"staged summon for ${TypeRepr.of[field].show} took " +
                 s"${duration}ms" )
 
             Some(instance)
@@ -390,7 +390,7 @@ object bintelInternal:
 
     def reject(shape: String): Nothing =
       report.errorAndAbort
-        ( s"stratiform: the field `$fieldName` of ${TypeRepr.of[product].show} is $shape, " +
+        ( s"the field `$fieldName` of ${TypeRepr.of[product].show} is $shape, " +
           "which the BinTEL parser generator does not support; use `Bintel.read`" )
 
     // A field with an `@encoding` is its codec's bytes on the wire, and never plain text: it
@@ -566,7 +566,7 @@ object bintelInternal:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"stratiform: ${tpe.show} is not an inlinable BinTEL struct (a non-generic, " +
+        ( s"${tpe.show} is not an inlinable BinTEL struct (a non-generic, " +
           "top-level or object-nested case class with a single parameter list and no " +
           "`@name` renames); use `Bintel.read`" )
 
@@ -949,7 +949,7 @@ object bintelInternal:
 
     val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
       report.errorAndAbort
-        ( s"stratiform: ${TypeRepr.of[sum].show} is not an inlinable BinTEL sum (a " +
+        ( s"${TypeRepr.of[sum].show} is not an inlinable BinTEL sum (a " +
           "non-generic sealed type whose variants are all case classes); use `Bintel.read`" )
 
     val arity = variants.length
@@ -959,7 +959,7 @@ object bintelInternal:
         case '[type variantType <: sum; variantType] =>
           val instance = resolve[variantType](cache).getOrElse:
             report.errorAndAbort
-              ( s"stratiform: no BintelInlinable for variant ${variants(index)(0)}" )
+              ( s"no BintelInlinable for variant ${variants(index)(0)}" )
 
           (Type.of[variantType], instance)
 
@@ -971,7 +971,7 @@ object bintelInternal:
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
               report.errorAndAbort
-                ( s"stratiform: no BintelInlinable for variant ${variants(index)(0)}" )
+                ( s"no BintelInlinable for variant ${variants(index)(0)}" )
 
             . asInstanceOf[BintelInlinable { type Self = variantType }]
 
@@ -991,7 +991,7 @@ object bintelInternal:
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
               report.errorAndAbort
-                ( s"stratiform: no BintelInlinable for variant ${variants(index)(0)}" )
+                ( s"no BintelInlinable for variant ${variants(index)(0)}" )
 
             . asInstanceOf[BintelInlinable { type Self = variantType }]
 
@@ -1037,7 +1037,7 @@ object bintelInternal:
       else
         summonViaStaging[value].getOrElse:
           report.errorAndAbort
-            ( s"stratiform: ${tpe.show} is not an inlinable BinTEL struct or sum; use " +
+            ( s"${tpe.show} is not an inlinable BinTEL struct or sum; use " +
               "`Bintel.read`" )
 
         . asInstanceOf[BintelInlinable { type Self = value }]

@@ -90,7 +90,7 @@ object Typesettable:
 // standard fourteen, and a project declares its own as givens in an object it imports. A provision
 // from a file at a known location carries the path as its `Locus`, for the compile-time check.
 @missingContext
-  ( "phoenicia: no provision is in scope for this typeface in this medium. Declare one, such as "+
+  ( "no provision is in scope for this typeface in this medium. Declare one, such as "+
     "`given inter: (Typeface of \"Inter\") is Typesettable in Medium = "+
     "Typesettable.embedded(sfnt)` for a font file, or a provision the medium supplies, such as "+
     "`Web.imported(url, coverage)`." )

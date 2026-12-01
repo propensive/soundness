@@ -419,7 +419,7 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
   transparent inline def + (relative: Relative): Path =
     inline constValueOpt[ops.int.>[relative.Limit, Tuple.Size[Topic]]] match
       case Some(true) =>
-        error("serpentine: the relative path ascends beyond the root of the path it is added to")
+        error("the relative path ascends beyond the root of the path it is added to")
 
       case Some(false) =>
         ()

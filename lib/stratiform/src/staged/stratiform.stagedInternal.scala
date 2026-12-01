@@ -226,7 +226,7 @@ object stagedInternal:
         result match
           case instance: Inlinable =>
             report.info
-              ( s"stratiform: staged summon for ${TypeRepr.of[field].show} took ${duration}ms" )
+              ( s"staged summon for ${TypeRepr.of[field].show} took ${duration}ms" )
 
             Some(instance)
 
@@ -478,7 +478,7 @@ object stagedInternal:
 
       case _ =>
         report.errorAndAbort
-          ( "stratiform: an inlinable collection requires an applied collection type" )
+          ( "an inlinable collection requires an applied collection type" )
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic entry parsing, mirroring the staged parser's
@@ -548,7 +548,7 @@ object stagedInternal:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"stratiform: ${tpe.show} is not an inlinable product (a non-generic, top-level or " +
+        ( s"${tpe.show} is not an inlinable product (a non-generic, top-level or " +
           "object-nested case class with a single parameter list and no `@name` renames); " +
           "use `Tel.Parsable.staged` or `derived`" )
 
@@ -643,7 +643,7 @@ object stagedInternal:
                                   . asInstanceOf[scm.Builder[element, fieldType]]
                                 }
 
-                            case _ => report.errorAndAbort("stratiform: unreachable")
+                            case _ => report.errorAndAbort("unreachable")
 
                           case None =>
                             ' {
@@ -792,7 +792,7 @@ object stagedInternal:
                       . asTerm
 
                 case _ =>
-                  report.errorAndAbort("stratiform: unreachable gather shape")
+                  report.errorAndAbort("unreachable gather shape")
 
             case Plan.Seam =>
               val seam = seams(index).get
@@ -939,7 +939,7 @@ object stagedInternal:
                       Assign(Ref(slots(index)), '{$builderRef.result()}.asTerm)
 
                 case _ =>
-                  report.errorAndAbort("stratiform: unreachable gather shape")
+                  report.errorAndAbort("unreachable gather shape")
 
             case Plan.Seam =>
               val seam = seams(index).get
@@ -1010,7 +1010,7 @@ object stagedInternal:
 
     val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
       report.errorAndAbort
-        ( s"stratiform: ${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic sealed " +
+        ( s"${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic sealed " +
           "type whose variants are all case classes without `@name` renames)" )
 
     val arity = variants.length
@@ -1032,7 +1032,7 @@ object stagedInternal:
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
               report.errorAndAbort
-                ( s"stratiform: no Inlinable for variant ${variants(index)(0)}" )
+                ( s"no Inlinable for variant ${variants(index)(0)}" )
 
             . asInstanceOf[Inlinable { type Self = variantType }]
 
@@ -1083,7 +1083,7 @@ object stagedInternal:
 
     if !productSupported(TypeRepr.of[value].dealias) then
       report.errorAndAbort
-        ( s"stratiform: ${TypeRepr.of[value].show} is not an inlinable product (a non-generic, " +
+        ( s"${TypeRepr.of[value].show} is not an inlinable product (a non-generic, " +
           "top-level or object-nested case class with a single parameter list and no `@name` " +
           "renames); use `Tel.Parsable.staged` or `derived`" )
 

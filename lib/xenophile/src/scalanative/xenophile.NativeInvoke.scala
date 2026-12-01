@@ -88,15 +88,15 @@ object NativeInvoke extends Materializer:
     val allDefinitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
 
     val members = allDefinitions(owner).or:
-      halt(m"xenophile: the foreign type $owner is not defined")
+      halt(m"the foreign type $owner is not defined")
 
     val prototype = members(function).or:
-      halt(m"xenophile: the foreign type $owner has no member $function")
+      halt(m"the foreign type $owner has no member $function")
 
     val parameterTypes: proscenium.List[Foreign.Type] = prototype.parameters.or(proscenium.Nil)
 
     if argumentTerms.length != parameterTypes.size then
-      halt(m"xenophile: wrong number of arguments for $owner.$function")
+      halt(m"wrong number of arguments for $owner.$function")
 
     // Each C type maps to the Scala type of identical ABI: a primitive (`int`→`Int`; Scala Native's
     // `CInt` etc. are aliases), `CString` (`char*`) for a `Text`, or `Ptr[Byte]` for any other
@@ -125,7 +125,7 @@ object NativeInvoke extends Materializer:
         (ptrByteType, Kind.Address)
 
       case _ =>
-        halt(m"xenophile: $owner.$function uses a struct type, unsupported on native")
+        halt(m"$owner.$function uses a struct type, unsupported on native")
 
     // A stdlib view: the pairs carry `quotes.reflect.TypeRepr^` capabilities, which capture
     // checking will not let flow into the opaque collections' traversal evidence.
@@ -174,7 +174,7 @@ object NativeInvoke extends Materializer:
         success.tree
 
       case _ =>
-        halt(m"xenophile: could not resolve the Scala Native function-pointer tag")
+        halt(m"could not resolve the Scala Native function-pointer tag")
 
     val funcPtr = Apply(applied, List(tag))
 
@@ -206,7 +206,7 @@ object NativeInvoke extends Materializer:
         kind match
           case Kind.Str =>
             val string = Select.unique(value, "asInstanceOf").appliedToType(TypeRepr.of[String])
-            val place = zone.or(halt(m"xenophile: no zone for a string argument"))
+            val place = zone.or(halt(m"no zone for a string argument"))
             Apply(Apply(Ref(toCString), List(string)), List(place))
 
           case Kind.Address =>

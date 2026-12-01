@@ -136,9 +136,15 @@ object Tests extends Suite("messages", m"Fulminate Tests"):
         Bolt('p', 2, 2).carrying(Bolt('s', 118, 1)).carrying(Bolt('t', 1, 7)).text
       . assert(_ == t"↯/p.2.2/s.118.1/t.1.7")
 
-      test(m"The label is the code in brackets"):
+      test(m"The label is the code, with no brackets"):
         Bolt('s', 87, 3, 2).label
-      . assert(_ == t"[↯/s.87.3.2]")
+      . assert(_ == t"↯/s.87.3.2")
+
+      test(m"A code is read from the start of a message, with the space"):
+        val text = t"↯/s.87.3.2 the port is taken"
+        val (bolt, length) = Bolt.prefix(text)
+        (bolt.text, text.s.substring(length).nn.tt)
+      . assert(_ == (t"↯/s.87.3.2", t"the port is taken"))
 
       test(m"A code is parsed from its text"):
         Bolt.parse(t"↯/s.118.1/t.1.7")
@@ -150,7 +156,7 @@ object Tests extends Suite("messages", m"Fulminate Tests"):
           Bolt.parse(t"↯/s.1.2.3.4.5").coded )
       . assert(_ == (false, false, false))
 
-      test(m"A code is read from the start of a message, with its brackets and the space"):
+      test(m"A code written in brackets is still read from the start of a message"):
         val text = t"[↯/s.87.3.2] the port is taken"
         val (bolt, length) = Bolt.prefix(text)
         (bolt.text, text.s.substring(length).nn.tt)

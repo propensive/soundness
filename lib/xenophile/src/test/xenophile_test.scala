@@ -462,15 +462,15 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
     suite(m"Compile-time safety"):
       test(m"selecting an undefined member is a compile error"):
         demilitarize(play.nonexistent).map(_.message.tt)
-      . assert(_ == List(t"xenophile: the foreign type Play has no member nonexistent"))
+      . assert(_ == List(t"the foreign type Play has no member nonexistent"))
 
       test(m"calling a method with the wrong arity is a compile error"):
         demilitarize(play.greet(t"a", t"b")).map(_.message.tt)
-      . assert(_ == List(t"xenophile: greet expects 1 arguments, not 2"))
+      . assert(_ == List(t"greet expects 1 arguments, not 2"))
 
       test(m"passing an argument of the wrong foreign type is a compile error"):
         demilitarize(play.greet(42)).map(_.message.tt)
-      . assert(_ == List(t"xenophile: greet expects an argument of foreign type string"))
+      . assert(_ == List(t"greet expects an argument of foreign type string"))
 
     suite(m"Native (C headers)"):
       val library: Foreign of "library" from Native = Foreign["library", Native]
@@ -530,7 +530,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"passing a C argument of the wrong foreign type is a compile error"):
         demilitarize(library.abs(t"five")).map(_.message.tt)
-      . assert(_ == List(t"xenophile: abs expects an argument of foreign type int"))
+      . assert(_ == List(t"abs expects an argument of foreign type int"))
 
     suite(m"Wit (WebAssembly Interface Types)"):
       val api: Foreign of "api" from Wit = Foreign["api", Wit]
@@ -579,7 +579,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"passing a WIT argument of the wrong foreign type is a compile error"):
         demilitarize(api.add(t"two", t"three")).map(_.message.tt)
-      . assert(_ == List(t"xenophile: add expects an argument of foreign type s32"))
+      . assert(_ == List(t"add expects an argument of foreign type s32"))
 
       test(m"an interface function is qualified with its package's module id"):
         val wit = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
@@ -710,7 +710,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"passing a WebIDL argument of the wrong foreign type is a compile error"):
         demilitarize(shape.scale(t"large")).map(_.message.tt)
-      . assert(_ == List(t"xenophile: scale expects an argument of foreign type f64"))
+      . assert(_ == List(t"scale expects an argument of foreign type f64"))
 
     suite(m"WebIDL (real DOM from webref)"):
       val node: Foreign of "Node" from WebIdlDom = Foreign["Node", WebIdlDom]
@@ -766,7 +766,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"passing a DOM argument of the wrong foreign type is a compile error"):
         demilitarize(node.appendChild(Foreign["Event", WebIdlDom])).map(_.message.tt)
-      . assert(_ == List(t"xenophile: appendChild expects an argument of foreign type Node"))
+      . assert(_ == List(t"appendChild expects an argument of foreign type Node"))
 
     // The end-to-end dynamic-completions route: Harlequin's typechecked pipeline finds the
     // `Foreign` companion through `Completable`, which enumerates the receiver's foreign type's

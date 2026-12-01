@@ -1,0 +1,16 @@
+orthant 2 language
+
+@ 0 13 0 09935a9b7dfa3def05efc9931741e5ca
++ column  Код
++ column  Причина
++ column  Значение
++ column  Сообщение
++ column  Решение
++ row  `↯/s.132.1.1`  `BadSgrParameters`  Последовательность параметров SGR (Select Graphic Rendition) некорректна.  `↯/s.132.1.1 an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  Проверьте источник управляющей последовательности: параметры SGR — целые числа, разделённые точкой с запятой, в документированных диапазонах.
++ row  `↯/s.132.1.2`  `BadCsiParameter`  Команда CSI получила параметр вне допустимых для неё значений.  `↯/s.132.1.2 an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  Ограничьте параметр диапазоном, допустимым для этой команды.
++ row  `↯/s.132.1.3`  `NonintegerSgrParameter`  Параметр SGR, который должен быть числом, оказался нечисловым.  `↯/s.132.1.3 an ANSI escape code could not be handled because abc is not a numerical SGR parameter`  Выдавайте в последовательностях SGR между разделителями `;` только параметры из одних цифр.
++ row  `↯/s.132.1.4`  `BadColor`  Параметр 256-цветной палитры или палитры ссылается на индекс цвета вне допустимого диапазона.  `↯/s.132.1.4 an ANSI escape code could not be handled because 300 is not a valid color number`  Используйте индекс цвета от 0 до 255 (или от 0 до 15 для базовой палитры).
++ row  `↯/s.132.1.5`  `BadOscParameter`  OSC (Operating System Command) использовала нераспознанный параметр.  `↯/s.132.1.5 an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  Используйте параметр OSC из документированного набора.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  Завершающий символ последовательности CSI не является распознанной командой CSI для данных параметров.  `↯/s.132.1.6 an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  Используйте документированный завершающий байт CSI для данного набора параметров.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  Внутри последовательности CSI появился символ, который там недопустим.  `↯/s.132.1.7 an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  Последовательности CSI допускают только документированные промежуточные байты и байты параметров; проверьте источник.
++ row  `↯/s.132.1.8`  `BadFeEscape`  Символ после `ESC` не является корректной последовательностью Fe (C1).  `↯/s.132.1.8 an ANSI escape code could not be handled because Q is not a valid Fe escape`  Используйте после `ESC` документированный вводный символ C1 (`[`, `]`, `P` и т. д.).

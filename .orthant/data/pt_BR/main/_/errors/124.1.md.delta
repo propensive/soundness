@@ -1,0 +1,10 @@
+orthant 2 language
+
+@ 0 1 0 05e61a3306a11da11837c994881ce680
++ **Exemplo.** `↯/s.124.1.1 the MCP operation failed because the method name does not match any registered tool or prompt`
+
+@ 0 1 0 14673d143620b6b7184e7fc26dade246
++ **Exemplo.** `↯/s.124.1.2 the MCP operation failed because the URI does not match any registered resource`
+
+@ 0 1 0 061fa46c892c8b0e17fb309af9e5677b
++ **Exemplo.** `↯/s.124.1.3 the MCP operation failed because a required parameter was not present in the input`

@@ -335,7 +335,7 @@ object Ansi extends Ansi2:
           newBoundaries )
 
   case class Error(detail: Message)
-  extends Exception(s"escapade: ${detail.text.s}")
+  extends Exception(detail.text.s)
 
   // TerminalEscapes → Ansi.Escapes, StandardEscapes → Ansi.Escapes.Standard
   object Escapes:

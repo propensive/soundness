@@ -64,9 +64,9 @@ object internal:
 
     digits.value match
       case Some(string) =>
-        TypeRepr.of[left].asMatchable match
+        TypeRepr.of[left].uninferred.asMatchable match
           case ConstantType(DoubleConstant(lowerBound)) =>
-            TypeRepr.of[right].asMatchable match
+            TypeRepr.of[right].uninferred.asMatchable match
               case ConstantType(DoubleConstant(upperBound)) =>
                 val value = string.toDouble
 

@@ -46,14 +46,14 @@ object IntInlinable extends Inlinable:
     '{java.lang.Integer.parseInt($input.trim.nn)}
 
   def readRuntime(input: String): Int =
-    throw AssertionError("prescience: runtime tier invoked for a static instance")
+    throw AssertionError("runtime tier invoked for a static instance")
 
 object StringInlinable extends Inlinable:
   type Self = String
   def read(input: Expr[String])(using Quotes): Expr[String] = input
 
   def readRuntime(input: String): String =
-    throw AssertionError("prescience: runtime tier invoked for a static instance")
+    throw AssertionError("runtime tier invoked for a static instance")
 
 object BooleanInlinable extends Inlinable:
   type Self = Boolean
@@ -62,7 +62,7 @@ object BooleanInlinable extends Inlinable:
     '{java.lang.Boolean.parseBoolean($input.trim.nn)}
 
   def readRuntime(input: String): Boolean =
-    throw AssertionError("prescience: runtime tier invoked for a static instance")
+    throw AssertionError("runtime tier invoked for a static instance")
 
 // Given aliases as members of a static object: the member-access path of the
 // evaluator (load the module, invoke the parameterless accessor).
@@ -79,7 +79,7 @@ object Celsius:
       '{Celsius(java.lang.Integer.parseInt($input.trim.nn))}
 
     def readRuntime(input: String): Celsius =
-      throw AssertionError("prescience: runtime tier invoked for a staging-tier instance")
+      throw AssertionError("runtime tier invoked for a staging-tier instance")
 
 // The tier-B subject: its given is conditional, so the summoned tree is an
 // application — not a static path — and tier A cannot evaluate it. The inner

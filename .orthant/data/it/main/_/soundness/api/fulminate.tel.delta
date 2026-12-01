@@ -1,0 +1,72 @@
+orthant 2 language
+
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
+
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       Un errore è identificato da tre numeri, che ne formano il codice bolt. `module` è il
++       numero della libreria in cui si trova l'errore, come lo registra l'`s.tel` del registro
++       `bolt`; `number` è il numero proprio dell'errore all'interno di quella libreria, il primo
++       libero quando il tipo di errore viene scritto, e mai riutilizzato (un numero ritirato
++       resta nel registro, contrassegnato come tale); e `variant` è il numero del motivo
++       dell'errore — il `number` del suo caso `Reason`, un enum che estende `Clarification` — o 0
++       quando l'errore non ha motivi. L'errore è documentato in `doc/work/errors/<module>.<number>.md`
++       con la sua causa e i rimedi consueti, così che `↯/s.25.1` nella segnalazione di un utente
++       si possa cercare anziché indovinare. Un errore scritto `Error(message)` ha `module = 0`:
++       nessun codice, e `getMessage` è il solo messaggio. Il codice è il `↯/s.25.1.2` con cui cominciano `#labelled`, `getMessage` e il messaggio di un `halt` a tempo di compilazione.
+
+@ 0 26 0 0cc79e353559c51203d21c4b19d74730
++   entry .apply   qualsiasi `Throwable` come `Error`: se stesso se lo è, altrimenti incapsulato come `Error.Unchecked`
++       `Error(throwable)` lascia passare invariato un `Error` e incapsula qualsiasi altro
++       `Throwable` in un `Error.Unchecked`, che ne conserva il messaggio e lo stack trace. È così
++       che un'eccezione del JDK diventa un `Hazard` che si può sollevare.
++   entry #module   il numero della libreria dell'errore: il `25` di `↯/s.25.1.2`, o 0 per un errore senza numero
++   entry #number   il numero dell'errore all'interno della sua libreria: l'`1` di `↯/s.25.1.2`
++   entry #variant   il numero del motivo all'interno dell'errore: il `2` di `↯/s.25.1.2`, o 0
++   entry #bolt   il codice bolt dell'errore; `Bolt.Uncoded` per un errore senza numero
++       Un errore segnalato a causa di un errore di un altro progetto lo ridefinisce per portare il
++       codice di quell'errore: il `Tel.Error` di Stratiform per un motivo che la TEL Specification
++       numera è `↯/s.118.1/t.1.7`.
++   entry #message   il messaggio dell'errore, come `Message` strutturato
++   entry #diagnostics   le `Diagnostics` con cui l'errore è stato costruito
++       Disponibile così che un errore tradotto possa essere costruito con la scelta
++       dell'originale: `InputError(text)(using error.diagnostics)`.
++   entry #fullClass   il nome completamente qualificato della classe dell'errore, come segmenti
++   entry #className   il nome semplice della classe dell'errore
++   entry #component   il primo segmento del nome della classe: la libreria che la definisce
++       Il primo segmento del nome completamente qualificato della classe, che è il package di
++       livello superiore per un errore di Soundness. Uno stack trace lo nomina insieme alla classe dell'errore, per dire da dove viene l'errore; nessun messaggio lo ha come prefisso.
++   entry #errorCode   il codice come testo, `↯/s.25.1` o `↯/s.25.1.2`; vuoto per un errore senza numero
++   entry #colourCode   il codice come `↯/s.25.1.2`, con colori ANSI; vuoto per un errore senza numero
++   entry #labelled   il messaggio preceduto dal suo codice: `↯/s.25.1.2 message`
++       Il solo messaggio quando l'errore non ha numero. È ciò che `HaltTactic` riporta quando un
++       errore diventa un errore di compilazione.
+
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   la lettera con cui i codici bolt nominano Soundness, `s`
++   entry .Uncoded   il codice di una diagnostica che non ne ha
++   entry .prefix   il codice con cui inizia un testo, tra parentesi o no, e quanti caratteri occupa
++       `Uncoded` e zero se il testo non inizia con un codice. Il conteggio include uno spazio che
++       segue il codice, così che scartando quel numero di caratteri resti il messaggio.
++   entry .parse   il codice di cui consiste un testo; `Uncoded` se non è esattamente un codice
++   entry #project   la lettera del progetto
++   entry #subdivision   il numero della parte del progetto: per Soundness, della libreria
++   entry #error   il numero dell'errore all'interno della suddivisione
++   entry #variant   il numero della variante dell'errore, o 0
++   entry #site   il numero del punto da cui è segnalato l'errore, o 0
++   entry #cause   il codice a causa del quale è stato segnalato questo errore, o `null`
++   entry #coded   se questo è effettivamente un codice: falso solo per `Uncoded`
++   entry #carrier   l'errore che è stato segnalato, senza la sua causa
++   entry #carrying   questo codice che ne porta un altro, che va nella posizione più interna di un composto
++   entry #text   il codice come si scrive, `↯/s.25.1.2`; vuoto per `Uncoded`
++   entry #label   il codice come si scrive prima di un messaggio: `#text`, senza parentesi
++   entry #colorLabel   il codice con colori ANSI
+
+@ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
++     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — o il numero del suo motivo come `↯/s.25.1.2 `: `halt(module, number,
++     reason, message)` e `halt(module, number, reason, message, position)`, dove `reason` è una
++     `Clarification`. Il parametro di posizione delle forme numerate è `Matchable`, e un valore
++     che non è una `quotes.reflect.Position` (o `null`) riporta senza posizione. Ogni codice
++     sollevato da una macro ha una pagina in `doc/work/errors`, come quello di un errore a runtime.

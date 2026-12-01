@@ -1,0 +1,65 @@
+orthant 2 language
+
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
+
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       エラーは三つの番号で識別され、それがボルトコードになる。
++       `module` はエラーがあるライブラリの番号で、`bolt` レジストリの `s.tel` が記録しているものである。
++       `number` はそのライブラリの中でのエラー自身の番号で、エラー型を書いたときに次に空いているものが使われ、決して再利用されない（廃止された番号はそうと印を付けてレジストリに残る）。
++       `variant` はエラーの理由の番号、つまり `Clarification` を継承する列挙型である `Reason` のケースの `number` であり、エラーに理由がなければ 0 である。
++       エラーは `doc/work/errors/<module>.<number>.md` に、その原因と通常の対処法とともに文書化されるので、ユーザーの報告にある `↯/s.25.1` は推測するのではなく調べられる。
++       `Error(message)` と書かれたエラーは `module = 0` であり、コードを持たず、`getMessage` はそのメッセージだけである。コードは、`#labelled`、`getMessage`、コンパイル時の `halt` のメッセージの先頭に置かれる `↯/s.25.1.2` である。
+
+@ 0 26 0 0cc79e353559c51203d21c4b19d74730
++   entry .apply   任意の `Throwable` を `Error` として：それが `Error` ならそのまま、そうでなければ `Error.Unchecked` として包む
++       `Error(throwable)` は `Error` をそのまま通し、それ以外の `Throwable` を `Error.Unchecked` に包む。これはメッセージとスタックトレースを保つ。
++       こうして JDK の例外は、発生させることのできる `Hazard` になる。
++   entry #module   エラーのライブラリの番号：`↯/s.25.1.2` の `25`、番号のないエラーでは 0
++   entry #number   ライブラリの中でのエラーの番号：`↯/s.25.1.2` の `1`
++   entry #variant   エラーの中での理由の番号：`↯/s.25.1.2` の `2`、または 0
++   entry #bolt   エラーのボルトコード。番号のないエラーでは `Bolt.Uncoded`
++       別のプロジェクトのエラーが理由で報告されるエラーは、これをオーバーライドしてそのエラーのコードを持つ。
++       TEL Specification が番号を付けた理由に対する Stratiform の `Tel.Error` は `↯/s.118.1/t.1.7` である。
++   entry #message   エラーのメッセージ。構造化された `Message` として
++   entry #diagnostics   エラーを組み立てたときの `Diagnostics`
++       これがあるので、翻訳されたエラーを元のエラーと同じ選択で組み立てられる：`InputError(text)(using error.diagnostics)`。
++   entry #fullClass   エラークラスの完全修飾名を、その区切りごとに
++   entry #className   エラークラスの単純名
++   entry #component   クラス名の最初の区切り：それを定義するライブラリ
++       クラスの完全修飾名の最初の区切りであり、Soundness のエラーではトップレベルのパッケージである。
++       スタックトレースはエラーのクラスとともにこれを示し、エラーがどこから来たかを伝える。これを接頭辞とするメッセージはない。
++   entry #errorCode   テキストとしてのコード、`↯/s.25.1` または `↯/s.25.1.2`。番号のないエラーでは空
++   entry #colourCode   ANSI カラー付きの `↯/s.25.1.2` としてのコード。番号のないエラーでは空
++   entry #labelled   コードを接頭辞としたメッセージ：`↯/s.25.1.2 message`
++       エラーに番号がなければメッセージだけである。
++       エラーがコンパイルエラーになるときに `HaltTactic` が報告するのはこれである。
+
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   ボルトコードが Soundness を名付ける文字、`s`
++   entry .Uncoded   コードを持たない診断のコード
++   entry .prefix   テキストの先頭にあるコード（括弧付きかどうかを問わない）と、それが占める文字数
++       テキストがコードで始まらなければ `Uncoded` と 0 である。
++       数にはコードの後に続く空白が含まれるので、その文字数を落とすとメッセージが残る。
++   entry .parse   テキスト全体が表すコード。テキストがちょうどコードでなければ `Uncoded`
++   entry #project   プロジェクトの文字
++   entry #subdivision   プロジェクトの部分の番号。Soundness ではライブラリの番号
++   entry #error   下位区分の中でのエラーの番号
++   entry #variant   エラーのバリアントの番号、または 0
++   entry #site   エラーが報告される箇所の番号、または 0
++   entry #cause   このエラーが報告される理由となったコード、または `null`
++   entry #coded   そもそもコードであるかどうか。`Uncoded` の場合だけ false
++   entry #carrier   報告されたエラー。その原因は除く
++   entry #carrying   別のコードを運ぶこのコード。運ばれるコードは複合コードの最も内側に入る
++   entry #text   書かれるとおりのコード、`↯/s.25.1.2`。`Uncoded` では空
++   entry #label   メッセージの前に書かれるとおりのコード：`#text` と同じで、括弧は付かない
++   entry #colorLabel   ANSI カラー付きのコード
+
+@ 0 12 0 115df4bb9c1488181c02d03ec4f8a293
++ entry .halt   マクロからコンパイルエラーを報告し、展開を中止する
++     マクロの実装用で、`Quotes` がスコープにあるときに使う。
++     `halt(message)` は `Message` のテキストを（コンパイラの `-color` 設定が有効なときは `Message#colorText` を通して色付きで）`report.errorAndAbort` で報告し、`halt(message, position)` は位置を添える。
++     番号付きのオーバーロードは、診断の接頭辞にエラーのコードを `↯/s.25.1 ` として付けるか（`halt(module, number, message)`、`halt(module, number, message, position)`）、その理由の番号を `↯/s.25.1.2 ` として付ける（`halt(module, number, reason, message)` と `halt(module, number, reason, message, position)`。ここで `reason` は `Clarification` である）。
++     番号付きの形の位置パラメーターは `Matchable` であり、`quotes.reflect.Position` でない値（または `null`）では位置なしで報告する。
++     マクロが発生させるすべてのコードは、実行時のエラーと同じく `doc/work/errors` にページを持つ。

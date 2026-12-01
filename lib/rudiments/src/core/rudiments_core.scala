@@ -858,7 +858,7 @@ extension (using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
 
     import quotes.reflect.*
 
-    repr.match
+    gigantism.uninferred(repr).match
       case constant: ConstantType => constant
       case _                      => Unset
 

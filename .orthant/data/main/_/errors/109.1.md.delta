@@ -1,0 +1,13 @@
+orthant 2 release
+
+@ 0 1 0 011ac4e91eb82ef10b81150c3c3cad99
++ ↯/s.109.1 can't execute tmux
+
+@ 0 1 0 08916296ac190b2d1ae4f07bbd6dfb89
++ **Example.** `` ↯/s.109.1.1 can't drive tmux: the shell binary `fish` is not installed ``
+
+@ 0 1 0 0b421c4a1927f3b60238626f0f8d96e6
++ **Example.** `↯/s.109.1.2 can't drive tmux: the tmux session terminated unexpectedly`
+
+@ 0 1 0 029d705545fb12310d31d65c183780db
++ **Example.** `↯/s.109.1.3 can't drive tmux: could not execute tmux`

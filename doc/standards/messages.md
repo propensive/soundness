@@ -121,7 +121,7 @@ completed and the present participle when it is beginning. Levels are chosen by
 
 ## 7. Checklist
 
-Before adding a message, read it as it will appear — after `[↯/s.…]`, in a list of
+Before adding a message, read it as it will appear — after `↯/s.…`, in a list of
 twelve, or at the end of a stack trace — and check:
 
 1. lowercase first letter, no trailing period, present tense;

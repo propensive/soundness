@@ -197,7 +197,7 @@ object InlinableStager:
         result match
           case instance: Inlinable =>
             report.info
-              ( s"locomotion: staged summon for ${TypeRepr.of[field].show} took " +
+              ( s"staged summon for ${TypeRepr.of[field].show} took " +
                 s"${duration}ms" )
 
             Some(instance)

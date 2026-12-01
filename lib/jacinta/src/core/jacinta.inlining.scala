@@ -193,7 +193,7 @@ object inlining:
     type Self = value
 
     def parse(reader: Expr[Json.Reader])(using Quotes, Type[value]): Expr[value] =
-      quotes.reflect.report.errorAndAbort("jacinta: a printer cannot parse")
+      quotes.reflect.report.errorAndAbort("a printer cannot parse")
 
     override def prints: Boolean = true
 
@@ -206,7 +206,7 @@ object inlining:
     type Self = value
 
     def parse(reader: Expr[Json.Reader])(using Quotes, Type[value]): Expr[value] =
-      quotes.reflect.report.errorAndAbort("jacinta: a printer cannot parse")
+      quotes.reflect.report.errorAndAbort("a printer cannot parse")
 
     override def prints: Boolean = true
 
@@ -391,7 +391,7 @@ object inlining:
 
       case _ =>
         report.errorAndAbort
-          ( "jacinta: an inlinable collection requires an applied collection type" )
+          ( "an inlinable collection requires an applied collection type" )
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic product parsing, mirroring the staged
@@ -427,7 +427,7 @@ object inlining:
 
     if !productSupported(tpe) then
       report.errorAndAbort
-        ( s"jacinta: ${tpe.show} is not an inlinable product (a non-generic, top-level or " +
+        ( s"${tpe.show} is not an inlinable product (a non-generic, top-level or " +
           "object-nested case class with a single parameter list and no `@name` renames); " +
           "use `Json.Parsable.staged` or `derived`" )
 
@@ -753,7 +753,7 @@ object inlining:
 
         case _ =>
           val name = TypeRepr.of[fieldType].show
-          report.errorAndAbort(s"jacinta: no Printable or Encodable in Json for $name")
+          report.errorAndAbort(s"no Printable or Encodable in Json for $name")
 
     val textEncoded = textual(TypeRepr.of[fieldType])
 
@@ -861,7 +861,7 @@ object inlining:
               }
 
       case _ =>
-        report.errorAndAbort("jacinta: an inlinable collection requires an applied collection type")
+        report.errorAndAbort("an inlinable collection requires an applied collection type")
 
   // Whether the generator builds a type's codec structurally, as a record that does not encode
   // as text: the condition on `import codecs.direct`'s generated instances. A cheap shape test,
@@ -872,7 +872,7 @@ object inlining:
     val tpe = formless(TypeRepr.of[value])
 
     if productSupported(tpe) && !textual(tpe) then '{Inlinable.Generates[value]()}
-    else report.errorAndAbort(s"jacinta: ${tpe.show} has no generated codec")
+    else report.errorAndAbort(s"${tpe.show} has no generated codec")
 
   def inlinablePrintable[value: Type](using Quotes): Expr[value is Json.Printable] =
     import quotes.reflect.*
@@ -891,14 +891,14 @@ object inlining:
 
     val root: Inlinable = within(cache)(resolve[value](cache)).getOrElse:
       report.errorAndAbort
-        ( s"jacinta: no Inlinable instance for ${TypeRepr.of[value].show}, and it is not an " +
+        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not an " +
           "inlinable product" )
 
     val runtime = root.isInstanceOf[NominalPrinter[?]] || root.isInstanceOf[EncodedPrinter[?]]
 
     if !root.prints || runtime then
       report.errorAndAbort
-        ( s"jacinta: ${TypeRepr.of[value].show} has no generated printer; use its " +
+        ( s"${TypeRepr.of[value].show} has no generated printer; use its " +
           "`Encodable in Json`" )
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]
@@ -936,14 +936,14 @@ object inlining:
 
     val root: Inlinable = resolve[value](cache).getOrElse:
       report.errorAndAbort
-        ( s"jacinta: no Inlinable instance for ${TypeRepr.of[value].show}, and it is not an " +
+        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not an " +
           "inlinable product; use `Json.Parsable.staged` or `derived`" )
 
     // A runtime-tier root would find the very given under definition — an
     // infinite self-call — or add nothing over the instance it wraps.
     if root.isInstanceOf[RuntimeInlinable[?]] then
       report.errorAndAbort
-        ( s"jacinta: ${TypeRepr.of[value].show} has no generator of its own; use " +
+        ( s"${TypeRepr.of[value].show} has no generator of its own; use " +
           "`Json.Parsable.staged` or `derived` rather than `Inlinable.parsable`" )
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]

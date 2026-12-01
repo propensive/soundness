@@ -62,7 +62,7 @@ object Sh:
   case class Parameters(params: Text*)
 
   case class Error(detail: Message, offset: Int)
-  extends Exception(s"guillotine: ${detail.text.s}")
+  extends Exception(detail.text.s)
 
   object Runtime:
     import unsafeExceptions.canThrowAny

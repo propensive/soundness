@@ -159,7 +159,7 @@ object Inlinable:
     :   Expr[Iterable[element]] =
 
       quotes.reflect.report.errorAndAbort
-        ( "locomotion: a repeated field parses through its message's generated parser; a " +
+        ( "a repeated field parses through its message's generated parser; a " +
           "collection has no standalone wire form" )
 
   // The structural instance for a sealed-sum oneof: the variant is chosen
@@ -360,14 +360,14 @@ trait Inlinable extends Typeclass:
 
   def measure(value: Expr[Self], sizes: Expr[AnyRef])(using Quotes, Type[Self]): Expr[Int] =
     quotes.reflect.report.errorAndAbort
-      ( s"locomotion: the Inlinable for ${Type.show[Self]} generates no printer" )
+      ( s"the Inlinable for ${Type.show[Self]} generates no printer" )
 
   def write(value: Expr[Self], printer: Expr[AnyRef], sizes: Expr[AnyRef])
     ( using Quotes, Type[Self] )
   :   Expr[Unit] =
 
     quotes.reflect.report.errorAndAbort
-      ( s"locomotion: the Inlinable for ${Type.show[Self]} generates no printer" )
+      ( s"the Inlinable for ${Type.show[Self]} generates no printer" )
 
   // What a field of this type yields when its number is absent from the
   // message. Proto3 has no required fields: scalars default to zero values

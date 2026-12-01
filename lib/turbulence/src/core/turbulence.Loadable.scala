@@ -55,7 +55,7 @@ object Loadable:
         loadable.load(stream.via(compiletime.summonInline[Charset]))
 
       case _ =>
-        compiletime.error("turbulence: the result type has no `Loadable` instance")
+        compiletime.error("the result type has no `Loadable` instance")
 
   // A whole-value source's bytes as a one-chunk stream, crossing to the consuming loader as a
   // neutral reference (the `accept` convention).
@@ -75,7 +75,7 @@ object Loadable:
         loadable.load(stream.via(compiletime.summonInline[Codepage]))
 
       case _ =>
-        compiletime.error("turbulence: the result type has no `Loadable` instance")
+        compiletime.error("the result type has no `Loadable` instance")
 
 trait Loadable extends Typeclass:
   type Self <: Documentary

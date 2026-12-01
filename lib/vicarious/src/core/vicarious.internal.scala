@@ -97,7 +97,7 @@ object internal:
 
     import quotes.reflect.*
 
-    val index = TypeRepr.of[id].asMatchable.absolve match
+    val index = TypeRepr.of[id].uninferred.asMatchable.absolve match
       case ConstantType(IntConstant(index)) => index
 
     val all = paths[key]
@@ -106,7 +106,7 @@ object internal:
     val label = if prefix == "" then name else prefix+"."+name
     val target = all.indexOf(label)
 
-    if target < 0 then report.errorAndAbort("vicarious: "+label+" is not a valid field path")
+    if target < 0 then report.errorAndAbort(""+label+" is not a valid field path")
 
     ConstantType(IntConstant(target)).asType.absolve match
       case '[type id <: Nat; id] => '{Proxy[key, value, id](${Expr(target)})}
@@ -155,7 +155,7 @@ object internal:
 
       if !(body.tpe.widen <:< required) then
         report.errorAndAbort
-          ( "vicarious: the instance for this path is not a "+required.show, body.pos )
+          ( "the instance for this path is not a "+required.show, body.pos )
 
       '{(${Expr(all(index))}, ${body.asExpr})}
 

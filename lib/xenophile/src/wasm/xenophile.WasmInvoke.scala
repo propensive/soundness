@@ -65,13 +65,13 @@ object WasmInvoke extends Materializer:
     val allDefinitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
 
     val members = allDefinitions(owner).or:
-      halt(m"xenophile: the foreign type $owner is not defined")
+      halt(m"the foreign type $owner is not defined")
 
     val prototype = members(function).or:
-      halt(m"xenophile: the foreign type $owner has no member $function")
+      halt(m"the foreign type $owner has no member $function")
 
     val module = prototype.module.or:
-      halt(m"xenophile: $owner.$function is not addressable as a WIT import (it has no module id)")
+      halt(m"$owner.$function is not addressable as a WIT import (it has no module id)")
 
     // The module in which a named WIT type is defined: for a resource, taken from its methods; for
     // other named types (variants, records), the referencing function's own module — WASI types
@@ -80,7 +80,7 @@ object WasmInvoke extends Materializer:
       allDefinitions(name).let(_.values.head.let(_.module).or(Unset)).or(module)
 
     def facadeOf(name: Text): Symbol =
-      facadeClass(definingModule(name).or(halt(m"xenophile: $name has no defining module")), name)
+      facadeClass(definingModule(name).or(halt(m"$name has no defining module")), name)
 
     // The requested result type determines both the WIT carrier the import returns (told to
     // `witImportCall` as `classOf[Carrier]`) and how that carrier is decoded. The derivation is
@@ -320,7 +320,7 @@ object WasmInvoke extends Materializer:
 
             case _ =>
               if scala =:= TypeRepr.of[Unit]
-              then halt(m"xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function")
+              then halt(m"`invoke[Unit]` requires a WIT `result<…>` or void function")
               else scala.asType.absolve match
                 case '[scala] => deriveResult[scala]
 
@@ -407,10 +407,10 @@ object WasmInvoke extends Materializer:
             Apply(marker("witResult"), List(arm(args.head), arm(args(1))))
 
           case other =>
-            halt(m"xenophile: the WIT type constructor $other cannot cross a WIT boundary yet")
+            halt(m"the WIT type constructor $other cannot cross a WIT boundary yet")
 
       case other =>
-        halt(m"xenophile: the WIT type ${other.text} cannot cross a WIT boundary yet")
+        halt(m"the WIT type ${other.text} cannot cross a WIT boundary yet")
 
     // A resource method is imported under its Component Model name, `[method]resource.function`,
     // and takes the resource's handle — the underlying value of the `Wasm.Handle` receiver — as its
@@ -436,7 +436,7 @@ object WasmInvoke extends Materializer:
                   handle.value
 
                 case _ =>
-                  throw new RuntimeException("xenophile: not a WIT resource handle")  }
+                  throw new RuntimeException("not a WIT resource handle")  }
 
         List(Literal(ClassOfConstant(facade.typeRef)), handle.asTerm)
 
@@ -452,7 +452,7 @@ object WasmInvoke extends Materializer:
     val arity = parameterTypes.length
 
     if arity != argumentTerms.length then
-      halt(m"xenophile: $owner.$function takes $arity parameters, not ${argumentTerms.length}")
+      halt(m"$owner.$function takes $arity parameters, not ${argumentTerms.length}")
 
     // A facade child's WIT case name: its lower-kebab-case simple name (`DnsTimeout` matches
     // `dns-timeout`). Case objects loaded from Scala 2 classfiles (rather than Tasty) report
@@ -475,7 +475,7 @@ object WasmInvoke extends Materializer:
       val missing =
         CaseDef
           ( Wildcard(), None,
-            '{throw new RuntimeException("xenophile: not a case of " + ${Expr(topic.s)})}.asTerm )
+            '{throw new RuntimeException("not a case of " + ${Expr(topic.s)})}.asTerm )
 
       (facade.typeRef, Match(selector, caseDefs :+ missing))
 
@@ -538,7 +538,7 @@ object WasmInvoke extends Materializer:
         value.tpe.widen.dealias.asType.absolve match
           case '[leaf] =>
             val encodable = Expr.summon[leaf is Encodable in Wasm].getOrElse:
-              halt(m"xenophile: no `Encodable in Wasm` to build a WIT payload of ${value.tpe.show}")
+              halt(m"no `Encodable in Wasm` to build a WIT payload of ${value.tpe.show}")
 
             // `Wasm#value` is `Any`; cast it to the facade field's carrier type (`target`) so it
             // conforms to the record/tuple `apply`'s parameter.
@@ -555,10 +555,10 @@ object WasmInvoke extends Materializer:
       val facade = facadeOf(topic)
 
       val child = facade.children.find(caseNameOf(_) == caseName).getOrElse:
-        halt(m"xenophile: the variant $topic has no case $caseName")
+        halt(m"the variant $topic has no case $caseName")
 
       val valueField = child.declaredFields.headOption.getOrElse:
-        halt(m"xenophile: the variant case $topic.$caseName carries no payload")
+        halt(m"the variant case $topic.$caseName carries no payload")
 
       val caseValueType = child.typeRef.memberType(valueField)
 
@@ -598,8 +598,8 @@ object WasmInvoke extends Materializer:
         // passed to `start-connect`): read its `Topic`/`Case` phantom members and payload type
         // argument, and build the named facade case around its payload.
         case tpe if refinementBase(tpe).typeSymbol == witVariantClass =>
-          val topic = refinedString(tpe, "Topic").or(halt(m"xenophile: Wasm.Variant has no Topic"))
-          val caseName = refinedString(tpe, "Case").or(halt(m"xenophile: Wasm.Variant has no Case"))
+          val topic = refinedString(tpe, "Topic").or(halt(m"Wasm.Variant has no Topic"))
+          val caseName = refinedString(tpe, "Case").or(halt(m"Wasm.Variant has no Case"))
           val payloadType = refinementBase(tpe).typeArgs.head
           val (carrier, encoded) = variantArgument(topic, caseName, payloadType, value)
           (carrier, encoded, false)
@@ -611,7 +611,7 @@ object WasmInvoke extends Materializer:
           inner0.asType.absolve match
             case '[inner] =>
               val encodable = Expr.summon[inner is Encodable in Wasm].getOrElse:
-                halt(m"xenophile: no way to pass a ${inner0.show} across a WIT boundary")
+                halt(m"no way to pass a ${inner0.show} across a WIT boundary")
 
               val optional = value.asExprOf[Optional[inner]]
 
@@ -630,7 +630,7 @@ object WasmInvoke extends Materializer:
         case other => other.asType.absolve match
           case '[argument] =>
             val encodable = Expr.summon[argument is Encodable in Wasm].getOrElse:
-              halt(m"xenophile: no way to pass a ${other.show} across a WIT boundary")
+              halt(m"no way to pass a ${other.show} across a WIT boundary")
 
             val encoded = '{$encodable.encoded(${value.asExprOf[argument]}).value}.asTerm
             (carrierType(encodable), encoded, false)
@@ -731,13 +731,13 @@ object WasmInvoke extends Materializer:
       case Refinement(_, "Topic", TypeBounds(_, ConstantType(StringConstant(name)))) => name.tt
 
       case _ =>
-        halt(m"xenophile: the handle does not have a known WIT resource type")
+        halt(m"the handle does not have a known WIT resource type")
 
     val origin = TypeRepr.of[Wit]
     val definitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
 
     val module = definitions(topic).let(_.values.head.let(_.module).or(Unset)).or:
-      halt(m"xenophile: the WIT resource $topic has no known module")
+      halt(m"the WIT resource $topic has no known module")
 
     val facade = facadeClass(module, topic)
     val witImportCall = Symbol.requiredMethod("scala.scalajs.wit.witImportCall")
@@ -796,7 +796,7 @@ object WasmInvoke extends Materializer:
     import quotes.reflect.*
 
     val decodable = Expr.summon[result is Decodable in Wasm].getOrElse:
-      halt(m"xenophile: no way to read a ${TypeRepr.of[result].show} from a WIT boundary")
+      halt(m"no way to read a ${TypeRepr.of[result].show} from a WIT boundary")
 
     // Ascribed: the call's own type is `codec.Self`, a member of the codec's path, which the
     // check of a macro's expansion does not take for the result type it is an alias of.
@@ -814,4 +814,4 @@ object WasmInvoke extends Materializer:
       case _                                           => Unset
 
     find(codec.asTerm.tpe.widen).or:
-      halt(m"xenophile: the WIT codec does not expose a `Carrier` type")
+      halt(m"the WIT codec does not expose a `Carrier` type")

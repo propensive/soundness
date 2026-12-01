@@ -54,7 +54,7 @@ object internal:
   def reify[phantom: Type]: Macro[Any] =
     import quotes.reflect.*
 
-    def constant(repr: TypeRepr): Expr[Any] = repr.absolve match
+    def constant(repr: TypeRepr): Expr[Any] = repr.uninferred.absolve match
       case ConstantType(BooleanConstant(boolean)) => Expr(boolean)
       case ConstantType(IntConstant(int))         => Expr(int)
       case ConstantType(DoubleConstant(double))   => Expr(double)

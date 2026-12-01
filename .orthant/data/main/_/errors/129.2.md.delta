@@ -1,0 +1,9 @@
+orthant 2 release
+
+@ 0 6 0 0fc091ea7c87cd4800ef9f0eb991a5a5
++ row  `↯/s.129.2.1`  `Empty`  `↯/s.129.2.1 the expression was empty`
++ row  `↯/s.129.2.2`  `BadOpener`  `↯/s.129.2.2 the expression must start with a bracket, not <char>`
++ row  `↯/s.129.2.3`  `Unclosed`  `↯/s.129.2.3 a group was not closed with <expected>`
++ row  `↯/s.129.2.4`  `UnexpectedEnd`  `↯/s.129.2.4 the expression ended unexpectedly`
++ row  `↯/s.129.2.5`  `MissingBody`  `↯/s.129.2.5 the <char> introducer must be followed by a group`
++ row  `↯/s.129.2.6`  `Unsupported`  `↯/s.129.2.6 the <<label>> element has no ergo representation`

@@ -1142,23 +1142,23 @@ object internal:
     val tpe = TypeRepr.of[value].dealias
 
     val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("jacinta: staged parsing requires a case class")
+      report.errorAndAbort("staged parsing requires a case class")
 
     if !classSymbol.flags.is(Flags.Case) then
       report.errorAndAbort
-        ( "jacinta: staged parsing requires a case class; sums and other types use " +
+        ( "staged parsing requires a case class; sums and other types use " +
           "`Json.Parsable.derived`" )
 
     if classSymbol.owner.isTerm then
       report.errorAndAbort
-        ( "jacinta: staged parsing requires a top-level or object-nested case class; " +
+        ( "staged parsing requires a top-level or object-nested case class; " +
           "method-local classes use `Json.Parsable.derived`" )
 
     val ctor = classSymbol.primaryConstructor
 
     if ctor.paramSymss.filterNot(_.exists(_.isTypeParam)).length != 1 then
       report.errorAndAbort
-        ( "jacinta: staged parsing requires a single parameter list; use " +
+        ( "staged parsing requires a single parameter list; use " +
           "`Json.Parsable.derived`" )
 
     def kindOf(fieldType: TypeRepr): StagedKind =
@@ -1222,7 +1222,7 @@ object internal:
         case '[fieldType] =>
           Expr.summon[fieldType is Json.Field].getOrElse:
             report.errorAndAbort
-              ( s"jacinta: no Json.Field instance for field ${field.name}: " +
+              ( s"no Json.Field instance for field ${field.name}: " +
                 field.fieldType.show )
 
     def declaredDefault(field: Field): Expr[Any] = field.fieldType.asType.absolve match
@@ -1458,7 +1458,7 @@ object internal:
 
     def summonOrAbort[required: Type](role: String): Expr[required] =
       Expr.summon[required].getOrElse:
-        report.errorAndAbort(s"jacinta: staged parsing needs a contextual $role")
+        report.errorAndAbort(s"staged parsing needs a contextual $role")
 
     val fociExpr = summonOrAbort[Foci[Json.Focus]]("Foci[Json.Focus]")
     val tacticExpr = summonOrAbort[Tactic[Json.Error]]("Tactic[Json.Error]")
@@ -1517,12 +1517,12 @@ object internal:
     val tpe = TypeRepr.of[value].dealias
 
     val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("jacinta: staged sum parsing requires a sealed trait or enum")
+      report.errorAndAbort("staged sum parsing requires a sealed trait or enum")
 
     tpe match
       case AppliedType(_, _) =>
         report.errorAndAbort
-          ( "jacinta: staged parsing does not support generic sums; use `Json.Parsable.derived`" )
+          ( "staged parsing does not support generic sums; use `Json.Parsable.derived`" )
 
       case _ =>
         ()
@@ -1530,11 +1530,11 @@ object internal:
     val children = classSymbol.children
 
     if children.isEmpty then
-      report.errorAndAbort("jacinta: staged sum parsing requires at least one variant")
+      report.errorAndAbort("staged sum parsing requires at least one variant")
 
     if !children.forall { child => child.isClassDef && child.flags.is(Flags.Case) } then
       report.errorAndAbort
-        ( "jacinta: staged sum parsing requires every variant to be a case class; singleton " +
+        ( "staged sum parsing requires every variant to be a case class; singleton " +
           "variants use `Json.Parsable.derived`" )
 
     val variantTypes: scala.collection.immutable.List[TypeRepr] = children.map(_.typeRef)
@@ -1546,13 +1546,13 @@ object internal:
         case '[variantType] =>
           Expr.summon[variantType is Json.Field].getOrElse:
             report.errorAndAbort
-              ( s"jacinta: no Json.Field instance for variant ${variantNames(index)}: " +
+              ( s"no Json.Field instance for variant ${variantNames(index)}: " +
                 variantTypes(index).show )
 
     val discriminableExpr: Expr[value is Discriminable in Json] =
       Expr.summon[value is Discriminable in Json].getOrElse:
         report.errorAndAbort
-          ( "jacinta: staged sum parsing needs a contextual `Discriminable in Json`, like " +
+          ( "staged sum parsing needs a contextual `Discriminable in Json`, like " +
             "`jacinta.discriminables.jsonByKindDiscriminable`" )
 
     val nameExprs = variantNames.map: name => Expr(name)

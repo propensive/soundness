@@ -126,7 +126,7 @@ object internal:
           val site = s"the $noun `$label` of ${code(owner)}"
 
           report.errorAndAbort
-            ( s"wisteria: $site needs a $instance instance for $subject, but none could be found " +
+            ( s"$site needs a $instance instance for $subject, but none could be found " +
               s"or derived: $reason" )
 
         case _ =>
@@ -136,7 +136,7 @@ object internal:
         ()
 
     report.errorAndAbort
-      ( s"wisteria: no $instance instance for $subject could be found or derived: $reason" )
+      ( s"no $instance instance for $subject could be found or derived: $reason" )
 
   // ---- vicarious.Specific integration ----
 
@@ -581,7 +581,7 @@ object internal:
     import quotes.reflect.*
 
     if self.asTerm.tpe.typeSymbol.methodMember("derivedOne").isEmpty then
-      report.errorAndAbort("wisteria: the derivation defines no `derivedOne`")
+      report.errorAndAbort("the derivation defines no `derivedOne`")
 
     val typeclassConstructor = TypeRepr.of[typeclass]
     val wrappers = wrappersOf[typeclass]
@@ -784,7 +784,7 @@ object internal:
     import quotes.reflect.*
 
     val classTag = Expr.summon[ClassTag[result]].getOrElse:
-      report.errorAndAbort("wisteria: no ClassTag available for the result type")
+      report.errorAndAbort("no ClassTag available for the result type")
 
     // Two casts: the in-quote `asInstanceOf` types the expanded TREE at the frozen form
     // (transparent inline callers see the tree's type), while the outer `Expr` cast erases

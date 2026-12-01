@@ -329,6 +329,7 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
   def chain: List[Codepoint] = frame :: parent.chain
   def evaluate(worker: Worker): Result
   def supervisor: Supervisor^{this} = parent.supervisor
+  @scala.annotation.internal.distinct
   def apply(): Optional[Result] = promise()
   def relentlessness: Double = (jl.System.currentTimeMillis - startTime).toDouble/relents
 

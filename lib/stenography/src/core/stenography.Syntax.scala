@@ -427,6 +427,28 @@ object Syntax:
       case _ =>
         Unset
 
+  // What an `export` forwarder forwards to, where `ref` is one and merely renames its target.
+  private def forwarded(using Quotes)(ref: quotes.reflect.TypeRef)
+  :   Optional[quotes.reflect.TypeRepr] =
+
+    import dotty.tools.dotc.core.{Flags, Types}
+
+    quotes.absolve match
+      case impl: scala.quoted.runtime.impl.QuotesImpl =>
+        given dotty.tools.dotc.core.Contexts.Context = impl.ctx
+        val typeRef = ref.asInstanceOf[Types.TypeRef]
+
+        if !typeRef.symbol.is(Flags.Exported) then Unset else typeRef.info match
+          case Types.TypeAlias(alias) =>
+            stenography.internal.renamed(alias).fold(Unset): target =>
+              target.asInstanceOf[quotes.reflect.TypeRepr]
+
+          case _ =>
+            Unset
+
+      case _ =>
+        Unset
+
   // Whether a type constructor is `NamedTuple.NamedTuple`, by its symbol. A subtype check
   // against the unpickled type asserts (`NoDenotation.owner`) outside a macro expansion for an
   // applied type whose head is an opaque type seen from outside its scope — proscenium's
@@ -470,30 +492,46 @@ object Syntax:
           val module = typeRef.typeSymbol.flags.is(Flags.Module)
           val name2 = if module then name.dropRight(1) else name
 
-          if prefix.typeSymbol.flags.is(Flags.Package)
-          then Simple(Designator.member(Designator(prefix.show.tt), name2))
-          else apply(prefix) match
-            case value@Value(designator) =>
-              if isPackage(name2) then value else Simple(Designator.member(designator, name2))
+          val syntax =
+            if prefix.typeSymbol.flags.is(Flags.Package)
+            then Simple(Designator.member(Designator(prefix.show.tt), name2))
+            else apply(prefix) match
+              case value@Value(designator) =>
+                if isPackage(name2) then value else Simple(Designator.member(designator, name2))
 
-            case simple@Simple(designator) =>
-              if isPackage(name2) then simple else Simple(Designator.member(designator, name2))
+              case simple@Simple(designator) =>
+                if isPackage(name2) then simple else Simple(Designator.member(designator, name2))
 
-            case refined@Structural(base, members, defs) =>
-              members(name.tt).or(Projection(refined, name.tt))
+              case refined@Structural(base, members, defs) =>
+                members(name.tt).or(Projection(refined, name.tt))
 
-            case symbolic@Symbolic(_) =>
-              Selection(symbolic, name)
+              case symbolic@Symbolic(_) =>
+                Selection(symbolic, name)
 
-            case selection: Selection =>
-              Selection(selection, name)
+              case selection: Selection =>
+                Selection(selection, name)
 
-            // Any other prefix is a type rather than a path, so this is a projection from it:
-            // an applied alias such as `Play is Staged to Act`, which is what the compiler leaves
-            // when it replaces a skolem with the type it stands for. As with a skolem, the
-            // member is written as its alias where the prefix aliases it.
-            case other =>
-              memberAlias(typeRef).lay(Projection(other, name.tt))(apply(_))
+              // Any other prefix is a type rather than a path, so this is a projection from it:
+              // an applied alias such as `Play is Staged to Act`, which is what the compiler leaves
+              // when it replaces a skolem with the type it stands for. As with a skolem, the
+              // member is written as its alias where the prefix aliases it.
+              case other =>
+                memberAlias(typeRef).lay(Projection(other, name.tt))(apply(_))
+
+          // A forwarder is written as itself, but noted with the type it forwards to, so that
+          // `internal.name` can write it by its leaf where that type is written so.
+          syntax match
+            case Simple(forwarder) => forwarded(typeRef).let(apply(_)) match
+              case Simple(target) =>
+                bindings.forwarders(forwarder) = bindings.forwarders.getOrElse(target, target)
+
+              case _ =>
+                ()
+
+            case _ =>
+              ()
+
+          syntax
 
         case termRef@TermRef(NoPrefix(), name) =>
           Value(Designator.top(name))

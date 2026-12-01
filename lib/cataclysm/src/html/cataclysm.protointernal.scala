@@ -69,31 +69,31 @@ private[cataclysm] object protointernal:
     import quotes.reflect.*
 
     val styles = Expr.summon[Styles].getOrElse:
-      halt(m"cataclysm: no stylesheet is in scope; add a `given Styles at \"/path\"`")
+      halt(m"no stylesheet is in scope; add a `given Styles at \"/path\"`")
 
     val members = refinements(styles.asTerm.tpe) ++ refinements(styles.asTerm.tpe.widen)
 
     val locus = members.get(t"Locus").getOrElse:
-      halt(m"cataclysm: the stylesheet carries no path")
+      halt(m"the stylesheet carries no path")
 
     locus.absolve match
       case ConstantType(StringConstant(path)) =>
         path.tt
 
       case _ =>
-        halt(m"cataclysm: the stylesheet path is not a string literal")
+        halt(m"the stylesheet path is not a string literal")
 
   private def references(path: Text)(using Quotes): (Set[Text], Set[Text]) =
     cache.getOrElseUpdate(path, parseResource(path))
 
   private def parseResource(path: Text)(using Quotes): (Set[Text], Set[Text]) =
     val stream = Optional(getClass.getResourceAsStream(path.s)).or:
-      halt(m"cataclysm: could not read the stylesheet at $path on the classpath")
+      halt(m"could not read the stylesheet at $path on the classpath")
 
     val content = scala.io.Source.fromInputStream(stream).mkString.tt
 
     val css = safely(CssParser.parse(Chain(content), true)).or:
-      halt(m"cataclysm: could not parse the stylesheet at $path")
+      halt(m"could not parse the stylesheet at $path")
 
     // Upcast the typed names to `Text` for comparison against the requested name.
     (css.classes.map(identity[Text]), css.ids.map(identity[Text]))
@@ -113,16 +113,16 @@ private[cataclysm] object protointernal:
         value.tt
 
       case _ =>
-        halt(m"cataclysm: the class or id name must be a string literal")
+        halt(m"the class or id name must be a string literal")
 
     val (classes, ids) = references(stylesPath)
 
     val attribute =
       if classes.has(target) && ids.has(target)
-      then halt(m"cataclysm: $target is both a class and an id in the stylesheet; rename one")
+      then halt(m"$target is both a class and an id in the stylesheet; rename one")
       else if classes.has(target) then "class"
       else if ids.has(target) then "id"
-      else halt(m"cataclysm: $target is not a class or id in the stylesheet")
+      else halt(m"$target is not a class or id in the stylesheet")
 
     '{${Expr(attribute)}.tt}
 
@@ -133,7 +133,7 @@ private[cataclysm] object protointernal:
     val members = refinements(resource.asTerm.tpe) ++ refinements(resource.asTerm.tpe.widen)
 
     val locus = members.get(t"Locus").getOrElse:
-      halt(m"cataclysm: the resource carries no path (it has no `Locus`)")
+      halt(m"the resource carries no path (it has no `Locus`)")
 
     Refinement(TypeRepr.of[Styles], "Locus", TypeBounds(locus, locus)).asType.absolve match
       case '[type result <: Styles; result] => '{(new Styles {}).asInstanceOf[result]}

@@ -50,7 +50,7 @@ import vacuous.*
 
 object protointernal:
   case class UrlInterpolatorError(detail: Message)
-  extends Exception(s"urticose: ${detail.text.s}")
+  extends Exception(detail.text.s)
 
   // What the code of a `url"…"` literal calls for a substitution. The literal's own text is
   // parsed as the code compiles, and its parts are constructed directly; only a value which

@@ -72,7 +72,7 @@ object ForeignLibrary:
 
       case Nil =>
         val tried = paths.join(t", ")
-        panic(m"xenophile: no native library could be loaded from $tried")
+        panic(m"no native library could be loaded from $tried")
 
     handles = attempt(paths) :: handles
 
@@ -90,7 +90,7 @@ object ForeignLibrary:
 
         if pointer == null then
           val name = fromCString(symbol).tt
-          panic(m"xenophile: unresolved native symbol $name (is its library registered?)")
+          panic(m"unresolved native symbol $name (is its library registered?)")
         else
           pointer
 

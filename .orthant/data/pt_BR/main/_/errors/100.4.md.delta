@@ -1,0 +1,20 @@
+orthant 2 language
+
+@ 0 17 0 1858f1a4a776fbd616e0f7a0f3fabda0
++ column  Código
++ column  Motivo
++ column  Significado
++ column  Mensagem
++ column  Resolução
++ row  `↯/s.100.4.1`  `Empty`  O valor está vazio.  `↯/s.100.4.1 the email address is not valid because it is empty`  Forneça um endereço não vazio.
++ row  `↯/s.100.4.2`  `InvalidDomain`  A parte do domínio não é nem um hostname válido nem um literal de IP válido.  `↯/s.100.4.2 the email address is not valid because the domain is not a valid hostname: the character _ is not allowed in a hostname`  Corrija a sintaxe do domínio; consulte a variante interna de `HostnameError`/`IpAddress.Error` para os detalhes.
++ row  `↯/s.100.4.3`  `LongLocalPart`  A parte local excede 64 caracteres.  `↯/s.100.4.3 the email address is not valid because the local part is more than 64 characters long`  Encurte a parte local para no máximo 64 caracteres.
++ row  `↯/s.100.4.4`  `TerminalPeriod`  A parte local termina com um ponto.  `↯/s.100.4.4 the email address is not valid because the local part ends in a period, which is not allowed`  Remova o ponto final.
++ row  `↯/s.100.4.5`  `SuccessivePeriods`  A parte local contém dois pontos adjacentes.  `↯/s.100.4.5 the email address is not valid because the local part contains two adjacent periods`  Remova um dos pontos, ou ponha a parte local entre aspas se pontos sucessivos forem necessários.
++ row  `↯/s.100.4.6`  `InitialPeriod`  A parte local começa com um ponto.  `↯/s.100.4.6 the email address is not valid because the local part starts with a period, which is not allowed`  Remova o ponto inicial.
++ row  `↯/s.100.4.7`  `UnescapedQuote`  Uma aspa dupla na parte local não foi escapada.  `↯/s.100.4.7 the email address is not valid because the local part contains a quote character which is not escaped`  Escape a aspa com uma barra invertida ou use uma parte local corretamente posta entre aspas.
++ row  `↯/s.100.4.8`  `UnclosedQuote`  A parte local entre aspas não tem aspa de fechamento.  `↯/s.100.4.8 the email address is not valid because the quoted local part has no closing quote`  Acrescente o `"` que falta.
++ row  `↯/s.100.4.9`  `MissingDomain`  O endereço não tem parte do domínio.  `↯/s.100.4.9 the email address is not valid because the domain is missing`  Acrescente `@` seguido do domínio.
++ row  `↯/s.100.4.10`  `MissingAtSymbol`  O endereço não contém `@`.  `↯/s.100.4.10 the email address is not valid because the at-symbol is missing`  Insira `@` entre a parte local e o domínio.
++ row  `↯/s.100.4.11`  `UnclosedIpAddress`  O domínio começa com `[` mas não termina com `]`.  `↯/s.100.4.11 the email address is not valid because the domain begins with [ but does not end with ]`  Feche o literal de IP com `]`.
++ row  `↯/s.100.4.12`  `InvalidChar`  A parte local contém um caractere que não é permitido.  `↯/s.100.4.12 the email address is not valid because the local part contains the character > which is not allowed`  Remova o caractere culpado ou ponha a parte local entre aspas para permiti-lo.

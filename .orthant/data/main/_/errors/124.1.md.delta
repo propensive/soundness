@@ -1,0 +1,10 @@
+orthant 2 release
+
+@ 0 1 0 15f7d839cef425ef1c8e7003f24eaf0d
++ **Example.** `↯/s.124.1.1 the MCP operation failed because the method name does not match any registered tool or prompt`
+
+@ 0 1 0 166c122f7dc9293513cddfa9e59ca3f7
++ **Example.** `↯/s.124.1.2 the MCP operation failed because the URI does not match any registered resource`
+
+@ 0 1 0 17fb25ff8d0cc2130e2550f8ca2c32cc
++ **Example.** `↯/s.124.1.3 the MCP operation failed because a required parameter was not present in the input`

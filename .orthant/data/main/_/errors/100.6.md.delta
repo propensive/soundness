@@ -1,0 +1,5 @@
+orthant 2 release
+
+@ 0 2 0 0f3439b52c6a619f1fa9d9157295739d
++ row  `↯/s.100.6.1`  `Enumeration`  `↯/s.100.6.1 the network interfaces could not be enumerated because <message>`
++ row  `↯/s.100.6.2`  `Inspection`  `↯/s.100.6.2 the interface <name> could not be inspected because <message>`
