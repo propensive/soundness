@@ -49,7 +49,10 @@ inline def optimizable[value](lambda: Optional[value] => Optional[value]): Optio
 
 export vacuous.Optional.Unset
 
-type Optional[value] = Unset | value
+// `@unchecked`: under `-Zdistinct-unions`, an abstract `value` is accepted wherever `Optional`
+// is applied, though it could be instantiated to a type which has `Unset` among its values. A
+// type which is known to (`Optional[Optional[value]]`) is reported all the same.
+@unchecked type Optional[value] = Unset | value
 
 extension [value](inline optional: Optional[value])
   inline def or(inline value: => value): value = ${vacuous.internal.optimizeOr('optional, 'value)}
