@@ -1,0 +1,116 @@
+orthant 2 language
+
+@ 0 13 0 15250cfdf1fa13981533573a93dd8805
++       七つの基本次元は `distance`、`mass`、`time`、`current`、`temperature`、`luminosity`、`amount of substance` である。
++       導出された名前は物理量の一覧に従い、`quantitative.units` では `Typometry.quantity` が `em` を加える。
++   entry .apply   `Amount[units]`。測度の名前をテキストとして返す。名前がなければコンパイルエラー
++   entry .distance   `distance`、`Units[1, Distance]`
++   entry .mass   `mass`、`Units[1, Mass]`
++   entry .time   `time`、`Units[1, Time]`
++   entry .current   `current`、`Units[1, Current]`
++   entry .heat   `temperature`、`Units[1, Heat]`
++   entry .luminosity   `luminosity`、`Units[1, Luminosity]`
++   entry .information   `information`、`Units[1, Information]`
++   entry .substance   `amount of substance`、`Units[1, AmountOfSubstance]`
++   entry .Absement   距離·時間
+
+@ 0 1 0 0edadcd7e13188130ec3c32ae9d558c0
++   entry .Capacitance   距離⁻²·質量⁻¹·時間⁴·電流²
+
+@ 0 6 0 161c3d23bcbbd1ec0e6853ee867cd79c
++       四つの温度スケール（`Celsius`、`Fahrenheit`、`Rankine`、そして `temperatureScales` で与えられるケルビンの温度スケール）が実装するトレイトであり、`Temperature.showable` がスコープに必要とする given である。
++       `suffix` は読みの後に書かれる（`°C`）。
++       `reading(temperature)` は、温度の*この温度スケールでの*読みである（`Celsius.reading(Celsius(30))` は 30.0）。
++       `unapply` によって温度スケールを抽出子として `case Celsius(reading) =>` のように使える。
++       各温度スケールのオブジェクトは、その温度スケールでの読みから `Temperature` を作る `apply` も持つ。
+
+@ 0 3 0 04812de87fd322af0d841a8215f10d35
++   entry #suffix   読みの後に書かれるテキスト。`K`、`°C`、`°F`、`°R`
++   entry #reading   この温度スケールでの温度の読み。`Double` として返す
++   entry #unapply   この温度スケールでの読みを取り出す。`case Celsius(degrees) =>`
+
+@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
++ entry .Dyne   ダイン。力の CGS 単位であり、`MetricUnit`
++ entry .Erg   エルグ。エネルギーの CGS 単位であり、`MetricUnit`
++ entry .Barye   バリー、パスカルの十分の一。圧力の CGS 単位であり、`MetricUnit`
++ entry .Poise   ポアズ、パスカル秒の十分の一。粘度の CGS 単位であり、`MetricUnit`
++ entry .Galileo   ガル、1 センチメートル毎秒毎秒。加速度の CGS 単位であり、`MetricUnit`
++ entry .Stokes   ストークス。動粘度の CGS 単位であり、`MetricUnit`
++ entry .Gauss   ガウス。磁束密度の CGS 単位であり、`MetricUnit`
++ entry .Maxwell   マクスウェル。磁束の CGS 単位であり、`MetricUnit`
++ entry .Oersted   エルステッド、1 メートルあたり 1000/4π アンペア。磁場の強さの CGS 単位であり、`MetricUnit`
++ entry .Gilbert   ギルバート、10/4π アンペア。起磁力の CGS 単位であり、`MetricUnit`
++ entry .Biot   ビオ、10 アンペア。電流の CGS 単位であり、`MetricUnit`
++ entry .Emu   磁気モーメントの電磁単位、10⁻³ アンペア平方メートル。`MetricUnit`
++ entry .Franklin   フランクリン、3.33564×10⁻¹⁰ クーロン。電荷の CGS 単位であり、`MetricUnit`
++ entry .Debye   デバイ、3.33564×10⁻³⁰ クーロンメートル。電気双極子モーメントの単位であり、`MetricUnit`
++ entry .Lambert   ランバート。輝度の CGS 単位であり、`MetricUnit`
++ entry .Phot   フォト。照度の CGS 単位であり、`MetricUnit`
++ entry .Langley   ラングレー、1 平方メートルあたり 41840 ジュール。`MetricUnit`
++ entry .Kayser   カイザー、毎センチメートル 1 の波数。`MetricUnit`
++ entry .Darcy   ダルシー、9.869233×10⁻¹³ 平方メートル。透水率の単位であり、`MetricUnit`
+
+@ 0 4 0 11dd2cb54430e583136b34be56733427
++       記号は `ly` である。
++       単位値は `Lightyear` である。
++   entry .designation   記号 `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`。1 メートルは 1.057×10⁻¹⁶ 光年である
++ entry .Points   活字のポイント。`Distance` の単位であり、`Points[power]` と書く
+
+@ 0 4 0 06684336247de2650612dacbfebbbc39
++       記号は `gr` で、1 グレーンは 64.8 ミリグラムである。
++       単位値は `Grain` である。
++   entry .designation   記号 `gr`
++   entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`。1 グレーンはこの値のキログラムである
++ entry .Drams   ドラム。`Mass` のヤード・ポンド法の単位であり、`Drams[power]` と書く
+
+@ 0 5 0 103598ef8008ad601813f577497716b8
++       記号は `dr` で、1 ドラムは 1.772 グラムである。
++       単位値はなく、1 ドラムは `Quantity[Drams[1]](1.0)` である。
++   entry .designation   記号 `dr`
++   entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`。1 ドラムはこの値のキログラムである
++ entry .Ounces   オンス。`Mass` のヤード・ポンド法の単位であり、`Ounces[power]` と書く
+
+@ 0 4 0 1c659626824ed96b04fbdbfa23244631
++       記号は `oz` で、1 オンスは 28.35 グラムである。
++       単位値は `Ounce` である。
++   entry .designation   記号 `oz`
++   entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`。1 オンスはこの値のキログラムである
++ entry .Pounds   ポンド。`Mass` のヤード・ポンド法の単位であり、`Pounds[power]` と書く
+
+@ 0 4 0 03d0034fee54f8a40b28d3214e5c0819
++       記号は `lb` で、1 ポンドは 0.4536 キログラムである。
++       単位値は `Pound` である。
++   entry .designation   記号 `lb`
++   entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`。1 ポンドは 0.45359237 キログラムである
++ entry .Stones   ストーン。`Mass` のヤード・ポンド法の単位であり、`Stones[power]` と書く
+
+@ 0 4 0 1008a4c9eb8087b2018f81e92b30155e
++       記号は `qr` で、1 クォーターは 2 ストーン、12.7 キログラムである。
++       単位値はない。
++   entry .designation   記号 `qr`
++   entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`。1 クォーターは 12.7 キログラムである
++ entry .Hundredweights   ハンドレッドウェイト。`Mass` のヤード・ポンド法の単位であり、`Hundredweights[power]` と書く
+
+@ 0 3 0 12812edc6f5f501b11d72b235eb87bf8
++       記号は `ton` で、20 ハンドレッドウェイト、1016 キログラムである。
++       単位値は `Ton` である。
++   entry .designation   記号 `ton`
++   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`。1 トンは 1016 キログラムである
+
+@ 0 4 0 0e85e9f1e929b9550cd3e5aa24c19a0d
++       記号は `sd` で、86164.0905 秒、恒星に対する地球の自転である。
++       単位値はない。
++   entry .designation   記号 `sd`
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`。1 恒星日は 86164.0905 秒である
+
+@ 0 9 0 0cd1948c730d586e12cf0af90491a3e8
++   entry .SpeedOfLightInVacuum   c、299792458 m·s⁻¹
++   entry .MagneticConstant   μ₀、真空の透磁率、1.25663706127×10⁻⁶ N·A⁻²
++   entry .ElectricConstant   ε₀、真空の誘電率、8.8541878188×10⁻¹² F·m⁻¹
++   entry .CharacteristicImpedanceOfVacuum   Z₀、376.730313412 Ω
++   entry .PlanckConstant   h、6.626×10⁻³⁴ m²·kg·s⁻¹
++   entry .GravitationalConstant   G、6.674×10⁻¹¹ N·m²·kg⁻²
++   entry .ElementaryCharge   e、1.602×10⁻¹⁹ C
++   entry .AvogadroConstant   N_A、6.022×10²³ mol⁻¹
++   entry .BoltzmannConstant   k、ボルツマン定数。単位は J·K⁻¹

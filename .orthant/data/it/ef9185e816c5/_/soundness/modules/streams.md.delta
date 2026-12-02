@@ -11,6 +11,8 @@ orthant 2 language
 + essere condiviso liberamente. È il sostituto esplicito e limitato della cache implicita di una
 + lista pigra.
 
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
 @ 0 5 0 12ca85145116b4c61780eb29f34a75ef
 + Un `mark` registra un punto a cui tornare, o da cui copiare. `grab` restituisce tutto ciò che sta
 + tra due mark come un unico valore, anche dove è a cavallo dei blocchi in cui la sorgente è stata

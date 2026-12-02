@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
+@ 2 6 0 0ba5e35fc1799b00045dc9c877bc55c1
 +     El compilador solo trata así la anotación con su opción `-Zdiagnostic-givens`, de modo que
 +     un programa que tenga el comodín en su ámbito, como todo programa que importa `soundness.*`,
 +     debe compilarse con esa opción. Sin ella, el comodín es un candidato ordinario. En el cuerpo

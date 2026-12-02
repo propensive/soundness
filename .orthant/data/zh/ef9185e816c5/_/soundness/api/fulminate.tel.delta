@@ -1,76 +1,63 @@
 orthant 2 language
 
-!     An error type has a bolt code — `Error(25, 1, 0)`, the first error of the twenty-fifth
-!     module, is `↯/s.25.1` — which is stable across releases, never reused, and documented at
-!     `doc/work/errors/25.1.md`; its distinct causes are the cases of a `Reason` enum extending
-!     `Clarification`, each numbered within the error (`↯/s.25.1.1`), and each rendered through
-!     its own `Communicable`. A full error, grown step by step (900 stands for the number of
-!     the module the error is in):
-@ 0 6 0 0ae7822513db22b804469eb30be867c2
-+     错误类型有一个 bolt 代码——`Error(25, 1, 0)`，即第二十五个模块的第一个错误，为 `↯/s.25.1`——它在各个版本之间保持稳定，从不复用，并在 `doc/work/errors/25.1.md` 中有文档；它的各个不同原因是扩展 `Clarification` 的 `Reason` 枚举的分支，每个分支在该错误内编号（`↯/s.25.1.1`），并各自通过自己的 `Communicable` 呈现。
-+     下面是一个逐步完善的完整错误（900 代表该错误所在模块的编号）：
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
 
-!       An error is identified by three numbers, which make its bolt code. `module` is the
-!       number of the library the error is in, as the `bolt` registry's `s.tel` records it;
-!       `number` is the error's own within that library, the next free one when the error type
-!       is written, and never reused (a retired number stays in the registry, marked so); and
-!       `variant` is the number of the error's reason — the `number` of its `Reason` case, an
-!       enum extending `Clarification` — or 0 when the error has no reasons. The error is
-!       documented at `doc/work/errors/<module>.<number>.md` with its cause and the usual remedies,
-!       so that `↯/s.25.1` in a user's report can be looked up rather than guessed at. An error
-!       written `Error(message)` has `module = 0`: no code, and `getMessage` prefixes its
-!       component instead. The code renders in the `[↯/s.25.1.2]` prefix of `#labelled`, of
-!       `getMessage` and of a compile-time `halt`.
-@ 0 11 0 1f902bd79280361b10ba58acbbd8d7cb
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
 +       错误由三个数字标识，它们构成其 bolt 代码。
 +       `module` 是错误所在库的编号，记录在 `bolt` 注册表的 `s.tel` 中；`number` 是该错误在库内自己的编号，即编写该错误类型时下一个空闲的编号，且从不复用（已退役的编号留在注册表中，并加以标记）；`variant` 是错误原因的编号——即其 `Reason` 分支（一个扩展 `Clarification` 的枚举）的 `number`——若该错误没有原因则为 0。
 +       错误在 `doc/work/errors/<module>.<number>.md` 中有文档，说明其起因和常见的补救办法，因此用户报告中的 `↯/s.25.1` 可以被查到，而不必猜测。
-+       以 `Error(message)` 编写的错误的 `module = 0`：没有代码，`getMessage` 改为以其组件作为前缀。
-+       该代码呈现在 `#labelled`、`getMessage` 以及编译时 `halt` 的 `[↯/s.25.1.2]` 前缀中。
++       以 `Error(message)` 编写的错误的 `module = 0`：没有代码，`getMessage` 只是其消息本身。
++       该代码就是 `#labelled`、`getMessage` 以及编译时 `halt` 的消息开头的 `↯/s.25.1.2`。
 
-!       The house style for the message is `doc/work/standards/messages.md`: lowercase, no trailing
-!       period, present tense, the specific resource at fault interpolated as a typed value,
-!       and never *invalid* or *bad* as the whole predicate. Errors are meant to be matched on:
-!       a handler deconstructs the case class and its `Reason`, never its text.
-@ 0 4 0 0b6f654c48ede4541a940cb6f02515e6
-+       消息的内部风格规范是 `doc/work/standards/messages.md`：小写，末尾不加句号，使用现在时，将出错的具体资源作为带类型的值插入，并且从不以 *invalid* 或 *bad* 作为整个谓语。
-+       错误是用来被匹配的：处理函数解构该 case class 及其 `Reason`，从不解构其文本。
+@ 0 26 0 0cc79e353559c51203d21c4b19d74730
++   entry .apply   将任意 `Throwable` 作为 `Error`：若它本身就是则原样返回，否则包装为 `Error.Unchecked`
++       `Error(throwable)` 将 `Error` 原样传递，并将其他任何 `Throwable` 包装在 `Error.Unchecked` 中，保留其消息和堆栈跟踪。
++       JDK 异常正是以这种方式成为可以被抛出的 `Hazard`。
++   entry #module   错误所在库的编号：`↯/s.25.1.2` 中的 `25`，无编号的错误为 0
++   entry #number   错误在其库内的编号：`↯/s.25.1.2` 中的 `1`
++   entry #variant   原因在错误内的编号：`↯/s.25.1.2` 中的 `2`，或 0
++   entry #bolt   错误的 bolt 代码；无编号的错误为 `Bolt.Uncoded`
++       因另一个项目的错误而报告的错误会覆盖它，以携带那个错误的代码：Stratiform 的 `Tel.Error` 对于 TEL 规范所编号的原因为 `↯/s.118.1/t.1.7`。
++   entry #message   错误的消息，作为结构化的 `Message`
++   entry #diagnostics   构建错误时所用的 `Diagnostics`
++       提供它是为了让转译后的错误可以沿用原错误的选择来构建：`InputError(text)(using error.diagnostics)`。
++   entry #fullClass   错误类的全限定名称，以其各段表示
++   entry #className   错误类的简单名称
++   entry #component   类名的第一段：定义它的库
++       类的全限定名称的第一段，对于 Soundness 错误而言就是顶层包。
++       堆栈跟踪会将它与错误的类一并列出，以说明错误来自何处；任何消息都不以它为前缀。
++   entry #errorCode   以文本表示的代码，`↯/s.25.1` 或 `↯/s.25.1.2`；无编号的错误为空
++   entry #colourCode   以 `↯/s.25.1.2` 表示的代码，带 ANSI 颜色；无编号的错误为空
++   entry #labelled   带有代码前缀的消息：`↯/s.25.1.2 message`
++       错误没有编号时只有消息本身。
++       当错误变为编译错误时，`HaltTactic` 报告的就是它。
 
-!     The house style for what a message says is `doc/work/standards/messages.md`.
-@ 0 1 0 02edaaeae12f74cb148e8582e38cd76e
-+     关于消息内容的内部风格规范是 `doc/work/standards/messages.md`。
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   bolt 代码用来指称 Soundness 的字母，`s`
++   entry .Uncoded   没有代码的诊断信息的代码
++   entry .prefix   文本开头的代码（无论是否带括号），以及它占用了多少个字符
++       若文本不以代码开头，则为 `Uncoded` 和零。
++       计数包括代码之后的一个空格，因此丢弃这么多字符后剩下的就是消息。
++   entry .parse   某个文本所构成的代码；若它不恰好是一个代码，则为 `Uncoded`
++   entry #project   项目的字母
++   entry #subdivision   项目中某个部分的编号：对 Soundness 而言是库的编号
++   entry #error   错误在该细分部分内的编号
++   entry #variant   错误变体的编号，或 0
++   entry #site   报告该错误的位置的编号，或 0
++   entry #cause   导致报告此错误的代码，或 `null`
++   entry #coded   这是否确实是一个代码：只有 `Uncoded` 为 false
++   entry #carrier   被报告的错误，不含其原因
++   entry #carrying   携带另一个代码的此代码，被携带者位于复合代码的最内层
++   entry #text   代码的书写形式，`↯/s.25.1.2`；`Uncoded` 为空
++   entry #label   写在消息之前的代码形式：即 `#text`，不带括号
++   entry #colorLabel   带 ANSI 颜色的代码
 
-! entry .Clarification   the trait a `Reason` enum extends: a number for each distinct cause of an error
-!     `trait Clarification { def number: Int }`. An error's distinct causes are the cases of a
-!     `Reason` enum extending `Clarification`, each with a number unique within the error, so
-!     that `Error(25, 1, reason.number)` renders as `↯/s.25.1.1`, `↯/s.25.1.2`… and each has a
-!     sub-section of the error's page in `doc/work/errors`. A `Reason` carries data of its own where
-!     the diagnosis needs it (`Ipv4ByteOutOfRange(byte: Int)`), and gives its own
-!     `Communicable` instance phrasing each case, which the error's message interpolates. A
-!     `halt` or `warn` given a `Clarification` puts its number in the diagnostic's prefix.
-@ 0 8 0 063f0d9811f50917072f41f93b8399e8
-+ entry .Clarification   `Reason` 枚举所扩展的特质：为错误的每个不同原因提供一个编号
-+     `trait Clarification { def number: Int }`。
-+     错误的各个不同原因是扩展 `Clarification` 的 `Reason` 枚举的分支，每个都有一个在该错误内唯一的编号，因此 `Error(25, 1, reason.number)` 呈现为 `↯/s.25.1.1`、`↯/s.25.1.2`……，并且每个原因在 `doc/work/errors` 中该错误的页面里都有一个小节。
-+     在诊断需要时，`Reason` 携带自己的数据（`Ipv4ByteOutOfRange(byte: Int)`），并提供自己的 `Communicable` 实例为每个分支措辞，错误的消息会插入它。
-+     接收 `Clarification` 的 `halt` 或 `warn` 会将其编号放入诊断信息的前缀中。
-
-! entry .halt   reports a compile error from a macro and aborts the expansion
-!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
-!     `Message`'s text (coloured, through `Message#colorText`, when the compiler's `-color`
-!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
-!     position. The numbered overloads prefix the diagnostic with the error's code as
-!     `[↯/s.25.1] ` — `halt(module, number, message)`, `halt(module, number, message,
-!     position)` — or with its reason's number as `[↯/s.25.1.2] `: `halt(module, number,
-!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
-!     is a `Clarification`. The position parameter of the numbered
-!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
-!     reports without one. Every macro-raised code has a page in `doc/work/errors`, like a runtime
-!     error's.
-@ 0 12 0 16cb5647bd90c4100dc733b2079a83bf
+@ 0 12 0 115df4bb9c1488181c02d03ec4f8a293
 + entry .halt   从宏中报告编译错误并中止展开
 +     用于宏实现，作用域中需有 `Quotes`。
 +     `halt(message)` 通过 `report.errorAndAbort` 报告该 `Message` 的文本（当编译器的 `-color` 设置开启时，通过 `Message#colorText` 着色）；`halt(message, position)` 附加一个位置。
-+     带编号的重载以错误的代码 `[↯/s.25.1] ` 作为诊断信息的前缀——`halt(module, number, message)`、`halt(module, number, message, position)`——或者以其原因的编号 `[↯/s.25.1.2] ` 作为前缀：`halt(module, number, reason, message)` 和 `halt(module, number, reason, message, position)`，其中 `reason` 是一个 `Clarification`。
++     带编号的重载以错误的代码 `↯/s.25.1 ` 作为诊断信息的前缀——`halt(module, number, message)`、`halt(module, number, message, position)`——或者以其原因的编号 `↯/s.25.1.2 ` 作为前缀：`halt(module, number, reason, message)` 和 `halt(module, number, reason, message, position)`，其中 `reason` 是一个 `Clarification`。
 +     带编号形式的位置参数是 `Matchable`，不是 `quotes.reflect.Position` 的值（或 `null`）会不带位置地报告。
 +     每个由宏抛出的代码都与运行时错误一样，在 `doc/work/errors` 中有一个页面。

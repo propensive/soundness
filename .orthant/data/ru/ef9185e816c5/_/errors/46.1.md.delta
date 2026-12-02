@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 12 0 1c7f2ae32d7f99a0001db72dd61d0d91
++ column  Код
++ column  Причина
++ column  Значение
++ column  Сообщение
++ column  Решение
++ row  `↯/s.46.1.1`  `MissingEquals`  В компоненте параметра нет `=`, отделяющего имя от значения.  `` ↯/s.46.1.1 the geo URI is not in the correct format because the parameter does not contain an `=` ``  Записывайте параметры как `name=value`.
++ row  `↯/s.46.1.2`  `MultipleEquals`  Один параметр содержит больше одного `=`.  `` ↯/s.46.1.2 the geo URI is not in the correct format because the parameter contains more than one `=` ``  Кодируйте процентной кодировкой символы `=`, которые должны находиться в значении.
++ row  `↯/s.46.1.3`  `BadScheme`  URI не начинается с `geo:`.  `` ↯/s.46.1.3 the geo URI is not in the correct format because the value does not begin with the `geo:` URI scheme ``  Добавьте к URI префикс `geo:`.
++ row  `↯/s.46.1.4`  `ExpectedSemicolon`  После значения высоты ожидался `;`, но он не найден.  `` ↯/s.46.1.4 the geo URI is not in the correct format because a `;` was expected after the altitude value ``  Отделяйте высоту от последующих параметров с помощью `;`.
++ row  `↯/s.46.1.5`  `UnexpectedSuffix`  За координатами следует содержимое, которое не начинается ни с `,`, ни с `;`.  `` ↯/s.46.1.5 the geo URI is not in the correct format because a `,` or `;` was expected ``  Используйте `,`, чтобы ввести высоту, и `;`, чтобы ввести параметры.
++ row  `↯/s.46.1.6`  `ExpectedCoordinates`  Широта и долгота отсутствуют или не разбираются как числа.  `↯/s.46.1.6 the geo URI is not in the correct format because latitude and longitude coordinates were expected`  Укажите два десятичных числа через запятую сразу после `geo:`.
++ row  `↯/s.46.1.7`  `BadUncertainty`  Значение параметра `u=` (неопределённость) не является корректным числом.  `` ↯/s.46.1.7 the geo URI is not in the correct format because the `uncertainty` parameter vas not a valid number ``  Укажите неотрицательное десятичное значение для `u=`.

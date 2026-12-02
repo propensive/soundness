@@ -41,3 +41,5 @@ orthant 2 release
 +     `OutOfMemoryError`, `ThreadDeath`, or a control throwable such as `boundary.Break`. It
 +     is the rule `pacify`, `harmlessly` and `insulate` apply.
 +
+
+@ 0 40 0 0fa3f45178c657401fd61c8851fe3d4c

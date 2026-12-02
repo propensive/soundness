@@ -49,6 +49,6 @@ orthant 2 language
 
 % 0 1 0 16b5f0a657fd18400373b503dafccd37
 
-@ 0 2 0 0944b8f16571863115fb250a10dfc075
-+ [Mensajeros](../../soundness/modules/email.md#couriers) describe el que se proporciona, y [las
-+ signaturas honestas](../../philosophy/honest-signatures.md) el principio.
+@ 0 2 0 14a82583b231a6021348cb5ab6b6770e
++ [Mensajeros](../../soundness/modules/email.md#couriers) describe cómo se escribe uno, y
++ [las signaturas honestas](../../philosophy/honest-signatures.md) el principio.

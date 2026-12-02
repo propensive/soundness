@@ -1,0 +1,148 @@
+orthant 2 language
+
+@ 0 5 0 1ee7f595bf8faef81676a8d7584a7735
++     `/` で組み立てたパスは、`on` がそれを結びつけて各名前を検査するまで、プラットフォームに中立である。すでにプレーンを持つ値の上に組み立てたパス（`Drive('C') / "Windows"`）はそのプレーンにとどまり、加えた名前はそのたびに検査される。
++     名前がリテラルであれば、検査も `+`、`toward`、`conjunction` の演算もコンパイル時に行われる。実行時のテキストであれば、スコープに `Tactic[Path.Error]` がなければならない。
+
+@ 0 7 0 09e7569883f3661109a539c0f0e60853
++       `Topic` が分かっている `Path of …` は、名前を検査したうえで、プレーン上の同じパスへ暗黙に変換される（`.convert`）ので、`Path on Linux` が求められる場所にリテラルのパスを渡せる。
++       区切り文字と規則はプレーンが決めるので、テキストがパスにデコードされるのはプレーンを指定したとき（`as[Path on Linux]`）だけである。ルートはプレーンの `Eradicable` が読み、スコープの `Tactic[Path.Error]` を通じて理由 `InvalidRoot` の `Path.Error` を発生させる。
++       末尾の区切り文字は無視される。
+
+@ 1 0 0 00a41a08eca754b00cf0cdd937ca85bb
++       各名前は、`/` が検査するのと同じように、プレーンの規則に照らして検査される。
+
+% 0 1 0 074111dad224241e1a33719958f6fba5
+
+@ 0 4 0 1601c1dcc41da618173f5338122d16ed
++       落とし穴：呼び出し位置で型が細分化された名前（`dir / t"$name.txt"`、あるいはラムダのパラメーターから組み立てたパス）は、素の `Path on Linux` に対する一部の given が一致しない `Topic` を与える。
++       パスを `Path on Linux` と型注釈した `val` に束縛するか、安定した値から組み立てた直後に `on[Linux]` を呼ぶこと。
+
+@ 0 40 0 0f6882833da21021115ede2192a9f5c9
++   entry .unplatformed   トピックとルートは分かっているがプレーンを持たない、検査されていないパス
++       `Path.unplatformed[root, topic](root, descent*)`：子が親のプレーン上で許容されないときに `/` が組み立てるものであり、結果は `on` がプレーンを結びつけるまで `Plane` を持たない。
++   entry .decodable   プレーンの区切り文字とルートを使って、テキストから `Path on filesystem` を読む
++       プレーンの `Filesystem` と、そのルート型の `Radical` と `Eradicable` を必要とする。
++       ルートは `Eradicable` が読み、残りは区切り文字で分割され、末尾の空の名前は取り除かれ、各名前はエスケープを解かれる。
++       各名前は続いてプレーンの `Text` 用の `Admissible` で検査されるので、`..` や二つの区切り文字に挟まれた空の名前のようにプレーンが禁じる名前は、`/` が拒むのと同じように拒まれる。
++       このインスタンスは `Eradicable` と `Admissible` を保持し、それらが受け取った戦術も保持するので、ルートが不正になりえず、どの名前も許すプレーン（ウェブ）では、戦術を必要としないデコーダーになる。
++   entry .decodable2   ルートの型を保ったまま、テキストから `Path on filesystem under root` を読む
++       `.decodable` と同様だが、`/:` によるパターンマッチが必要とする `Path on Linux under %.type` のように、ルートも名指すターゲット型のためのものである。
++   entry .instantiable   任意のパス型を受け取る API のために、テキストから `Path on filesystem` を作る
++       `Instantiable across Paths from Text` の given である。呼び出し側が選んだ型のパスを返すライブラリ（`entry[Path on Linux]()`）は、`.decodable` と同じ要件で、これを通じてパスをデコードする。
++   entry .trustedInstantiable   有効であることが分かっているパスのテキストから `Path on filesystem` を作る
++       `Instantiable across Paths from Paths.Trusted` の given である。ファイルシステム自体から来たパスのデータは不正になりえないので、デコードは独自の `unsafely` の下で実行され、呼び出し側は `Tactic[Path.Error]` を必要としない。
++       プレーンの `Filesystem`、そのルートの `Radical`、そして戦術を受け取る `Eradicable` を必要とする。
++   entry .encodable   パスをプレーンの記法でテキストとして描画する。ルート、続いて区切り文字で結合した名前
++       プレーンの `Filesystem` を必要とし、各名前は `Filesystem#escape` でエスケープされる。
++       Windows のパス `Drive('D') / "Globe"` は `D:\Globe` とエンコードされる。
++   entry .showable   `Filesystem` を持つプレーン上の任意のパスを、エンコードしたテキストとして表示する
++   entry .communicable   パスを、エンコードしたテキストのメッセージとして描画する
++   entry .inspectable   プレーンの有無にかかわらず、任意のパスのデバッグ用の描画：`/verona/capulet`
++       `Filesystem` を必要としないので、常に使える。ルートは保存されたとおりに表示され、それはすでにプレーンの記法を持っている。名前はエスケープを解かずに `/` で結合される。
++       `(% / "verona" / "capulet").inspect` は `t"/verona/capulet"` である。
++   entry .nominable   ものに名前を付ける API のための、パスの名前。葉、または葉がなければルートのテキスト
++   entry .generic   `Filesystem` を持つプレーン上の任意のパスを、`Abstractable across Paths to Text` として
++       serpentine のパスを、任意の型のパスを受け取る API（`Classpath.Directory(path)` など）に渡せるのはこれによる。パスはエンコードしたテキストに抽象化される。
++   entry .convert   名前の分かっているパスを、プレーン上の同じパスへ暗黙に変換する
++       `#on` を通じた `Conversion[Path of topic under root, Path of topic on filesystem under root]` なので、名前はコンパイル時にターゲットのプレーンに対して検査される。
+
+@ 0 13 0 0a4d2495e4f0a50719b68e22501f48be
++   entry .quotient   パスの `/:` 抽出子。ルート、続いて残りを名前または `Relative` として
++       名前を持たないパスはマッチしない。
++       名前が一つのパスは `root /: name` として、複数のパスは `root /: relative` としてマッチし、その `Relative` は再び `/:` でマッチして、そのたびに先頭の名前を剥がす。
++       ルートはプレーンの `Eradicable` でデコードされる。
++       パスの `Limit` が分かっている場合（`Path on Linux under %.type`）、ルートはその型を持ち、不正になりうるルートでは `Tactic[Path.Error]` が必要である。
++       型がプレーンだけを示すパス（`Path on Linux`）は `.quotient2` を通じてマッチし、これはルートの型をプレーンから得て、戦術を必要としない。
++   entry .conjunction   二つのパスの最も深い共通の祖先。可能な場合はコンパイル時に計算される
++       任意の `Path` に対する拡張である。
++       両方のパスの名前が分かっていてルートが共通であれば、結果の名前は型に含まれる。`(% / "home" / "work" / "data").conjunction(% / "home" / "more")` は `Path of Mono["home"]` である。
++       そうでなければ実行時に計算される。
++       ルートの異なる二つのパスのために、結果は `Optional` である。
+
+@ 0 4 0 012abb066c6812390b7074a2bf0f6b27
++         テキストがパスとしてデコードされるときにプレーンの `Eradicable` が、また `Path#resolve` が発生させる。
++         名前がプレーンの規則に反するときも、パスに加えるときであれ、パスの一部として読むときであれ、理由が `InvalidName` で、その名前をパスとするこのエラーが発生する。
+
+@ 0 14 0 0cc9dd5d09c7dc09112d8194dc587262
++   entry #name  パスの葉の名前。名前がなければルートのテキスト
++   entry #nil   パスが名前を持たない、つまりルートだけであるかどうか
++   entry #knownElementTypes   一部の名前が実行時の値であっても、`Topic` が既知のタプルであるかどうか
++   entry #knownElements   `Topic` のすべての名前がコンパイラの知るリテラルであるかどうか
++       `(% / "verona" / "capulet").knownElements` は `true` である。変数から来た名前を持つパスや、`Path on Linux` と型注釈されたパスでは `false` である。
++   entry #depth   パスが持つ名前の数。分かっていれば `Topic` から計算される
++   entry #on   各名前をその規則に照らして検査したうえで、このパスをプレーンに結びつけたもの
++       `path.on[Linux]` は各名前をその `Admissible on Linux` インスタンスで検査し（リテラルではコンパイル時に、実行時のテキストでは `Tactic[Path.Error]` を通じて）、ルートを検査する。その型がプレーン上で `Submissible` であるか、プレーンの `Eradicable` でデコードできるか、プレーンのルートが一意であるかである。
++       すでにそのプレーン上にあるパスはそのまま返される。
++       別のプレーンのルートはコンパイルエラーになるので、`(Drive('C') / "verona").on[Linux]` はコンパイルできず、Linux 上のパスは `MacOs` へ自由に変換される。
+
+@ 0 6 0 007608d85b29ea5502ee46fa693929b4
++   entry #/   このパスの子。名前を一つ加え、パスがプレーンを持てばそれに照らして検査する
++       子は文字列リテラル、`Text`、`Name`、あるいは `Navigable` インスタンスを持つ任意の値（`Uuid`、JSON ポインター上の `Ordinal`）でよい。
++       子がパスのプレーン上で `Admissible` であれば、結果はそのプレーンにとどまり、名前は検査される（リテラルではコンパイル時に、実行時のテキストでは `Tactic[Path.Error]` を通じて）。
++       そうでなければ結果はプラットフォームに中立であり、子のシングルトン型が `Topic` に加えられる。
+
+@ 0 14 0 19cb7ba2d595acf816bdaed57c0839a3
++   entry #peer   このパスの兄弟。葉を別の名前で置き換えたもの
++       `% / "verona" / "capulet"` に対する `path.peer("montague")` は `% / "verona" / "montague"` である。
++       名前はパスのプレーン上で `Admissible` でなければならない。
++       これは `Topic` を読むので、`Topic` が抽象的なパスでは退化する。その場合は `#parent` から兄弟を組み立てる。
++   entry #parent   一段上のパス。ルートでは `Unset`
++       分かっていれば `Topic` から型付けされるので、`Path of ("capulet", "verona")` の親は `Path of Mono["verona"]` であり、ルートの親は静的に `Unset` である。
++   entry #ancestors   このパスのすべての祖先。近いものから順に、ルートまで
++   entry #+   相対パスを適用したこのパス。その上昇を上り、続いてその名前を下る
++       `(% / "home" / "work" / "data") + (? / ^ / "more")` は `% / "home" / "work" / "more"` であり、結果の `Topic` は両方から計算される。
+
+@ 1 0 0 1c8a009ab7bb85aa041273437646e99a
++       このパスの深さより多く上昇する相対パスは、両方が型から分かっている場合にはコンパイル時のエラーであり、戦術は必要ない。分かっていない場合は、理由 `RootParent` の `Path.Error` を発生させ、そのとき `Tactic[Path.Error]` がスコープになければならない。
+
+@ 0 43 0 1e7d62af47900c7414b789fc94bcf06a
++   entry .^   一段上。`?` または別の段の後に書く：`? / ^ / ^`
++       パッケージに `^` としてエクスポートされる。
++       それ自体は値を持たない。`Ascent#/` がそれを受け取り、上昇に一を加える。
++   entry .?   現在の位置。空の `Relative` で、相対パスを組み立てる起点
++       パッケージに `?` としてエクスポートされる。
++       上昇がゼロの `Ascent` なので、`?` はプレーンの自身を表す名前 `.` としてエンコードされ、`? / ^` は一段上る。
++   entry .apply   上昇と、葉を先頭にした名前からの相対パス。プレーンと型を選んで作る
++       `Relative(1, List(t"verona"))` はケースクラスのコンストラクターで、`? / ^ / "verona"` と等しい。
++       オーバーロード `Relative[filesystem, topic, limit](ascent, descent*)` は、何も検査せずに三つの型メンバーを設定する。
++   entry .decodable   プレーンの自身、親、区切り文字の名前を使って、テキストから `Relative on filesystem` を読む
++       自身を表す名前と等しいテキストは `?` である。そうでなければ区切り文字で分割され、末尾の空の名前と先頭の自身を表す名前は取り除かれ、先頭の親を表す名前は上昇として数えられ、残りが下降として取られる。
++       下降の各名前はプレーンの `Text` 用の `Admissible` で検査されるので、最初の名前より後にある親を表す名前は拒まれる。
++   entry .encodable   相対パスをプレーンの記法で描画する：Linux では `../verona`、Windows では `..\verona`
++       自身への相対パスは自身を表す名前（`.`）であり、上昇があって名前のないパスは親を表す名前の繰り返し（`../..`）である。
++   entry .showable   `Filesystem` を持つプレーン上の相対パスを、エンコードしたテキストとして表示する
++   entry .inspectable   任意の相対パスの、POSIX 記法によるデバッグ用の描画：`../../verona`、または `.`
++       プレーンの有無にかかわらず常に使える。一段上るごとに `..` となり、名前は `/` で結合され、自身への相対パスは `.` である。
++   entry .conversion   名前の分かっている相対パスを、プレーン上の同じパスへ暗黙に変換する
++       `#on` を通じて行うので、名前はターゲットのプレーンに対して検査される。
++   entry .quotient   相対パスの `/:` 抽出子。先頭の名前、続いて残り
++       名前が二つの相対パスは `name /: name` として、それより多いものは `name /: relative` としてマッチするので、`/:` でマッチしたパスは名前ごとに分解できる。
++       名前が二つ未満の相対パスはマッチしない。
++   entry #ascent   パスが下る前に上る段の数
++   entry #descent   パスの名前。葉が先頭
++   entry #Topic   コンパイラが知っている場合の、パスの名前のタプル。最も内側が先頭
++   entry #Limit   パスの上昇。分かっていればリテラル型として
++   entry #delta   パスの深さの変化。名前の数から上昇を引いたもの
++   entry #name   葉の名前。パスが名前を持たなければ `Unset`
++   entry #self   上昇も名前も持たない、自身への相対パスであるかどうか
++   entry #rename   葉を古い名前（`prior` として読む）の関数で改名したこのパス
++   entry #on   各名前をその規則に照らして検査したうえで、この相対パスをプレーンに結びつけたもの
++       ターゲット上で `Compliant` であるプレーンにすでにある相対パス（tar アーカイブ内の Linux のパス）は、検査なしに変換される。そうでなければ、各名前はターゲットのプレーン上の `Admissible` インスタンスで検査される。
++   entry #unqualified   プレーンを忘れたこの相対パス
++   entry #parent   一段上のパス。葉を取り除いたもの、または名前がなければ上昇を一段増やしたもの
++   entry #/   この相対パスの子。名前を一つ加え、プレーンを持てばそれに照らして検査する
+
+@ 0 5 0 1a0e3fb0cdc22aae0744a436310ec52f
++       `value is Admissible on plane` は、`Path#/`、`Path#peer`、`on` が加えるときに、`plane` 上のパスの名前になろうとするテキストを検査する。
++       文字列リテラルはコンパイル時にプレーンの `Nominative` の規則に照らして検査される（`.admissible`）ので、Linux 上の `% / "fo/o"` はコンパイルできない。実行時の `Text` は、すでにそのプレーンの `Name` でない限り、加えるときに検査され、スコープの `Tactic[Path.Error]` を通じて `Path.Error` を発生させる（`.text`）。
+
+% 0 1 0 0198b387a1201e38018a3b036cfa24a5
+
+@ 0 7 0 1c7891465d02e90a079ee5d19b4d973f
++   entry .unchecked   すべての値を受け入れるインスタンス。不正になりえない名前の型のためのもの
++   entry .apply   検査関数からのインスタンス。テキストが有効な名前でなければ発生させる
++   entry .text   実行時の `Text` を、`Tactic[Path.Error]` を通じてプレーンの規則に照らして検査する
++       プレーンの `Name` は検査も戦術も必要としない。それ以外のテキストはパスに加えるときに `Name` として検査され、規則に反すれば `Path.Error` を発生させる。
++   entry .admissible   文字列リテラルを、コンパイル時にプレーンの `Nominative` の規則に照らして検査する
++   entry #check   名前のテキストを検査し、許容されなければ発生させる

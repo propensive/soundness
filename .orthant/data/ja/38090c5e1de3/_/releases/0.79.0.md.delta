@@ -1,0 +1,54 @@
+orthant 2 language
+
+% 0 1 0 1a05de06b6fc0eec0405fc6f5de6d829
+
+@ 0 1 0 1d453e4c3bceda610ec9283c193f78bd
++ 2026年11月23日リリース。0.78.0 以降の 8 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.79.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 4 0 1c387b087bf7faab0601c0b13a039254
++ - Soundness は Proscala 1.2.0 でビルドされ、`main` の英語のドキュメントは、Orthant ストアのライブツリーとして、通常のファイルとして `doc/` に保管される。([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Soundness のすべてのボルトコードの意味は[エラーページ](../errors/modules.md)の隣に `bolt.tel` として記録され、各モジュール、エラー、バリアントは、コードを長い形式で書くための名前を持つ。([#2558](https://github.com/propensive/soundness/pull/2558))
++ - ドキュメントがポーランド語と中国語に翻訳された。([#2552](https://github.com/propensive/soundness/pull/2552))
++ - Orthant ストアは形式 2 に移行し、40% 小さくなった。([#2549](https://github.com/propensive/soundness/pull/2549))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 5 0 0538b9ad1b1e75fa11f447945e0fa6cc
++ - `contingency.pacify` は外部の throwable を `Disturbance` [エラー](../soundness/modules/errors.md)に変える。([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting` は要素を既知の順序に保ち、対数時間で検索する。`intersect` と `except` は `List`、`Sequence`、`Chain` で多重集合の演算として動き、`Map.build` はキーのポリシーを新しい `Hashable` と `Equatable` の型クラスから取る。([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [並行処理](../soundness/modules/concurrency.md)のために、Parasite は選んだスタックサイズでスレッドを開始し、`Lane` は渡されたブロックを順に実行する専用のスレッドである。([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Err.divert(Out)` はエラーストリームを出力ストリームへ送り、迂回は Scala の `Console` にも及ぶ。([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [表示](../soundness/modules/display.md)のために、`Attempt` の値を検査できる。([#2551](https://github.com/propensive/soundness/pull/2551))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI とシステム
+
+@ 0 1 0 06649cd6549a51891c74988e8bf11946
++ - Ctrl-C は、[デーモン](../soundness/modules/daemons.md)の呼び出しがキーボードを読んでいないときでも、それを中断する。([#2559](https://github.com/propensive/soundness/pull/2559))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 3 0 0aedc2fda3358655117423bd38363b2e
++ - JSON、CBOR、TEL、YAML、XML のコーデックを[導出](../soundness/modules/derivation.md)できないとき、エラーは `summonFrom` についてのコンパイラのメッセージではなく、フィールド、それを所有する型、インスタンスのない型を名指す。([#2551](https://github.com/propensive/soundness/pull/2551))
++ - `Bitset` は序数の不変で拡張可能な集合である。([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [TEL](../soundness/modules/tel.md) のドキュメントは `document`、`blocks`、`transform` を通してその木を公開し、ソースアトムの後でドキュメントを書き戻す際の三つの不具合が修正された。([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 1 0 0af8e96eb561fbe71a3526d580ecbb38
++ - [量](../soundness/modules/quantities.md)のチュートリアルにある抽象的な単位に対する式が再び実行され、テストされる。([#2550](https://github.com/propensive/soundness/pull/2550))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## ツール
+
+@ 0 4 0 14234e69facdc181083ec61d8b006a57
++ - ネイティブの [git](../soundness/modules/git.md) バックエンドは、各パックを一度マップすることで、パックからオブジェクトを対数時間で読むので、このリポジトリの履歴をたどるのに 140 秒かかっていたところが 2.4 秒になった。([#2548](https://github.com/propensive/soundness/pull/2548))
++ - git の祖先関係とマージベースに関する問いは、二つのコミットが共有していない履歴だけから答えられる。([#2559](https://github.com/propensive/soundness/pull/2559))
++ - 見つからない given の説明は、[コンパイラ](../soundness/modules/compiler.md)のセマンティック診断の中の木であり、`Markup.Tree` と `Markup.Node` として読まれる。([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Hellenism は、[クラスパス](../soundness/modules/classpath.md)上で、Java ランタイムのモジュール、エクスポートされたパッケージ、クラスを列挙する。([#2553](https://github.com/propensive/soundness/pull/2553))

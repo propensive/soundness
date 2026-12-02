@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 3 0 0aca68f72ad8780301275b74365a3673
+@ 2 3 0 1a2fc4a3f3567e8a0ad27b337daad568
 +     Una richiesta senza `Sec-WebSocket-Key` non può essere promossa, quindi `webSocket` richiede un
 +     `Tactic[Websocket.Error]`, e solleva per essa la ragione `Handshake` prima che venga prodotta
 +     qualsiasi risposta. Un gestore che lo recupera può rispondere `400 Bad Request`.

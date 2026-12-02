@@ -1,0 +1,87 @@
+orthant 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1cce434fb9c39c7802889bf580e10e19
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0fd9b9aef89b72790d2defe87f4f242e
++ info   ACME: certificados obtidos de uma autoridade certificadora e mantidos em dia
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1a9c809e8f2c07570874795acaa8593d
++     O _Chaparral_ implementa o [ACME](https://www.rfc-editor.org/rfc/rfc8555), o
++     protocolo pelo qual uma autoridade certificadora emite um certificado para um nome a
++     quem mostrar que o controla. Um `Acme` é uma autoridade, conhecida pela URL do seu
++     diretório. Um `Acme.Account` é uma chave registrada nela, um `Acme.Order` um pedido
++     de certificado, um `Acme.Authorization` a exigência da autoridade de que o controle
++     de um nome seja demonstrado, e um `Acme.Challenge` uma maneira de demonstrá-lo.
+
+@ 0 3 0 1c5616f27b244e8404db8e026a22aec7
++     `Acme.maintain` faz tudo isso, e continua fazendo: publica os certificados
++     que o seu repositório contém, obtém o que falta e renova cada um antes que
++     expire, em um `Tls.Identities` a partir do qual um servidor os apresenta:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 15fecec1136068c01035a37d89ba0cd2
+
+% 0 1 0 1166258a5e9c00d8005e2019d58fd80e
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 098392ca96d9bb94167323c7f9c2a04c
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1d5e1a4fa6f0818802d7be243df390a3
+
+% 0 1 0 0bb06fd0dcfa0f7f1a5e54e4127e4967
+
+% 0 1 0 1e7a2d17b9fd35f80432b4f3091a1c80
+
+% 0 1 0 16ea9134a81eb04c0842d79b05700b57
+
+% 0 1 0 03879e25bea0305c09c25aeb2e52dc69
+
+% 0 1 0 17aded3561d166a213e688d9f26183ea
+
+% 0 1 0 11f3ddd31d0b6dd51cf976f96d518e45
+
+% 0 1 0 112c765fd8a7516103caf3c4df019bcd
+
+% 0 1 0 1ad15def15162b691abcb430646134a8
+
+% 0 1 0 129d902959c85a460eb5a3586ebdeea4
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     A biblioteca tem três source sets:
+
+@ 0 5 0 0feed580afb69abf1b7a98d3ca62b8f2
++     - `chaparral.core` — `Acme`, com as suas contas, pedidos, autorizações e desafios;
++       `Acme.maintain`; e `Acme.Store`, a interface para o que precisa sobreviver a um reinício.
++     - `chaparral.server` — `acmeChallenge`, que responde ao
++       desafio HTTP, como middleware para um servidor HTTP.
++     - `chaparral.file` — `Acme.Store.directory`, um repositório mantido como arquivos em diretório.

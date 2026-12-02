@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
+@ 2 6 0 0ba5e35fc1799b00045dc9c877bc55c1
 +     コンパイラがこのアノテーションをそのように扱うのは、オプション `-Zdiagnostic-givens` を指定したときだけである。したがって、`soundness.*` をインポートするすべてのプログラムのように、この包括的な given をスコープに持つプログラムは、このオプションを付けてコンパイルしなければならない。
 +     このオプションがなければ、この包括的な given は通常の候補である。
 +     `inline` メソッドの本体では展開されないので、コンパニオンの given の代わりに選ばれ、探索の結果の型は `Nothing` になる。そこでは `*` のような演算子が `Nothing#Result is not defined in inferred type` で失敗する。

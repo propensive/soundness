@@ -10,6 +10,8 @@ orthant 2 language
 + `memoize` vacía el flujo una vez en un valor [inmutable], que después se puede compartir
 + libremente. Ese es el sustituto explícito y acotado de la caché implícita de una lista perezosa.
 
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
 @ 0 5 0 12ca85145116b4c61780eb29f34a75ef
 + Un `mark` registra un punto al que volver, o desde el que copiar. `grab` da todo lo que hay entre
 + dos marcadores como un único valor, aunque se extienda sobre los bloques en que se suministró la

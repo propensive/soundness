@@ -15,12 +15,12 @@ orthant 2 language
 + die Aufgabe als abgebrochen und wartet, bis sie anhält. Nichts hält die Aufgabe von außen an:
 + Ihr Rumpf läuft weiter, bis er einen *Abbruchpunkt* erreicht, und hält dort an. Es gibt drei:
 
-@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
+@ 2 3 0 0d9ed47075cc7fb4006bd112e276adb5
 + - `snooze`, das die Aufgabe innehalten lässt
 + - `await`, auf eine andere Aufgabe oder auf ein Promise
 + - `relent()`, das sonst nichts tut
 
-@ 0 2 0 16b095167858550a12d41cce658c6a29
+@ 6 2 0 1c2181af649842c41fd9cd2a30eb13b1
 + Ein `snooze` ist der einfachste, sodass eine Aufgabe, die in einem innehält, zu ihrem Abbruch
 + erwacht und nicht weiterläuft:
 
@@ -31,7 +31,7 @@ orthant 2 language
 + `relent()`. Läuft die Aufgabe normal, tut es nichts. Wurde die Aufgabe abgebrochen, hält sie
 + dort an, ohne einen Wert zu liefern.
 
-@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
+@ 2 7 0 009c84e8c5a2464e0b03ec60e747b506
 + Nicht jede Aufgabe hat ein `cancel`, das man aufrufen könnte. Es ist ein Member von
 + `Cancellable`, und eine Aufgabe ist nur dann `Cancellable`, wenn ihr Rumpf `Relenting` ist, ein
 + Typ, den nur ein Abbruchpunkt erzeugt. `snooze` und `relent()` liefern jeweils ein
@@ -70,7 +70,7 @@ orthant 2 language
 
 % 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
 
-% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+% 2 1 0 03f1aafa4264733008db298c16c7ad7c
 
 @ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
 + Eine Aufgabe, die am `relent()` in der Schleife abgebrochen wird, erreicht die Erhöhung in der

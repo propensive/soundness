@@ -8,3 +8,5 @@ orthant 2 release
 +     a given from a companion, and the search's result has the type `Nothing`: an operator
 +     such as `*` fails there with `Nothing#Result is not defined in inferred type`.
 +
+
+@ 0 7 0 089e84904c826b330b8813870e61fc4d

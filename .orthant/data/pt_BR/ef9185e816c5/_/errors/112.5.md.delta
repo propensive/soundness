@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 1 0 00c54de6bdfb1cd0196357330883803b
++ **Exemplo.** `↯/s.112.5.1 the server-sent event was not valid because a line did not contain the expected field: value separator`
+
+@ 0 1 0 166b9d902cdacb93114b8709e43df970
++ **Exemplo.** `↯/s.112.5.2 the server-sent event was not valid because the field name was not one of event, data, id, or retry`
+
+@ 0 1 0 12bd75cb38ccdfa80099e433e12adbf6
++ **Exemplo.** `↯/s.112.5.3 the server-sent event was not valid because the retry field value could not be parsed as an integer`
+
+@ 0 1 0 11e437810c4bc0f7003c8cb555cb7782
++ **Exemplo.** `↯/s.112.5.4 the server-sent event was not valid because the requested replay range exceeded the source buffer capacity`
