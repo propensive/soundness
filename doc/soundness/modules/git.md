@@ -205,18 +205,18 @@ configuration, notes, linked worktrees, merging, rebasing and the stash are all 
 written directly, in Git's own formats. A repository is therefore always one which `git` itself
 understands, and an operation which one side stops on a conflict, the other can continue. It
 reaches a repository on the same filesystem by path. A remote one needs a transport, which the
-`http` and `ssh` components supply. `octogenarian.Native(List(SmartHttp(), SshCommand()))`
-speaks Git's wire protocol over whichever `Http.Backend` is in scope, and over a spawned `ssh`.
-`Native` is not exported to `soundness`, where the name is xenophile's, so it is written
-qualified:
+`http` and `ssh` components supply as givens in `gitTransports`. The backend takes whichever
+are imported beside it, and speaks Git's wire protocol over them: here, over whichever
+`Http.Backend` is in scope, and over a spawned `ssh`.
 
 ```scala fuel
 typecheck
 ##
+import gitBackends.soundnessGit
 import gitTransports.{smartHttp, sshCommand}
 import httpBackends.javaNetHttp
 
-given Git.Backend = octogenarian.Native(List(SmartHttp(), SshCommand()))
+val backend: Git.Backend = summon[Git.Backend]
 ```
 
 Signing is independent of the backend. A `Git.Signer` makes the signature which a commit or tag

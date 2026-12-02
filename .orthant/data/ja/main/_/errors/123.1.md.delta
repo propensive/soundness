@@ -40,3 +40,6 @@ orthant 2 language
 + row  `↯/s.123.1.32`  `NoSuchWorktree`  与えたパスが、リポジトリのリンクされた作業ツリーではない。  `↯/s.123.1.32 the Git operation could not be completed because /tmp/x is not a linked working tree`  `worktrees()` でワークツリーを列挙する。
 + row  `↯/s.123.1.33`  `NoSuchStash`  stash のエントリーがもはや存在しない。列挙された後に pop または drop された。  `↯/s.123.1.33 the Git operation could not be completed because the stash entry does not exist`  stash を列挙し直す。
 + row  `↯/s.123.1.34`  `Locked`  ロックファイル（`<ref>.lock`、`index.lock`、`config.lock`）が存在する。別のプロセスが同じ参照、インデックス、設定ファイルに書き込んでいるか、クラッシュしてロックを残した。  `↯/s.123.1.34 the Git operation could not be completed because the lock file for refs/heads/main is held by another process`  他のプロセスが終わってから再試行する。どのプロセスも保持していなければ、古いロックファイルを手で削除する。
+
+@ 0 1 0 095cb701d8cd9c641e0be95adcf88d83
++ row  `↯/s.123.1.35`  `Busy`  リポジトリは、このプログラム内の別のハンドルによってすでに `Exclusive` で開かれており、オープンは待つことを求めなかった。  `↯/s.123.1.35 the Git operation could not be completed because the repository at /srv/globe.git is already open exclusively elsewhere in this program`  他のハンドルが閉じてから開くか、`Git.OpenFlag.Await` を渡してそれを待つ。

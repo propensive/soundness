@@ -2,9 +2,40 @@ orthant 2 language
 
 % 0 1 0 022378a86b5b29cf01b32295fd1639c6
 
+@ 0 10 0 05fe1bed0fd54a730b1f731858c52236
++     - `gitBackends.commandlineGit` esegue il comando `git` trovato da
++       `gitCommands.searchpathGitCommand`, nella `WorkingDirectory` e nell'`Environment` in
++       ambito, registrando ogni invocazione come un `Commandline.Event`. È la scelta giusta quando
++       si vuole per intero il comportamento di git stesso: hook, filtri, credential helper,
++       submodule.
++     - `gitBackends.soundnessGit` è `Native`, il backend che legge e scrive da sé i file del
++       repository, nei formati di git stesso, così che un repository sia sempre uno che `git`
++       stesso capisce, e un'operazione su cui una parte si ferma per un conflitto possa essere
++       proseguita dall'altra. Non ha bisogno di alcun binario `git`, quindi funziona ovunque
++       funzionino la JVM o Scala Native. Oggetti (sciolti e impacchettati), ref, l'indice, la
++       configurazione, le note, i worktree collegati, il merge, il rebase e lo stash sono tutti
++       suoi.
+
+@ 0 8 0 11a9314004bca58806235e62f60b7a26
++     Il backend nativo raggiunge un repository sullo stesso filesystem tramite il suo percorso. Uno
++     remoto ha bisogno di un **trasporto**, e il package `gitTransports` ha un given per ciascuno
++     dei modi in cui git raggiunge un server: `smartHttp` (il protocollo smart di git su qualunque
++     `Http.Backend` sia in ambito), `sshCommand` (un `ssh` avviato come processo) e `soundnessSsh`
++     (il client SSH nativo, senza alcun binario `ssh`). `gitBackends.soundnessGit` prende quelli che
++     sono importati accanto a esso, e parla il protocollo di trasmissione, versione 2, su ciascuno;
++     un `Native(List(SmartHttp(), SshCommand()))` li nomina da sé. Il backend a riga di comando non
++     ha bisogno di nulla di tutto ciò: `git` porta con sé i propri trasporti.
+
 % 11 1 0 12f0b6a46ac30c570075726fd1049cda
 
 % 11 1 0 0aa2bcdb707ccbfb1013210319629afd
+
+@ 0 2 0 1d598aeadd0a2b4916d19e4e562fb5a5
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
++         row  `Unexpected`  30  _git reported an unexpected failure_  un fallimento che la tabella dei motivi non conosce; il messaggio di git è conservato come `detail` dell'errore
+
+@ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  una seconda apertura `Exclusive` in questa JVM, senza `Git.OpenFlag.Await`
 
 % 11 1 0 14d532e2f3ec76ae136592ad1ffd0eed
 
@@ -19,6 +50,99 @@ orthant 2 language
 % 11 1 0 0da5433ff19843e8152c6ee3de35b45b
 
 % 4 1 0 152753925682d8640c3dbec5b955ff2d
+
+@ 0 90 0 18a345fae644908e1a348e6385279c9a
++           `Unconditional` sovrascrive qualunque cosa contenga il ref; `Absent` richiede che il ref
++           non esista (è così che si crea un branch o un tag); `Exactly(hash)` richiede che
++           contenga quell'hash. `.apply` solleva un `Optional[Git.Hash]` (il valore di una lettura
++           `Stale`) ad `Absent` o a `Exactly`, ed è così che si scrive ogni compare-and-swap. È
++           un'enum anziché un `Optional[Optional[Git.Hash]]`, che collasserebbe.
++       entry .apply   `Absent` per `Unset`, altrimenti `Exactly(hash)`
++       entry #expected   l'hash richiesto, oppure `Unset`
++     entry .Target   il contenuto di un ref: `Direct(hash)` o `Symbolic(ref)`
++     entry .StatusLine   una riga di stato con i suoi percorsi come testo, prima che vengano tipizzati sul piano di un handle
++       entry #index   lo stato dell'indice rispetto a HEAD, se cambiato
++       entry #worktree   lo stato del file di lavoro rispetto all'indice, se cambiato
++       entry #path   il percorso, relativo all'albero di lavoro
++       entry #origin   da dove proviene un percorso rinominato o copiato
++     entry .NoteEdit   una modifica a un albero di note: `Add`, `Append`, `Remove` o `Copy`
++         Ciò che `#editNotes` applica: `Add(target, body, force)`, `Append(target, body)`,
++         `Remove(target, ignoreMissing)` o `Copy(source, target, force)`.
++     entry .WorktreeEntry   un worktree collegato come lo elenca un backend; `Git.Worktree.Entry` è la forma dell'handle
++       entry #path   la radice del worktree
++       entry #head   il commit estratto, se presente
++       entry #branch   il branch estratto, se agganciato
++       entry #bare   se la voce è il repository bare stesso
++       entry #locked   il motivo del blocco, se il worktree è bloccato
++       entry #prunable   perché il worktree potrebbe essere eliminato, se potrebbe
++     entry #locate   dove si trova il repository che contiene un percorso, oppure `Unset` se non ce n'è
++     entry #init   crea un repository in un percorso, con un branch iniziale, bare o no
++     entry #clone   clona una sorgente (un percorso o un URL) in un percorso, riportando tramite un'attività
++     entry #head   dove si trova HEAD in una directory git
++     entry #readRef   il contenuto di un ref, diretto o simbolico, oppure `Unset` se non esiste
++     entry #listRefs   ogni ref sotto un prefisso con il suo hash
++     entry #peel   il commit che un oggetto tag nomina in ultima istanza
++     entry #updateRef   sposta o elimina un ref, a condizione di una `Expectation`, con un messaggio di reflog
++         Il compare-and-swap su cui poggia ogni operazione che sposta un ref: solleva `Moved`
++         quando il ref non contiene ciò che ci si aspettava, e `Locked` quando un altro processo ne
++         detiene il lock.
++     entry #updateSymbolicRef   fa puntare un ref simbolico come `HEAD` a un altro ref
++     entry #resolve   l'hash che un'espressione di revisione nomina, oppure `Unset`
++     entry #revList   i commit raggiungibili da una revisione, dal più recente, eventualmente delimitati, limitati o filtrati per percorso
++     entry #reflog   il reflog di un ref, o di `HEAD`
++     entry #mergeBase   il miglior antenato comune di due commit, se esiste
++     entry #isAncestor   se un commit è raggiungibile da un altro
++     entry #readObject   il tipo e il contenuto grezzo di un oggetto, oppure `Unset`
++     entry #readObjects   gli hash, i tipi e il contenuto di più oggetti in una volta
++     entry #writeObject   memorizza contenuto grezzo come oggetto di un tipo, restituendone l'hash
++     entry #diffTree   le differenze tra i file di due alberi
++     entry #status   lo stato dell'indice e dei file di lavoro, come righe di stato
++     entry #add   mette in stage dei percorsi, oppure tutto con `all`
++     entry #remove   rimuove dei percorsi dall'indice, e dall'albero di lavoro a meno di `cached`
++     entry #move   rinomina un percorso nell'indice e nell'albero di lavoro
++     entry #restore   ripristina dei percorsi nell'indice o nell'albero di lavoro da una sorgente
++     entry #clean   elimina i file non tracciati, restituendo i percorsi rimossi
++     entry #writeTree   scrive l'indice come oggetto albero, restituendone l'hash
++     entry #readTree   allinea l'indice (e, per `Hard`, i file di lavoro) a HEAD, come dice un `ResetMode`
++     entry #diffWorktree   i file di lavoro o l'indice rispetto a HEAD o a una revisione
++     entry #tracked   ogni percorso che l'indice traccia
++     entry #conflicts   ogni percorso in conflitto
++     entry #checkout   esegue il checkout di una revisione, staccando HEAD
++     entry #switch   passa a un branch, creandolo prima se richiesto
++     entry #merge   esegue il merge di una revisione in HEAD secondo una politica di fast-forward
++     entry #cherryPick   applica dei commit su HEAD
++     entry #revert   applica l'inverso di dei commit su HEAD
++     entry #rebase   esegue il rebase di HEAD su una revisione, con delle opzioni
++     entry #sequence   prosegue, salta, annulla o abbandona l'operazione in corso
++     entry #operation   l'operazione in corso, se presente
++     entry #stash   salva lo stato non committato come voce dello stash, restituendone il commit, oppure `Unset` se non c'era nulla
++     entry #stashes   le voci dello stash, dalla più recente
++     entry #applyStash   applica una voce dello stash, ripristinando anche l'indice se richiesto, e la elimina se richiesto
++     entry #dropStash   elimina una voce dello stash
++     entry #readNote   la nota su un bersaglio in un ref di note, se presente
++     entry #listNotes   ogni nota in un ref di note, come coppie di blob della nota e bersaglio
++     entry #editNotes   crea un nuovo commit di note da un commit di base e una modifica, su nessun ref
++         L'handle poi vi sposta il ref delle note con un compare-and-swap, ed è questo che impedisce
++         a due scrittori di sovrascriversi a vicenda le note.
++     entry #configRead   ogni chiave e valore di una sorgente di configurazione
++     entry #configWrite   imposta una chiave, o vi aggiunge un valore
++     entry #configUnset   rimuove il valore di una chiave, o tutti i suoi valori
++     entry #remoteRefs   ogni ref che un remote annuncia, con il suo hash
++     entry #fetch   esegue il fetch di refspec da un remote, restituendo i ref aggiornati
++     entry #push   esegue il push di refspec verso un remote secondo una politica di forzatura, restituendo l'esito di ciascun ref
++     entry #worktrees   ogni worktree collegato
++     entry #addWorktree   aggiunge un worktree collegato in un percorso, estratto a una revisione
++     entry #removeWorktree   rimuove un worktree collegato
++     entry #lockWorktree   blocca un worktree collegato, con un motivo
++     entry #unlockWorktree   sblocca un worktree collegato
++     entry #moveWorktree   sposta un worktree collegato in un altro percorso
++     entry #pruneWorktrees   rimuove i record dei worktree le cui directory sono sparite, restituendone i percorsi
++   entry .OpenFlag   i flag che un'apertura può prendere: `Await`
++       `Await` attende che un handle esclusivo in conflitto in questa JVM si chiuda, anziché
++       fallire subito con `Busy`. Si passa come `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
++       L'esclusività è arbitrata solo tra gli handle di questa JVM, tramite lo stesso registro
++       degli handle di directory di galilei; un altro processo non viene mai atteso.
++   entry .Repo   la forma in cui un percorso si apre come repository: il suo database degli oggetti e i suoi ref, prestando un `Handle`
 
 % 11 1 0 11b85443902a7de201b75e8481301547
 
@@ -57,6 +181,64 @@ orthant 2 language
 +       una `Tactic[Path.Error]` e una `Tactic[Io.Error]` — che `strategies.throwUnsafely` copre — e
 +       un `Path on Linux` istanziabile da testo.
 
+@ 0 6 0 04f4132ac27f2a7c1e9d7e7a0a9657c4
++       `commandlineGit` esegue il comando `git` e ha quindi ogni comportamento, trasporto e
++       credential helper di git. `soundnessGit` è `Native`, che legge e scrive da sé i file
++       del repository e non ha bisogno di `git`; un repository remoto richiede allora un
++       `Transport`, e `soundnessGit` prende ognuno di quelli dati là dove viene evocato. Quindi un
++       programma che clona, fa fetch o push in rete con il backend nativo importa accanto a esso
++       i trasporti che vuole da `gitTransports`.
+
+@ 0 8 0 0d46821adf49cbde16f26b4217e87954
++   entry .soundnessGit   il backend nativo: legge e scrive da sé i file del repository, senza binario `git`
++       `Native` con ogni `Transport` dato nell'ambito là dove viene evocato. Senza alcuno
++       raggiunge per percorso i repository sullo stesso filesystem, e solleva
++       `Git.Error(Unsupported(the transport for <url>))` per qualsiasi altro URL; un programma che
++       fa fetch da un remote o push verso di esso tramite HTTP o SSH importa accanto a esso
++       `gitTransports.smartHttp`, `sshCommand` o `soundnessSsh`.
++       Si importa per nome, poiché `import soundness.*` non importa i given;
++       `gitBackends.commandlineGit` è l'alternativa che esegue il comando `git`.
+
 % 10 1 0 0fd6e307eb9be4030b5fcb944212f975
 
+@ 0 4 0 093c649d74a7a6ff07aacfe1a8cae48c
++       Un `Transport` è il modo in cui `Native` raggiunge un URL: `SmartHttp` tramite HTTP(S),
++       `SshCommand` tramite un `ssh` avviato come processo, e `SshNative` tramite il client SSH
++       nativo. I given qui costruiscono ciascuno dal contesto di cui ha bisogno, e
++       `gitBackends.soundnessGit` prende quelli che sono importati accanto a esso. Il backend da
++       riga di comando non ne richiede nessuno.
+
+% 2 1 0 0411d32720ea301f0c8f503cbe59c880
+
+% 0 1 0 0def6380f37aba280673fb268c180d6d
+
+@ 0 6 0 0c92e64df93a3dff0289dc3fe1598755
++       `Native` è l'implementazione in puro Scala di `Git.Backend`: ogni operazione che compie
++       un handle `Git.Repo` o `Git.Worktree` viene eseguita leggendo e scrivendo i file propri
++       del repository, nei formati di git, quindi un repository che tocca è sempre uno che
++       `git` stesso comprende, e un'operazione che una delle due parti interrompe su un
++       conflitto l'altra può proseguirla. `gitBackends.soundnessGit` è il given costruito da
++       `Native`, scelto importandolo per nome; `gitBackends.commandlineGit` è l'alternativa
++       che esegue il comando `git`.
+
 % 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
+
+@ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
++       Un repository sullo stesso filesystem si raggiunge con il suo percorso, o con un URL
++       `file://`, `./` o `../`, come `Peer.Local`, senza alcun trasporto. Qualsiasi altro URL
++       richiede un `Transport` che lo accetti, dalla lista `transports` con cui è costruito il
++       backend: `SmartHttp()` (il componente `http`) per `http://` e `https://`, e
++       `SshCommand()` (il componente `ssh`) o `SshNative()` (il componente `sshNative`) per gli
++       URL `ssh://` e gli indirizzi `host:path` in stile `scp`. `gitBackends.soundnessGit` è
++       `Native` con i trasporti dati nell'ambito, e senza alcuno raggiunge solo i repository
++       locali; un URL che nessun trasporto accetta è
++       `Git.Error(Unsupported(the transport for <url>))`.
+
+@ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
++       I trasporti vengono interpellati nell'ordine della lista, e il primo che accetta l'URL
++       vi si connette: il `Peer` che restituisce è l'altra estremità del fetch o del push,
++       pilotato dal protocollo di trasmissione (versione 2 per `ls-refs` e `fetch`, lo scambio
++       `receive-pack` della versione 0 per il push). Un trasporto proprio implementa i due
++       metodi; un trasporto che si connette tramite il protocollo di trasmissione costruisce il
++       suo `Peer` da un `Channel`, che porta l'annuncio del servizio e ogni richiesta e
++       risposta. `gitBackends.soundnessGit` prende ogni `Transport` dato là dove viene evocato.

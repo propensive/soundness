@@ -2,9 +2,26 @@ orthant 2 language
 
 % 0 1 0 022378a86b5b29cf01b32295fd1639c6
 
+@ 0 10 0 05fe1bed0fd54a730b1f731858c52236
++     - `gitBackends.commandlineGit` 运行由 `gitCommands.searchpathGitCommand` 找到的 `git` 命令，在作用域内的 `WorkingDirectory` 和 `Environment` 中执行，并将每次调用记录为一个 `Commandline.Event`。当需要完整的 git 自身行为（钩子、过滤器、凭据助手、子模块）时，就选择它。
++     - `gitBackends.soundnessGit` 是 `Native`，它是以 git 自己的格式亲自读写仓库文件的后端，因此仓库始终是 `git` 本身能理解的仓库，一方因冲突而停止的操作可以由另一方继续。它不需要 `git` 二进制文件，因此在 JVM 或 Scala Native 能运行的任何地方都能运行。对象（松散的和打包的）、ref、索引、配置、notes、链接工作树、合并、变基和 stash 全部由它自己实现。
+
+@ 0 8 0 11a9314004bca58806235e62f60b7a26
++     原生后端通过路径访问同一文件系统上的仓库。
++     远程仓库则需要一个**传输层**，`gitTransports` 包为 git 访问服务器的每种方式各提供一个 given：`smartHttp`（基于作用域内任意 `Http.Backend` 的 git 智能协议）、`sshCommand`（派生出的 `ssh` 进程）和 `soundnessSsh`（原生 SSH 客户端，不需要 `ssh` 二进制文件）。
++     `gitBackends.soundnessGit` 会采用与它一同导入的那些传输层，并在每一种之上使用第 2 版传输协议；`Native(List(SmartHttp(), SshCommand()))` 则自行指明它们。
++     命令行后端不需要这些：`git` 自带其传输层。
+
 % 11 1 0 12f0b6a46ac30c570075726fd1049cda
 
 % 11 1 0 0aa2bcdb707ccbfb1013210319629afd
+
+@ 0 2 0 1d598aeadd0a2b4916d19e4e562fb5a5
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
++         row  `Unexpected`  30  _git reported an unexpected failure_  原因表中没有的失败；git 的消息保留为错误的 `detail`
+
+@ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  本 JVM 中未带 `Git.OpenFlag.Await` 的第二次 `Exclusive` 打开
 
 % 11 1 0 14d532e2f3ec76ae136592ad1ffd0eed
 
@@ -19,6 +36,92 @@ orthant 2 language
 % 11 1 0 0da5433ff19843e8152c6ee3de35b45b
 
 % 4 1 0 152753925682d8640c3dbec5b955ff2d
+
+@ 0 90 0 18a345fae644908e1a348e6385279c9a
++           `Unconditional` 覆盖 ref 所持有的任何内容；`Absent` 要求 ref 不存在（创建分支或标签就是这样）；`Exactly(hash)` 要求它持有该哈希。
++           `.apply` 将一个 `Optional[Git.Hash]`（即 `Stale` 读数的值）提升为 `Absent` 或 `Exactly`，每个比较并交换都是这样表达的。
++           它是一个枚举，而不是 `Optional[Optional[Git.Hash]]`，后者会塌缩。
++       entry .apply   对 `Unset` 为 `Absent`，否则为 `Exactly(hash)`
++       entry #expected   所要求的哈希，或 `Unset`
++     entry .Target   ref 的内容：`Direct(hash)` 或 `Symbolic(ref)`
++     entry .StatusLine   状态的一行，其路径为文本，尚未类型化到句柄的平面上
++       entry #index   索引相对于 HEAD 的状态（如果有变化）
++       entry #worktree   工作文件相对于索引的状态（如果有变化）
++       entry #path   相对于工作树的路径
++       entry #origin   重命名或复制的路径的来源
++     entry .NoteEdit   对 notes 树的一次编辑：`Add`、`Append`、`Remove` 或 `Copy`
++         `#editNotes` 所应用的内容：`Add(target, body, force)`、`Append(target, body)`、`Remove(target, ignoreMissing)` 或 `Copy(source, target, force)`。
++     entry .WorktreeEntry   后端所列出的一个链接工作树；`Git.Worktree.Entry` 是句柄的形式
++       entry #path   工作树的根
++       entry #head   检出的提交（如果有）
++       entry #branch   检出的分支（如果是附着状态）
++       entry #bare   该条目是否就是裸仓库本身
++       entry #locked   锁定的原因（如果工作树被锁定）
++       entry #prunable   工作树可被清理的原因（如果可以）
++     entry #locate   包含某个路径的仓库所在之处；没有则为 `Unset`
++     entry #init   在某个路径上创建一个仓库，带有初始分支，可以是裸仓库，也可以不是
++     entry #clone   将一个来源（路径或 URL）克隆到某个路径，通过一个活动报告进度
++     entry #head   某个 git 目录中 HEAD 所在之处
++     entry #readRef   ref 的内容，直接的或符号的；不存在时为 `Unset`
++     entry #listRefs   某个前缀下的每个 ref 及其哈希
++     entry #peel   标签对象最终指明的提交
++     entry #updateRef   移动或删除一个 ref，依赖于一个 `Expectation`，并带有一条 reflog 消息
++         每个移动 ref 的操作所依托的比较并交换：当 ref 不持有预期内容时抛出 `Moved`，当另一个进程持有其锁时抛出 `Locked`。
++     entry #updateSymbolicRef   将诸如 `HEAD` 的符号 ref 指向另一个 ref
++     entry #resolve   修订版本表达式所指明的哈希，或 `Unset`
++     entry #revList   从某个修订版本可达的提交，最新的在前，可选择按范围界定、限制数量或按路径过滤
++     entry #reflog   某个 ref 或 `HEAD` 的 reflog
++     entry #mergeBase   两个提交的最佳公共祖先（如果有）
++     entry #isAncestor   一个提交是否可从另一个提交到达
++     entry #readObject   对象的种类和原始内容，或 `Unset`
++     entry #readObjects   一次读取多个对象的哈希、种类和内容
++     entry #writeObject   将原始内容存储为某种种类的对象，返回其哈希
++     entry #diffTree   两棵树之间的文件差异
++     entry #status   索引和工作文件的状态，作为状态行
++     entry #add   暂存路径，或用 `all` 暂存一切
++     entry #remove   从索引中移除路径，除非 `cached`，否则也从工作树中移除
++     entry #move   在索引和工作树中重命名一个路径
++     entry #restore   从某个来源恢复索引或工作树中的路径
++     entry #clean   删除未跟踪的文件，返回被移除的路径
++     entry #writeTree   将索引写为 tree 对象，返回其哈希
++     entry #readTree   按照 `ResetMode` 的指示，使索引（以及在 `Hard` 时使工作文件）与 HEAD 一致
++     entry #diffWorktree   工作文件或索引相对于 HEAD 或某个修订版本的差异
++     entry #tracked   索引跟踪的每个路径
++     entry #conflicts   每个处于冲突中的路径
++     entry #checkout   检出一个修订版本，使 HEAD 分离
++     entry #switch   切换到一个分支，如有要求则先创建它
++     entry #merge   在某个快进方针下将一个修订版本合并到 HEAD
++     entry #cherryPick   将提交应用到 HEAD 之上
++     entry #revert   将提交的逆操作应用到 HEAD 之上
++     entry #rebase   将 HEAD 变基到某个修订版本之上，带有选项
++     entry #sequence   继续、跳过、中止或退出正在进行的操作
++     entry #operation   正在进行的操作（如果有）
++     entry #stash   将未提交的状态保存为一个 stash 条目，返回其提交；如果没有可保存的内容，则为 `Unset`
++     entry #stashes   stash 的条目，最新的在前
++     entry #applyStash   应用一个 stash 条目，如有要求还恢复索引，并在有要求时丢弃该条目
++     entry #dropStash   删除一个 stash 条目
++     entry #readNote   某个 notes ref 中某个目标上的 note（如果有）
++     entry #listNotes   某个 notes ref 中的每个 note，作为 note blob 和目标的二元组
++     entry #editNotes   基于一个基础提交和一次编辑创建一个新的 notes 提交，不挂在任何 ref 上
++         然后句柄通过比较并交换将 notes ref 移动到它，正是这一点使两个写入者不会互相覆盖对方的 notes。
++     entry #configRead   某个配置来源的每个键和值
++     entry #configWrite   设置一个键，或为其添加一个值
++     entry #configUnset   移除键的一个值或所有值
++     entry #remoteRefs   远程仓库通告的每个 ref 及其哈希
++     entry #fetch   从远程仓库获取 refspec，返回已更新的 ref
++     entry #push   在某个强制方针下将 refspec 推送到远程仓库，返回每个 ref 的结果
++     entry #worktrees   每个链接工作树
++     entry #addWorktree   在某个路径上添加一个链接工作树，检出于某个修订版本
++     entry #removeWorktree   移除一个链接工作树
++     entry #lockWorktree   锁定一个链接工作树，并附上原因
++     entry #unlockWorktree   解锁一个链接工作树
++     entry #moveWorktree   将一个链接工作树移动到另一个路径
++     entry #pruneWorktrees   移除目录已不存在的工作树的记录，返回它们的路径
++   entry .OpenFlag   打开时可以使用的标志：`Await`
++       `Await` 会等待本 JVM 中冲突的独占句柄关闭，而不是立即以 `Busy` 失败。
++       以 `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)` 的形式传入。
++       独占性只在本 JVM 内的句柄之间仲裁，所用的登记表与 galilei 的目录句柄相同；它从不等待其他进程。
++   entry .Repo   路径作为仓库打开时的形式：其对象数据库和 ref，借出一个 `Handle`
 
 % 11 1 0 11b85443902a7de201b75e8481301547
 
@@ -55,6 +158,40 @@ orthant 2 language
 +       在该 given 首次使用时，于作用域内的 `WorkingDirectory` 和 `Environment` 中解析，并以 `Commandline.Event` 记录日志。
 +       它需要作用域内有 `Tactic[Exec.Error]`、`Tactic[Path.Error]` 和 `Tactic[Io.Error]`——`strategies.throwUnsafely` 涵盖了这些——以及一个可从文本实例化的 `Path on Linux`。
 
+@ 0 6 0 04f4132ac27f2a7c1e9d7e7a0a9657c4
++       `commandlineGit` 运行 `git` 命令，因而具有 git 的一切行为、传输方式和凭据助手。
++       `soundnessGit` 是 `Native`，它自己读写仓库的文件，不需要 `git`；此时远程仓库需要一个 `Transport`，而 `soundnessGit` 会采用在召唤它之处给出的每一个传输层。
++       因此在原生后端下通过网络克隆、获取或推送的程序，会在它旁边从 `gitTransports` 导入所需的传输层。
+
+@ 0 8 0 0d46821adf49cbde16f26b4217e87954
++   entry .soundnessGit   原生后端：自己读写仓库的文件，无需 `git` 可执行文件
++       带有在召唤它之处作用域内给出的每一个 `Transport` 的 `Native`。
++       没有任何传输层时，它按路径访问同一文件系统上的仓库，对其他任何 URL 都抛出 `Git.Error(Unsupported(the transport for <url>))`；通过 HTTP 或 SSH 从远程仓库获取或向其推送的程序，应在它旁边导入 `gitTransports.smartHttp`、`sshCommand` 或 `soundnessSsh`。
++       由于 `import soundness.*` 不导入 given，它需要按名称导入；`gitBackends.commandlineGit` 是运行 `git` 命令的替代方案。
+
 % 10 1 0 0fd6e307eb9be4030b5fcb944212f975
 
+@ 0 4 0 093c649d74a7a6ff07aacfe1a8cae48c
++       `Transport` 是 `Native` 访问 URL 的方式：`SmartHttp` 通过 HTTP(S)，`SshCommand` 通过派生的 `ssh` 进程，`SshNative` 通过原生 SSH 客户端。
++       这里的 given 根据各自所需的上下文构造每一种传输层，`gitBackends.soundnessGit` 会采用与它一同导入的那些。
++       命令行后端不需要其中任何一个。
+
+% 2 1 0 0411d32720ea301f0c8f503cbe59c880
+
+% 0 1 0 0def6380f37aba280673fb268c180d6d
+
+@ 0 6 0 0c92e64df93a3dff0289dc3fe1598755
++       `Native` 是 `Git.Backend` 的纯 Scala 实现：`Git.Repo` 或 `Git.Worktree` 句柄执行的每个操作，都通过以 git 自己的格式读写仓库自身的文件来完成，因此它所触及的仓库始终是 `git` 本身能理解的仓库，一方因冲突而停止的操作，另一方可以继续。
++       `gitBackends.soundnessGit` 是由 `Native` 构建的 given，通过按名称导入来选择；`gitBackends.commandlineGit` 是运行 `git` 命令的替代方案。
+
 % 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
+
+@ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
++       同一文件系统上的仓库通过其路径，或 `file://`、`./` 或 `../` URL，作为 `Peer.Local` 访问，完全不需要传输层。
++       其他任何 URL 都需要一个接受它的 `Transport`，取自构造后端时所用的 `transports` 列表：`SmartHttp()`（`http` 组件）用于 `http://` 和 `https://`，`SshCommand()`（`ssh` 组件）或 `SshNative()`（`sshNative` 组件）用于 `ssh://` URL 和 `scp` 风格的 `host:path` 地址。
++       `gitBackends.soundnessGit` 是带有作用域内给出的传输层的 `Native`，没有任何传输层时只能访问本地仓库；没有传输层接受的 URL 为 `Git.Error(Unsupported(the transport for <url>))`。
+
+@ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
++       按列表顺序询问各传输层，第一个接受该 URL 的传输层连接到它：它返回的 `Peer` 是获取或推送的另一端，由线上协议驱动（`ls-refs` 和 `fetch` 使用版本 2，推送使用版本 0 的 `receive-pack` 交换）。
++       自己编写的传输层实现这两个方法；通过线上协议连接的传输层根据一个 `Channel` 构建它的 `Peer`，该通道承载服务公告以及每个请求和响应。
++       `gitBackends.soundnessGit` 会采用在召唤它之处给出的每一个 `Transport`。

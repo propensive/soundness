@@ -67,7 +67,7 @@ detail
       `gitCommands.searchpathGitCommand`, in the `WorkingDirectory` and `Environment` in scope,
       logging each invocation as a `Commandline.Event`. It is the choice when git's own
       behaviour is wanted in full: hooks, filters, credential helpers, submodules.
-    - `gitBackends.soundnessGit` is `Native()`, the backend which reads and writes the
+    - `gitBackends.soundnessGit` is `Native`, the backend which reads and writes the
       repository's files itself, in git's own formats, so a repository is always one `git`
       itself understands and an operation one side stops on a conflict the other can continue.
       It needs no `git` binary, so it runs wherever the JVM or Scala Native does. Objects
@@ -107,8 +107,10 @@ detail
     needs a **transport**, and the `gitTransports` package has one given for each of the ways
     git reaches a server: `smartHttp` (git's smart protocol over whichever `Http.Backend` is in
     scope), `sshCommand` (a spawned `ssh`) and `soundnessSsh` (the native SSH client, with no
-    `ssh` binary). A `Native(List(SmartHttp(), SshCommand()))` speaks the wire protocol, version
-    2, over both. The command-line backend needs none of this: `git` brings its own transports.
+    `ssh` binary). `gitBackends.soundnessGit` takes whichever of them are imported beside it, and
+    speaks the wire protocol, version 2, over each; a `Native(List(SmartHttp(), SshCommand()))`
+    names them itself. The command-line backend needs none of this: `git` brings its own
+    transports.
 
     **Signing** is independent of the backend. A commit or tag is assembled by Soundness and
     stored, rather than made by `git commit`, so the signature never leaves the process: a
@@ -268,12 +270,13 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         row  `InvalidConfig(key, value)`  26  _`value` is not a valid value for `key`_
         row  `BadSignature(detail)`  27  _the signature could not be verified: `detail`_
         row  `SigningFailed(detail)`  28  _the object could not be signed: `detail`_
-        row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_  also a concurrent exclusive open which was refused
+        row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
         row  `Unexpected`  30  _git reported an unexpected failure_  a failure the reason table does not know; git's message is kept as the error's `detail`
         row  `NoteExists(target)`  31  _a note is already attached to `target`_
         row  `NoSuchWorktree(path)`  32  _`path` is not a linked working tree_
         row  `NoSuchStash`  33  _the stash entry does not exist_
         row  `Locked(ref)`  34  _the lock file for `ref` is held by another process_
+        row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  a second `Exclusive` open in this JVM, without `Git.OpenFlag.Await`
         ```
     entry .communicable   renders each reason as a message
     entry #reason   why the operation failed
@@ -1038,7 +1041,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry #pruneWorktrees   removes the records of worktrees whose directories have gone, returning their paths
   entry .OpenFlag   flags an open may take: `Await`
       `Await` waits for a conflicting exclusive handle in this JVM to close, rather than
-      failing at once. Passed as `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
+      failing at once with `Busy`. Passed as `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
       Exclusivity is arbitrated only among handles in this JVM, through the same register as
       galilei's directory handles; another process is never waited for.
   entry .Repo   the form a path opens in as a repository: its object database and refs, lending a `Handle`
@@ -2011,11 +2014,11 @@ entry .gitBackends   the two implementations of `Git.Backend`, each a given to i
       ```
 
       `commandlineGit` runs the `git` command and so has git's every behaviour, transport and
-      credential helper. `soundnessGit` is `Native()`, which reads and writes the repository's
-      files itself and needs no `git`; a remote repository then needs a `Transport`, so a
-      program which clones, fetches or pushes over the network under the native backend binds
-      its own `given Git.Backend = Native(List(SmartHttp(), SshCommand()))` with the
-      `gitTransports` givens in scope, rather than importing `soundnessGit`.
+      credential helper. `soundnessGit` is `Native`, which reads and writes the repository's
+      files itself and needs no `git`; a remote repository then needs a `Transport`, and
+      `soundnessGit` takes every one given where it is summoned. So a program which clones,
+      fetches or pushes over the network under the native backend imports the transports it
+      wants from `gitTransports` beside it.
   refer octogenarian.Git.Backend
   refer octogenarian.Commandline
   refer octogenarian.Native
@@ -2027,10 +2030,11 @@ entry .gitBackends   the two implementations of `Git.Backend`, each a given to i
       logging policy alongside it.
 
   entry .soundnessGit   the native backend: reads and writes the repository's files itself, with no `git` binary
-      `Native()` with no transports, so it reaches repositories on the same filesystem by path
-      and raises `Git.Error(Unsupported(the transport for <url>))` for any other URL; a
-      program which fetches from or pushes to a remote over HTTP or SSH binds its own
-      `given Git.Backend = Native(List(SmartHttp(), SshCommand()))` instead. Imported by name,
+      `Native` with every `Transport` given in scope where it is summoned. With none it
+      reaches repositories on the same filesystem by path, and raises
+      `Git.Error(Unsupported(the transport for <url>))` for any other URL; a program which
+      fetches from or pushes to a remote over HTTP or SSH imports `gitTransports.smartHttp`,
+      `sshCommand` or `soundnessSsh` beside it. Imported by name,
       since `import soundness.*` does not import givens; `gitBackends.commandlineGit` is the
       alternative which runs the `git` command.
 
@@ -2052,21 +2056,21 @@ entry .gitTransports   the ways the native backend reaches a remote repository, 
   detail
       A `Transport` is how `Native` reaches a URL: `SmartHttp` over HTTP(S), `SshCommand`
       through a spawned `ssh`, and `SshNative` through the native SSH client. The givens here
-      make each from the context it needs, so that `Native(List(smartHttp, sshCommand))` can be
-      written with the transports named rather than constructed. The command-line backend
-      needs none of them.
+      make each from the context it needs, and `gitBackends.soundnessGit` takes those which
+      are imported beside it. The command-line backend needs none of them.
 
       ```scala fuel
       typecheck
       ##
       import soundness.*
+      import gitBackends.soundnessGit
       import gitTransports.{smartHttp, sshCommand}
       import httpBackends.javaNetHttp
       import environments.javaBaseEnvironment
       import workingDirectories.javaBaseWorkingDirectory
       import logging.silentLogging
 
-      given Git.Backend = Native(List(smartHttp, sshCommand))
+      val backend: Git.Backend = summon[Git.Backend]
       ```
   refer octogenarian.SmartHttp
   refer octogenarian.SshCommand
@@ -2088,7 +2092,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       or `Git.Worktree` handle performs is carried out by reading and writing the repository's
       own files, in git's own formats, so a repository it touches is always one `git` itself
       understands, and an operation one side stops on a conflict the other can continue.
-      `gitBackends.soundnessGit` is the given built from `Native()`, chosen by importing it by
+      `gitBackends.soundnessGit` is the given built from `Native`, chosen by importing it by
       name; `gitBackends.commandlineGit` is the alternative which runs the `git` command.
 
       ```scala
@@ -2139,8 +2143,8 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       accepts it, from the `transports` list the backend is constructed with: `SmartHttp()`
       (the `http` component) for `http://` and `https://`, and `SshCommand()` (the `ssh`
       component) or `SshNative()` (the `sshNative` component) for `ssh://` URLs and `scp`-style
-      `host:path` addresses. `gitBackends.soundnessGit` is `Native()` with no transports, so it
-      reaches local repositories only; a URL no transport accepts is
+      `host:path` addresses. `gitBackends.soundnessGit` is `Native` with the transports given
+      in scope, and with none reaches local repositories only; a URL no transport accepts is
       `Git.Error(Unsupported(the transport for <url>))`.
 
       ```scala fuel
@@ -2380,8 +2384,8 @@ entry .Transport   a way of reaching remote repositories at some kind of URL, fo
       (version 2 for `ls-refs` and `fetch`, the version 0 `receive-pack` exchange for pushing).
       A transport of one's own implements the two methods; a transport which connects over
       the wire protocol builds its `Peer` from a `Channel`, which carries the service
-      advertisement and each request and response. `gitBackends.soundnessGit` has no
-      transports at all.
+      advertisement and each request and response. `gitBackends.soundnessGit` takes every
+      `Transport` given where it is summoned.
   refer octogenarian.Native
   refer octogenarian.Peer
   refer octogenarian.Channel

@@ -1,3 +1,18 @@
 orthant 2 language
 
 % 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
+
+@ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
++ `gitBackends.soundnessGit` é o backend nativo. Objetos, soltos e compactados, refs, o índice, a
++ configuração, notas, worktrees vinculados, merge, rebase e o stash são todos lidos e escritos
++ diretamente, nos próprios formatos do Git. Um repositório é, portanto, sempre um que o próprio
++ `git` entende, e uma operação que um lado interrompe em um conflito, o outro pode continuar. Ele
++ acessa um repositório no mesmo sistema de arquivos pelo caminho. Um repositório remoto precisa
++ de um transporte, que os componentes `http` e `ssh` fornecem como givens em `gitTransports`.
++ O backend toma os que forem importados ao lado dele, e fala o protocolo de transmissão do Git
++ sobre eles: aqui, sobre qualquer `Http.Backend` que esteja no escopo, e sobre um `ssh` criado
++ como processo.
+
+% 0 1 0 0cd9132ba64d3d380592875927fec596
+
+% 0 1 0 1f476a035d62a352130e150fb51ebe16
