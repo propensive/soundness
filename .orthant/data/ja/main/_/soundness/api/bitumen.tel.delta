@@ -5,6 +5,3 @@ orthant 2 language
 +         `Tar.Entry(name, data, mode, user, group)` は、`Streamable by Data` である任意のもの（`Data`、コードページでの `Text`、`Stream`）から `File` を作る。それは `Archive.Body` に読み込まれてメモ化される。
 +         モードのデフォルトは `UnixMode()`（`rw-r--r--`）、所有者とグループのデフォルトは ID `0`、更新時刻のデフォルトは呼び出しの時点である。
 +         再現可能なアーカイブが必要とするような固定のタイムスタンプには、`.at` を使う。
-
-@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  `Tar.Flag` を付けて開いたが、そのフォーマットでないアーカイブ

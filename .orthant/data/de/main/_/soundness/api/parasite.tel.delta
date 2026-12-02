@@ -30,24 +30,24 @@ orthant 2 language
 +       im Geltungsbereich über jede direkt darunter gestartete Aufgabe, die noch läuft, und
 +       jeder solche Daemon wird abgebrochen: Keine Aufgabe überdauert den Block.
 
-@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
+@ 2 4 0 1ef19550e4629a3e151566fd612d32d6
 +       Es braucht ein `Threading` (namentlich aus `threads` importiert), eine `Probate` (aus
 +       `probates`) und einen `Codepoint`, und sein Ergebnis ist ein `Tactic[Async.Error] ?=> result`,
 +       daher muss dort, wo es aufgerufen wird, eine `Tactic[Async.Error]` im Geltungsbereich sein,
 +       die `strategies.throwUnsafely` oder ein `safely`-Block liefert.
 
-@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
+@ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
 +       Der Typ des Handles folgt dem des Rumpfs. Ein Rumpf, der ein `Relenting[result]` ist —
 +       sein letzter Ausdruck ist `relent(value)`, `relent()` oder ein `snooze` —, liefert ein
 +       `Task[result] & Cancellable`. Jeder andere Rumpf liefert einen `Task` mit dem eigenen Typ
 +       des Rumpfs, ohne `cancel`. Die Wahl trifft die `Spawnable`-Instanz für den Typ des Rumpfs.
 
-@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
+@ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
 +     Sein Ergebnis ist ein `Relenting[Unit]`, das auch ein `Unit` ist. `relent(value)` tut
 +     dasselbe und liefert dann `value` als `Relenting`. Eine Aufgabe, deren Rumpf mit einem von
 +     beiden endet, ist `Cancellable`.
 
-% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+% 1 1 0 155e4c7382e7219c139d8c3b431876fc
 
 % 0 1 0 10a6454bce7daecd0360304f519f5116
 
@@ -55,9 +55,9 @@ orthant 2 language
 
 % 1 1 0 039c9989a016fb8415faf7cac209c85f
 
-% 1 1 0 17d99950e1ff6c89124976139c2413a0
+% 2 1 0 12d843992f6abd4b1afd843863a49eee
 
-@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
+@ 2 9 0 18ed3dab7871a9eb0fda918324897dee
 + entry .Cancellable   ein Handle, über das Arbeit abgebrochen werden kann: `task.cancel()`
 +     Ein `Task` ist nur dann eines, wenn sein Rumpf ein `Relenting` war, sodass
 +     `async(relent(6*7))` ein `Task[Int] & Cancellable` ist und `async(6*7)` ein `Task[Int]`,
@@ -68,7 +68,7 @@ orthant 2 language
 +       sodass bei der Rückkehr nichts vom Rumpf mehr läuft; ihr `await` löst dann
 +       `Async.Error(Cancelled)` aus.
 
-@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
+@ 12 6 0 0f89b537a792012d07618ed1fb218bb2
 + entry .Relenting   ein Wert, der einen Abbruchpunkt passiert hat
 +     Ein opaker Typ, `Relenting[+result] <: result`. Nichts außerhalb von `parasite` kann
 +     einen aus einem schlichten Wert erzeugen: Seine Quellen sind `relent()` und `snooze`, die
@@ -76,19 +76,19 @@ orthant 2 language
 +     liefert. Ein Aufgabenrumpf dieses Typs erzeugt eine `Cancellable`-Aufgabe, sodass der, der
 +     eine Aufgabe abbrechen will, entscheiden muss, wo ihr Rumpf anhalten würde.
 
-@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
+@ 19 4 0 1014bb57e0bfc83508ffda107964b109
 +     Er beweist wenig: Ein Rumpf, der eine Stunde lang eine Schleife durchläuft und dann einmal
 +     nachgibt, ist ein `Relenting`. Ein lang laufender Rumpf braucht weiterhin ein `relent()`
 +     in seiner Schleife. Ein `Relenting[result]` ist ein `result`, sodass `snooze` und
 +     `relent()` überall verwendbar bleiben, wo ein `Unit` verlangt wird.
 
-@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
+@ 24 4 0 095c0380f0a3454f0cb60830280cab92
 + entry .Spawnable   bestimmt den Typ eines Aufgaben-Handles aus dem seines Rumpfs: `body is Spawnable`
 +     `async`, `task` und `transfer` nehmen eines für den Typ ihres Rumpfs. Für ein
 +     `Relenting[result]` hat es `Result = result` und `Mark = Cancellable`; für jeden anderen
 +     Typ hat es `Result` als diesen Typ und `Mark = Any`. Das Handle ist ein
 
-% 0 1 0 1d627bc247e069ea059891663c606ba6
+% 28 1 0 023e4d50de47c20e109dc40a8fbf52b8
 
 @ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
 + entry .Task   das Handle auf eine gestartete Berechnung, auf deren Ergebnis gewartet wird

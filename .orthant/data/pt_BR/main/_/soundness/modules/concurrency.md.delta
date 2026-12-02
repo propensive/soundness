@@ -14,12 +14,12 @@ orthant 2 language
 + como cancelada e espera que ela pare. Nada para a tarefa de fora: seu corpo continua rodando até
 + chegar a um *ponto de cancelamento*, e para ali. Há três:
 
-@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
+@ 2 3 0 0d9ed47075cc7fb4006bd112e276adb5
 + - `snooze`, que pausa a tarefa
 + - `await`, sobre outra tarefa ou sobre uma promessa
 + - `relent()`, que não faz mais nada
 
-@ 0 2 0 16b095167858550a12d41cce658c6a29
+@ 6 2 0 1c2181af649842c41fd9cd2a30eb13b1
 + Um `snooze` é o mais simples, de modo que uma tarefa que está pausando num deles acorda com seu
 + cancelamento e não continua:
 
@@ -30,7 +30,7 @@ orthant 2 language
 + `relent()`. Enquanto a tarefa roda normalmente, ele não faz nada. Se a tarefa tiver sido
 + cancelada, ela para ali, sem produzir valor.
 
-@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
+@ 2 7 0 009c84e8c5a2464e0b03ec60e747b506
 + Nem toda tarefa tem um `cancel` para chamar. Ele é um membro de `Cancellable`, e uma tarefa só é
 + `Cancellable` se seu corpo for `Relenting`, um tipo que só um ponto de cancelamento produz.
 + `snooze` e `relent()` dão, cada um, um `Relenting[Unit]`. `relent(value)` verifica se houve
@@ -68,7 +68,7 @@ orthant 2 language
 
 % 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
 
-% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+% 2 1 0 03f1aafa4264733008db298c16c7ad7c
 
 @ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
 + Uma tarefa cancelada no `relent()` do laço nunca chega ao incremento da linha seguinte. Ela ainda

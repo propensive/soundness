@@ -11,5 +11,3 @@ orthant 2 language
 +       なければ値が乗るべき運搬を名指すだけである。
 +       `Self` は値の型、`Operand` は値の移し先の運搬、`Result` は移したあとの型である。
 +   entry #transfer   別の運搬へ移された値
-
-% 0 1 0 0ac95123a3fd193c07d1c176f225623b

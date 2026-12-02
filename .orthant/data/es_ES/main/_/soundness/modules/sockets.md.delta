@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
+@ 2 6 0 045aa4cff683107b1e2b669d52ce3a3a
 + Un oyente presenta una *identidad*: una clave privada con la cadena de certificados que la
 + certifica. `Tls.keyed(identity)` presenta una sola identidad sea cual sea el nombre que pida un
 + cliente. `Tls.keyed(identities)` presenta una de varias, guardadas en un `Tls.Identities` y

@@ -274,10 +274,10 @@ orthant 2 language
 
 % 1 1 0 16ae54de2889de911c02c883e094788a
 
-@ 0 3 0 0dd191dd24f194e01d4bffaa2060a36b
+@ 0 3 0 05f90c953e10148c0318449609ec29b3
 +       Des tâches qui appartiennent à la portée qui les a lancées. Une portée ne se termine pas
-+       avant ses tâches, un échec annule les tâches sœurs qu'il doit annuler, et une tâche ne
-+       peut pas être lancée là où rien ne la supervise.
++       avant ses tâches, un échec atteint le code qui l'attend, et une tâche ne peut pas être
++       lancée là où rien ne la supervise.
 
 % 0 1 0 07a5b64b8a630b230c7d799cd16636dc
 

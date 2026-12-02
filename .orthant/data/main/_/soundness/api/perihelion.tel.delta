@@ -6,18 +6,14 @@ orthant 2 release
 +     response is made. A handler which recovers from it can answer `400 Bad Request`.
 +
 
-@ 0 4 0 0864c994ac91f8431175456d49cb2c37
-+       The constructor takes the request, its key, the initial state, a decoder from
-+       `Message` to the handler's type, and the handler; `webSocket` reads the key with
-+       `.key`, builds the decoder, and is the intended way to make one. The companion holds the
+@ 0 4 0 1a64e1116b5f47ed17dadc8f42e1bdcb
 
 @ 1 0 0 0f66ac3e9b5854d51230f9f22d5c5f70
 +   entry .key   the `Sec-WebSocket-Key` of a request to upgrade
 +       Raises a `Websocket.Error` with the reason `Handshake` for a request whose header is
 +       missing or empty: the header is the client's to send, so its absence is bad input.
 
-@ 0 1 0 1c6b941d06a2cbca14fa085552b53a9e
-+           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  close code 1002: the URL had no host, the server did not answer `101`, its `Sec-WebSocket-Accept` was wrong, or a request to upgrade had no `Sec-WebSocket-Key`
+@ 0 3 0 1fb00782047e7ecb1055cf4955c9d65f
 
 @ 0 1 0 1ef4acd2ac2f4abe08d1787d03019511
 +     handler parameter typed `(ping: Ping over Json)`. Exported to `soundness`, where it is

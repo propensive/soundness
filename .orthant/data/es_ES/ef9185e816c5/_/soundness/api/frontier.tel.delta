@@ -1,8 +1,9 @@
 orthant 2 language
 
-@ 1 5 0 1d5c0092601ced7c11b0f1bf26f5563c
-+   entry .markup   representa un árbol de diagnóstico como marcado semántico: el texto que escribe `.render`, sin sus colores, con su estructura marcada
-+       Un marcador `tree` rodea el árbol, y un marcador `node` la línea de cada nodo y las de sus
-+       hijos, tal como los lee `delicious.Markup`. Sin los marcadores es el mismo texto, así que un
-+       lector de texto plano no pierde nada. La macro explicativa lo escribe cuando el compilador se
-+       ejecuta con `-Zsemantic-diagnostics`.
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     El compilador solo trata así la anotación con su opción `-Zdiagnostic-givens`, de modo que
++     un programa que tenga el comodín en su ámbito, como todo programa que importa `soundness.*`,
++     debe compilarse con esa opción. Sin ella, el comodín es un candidato ordinario. En el cuerpo
++     de un método `inline`, donde no se expande, se elige entonces en lugar de un given de un
++     objeto acompañante, y el resultado de la búsqueda tiene el tipo `Nothing`: un operador como
++     `*` falla allí con `Nothing#Result is not defined in inferred type`.

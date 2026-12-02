@@ -1,8 +1,10 @@
 orthant 2 language
 
-@ 1 5 0 1d5c0092601ced7c11b0f1bf26f5563c
-+   entry .markup   rende un albero diagnostico come markup semantico: il testo che scrive `.render`, senza i colori, con la struttura marcata
-+       Un marcatore `tree` racchiude l'albero, e un marcatore `node` la riga di ogni nodo e quelle
-+       dei suoi figli, così come li legge `delicious.Markup`. Senza i marcatori è lo stesso testo,
-+       quindi un lettore di testo semplice non perde nulla. La macro di spiegazione lo scrive quando
-+       il compilatore è eseguito con `-Zsemantic-diagnostics`.
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     Il compilatore tratta così l'annotazione solo con la sua opzione `-Zdiagnostic-givens`,
++     quindi un programma che ha il catch-all nello scope, come ogni programma che importa
++     `soundness.*`, deve essere compilato con quell'opzione. Senza di essa il catch-all è un
++     candidato ordinario. Nel corpo di un metodo `inline`, dove non viene espanso, viene allora
++     scelto al posto di un given di un companion, e il risultato della ricerca ha il tipo
++     `Nothing`: un operatore come `*` vi fallisce con
++     `Nothing#Result is not defined in inferred type`.

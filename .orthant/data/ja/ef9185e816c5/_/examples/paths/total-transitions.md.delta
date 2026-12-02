@@ -55,13 +55,9 @@ orthant 2 language
 
 % 0 1 0 149f2cfa079b858f01f357afe0e54643
 
-% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+% 0 2 0 1bf43af99573a3830e8cc08144d73881
 
-% 0 1 0 1565c77865c236c50cca49809a0480a6
-
-% 0 1 0 025a6e16ea2b3fe81708822171335d3b
-
-% 1 1 0 0a2b5c5252f85516067c366fde4ebcbd
+% 1 1 0 0da92b366fee955c18de63c7407a74e6
 
 @ 0 4 0 1df2d83dd6f760241c132ee95401b3ab
 + 最後のフレームはシェルと同じ振る舞いである。ルートの親はルートである。[二つのパスの間](../../soundness/modules/paths.md#between-two-paths)にパスに対するさらなる演算が、

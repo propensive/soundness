@@ -1,0 +1,9 @@
+orthant 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       O objeto `Hex` também é um extrator para um número hexadecimal escrito como texto
++       (`.unapply`).
++   entry .unapply   casa um texto que é um número hexadecimal, dando o seu valor como um `Int`
++       `case Hex(n)` casa um texto que `Numerals.int(text, 16)` lê — dígitos hexadecimais ASCII
++       maiúsculos ou minúsculos, com um sinal opcional — e vincula o seu valor; qualquer outro
++       texto, ou um número grande demais para um `Int`, não casa.

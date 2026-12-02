@@ -15,12 +15,12 @@ orthant 2 language
 + come annullato, e attende che si fermi. Nulla ferma il task dall'esterno: il suo corpo prosegue
 + finché non raggiunge un *punto di annullamento*, e lì si ferma. Ce ne sono tre:
 
-@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
+@ 2 3 0 0d9ed47075cc7fb4006bd112e276adb5
 + - `snooze`, che mette in pausa il task
 + - `await`, su un altro task o su una `Promise`
 + - `relent()`, che non fa nient'altro
 
-@ 0 2 0 16b095167858550a12d41cce658c6a29
+@ 6 2 0 1c2181af649842c41fd9cd2a30eb13b1
 + Uno `snooze` è il più semplice, quindi un task che vi sta in pausa si sveglia al suo
 + annullamento, e non prosegue:
 
@@ -31,7 +31,7 @@ orthant 2 language
 + annullamento, con `relent()`. Mentre il task gira normalmente, non fa nulla. Se il task è stato
 + annullato, si ferma lì, senza produrre un valore.
 
-@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
+@ 2 7 0 009c84e8c5a2464e0b03ec60e747b506
 + Non tutti i task hanno un `cancel` da chiamare. È un membro di `Cancellable`, e un task è
 + `Cancellable` solo se il suo corpo è `Relenting`, un tipo che solo un punto di annullamento
 + produce. `snooze` e `relent()` danno ciascuno un `Relenting[Unit]`. `relent(value)` controlla
@@ -69,7 +69,7 @@ orthant 2 language
 
 % 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
 
-% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+% 2 1 0 03f1aafa4264733008db298c16c7ad7c
 
 @ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
 + Un task annullato al `relent()` nel ciclo non raggiunge mai l'incremento sulla riga successiva.

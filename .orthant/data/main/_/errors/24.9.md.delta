@@ -15,7 +15,7 @@ orthant 2 release
 + then another case must match the rest. This halt fires when none
 + does.
 
-@ 0 1 0 12891d439455e9d81123e1e381e8b410
+@ 0 1 0 1190f1e63cc880770988fa416c366db8
 + ↯/s.24.9 the cases for PortError match only some of its values; add a case which matches the rest, such as case error: PortError
 
 @ 0 1 0 1f211329fdc04c83160a3a4a5e960911

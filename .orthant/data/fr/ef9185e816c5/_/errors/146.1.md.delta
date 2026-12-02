@@ -1,0 +1,7 @@
+orthant 2 language
+
+@ 0 1 0 0f0f1d37ae62e4a10b03192a6eef54ae
++ **Exemple.** `↯/s.146.1.1 the classpath could not be shrunk because a problem was found: example.Main refers to render()Ljava/lang/String; of example.Page, which was removed`
+
+@ 0 1 0 0b487599c412a60b16e786fdd3c147e4
++ **Exemple.** `↯/s.146.1.2 the classpath could not be shrunk because the shrinker terminated abnormally`

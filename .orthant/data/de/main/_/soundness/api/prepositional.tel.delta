@@ -11,5 +11,3 @@ orthant 2 language
 +       es eine gibt, und benennt sonst nur den Transport, der den Wert tragen soll. `Self` ist der
 +       Typ des Werts, `Operand` der Transport, auf den er übertragen wird, und `Result` dann sein Typ.
 +   entry #transfer   der Wert, auf den anderen Transport übertragen
-
-% 0 1 0 0ac95123a3fd193c07d1c176f225623b

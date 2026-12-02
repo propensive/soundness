@@ -1,0 +1,19 @@
+orthant 2 language
+
+@ 0 3 0 11474942538b93b909e8954b893e2970
++ Les classes n'ont pas besoin d'être dans des fichiers. Une table associant des chemins du classpath
++ à des octets construit un chargeur de classes de la même façon : il définit chaque classe à partir
++ des octets situés à son chemin, et propose chaque entrée comme ressource. C'est ainsi que s'exécute
++ du code compilé en mémoire :
+
+% 2 1 0 0f7f148c654b49a00f9a160bec573620
+
+% 0 1 0 104035cf9b293abe1e748915e34a8cd1
+
+% 0 1 0 1904856455117e29193e1c5613d67c48
+
+% 1 1 0 095fa8cc69721f0b0e45a62b52a4d4fb
+
+@ 0 2 0 0ea2b33d7b56c3ab139a4d19ef4272c7
++ Son parent est toujours nommé, puisque du code qui vient d'être compilé l'a été par rapport à
++ quelque chose.

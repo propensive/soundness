@@ -1,0 +1,16 @@
+orthant 2 language
+
+@ 0 13 0 09935a9b7dfa3def05efc9931741e5ca
++ column  Código
++ column  Motivo
++ column  Significado
++ column  Mensaje
++ column  Solución
++ row  `↯/s.132.1.1`  `BadSgrParameters`  Una secuencia de parámetros SGR (Select Graphic Rendition) no es válida.  `↯/s.132.1.1 an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  Revisa lo que produce la secuencia de escape: los parámetros SGR son enteros separados por punto y coma dentro de los rangos documentados.
++ row  `↯/s.132.1.2`  `BadCsiParameter`  Una orden CSI recibió un parámetro fuera de los valores que acepta.  `↯/s.132.1.2 an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  Limita el parámetro al rango permitido para esa orden.
++ row  `↯/s.132.1.3`  `NonintegerSgrParameter`  Un parámetro SGR que debería ser un número no era numérico.  `↯/s.132.1.3 an ANSI escape code could not be handled because abc is not a numerical SGR parameter`  Emite en las secuencias SGR solo parámetros formados únicamente por dígitos entre separadores `;`.
++ row  `↯/s.132.1.4`  `BadColor`  Un parámetro de 256 colores o de paleta hacía referencia a un índice de color fuera del rango válido.  `↯/s.132.1.4 an ANSI escape code could not be handled because 300 is not a valid color number`  Usa un índice de color entre 0 y 255 (o entre 0 y 15 para la paleta básica).
++ row  `↯/s.132.1.5`  `BadOscParameter`  Un OSC (Operating System Command) usó un parámetro que no se reconoce.  `↯/s.132.1.5 an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  Usa un parámetro OSC del conjunto documentado.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  El carácter final de una secuencia CSI no es una orden CSI reconocida para los parámetros dados.  `↯/s.132.1.6 an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  Usa un byte final CSI documentado para el conjunto de parámetros en cuestión.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  Apareció dentro de una secuencia CSI un carácter que no está permitido ahí.  `↯/s.132.1.7 an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  Las secuencias CSI solo permiten los bytes intermedios y de parámetro documentados; revisa lo que las produce.
++ row  `↯/s.132.1.8`  `BadFeEscape`  El carácter que sigue a `ESC` no es un escape Fe (C1) válido.  `↯/s.132.1.8 an ANSI escape code could not be handled because Q is not a valid Fe escape`  Usa un introductor C1 documentado (`[`, `]`, `P`, etc.) después de `ESC`.

@@ -1,58 +1,5 @@
 orthant 2 language
 
-@ 0 3 0 0aca68f72ad8780301275b74365a3673
-+     Una richiesta senza `Sec-WebSocket-Key` non può essere promossa, quindi `webSocket` richiede un
-+     `Tactic[Websocket.Error]`, e solleva per essa la ragione `Handshake` prima che venga prodotta
-+     qualsiasi risposta. Un gestore che lo recupera può rispondere `400 Bad Request`.
-
-@ 0 5 0 1012511b7e0bd4f815e9491f27af77ab
-+       Il costruttore prende la richiesta, la sua chiave, lo stato iniziale, un decodificatore da
-+       `Message` al tipo del gestore, e il gestore; `webSocket` legge la chiave con `.key`,
-+       costruisce il decodificatore ed è il modo previsto per crearne uno. L'oggetto compagno
-+       contiene gli altri pezzi del protocollo: `.Url` e `.Connection` del client, il `.Frame` a
-+       livello di trasmissione, e i tipi `.Error` ed `.Event`.
-
-@ 0 20 0 1efd62ca3403bea8031b1b674f31c404
-+   entry .magic   il GUID che RFC 6455 accoda alla chiave, `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`
-+       `Sec-WebSocket-Accept` è il Base64 dello SHA-1 del `Sec-WebSocket-Key` del client seguito
-+       da questo testo; il server lo calcola in `.servable` e il client lo verifica in
-+       `wsClient`.
-+   entry .key   il `Sec-WebSocket-Key` di una richiesta di promozione
-+       Solleva un `Websocket.Error` con la ragione `Handshake` per una richiesta la cui intestazione
-+       manca o è vuota: l'intestazione spetta al client inviarla, quindi la sua assenza è un input
-+       non valido.
-+   entry .servable   serve un `Websocket` come l'handshake `101` il cui corpo è lo stream dei frame in uscita
-+       Il given che permette a un handler di restituire un `Websocket`. Il corpo è `Flowing`, e
-+       la sua sorgente è l'unico endpoint lettore del canale, materializzato esattamente una
-+       volta dallo scrittore della risposta del server.
-+   entry .Url   un URL `ws://` o `wss://`: `urticose.Url["ws" | "wss"]`
-+       Si decodifica dal testo come qualsiasi `Url` (`t"ws://localhost:8080/".as[Websocket.Url]`),
-+       senza alcun meccanismo di schema su misura; la porta è per impostazione predefinita `80`
-+       per `ws` e `443` per `wss` quando l'autorità la omette. Una connessione `wss://` si apre
-+       su TLS tramite il `SecureEndpoint` di coaxial, configurato dal given `Tls` nell'ambito —
-+       il trust store di sistema con verifica del nome host per impostazione predefinita, o
-+       `Tls(context, verify = false)` per un server di test autofirmato. Con `wsClient`
-+       nell'ambito l'URL è un trasporto `Duplexable`, quindi gli si applicano `url.react`,
-+       `url.exchange` e (con `wsSessional`) `url.session`.
-+   entry .Connection   una connessione client attiva: messaggi in entrata riassemblati, `send` e `close`
-
-@ 0 15 0 05db54e392aa24e615e89981cf69eca3
-+           column  Caso
-+           column  Codice
-+           column  Messaggio
-+           column  Nota
-+           row  `Unmasked`  1  _the client sent an unmasked frame_  codice di chiusura 1002
-+           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  codice di chiusura 1002
-+           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  codice di chiusura 1002
-+           row  `BadFragmentation`  4  _the message fragmentation was invalid_  codice di chiusura 1002: è arrivato un frame di dati mentre un messaggio frammentato era aperto, o una continuazione non aveva nulla da continuare
-+           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  codice di chiusura 1009: un payload oltre 16 MiB
-+           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  codice di chiusura 1007: anche un motivo di chiusura non valido
-+           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  codice di chiusura 1002: non è stata negoziata alcuna estensione
-+           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  codice di chiusura 1002: un payload di chiusura di un byte, o un codice di chiusura non valido
-+           row  `Masked`  9  _the server sent a masked frame_  codice di chiusura 1002
-+           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  codice di chiusura 1002: l'URL non aveva host, il server non ha risposto `101`, il suo `Sec-WebSocket-Accept` era errato, o una richiesta di promozione non aveva `Sec-WebSocket-Key`
-+           row  `Truncated`  11  _the connection closed before the frame was complete_  codice di chiusura 1006: i byte della connessione sono finiti a metà di un frame
-
 @ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
 + entry .over   etichetta un valore con il formato in cui viaggia, `value.over[Json]`, così una risposta si serializza tramite esso
 +     `over` è un membro di tipo fantasma, quindi `value.over[Json]` è un cast senza effetto a

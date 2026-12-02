@@ -1,0 +1,23 @@
+orthant 2 language
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 18 0 0e290fbe4925fbc71711e1f7087f7bd7
++       `timestampedLogFormat` y `untimestampedLogFormat` formatean cualquier valor `Communicable`;
++       `ansiTimestampedLogFormat` y `googleCloudPlatformLogFormat`, solo un `Message`, al que un
++       `Logger[…, Message]` transcribe todo evento. `textLevelLogFormat` y
++       `teletypeableLogFormat`, que representan un `Log.Level`, los usan los demás.
++   entry .timestampedLogFormat   una línea de texto: la fecha y la hora, el nivel entre corchetes y el mensaje
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, terminada en un salto de línea,
++       para cualquier evento `Communicable`, con la fecha y la hora en la zona horaria del sistema.
++   entry .untimestampedLogFormat   una línea de texto: el nivel entre corchetes y el mensaje
++       `[INFO] server listening on 8080`, terminada con un salto de línea, para cualquier evento
++       `Communicable`. Conviene a un destino que añade su propia marca de tiempo, como `Syslog`.
++   entry .textLevelLogFormat   representa un `Log.Level` como `FINE`, `INFO`, `WARN` o `FAIL`
++       El `Showable` para `Log.Level` que interpolan los formatos de texto.
++   entry .ansiTimestampedLogFormat   un teletipo: la fecha y la hora atenuadas, el nivel sobre un fondo de color, `>` y el mensaje
++       Un `Message is Inscribable in Teletype`, para terminales, en `eucalyptus.ansi`. Necesita
++       una `LogPalette` en el ámbito para sus colores. Los mensajes se cortan en líneas de 76
++       caracteres como máximo, y cada línea de continuación se sangra para alinearse bajo el
++       mensaje de la primera línea. Con `Out` como destino también necesita
++       `writables.outTeletypeWritable` y un `Stdio`.

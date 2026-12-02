@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 12 0 1c7f2ae32d7f99a0001db72dd61d0d91
++ column  Codice
++ column  Motivo
++ column  Significato
++ column  Messaggio
++ column  Soluzione
++ row  `↯/s.46.1.1`  `MissingEquals`  Un componente di parametro non aveva un `=` a separare il nome dal valore.  `` ↯/s.46.1.1 the geo URI is not in the correct format because the parameter does not contain an `=` ``  Scrivi i parametri come `name=value`.
++ row  `↯/s.46.1.2`  `MultipleEquals`  Un singolo parametro conteneva più di un `=`.  `` ↯/s.46.1.2 the geo URI is not in the correct format because the parameter contains more than one `=` ``  Codifica in percent-encoding i caratteri `=` che devono comparire nel valore.
++ row  `↯/s.46.1.3`  `BadScheme`  L'URI non iniziava con `geo:`.  `` ↯/s.46.1.3 the geo URI is not in the correct format because the value does not begin with the `geo:` URI scheme ``  Fai precedere l'URI da `geo:`.
++ row  `↯/s.46.1.4`  `ExpectedSemicolon`  Dopo il valore dell'altitudine era atteso un `;`, che non è stato trovato.  `` ↯/s.46.1.4 the geo URI is not in the correct format because a `;` was expected after the altitude value ``  Separa l'altitudine da eventuali parametri successivi con `;`.
++ row  `↯/s.46.1.5`  `UnexpectedSuffix`  Le coordinate erano seguite da un contenuto che non iniziava né con `,` né con `;`.  `` ↯/s.46.1.5 the geo URI is not in the correct format because a `,` or `;` was expected ``  Usa `,` per introdurre l'altitudine e `;` per introdurre i parametri.
++ row  `↯/s.46.1.6`  `ExpectedCoordinates`  Latitudine e longitudine mancavano o non potevano essere analizzate come numeri.  `↯/s.46.1.6 the geo URI is not in the correct format because latitude and longitude coordinates were expected`  Fornisci due numeri decimali separati da virgola subito dopo `geo:`.
++ row  `↯/s.46.1.7`  `BadUncertainty`  Il valore di un parametro `u=` (incertezza) non era un numero valido.  `` ↯/s.46.1.7 the geo URI is not in the correct format because the `uncertainty` parameter vas not a valid number ``  Fornisci un valore decimale non negativo per `u=`.

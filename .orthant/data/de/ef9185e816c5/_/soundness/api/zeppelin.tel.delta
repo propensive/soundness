@@ -1,0 +1,54 @@
+orthant 2 language
+
+% 0 1 0 1e92807b82f5577604b5249266894e8b
+
+% 0 1 0 05ff040bfe78f5271415993bf75baad7
+
+% 0 1 0 0e00b934a7f8f816087014095372b2a0
+
+% 0 1 0 00c656c33ecd08c314e3dbe6ca7f6738
+
+% 1 1 0 0edf7f206965b66a0df978899bccba96
+
+% 1 1 0 0fae3c6f30382f331c525de462f5b9d9
+
+% 0 1 0 009db4f030f20b160b7756359007d789
+
+% 0 1 0 0cf790c1f4817c351bb949c138fae7e5
+
+% 0 1 0 0f2357912fa261db09485031d700763f
+
+% 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
+
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  wird ausgelöst, wenn der Inhalt des Eintrags gelesen wird
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   zwei Einträge in einem Archiv teilen sich einen Pfad
++         entry #path   der doppelte Pfad
++       entry .NotFound   das Archiv hat keinen Eintrag am verlangten Pfad
++         entry #path   der verlangte Pfad
++       entry .InvalidName   ein Eintragsname ist kein gültiger Pfad innerhalb eines Archivs
++         entry #name   der Name, wie das Archiv ihn schrieb
++       entry .UnsupportedMethod   ein Eintrag verwendet eine andere Kompressionsmethode als Speichern oder Deflate
++         entry #method   die Nummer der Methode, aus dem Header des Eintrags
++       entry .BadSignature   die Signatur eines Datensatzes ist nicht die an dieser Position erwartete
++         entry #expected   die erwartete Signatur
++       entry .CannotWrite   ein Archiv konnte nicht geschrieben werden
++         entry #detail   was schiefging
++       entry .CorruptEntry   die komprimierten Daten eines Eintrags konnten nicht dekomprimiert werden
++         entry #path   der Pfad des Eintrags
++       entry #number   der Untercode des Grundes, von 1 bis 12
++     entry .communicable   stellt jeden `Zip.Error.Reason` als Satz dar, etwa _the ZIP archive ended unexpectedly_
++     entry #reason   was falsch war, als `Zip.Error.Reason`
++   entry .Event   was das Lesen eines ZIP-Archivs protokolliert
+
+% 0 1 0 0013d9a72fb63abb09136e501b0aa165
+
+% 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8
+
+% 0 1 0 10e892f852badfe815d3e480e964fb09
+
+% 0 1 0 0e7bb95658f880460c4fb26fc7157d99
+
+% 0 1 0 0ea11ee8537b194e0b43ced5524f86a7

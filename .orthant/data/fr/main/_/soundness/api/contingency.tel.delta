@@ -1,56 +1,5 @@
 orthant 2 language
 
-@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
-+ entry .harmlessly   exécute un bloc au mieux : la valeur, ou `Unset` pour tout échec auquel il peut survivre
-+     `harmlessly(block)` est `safely` élargi aux throwables auxquels un processus peut survivre :
-+     une erreur que lève le bloc, une `Exception` qu'il lance, et tout autre throwable que
-+     `Survivable` reconnaît — une `LinkageError` due à une classe absente à l'exécution, une
-+     `AssertionError`, une `StackOverflowError` — deviennent `Unset`. Un `boundary.Break` passe
-+     jusqu'à sa frontière, et une interruption ou un tas épuisé se propage. Il sert au travail dont
-+     l'échec ne doit pas troubler l'appelant : un diagnostic, une ligne de journal, une recherche
-+     réflexive qui peut échouer à l'édition des liens.
-
-% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
-
-% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
-
-% 0 1 0 04de48d65c1391981c2d3af460ba5616
-
-% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
-
-% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
-
-@ 0 6 0 1500429999b276a813bba92c26dfcb49
-+ entry .rescind   exécute un bloc, et n'exécute une action d'annulation que si le bloc échoue
-+     `rescind(undo)(block)` renvoie la valeur du bloc ; si le bloc lance une exception ou
-+     abandonne à la place, `undo` s'exécute avant que l'échec ne se propage, si bien qu'un
-+     changement à moitié fait est retiré : un fichier temporaire supprimé, un verrou libéré, un
-+     canal fermé. Un échec de `undo` lui-même est supprimé, de sorte que c'est l'échec d'origine
-+     qui se propage. Il n'a pas de `catch` : l'échec n'est jamais traité, seulement accompagné.
-
-% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
-
-% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
-
-% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
-
-% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
-
-@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
-+ entry .insulate   exécute un bloc, et passe à un gestionnaire tout échec auquel il peut survivre
-+     `insulate(block)(handler)` renvoie la valeur du bloc, ou celle de `handler` pour un
-+     throwable que `Survivable` reconnaît : la frontière d'un superviseur, qui doit signaler un
-+     échec et continuer, mais ne doit pas avaler une interruption ni un tas épuisé. Ceux-ci se
-+     propagent.
-
-@ 0 6 0 01e317797f49a5eb16cf51043f840de7
-+ entry .Survivable   un extracteur qui reconnaît les throwables auxquels un processus peut survivre
-+     `case Survivable(error) =>` reconnaît tout throwable `NonFatal`, ainsi que `LinkageError`,
-+     `AssertionError` et `StackOverflowError`, qu'un superviseur signale plutôt que d'en mourir.
-+     Il ne reconnaît pas une `InterruptedException`, une `VirtualMachineError` telle
-+     qu'`OutOfMemoryError`, `ThreadDeath`, ni un throwable de contrôle tel que `boundary.Break`.
-+     C'est la règle qu'appliquent `pacify`, `harmlessly` et `insulate`.
-
 @ 0 7 0 0b50b6af6f9b5643081f0f2222bd73e6
 +   detail
 +       `capture[error](block)` évalue le bloc avec une `EitherTactic` et renvoie l'`error` qu'il a

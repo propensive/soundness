@@ -11,5 +11,3 @@ orthant 2 language
 +       否则只是指明该值将由哪种传输承载。
 +       `Self` 是值的类型，`Operand` 是它改由其承载的传输，`Result` 则是它此后的类型。
 +   entry #transfer   改由另一种传输承载后的值
-
-% 0 1 0 0ac95123a3fd193c07d1c176f225623b

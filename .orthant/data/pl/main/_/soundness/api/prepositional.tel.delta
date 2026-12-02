@@ -11,5 +11,3 @@ orthant 2 language
 +       a w przeciwnym razie tylko nazywa transport, którym wartość ma być przenoszona. `Self` to
 +       typ wartości, `Operand` – transport, na który jest przenoszona, a `Result` – jej typ potem.
 +   entry #transfer   wartość przeniesiona na inny transport
-
-% 0 1 0 0ac95123a3fd193c07d1c176f225623b

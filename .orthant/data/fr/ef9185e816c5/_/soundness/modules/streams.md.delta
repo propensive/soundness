@@ -11,6 +11,8 @@ orthant 2 language
 + partagée librement. C'est le remplacement explicite et borné de la mise en cache implicite d'une
 + liste paresseuse.
 
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
 @ 0 5 0 12ca85145116b4c61780eb29f34a75ef
 + Un `mark` enregistre un point auquel revenir, ou à partir duquel copier. `grab` donne tout ce qui
 + se trouve entre deux marques sous forme d'une seule valeur, même lorsque cela chevauche les blocs

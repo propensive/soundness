@@ -1,49 +1,5 @@
 orthant 2 language
 
-@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
-+ entry .harmlessly   ベストエフォートでブロックを実行する：値か、生き延びられるあらゆる失敗に対して `Unset`
-+     `harmlessly(block)` は、プロセスが生き延びられる Throwable にまで範囲を広げた `safely` である。
-+     ブロックが発生させたエラー、ブロックが投げた `Exception`、そして `Survivable` がマッチするその他すべての Throwable（実行時に存在しないクラスによる `LinkageError`、`AssertionError`、`StackOverflowError`）は `Unset` になる。
-+     `boundary.Break` はその境界まで通り抜け、割り込みやヒープの枯渇は伝播する。
-+     失敗が呼び出し側を乱してはならない処理、たとえば診断、ログの一行、リンクに失敗しうるリフレクションによる探索のためのものである。
-
-% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
-
-% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
-
-% 0 1 0 04de48d65c1391981c2d3af460ba5616
-
-% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
-
-% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
-
-@ 0 6 0 1500429999b276a813bba92c26dfcb49
-+ entry .rescind   ブロックを実行し、ブロックが失敗したときにだけ取り消しの動作を実行する
-+     `rescind(undo)(block)` はブロックの値を返す。
-+     ブロックが代わりに例外を投げるか中断した場合は、失敗が伝播する前に `undo` が実行されるので、途中まで行われた変更は取り下げられる：一時ファイルは削除され、ロックは解放され、チャネルは閉じられる。
-+     `undo` 自体の失敗は抑制されるので、伝播するのは元の失敗である。
-+     `catch` は持たない：失敗が処理されることは決してなく、ただ付き添われるだけである。
-
-% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
-
-% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
-
-% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
-
-% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
-
-@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
-+ entry .insulate   ブロックを実行し、生き延びられるあらゆる失敗をハンドラーに渡す
-+     `insulate(block)(handler)` はブロックの値を返すか、`Survivable` がマッチする Throwable に対しては `handler` の値を返す。
-+     これはスーパーバイザーの境界である：スーパーバイザーは失敗を報告して続行しなければならないが、割り込みやヒープの枯渇を飲み込むべきではない。
-+     それらは伝播する。
-
-@ 0 6 0 01e317797f49a5eb16cf51043f840de7
-+ entry .Survivable   プロセスが生き延びられる Throwable にマッチする抽出子
-+     `case Survivable(error) =>` は、すべての `NonFatal` な Throwable に加えて、`LinkageError`、`AssertionError`、`StackOverflowError` にもマッチする。これらは、スーパーバイザーがそれによって終了するのではなく報告するものである。
-+     `InterruptedException`、`OutOfMemoryError` のような `VirtualMachineError`、`ThreadDeath`、そして `boundary.Break` のような制御用の Throwable にはマッチしない。
-+     これは `pacify`、`harmlessly`、`insulate` が適用する規則である。
-
 @ 0 8 0 1694ccd32b417576123f86115a9e245f
 + entry .capture   失敗すると予期されるブロックを実行し、それが発生させたエラーを返す
 +     `capture[error](block)` は `EitherTactic` でブロックを評価し、それが記録した、あるいは中断に用いた `error` を返す。

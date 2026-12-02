@@ -1,0 +1,54 @@
+orthant 2 language
+
+% 0 1 0 1a05de06b6fc0eec0405fc6f5de6d829
+
+@ 0 1 0 1d453e4c3bceda610ec9283c193f78bd
++ Выпущена 23 ноября 2026 года; с версии 0.78.0 в неё вошли 8 пул-реквестов. Изменения, требующие правки кода, перечислены в [заметках о миграции](https://github.com/propensive/soundness/blob/main/etc/migration/0.79.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Общее
+
+@ 0 4 0 1c387b087bf7faab0601c0b13a039254
++ - Soundness собирается с Proscala 1.2.0, а английская документация для `main` хранится в `doc/` в виде обычных файлов как живое дерево хранилища Orthant. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Значение каждого bolt-кода Soundness записано в `bolt.tel` рядом со [страницами ошибок](../errors/modules.md), и у каждого модуля, ошибки и варианта есть имя, с помощью которого код можно записать в длинной форме. ([#2558](https://github.com/propensive/soundness/pull/2558))
++ - Документация переведена на польский и китайский языки. ([#2552](https://github.com/propensive/soundness/pull/2552))
++ - Хранилище Orthant переходит на свой формат 2, который на 40% компактнее. ([#2549](https://github.com/propensive/soundness/pull/2549))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Ядро
+
+@ 0 5 0 0538b9ad1b1e75fa11f447945e0fa6cc
++ - `contingency.pacify` превращает чужой throwable в [ошибку](../soundness/modules/errors.md) `Disturbance`. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting` хранит элементы в известном порядке и ищет их за логарифмическое время, `intersect` и `except` работают с `List`, `Sequence` и `Chain` как операции над мультимножествами, а `Map.build` берёт свою политику ключей из новых классов типов `Hashable` и `Equatable`. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Parasite запускает потоки выполнения с выбранным размером стека, а `Lane` — это выделенный поток выполнения, который по порядку выполняет переданные ему блоки, для [конкурентности](../soundness/modules/concurrency.md). ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Err.divert(Out)` направляет поток ошибок в поток вывода, и перенаправления охватывают также `Console` из Scala. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Значения `Attempt` можно инспектировать для [отображения](../soundness/modules/display.md). ([#2551](https://github.com/propensive/soundness/pull/2551))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Командная строка и система
+
+@ 0 1 0 06649cd6549a51891c74988e8bf11946
++ - Ctrl-C прерывает вызов [демона](../soundness/modules/daemons.md), даже когда тот не читает свою клавиатуру. ([#2559](https://github.com/propensive/soundness/pull/2559))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Данные
+
+@ 0 3 0 0aedc2fda3358655117423bd38363b2e
++ - Когда кодек для JSON, CBOR, TEL, YAML или XML не удаётся [вывести](../soundness/modules/derivation.md), ошибка называет поле, тип, которому оно принадлежит, и тип, для которого нет экземпляра, вместо сообщения компилятора о `summonFrom`. ([#2551](https://github.com/propensive/soundness/pull/2551))
++ - `Bitset` — неизменяемое расширяемое множество порядковых номеров. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Документ [TEL](../soundness/modules/tel.md) открывает своё дерево через `document`, `blocks` и `transform`, и исправлены три ошибки при обратной записи документа после исходного атома. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Наука
+
+@ 0 1 0 0af8e96eb561fbe71a3526d580ecbb38
++ - Формула над абстрактными единицами из руководства по [величинам](../soundness/modules/quantities.md) снова выполняется и тестируется. ([#2550](https://github.com/propensive/soundness/pull/2550))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Инструменты
+
+@ 0 4 0 14234e69facdc181083ec61d8b006a57
++ - Нативный бэкенд [git](../soundness/modules/git.md) читает объект из пакета за логарифмическое время, через одно отображение каждого пакета в память, так что обход истории этого репозитория занимает 2,4 секунды вместо 140. ([#2548](https://github.com/propensive/soundness/pull/2548))
++ - Вопросы о происхождении в git и о базе слияния решаются только по той истории, которая не является общей для двух коммитов. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Объяснение отсутствующего given — это дерево в семантической диагностике [компилятора](../soundness/modules/compiler.md), читаемое как `Markup.Tree` и `Markup.Node`. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Hellenism перечисляет модули, экспортируемые пакеты и классы среды выполнения Java в [classpath](../soundness/modules/classpath.md). ([#2553](https://github.com/propensive/soundness/pull/2553))

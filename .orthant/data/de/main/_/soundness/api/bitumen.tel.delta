@@ -8,6 +8,3 @@ orthant 2 language
 +         (`rw-r--r--`), Eigentümer und Gruppe haben die ID `0`, und die Änderungszeit ist der
 +         Moment des Aufrufs. Für einen festen Zeitstempel, wie ihn ein reproduzierbares Archiv
 +         braucht, verwenden Sie `.at`.
-
-@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  ein Archiv, das mit einem `Tar.Flag` geöffnet wurde, aber nicht in diesem Format vorliegt

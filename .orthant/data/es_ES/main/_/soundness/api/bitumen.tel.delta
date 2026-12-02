@@ -7,6 +7,3 @@ orthant 2 language
 +         un `Archive.Body` y memoizada. El modo es por defecto `UnixMode()` (`rw-r--r--`), el
 +         propietario y el grupo, el id `0`, y la hora de modificación, el momento de la llamada.
 +         Para una marca de tiempo fija, como necesita un archivo reproducible, úsese `.at`.
-
-@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  un archivo abierto con un `Tar.Flag` que no está en ese formato

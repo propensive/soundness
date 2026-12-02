@@ -1,20 +1,5 @@
 orthant 2 release
 
-@ 0 4 0 049a3978c7dcd0f418260326e22615dc
-+       Needs a `Tactic[Number.Error]`. Parses with `Numerals.int`, so the text must be an
-+       optionally-signed integer of ASCII decimal digits with no surrounding space. Text which
-+       is not an integer raises `Number.Error` with `Reason.Unparseable`; an integer outside
-+       the range of an `Int` raises it with `Reason.OutOfRange`.
-
-@ 0 1 0 07e19d73dae5ca8512921fc5c94e2886
-+       Needs a `Tactic[Number.Error]`; parses with `Numerals.long`. Text which is
-
-@ 0 1 0 061f955dfdfbac88088b65420be911fc
-+       Needs a `Tactic[Number.Error]`; parses with `Numerals.double`, so exponents,
-
-@ 0 1 0 07edd3b698cb85d30189fd33b3d58546
-+       Needs a `Tactic[Number.Error]`; parses with `Numerals.float`.
-
 @ 2 0 0 11a2e1dac5e0588d155c36d1f0e7d89f
 + entry .Numerals   parsers reading numbers out of text without exceptions, each with a fallback
 +   detail
@@ -50,3 +35,5 @@ orthant 2 release
 +   entry .float   reads a `Float` as `Float.parseFloat` reads it, or yields the fallback
 +       As `double`, converted by `Float.parseFloat`.
 +
+
+@ 0 34 0 0a553416cf78572d0cc48c0ca38163d9

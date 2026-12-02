@@ -26,31 +26,31 @@ orthant 2 language
 +       文本先去除首尾空白并转为小写，然后依次交给每种拼写；没有任何拼写能识别的文本会抛出 `Truth.Error`。
 +       位于 `Truth` 伴生对象中的 `Truth.trueFalse` 总在作用域中，每导入一个 `truths` given，就在它之外增加一种拼写，而不是替换它。
 
-@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
+@ 2 1 0 18761310d9a4c8381b53f21a909b180b
 + entry .Numerals   不借助异常从文本中读取数字的解析器，每个都带有回退值
 
-% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+% 3 1 0 120bdd28d55393dd13199588ec8ed456
 
-@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
+@ 4 5 0 0cfbb3ddb8060911150d60b0ab30d4bf
 +       每个解析器接收文本，以及按名传递的、在文本不是其类型的数字时产生的值。
 +       因此 `Numerals.int(text)(Unset)` 是 `Optional[Int]`，`Numerals.int(text)(abort(…))` 会抛出错误，而 `Numerals.int(text)(0)` 是未装箱的普通 `Int`。
 +       这些解析器是内联的，取代了 `try Integer.parseInt(…) catch case _: NumberFormatException => …`；数值类型的 `Decodable` 和 `Extractable` 实例都建立在它们之上。
 
-% 2 1 0 159167428bdb263d13c151308a9a6584
+% 10 1 0 035d5f65d8c04aac166e88a3d8859049
 
-% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+% 11 1 0 1951f2891a08dd0107693d5c9461e809
 
-% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+% 13 1 0 00fea81e33a9f22402bfc789fb332b56
 
-% 0 1 0 14ca14ef91aee5471c81d476282a5430
+% 14 1 0 1fd6eadc007f015e15cb3afa685597e6
 
-% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+% 15 1 0 15734a9136e699811ebe3d8962a9056d
 
-% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+% 16 1 0 0cbb3b88201a8f6f08f90de60d5ffce3
 
-% 1 1 0 0d33b8976d74933016eabb561934c4c5
+% 17 1 0 08c2434957b92d80016d20283a91d476
 
-@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
+@ 18 17 0 02423305da77772e152d6bc68de19197
 +   entry .int   以 2 到 36 的基数读取 `Int`，或产生回退值
 +       可选的 `+` 或 `-`，然后是一个或多个该基数的数字：ASCII 数字，以及基数大于十时两种大小写的 ASCII 字母。
 +       与 `Integer.parseInt` 不同，其他文字体系的数字不会被读取。

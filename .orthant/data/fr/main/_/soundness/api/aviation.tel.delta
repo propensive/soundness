@@ -8,30 +8,10 @@ orthant 2 language
 +         qu'avec cette politique importée et aucune tactique dans la portée, l'ancrage ne
 +         compile pas ; il ne se rabat pas sur `GapPolicy.pushForward`.
 
-@ 0 1 0 1bb81b9f0847a8450e88238ce1a7f6aa
-+   entry .iso8601MillisecondsTimeFormat   `14:30:59.250` : vingt-quatre heures, deux-points, secondes et millisecondes
-
-@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
-+   entry .millisecondsSpecificity   à la milliseconde, là où les secondes sont écrites
-
 @ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
 +   entry #milliseconds   la lecture de l'horloge en millisecondes, ce qui fait d'une `Clock` un `Timekeeper`
 +       Une horloge dans la portée donne donc aussi l'heure à une bibliothèque qui ne demande qu'un
 +       `Timekeeper` : une archive pour horodater une entrée, un cache pour faire expirer une valeur.
-
-@ 0 6 0 1fa7f24c8dc66861129e394547da36fa
-+     detail
-+         L'heure est ramenée entre 1 et 12 quand le `Format` est `halfDay`, complétée à deux chiffres
-+         sous `Numerics.FixedWidth`, suivie du séparateur de la `Separation` et des minutes sur deux
-+         chiffres, puis — quand le `Format` indique `seconds` — du second séparateur et des secondes
-+         sur deux chiffres, et enfin du suffixe du `Format` pour le méridien (` PM`, ou rien). Sous
-+         `Specificity.Milliseconds`, les secondes qui sont écrites sont suivies d'un point et de
-+         trois chiffres de millisecondes.
-
-@ 0 1 0 00d3303af21c11f81a328bd08982202c
-+   entry .Specificity
-+     info
-+         si une heure est donnée à la minute, à la seconde ou à la milliseconde
 
 @ 0 5 0 108becc565a787fe08d12bc8ab6d4256
 +     entry .unchosen   jamais trouvé : abandonne, en indiquant comment se choisit une ligne de temps
@@ -67,8 +47,3 @@ orthant 2 language
 +         L'instance `Transferable` par laquelle le `over` de perihelion, celui qui est dans la
 +         portée sous `import soundness.*`, convertit un instant vers une autre ligne de temps.
 +         Exige une `Chronometry` pour les deux.
-
-@ 0 3 0 187f87f9ca7dfe631a04f266a0cf5d6e
-+   entry .system   le fuseau sur lequel la plateforme est réglée
-+       Lu à chaque appel, puisqu'un programme peut changer le fuseau de la plateforme. Son nom est
-+       celui de la plateforme, tel que `Europe/London`.

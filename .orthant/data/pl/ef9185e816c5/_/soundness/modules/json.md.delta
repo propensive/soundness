@@ -6,18 +6,4 @@ orthant 2 language
 + a komunikat wskazuje pole, case class, do której ono należy, i typ, którego nie da się zdekodować.
 + `Vial(label: Text, contents: Poison)`, gdzie `Poison` jest zwykłą klasą, zostaje odrzucona z komunikatem:
 
-% 2 1 0 094dfb28ca7e478d06958f0e69588b41
-
-% 3 1 0 1370bedd71db94a3119a51bea80d0278
-
-% 4 1 0 06683e60f78abcfe00b7eab7355a0ec8
-
-% 5 1 0 1f14a7674ea38b4a04423c3af13c52bc
-
-% 6 1 0 1a00fc9b39b3baa81023723a0e1bbff1
-
-@ 8 4 0 03e4b958c00a17fa0305bcb58d80639d
-+ Kodowanie `Vial` zostaje odrzucone tymi samymi słowami, z braku `Json.Encodable`.
-+ [Derywacja](derivation.md#when-derivation-fails) wyjaśnia, w jakich jeszcze sytuacjach derywacja
-+ może się nie powieść, a [Dekodowanie](decoding.md) opisuje dekodery, które zamieniają pojedynczą
-+ wartość tekstową, taką jak napis JSON, na własny typ.
+% 0 1 0 0736081462a28f320c0fe2269c20d303

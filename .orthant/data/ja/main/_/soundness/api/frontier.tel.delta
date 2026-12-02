@@ -1,10 +1,5 @@
 orthant 2 language
 
-@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
-+     コンパイラがこのアノテーションをそのように扱うのは、オプション `-Zdiagnostic-givens` を指定したときだけである。したがって、`soundness.*` をインポートするすべてのプログラムのように、この包括的な given をスコープに持つプログラムは、このオプションを付けてコンパイルしなければならない。
-+     このオプションがなければ、この包括的な given は通常の候補である。
-+     `inline` メソッドの本体では展開されないので、コンパニオンの given の代わりに選ばれ、探索の結果の型は `Nothing` になる。そこでは `*` のような演算子が `Nothing#Result is not defined in inferred type` で失敗する。
-
 @ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
 +   entry .explainMissingContext   失敗した暗黙の探索を、候補とクラスパス上の提案の木として説明する
 +       `@scala.annotation.internal.diagnostic` が付いた型 `[any] => any` の `transparent inline given` であり、そのためあらゆる暗黙の探索で候補となる。
