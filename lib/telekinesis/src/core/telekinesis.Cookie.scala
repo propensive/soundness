@@ -121,7 +121,7 @@ object Cookie:
 
   extension (cookie: Cookie[Session])
     def session(lambda: Session ?=> Http.Response)(using Http.Request): Http.Response =
-      val session = cookie().or(Session(Uuid().show))
+      val session = cookie().or(Session(Uuid()(using capricious.Random.secure).show))
       lambda(using session) + cookie(session)
 
 case class Cookie[value: {Encodable in Text, Decodable in Text}]

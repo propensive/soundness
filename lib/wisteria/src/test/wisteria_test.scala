@@ -259,6 +259,49 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
   case class Account(holder: Text, contact: Contact)
 
   // A Self-based typeclass with product + sum derivation, to observe overrides end-to-end.
+  // A `Specific` given which is a member of an object: the compiler keeps the definition of a
+  // local given, and not of a member, so the derivation cannot read its paths as it compiles.
+  object MemberLeaf:
+    val shout: Text is Display = _.upper
+
+    given (Duel is Specific over Display) =
+      specifically:
+        case root.opponent.name() => shout
+
+    def displayed(duel: Duel): Text = Display.derived[Duel].display(duel)
+
+  object MemberSpines:
+    val shout: Text is Display = _.upper
+    val doubled: Int is Display = number => (number*2).toString.tt
+
+    given (Duel is Specific over Display) =
+      specifically:
+        case root.challenger.name() => shout
+        case root.opponent.age()    => doubled
+
+    def displayed(duel: Duel): Text = Display.derived[Duel].display(duel)
+
+  object MemberWhole:
+    val terse: Fencer is Display = fencer => t"<${fencer.name}>"
+
+    given (Duel is Specific over Display) =
+      specifically:
+        case root.opponent() => terse
+
+    def displayed(duel: Duel): Text = Display.derived[Duel].display(duel)
+
+  // The type of the field has an instance of its own, so the derivation does not go into it, and
+  // an override meant for a field within it cannot be applied.
+  object MemberBeneath:
+    val shout: Text is Display = _.upper
+    given fencer: (Fencer is Display) = fencer => t"E(${fencer.name})"
+
+    given (Duel is Specific over Display) =
+      specifically:
+        case root.opponent.name() => shout
+
+    def displayed(duel: Duel): Text = Display.derived[Duel].display(duel)
+
   trait Display:
     type Self
     def display(value: Self): Text
@@ -672,6 +715,22 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
         Display.derived[Duel].display(duel)
       . assert(_ == t"laertes,25,<hamlet>")
+
+      test(m"A Specific which is a member overrides one field path"):
+        MemberLeaf.displayed(duel)
+      . assert(_ == t"laertes,25,HAMLET,30")
+
+      test(m"A Specific which is a member keeps distinct spines independent"):
+        MemberSpines.displayed(duel)
+      . assert(_ == t"LAERTES,25,hamlet,60")
+
+      test(m"A Specific which is a member overrides a whole non-leaf field"):
+        MemberWhole.displayed(duel)
+      . assert(_ == t"laertes,25,<hamlet>")
+
+      test(m"A member's override beneath a field with its own instance is refused"):
+        try MemberBeneath.displayed(duel) catch case error: IllegalStateException => t"refused"
+      . assert(_ == t"refused")
 
       test(m"A local element given is picked up by re-derivation"):
         given Fencer is Display = e => t"E(${e.name})"

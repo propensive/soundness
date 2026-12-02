@@ -572,8 +572,12 @@ package chronometries:
 package gapPolicies:
   given pushBackwardGapPolicy: GapPolicy = (_, backward) => backward
 
-  given rejectGapPolicy: Tactic[Moment.Error] => GapPolicy =
-    (_, _) => abort(Moment.Error(_.Gap))
+  // `inline`, and with no context of its own, so that it is the policy found wherever it is
+  // imported, and asks for its tactic where it is used. Were the tactic its context, then with
+  // none in scope it would not be found, and `GapPolicy.pushForward` would be, silently.
+  inline given rejectGapPolicy: GapPolicy =
+    val tactic = scala.compiletime.summonInline[Tactic[Moment.Error]]
+    (_, _) => abort(Moment.Error(_.Gap))(using tactic)
 
 // Switch sub-day `Moment` arithmetic to count leap seconds (the default `LeapMode.Lenient` works on
 // the leap-free POSIX line). Import `leapModes.exactLeapMode` so adding a duration that crosses an

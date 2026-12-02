@@ -1,9 +1,16 @@
 orthant 2 language
 
-@ 2 6 0 0ba5e35fc1799b00045dc9c877bc55c1
-+     O compilador só trata a anotação assim sob sua opção `-Zdiagnostic-givens`, então um
-+     programa que tenha o catch-all em escopo, como todo programa que importa `soundness.*`,
-+     precisa ser compilado com essa opção. Sem ela, o catch-all é um candidato comum. No corpo
-+     de um método `inline`, onde não é expandido, ele é então escolhido no lugar de um given de
-+     um objeto companheiro, e o resultado da busca tem o tipo `Nothing`: um operador como `*`
-+     falha ali com `Nothing#Result is not defined in inferred type`.
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   explica uma busca implícita que falhou como uma árvore de candidatos e de propostas do classpath
++       Um `transparent inline given` do tipo `[any] => any`, marcado com
++       `@scala.annotation.internal.diagnostic`, de modo que é candidato em toda busca implícita.
++       Quando tentado, ele repete a busca sem si mesmo: se a busca tem sucesso, o catch-all
++       falha, para que o próprio compilador selecione a instância com suas variáveis de tipo
++       ainda abertas; se a busca falha, o catch-all aborta com uma árvore `Diagnostic`
++       renderizada, que o compilador relata como o erro se nenhum outro candidato tiver sucesso.
++       Quando a busca falha com o relato de outro given marcado com
++       `@scala.annotation.internal.diagnostic`, como faz a de uma lente quando uma case class não
++       tem tal campo, o catch-all aborta com esse relato e não desenha árvore alguma.
++       Para um alvo `NotGiven[X]`, ele tem sucesso trivialmente, para que a negação por candidato
++       do compilador o transforme em uma falha e as próprias instâncias de `NotGiven` decidam, e
++       `NotGiven[X]` vale exatamente quando não há `X`.

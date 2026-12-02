@@ -210,7 +210,11 @@ object internal:
 
   // Validate a date against the given calendar (rejecting e.g. month 13 or 31 February) and return
   // its Julian day number, which the macro emits directly via `Date.julianDay`.
-  private def jdnOf(calendar: RomanCalendar, year: Int, month: Int, day: Int)
+  //
+  // `named` says that the month was written as its name, as in `1900-Feb-29`, so that a date
+  // which is refused is reported as it was written.
+  private def jdnOf
+    ( calendar: RomanCalendar, year: Int, month: Int, day: Int, named: Boolean = false )
   :   Either[Message, Int] =
 
     if month < 1 || month > 12 then Left(m"$month is not a valid month number")
@@ -218,7 +222,10 @@ object internal:
       val computed: Optional[Int] =
         safely(calendar.jdn(Year(year), Month.fromOrdinal(month - 1), Day(day)).jdn)
 
-      val invalid = m"$year-$month-$day is not a valid date in the ${calendar.name} calendar"
+      val written: Text =
+        if named then Month.fromOrdinal(month - 1).toString.tt else month.toString.tt
+
+      val invalid = m"$year-$written-$day is not a valid date in the ${calendar.name} calendar"
 
       computed.lay(Left(invalid))(Right(_))
 
@@ -626,7 +633,7 @@ object internal:
           case (year: Int, month: Int, day: Int) =>
             staticCalendar match
               case calendar: RomanCalendar =>
-                jdnOf(calendar, year, month + 1, day) match
+                jdnOf(calendar, year, month + 1, day, named = true) match
                   case Right(jdn)  => '{Date.julianDay(${Expr(jdn)})}
                   case Left(error) => halt(error)
 

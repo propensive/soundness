@@ -34,10 +34,6 @@ package jacinta
 
 import soundness.*
 
-// The `Json` lens and optic instances live in `jacinta.optics` now, outside `Json`'s implicit
-// scope, so they must be imported by name.
-import jacinta.optics.{jsonEachOptical, jsonFilterOptical, jsonLens, jsonOrdinalOptical}
-
 import scala.language.dynamics
 
 import codepages.utf8Codepage
@@ -548,6 +544,25 @@ object Tests extends Suite("json", m"Jacinta Tests"):
           val play2 = play.lens(_.opening.number = 2.in[Json])
           play2.as[Play]
       . assert(_ == Play("Macbeth", Act(2, List(Scene(1, "A heath")))))
+
+      test(m"A lens assigns an encodable value with no conversion in scope"):
+        import dynamicAccess.dynamicJson
+        play.lens(_.opening.number = 2).as[Play]
+      . assert(_ == Play("Macbeth", Act(2, List(Scene(1, "A heath")))))
+
+      test(m"A lens through an optic assigns a case class with no conversion"):
+        import dynamicAccess.dynamicJson
+        play.lens(_.opening.scenes(Prim) = Scene(1, "-")).as[Play]
+      . assert(_ == Play("Macbeth", Act(1, List(Scene(1, "-")))))
+
+      test(m"A lens on JSON with no permission names the import which grants it"):
+        demilitarize(play.lens(_.opening.number = 2)).map(_.message)
+      . assert(_.exists(_.contains("import dynamicAccess.dynamicJson")))
+
+      test(m"A lens on JSON refuses a value which is not encodable, as that"):
+        import dynamicAccess.dynamicJson
+        demilitarize(play.lens(_.opening.number = new Object())).map(_.message)
+      . assert(_.exists(_.contains("no `Json.Encodable` instance for `Object`")))
 
       test(m"Lens update with optic on JSON"):
         import dynamicAccess.dynamicJson, conversions.encodableToJson

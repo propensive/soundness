@@ -73,10 +73,10 @@ object Bundler:
 
     val manifest =
       main.let(MainClass(_)).let: main =>
-        Manifest(ManifestVersion(()), CreatedBy(t"Soundness"), main)
+        Manifest(ManifestVersion(), CreatedBy(t"Soundness"), main)
 
       . or:
-          Manifest(ManifestVersion(()), CreatedBy(t"Soundness"))
+          Manifest(ManifestVersion(), CreatedBy(t"Soundness"))
 
     val omissions: Set[Text] = Set("MANIFEST.MF", "plugin.properties")
 

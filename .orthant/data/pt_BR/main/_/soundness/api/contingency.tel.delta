@@ -1,52 +1,16 @@
 orthant 2 language
 
-@ 2 7 0 178542c4a5a554d10b09dbacb8c36bb5
-+ entry .harmlessly   executa um bloco na base do melhor esforço: o valor, ou `Unset` em qualquer falha à qual possa sobreviver
-+     `harmlessly(block)` é `safely` ampliado para os throwables aos quais um processo pode
-+     sobreviver: um erro que o bloco relata, uma `Exception` que ele lança e todo outro throwable
-+     que `Survivable` casa — um `LinkageError` por uma classe ausente em tempo de execução, um
-+     `AssertionError`, um `StackOverflowError` — se tornam `Unset`. Um `boundary.Break` passa
-+     direto até a sua fronteira, e uma interrupção ou um heap esgotado se propaga. Serve para
-+     trabalho cuja falha não deve perturbar quem o chama: um diagnóstico, uma linha de log, uma
-+     busca por reflexão que pode falhar na ligação.
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   executa um bloco que se espera que falhe e retorna o erro que ele lançou
++     `capture[error](block)` avalia o bloco com uma `EitherTactic` e retorna o `error` que ele
++     registrou ou com que abortou. Um bloco que tem sucesso é ele próprio uma falha — o teste
++     estava verificando a coisa errada — e aborta com `Expectation.Error` carregando o valor
++     produzido: por meio da `Tactic[Expectation.Error[success]]` no escopo, se houver uma, e,
++     caso contrário, lançando-o como exceção. Nada precisa ser importado para o próprio
++     `capture`: sem um `Diagnostics` no escopo, seus erros não têm stack trace. Uma exceção do
++     tipo capturado que seja lançada como exceção, em vez de relatada, também é capturada;
++     qualquer outra exceção se propaga.
 
-% 10 1 0 0b03c8702ced887d1b0bae136f04ef5e
-
-% 11 1 0 0d676299293cb2591d46d650a67b48b8
-
-% 13 1 0 0be88079e7b391a5052e5403fdc5040b
-
-% 14 1 0 029d32e121f1f6fa122d047b6b03b493
-
-% 15 1 0 00361708f5667f25148254d57cf83b30
-
-@ 17 6 0 14f71950ccc19b6a134fdc3bd13a68e8
-+ entry .rescind   executa um bloco, e executa uma ação de desfazer apenas se o bloco falhar
-+     `rescind(undo)(block)` retorna o valor do bloco; se, em vez disso, o bloco lançar uma
-+     exceção ou abortar, `undo` é executado antes de a falha se propagar, de modo que uma
-+     mudança feita pela metade é retirada: um arquivo temporário apagado, uma trava liberada, um
-+     canal fechado. Uma falha do próprio `undo` é suprimida, então é a falha original que se
-+     propaga. Não tem `catch`: a falha nunca é tratada, apenas acompanhada.
-
-% 24 1 0 15c1f5b3710d7633126db74a21da9bb8
-
-% 25 1 0 0e44b65ad465bd43174e6535a051f9c7
-
-% 27 1 0 13ff489de48cb6340ddf6df638c5884f
-
-% 28 1 0 1715e2e3ab099f14031f8f5ece03c35a
-
-@ 30 4 0 163ce463614a179e1909c8cead3d75fd
-+ entry .insulate   executa um bloco, e passa a um tratador qualquer falha à qual possa sobreviver
-+     `insulate(block)(handler)` retorna o valor do bloco, ou o de `handler` para um throwable
-+     que `Survivable` casa: a fronteira de um supervisor, que deve relatar uma falha e seguir em
-+     frente, mas não deveria engolir uma interrupção nem um heap esgotado. Esses se
-+     propagam.
-
-@ 35 6 0 153285a2d67e2b9a04987fad422707c3
-+ entry .Survivable   um extrator que casa os throwables aos quais um processo pode sobreviver
-+     `case Survivable(error) =>` casa todo throwable `NonFatal`, e também `LinkageError`,
-+     `AssertionError` e `StackOverflowError`, que um supervisor relata em vez de morrer deles.
-+     Não casa uma `InterruptedException`, um `VirtualMachineError` como `OutOfMemoryError`,
-+     `ThreadDeath`, nem um throwable de controle como `boundary.Break`. É a regra que `pacify`,
-+     `harmlessly` e `insulate` aplicam.
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   aquilo em que `capture` se expande, depois de encontrar a sua tática
++     Não é para uso direto: `capture` é inline, e convoca a sua tática antes de chamar este.

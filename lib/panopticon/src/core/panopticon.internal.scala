@@ -53,8 +53,7 @@ object internal:
 
     val symbol = TypeRepr.of[origin].typeSymbol
 
-    val field = symbol.caseFields.find(_.name == name).getOrElse:
-      halt(m"${TypeRepr.of[origin].show} has no field called $name")
+    val field = symbol.caseFields.find(_.name == name).getOrElse(missing(symbol, name.tt))
 
     val make = symbol.companionModule.methodMember("apply").head
 
@@ -72,6 +71,102 @@ object internal:
                       . asExprOf[origin]
                     } )
           }
+
+
+  private def missing(using Quotes)(symbol: quotes.reflect.Symbol, field: Text): Nothing =
+    val fields: Text = symbol.caseFields.map(_.name).mkString(", ").tt
+    halt(m"${symbol.name.tt} has no field $field; its fields are $fields")
+
+  // A type written `optic.Target`, the type an earlier step of a lens reaches, as the type which
+  // that optic says it is.
+  private def reached(using Quotes)(repr: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
+    import quotes.reflect.*
+
+    def member(repr: TypeRepr): Option[TypeRepr] = repr.dealias match
+      case Refinement(_, "Target", TypeBounds(_, upper)) => Some(upper)
+      case Refinement(_, "Target", info)                 => Some(info)
+      case Refinement(parent, _, _)                      => member(parent)
+      case AndType(left, right)                          => member(left).orElse(member(right))
+      case _                                             => None
+
+    repr.dealias match
+      case reference@TypeRef(prefix, "Target") if reference.typeSymbol.isAbstractType =>
+        member(prefix.widen).getOrElse(repr)
+
+      case other =>
+        other
+
+  private def named(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
+    import quotes.reflect.*
+    repr.widen.uninferred.show(using Printer.TypeReprShortCode).tt
+
+  // Why there is no lens onto the field `name` of an `origin`. It always aborts: `Optic.absent`
+  // is never the lens which is found, only the account of there being none.
+  def absent[name: Type, origin: Type]: Macro[name is Optic from origin] =
+    import quotes.reflect.*
+
+    val field: Text = TypeRepr.of[name].literal[String].let(_.tt).or("?".tt)
+    val origin = reached(TypeRepr.of[origin]).widen.dealias
+    val symbol = origin.typeSymbol
+    val owner: Text = symbol.name.tt
+
+    // The type by itself, without whatever a literal's type says more of it.
+    val plain = symbol.typeRef
+
+    def lens(origin: TypeRepr): Boolean =
+      val nameType = TypeRepr.of[name]
+
+      val sought =
+        Refinement
+          ( Refinement(TypeRepr.of[Lens], "Self", TypeBounds(nameType, nameType)),
+            "Origin", TypeBounds(origin, origin) )
+
+      Implicits.search(sought) match
+        case _: ImplicitSearchSuccess => true
+        case _                        => false
+
+    if symbol.flags.is(Flags.Case) && !symbol.caseFields.isEmpty then missing(symbol, field)
+    else
+      val permitted =
+        plain.asType.absolve match
+          case '[type plain; plain] =>
+            Expr.summon[plain is Dynamical].isDefined || Expr.summon[Any is Dynamical].isDefined
+
+      if !permitted then
+        halt:
+          m"""
+            the field $field of a value of type $owner can be reached only where dynamic access to
+            $owner is permitted: import dynamicAccess.dynamic$owner, or write the expression in a
+            dynamically[$owner] block
+          """
+      else if !(origin =:= plain) && lens(plain) then
+        halt:
+          m"""
+            a value of type $owner has a lens onto a field $field, but this value has a narrower
+            type, as a literal has; give it the type $owner, as `val value: $owner = …`
+          """
+      else
+        halt(m"there is no lens onto a field $field of a value of type $owner")
+
+
+  // Why a value of type `origin` cannot be reached into with a `self`. It always aborts.
+  def untraversable[self: Type, origin: Type]: Macro[self is Optical from origin] =
+    import quotes.reflect.*
+
+    val traversal: Text = named(TypeRepr.of[self]).s.stripSuffix(".type").nn.tt
+    val origin = named(reached(TypeRepr.of[origin]))
+    halt(m"a value of type $origin cannot be reached into with $traversal")
+
+
+  // Why a value of type `value` cannot be assigned where a `target` is wanted. It always aborts.
+  def mismatch[value: Type, target: Type]: Macro[value is Coercible to target] =
+    refuse(quotes.reflect.TypeRepr.of[value], reached(quotes.reflect.TypeRepr.of[target]))
+
+  private def refuse(using Quotes)(source: quotes.reflect.TypeRepr, target: quotes.reflect.TypeRepr)
+  :   Nothing =
+
+    halt:
+      m"a value of type ${named(source)} was assigned where a value of type ${named(target)} is wanted"
 
 
   def fuse[value: Type]
@@ -318,9 +413,7 @@ object internal:
 
           Expr.summon[source is Coercible to T] match
             case Some(coercible) => '{$coercible.coerce($sourceExpr)}
-
-            case None =>
-              halt(m"cannot coerce ${sourceTpe.show} to ${TypeRepr.of[T].show} in this assignment")
+            case None            => refuse(sourceTpe, TypeRepr.of[T])
 
     def applyLeaf[T: Type](acc: Expr[T], leafTerm: Term, isCtxFn: Boolean): Expr[T] =
       if isCtxFn then

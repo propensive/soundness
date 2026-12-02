@@ -30,87 +30,39 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package jacinta
+package aviation
 
-import contingency.*
-import denominative.*
-import panopticon.*
-import prepositional.*
-import rudiments.*
+import scala.quoted.*
 
-// The panopticon lens and optic instances for `Json`. These are the only reason `jacinta.core`
-// needed panopticon, so they live here instead of in `Json`'s companion. That takes them out of
-// `Json`'s implicit scope, so a call site using `json.lens(…)` must import them — decisively,
-// from the `optics` package (`import jacinta.optics.*`, or `import soundness.optics.*`, where
-// every library's optics merge); panopticon's generic `deref` lens only applies to `Product`
-// types, and `Json` is not one, so a missing import is a compile error rather than a silent
-// change of behaviour.
+import anticipation.*
+import fulminate.*
 
-package optics:
-  given jsonLens: [name <: Label: ValueOf]
-  =>  ( erased dynamical: (? >: Json) is Dynamical )
-  =>  ( tactic: Tactic[Json.Error] )
-  =>  ( (name is Lens from Json onto Json)^{tactic} ) =
+// The macros behind aviation's diagnostic givens. Each such given is a candidate wherever its
+// type is sought, and never the one found: its macro always aborts, with an account of what is
+// missing, which the compiler reports where the search fails (under `-Zdiagnostic-givens`).
+//
+// They are apart from `internal`, and name no type of this library, because they are expanded
+// in searches made throughout it: a macro which depended on those sources could not be compiled
+// before them.
+object diagnosis:
+  def refuse[result: Type](account: Expr[String])(using Quotes): Expr[result] =
+    halt(m"${account.valueOrAbort.tt}")
 
-    Lens(_.selectField(valueOf[name]), (json, value) => json.modify(valueOf[name], value))
+  // Why one instant is not subtracted from another: they count on different timelines, or on
+  // one whose resolution is not known.
+  def unsubtracted[left: Type, right: Type, result: Type](using Quotes): Expr[result] =
+    import quotes.reflect.*
 
-  given jsonOrdinalOptical: [element] => Ordinal is Optical from Json onto Json =
-    ordinal =>
-      Optic: (origin, lambda) =>
-        if origin.root.isArray then
-          val n = origin.root.arrayLength
+    def named(repr: TypeRepr): Text = repr.dealias.typeSymbol.name.tt
 
-          if n <= ordinal.n0 then origin else Json.ast:
-            val updated = Array.allocate[Any](n)
-            var i = 0
+    val left = TypeRepr.of[left]
+    val right = TypeRepr.of[right]
 
-            while i < n do
-              updated(i) =
-                if i == ordinal.n0
-                then lambda(Json.ast(origin.root.arrayElement(i))).root
-                else origin.root.arrayElement(i)
-
-              i += 1
-
-            Json.Ast.arr(Array.freeze(updated))
-        else
-          origin
-
-  // `Each` applies the transform to every array element; `Filter` to those matching
-  // its predicate. Both rebuild the array immutably and no-op on non-arrays.
-  given jsonEachOptical: Each.type is Optical from Json onto Json = _ =>
-    Optic: (origin, lambda) =>
-      if origin.root.isArray then
-        val n = origin.root.arrayLength
-
-        Json.ast:
-          val updated = Array.allocate[Any](n)
-          var i = 0
-
-          while i < n do
-            updated(i) = lambda(Json.ast(origin.root.arrayElement(i))).root
-            i += 1
-
-          Json.Ast.arr(Array.freeze(updated))
-      else
-        origin
-
-  given jsonFilterOptical: Filter[Json] is Optical from Json onto Json = filter =>
-    val predicate: Json -> Boolean = filter.predicate
-
-    Optic: (origin, lambda) =>
-      if origin.root.isArray then
-        val n = origin.root.arrayLength
-
-        Json.ast:
-          val updated = Array.allocate[Any](n)
-          var i = 0
-
-          while i < n do
-            val element = Json.ast(origin.root.arrayElement(i))
-            updated(i) = (if predicate(element) then lambda(element) else element).root
-            i += 1
-
-          Json.Ast.arr(Array.freeze(updated))
-      else
-        origin
+    if left =:= right then
+      halt(m"the difference of two instants on the timeline ${named(left)} needs its Resolution")
+    else
+      halt:
+        m"""
+          an instant on the timeline ${named(right)} cannot be subtracted from one on the timeline
+          ${named(left)}: convert one of them first, with over[${named(left)}]
+        """

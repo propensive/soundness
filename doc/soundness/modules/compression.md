@@ -87,7 +87,7 @@ import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 import temporaryDirectories.javaBaseTemporaryDirectory
 
-val archive = temporaryDirectory[Path on Local] / "compression" / Uuid().show / "fox.txt.gz"
+val archive = temporaryDirectory[Path on Local] / "compression" / Uuid()(using Random.global).show / "fox.txt.gz"
 
 archive.create[File](CreateFlag.Parents): handle ?=>
   payload.stream.compress[Gzip].pump(handle.intake())

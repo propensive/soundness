@@ -1,4 +1,10 @@
 orthant 2 language
 
-@ 1 1 0 1314fcd4b3864c030d4f0992b2b17a10
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  archiwum otwarte z `Tar.Flag`, które nie jest w tym formacie
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   wpis pliku opatrzony bieżącym czasem, podanym przez `Timekeeper` w zasięgu
++         `Tar.Entry(name, data, mode, user, group)` tworzy `File` z czegokolwiek
++         `Streamable by Data` – `Data`, `Text` w stronie kodowej, `Stream` – wczytanego do
++         `Archive.Body` i zapamiętanego. Tryb ma domyślnie wartość `UnixMode()`
++         (`rw-r--r--`), właściciel i grupa – identyfikator `0`, a czas modyfikacji – chwilę
++         wywołania. Dla stałego znacznika czasu, jakiego wymaga powtarzalne archiwum, należy
++         użyć `.at`.

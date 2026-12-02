@@ -1,0 +1,116 @@
+orthant 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     La misma sintaxis actualiza los formatos de datos dinámicos. Cada formato proporciona una
++     lente y unos ópticos sobre su propio tipo de valor: JSON, XML, YAML, CBOR y Protobuf en el
++     objeto compañero del tipo, donde se encuentran sin importación, y TEL, CSV y DSV en un
++     paquete `optics` (`telLens`, `dsvCellLens`, `dsvRowOptical`), del que se importan por
++     nombre. Un valor codificable desnudo aparece a la derecha del `=` a través de `Coercible`:
++     JSON y XML tienen una instancia en el objeto compañero, y los demás formatos un paquete
++     `conversions` (`encodableToTel`, …).
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     Una ruta incorrecta se notifica con sus propias palabras, mediante tres givens que nunca
++     son el que se encuentra: `Optic.absent` dice qué campo le falta a una case class, o qué
++     importación concede el acceso dinámico que necesita un documento; `Coercible.mismatch` dice
++     qué tipo se asignó donde se quiere cuál; y `Optical.absent` dice en qué no se puede entrar
++     con qué. Cada uno está marcado con `@scala.annotation.internal.diagnostic`, así que estos
++     mensajes necesitan la opción `-Zdiagnostic-givens`, como los de [Frontier](frontier.tel).
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   la lente sobre un campo de una case class, generada por nombre: `"name" is Lens from Type`
++       Un given transparent inline, de modo que `summon["name" is Lens from Person]` es una lente
++       cuyo `Target` es el tipo preciso del campo. Lee el campo y lo escribe a través del `apply`
++       del objeto compañero, con los demás campos sin cambios. Se aplica a cualquier tipo
++       `Product`; un nombre para el que el tipo no tiene campo es un error de compilación,
++       _`Person` has no field `nmae`; its fields are `name`, `age`_, del que informa `absent`.
++       El given no se puede expandir dentro de una expresión citada: mantén una convocatoria así
++       en un método ordinario.
++   entry .identity   la óptica que se enfoca en el valor entero: el comienzo de toda ruta de `lens`
++   entry .apply   una óptica a partir de su función de modificación: cómo se reconstruye el origen a partir de una transformación del destino
++       `Optic[Self, Origin, Target]((origin, transform) => …)` construye una óptica cuyo
++       `modify` llama a la función. El resultado captura lo que capture la función, así que una
++       óptica sobre una transformación que necesita una `Tactic` lleva esa necesidad hasta donde
++       se usa. Así es como un given `Optical` crea sus ópticas.
++   entry .prim   la óptica sobre el primer elemento de una lista, para el recorrido `Prim`
++       Modifica la cabeza de una lista y deja el resto; una lista vacía queda sin cambios.
++   entry #Self     el tipo por el que se indexa la óptica: el tipo literal del nombre de un campo, o el tipo de un recorrido
++   entry #Origin   el tipo de valor que modifica la óptica
++   entry #Target   el tipo de la parte o las partes sobre las que se enfoca la óptica
++   entry #modify   reconstruye un valor transformando el destino o los destinos sobre los que se enfoca la óptica
++       `optic.modify(origin)(transform)` aplica la transformación a cada destino enfocado y
++       devuelve el origen reconstruido; un destino que no está (una clave ausente, un ordinal
++       más allá del final) deja el origen sin cambios.
++   entry #selectDynamic   `optic.name`: la óptica continuada a través de la lente del campo `name`
++   entry #updateDynamic   `optic.name = value`: la función que establece el campo `name` en el foco de la óptica
++       El valor puede referirse a `prior`, el valor al que sustituye, y un given `Coercible` lo
++       fuerza al tipo del campo. Esta es la forma que toma cada asignación en una llamada a
++       `lens`.
++   entry #update   `optic(traversal) = value`: la función que establece cada destino que alcanza el recorrido
++       Necesita un `Optical` para el recorrido sobre el `Target` de la óptica, y que el valor sea
++       `Coercible` al tipo de destino del recorrido.
++   entry #applyDynamic   `optic.name(traversal)`: la óptica continuada a través de un campo y luego de un recorrido de él
++   entry #apply   `optic(traversal)`: la óptica continuada a través de un recorrido, como `Each` o un ordinal
++       Necesita un `Optical` para el tipo del recorrido sobre el `Target` de la óptica.
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `_.players(Each)` en una ruta de `lens` se enfoca en cada elemento de `players`, de modo
++       que una sola asignación los actualiza todos: `play.lens(_.troupe.players(Each).age = 0)`.
++       El given del objeto compañero cubre `List`; los formatos proporcionan los suyos para sus
++       arrays (`Json.eachOptical`, `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target` convierte el lado derecho de una asignación en una ruta de
++       `lens` al tipo de aquello a lo que sustituye. Un valor del tipo de destino, o de un
++       subtipo, no necesita coerción (`identity`, en `Coercible2`, con menor prioridad); un valor
++       con una `Conversion` al destino en el ámbito se convierte (`conversion`). Esto último es
++       lo que permite que el paquete `conversions` de un formato —`encodableToYaml`,
++       `encodableToTel`, …— asigne un `Text` o una case class desnudos dentro de un documento,
++       y que la conversión de gossamer permita asignar un literal de cadena a un campo `Text`.
++       Una asignación sin `Coercible` es un error de compilación, _a value of type `Source` was
++       assigned where a value of type `Target` is wanted_, del que informa `mismatch`.
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   el given `Coercible` de diagnóstico, que informa de una asignación discordante
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       Se mezcla en el objeto compañero de `Coercible`, por debajo de `Coercible2`.
++   entry #mismatch   nunca se encuentra: aborta, diciendo qué tipo se asignó donde se quiere cuál
++       Un `transparent inline given` marcado con `@scala.annotation.internal.diagnostic`. Es
++       candidato para toda coerción, y su macro siempre aborta; cuando no se encuentra ningún
++       otro candidato, el compilador notifica su mensaje en lugar del suyo propio.
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   el given `Optic` de diagnóstico, que informa de por qué una ruta no tiene lente
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       Se mezcla en el objeto compañero de `Optic`.
++   entry #absent   nunca se encuentra: aborta, diciendo por qué no hay lente sobre un campo
++       Un `transparent inline given` marcado con `@scala.annotation.internal.diagnostic`,
++       candidato para toda lente que se busca. Su macro siempre aborta: para una case class, con
++       el campo que falta y los que tiene la clase; para otro tipo, con la importación que
++       permitiría el acceso dinámico a él, o con el consejo de que a un valor del tipo más
++       estrecho de un literal se le dé el tipo que tiene la lente.
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   el given `Optical` de diagnóstico, que informa de un recorrido que no es aplicable
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       Se mezcla en el objeto compañero de `Optical`.
++   entry #absent   nunca se encuentra: aborta, diciendo en qué no se puede entrar con qué
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       No es para uso directo: el objeto existe para que las macros tengan un hogar estable.
++   entry .lens   la macro detrás de `Optic.deref`: la lente sobre un campo de una case class, por nombre
++   entry .absent   la macro detrás de `Optic.absent`: la razón por la que no hay lente sobre un campo
++   entry .mismatch   la macro detrás de `Coercible.mismatch`: los dos tipos de una asignación discordante
++   entry .untraversable   la macro detrás de `Optical.absent`: en qué no se puede entrar con qué
++   entry .fuse   la macro detrás de `lens`: agrupa las actualizaciones por prefijo compartido y reconstruye cada prefijo una sola vez

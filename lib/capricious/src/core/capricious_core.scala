@@ -73,10 +73,6 @@ def stochastic[result](using randomization: Randomization)(block: Random ?=> res
 
 def arbitrary[value: Randomizable]()(using Random): value = value()
 
-def random[value: Randomizable](): value =
-  given globalRandom: Random = Random.global
-  value()
-
 def toss()(using random: Random): Boolean = random.long() < 0L
 
 package randomDistributions:

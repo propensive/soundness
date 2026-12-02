@@ -32,19 +32,22 @@
                                                                                                   */
 package revolution
 
+import anticipation.*
+import digression.*
+
 package manifestAttributes:
-  object ManifestVersion       extends Manifest.Attribute["Manifest-Version"]()
-  object MainClass             extends Manifest.Attribute["Main-Class"]()
-  object CreatedBy             extends Manifest.Attribute["Created-By"]()
-  object ClassPath             extends Manifest.Attribute["Class-Path"]()
-  object ContentType           extends Manifest.Attribute["Content-Type"]()
-  object ExtensionList         extends Manifest.Attribute["Extension-List"]()
-  object ExtensionName         extends Manifest.Attribute["Extension-Name"]()
-  object ImplementationTitle   extends Manifest.Attribute["Implementation-Title"]()
-  object ImplementationVendor  extends Manifest.Attribute["Implementation-Vendor"]()
-  object ImplementationVersion extends Manifest.Attribute["Implementation-Version"]()
-  object Sealed                extends Manifest.Attribute["Sealed"]()
-  object SignatureVersion      extends Manifest.Attribute["Signature-Version"]()
-  object SpecificationTitle    extends Manifest.Attribute["Specification-Title"]()
-  object SpecificationVendor   extends Manifest.Attribute["Specification-Vendor"]()
-  object SpecificationVersion  extends Manifest.Attribute["Specification-Version"]()
+  object ManifestVersion       extends Manifest.Attribute["Manifest-Version", Unit]()
+  object MainClass             extends Manifest.Attribute["Main-Class", Fqcn]()
+  object CreatedBy             extends Manifest.Attribute["Created-By", Text]()
+  object ClassPath             extends Manifest.Attribute["Class-Path", List[Text]]()
+  object ContentType           extends Manifest.Attribute["Content-Type", Text]()
+  object ExtensionList         extends Manifest.Attribute["Extension-List", List[Text]]()
+  object ExtensionName         extends Manifest.Attribute["Extension-Name", Text]()
+  object ImplementationTitle   extends Manifest.Attribute["Implementation-Title", Text]()
+  object ImplementationVendor  extends Manifest.Attribute["Implementation-Vendor", Text]()
+  object ImplementationVersion extends Manifest.Attribute["Implementation-Version", Semver]()
+  object Sealed                extends Manifest.Attribute["Sealed", Boolean]()
+  object SignatureVersion      extends Manifest.Attribute["Signature-Version", Text]()
+  object SpecificationTitle    extends Manifest.Attribute["Specification-Title", Text]()
+  object SpecificationVendor   extends Manifest.Attribute["Specification-Vendor", Text]()
+  object SpecificationVersion  extends Manifest.Attribute["Specification-Version", Text]()

@@ -236,6 +236,11 @@ Out.println(fallback.inspect)
 A handler which matches a union of error types handles each member, so one `recover` can answer
 several kinds of failure.
 
+A case may match only some errors of a type, by naming a value where it would bind a variable:
+`case PortError(80)` answers a failure of port 80 alone. The handler is given every error of the
+type, so another case, such as `case PortError(port)`, must match the rest, and without one the
+code does not compile.
+
 `mitigate` replaces one error with another. It translates a low-level failure into the error a
 caller expects, before the failure propagates:
 

@@ -72,7 +72,7 @@ private[octogenarian] object Operations:
 
       if flags.has(Git.OpenFlag.Await) then AccessRegister.acquireAwait(real, mode.atoms)
       else if !AccessRegister.acquire(real, mode.atoms)
-      then abort(Git.Error(Reason.Unsupported(t"a concurrent exclusive open of $real")))
+      then abort(Git.Error(Reason.Busy(real)))
 
       try block finally AccessRegister.release(real, mode.atoms)
 

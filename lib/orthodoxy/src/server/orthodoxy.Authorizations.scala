@@ -47,7 +47,7 @@ object Authorizations:
   // `state` the redirect must echo, and the authorization once granted
   case class State
     ( redirect: Path on Www,
-      uuid:     Uuid                    = Uuid(),
+      uuid:     Uuid                    = Uuid()(using capricious.Random.secure),
       access:   Optional[Authorization] = Unset ):
 
     def expired: Boolean = access.let(_.expired).or(false)

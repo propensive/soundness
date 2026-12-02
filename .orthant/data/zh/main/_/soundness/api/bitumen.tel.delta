@@ -1,4 +1,7 @@
 orthant 2 language
 
-@ 1 1 0 1314fcd4b3864c030d4f0992b2b17a10
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  以某个 `Tar.Flag` 打开、但并非该格式的归档
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   一个文件条目，打上当前时间的时间戳，由作用域中的 `Timekeeper` 报出
++         `Tar.Entry(name, data, mode, user, group)` 用任何 `Streamable by Data` 的东西（`Data`、某个代码页中的 `Text`、`Stream`）构造一个 `File`，内容被读入一个 `Archive.Body` 并被 memoize。
++         模式默认为 `UnixMode()`（`rw-r--r--`），所有者和组默认为 id `0`，修改时间默认为调用的时刻。
++         若要固定的时间戳（可复现的归档需要这样），请用 `.at`。

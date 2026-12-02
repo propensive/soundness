@@ -51,6 +51,17 @@ object Chronometry:
     type Transport
     def chronometry: Transport is Chronometry
 
+  // Not a default: it is never found, and says how a chronometry is chosen.
+  object Ambient:
+    @scala.annotation.internal.diagnostic
+    transparent inline given unchosen: Ambient =
+      ${
+          aviation.diagnosis.refuse[Ambient]
+            ( '{  "an Instant made from a number counts on a timeline, which an import chooses: "+
+                  "import chronometries.unixChronometry or chronometries.taiChronometry, or name "+
+                  "the timeline, as Instant.of[Unix](…)"  } )
+       }
+
   // TAI itself: the identity interpretation.
   given tai: Tai is Chronometry:
     def toTai(value: Long): Long = value

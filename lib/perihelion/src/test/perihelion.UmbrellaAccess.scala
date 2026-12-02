@@ -40,3 +40,14 @@ case class Pong(value: Int)
 // the HTTP-server tutorial does (#2263).
 object UmbrellaAccess:
   def tagged: Pong over Json = Pong(1).over[Json]
+
+// An instant is converted to another timeline with aviation's `over`. The `over` above, which
+// only tags a value, must not stand in for it: an `Instant over Unix over Tai` is a value on
+// neither timeline, and nothing subtracts from it (#2605).
+object Timelines:
+  def converted(launch: Instant over Unix): Instant over Tai = launch.over[Tai]
+
+  def elapsed(launch: Instant over Unix, landing: Instant over Unix): Quantity[Seconds[1]] =
+    landing.over[Tai] - launch.over[Tai]
+
+  def later(launch: Instant over Unix): Long = launch.over[Tai].long - launch.long

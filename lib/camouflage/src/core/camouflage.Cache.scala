@@ -32,8 +32,6 @@
                                                                                                   */
 package camouflage
 
-import java.lang as jl
-
 import anticipation.*
 import parasite.*
 import prepositional.*
@@ -41,15 +39,18 @@ import rudiments.*
 import vacuous.*
 
 object Cache:
+  // A cache tells the time by the `Timekeeper` in scope where it is made: the system clock,
+  // unless another is given, as a test gives one to see a value expire.
   def apply[generic: Abstractable across Durations to Long, value](duration: generic)
+    ( using timekeeper: Timekeeper )
   :   Cache[value] =
 
     new Cache[value](duration.generic/1_000_000L)
 
 
-  def apply[value](): Cache[value] = new Cache(Unset)
+  def apply[value]()(using timekeeper: Timekeeper): Cache[value] = new Cache(Unset)
 
-class Cache[value](lifetime: Optional[Long]):
+class Cache[value](lifetime: Optional[Long])(using timekeeper: Timekeeper):
   private val mutex: Mutex = Mutex()
   // [synchronized] plain mutex-guarded var in non-Stateful Cache
   @scala.caps.unsafe.untrackedCaptures
@@ -60,10 +61,10 @@ class Cache[value](lifetime: Optional[Long]):
   private var value: Promise[value] = Promise()
 
   def establish(block: => value): value = mutex:
-    if expiry < jl.System.currentTimeMillis then value = Promise()
+    if expiry < timekeeper.milliseconds() then value = Promise()
 
     // A present result is a completed promise; otherwise compute, offer and return it.
     value().or:
       block.tap: result =>
         value.offer(result)
-        expiry = lifetime.lay(Long.MaxValue)(_ + jl.System.currentTimeMillis)
+        expiry = lifetime.lay(Long.MaxValue)(_ + timekeeper.milliseconds())

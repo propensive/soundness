@@ -1,0 +1,32 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ L'import è un permesso, non una scelta: accedere per nome di membro all'interno di un documento è
++ [accesso dinamico](json.md#fields-as-members), che ogni formato concede con il proprio import.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Un semplice valore codificabile, come un `Text`, un `Int` o una case class, fa le veci del valore
++ proprio del formato a destra dell'`=`. JSON e XML lo codificano al momento dell'assegnazione, e
++ gli altri formati chiedono un import da `conversions`. Le ottiche di un formato si trovano nel
++ suo oggetto compagno senza alcun import, oppure si importano da `optics`:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  nessuna: si trova nel compagno `Json`  nel compagno `Json`
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  nessuna: si trova nel compagno `Xml`  nel compagno `Xml`
++ row  YAML  `conversions.encodableToYaml`  nel compagno `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  nel compagno `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  nel compagno `Protobuf`, per numero di campo
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Quando un percorso è sbagliato
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Un errore in un percorso viene segnalato per quello che è. Un campo che una case class non ha
++ viene nominato accanto a quelli che ha, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_; un valore del tipo sbagliato viene rifiutato con _a value of type `Text` was assigned
++ where a value of type `Int` is wanted_; e un percorso all'interno di un documento, dove l'accesso
++ dinamico non è stato concesso, nomina l'import che lo concede.

@@ -1,45 +1,12 @@
 orthant 2 language
 
-@ 2 7 0 178542c4a5a554d10b09dbacb8c36bb5
-+ entry .harmlessly   ベストエフォートでブロックを実行する：値か、生き延びられるあらゆる失敗に対して `Unset`
-+     `harmlessly(block)` は、プロセスが生き延びられる Throwable にまで範囲を広げた `safely` である。
-+     ブロックが発生させたエラー、ブロックが投げた `Exception`、そして `Survivable` がマッチするその他すべての Throwable（実行時に存在しないクラスによる `LinkageError`、`AssertionError`、`StackOverflowError`）は `Unset` になる。
-+     `boundary.Break` はその境界まで通り抜け、割り込みやヒープの枯渇は伝播する。
-+     失敗が呼び出し側を乱してはならない処理、たとえば診断、ログの一行、リンクに失敗しうるリフレクションによる探索のためのものである。
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   失敗すると予期されるブロックを実行し、それが発生させたエラーを返す
++     `capture[error](block)` は `EitherTactic` でブロックを評価し、それが記録した、あるいは中断に用いた `error` を返す。
++     成功するブロックはそれ自体が失敗である（テストが間違ったものを検査していた）ので、生成された値を持つ `Expectation.Error` で中断する。スコープに `Tactic[Expectation.Error[success]]` があればそれを通じて、なければそれを投げることによってである。
++     `capture` 自体のために何かをインポートする必要はない。スコープに `Diagnostics` がなければ、そのエラーはスタックトレースを持たない。
++     捕捉する型の例外が、発生させられるのではなく投げられた場合も捕捉される。それ以外の例外は伝播する。
 
-% 10 1 0 0b03c8702ced887d1b0bae136f04ef5e
-
-% 11 1 0 0d676299293cb2591d46d650a67b48b8
-
-% 13 1 0 0be88079e7b391a5052e5403fdc5040b
-
-% 14 1 0 029d32e121f1f6fa122d047b6b03b493
-
-% 15 1 0 00361708f5667f25148254d57cf83b30
-
-@ 17 6 0 14f71950ccc19b6a134fdc3bd13a68e8
-+ entry .rescind   ブロックを実行し、ブロックが失敗したときにだけ取り消しの動作を実行する
-+     `rescind(undo)(block)` はブロックの値を返す。
-+     ブロックが代わりに例外を投げるか中断した場合は、失敗が伝播する前に `undo` が実行されるので、途中まで行われた変更は取り下げられる：一時ファイルは削除され、ロックは解放され、チャネルは閉じられる。
-+     `undo` 自体の失敗は抑制されるので、伝播するのは元の失敗である。
-+     `catch` は持たない：失敗が処理されることは決してなく、ただ付き添われるだけである。
-
-% 24 1 0 15c1f5b3710d7633126db74a21da9bb8
-
-% 25 1 0 0e44b65ad465bd43174e6535a051f9c7
-
-% 27 1 0 13ff489de48cb6340ddf6df638c5884f
-
-% 28 1 0 1715e2e3ab099f14031f8f5ece03c35a
-
-@ 30 4 0 163ce463614a179e1909c8cead3d75fd
-+ entry .insulate   ブロックを実行し、生き延びられるあらゆる失敗をハンドラーに渡す
-+     `insulate(block)(handler)` はブロックの値を返すか、`Survivable` がマッチする Throwable に対しては `handler` の値を返す。
-+     これはスーパーバイザーの境界である：スーパーバイザーは失敗を報告して続行しなければならないが、割り込みやヒープの枯渇を飲み込むべきではない。
-+     それらは伝播する。
-
-@ 35 6 0 153285a2d67e2b9a04987fad422707c3
-+ entry .Survivable   プロセスが生き延びられる Throwable にマッチする抽出子
-+     `case Survivable(error) =>` は、すべての `NonFatal` な Throwable に加えて、`LinkageError`、`AssertionError`、`StackOverflowError` にもマッチする。これらは、スーパーバイザーがそれによって終了するのではなく報告するものである。
-+     `InterruptedException`、`OutOfMemoryError` のような `VirtualMachineError`、`ThreadDeath`、そして `boundary.Break` のような制御用の Throwable にはマッチしない。
-+     これは `pacify`、`harmlessly`、`insulate` が適用する規則である。
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   戦術を見つけた後に `capture` が展開されるもの
++     直接使うためのものではない。`capture` はインラインであり、これを呼ぶ前に自分の戦術を召喚する。
