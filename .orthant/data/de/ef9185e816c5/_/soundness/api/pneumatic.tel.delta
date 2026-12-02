@@ -1,0 +1,88 @@
+orthant 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Eine Eingabe, die nicht in ihrem Format, beschädigt oder abgeschnitten ist, wird von den
++     Dekodierern als `Compression.Error` ausgelöst, über die `Tactic` im Geltungsbereich dort, wo der
++     Dekompressor erzeugt wurde. Ihr Grund ist `Corrupt`, mit einem Detail, `Truncated` oder
++     `Unsupported`.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   das Format, dem diese Instanz dient, ein Untertyp von `Compressor`
++   entry #compress   eine lazy Chain aus Chunks, Chunk für Chunk komprimiert
++       `compression.compress(chain)` ist das, was `chain.compress[format]` aufruft. Die
++       Standardimplementierung passt die Chain an einen Stream an, schickt sie durch
++       `#compressor` und liefert einen Ausgabe-Chunk je Nachfüllen des Ducts; das Ergebnis ist
++       eine lazy `Chain[Data]`, sodass nichts komprimiert wird, bevor sie verbraucht wird. Die
++       Chunk-Grenzen der Ausgabe stehen in keiner Beziehung zu denen der Eingabe.
++   entry #decompress   eine lazy Chain aus komprimierten Chunks, Chunk für Chunk dekomprimiert
++       `compression.decompress(chain)` ist das, was `chain.decompress[format]` über `#decompressor`
++       aufruft. Die Eingabe darf an jeder Byte-Grenze geteilt sein: Ein gzip-Header oder ein
++       LZMA2-Chunk-Header, der Byte für Byte zugeführt wird, wird von der Stufe wieder
++       zusammengesetzt. Beschädigte Eingaben lösen `Compression.Error` aus, wenn die Chain erzwungen
++       wird, nicht wenn sie gebaut wird; die Taktik muss dann also noch im Geltungsbereich sein.
++   entry #compressor   eine frische komprimierende `Duct[Data, Data]`-Stufe für eine streamende Pipeline
++       Die Fabrik, die `stream.compress[format]` und `data.compress[format]` verwenden. Sie
++       nimmt ein `Buffering` und gibt einen Duct zurück, dessen `Transport` und `Upstream`
++       beide `Credit` sind: Der Bedarf wird unverändert durchgereicht, da sich eine
++       Kompressionsrate nicht im Voraus kennen lässt, und der eigene beschränkte Puffer des
++       Ducts fängt Ausdehnung auf. Jeder Aufruf erzeugt einen neuen Duct mit eigenem Zustand,
++       sodass ein Duct nie von zwei Streams geteilt wird.
++   entry #decompressor   eine frische dekomprimierende `Duct[Data, Data]`-Stufe für eine streamende Pipeline
++       Die Fabrik, die `stream.decompress[format]` und `data.decompress[format]` verwenden, mit einem
++       `Buffering`. Die DEFLATE-Familie hält am Ende ihres Streams an und verbraucht einen
++       gzip-Trailer, ohne ihn zu prüfen; `Xz` prüft die CRC-32-, CRC-64- oder SHA-256-Prüfung jedes
++       Blocks, und ein abgeschnittener Stream ist ein Fehler. Sie nimmt außerdem einen
++       `Tactic[Compression.Error]`, den der Duct behält und über den er auslöst; auch ein gzip-,
++       zlib- oder deflate-Stream, der vorzeitig endet, ist ein Fehler.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       Die Formen spielen zusammen: Was `compress` als Ganzes erzeugt hat, lässt sich über einen
++       Stream dekomprimieren, und umgekehrt. Eine Eingabe, die nicht im genannten Format, beschädigt
++       oder abgeschnitten ist, löst über die `Tactic` im Geltungsbereich eine `Compression.Error` aus
++       — wenn die `Data`-Form zurückkehrt oder wenn die Chain oder der Stream erzwungen wird —, deren
++       Grund sagt, was davon zutrifft. Rohes `Lzma2` trägt keine Wörterbuchgröße, daher nimmt
++       `decompress[Lzma2]` das Wörterbuch der Voreinstellung 6 mit 8 MiB an;
++       `Lzma2.decompress(chain, dictSize)` nimmt ein anderes.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       Der Deflater hat eine einzige Kompressionsstufe, die zlib-Vorgabe 6: Es gibt keinen Parameter,
++       um eine andere zu wählen. Auf der JVM wird der Stream von `java.util.zip` erzeugt, anderswo
++       von der Portierung in reinem Scala in `pneumatic.core`, mit byte-identischer Ausgabe. Ein
++       beschädigter Stream löst beim Lesen `Compression.Error` aus.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       Ein Stream, der endet, bevor seine Daten vollständig sind, löst `Compression.Error` mit dem
++       Grund `Truncated` aus.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: ein ganzer gzip-Wert dekomprimiert, in einem Aufruf
++     Eine Extension auf `Data`, die einen ganzen `Gzip`-Wert dekomprimiert und die ursprünglichen
++     Bytes als ein `Data` zurückgibt; `data.decompress[Gzip]` ist dieselbe Transformation über den
++     Duct. Eine Eingabe, die kein gzip ist, löst über die `Tactic` im Geltungsbereich
++     `Compression.Error` aus.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` ist derselbe Codec ohne das Framing des Containers und steht zu `Xz` wie `Deflate` zu
++       `Gzip`. Beschädigte Eingaben lösen `Compression.Error` aus: Der Grund ist `Corrupt` für etwas,
++       das überhaupt kein `.xz` ist oder dessen Prüfung nicht stimmt, und `Truncated` für einen
++       Stream, der vorzeitig endet. Ein Stream, der einen anderen Filter als LZMA2 verwendet (die
++       BCJ-Branch-Filter, Delta), hat den Grund `Unsupported`.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       Was der Container vermerkt hätte, muss der Aufrufer wissen: Ein roher LZMA2-Stream sagt nicht,
++       mit welcher Wörterbuchgröße er kodiert wurde, daher nimmt `decompress[Lzma2]` das Wörterbuch
++       von `.DefaultPreset` (8 MiB) an, und ein Stream, der mit `.compress` oder `.compressor` mit
++       einer anderen Voreinstellung kodiert wurde, wird mit `.decompress` oder `.decompressor`
++       dekodiert, denen die Wörterbuchgröße dieser Voreinstellung übergeben wird: 256 KiB, 1 MiB, 2
++       MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB, 16 MiB, 32 MiB und 64 MiB für die Voreinstellungen 0 bis 9.
++       Eine Größe, die für die Rückwärtsreferenzen des Streams zu klein ist, schlägt als beschädigt
++       fehl, mit dem Detail _invalid match distance_.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       Anders als `Xz` puffert der rohe Kodierer seine ganze Eingabe vor dem Kodieren, da es kein
++       Block-Framing gibt, nach dem er sie unterteilen könnte; der Dekodierer arbeitet inkrementell
++       und hält nicht mehr als die komprimierten Nutzdaten eines Chunks. Beschädigte Eingaben lösen
++       `Compression.Error` aus.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Beschädigte Eingaben lösen `Compression.Error` aus.

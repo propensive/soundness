@@ -144,8 +144,7 @@ The dynamic formats define the same optics over their own structures. A parsed d
 updated with the same syntax:
 
 ```scala
-import dynamicAccess.dynamicJson, conversions.encodableToJson
-import optics.{jsonLens, jsonEachOptical}
+import dynamicAccess.dynamicJson
 import formatting.compactJsonFormatting
 
 val json = play.in[Json]
@@ -158,25 +157,33 @@ Out.println(json.lens(_.opening.name = t"Act One").show)
 Out.println(json.lens(_.opening.scenes(Each).place = t"Dunsinane").show)
 ```
 
-The `conversions` import lets a plain encodable value, such as a `Text`, an `Int` or a case
-class, stand for the format's own value on the right of the `=`. Each format exports its own
-conversion. Its optics are either imported from `optics`, or found in its companion with no
-import:
+The import is a permission, not a choice: reaching into a document by a member's name is
+[dynamic access](json.md#fields-as-members), which each format grants with its own import.
+
+A plain encodable value, such as a `Text`, an `Int` or a case class, stands for the format's
+own value on the right of the `=`. JSON and XML encode it as it is assigned, and the other
+formats ask for an import from `conversions`. A format's optics are either found in its
+companion with no import, or imported from `optics`:
 
 ```tabular
 column  Format
 column  Conversion
 column  Optics
-row  JSON  `conversions.encodableToJson`  `optics.jsonLens`, `jsonOrdinalOptical`, `jsonEachOptical`, `jsonFilterOptical`
+row  [JSON](json.md)  none: it lives on the `Json` companion  in the `Json` companion
 row  TEL  `conversions.encodableToTel`  `optics.telLens`, `telOrdinalOptical`, `telEachOptical`
-row  [XML](xml.md)  none: it lives on the `Xml` companion  `optics.xmlLens`, `xmlOrdinalOptical`, `xmlEachOptical`
+row  [XML](xml.md)  none: it lives on the `Xml` companion  in the `Xml` companion
 row  YAML  `conversions.encodableToYaml`  in the `Yaml` companion
 row  CBOR  `conversions.encodableToCbor`  in the `Cbor` companion
 row  Protobuf  `conversions.encodableToProtobuf`  in the `Protobuf` companion, by field number
 ```
 
-An `Xml` lens assignment therefore takes a plain encodable value with no conversion import at
-all.
+### When a path is wrong
+
+A mistake in a path is reported for what it is. A field which a case class does not have is
+named beside those it has, _`Scene` has no field `setting`; its fields are `place`,
+`number`_; a value of the wrong type is refused as _a value of type `Text` was assigned where a
+value of type `Int` is wanted_; and a path into a document, where dynamic access has not been
+granted, names the import which grants it.
 
 ### Lenses as values
 

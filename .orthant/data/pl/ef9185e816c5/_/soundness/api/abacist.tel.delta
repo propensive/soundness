@@ -1,0 +1,42 @@
+orthant 2 language
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       Każdy wyświetlany składnik to jego liczba, a po niej nazwa, a składniki łączy `#separator`, po
++       `#prefix`. Składniki zerowe są pomijane, jak przy domyślnym przedstawieniu, a każda nazwa
++       pozostaje przy swojej jednostce: `Quanta(5, 0)` jako `Height` wyświetla się jako `5'`.
++       Wartość, której wszystkie składniki są zerowe, wyświetla się jako zero w najmniejszej
++       jednostce, `0"`.
+
+@ 0 3 0 19e74022b2a2f4d10373b7f097bfa2af
++   entry #prefix   tekst poprzedzający wyświetlane składniki: domyślnie pusty
++   entry #separator   tekst między wyświetlanymi składnikami: domyślnie spacja
++   entry #units   nazwy jednostek kaskady, od największej
+
+@ 0 26 0 1f66d396295f247402bd170537844af3
++     entry .divisible   `/` przez `Double`, z zaokrągleniem połówek w górę do najbliższej jednostki bazowej
++     entry .negatable   jednoargumentowy `-` na `Quanta`, negujący każdy składnik
++     entry .showQuanta   buduje `Showable` dla typu `Quanta`: nazwy z givena `UnitsNames` lub symbole jednostek
++         Implementacja stojąca za `.showable` i `.showableBare`. Bez `UnitsNames` każdy niezerowy
++         składnik to jego liczba i symbol jednostki, połączone spacjami (`1st 3lb 2oz`); wartość,
++         której wszystkie składniki są zerowe, wyświetla się jako zero w najmniejszej jednostce
++         (`0oz`).
++     entry .inspectQuanta   buduje `Inspectable` dla typu `Quanta`: każdy składnik, łącznie z zerami
++         Implementacja stojąca za `.inspectable` i `.inspectableBare`, przedstawiająca
++         `Quanta(0st 3lb 2oz)`, tak by spakowany `Long` nigdy nie był inspekcjonowany jako goła
++         liczba.
++     entry .inspectable   inspekcjonuje `Quanta` z `Form` jako `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   inspekcjonuje gołą `Quanta[Base]` jako `Quanta(9s)`
++     entry .showable   wyświetla `Quanta` z `Form` przez jej niezerowe składniki, jako `3lb 2oz`
++     entry .showableBare   wyświetla gołą `Quanta[Base]` przez jej liczbę i jednostkę, jako `9s`
++     entry .distributiveQuanta   buduje `Distributive` dla typu `Quanta`, według jego składników
++         Implementacja stojąca za `.distributive2` i `.distributive2Bare`: częściami wartości są
++         jej składniki jako wartości `Long`, od największej jednostki, a sformatowane części
++         rozmieszcza się jako `2 st, 3 lb, 4 oz`.
++     entry .distributive2   formatuje `Quanta` z `Form` składnik po składniku, jako `Distributive by Long`
++     entry .distributive2Bare   formatuje gołą `Quanta[Base]` jako jej jedyny składnik, jako `Distributive by Long`
++     entry .distributive   tworzy `Distributive by Long` z funkcji części i funkcji rozmieszczającej
++   entry .long   wartość jako jeden `Long`: cała, liczona w najmniejszej jednostce
++       Rozszerzenie dla każdej `Quanta`. `TimeSeconds` o wartości `Quanta(1, 30, 0)` to `5400`.
++   entry .apply   składnik `Quanta` w jednej z jej jednostek, jako `value[Minutes]`
++       Rozszerzenie dla każdej `Quanta`, przyjmujące konstruktor typu jednostki (`Feet`, a nie
++       `Feet[1]`). Jednostka spoza kaskady jest błędem kompilacji, _the Quanta does not

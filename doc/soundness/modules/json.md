@@ -559,11 +559,7 @@ case class Play(title: Text, opening: Act)
 
 val play = Play(t"Macbeth", Act(t"Act I", 1, List(Scene(t"A heath")))).in[Json]
 
-val renumbered =
-  import conversions.encodableToJson
-  import optics.jsonLens
-
-  play.lens(_.opening.number = 2.in[Json])
+val renumbered = play.lens(_.opening.number = 2)
 ```
 
 ```scala fuel

@@ -1,0 +1,119 @@
+orthant 2 language
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 7 0 195dbd45b08c36b71507a5df2359f03b
++       `Cielab(lightness, greenRed, blueYellow)`: L* od `0` (czerń) do `100` (biel) oraz dwie
++       osie przeciwstawne, a* (`greenRed`, ujemna ku zieleni) i b* (`blueYellow`, ujemna ku
++       błękitowi), każda w przybliżeniu w `-128`–`127`. Przestrzeń jest zbudowana tak, że
++       równe odległości odpowiadają równym postrzeganym różnicom, które mierzy `#delta`: mała
++       delta oznacza, że dwa kolory trudno odróżnić. Jest to właściwy model do wyboru
++       czytelnego koloru pierwszego planu na danym tle, gdzie surowe odległości RGB
++       wprowadzają w błąd, a `#mix` daje tu bardziej naturalny punkt środkowy niż mieszanie
++       wartości ekranowych.
+
+@ 0 8 0 1aef1505cfc639df1d292ea0cdddd4ad
++   entry .xyz   `Cielab` do `Xyz`, względem bieli odniesienia 2° z `Colorimetry`
++   entry .srgb   `Cielab` do `Srgb`, przez `Xyz`; wymaga `Colorimetry`
++   entry #lightness   L*: od `0` (czerń) do `100` (biel)
++   entry #greenRed   a*: ujemna ku zieleni, dodatnia ku czerwieni
++   entry #blueYellow   b*: ujemna ku błękitowi, dodatnia ku żółci
++   entry #delta   odległość euklidesowa od innego koloru na wszystkich trzech osiach: ΔE*ab
++   entry #mix   ten kolor i inny, zmieszane na wszystkich trzech osiach w danej proporcji
++       `mix(that)` to punkt środkowy; `mix(that, ratio)` leży w ułamku `ratio` drogi ku
++       `that`.
+
+@ 0 10 0 19a43446efa8914c190fe826f28ae648
++   entry .identity   każdy kolor konwertuje się do własnego modelu bez zmian
++   entry .unconverted   nigdy nie jest znajdowany: przerywa, mówiąc, dlaczego jeden model nie konwertuje się do innego
++       `transparent inline given` oznaczony `@scala.annotation.internal.diagnostic`, kandydat
++       dla każdej poszukiwanej konwersji. Jego makro zawsze przerywa: z radą, by zaimportować
++       `Colorimetry`, gdy konwersja prowadzi do lub z `Cielab` albo `Xyz`, a żadnego nie ma w
++       zasięgu, a w przeciwnym razie z _there is no conversion from a `Hsl` to a `Cmyk`_. Z opcją
++       kompilatora `-Zdiagnostic-givens` właśnie to zgłasza kompilator.
++   entry #Self   model, z którego się konwertuje
++   entry #Form   model, do którego się konwertuje
++   entry #convert   konwersja z koloru `Self` do koloru `Form`
+
+@ 0 1 0 1f556b1173e185e812ecdfdd884c9964
++       Jedyny given obiektu towarzyszącego, `unmixed`, nie jest instancją: nigdy nie jest znajdowany.
+
+@ 0 4 0 15e32a592e1d871d008fca3892bab119
++   entry .unmixed   nigdy nie jest znajdowany: przerywa, mówiąc, dlaczego żaden tryb mieszania nie stosuje się do modelu
++       `transparent inline given` oznaczony `@scala.annotation.internal.diagnostic`. Dla modelu,
++       który nie jest `Tonal`, jak nie jest nim `Cielab`, mówi, że jedynym trybem mieszania jest
++       `mixing.proportionalMixing`; dla takiego, który nim jest, że tryb należy zaimportować z
+
+% 0 1 0 18c8d8fe5eda53900723328fca0c6166
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`: `Chroma` jako `Srgb`, każdy kanał podzielony przez `255`
++     Rozszerzenie dla `Chroma` z anticipation. `Chroma` jest już kolorem sRGB, tyle że o
++     całkowitoliczbowych kanałach, więc konwersja to jedno dzielenie na kanał i nic nie traci;
++     to jedyny krok od literału `rgb"…"` lub dowolnego innego `Chroma` do reszty biblioteki.
+
+@ 0 8 0 1b8042b34049a07311d39c61acf3fba3
++ entry .Pixel   jeden kolor spakowany do liczby całkowitej w układzie kanałów: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
++     `Pixel[layout]` to typ nieprzezroczysty `iridescence.PixelOpaque.Pixel`, eksportowany
++     tutaj: `Long` przechowujący w młodszych bitach kanały układu `layout` – krotki typów
++     kanałów z anticipation, takiej jak `(Red[5], Green[6], Blue[5])`, od najbardziej
++     znaczącego. Przesunięcie i maska każdego kanału wynikają z krotki podczas kompilacji kodu,
++     więc odczyt kanału to pojedyncze przesunięcie z maskowaniem o stałych operandach, bez
++     rozgałęzień w czasie wykonania, a kanału, którego układ nie ma, nie da się odczytać:
++     `Pixel[Rgb]` nie ma `alpha`, a żądanie go to błąd kompilacji
++     _this pixel's layout has no alpha channel_.
+
+@ 0 6 0 0cb8ce7e155bad911b4ff68c70b80420
++ entry .Rgb12   kolor w dwunastu bitach, po cztery na kanał: `#rgb` ze skróconego zapisu CSS
++     `Rgb12` to typ nieprzezroczysty `iridescence.Rgb12Opaque.Rgb12`, eksportowany tutaj: `Int`
++     przechowujący czerwień, zieleń i błękit po cztery bity. `Rgb12(red, green, blue)` przyjmuje
++     każdy kanał w zakresie `0`–`15`, zachowując tylko jego cztery młodsze bity, a rozszerzenia
++     `red`, `green` i `blue` odczytują je z powrotem. `color` daje `Srgb` (każdy kanał
++     podzielony przez `15`), a `chroma` 24-bitowe `Chroma`, każdy kanał pomnożony przez `17`,
++     więc `f` staje się `ff`.
+
+@ 0 10 0 1c0b4f85d5f075bd04385da6906970f6
++         Typ nieprzezroczysty `Rgb12 = Int` i jego obiekt towarzyszący.
++     entry .underlying   given `Underlying`, który pokazuje, że `Rgb12` jest pod spodem `Int`
++     entry .inspectable   `Rgb12` jest inspekcjonowany jako trzycyfrowa liczba szesnastkowa, `#f0f`
++     entry .chromatic   `Rgb12` jest `Chromatic`, przez swoje `chroma`
++     entry .apply   `Rgb12(red, green, blue)`: trzy czterobitowe kanały, każdy zamaskowany do `0`–`15`
++   entry .red   kanał czerwony, `0`–`15`
++   entry .green   kanał zielony, `0`–`15`
++   entry .blue   kanał niebieski, `0`–`15`
++   entry .color   kolor jako `Srgb`, każdy kanał podzielony przez `15`
++   entry .chroma   kolor jako 24-bitowe `Chroma`, każdy kanał pomnożony przez `17`
+
+@ 0 7 0 05d2cffc5006e76300cca0400c7c6dec
++ entry .Rgb32   kolor w trzydziestu dwóch bitach: dziesięć bitów czerwieni, dwanaście zieleni, dziesięć błękitu
++     `Rgb32` to typ nieprzezroczysty `iridescence.Rgb32Opaque.Rgb32`, eksportowany tutaj: `Int`
++     przechowujący czerwień w zakresie `0`–`1023`, zieleń w `0`–`4095` i błękit w `0`–`1023`;
++     dodatkowe bity zieleni odpowiadają większej wrażliwości oka na nią.
++     `Rgb32(red, green, blue)` maskuje każdy kanał do jego szerokości, rozszerzenia `red`,
++     `green` i `blue` odczytują je z powrotem, `color` daje `Srgb`, a `chroma`
++     24-bitowe `Chroma`, z zaokrągleniem do najbliższego stopnia.
+
+@ 0 10 0 19b7b8a5d584033a033833cbc0b23dd7
++         Typ nieprzezroczysty `Rgb32 = Int` i jego obiekt towarzyszący.
++     entry .underlying   given `Underlying`, który pokazuje, że `Rgb32` jest pod spodem `Int`
++     entry .chromatic   `Rgb32` jest `Chromatic`, przez swoje `chroma`
++     entry .inspectable   `Rgb32` jest inspekcjonowany jako swoje trzy kanały, `rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`: kanały o dziesięciu, dwunastu i dziesięciu bitach, każdy zamaskowany do swojej szerokości
++   entry .red   kanał czerwony, `0`–`1023`
++   entry .green   kanał zielony, `0`–`4095`
++   entry .blue   kanał niebieski, `0`–`1023`
++   entry .color   kolor jako `Srgb`, każdy kanał podzielony przez swoje maksimum
++   entry .chroma   kolor jako 24-bitowe `Chroma`, każdy kanał przeskalowany do `0`–`255` i zaokrąglony
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   makra stojące za `rgb"…"` i za diagnostycznymi instancjami given
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       Nie do bezpośredniego użytku: obiekt istnieje po to, by makra miały stałe miejsce.
++   entry .unconverted   makro stojące za `Perceptual.unconverted`: dlaczego jeden model nie konwertuje się do innego
++   entry .unmixed   makro stojące za `Mixing.unmixed`: dlaczego żaden tryb mieszania nie stosuje się do modelu
++   entry .rgbMacro   parsuje literał `rgb"…"` podczas kompilacji kodu i wstawia `Chroma`
++       Przyjmuje sześć cyfr szesnastkowych z wiodącym `#` lub bez niego, a w przeciwnym razie,
++       albo gdy literał ma podstawienia, przerywa kompilację z komunikatem.

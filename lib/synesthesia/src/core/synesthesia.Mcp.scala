@@ -977,7 +977,10 @@ object Mcp:
                 else Http.Response(Http.NotFound)()
 
             case _ =>
-              val sessionId = request.headers.mcpSessionId.head.or(Uuid().in[Text])
+              val sessionId =
+                request.headers.mcpSessionId.head.or:
+                  Uuid()(using capricious.Random.secure).in[Text]
+
               val interface: Mcp.Interface = Mcp.Interface(sessionId, this)
               Mcp.send(sessionId, this, interface)(JsonRpc.serve(interface))
 

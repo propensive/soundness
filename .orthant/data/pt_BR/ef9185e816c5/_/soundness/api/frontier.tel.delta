@@ -1,8 +1,9 @@
 orthant 2 language
 
-@ 1 5 0 1d5c0092601ced7c11b0f1bf26f5563c
-+   entry .markup   renderiza uma árvore de diagnóstico como marcação semântica: o texto que `.render` escreve, sem as cores, com a estrutura marcada
-+       Um marcador `tree` envolve a árvore, e um marcador `node` envolve a linha de cada nó e as de
-+       seus filhos, como `delicious.Markup` os lê. Sem os marcadores é o mesmo texto, então um leitor
-+       de texto simples não perde nada. A macro de explicação escreve isso quando o compilador roda
-+       com `-Zsemantic-diagnostics`.
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     O compilador só trata a anotação assim sob sua opção `-Zdiagnostic-givens`, então um
++     programa que tenha o catch-all em escopo, como todo programa que importa `soundness.*`,
++     precisa ser compilado com essa opção. Sem ela, o catch-all é um candidato comum. No corpo
++     de um método `inline`, onde não é expandido, ele é então escolhido no lugar de um given de
++     um objeto companheiro, e o resultado da busca tem o tipo `Nothing`: um operador como `*`
++     falha ali com `Nothing#Result is not defined in inferred type`.

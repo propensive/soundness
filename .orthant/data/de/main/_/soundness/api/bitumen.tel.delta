@@ -1,4 +1,10 @@
 orthant 2 language
 
-@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  ein Archiv, das mit einem `Tar.Flag` geöffnet wurde, aber nicht in diesem Format vorliegt
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   ein Dateieintrag, mit der aktuellen Zeit gestempelt, wie sie der `Timekeeper` im Geltungsbereich angibt
++         `Tar.Entry(name, data, mode, user, group)` erzeugt eine `File` aus allem, was
++         `Streamable by Data` ist — `Data`, `Text` in einer Codepage, ein `Stream` —, gelesen in
++         einen `Archive.Body` und memoisiert. Der Modus ist standardmäßig `UnixMode()`
++         (`rw-r--r--`), Eigentümer und Gruppe haben die ID `0`, und die Änderungszeit ist der
++         Moment des Aufrufs. Für einen festen Zeitstempel, wie ihn ein reproduzierbares Archiv
++         braucht, verwenden Sie `.at`.

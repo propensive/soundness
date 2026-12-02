@@ -1,0 +1,76 @@
+orthant 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     `import xylophone.*`（および `import soundness.*`）は given をインポートしないので、選択パッケージは名前でインポートする given である。
++     それは `xmlSchemas.freeformXmlSchema`、`formatting.compactXmlFormatting` と `formatting.indentedXmlFormatting`、`namespaceOptions.strictNamespaces` と `namespaceOptions.lenientNamespaces`、`optionalityOptions.strictXmlAbsence`、`lenientXmlAbsence`、`strictXmlFaults`、`lenientXmlFaults`、`dynamicAccess.dynamicXml`、そして HTTP コンポーネントの `construables.xmlConstruable`、`construables.textXmlConstruable`、`postables.xmlPostable`、`servables.xmlServable` である。
++     各パッケージはアンブレラ自身の同名のパッケージと統合されるので、`import soundness.*` の後で `import formatting.indentedXmlFormatting` が使える。
++     コーデックのモード `codecs.direct`、`codecs.derived`、`codecs.strict` は distillate から来るもので、スコープ内のすべてのレコードについて、`read[T in Xml]` と `in[Text over Xml]` が生成された木を作らないコーデックを使うか、導出された木のコーデックを使うか、あるいは生成されたものを使い、生成できない場合はコンパイルエラーとするかを選ぶ。
+
+@ 0 88 0 01fea68e730246381ba224d59662cc51
++         シリアライザーと生成されたプリンターが書き込む、排他的で状態を持つケイパビリティである。そのため、一度の走査でテキストの出力（`show`、プル形式の `emit`）にもバイトの出力（`lend`、`emit[Data]`）にも同じように対応できる。
++         その実装は内部のものである。手書きの `Xml.Printable` はこれらのメソッドか、`writeLeaf` など `Xml.Printable` にある補助を呼ぶ。
++     entry #ascii   ASCII であるとわかっているマークアップ：区切り記号とキーワード
++     entry #name   要素名、属性名、または接頭辞。そのまま書き出す
++         文書は名前を繰り返すので、バイト単位の出力はそのエンコード結果をキャッシュしてよい。
++     entry #raw   何もエスケープせず、そのまま書き出すテキスト：コメント、CDATA、doctype、PI
++     entry #text   文字データ。テキスト内容としてエスケープする
++     entry #attribute   属性値。二重引用符で囲む属性としてエスケープする
++   entry .header   宣言なしで読んだ文書のためのデフォルトのヘッダー `<?xml version="1.0"?>`
++   entry .name   `Format` としての形式名 `XML`
++   entry .Topic   `Tag.Container` としてのコンパニオン自身のトピック `"xml"`
++       `object Xml` はそれ自体が `head` と `body` を受け入れる `xml` というラベルの `Tag.Container` であり、型付きタグの仕組みはこれによってルートに到達する。
++       これは `Xml` 値の `Topic` ではない。そちらはインスタンスメンバーである。
++   entry .Transport   コンテナーとしてのコンパニオン自身が受け入れる子：`"head" | "body"`
++   entry .Integral   使われていないマーカートレイト
++   entry .Decimal   使われていないマーカートレイト
++   entry .Id   使われていないマーカートレイト
++   entry .nodes   `List[Xml]` を一つの `Array[Xml.Node]` に平坦化し、フラグメントを展開する
++       `List[Xml]` に対する拡張である。各 `Fragment` はそのノードを、各ノードはそれ自身を寄与するので、さまざまな値から組み立てた子のリストは `Xml.Element` が受け取る配列になる。
++   entry .text   型付きタグの子のために、`Text` を `Xml.Text` に変換する
++       `"#text"` を受け入れる任意のラベルに対する `Conversion[Text, Xml of label]` であり、型付きタグで `p(t"hello")` が使えるようにする。
++       汎用ではない。`Xml of label` が期待される場所でのみ、コンパニオンを通じて見つかる。
++   entry .string   `.text` と同様に、`String` を `Xml.Text` に変換する
++   entry .conversion3   ラベルが内容の範囲内にあるとき、`Xml of label` を `Xml of content` に拡大する
++   entry .comment   任意の型付きタグの子として `Xml.Comment` を受け入れる
++   entry .lens   ある要素から、指定した名前を持つ最初の子要素へのレンズ。更新時にはそれを置き換える
++       `Xml` の値をレンズを通じて更新できるようにする given の一つであり、コンパニオンにあるのでインポートなしで見つかる。
++       与えられた名前を持つ最初の子要素へたどり、更新時にはそれを置き換える。そのような子がなければ、新しい値を追加する。
++       どの更新も要素を不変に作り直し、テキストノードとコメントノードはその場に保つ。
++       スコープ内の `Xml.Scope`（コンパニオンのデフォルトは `xml` だけを束縛する）と、`Xml is Dynamical` のパーミッションを必要とする。
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   n 番目の子要素へのオプティクス：`_(Sec) = …`
++       要素である子だけを数えるので、その間にあるテキストやコメントが序数をずらすことはない。
++   entry .eachOptical   すべての子要素へのオプティクス：`_(Each) = …`
++   entry .xmlConversion   `Xml` が期待される場所で、任意の `Encodable in Xml` の値を `Xml` に変換する
++       `document.lens(_.Person = Person(t"Percy", 30))` の背後にある型強制である。レンズによる代入の右辺、あるいは任意の `Xml` パラメーターは、ケースクラス、`Int`、`Text` を受け取ってエンコードする。
++       これはコンパニオンにあるので、インポートは不要である。
++   entry .sequences   変換を `Seq` の要素に持ち上げる
++   entry .interpolator   `x"…"` 補間子の実装：リテラルをコンパイル時にパースし検査する
++       `StringContext` に対する `x` 拡張が使う `Interpolable` given である。
++       そのマクロはリテラルの各部分を寛容にパースし、リテラルが使うすべての接頭辞をスコープ内の `Namespace` given に照らして検査し（宣言も束縛もされていない接頭辞はコンパイルエラーとなる）、不正なリテラルを問題のあるちょうどそのスパンで報告し、各穴をその位置に応じて置き換える。内容としては `Text` または任意の `Encodable in Xml`、ノードとしては `Xml`、属性値としては `Text` である。
++       `x` を参照のこと。
++   entry .extrapolator   `x"…"` パターンの実装：リテラルの形に照合し、その穴を束縛する
++       `case x"<a id=$value>$child</a>"` の背後にある `Extrapolable` given である。
++       パターンが取りうる形と、各穴が何を束縛するかについては `x` を参照のこと。
++   entry .Hole   `x"…"` リテラルやパターンが穴を持ちうる位置
++       `Text`（文字データ）、`Tagbody`（開始タグの内部で、属性のため）、`Comment`、`Element(tag)`（要素全体）、`Attribute(tag, attribute)`（属性の値）、`Node(parent)`（子ノード）である。
++       補間子のマクロは各 `$` をそれが置かれた文脈で分類し、CDATA の内部のように意味を持たない位置にあるものを `Xml.Issue.BadInsertion` で拒否する。
++   entry .select   この木に対して XPath を評価し、一致したノードを `Fragment` として返す
++       `Xml` に対する拡張である。
++       `xml.select(xp"//book[@id='1']")` は、一致した木のノードを文書順に並べた `Fragment` である。
++       属性はノードではないので、属性を選択するパス（`//a/@href`）はここでは何も返さない。その値は `selectText` か `evaluate` で読む。
++       値がノード集合でない式は `NotNodeSet` とともに `XPath.Error` を発生させる。エンジンが対応していない式や、与えられていない変数も `XPath.Error` を発生させる。
++       接頭辞付きの名前テストは、パス自身のスコープ（`XPath#in(scope)`、または `xp"…"` リテラルが書かれたときの `Namespace` given）を通じて解決される。
++   entry .selectText   最初に一致したノード、またはスカラー式の文字列値
++       `xml.selectText(xp"//a/@href")` は属性の値であり、何も一致しなければ `Unset` である。数値、真偽値、文字列の式では、その値のテキストである。

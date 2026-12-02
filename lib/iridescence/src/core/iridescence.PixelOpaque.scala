@@ -106,8 +106,13 @@ object PixelOpaque:
     // The kernel behind every channel accessor: for a concrete layout, both `constValue`s fold
     // to literals, leaving a shift and a mask.
     inline def channel[label <: String & Singleton]: Int =
-      val mask = (1L << constValue[Channel.Depth[layout, label]]) - 1
-      ((pixel >>> constValue[Channel.Shift[layout, label]])&mask).toInt
+      inline erasedValue[Channel.Has[layout, label]] match
+        case _: true =>
+          val mask = (1L << constValue[Channel.Depth[layout, label]]) - 1
+          ((pixel >>> constValue[Channel.Shift[layout, label]])&mask).toInt
+
+        case _: false =>
+          error("this pixel's layout has no "+constValue[label]+" channel")
 
     inline def red: Int = pixel.channel["red"]
     inline def green: Int = pixel.channel["green"]

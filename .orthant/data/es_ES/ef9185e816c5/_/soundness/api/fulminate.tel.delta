@@ -1,31 +1,10 @@
 orthant 2 language
 
-!     An error type has a bolt code — `Error(25, 1, 0)`, the first error of the twenty-fifth
-!     module, is `↯/s.25.1` — which is stable across releases, never reused, and documented at
-!     `doc/work/errors/25.1.md`; its distinct causes are the cases of a `Reason` enum extending
-!     `Clarification`, each numbered within the error (`↯/s.25.1.1`), and each rendered through
-!     its own `Communicable`. A full error, grown step by step (900 stands for the number of
-!     the module the error is in):
-@ 0 6 0 0ae7822513db22b804469eb30be867c2
-+     Un tipo de error tiene un código bolt —`Error(25, 1, 0)`, el primer error del vigésimo
-+     quinto módulo, es `↯/s.25.1`— que es estable entre versiones, nunca se reutiliza y está
-+     documentado en `doc/work/errors/25.1.md`; sus distintas causas son los casos de un enum `Reason`
-+     que extiende `Clarification`, cada uno numerado dentro del error (`↯/s.25.1.1`), y cada uno
-+     representado a través de su propio `Communicable`. Un error completo, construido paso a
-+     paso (900 representa el número del módulo en que está el error):
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
 
-!       An error is identified by three numbers, which make its bolt code. `module` is the
-!       number of the library the error is in, as the `bolt` registry's `s.tel` records it;
-!       `number` is the error's own within that library, the next free one when the error type
-!       is written, and never reused (a retired number stays in the registry, marked so); and
-!       `variant` is the number of the error's reason — the `number` of its `Reason` case, an
-!       enum extending `Clarification` — or 0 when the error has no reasons. The error is
-!       documented at `doc/work/errors/<module>.<number>.md` with its cause and the usual remedies,
-!       so that `↯/s.25.1` in a user's report can be looked up rather than guessed at. An error
-!       written `Error(message)` has `module = 0`: no code, and `getMessage` prefixes its
-!       component instead. The code renders in the `[↯/s.25.1.2]` prefix of `#labelled`, of
-!       `getMessage` and of a compile-time `halt`.
-@ 0 11 0 1f902bd79280361b10ba58acbbd8d7cb
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
 +       Un error se identifica por tres números, que forman su código bolt. `module` es el
 +       número de la biblioteca en que está el error, tal como lo registra el `s.tel` del
 +       registro `bolt`; `number` es el número propio del error dentro de esa biblioteca, el
@@ -35,64 +14,48 @@ orthant 2 language
 +       `Clarification`—, o 0 cuando el error no tiene motivos. El error se documenta en
 +       `doc/work/errors/<module>.<number>.md` con su causa y los remedios habituales, de modo que
 +       `↯/s.25.1` en el informe de un usuario puede consultarse en lugar de adivinarse. Un error
-+       escrito `Error(message)` tiene `module = 0`: no tiene código, y `getMessage` antepone en
-+       su lugar su componente. El código se representa en el prefijo `[↯/s.25.1.2]` de
-+       `#labelled`, de `getMessage` y de un `halt` en tiempo de compilación.
++       escrito `Error(message)` tiene `module = 0`: no tiene código, y `getMessage` es solo su mensaje. El código es el `↯/s.25.1.2` con el que empiezan `#labelled`, `getMessage` y el mensaje de un `halt` en tiempo de compilación.
 
-!       The house style for the message is `doc/work/standards/messages.md`: lowercase, no trailing
-!       period, present tense, the specific resource at fault interpolated as a typed value,
-!       and never *invalid* or *bad* as the whole predicate. Errors are meant to be matched on:
-!       a handler deconstructs the case class and its `Reason`, never its text.
-@ 0 4 0 0b6f654c48ede4541a940cb6f02515e6
-+       El estilo de la casa para el mensaje es `doc/work/standards/messages.md`: en minúsculas, sin
-+       punto final, en presente, con el recurso concreto en falta interpolado como valor
-+       tipado, y nunca *invalid* o *bad* como predicado completo. Los errores están pensados
-+       para hacer coincidencia de patrones con ellos: un manejador descompone la case class y
-+       su `Reason`, nunca su texto.
+@ 0 11 0 000cbaad378af5e01b203f7247b049d1
++   entry #fullClass   el nombre completamente cualificado de la clase del error, como sus segmentos
++   entry #className   el nombre simple de la clase del error
++   entry #component   el primer segmento del nombre de la clase: la biblioteca que la define
++       El primer segmento del nombre completamente cualificado de la clase, que es el paquete
++       de nivel superior para un error de Soundness. Una traza de pila lo nombra junto con la clase del error, para decir de dónde procede el error; ningún mensaje lo lleva como prefijo.
++   entry #errorCode   el código como texto, `↯/s.25.1` o `↯/s.25.1.2`; vacío para un error sin número
++   entry #colourCode   el código como `↯/s.25.1.2`, con colores ANSI; vacío para un error sin número
++   entry #labelled   el mensaje con su código como prefijo: `↯/s.25.1.2 message`
++       Solo el mensaje cuando el error no tiene número. Es lo que informa `HaltTactic` cuando
++       un error se convierte en un error de compilación.
 
-!     The house style for what a message says is `doc/work/standards/messages.md`.
-@ 0 1 0 02edaaeae12f74cb148e8582e38cd76e
-+     El estilo de la casa para lo que dice un mensaje es `doc/work/standards/messages.md`.
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   la letra con la que los códigos bolt nombran a Soundness, `s`
++   entry .Uncoded   el código de un diagnóstico que no tiene ninguno
++   entry .prefix   el código con el que empieza un texto, entre corchetes o no, y cuántos caracteres ocupa
++       `Uncoded` y cero si el texto no empieza con un código. La cuenta incluye un espacio que
++       siga al código, de modo que al descartar esa cantidad de caracteres queda el mensaje.
++   entry .parse   el código en que consiste un texto; `Uncoded` si no es exactamente un código
++   entry #project   la letra del proyecto
++   entry #subdivision   el número de la parte del proyecto: para Soundness, de la biblioteca
++   entry #error   el número del error dentro de la subdivisión
++   entry #variant   el número de la variante del error, o 0
++   entry #site   el número del lugar desde el que se informa del error, o 0
++   entry #cause   el código a causa del cual se informó de este error, o `null`
++   entry #coded   si esto es un código: falso solo para `Uncoded`
++   entry #carrier   el error del que se informó, sin su causa
++   entry #carrying   este código llevando otro, que va en el lugar más interno de un compuesto
++   entry #text   el código tal como se escribe, `↯/s.25.1.2`; vacío para `Uncoded`
++   entry #label   el código tal como se escribe antes de un mensaje: `#text`, sin corchetes
++   entry #colorLabel   el código con colores ANSI
 
-! entry .Clarification   the trait a `Reason` enum extends: a number for each distinct cause of an error
-!     `trait Clarification { def number: Int }`. An error's distinct causes are the cases of a
-!     `Reason` enum extending `Clarification`, each with a number unique within the error, so
-!     that `Error(25, 1, reason.number)` renders as `↯/s.25.1.1`, `↯/s.25.1.2`… and each has a
-!     sub-section of the error's page in `doc/work/errors`. A `Reason` carries data of its own where
-!     the diagnosis needs it (`Ipv4ByteOutOfRange(byte: Int)`), and gives its own
-!     `Communicable` instance phrasing each case, which the error's message interpolates. A
-!     `halt` or `warn` given a `Clarification` puts its number in the diagnostic's prefix.
-@ 0 8 0 063f0d9811f50917072f41f93b8399e8
-+ entry .Clarification   el trait que extiende un enum `Reason`: un número para cada causa distinta de un error
-+     `trait Clarification { def number: Int }`. Las distintas causas de un error son los casos
-+     de un enum `Reason` que extiende `Clarification`, cada uno con un número único dentro del
-+     error, de modo que `Error(25, 1, reason.number)` se representa como `↯/s.25.1.1`,
-+     `↯/s.25.1.2`… y cada uno tiene una subsección de la página del error en `doc/work/errors`. Un
-+     `Reason` lleva datos propios donde el diagnóstico los necesita
-+     (`Ipv4ByteOutOfRange(byte: Int)`), y da su propia instancia de `Communicable` que formula
-+     cada caso, y que interpola el mensaje del error. Un `halt` o un `warn` al que se da una
-+     `Clarification` pone su número en el prefijo del diagnóstico.
-
-! entry .halt   reports a compile error from a macro and aborts the expansion
-!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
-!     `Message`'s text (coloured, through `Message#colorText`, when the compiler's `-color`
-!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
-!     position. The numbered overloads prefix the diagnostic with the error's code as
-!     `[↯/s.25.1] ` — `halt(module, number, message)`, `halt(module, number, message,
-!     position)` — or with its reason's number as `[↯/s.25.1.2] `: `halt(module, number,
-!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
-!     is a `Clarification`. The position parameter of the numbered
-!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
-!     reports without one. Every macro-raised code has a page in `doc/work/errors`, like a runtime
-!     error's.
-@ 0 12 0 16cb5647bd90c4100dc733b2079a83bf
+@ 0 12 0 115df4bb9c1488181c02d03ec4f8a293
 + entry .halt   informa de un error de compilación desde una macro y aborta la expansión
 +     Para implementaciones de macros, con `Quotes` en el ámbito. `halt(message)` informa del
 +     texto del `Message` (en color, a través de `Message#colorText`, cuando está activado el
 +     ajuste `-color` del compilador) con `report.errorAndAbort`; `halt(message, position)`
 +     adjunta una posición. Las sobrecargas numeradas anteponen al diagnóstico el código del
-+     error como `[↯/s.25.1] ` —`halt(module, number, message)`, `halt(module, number, message,
-+     position)`— o el número de su motivo como `[↯/s.25.1.2] `: `halt(module, number,
++     error como `↯/s.25.1 ` —`halt(module, number, message)`, `halt(module, number, message,
++     position)`— o el número de su motivo como `↯/s.25.1.2 `: `halt(module, number,
 +     reason, message)` y `halt(module, number, reason, message, position)`, donde `reason` es
 +     una `Clarification`. El parámetro de posición de las formas numeradas es `Matchable`, y
 +     un valor que no es un `quotes.reflect.Position` (o `null`) informa sin posición. Todo

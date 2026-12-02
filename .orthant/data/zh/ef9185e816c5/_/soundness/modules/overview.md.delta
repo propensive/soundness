@@ -1,0 +1,27 @@
+orthant 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [网络地址](network-addresses.md)——URL、主机名、IP 地址和端口
++ - [套接字](sockets.md)——服务端、客户端、TLS 和会话
++ - [HTTP 客户端](http-client.md)——请求、头部、正文和会话
++ - [HTTP 服务器](http-server.md)——服务器、响应、WebSocket 和 HTTP/2
++ - [自动 HTTPS](automatic-https.md)——从 ACME 颁发机构取得并续期的证书
++ - [RPC](rpc.md)——基于 JSON-RPC、gRPC 和服务器发送事件的接口
++ - [电子邮件](email.md)——撰写和发送
++ - [OAuth 2](oauth.md)——令牌和凭据
++ - [OpenAPI](openapi.md)——由文档生成的类型化客户端
++ - [服务发现](service-discovery.md)——通告和浏览服务
++ - [Web 自动化](web-automation.md)——驱动浏览器
++ - [HTML](html.md)——构造、检查、渲染和解析 HTML
++ - [网页](pages.md)——由范式构成的完整页面
++ - [浏览器 DOM](dom.md)——对页面进行类型化的脚本编写
++ - [CSS](css.md)——编写、验证和渲染样式表
++ - [表单](forms.md)——渲染和处理表单
++ - [SVG](svg.md)——形状、路径、变换和文档
++ - [图表](charts.md)——序列、图表种类和渲染
++ - [标注布置](label-placement.md)——避开障碍物的标注
++ - [图像](images.md)——像素、画布和转换
++ - [音频](audio.md)——读取、写入、录制和播放
++ - [字体](fonts.md)——加载、度量和子集化
++ - [PDF](pdf.md)——创建、读取和编辑文档
++ - [数学标记](mathematical-markup.md)——MathML 树

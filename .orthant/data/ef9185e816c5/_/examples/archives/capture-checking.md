@@ -19,7 +19,7 @@ frame
       val folio = temporaryDirectory[Path on Local] / "folio.zip"
 
       def play() = folio.open[Zip]():
-        () => zipfile.entry(t"hamlet.txt".as[Path on Zip]).read[Text]
+        () => zipfile.entry(% / "hamlet.txt").read[Text]
 frame
   label The entry, read inside the block
   highlight zipfile.entry
@@ -31,7 +31,7 @@ frame
       val folio = temporaryDirectory[Path on Local] / "folio.zip"
 
       def play(): Text = folio.open[Zip]():
-        zipfile.entry(t"hamlet.txt".as[Path on Zip]).read[Text]
+        zipfile.entry(% / "hamlet.txt").read[Text]
 ##
 ```
 

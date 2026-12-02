@@ -1,4 +1,9 @@
 orthant 2 language
 
-@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  архив, открытый с `Tar.Flag`, но не находящийся в этом формате
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   запись-файл с меткой текущего времени, которое сообщает `Timekeeper` в области видимости
++         `Tar.Entry(name, data, mode, user, group)` создаёт `File` из чего угодно `Streamable
++         by Data` — `Data`, `Text` в кодовой странице, `Stream`, — прочитанного в
++         `Archive.Body` и мемоизированного. Режим по умолчанию — `UnixMode()` (`rw-r--r--`),
++         владелец и группа — id `0`, а время изменения — момент вызова. Для фиксированной
++         метки времени, которая нужна воспроизводимому архиву, используйте `.at`.

@@ -66,16 +66,12 @@ import filesystemBackends.javaBaseFilesystem
 // every dependency is either externalized or inlined — a hash that is neither is
 // an error.
 object Repackager:
-  object BurdockMain extends Manifest.Attribute["Burdock-Main"]
-  object BurdockVerbosity extends Manifest.Attribute["Burdock-Verbosity"]
-  object BurdockRequire extends Manifest.Attribute["Burdock-Require"]
-
-  given burdockMain: ("Burdock-Main" is EncodableManifest of Fqcn) = _.text
+  object BurdockMain extends Manifest.Attribute["Burdock-Main", Fqcn]
+  object BurdockVerbosity extends Manifest.Attribute["Burdock-Verbosity", Text]
+  object BurdockRequire extends Manifest.Attribute["Burdock-Require", List[Requirement]]
 
   given burdockRequire: ("Burdock-Require" is EncodableManifest of List[Requirement]) =
     _.map(_.text).join(t" ")
-
-  given burdockVerbosity: ("Burdock-Verbosity" is EncodableManifest of Text) = identity(_)
 
   case class Requirement(url: into[HttpUrl], digest: Text):
     def text = t"$digest:$url"

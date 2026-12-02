@@ -175,6 +175,30 @@ object Xml extends Tag.Container
   ( label = "xml", admissible = Set("head", "body") ), Format, Xml1:
   private[xylophone] type BaseText = anticipation.Text
 
+  // The lens and optics of an `Xml`, in its companion, so that `xml.lens(…)` finds them with no
+  // import. Dynamic access to an `Xml` is still a permission (`dynamicAccess.dynamicXml`).
+  //
+  // Each is for any subtype of `Xml`, since an optic's origin is invariant and a value often has
+  // a narrower type than `Xml`: an `x"…"` literal's type names its root element, and an
+  // `Xml.Element` is its own class. An update gives a value of the same kind (an element with
+  // the same label, or a fragment), so it keeps the origin's type; what it reaches is an `Xml`.
+  given lens: [name <: Label: ValueOf, xml <: Xml]
+  =>  ( erased dynamical: (? >: Xml) is Dynamical, scope: Xml.Scope )
+  =>  name is panopticon.Lens from xml onto Xml =
+    panopticon.Lens
+      ( _.applyDynamic(valueOf[name])(Prim),
+        (origin, value) => replaceNamedChild(origin, valueOf[name], value).asInstanceOf[xml] )
+
+  given ordinalOptical: [xml <: Xml] => Ordinal is panopticon.Optical from xml onto Xml =
+    ordinal =>
+      panopticon.Optic: (origin, lambda) =>
+        updateChildElements(origin, _ == ordinal.n0, lambda).asInstanceOf[xml]
+
+  given eachOptical: [xml <: Xml] => panopticon.Each.type is panopticon.Optical from xml onto Xml =
+    _ =>
+      panopticon.Optic: (origin, lambda) =>
+        updateChildElements(origin, _ => true, lambda).asInstanceOf[xml]
+
   // `import codecs.derived`: the derived codecs, even for a type with a direct instance in
   // scope. Each outranks its direct counterpart in `Xml1`, and applies only where that would.
   given aggregableDerived: [value: Decodable in Xml]

@@ -42,14 +42,16 @@ object Cielab:
       def clamp(v: Double): Double = if v*v*v > 0.008856 then v*v*v else (v - 16.0/116)/7.787
 
       val y = clamp((color.lightness + 16)/116)*colorimetry.y2
-      val x = clamp(color.blueYellow/500 + (color.lightness + 16)/116)*colorimetry.x2
-      val z = clamp((color.lightness + 16)/116 - color.greenRed/200)*colorimetry.z2
+      val x = clamp(color.greenRed/500 + (color.lightness + 16)/116)*colorimetry.x2
+      val z = clamp((color.lightness + 16)/116 - color.blueYellow/200)*colorimetry.z2
 
       Xyz(x, y, z)
 
   given srgb: Colorimetry => Cielab is Perceptual in Srgb = _.to[Xyz].to[Srgb]
 
-case class Cielab(lightness: Double, blueYellow: Double, greenRed: Double) extends Color:
+// L*, a* and b*, in that order: `greenRed` is a*, negative toward green and positive toward
+// red, and `blueYellow` is b*, negative toward blue and positive toward yellow.
+case class Cielab(lightness: Double, greenRed: Double, blueYellow: Double) extends Color:
   type Form = Cielab
 
   def delta(that: Cielab): Double =
@@ -61,5 +63,5 @@ case class Cielab(lightness: Double, blueYellow: Double, greenRed: Double) exten
   def mix(that: Cielab, ratio: Double = 0.5): Cielab =
     Cielab
       ( lightness*(1 - ratio) + that.lightness*ratio,
-        blueYellow*(1 - ratio) + that.blueYellow*ratio,
-        greenRed*(1 - ratio) + that.greenRed*ratio )
+        greenRed*(1 - ratio) + that.greenRed*ratio,
+        blueYellow*(1 - ratio) + that.blueYellow*ratio )

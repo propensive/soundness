@@ -597,7 +597,7 @@ entry .Navigable   how a value becomes a name in a path: its text
       import soundness.*
       import strategies.throwUnsafely
 
-      val id = Uuid()
+      val id = Uuid()(using Random.global)
       ((% / "tmp").on[Linux] / id).encode   // t"/tmp/…", the UUID as a name
       ```
   entry .label   a literal string is the name it spells

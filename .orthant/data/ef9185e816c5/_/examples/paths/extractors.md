@@ -8,9 +8,7 @@ compile
 frame
   label The root, and the rest
   code
-      import strategies.throwUnsafely
-
-      val path = t"/home/viola/letters".as[Path on Linux under %.type]
+      val path: Path on Linux = % / "home" / "viola" / "letters"
 
       val found = path match
         case root /: rest => rest
@@ -18,9 +16,7 @@ frame
   label A name which must match
   highlight t"home"  a literal, to be matched
   code
-      import strategies.throwUnsafely
-
-      val path = t"/home/viola/letters".as[Path on Linux under %.type]
+      val path: Path on Linux = % / "home" / "viola" / "letters"
 
       val found = path match
         case root /: t"home" /: rest => rest
@@ -29,9 +25,7 @@ frame
   label A name which is bound
   highlight user  the next name, whatever it is
   code
-      import strategies.throwUnsafely
-
-      val path = t"/home/viola/letters".as[Path on Linux under %.type]
+      val path: Path on Linux = % / "home" / "viola" / "letters"
 
       val found = path match
         case root /: t"home" /: user /: rest => user

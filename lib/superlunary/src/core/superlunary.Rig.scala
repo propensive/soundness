@@ -165,7 +165,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
         cache.stdlib(key)
 
       else
-        val uuid = Uuid()
+        val uuid = Uuid()(using capricious.Random.secure)
 
         val out = (temporaryDirectory / uuid).on[Local]
 

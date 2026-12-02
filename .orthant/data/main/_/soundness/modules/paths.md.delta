@@ -5,5 +5,4 @@ orthant 2 release
 + the platform's, and each of its names must be one which `/` would accept.
 +
 
-@ 0 1 0 1a6196eb3ccd03f8087ee01f57fd9a76
-+ val path: Path on Linux = % / "home" / "work"
+@ 0 3 0 06d1dde591bb846604fbbb37a8fbdde2

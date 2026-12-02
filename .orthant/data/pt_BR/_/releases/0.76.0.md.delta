@@ -1,0 +1,83 @@
+orthant 2 language
+
+% 0 1 0 15e6138b4d17655c05cb116ac5bc40be
+
+@ 0 1 0 0c317f1bccbd5c540db4dc02e817c466
++ Lançado em 15 de novembro de 2026, com 32 pull requests desde a 0.75.0. As mudanças que exigem atualizar o código estão listadas nas [notas de migração](https://github.com/propensive/soundness/blob/main/etc/migration/0.76.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Geral
+
+@ 0 14 0 1e952956f9127589088cf132bee1df78
++ - Os erros são identificados por códigos bolt, o esquema que o Soundness compartilha com Proscala, TEL e XEK: `↯/s.100.2.3` é a terceira variante do segundo erro da biblioteca 100. `fulminate.Bolt` os lê e escreve, e as [páginas de erros](../errors/modules.md) são numeradas por eles. ([#2493](https://github.com/propensive/soundness/pull/2493))
++ - Nomes que diziam mais do que significavam são aninhados em seus donos: `TableCell`, `CompileEvent` e `AcpAgent` passam para os objetos de seus conceitos, palavras isoladas como `Frame`, `Pane` e `Image` passam para um dono específico, e nenhum nome é mais exportado por duas bibliotecas. ([#2484](https://github.com/propensive/soundness/pull/2484))
++ - O Soundness é compilado com o Proscala 1.1.3, que corrige as regressões do inliner da 1.1.1, de modo que os contornos para elas foram removidos. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - O Soundness é compilado com o Proscala 1.1.4, que corrige três falhas na recompilação a partir de TASTy, de modo que os contornos para elas foram removidos. ([#2505](https://github.com/propensive/soundness/pull/2505))
++ - Todos os exemplos da documentação, dos testes e dos benchmarks são tirados de Shakespeare, seguindo um novo [padrão para exemplos](../standards/examples.md). ([#2483](https://github.com/propensive/soundness/pull/2483))
++ - Todos os [tutoriais](../soundness/modules/overview.md) foram reescritos para maior clareza, com a saída de cada exemplo mostrada abaixo dele, as próprias mensagens do compilador para os exemplos que falham, e um glossário de termos. ([#2467](https://github.com/propensive/soundness/pull/2467))
++ - A documentação é traduzida para o francês. ([#2496](https://github.com/propensive/soundness/pull/2496))
++ - As tabelas da documentação são escritas como tabelas Fuel, cerca de 600 delas, cada uma verificada contra o código-fonte. ([#2439](https://github.com/propensive/soundness/pull/2439))
++ - Um código mostrado sob várias escolhas, como um calendário, um hash ou um backend, é um único bloco com uma aba para cada uma. ([#2441](https://github.com/propensive/soundness/pull/2441))
++ - As sobreposições da API compilam sob o Fuel, que verifica todos os componentes que elas documentam, incluindo os componentes de WASI, de servidor OAuth e de formulários. ([#2430](https://github.com/propensive/soundness/pull/2430))
++ - Os tutoriais, padrões, roadmap, páginas de erros e notas de migração compilam sob o Fuel, que antes relatava 433 erros neles e depois relatou 8. ([#2431](https://github.com/propensive/soundness/pull/2431))
++ - O tutorial de [derivação](../soundness/modules/derivation.md) volta a escrever as operações de coleção de suas regras diretamente em seus corpos inline. ([#2433](https://github.com/propensive/soundness/pull/2433))
++ - Sete falhas foram corrigidas: na medição de texto, na notação de diagnóstico do CBOR, em `Catalog#apply`, na inicialização de um servidor de linguagem, em `Introspect.syntax`, nas URLs base do OpenAPI e em uma mensagem do compilador sobre APKs. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `make test` e `make bench` limitam o paralelismo do Mill, para que uma máquina de 16 GB não fique mais sem memória ao compilar os maiores módulos de teste. ([#2470](https://github.com/propensive/soundness/pull/2470))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Núcleo
+
+@ 0 9 0 1b7c73854f61347f0593941402fb498a
++ - `deferRecover`, `deferMitigate`, `deferHandle` e `deferAccrue` tratam [erros](../soundness/modules/errors.md) dentro do corpo de um `inline def`, onde `recover` e seus irmãos nunca compilavam. ([#2440](https://github.com/propensive/soundness/pull/2440))
++ - Operações que precisam de uma instância contextual, como `join`, `cut` e `to[List]`, funcionam dentro de corpos de `inline def` como funcionam em um `def` comum, de modo que uma regra de [derivação](../soundness/modules/derivation.md) pode usá-las diretamente. ([#2432](https://github.com/propensive/soundness/pull/2432))
++ - O parâmetro repetido de um método é recebido como um `List` em vez de um `Seq`, por meio de uma instância de `Gatherable`. ([#2443](https://github.com/propensive/soundness/pull/2443))
++ - `sequence`, `traverse`, `compact` e `entire` funcionam em todas as [coleções](../soundness/modules/collections.md) do Soundness, e devolvem uma coleção do mesmo tipo. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - Os [stack traces](../soundness/modules/stack-traces.md) fazem demangle de todos os nomes que o compilador cria, a partir de uma única tabela de marcadores. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - O Adversaria insere as [anotações](../soundness/modules/annotations.md) tal como foram escritas, de modo que anotações cujos argumentos não podiam ser reconstruídos não são mais descartadas. ([#2487](https://github.com/propensive/soundness/pull/2487))
++ - Um [UUID](../soundness/modules/uuid.md) precisa ter sua forma canônica 8-4-4-4-12, tanto em um literal `uuid"…"` quanto em `Uuid.parse`. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `strictLinefeedsLineSeparation` termina uma linha em um line feed e mantém um carriage return como texto. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `entire`, `border`, `dotted`, o charset e a página de código ISO 8859-1, e a calibração exponencial são exportados por meio de `import soundness.*`. ([#2486](https://github.com/propensive/soundness/pull/2486))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI e sistema
+
+@ 0 2 0 14ab3b494146357314c9ab694c701abc
++ - `path.mapped` mapeia um arquivo inteiro somente para leitura e empresta uma visão dele sem cópia, confinada ao seu bloco pela verificação de capturas, na JVM e no Scala Native. ([#2474](https://github.com/propensive/soundness/pull/2474))
++ - `path.own` toma posse exclusiva do nome de um [arquivo](../soundness/modules/filesystem.md) e publica versões imutáveis dele atomicamente, enquanto `path.published` lê a versão atual sem nunca adquirir um lock. ([#2476](https://github.com/propensive/soundness/pull/2476))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Dados
+
+@ 0 10 0 1fe0a693aae1d05c0ba60fa05d1e6958
++ - RaTEL, a codificação de acesso aleatório do [TEL](../soundness/modules/tel.md), é escrita como uma única imagem e lida no lugar a partir de um arquivo mapeado em memória, de modo que um processo pode publicar um documento e outros podem consultar seus registros sem decodificar o resto. ([#2489](https://github.com/propensive/soundness/pull/2489))
++ - `Ratel.Provider` tipa os registros de uma imagem RaTEL pelo seu esquema, sem precisar de uma case class para cada registro. ([#2490](https://github.com/propensive/soundness/pull/2490))
++ - Uma tabela RaTEL é pesquisada por um índice secundário com um caminho que termina em uma atribuição, assim como uma lente nomeia o que atualiza. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - O esquema de esquemas `tels` avança para a 2.1.0, de modo que um esquema pode declarar o layout de armazenamento de que o RaTEL precisa: a `width` e o `intern` de um escalar, e os caminhos `index` de um campo. ([#2477](https://github.com/propensive/soundness/pull/2477))
++ - Uma especificação de [registros](../soundness/modules/records.md) pode ser lida em um contexto, que todo membro de seus registros solicita, e `Ratel.Provider` é reconstruído sobre ela. ([#2491](https://github.com/propensive/soundness/pull/2491))
++ - Uma linha TEL que começa com `!` depois de sua indentação mantém seu `!`. ([#2497](https://github.com/propensive/soundness/pull/2497))
++ - Uma [derivação](../soundness/modules/derivation.md) de codec resolve suas anotações quando é expandida e calcula suas constantes uma única vez, de modo que a compilação fica um terço mais rápida e o código gerado para cada campo fica muito menor. ([#2475](https://github.com/propensive/soundness/pull/2475))
++ - As [codificações de base](../soundness/modules/base-encoding.md) foram corrigidas: a uuencoding tem todos os 64 caracteres, a octal não decodifica mais `=`, e o Base32 de Crockford lê `l` como 1. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - Um chunk de [diff](../soundness/modules/diffing.md) logo depois de outro recebe o número de linha correto quando serializado. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lowerDottedRedesignation` e `lowerSlashedRedesignation` dão aos cabeçalhos de coluna [CSV](../soundness/modules/csv.md) os nomes que prometem. ([#2439](https://github.com/propensive/soundness/pull/2439))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Testes
+
+@ 0 2 0 027422e90da61ec60fe286523f4bfdc8
++ - Uma asserção que falhou é diagnosticada depois do fato, a partir do próprio TASTy da suíte, e mostrada como a árvore de seus valores intermediários avaliados sobre o valor que falhou. ([#2485](https://github.com/propensive/soundness/pull/2485))
++ - O Probably registra quais [testes](../soundness/modules/testing.md) alcançam qual código, recompilando as classes a partir do TASTy já presente no classpath com uma sonda em cada método e em cada ramificação. ([#2488](https://github.com/propensive/soundness/pull/2488))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Ferramentas
+
+@ 0 3 0 077dc85a0de212e012ea8e827b5b5c71
++ - Abscission, uma nova biblioteca, reduz um classpath ao que seus pontos de entrada alcançam, recompilando-o a partir de TASTy, e produz um JAR executável menor. ([#2495](https://github.com/propensive/soundness/pull/2495))
++ - Cada sugestão de completamento oferecida pelo [compilador](../soundness/modules/compiler.md) carrega seu nome qualificado pelo dono, para que um REPL possa procurá-la na documentação. ([#2469](https://github.com/propensive/soundness/pull/2469))
++ - A falha intermitente do Octogenarian em `restore --staged` em um repositório [git](../soundness/modules/git.md) foi corrigida. ([#2494](https://github.com/propensive/soundness/pull/2494))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 16324c5c04d2dbe71ea5a50cafdc9cc6
++ - O [tipo de mídia](../soundness/modules/media-types.md) de um stream é detectado por casamento de padrões, como `case Media["image/png"](png)`, com a certeza de cada detecção em seu tipo. ([#2468](https://github.com/propensive/soundness/pull/2468))
++ - O sufixo FastInfoset é escrito `fastinfoset`, como a IANA o registra. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lineUp`, `lineDown`, `lineLeft` e `lineRight` do Savagery avançam nas direções que nomeiam, em caminhos [SVG](../soundness/modules/svg.md). ([#2486](https://github.com/propensive/soundness/pull/2486))

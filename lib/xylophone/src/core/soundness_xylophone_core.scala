@@ -59,8 +59,5 @@ package xmlSchemas:
 package formatting:
   export xylophone.formatting.{compactXmlFormatting, indentedXmlFormatting}
 
-package optics:
-  export xylophone.optics.{xmlEachOptical, xmlLens, xmlOrdinalOptical}
-
 package dynamicAccess:
   export xylophone.dynamicAccess.dynamicXml

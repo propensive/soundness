@@ -1,0 +1,114 @@
+orthant 2 language
+
+@ 0 5 0 1ee7f595bf8faef81676a8d7584a7735
++     Un chemin construit avec `/` est indépendant de la plateforme jusqu'à ce que `on` le lie, en
++     vérifiant chaque nom ; un chemin construit sur une valeur qui a déjà un plan
++     (`Drive('C') / "Windows"`) y reste, et chaque nom ajouté est vérifié au moment de son ajout.
++     Lorsque les noms sont des littéraux, la vérification, ainsi que l'arithmétique de `+`,
++     `toward` et `conjunction`, a lieu à la compilation du code ; lorsqu'ils sont du texte connu à
++     l'exécution, une `Tactic[Path.Error]` doit être dans la portée.
+
+@ 0 7 0 09e7569883f3661109a539c0f0e60853
++       Un `Path of …` dont le `Topic` est connu se convertit implicitement en le même chemin sur un
++       plan (`.convert`), en vérifiant ses noms, de sorte qu'un chemin littéral peut être passé là où
++       un `Path on Linux` est attendu. Un texte ne se décode en chemin que lorsque le plan est nommé
++       (`as[Path on Linux]`), puisque c'est le plan qui décide du séparateur et des règles ; la
++       racine est lue par l'`Eradicable` du plan, qui lève `Path.Error` de raison `InvalidRoot` par
++       la `Tactic[Path.Error]` dans la portée. Un séparateur final est ignoré. Chaque nom est vérifié
++       selon les règles du plan, comme `/` le vérifie.
+
+% 0 1 0 074111dad224241e1a33719958f6fba5
+
+@ 0 4 0 1601c1dcc41da618173f5338122d16ed
++       Un piège : un nom dont le type est raffiné sur le site d'appel — `dir / t"$name.txt"`, ou un
++       chemin construit à partir d'un paramètre de lambda — donne un `Topic` auquel certains givens
++       portant sur un simple `Path on Linux` ne correspondent pas. Liez le chemin à un `val` annoté
++       `Path on Linux`, ou appelez `on[Linux]` juste après l'avoir composé à partir d'une valeur
++       stable.
+
+@ 0 8 0 181e601f099726c5163263676dd37dd5
++     detail
++         Exige le `Filesystem` du plan, ainsi qu'un `Radical` et un `Eradicable` pour son type de
++         racine. La racine est lue par l'`Eradicable`, le reste découpé selon le séparateur, un nom
++         vide final abandonné, et chaque nom déséchappé. Chaque nom est ensuite vérifié par
++         l'`Admissible` du plan pour `Text` : un nom que le plan interdit, comme `..` ou le nom vide
++         entre deux séparateurs, est donc refusé comme `/` le refuse ; l'instance conserve
++         l'`Eradicable` et l'`Admissible`, et avec eux les tactiques qu'ils ont prises, de sorte
++         qu'un plan dont la racine ne peut pas être mal formée et qui admet tous les noms (le web)
++         donne un décodeur qui n'exige aucune tactique.
+
+@ 0 7 0 11baee507877558c070f7711f051b108
++     detail
++         Un chemin sans noms ne correspond pas. Un chemin d'un seul nom correspond sous la forme
++         `root /: name`, et un chemin de plusieurs noms sous la forme `root /: relative`, où le
++         `Relative` se filtre à nouveau avec `/:`, en détachant à chaque fois le nom du haut. La
++         racine est décodée par l'`Eradicable` du plan. Lorsque la `Limit` du chemin est connue
++         (`Path on Linux under %.type`), la racine a ce type, et une racine qui peut être mal formée
++         exige une `Tactic[Path.Error]` ; un chemin dont le type ne nomme que son plan
++         (`Path on Linux`) se filtre par `.quotient2`, qui prend le type de la racine du plan et
++         n'exige aucune tactique.
+
+@ 0 4 0 012abb066c6812390b7074a2bf0f6b27
++         Elle est levée par l'`Eradicable` d'un plan lorsqu'un texte est décodé en chemin, et par
++         `Path#resolve`. Un nom qui enfreint les règles d'un plan, qu'il soit ajouté à un chemin ou
++         lu comme partie d'un chemin, la lève aussi, avec la raison `InvalidName` et le nom pour
++         chemin.
+
+@ 0 6 0 1b012bb18d85e6b6087c697356c44862
++     detail
++         `path.on[Linux]` vérifie chaque nom avec son instance `Admissible on Linux` — à la
++         compilation pour un littéral, et par une `Tactic[Path.Error]` pour un texte connu à
++         l'exécution — et vérifie la racine : que son type est `Submissible` sur le plan, ou
++         qu'elle se décode avec l'`Eradicable` du plan, ou que le plan a une racine unique. Un
++         chemin déjà sur le plan est renvoyé tel quel. Une racine d'un autre plan est une erreur de
++         compilation, de sorte que `(Drive('C') / "verona").on[Linux]` ne compile pas, et qu'un
++         chemin sur Linux se convertit librement vers `MacOs`.
+
+@ 0 5 0 0107773a9f5f67fc1dcd6124f53f8246
++     detail
++         L'enfant peut être une chaîne littérale, un `Text`, un `Name`, ou toute valeur dotée d'une
++         instance `Navigable` (un `Uuid`, un `Ordinal` sur un pointeur JSON). Si l'enfant est
++         `Admissible` sur le plan du chemin, le résultat reste sur ce plan, et le nom est vérifié —
++         à la compilation pour un littéral, par une `Tactic[Path.Error]` pour un texte connu à
++         l'exécution. Sinon, le résultat est indépendant de la plateforme, et le type singleton de
++         l'enfant est ajouté au `Topic`.
+
+@ 0 5 0 1365d13289f0983115de3541c47d0dda
++     detail
++         `(% / "home" / "work" / "data") + (? / ^ / "more")` donne `% / "home" / "work" / "more"`, le
++         `Topic` du résultat étant calculé à partir des deux. Un chemin relatif qui remonte plus haut
++         que ce chemin n'est profond est une erreur à la compilation, lorsque les deux sont connus
++         par leurs types, et aucune tactique n'est nécessaire ; lorsqu'ils ne le sont pas, il lève
++         `Path.Error` avec la raison `RootParent`, par la `Tactic[Path.Error]` qui doit alors être
++         dans la portée.
+
+@ 0 4 0 0687631c751f353f04fe322044789e06
++     detail
++         Un texte égal au nom de soi-même donne `?` ; sinon, il est découpé selon le séparateur, un
++         nom vide final et un nom de soi-même initial abandonnés, les noms de parent initiaux comptés
++         comme la remontée, et le reste pris comme descente. Chaque nom de la descente est vérifié
++         par l'`Admissible` du plan pour `Text`, de sorte qu'un nom de parent après le premier nom
++         est refusé.
+
+@ 0 6 0 047bd03d8465cf5c136efa49e1955e58
++   detail
++       `value is Admissible on plane` vérifie un texte sur le point de devenir un nom dans un
++       chemin sur `plane`, lorsque `Path#/`, `Path#peer` et `on` l'ajoutent. Une chaîne littérale
++       est vérifiée à la compilation par rapport aux règles `Nominative` du plan (`.admissible`),
++       de sorte que `% / "fo/o"` sous Linux ne compile pas ; un `Text` connu à l'exécution est
++       vérifié lors de son ajout, en levant `Path.Error` par la `Tactic[Path.Error]` dans la portée
++       (`.text`), sauf s'il est déjà un `Name` du plan.
+
+% 0 1 0 0198b387a1201e38018a3b036cfa24a5
+
+@ 0 1 0 11798b1fa5dd3d861789d5fc167b8bd9
++   entry .text
++     info
++         vérifie un `Text` connu à l'exécution par rapport aux règles du plan, par une
++         `Tactic[Path.Error]`
+
+@ 0 2 0 04d72a91fdbdd29016514978c088c0b1
++     detail
++         Un `Name` du plan n'a besoin ni de vérification ni de tactique ; tout autre texte est
++         vérifié en tant que `Name` lorsqu'il est ajouté à un chemin, en levant `Path.Error` s'il
++         enfreint une règle.

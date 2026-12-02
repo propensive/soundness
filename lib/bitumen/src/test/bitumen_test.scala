@@ -110,6 +110,12 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == 2048)
 
     suite(m"Entry construction"):
+      test(m"an entry without a timestamp is stamped by the timekeeper in scope"):
+        given clock: Timekeeper = () => 86_400_000L
+        Tar.Entry(? / "README", t"Read me first".in[Data])
+      . matches:
+          case file: Tar.Entry.File if file.mtime.long == 86_400L =>
+
       test(m"an entry without a timestamp is stamped with the current time"):
         Tar.Entry(? / "README", t"Read me first".in[Data])
       . matches:
@@ -661,7 +667,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       // scratch directory, and `check` always runs inline, within it.
       temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
         def freshDir(): Path on Local =
-          val d = scratch.stem / Uuid().show
+          val d = scratch.stem / Uuid()(using capricious.Random.global).show
           d.create[Directory]()
           d
 

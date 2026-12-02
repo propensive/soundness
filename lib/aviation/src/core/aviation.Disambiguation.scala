@@ -43,5 +43,16 @@ package aviation
 // `Tactic[Moment.Error]` it captures when constructed, so it does not widen the effect type of
 // plain calendar addition.
 
+// The one given here is not a default: it is never found, and says how a policy is chosen.
+object Disambiguation:
+  @scala.annotation.internal.diagnostic
+  transparent inline given unchosen: Disambiguation =
+    ${
+        aviation.diagnosis.refuse[Disambiguation]
+          ( '{  "adding months or years to a date needs a policy for a day which the month it "+
+                "arrives in does not have: import monthEnds.clampMonthEnd, "+
+                "monthEnds.overflowMonthEnd or monthEnds.raiseMonthEnd"  } )
+     }
+
 trait Disambiguation:
   def resolve(using calendar: Calendar)(year: Year, month: calendar.Mensual, day: Int): Date

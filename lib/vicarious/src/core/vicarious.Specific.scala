@@ -43,7 +43,12 @@ object Specific:
 // paths are validated, and each instance type-checked against the path's field type, at the
 // definition site (via the `Proxy` path-DSL); `instances` maps each dotted path (e.g. "hero.name")
 // to the (type-erased) instance, which a Wisteria derivation reads and re-types at the field site.
+//
+// `paths` is the same paths as a list. A derivation which cannot read them as it compiles (the
+// compiler keeps the definition of a local given, and not of a member's) asks for them as it
+// runs.
 trait Specific:
   type Self
   type Transport
   def instances: Map[String, Any]
+  def paths: List[String]

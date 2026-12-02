@@ -55,7 +55,7 @@ object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Wat
 
     test(m"Watching a path whose parent is a regular file raises a Watch.Error"):
       temporaryDirectory[Path on Local].open[Scratch.File](Read & Write): file ?=>
-        capture[Watch.Error]((file.path/Uuid().show).open[Watch]() { () }).reason
+        capture[Watch.Error]((file.path/Uuid()(using capricious.Random.global).show).open[Watch]() { () }).reason
 
     . check(_ == Watch.Error.Reason.NotDirectory)
 
@@ -72,7 +72,7 @@ object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Wat
 
     test(m"The polling watcher reports a newly-created file"):
       given Watcher = watchers.polling(0.05*Second)
-      val leaf: Text = Uuid().show
+      val leaf: Text = Uuid()(using capricious.Random.global).show
 
       temporaryDirectory[Path on Local].open[Scratch](Read & Write): handle ?=>
         val directory = handle.stem
@@ -98,7 +98,7 @@ object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Wat
       val burstDirectory = handle.stem
 
       val leaves: List[Path on Local] =
-        List(burstDirectory/Uuid().show, burstDirectory/Uuid().show, burstDirectory/Uuid().show)
+        List(burstDirectory/Uuid()(using capricious.Random.global).show, burstDirectory/Uuid()(using capricious.Random.global).show, burstDirectory/Uuid()(using capricious.Random.global).show)
 
       test(m"A burst of creations coalesces into one batch"):
         given Watcher = watchers.polling(0.05*Second)

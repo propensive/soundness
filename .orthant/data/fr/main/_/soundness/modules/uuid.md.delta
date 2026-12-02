@@ -1,0 +1,21 @@
+orthant 2 language
+
+@ 0 10 0 08a840ffa04193fc0f496ea79bc2fda1
++ column  Opération
++ column  Donne
++ row  `Uuid()`  un nouvel identifiant aléatoire, tiré du `Random` dans la portée
++ row  `uuid"…"`  un identifiant littéral, vérifié à la compilation du code
++ row  `Uuid.parse(text)`  l'identifiant, ou une `Uuid.Error` levée
++ row  `Uuid.extract(text)`  un identifiant `Optional` ; `Uuid(id)` fait de même dans un motif
++ row  `id.text`  le texte canonique
++ row  `id.in[Data]`  les seize octets, la moitié de poids fort en premier
++ row  `id.msb`, `id.lsb`  les 64 bits de poids fort et de poids faible
++ row  `a ^ b`, `~a`  le ou exclusif de deux identifiants, et l'inverse d'un identifiant
+
+@ 0 4 0 1242b0e2d60bf27801eb0b791e38cecb
++ `Uuid()` produit un nouvel identifiant aléatoire, différent à chaque fois. Il tire du `Random` dans
++ la portée ; on l'appelle donc dans un bloc `stochastic`, dont un import choisit la source : une
++ source sûre pour un identifiant qui doit être difficile à deviner, ou une source avec graine pour
++ un identifiant qu'un test doit revoir.
+
+% 0 3 0 118da8fef94429a91b6a8b0f6346dde8

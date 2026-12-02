@@ -143,7 +143,7 @@ entry .Srgb   a colour as red, green and blue fractions of full intensity, the s
       val mauve: Srgb = Srgb(0.878, 0.690, 1.0)
       mauve.mix(WebColors.White.to[Srgb], 0.25)   // a quarter of the way to white
       mauve.to[Hsl].hue.degrees                   // 276.4
-      rgb"#e0b0ff".color                          // the same colour, as Color in Srgb
+      rgb"#e0b0ff".color                          // the same colour, as an Srgb
       ```
   refer iridescence.Color
   refer iridescence.WebColors
@@ -251,7 +251,7 @@ entry .Xyz   CIE 1931 XYZ: the device-independent model every perceptual convers
 
 entry .Cielab   CIE L*a*b*: the model where distance between colours matches how different they look
   detail
-      `Cielab(lightness, blueYellow, greenRed)`: L* from `0` (black) to `100` (white), and the
+      `Cielab(lightness, greenRed, blueYellow)`: L* from `0` (black) to `100` (white), and the
       two opponent axes, a* (`greenRed`, negative toward green) and b* (`blueYellow`, negative
       toward blue), each roughly `-128`–`127`. The space is built so that equal distances
       correspond to equal perceived differences, which `#delta` measures: a small delta
@@ -277,8 +277,8 @@ entry .Cielab   CIE L*a*b*: the model where distance between colours matches how
   entry .xyz   `Cielab` to `Xyz`, relative to the `Colorimetry`'s 2° reference white
   entry .srgb   `Cielab` to `Srgb`, through `Xyz`; needs a `Colorimetry`
   entry #lightness   L*: `0` black to `100` white
-  entry #blueYellow   b*: negative toward blue, positive toward yellow
   entry #greenRed   a*: negative toward green, positive toward red
+  entry #blueYellow   b*: negative toward blue, positive toward yellow
   entry #delta   the Euclidean distance to another colour on all three axes: ΔE*ab
   entry #mix   this colour and another, blended on all three axes in a ratio
       `mix(that)` is the midpoint; `mix(that, ratio)` is `ratio` of the way toward `that`.
@@ -334,6 +334,12 @@ entry .Perceptual   the typeclass of conversions between colour models: `Form is
       ```
   refer iridescence.Color
   entry .identity   any colour converts to its own model unchanged
+  entry .unconverted   never found: aborts, saying why one model is not converted to another
+      A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, a candidate
+      for every conversion which is sought. Its macro always aborts: with the advice to import
+      a `Colorimetry`, where the conversion is to or from `Cielab` or `Xyz` and none is in
+      scope, and otherwise with _there is no conversion from a `Hsl` to a `Cmyk`_. Under the
+      compiler option `-Zdiagnostic-givens`, that is what the compiler reports.
   entry #Self   the model converted from
   entry #Form   the model converted to
   entry #convert   the conversion, from a colour of `Self` to one of `Form`
@@ -385,8 +391,14 @@ entry .Mixing   the typeclass of blend modes: how a layer's coordinate combines 
       the implicit scope would be found whenever the imported one did not apply, so mixing
       CIELAB under `import mixing.multiplyMixing` would quietly fall back to a proportional
       mix rather than being rejected. The mode is always named by an import from `mixing`.
+      The companion's one given, `unmixed`, is not an instance: it is never found.
   refer iridescence.mixing
   refer iridescence.Daub
+  entry .unmixed   never found: aborts, saying why no blend mode applies to a model
+      A `transparent inline given` marked `@scala.annotation.internal.diagnostic`. For a
+      model which is not `Tonal`, as `Cielab` is not, it says that the only blend mode is
+      `mixing.proportionalMixing`; for one which is, that a mode is to be imported from
+      `mixing`.
   entry #Self   the model this blend mode applies to
   entry #blend   the layer's coordinate laid over the backdrop's, under this mode
 
@@ -959,7 +971,7 @@ entry .rgb   the `rgb"…"` interpolator: a hexadecimal colour as a `Chroma`, ch
 
     rgb"#abcdef"           // Chroma(171, 205, 239)
     rgb"FFFFFF"            // Chroma(255, 255, 255)
-    rgb"#abcdef".color     // Srgb(0.671, 0.804, 0.937), as a Color in Srgb
+    rgb"#abcdef".color     // Srgb(0.671, 0.804, 0.937)
     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
     rgb"#abc"              // does not compile
     ```
@@ -968,7 +980,7 @@ entry .rgb   the `rgb"…"` interpolator: a hexadecimal colour as a `Chroma`, ch
     (`e"${rgb"#ff6347"}(tomato)"`); `color` is the step into the perceptual models,
     `Palette` roles and `Daub` mixing, all of which take a `Color in Srgb`.
 
-entry .color   `chroma.color`: a `Chroma` as a `Color in Srgb`, each channel divided by `255`
+entry .color   `chroma.color`: a `Chroma` as an `Srgb`, each channel divided by `255`
     An extension on anticipation's `Chroma`. A `Chroma` is already sRGB, only with
     whole-number channels, so the conversion is one division per channel and loses nothing;
     it is the one step from an `rgb"…"` literal, or any other `Chroma`, into the rest of the
@@ -1039,7 +1051,8 @@ entry .Pixel   one colour packed into an integer in a channel layout: `Pixel[Rgb
     as `(Red[5], Green[6], Blue[5])`, most significant first — in its low bits. The shift
     and mask of every channel follow from the tuple while the code compiles, so reading a
     channel is a single shift-and-mask with constant operands and no runtime dispatch, and
-    a channel the layout does not have is not there to read: `Pixel[Rgb]` has no `alpha`.
+    a channel the layout does not have is not there to read: `Pixel[Rgb]` has no `alpha`, and
+    asking for it is the compile error _this pixel's layout has no alpha channel_.
 
     ```scala
     import soundness.*
@@ -1121,7 +1134,7 @@ entry .Rgb12   a colour in twelve bits, four per channel: the `#rgb` of CSS shor
     `Rgb12` is the opaque type `iridescence.Rgb12Opaque.Rgb12`, exported here: an `Int`
     holding red, green and blue as four bits each. `Rgb12(red, green, blue)` takes each
     channel in `0`–`15`, keeping only its low four bits, and the extensions `red`, `green`
-    and `blue` read them back. `color` gives the `Color in Srgb` (each channel over `15`),
+    and `blue` read them back. `color` gives the `Srgb` (each channel over `15`),
     and `chroma` the 24-bit `Chroma`, each channel times `17`, so `f` becomes `ff`.
 
     ```scala
@@ -1152,7 +1165,7 @@ entry .Rgb12Opaque   the home of the opaque `Rgb12` type, its companion and its 
   entry .red   the red channel, `0`–`15`
   entry .green   the green channel, `0`–`15`
   entry .blue   the blue channel, `0`–`15`
-  entry .color   the colour as a `Color in Srgb`, each channel divided by `15`
+  entry .color   the colour as an `Srgb`, each channel divided by `15`
   entry .chroma   the colour as a 24-bit `Chroma`, each channel multiplied by `17`
 
 entry .Rgb32   a colour in thirty-two bits: ten of red, twelve of green, ten of blue
@@ -1160,7 +1173,7 @@ entry .Rgb32   a colour in thirty-two bits: ten of red, twelve of green, ten of 
     holding red in `0`–`1023`, green in `0`–`4095` and blue in `0`–`1023`, the extra bits
     of green matching the eye's greater sensitivity to it. `Rgb32(red, green, blue)` masks
     each channel to its width, the extensions `red`, `green` and `blue` read them back,
-    `color` gives the `Color in Srgb`, and `chroma` the 24-bit `Chroma`, rounding to the
+    `color` gives the `Srgb`, and `chroma` the 24-bit `Chroma`, rounding to the
     nearest step.
 
     ```scala
@@ -1192,13 +1205,15 @@ entry .Rgb32Opaque   the home of the opaque `Rgb32` type, its companion and its 
   entry .red   the red channel, `0`–`1023`
   entry .green   the green channel, `0`–`4095`
   entry .blue   the blue channel, `0`–`1023`
-  entry .color   the colour as a `Color in Srgb`, each channel divided by its maximum
+  entry .color   the colour as an `Srgb`, each channel divided by its maximum
   entry .chroma   the colour as a 24-bit `Chroma`, each channel rescaled to `0`–`255` and rounded
 
-entry .internal   the macro behind `rgb"…"`
+entry .internal   the macros behind `rgb"…"` and the diagnostic givens
   hidden
   detail
-      Not for direct use: the object exists so that the macro has a stable home.
+      Not for direct use: the object exists so that the macros have a stable home.
+  entry .unconverted   the macro behind `Perceptual.unconverted`: why one model is not converted to another
+  entry .unmixed   the macro behind `Mixing.unmixed`: why no blend mode applies to a model
   entry .rgbMacro   parses an `rgb"…"` literal as the code compiles and splices the `Chroma`
       Accepts six hexadecimal digits with or without a leading `#`, and halts compilation
       with a message otherwise, or if the literal has substitutions.

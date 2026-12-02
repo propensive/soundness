@@ -1,0 +1,27 @@
+orthant 2 release
+
+@ 1 0 0 0c492ad3ce676c681510fbbcd02e30ac
++       variant 10 unknown-descriptor
+
+@ 1 0 0 19d08f43c23b42181365b3483d414a0d
++
++   subdivision 150 chaparral
++     error 1 acme
++       symbol Acme.Error
++       source lib/chaparral/src/core/chaparral.Acme.scala
++       variant 1 rate-limited
++       variant 2 unauthorized
++       variant 3 rejected-identifier
++       variant 4 bad-csr
++       variant 5 order-not-ready
++       variant 6 user-action-required
++       variant 7 external-account-required
++       variant 8 account-does-not-exist
++       variant 9 problem
++       variant 10 invalid
++       variant 11 unsupported
++       variant 12 connection
++       variant 13 malformed
++       variant 14 timeout
++       variant 15 key
++       variant 16 storage

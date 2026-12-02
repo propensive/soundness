@@ -1,5 +1,9 @@
 orthant 2 language
 
+% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
+
+% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
 @ 0 6 0 1904848723f57d291021f5f64fe09543
 + entry .filesize   `path.filesize()`: o tamanho de um arquivo, ou de tudo o que está abaixo de um diretório, em `Memory`
 +     Uma extensão sobre qualquer `Path on <plane: Filesystem>`, que exige o `Explorable` do

@@ -125,7 +125,7 @@ lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	33	0	19
 lib/hypotenuse/src/core/hypotenuse_core.scala	0	14	0
 lib/inimitable/src/core/inimitable.internal.scala	1	0	1
 lib/jacinta/src/core/jacinta.Json.Parser.scala	56	12	0
-lib/jacinta/src/core/jacinta.Json.scala	38	49	5
+lib/jacinta/src/core/jacinta.Json.scala	41	49	5
 lib/jacinta/src/core/jacinta.JsonPointer.scala	1	0	4
 lib/jacinta/src/core/jacinta.inlining.scala	3	0	1
 lib/jacinta/src/core/jacinta.internal.scala	13	20	3

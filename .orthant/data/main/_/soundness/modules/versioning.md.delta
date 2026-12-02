@@ -1,0 +1,14 @@
+orthant 2 release
+
+@ 3 0 0 19e598be355c5a3e0b6c9d2a864d7fd2
++ A version made from its parts, as `Semver(1, 4, 2)`, is checked as text is: a negative number or
++ an identifier the grammar does not admit raises a `Semver.Error`.
++
+
+@ 0 1 0 040256c3b33b528707f648c453feabd7
++   ( ManifestVersion(),
+
+@ 3 0 0 0a39179f2dacb737047de803d7b42481
++ Each attribute names the type of its value: `ImplementationVersion(v"1.4.2")` takes a `Semver`,
++ `ClassPath` a list of text and `Sealed` a `Boolean`.
++

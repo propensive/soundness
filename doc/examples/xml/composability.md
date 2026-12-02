@@ -11,7 +11,7 @@ frame
   code
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
-      import optics.xmlLens, dynamicAccess.dynamicXml
+      import dynamicAccess.dynamicXml
 
       case class Player(name: Text, age: Int)
 
@@ -23,7 +23,7 @@ frame
   code
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
-      import optics.xmlLens, dynamicAccess.dynamicXml
+      import dynamicAccess.dynamicXml
 
       case class Player(name: Text, age: Int)
 

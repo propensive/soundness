@@ -11,6 +11,8 @@ orthant 2 language
 + [unveränderlichen][unveränderlich] Wert, der dann frei geteilt werden kann. Das ist der explizite,
 + begrenzte Ersatz für das implizite Caching einer lazy Liste.
 
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
 @ 0 5 0 12ca85145116b4c61780eb29f34a75ef
 + Eine Markierung (`mark`) hält einen Punkt fest, zu dem zurückgekehrt oder von dem aus kopiert
 + werden kann. `grab` liefert alles zwischen zwei Markierungen als einen Wert, selbst wo es die

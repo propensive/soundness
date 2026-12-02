@@ -21,7 +21,7 @@ detail
     val version: Semver = v"1.4.2"
     t"2.0.0-rc.1".as[Semver] < v"2.0.0"
 
-    val manifest = Manifest(ManifestVersion(()), MainClass(fqcn"com.example.Main"))
+    val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
     manifest(MainClass)
     ```
 
@@ -47,7 +47,9 @@ entry .Semver   a semantic version: major, minor and patch numbers, with prerele
       an optional prerelease (`-rc.1`) and optional build metadata (`+build.5`), each a list of
       identifiers which are numbers where they parse as numbers and text otherwise. It is
       written as a checked literal with `v"…"`, decoded from text with `as[Semver]`, and
-      encoded back exactly as written.
+      encoded back exactly as written. `Semver(1, 4, 2)` makes one from its parts, and needs
+      a `Tactic[Semver.Error]`: a negative number, or an identifier the grammar does not
+      admit, is raised as the same error.
 
       ```scala
       import soundness.*
@@ -85,6 +87,7 @@ entry .Semver   a semantic version: major, minor and patch numbers, with prerele
       safely(t"1.2".as[Semver])          // Unset
       safely(t"1.2.3-0123".as[Semver])   // Unset: a leading zero
       ```
+  entry .apply   makes a version from its parts, raising `Semver.Error` if a number is negative or an identifier is not valid
   entry .comparable   orders versions by SemVer precedence, so `<` and sorting work as the specification says
       ```scala
       import soundness.*
@@ -96,14 +99,15 @@ entry .Semver   a semantic version: major, minor and patch numbers, with prerele
       ```
   entry .Error   raised when text is not a valid semantic version
     detail
-        Error `↯/s.97.1`: _`version` is not a valid semantic version because …_, with one of four
+        Error `↯/s.97.1`: _`version` is not a valid semantic version because …_, with one of five
         reasons: `BadFormat` (_the string did not match the SemVer 2.0 grammar_, such as
         `1.2` or `1.2.3.4`), `EmptyIdentifier` (_a prerelease or build identifier was
         empty_, as in `1.2.3-`), `LeadingZero` (_a numeric identifier had a leading zero_,
-        as in `01.1.1` or `1.2.3-0123`) and `InvalidCharacter` (_an identifier contained a
-        character outside `[0-9A-Za-z-]`_). Raised by `Semver.decodable`; a `v"…"` literal
-        reports the same problems as a compile error instead.
-    entry .Reason   why text is not a semantic version: bad format, an empty identifier, a leading zero or a bad character
+        as in `01.1.1` or `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a
+        character outside `[0-9A-Za-z-]`_) and `Negative` (_a version number or a numeric
+        identifier was negative_, as in `Semver(-1, 0, 0)`). Raised by `Semver.decodable` and
+        by `Semver(…)`; a `v"…"` literal reports the same problems as a compile error instead.
+    entry .Reason   why text is not a semantic version: bad format, an empty identifier, a leading zero, a bad character or a negative number
       detail
           Each case's sub-number of error `↯/s.97.1` is its `#number`:
 
@@ -116,6 +120,7 @@ entry .Semver   a semantic version: major, minor and patch numbers, with prerele
           row  `EmptyIdentifier`  2  _a prerelease or build identifier was empty_
           row  `LeadingZero`  3  _a numeric identifier had a leading zero_
           row  `InvalidCharacter`  4  _an identifier contained a character outside `[0-9A-Za-z-]`_
+          row  `Negative`  5  _a version number or a numeric identifier was negative_
           ```
       entry #number   the reason's sub-number of error `↯/s.97.1`
     entry .communicable   renders each reason as the phrase completing _… is not a valid semantic version because …_
@@ -215,7 +220,7 @@ entry .Manifest   a JAR manifest's main attributes, read and written as typed va
       import strategies.throwUnsafely
       import manifestAttributes.*
 
-      val manifest = Manifest(ManifestVersion(()), MainClass(fqcn"com.example.Main"))
+      val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
       val signed = manifest + CreatedBy(t"Soundness")
       signed(CreatedBy)                 // t"Soundness"
       (signed - MainClass)(MainClass)   // Unset
@@ -230,7 +235,7 @@ entry .Manifest   a JAR manifest's main attributes, read and written as typed va
   refer revolution.DecodableManifest
   entry .apply   a manifest of the entries given
       `Manifest(entries*)` takes `Manifest.Entry` values, usually made by applying an
-      attribute to its value: `Manifest(ManifestVersion(()), MainClass(fqcn"com.example.Main"))`.
+      attribute to its value: `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`.
       A later entry for the same attribute replaces an earlier one.
   entry .streamable   streams a manifest as the bytes of `MANIFEST.MF`
   entry .aggregable   reads a manifest from a byte stream, `source.read[Manifest]`
@@ -241,40 +246,44 @@ entry .Manifest   a JAR manifest's main attributes, read and written as typed va
       import soundness.*
       import manifestAttributes.*
 
-      Manifest(ManifestVersion(())) + MainClass(fqcn"com.example.Main")
+      Manifest(ManifestVersion()) + MainClass(fqcn"com.example.Main")
       ```
   entry .subtractable   `manifest - attribute`: removes an attribute, by its object
       `manifest - MainClass` is the manifest without its `Main-Class` attribute; removing one
       which is absent leaves the manifest as it was.
-  entry .Attribute   a manifest attribute, named by the literal type of its key
+  entry .Attribute   a manifest attribute, named by the literal type of its key and the type of its value
     detail
-        The objects of `manifestAttributes` extend `Manifest.Attribute["Main-Class"]` and
-        the like. An attribute's key is its literal type parameter, and the
-        `EncodableManifest` and `DecodableManifest` instances for that literal type decide
-        what its value is: `Fqcn` for `"Main-Class"`, `Unit` for `"Manifest-Version"`,
-        `Text` for `"Created-By"`.
+        The objects of `manifestAttributes` extend `Manifest.Attribute["Main-Class", Fqcn]`
+        and the like. An attribute's key is its first type parameter, a literal type, and
+        its second is the type of its value: `Fqcn` for `MainClass`, `Semver` for
+        `ImplementationVersion`, `Text` for `CreatedBy`. A value of another type is refused
+        as a mismatch with that type.
 
-        A new attribute is an object of the same shape, with instances for its key:
+        A new attribute is an object of the same shape. If its value is `Text`, an `Fqcn`,
+        a `Semver`, a `Boolean` or a `List[Text]`, nothing more is needed; for another type,
+        instances are given for its key:
 
         ```scala
         import soundness.*
+        import strategies.throwUnsafely
 
-        object BuildNumber extends Manifest.Attribute["Build-Number"]()
+        object BuildNumber extends Manifest.Attribute["Build-Number", Int]()
 
         given ("Build-Number" is EncodableManifest of Int) = _.show
-        given ("Build-Number" is DecodableManifest of Text) = identity(_)
+        given ("Build-Number" is DecodableManifest of Int) = _.as[Int]
 
         Manifest(BuildNumber(42))(BuildNumber)
         ```
+    entry #Topic   the type of the attribute's value
     entry #key   the attribute's name, as it appears in the manifest
     entry #parse   decodes text as this attribute's value, through its `DecodableManifest`
-        `MainClass.parse(t"com.example.Main")` is an `Fqcn`. Needs the key's
-        `DecodableManifest` instance, and whatever that needs (a `Tactic[Fqcn.Error]` for
-        `Main-Class`).
+        `MainClass.parse(t"com.example.Main")` is an `Fqcn`. Needs the `DecodableManifest`
+        instance for the value's type, and whatever that needs (a `Tactic[Fqcn.Error]` for
+        an `Fqcn`).
     entry #apply   makes the manifest entry for a value of this attribute's type
         `MainClass(fqcn"com.example.Main")` is a `Manifest.Entry`; the value's type is the
-        `Topic` of the key's `EncodableManifest`, so an attribute with no instance cannot
-        be applied at all.
+        attribute's second type parameter. An attribute whose value is `Unit`, as
+        `ManifestVersion` is, is applied to nothing: `ManifestVersion()`.
   entry .Entry   one attribute of a manifest, as its key and its encoded text
     detail
         Made by `Manifest.Attribute#apply`, as `MainClass(fqcn"com.example.Main")`, and
@@ -283,41 +292,44 @@ entry .Manifest   a JAR manifest's main attributes, read and written as typed va
     entry #value   the attribute's value, encoded as text
   entry #entries   every attribute's name and text, as a map
   entry #apply   the value of an attribute, decoded to its type, or `Unset` if the manifest lacks it
-      `manifest(MainClass)` is an `Optional[Fqcn]`. Needs the key's `DecodableManifest`
-      instance.
+      `manifest(MainClass)` is an `Optional[Fqcn]`. Needs the `DecodableManifest` instance
+      for the value's type.
   entry #serialize   the manifest as the bytes of a `MANIFEST.MF` file, wrapped as the format requires
 
 entry .EncodableManifest   a typeclass for writing a manifest attribute's value as text, keyed by the attribute's name
   detail
       An instance is written `"Main-Class" is EncodableManifest of Fqcn`: `Self` is the
-      attribute's name as a literal type, and `Topic` is the type its value has. It is what
-      lets `MainClass(fqcn"…")` take an `Fqcn` and nothing else.
+      attribute's name as a literal type, and `Topic` is the type its value has.
 
-      Only three keys have instances in the companion: `Main-Class` (an `Fqcn`),
-      `Manifest-Version` (`Unit`, always written as `1.0`) and `Created-By` (`Text`). An
-      attribute of `manifestAttributes` without one, such as `ClassPath`, cannot be applied
-      until an instance is given.
+      The companion has an instance for every attribute name, for each of the types `Text`,
+      `Fqcn`, `Semver`, `Boolean` and `List[Text]`, and one for `Manifest-Version` alone
+      (`Unit`, always written as `1.0`). They cover every attribute of `manifestAttributes`.
   refer revolution.Manifest.Attribute
   refer revolution.DecodableManifest
-  entry .mainClass   writes `Main-Class` from an `Fqcn`
-  entry .manifestVersion   writes `Manifest-Version` from `()`, always as `1.0`
-  entry .createdBy   writes `Created-By` from text
+  entry .manifestVersion   writes `Manifest-Version`, always as `1.0`
+  entry .text   writes an attribute whose value is text
+  entry .fqcn   writes an attribute whose value is an `Fqcn`
+  entry .texts   writes an attribute whose value is a list of text, with a space between its elements
+  entry .semver   writes an attribute whose value is a `Semver`, as its SemVer text
+  entry .boolean   writes an attribute whose value is a `Boolean`, as `true` or `false`
   entry #encode   writes a value as the attribute's text
 
 entry .DecodableManifest   a typeclass for reading a manifest attribute's text as a typed value, keyed by the attribute's name
   detail
       An instance is written `"Main-Class" is DecodableManifest of Fqcn`: `Self` is the
-      attribute's name as a literal type, and `Topic` is the type its text decodes to. It is
-      what makes `manifest(MainClass)` an `Optional[Fqcn]`.
+      attribute's name as a literal type, and `Topic` is the type its text decodes to.
 
-      The companion has instances for `Main-Class` (an `Fqcn`, needing a
-      `Tactic[Fqcn.Error]`) and `Created-By` (`Text`). Other attributes, including
-      `Manifest-Version`, have none, so reading them through `Manifest#apply` does not
-      compile until one is given; `Manifest#entries` holds their text regardless.
+      The companion has an instance for every attribute name, for each of the types `Text`,
+      `Fqcn` (needing a `Tactic[Fqcn.Error]`), `Semver` (needing a `Tactic[Semver.Error]`),
+      `Boolean` and `List[Text]`. `Manifest-Version` has none, so reading it through
+      `Manifest#apply` does not compile; `Manifest#entries` holds its text regardless.
   refer revolution.Manifest.Attribute
   refer revolution.EncodableManifest
-  entry .mainClass   reads `Main-Class` as an `Fqcn`, raising `Fqcn.Error` if it is not a valid class name
-  entry .createdBy   reads `Created-By` as text
+  entry .text   reads an attribute whose value is text
+  entry .fqcn   reads an attribute as an `Fqcn`, raising `Fqcn.Error` if it is not a valid class name
+  entry .semver   reads an attribute as a `Semver`, raising `Semver.Error` if it is not a semantic version
+  entry .boolean   reads an attribute as a `Boolean`: `true`, in any case, and `false` otherwise
+  entry .texts   reads an attribute as a list of text, split at its spaces
   entry #decoded   decodes the attribute's text to its value
 
 entry .manifestAttributes   the standard JAR manifest attributes, as objects to read and write a `Manifest` with
@@ -331,14 +343,14 @@ entry .manifestAttributes   the standard JAR manifest attributes, as objects to 
       import strategies.throwUnsafely
       import manifestAttributes.*
 
-      val manifest = Manifest(ManifestVersion(()), MainClass(fqcn"com.example.Main"))
+      val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
       manifest(MainClass)
       ```
 
-      Typed values exist only for `MainClass`, `ManifestVersion` and `CreatedBy`, through the
-      `EncodableManifest` and `DecodableManifest` instances; the others name their
-      attributes, for `-` and for instances a program supplies.
-  entry .ManifestVersion   `Manifest-Version`: the manifest format's version, written as `1.0` from `()`
+      Each has the type of its value: `MainClass` an `Fqcn`, `ImplementationVersion` a
+      `Semver`, `Sealed` a `Boolean`, `ClassPath` and `ExtensionList` a `List[Text]`,
+      `ManifestVersion` nothing, and the rest `Text`.
+  entry .ManifestVersion   `Manifest-Version`: the manifest format's version, written as `1.0` by `ManifestVersion()`
   entry .MainClass   `Main-Class`: the class whose `main` method `java -jar` runs, as an `Fqcn`
   entry .CreatedBy   `Created-By`: the tool which made the archive, as text
   entry .ClassPath   `Class-Path`: further JARs to put on the classpath, relative to this one
@@ -347,7 +359,7 @@ entry .manifestAttributes   the standard JAR manifest attributes, as objects to 
   entry .ExtensionName   `Extension-Name`: the name of the optional package the archive provides
   entry .ImplementationTitle   `Implementation-Title`: the title of the implementation
   entry .ImplementationVendor   `Implementation-Vendor`: the organization which made the implementation
-  entry .ImplementationVersion   `Implementation-Version`: the version of the implementation
+  entry .ImplementationVersion   `Implementation-Version`: the version of the implementation, as a `Semver`
   entry .Sealed   `Sealed`: whether the archive's packages are sealed against classes from elsewhere
   entry .SignatureVersion   `Signature-Version`: the version of a signature file's format
   entry .SpecificationTitle   `Specification-Title`: the title of the specification implemented

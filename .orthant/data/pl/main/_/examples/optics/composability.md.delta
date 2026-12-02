@@ -1,0 +1,8 @@
+orthant 2 language
+
+@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
++ Soczewka nic nie wie o JSON, a JSON nic nie wie o soczewkach, a jednak sparsowany dokument
++ aktualizuje się tą samą ścieżką i tym samym przypisaniem, które aktualizują klasę case. Jedyny
++ import, jakiego to wymaga, to pozwolenie na sięganie do dokumentu po nazwie.
+
+% 0 1 0 15a3e10b6543ef710cb936675067c7f7

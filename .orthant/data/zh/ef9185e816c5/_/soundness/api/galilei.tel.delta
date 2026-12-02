@@ -1,5 +1,9 @@
 orthant 2 language
 
+% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
+
+% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
 @ 0 6 0 1904848723f57d291021f5f64fe09543
 + entry .filesize   `path.filesize()`：文件的大小，或目录之下所有内容的大小，以 `Memory` 表示
 +     作用于任何 `Path on <plane: Filesystem>` 的扩展方法，需要该平面的 `Explorable` 和一个后端，并会抛出 `Io.Error`。

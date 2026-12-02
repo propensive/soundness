@@ -1,5 +1,8 @@
 orthant 2 release
 
+@ 0 1 0 0f9aac04d4c35fbd1ece3263ddf12058
++ The rendered prefix appears in compile output as `↯/s.m.n.v`, coloured if
+
 @ 2 0 0 113f41020697efeb12538fb9addbbd64
 + `bolt.tel`, beside this file, is the record of every code: the
 + number and the name of each module, error and variant, in the `bolt` schema.

@@ -149,8 +149,8 @@ object internal:
     import quotes.reflect.*
 
     val paths = specificOverridesRepr(TypeRepr.of[typeclass], TypeRepr.of[derivation]) match
-      case Some((_, keys)) => keys.to[List]
-      case None            => Nil
+      case Some((_, Some(keys))) => keys.to[List]
+      case _                     => Nil
 
     // Hoisted from the `map` below: a quote inside a combinator lambda in a macro risks the
     // `wildApprox` crash.
@@ -165,9 +165,14 @@ object internal:
   // (string constants) are read from the given's tree; the override *values* are taken at runtime
   // from the given's `instances` map, never by re-splicing their trees (which would move lambdas
   // across owners and crash the inliner).
+  //
+  // The paths are `None` where the given's definition cannot be read: the compiler keeps the
+  // tree of a local definition, and not that of a member of an object or a package, nor of one
+  // compiled earlier. The override is honoured all the same: where the paths are not known as
+  // the code compiles, every field asks the given's `instances` for its path as the code runs.
   private def specificOverridesRepr(using Quotes)
     ( typeclassConstructor: quotes.reflect.TypeRepr, root: quotes.reflect.TypeRepr )
-  :   Option[(quotes.reflect.Term, Set[String])] =
+  :   Option[(quotes.reflect.Term, Option[Set[String]])] =
 
     import quotes.reflect.*
 
@@ -246,7 +251,7 @@ object internal:
   // itself (root, path ""). `None` when no override applies.
   private def overrideContext(using Quotes)
     ( typeclassConstructor: quotes.reflect.TypeRepr, derivation: quotes.reflect.TypeRepr )
-  :   Option[(quotes.reflect.TypeRepr, String, quotes.reflect.Term, Set[String])] =
+  :   Option[(quotes.reflect.TypeRepr, String, quotes.reflect.Term, Option[Set[String]])] =
 
     import quotes.reflect.*
 
@@ -267,7 +272,7 @@ object internal:
   // `instances = Map(("path", instance), …)` body. Available for a given defined in the current
   // compilation run (the usual case: the override is defined where the derivation is requested).
   // Only the keys are read; the values stay in the runtime map.
-  private def readKeys(using Quotes)(tree: quotes.reflect.Term): Set[String] =
+  private def readKeys(using Quotes)(tree: quotes.reflect.Term): Option[Set[String]] =
     import quotes.reflect.*
 
     def givenSymbol(term: Term): Symbol = term match
@@ -276,9 +281,15 @@ object internal:
       case Block(_, expr)      => givenSymbol(expr)
       case other               => other.symbol
 
-    val rhs = givenSymbol(tree).tree match
-      case valDef: ValDef => valDef.rhs
-      case _              => None
+    // A symbol whose tree was not kept has a definition with no right-hand side, and one from
+    // another compilation may have none to give at all.
+    val rhs: Option[Term] =
+      try
+        givenSymbol(tree).tree match
+          case valDef: ValDef => valDef.rhs
+          case defDef: DefDef => defDef.rhs
+          case _              => None
+      catch case _: Exception => None
 
     val keys = scala.collection.mutable.LinkedHashSet[String]()
 
@@ -302,8 +313,55 @@ object internal:
 
         foldOverTree(state, tree)(owner)
 
-    rhs.foreach(accumulator.foldTree((), _)(Symbol.spliceOwner))
-    keys.pipe(_.to(Set))
+    rhs.map: body =>
+      accumulator.foldTree((), body)(Symbol.spliceOwner)
+      keys.pipe(_.to(Set))
+
+  // Whether a field at `path`, of type `field`, is derived along the spine — at a carrier type,
+  // which takes the path on to its own fields — because an override may lie beneath it. Where
+  // the paths are known, that is where one does. Where they are not, it is every field which
+  // would be derived anyway: one whose type has an instance of its own keeps that instance, and
+  // `beneath` checks, as the code runs, that no override was meant for a field within it.
+  private def spinal(using Quotes)
+    ( keys:                 Option[Set[String]],
+      typeclassConstructor: quotes.reflect.TypeRepr,
+      field:                quotes.reflect.TypeRepr,
+      path:                 String )
+  :   Boolean =
+
+    keys match
+      case Some(keys) =>
+        keys.exists(_.startsWith(path+"."))
+
+      case None =>
+        val product = productType(field)
+
+        isProductType(product) && !product.typeSymbol.caseFields.isEmpty &&
+          !resolvableNonStructural(typeclassConstructor, product)
+
+  // The instance for the field at `path`, where the paths a `Specific` overrides were not known
+  // as the code compiled: its own instance for that path, if it has one, and otherwise the one
+  // the derivation would use.
+  def overridden[instance](specific: vicarious.Specific, path: String, default: => instance)
+  :   instance =
+
+    if specific.instances.defines(path) then specific.instances(path).asInstanceOf[instance]
+    else default
+
+  // As `overridden`, for a field which is not derived along the spine though its type has fields
+  // of its own: an override for one of those could not be applied, and is refused, not ignored.
+  def beneath[instance](specific: vicarious.Specific, path: String, default: => instance)
+  :   instance =
+
+    val prefix = path+"."
+
+    if specific.paths.exists(_.startsWith(prefix)) then
+      throw IllegalStateException
+        ( "wisteria: the override beneath "+path+" cannot be applied, because the type of "+path+
+          " has an instance of its own; define the `Specific` given in the method or block "+
+          "which uses it, or override "+path+" itself" )
+
+    overridden(specific, path, default)
 
   // A marker that `resolvableNonStructural` injects (as a synthetic `given`) into a probe's
   // implicit scope, so the derivation macro can detect that implicit search has re-entered it for
@@ -675,9 +733,12 @@ object internal:
                     val childPath =
                       if parentPath.isEmpty then field.name else parentPath+"."+field.name
 
-                    if keys.has(childPath) then
+                    // With the paths not known, an overridden leaf cannot be told from any
+                    // other, so each has its default sibling, which the override displaces as
+                    // the code runs.
+                    if keys.exists(_.has(childPath)) then
                       ()
-                    else if keys.exists(_.startsWith(childPath+".")) then
+                    else if spinal(keys, typeclassConstructor, fieldType, childPath) then
                       visit(carrierType(fieldType, root, childPath), false)
                     else
                       visit(fieldType, false)
@@ -1147,7 +1208,8 @@ object internal:
   // sibling (resolved at a carrier type), or — with no `Specific` — exactly `resolveField`, so the
   // common path is unchanged.
   private def specificFieldInstance[typeclass[_]: Type, field: Type](using Quotes)
-    ( context: Option[(quotes.reflect.TypeRepr, String, quotes.reflect.Term, Set[String])],
+    ( context:
+        Option[(quotes.reflect.TypeRepr, String, quotes.reflect.Term, Option[Set[String]])],
       owner: quotes.reflect.TypeRepr,
       fieldName: String )
   :   Expr[typeclass[field]] =
@@ -1161,17 +1223,37 @@ object internal:
       case Some((root, parentPath, given_, keys)) =>
         val childPath = if parentPath.isEmpty then fieldName else parentPath+"."+fieldName
 
-        if keys.has(childPath) then
-          // Take the override's value from the given's runtime `instances` map (cast to the field's
-          // type) — never re-splice its tree.
-          val specific = given_.asExprOf[vicarious.Specific]
-          '{$specific.instances(${Expr(childPath)}).asInstanceOf[typeclass[field]]}
-        else if keys.exists(_.startsWith(childPath+".")) then
-          carrierType(TypeRepr.of[field], root, childPath).asType.absolve match
-            case '[carrier] =>
-              '{wisteria.internal.field[typeclass, carrier].asInstanceOf[typeclass[field]]}
-        else
-          resolveField[typeclass, field](owner, fieldName)
+        val specific = given_.asExprOf[vicarious.Specific]
+        val typeclassConstructor = TypeRepr.of[typeclass]
+        val spine = spinal(keys, typeclassConstructor, TypeRepr.of[field], childPath)
+
+        // What the derivation uses where the path has no override: a path-specialised sibling
+        // along the spine, and otherwise exactly `resolveField`.
+        val derived: Expr[typeclass[field]] =
+          if spine then
+            carrierType(TypeRepr.of[field], root, childPath).asType.absolve match
+              case '[carrier] =>
+                '{wisteria.internal.field[typeclass, carrier].asInstanceOf[typeclass[field]]}
+          else
+            resolveField[typeclass, field](owner, fieldName)
+
+        keys match
+          case Some(keys) =>
+            // Take the override's value from the given's runtime `instances` map (cast to the
+            // field's type) — never re-splice its tree.
+            if keys.has(childPath)
+            then '{$specific.instances(${Expr(childPath)}).asInstanceOf[typeclass[field]]}
+            else derived
+
+          // The paths were not readable, so the map is asked as the code runs.
+          case None =>
+            val path = Expr(childPath)
+            val product = productType(TypeRepr.of[field])
+            val nested = isProductType(product) && !product.typeSymbol.caseFields.isEmpty
+
+            if nested && !spine
+            then '{wisteria.internal.beneath[typeclass[field]]($specific, $path, $derived)}
+            else '{wisteria.internal.overridden[typeclass[field]]($specific, $path, $derived)}
 
   // Binds a field/variant's resolved instance to a single val, so the lambda's value argument and
   // its `"contextual"` context argument share one instance instead of resolving it twice. Without

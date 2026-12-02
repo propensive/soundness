@@ -1,0 +1,6 @@
+orthant 2 language
+
+@ 0 4 0 0d123cb9f915c4430819da5b5b7442b0
++ Przedstawiony przedrostek pojawia się w wyjściu kompilacji jako `↯/s.m.n.v`, w kolorze, jeśli
++ włączone jest ustawienie `-color` kompilatora. W źródle numery są pierwszymi argumentami
++ `fulminate.Error` i `halt`: `Error(118, 1, reason.number)`.

@@ -1,0 +1,7 @@
+orthant 2 language
+
+@ 0 4 0 167f4a7d7f8a9c4d11d5d22ca5d2e9f1
++ Un caso può corrispondere solo ad alcuni errori di un tipo, nominando un valore dove legherebbe
++ una variabile: `case PortError(80)` risponde soltanto a un errore della porta 80. Il gestore
++ riceve ogni errore del tipo, quindi un altro caso, come `case PortError(port)`, deve
++ corrispondere al resto, e senza di esso il codice non compila.

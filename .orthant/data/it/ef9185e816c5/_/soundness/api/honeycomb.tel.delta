@@ -1,0 +1,38 @@
+orthant 2 language
+
+@ 0 35 0 1c558f2c1f808d2f0821a2ccf27da919
++   entry #Meter   `<meter>`: una misura scalare in un intervallo noto, su contenuto di frase
++       Accetta `value`, `min`, `max`, `low`, `high` e `optimum`, ciascuno un `Decimal`.
++   entry #Nav   `<nav>`: collegamenti di navigazione, su contenuto di flusso
++   entry #Noscript   `<noscript>`: ripiego per quando gli script sono disattivati; trasparente, più figli `<link>`, `<style>` e `<meta>`
++       In un `<body>` accetta ciò che accetta il suo genitore. La specifica consente solo `<link>`,
++       `<style>` e `<meta>` in un `<head>`, che in ogni caso non ammette altro; i tre sono ammessi
++       ovunque si trovi l'elemento.
++   entry #Object   `<object>`: una risorsa esterna; trasparente, con `data`, `type`, `name`, `form`, `width` e `height`
++       Un tag di confine per gli elementi di formattazione.
++   entry #Ol   `<ol>`: una lista ordinata, su elementi `<li>`; tra di essi solo spazio bianco
++       Accetta `reversed`, `start` e `type`.
++   entry #Optgroup   `<optgroup>`: un gruppo di elementi `<option>` con un `<legend>`; a chiusura automatica, con spazio bianco tra di essi
++       Accetta `disabled` e `label`.
++   entry #Option   `<option>`: una scelta in un `<select>` o in una `<datalist>`, su testo; a chiusura automatica
++       Accetta `disabled`, `label`, `selected` e `value`. Oscura `scala.Option` all'interno di
++       `import htmlDoms.whatwg.*`, il che è un motivo in più per preferire `Optional`.
++   entry #Output   `<output>`: il risultato di un calcolo, su contenuto di frase; `for` ne nomina gli input
++   entry #P   `<p>`: un paragrafo, su contenuto di frase; a chiusura automatica
++       La chiusura automatica è ciò che permette a `<p>one<p>two` di essere analizzato come due
++       paragrafi; `P(Div(…))` non compila, poiché un `<div>` non è contenuto di frase.
++   entry #Picture   `<picture>`: un'immagine con elementi `<source>` alternativi, su `<source>` e `<img>`; con spazio bianco tra di essi
++   entry #Pre   `<pre>`: testo preformattato, su contenuto di frase
++       Lo spazio bianco al suo interno viene preservato dal serializzatore, mentre altrove la
++       formattazione indentata può ridisporlo.
++   entry #Progress   `<progress>`: l'avanzamento di un task, su contenuto di frase; `value` e `max`
++   entry #Q   `<q>`: una citazione inline, su contenuto di frase; `cite` ne dà la fonte
++   entry #Rp   `<rp>`: parentesi di ripiego per le annotazioni ruby, su testo; a chiusura automatica
++   entry #Rt   `<rt>`: un'annotazione ruby, su contenuto di frase; a chiusura automatica
++   entry #Ruby   `<ruby>`: testo con annotazioni ruby, su contenuto di frase con `<rt>` e `<rp>`
++   entry #S   `<s>`: testo non più accurato, su contenuto di frase
++   entry #Samp   `<samp>`: output di esempio, su contenuto di frase
++   entry #Script   `<script>`: uno script, su testo grezzo
++       `Html.Mode.Raw`: il contenuto viene letto fino al primo `</script>` senza decodificare
++       entità né riconoscere tag, e viene scritto così com'è. Accetta `src`, `type`, `async`,
++       `defer`, `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` e

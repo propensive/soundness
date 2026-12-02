@@ -37,8 +37,7 @@ import dysasymptotics.linearAccess
 import strategies.throwUnsafely
 ```
 
-The samples on this page are checked by a compiled test in the library, `wisteria_doccheck.scala`.
-They are not run here.
+The samples on this page are compiled as they are written, with these imports and no others.
 
 ### Products, sums and typeclasses
 
