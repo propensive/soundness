@@ -67,7 +67,7 @@ object Scratch:
 
       // A fresh name under `value`: no other scope can denote it, so unlike opening an
       // existing directory, a scratch scope needs no access-register arbitration.
-      val name: Text = Uuid().show
+      val name: Text = Uuid()(using capricious.Random.secure).show
       val child: Path on filesystem = value.unsafeChild(name)(using Unsafe)
       backend.createDirectory(child, Unset)
 
@@ -122,7 +122,7 @@ object Scratch:
       if backend.stat(value, true).entry != Directory
       then abort(Io.Error(value, Operation.Open, Reason.IsNotDirectory))
 
-      val child: Path on filesystem = value.unsafeChild(Uuid().show)(using Unsafe)
+      val child: Path on filesystem = value.unsafeChild(Uuid()(using capricious.Random.secure).show)(using Unsafe)
 
       val modeFlags: List[OpenFlag] =
         (if mode.atoms.has(Read) then List(OpenFlag.Read) else Nil) +

@@ -47,6 +47,13 @@ object Random:
 
   def global: Random = new Random(globalGenerator)
 
+  // As `global`, over a cryptographically secure generator: the source for a value which is to
+  // be hard to guess, such as a session's identifier, where no `Random` is passed in.
+  private lazy val secureGenerator: su.Random =
+    randomization.secureUnseededRandomization.initialize()
+
+  def secure: Random = new Random(secureGenerator)
+
   // The `Randomization` is resolved with `seed` in scope, as `Seed#stochastic` does, so that a
   // seeded randomization starts from this seed, not from an ambient one.
   inline def apply(seed: Seed): Random =

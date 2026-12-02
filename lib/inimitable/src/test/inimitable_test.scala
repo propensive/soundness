@@ -40,12 +40,33 @@ object Tests extends Suite("uuid", m"Inimitable Tests"):
   def run(): Unit =
     suite(m"UUID tests"):
       test(m"Construct a new UUID"):
-        Uuid()
+        Uuid()(using capricious.Random.global)
       .matches:
         case Uuid(a, b) => (a, b)
 
+      test(m"A UUID drawn from a seeded source is the same each time"):
+        import randomization.seededRandomization
+        given seed: Seed = Seed(42L)
+        stochastic(Uuid()) == stochastic(Uuid())
+      . assert(identity(_))
+
+      test(m"Two UUIDs drawn from one source differ"):
+        import randomization.seededRandomization
+        given seed: Seed = Seed(42L)
+        stochastic(Uuid() != Uuid())
+      . assert(identity(_))
+
+      test(m"A random UUID is of version 4, in the RFC 4122 variant"):
+        val uuid = Uuid()(using capricious.Random.global)
+        ((uuid.msb >>> 12) & 0xfL, uuid.lsb >>> 62)
+      . assert(_ == (4L, 2L))
+
+      test(m"A UUID is not made where there is no source of randomness"):
+        demilitarize(Uuid())
+      . assert(!_.nil)
+
       test(m"Get bytes from UUID"):
-        Uuid().in[Data]
+        Uuid()(using capricious.Random.global).in[Data]
       . assert(_.size == 16)
 
       test(m"Parse a UUID at compiletime"):
@@ -84,8 +105,8 @@ object Tests extends Suite("uuid", m"Inimitable Tests"):
         Uuid.extract(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8")
       . assert(_ == Unset)
 
-      val uuid1 = Uuid()
-      val uuid2 = Uuid()
+      val uuid1 = Uuid()(using capricious.Random.global)
+      val uuid2 = Uuid()(using capricious.Random.global)
 
       test(m"XOR two UUIDs"):
         uuid1 ^ uuid2

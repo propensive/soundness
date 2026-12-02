@@ -70,7 +70,7 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
       . as[Path on Local]
 
     def freshDir(): Path on Local =
-      val dir = scratch / Uuid().show
+      val dir = scratch / Uuid()(using capricious.Random.global).show
       dir.create[Directory]()
       dir
 

@@ -36,6 +36,27 @@ import soundness.*
 
 object Tests extends Suite("cache", m"Camouflage tests"):
   def run(): Unit =
+    test(m"A cached value is kept until its lifetime has passed"):
+      import abstractables.millisecondsAbstractable
+      val time = java.util.concurrent.atomic.AtomicLong(0L)
+      given clock: Timekeeper = () => time.get
+      val cache = Cache[Long, Text](1000L)
+      val first = cache.establish(t"first")
+      time.set(999L)
+      val second = cache.establish(t"second")
+      (first, second)
+    . assert(_ == (t"first", t"first"))
+
+    test(m"A cached value is made again once its lifetime has passed"):
+      import abstractables.millisecondsAbstractable
+      val time = java.util.concurrent.atomic.AtomicLong(0L)
+      given clock: Timekeeper = () => time.get
+      val cache = Cache[Long, Text](1000L)
+      cache.establish(t"first")
+      time.set(1001L)
+      cache.establish(t"second")
+    . assert(_ == t"second")
+
     test(m"Check first entry is removed"):
       val cache = LruCache[Int, Text](4)
       cache(1)(t"one") // should be evicted

@@ -113,10 +113,10 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
       // over from an earlier run) never collide on process names, state
       // directories, or `pkill`/`killall` targets — a collision corrupts the
       // daemon handshake and makes these tests flaky under load.
-      val name:        Text = t"e${Uuid().text.cut(t"-").head}"
-      val upgradeName: Text = t"u${Uuid().text.cut(t"-").head}"
-      val selfuName:   Text = t"s${Uuid().text.cut(t"-").head}"
-      val dispName:    Text = t"d${Uuid().text.cut(t"-").head}"
+      val name:        Text = t"e${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
+      val upgradeName: Text = t"u${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
+      val selfuName:   Text = t"s${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
+      val dispName:    Text = t"d${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
 
       safely(sh"pkill $name".exec[Exit]())
       snooze(0.1*Second)

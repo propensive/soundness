@@ -70,7 +70,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
       . as[Path on Local]
 
     def freshDir(): Path on Local =
-      val name: Text = Uuid().show
+      val name: Text = Uuid()(using capricious.Random.global).show
       val dir = scratch / name
       dir.create[Directory]()
       dir

@@ -2603,7 +2603,7 @@ object imperial extends Library:
 
 object inimitable extends Library:
   object core extends Component(distillate.core, contingency.core, spectacular.core,
-      anticipation.uuid):
+      anticipation.uuid, capricious.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):

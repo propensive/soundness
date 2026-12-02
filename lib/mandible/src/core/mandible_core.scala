@@ -61,7 +61,7 @@ def disassemble(using codepoint: Codepoint)(code0: Quotes ?=> Expr[Any])(using T
   ( using Tactic[Bytecode.Error] )
 :   Bytecode =
 
-  val uuid = Uuid()
+  val uuid = Uuid()(using capricious.Random.secure)
   val out: Path on Local = temporaryDirectory/uuid
 
   val scalac: Scalac[3.6, Toolchain.Universe.Classfile] =
