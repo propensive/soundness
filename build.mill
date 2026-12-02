@@ -924,7 +924,7 @@ object soundness extends Fork:
     scintillate.servlet,
     telekinesis.jvm, telekinesis.sockets, plutocrat.core, eucalyptus.gcp,
     perihelion.core,
-    legerdemain.core, legerdemain.query, telekinesis.forms, jacinta.optics, caduceus.core,
+    legerdemain.core, legerdemain.query, telekinesis.forms, caduceus.core,
     orthodoxy.core, orthodoxy.server, orthodoxy.oidc, chatelaine.core, chatelaine.server,
     sigillate.core, sigillate.http, sigillate.server,
     chaparral.core, chaparral.server, chaparral.file,
@@ -2621,12 +2621,8 @@ object iridescence extends Library:
 
 object jacinta extends Library:
   object core extends Component(zephyrine.core, turbulence.core, serpentine.core, adversaria.core,
-      hypotenuse.core, polyvinyl.core, parasite.core, anticipation.url, anticipation.time,
-      anticipation.net, anticipation.uuid):
-    override def scalacOptions = Task:
-      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  // The panopticon lens/optic instances for `Json`, and jacinta's only use of panopticon.
-  object optics extends Component(core, panopticon.core):
+      hypotenuse.core, polyvinyl.core, parasite.core, panopticon.core, anticipation.url,
+      anticipation.time, anticipation.net, anticipation.uuid):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object time extends Component(core, aviation.core):
@@ -2651,7 +2647,7 @@ object jacinta extends Library:
       mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
       mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
     )
-  object test extends Tests(time, http, schema, staged, optics, sedentary.core,
+  object test extends Tests(time, http, schema, staged, sedentary.core,
     diuretic.core, galilei.jvm, octogenarian.core, octogenarian.cli, eucalyptus.core, hellenism.core)
   object bench extends Benchmarks(core, quantitative.units):
     // Not yet checked: the suite object holds its exclusive payload arrays as fields, which

@@ -38,7 +38,7 @@ import rudiments.*
 import vacuous.*
 import denominative.dysasymptotics.linearAccess
 
-object Optical:
+object Optical extends Optical2:
   given ordinalList: [element] => Ordinal is Optical from List[element] onto element =
     ordinal =>
       Optic: (origin, lambda) =>
@@ -71,6 +71,13 @@ object Optical:
 
       Optic: (origin, lambda) =>
         origin.map: value => if predicate(value) then lambda(value) else value
+
+// A candidate for every traversal which is sought, and never the one found: its macro always
+// aborts, saying what cannot be reached into with what. See `Optic.absent`.
+trait Optical2:
+  @scala.annotation.internal.diagnostic
+  transparent inline given absent: [self, origin] => self is Optical from origin =
+    ${panopticon.internal.untraversable[self, origin]}
 
 trait Optical:
   type Self

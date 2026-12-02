@@ -66,7 +66,7 @@ private def firstNode(xml: Xml, fallback: Xml.Node): Xml.Node =
   val nodes = xmlNodes(xml)
   nodes.head.or(fallback)
 
-private def replaceNamedChild(xml: Xml, name: String, value: Xml)(using Xml.Scope): Xml =
+private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(using Xml.Scope): Xml =
   xml match
   case parent @ Xml.Element(label, attributes, children) =>
     val replacement = xmlNodes(value)
@@ -91,7 +91,7 @@ private def replaceNamedChild(xml: Xml, name: String, value: Xml)(using Xml.Scop
   case other =>
     other
 
-private def updateChildElements(xml: Xml, select: Int => Boolean, lambda: Xml => Xml): Xml =
+private[xylophone] def updateChildElements(xml: Xml, select: Int => Boolean, lambda: Xml => Xml): Xml =
   xml match
     case Xml.Element(label, attributes, children) =>
       var index = 0
@@ -112,18 +112,6 @@ private def updateChildElements(xml: Xml, select: Int => Boolean, lambda: Xml =>
 
     case other =>
       other
-
-package optics:
-  given xmlLens: [name <: Label: ValueOf]
-  =>  ( erased dynamical: (? >: Xml) is Dynamical, scope: Xml.Scope )
-  =>  name is Lens from Xml onto Xml =
-    Lens(_.applyDynamic(valueOf[name])(Prim), replaceNamedChild(_, valueOf[name], _))
-
-  given xmlOrdinalOptical: [element] => Ordinal is Optical from Xml onto Xml = ordinal =>
-    Optic: (origin, lambda) => updateChildElements(origin, _ == ordinal.n0, lambda)
-
-  given xmlEachOptical: Each.type is Optical from Xml onto Xml = _ =>
-    Optic: (origin, lambda) => updateChildElements(origin, _ => true, lambda)
 
 // How an `Optional` field reads a missing element or attribute, or a value its inner decoder
 // rejects: lenient yields `Unset`, strict raises `Xml.Error`. Absence is lenient by default;

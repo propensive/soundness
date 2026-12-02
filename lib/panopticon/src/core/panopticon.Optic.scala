@@ -39,7 +39,9 @@ import beneficence.Findable
 import denominative.*
 import prepositional.*
 
-object Optic:
+object Optic extends Optic2:
+  // Where a case class has no such field this aborts, and it is `absent` which says so: this
+  // is tried for every `Product`, and an abort for one it does not apply to must stay silent.
   transparent inline given deref: [name <: Label, product <: Product] => name is Lens from product =
     ${panopticon.internal.lens[name, product]}
 
@@ -71,6 +73,14 @@ object Optic:
       origin.absolve match
         case head :: tail => lambda(head) :: tail
         case Nil          => Nil
+
+// A candidate for every lens which is sought, and never the one found: its macro always aborts,
+// with the reason there is no lens. It is marked `@diagnostic`, so where the search fails, the
+// compiler reports that reason in place of its own account (under `-Zdiagnostic-givens`).
+trait Optic2:
+  @scala.annotation.internal.diagnostic
+  transparent inline given absent: [name <: Label, origin] => name is Optic from origin =
+    ${panopticon.internal.absent[name, origin]}
 
 // `Optic` extends `Findable` (not the pure `Typeclass`): an optic that wraps a fallible transform
 // captures that transform's capabilities, so it must be capture-tracked. A pure optic still
