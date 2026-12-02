@@ -1,0 +1,118 @@
+orthant 2 release
+
+@ 0 1 0 119802e22d0df7471930a064333c529d
++     val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
+
+@ 0 1 0 1a56d42045700073013c22ffcc84de1d
++       encoded back exactly as written. `Semver(1, 4, 2)` makes one from its parts, and needs
++       a `Tactic[Semver.Error]`: a negative number, or an identifier the grammar does not
++       admit, is raised as the same error.
+
+@ 2 0 0 03bd206ef20c6ddc0c3f5d3f21efe27b
++   entry .apply   makes a version from its parts, raising `Semver.Error` if a number is negative or an identifier is not valid
+
+@ 0 1 0 0b31a64bc93eda98181ca34ea95099e2
++         Error `↯/s.97.1`: _`version` is not a valid semantic version because …_, with one of five
+
+@ 0 4 0 1e2092b2112023e60f32b1478a33eaf9
++         as in `01.1.1` or `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a
++         character outside `[0-9A-Za-z-]`_) and `Negative` (_a version number or a numeric
++         identifier was negative_, as in `Semver(-1, 0, 0)`). Raised by `Semver.decodable` and
++         by `Semver(…)`; a `v"…"` literal reports the same problems as a compile error instead.
++     entry .Reason   why text is not a semantic version: bad format, an empty identifier, a leading zero, a bad character or a negative number
+
+@ 1 0 0 11dd99274a1a3deb0fd02a1758b29a70
++           row  `Negative`  5  _a version number or a numeric identifier was negative_
+
+@ 7 1 0 083c7d9addfe41b816c0ff0da50f2c2f
++       val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
+
+@ 0 1 0 1af1a3f21c9099de18328e6ca294e14a
++       attribute to its value: `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`.
+
+@ 0 1 0 19916b9fb1ac3660034a48b336f0c574
++       Manifest(ManifestVersion()) + MainClass(fqcn"com.example.Main")
+
+@ 0 1 0 1ffbfb2e3567b23016196028f9e34de9
++   entry .Attribute   a manifest attribute, named by the literal type of its key and the type of its value
+
+@ 0 5 0 0e7c740b56b6d9e21a52e439d3fd4263
++         The objects of `manifestAttributes` extend `Manifest.Attribute["Main-Class", Fqcn]`
++         and the like. An attribute's key is its first type parameter, a literal type, and
++         its second is the type of its value: `Fqcn` for `MainClass`, `Semver` for
++         `ImplementationVersion`, `Text` for `CreatedBy`. A value of another type is refused
++         as a mismatch with that type.
+
+@ 0 1 0 1eb588f0a38b5433033dc749ba08f9bd
++         A new attribute is an object of the same shape. If its value is `Text`, an `Fqcn`,
++         a `Semver`, a `Boolean` or a `List[Text]`, nothing more is needed; for another type,
++         instances are given for its key:
+
+@ 1 0 0 0a9c20ea134f3fa702331949e4fc1ca4
++         import strategies.throwUnsafely
+
+@ 0 1 0 115b736eec875da30479e7773eda7284
++         object BuildNumber extends Manifest.Attribute["Build-Number", Int]()
+
+@ 0 1 0 1cb916c035354c9e19d206771b65b998
++         given ("Build-Number" is DecodableManifest of Int) = _.as[Int]
+
+@ 1 0 0 02125690b11d560710feb200e65921bd
++     entry #Topic   the type of the attribute's value
+
+@ 0 3 0 04ba7d619aea2d620f2ce8ddeb1e9432
++         `MainClass.parse(t"com.example.Main")` is an `Fqcn`. Needs the `DecodableManifest`
++         instance for the value's type, and whatever that needs (a `Tactic[Fqcn.Error]` for
++         an `Fqcn`).
+
+@ 0 2 0 0a62df347a3c4556052dfac71e3f0d80
++         attribute's second type parameter. An attribute whose value is `Unit`, as
++         `ManifestVersion` is, is applied to nothing: `ManifestVersion()`.
+
+@ 0 2 0 1fcc9cd0a8ed815e0ef7eb6502a4896c
++       `manifest(MainClass)` is an `Optional[Fqcn]`. Needs the `DecodableManifest` instance
++       for the value's type.
+
+@ 0 2 0 1639b58764fcfec806cae9db19854195
++       attribute's name as a literal type, and `Topic` is the type its value has.
+
+@ 0 4 0 03c4d4cc622a21b31b1d73b96b60eec0
++       The companion has an instance for every attribute name, for each of the types `Text`,
++       `Fqcn`, `Semver`, `Boolean` and `List[Text]`, and one for `Manifest-Version` alone
++       (`Unit`, always written as `1.0`). They cover every attribute of `manifestAttributes`.
+
+@ 0 3 0 10f56afa719bfbd000707e05fe0b5842
++   entry .manifestVersion   writes `Manifest-Version`, always as `1.0`
++   entry .text   writes an attribute whose value is text
++   entry .fqcn   writes an attribute whose value is an `Fqcn`
++   entry .texts   writes an attribute whose value is a list of text, with a space between its elements
++   entry .semver   writes an attribute whose value is a `Semver`, as its SemVer text
++   entry .boolean   writes an attribute whose value is a `Boolean`, as `true` or `false`
+
+@ 0 2 0 008aa873379f558e150d69f32ea354bb
++       attribute's name as a literal type, and `Topic` is the type its text decodes to.
+
+@ 0 4 0 19d1d79112668e951c3da2135d03bafa
++       The companion has an instance for every attribute name, for each of the types `Text`,
++       `Fqcn` (needing a `Tactic[Fqcn.Error]`), `Semver` (needing a `Tactic[Semver.Error]`),
++       `Boolean` and `List[Text]`. `Manifest-Version` has none, so reading it through
++       `Manifest#apply` does not compile; `Manifest#entries` holds its text regardless.
+
+@ 0 2 0 179bb6b39aaa0213179a2dbf93b71762
++   entry .text   reads an attribute whose value is text
++   entry .fqcn   reads an attribute as an `Fqcn`, raising `Fqcn.Error` if it is not a valid class name
++   entry .semver   reads an attribute as a `Semver`, raising `Semver.Error` if it is not a semantic version
++   entry .boolean   reads an attribute as a `Boolean`: `true`, in any case, and `false` otherwise
++   entry .texts   reads an attribute as a list of text, split at its spaces
+
+@ 7 1 0 10eb8be110ccd8b614a75762d79e72c6
++       val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
+
+@ 0 4 0 0f4fe76cdba557fe12c1be0641d62522
++       Each has the type of its value: `MainClass` an `Fqcn`, `ImplementationVersion` a
++       `Semver`, `Sealed` a `Boolean`, `ClassPath` and `ExtensionList` a `List[Text]`,
++       `ManifestVersion` nothing, and the rest `Text`.
++   entry .ManifestVersion   `Manifest-Version`: the manifest format's version, written as `1.0` by `ManifestVersion()`
+
+@ 0 1 0 03b365b00e2dff1d0cb00638cc9da981
++   entry .ImplementationVersion   `Implementation-Version`: the version of the implementation, as a `Semver`

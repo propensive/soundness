@@ -64,29 +64,37 @@ object Manifest:
   given addable: Manifest is Addable by Manifest.Entry to Manifest = Addable: (manifest, entry) =>
     Manifest(manifest.entries.define(entry.key, entry.value))
 
-  given subtractable: [key <: Label, attribute <: Manifest.Attribute[key]]
+  given subtractable: [key <: Label, attribute <: Manifest.Attribute[key, ?]]
   =>  Manifest is Subtractable by attribute to Manifest =
 
     Subtractable: (manifest, attribute) => Manifest(manifest.entries.omit(attribute.key))
 
   // ManifestAttribute → Manifest.Attribute
-  abstract class Attribute[label <: Label: ValueOf]():
+  // An attribute names the type of its value, so that a value of another type is refused as
+  // that type, and what is read from a manifest has it.
+  abstract class Attribute[label <: Label: ValueOf, topic]():
+    type Topic = topic
     val key: Text = valueOf[label].tt
 
-    def parse(value: Text)(using decoder: label is DecodableManifest): decoder.Topic =
+    def parse(value: Text)(using decoder: (label is DecodableManifest of topic)^): topic =
       decoder.decoded(value)
 
-    def apply(using encoder: label is EncodableManifest)(value: encoder.Topic): Manifest.Entry =
+    def apply(value: topic)(using encoder: label is EncodableManifest of topic): Manifest.Entry =
       Manifest.Entry(key, encoder.encode(value))
+
+    // An attribute which has only one value, as `Manifest-Version` has, is written without one.
+    def apply()(using encoder: label is EncodableManifest of Unit): Manifest.Entry =
+      Manifest.Entry(key, encoder.encode(()))
 
   // ManifestEntry → Manifest.Entry
   case class Entry(key: Text, value: Text)
 
 case class Manifest(entries: Map[Text, Text]):
-  def apply[key <: Label: DecodableManifest](attribute: Manifest.Attribute[key])
-  :   Optional[key.Topic] =
+  def apply[key <: Label](attribute: Manifest.Attribute[key, ?])
+    ( using decoder: (key is DecodableManifest of attribute.Topic)^ )
+  :   Optional[attribute.Topic] =
 
-    entries(attribute.key).let(key.decoded(_))
+    entries(attribute.key).let(decoder.decoded(_))
 
 
   def serialize: Data =

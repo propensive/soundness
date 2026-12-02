@@ -39,7 +39,6 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import threads.virtualThreads
 import probates.cancelProbate
-import xylophone.optics.{xmlEachOptical, xmlLens, xmlOrdinalOptical}
 
 case class Person(name: Text, age: Int)
 case class Play(title: Text, hero: Person)
@@ -1603,6 +1602,33 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       test(m"a value decodes from a one-char-chunk text stream"):
         summon[(Bibliography in Xml) is Aggregable by Text].accept(dribbleText(rendered, 1))
       . assert(_ == bibliography)
+
+    suite(m"Optics without permission"):
+      def speech: Xml = t"<speech><line>Words</line></speech>".read[Xml]
+
+      test(m"a lens on XML with no permission names the import which grants it"):
+        demilitarize(speech.lens(_.line = x"<line>Words, words</line>")).map(_.message)
+      . assert(_.exists(_.contains("import dynamicAccess.dynamicXml")))
+
+      test(m"a lens updates an XML literal, whose type is narrower than Xml"):
+        import dynamicAccess.dynamicXml
+        val literal = x"<speech><line>Words</line></speech>"
+        literal.lens(_.line = x"<line>Words, words</line>").show
+      . assert(_ == t"<speech><line>Words, words</line></speech>")
+
+      test(m"a lens updates every child of an XML literal"):
+        import dynamicAccess.dynamicXml
+        val literal = x"<speech><line>Words</line><line>More</line></speech>"
+        literal.lens(_(Each) = x"<line>-</line>").show
+      . assert(_ == t"<speech><line>-</line><line>-</line></speech>")
+
+      test(m"a lens on an XML literal gives a value of the literal's type"):
+        import dynamicAccess.dynamicXml
+        val literal = x"<speech><line>Words</line></speech>"
+        demilitarize:
+          val updated: Int = literal.lens(_.line = x"<line>Words, words</line>")
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
 
     suite(m"Optics"):
       import dynamicAccess.dynamicXml

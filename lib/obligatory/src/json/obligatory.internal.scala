@@ -237,7 +237,7 @@ object internal:
                 m"the type of method ${method.name} has the unexpected type, ${method.info.show}"
 
           val notification = result.dealias.typeSymbol == TypeRepr.of[Unit].dealias.typeSymbol
-          val id = if notification then '{Unset} else Expr(Uuid().show)
+          val id = if notification then '{Unset} else Expr(Uuid()(using capricious.Random.secure).show)
           val methodName = Expr(method.name.tt)
 
           Expr.summon[Monitor] match

@@ -15,8 +15,9 @@ detail
     ```scala
     import soundness.*
     import strategies.throwUnsafely
+    import randomization.secureUnseededRandomization
 
-    val fresh: Uuid = Uuid()
+    val fresh: Uuid = stochastic(Uuid())
     val known: Uuid = uuid"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"
     val parsed: Uuid = Uuid.parse(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
 
@@ -42,7 +43,7 @@ entry .Uuid   a 128-bit universally unique identifier, as its two 64-bit halves
   detail
       A `Uuid` is a case class of its most and least significant 64 bits, `#msb` and
       `#lsb`. It is made fresh with `Uuid()`, which draws a random (version 4) identifier
-      from `java.util.UUID.randomUUID`; written literally with `uuid"…"`; parsed from text
+      from the `Random` in scope; written literally with `uuid"…"`; parsed from text
       with `.parse`, which raises `Uuid.Error`, or with `.extract`, which gives an
       `Optional`; or built directly from its two halves.
 
@@ -53,7 +54,7 @@ entry .Uuid   a 128-bit universally unique identifier, as its two 64-bit halves
 
       t"not-a-uuid" match
         case Uuid(id) => id
-        case _        => Uuid()
+        case _        => Uuid()(using Random.secure)
       ```
 
       A `Uuid` renders as its canonical lowercase hyphenated form through `#text`, `show`,
@@ -63,9 +64,12 @@ entry .Uuid   a 128-bit universally unique identifier, as its two 64-bit halves
   refer inimitable.uuid
   refer inimitable.jvmInstanceId
   entry .apply   a fresh random UUID
-      Draws a version 4 identifier from `java.util.UUID.randomUUID`. Each call gives a new
-      one; `jvmInstanceId` is one drawn once per running program. The case-class
-      constructor `Uuid(msb, lsb)` builds one from its two halves.
+      Draws a version 4 identifier from the `Random` in scope: 122 random bits, with the
+      version and variant set. So it is called within `stochastic`, or with a source named, as
+      `Uuid()(using Random.secure)`; under a seeded `Randomization` the same identifiers are
+      drawn again, and an identifier which must be hard to guess is drawn from a secure one.
+      Each call gives a new one; `jvmInstanceId` is one drawn once per running program. The
+      case-class constructor `Uuid(msb, lsb)` builds one from its two halves.
   entry .parse   reads a UUID from its text, raising `Uuid.Error` if the text is not one
       Accepts the forms `java.util.UUID.fromString` does: five groups of hexadecimal digits
       separated by hyphens. Needs a `Tactic[Uuid.Error]`.
@@ -128,7 +132,7 @@ entry .uuid   the `uuid"…"` interpolator: a UUID literal, checked as the code 
     ```
 
 entry .jvmInstanceId   a UUID drawn once per running program, identifying this process
-    A lazy value, generated with `Uuid()` the first time it is read and the same thereafter
+    A lazy value, drawn from `Random.secure` the first time it is read and the same thereafter
     for the life of the program, so it distinguishes one running instance from another — in
     logs, or in a lock or a message which must name its owner.
 

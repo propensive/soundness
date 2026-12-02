@@ -1,0 +1,35 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ L'import est une permission, non un choix : atteindre l'intérieur d'un document par le nom d'un
++ membre relève de l'[accès dynamique](json.md#fields-as-members), que chaque format accorde par
++ son propre import.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Une simple valeur encodable, comme un `Text`, un `Int` ou une case class, tient lieu de la valeur
++ propre au format à droite du `=`. JSON et XML l'encodent au moment de l'affectation, et les autres
++ formats demandent un import depuis `conversions`. Les optiques d'un format sont soit trouvées dans
++ son compagnon sans import, soit importées depuis `optics` :
+
+@ 0 9 0 065ae6b7d53eab7b15f45cdaeb3e4996
++ column  Format
++ column  Conversion
++ column  Optiques
++ row  [JSON](json.md)  aucune : elle se trouve dans le compagnon `Json`  dans le compagnon `Json`
++ row  TEL  `conversions.encodableToTel`  `optics.telLens`, `telOrdinalOptical`, `telEachOptical`
++ row  [XML](xml.md)  aucune : elle se trouve dans le compagnon `Xml`  dans le compagnon `Xml`
++ row  YAML  `conversions.encodableToYaml`  dans le compagnon `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  dans le compagnon `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  dans le compagnon `Protobuf`, par numéro de champ
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Quand un chemin est faux
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Une erreur dans un chemin est signalée pour ce qu'elle est. Un champ qu'une case class n'a pas est
++ nommé à côté de ceux qu'elle a, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_ ; une valeur du mauvais type est refusée par _a value of type `Text` was assigned where a
++ value of type `Int` is wanted_ ; et un chemin dans un document, là où l'accès dynamique n'a pas été
++ accordé, nomme l'import qui l'accorde.

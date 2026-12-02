@@ -124,7 +124,7 @@ object JsonRpc:
   case class Pending(id: Text, promise: Promise[Json])
 
   def call(target: JsonRpc, method: Text, payload: Json): Pending =
-    val uuid = Uuid().text
+    val uuid = Uuid()(using capricious.Random.secure).text
     val promise: Promise[Json] = Promise()
     promises.put(uuid, promise)
 
@@ -172,7 +172,7 @@ object JsonRpc:
   def request(target: HttpUrl, method: Text, payload: Json)(using Monitor, Probate, Online)
   :   Promise[Json] =
 
-    val uuid = Uuid().text
+    val uuid = Uuid()(using capricious.Random.secure).text
     val promise: Promise[Json] = Promise()
     promises.put(uuid, promise)
     import codepages.utf8Codepage

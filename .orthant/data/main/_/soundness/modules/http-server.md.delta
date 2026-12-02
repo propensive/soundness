@@ -17,9 +17,7 @@ orthant 2 release
 + ```
 +
 
-@ 0 2 0 112bdad1579fae7a1482c589c9411926
-+ def secure(tls: Tls): Unit = supervise:
-+   SocketServer(8443, tls = tls).handle:
+@ 0 15 0 0b810ae77f12786510a8760d2c61ccfa
 
 @ 2 0 0 0ae443ff9bf35f860db8c75e5966f28d
 + ### Certificates by name
@@ -86,3 +84,5 @@ orthant 2 release
 + reuse a connection for any name which its certificate covers. Routing is therefore still by
 + `Host`.
 +
+
+@ 0 64 0 190498ad3a9d37d402184d17102f3af5

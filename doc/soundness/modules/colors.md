@@ -65,7 +65,7 @@ column  Suits
 row  `Srgb`  `red`, `green`, `blue`  a screen
 row  `Hsl`  `hue`, `saturation`, `lightness`  intuitive adjustment
 row  `Hsv`  `hue`, `saturation`, `value`  intuitive adjustment, and tints and shades
-row  `Cielab`  `lightness`, `blueYellow`, `greenRed`  perceptual distance and mixing
+row  `Cielab`  `lightness`, `greenRed`, `blueYellow`  perceptual distance and mixing
 row  `Xyz`  `x`, `y`, `z`  a device-independent reference
 row  `Cmy`  `cyan`, `magenta`, `yellow`  print
 row  `Cmyk`  `cyan`, `magenta`, `yellow`, `key`  print, with a black ink
@@ -402,9 +402,6 @@ row  `Rgb`  `(Red[8], Green[8], Blue[8])`  24
 row  `Rgba`  `(Red[8], Green[8], Blue[8], Alpha[8])`  32
 row  `Cmyk8`  `(Cyan[8], Magenta[8], Yellow[8], Key[8])`  32
 ```
-
-`Channel` is reached through its library's package here, because `import soundness.*`
-already supplies a `Channel` of its own, the WebSocket channel.
 
 Each channel's shift and mask follow from its position in the tuple, and are computed as the
 code compiles. Reading a channel from a packed pixel is therefore a single instruction to

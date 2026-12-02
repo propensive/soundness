@@ -108,7 +108,7 @@ import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 import temporaryDirectories.javaBaseTemporaryDirectory
 
-val audioDirectory = temporaryDirectory[Path on Local] / "audio" / Uuid().show
+val audioDirectory = temporaryDirectory[Path on Local] / "audio" / Uuid()(using Random.global).show
 val wavPath = audioDirectory / "tone.wav"
 ```
 

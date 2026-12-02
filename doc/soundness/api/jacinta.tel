@@ -50,7 +50,7 @@ detail
     number too long for a `Long` or `Double`, and `Json.Provider`, which reads a JSON Schema
     document as the code compiles and yields typed records from matching JSON.
 
-    The library is split into six source sets:
+    The library is split into five source sets:
 
     - `jacinta.core` — `Json` and everything above; `JsonPointer`, `NumberMode`, `Inlinable`,
       the `j"…"` and `jp"…"` interpolators, and the choice packages `formatting`,
@@ -59,8 +59,6 @@ detail
     - `jacinta.schema` — `JsonSchema`, a JSON Schema document derived from a Scala type or read
       from JSON, `verify`, which checks a `Json` against the schema of a type and returns it
       typed so that its fields navigate with compile-time checking, and the `@memo` annotation.
-    - `jacinta.optics` — the `optics` package: `jsonLens`, which makes `json.lens(…)` work, and
-      the `Each`, `Filter` and ordinal optics over arrays.
     - `jacinta.http` — JVM only: the `postables`, `servables` and `construables` packages, which
       send a `Json` as an `application/json` request body, serve one as a response, and read an
       API's JSON body as a `Json`.
@@ -197,6 +195,33 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       Json(t"hello")  // a JSON string
       Json(true)      // a JSON boolean
       ```
+  entry .lens   a lens from a `Json` onto a named field, for `json.lens(_.name = …)`
+      One of the givens which make `json.lens(…)` work, in the companion, so found with no
+      import. Needs dynamic access enabled (`dynamicAccess.dynamicJson`) and a
+      `Tactic[Json.Error]`; reading a missing field yields an absent `Json`, and writing adds
+      it.
+
+      ```scala
+      import soundness.*
+      import strategies.throwUnsafely
+      import dynamicAccess.dynamicJson
+
+      case class Scene(number: Int, place: Text)
+      case class Act(number: Int, scenes: List[Scene])
+      case class Play(title: Text, opening: Act)
+
+      val play = Play(t"Macbeth", Act(1, List(Scene(1, t"A heath")))).in[Json]
+      play.lens(_.opening.number = 2).as[Play].opening.number        // 2
+      play.lens(_.opening.scenes(Prim).place = t"Forres").as[Play]   // the first scene moved
+      play.lens(_.opening.scenes(Each).place = t"x").as[Play]        // every scene moved
+      play.lens(_.opening.scenes(Filter[Json](_.place.as[Text] == t"A heath")).place = t"x").as[Play]
+      ```
+  entry .ordinalOptical   an optic onto one array element by its `Ordinal`: `scenes(Prim)`
+      Rebuilds the array immutably; an index past the end, or a non-array, leaves the
+      document unchanged.
+  entry .eachOptical   the `Each` optic: applies a transform to every element of an array
+  entry .filterOptical   the `Filter[Json](predicate)` optic: applies a transform to the elements matching it
+  entry .coercible   lets any `Encodable in Json` value be assigned through a lens: `json.lens(_.age = 30)`
   entry .ast   wraps a `Json.Ast` node as a `Json`
       The inverse of `.unseal`: `Json.ast(node)` is the document whose root is the given tree
       node. `Json.ast(Json.Ast(Unset))` is the absent value a missing key yields.
@@ -1672,8 +1697,8 @@ entry .dynamicAccess   the given which licenses `json.field` on an unverified do
 entry .conversions   a `Conversion` from any `Encodable in Json` value to `Json`, to import by name
   detail
       With `conversions.encodableToJson` imported, a value with an encoder may be supplied
-      wherever a `Json` is expected — `Json.make(a = 1)`, or a lens assignment
-      `json.lens(_.name = t"x")` — without writing `.in[Json]`.
+      wherever a `Json` is expected, as in `Json.make(a = 1)`, without writing `.in[Json]`. A
+      lens assignment, `json.lens(_.name = t"x")`, does not need it.
   entry .encodableToJson   `Conversion[T, Json]` for any `T` that is `Encodable in Json`
 
 entry .postables   sends a `Json` as an `application/json` request body; JVM only
@@ -1701,40 +1726,6 @@ entry .construables   reads an API body of media type `application/json` as a `J
       `jacinta.http`. The given which lets an API description (apoplexy's `Api`) construct a
       `Json` from a request or response whose media type is `application/json`.
   entry .jsonConstruable   `"application/json" is Construable to Json`
-
-entry .optics   lenses and optics over `Json` documents, each a given to import by name
-  detail
-      `jacinta.optics`. These are what make `json.lens(…)` work: the panopticon lens for a
-      named field, and the optics which reach into arrays. They live in a package rather than
-      `Json`'s companion so that a missing import is a compile error rather than a silent
-      change of behaviour; `import optics.given` brings them all (or `import soundness.optics.given`,
-      where every library's optics merge); a wildcard import does not import givens. A lens assignment also needs dynamic access enabled
-      and, to assign a plain value, `conversions.encodableToJson`.
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-      import dynamicAccess.dynamicJson, conversions.encodableToJson
-      import optics.given
-
-      case class Scene(number: Int, place: Text)
-      case class Act(number: Int, scenes: List[Scene])
-      case class Play(title: Text, opening: Act)
-
-      val play = Play(t"Macbeth", Act(1, List(Scene(1, t"A heath")))).in[Json]
-      play.lens(_.opening.number = 2.in[Json]).as[Play].opening.number   // 2
-      play.lens(_.opening.scenes(Prim).place = t"Forres").as[Play]       // the first scene moved
-      play.lens(_.opening.scenes(Each).place = t"x").as[Play]            // every scene moved
-      play.lens(_.opening.scenes(Filter[Json](_.place.as[Text] == t"A heath")).place = t"x").as[Play]
-      ```
-  entry .jsonLens   a lens from a `Json` onto a named field, for `json.lens(_.name = …)`
-      Needs dynamic access enabled (`dynamicAccess.dynamicJson`) and a `Tactic[Json.Error]`;
-      reading a missing field yields an absent `Json`, and writing adds it.
-  entry .jsonOrdinalOptical   an optic onto one array element by its `Ordinal`: `scenes(Prim)`
-      Rebuilds the array immutably; an index past the end, or a non-array, leaves the
-      document unchanged.
-  entry .jsonEachOptical   the `Each` optic: applies a transform to every element of an array
-  entry .jsonFilterOptical   the `Filter[Json](predicate)` optic: applies a transform to the elements matching it
 
 entry .encodables   aviation's `Instant` and `Duration` encoded as milliseconds, each a given to import by name
   detail

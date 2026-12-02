@@ -1946,6 +1946,38 @@ object Tests extends Suite("time", m"Aviation Tests"):
         demilitarize(Instant(newYear).over[Tai] - Instant(newYear))
       . assert(!_.nil)
 
+      test(m"Subtracting instants on different timelines says to convert one"):
+        demilitarize(Instant(newYear).over[Tai] - Instant(newYear)).map(_.message)
+      . assert(_.exists(_.contains("convert one of them first, with over[Tai]")))
+
+      test(m"An instant given its type converts to another timeline"):
+        val launch: Instant over Unix = Instant(newYear)
+        val landing: Instant over Tai = Instant(newYear + 1000L).over[Tai]
+        val converted: Instant over Tai = launch.over[Tai]
+        (landing - converted).value
+      . assert(_ == 1.0)
+
+      test(m"Two instants converted to TAI are subtracted"):
+        val first = Instant(newYear).over[Tai]
+        val second = Instant(newYear + 2000L).over[Tai]
+        (second - first).value
+      . assert(_ == 2.0)
+
+      test(m"Adding a month to a date with no policy says how one is chosen"):
+        demilitarize:
+          import calendars.gregorianCalendar
+          (2024-Jan-31) + 1*Month
+        . map(_.message)
+      . assert(_.exists(_.contains("import monthEnds.clampMonthEnd")))
+
+      test(m"A date literal which is not a date is reported as it is written"):
+        demilitarize((1900-Feb-29).jdn).map(_.message)
+      . assert(_.exists(_.contains("1900-Feb-29")))
+
+      test(m"A timestamp literal which is not a date is reported as it is written"):
+        demilitarize(ts"2024-02-30").map(_.message)
+      . assert(_.exists(_.contains("2024-2-30 is not a valid date")))
+
       test(m"untai inverts the discrete step"):
         LeapSeconds.untai(LeapSeconds.tai(newYear)) == newYear
       . assert(_ == true)

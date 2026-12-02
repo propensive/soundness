@@ -1,48 +1,55 @@
 orthant 2 language
 
-@ 0 8 0 176fa41a55701d131b561e4999826db4
-+   entry .militaryTimeFormat   `1430`：二十四小时制，两位数字，无分隔符
-+   entry .civilianTimeFormat   `02:30 PM`：十二小时制，两位数字，冒号，大写的上下午标记
-+   entry .associatedPressTimeFormat   `2:30 p.m.`：十二小时制，不补齐，冒号，带标点的上下午标记
-+   entry .frenchTimeFormat   `14h30`：二十四小时制，中间为 `h`
-+   entry .iso8601TimeFormat   `14:30:59`：二十四小时制，冒号，带秒
-+   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`：二十四小时制、冒号、秒和毫秒
-+   entry .ledgerTimeFormat   `14.30`：二十四小时制，中间为点
-+   entry .railwayTimeFormat   `14:30`：二十四小时制，中间为冒号
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   间隙中的时间被落实到间隙之前不远处
++       取 `backward` 候选：采用转换之后偏移的瞬时，它落在间隙开始之前不远处。
++   entry .rejectGapPolicy   间隙中的时间抛出 `Moment.Error`
++       在依据它落实 `Moment` 的地方需要一个 `Tactic[Moment.Error]`，它通过该 `Tactic` 抛出 `Moment.Error(_.Gap)`：_the wall-clock time does not exist in its timezone_。
++       它是一个 `inline given`，在使用处才要求该 `Tactic`，因此导入了这一方针而作用域内没有 `Tactic` 时，落实无法编译；它不会退回到 `GapPolicy.pushForward`。
 
-@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
-+   entry .millisecondsSpecificity   精确到毫秒（在写出秒的情况下）
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   时钟以毫秒表示的读数，这使 `Clock` 成为 `Timekeeper`
++       因此，作用域中的时钟也会向只要求 `Timekeeper` 的库报时，
++       例如归档据此给条目打时间戳，缓存据此让值过期。
 
-@ 0 8 0 1aa28fb067d779510d17f6cac7024116
-+   entry .showable   用作用域内的 `Format`、`Numerics`、`Separation` 和 `Specificity` 渲染钟面时间
-+       `Format` 为 `halfDay` 时，小时被化为 1 到 12，在 `Numerics.FixedWidth` 下补齐到两位数字，后跟
-+       `Separation` 的分隔符和两位数字的分钟，然后在 `Format` 指明 `seconds` 时跟上第二个分隔符和两位
-+       数字的秒，最后是 `Format` 为上下午标记给出的后缀（` PM`，或者没有）。在
-+       `Specificity.Milliseconds` 下，写出的秒之后跟着一个小数点和三位毫秒。
-+   entry .Format   时钟是否为十二小时制、是否显示秒，以及时间后面跟着什么
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` 和各瞬时解码器需要作用域内有一个 `Chronometry.Ambient`，其 `#Transport` 是该瞬时所 `over` 的标记类型，其 `#chronometry` 是该时间线的 `Chronometry`。
++         没有默认值；按名称导入 `chronometries.unixChronometry` 或 `chronometries.taiChronometry`。
++     entry .unchosen   永远不会被找到：中止，并说明如何选择时间线
++         一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`。
++         作用域内没有 `Ambient` 时，编译器报告的就是它的说明（在 `-Zdiagnostic-givens` 下）：导入 `chronometries.unixChronometry` 或 `chronometries.taiChronometry`，或者指明时间线，例如 `Instant.of[Unix](…)`。
++     entry #Transport   所选时间线的标记类型：`Unix` 或 `Tai`
++     entry #chronometry   所选时间线的 `Chronometry`
++   entry .tai   TAI 的计时法：恒等转换
++   entry .unix   POSIX 时间的计时法：加上闰秒得到 TAI，去掉闰秒返回
++       `toTai` 是 `LeapSeconds.tai`，`fromTai` 是 `LeapSeconds.untai`；位于插入的闰秒之内的 TAI 值没有 Unix 原像，会映射到下一秒。
++   entry #toTai   时间线的刻度计数，以 TAI 毫秒表示
++   entry #fromTai   TAI 毫秒，以时间线的刻度计数表示
 
-@ 0 13 0 1f595ec0312383ff086af90d951d9df8
-+         `Format` 回答 `#halfDay`（十二小时制，1 到 12，还是二十四小时制，0 到 23）、`#seconds`（是否显示秒）和 `#postfix(meridiem)`（时间后面跟着什么：十二小时制为一个空格和上下午标记，二十四小时制什么也没有）。
-+         `hourFormats` 包中有四种标准格式。
-+     entry #halfDay   小时是否以 1 到 12 加上下午标记表示，而不是 0 到 23
-+     entry #seconds   是否显示秒
-+     entry #postfix   给定上下午标记时，时间之后的文本：` PM`，或者没有
-+   entry .Numerics   小时是否补齐到两位数字：`FixedWidth` 或 `VariableWidth`
-+       `timeNumerics.fixedWidthTimeNumerics` 得到 `02:30`，`variableWidthTimeNumerics` 得到 `2:30`；分钟和秒总是两位数字。
-+   entry .Specificity   时间是精确到分、秒还是毫秒
-+       `Clockface.showable` 所需的四个 given 之一，来自 `timeSpecificities`。
-+   entry .Separation   小时与分钟之间、分钟与秒之间的文本
+@ 0 3 0 052a645c79acf522002ffc8592ba9c66
++   entry .unchosen   永远不会被找到：中止，并列出 `monthEnds` 中的方针
++       一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，而不是默认值：
++       作用域内没有方针时，编译器报告的就是它的说明。
 
-@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
-+   entry .apply   `Timezone(name)`：按名称得到的时区，如果没有则抛出 `Timezone.Error`
-+       需要一个 `Tactic[Timezone.Error]`；与 `name.as[Timezone]` 相同。
-+   entry .system   平台所设置的时区
-+       每次调用时读取，因为程序可以更改平台的时区。其名称是平台自己的名称，例如 `Europe/London`。
-+   entry .unsafeFrom   不经检查地包装一个名称；供 `tz"…"` 和 `ts"…"` 宏使用
-+       接受 `Unsafe` 能力。
-+       宏在展开时已经验证过名称，因此生成的代码不再重新检查任何东西；普通代码使用 `.apply`。
-+   entry .decodable   `text.as[Timezone]`，对于未知名称抛出 `Timezone.Error`
-+       用 `ZoneId.of` 检查名称；需要一个 `Tactic[Timezone.Error]`。
-+   entry .interpolable   `tz"Europe/London"` 字面量，在代码编译时对照时区数据库检查
-+       通过 `StringContext` 上的 `tz` 扩展使用；名称必须是一个没有替换项的字面量，未知名称是编译错误。
-+   entry .Error   针对不是数据库中时区的名称抛出
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   诊断性 given 背后的宏
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       不供直接使用。
++       每个宏都会中止，并说明缺少什么；
++       它们独立于 `internal`，且不提及库中的任何类型，因此可以先于那些在搜索中展开它们的源文件编译。
++   entry .refuse   以传给它的说明中止
++   entry .unsubtracted   中止，并说明为什么一个瞬时不能与另一个相减
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   永远不会被找到：中止，并说明两条时间线上的瞬时不能相减
++         一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，
++         其说明会指出这两条时间线，以及使二者一致的转换 `over[Tai]`。
++     entry .transferable   `instant.over[Tai]` 所做的事，供任何值的 `over` 使用
++         `Transferable` 实例：perihelion 的 `over`，即 `import soundness.*` 之下作用域内的那个，
++         通过它把瞬时转换到另一条时间线。
++         两条时间线都需要有 `Chronometry`。

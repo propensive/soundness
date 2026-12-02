@@ -37,9 +37,13 @@ import scala.compiletime
 import soundness.*
 import anticipation.Channel.{Alpha, Blue, Green, Grey, Red}
 
-given Colorimetry = colorimetry.daylightColorimetry
+// Outside the suite, where there is no `Colorimetry` in scope: what the message is about.
+object Unlit:
+  def messages: List[Text] = demilitarize(Srgb(0.8, 0.2, 0.2).to[Cielab]).map(_.message)
 
 object Tests extends Suite("color", m"Iridescence tests"):
+  given Colorimetry = colorimetry.daylightColorimetry
+
   def run(): Unit =
     // A missing `Inspectable` is never a compile error, so coverage is held in place by
     // asserting on the renderings: `fallbacks` returns those which used a marked fallback.
@@ -97,6 +101,56 @@ object Tests extends Suite("color", m"Iridescence tests"):
       test(m"Read a hex value with a leading hash"):
         rgb"#abcdef"
       . assert(_ == Chroma(171, 205, 239))
+
+      test(m"The color of a literal is an Srgb, and inspects as one"):
+        rgb"#ff0000".color.inspect
+      . assert(_ == Srgb(1.0, 0.0, 0.0).inspect)
+
+      test(m"A red in CIELAB is far along the green-red axis"):
+        val tomato = rgb"#ff6347".color.to[Cielab]
+        tomato.greenRed > tomato.blueYellow && tomato.greenRed > 50
+      . assert(identity(_))
+
+      test(m"A blue in CIELAB is negative along the blue-yellow axis"):
+        rgb"#0000ff".color.to[Cielab].blueYellow < -50
+      . assert(identity(_))
+
+      test(m"CIELAB's coordinates are L*, a* and b*, in that order"):
+        val color = Cielab(50, 10, -20)
+        (color.lightness, color.greenRed, color.blueYellow)
+      . assert(_ == (50.0, 10.0, -20.0))
+
+      test(m"A color survives the journey to CIELAB and back"):
+        val back = Srgb(0.8, 0.2, 0.2).to[Cielab].to[Srgb]
+        (back.red - 0.8).abs < 0.01 && (back.green - 0.2).abs < 0.01 && (back.blue - 0.2).abs < 0.01
+      . assert(identity(_))
+
+      test(m"A channel which a pixel's layout lacks is refused as that"):
+        demilitarize(Pixel[Rgb](Srgb(1.0, 0.0, 0.5)).alpha).map(_.message)
+      . assert(_ == List(t"this pixel's layout has no alpha channel"))
+
+      test(m"The channels of a layout are reached from the soundness package"):
+        summon[Channel.Storage[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])] =:= Short]
+      . assert(_ => true)
+
+      test(m"A conversion to CIELAB with no white point asks for a Colorimetry"):
+        Unlit.messages
+      . assert(_.exists(_.contains("import a Colorimetry from colorimetry")))
+
+      test(m"A conversion which does not exist is refused as that"):
+        demilitarize(Hsl(Angle(0), 0.5, 0.5).to[Cmyk]).map(_.message)
+      . assert(_ == List(t"there is no conversion from a Hsl to a Cmyk"))
+
+      test(m"A blend mode which does not apply to CIELAB is refused as that"):
+        demilitarize:
+          import mixing.multiplyMixing
+          1*Cielab(0, 0, 0) + 1*Cielab(40, 20, 10)
+        . map(_.message)
+      . assert(_.exists(_.contains("the only blend mode for a Cielab is mixing.proportionalMixing")))
+
+      test(m"Mixing with no blend mode in scope asks for one"):
+        demilitarize(1*Srgb(1.0, 0.0, 0.0) + 1*Srgb(0.0, 0.0, 1.0)).map(_.message)
+      . assert(_.exists(_.contains("import one from mixing")))
 
       test(m"A color literal inspects as the literal which makes it"):
         rgb"#abcdef".inspect

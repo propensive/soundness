@@ -59,8 +59,8 @@ object Blendable:
   given cielab: Cielab is Blendable = (left, right, operation) =>
     Cielab
       ( operation(left.lightness, right.lightness),
-        operation(left.blueYellow, right.blueYellow),
-        operation(left.greenRed, right.greenRed) )
+        operation(left.greenRed, right.greenRed),
+        operation(left.blueYellow, right.blueYellow) )
 
   given xyz: Xyz is Blendable = (left, right, operation) =>
     Xyz(operation(left.x, right.x), operation(left.y, right.y), operation(left.z, right.z))

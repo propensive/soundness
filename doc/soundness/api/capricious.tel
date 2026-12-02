@@ -92,18 +92,6 @@ entry .arbitrary   a random value of any `Randomizable` type, from the `Random` 
       (arbitrary[Int](), arbitrary[Boolean](), arbitrary[Colour]())
     ```
 
-entry .random   a random value of any `Randomizable` type, from the shared global generator
-    `random[T]()` draws from `Random.global`, needing no `Random`, `Randomization` or `Seed` in
-    scope. It is for scripts and one-off values: the global generator is unseeded and shared,
-    so nothing drawn from it can be reproduced. Code which should be testable takes a `Random`
-    and uses `arbitrary`.
-
-    ```scala
-    import soundness.*
-
-    random[Long]()
-    ```
-
 entry .toss   a fair coin-toss: `true` or `false`, evenly
     `toss()` draws from the `Random` in scope, by the same rule as `arbitrary[Boolean]()`
     (the sign of a `Long`), so a toss is reproducible from a `Seed`.
@@ -121,7 +109,7 @@ entry .Random   a pseudorandom generator, as a capability whose state advances w
       A `Random` wraps a `scala.util.Random`. It is a capability (`caps.Unscoped`), so code
       which draws from it carries it in its capture set, and is a `Findable`, so it is reached
       as a contextual value. It is made by `stochastic` or `Seed#stochastic` from the
-      `Randomization` in scope, or reached directly as `Random.global`.
+      `Randomization` in scope, or reached by name as `Random.global` or `Random.secure`.
 
       ```scala
       import soundness.*
@@ -136,8 +124,13 @@ entry .Random   a pseudorandom generator, as a capability whose state advances w
   refer capricious.Randomizable
   entry .global   a `Random` over one shared, unseeded generator, for use with no scope
       Each call wraps the same process-wide generator, made lazily by
-      `randomization.unseededRandomization`, so draws from it are never reproducible. `random`
-      uses it.
+      `randomization.unseededRandomization`, so draws from it are never reproducible. It is
+      named where it is used, as `arbitrary[Int]()(using Random.global)`: nothing draws from
+      it unasked.
+  entry .secure   a `Random` over one shared, cryptographically secure generator
+      As `global`, over `randomization.secureUnseededRandomization`: the source for a value
+      which is to be hard to guess, such as a session's identifier, where no `Random` is
+      passed in.
   entry .apply   a new `Random` from the `Randomization` in scope, seeded with the given `Seed`
       `Random(seed)` initializes a generator from the contextual `Randomization`, which is
       resolved with `seed` in scope: under `seededRandomization` the generator starts from

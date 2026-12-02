@@ -1,0 +1,120 @@
+orthant 2 release
+
+@ 0 2 0 0b126b6ac7637c411330327a73b2aafb
++     completes: `awaitProbate` waits for it, `cancelProbate` cancels it, and `panicProbate`
++     panics. Every suspension also needs
+
+@ 0 1 0 0edf8978b1c051011b39f192d09d294e
++     `snooze` or `relent()`. Only a task whose body is known to reach such a point has a
++     `cancel` at all: `async` gives a `Task[result] & Cancellable` when its body is a
++     `Relenting[result]` — one which ends in `relent()`, `relent(value)` or a `snooze` — and
++     a plain `Task[result]` otherwise.
+
+@ 0 3 0 0bc18e607440866d09f608ec0bb2c76e
++       When the block ends, by returning or by throwing, the `Probate` in scope settles every
++       task started directly under it which is still running, and every such daemon is
++       cancelled: no task outlives the block.
+
+@ 2 0 0 0181839508ae479418e382ae09489c26
++       It needs a `Threading` (imported by name from `threads`), a `Probate` (from `probates`)
++       and a `Codepoint`, and its result is a `Tactic[Async.Error] ?=> result`, so a
++       `Tactic[Async.Error]` must be in scope where it is called, which
++       `strategies.throwUnsafely` or a `safely` block supplies.
++
+
+@ 2 0 0 1f4318df7cf7646811fb2796848555e3
++       The handle's type follows the body's. A body which is a `Relenting[result]` — its
++       last expression is `relent(value)`, `relent()` or a `snooze` — gives a
++       `Task[result] & Cancellable`. Any other body gives a `Task` of the body's own type, with
++       no `cancel`. The choice is made by the `Spawnable` instance of the body's type.
++
+
+@ 2 0 0 1265f278ec4dd9500f850f411672383d
++     Its result is a `Relenting[Unit]`, which is also a `Unit`. `relent(value)` does the
++     same and then yields `value` as a `Relenting`. A task whose body ends in either is
++     `Cancellable`.
++
+
+@ 1 0 0 0ea19bb3239b87bd02f692476d15c7d4
++         var total = 0
++
+
+@ 0 1 0 1a23f8f148464cd713b15f4f2f84d39d
++           total += i*i
+
+@ 0 1 0 1880bda0730213cc0017fdf8ef03714d
++         relent(total)
++
++       task.cancel()   // compiles, because the body ends in `relent(total)`
+
+@ 1 0 0 02158b3edc1d7df505f95270765b90f4
++               relent()
+
+@ 1 0 0 0e3a1e5970a0a94611274bcb9945e870
++
++               relent()
+
+@ 2 0 0 0a30b2eb21278dfa1ea49e03225f6083
++ entry .Cancellable   a handle through which work may be cancelled: `task.cancel()`
++     A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
++     `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
++     compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
++     since each waits at a cancellation point.
++   entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
++       A task which has finished is unaffected. The call waits for the task's strand to end, so
++       on return nothing of the body is still running; its `await` then raises
++       `Async.Error(Cancelled)`.
++
++ entry .Relenting   a value which has passed a cancellation point
++     An opaque type, `Relenting[+result] <: result`. Nothing outside `parasite` can make
++     one from a plain value: its sources are `relent()` and `snooze`, which give a
++     `Relenting[Unit]`, and `relent(value)`, which gives a `Relenting` of its argument.
++     A task body of this type makes a `Cancellable` task, so whoever wants to cancel a task has
++     to decide where its body would stop.
++
++     It proves little: a body which loops for an hour and then relents once is a
++     `Relenting`. A long-running body still needs a `relent()` inside its loop. A
++     `Relenting[result]` is a `result`, so `snooze` and `relent()` remain usable wherever a
++     `Unit` is wanted.
++
++ entry .Spawnable   decides a task handle's type from its body's: `body is Spawnable`
++     `async`, `task` and `transfer` take one for the type of their body. For a
++     `Relenting[result]` it has `Result = result` and `Mark = Cancellable`; for any other
++     type it has `Result` as that type and `Mark = Any`. The handle is a
++     `Task[Result] & Mark`.
++
+
+@ 0 1 0 170f6db8ee0fe60a08499f994262916d
++ entry .Task   the handle on a spawned computation, awaited for its result
+
+@ 0 2 0 03ac9cee85e1ce16091a95d891bab052
++       typed. `Async.Error` is always possible — cancellation, a timeout — so it is added at the
++       `await` site.
+
+@ 0 2 0 089542b5668e8d741948f362a8498642
++       An extension on a `List`, `Sequence`, `Chain` or `Set` of tasks, and on an
++       `Iterable[Task[result]]`: `tasks.race()` awaits a promise each task offers
+
+@ 0 4 0 1f2c17394787781d1e25f6d63db053de
+
+@ 0 3 0 14a8f1fe7620e2ed0a0b7399036d34c0
++       `Error`, and cancellation as `Async.Error(Cancelled)`. A task may be awaited any number
++       of times; later joins return the delivered value directly.
+
+@ 0 3 0 09fe8c5c7bba53d10e3bb90a60f146d4
++         fulfilling a cancelled promise; `Incomplete` from `Worker#result` before the body
++         finished; `AlreadyComplete` from fulfilling a promise twice; and `Timeout` from
+
+@ 0 2 0 187232e56b44aa2106d6dc22f58deae1
++       code whose design is to await every task it spawns wants `panicProbate`, so a forgotten
++       `await` is an error rather than a silent wait.
+
+@ 0 3 0 0278a297fd1be149021869e1079c0fc8
++       takes a probate of this type. The pure probates of `probates` conform trivially; a probate
++       closing over an exclusive resource, or over a `Tactic`, cannot be handed to a task.
+
+@ 0 2 0 1ae2c40a6c4760e21b9607c21575fb79
++       await every task it spawns wants `panicProbate`, so a forgotten `await` is an error rather
++       than a silent wait.
+
+@ 0 3 0 19fb906961ce389f064708bf1805adf3

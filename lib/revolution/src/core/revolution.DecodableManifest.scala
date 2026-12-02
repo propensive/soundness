@@ -35,14 +35,27 @@ package revolution
 import anticipation.*
 import contingency.*
 import digression.*
+import distillate.*
+import gossamer.*
 import prepositional.*
+import rudiments.*
 
 object DecodableManifest:
-  given mainClass: (tactic: Tactic[Fqcn.Error])
-  =>  ( ("Main-Class" is DecodableManifest of Fqcn)^{tactic} ) =
+  // As for `EncodableManifest`: how a value is read depends on its type, whatever the attribute.
+  given text: [label <: Label] => label is DecodableManifest of Text = identity(_)
+
+  given fqcn: [label <: Label] => (tactic: Tactic[Fqcn.Error])
+  =>  ( (label is DecodableManifest of Fqcn)^{tactic} ) =
     Fqcn(_)
 
-  given createdBy: ("Created-By" is DecodableManifest of Text) = identity(_)
+  given semver: [label <: Label] => (tactic: Tactic[Semver.Error])
+  =>  ( (label is DecodableManifest of Semver)^{tactic} ) =
+    _.as[Semver]
+
+  given boolean: [label <: Label] => label is DecodableManifest of Boolean = _.lower == t"true"
+
+  given texts: [label <: Label] => label is DecodableManifest of List[Text] =
+    _.cut(t" ").filter(_ != t"")
 
 trait DecodableManifest extends Typeclass, Topical:
   type Self <: Label

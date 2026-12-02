@@ -1,0 +1,5 @@
+orthant 2 language
+
+@ 0 4 0 0d123cb9f915c4430819da5b5b7442b0
++ 描画された接頭辞は、コンパイルの出力に `↯/s.m.n.v` として現れ、コンパイラの `-color` 設定が有効なら色が付く。
++ ソースでは、番号は `fulminate.Error` と `halt` の最初の引数である。`Error(118, 1, reason.number)`。

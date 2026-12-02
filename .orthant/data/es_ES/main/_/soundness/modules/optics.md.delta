@@ -1,0 +1,33 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ La importación es un permiso, no una elección: acceder a un documento por el nombre de un
++ miembro es [acceso dinámico](json.md#fields-as-members), que cada formato concede con su
++ propia importación.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Un valor codificable corriente, como un `Text`, un `Int` o una case class, ocupa el lugar del
++ valor propio del formato a la derecha del `=`. JSON y XML lo codifican al asignarse, y los demás
++ formatos piden una importación de `conversions`. Las ópticas de un formato se encuentran en su
++ objeto compañero sin importación alguna, o se importan de `optics`:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  ninguna: vive en el objeto compañero `Json`  en el objeto compañero `Json`
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  ninguna: vive en el objeto compañero `Xml`  en el objeto compañero `Xml`
++ row  YAML  `conversions.encodableToYaml`  en el objeto compañero `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  en el objeto compañero `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  en el objeto compañero `Protobuf`, por número de campo
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Cuando una ruta es incorrecta
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Un error en una ruta se notifica como lo que es. Un campo que una case class no tiene se nombra
++ junto a los que tiene, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_; un valor del tipo equivocado se rechaza como _a value of type `Text` was assigned
++ where a value of type `Int` is wanted_; y una ruta dentro de un documento, cuando no se ha
++ concedido el acceso dinámico, nombra la importación que lo concede.

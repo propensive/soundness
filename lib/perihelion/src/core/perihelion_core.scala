@@ -117,13 +117,22 @@ given overIngressive: [transport, value]
 =>  ( format: transport is Decodable in Text, codec: value is Decodable in transport )
 =>  ( Charset, Tactic[Hazard] )
 =>  (value over transport) is Ingressive =
-  bytes => codec.decoded(format.decoded(summon[Charset].decoded(bytes))).over[transport]
+  bytes =>
+    codec.decoded(format.decoded(summon[Charset].decoded(bytes)))
+    . asInstanceOf[value over transport]
 
 // Tag a value with the transport format it should ride, so a reply resolves the
 // `over`-composed `Transmissible`. `over` is a phantom type member, so this is a
 // no-op cast: `Reply(response.over[Json], state)`.
+//
+// A value whose type says how it is taken over another transport is taken so, through its
+// `Transferable`: an `Instant over Unix` is converted to another timeline, where tagging it a
+// second time, as an `Instant over Unix over Tai`, would leave a value on neither. This
+// extension is the `over` in scope under `import soundness.*`, so it is the one which is tried.
 extension [self](value: self)
-  def over[transport]: self over transport = value.asInstanceOf[self over transport]
+  transparent inline def over[transport]: Any = compiletime.summonFrom:
+    case transferable: (`self` is Transferable by `transport`) => transferable.transfer(value)
+    case _                                                     => value.asInstanceOf[self over transport]
 
 // Reads the handshake header block — up to and including the CRLFCRLF terminator —
 // from the connection's pull endpoint, consuming *exactly* the header bytes: anything

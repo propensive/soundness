@@ -1,0 +1,10 @@
+orthant 2 language
+
+@ 0 3 0 12f890510a033627114fb4b0b90f6827
++ 入力が、対象の型にとって構文的に正しい数値ではなかった：整数の場合、正しい数値とは、`Numerals` が読むとおりの、省略可能な符号と ASCII の十進数字である。
+
+@ 0 1 0 0405ad3eb0ed7921127a1f24c89c27dd
++ **例。** `↯/s.25.1.1 abc is not a valid Int because the input could not be parsed as a number`
+
+@ 0 1 0 0c50dcf0aaeba082089c866a40de2c2c
++ **例。** `↯/s.25.1.2300 is not a valid Byte because the input was outside the target type's representable range`

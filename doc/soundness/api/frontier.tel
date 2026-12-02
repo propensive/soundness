@@ -77,7 +77,10 @@ entry .context   the choice package holding the catch-all given `explainMissingC
       When tried, it repeats the search without itself: if the search succeeds, the catch-all
       fails, so that the compiler selects the instance itself with its type variables still
       open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
-      the compiler reports as the error if no other candidate succeeds. For a target
+      the compiler reports as the error if no other candidate succeeds. Where the search fails
+      with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
+      lens's does when a case class has no such field, the catch-all aborts with that account
+      and draws no tree. For a target
       `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
       it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
       when there is no `X`.

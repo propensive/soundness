@@ -1,0 +1,33 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ O import é uma permissão, não uma escolha: alcançar o interior de um documento pelo nome de um
++ membro é [acesso dinâmico](json.md#fields-as-members), que cada formato concede com seu próprio
++ import.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Um valor codificável simples, como um `Text`, um `Int` ou uma case class, faz as vezes do valor
++ próprio do formato à direita do `=`. JSON e XML o codificam ao ser atribuído, e os outros
++ formatos pedem um import de `conversions`. As óticas de um formato são encontradas em seu
++ objeto companheiro sem import, ou importadas de `optics`:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  nenhuma: ela fica no objeto companheiro `Json`  no objeto companheiro `Json`
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  nenhuma: ela fica no objeto companheiro `Xml`  no objeto companheiro `Xml`
++ row  YAML  `conversions.encodableToYaml`  no objeto companheiro `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  no objeto companheiro `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  no objeto companheiro `Protobuf`, por número de campo
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Quando um caminho está errado
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Um erro num caminho é relatado pelo que ele é. Um campo que uma case class não tem é
++ nomeado ao lado dos que ela tem, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_; um valor do tipo errado é recusado como _a value of type `Text` was assigned where a
++ value of type `Int` is wanted_; e um caminho para dentro de um documento, onde o acesso dinâmico
++ não foi concedido, nomeia o import que o concede.

@@ -1,5 +1,6 @@
 orthant 2 language
 
-@ 1 5 0 1d5c0092601ced7c11b0f1bf26f5563c
-+   entry .markup   把诊断树渲染为语义标注：即 `.render` 所写的文本，去掉颜色，并标出其结构
-+       树的外面是一个 `tree` 标记，每个节点所在的行及其子节点的行外面是一个 `node` 标记，`delicious.Markup` 按此读取它们。去掉标记后就是同样的文本，因此纯文本的读者不会损失任何内容。当编译器以 `-Zsemantic-diagnostics` 运行时，解释用的宏会写出它。
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     编译器只有在启用选项 `-Zdiagnostic-givens` 时才这样处理该注解，因此作用域中有这个兜底 given 的程序（每个导入 `soundness.*` 的程序都是如此）必须使用该选项编译。
++     没有该选项时，这个兜底 given 只是普通候选项。
++     在 `inline` 方法体中它不会被展开，于是会取代伴生对象中的 given 而被选中，搜索结果的类型为 `Nothing`：诸如 `*` 的运算符会在那里失败，报 `Nothing#Result is not defined in inferred type`。

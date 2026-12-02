@@ -159,7 +159,7 @@ theme structured-concurrency
   philosophy  structured-concurrency
   summary
       Tasks which belong to the scope that started them. A scope does not end until its
-      tasks have, a failure cancels the siblings it should, and a task cannot be started
+      tasks have, a failure reaches the code that awaits it, and a task cannot be started
       where nothing supervises it.
 
 theme immutability

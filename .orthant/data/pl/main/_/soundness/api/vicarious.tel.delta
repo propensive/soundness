@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 7 0 146db64676720ab719ebb8fbf1530ab2
++       Given może być lokalny dla metody lub bloku albo być składową obiektu lub pakietu.
++       Derywacja odczytuje ścieżki lokalnego givena podczas kompilacji kodu; ścieżek składowej
++       odczytać nie może, więc podczas działania kodu pyta `#instances` o ścieżkę każdego pola,
++       z tym samym wynikiem. Tylko w tym przypadku nadpisania dla pola wewnątrz typu, który ma
++       własną instancję (`given Person is Json.Encodable`), nie da się zastosować i jest ono
++       odrzucane wyjątkiem `IllegalStateException` przy pierwszym użyciu derywowanej instancji:
++       należy zdefiniować given lokalnie albo nadpisać całe pole.
+
+@ 0 3 0 014a4751443d0eca0fc734cfb8842813
++   entry #paths   nadpisane ścieżki z kropkami, jako lista
++       To, o co pyta derywacja podczas działania kodu, gdy nie mogła odczytać ścieżek podczas
++       kompilacji kodu.

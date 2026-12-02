@@ -32,7 +32,7 @@ The operations, each covered below:
 ```tabular
 column  Operation
 column  Gives
-row  `Uuid()`  a fresh random identifier
+row  `Uuid()`  a fresh random identifier, from the `Random` in scope
 row  `uuid"…"`  a literal identifier, checked as the code compiles
 row  `Uuid.parse(text)`  the identifier, or a raised `Uuid.Error`
 row  `Uuid.extract(text)`  an `Optional` identifier; `Uuid(id)` is the same as a pattern
@@ -44,10 +44,15 @@ row  `a ^ b`, `~a`  the exclusive-or of two identifiers, and the inverse of one
 
 ### Generating
 
-`Uuid()` produces a fresh random identifier, different each time:
+`Uuid()` produces a fresh random identifier, different each time. It draws from the `Random`
+in scope, so it is called within a `stochastic` block, whose source an import chooses: a secure
+one for an identifier which is to be hard to guess, or a seeded one for an identifier which a
+test is to see again.
 
 ```scala
-val fresh = Uuid()
+import randomization.secureUnseededRandomization
+
+val fresh = stochastic(Uuid())
 ```
 
 ### Literals

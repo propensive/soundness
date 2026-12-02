@@ -224,8 +224,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
 
     suite(m"Repackager (end-to-end)"):
       val tmp: Path on Local = temporaryDirectory[Path on Local]
-      val inputJar: Path on Local = tmp/t"burdock-in-${Uuid().show}.jar"
-      val outputJar: Path on Local = tmp/t"burdock-out-${Uuid().show}.jar"
+      val inputJar: Path on Local = tmp/t"burdock-in-${Uuid()(using capricious.Random.global).show}.jar"
+      val outputJar: Path on Local = tmp/t"burdock-out-${Uuid()(using capricious.Random.global).show}.jar"
 
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
@@ -279,8 +279,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       // entries they would be re-emitted as zero-byte *files* (`com/example`), colliding with
       // the real directory on extraction ("exists but is not directory"). They must be dropped.
       val tmp: Path on Local = temporaryDirectory[Path on Local]
-      val inputJar: Path on Local = tmp/t"burdock-dir-in-${Uuid().show}.jar"
-      val outputJar: Path on Local = tmp/t"burdock-dir-out-${Uuid().show}.jar"
+      val inputJar: Path on Local = tmp/t"burdock-dir-in-${Uuid()(using capricious.Random.global).show}.jar"
+      val outputJar: Path on Local = tmp/t"burdock-dir-out-${Uuid()(using capricious.Random.global).show}.jar"
 
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
@@ -324,8 +324,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       // None of these must produce a duplicate entry in the output (which fails as a
       // `Zip.Error`). See issue #1333.
       val tmp: Path on Local = temporaryDirectory[Path on Local]
-      val inputJar: Path on Local = tmp/t"burdock-dup-in-${Uuid().show}.jar"
-      val outputJar: Path on Local = tmp/t"burdock-dup-out-${Uuid().show}.jar"
+      val inputJar: Path on Local = tmp/t"burdock-dup-in-${Uuid()(using capricious.Random.global).show}.jar"
+      val outputJar: Path on Local = tmp/t"burdock-dup-out-${Uuid()(using capricious.Random.global).show}.jar"
 
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
@@ -369,8 +369,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       // from the repackaged JAR; the application's own classes (and an unpublished, cached
       // dependency's classes) are kept.
       val tmp: Path on Local = temporaryDirectory[Path on Local]
-      val inputJar: Path on Local = tmp/t"burdock-slim-in-${Uuid().show}.jar"
-      val outputJar: Path on Local = tmp/t"burdock-slim-out-${Uuid().show}.jar"
+      val inputJar: Path on Local = tmp/t"burdock-slim-in-${Uuid()(using capricious.Random.global).show}.jar"
+      val outputJar: Path on Local = tmp/t"burdock-slim-out-${Uuid()(using capricious.Random.global).show}.jar"
 
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
@@ -425,8 +425,8 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       // entry is the tell: were it recompressed under the default `Deflate` policy, it would come
       // out as `Deflate`.
       val tmp: Path on Local = temporaryDirectory[Path on Local]
-      val inputJar: Path on Local = tmp/t"burdock-verbatim-in-${Uuid().show}.jar"
-      val outputJar: Path on Local = tmp/t"burdock-verbatim-out-${Uuid().show}.jar"
+      val inputJar: Path on Local = tmp/t"burdock-verbatim-in-${Uuid()(using capricious.Random.global).show}.jar"
+      val outputJar: Path on Local = tmp/t"burdock-verbatim-out-${Uuid()(using capricious.Random.global).show}.jar"
 
       val manifestText: Text = t"Manifest-Version: 1.0\nMain-Class: com.example.Main\n\n"
 
@@ -489,7 +489,7 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       import com.sun.net.httpserver as csnh
 
       val javaBinary: Text = t"${_root_.java.lang.System.getProperty("java.home").nn}/bin/java"
-      val root: Path on Local = temporaryDirectory[Path on Local]/t"burdock-boot-${Uuid().show}"
+      val root: Path on Local = temporaryDirectory[Path on Local]/t"burdock-boot-${Uuid()(using capricious.Random.global).show}"
       jnf.Files.createDirectories(jnf.Paths.get(root.show.s))
 
       def data(bytes: scala.Array[Byte]): Data = Data.fill(bytes.length)(bytes(_))

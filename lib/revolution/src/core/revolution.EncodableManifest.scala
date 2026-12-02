@@ -34,12 +34,25 @@ package revolution
 
 import anticipation.*
 import digression.*
+import gossamer.*
 import prepositional.*
+import rudiments.*
 
 object EncodableManifest:
-  given mainClass: ("Main-Class" is EncodableManifest of Fqcn) = _.text
+  // The format has one version, so the attribute has nothing to be told.
   given manifestVersion: ("Manifest-Version" is EncodableManifest of Unit) = _ => "1.0".tt
-  given createdBy: ("Created-By" is EncodableManifest of Text) = identity(_)
+
+  // An attribute says what its value is in its own type, `Manifest.Attribute[label, topic]`, so
+  // how a value is written depends on that type alone, whatever the attribute.
+  given text: [label <: Label] => label is EncodableManifest of Text = identity(_)
+  given fqcn: [label <: Label] => label is EncodableManifest of Fqcn = _.text
+  given texts: [label <: Label] => label is EncodableManifest of List[Text] = _.join(t" ")
+
+  given semver: [label <: Label] => label is EncodableManifest of Semver =
+    Semver.encodable.encoded(_)
+
+  given boolean: [label <: Label] => label is EncodableManifest of Boolean =
+    if _ then t"true" else t"false"
 
 trait EncodableManifest extends Topical:
   type Self <: Label

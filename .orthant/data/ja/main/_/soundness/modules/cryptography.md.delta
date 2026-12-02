@@ -1,42 +1,42 @@
 orthant 2 language
 
-@ 0 1 0 19793be91dd3d5dd0e386b26a021cb75
+@ 2 1 0 0f9ab82025a897ab02cca9b4bd9082a1
 + ### 証明書署名要求
 
-@ 0 3 0 08e548650c3c37e71d95991095d0512a
+@ 4 3 0 03ae47fb0fcc13f40bf7596e7a7048e1
 + 認証局に送られるのは鍵ではない。送られるのは*署名要求*であり、これは公開鍵と
 + 証明書が持つべき名前を保持し、求めている者が秘密鍵を持っていることを示すために
 + その秘密鍵で署名される。`Certificate.Request` がそれを作る：
 
-% 2 1 0 13ebab8f0b8025a7120cbab431f0ae93
+% 8 1 0 1110092ef777e41a00a859d2f5111ada
 
-% 0 1 0 1f8ced20858dc90d10be2e346d15aee1
+% 9 1 0 0f072eb11b380f6302a592802fc78c84
 
-% 1 1 0 1ba4c7cb7544bfd613c33004095a9d73
+% 10 1 0 053ca0f4ef02ddad01350b4d8fdd9594
 
-% 0 1 0 163e265d443eece51b30b0c76cba274b
+% 11 1 0 035516bcfa1f1d1d0424f1cab925a48a
 
-% 0 1 0 004e85395058252f0bb6c021cfaa395d
+% 13 1 0 1f6e08e41e745eef11ec9a9bd68f94c0
 
-% 0 1 0 1c8fcf43a4b9cebb0a295791578402be
+% 14 1 0 1ad0f2db0834cb3d13e2d97f6560b352
 
-% 1 1 0 1cb2ecf200f25a000147ad2d2206767c
+% 15 1 0 0950eaca162f4544003c569fee6f6985
 
-% 3 1 0 0125b8e1d6ba3acd1bb1c31a2f6ca452
+% 17 1 0 12ba61c87991e6e81c05d9f8ac232469
 
-% 4 1 0 164cc260b8162c1e0edb5a60b245d887
+% 18 1 0 14333acdc8a5efad09edb691ac80c514
 
-% 5 1 0 1481c0d7b4f472080de558bc90f4a43c
+% 19 1 0 01d73e6ba0a4ff240d49691a0d45070c
 
-% 0 1 0 0a9bd47ee6da15d21ea69f9047d3d90c
+% 20 1 0 143d8b61e3c8b12f0ede4c9c5316be01
 
-% 0 1 0 0ce6fd3287dcdb7f0c749e50cd6f1ed2
+% 21 1 0 067bedd657abe9cc19010adaa6cb6e82
 
-% 0 1 0 13727b618d52d1d319658939fe849786
+% 22 1 0 05cbc5960e05d0e910607bac7e04f03b
 
-% 1 1 0 0055d5c322714c5d0241e339139d69fb
+% 23 1 0 0ceeb27209318cf51a500759e7d962a0
 
-@ 0 6 0 198a0b6c55a91d1d1bf5e1cf94afc4ec
+@ 25 6 0 03fe02e531af67cb11b992901ed7b507
 + 要求は証明書と同じように DER と PEM にエンコードされ、`openssl req` はそれを読める。
 + 名前を検証する認証局は別名から名前を取るので、サブジェクトは空のままでもよい。
 + `verify` は、名指した暗号方式の鍵として、要求自身の鍵に照らして署名を検査する。
@@ -44,7 +44,7 @@ orthant 2 language
 + これは認証局が行うことである。[自動 HTTPS](automatic-https.md) は、
 + 証明書を取得するためにそのような要求を送る。
 
-@ 0 3 0 19635b99f417790d195fee636f6997b0
+@ 32 3 0 0fb07ba3477440a412a1040d98dc4dfe
 + 鍵と、認証局が返すチェーンは、
 + `Tls.Identity.certified(key, chain)` によって TLS のアイデンティティになり、
 + [サーバー](http-server.md#certificates-by-name)がそれを提示する。

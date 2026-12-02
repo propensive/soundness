@@ -1,0 +1,69 @@
+orthant 2 language
+
+@ 0 1 0 16e78ae7910b1ec00f62327c0d355aa1
++     La biblioteca se divide en cinco conjuntos de fuentes:
+
+@ 0 14 0 1d25cdecc19bc25702080d47daa25a64
++     - `jacinta.core` — `Json` y todo lo anterior; `JsonPointer`, `NumberMode`, `Inlinable`, los
++       interpoladores `j"…"` y `jp"…"`, y los paquetes de elección `formatting`,
++       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` y `conversions`.
++       Compila para la JVM, Scala.js y Scala Native.
++     - `jacinta.schema` — `JsonSchema`, un documento JSON Schema derivado de un tipo de Scala o
++       leído de JSON; `verify`, que comprueba un `Json` contra el esquema de un tipo y lo devuelve
++       tipado, de modo que sus campos se recorren con comprobación en tiempo de compilación; y la
++       anotación `@memo`.
++     - `jacinta.http` — solo JVM: los paquetes `postables`, `servables` y `construables`, que
++       envían un `Json` como cuerpo de petición `application/json`, sirven uno como respuesta y
++       leen el cuerpo JSON de una API como un `Json`.
++     - `jacinta.time` — los paquetes `encodables`, `decodables` y `parsables`, que transportan el
++       `Instant` y la `Duration` de aviation como números enteros de milisegundos.
++     - `jacinta.staged` — `InlinableStager`, la maquinaria de tiempo de compilación que permite
++       evaluar un `Inlinable` escrito por el usuario mientras se inserta un analizador generado;
++       nada de ella se llama a mano.
+
+@ 0 5 0 13fc2091129a95031b42fcdb1b64729e
++   entry .lens   una lente de un `Json` sobre un campo con nombre, para `json.lens(_.name = …)`
++       Uno de los givens que hacen funcionar `json.lens(…)`, en el objeto compañero, por lo que
++       se encuentra sin importación. Necesita el acceso dinámico habilitado
++       (`dynamicAccess.dynamicJson`) y una `Tactic[Json.Error]`; leer un campo ausente da un
++       `Json` ausente, y escribirlo lo añade.
+
+% 2 1 0 0c6d950a4dfd282b139f2ad214056ab6
+
+% 3 1 0 01d268e79a8e5f4809e1b2b09bca9c4d
+
+% 4 1 0 18ccb02a67638d3907fe4e4399b0b2a6
+
+% 5 1 0 1c4f9162d85f6a011e6e26d79b6bc6a1
+
+% 0 1 0 071d4bb8a658af7c078621eb7705fb38
+
+% 0 1 0 0d89a0ba07f883ae12b446da80290287
+
+% 0 1 0 0d6cc5788728285306cb5e43d54bcd0f
+
+% 0 1 0 15eb5b188c739ba1002637a4c21e4eae
+
+% 0 1 0 05c83ab71a65c1771f3e898cec83f153
+
+% 0 1 0 0c02f1068e31ad750b7a17b81ee625f3
+
+% 0 1 0 1cc80aad814a28a90ff435cd310a3e9f
+
+% 0 1 0 0e111993eb52492f1eb6939073caba4f
+
+% 1 1 0 10d9dcdfdc1331c803e662eea019d711
+
+@ 0 6 0 1761d57aefee1ff2051cb051b62a041b
++   entry .ordinalOptical   una óptica sobre un elemento de un array por su `Ordinal`: `scenes(Prim)`
++       Reconstruye el array de forma inmutable; un índice más allá del final, o algo que no es
++       un array, deja el documento sin cambios.
++   entry .eachOptical   la óptica `Each`: aplica una transformación a cada elemento de un array
++   entry .filterOptical   la óptica `Filter[Json](predicate)`: aplica una transformación a los elementos que casan con él
++   entry .coercible   permite asignar cualquier valor `Encodable in Json` a través de una lente: `json.lens(_.age = 30)`
+
+@ 0 4 0 151b0524a17b604911187d0b7f21b154
++       Con `conversions.encodableToJson` importado, un valor con codificador puede
++       proporcionarse allí donde se espera un `Json`, como en `Json.make(a = 1)`, sin escribir
++       `.in[Json]`. Una asignación mediante lente, `json.lens(_.name = t"x")`, no lo necesita.
++   entry .encodableToJson   `Conversion[T, Json]` para cualquier `T` que sea `Encodable in Json`

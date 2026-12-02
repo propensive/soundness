@@ -506,12 +506,32 @@ object internal:
     def isContextFunction(tpe: TypeRepr): Boolean =
       tpe.widen.dealias.typeSymbol.fullName.matches("scala\\.ContextFunction[0-9]+")
 
+    // The account which another diagnostic given gave of a search's failure, if one did. This
+    // catch-all is tried in the searches for a candidate's own requirements too, and its
+    // account of one of those is not another's: it is known by its headline.
+    def specific(failure: ImplicitSearchFailure): Optional[String] =
+      harmlessly:
+        failure.asInstanceOf[dotty.tools.dotc.ast.tpd.Tree].tpe match
+          case diagnostic: dotty.tools.dotc.typer.Implicits.DiagnosticFailure =>
+            val account = diagnostic.msg.message
+            if account.contains("contextual value") then Unset else account
+
+          case _ =>
+            Unset
+
     def search(repr: TypeRepr, exclusions: List[Symbol], depth: Int): Result =
       Implicits.searchIgnoring(repr)((self ::: exclusions)*).absolve match
         case success: ImplicitSearchSuccess =>
           Found(t"${stenography.internal.name(repr)}", success.tree.asExpr)
 
         case failure: ImplicitSearchFailure =>
+          // A library may have a diagnostic given of its own for what was sought, which aborts
+          // with an account in the words of its subject: that a case class has no such field,
+          // say. The compiler keeps that account, as it keeps this one, and reports whichever
+          // was given first; this catch-all is tried first, so it stands aside, and says the
+          // same.
+          if depth == 1 then specific(failure).let(report.errorAndAbort(_))
+
           failure match
             case _: dotty.tools.dotc.ast.untpd.SearchFailureIdent =>
               missing(repr, Nil)

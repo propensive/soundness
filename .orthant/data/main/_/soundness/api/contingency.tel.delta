@@ -41,3 +41,18 @@ orthant 2 release
 +     `OutOfMemoryError`, `ThreadDeath`, or a control throwable such as `boundary.Break`. It
 +     is the rule `pacify`, `harmlessly` and `insulate` apply.
 +
+
+@ 0 40 0 0fa3f45178c657401fd61c8851fe3d4c
+
+@ 0 3 0 1907eb7e25b74eef0c7532508cf3dd14
++     produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
++     otherwise by throwing it. Nothing need be imported for `capture` itself: with no
++     `Diagnostics` in scope its errors have no stack trace. An exception of the captured type
++     thrown rather than raised is captured too; any other exception propagates.
+
+@ 4 2 0 11c28ef1b708d5d50119cfbca4486f73
+
+@ 2 0 0 0b8eb3396001585e1a40bdb21de62532
++ entry .captured   what `capture` expands to, once it has found its tactic
++     Not for direct use: `capture` is inline, and summons its tactic before calling this.
++

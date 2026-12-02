@@ -1,0 +1,32 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ このインポートは選択ではなく、パーミッションである。
++ メンバーの名前で文書の中へ到達することは[動的アクセス](json.md#fields-as-members)であり、各形式がそれぞれ独自のインポートでそれを許可する。
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ `Text`、`Int`、ケースクラスのような素朴なエンコード可能な値は、`=` の右側でその形式自身の値の代わりになる。
++ JSON と XML は、代入されるときにそれをエンコードし、
++ ほかの形式は `conversions` からのインポートを求める。
++ 形式のオプティクスは、インポートなしにコンパニオンの中で見つかるか、`optics` からインポートする。
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  なし（`Json` のコンパニオンにある）  `Json` のコンパニオンの中
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  なし（`Xml` のコンパニオンにある）  `Xml` のコンパニオンの中
++ row  YAML  `conversions.encodableToYaml`  `Yaml` のコンパニオンの中
++ row  CBOR  `conversions.encodableToCbor`  `Cbor` のコンパニオンの中
++ row  Protobuf  `conversions.encodableToProtobuf`  `Protobuf` のコンパニオンの中（フィールド番号による）
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### パスが間違っているとき
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ パスの誤りは、その誤りそのものとして報告される。ケースクラスにないフィールドは、
++ そのクラスが持つフィールドと並べて名指しされる（_`Scene` has no field `setting`; its fields are `place`,
++ `number`_）。型の合わない値は _a value of type `Text` was assigned where a
++ value of type `Int` is wanted_ として拒否される。そして、動的アクセスが許可されていない文書の中へのパスでは、
++ それを許可するインポートが名指しされる。

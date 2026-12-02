@@ -1,78 +1,63 @@
 orthant 2 release
 
-@ 11 1 0 152a9161b2c6253310634bc6f974f6e4
-+       val directory: Path on Linux = p"/tmp/repo"
+@ 0 1 0 01dad18e5871fc340bd19a8973f87743
++     val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
 
-@ 11 1 0 1f8f0e3805361aba01d3d13a9468aa93
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 1 0 18a07bbd71e6379b0b7ea58dfcb9b19f
++     - `gitBackends.soundnessGit` is `Native`, the backend which reads and writes the
 
-@ 11 1 0 09c1843f88a5c56e052642e49b031e83
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 2 0 11dc286dd64f27911850013717d663c7
++     `ssh` binary). `gitBackends.soundnessGit` takes whichever of them are imported beside it, and
++     speaks the wire protocol, version 2, over each; a `Native(List(SmartHttp(), SshCommand()))`
++     names them itself. The command-line backend needs none of this: `git` brings its own
++     transports.
 
-@ 11 1 0 046f3fba9628e8001ca8121fa0a433f7
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 1 0 168a5e7bbb94c1f41bd9c8816ff0aa5c
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
 
-@ 11 1 0 1845067ba3e37c7f184935c2e211fa80
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 1 0 0 0f3566af75830478033f0718f2537211
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  a second `Exclusive` open in this JVM, without `Git.OpenFlag.Await`
 
-@ 2 1 0 0de383407d9eb8001d7d22cfaff539e5
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 1 0 0c0d068603ddbdad1243068be0206770
++       failing at once with `Busy`. Passed as `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
 
-@ 11 1 0 0628b75ecc9ef7f40273fd42974d4a47
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 5 0 06d799d7efab535e1fac89ade309dbd8
++       credential helper. `soundnessGit` is `Native`, which reads and writes the repository's
++       files itself and needs no `git`; a remote repository then needs a `Transport`, and
++       `soundnessGit` takes every one given where it is summoned. So a program which clones,
++       fetches or pushes over the network under the native backend imports the transports it
++       wants from `gitTransports` beside it.
 
-@ 11 1 0 0291949c865192a806ed1f1b593bc3f1
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 4 0 05b60c90fc37f59b12b1e260610417b6
++       `Native` with every `Transport` given in scope where it is summoned. With none it
++       reaches repositories on the same filesystem by path, and raises
++       `Git.Error(Unsupported(the transport for <url>))` for any other URL; a program which
++       fetches from or pushes to a remote over HTTP or SSH imports `gitTransports.smartHttp`,
++       `sshCommand` or `soundnessSsh` beside it. Imported by name,
 
-@ 4 1 0 0a13a4eeeb3c27241dfe6efd345c0ec2
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 10 1 0 036bf9066d570f29022a415c70c5e6d5
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
 
-@ 11 1 0 06a4a5a024e3cca213780ebbfc3624dc
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 0 3 0 01a40c1f7824cd1e1ca452ba78ec87f6
++       make each from the context it needs, and `gitBackends.soundnessGit` takes those which
++       are imported beside it. The command-line backend needs none of them.
 
-@ 11 1 0 16646c0af51b4f680cbda0dcb3596897
-+           val directory: Path on Linux = p"/tmp/repo"
+@ 6 0 0 05ee239d1e284a9f02163d33cd642498
++       import gitBackends.soundnessGit
 
-@ 11 1 0 18df1ce6449a129c0e24167e3a542801
-+           val directory: Path on Linux = p"/tmp/repo"
+@ 0 1 0 0a0f4f5eca29fea90e3a32f5adec57e4
++       val backend: Git.Backend = summon[Git.Backend]
 
-@ 11 1 0 1cdd92de7aaabe7e0d03c56a0ca973eb
-+           val directory: Path on Linux = p"/tmp/repo"
+@ 0 1 0 1c3b0b09b2e34a1b12f9df0d3a3da538
++       `gitBackends.soundnessGit` is the given built from `Native`, chosen by importing it by
 
-@ 4 1 0 09f966a2542568680095837b2271bc9d
-+         val directory: Path on Linux = p"/tmp/repo"
+@ 10 1 0 0190b5c8d08cdd9d1d46bc8bde34a48f
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
 
-@ 11 1 0 15f9c69341553fa012e7f2e89a0a4436
-+       val directory: Path on Linux = p"/tmp/repo"
+@ 0 2 0 1e2799d9758368fc047aed06d702913c
++       `host:path` addresses. `gitBackends.soundnessGit` is `Native` with the transports given
++       in scope, and with none reaches local repositories only; a URL no transport accepts is
 
-@ 4 1 0 0eaa97c4318cf44a1f3b265eb769881e
-+       val directory: Path on Linux = p"/tmp/repo"
-
-@ 11 1 0 0755806f385138d4147395c320927e30
-+         val directory: Path on Linux = p"/tmp/repo"
-
-@ 11 1 0 0c49a9c00e6ec47c13bacc9e25107945
-+       val directory: Path on Linux = p"/tmp/repo"
-
-@ 0 1 0 106de4016ee2faf810902935c4b0afc3
-+     val directory: Path on Linux = p"/tmp/repo"
-
-@ 13 1 0 1db0d06cc813235d11d7a85cfaa1e7be
-+       val directory: Path on Linux = p"/tmp/repo"
-
-@ 2 1 0 1633583db54ec20d09756fe8c81f2161
-+       val directory: Path on Linux = p"/tmp/soundness"
-
-@ 2 1 0 1009c1da76ea02800eea36efac60ee67
-+       val directory: Path on Linux = p"/tmp/soundness"
-
-@ 0 3 0 0d08edb422d811a70126c85b3d78d22a
-+       val directory: Path on Linux = p"/tmp/repo"
-+       val key: Path on Linux = p"/home/hamlet/.ssh/id_ed25519"
-+       val allowed: Path on Linux = p"/home/hamlet/.ssh/allowed_signers"
-
-@ 2 1 0 0657db022f7168391bda77931856f212
-+       val directory: Path on Linux = p"/tmp/soundness"
-
-@ 0 1 0 15af668ba1bff9851741af2f4cdece22
-+       `Tactic[Path.Error]` and `Tactic[Io.Error]` in scope — which
+@ 0 2 0 0d85e9e5bf13f66d113bed2139275489
++       advertisement and each request and response. `gitBackends.soundnessGit` takes every
++       `Transport` given where it is summoned.

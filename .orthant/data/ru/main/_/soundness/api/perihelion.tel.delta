@@ -1,54 +1,11 @@
 orthant 2 language
 
-@ 0 3 0 0aca68f72ad8780301275b74365a3673
-+     Запрос без `Sec-WebSocket-Key` повысить нельзя, поэтому `webSocket` требует
-+     `Tactic[Websocket.Error]` и порождает для него причину `Handshake` до того, как будет создан
-+     какой-либо ответ. Обработчик, который восстанавливается после неё, может ответить
-+     `400 Bad Request`.
-
-@ 0 5 0 1012511b7e0bd4f815e9491f27af77ab
-+       Конструктор принимает запрос, его ключ, начальное состояние, декодер из `Message` в тип
-+       обработчика и обработчик; `webSocket` читает ключ через `.key`, строит декодер и является
-+       предусмотренным способом его создания. Компаньон содержит остальные части протокола:
-+       клиентские `.Url` и `.Connection`, `.Frame` уровня передаваемых данных и типы `.Error` и
-+       `.Event`.
-
-@ 0 20 0 1efd62ca3403bea8031b1b674f31c404
-+   entry .magic   GUID, который RFC 6455 добавляет к ключу, `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`
-+       `Sec-WebSocket-Accept` — это Base64 от SHA-1 от `Sec-WebSocket-Key` клиента, за
-+       которым следует этот текст; сервер вычисляет его в `.servable`, а клиент проверяет в
-+       `wsClient`.
-+   entry .key   `Sec-WebSocket-Key` запроса на повышение
-+       Порождает `Websocket.Error` с причиной `Handshake` для запроса, заголовок которого отсутствует
-+       или пуст: заголовок должен отправить клиент, поэтому его отсутствие — это некорректный ввод.
-+   entry .servable   обслуживает `Websocket` как рукопожатие `101`, телом которого служит исходящий поток данных кадров
-+       Given, который позволяет обработчику возвращать `Websocket`. Тело — `Flowing`, а его
-+       источник — единственная конечная точка-читатель канала, материализуемая ровно один раз
-+       записывающим ответ сервера.
-+   entry .Url   URL `ws://` или `wss://`: `urticose.Url["ws" | "wss"]`
-+       Декодируется из текста, как любой `Url` (`t"ws://localhost:8080/".as[Websocket.Url]`),
-+       без особого механизма схем; порт по умолчанию — `80` для `ws` и `443` для `wss`, если
-+       authority его не указывает. Соединение `wss://` открывается поверх TLS через
-+       `SecureEndpoint` из coaxial, настроенный given `Tls` в области видимости: по умолчанию
-+       системное хранилище доверенных сертификатов с проверкой имени хоста, или
-+       `Tls(context, verify = false)` для тестового сервера с самоподписанным сертификатом. С
-+       `wsClient` в области видимости URL является транспортом `Duplexable`,
-+       так что к нему применимы `url.react`, `url.exchange` и (с `wsSessional`) `url.session`.
-+   entry .Connection   живое клиентское соединение: собранные входящие сообщения, `send` и `close`
-
-@ 0 15 0 05db54e392aa24e615e89981cf69eca3
-+           column  Кейс
-+           column  Код
-+           column  Сообщение
-+           column  Примечание
-+           row  `Unmasked`  1  _the client sent an unmasked frame_  код закрытия 1002
-+           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  код закрытия 1002
-+           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  код закрытия 1002
-+           row  `BadFragmentation`  4  _the message fragmentation was invalid_  код закрытия 1002: кадр данных пришёл, пока было открыто фрагментированное сообщение, или продолжению нечего было продолжать
-+           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  код закрытия 1009: полезная нагрузка больше 16 МиБ
-+           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  код закрытия 1007: также недопустимая причина закрытия
-+           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  код закрытия 1002: ни одно расширение не было согласовано
-+           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  код закрытия 1002: однобайтовая полезная нагрузка закрытия или недопустимый код закрытия
-+           row  `Masked`  9  _the server sent a masked frame_  код закрытия 1002
-+           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  код закрытия 1002: в URL не было хоста, сервер не ответил `101`, его `Sec-WebSocket-Accept` был неверным, или в запросе на повышение не было `Sec-WebSocket-Key`
-+           row  `Truncated`  11  _the connection closed before the frame was complete_  код закрытия 1006: байты соединения закончились посреди кадра
+@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
++ entry .over   помечает значение форматом, в котором оно передаётся, `value.over[Json]`, чтобы ответ сериализовался через него
++     `over` — фантомный член-тип, так что `value.over[Json]` — это ничего не делающее
++     приведение к `value over
++     Json`, которое выбирает `overTransmissible` для `Reply` или `Conclude` и совпадает с
++     параметром обработчика типа `(ping: Ping over Json)`. Экспортируется в `soundness`, где
++     служит `over` для любого значения; значение, у типа которого есть экземпляр `Transferable`,
++     как у `Instant`, переносится через него, а не приводится, так что `instant.over[Tai]`
++     преобразует мгновение.

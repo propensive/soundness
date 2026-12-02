@@ -1,0 +1,24 @@
+orthant 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       Um `Random` embrulha um `scala.util.Random`. É uma capability (`caps.Unscoped`), então o
++       código que sorteia dele o carrega no seu conjunto de captura, e é um `Findable`, então é
++       alcançado como valor contextual. É criado por `stochastic` ou `Seed#stochastic` a partir
++       da `Randomization` no escopo, ou alcançado pelo nome como `Random.global` ou
++       `Random.secure`.
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   um `Random` sobre um único gerador compartilhado e sem semente, para uso sem escopo
++       Cada chamada embrulha o mesmo gerador de todo o processo, criado sob demanda por
++       `randomization.unseededRandomization`, então os sorteios dele nunca são reproduzíveis.
++       Ele é nomeado onde é usado, como em `arbitrary[Int]()(using Random.global)`: nada sorteia
++       dele sem ser pedido.
++   entry .secure   um `Random` sobre um único gerador compartilhado e criptograficamente seguro
++       Como `global`, sobre `randomization.secureUnseededRandomization`: a fonte para um valor
++       que deve ser difícil de adivinhar, como o identificador de uma sessão, quando nenhum
++       `Random` é passado.
++   entry .apply   um novo `Random` a partir da `Randomization` no escopo, com a semente da `Seed` dada
++       `Random(seed)` inicializa um gerador a partir da `Randomization` contextual, que é
++       resolvida com `seed` no escopo: sob `seededRandomization`, o gerador começa a partir de
++       `seed`, como em `Seed#stochastic`, e uma randomização sem semente a ignora.
++   entry .Size   quantos elementos uma coleção aleatória tem, como valor contextual

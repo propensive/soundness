@@ -33,5 +33,8 @@
 package octogenarian
 
 package gitBackends:
-  // The backend that reads and writes the repository's files itself, with no `git` binary.
-  given soundnessGit: Git.Backend = Native()
+  // The backend that reads and writes the repository's files itself, with no `git` binary. It
+  // reaches a remote through whichever transports are given where it is summoned, as those of
+  // `gitTransports` are when they are imported; with none, it works on local repositories only.
+  given soundnessGit: (transports: gigantism.Every[Transport]) => Git.Backend =
+    Native(List.from(transports.values))

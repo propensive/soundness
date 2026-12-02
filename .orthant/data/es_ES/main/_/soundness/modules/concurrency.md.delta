@@ -14,12 +14,12 @@ orthant 2 language
 + tarea como cancelada y espera a que se detenga. Nada detiene la tarea desde fuera: su cuerpo
 + sigue ejecutándose hasta que llega a un *punto de cancelación*, y se detiene ahí. Hay tres:
 
-@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
+@ 2 3 0 0d9ed47075cc7fb4006bd112e276adb5
 + - `snooze`, que pausa la tarea
 + - `await`, sobre otra tarea o sobre una promesa
 + - `relent()`, que no hace nada más
 
-@ 0 2 0 16b095167858550a12d41cce658c6a29
+@ 6 2 0 1c2181af649842c41fd9cd2a30eb13b1
 + Un `snooze` es el más sencillo, así que una tarea que hace una pausa en uno se despierta ante
 + su cancelación y no sigue ejecutándose:
 
@@ -30,7 +30,7 @@ orthant 2 language
 + con `relent()`. Mientras la tarea se ejecuta con normalidad, no hace nada. Si la tarea se ha
 + cancelado, se detiene ahí, sin producir ningún valor.
 
-@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
+@ 2 7 0 009c84e8c5a2464e0b03ec60e747b506
 + No toda tarea tiene un `cancel` al que llamar. Es un miembro de `Cancellable`, y una tarea
 + solo es `Cancellable` si su cuerpo es `Relenting`, un tipo que solo produce un punto de
 + cancelación. `snooze` y `relent()` dan cada uno un `Relenting[Unit]`. `relent(value)`
@@ -68,7 +68,7 @@ orthant 2 language
 
 % 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
 
-% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+% 2 1 0 03f1aafa4264733008db298c16c7ad7c
 
 @ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
 + Una tarea que se cancela en el `relent()` del bucle nunca llega al incremento de la línea

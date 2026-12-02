@@ -1,0 +1,11 @@
+orthant 2 language
+
+@ 0 6 0 0b8ce5d657c3e1bd03d2d4693f20e2ac
++     detail
++         La durée de vie est toute durée qui est `Abstractable across Durations to Long` — une
++         `Quantity` aviation de secondes, avec `durationInterfaces.aviationDuration` importé, par
++         exemple — lue avec une précision à la milliseconde. La durée de vie se mesure à partir du
++         moment où la valeur a été calculée pour la dernière fois, et non à partir de sa dernière
++         lecture. L'heure est donnée par le `Timekeeper` dans la portée là où le cache est créé :
++         l'horloge du système, à moins qu'un autre ne soit donné, comme un test en donne un pour
++         voir une valeur expirer.

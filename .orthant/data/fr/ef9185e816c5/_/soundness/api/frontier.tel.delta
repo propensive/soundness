@@ -1,12 +1,10 @@
 orthant 2 language
 
-@ 1 5 0 1d5c0092601ced7c11b0f1bf26f5563c
-+   entry .markup
-+     info
-+         rend un arbre de diagnostic sous forme de balisage sémantique : le texte qu'écrit `.render`,
-+         sans ses couleurs, avec sa structure balisée
-+     detail
-+         Un marqueur `tree` entoure l'arbre, et un marqueur `node` la ligne de chaque nœud et celles
-+         de ses enfants, tels que `delicious.Markup` les lit. Débarrassé des marqueurs, c'est le même
-+         texte, si bien qu'un lecteur de texte simple n'y perd rien. La macro d'explication l'écrit
-+         lorsque le compilateur s'exécute avec `-Zsemantic-diagnostics`.
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     Le compilateur ne traite ainsi l'annotation qu'avec son option `-Zdiagnostic-givens` : un
++     programme qui a le fourre-tout dans sa portée, comme tout programme qui importe
++     `soundness.*`, doit donc être compilé avec cette option. Sans elle, le fourre-tout est un
++     candidat ordinaire. Dans le corps d'une méthode `inline`, où il n'est pas développé, il est
++     alors choisi à la place d'un given d'un compagnon, et le résultat de la recherche a le type
++     `Nothing` : un opérateur tel que `*` y échoue avec
++     `Nothing#Result is not defined in inferred type`.

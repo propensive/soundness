@@ -56,7 +56,7 @@ extension (chroma: anticipation.Chroma)
   // A `Chroma` is already sRGB, only with whole-number channels, so the conversion is one
   // division per channel. Every perceptual conversion, `Palette` role and `Daub` takes a
   // `Color in Srgb`, so this is the one step from a hex literal into the rest of the library.
-  def color: Color in Srgb = Srgb(chroma.red/255.0, chroma.green/255.0, chroma.blue/255.0)
+  def color: Srgb = Srgb(chroma.red/255.0, chroma.green/255.0, chroma.blue/255.0)
 
 extension (rgb32: Rgb32)
   @targetName("rgb32Packed")

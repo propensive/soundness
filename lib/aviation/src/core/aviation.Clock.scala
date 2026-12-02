@@ -47,5 +47,8 @@ object Clock:
   def offset(diff: into[Duration]): Clock = new Clock():
     def apply(): Instant over Unix = Instant.of[Unix](System.currentTimeMillis) + diff
 
-abstract class Clock() extends Findable:
+// A `Clock` is a `Timekeeper`, so a clock in scope is also what tells the time to a library which
+// asks only for that, as an archive does to stamp an entry.
+abstract class Clock() extends Findable, anticipation.Timekeeper:
   def apply(): Instant over Unix
+  def milliseconds(): Long = apply().long

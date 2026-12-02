@@ -1,55 +1,67 @@
 orthant 2 language
 
-@ 0 8 0 176fa41a55701d131b561e4999826db4
-+   entry .militaryTimeFormat   `1430`: ventiquattro ore, due cifre, nessun separatore
-+   entry .civilianTimeFormat   `02:30 PM`: dodici ore, due cifre, i due punti e un meridiano maiuscolo
-+   entry .associatedPressTimeFormat   `2:30 p.m.`: dodici ore, nessun riempimento, i due punti e un meridiano con punti
-+   entry .frenchTimeFormat   `14h30`: ventiquattro ore con una `h` in mezzo
-+   entry .iso8601TimeFormat   `14:30:59`: ventiquattro ore, i due punti, e i secondi
-+   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: ventiquattro ore, due punti, secondi e millisecondi
-+   entry .ledgerTimeFormat   `14.30`: ventiquattro ore con un punto in mezzo
-+   entry .railwayTimeFormat   `14:30`: ventiquattro ore con i due punti in mezzo
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   un'ora nel salto viene ancorata subito prima di esso
++       Prende il candidato `backward`: l'istante sotto lo scostamento successivo alla
++       transizione, che cade subito prima che il salto si apra.
++   entry .rejectGapPolicy   un'ora nel salto solleva `Moment.Error`
++       Ha bisogno di una `Tactic[Moment.Error]` dove un `Moment` viene ancorato sotto di essa,
++       tramite la quale solleva `Moment.Error(_.Gap)`, _the wall-clock time does not exist in
++       its timezone_. È un `inline given` che richiede la tattica dove viene usato, per cui con
++       questa politica importata e nessuna tattica nell'ambito l'ancoraggio non compila; non
++       ripiega su `GapPolicy.pushForward`.
 
-@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
-+   entry .millisecondsSpecificity   al millisecondo, dove i secondi sono scritti
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   la lettura dell'orologio in millisecondi, che fa di un `Clock` un `Timekeeper`
++       Un orologio nell'ambito indica quindi l'ora anche a una libreria che chiede soltanto un
++       `Timekeeper`, come fa un archivio per marcare una voce, e una cache per far scadere un valore.
 
-@ 0 8 0 1aa28fb067d779510d17f6cac7024116
-+   entry .showable   rende un clockface a partire da `Format`, `Numerics`, `Separation` e `Specificity` nell'ambito
-+       L'ora viene ridotta da 1 a 12 quando il `Format` è `halfDay`, riempita a due cifre con
-+       `Numerics.FixedWidth`, seguita dal separatore della `Separation` e dai minuti a due cifre, poi
-+       — quando il `Format` indica `seconds` — dal secondo separatore e dai secondi a due cifre, e
-+       infine dal suffisso del `Format` per il meridiano (` PM`, o niente). Con
-+       `Specificity.Milliseconds`, i secondi che vengono scritti sono seguiti da un punto e da tre
-+       cifre di millisecondi.
-+   entry .Format   se l'orologio ha dodici ore, se mostra i secondi, e che cosa segue l'orario
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` e i decodificatori di istanti richiedono nell'ambito una
++         `Chronometry.Ambient`, il cui `#Transport` è il tipo marcatore su cui (`over`) si trova
++         l'istante e la cui `#chronometry` è la `Chronometry` di quella scala temporale. Non c'è
++         un valore predefinito; si importa per nome `chronometries.unixChronometry` o
++         `chronometries.taiChronometry`.
++     entry .unchosen   mai trovato: si interrompe, dicendo come si sceglie una scala temporale
++         Un `transparent inline given` contrassegnato `@scala.annotation.internal.diagnostic`.
++         Dove nessuna `Ambient` è nell'ambito, la sua spiegazione è ciò che il compilatore
++         riporta (con `-Zdiagnostic-givens`): importare `chronometries.unixChronometry` o
++         `chronometries.taiChronometry`, oppure nominare la scala temporale, come
++         `Instant.of[Unix](…)`.
++     entry #Transport   il tipo marcatore della scala temporale scelta: `Unix` o `Tai`
++     entry #chronometry   la `Chronometry` della scala temporale scelta
++   entry .tai   la cronometria del TAI: l'identità
++   entry .unix   la cronometria del tempo POSIX: secondi intercalari aggiunti per raggiungere il TAI, rimossi per tornare
++       `toTai` è `LeapSeconds.tai` e `fromTai` è `LeapSeconds.untai`; un valore TAI all'interno
++       di un secondo intercalare inserito, che non ha controimmagine Unix, corrisponde al
++       secondo successivo.
++   entry #toTai   il numero di tick di una scala temporale come millisecondi TAI
++   entry #fromTai   millisecondi TAI come numero di tick della scala temporale
 
-@ 0 13 0 1f595ec0312383ff086af90d951d9df8
-+         Un `Format` risponde a `#halfDay` (dodici ore, da 1 a 12, o ventiquattro, da 0 a 23),
-+         `#seconds` (se vengono mostrati) e `#postfix(meridiem)` (che cosa segue l'orario: uno
-+         spazio e il meridiano per un orologio a dodici ore, niente per uno a ventiquattro). Il
-+         package `hourFormats` contiene i quattro standard.
-+     entry #halfDay   se le ore vanno da 1 a 12 con un meridiano anziché da 0 a 23
-+     entry #seconds   se i secondi vengono mostrati
-+     entry #postfix   il testo dopo l'orario, dato il meridiano: ` PM`, o niente
-+   entry .Numerics   se l'ora è riempita a due cifre: `FixedWidth` o `VariableWidth`
-+       `timeNumerics.fixedWidthTimeNumerics` dà `02:30` e `variableWidthTimeNumerics`
-+       `2:30`; i minuti e i secondi hanno sempre due cifre.
-+   entry .Specificity   se un orario è dato al minuto, al secondo o al millisecondo
-+       Uno dei quattro given di cui ha bisogno `Clockface.showable`, da `timeSpecificities`.
-+   entry .Separation   il testo tra le ore e i minuti, e tra i minuti e i secondi
+@ 0 3 0 052a645c79acf522002ffc8592ba9c66
++   entry .unchosen   mai trovato: si interrompe, nominando le politiche di `monthEnds`
++       Un `transparent inline given` contrassegnato `@scala.annotation.internal.diagnostic`, e non un
++       valore predefinito: senza una politica nell'ambito, il compilatore riporta la sua spiegazione.
 
-@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
-+   entry .apply   `Timezone(name)`: una zona per nome, o `Timezone.Error` se non ce n'è nessuna
-+       Richiede una `Tactic[Timezone.Error]`; equivale a `name.as[Timezone]`.
-+   entry .system   la zona su cui è impostata la piattaforma
-+       Letta a ogni chiamata, poiché un programma può cambiare la zona della piattaforma. Il suo nome
-+       è quello della piattaforma stessa, come `Europe/London`.
-+   entry .unsafeFrom   avvolge un nome senza verificarlo; per le macro `tz"…"` e `ts"…"`
-+       Prende la capability `Unsafe`. Le macro hanno già convalidato il nome durante l'espansione,
-+       quindi il codice generato non verifica nulla di nuovo; il codice ordinario usa `.apply`.
-+   entry .decodable   `text.as[Timezone]`, che solleva `Timezone.Error` per un nome sconosciuto
-+       Verifica il nome con `ZoneId.of`; richiede una `Tactic[Timezone.Error]`.
-+   entry .interpolable   il letterale `tz"Europe/London"`, verificato rispetto al database delle zone mentre il codice compila
-+       Raggiunto tramite l'estensione `tz` su `StringContext`; il nome deve essere un letterale
-+       senza sostituzioni, e uno sconosciuto è un errore di compilazione.
-+   entry .Error   sollevato per un nome che non è una zona del database
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   le macro dietro i given diagnostici
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       Non sono destinate all'uso diretto. Ciascuna macro si interrompe con una spiegazione di
++       ciò che manca; sono separate da `internal` e non nominano alcun tipo della libreria, così
++       da poter essere compilate prima dei sorgenti nelle cui ricerche vengono espanse.
++   entry .refuse   si interrompe con la spiegazione che le viene data
++   entry .unsubtracted   si interrompe, dicendo perché un istante non viene sottratto da un altro
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   mai trovato: si interrompe, dicendo che istanti su due scale temporali non si sottraggono
++         Un `transparent inline given` contrassegnato `@scala.annotation.internal.diagnostic`, la cui
++         spiegazione nomina le due scale temporali e la conversione, `over[Tai]`, che le concilia.
++     entry .transferable   ciò che fa `instant.over[Tai]`, per l'`over` di qualsiasi valore
++         L'istanza di `Transferable` tramite la quale l'`over` di perihelion, quello nell'ambito con
++         `import soundness.*`, converte un istante in un'altra scala temporale. Richiede una
++         `Chronometry` per entrambe.

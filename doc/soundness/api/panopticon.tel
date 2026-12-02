@@ -35,17 +35,23 @@ detail
     two optics `compose` into one which reaches all the way through.
 
     The same syntax updates the dynamic data formats. Each format supplies a lens and opticals
-    over its own value type in its `optics` package — `jsonLens` and `jsonEachOptical` for
-    JSON, `xmlLens` for XML, `telLens` for TEL, `dsvCellLens` and `dsvRowOptical` for CSV and
-    DSV — and those givens are imported by name, as `import soundness.*` does not import
-    givens. The format's `conversions` package (`encodableToJson`, `encodableToTel`, …) lets a
-    bare encodable value stand on the right of the `=`, through `Coercible`.
+    over its own value type: JSON, XML, YAML, CBOR and Protobuf in the type's companion, where
+    they are found with no import, and TEL, CSV and DSV in an `optics` package (`telLens`,
+    `dsvCellLens`, `dsvRowOptical`), from which they are imported by name. A bare encodable
+    value stands on the right of the `=` through `Coercible`: JSON and XML have an instance
+    in the companion, and the other formats a `conversions` package (`encodableToTel`, …).
+
+    A path which is wrong is reported in its own words, through three givens which are never
+    the one found: `Optic.absent` says which field a case class lacks, or which import grants
+    the dynamic access a document needs; `Coercible.mismatch` says which type was assigned
+    where which is wanted; and `Optical.absent` says what cannot be reached into with what.
+    Each is marked `@scala.annotation.internal.diagnostic`, so these messages need the compiler
+    option `-Zdiagnostic-givens`, as [Frontier](frontier.tel)'s do.
 
     ```scala
     import soundness.*
     import strategies.throwUnsafely
-    import dynamicAccess.dynamicJson, conversions.encodableToJson
-    import optics.{jsonLens, jsonEachOptical}
+    import dynamicAccess.dynamicJson
 
     case class Person(name: Text)
     case class Troupe(name: Text, players: List[Person])
@@ -202,9 +208,9 @@ entry .Optic   a way to modify the part or parts of a value it focuses on: the g
       A transparent inline given, so `summon["name" is Lens from Person]` is a lens whose
       `Target` is the field's precise type. It reads the field and writes it through the
       companion's `apply` with the other fields unchanged. It applies to any `Product` type;
-      a name the type has no field for is a compile error, _`Person` has no field called
-      `nmae`_. The given cannot be expanded inside a quoted expression: keep such a summons in
-      an ordinary method.
+      a name the type has no field for is a compile error, _`Person` has no field `nmae`; its
+      fields are `name`, `age`_, which `absent` reports. The given cannot be expanded inside a
+      quoted expression: keep such a summons in an ordinary method.
   entry .identity   the optic which focuses on the whole value: the start of every `lens` path
   entry .apply   an optic from its modification function: how the origin is rebuilt from a target transform
       `Optic[Self, Origin, Target]((origin, transform) => …)` builds an optic whose `modify`
@@ -306,8 +312,8 @@ entry .Each   the traversal which reaches every element of a collection
   detail
       `_.players(Each)` in a `lens` path focuses on every element of `players`, so one assignment
       updates them all: `play.lens(_.troupe.players(Each).age = 0)`. The companion's given
-      covers `List`; formats provide their own for their arrays (`jsonEachOptical`,
-      `xmlEachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+      covers `List`; formats provide their own for their arrays (`Json.eachOptical`,
+      `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
   refer panopticon.Optical
   entry .optical   `Each` as the optic onto every element of a `List`
 
@@ -342,10 +348,11 @@ entry .Coercible   evidence that a value may be assigned where a lens's target t
       path to the type of what it replaces. A value of the target type, or a subtype, needs no
       coercion (`identity`, in `Coercible2`, at lower priority); a value with a `Conversion`
       to the target in scope is converted (`conversion`). The latter is how a format's
-      `conversions` package — `encodableToJson`, `encodableToYaml`, … — lets a bare `Text` or
+      `conversions` package — `encodableToYaml`, `encodableToTel`, … — lets a bare `Text` or
       case class be assigned into a document, and how gossamer's conversion lets a string
       literal be assigned to a `Text` field. An assignment with no `Coercible` is a compile
-      error, _cannot coerce `Source` to `Target` in this assignment_.
+      error, _a value of type `Source` was assigned where a value of type `Target` is wanted_,
+      which `mismatch` reports.
   refer panopticon.lens
   entry .conversion   coerces any value with a `Conversion` to the target type in scope
   entry #Self     the type of the value being assigned
@@ -357,6 +364,29 @@ entry .Coercible2   the lower-priority `Coercible` given, for a value already of
       Mixed into the `Coercible` companion so that a `Conversion`, where there is one, is
       tried first.
   entry #identity   a value of the target type, or of a subtype, assigned as it is
+
+entry .Coercible3   the diagnostic `Coercible` given, which reports a mismatched assignment
+  detail
+      Mixed into the `Coercible` companion, below `Coercible2`.
+  entry #mismatch   never found: aborts, saying which type was assigned where which is wanted
+      A `transparent inline given` marked `@scala.annotation.internal.diagnostic`. It is a
+      candidate for every coercion, and its macro always aborts; where no other candidate is
+      found, the compiler reports its message in place of its own.
+
+entry .Optic2   the diagnostic `Optic` given, which reports why a path has no lens
+  detail
+      Mixed into the `Optic` companion.
+  entry #absent   never found: aborts, saying why there is no lens onto a field
+      A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, a candidate
+      for every lens which is sought. Its macro always aborts: for a case class, with the
+      field which is missing and those the class has; for another type, with the import which
+      would permit dynamic access to it, or with the advice that a value of a literal's
+      narrower type be given the type which has the lens.
+
+entry .Optical2   the diagnostic `Optical` given, which reports a traversal which does not apply
+  detail
+      Mixed into the `Optical` companion.
+  entry #absent   never found: aborts, saying what cannot be reached into with what
 
 entry .Composable   how two lenses or optics compose into one which reaches through both
   detail
@@ -376,4 +406,7 @@ entry .internal   the macros behind `lens` and `Optic.deref`
   detail
       Not for direct use: the object exists so that the macros have a stable home.
   entry .lens   the macro behind `Optic.deref`: the lens onto a case-class field, by name
+  entry .absent   the macro behind `Optic.absent`: the reason there is no lens onto a field
+  entry .mismatch   the macro behind `Coercible.mismatch`: the two types of a mismatched assignment
+  entry .untraversable   the macro behind `Optical.absent`: what cannot be reached into with what
   entry .fuse   the macro behind `lens`: groups updates by shared prefix and rebuilds each prefix once

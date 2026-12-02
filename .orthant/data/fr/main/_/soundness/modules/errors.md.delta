@@ -1,0 +1,7 @@
+orthant 2 language
+
+@ 0 4 0 167f4a7d7f8a9c4d11d5d22ca5d2e9f1
++ Un cas peut ne filtrer que certaines erreurs d'un type, en nommant une valeur là où il lierait
++ une variable : `case PortError(80)` ne répond qu'à un échec du port 80. Le gestionnaire reçoit
++ toutes les erreurs du type : un autre cas, tel que `case PortError(port)`, doit donc filtrer le
++ reste, et sans lui le code ne compile pas.

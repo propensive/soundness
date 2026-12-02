@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 12 0 0b5a86d95a9f015d0e8c6908e87bedad
++ column  Grund
++ column  Bedeutung
++ column  Meldung
++ column  Behebung
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  Ein Zeitwert in der Zeile ließ sich nicht parsen.  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  Reparieren Sie die TZDB-Quelldatei oder verwenden Sie eine andere Kopie.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  Eine `Rule`-Zeile erschien, wo der Parser keine erwartete.  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  Vergewissern Sie sich, dass die Datei der dokumentierten TZDB-Struktur folgt.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  Eine `Link`-Zeile erschien an einer unerwarteten Stelle.  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  Vergewissern Sie sich, dass die Datei der dokumentierten TZDB-Struktur folgt.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  Eine Zoneninformationszeile erschien, wo sie nicht hingehört.  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  Vergewissern Sie sich, dass die Datei der dokumentierten TZDB-Struktur folgt.
++ row  `↯/s.73.6.5`  `UnparsableDate`  Ein Datumsfeld in der Zeile ließ sich nicht parsen.  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  Reparieren Sie die fehlerhafte Zeile.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  Eine Zoneninformationszeile hatte strukturell ungültigen Inhalt.  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  Vergewissern Sie sich, dass die Zeile die richtige Anzahl und Reihenfolge von Spalten hat.
++ row  `↯/s.73.6.7`  `BadName`  Ein Name (einer Zone oder Regel) war syntaktisch ungültig.  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  Verwenden Sie nur die Zeichen, die die TZDB-Syntax erlaubt.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  Die genannte TZDB-Datei wurde auf dem Klassenpfad nicht gefunden.  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  Stellen Sie sicher, dass die TZDB-Ressourcen auf dem Klassenpfad gebündelt sind; die Aviation-Distribution stellt sie bereit.

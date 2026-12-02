@@ -175,7 +175,7 @@ class NetworkDeviceSessional(using error: Tactic[Bench.Error]) extends Sessional
   def session[result](target: NetworkDevice)(lambda: (session: Result) ?=> result): result =
     val user = target.user
     val host = target.host
-    val socket: Text = t"/tmp/sedentary-${Uuid()}.ssh"
+    val socket: Text = t"/tmp/sedentary-${Uuid()(using capricious.Random.secure)}.ssh"
 
     safely(sh"ssh -M -N -f -o ControlPath=$socket $user@$host".exec[Exit]())
     . lest(Bench.Error())

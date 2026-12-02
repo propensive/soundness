@@ -1,0 +1,112 @@
+orthant 2 language
+
+@ 0 7 0 08b85844ec49eb971a95fc2e72295205
++ Nulla si frappone fra il genitore e il suo risultato. Se `await` ritornasse subito, `written`
++ verrebbe letto mentre il figlio sta ancora contando. Invece, `parent.await()` non ritorna
++ finché il figlio non si è risolto. Con `awaitProbate` questo significa che tutti e undici gli
++ incrementi sono stati fatti. Con `cancelProbate`, il figlio viene invece annullato, e il
++ genitore comunque non termina finché questo non è avvenuto. Il figlio si ferma prima solo
++ perché si mette in pausa in uno `snooze`, dove un annullamento viene notato. Con `sleep` al suo
++ posto, farebbe tutti e undici gli incrementi prima di fermarsi, per la ragione che dà
++ [Annullamento](#cancellation).
+
+@ 0 3 0 1b8b984d52ccb14d1115527605f6eeb5
++ Un task si annulla con `cancel`, ma l'annullamento è cooperativo. `cancel` contrassegna il task
++ come annullato, e attende che si fermi. Nulla ferma il task dall'esterno: il suo corpo prosegue
++ finché non raggiunge un *punto di annullamento*, e lì si ferma. Ce ne sono tre:
+
+@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
++ - `snooze`, che mette in pausa il task
++ - `await`, su un altro task o su una `Promise`
++ - `relent()`, che non fa nient'altro
+
+@ 0 2 0 16b095167858550a12d41cce658c6a29
++ Uno `snooze` è il più semplice, quindi un task che vi sta in pausa si sveglia al suo
++ annullamento, e non prosegue:
+
+% 0 1 0 18900d2484748aaa1168b869251be9a3
+
+@ 0 3 0 041c16ed959958ca035f0e2bd29a6b78
++ Il lavoro che non si mette in pausa né attende deve offrire da sé i propri punti di
++ annullamento, con `relent()`. Mentre il task gira normalmente, non fa nulla. Se il task è stato
++ annullato, si ferma lì, senza produrre un valore.
+
+@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
++ Non tutti i task hanno un `cancel` da chiamare. È un membro di `Cancellable`, e un task è
++ `Cancellable` solo se il suo corpo è `Relenting`, un tipo che solo un punto di annullamento
++ produce. `snooze` e `relent()` danno ciascuno un `Relenting[Unit]`. `relent(value)` controlla
++ se c'è stato un annullamento, e poi dà il suo argomento come `Relenting`. Un corpo che termina
++ con uno dei tre produce un `Task[result] & Cancellable`. Ecco perché il corpo qui sopra termina
++ con `relent(expensiveComputation())`. Qualsiasi altro corpo produce un semplice `Task[result]`,
++ che non può essere annullato tramite il suo handle:
+
+% 3 1 0 1b1ce01db075414c13f5939bfaf86873
+
+% 4 1 0 1a66e68e2dc47e0911a77ac1acd46016
+
+% 5 1 0 1b9a97f93024c41b18be9912cf410e80
+
+% 0 1 0 099ede20180347bc092236babd282fe2
+
+% 1 1 0 09094823eb351bf604b18db745d14db4
+
+@ 0 2 0 0d777fbe139165d60219e4a7e92c0683
++ Anche un `await` è un punto di annullamento, ma ciò che dà è il valore che era atteso. Un corpo
++ che termina con uno di essi lo dice con `relent(task.await())`.
+
+@ 0 3 0 14beefd08638984b026b6f76b6638269
++ Il tipo promette poco. Mostra che il corpo raggiunge un punto di annullamento una volta, e
++ obbliga chi vuole annullare un task a scegliere dove il suo corpo si fermerebbe. Non può
++ mostrare che il corpo ne raggiunga uno abbastanza spesso.
+
+@ 0 6 0 0981fbc3606584b81984822660d2c269
++ Un corpo il cui unico punto di annullamento è la sua ultima riga gira fino a lì, per quanto
++ tempo ci voglia. Il `cancel` chiamato su di esso non ritorna fino ad allora, e il valore che il
++ corpo ha prodotto viene scartato: attendere il task solleva un `Async.Error`, come per
++ qualsiasi task che è stato annullato. Un solo `relent()` non basta quindi per un calcolo lungo.
++ Un task può fermarsi solo nei momenti in cui viene chiamato, quindi il suo posto è dentro il
++ ciclo, dove ogni iterazione lo raggiunge:
+
+% 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
+
+% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+
+@ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
++ Un task annullato al `relent()` nel ciclo non raggiunge mai l'incremento sulla riga successiva.
++ Attende comunque prima la fine della pausa, perché `sleep` non può essere interrotto, ed è
++ questa la distinzione di cui tratta la sezione successiva. L'ultimo `relent()` è quello che
++ rende il task `Cancellable`. Quelli del ciclo sono quelli che gli permettono di fermarsi in
++ tempo.
+
+@ 0 3 0 1877036e23f83ea8102797737ebc01c2
++ A un `await` si può dare una durata, trascorsa la quale solleva un `Async.Error` invece di
++ continuare ad attendere. Un'attesa che ha richiesto troppo tempo viene così abbandonata, in un
++ punto scelto dal codice:
+
+@ 0 3 0 1f1d9bedbac0f706032cdade1ff162b2
++ `safely` trasforma l'errore in `Unset`, quindi il chiamante vede un risultato assente quando la
++ scadenza passa prima che il task termini. Solo l'attesa viene abbandonata. Il task non viene
++ annullato, e prosegue. Può essere atteso di nuovo più tardi.
+
+@ 0 5 0 03e081f0e3f54a111e9a04049a791431
++ column  Successione
++ column  Un figlio non terminato
++ row  `cancelProbate`  viene annullato
++ row  `awaitProbate`  viene atteso
++ row  `panicProbate`  fa andare in panic l'`await` del genitore
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Il lavoro che cambia lo stato vuole `awaitProbate`, così che ogni figlio arrivi fino in fondo.
++   Scrivere su un disco ne è un esempio, dove una scrittura a metà lascia le cose
++   incoerenti.
++ - Il lavoro puro, senza effetti collaterali, può prendere `cancelProbate`, e fermarsi ovunque si
++   trovi, dato che nulla osserva la differenza.
++ - Il codice progettato per attendere ogni task che genera vuole che un `await` dimenticato sia
++   un errore, non un'attesa silenziosa. A questo serve `panicProbate`.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Un fallimento viaggia verso l'alto, ma solo fin dove viene atteso. Un task che fallisce consegna
++ il suo errore a chi lo attende, e i suoi fratelli nel frattempo continuano a eseguire. Se
++ l'errore pone fine al corpo dell'ambito, la successione decide la sorte dei task che restano:
++ sotto `cancelProbate` vengono annullati, così il lavoro diventato inutile si ferma, e sotto
++ `awaitProbate` possono arrivare alla fine.

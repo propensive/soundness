@@ -665,6 +665,83 @@ trait Json1 extends Json2:
     Codecs.strictFailure[value]("jacinta")
 
 object Json extends Json1, Dynamic:
+  // The lens and optics of a `Json`, in its companion, so that `json.lens(…)` finds them with no
+  // import. Dynamic access to a `Json` is still a permission (`dynamicAccess.dynamicJson`), and
+  // a field which is absent or of another kind is still an error the lens needs a tactic for.
+  given lens: [name <: Label: ValueOf]
+  =>  ( erased dynamical: (? >: Json) is Dynamical )
+  =>  ( tactic: Tactic[Json.Error] )
+  =>  ( (name is panopticon.Lens from Json onto Json)^{tactic} ) =
+
+    panopticon.Lens(_.selectField(valueOf[name]), (json, value) => json.modify(valueOf[name], value))
+
+  given ordinalOptical: [element] => Ordinal is panopticon.Optical from Json onto Json =
+    ordinal =>
+      panopticon.Optic: (origin, lambda) =>
+        if origin.root.isArray then
+          val n = origin.root.arrayLength
+
+          if n <= ordinal.n0 then origin else Json.ast:
+            val updated = Array.allocate[Any](n)
+            var i = 0
+
+            while i < n do
+              updated(i) =
+                if i == ordinal.n0
+                then lambda(Json.ast(origin.root.arrayElement(i))).root
+                else origin.root.arrayElement(i)
+
+              i += 1
+
+            Json.Ast.arr(Array.freeze(updated))
+        else
+          origin
+
+  // `Each` applies the transform to every array element; `Filter` to those matching
+  // its predicate. Both rebuild the array immutably and no-op on non-arrays.
+  given eachOptical: panopticon.Each.type is panopticon.Optical from Json onto Json = _ =>
+    panopticon.Optic: (origin, lambda) =>
+      if origin.root.isArray then
+        val n = origin.root.arrayLength
+
+        Json.ast:
+          val updated = Array.allocate[Any](n)
+          var i = 0
+
+          while i < n do
+            updated(i) = lambda(Json.ast(origin.root.arrayElement(i))).root
+            i += 1
+
+          Json.Ast.arr(Array.freeze(updated))
+      else
+        origin
+
+  given filterOptical: panopticon.Filter[Json] is panopticon.Optical from Json onto Json = filter =>
+    val predicate: Json -> Boolean = filter.predicate
+
+    panopticon.Optic: (origin, lambda) =>
+      if origin.root.isArray then
+        val n = origin.root.arrayLength
+
+        Json.ast:
+          val updated = Array.allocate[Any](n)
+          var i = 0
+
+          while i < n do
+            val element = Json.ast(origin.root.arrayElement(i))
+            updated(i) = (if predicate(element) then lambda(element) else element).root
+            i += 1
+
+          Json.Ast.arr(Array.freeze(updated))
+      else
+        origin
+
+  // A value which encodes as JSON may be assigned through a lens, as `json.lens(_.age = 30)`,
+  // with no conversion in scope.
+  given coercible: [value: anticipation.Encodable in Json]
+  =>  value is panopticon.Coercible to Json =
+    _.encode
+
   // `import codecs.derived`: the derived codecs, even for a type with a direct instance in
   // scope. Each outranks its direct counterpart in `Json1`, and applies only where that would.
   given aggregableDerived: [value: distillate.Decodable in Json]
