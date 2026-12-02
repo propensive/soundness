@@ -176,7 +176,7 @@ object internal:
         '{List[Long | Text](${Varargs(lifted)}*)}
 
     ' {
-        Semver
+        Semver.unchecked
           ( ${Expr(semver.major)},
             ${Expr(semver.minor)},
             ${Expr(semver.patch)},
