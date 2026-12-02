@@ -1,5 +1,12 @@
 orthant 2 release
 
+@ 0 2 0 047d82e0bec1bb9f059babb2de7faafc
++       Needs a `Tactic[Moment.Error]` where a `Moment` is grounded under it, through which it
++       raises `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its timezone_. It
++       is an `inline given` which asks for the tactic where it is used, so with this policy
++       imported and no tactic in scope the grounding does not compile; it does not fall back
++       to `GapPolicy.pushForward`.
+
 @ 1 0 0 081ab9b22df50e5f1d2c50fa91cc0be7
 +   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: twenty-four hours, colons, seconds and milliseconds
 
@@ -13,6 +20,38 @@ orthant 2 release
 
 @ 0 1 0 10d178283c0a30160b48462c560766aa
 +   entry .Specificity   whether a time is given to the minute, the second or the millisecond
+
+@ 1 0 0 084c4836ccad6ed50e27bfa9d36c8dc5
++     entry .unchosen   never found: aborts, saying how a timeline is chosen
++         A `transparent inline given` marked `@scala.annotation.internal.diagnostic`. Where no
++         `Ambient` is in scope, its account is what the compiler reports (under
++         `-Zdiagnostic-givens`): to import `chronometries.unixChronometry` or
++         `chronometries.taiChronometry`, or to name the timeline, as `Instant.of[Unix](…)`.
+
+@ 1 0 0 00cc012dbe1e5d3c0496839dc6234ce3
++   entry .unchosen   never found: aborts, naming the policies of `monthEnds`
++       A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, and not a
++       default: where no policy is in scope, its account is what the compiler reports.
+
+@ 2 0 0 0cb122e8e7a70fb30f786d9053c52b92
++ entry .diagnosis   the macros behind the diagnostic givens
++   hidden
++   detail
++       Not for direct use. Each macro aborts with an account of what is missing; they are
++       apart from `internal`, and name no type of the library, so that they can be compiled
++       before the sources in whose searches they are expanded.
++   entry .refuse   aborts with the account it is given
++   entry .unsubtracted   aborts, saying why one instant is not subtracted from another
++
+
+@ 1 0 0 0c97aa0be7ec324e10865d2562be208f
++     entry .unsubtracted   never found: aborts, saying that instants on two timelines do not subtract
++         A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, whose
++         account names the two timelines and the conversion, `over[Tai]`, which reconciles them.
++     entry .transferable   what `instant.over[Tai]` does, for the `over` of any value
++         The `Transferable` instance through which perihelion's `over`, the one in scope under
++         `import soundness.*`, converts an instant to another timeline. Needs a `Chronometry`
++         for both.
 
 @ 1 0 0 0557408925f027370ef9a4c89bfbd9b4
 +   entry .system   the zone the platform is set to

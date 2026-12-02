@@ -1,5 +1,16 @@
 orthant 2 language
 
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   eine Zeit in der Lücke wird kurz davor verankert
++       Nimmt den Kandidaten `backward`: den Zeitpunkt unter dem Offset nach dem Übergang, der
++       kurz vor das Öffnen der Lücke fällt.
++   entry .rejectGapPolicy   eine Zeit in der Lücke löst `Moment.Error` aus
++       Braucht eine `Tactic[Moment.Error]` dort, wo ein `Moment` unter ihr verankert wird, über
++       die es `Moment.Error(_.Gap)` auslöst, _the wall-clock time does not exist in its timezone_.
++       Es ist ein `inline given`, das die Taktik dort anfordert, wo es verwendet wird; ist diese
++       Richtlinie importiert und keine Taktik im Geltungsbereich, kompiliert die Verankerung
++       also nicht; es fällt nicht auf `GapPolicy.pushForward` zurück.
+
 @ 0 8 0 176fa41a55701d131b561e4999826db4
 +   entry .militaryTimeFormat   `1430`: vierundzwanzig Stunden, zweistellig, ohne Trennzeichen
 +   entry .civilianTimeFormat   `02:30 PM`: zwölf Stunden, zweistellig, ein Doppelpunkt und ein großgeschriebenes Meridiem
@@ -37,6 +48,55 @@ orthant 2 language
 +   entry .Specificity   ob eine Uhrzeit auf die Minute, die Sekunde oder die Millisekunde genau angegeben wird
 +       Eines der vier Givens, die `Clockface.showable` braucht, aus `timeSpecificities`.
 +   entry .Separation   der Text zwischen Stunden und Minuten sowie zwischen Minuten und Sekunden
+
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` und die Zeitpunkt-Dekodierer brauchen eine `Chronometry.Ambient` im
++         Geltungsbereich, deren `#Transport` der Markertyp ist, über (`over`) dem der Zeitpunkt
++         liegt, und deren `#chronometry` die `Chronometry` dieser Zeitskala ist. Es gibt keinen
++         Standard; `chronometries.unixChronometry` oder `chronometries.taiChronometry` wird
++         namentlich importiert.
++     entry .unchosen   wird nie gefunden: bricht ab und sagt, wie eine Zeitskala gewählt wird
++         Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`. Wo
++         keine `Ambient` im Geltungsbereich ist, meldet der Compiler (unter `-Zdiagnostic-givens`)
++         dessen Erklärung: `chronometries.unixChronometry` oder `chronometries.taiChronometry` zu
++         importieren oder die Zeitskala zu nennen, wie in `Instant.of[Unix](…)`.
++     entry #Transport   der Markertyp der gewählten Zeitskala: `Unix` oder `Tai`
++     entry #chronometry   die `Chronometry` der gewählten Zeitskala
++   entry .tai   die Chronometrie von TAI: die Identität
++   entry .unix   die Chronometrie der POSIX-Zeit: Schaltsekunden werden addiert, um TAI zu erreichen, und für den Rückweg entfernt
++       `toTai` ist `LeapSeconds.tai` und `fromTai` ist `LeapSeconds.untai`; ein TAI-Wert
++       innerhalb einer eingefügten Schaltsekunde, der kein Unix-Urbild hat, wird auf die
++       folgende Sekunde abgebildet.
++   entry #toTai   die Tick-Anzahl einer Zeitskala als TAI-Millisekunden
++   entry #fromTai   TAI-Millisekunden als Tick-Anzahl der Zeitskala
+
+@ 0 3 0 052a645c79acf522002ffc8592ba9c66
++   entry .unchosen   wird nie gefunden: bricht ab und nennt die Richtlinien von `monthEnds`
++       Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`, und
++       kein Standard: Ohne Richtlinie im Geltungsbereich meldet der Compiler dessen Erklärung.
+
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   die Makros hinter den Diagnose-Givens
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       Nicht zur direkten Verwendung. Jedes Makro bricht mit einer Erklärung dessen ab, was fehlt;
++       sie stehen getrennt von `internal` und nennen keinen Typ der Bibliothek, damit sie vor den
++       Quellen kompiliert werden können, in deren Suchen sie expandiert werden.
++   entry .refuse   bricht mit der Erklärung ab, die es erhält
++   entry .unsubtracted   bricht ab und sagt, warum ein Zeitpunkt nicht von einem anderen subtrahiert wird
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   wird nie gefunden: bricht ab und sagt, dass sich Zeitpunkte auf zwei Zeitskalen nicht subtrahieren lassen
++         Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`, dessen
++         Erklärung die beiden Zeitskalen und die Umrechnung `over[Tai]` nennt, die sie vereint.
++     entry .transferable   was `instant.over[Tai]` tut, für das `over` jedes Werts
++         Die `Transferable`-Instanz, über die das `over` von perihelion, das unter
++         `import soundness.*` im Geltungsbereich ist, einen Zeitpunkt auf eine andere Zeitskala
++         umrechnet. Braucht für beide eine `Chronometry`.
 
 @ 0 14 0 0420fec1e61595d1120875cc1c8f1537
 +   entry .apply   `Timezone(name)`: eine Zone nach Namen, oder `Timezone.Error`, wenn es keine gibt

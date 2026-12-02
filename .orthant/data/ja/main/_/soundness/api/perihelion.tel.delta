@@ -45,3 +45,10 @@ orthant 2 language
 +           row  `Masked`  9  _the server sent a masked frame_  クローズコード 1002
 +           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  クローズコード 1002：URL にホストがなかった、サーバーが `101` で応答しなかった、その `Sec-WebSocket-Accept` が誤っていた、またはアップグレードを求めるリクエストに `Sec-WebSocket-Key` がなかった
 +           row  `Truncated`  11  _the connection closed before the frame was complete_  クローズコード 1006：接続のバイトがフレームの途中で終わった
+
+@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
++ entry .over   値にそれが乗る形式のタグを付ける：`value.over[Json]`。これにより返信はその形式を通じて直列化される
++     `over` は幻の型のメンバーなので、`value.over[Json]` は `value over Json` への何もしないキャストである。
++     これは `Reply` や `Conclude` に対して `overTransmissible` を選び、`(ping: Ping over Json)` と型付けされたハンドラのパラメーターに合致する。
++     `soundness` にエクスポートされ、そこではあらゆる値の `over` となる。
++     `Instant` のように型が `Transferable` のインスタンスを持つ値は、キャストされるのではなくそれを通じて移されるので、`instant.over[Tai]` はその時点を変換する。

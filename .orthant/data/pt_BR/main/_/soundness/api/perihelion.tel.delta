@@ -51,3 +51,12 @@ orthant 2 language
 +           row  `Masked`  9  _the server sent a masked frame_  código de fechamento 1002
 +           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  código de fechamento 1002: a URL não tinha host, o servidor não respondeu `101`, seu `Sec-WebSocket-Accept` estava errado, ou uma requisição de promoção não tinha `Sec-WebSocket-Key`
 +           row  `Truncated`  11  _the connection closed before the frame was complete_  código de fechamento 1006: os bytes da conexão terminaram no meio de um quadro
+
+@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
++ entry .over   marca um valor com o formato em que ele viaja, `value.over[Json]`, para que uma resposta seja serializada por meio dele
++     `over` é um membro de tipo fantasma, então `value.over[Json]` é um cast sem efeito para
++     `value over Json`, que seleciona `overTransmissible` para um `Reply` ou `Conclude` e casa
++     com um parâmetro de handler tipado como `(ping: Ping over Json)`. Exportado para
++     `soundness`, onde é o `over` de todo valor; um cujo tipo tem uma instância de
++     `Transferable`, como um `Instant` tem, é transferido por meio dela e não sofre cast, então
++     `instant.over[Tai]` converte o instante.

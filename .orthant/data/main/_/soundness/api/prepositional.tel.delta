@@ -1,4 +1,14 @@
 orthant 2 release
 
+@ 2 0 0 117e3e2e02d6386b12dec1b34d0617d2
++ entry .Transferable   how a value over one transport is taken over another, where that changes more than its type
++   detail
++       `(Instant over Unix) is Transferable by Tai to (Instant over Tai)` converts an instant
++       from one timeline to another. `value.over[transport]` uses an instance where there is
++       one, and otherwise only names the transport the value is to ride. `Self` is the
++       value's type, `Operand` the transport it is taken over, and `Result` its type then.
++   entry #transfer   the value, taken over the other transport
++
+
 @ 0 1 0 17682f4fbd49c80a1acba083740efbea
 +     val path: Path on Linux = p"/etc/hosts"

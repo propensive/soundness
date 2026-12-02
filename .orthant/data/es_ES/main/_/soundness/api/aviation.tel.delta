@@ -1,5 +1,15 @@
 orthant 2 language
 
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   una hora dentro del hueco se ancla justo antes de él
++       Toma el candidato `backward`: el instante con el desfase posterior a la transición, que
++       cae justo antes de que se abra el hueco.
++   entry .rejectGapPolicy   una hora dentro del hueco lanza `Moment.Error`
++       Necesita una `Tactic[Moment.Error]` donde un `Moment` se ancla bajo ella, a través de la
++       cual lanza `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its timezone_.
++       Es un `inline given` que pide la táctica donde se usa, así que con esta política importada
++       y sin táctica en el ámbito el anclaje no compila; no recurre a `GapPolicy.pushForward`.
+
 @ 0 8 0 176fa41a55701d131b561e4999826db4
 +   entry .militaryTimeFormat   `1430`: veinticuatro horas, dos dígitos, sin separador
 +   entry .civilianTimeFormat   `02:30 PM`: doce horas, dos dígitos, dos puntos y un meridiano en mayúsculas
@@ -37,6 +47,55 @@ orthant 2 language
 +   entry .Specificity   si una hora se da hasta el minuto, el segundo o el milisegundo
 +       Uno de los cuatro givens que necesita `Clockface.showable`, de `timeSpecificities`.
 +   entry .Separation   el texto entre las horas y los minutos, y entre los minutos y los segundos
+
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` y los decodificadores de instantes necesitan una
++         `Chronometry.Ambient` en el ámbito, cuyo `#Transport` es el tipo marcador sobre el que
++         está (`over`) el instante y cuya `#chronometry` es la `Chronometry` de esa línea
++         temporal. No hay valor por defecto; se importa por nombre
++         `chronometries.unixChronometry` o `chronometries.taiChronometry`.
++     entry .unchosen   nunca se encuentra: aborta, diciendo cómo se elige una línea temporal
++         Un `transparent inline given` marcado con `@scala.annotation.internal.diagnostic`. Donde
++         no hay ninguna `Ambient` en el ámbito, el compilador notifica su explicación (con
++         `-Zdiagnostic-givens`): importar `chronometries.unixChronometry` o
++         `chronometries.taiChronometry`, o nombrar la línea temporal, como `Instant.of[Unix](…)`.
++     entry #Transport   el tipo marcador de la línea temporal elegida: `Unix` o `Tai`
++     entry #chronometry   la `Chronometry` de la línea temporal elegida
++   entry .tai   la cronometría de TAI: la identidad
++   entry .unix   la cronometría del tiempo POSIX: se añaden los segundos intercalares para llegar a TAI y se quitan para volver
++       `toTai` es `LeapSeconds.tai` y `fromTai` es `LeapSeconds.untai`; un valor TAI dentro de
++       un segundo intercalar insertado, que no tiene preimagen Unix, se asigna al segundo
++       siguiente.
++   entry #toTai   el número de tics de una línea temporal como milisegundos TAI
++   entry #fromTai   milisegundos TAI como el número de tics de la línea temporal
+
+@ 0 3 0 052a645c79acf522002ffc8592ba9c66
++   entry .unchosen   nunca se encuentra: aborta, nombrando las políticas de `monthEnds`
++       Un `transparent inline given` marcado con `@scala.annotation.internal.diagnostic`, y no un
++       valor por defecto: donde no hay política en el ámbito, el compilador notifica su explicación.
+
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   las macros que hay detrás de los given de diagnóstico
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       No es para uso directo. Cada macro aborta con una explicación de lo que falta; están
++       aparte de `internal` y no nombran ningún tipo de la biblioteca, para que puedan compilarse
++       antes que las fuentes en cuyas búsquedas se expanden.
++   entry .refuse   aborta con la explicación que se le da
++   entry .unsubtracted   aborta, diciendo por qué un instante no se resta de otro
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   nunca se encuentra: aborta, diciendo que los instantes de dos líneas temporales no se restan
++         Un `transparent inline given` marcado con `@scala.annotation.internal.diagnostic`, cuya
++         explicación nombra las dos líneas temporales y la conversión, `over[Tai]`, que las concilia.
++     entry .transferable   lo que hace `instant.over[Tai]`, para el `over` de cualquier valor
++         La instancia de `Transferable` a través de la cual el `over` de perihelion, el que está en
++         el ámbito con `import soundness.*`, convierte un instante a otra línea temporal. Necesita
++         una `Chronometry` para ambas.
 
 @ 0 14 0 0420fec1e61595d1120875cc1c8f1537
 +   entry .apply   `Timezone(name)`: una zona por su nombre, o `Timezone.Error` si no existe

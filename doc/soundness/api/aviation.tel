@@ -753,8 +753,11 @@ entry .gapPolicies   what a wall-clock time inside a spring-forward gap means, a
       Takes the `backward` candidate: the instant under the offset after the transition,
       which falls just before the gap opens.
   entry .rejectGapPolicy   a time in the gap raises `Moment.Error`
-      Needs a `Tactic[Moment.Error]` where it is imported, through which the given raises
-      `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its timezone_.
+      Needs a `Tactic[Moment.Error]` where a `Moment` is grounded under it, through which it
+      raises `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its timezone_. It
+      is an `inline given` which asks for the tactic where it is used, so with this policy
+      imported and no tactic in scope the grounding does not compile; it does not fall back
+      to `GapPolicy.pushForward`.
 
 entry .leapModes   whether sub-day arithmetic on a `Moment` counts leap seconds, a given to import by name
   detail
@@ -1451,6 +1454,11 @@ entry .Chronometry   how an `Instant over X`'s `Long` relates to atomic time: th
         `#Transport` is the marker type the instant is `over` and whose `#chronometry` is that
         timeline's `Chronometry`. There is no default; `chronometries.unixChronometry` or
         `chronometries.taiChronometry` is imported by name.
+    entry .unchosen   never found: aborts, saying how a timeline is chosen
+        A `transparent inline given` marked `@scala.annotation.internal.diagnostic`. Where no
+        `Ambient` is in scope, its account is what the compiler reports (under
+        `-Zdiagnostic-givens`): to import `chronometries.unixChronometry` or
+        `chronometries.taiChronometry`, or to name the timeline, as `Instant.of[Unix](…)`.
     entry #Transport   the marker type of the chosen timeline: `Unix` or `Tai`
     entry #chronometry   the chosen timeline's `Chronometry`
   entry .tai   the chronometry of TAI: the identity
@@ -1542,6 +1550,9 @@ entry .Disambiguation   what a day past the end of a month becomes, when months 
       (`raiseMonthEnd`). There is deliberately no default: month or year arithmetic on a date
       does not compile until one is imported by name.
   refer aviation.monthEnds
+  entry .unchosen   never found: aborts, naming the policies of `monthEnds`
+      A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, and not a
+      default: where no policy is in scope, its account is what the compiler reports.
   entry #resolve   a real date for a year, month and possibly overflowing day, in a calendar
 
 entry .Endianness   the order of a date's fields: `BigEndian`, `LittleEndian` or `MiddleEndian`
@@ -1677,6 +1688,15 @@ entry .Iso8601   the ISO 8601 date-time format: a parser to `Instant over Unix`,
       object, as _a digit or `-` was expected_, which is how `Moment.Error` reports it.
   entry .parse   an ISO 8601 date-time, date, month or week date as an `Instant over Unix`
 
+entry .diagnosis   the macros behind the diagnostic givens
+  hidden
+  detail
+      Not for direct use. Each macro aborts with an account of what is missing; they are
+      apart from `internal`, and name no type of the library, so that they can be compiled
+      before the sources in whose searches they are expanded.
+  entry .refuse   aborts with the account it is given
+  entry .unsubtracted   aborts, saying why one instant is not subtracted from another
+
 entry .internal   the home of `Year`, `Day`, `Anniversary` and `WorkingDays`, and of the literal macros
   hidden
   detail
@@ -1792,6 +1812,13 @@ entry .protointernal   the home of `Instant` and `Duration`
     entry .plus   `instant + duration`: any `Quantity` of time, converted to the timeline's ticks
     entry .minus   `instant - instant` on the same timeline, as a `Duration` in seconds
         Two instants on different timelines do not subtract; `over` converts one first.
+    entry .unsubtracted   never found: aborts, saying that instants on two timelines do not subtract
+        A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, whose
+        account names the two timelines and the conversion, `over[Tai]`, which reconciles them.
+    entry .transferable   what `instant.over[Tai]` does, for the `over` of any value
+        The `Transferable` instance through which perihelion's `over`, the one in scope under
+        `import soundness.*`, converts an instant to another timeline. Needs a `Chronometry`
+        for both.
     entry .minusDuration   `instant - duration`
   entry .Duration   a quantity of seconds; see `aviation.Duration`
     detail
