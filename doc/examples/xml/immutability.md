@@ -12,7 +12,7 @@ frame
   code
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
-      import optics.{xmlEachOptical, xmlLens}, dynamicAccess.dynamicXml
+      import dynamicAccess.dynamicXml
 
       val speech: Xml = x"<speech><line>To be</line><line>or not to be</line></speech>"
       val revised = speech.lens(_.line = x"<line>Words</line>")
@@ -22,7 +22,7 @@ frame
   code
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
-      import optics.{xmlEachOptical, xmlLens}, dynamicAccess.dynamicXml
+      import dynamicAccess.dynamicXml
 
       val speech: Xml = x"<speech><line>To be</line><line>or not to be</line></speech>"
       val revised = speech.lens(_(Each) = x"<line>Words</line>")

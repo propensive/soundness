@@ -79,9 +79,7 @@ detail
     `formatting.compactXmlFormatting` and `formatting.indentedXmlFormatting`;
     `namespaceOptions.strictNamespaces` and `namespaceOptions.lenientNamespaces`;
     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` and
-    `lenientXmlFaults`; `optics.xmlLens`, `xmlOrdinalOptical` and `xmlEachOptical` (which
-    `lens` finds in implicit scope through their type, so these need no import);
-    `dynamicAccess.dynamicXml`; and, from the HTTP component, `construables.xmlConstruable`,
+    `lenientXmlFaults`; `dynamicAccess.dynamicXml`; and, from the HTTP component, `construables.xmlConstruable`,
     `construables.textXmlConstruable`, `postables.xmlPostable` and `servables.xmlServable`.
     Each package merges with the umbrella's own package of the same name, so
     `import formatting.indentedXmlFormatting` works after `import soundness.*`. The codec
@@ -700,11 +698,33 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .string   converts a `String` to an `Xml.Text`, as `.text` does
   entry .conversion3   widens an `Xml of label` to an `Xml of content` where the label is within the content
   entry .comment   admits an `Xml.Comment` as the child of any typed tag
+  entry .lens   a lens from an element to its first child element of a name, replacing it on update
+      One of the givens which let an `Xml` value be updated through a lens, in the companion,
+      so found with no import. It navigates to the first child element with the given name and
+      replaces it on update, or appends the new value if no such child exists. Every update
+      rebuilds the element immutably, preserving text and comment nodes in place. Needs an
+      `Xml.Scope` in scope (the companion's default binds only `xml`) and the `Xml is
+      Dynamical` permission.
+
+      ```scala
+      import soundness.*
+      import strategies.throwUnsafely
+      import xmlSchemas.freeformXmlSchema
+      import dynamicAccess.dynamicXml
+
+      val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+      document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
+      document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
+      document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
+      ```
+  entry .ordinalOptical   an optic to the n-th child element: `_(Sec) = …`
+      Counts element children only, so text and comments between them do not shift the
+      ordinal.
+  entry .eachOptical   an optic to every child element: `_(Each) = …`
   entry .xmlConversion   converts any `Encodable in Xml` value to `Xml`, where an `Xml` is expected
       The coercion behind `document.lens(_.Person = Person(t"Percy", 30))`: the right-hand
       side of a lens assignment, or any `Xml` parameter, accepts a case class, an `Int` or a
-      `Text` and encodes it. Other formats ask for an import such as
-      `conversions.encodableToJson`; XML's lives on the companion.
+      `Text` and encodes it. It lives on the companion, so needs no import.
   entry .sequences   lifts a conversion over the elements of a `Seq`
   entry .interpolator   the `x"…"` interpolator's implementation: parses and checks a literal as it compiles
       The `Interpolable` given which the `x` extension on `StringContext` uses. Its macro
@@ -2576,37 +2596,6 @@ entry .internal   the macros behind `x"…"`, `xp"…"`, the XML extractor, tag 
     entry .bind   the scope with one more binding appended, shadowing any earlier one of the prefix
     entry .++   this scope with another's bindings appended, so the other's shadow this one's
     entry .bindings   the bindings in order, as `(prefix, uri)` pairs, `Unset` for the default namespace
-
-entry .optics   lenses and optics over an element's children, for `xml.lens(…)`
-  detail
-      The givens which let an `Xml` value be updated through a lens: `xml.lens(_.book.title =
-      value)` navigates to a child element by name and replaces it, and the `Each` and
-      ordinal optics address every, or the n-th, child element. Every update rebuilds the
-      element immutably, preserving text and comment nodes in place, and the value assigned
-      need not be XML already: anything `Encodable in Xml` is encoded as it is assigned.
-      The givens are in a choice package, imported by name, and need `dynamicAccess.dynamicXml`
-      for the member syntax inside the lens.
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-      import xmlSchemas.freeformXmlSchema
-      import dynamicAccess.dynamicXml
-      import optics.{xmlLens, xmlEachOptical, xmlOrdinalOptical}
-
-      val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
-      document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
-      document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
-      document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
-      ```
-  entry .xmlLens   a lens from an element to its first child element of a name, replacing it on update
-      Navigates to the first child element with the given name and replaces it on update,
-      or appends the new value if no such child exists. Needs an `Xml.Scope` in scope (the
-      companion's default binds only `xml`) and the `Xml is Dynamical` permission.
-  entry .xmlOrdinalOptical   an optic to the n-th child element: `_(Sec) = …`
-      Counts element children only, so text and comments between them do not shift the
-      ordinal.
-  entry .xmlEachOptical   an optic to every child element: `_(Each) = …`
 
 entry .optionalityOptions   how an `Optional` field reads a missing or faulty element or attribute
   detail

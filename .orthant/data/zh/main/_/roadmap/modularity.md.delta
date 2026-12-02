@@ -1,0 +1,18 @@
+orthant 2 language
+
+@ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
++ column  步骤
++ column  状态
++ row  legerdemain.query  已落地
++ row  hypotenuse.Bcd 去除 jacinta  已落地
++ row  jacinta.optics  已落地，随后于 2026-12-02 撤销：透镜 given 重新回到 `Json` 的伴生对象中（#2604）
++ row  stratiform.optics  已落地
++ row  turbulence.stdio  已落地
++ row  concordance  已落地
++ row  gossamer.lexicon  已落地
++ row  ethereal.dist  受阻，如上所述
++ row  ypsiloid.pointer  受阻，如上所述
++ row  stratiform.schema  受阻，如上所述
++ row  jacinta.url  未落地：`JsonPointer` 仍以 `HttpUrl` 为键
++ row  stratiform.editing  未落地
++ row  stratiform.base256 移入 monotonous  未落地

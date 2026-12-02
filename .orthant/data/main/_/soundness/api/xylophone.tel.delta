@@ -1,0 +1,34 @@
+orthant 2 release
+
+@ 0 3 0 15676d5c7f5a7a890afd07292c307c29
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; and, from the HTTP component, `construables.xmlConstruable`,
+
+@ 1 0 0 1f4f0e370d2eefb40032e271e6eadd7f
++   entry .lens   a lens from an element to its first child element of a name, replacing it on update
++       One of the givens which let an `Xml` value be updated through a lens, in the companion,
++       so found with no import. It navigates to the first child element with the given name and
++       replaces it on update, or appends the new value if no such child exists. Every update
++       rebuilds the element immutably, preserving text and comment nodes in place. Needs an
++       `Xml.Scope` in scope (the companion's default binds only `xml`) and the `Xml is
++       Dynamical` permission.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   an optic to the n-th child element: `_(Sec) = …`
++       Counts element children only, so text and comments between them do not shift the
++       ordinal.
++   entry .eachOptical   an optic to every child element: `_(Each) = …`
+
+@ 0 2 0 0d786ca7c41eb84b1e11c1c764159e03
++       `Text` and encodes it. It lives on the companion, so needs no import.
+
+@ 0 31 0 13f1a258bed76235171b2efbb48ddfe0

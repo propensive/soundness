@@ -8,3 +8,9 @@ orthant 2 release
 +     a given from a companion, and the search's result has the type `Nothing`: an operator
 +     such as `*` fails there with `Nothing#Result is not defined in inferred type`.
 +
+
+@ 0 1 0 19dc82904eec48e504202748d1300253
++       the compiler reports as the error if no other candidate succeeds. Where the search fails
++       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
++       lens's does when a case class has no such field, the catch-all aborts with that account
++       and draws no tree. For a target

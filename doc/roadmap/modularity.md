@@ -396,7 +396,7 @@ column  Leg
 column  State
 row  legerdemain.query  landed
 row  the hypotenuse.Bcd de-jacinta  landed
-row  jacinta.optics  landed
+row  jacinta.optics  landed, then reverted on 2026-12-02: the lens givens are in `Json`'s companion again (#2604)
 row  stratiform.optics  landed
 row  turbulence.stdio  landed
 row  concordance  landed

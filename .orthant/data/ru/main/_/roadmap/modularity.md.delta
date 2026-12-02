@@ -1,0 +1,18 @@
+orthant 2 language
+
+@ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
++ column  Этап
++ column  Состояние
++ row  legerdemain.query  внесено
++ row  перенос hypotenuse.Bcd из jacinta  внесено
++ row  jacinta.optics  внесено, затем отменено 2026-12-02: given-экземпляры линз снова в компаньоне `Json` (#2604)
++ row  stratiform.optics  внесено
++ row  turbulence.stdio  внесено
++ row  concordance  внесено
++ row  gossamer.lexicon  внесено
++ row  ethereal.dist  заблокировано, как записано выше
++ row  ypsiloid.pointer  заблокировано, как записано выше
++ row  stratiform.schema  заблокировано, как записано выше
++ row  jacinta.url  не внесено: `JsonPointer` по-прежнему использует ключ `HttpUrl`
++ row  stratiform.editing  не внесено
++ row  перенос stratiform.base256 в monotonous  не внесено

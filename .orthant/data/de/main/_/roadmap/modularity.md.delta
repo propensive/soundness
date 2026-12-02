@@ -1,0 +1,18 @@
+orthant 2 language
+
+@ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
++ column  Abschnitt
++ column  Stand
++ row  legerdemain.query  gelandet
++ row  die Lösung von jacinta durch hypotenuse.Bcd  gelandet
++ row  jacinta.optics  gelandet, dann am 2026-12-02 zurückgenommen: Die Linsen-Givens liegen wieder im Begleitobjekt von `Json` (#2604)
++ row  stratiform.optics  gelandet
++ row  turbulence.stdio  gelandet
++ row  concordance  gelandet
++ row  gossamer.lexicon  gelandet
++ row  ethereal.dist  blockiert, wie oben festgehalten
++ row  ypsiloid.pointer  blockiert, wie oben festgehalten
++ row  stratiform.schema  blockiert, wie oben festgehalten
++ row  jacinta.url  nicht gelandet: `JsonPointer` verwendet weiterhin `HttpUrl` als Schlüssel
++ row  stratiform.editing  nicht gelandet
++ row  die Verschiebung von stratiform.base256 nach monotonous  nicht gelandet

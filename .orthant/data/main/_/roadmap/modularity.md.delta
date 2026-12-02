@@ -1,0 +1,4 @@
+orthant 2 release
+
+@ 0 1 0 0b0d8bbd5df6fc9418450b212b85912c
++ row  jacinta.optics  landed, then reverted on 2026-12-02: the lens givens are in `Json`'s companion again (#2604)
