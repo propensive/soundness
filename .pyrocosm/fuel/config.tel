@@ -53,7 +53,11 @@ classpath out/orthodoxy/server/jar.dest/out.jar
 # and the umbrella imported, so a fence can start at its first definition. -Zdiagnostic-givens
 # is among them because a derivation needs it: without it, a typeclass which extends
 # `Derivation` cannot be derived in a fence (`contextual value resolves without the catch-all`).
+# -Zbolt-codes is not among the build's: it is here so that an error's code is in its heading
+# and never in its message, where only some of the libraries' macros put one, and what a
+# document or a presentation shows of an error is then its words alone.
 scalac-option -Zalias-captures
+scalac-option -Zbolt-codes
 scalac-option -Zdiagnostic-givens
 scalac-option -Zgiven-prefixes
 scalac-option -Zopaque-mutability
