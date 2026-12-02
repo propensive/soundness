@@ -57,19 +57,22 @@ object protointernal:
           case '[next] => build(todo).asType.absolve match
             case '[type tupleType <: Tuple; tupleType] => TypeRepr.of[next *: tupleType]
 
-  def decompose(using Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Set[quotes.reflect.TypeRepr] =
-
+  // The members of an intersection, each once, in the order in which they are written. A `List`,
+  // not a `Set`: a `TypeRepr` is hashed by its identity, so the order of a set of five or more
+  // differs from one compilation to the next, and what is made from it would differ too.
+  def decompose(using Quotes)(repr: quotes.reflect.TypeRepr): List[quotes.reflect.TypeRepr] =
     import quotes.reflect.*
 
-    repr.dealias.asMatchable match
-      case AndType(left, right) => decompose(left) ++ decompose(right)
-      case other                => scala.collection.immutable.Set(other)
+    def recur(repr: TypeRepr): List[TypeRepr] = repr.dealias.asMatchable match
+      case AndType(left, right) => recur(left) ++ recur(right)
+      case other                => List(other)
+
+    recur(repr).distinct
 
   def disintersection[intersection: Type]: Macro[Tuple] =
     import quotes.reflect.*
 
-    build(decompose(TypeRepr.of[intersection].dealias).to(List)).asType.absolve match
+    build(decompose(TypeRepr.of[intersection].dealias)).asType.absolve match
       case '[type tupleType <: Tuple; tupleType] => '{null.asInstanceOf[tupleType]}
 
   // Collects the reference trees of every `Nominative` given instance in scope at the macro
@@ -142,7 +145,7 @@ object protointernal:
   def planeFault(using Quotes)(name: Text, limit: quotes.reflect.TypeRepr): List[Message] =
     import quotes.reflect.*
 
-    val faults: List[Message] = decompose(limit).to(List).flatMap: repr =>
+    val faults: List[Message] = decompose(limit).flatMap: repr =>
       repr.asMatchable match
         case AppliedType(_, List(param)) => param.asMatchable match
           case ConstantType(StringConstant(text)) =>
@@ -227,7 +230,7 @@ object protointernal:
     Expr.summon[system is Nominative].absolve match
       case Some('{type limit; $nominative: (Nominative { type Limit = limit })}) =>
         val checks =
-          decompose(TypeRepr.of[limit]).to(List).map(_.asType).foldLeft('{()}): (expr, next) =>
+          decompose(TypeRepr.of[limit]).map(_.asType).foldLeft('{()}): (expr, next) =>
             next.absolve match
               case '[type param <: String; type rule <: Check[param]; rule] =>
                 anteprotointernal.staticCompanion[rule].absolve match
@@ -253,7 +256,7 @@ object protointernal:
 
     Expr.summon[system is Nominative].absolve match
       case Some('{type limit; $nominative: (Nominative { type Limit = limit })}) =>
-        decompose(TypeRepr.of[limit]).to(List).map(_.asType).foldLeft('{true}): (expr, next) =>
+        decompose(TypeRepr.of[limit]).map(_.asType).foldLeft('{true}): (expr, next) =>
           next.absolve match
             case '[type param <: String; type rule <: Check[param]; rule] =>
               anteprotointernal.staticCompanion[rule].absolve match
@@ -315,7 +318,7 @@ object protointernal:
                 $value: nominative
               } ) =>
 
-        decompose(TypeRepr.of[limit]).to(List).each: repr =>
+        decompose(TypeRepr.of[limit]).each: repr =>
           val text = repr.asMatchable match
             case AppliedType(_, List(param)) =>
               param.asMatchable match
