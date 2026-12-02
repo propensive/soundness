@@ -1,0 +1,27 @@
+orthant 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [Adresses réseau](network-addresses.md) — URL, noms d'hôte, adresses IP et ports
++ - [Sockets](sockets.md) — service, clients, TLS et conversations
++ - [Client HTTP](http-client.md) — requêtes, en-têtes, corps et sessions
++ - [Serveur HTTP](http-server.md) — serveurs, réponses, WebSockets et HTTP/2
++ - [HTTPS automatique](automatic-https.md) — certificats obtenus et renouvelés auprès d'une autorité ACME
++ - [RPC](rpc.md) — interfaces sur JSON-RPC, gRPC et server-sent events
++ - [E-mail](email.md) — composer et envoyer
++ - [OAuth 2](oauth.md) — jetons et identifiants
++ - [OpenAPI](openapi.md) — des clients typés à partir d'un document
++ - [Découverte de services](service-discovery.md) — annoncer et parcourir des services
++ - [Automatisation web](web-automation.md) — piloter un navigateur
++ - [HTML](html.md) — construire, vérifier, rendre et analyser du HTML
++ - [Pages web](pages.md) — des pages entières à partir d'archétypes
++ - [Le DOM du navigateur](dom.md) — le scripting typé de la page
++ - [CSS](css.md) — écrire, valider et rendre des feuilles de style
++ - [Formulaires](forms.md) — rendre et traiter des formulaires
++ - [SVG](svg.md) — formes, tracés, transformations et documents
++ - [Graphiques](charts.md) — séries, types de graphiques et rendu
++ - [Placement d'étiquettes](label-placement.md) — des légendes qui évitent leurs obstacles
++ - [Images](images.md) — pixels, canevas et conversion
++ - [Audio](audio.md) — lecture, écriture, enregistrement et restitution
++ - [Polices](fonts.md) — chargement, mesure et sous-ensembles
++ - [PDF](pdf.md) — créer, lire et modifier des documents
++ - [Balisage mathématique](mathematical-markup.md) — arbres MathML

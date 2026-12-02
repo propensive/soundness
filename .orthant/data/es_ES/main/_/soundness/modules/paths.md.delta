@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 2 0 080be39641016144176b008041dd3f0a
+@ 2 2 0 0b6c1935771927470e3b2129d96e88a9
 + Una ruta leída de un texto es tan válida como una escrita en el código. Su raíz debe ser la de la
 + plataforma, y cada uno de sus nombres debe ser uno que `/` aceptaría.
 

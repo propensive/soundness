@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 12 0 131cff812cc343a11200f382fac03af9
++ column  Kod
++ column  Przyczyna
++ column  Znaczenie
++ column  Komunikat
++ column  Rozwiązanie
++ row  `↯/s.128.4.1`  `OutOfRange`  Liczba wykracza poza granice swojego typu: aspekt `minInclusive`, `maxInclusive`, `minExclusive` lub `maxExclusive` albo granice, które implikuje typ wbudowany, taki jak `xs:positiveInteger`. Nieobecna granica to `Unset`.  `↯/s.128.4.1 the XML did not conform to its schema because the value 200 is outside the range 0 to 150`  Należy podać wartość z zakresu lub złagodzić aspekt.
++ row  `↯/s.128.4.2`  `LengthOutOfRange`  Długość wartości narusza aspekt `length`, `minLength` lub `maxLength`.  `↯/s.128.4.2 the XML did not conform to its schema because the length of abcd is outside the range 3 to 3`  Należy podać wartość o dozwolonej długości.
++ row  `↯/s.128.4.3`  `PatternMismatch`  Wartość nie pasuje do aspektu `pattern`.  `↯/s.128.4.3 the XML did not conform to its schema because the value nope does not match the pattern \d{3}-[A-Z]{2}`  Należy podać wartość pasującą do wzorca.
++ row  `↯/s.128.4.4`  `NotPermitted`  Wartości nie ma wśród wartości aspektu `enumeration`.  `↯/s.128.4.4 the XML did not conform to its schema because the value urgent is not one of low, normal, high`  Należy podać jedną z dozwolonych wartości.
++ row  `↯/s.128.4.5`  `TooManyDigits`  Liczba dziesiętna ma więcej cyfr, niż pozwala aspekt `totalDigits` lub `fractionDigits`.  `↯/s.128.4.5 the XML did not conform to its schema because the value 1.234 has more digits than the 5 total or 2 fraction digits permitted`  Należy zaokrąglić lub obciąć wartość do dozwolonej liczby cyfr.
++ row  `↯/s.128.4.6`  `Absent`  Brakuje wymaganego elementu lub atrybutu – takiego z `minOccurs` równym co najmniej jeden lub z `use="required"` – albo element, który nazywa, jest w niewłaściwej przestrzeni nazw.  `↯/s.128.4.6 the XML did not conform to its schema because the element or attribute city is required`  Należy dodać element lub atrybut w przestrzeni nazw, której oczekuje schemat.
++ row  `↯/s.128.4.7`  `Malformed`  Tekstu wartości nie da się odczytać jako jej typu – na przykład tekst `xs:int`, który nie jest liczbą – albo element nie ma tekstu do odczytania.  `↯/s.128.4.7 the XML did not conform to its schema because the text none is not a valid Double`  Element lub atrybut powinien mieć tekst typu, który deklaruje schemat.

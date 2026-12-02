@@ -1,4 +1,0 @@
-orthant 2 release
-
-@ 0 1 0 132b9cdc3729bb6e1c7e4c4768355b52
-+ val destination: Path on Local = p"/tmp/streams-tutorial.txt"

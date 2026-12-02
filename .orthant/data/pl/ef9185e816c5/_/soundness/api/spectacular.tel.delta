@@ -1,0 +1,91 @@
+orthant 2 language
+
+@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
++         `Derivable[Inspectable]` z wisterii. Produkt przedstawia się jako
++         `Name(field:value ╱ …)`, przy czym każde pole jest przedstawiane przez instancję dla
++         jego typu statycznego, a obiekt case bez pól – jako sama nazwa; krotka pomija nazwę i
++         etykiety. Suma przedstawia ten wariant, którym jest wartość. `derived` sięga po nią dla
++         każdego typu z `Reflection`, a `Inspectable.enumeration` – dla każdego `enum` Scali.
++     entry .conjunction   przedstawienie produktu: jego nazwa i pola z etykietami
++     entry .disjunction   przedstawienie sumy: przedstawienie jej wariantu
++   entry .char   przedstawia `Char` jako literał w apostrofach z sekwencjami ucieczki, `'x'`
++   entry .int   przedstawia `Int` dziesiętnie
++   entry .long   przedstawia `Long` z przyrostkiem `L`, `3L`
++   entry .byte   przedstawia `Byte` jako `3.toByte`
++   entry .short   przedstawia `Short` jako `3.toShort`
++   entry .string   przedstawia `String` jako literał napisowy z sekwencjami ucieczki, `"…"`
++   entry .text   przedstawia `Text` jako literał `t"…"` z sekwencjami ucieczki
++       Każdy znak sterujący i cudzysłów jest zapisywany z sekwencją ucieczki tak, jak zrobiłaby to
++       Scala, a znak ucieczki jako `\e`, więc tekst zawierający znak nowego wiersza da się
++       odróżnić od tekstu zawierającego `\` i `n`, a przedstawienie można by wkleić z powrotem do
++       kodu.
++   entry .float   przedstawia `Float` z przyrostkiem `F`, a jego nieskończoności i NaN po nazwie
++   entry .double   przedstawia `Double`, a jego nieskończoności i NaN po nazwie (`Double.NaN`)
++   entry .boolean   przedstawia `Boolean` jako `true` lub `false`, bez potrzeby `Affirmation`
++   entry .unit   przedstawia `()`
++   entry .bigInt   przedstawia `BigInt` jako `BigInt(42)`
++   entry .bigDecimal   przedstawia `BigDecimal` jako `BigDecimal(1.5)`
++   entry .unset   przedstawia `Unset` jako `○`
++   entry .reflectEnum   przedstawia wartość o statycznym typie `reflect.Enum` przez jej `toString`
++       Tylko dla wartości o typie samego `reflect.Enum`, dla której nie jest dostępna żadna
++       refleksja; wartość znanego typu wyliczeniowego jest przedstawiana strukturalnie przez
++       `.enumeration`.
++   entry .enumeration   derywuje przedstawienie dowolnego `enum` Scali, z etykietami pól: `Circle(radius:5)`
++       Ma pierwszeństwo przed zapożyczonym przedstawieniem `Showable`, które ma każde wyliczenie
++       (i które gubiłoby etykiety), ustępując jednak wyliczeniu, które definiuje własną
++       instancję.
++   entry .tuple   przedstawia krotkę jako `(a ╱ b)`, każdy element przez instancję jego typu statycznego
++       Rozwijana w miejscu wywołania, ponieważ przechodzi przez typy elementów znane w miejscu
++       przywołania. Wartość o typie gołego `Tuple`, którego elementy są nieznane, przedstawia się
++       jako jej `toString`, oznaczony `“…”`.
++   entry .namedTuple   przedstawia krotkę nazwaną jako `(name:a ╱ age:b)`
++       Krotka nazwana jest nieprzezroczystym aliasem, do którego wnętrza `Derivation` nie
++       sięga, więc ma tę własną instancję. Element bez natywnej instancji degraduje się
++       samodzielnie.
++   entry .u8   przedstawia `U8` z przyrostkiem `ᵘ⁸`: `200ᵘ⁸`
++   entry .u16   przedstawia `U16` z przyrostkiem `ᵘ¹⁶`
++   entry .u32   przedstawia `U32` z przyrostkiem `ᵘ³²`
++   entry .u64   przedstawia `U64` z przyrostkiem `ᵘ⁶⁴`
++   entry .s8   przedstawia `S8` z przyrostkiem `ˢ⁸`
++   entry .s16   przedstawia `S16` z przyrostkiem `ˢ¹⁶`
++   entry .s32   przedstawia `S32` z przyrostkiem `ˢ³²`: `-7ˢ³²`
++   entry .s64   przedstawia `S64` z przyrostkiem `ˢ⁶⁴`
++   entry .b8   przedstawia `B8` jako dwie wielkie cyfry szesnastkowe z przyrostkiem `ᵇ⁸`: `2Fᵇ⁸`
++   entry .b16   przedstawia `B16` jako cztery cyfry szesnastkowe dopełnione zerami, z przyrostkiem `ᵇ¹⁶`
++   entry .b32   przedstawia `B32` jako osiem cyfr szesnastkowych dopełnionych zerami, z przyrostkiem `ᵇ³²`
++   entry .b64   przedstawia `B64` jako szesnaście cyfr szesnastkowych z przyrostkiem `ᵇ⁶⁴`
++   entry .f32   przedstawia `F32` z przyrostkiem `ᶠ³²`, a jego nieskończoności jako `∞` i `-∞`
++   entry .f64   przedstawia `F64` z przyrostkiem `ᶠ⁶⁴`: `3.5ᶠ⁶⁴`
++   entry .q32   przedstawia wymierną `Q32` jako ułamek z przyrostkiem `ʳ³²`: `3/4ʳ³²`
++   entry .q64   przedstawia wymierną `Q64` jako ułamek z przyrostkiem `ʳ⁶⁴`
++   entry .bcd   przedstawia dziesiętną `Bcd` z przyrostkiem `ᵇᶜᵈ`
++   entry .decimal   przedstawia `Decimal` z przyrostkiem `ᵈ`: `3.14ᵈ`
++   entry .ordinal   przedstawia `Ordinal` liczony od jedynki, z angielskim przyrostkiem: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       Liczba liczona od jedynki to ta, którą liczy programista; postać liczona od zera to
++       szczegół implementacji, a pokazywanie jej sprawiłoby, że każde przedstawienie byłoby
++       przesunięte o jeden.
++   entry .interval   przedstawia `Interval` jako `1ˢᵗ‥5ᵗʰ` albo `∅`, gdy jest pusty
++   entry .span   przedstawia `Span` według jego kształtu: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` lub `⟪4:8‥6:2⟫`
++       `Span` pakuje w `Long` jeden z pięciu zakresów: pusty, przesunięcie i długość; wiersz,
++       kolumnę i długość; zakres całych wierszy albo obszar. Liczby są liczone od jedynki.
++   entry .memory   przedstawia liczbę `Memory` dokładnie, jako `4194304B`, nigdy nie zaokrąglając
++   entry .digit   przedstawia `Digit` z przyrostkiem `ᵈᵍ`
++   entry .message   przedstawia `Message` jako `m"…"`
++   entry .set   przedstawia `Set` jako `{a, b}`
++   entry .map   przedstawia `Map` jako `{k → v, …}`, której wpisy nie mają istotnej kolejności
++   entry .ledger   przedstawia `Ledger` jako `⟦k → v, …⟧`, w kolejności wstawiania
++       Inne nawiasy niż dla `Map`, ponieważ kolejność w `Ledger` jest istotna, a w `Map` nie, i
++       przedstawienie musi mówić, czym jest wartość.
++   entry .sequence   przedstawia `Sequence` jako `⟨ 1 2 3 ⟩`
++   entry .list   przedstawia `List` jako `[a, b]`
++   entry .populatedList   renderuje `List`, o której wiadomo, że jest niepusta, jak literał, tak jak `.list`
++   entry .populatedSet   renderuje `Set`, o którym wiadomo, że jest niepusty, tak jak `.set`
++   entry .array   przedstawia tablicę Scali jako `⦋…⦌`, z rodzajem elementów i indeksami w indeksie dolnym
++       Prefiks nazywa typ elementów w JVM (`🅸` dla `Int`, `🅻` dla obiektów, …) oraz wymiar, a
++       każdy element jest poprzedzony swoim indeksem zapisanym cyframi w indeksie dolnym.
++   entry .arraySeq   przedstawia mutowalny `ArraySeq` jako tablicę, zamkniętą przez `⦌ₛ`
++   entry .stream   przedstawia `Chain` leniwie: `1 ⋰ 2 ⋰ 3 ⋰ ..?`, nigdy go nie wymuszając
++       Pokazuje najwyżej trzy wymuszone elementy; niewymuszony ogon to `∿∿∿`, a koniec to `⯁`.
++   entry .frozenArray   przedstawia zamrożoną `Array[element]^{}` jako `⁅…⁆`, z indeksami w indeksie dolnym
++   entry .option   przedstawia `Option` Scali jako `Some(3)` lub `None`
++   entry .none   przedstawia `None`

@@ -1,0 +1,67 @@
+orthant 2 language
+
+% 0 1 0 0c9b5709c5b8f33705340a6c4dca7337
+
+@ 0 1 0 0e558e104f395bb811a99398843bc3b1
++ Veröffentlicht am 20. November 2026, mit 12 Pull-Requests seit 0.76.0. Die Änderungen, die eine Anpassung des Codes erfordern, sind in den [Migrationshinweisen](https://github.com/propensive/soundness/blob/main/etc/migration/0.77.0.md) aufgeführt.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Allgemein
+
+@ 0 5 0 014828cbb0b10854090b67cced59cd55
++ - Die Testsuiten laufen im eigenen Fume-Daemon des Benutzers, jede in einer eigenen JVM, wodurch ein vollständiger Durchlauf der Suiten etwa halb so lange dauert. ([#2529](https://github.com/propensive/soundness/pull/2529))
++ - Der Build verwendet die neuesten Releases von Flare, Fume und Flame und pinnt Fuel, und die strikte Namensregel von Flare wird nach ihrem Bolt-Code benannt. ([#2513](https://github.com/propensive/soundness/pull/2513))
++ - Die französische Dokumentation beschreibt den Bolt-Code eines Compilerhinweises. ([#2514](https://github.com/propensive/soundness/pull/2514))
++ - Mehrere Namen sind nach einer Überprüfung geändert: `createNonexistentParents` ist `createParents`, die DNS-`query` ist `ask`, `search()` ist `discover()`, und `Coverage` ist `Font.Coverage`. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `Sha384` und `Sha512` von Gastronomy sind entfernt, ebenso die leeren Artefakte `hallucination-ansi` und `punctuation-html`. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Kern
+
+@ 0 4 0 04fde36cf5b647af09527cde62ac2584
++ - Eine `Permutation` wirkt auf den Anfang einer Sequenz, und ein `Alphabet` wird nur aus einem Literal erzeugt, das beim Kompilieren des Codes geprüft wird. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `Spring[Data](…)` und `Flags#bits` kommen hinzu, und `justify` funktioniert. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Ein strikter `encodingSanitizers.strictEncodingSanitizer` kommt hinzu, und der Zeichensatz ISO 8859-1 verlangt einen `TextSanitizer`. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Polaris wird eingestellt, und Zephyrine leitet aus einer Case-Class ein festes [Binärlayout](../soundness/modules/binary-data.md) als `Structural` ab, das einen ganzen Datensatz mit einer einzigen Bereichsprüfung liest, in beiden Bytereihenfolgen, und ihn auch schreibt. ([#2521](https://github.com/propensive/soundness/pull/2521))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Kommandozeile und System
+
+@ 0 4 0 13f8ac8e80cb59371367204d0c2bee6e
++ - Temporäre Dateien und Verzeichnisse werden als `Scratch`-Leihgaben erzeugt, die löschen, was sie erzeugt haben, wenn ihr Geltungsbereich endet, und die eigenen temporären Dateien des JDK sind in ganz Soundness verboten. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Pfade im eigenen [Dateisystem](../soundness/modules/filesystem.md) des Hosts haben den Typ `Path on Local` statt `Path on Linux`, sodass ein Pfad mit Laufwerkswurzel an die Bibliotheken für Build, Staging, Daemons und Git übergeben werden kann. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` bildet eine Datei auf Scala Native zum direkten Ändern in den Speicher ab, wie auf der JVM. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` beachtet `createParents`, wenn es im Geltungsbereich ist, und `Home.Config` sowie vier weitere Layouts folgen den XDG-Variablen der [Umgebung](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Daten
+
+@ 0 2 0 08c75de91f90535d03540c8c554fd7b9
++ - Ein [RaTEL](../soundness/modules/tel.md)-Abbild folgt dem nun spezifizierten Format, wird über eine Case-Class geteilt, die sowohl der Herausgeber als auch seine Leser deklarieren, und kann direkt geändert werden. Ein von 0.76.0 geschriebenes Abbild muss neu geschrieben werden. ([#2518](https://github.com/propensive/soundness/pull/2518))
++ - Enigmatic erhält die kryptografischen Primitive sowie die Unterstützung für COSE und X.509, die JOSE und WebAuthn brauchen. ([#2530](https://github.com/propensive/soundness/pull/2530))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Wissenschaft
+
+@ 0 1 0 07fe52e8a0f4201315949ea6df176307
++ - `Layering` von Acyclicity und die geschichteten [Graph](../soundness/modules/graphs.md)-Diagramme von Dendrology geben Collections von Soundness zurück. ([#2523](https://github.com/propensive/soundness/pull/2523))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Tests
+
+@ 0 1 0 040ae66e34adb6500ae5bab45239f652
++ - Die Abdeckungsmessung von Probably zählt, wie oft jeder [Test](../soundness/modules/testing.md) jede Sonde erreicht, nicht nur, ob er sie erreicht hat. ([#2515](https://github.com/propensive/soundness/pull/2515))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Werkzeuge
+
+@ 0 2 0 032365459579839111bb69a820ab1390
++ - Ein Hinweis des [Compilers](../soundness/modules/compiler.md) trägt den Bolt-Code von Proscala, aktiviert durch `scalacOptions.boltCodes`. ([#2512](https://github.com/propensive/soundness/pull/2512))
++ - Ein `Classfile` und der Bytecode seiner Methoden lösen `Classfile.Error` aus, statt zu werfen. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 1632af47ed7f453c086f49873b5c8a29
++ - Sigillate, eine neue Bibliothek, signiert, verschlüsselt und verifiziert [JOSE](../soundness/modules/jose.md)-Tokens (JWS, JWE, JWK und JWT) und wählt den Algorithmus nach dem Typ des Schlüssels. ([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Orthodoxy verifiziert ID-Tokens von OpenID Connect. ([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Chatelaine, eine neue Bibliothek, ist die Seite der vertrauenden Partei von [WebAuthn](../soundness/modules/webauthn.md), für die Anmeldung mit Passkeys. ([#2530](https://github.com/propensive/soundness/pull/2530))

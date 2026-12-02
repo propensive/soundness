@@ -17,12 +17,12 @@ orthant 2 language
 + 没有任何东西从外部停止任务：它的主体会一直运行，直到到达一个*取消点*，并在那里停止。
 + 取消点有三种：
 
-@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
+@ 2 3 0 0d9ed47075cc7fb4006bd112e276adb5
 + - `snooze`，它让任务暂停
 + - `await`，等待另一个任务或一个 promise
 + - `relent()`，它别的什么也不做
 
-@ 0 2 0 16b095167858550a12d41cce658c6a29
+@ 6 2 0 1c2181af649842c41fd9cd2a30eb13b1
 + `snooze` 是其中最简单的，因此在其中暂停的任务会因取消而醒来，不再继续运行：
 
 % 0 1 0 18900d2484748aaa1168b869251be9a3
@@ -32,7 +32,7 @@ orthant 2 language
 + 任务正常运行时，它什么也不做。
 + 如果任务已被取消，它就在那里停止，不产生值。
 
-@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
+@ 2 7 0 009c84e8c5a2464e0b03ec60e747b506
 + 并非每个任务都有可供调用的 `cancel`。
 + 它是 `Cancellable` 的成员，而任务只有在其主体是 `Relenting` 时才是 `Cancellable`，这种类型只有取消点才能产生。
 + `snooze` 和 `relent()` 各自给出一个 `Relenting[Unit]`。
@@ -68,7 +68,7 @@ orthant 2 language
 
 % 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
 
-% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+% 2 1 0 03f1aafa4264733008db298c16c7ad7c
 
 @ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
 + 在循环中的 `relent()` 处被取消的任务，永远不会执行到下一行的递增。

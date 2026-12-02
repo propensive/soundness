@@ -1,16 +1,6 @@
 orthant 2 release
 
-@ 0 1 0 1f01fa5edb3fa21e0707ad49eff25ad3
-+ finish until that has happened. The child stops early only because it pauses in a `snooze`,
-+ where a cancellation is noticed. With `sleep` in its place, it would make all eleven
-+ increments before it stopped, for the reason which [Cancellation](#cancellation) gives.
-
-@ 0 3 0 0e4ae093ca50aa3b06a27baf266d451e
-+ A task is canceled with `cancel`, but cancellation is cooperative. `cancel` marks the task
-+ as canceled, and waits for it to stop. Nothing stops the task from outside: its body runs on
-+ until it reaches a *cancellation point*, and stops there. There are three:
-
-@ 2 0 0 1e8060463b11248c0b4f1dce99ed1f35
+@ 2 0 0 1c11eed5f783ca1d1b3b767f9ca7d200
 + - `snooze`, which pauses the task
 + - `await`, on another task or on a promise
 + - `relent()`, which does nothing else
@@ -19,15 +9,9 @@ orthant 2 release
 + does not run on:
 +
 
-@ 0 1 0 1c85da4c359d20f5019392b30386b53f
-+     relent(expensiveComputation())
+@ 0 7 0 0b15b17beb898d551121e5d1bb513243
 
-@ 0 4 0 0ac884463421aa9513296bea9a9ed34d
-+ Work which neither pauses nor waits has to volunteer its own cancellation points, with
-+ `relent()`. While the task is running normally, it does nothing. If the task has been
-+ canceled, it stops there, without producing a value.
-
-@ 2 0 0 167c605798686f7706516251f5d9bf43
+@ 2 0 0 12c4aa6d76812f81174d99d2acbc7a02
 + Not every task has a `cancel` to call. It is a member of `Cancellable`, and a task is
 + `Cancellable` only if its body is `Relenting`, a type which only a cancellation point
 + makes. `snooze` and `relent()` each give a `Relenting[Unit]`. `relent(value)` checks for
@@ -37,7 +21,9 @@ orthant 2 release
 + be canceled through its handle:
 +
 
-@ 3 0 0 0405aa4ab4594c44085a3b4aea9e6de8
+@ 0 8 0 15874765a479801c01b98e109b0d82c5
+
+@ 3 0 0 113d8c1c0f49cb9712407b5b9d10f1de
 + compile
 + errors show
 + ##
@@ -60,31 +46,10 @@ orthant 2 release
 +
 + ```scala fuel
 
+@ 0 21 0 1f2f4b4ddb59f53b02e6db001565b6b7
+
 @ 2 0 0 127574127323047e13f66b00fa29c62b
 +     relent()
 +
 
-@ 0 3 0 14208b1aec1155cb17011a2e8b88b70d
-+ A task which is canceled at the `relent()` in the loop never reaches the increment on the
-+ next line. It does still wait out the pause first, because `sleep` cannot be interrupted,
-+ which is the distinction that the next section is about. The last `relent()` is the one
-+ which makes the task `Cancellable`. The loop's own are the ones which let it stop in time.
-
-@ 0 1 0 0c038dd58e16b6281a820dfbc1153155
-+ waiting on. A wait which has taken too long is thereby abandoned, at a point which the code
-
-@ 0 1 0 078e8a2ee7b0d27b0e0a8321b402babe
-+ passes before the task finishes. Only the wait is abandoned. The task is not canceled, and
-+ runs on. It may be awaited again later.
-
-@ 0 1 0 0cc750512b58c935106a568acf85221d
-
-@ 0 2 0 14a24950c20bddb605443d638fc16576
-+   an error, not a silent wait. That is what `panicProbate` is for.
-
-@ 0 4 0 0974a0f13662fc480aa5cc09483a66ac
-+ A failure travels upward, but only as far as it is awaited. A task which fails delivers its
-+ error to whoever awaits it, and its siblings run on in the meantime. If the error ends the
-+ body of the scope, the probate settles the tasks which remain: under `cancelProbate` they are
-+ canceled, so work which has become pointless stops, and under `awaitProbate` they are allowed
-+ to finish.
+@ 0 2 0 0bf854f53e901dd205d8031f4be63bc0

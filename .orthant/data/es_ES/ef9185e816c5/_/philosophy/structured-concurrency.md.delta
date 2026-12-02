@@ -1,0 +1,23 @@
+orthant 2 language
+
+@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
++ La concurrencia en Soundness es estructurada: las tareas se generan dentro de un ámbito que las
++ posee, y ese ámbito no termina hasta que no han terminado sus tareas. Un fallo en una tarea
++ llega al código que la espera en lugar de desaparecer sin que nadie lo note, y cancelar un
++ ámbito cancela todo lo que hay por debajo. Las vidas concurrentes se anidan como los bloques del
++ código corriente, así que el trabajo en paralelo tiene el mismo principio y fin claros que el
++ trabajo secuencial, y ninguna tarea sobrevive al ámbito que la lanzó.
+
+@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
++ **Un fallo tiene adónde ir.** Un hilo que lanza una excepción no tiene a quién informar, así que
++ su excepción se imprime, o se pierde, o se entrega a un manejador que no tiene ni idea de qué se
++ estaba intentando. El fallo de una tarea se entrega, con su tipo, al código que la espera. Si eso
++ pone fin al cuerpo del ámbito, el ámbito decide la suerte de las tareas que siguen ejecutándose
++ antes de volver, de modo que nada queda trabajando en nombre de un cálculo que ya ha fallado.
+
+@ 0 5 0 01a87b57e4333c8b0601137df75357b2
++ column  Importación
++ column  Una hija que sigue ejecutándose cuando termina el cuerpo
++ row  `probates.awaitProbate`  se espera
++ row  `probates.cancelProbate`  se cancela
++ row  `probates.panicProbate`  provoca un pánico

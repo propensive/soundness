@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 3 0 0aca68f72ad8780301275b74365a3673
+@ 2 3 0 1a2fc4a3f3567e8a0ad27b337daad568
 +     `Sec-WebSocket-Key` のないリクエストはアップグレードできないため、`webSocket` は
 +     `Tactic[Websocket.Error]` を必要とし、応答が作られる前に、理由 `Handshake` を発生させる。
 +     それを回復するハンドラは `400 Bad Request` で応答できる。

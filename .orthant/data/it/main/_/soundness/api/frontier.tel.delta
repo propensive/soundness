@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
+@ 2 6 0 0ba5e35fc1799b00045dc9c877bc55c1
 +     Il compilatore tratta così l'annotazione solo con la sua opzione `-Zdiagnostic-givens`,
 +     quindi un programma che ha il catch-all nello scope, come ogni programma che importa
 +     `soundness.*`, deve essere compilato con quell'opzione. Senza di essa il catch-all è un

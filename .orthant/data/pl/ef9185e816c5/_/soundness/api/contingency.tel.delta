@@ -1,0 +1,52 @@
+orthant 2 language
+
+@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
++ entry .harmlessly   uruchamia blok bez gwarancji powodzenia: wartość lub `Unset` przy każdej porażce, którą proces może przetrwać
++     `harmlessly(block)` to `safely` rozszerzone na throwable, które proces może przetrwać:
++     błąd zgłoszony przez blok, rzucony przez niego `Exception` i każdy inny throwable
++     dopasowywany przez `Survivable` – `LinkageError` spowodowany klasą nieobecną w czasie
++     wykonania, `AssertionError`, `StackOverflowError` – stają się `Unset`. `boundary.Break`
++     przechodzi do swojej granicy, a przerwanie wątku lub wyczerpana sterta propagują się dalej.
++     Służy do pracy, której porażka nie może zakłócić wywołującego: diagnostyki, wiersza logu,
++     wyszukiwania refleksyjnego, które może zawieść przy linkowaniu.
+
+% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
+
+% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
+
+% 0 1 0 04de48d65c1391981c2d3af460ba5616
+
+% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
+
+% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
+
+@ 0 6 0 1500429999b276a813bba92c26dfcb49
++ entry .rescind   uruchamia blok i wykonuje akcję cofającą tylko wtedy, gdy blok zawiedzie
++     `rescind(undo)(block)` zwraca wartość bloku; jeśli zamiast tego blok rzuci wyjątek lub
++     przerwie działanie, `undo` zostaje wykonane, zanim porażka się rozprzestrzeni, więc
++     częściowo wprowadzona zmiana zostaje wycofana: plik tymczasowy usunięty, blokada zwolniona,
++     kanał zamknięty. Porażka samego `undo` jest tłumiona, więc propaguje się pierwotna porażka.
++     Nie ma `catch`: porażka nigdy nie zostaje obsłużona, a jedynie towarzyszy jej cofnięcie.
+
+% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
+
+% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
+
+% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
+
+% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
+
+@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
++ entry .insulate   uruchamia blok i przekazuje każdą porażkę, którą proces może przetrwać, do procedury obsługi
++     `insulate(block)(handler)` zwraca wartość bloku albo wartość `handler` dla throwable
++     dopasowywanego przez `Survivable`: to granica nadzorcy, który musi zgłosić porażkę i
++     działać dalej, ale nie powinien połykać przerwania wątku ani wyczerpanej sterty. Te
++     propagują się dalej.
+
+@ 0 6 0 01e317797f49a5eb16cf51043f840de7
++ entry .Survivable   ekstraktor dopasowujący throwable, które proces może przetrwać
++     `case Survivable(error) =>` dopasowuje każdy throwable `NonFatal`, a także `LinkageError`,
++     `AssertionError` i `StackOverflowError`, które nadzorca zgłasza, zamiast od nich ginąć. Nie
++     dopasowuje `InterruptedException`, `VirtualMachineError` takiego jak `OutOfMemoryError`,
++     `ThreadDeath` ani sterującego throwable, takiego jak `boundary.Break`. To reguła, którą
++     stosują `pacify`, `harmlessly` i `insulate`.

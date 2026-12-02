@@ -11,7 +11,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val sonnet = Zip.Entry(t"sonnets/18.txt".as[Path on Zip], t"Shall I compare thee".in[Data])
+      val sonnet = Zip.Entry(% / "sonnets" / "18.txt", t"Shall I compare thee".in[Data])
 frame
   label An archive of it
   highlight Zipfile(List(sonnet))  a list of entries
@@ -19,7 +19,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val sonnet = Zip.Entry(t"sonnets/18.txt".as[Path on Zip], t"Shall I compare thee".in[Data])
+      val sonnet = Zip.Entry(% / "sonnets" / "18.txt", t"Shall I compare thee".in[Data])
       val folio = Zipfile(List(sonnet))
 frame
   label Its bytes, and the archive read back from them
@@ -28,10 +28,10 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val sonnet = Zip.Entry(t"sonnets/18.txt".as[Path on Zip], t"Shall I compare thee".in[Data])
+      val sonnet = Zip.Entry(% / "sonnets" / "18.txt", t"Shall I compare thee".in[Data])
       val folio = Zipfile(List(sonnet))
       val copy = Zipfile.read(folio.read[Data])
-      val line = copy.entry(t"sonnets/18.txt".as[Path on Zip]).read[Text]
+      val line = copy.entry(% / "sonnets" / "18.txt").read[Text]
 ##
 ```
 

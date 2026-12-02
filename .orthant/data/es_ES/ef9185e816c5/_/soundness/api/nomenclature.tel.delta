@@ -9,3 +9,30 @@ orthant 2 language
 +     la regla que el nombre incumple en cada uno de esos planos. Con un tipo esperado `Name[Tag]`, un
 +     literal que incumple una de las reglas de `Tag` no se ajusta al tipo, ya que `Tag` no está entre
 +     los planos en los que se comprobó que era válido.
+
+@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
++     entry .verify   `Name.verify[literal, plane]`: un literal comprobado contra un plano al compilar el código
++         Un método `inline` que recibe el nombre como un tipo literal de cadena y el plano como un
++         tipo, y o bien se expande en el literal convertido a `Name[plane]`, o bien hace fallar la
++         compilación con las propias palabras de la regla, _the name 0day is not valid because it
++         must not start with 0_. El interpolador `n"…"` es la forma habitual de escribir un literal
++         comprobado; `verify` es la forma para el código que ya tiene el plano a mano y no quiere la
++         inferencia sobre todos los planos del ámbito que hace `n"…"`.
++     entry .encodable   un nombre se codifica como el texto que es
++         El given `Encodable in Text` para cualquier `Name[plane]`: la identidad, así que un
++         nombre se serializa exactamente como su texto.
++     entry .inspectable   un nombre se inspecciona como `n"…"`, distinguible del texto que es
++         El given `Inspectable` para cualquier subtipo de `Name[Any]`. Un `Name` es un `Text`, así
++         que sin una instancia propia llegaría a la instancia de `Text` y se representaría como
++         `t"…"`, y un nombre validado sería indistinguible de un texto sin comprobar; esta lo
++         representa como `n"puck"`, con los caracteres escapados igual que en un literal de
++         texto. Se escribe para todo subtipo de `Name[Any]` y no para un único plano, ya que el
++         `Self` de una clase de tipos es invariante y una instancia para `Name[Linux]` no
++         cubriría `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: decodificación validada, mediante la clase de tipos `Decodable`
++         Un given `inline`, disponible para cualquier `plane` con un given `Nominative` en el
++         ámbito, que decodifica un texto mediante `Name[plane](text)`. Necesita una
++         `Tactic[Name.Error]` en el ámbito, que se lanza con la primera regla que el texto no
++         supera, así que cualquier formato que decodifique sus campos mediante `Decodable` (un
++         documento JSON, un argumento de línea de comandos, un elemento de ruta) puede leer
++         directamente un `Name[plane]` y rechazar uno no válido en la frontera.

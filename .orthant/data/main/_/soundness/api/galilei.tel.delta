@@ -1,7 +1,0 @@
-orthant 2 release
-
-@ 0 1 0 1ae00d191f3cd9e31ee3495b28b8a6b7
-+       val linux: Path on Linux = p"/home/user/data.csv"
-
-@ 0 1 0 17f89baf73da5d651707b5070da5db1a
-+       val path: Path on Local = p"/tmp/data"

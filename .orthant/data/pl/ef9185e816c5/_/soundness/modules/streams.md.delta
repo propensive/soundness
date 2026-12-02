@@ -11,6 +11,8 @@ orthant 2 language
 + wartości, którą można potem swobodnie współdzielić. To jawny, ograniczony zamiennik niejawnego
 + buforowania leniwej listy.
 
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
 @ 0 5 0 12ca85145116b4c61780eb29f34a75ef
 + `mark` zapisuje punkt, do którego można wrócić lub od którego można kopiować. `grab` daje wszystko
 + między dwoma znacznikami jako jedną wartość, nawet jeśli obejmuje bloki, w których dostarczono

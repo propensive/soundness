@@ -29,24 +29,24 @@ orthant 2 language
 +       esecuzione, e ogni demone in tale condizione viene cancellato: nessun task sopravvive al
 +       blocco.
 
-@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
+@ 2 4 0 1ef19550e4629a3e151566fd612d32d6
 +       Richiede un `Threading` (importato per nome da `threads`), un `Probate` (da `probates`) e un
 +       `Codepoint`, e il suo risultato è un `Tactic[Async.Error] ?=> result`, quindi dove viene
 +       chiamato deve esserci nell'ambito una `Tactic[Async.Error]`, che fornisce
 +       `strategies.throwUnsafely` o un blocco `safely`.
 
-@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
+@ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
 +       Il tipo dell'handle segue quello del corpo. Un corpo che è un `Relenting[result]` — la
 +       sua ultima espressione è `relent(value)`, `relent()` o uno `snooze` — dà un
 +       `Task[result] & Cancellable`. Qualsiasi altro corpo dà un `Task` del tipo proprio del
 +       corpo, senza `cancel`. La scelta è fatta dall'istanza di `Spawnable` del tipo del corpo.
 
-@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
+@ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
 +     Il suo risultato è un `Relenting[Unit]`, che è anche un `Unit`. `relent(value)` fa lo
 +     stesso e poi restituisce `value` come `Relenting`. Un task il cui corpo termina con l'uno
 +     o con l'altro è `Cancellable`.
 
-% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+% 1 1 0 155e4c7382e7219c139d8c3b431876fc
 
 % 0 1 0 10a6454bce7daecd0360304f519f5116
 
@@ -54,9 +54,9 @@ orthant 2 language
 
 % 1 1 0 039c9989a016fb8415faf7cac209c85f
 
-% 1 1 0 17d99950e1ff6c89124976139c2413a0
+% 2 1 0 12d843992f6abd4b1afd843863a49eee
 
-@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
+@ 2 9 0 18ed3dab7871a9eb0fda918324897dee
 + entry .Cancellable   un handle attraverso cui un lavoro può essere cancellato: `task.cancel()`
 +     Un `Task` lo è solo se il suo corpo era un `Relenting`, quindi `async(relent(6*7))` è un
 +     `Task[Int] & Cancellable` e `async(6*7)` è un `Task[Int]` su cui `cancel` non compila.
@@ -67,7 +67,7 @@ orthant 2 language
 +       termini, quindi al ritorno nulla del corpo è ancora in esecuzione; il suo `await` allora
 +       solleva `Async.Error(Cancelled)`.
 
-@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
+@ 12 6 0 0f89b537a792012d07618ed1fb218bb2
 + entry .Relenting   un valore che ha superato un punto di cancellazione
 +     Un tipo opaco, `Relenting[+result] <: result`. Nulla al di fuori di `parasite` può crearne
 +     uno da un semplice valore: le sue fonti sono `relent()` e `snooze`, che danno un
@@ -75,13 +75,13 @@ orthant 2 language
 +     task di questo tipo produce un task `Cancellable`, quindi chi vuole cancellare un task deve
 +     decidere dove il suo corpo si fermerebbe.
 
-@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
+@ 19 4 0 1014bb57e0bfc83508ffda107964b109
 +     Dimostra poco: un corpo che cicla per un'ora e poi cede una volta sola è un `Relenting`.
 +     Un corpo di lunga durata ha comunque bisogno di un `relent()` dentro il suo ciclo. Un
 +     `Relenting[result]` è un `result`, quindi `snooze` e `relent()` restano utilizzabili
 +     ovunque si voglia un `Unit`.
 
-@ 0 5 0 0a1038e73b273a821bf8288b2e121002
+@ 24 5 0 023e4d50de47c20e109dc40a8fbf52b8
 + entry .Spawnable   decide il tipo dell'handle di un task da quello del suo corpo: `body is Spawnable`
 +     `async`, `task` e `transfer` ne prendono una per il tipo del loro corpo. Per un
 +     `Relenting[result]` ha `Result = result` e `Mark = Cancellable`; per qualsiasi altro tipo

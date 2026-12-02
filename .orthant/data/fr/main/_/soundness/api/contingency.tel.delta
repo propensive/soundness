@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
+@ 2 7 0 178542c4a5a554d10b09dbacb8c36bb5
 + entry .harmlessly   exécute un bloc au mieux : la valeur, ou `Unset` pour tout échec auquel il peut survivre
 +     `harmlessly(block)` est `safely` élargi aux throwables auxquels un processus peut survivre :
 +     une erreur que lève le bloc, une `Exception` qu'il lance, et tout autre throwable que
@@ -10,17 +10,17 @@ orthant 2 language
 +     l'échec ne doit pas troubler l'appelant : un diagnostic, une ligne de journal, une recherche
 +     réflexive qui peut échouer à l'édition des liens.
 
-% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
+% 10 1 0 0b03c8702ced887d1b0bae136f04ef5e
 
-% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
+% 11 1 0 0d676299293cb2591d46d650a67b48b8
 
-% 0 1 0 04de48d65c1391981c2d3af460ba5616
+% 13 1 0 0be88079e7b391a5052e5403fdc5040b
 
-% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
+% 14 1 0 029d32e121f1f6fa122d047b6b03b493
 
-% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
+% 15 1 0 00361708f5667f25148254d57cf83b30
 
-@ 0 6 0 1500429999b276a813bba92c26dfcb49
+@ 17 6 0 14f71950ccc19b6a134fdc3bd13a68e8
 + entry .rescind   exécute un bloc, et n'exécute une action d'annulation que si le bloc échoue
 +     `rescind(undo)(block)` renvoie la valeur du bloc ; si le bloc lance une exception ou
 +     abandonne à la place, `undo` s'exécute avant que l'échec ne se propage, si bien qu'un
@@ -28,22 +28,22 @@ orthant 2 language
 +     canal fermé. Un échec de `undo` lui-même est supprimé, de sorte que c'est l'échec d'origine
 +     qui se propage. Il n'a pas de `catch` : l'échec n'est jamais traité, seulement accompagné.
 
-% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
+% 24 1 0 15c1f5b3710d7633126db74a21da9bb8
 
-% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
+% 25 1 0 0e44b65ad465bd43174e6535a051f9c7
 
-% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
+% 27 1 0 13ff489de48cb6340ddf6df638c5884f
 
-% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
+% 28 1 0 1715e2e3ab099f14031f8f5ece03c35a
 
-@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
+@ 30 4 0 163ce463614a179e1909c8cead3d75fd
 + entry .insulate   exécute un bloc, et passe à un gestionnaire tout échec auquel il peut survivre
 +     `insulate(block)(handler)` renvoie la valeur du bloc, ou celle de `handler` pour un
 +     throwable que `Survivable` reconnaît : la frontière d'un superviseur, qui doit signaler un
 +     échec et continuer, mais ne doit pas avaler une interruption ni un tas épuisé. Ceux-ci se
 +     propagent.
 
-@ 0 6 0 01e317797f49a5eb16cf51043f840de7
+@ 35 6 0 153285a2d67e2b9a04987fad422707c3
 + entry .Survivable   un extracteur qui reconnaît les throwables auxquels un processus peut survivre
 +     `case Survivable(error) =>` reconnaît tout throwable `NonFatal`, ainsi que `LinkageError`,
 +     `AssertionError` et `StackOverflowError`, qu'un superviseur signale plutôt que d'en mourir.

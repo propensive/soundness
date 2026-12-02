@@ -1,0 +1,83 @@
+orthant 2 language
+
+% 0 1 0 15e6138b4d17655c05cb116ac5bc40be
+
+@ 0 1 0 0c317f1bccbd5c540db4dc02e817c466
++ 于 2026年11月15日发布，自 0.75.0 以来共合并 32 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.76.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 14 0 1e952956f9127589088cf132bee1df78
++ - 错误以 bolt 代码标识，这是 Soundness 与 Proscala、TEL 和 XEK 共用的方案：`↯/s.100.2.3` 是库 100 的第二个错误的第三个变体。`fulminate.Bolt` 读取和写出这些代码，[错误页面](../errors/modules.md)也按它们编号。([#2493](https://github.com/propensive/soundness/pull/2493))
++ - 名不副实、所指过宽的名称被嵌套到其所有者之中：`TableCell`、`CompileEvent` 和 `AcpAgent` 移入各自概念的对象中，`Frame`、`Pane` 和 `Image` 这类单词名称移到特定所有者之下，并且不再有任何名称由两个库同时导出。([#2484](https://github.com/propensive/soundness/pull/2484))
++ - Soundness 使用 Proscala 1.1.3 构建，它修复了 1.1.1 中内联器的回归问题，因此针对这些问题的变通做法已被移除。([#2494](https://github.com/propensive/soundness/pull/2494))
++ - Soundness 使用 Proscala 1.1.4 构建，它修复了从 TASTy 重新编译时的三处缺陷，因此针对这些缺陷的变通做法已被移除。([#2505](https://github.com/propensive/soundness/pull/2505))
++ - 文档、测试和基准测试中的每个示例都取材于莎士比亚，遵循新的[示例规范](../standards/examples.md)。([#2483](https://github.com/propensive/soundness/pull/2483))
++ - 每篇[教程](../soundness/modules/overview.md)都为清晰起见而重写：每个示例的输出显示在其下方，失败的示例附上编译器本身的消息，并配有术语表。([#2467](https://github.com/propensive/soundness/pull/2467))
++ - 文档被翻译成法语。([#2496](https://github.com/propensive/soundness/pull/2496))
++ - 文档中的表格以 Fuel 表格的形式书写，约 600 个，每个都对照源代码进行检查。([#2439](https://github.com/propensive/soundness/pull/2439))
++ - 在多种选择下展示的代码（例如不同的日历、哈希或后端）合为一个代码块，每种选择各占一个标签页。([#2441](https://github.com/propensive/soundness/pull/2441))
++ - API 概览在 Fuel 下编译，Fuel 会检查它们所记录的每个组件，包括 WASI、OAuth 服务器和表单组件。([#2430](https://github.com/propensive/soundness/pull/2430))
++ - 教程、规范、路线图、错误页面和迁移说明都在 Fuel 下编译，Fuel 此前在其中报告了 433 个错误，此后为 8 个。([#2431](https://github.com/propensive/soundness/pull/2431))
++ - [派生](../soundness/modules/derivation.md)教程重新在其规则的内联体中直接书写集合操作。([#2433](https://github.com/propensive/soundness/pull/2433))
++ - 修复了七处故障：分别位于文本度量、CBOR 诊断表示法、`Catalog#apply`、启动语言服务器、`Introspect.syntax`、OpenAPI 基础 URL，以及一条关于 APK 的编译器消息中。([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `make test` 和 `make bench` 会限制 Mill 的并行度，因此 16 GB 内存的机器在构建最大的测试模块时不再耗尽内存。([#2470](https://github.com/propensive/soundness/pull/2470))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 9 0 1b7c73854f61347f0593941402fb498a
++ - `deferRecover`、`deferMitigate`、`deferHandle` 和 `deferAccrue` 在 `inline def` 的方法体内处理[错误](../soundness/modules/errors.md)，而 `recover` 及其同类方法在那里从来无法编译。([#2440](https://github.com/propensive/soundness/pull/2440))
++ - 需要上下文实例的操作，例如 `join`、`cut` 和 `to[List]`，在 `inline def` 的方法体内与在普通 `def` 中一样可用，因此[派生](../soundness/modules/derivation.md)规则可以直接使用它们。([#2432](https://github.com/propensive/soundness/pull/2432))
++ - 方法的可变长参数通过一个 `Gatherable` 实例以 `List` 而非 `Seq` 的形式接收。([#2443](https://github.com/propensive/soundness/pull/2443))
++ - `sequence`、`traverse`、`compact` 和 `entire` 适用于每一种 Soundness [集合](../soundness/modules/collections.md)，并返回同一种类的集合。([#2442](https://github.com/propensive/soundness/pull/2442))
++ - [堆栈跟踪](../soundness/modules/stack-traces.md)依据一张标记表，对编译器生成的每个名称进行名称还原。([#2442](https://github.com/propensive/soundness/pull/2442))
++ - Adversaria 按[标注](../soundness/modules/annotations.md)的书写原样拼接它们，因此参数无法重建的标注不再被丢弃。([#2487](https://github.com/propensive/soundness/pull/2487))
++ - [UUID](../soundness/modules/uuid.md) 必须采用规范的 8-4-4-4-12 形式，无论是在 `uuid"…"` 字面量中还是在 `Uuid.parse` 中。([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `strictLinefeedsLineSeparation` 在换行符处结束一行，并将回车符保留为文本。([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `entire`、`border`、`dotted`、ISO 8859-1 字符集和代码页，以及指数校准，都通过 `import soundness.*` 导出。([#2486](https://github.com/propensive/soundness/pull/2486))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## 命令行与系统
+
+@ 0 2 0 14ab3b494146357314c9ab694c701abc
++ - 在 JVM 和 Scala Native 上，`path.mapped` 以只读方式映射整个文件，并借出它的零拷贝视图，该视图由捕获检查限制在其代码块之内。([#2474](https://github.com/propensive/soundness/pull/2474))
++ - `path.own` 取得[文件](../soundness/modules/filesystem.md)名称的独占所有权，并以原子方式发布它的不可变版本，而 `path.published` 读取当前版本，从不加锁。([#2476](https://github.com/propensive/soundness/pull/2476))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 10 0 1fe0a693aae1d05c0ba60fa05d1e6958
++ - RaTEL 是 [TEL](../soundness/modules/tel.md) 的随机访问编码，它被写成一个映像，并从内存映射文件中原地读取，因此一个进程可以发布文档，其他进程无需解码其余部分即可查找其中的记录。([#2489](https://github.com/propensive/soundness/pull/2489))
++ - `Ratel.Provider` 依据 RaTEL 映像的模式为其记录赋予类型，无需为每条记录编写样例类。([#2490](https://github.com/propensive/soundness/pull/2490))
++ - RaTEL 表可以通过二级索引进行搜索，索引的路径以一个赋值结尾，就像透镜指明它所更新的内容那样。([#2494](https://github.com/propensive/soundness/pull/2494))
++ - 模式的模式 `tels` 升级到 2.1.0，因此模式可以声明 RaTEL 所需的存储布局：标量的 `width` 和 `intern`，以及字段的 `index` 路径。([#2477](https://github.com/propensive/soundness/pull/2477))
++ - [记录](../soundness/modules/records.md)的规格说明可以在一个上下文中读取，其记录的每个成员都会请求该上下文，`Ratel.Provider` 也基于它重新构建。([#2491](https://github.com/propensive/soundness/pull/2491))
++ - 缩进之后以 `!` 开头的 TEL 行会保留它的 `!`。([#2497](https://github.com/propensive/soundness/pull/2497))
++ - 编解码器[派生](../soundness/modules/derivation.md)在展开时解析其标注，并且只计算一次常量，因此编译速度快了三分之一，为每个字段生成的代码也小得多。([#2475](https://github.com/propensive/soundness/pull/2475))
++ - [Base 编码](../soundness/modules/base-encoding.md)得到修正：uuencoding 拥有全部 64 个字符，八进制不再解码 `=`，Crockford 的 Base32 将 `l` 读作 1。([#2486](https://github.com/propensive/soundness/pull/2486))
++ - 紧跟在另一个数据块之后的[差异](../soundness/modules/diffing.md)数据块在序列化时会得到正确的行号。([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lowerDottedRedesignation` 和 `lowerSlashedRedesignation` 为 [CSV](../soundness/modules/csv.md) 列标题赋予与其名称相符的名字。([#2439](https://github.com/propensive/soundness/pull/2439))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 测试
+
+@ 0 2 0 027422e90da61ec60fe286523f4bfdc8
++ - 失败的断言会在事后依据测试套件自身的 TASTy 进行诊断，并显示为一棵中间值的树，这些中间值是在导致失败的值上求得的。([#2485](https://github.com/propensive/soundness/pull/2485))
++ - Probably 通过在每个方法和分支处插入探针、从类路径上已有的 TASTy 重新编译类，记录哪些[测试](../soundness/modules/testing.md)触及哪些代码。([#2488](https://github.com/propensive/soundness/pull/2488))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 工具
+
+@ 0 3 0 077dc85a0de212e012ea8e827b5b5c71
++ - Abscission 是一个新库，它通过从 TASTy 重新编译，把类路径缩减到其入口点所能触及的部分，从而生成更小的可执行 JAR。([#2495](https://github.com/propensive/soundness/pull/2495))
++ - [编译器](../soundness/modules/compiler.md)提供的每个补全项都带有其所有者限定的名称，因此 REPL 可以在文档中查找它。([#2469](https://github.com/propensive/soundness/pull/2469))
++ - Octogenarian 在 [git](../soundness/modules/git.md) 仓库上执行 `restore --staged` 时间歇性失败的问题已修复。([#2494](https://github.com/propensive/soundness/pull/2494))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 16324c5c04d2dbe71ea5a50cafdc9cc6
++ - 流的[媒体类型](../soundness/modules/media-types.md)通过模式匹配来检测，写作 `case Media["image/png"](png)`，每次检测的确定程度体现在其类型中。([#2468](https://github.com/propensive/soundness/pull/2468))
++ - FastInfoset 后缀按 IANA 的注册写作 `fastinfoset`。([#2486](https://github.com/propensive/soundness/pull/2486))
++ - 在 [SVG](../soundness/modules/svg.md) 路径中，Savagery 的 `lineUp`、`lineDown`、`lineLeft` 和 `lineRight` 按其名称所示的方向移动。([#2486](https://github.com/propensive/soundness/pull/2486))

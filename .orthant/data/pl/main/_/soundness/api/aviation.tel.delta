@@ -10,7 +10,7 @@ orthant 2 language
 +   entry .ledgerTimeFormat   `14.30`: dwadzieścia cztery godziny z kropką pomiędzy
 +   entry .railwayTimeFormat   `14:30`: dwadzieścia cztery godziny z dwukropkiem pomiędzy
 
-@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
+@ 1 1 0 0dcb18baaede3ad80121f216f1ad00e5
 +   entry .millisecondsSpecificity   do milisekundy, tam gdzie zapisywane są sekundy
 
 @ 0 8 0 1aa28fb067d779510d17f6cac7024116

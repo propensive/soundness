@@ -26,5 +26,5 @@ frame
 ##
 ```
 
-[Couriers](../../soundness/modules/email.md#couriers) describes the one which is provided,
+[Couriers](../../soundness/modules/email.md#couriers) describes how one is written,
 and [honest signatures](../../philosophy/honest-signatures.md) the principle.

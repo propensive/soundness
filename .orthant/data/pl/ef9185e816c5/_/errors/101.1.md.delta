@@ -1,0 +1,10 @@
+orthant 2 language
+
+@ 0 1 0 160e4295c080f5541e9bf4061f25843b
++ **Przykład.** `↯/s.101.1.1 the socket could not be bound because another process is already bound to the port`
+
+@ 0 1 0 1473d766d03fb68213b74d75f272cef7
++ **Przykład.** `↯/s.101.1.2 the socket could not be bound because the user does not have permission to bind the port`
+
+@ 0 1 0 0f84b4ecc1de973b04e2e0c2b26a4ca1
++ **Przykład.** `↯/s.101.1.3 the socket could not be bound because the requested address is not available on this host`
