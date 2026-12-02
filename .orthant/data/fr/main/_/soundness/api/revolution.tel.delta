@@ -1,0 +1,171 @@
+orthant 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 8 0 0e735ce13626279a023d2f4047d48908
++   detail
++       Un `Semver` est une version au sens de [SemVer 2.0](https://semver.org/) : trois nombres,
++       une préversion optionnelle (`-rc.1`) et des métadonnées de build optionnelles (`+build.5`),
++       chacune étant une liste d'identifiants qui sont des nombres lorsqu'ils s'analysent comme des
++       nombres, et du texte sinon. Il s'écrit sous forme de littéral vérifié avec `v"…"`, se décode
++       à partir d'un texte avec `as[Semver]`, et se réencode exactement tel qu'il a été écrit.
++       `Semver(1, 4, 2)` en crée un à partir de ses parties, et a besoin d'une
++       `Tactic[Semver.Error]` : un nombre négatif, ou un identifiant que la grammaire n'admet pas,
++       est levé sous forme de la même erreur.
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   crée une version à partir de ses parties, en levant `Semver.Error` si un nombre est négatif ou si un identifiant n'est pas valide
+
+@ 0 10 0 1bf6850b96562e66005dc0f2c2c30468
++     detail
++         Erreur `↯/s.97.1` : _`version` is not a valid semantic version because …_, avec l'une de
++         cinq raisons : `BadFormat` (_the string did not match the SemVer 2.0 grammar_, comme
++         `1.2` ou `1.2.3.4`), `EmptyIdentifier` (_a prerelease or build identifier was empty_,
++         comme dans `1.2.3-`), `LeadingZero` (_a numeric identifier had a leading zero_, comme dans
++         `01.1.1` ou `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a character
++         outside `[0-9A-Za-z-]`_) et `Negative` (_a version number or a numeric identifier was
++         negative_, comme dans `Semver(-1, 0, 0)`). Levée par `Semver.decodable` et par
++         `Semver(…)` ; un littéral `v"…"` signale plutôt les mêmes problèmes sous forme d'erreur de
++         compilation.
++     entry .Reason
++       info
++           pourquoi un texte n'est pas une version sémantique : mauvais format, identifiant vide,
++           zéro initial, caractère invalide ou nombre négatif
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 3 0 001dfa35ea0bbcfe1215b39819dd8ecf
++     detail
++         `Manifest(entries*)` prend des valeurs `Manifest.Entry`, généralement créées en appliquant
++         un attribut à sa valeur :
++         `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`. Une entrée ultérieure
++         pour le même attribut remplace une entrée antérieure.
+
+@ 0 1 0 187506249a38d24f0e52a6316c430243
++         Manifest(ManifestVersion()) + MainClass(fqcn"com.example.Main")
+
+@ 0 1 0 15e189279c4271ca04eaf3f4e5ed3210
++   entry .Attribute
++     info
++         un attribut de manifeste, nommé par le type littéral de sa clé et le type de sa valeur
+
+@ 0 6 0 1c32b9f2772fa59310ab0ef15df63928
++     detail
++         Les objets de `manifestAttributes` étendent `Manifest.Attribute["Main-Class", Fqcn]` et
++         consorts. La clé d'un attribut est son premier paramètre de type, un type littéral, et le
++         second est le type de sa valeur : `Fqcn` pour `MainClass`, `Semver` pour
++         `ImplementationVersion`, `Text` pour `CreatedBy`. Une valeur d'un autre type est refusée
++         comme incompatible avec ce type.
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         Un nouvel attribut est un objet de même forme. Si sa valeur est un `Text`, un `Fqcn`, un
++         `Semver`, un `Boolean` ou une `List[Text]`, rien de plus n'est nécessaire ; pour un autre
++         type, des instances sont données pour sa clé :
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   le type de la valeur de l'attribut
+
+@ 0 3 0 1e2296a2c018b9dd1aa5f5a078743904
++       detail
++           `MainClass.parse(t"com.example.Main")` est un `Fqcn`. A besoin de l'instance
++           `DecodableManifest` pour le type de la valeur, et de tout ce dont celle-ci a besoin (une
++           `Tactic[Fqcn.Error]` pour un `Fqcn`).
+
+@ 0 3 0 1696a0c9457954ec167bd68fc989260f
++       detail
++           `MainClass(fqcn"com.example.Main")` est une `Manifest.Entry` ; le type de la valeur est
++           le second paramètre de type de l'attribut. Un attribut dont la valeur est `Unit`, comme
++           l'est `ManifestVersion`, ne s'applique à rien : `ManifestVersion()`.
+
+@ 0 2 0 1733e5e412c290d50d225b460e1b0da8
++     detail
++         `manifest(MainClass)` est un `Optional[Fqcn]`. A besoin de l'instance `DecodableManifest`
++         pour le type de la valeur.
+
+@ 0 3 0 0d02a8dd4ab9873d152b56f8ffd8fa7d
++   detail
++       Une instance s'écrit `"Main-Class" is EncodableManifest of Fqcn` : `Self` est le nom de
++       l'attribut sous forme de type littéral, et `Topic` est le type de sa valeur.
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       Le compagnon a une instance pour chaque nom d'attribut, pour chacun des types `Text`,
++       `Fqcn`, `Semver`, `Boolean` et `List[Text]`, et une pour `Manifest-Version` seul (`Unit`,
++       toujours écrit `1.0`). Elles couvrent tous les attributs de `manifestAttributes`.
+
+@ 0 6 0 11dfa2143aa0e0f506b32d1e275afe37
++   entry .manifestVersion
++     info
++         écrit `Manifest-Version`, toujours sous la forme `1.0`
++   entry .text
++     info
++         écrit un attribut dont la valeur est un texte
++   entry .fqcn
++     info
++         écrit un attribut dont la valeur est un `Fqcn`
++   entry .texts
++     info
++         écrit un attribut dont la valeur est une liste de textes, avec une espace entre ses
++         éléments
++   entry .semver
++     info
++         écrit un attribut dont la valeur est un `Semver`, sous forme de son texte SemVer
++   entry .boolean
++     info
++         écrit un attribut dont la valeur est un `Boolean`, sous la forme `true` ou `false`
+
+@ 0 3 0 1aebf2ab2e8f75610481cc9be3ca84fb
++   detail
++       Une instance s'écrit `"Main-Class" is DecodableManifest of Fqcn` : `Self` est le nom de
++       l'attribut sous forme de type littéral, et `Topic` est le type vers lequel son texte se
++       décode.
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       Le compagnon a une instance pour chaque nom d'attribut, pour chacun des types `Text`,
++       `Fqcn` (qui exige une `Tactic[Fqcn.Error]`), `Semver` (qui exige une
++       `Tactic[Semver.Error]`), `Boolean` et `List[Text]`. `Manifest-Version` n'en a pas ; le lire
++       au moyen de `Manifest#apply` ne compile donc pas ; `Manifest#entries` contient son texte
++       quoi qu'il en soit.
+
+@ 0 5 0 197809e523fcff4d1c715f942d4e3874
++   entry .text
++     info
++         lit un attribut dont la valeur est un texte
++   entry .fqcn
++     info
++         lit un attribut sous forme de `Fqcn`, en levant `Fqcn.Error` si ce n'est pas un nom de
++         classe valide
++   entry .semver
++     info
++         lit un attribut sous forme de `Semver`, en levant `Semver.Error` si ce n'est pas une
++         version sémantique
++   entry .boolean
++     info
++         lit un attribut sous forme de `Boolean` : `true`, quelle que soit la casse, et `false`
++         sinon
++   entry .texts
++     info
++         lit un attribut sous forme de liste de textes, découpée à ses espaces
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 4 0 0e994d9970a2c57700e932ddf314695c
++       Chacun a le type de sa valeur : `MainClass` un `Fqcn`, `ImplementationVersion` un
++       `Semver`, `Sealed` un `Boolean`, `ClassPath` et `ExtensionList` une `List[Text]`,
++       `ManifestVersion` rien, et les autres un `Text`.
++   entry .ManifestVersion
++     info
++         `Manifest-Version` : la version du format de manifeste, écrite `1.0` par
++         `ManifestVersion()`
+
+@ 0 1 0 06ce53dd16a4ffb31997146fc444001d
++   entry .ImplementationVersion
++     info
++         `Implementation-Version` : la version de l'implémentation, sous forme de `Semver`
