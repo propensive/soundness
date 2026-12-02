@@ -1,0 +1,95 @@
+orthant 2 language
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 7 0 195dbd45b08c36b71507a5df2359f03b
++       `Cielab(lightness, greenRed, blueYellow)`：L* 从 `0`（黑色）到 `100`（白色），以及两条对立轴 a*（`greenRed`，负值偏绿）和 b*（`blueYellow`，负值偏蓝），各自大致在 `-128`–`127` 之间。
++       这个空间的构造使相等的距离对应相等的感知差异，`#delta` 测量的正是这一点：delta 小意味着两种颜色难以区分。
++       它是在背景上选择可读前景色的合适模型，这时原始 RGB 距离会产生误导；这里的 `#mix` 也比混合屏幕值给出更自然的中点。
+
+@ 0 8 0 1aef1505cfc639df1d292ea0cdddd4ad
++   entry .xyz   `Cielab` 到 `Xyz`，相对于 `Colorimetry` 的 2° 参考白
++   entry .srgb   `Cielab` 到 `Srgb`，经由 `Xyz`；需要 `Colorimetry`
++   entry #lightness   L*：`0` 黑色到 `100` 白色
++   entry #greenRed   a*：负值偏绿，正值偏红
++   entry #blueYellow   b*：负值偏蓝，正值偏黄
++   entry #delta   在全部三条轴上到另一颜色的欧几里得距离：ΔE*ab
++   entry #mix   本颜色与另一颜色在全部三条轴上按比例混合
++       `mix(that)` 是中点；`mix(that, ratio)` 是向 `that` 走 `ratio` 比例的位置。
+
+@ 0 10 0 19a43446efa8914c190fe826f28ae648
++   entry .identity   任何颜色都可原样转换到自身的模型
++   entry .unconverted   永远不会被找到：它会中止，并说明为什么一个模型不会转换为另一个
++       一个标记为 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，是所寻求的每个转换的候选。
++       它的宏总是中止：当转换的目标或来源是 `Cielab` 或 `Xyz` 而作用域中没有 `Colorimetry` 时，给出导入 `Colorimetry` 的建议，否则给出 _there is no conversion from a `Hsl` to a `Cmyk`_。
++       在编译器选项 `-Zdiagnostic-givens` 下，编译器报告的就是这条消息。
++   entry #Self   转换的源模型
++   entry #Form   转换的目标模型
++   entry #convert   转换本身，从 `Self` 的颜色到 `Form` 的颜色
+
+@ 0 1 0 1f556b1173e185e812ecdfdd884c9964
++       这个伴生对象唯一的 given `unmixed` 不是实例：它永远不会被找到。
+
+@ 0 5 0 1e7eafb0048151d50c556f60f54ba73d
++   entry .unmixed   永远不会被找到：它会中止，并说明为什么没有混合模式适用于某个模型
++       一个标记为 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`。
++       对于不是 `Tonal` 的模型（`Cielab` 就不是），它说明唯一的混合模式是
++       `mixing.proportionalMixing`；对于是 `Tonal` 的模型，它说明需要从
++       `mixing` 导入一种模式。
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`：作为 `Srgb` 的 `Chroma`，每个通道除以 `255`
++     anticipation 的 `Chroma` 上的扩展方法。
++     `Chroma` 本来就是 sRGB，只是通道为整数，因此转换只是每个通道做一次除法，不损失任何信息；它是从 `rgb"…"` 字面量或任何其他 `Chroma` 进入库中其余部分的那一步。
+
+@ 0 8 0 1b8042b34049a07311d39c61acf3fba3
++ entry .Pixel   按通道布局打包进一个整数的颜色：`Pixel[Rgb]`、`Pixel[Rgba]`、`Pixel[Cmyk8]`……
++     `Pixel[layout]` 是在此导出的不透明类型 `iridescence.PixelOpaque.Pixel`：一个 `Long`，在其低位中保存 `layout` 的各通道——`layout` 是 anticipation 通道类型的元组，例如 `(Red[5], Green[6], Blue[5])`，最高位在前。
++     每个通道的移位和掩码在代码编译时由元组推出，因此读取一个通道就是一次操作数为常量的移位加掩码，没有运行时分派，而布局中没有的通道根本无从读取：`Pixel[Rgb]` 没有 `alpha`，请求它就是编译错误 _this pixel's layout has no alpha channel_。
+
+@ 0 6 0 0cb8ce7e155bad911b4ff68c70b80420
++ entry .Rgb12   十二位的颜色，每通道四位：CSS 简写的 `#rgb`
++     `Rgb12` 是在此导出的不透明类型 `iridescence.Rgb12Opaque.Rgb12`：一个 `Int`，红、绿、蓝各占四位。
++     `Rgb12(red, green, blue)` 接受 `0`–`15` 范围内的每个通道，只保留其低四位，扩展方法 `red`、`green` 和 `blue` 把它们读回。
++     `color` 给出 `Srgb`（每个通道除以 `15`），`chroma` 给出 24 位 `Chroma`，每个通道乘以 `17`，因此 `f` 变为 `ff`。
+
+@ 0 10 0 1c0b4f85d5f075bd04385da6906970f6
++         不透明类型 `Rgb12 = Int` 及其伴生对象。
++     entry .underlying   表明 `Rgb12` 底层是 `Int` 的 `Underlying` given
++     entry .inspectable   `Rgb12` 检视为其三位十六进制形式，`#f0f`
++     entry .chromatic   `Rgb12` 通过其 `chroma` 是 `Chromatic` 的
++     entry .apply   `Rgb12(red, green, blue)`：三个四位通道，每个都掩码到 `0`–`15`
++   entry .red   红色通道，`0`–`15`
++   entry .green   绿色通道，`0`–`15`
++   entry .blue   蓝色通道，`0`–`15`
++   entry .color   作为 `Srgb` 的颜色，每个通道除以 `15`
++   entry .chroma   作为 24 位 `Chroma` 的颜色，每个通道乘以 `17`
+
+@ 0 7 0 05d2cffc5006e76300cca0400c7c6dec
++ entry .Rgb32   三十二位的颜色：红十位、绿十二位、蓝十位
++     `Rgb32` 是在此导出的不透明类型 `iridescence.Rgb32Opaque.Rgb32`：一个 `Int`，保存 `0`–`1023` 的红、`0`–`4095` 的绿和 `0`–`1023` 的蓝，绿色多出的位与人眼对绿色更高的敏感度相符。
++     `Rgb32(red, green, blue)` 把每个通道掩码到其宽度，扩展方法 `red`、`green` 和 `blue` 把它们读回，`color` 给出 `Srgb`，`chroma` 给出 24 位 `Chroma`，取整到最近的级。
+
+@ 0 10 0 19b7b8a5d584033a033833cbc0b23dd7
++         不透明类型 `Rgb32 = Int` 及其伴生对象。
++     entry .underlying   表明 `Rgb32` 底层是 `Int` 的 `Underlying` given
++     entry .chromatic   `Rgb32` 通过其 `chroma` 是 `Chromatic` 的
++     entry .inspectable   `Rgb32` 检视为其三个通道，`rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`：十位、十二位和十位的通道，每个都掩码到其宽度
++   entry .red   红色通道，`0`–`1023`
++   entry .green   绿色通道，`0`–`4095`
++   entry .blue   蓝色通道，`0`–`1023`
++   entry .color   作为 `Srgb` 的颜色，每个通道除以其最大值
++   entry .chroma   作为 24 位 `Chroma` 的颜色，每个通道缩放到 `0`–`255` 并取整
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   `rgb"…"` 和诊断 given 背后的宏
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       不供直接使用：这个对象的存在是为了给这些宏一个稳定的归属。
++   entry .unconverted   `Perceptual.unconverted` 背后的宏：为什么一个模型不会转换为另一个
++   entry .unmixed   `Mixing.unmixed` 背后的宏：为什么没有混合模式适用于某个模型
++   entry .rgbMacro   在代码编译时解析 `rgb"…"` 字面量并拼接出 `Chroma`
++       接受带或不带前导 `#` 的六个十六进制数字，否则，或者字面量带有替换时，以一条消息中止编译。

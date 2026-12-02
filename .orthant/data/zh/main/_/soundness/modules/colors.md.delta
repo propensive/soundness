@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 10 0 15ea6a3fb14fd00918e56d19d8947a49
++ column  模型
++ column  坐标
++ column  适用于
++ row  `Srgb`  `red`、`green`、`blue`  屏幕
++ row  `Hsl`  `hue`、`saturation`、`lightness`  直观调整
++ row  `Hsv`  `hue`、`saturation`、`value`  直观调整，以及加白和加黑
++ row  `Cielab`  `lightness`、`greenRed`、`blueYellow`  感知距离和混合
++ row  `Xyz`  `x`、`y`、`z`  与设备无关的参考
++ row  `Cmy`  `cyan`、`magenta`、`yellow`  印刷
++ row  `Cmyk`  `cyan`、`magenta`、`yellow`、`key`  印刷，带黑色油墨
