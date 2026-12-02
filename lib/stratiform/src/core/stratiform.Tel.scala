@@ -2721,13 +2721,26 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // The pragma's positional parameters (§8): a schema reference, layer
   // selections in the schema's declaration order, a BASE-256 schema
-  // signature, and a sigil — each optional, classified by form.
+  // signature, and a sigil — each optional, classified by form. `children`
+  // are the pragma's child blocks, which are never among the document's: when
+  // one of them has a compound, they are the schema body of an inline schema
+  // (§8.4).
   case class Pragma
     ( version:   (Int, Int),
       reference: Optional[Pragma.Reference],
       layers:    List[Text],
       signature: Optional[Text],
-      sigil:     Optional[Char] )
+      sigil:     Optional[Char],
+      children:  Array[Block]^{} = Array.empty[Block] ):
+
+    // The schema body of an inline schema (§8.4), as the schema document it
+    // would be were it written alone, which is what gives an inline schema the
+    // identity of that document. `Unset` for a pragma with no child compound:
+    // one whose only children are comments carries no inline schema.
+    def body: Optional[Tel] =
+      if children.exists(!_.compounds.nil)
+      then Tel.make(Document(Unset, Unset, LineEndings.Lf, 0, children))
+      else Unset
 
   // Document-level prologue carried alongside a `Tel` value when it is
   // loaded via `text.load[Tel]`. The `Document[Tel]` pair lets callers
@@ -2764,7 +2777,23 @@ object Tel extends Tel2, TelMutation, TelRevision:
       children:             Array[Block]^{},
       continuation:         Optional[Int] = Unset,
       terminated:           Boolean       = false )
-  extends Subtree
+  extends Subtree:
+
+    // The sigil under which the pragma's children are written (§8.3): the
+    // pragma's, or the default. They are what an inline schema is built from,
+    // so the sigil it may declare never governs them.
+    def bodySigil: Char = pragma.let(_.sigil).or('#')
+
+    // The resolved sigil of the document's content (§8.3), so far as the
+    // document itself decides it: the pragma's, or the one a valid inline
+    // schema (§8.4) declares, or the default. It is derived rather than
+    // recorded, and reserialization needs it for comments, remarks and
+    // tabulations.
+    lazy val sigil: Char =
+      def declared(body: Tel): Optional[Char] =
+        safely(SchemaResolver.inlineSchema(body).schema.sigil)
+
+      pragma.let(_.sigil).or(pragma.let(_.body).let(declared(_))).or('#')
 
   case class Block
     ( comments:           Array[Comment]^{},
@@ -2946,7 +2975,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // path is unaffected.
   private def parseTracked(bytes: Data): Tel raises Tel.Error =
     val (document, triples) = Tel.Parser.parseTracked(bytes)
-    Tel(document, Optional(PositionIndex(buildIndex(document, triples))))
+    tracked(document, triples)
+
+  // A parsed document with the positions of its compounds, and of those of the
+  // schema body beneath its pragma (§8.4), if it has one.
+  private def tracked(document: Tel.Document, records: Array[Int]^{}): Tel =
+    def index(body: Tel): PositionIndex = PositionIndex(buildIndex(body.subtree, records, 0))
+    val body: Optional[PositionIndex] = document.pragma.let(_.body).let(index(_))
+
+    Tel(document, Optional(PositionIndex(buildIndex(document, records))), body)
 
   // Parse `bytes` honouring the in-scope `Tracking` toggle (`parsing.trackPositions`).
   private[stratiform] def parseTracking(bytes: Data)(using PositionTracking): Tel raises Tel.Error =
@@ -2961,7 +2998,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     summon[PositionTracking] match
       case PositionTracking.On =>
         val (document, triples) = Tel.Parser.parseTracked(cursor)
-        Tel(document, Optional(PositionIndex(buildIndex(document, triples))))
+        tracked(document, triples)
 
       case PositionTracking.Off =>
         Tel(Tel.Parser.parse(cursor))
@@ -2981,10 +3018,25 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // descriptor layout documented on `PositionIndex`. The AST supplies the tree
   // shape; the records supply the coordinates. Runs only under `parseTracked`,
   // never on the hot path.
+  //
+  // The compounds beneath the pragma (§8.4) are read before the document's
+  // own, so their records come first, and a document's index begins past them.
   private[stratiform] def buildIndex(document: Tel.Document, records: Array[Int]^{})
   :   Array[Int]^{} =
 
-    var cursor = 0
+    def count(blocks: Array[Tel.Block]^{}): Int =
+      var total = 0
+      blocks.bind(_.compounds).each: compound => total += 1 + count(compound.children)
+      total
+
+    val start = document.pragma.let(_.children).lay(0)(count(_))
+    buildIndex(document, records, start*positionStride)
+
+  // As above, for the subtree whose records begin at `start`.
+  private[stratiform] def buildIndex(root: Tel.Subtree, records: Array[Int]^{}, start: Int)
+  :   Array[Int]^{} =
+
+    var cursor = start
 
     def build
       ( node:        Tel.Subtree,
@@ -3045,7 +3097,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       buffer
 
-    Array.unsafeFrozen(build(document, 1, 1, 0, 0, 0))
+    Array.unsafeFrozen(build(root, 1, 1, 0, 0, 0))
 
   // Resolves a `Telp` to the source `Position` recorded in a tracked `Tel`'s
   // `PositionIndex`. Exposed uniformly as `tel.locate(path)` / `tel.locateKey(path)`
@@ -3580,7 +3632,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case Tel.LineEndings.Lf   => "\n"
       case Tel.LineEndings.Crlf => "\r\n"
 
-    private val sigil: String = document.pragma.let(_.sigil.or('#')).or('#').toString
+    // The margin (§9), which every non-blank line begins with.
+    private val margin: String = Serializer.spaces(document.margin)
     // Reached only through this serializer, which is confined to one `write`.
     // [field-purity] first flag var in Serializer
     @caps.unsafe.untrackedCaptures
@@ -3589,24 +3642,24 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Starts a line: the line ending, unless it is the document's first line.
     private def line(): Unit = if first then first = false else out.ascii(newline)
 
-    // `text(start until end)` as one line, indented by `indent` spaces unless it is empty.
-    private def segment(text: String, start: Int, end: Int, indent: Int): Unit =
+    // `text(start until end)` as one line, after `pad` unless it is empty.
+    private def segment(text: String, start: Int, end: Int, pad: String): Unit =
       line()
 
       if end > start then
-        out.ascii(Serializer.spaces(indent))
+        out.ascii(pad)
         out.text(text.substring(start, end).nn)
 
-    // The LF-separated lines of `text`, each indented by `indent` spaces (§14 "Convention A":
-    // no trailing LF, and an empty segment is a blank line with no indentation).
-    private def segments(text: String, indent: Int): Unit =
+    // The LF-separated lines of `text`, each after `pad` (§14 "Convention A": no trailing LF,
+    // and an empty segment is a blank line with no indentation).
+    private def segments(text: String, pad: String): Unit =
       var start = 0
 
       // Shape 1: `start` moves past each LF found, and beyond the end after the last segment.
       while start <= text.length do
         val newline = text.indexOf('\n', start)
         val end = if newline < 0 then text.length else newline
-        segment(text, start, end, indent)
+        segment(text, start, end, pad)
         start = if newline < 0 then text.length + 1 else newline + 1
 
     def write(): Unit =
@@ -3624,22 +3677,43 @@ object Tel extends Tel2, TelMutation, TelRevision:
         pragma.signature.let: signature => parts += signature.s
         pragma.sigil.let: sigil => parts += sigil.toString
         line()
+        out.ascii(margin)
         out.text(parts.mkString(" "))
-        line()
+
+        // The pragma's children (§8.4), under the sigil they were read with (§8.3).
+        val body = pragma.children
+        val bodySigil = document.bodySigil.toString
+        body.iterate: index => block(body(index), 1, bodySigil)
+
+        // A line apart from what follows, unless the pragma's children end in one.
+        if !spaced(body) then line()
 
       val children = document.children
-      children.iterate: index => block(children(index), 0)
+      val sigil = document.sigil.toString
+      children.iterate: index => block(children(index), 0, sigil)
 
       // The final line ending which a source atom took as its own separator (§14).
       if document.terminated then line()
 
-    private def block(block: Tel.Block, indent: Int): Unit =
+    // Whether what is written for `blocks` ends in a blank line: one of the last block's own
+    // or, as that block's last compound may have children, of the innermost last child block.
+    private def spaced(blocks: Array[Tel.Block]^{}): Boolean =
+      blocks((blocks.length - 1).z).lay(false): block =>
+        val compounds = block.compounds
+
+        def closing(compound: Tel.Compound): Boolean = spaced(compound.children)
+        block.trailingBlankLines > 0 || compounds((compounds.length - 1).z).lay(false)(closing(_))
+
+    // `sigil` is the one in effect for the block: the resolved sigil, or, beneath the pragma,
+    // that of the schema body (§8.3).
+    private def block(block: Tel.Block, indent: Int, sigil: String): Unit =
       val pad = Serializer.spaces(indent*2)
       val comments = block.comments
 
       comments.iterate: index =>
         val text = comments(index).text.s
         line()
+        out.ascii(margin)
         out.ascii(pad)
         out.text(sigil)
 
@@ -3667,13 +3741,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
         out.text(builder.toString)
 
       val compounds = block.compounds
-      compounds.iterate: index => compound(compounds(index), indent)
+      compounds.iterate: index => compound(compounds(index), indent, sigil)
 
       repeat(block.trailingBlankLines):
         line()
 
-    private def compound(compound: Tel.Compound, indent: Int): Unit =
+    private def compound(compound: Tel.Compound, indent: Int, sigil: String): Unit =
       line()
+      out.ascii(margin)
       out.ascii(Serializer.spaces(indent*2))
       out.keyword(compound.keyword.s)
 
@@ -3707,13 +3782,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       trailing match
         case Tel.Atom.Source(text) =>
-          segments(text.s, (indent + 2)*2)
+          segments(text.s, margin + Serializer.spaces((indent + 2)*2))
 
         case Tel.Atom.Literal(delimiter, text) =>
-          val delimiterLine = Serializer.spaces((indent + 3)*2) + delimiter.s
+          val delimiterLine = margin + Serializer.spaces((indent + 3)*2) + delimiter.s
           line()
           out.text(delimiterLine)
-          segments(text.s, 0)
+          // The payload is verbatim (§15): its lines are exempt from the margin.
+          segments(text.s, "")
           line()
           out.text(delimiterLine)
 
@@ -3721,7 +3797,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           ()
 
       val children = compound.children
-      children.iterate: index => block(children(index), indent + 1)
+      children.iterate: index => block(children(index), indent + 1, sigil)
 
   // Render a `Tel` value. A `Tel` produced by `parse` is rooted at a Document and renders
   // presentation-preservingly; one produced by `encode` is rooted at a Compound, so its children
@@ -4129,11 +4205,24 @@ object Tel extends Tel2, TelMutation, TelRevision:
     var prevLineWasBoundary: Boolean = true
     var prevContentLeadingSpaces: Int = -1
 
-    // E102 detection: a "tel" / "tel …" line at column 0 that isn't the first
+    // E102 detection: a "tel" / "tel …" line at indent 0 that isn't the first
     // non-blank line is a misplaced pragma. We set this flag whenever a
     // non-blank line (directive, pragma, comment, compound, tabulation) has
     // been consumed.
     var hasConsumedNonBlankLine: Boolean = false
+
+    // Where the pragma's schema identification was written: the line, and the
+    // 1-indexed column and length of the reference, of each layer selection
+    // (the column above the low sixteen bits, which are the length) and of the
+    // signature, a length of zero standing for none. Recorded by
+    // `parsePragmaContent` for the checks that can only be made once the
+    // pragma's children have been read (E127, E128).
+    var pragmaStartLine:       Int = 0
+    var pragmaReferenceColumn: Int = 0
+    var pragmaReferenceLength: Int = 0
+    var pragmaSignatureColumn: Int = 0
+    var pragmaSignatureLength: Int = 0
+    private val pragmaLayerSpans = scala.collection.mutable.ArrayBuffer.empty[Int]
 
     // Parser surfaces an empty sentinel line when the input ends with LF
     // (so a file "code\n" parses as two lines: "code" and ""). The streaming
@@ -4794,19 +4883,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // the cursor and (for the first document only) checked the BOM. On return,
     // `head` is parked either on a separator (`head.separator`) or at EOF.
     private update def parseOneDocument(): (Tactic[Tel.Error]^) ?->{this} Tel.Document =
+      // An inline schema (§8.4) stands in for an absent invocation schema, for
+      // this document alone.
+      val invocation = schema
       val directive = parseInterpreterDirective()
-      val pragma = parsePragma()
-      fillHead()  // park head at the next line
-
-      if directive.absent && pragma.absent then determineMargin()
-      else
-        // A directive or pragma may be followed by blank lines before the
-        // first content line; consume them so parseChildren can dispatch
-        // on a real content line.
-        margin = 0
-        while head.blank && !head.eof do fillHead()
-
+      val pragma = parsePrologue(directive.present)
       val children = parseChildren(parentIndent = -1)
+      schema = invocation
 
       // Defence in depth: parseChildren(-1) must consume everything up to EOF
       // or a document separator. If a future change lets every level decline
@@ -4824,15 +4907,16 @@ object Tel extends Tel2, TelMutation, TelRevision:
       Tel.Document(directive, pragma, lineEndings, margin, children, continuation, sourceTerminated)
 
     // Skip the remainder of the head's line (scanning past any refills) and
-    // park the head on the next line. Only used by parseOneDocument's
-    // unclaimed-input recovery, so it stays off every hot path.
+    // park the head on the next line. Only used to recover from a line which
+    // is omitted (an over-indented line, or one that no level claimed), so it
+    // stays off every hot path.
     private update def skipRestOfLine(): (Tactic[Tel.Error]^) ?->{this} Unit =
       while
         scanUntil2(LF, CR, Parser.LfRepl, Parser.CrRepl)
         pos == bufEnd && more
       do ()
 
-      consumeLineEnding()
+      inHold(consumeLineEnding())
       fillHead()
 
     // ── Document streams (§6.1) ────────────────────────────────────────────────
@@ -4978,68 +5062,224 @@ object Tel extends Tel2, TelMutation, TelRevision:
             hasConsumedNonBlankLine = true
             payload.tt
 
+    // What follows the interpreter directive in a document's prologue: the
+    // pragma with its children, and the determination of the margin (§9).
+    // `directive` is whether the document began with an interpreter directive,
+    // after which the margin is zero. Leaves `head` parked on the first line of
+    // the document's content (or at EOF).
+    private update def parsePrologue(directive: Boolean)
+    :   (Tactic[Tel.Error]^) ?->{this} Optional[Tel.Pragma] =
+
+      val line = parsePragma(directive)
+      fillHead()  // park head at the next line
+      val pragma = line.let(parsePragmaBody(_))
+
+      // The first non-blank line of a document with neither a directive nor a
+      // pragma sets the margin. Otherwise the margin is already decided, and the
+      // blank lines before the first content line are consumed so that
+      // parseChildren can dispatch on a real content line.
+      if !directive && pragma.absent then determineMargin()
+      else while head.blank && !head.eof do fillHead()
+
+      pragma
+
+    // Reads the lines beneath the pragma line as the body of the compound it
+    // defines (§8): its children, which are the schema body of an inline schema
+    // (§8.4) when a compound is among them, and no part of the document's
+    // content. `head` is parked on the line after the pragma line, and is left
+    // on the first line that is not the pragma's.
+    //
+    // The children cannot wait for the schema they define, so they are read
+    // under the pragma's sigil, or the default, and without a schema: an odd
+    // indent among them takes the schema-independent E107 recovery.
+    private update def parsePragmaBody(pragma: Tel.Pragma)
+    :   (Tactic[Tel.Error]^) ?->{this} Tel.Pragma =
+
+      val invocation = schema
+      schema = Unset
+
+      // E126: every parameter of the pragma is an inline atom. §19.5 DiscardAtom:
+      // the source or literal atom is consumed as §14 or §15 would consume it, and
+      // contributes nothing. The offending text is the atom's whole first line.
+      if !head.eof && !head.blank &&
+        (head.leadingSpaces == margin + 4 || head.leadingSpaces == margin + 6)
+      then
+        recoverAt(Reason.PragmaAtom, head.startLine, 1, head.leadingSpaces + headLineLength()):
+          parseSourceOrLiteralAtomIfPresent(margin)
+          sourceTerminated = false
+
+      // Blank lines may come between the pragma line and its children (§9). They
+      // are counted here rather than probed for, so that the line which ends
+      // them is examined, and any defect of its indentation reported, once. Those
+      // before a child are kept as a leading blank-only block, as `parseChildren`
+      // keeps the blank lines which open any child block.
+      var blanks = 0
+
+      while head.blank && !head.eof do
+        blanks += 1
+        fillHead()
+
+      val children =
+        if head.eof || head.separator || head.indentLevels < 1 then EmptyBlocks
+        else if blanks == 0 then parseChildren(0)
+        else
+          val rest = parseChildren(0)
+
+          // Blank lines after a line omitted from the head of the children open
+          // them too (§17): the two runs are the one leading block.
+          val more = rest(0.z).lay(0): block =>
+            if block.comments.nil && block.tabulation.absent && block.compounds.nil
+            then block.trailingBlankLines
+            else 0
+
+          val opening = Tel.Block(takeComments(0), Unset, takeCompounds(0), blanks + more)
+          Array.concat(Array(opening), if more == 0 then rest else rest.after(0.z))
+
+      schema = invocation
+
+      if children.nil then pragma else
+        val parent = pragma.copy(children = children)
+        parent.body.let(adoptInlineSchema(parent, _))
+        parent
+
+    // The pragma has an inline schema (§8.4), whose schema document is `body`.
+    // Makes the checks which need it, and puts it to use for the content that
+    // follows: its sigil, unless the pragma gives one (§8.3), and the schema
+    // itself for schema-aware recovery, unless an invocation schema was given.
+    // A body which is not a valid schema leaves the document with no document
+    // schema; its own E2xx and E3xx errors are not parsing errors, and are for
+    // whoever interprets the body (`SchemaResolver.inlineSchema`) to report.
+    private update def adoptInlineSchema(pragma: Tel.Pragma, body: Tel)
+    :   (Tactic[Tel.Error]^) ?->{this} Unit =
+
+      // E127: the schema is present, so the pragma may neither refer to one nor
+      // select layers. §19.5 UseInlineSchema: they are recorded, and ignored.
+      if pragmaReferenceLength > 0 then
+        recoverAt
+          ( Reason.IdentifiedInlineSchema,
+            pragmaStartLine,
+            pragmaReferenceColumn,
+            pragmaReferenceLength )
+          ( () )
+
+      pragmaLayerSpans.foreach: span =>
+        recoverAt(Reason.IdentifiedInlineSchema, pragmaStartLine, span >>> 16, span & 0xFFFF)(())
+
+      safely(SchemaResolver.inlineSchema(body)).let: resolved =>
+        // E128: a carried signature must be the composed signature of the schema
+        // body, byte for byte. §19.5 UseInlineSchema: the schema which is present
+        // is the document schema, whatever the signature says.
+        pragma.signature.let: carried =>
+          val agrees =
+            safely(Base256.decodeStrict(carried)).lay(false): claimed =>
+              SchemaResolver.bytesEqual(claimed, resolved.signature)
+
+          if !agrees then
+            recoverAt
+              ( Reason.InlineSignatureMismatch,
+                pragmaStartLine,
+                pragmaSignatureColumn,
+                pragmaSignatureLength )
+              ( () )
+
+        if pragma.sigil.absent then resolved.schema.sigil.let: declared =>
+          sigil = declared.toByte
+
+          // The parked line was classified under the sigil of the schema body.
+          if !head.eof && !head.blank
+          then head.separator = head.leadingSpaces == 0 && headLineIsSeparator()
+
+        if schema.absent then schema = resolved.schema
+
+    // The length in characters of the rest of the line `head` is parked on,
+    // from its first content byte. Does not consume.
+    private update def headLineLength(): (Tactic[Tel.Error]^) ?->{this} Int = inHold:
+      val mark = beginMark()
+      while more && peek != LF && peek != CR do advance()
+      val length = sliceText(mark).length
+      rewindTo(mark)
+      length
+
     // Reads a pragma line ("tel ..." or "tel") if present as the first
     // non-blank line. Marks before consuming any blanks; if the first
     // non-blank line is NOT a pragma, cues back so the cursor remains at
     // the original position and the caller can run determineMargin from
     // scratch. The mark must survive the blank-line scan, so the entire
     // body runs inside one hold.
-    private update def parsePragma(): (Tactic[Tel.Error]^) ?->{this} Optional[Tel.Pragma] = inHold:
-      // `pragmaStartAbs` is the absolute byte position of the start of the
-      // first non-blank line, used to check the 4096-byte pragma cap (§3.5)
-      // against absolute stream position rather than the (possibly compacted)
-      // buffer-relative `pos`. Computed via cursor.position after syncTo so it
-      // remains correct once we narrow holds elsewhere in the parser.
-      val mk = beginMark()
-      val savedBoundary = prevLineWasBoundary
-      val savedLineNo = lineNo
+    //
+    // The pragma line is an ordinary line at indent 0 (§8). Being the first
+    // non-blank line it sets the margin (§9), unless the document began with an
+    // interpreter directive (`directive`): the margin is then zero, and leading
+    // spaces on the pragma line are an indentation defect of the usual kind.
+    private update def parsePragma(directive: Boolean)
+    :   (Tactic[Tel.Error]^) ?->{this} Optional[Tel.Pragma] =
 
-      // Skip blank lines (consuming them; we may cue back).
-      var foundPragma: Optional[Tel.Pragma] = Unset
-      var done = false
+      inHold:
+        // `pragmaStartAbs` is the absolute byte position of the start of the
+        // first non-blank line, used to check the 4096-byte pragma cap (§3.5)
+        // against absolute stream position rather than the (possibly compacted)
+        // buffer-relative `pos`. Computed via cursor.position after syncTo so it
+        // remains correct once we narrow holds elsewhere in the parser.
+        val mk = beginMark()
+        val savedBoundary = prevLineWasBoundary
+        val savedLineNo = lineNo
 
-      while !done do
-        val spaceCount = countLeadingSpaces()
+        // Skip blank lines (consuming them; we may cue back).
+        var foundPragma: Optional[Tel.Pragma] = Unset
+        var done = false
 
-        if !more then done = true
-        else if peek == LF || peek == CR then
-          consumeLineEnding()
-        else
-          // First non-blank line. Is it a pragma?
-          if spaceCount == 0 && startsWithPragma() then
-            val pragmaLine = lineNo
-            syncTo()
-            val pragmaStartAbs = cursor.position.n0
+        while !done do
+          val spaceCount = countLeadingSpaces()
 
-            // §19.5 AllowOversize: record the cap breach but keep parsing the pragma.
-            if pragmaStartAbs >= 4096 then recoverAt(Reason.PragmaTooLong, pragmaLine, 1)(())
-
-            val pragmaMk = beginMark()
-            while more && peek != LF && peek != CR do advance()
-            val payload = sliceText(pragmaMk)
-            syncTo()
-            val pragmaEndAbs = cursor.position.n0
-
-            // The whole pragma line is the offending text, and it has now been read.
-            if pragmaEndAbs > 4096
-            then recoverAt(Reason.PragmaTooLong, pragmaLine, 1, payload.length)(())
-
+          if !more then done = true
+          else if peek == LF || peek == CR then
             consumeLineEnding()
-            prevLineWasBoundary = true
-            hasConsumedNonBlankLine = true
-            foundPragma = Optional(parsePragmaContent(payload, pragmaLine))
+          else
+            // First non-blank line. Is it a pragma?
+            if startsWithPragma() then
+              val pragmaLine = lineNo
 
-          done = true
+              if !directive then margin = spaceCount
+              else if spaceCount > 0 then
+                // §19.5 ShallowerIndent / SkipOverIndented: the pragma is read at
+                // indent 0 all the same. The offending text is its indent run.
+                val reason =
+                  if spaceCount%2 == 1 then Reason.OddIndentation else Reason.OverIndentation
 
-      if foundPragma.present then foundPragma
-      else
-        // Not a pragma — cue back to before any blanks were consumed.
-        syncTo()
-        cursor.cue(mk)(using Cursor.shared)
-        syncFrom()
-        prevLineWasBoundary = savedBoundary
-        lineNo = savedLineNo
-        Unset
+                recoverAt(reason, pragmaLine, 1, spaceCount)(())
+
+              syncTo()
+              val pragmaStartAbs = cursor.position.n0 - spaceCount
+
+              // §19.5 AllowOversize: record the cap breach but keep parsing the pragma.
+              if pragmaStartAbs >= 4096 then recoverAt(Reason.PragmaTooLong, pragmaLine, 1)(())
+
+              val pragmaMk = beginMark()
+              while more && peek != LF && peek != CR do advance()
+              val payload = sliceText(pragmaMk)
+              syncTo()
+              val pragmaEndAbs = cursor.position.n0
+
+              // The whole pragma line is the offending text, and it has now been read.
+              if pragmaEndAbs > 4096
+              then recoverAt(Reason.PragmaTooLong, pragmaLine, spaceCount + 1, payload.length)(())
+
+              consumeLineEnding()
+              prevLineWasBoundary = true
+              hasConsumedNonBlankLine = true
+              foundPragma = Optional(parsePragmaContent(payload, pragmaLine, spaceCount))
+
+            done = true
+
+        if foundPragma.present then foundPragma
+        else
+          // Not a pragma — cue back to before any blanks were consumed.
+          syncTo()
+          cursor.cue(mk)(using Cursor.shared)
+          syncFrom()
+          prevLineWasBoundary = savedBoundary
+          lineNo = savedLineNo
+          Unset
 
     // Count leading spaces at the current position (does not consume the LF /
     // content byte). Stops at LF, CR, EOF, or any non-space byte. Does NOT
@@ -5127,10 +5367,17 @@ object Tel extends Tel2, TelMutation, TelRevision:
       else
         false
 
-    private update def parsePragmaContent(content: String, line: Int)
+    // `content` is the pragma line without its `indent` leading spaces, which
+    // the columns of everything reported against it are measured past.
+    private update def parsePragmaContent(content: String, line: Int, indent: Int)
     :   (Tactic[Tel.Error]^) ?->{this} Tel.Pragma =
 
-      val (phraseList, offsetList) = splitPragmaPhrases(content)
+      pragmaStartLine = line
+      pragmaReferenceLength = 0
+      pragmaSignatureLength = 0
+      pragmaLayerSpans.clear()
+
+      val (phraseList, offsetList) = splitPragmaPhrases(content, line, indent)
 
       // The classification scan below walks the phrases and their offsets together, by
       // position, inside the loop that also drives the stage machine, and re-reads the
@@ -5142,10 +5389,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       // §19.5 RestartFromPragma: a non-`tel` head is recorded but parsing continues.
       if parts.head != "tel"
-      then recoverAt(Reason.PragmaNotFirst, line, offsets.head + 1, parts.head.length)(())
+      then recoverAt(Reason.PragmaNotFirst, line, indent + offsets.head + 1, parts.head.length)(())
 
       val version =
-        if parts.size >= 2 then parseVersion(parts(1), line, offsets(1) + 1) else (1, 0)
+        if parts.size >= 2 then parseVersion(parts(1), line, indent + offsets(1) + 1) else (1, 0)
 
       // §8: phrases after the version are classified by form — layer
       // selection, schema reference, schema signature, sigil — then
@@ -5191,7 +5438,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       while index < parts.size do
         val s = parts(index)
-        val column = offsets(index) + 1
+        val column = indent + offsets(index) + 1
         val isFinal = index == parts.size - 1
 
         if s.startsWith("+") then
@@ -5207,6 +5454,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               firstLayerLength = s.length
 
             layerBuffer += s.substring(1).nn.tt
+            pragmaLayerSpans += (column << 16 | s.length.min(0xFFFF))
             stage = 2
 
         else if s.indexOf('/') >= 0 then
@@ -5219,6 +5467,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
               then misplaced(column, s.length)
               else
                 reference = parsed
+                pragmaReferenceColumn = column
+                pragmaReferenceLength = s.length
                 stage = 1
 
             case _ =>
@@ -5233,6 +5483,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
           then misplaced(column, s.length)
           else
             signatureText = s.tt
+            pragmaSignatureColumn = column
+            pragmaSignatureLength = s.length
             stage = 3
 
         else if s.length == 1 then
@@ -5261,6 +5513,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if layerBuffer.nonEmpty && reference.absent && signatureText.absent then
         recoverAt(Reason.MisplacedPragmaPhrase, line, firstLayerColumn, firstLayerLength):
           layerBuffer.clear()
+          pragmaLayerSpans.clear()
 
       Tel.Pragma(version, reference, layerBuffer.to(List), signatureText, pragmaSigil)
 
@@ -5269,65 +5522,58 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def parseVersion(s: String, line: Int, column: Int)
     :   (Tactic[Tel.Error]^) ?->{this} (Int, Int) =
 
-      // §19.5 IgnoreVersion: a malformed version falls back to (0, 0) so the rest
-      // of the document is still parsed (and its defects accrued).
+      // §19.5 IgnoreVersion: a malformed version falls back to the latest version
+      // known here, 1.0, so the rest of the document is still parsed (and its
+      // defects accrued).
       val dot = s.indexOf('.')
 
       if dot <= 0 || dot == s.length - 1
-      then recoverAt(Reason.BadVersion, line, column, s.length)((0, 0))
+      then recoverAt(Reason.BadVersion, line, column, s.length)((1, 0))
       else
         // An unparseable part reads as -1, which the range check below rejects.
         val major = Numerals.int(s.substring(0, dot).nn.tt)(-1)
         val minor = Numerals.int(s.substring(dot + 1).nn.tt)(-1)
 
         if major < 0 || minor < 0
-        then recoverAt(Reason.BadVersion, line, column, s.length)((0, 0))
+        then recoverAt(Reason.BadVersion, line, column, s.length)((1, 0))
         else (major, minor)
 
     // Splits a pragma line into its phrases, pairing each with its 0-based
     // character offset within the line so that an error in one phrase — a bad
     // version, sigil or schema identifier — is spanned at that phrase rather
     // than at the start of the line.
-    private update def splitPragmaPhrases(content: String): (List[String], List[Int]) =
+    //
+    // Every phrase boundary on the pragma line is one soft space (§8), so the
+    // phrases are what splitting the line at each space gives. A longer run of
+    // spaces is E125, and §19.5 CollapseHardSpace reads it as one separator;
+    // like every ordinary line, the pragma line has no trailing spaces (E108,
+    // StripTrailing). `line` and `indent` locate `content` in the source.
+    private update def splitPragmaPhrases(content: String, line: Int, indent: Int)
+    :   (Tactic[Tel.Error]^) ?->{this} (List[String], List[Int]) =
+
       val parts = scala.collection.mutable.ListBuffer.empty[String]
       val offsets = scala.collection.mutable.ListBuffer.empty[Int]
-      val builder = new StringBuilder()
-      var i = 0
-      var start = 0
-      var hardSpaceMode = false
+      val text = content.replaceAll(" +$", "")
+      val trailing = content.length - text.length
 
-      while i < content.length do
-        val ch = content.charAt(i)
+      if trailing > 0
+      then recoverAt(Reason.TrailingSpaces, line, indent + text.length + 1, trailing)(())
 
-        if ch == ' ' then
-          var j = i
-          while j < content.length && content.charAt(j) == ' ' do j += 1
-          val runLength = j - i
+      // A run of `n` spaces splits into `n - 1` empty pieces, which `run` counts
+      // until the phrase that ends the run.
+      var offset = 0
+      var run = 0
 
-          if !hardSpaceMode && runLength == 1 then
-            if builder.nonEmpty then
-              parts += builder.toString
-              offsets += start
-              builder.clear()
+      text.split(" ", -1).foreach: piece =>
+        if piece.isEmpty then run += 1 else
+          if run > 0
+          then recoverAt(Reason.PragmaHardSpace, line, indent + offset - run, run + 1)(())
 
-            i += 1
-          else
-            if !hardSpaceMode then hardSpaceMode = true
+          run = 0
+          parts += piece
+          offsets += offset
 
-            if builder.nonEmpty then
-              parts += builder.toString
-              offsets += start
-              builder.clear()
-
-            i = j
-        else
-          if builder.isEmpty then start = i
-          builder.append(ch)
-          i += 1
-
-      if builder.nonEmpty then
-        parts += builder.toString
-        offsets += start
+        offset += piece.length + 1
 
       (parts.to(List), offsets.to(List))
 
@@ -5534,60 +5780,78 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       // A line more indented than `expected` is misplaced. Under fail-fast the
       // first such line raises (unchanged); under a `validate` boundary we record
-      // it and recover (SkipOverIndented / ShallowerIndent) by clamping it to
-      // `expected` so `parseBlock` consumes it as a sibling — guaranteeing the
-      // cursor advances every iteration, so the parser keeps going to EOF and
-      // accrues every defect (e.g. for LSP diagnostics) without ever stalling.
+      // it and recover by omitting it (§19.5 SkipOverIndented): the line is no
+      // part of the presentation model, and each line after it is placed against
+      // the most recent compound line that was not omitted, which is the one
+      // this loop is the children of. The cursor advances every iteration, so
+      // the parser keeps going to EOF and accrues every defect (e.g. for LSP
+      // diagnostics) without ever stalling.
       var continue = true
 
       while continue do
         // §9: blank lines have no structural effect, so a blank run whose next
-        // content line still sits at this level or deeper belongs here, as a
-        // blank-only block. (A deeper line is over-indentation, recovered below
-        // at this level — the level that owns it.) Without the claim, the blank
-        // head's sentinel indent would decline every loop and silently end the
-        // document with the remainder unparsed and unvalidated (issue #1834).
-        // The blank-only block is what lets a blank line that *opens* a child
-        // block (§9, §13) round-trip byte-for-byte; the reference parser's
-        // presentation model has no place for it and drops the line (see the
-        // corpus DIVERGENCES note).
+        // content line still sits at this level or deeper belongs here. (A
+        // deeper line is over-indentation, recovered below at this level — the
+        // level that owns it.) Without the claim, the blank head's sentinel
+        // indent would decline every loop and silently end the document with
+        // the remainder unparsed and unvalidated (issue #1834).
+        //
+        // §17: before the first block of a compound's children the run is a
+        // block of its own, with nothing but its count, which is what lets a
+        // blank line that *opens* a child block (§9, §13) round-trip
+        // byte-for-byte. A blank-only block arises nowhere else: a later run,
+        // which only the omission of a line can leave here, is counted by the
+        // block before it, and the document's children never begin with one.
         if head.blank && !head.eof then
           val blanks = claimLeadingBlanksFor(expected)
 
-          if blanks > 0 then pushBlock(Tel.Block(takeComments(0), Unset, takeCompounds(0), blanks))
+          if blanks > 0 then
+            if blockScratchIx > start then
+              val last = scratchBlocks(blockScratchIx - 1)
+              val count = last.trailingBlankLines + blanks
+
+              blocksTarget(blockScratchIx - 1) =
+                Tel.Block(last.comments, last.tabulation, last.compounds, count)
+            else if expected > 0 then
+              pushBlock(Tel.Block(takeComments(0), Unset, takeCompounds(0), blanks))
 
         if head.eof || head.separator || head.indentLevels < expected then continue = false
+        else if head.indentLevels > expected then
+          val indent = head.leadingSpaces
+
+          // §13: relations are computed against the previous *compound* line,
+          // which comments are not, so a line under a comments-only block, or
+          // under the blank lines which open the children, is plain
+          // over-indentation (E111); E112 is reserved for a line indented below
+          // a tabulated row.
+          val reason =
+            if blockScratchIx == start then Reason.OverIndentation else
+              val last = scratchBlocks(blockScratchIx - 1)
+
+              if last.tabulation.absent then Reason.OverIndentation
+              else if last.compounds.nil then Reason.RowWrongIndent
+              else Reason.ChildOfNonCompound
+
+          recoverAt(reason, head.startLine, 1, indent.max(1)):
+            // The omitted line is still a non-blank line of the source, which a
+            // comment may not directly follow at the same or a lesser indent.
+            prevContentLeadingSpaces = indent
+            prevLineWasBoundary = false
+            hasConsumedNonBlankLine = true
+            skipRestOfLine()
+
+            // §17: the blank lines after it, and the end of the source, end the
+            // block before it as they would have had the line not been there.
+            // With no such block of this level they are left to the enclosing one.
+            if blockScratchIx > start then
+              val last = scratchBlocks(blockScratchIx - 1)
+
+              if !(last.comments.nil && last.tabulation.absent && last.compounds.nil) then
+                val count = last.trailingBlankLines + consumeTrailingBlanksFor(expected)
+
+                blocksTarget(blockScratchIx - 1) =
+                  Tel.Block(last.comments, last.tabulation, last.compounds, count)
         else
-          if head.indentLevels > expected then
-            val line   = head.startLine
-            val indent = head.leadingSpaces
-
-            // Blank-only blocks carry no structure to blame, so the reason is
-            // chosen from the nearest preceding block that has any.
-            var lastIx = blockScratchIx - 1
-
-            while lastIx >= start && {
-              val last = scratchBlocks(lastIx)
-              last.comments.nil && last.tabulation.absent && last.compounds.nil
-            }
-            do lastIx -= 1
-
-            val reason =
-              if lastIx < start then Reason.OverIndentation
-              else
-                val last = scratchBlocks(lastIx)
-
-                // §13: relations are computed against the previous *compound*
-                // line, which comments are not, so a line under a comments-
-                // only block is plain over-indentation (E111); E112 is
-                // reserved for a line indented below a tabulated row.
-                if last.tabulation.present && last.compounds.nil then Reason.RowWrongIndent
-                else if last.tabulation.present then Reason.ChildOfNonCompound
-                else Reason.OverIndentation
-
-            recoverAt(reason, line, 1, indent.max(1))(())
-            head.indentLevels = expected
-
           parseBlock(expected)  // pushes one block onto scratchBlocks; consumes ≥1 line
 
       takeBlocks(blockScratchIx - start)
@@ -6444,19 +6708,21 @@ object Tel extends Tel2, TelMutation, TelRevision:
     :   (Tactic[Tel.Error]^) ?->{this} Unit =
 
       inHold:
-        val isAtColumnZero = head.leadingSpaces == 0
-        val mayBeMisplacedPragma = isAtColumnZero && hasConsumedNonBlankLine
+        val mayBeMisplacedPragma = head.indentLevels == 0 && hasConsumedNonBlankLine
 
         // First phrase = keyword. Read until space or LF/CR.
         val keyword = readKeyword()
 
-        // E102: a `tel` or `tel …` line at column 0 after the first non-blank
-        // line is a misplaced pragma. The valid pragma was already consumed
-        // earlier by parsePragma; anything matching here is a violation.
-        // §19.5 RestartFromPragma: record the misplaced pragma but parse the line as
-        // an ordinary compound (the keyword is already read; the rest follows).
+        // E102: a compound line at indent 0 whose keyword is `tel`, other than
+        // the pragma line, is a misplaced pragma, wherever it comes and whether or
+        // not the document has a pragma. (The pragma itself was consumed by
+        // parsePragma; a `tel` keyword at a deeper indent is governed by its
+        // context alone.) §19.5: there is no restart, whatever the name of
+        // `Recovery.RestartFromPragma` says. The line is recorded as misplaced
+        // and stays an ordinary compound, with its children (the keyword is
+        // already read; the rest follows). The offending text is the keyword.
         if mayBeMisplacedPragma && keyword == t"tel" then
-          recoverAt(Reason.PragmaNotFirst, lineNumber, 1, keyword.length)(())
+          recoverAt(Reason.PragmaNotFirst, lineNumber, head.leadingSpaces + 1, keyword.length)(())
 
         hasConsumedNonBlankLine = true
         // The value run starts just past the keyword; the scan advances from here.
@@ -6902,21 +7168,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case _                      => Reason.OverIndentation
 
     // The prologue of `parseOneDocument` without its body: BOM, interpreter
-    // directive, pragma, and margin determination, leaving `head` parked on
-    // the first content line (or EOF). The direct driver runs this before
+    // directive, pragma with its children, and margin determination, leaving
+    // `head` parked on the first content line (or EOF). The direct driver runs this before
     // handing the reader to a `Tel.Parsable`.
     private[stratiform] update def directProlog()(using Tactic[Tel.Error]): Unit =
       syncFrom()
       checkBom()
-      val directive = parseInterpreterDirective()
-      val pragma = parsePragma()
-      fillHead()
-
-      if directive.absent && pragma.absent then determineMargin()
-      else
-        margin = 0
-        while head.blank && !head.eof do fillHead()
-
+      // The pragma's children (§8.4) are no part of the document's content, so
+      // they are read here, as the AST path reads them, and left behind.
+      parsePrologue(parseInterpreterDirective().present)
       directTabulation = Unset
       directGroup = DirectFresh
 
@@ -6997,14 +7257,16 @@ object Tel extends Tel2, TelMutation, TelRevision:
           directEntrySeq += 1
 
           inHold:
-            val mayBeMisplacedPragma = head.leadingSpaces == 0 && hasConsumedNonBlankLine
+            val mayBeMisplacedPragma = directEntryIndent == 0 && hasConsumedNonBlankLine
 
             if textual then
               val keyword = readKeyword()
 
-              // E102 / §19.5 RestartFromPragma, as in `parseCompoundLine`.
+              // E102, as in `parseCompoundLine`.
               if mayBeMisplacedPragma && keyword == t"tel" then
-                recoverAt(Reason.PragmaNotFirst, directEntryLine, 1, keyword.length)(())
+                recoverAt
+                  ( Reason.PragmaNotFirst, directEntryLine, directEntrySpaces + 1, keyword.length )
+                  ( () )
 
               directEntryKeyword = keyword
               directEntryKeywordLazy = false
@@ -7014,7 +7276,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
               // The same E102 check against the packed form of `tel`.
               if mayBeMisplacedPragma && directKeywordLen == 3 && directKeywordLow == 0x6C6574L
-              then recoverAt(Reason.PragmaNotFirst, directEntryLine, 1, directKeywordLen)(())
+              then
+                recoverAt
+                  ( Reason.PragmaNotFirst,
+                    directEntryLine,
+                    directEntrySpaces + 1,
+                    directKeywordLen )
+                  ( () )
 
               // A packable keyword is at most eight printable-ASCII cells, so
               // its byte length is also its character length.
@@ -7606,6 +7874,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Recovery strategies prescribed by §19.5 of the TEL specification. Each
     // reason carries the recovery strategy declared for its E-code.
+    //
+    // `RestartFromPragma` is the name E102's recovery had when a misplaced
+    // pragma restarted the parse. It no longer does: the line is reported and
+    // stays an ordinary compound. The name is kept for those who match on it.
     enum Recovery:
       case SkipBom
       case RestartFromPragma
@@ -7624,6 +7896,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case IgnorePhrase
       case IgnoreMisplacedPhrase
       case ReorderLayerSelections
+      case CollapseHardSpace
+      case DiscardAtom
+      case UseInlineSchema
       case IgnoreErroneousNode
 
     object Reason:
@@ -7681,6 +7956,18 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         case LayerOrderMismatch =>
           m"the layer selections are not in the schema's declaration order"
+
+        case PragmaHardSpace =>
+          m"the pragma line has a run of two or more spaces"
+
+        case PragmaAtom =>
+          m"a source or literal atom is attached to the pragma line"
+
+        case IdentifiedInlineSchema =>
+          m"the pragma has a schema reference or layer selection beside its inline schema"
+
+        case InlineSignatureMismatch =>
+          m"the pragma signature is not the composed signature of the inline schema"
 
         case DuplicateKeywordInStruct => m"the same keyword appears more than once in a struct"
         case EmptySelectVariants      => m"the SelectDefinition has an empty variants list"
@@ -7802,6 +8089,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case BadPragmaPhrase          => Recovery.IgnorePhrase
         case MisplacedPragmaPhrase    => Recovery.IgnoreMisplacedPhrase
         case LayerOrderMismatch       => Recovery.ReorderLayerSelections
+        case PragmaHardSpace          => Recovery.CollapseHardSpace
+        case PragmaAtom               => Recovery.DiscardAtom
+        case IdentifiedInlineSchema   => Recovery.UseInlineSchema
+        case InlineSignatureMismatch  => Recovery.UseInlineSchema
 
         // E2xx and E3xx recoveries: discard the offending node and
         // continue validation; the document is reported as invalid but
@@ -7860,6 +8151,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // order (§8.1). Raised at schema resolution, when the declaration
       // order is known — not at pragma parse time.
       case LayerOrderMismatch      extends Reason(124)
+      // E125–E126: the constraints which let the pragma line be read by
+      // splitting it at each space (§8). E127–E128: a pragma which carries
+      // an inline schema (§8.4) may not also refer to one, and a signature
+      // beside it must be the one the schema body composes to.
+      case PragmaHardSpace         extends Reason(125)
+      case PragmaAtom              extends Reason(126)
+      case IdentifiedInlineSchema  extends Reason(127)
+      case InlineSignatureMismatch extends Reason(128)
 
       // E2xx — schema validity errors per §20.1.
       case DuplicateKeywordInStruct extends Reason(201)
@@ -8174,10 +8473,22 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
 class Tel private[stratiform]
   ( private[stratiform] val subtree:       Tel.Subtree,
-    private[stratiform] val positionIndex: Optional[Tel.PositionIndex] = Unset )
+    private[stratiform] val positionIndex: Optional[Tel.PositionIndex] = Unset,
+    private[stratiform] val bodyIndex:     Optional[Tel.PositionIndex] = Unset )
 extends scala.Dynamic, Documentary, Topical, Original:
   type Self = Tel
   type Metadata = Tel.Metadata
+
+  // The schema body of this document's inline schema (§8.4): the children of
+  // its pragma, as the schema document they would be if written alone, or
+  // `Unset` if the pragma has no child compound. It is a part of this document,
+  // so when this was parsed under `parsing.trackPositions` its positions are
+  // positions in this document's source, and the E2xx and E3xx errors of an
+  // invalid schema body are located there. `SchemaResolver.inlineSchema` gives the
+  // document schema it defines.
+  def schemaBody: Optional[Tel] =
+    document.let(_.pragma).let(_.body).let: body =>
+      if bodyIndex.absent then body else new Tel(body.subtree, bodyIndex)
 
   // Decode, then locate every focus the decoders accrued against this root —
   // the per-field pointers are built by the derivation and by

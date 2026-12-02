@@ -19,6 +19,7 @@ Document {
             sigil: Some(
                 '%',
             ),
+            children: [],
         },
     ),
     line_endings: LF,

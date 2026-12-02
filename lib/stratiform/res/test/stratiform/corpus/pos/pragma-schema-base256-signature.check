@@ -12,6 +12,7 @@ Document {
                 "ḀḁЂЃĄąĆćȈȉЊḋЌḍĎďȐȑĒГДȕЖЗĘęȚțĜĝḞḟḠ",
             ),
             sigil: None,
+            children: [],
         },
     ),
     line_endings: LF,

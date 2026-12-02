@@ -1,0 +1,15 @@
+tel 1.0
+  # The schema of this document, carried as the children of its pragma (§8.4).
+  name contact
+
+  record Phone
+    field number String
+
+  document
+    field name String
+    field phone Phone optional repeatable
+
+name Portia
+phone 5550100
+phone
+  number 5550199

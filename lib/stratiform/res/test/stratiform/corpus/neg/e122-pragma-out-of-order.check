@@ -12,6 +12,7 @@ Document {
                 "deadbeefcafebabe0123456789abcdeff",
             ),
             sigil: None,
+            children: [],
         },
     ),
     line_endings: LF,

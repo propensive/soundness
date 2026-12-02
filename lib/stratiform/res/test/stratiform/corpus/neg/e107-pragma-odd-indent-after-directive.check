@@ -1,0 +1,36 @@
+Document {
+    interpreter_directive: Some(
+        "/usr/bin/env tel-run",
+    ),
+    pragma: Some(
+        Pragma {
+            version: (
+                1,
+                0,
+            ),
+            reference: None,
+            layers: [],
+            signature: None,
+            sigil: None,
+            children: [],
+        },
+    ),
+    line_endings: LF,
+    children: [
+        Block {
+            comments: [],
+            tabulation: None,
+            compounds: [
+                Compound {
+                    keyword: "hello",
+                    atoms: [],
+                    remark: None,
+                    children: [],
+                },
+            ],
+            trailing_blank_lines: 1,
+        },
+    ],
+}
+errors:
+  ↯/t.1.7 [23,24): Odd indentation

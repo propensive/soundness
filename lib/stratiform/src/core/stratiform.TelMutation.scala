@@ -144,7 +144,7 @@ trait TelMutation:
       // The document's resolved sigil (§8.3) feeds the inline-safe predicate
       // used by `update-value` form escalation; defaults to `#`.
       val sigil = tel.subtree match
-        case d: Tel.Document => d.pragma.let(_.sigil.or('#')).or('#')
+        case d: Tel.Document => d.sigil
         case _               => '#'
 
       Tel.make(transform(tel.subtree, pointerOf(op).steps, 0, op, sigil))

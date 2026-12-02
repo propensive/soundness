@@ -182,9 +182,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
     // DIVERGENCES note. Their structure is still checked by the round-trip and
     // streaming-parity suites below.
     val treeDivergences: List[Text] = List
-      ( t"blank-before-first-child",       // the reference drops the blank line opening the child block
-        t"blank-before-deeper-comment",    // likewise, before a deeper comment
-        t"schema-with-encoding" )          // a blank line after a source atom ends its block
+      ( t"schema-with-encoding" )          // a blank line after a source atom ends its block
 
     suite(m"Positive corpus"):
       CorpusLoader.positive.each: testcase =>

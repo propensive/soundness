@@ -1,0 +1,87 @@
+Document {
+    interpreter_directive: Some(
+        "/usr/bin/env tel-run",
+    ),
+    pragma: Some(
+        Pragma {
+            version: (
+                1,
+                0,
+            ),
+            reference: None,
+            layers: [],
+            signature: None,
+            sigil: None,
+            children: [
+                Block {
+                    comments: [],
+                    tabulation: None,
+                    compounds: [
+                        Compound {
+                            keyword: "name",
+                            atoms: [
+                                Inline {
+                                    text: "job",
+                                    preceding_spaces: 1,
+                                },
+                            ],
+                            remark: None,
+                            children: [],
+                        },
+                        Compound {
+                            keyword: "document",
+                            atoms: [],
+                            remark: None,
+                            children: [
+                                Block {
+                                    comments: [],
+                                    tabulation: None,
+                                    compounds: [
+                                        Compound {
+                                            keyword: "field",
+                                            atoms: [
+                                                Inline {
+                                                    text: "command",
+                                                    preceding_spaces: 1,
+                                                },
+                                                Inline {
+                                                    text: "String",
+                                                    preceding_spaces: 1,
+                                                },
+                                            ],
+                                            remark: None,
+                                            children: [],
+                                        },
+                                    ],
+                                    trailing_blank_lines: 0,
+                                },
+                            ],
+                        },
+                    ],
+                    trailing_blank_lines: 0,
+                },
+            ],
+        },
+    ),
+    line_endings: LF,
+    children: [
+        Block {
+            comments: [],
+            tabulation: None,
+            compounds: [
+                Compound {
+                    keyword: "command",
+                    atoms: [
+                        Inline {
+                            text: "build",
+                            preceding_spaces: 1,
+                        },
+                    ],
+                    remark: None,
+                    children: [],
+                },
+            ],
+            trailing_blank_lines: 1,
+        },
+    ],
+}
