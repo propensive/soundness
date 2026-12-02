@@ -13,6 +13,11 @@ orthant 2 release
 @ 1 0 0 0820f9b6e4a3fef10b4c487c6408ca14
 +   entry .millisecondsSpecificity   to the millisecond, where seconds are written
 
+@ 1 0 0 0f793e11258d98d402bf1e5d9bbe035f
++   entry #milliseconds   the clock's reading in milliseconds, which makes a `Clock` a `Timekeeper`
++       A clock in scope therefore also tells the time to a library which asks only for a
++       `Timekeeper`, as an archive does to stamp an entry, and a cache to expire a value.
+
 @ 0 2 0 0b8298c6742158a910074f8d5ce60c77
 +       seconds, and finally the `Format`'s postfix for the meridiem (` PM`, or nothing). Under
 +       `Specificity.Milliseconds`, seconds which are written are followed by a point and three

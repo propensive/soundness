@@ -144,3 +144,5 @@ orthant 2 language
 +       该平面的 `Name` 无需检查，也不需要战术；任何其他文本在被添加到路径时都作为 `Name` 进行检查，违反规则时抛出 `Path.Error`。
 +   entry .admissible   在代码编译时依据平面的 `Nominative` 规则检查字符串字面量
 +   entry #check   检查名称的文本，若不可接纳则抛出错误
+
+% 0 1 0 12fdd9453e46b6d9038fa0bb1df3ebc7

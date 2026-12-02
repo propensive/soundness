@@ -1361,6 +1361,9 @@ entry .Clock   a source of the current `Instant over Unix`
       `Clock.offset(60*Second)` reads a minute ahead of the system clock, for exercising code
       against a time other than the present.
   entry #apply   the clock's reading, as an `Instant over Unix`
+  entry #milliseconds   the clock's reading in milliseconds, which makes a `Clock` a `Timekeeper`
+      A clock in scope therefore also tells the time to a library which asks only for a
+      `Timekeeper`, as an archive does to stamp an entry, and a cache to expire a value.
 
 entry .Clockface   a time of day: hours, minutes, seconds and nanoseconds
   detail

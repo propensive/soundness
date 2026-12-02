@@ -21,6 +21,11 @@ orthant 2 language
 @ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
 +   entry .millisecondsSpecificity   ミリ秒まで（秒が書かれる場合）
 
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   ミリ秒での時計の読み。これにより `Clock` は `Timekeeper` になる
++       したがってスコープにある時計は、`Timekeeper` だけを求めるライブラリにも時刻を告げる。
++       アーカイブがエントリーに刻印するときや、キャッシュが値を期限切れにするときがそうである。
+
 @ 0 8 0 1aa28fb067d779510d17f6cac7024116
 +   entry .showable   スコープ内の `Format`、`Numerics`、`Separation`、`Specificity` から文字盤を描画する
 +       `Format` が `halfDay` なら時は 1 から 12 に直され、`Numerics.FixedWidth` のもとでは二桁に埋め

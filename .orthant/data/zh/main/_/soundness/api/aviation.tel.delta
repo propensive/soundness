@@ -20,6 +20,11 @@ orthant 2 language
 @ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
 +   entry .millisecondsSpecificity   精确到毫秒（在写出秒的情况下）
 
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   时钟以毫秒表示的读数，这使 `Clock` 成为 `Timekeeper`
++       因此，作用域中的时钟也会向只要求 `Timekeeper` 的库报时，
++       例如归档据此给条目打时间戳，缓存据此让值过期。
+
 @ 0 8 0 1aa28fb067d779510d17f6cac7024116
 +   entry .showable   用作用域内的 `Format`、`Numerics`、`Separation` 和 `Specificity` 渲染钟面时间
 +       `Format` 为 `halfDay` 时，小时被化为 1 到 12，在 `Numerics.FixedWidth` 下补齐到两位数字，后跟

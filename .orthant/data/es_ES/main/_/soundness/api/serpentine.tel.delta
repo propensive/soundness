@@ -199,3 +199,5 @@ orthant 2 language
 +       como un `Name` cuando se añade a una ruta, y lanza `Path.Error` si infringe una regla.
 +   entry .admissible   comprueba una cadena literal contra las reglas `Nominative` del plano al compilarse el código
 +   entry #check   comprueba el texto de un nombre, y lanza si no es admisible
+
+% 0 1 0 12fdd9453e46b6d9038fa0bb1df3ebc7

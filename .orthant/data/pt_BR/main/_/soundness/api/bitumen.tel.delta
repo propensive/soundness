@@ -1,4 +1,12 @@
 orthant 2 language
 
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   uma entrada de arquivo comum, marcada com o horário atual, como informado pelo `Timekeeper` no escopo
++         `Tar.Entry(name, data, mode, user, group)` cria um `File` a partir de qualquer coisa
++         `Streamable by Data` — `Data`, `Text` em um codepage, um `Stream` — lida em um
++         `Archive.Body` e memoizada. O modo tem como padrão `UnixMode()` (`rw-r--r--`), o
++         proprietário e o grupo, o id `0`, e o horário de modificação, o momento da chamada. Para
++         um timestamp fixo, como um arquivo reprodutível exige, use `.at`.
+
 @ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
 +         row  `BadCompression`  14  _the compressed archive could not be decompressed_  um arquivo aberto com um `Tar.Flag` que não está nesse formato

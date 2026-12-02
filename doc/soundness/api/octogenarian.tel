@@ -43,7 +43,7 @@ detail
     import temporaryDirectories.javaBaseTemporaryDirectory
     import workingDirectories.javaBaseWorkingDirectory
 
-    val directory = temporaryDirectory[Path on Linux] / "git" / Uuid().show
+    val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
     directory.create[Directory]()
     Git.init(directory, initialBranch = Git.Branch(t"main"))
 
@@ -2042,7 +2042,7 @@ entry .gitBackends   the two implementations of `Git.Backend`, each a given to i
       import filesystemOptions.createParents
       import filesystemBackends.javaBaseFilesystem
 
-      val directory = temporaryDirectory[Path on Linux] / "git" / Uuid().show
+      val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
       directory.create[Directory]()
       Git.init(directory, initialBranch = Git.Branch(t"main"))
       directory.open[Git.Repo]() { repo ?=> repo.head().value }
@@ -2099,7 +2099,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       import filesystemOptions.createParents
       import filesystemBackends.javaBaseFilesystem
 
-      val directory = temporaryDirectory[Path on Linux] / "git" / Uuid().show
+      val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
       directory.create[Directory]()
       Git.init(directory, initialBranch = Git.Branch(t"main"))
 

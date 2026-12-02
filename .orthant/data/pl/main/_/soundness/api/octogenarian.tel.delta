@@ -1,5 +1,7 @@
 orthant 2 language
 
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
+
 % 11 1 0 12f0b6a46ac30c570075726fd1049cda
 
 % 11 1 0 0aa2bcdb707ccbfb1013210319629afd
@@ -54,3 +56,7 @@ orthant 2 language
 +       logowany jako `Commandline.Event`. Wymaga w zasięgu `Tactic[Exec.Error]`, `Tactic[Path.Error]`
 +       i `Tactic[Io.Error]` – co obejmuje `strategies.throwUnsafely` – oraz `Path on Linux` dającego
 +       się utworzyć z tekstu.
+
+% 10 1 0 0fd6e307eb9be4030b5fcb944212f975
+
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730

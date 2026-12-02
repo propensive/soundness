@@ -198,3 +198,5 @@ orthant 2 language
 +       jako `Name` w chwili dodania do ścieżki, zgłaszając `Path.Error`, jeśli łamie regułę.
 +   entry .admissible   sprawdza literał napisowy według reguł `Nominative` płaszczyzny podczas kompilacji
 +   entry #check   sprawdza tekst nazwy, zgłaszając błąd, jeśli nie jest dopuszczalna
+
+% 0 1 0 12fdd9453e46b6d9038fa0bb1df3ebc7

@@ -205,3 +205,5 @@ orthant 2 language
 +       verletzt.
 +   entry .admissible   prüft ein String-Literal beim Kompilieren gegen die `Nominative`-Regeln der Ebene
 +   entry #check   prüft den Text eines Namens und löst aus, wenn er nicht zulässig ist
+
+% 0 1 0 12fdd9453e46b6d9038fa0bb1df3ebc7

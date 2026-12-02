@@ -1,0 +1,33 @@
+orthant 2 language
+
+% 0 1 0 0858fff05fd2ba3a0dc07f2d03d5dbd9
+
+% 0 1 0 16f20f0800daec51110000a1cd09e264
+
+@ 0 5 0 10bb4ea6e1e07c011b7516eac521d9ba
++       Um `Uuid` é uma case class de seus 64 bits mais e menos significativos, `#msb` e `#lsb`. Ele
++       é criado novo com `Uuid()`, que sorteia um identificador aleatório (versão 4) do
++       `Random` no escopo; escrito literalmente com `uuid"…"`; analisado a partir de texto
++       com `.parse`, que lança `Uuid.Error`, ou com `.extract`, que fornece um `Optional`; ou
++       construído diretamente a partir de suas duas metades.
+
+% 0 1 0 19b89b6e036980d114701d03c0cb71f6
+
+@ 0 10 0 17dc6f8eed5e11b703d7cdd687040069
++   entry .apply   um UUID aleatório novo
++       Sorteia um identificador de versão 4 do `Random` no escopo: 122 bits aleatórios, com a
++       versão e a variante definidas. Por isso é chamado dentro de `stochastic`, ou com uma fonte
++       nomeada, como `Uuid()(using Random.secure)`; sob uma `Randomization` com semente, os
++       mesmos identificadores são sorteados de novo, e um identificador que precise ser difícil
++       de adivinhar é sorteado de uma segura. Cada chamada fornece um novo; `jvmInstanceId` é um
++       sorteado uma vez por programa em execução. O construtor da case class, `Uuid(msb, lsb)`,
++       constrói um a partir de suas duas metades.
++   entry .parse   lê um UUID a partir de seu texto, lançando `Uuid.Error` se o texto não for um
++       Aceita as formas que `java.util.UUID.fromString` aceita: cinco grupos de dígitos
++       hexadecimais separados por hífens. Precisa de uma `Tactic[Uuid.Error]`.
+
+@ 0 4 0 11bbeaa70627e5910489a5d395214b3b
++ entry .jvmInstanceId   um UUID sorteado uma vez por programa em execução, que identifica este processo
++     Um valor lazy, sorteado de `Random.secure` na primeira vez em que é lido e o mesmo daí em
++     diante durante a vida do programa, de modo que distingue uma instância em execução de
++     outra — em logs, ou em um lock ou uma mensagem que precise nomear seu proprietário.

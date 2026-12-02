@@ -47,7 +47,7 @@ import environments.javaBaseEnvironment
 import filesystemBackends.javaBaseFilesystem
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val directory = temporaryDirectory[Path on Local] / "git" / Uuid().show
+val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
 directory.create[Directory](CreateFlag.Parents)
 ```
 

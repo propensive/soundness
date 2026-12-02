@@ -43,3 +43,14 @@ orthant 2 language
 +     `case Survivable(error) =>` は、すべての `NonFatal` な Throwable に加えて、`LinkageError`、`AssertionError`、`StackOverflowError` にもマッチする。これらは、スーパーバイザーがそれによって終了するのではなく報告するものである。
 +     `InterruptedException`、`OutOfMemoryError` のような `VirtualMachineError`、`ThreadDeath`、そして `boundary.Break` のような制御用の Throwable にはマッチしない。
 +     これは `pacify`、`harmlessly`、`insulate` が適用する規則である。
+
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   失敗すると予期されるブロックを実行し、それが発生させたエラーを返す
++     `capture[error](block)` は `EitherTactic` でブロックを評価し、それが記録した、あるいは中断に用いた `error` を返す。
++     成功するブロックはそれ自体が失敗である（テストが間違ったものを検査していた）ので、生成された値を持つ `Expectation.Error` で中断する。スコープに `Tactic[Expectation.Error[success]]` があればそれを通じて、なければそれを投げることによってである。
++     `capture` 自体のために何かをインポートする必要はない。スコープに `Diagnostics` がなければ、そのエラーはスタックトレースを持たない。
++     捕捉する型の例外が、発生させられるのではなく投げられた場合も捕捉される。それ以外の例外は伝播する。
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   戦術を見つけた後に `capture` が展開されるもの
++     直接使うためのものではない。`capture` はインラインであり、これを呼ぶ前に自分の戦術を召喚する。

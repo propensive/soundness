@@ -23,6 +23,11 @@ orthant 2 language
 @ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
 +   entry .millisecondsSpecificity   até o milissegundo, onde os segundos são escritos
 
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   a leitura do relógio em milissegundos, o que faz de um `Clock` um `Timekeeper`
++       Um relógio no escopo, portanto, também informa a hora a uma biblioteca que pede apenas um
++       `Timekeeper`, como faz um arquivo para marcar uma entrada, e um cache para expirar um valor.
+
 @ 0 8 0 1aa28fb067d779510d17f6cac7024116
 +   entry .showable   renderiza um clockface a partir do `Format`, do `Numerics`, do `Separation` e do `Specificity` em escopo
 +       A hora é reduzida a 1 a 12 quando o `Format` é `halfDay`, completada com zero até dois dígitos

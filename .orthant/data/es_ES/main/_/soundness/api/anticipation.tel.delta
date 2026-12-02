@@ -3,3 +3,18 @@ orthant 2 language
 % 6 1 0 07429093a75841271cefd13a30d1e03a
 
 % 6 1 0 0d0ccb16e7175aea0b1b02a01e09eb21
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   lo que sea que dé la hora, en milisegundos desde la época Unix
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       Lo mínimo que necesita una biblioteca que sella algo con el momento presente, de modo
++       que tome la hora de su contexto y no lea ella misma el reloj del sistema: la hora de
++       modificación de una entrada tar y la caducidad de una caché las da el `Timekeeper` en el
++       ámbito. La instancia del objeto compañero, `system`, es el reloj del sistema, así que no
++       hace falta importar nada; un given en el ámbito ocupa su lugar. El `Clock` de aviation es
++       un `Timekeeper`, así que `given Clock = Clock.fixed(instant)` fija la hora para ambos.
++   entry .system   el reloj del sistema, `System.currentTimeMillis`; el valor por defecto
++   entry #milliseconds   la hora actual, en milisegundos desde la época Unix

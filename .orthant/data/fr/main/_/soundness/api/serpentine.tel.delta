@@ -112,3 +112,5 @@ orthant 2 language
 +         Un `Name` du plan n'a besoin ni de vérification ni de tactique ; tout autre texte est
 +         vérifié en tant que `Name` lorsqu'il est ajouté à un chemin, en levant `Path.Error` s'il
 +         enfreint une règle.
+
+% 0 1 0 12fdd9453e46b6d9038fa0bb1df3ebc7

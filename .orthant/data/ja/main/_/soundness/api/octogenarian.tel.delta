@@ -1,5 +1,7 @@
 orthant 2 language
 
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
+
 % 11 1 0 12f0b6a46ac30c570075726fd1049cda
 
 % 11 1 0 0aa2bcdb707ccbfb1013210319629afd
@@ -52,3 +54,7 @@ orthant 2 language
 +   entry .searchpathGitCommand   `which git` によって検索パス上に見つかった `git`
 +       given が最初に使われたときに、スコープ内の `WorkingDirectory` と `Environment` で解決され、`Commandline.Event` としてログに記録される。
 +       スコープ内に `Tactic[Exec.Error]`、`Tactic[Path.Error]`、`Tactic[Io.Error]`（`strategies.throwUnsafely` はこれらを満たす）と、テキストからインスタンス化できる `Path on Linux` を必要とする。
+
+% 10 1 0 0fd6e307eb9be4030b5fcb944212f975
+
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730

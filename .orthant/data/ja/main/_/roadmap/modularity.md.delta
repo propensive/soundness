@@ -16,3 +16,9 @@ orthant 2 language
 + row  jacinta.url  未導入：`JsonPointer` のキーはまだ `HttpUrl` である
 + row  stratiform.editing  未導入
 + row  stratiform.base256 の monotonous への移動  未導入
+
+@ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
++ 2026-12-02 に決定（#2612）：`Uuid()` は `capricious.Random` を受け取り、
++ そこから 122 ビットを引く。
++ ライブラリ自身の呼び出しは `Random.secure` を名指す。これは `randomization.secureUnseededRandomization` に対する共有の生成器であり、
++ JS、Native、WASI でのそのエントロピーは、`capricious.wasi` がしているように、その `Randomization` が供給すべきものである。

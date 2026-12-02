@@ -3,3 +3,18 @@ orthant 2 language
 % 6 1 0 07429093a75841271cefd13a30d1e03a
 
 % 6 1 0 0d0ccb16e7175aea0b1b02a01e09eb21
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   was auch immer die Zeit angibt, in Millisekunden seit der Unix-Epoche
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       Das Mindeste, was eine Bibliothek braucht, die etwas mit der Gegenwart stempelt, sodass sie
++       die Zeit aus ihrem Kontext nimmt und die Systemuhr nicht selbst liest: Die Änderungszeit
++       eines tar-Eintrags und der Ablauf eines Caches werden vom `Timekeeper` im Geltungsbereich
++       angegeben. Die Instanz des Begleitobjekts, `system`, ist die Systemuhr, sodass nichts
++       importiert werden muss; ein Given im Geltungsbereich tritt an ihre Stelle. Aviations `Clock`
++       ist ein `Timekeeper`, sodass `given Clock = Clock.fixed(instant)` die Zeit für beide festlegt.
++   entry .system   die Systemuhr, `System.currentTimeMillis`; der Standard
++   entry #milliseconds   die jetzige Zeit, als Millisekunden seit der Unix-Epoche

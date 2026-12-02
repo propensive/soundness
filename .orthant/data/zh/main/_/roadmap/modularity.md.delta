@@ -16,3 +16,9 @@ orthant 2 language
 + row  jacinta.url  未落地：`JsonPointer` 仍以 `HttpUrl` 为键
 + row  stratiform.editing  未落地
 + row  stratiform.base256 移入 monotonous  未落地
+
+@ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
++ 已于 2026-12-02 决定（#2612）：`Uuid()` 接受一个 `capricious.Random`，并从中抽取它的 122 位。
++ 各库自身的调用指名 `Random.secure`，
++ 这是基于 `randomization.secureUnseededRandomization` 的共享生成器，
++ 它在 JS、Native 和 WASI 上的熵由该 `Randomization` 负责提供，就像 `capricious.wasi` 所做的那样。

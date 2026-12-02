@@ -1,5 +1,7 @@
 orthant 2 language
 
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
+
 % 11 1 0 12f0b6a46ac30c570075726fd1049cda
 
 % 11 1 0 0aa2bcdb707ccbfb1013210319629afd
@@ -52,3 +54,7 @@ orthant 2 language
 +   entry .searchpathGitCommand   通过 `which git` 在搜索路径上找到的 `git`
 +       在该 given 首次使用时，于作用域内的 `WorkingDirectory` 和 `Environment` 中解析，并以 `Commandline.Event` 记录日志。
 +       它需要作用域内有 `Tactic[Exec.Error]`、`Tactic[Path.Error]` 和 `Tactic[Io.Error]`——`strategies.throwUnsafely` 涵盖了这些——以及一个可从文本实例化的 `Path on Linux`。
+
+% 10 1 0 0fd6e307eb9be4030b5fcb944212f975
+
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730

@@ -50,3 +50,18 @@ orthant 2 language
 +     Il ne reconnaît pas une `InterruptedException`, une `VirtualMachineError` telle
 +     qu'`OutOfMemoryError`, `ThreadDeath`, ni un throwable de contrôle tel que `boundary.Break`.
 +     C'est la règle qu'appliquent `pacify`, `harmlessly` et `insulate`.
+
+@ 0 7 0 0b50b6af6f9b5643081f0f2222bd73e6
++   detail
++       `capture[error](block)` évalue le bloc avec une `EitherTactic` et renvoie l'`error` qu'il a
++       consignée ou avec laquelle il s'est interrompu. Un bloc qui réussit est lui-même un échec —
++       le test vérifiait la mauvaise chose — et s'interrompt avec `Expectation.Error` portant la
++       valeur produite : par la `Tactic[Expectation.Error[success]]` dans la portée, s'il y en a
++       une, et sinon en la lançant. Rien n'est à importer pour `capture` lui-même : sans
++       `Diagnostics` dans la portée, ses erreurs n'ont pas de trace de pile. Une exception
++       du type capturé levée directement plutôt que signalée est capturée elle aussi ; toute autre
++       exception se propage.
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   ce en quoi `capture` se développe, une fois sa tactique trouvée
++     Pas pour un usage direct : `capture` est inline, et invoque sa tactique avant d'appeler ceci.

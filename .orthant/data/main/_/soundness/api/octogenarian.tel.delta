@@ -1,5 +1,8 @@
 orthant 2 release
 
+@ 0 1 0 01dad18e5871fc340bd19a8973f87743
++     val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
 @ 11 1 0 152a9161b2c6253310634bc6f974f6e4
 +       val directory: Path on Linux = p"/tmp/repo"
 
@@ -76,3 +79,9 @@ orthant 2 release
 
 @ 0 1 0 15af668ba1bff9851741af2f4cdece22
 +       `Tactic[Path.Error]` and `Tactic[Io.Error]` in scope — which
+
+@ 10 1 0 036bf9066d570f29022a415c70c5e6d5
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 10 1 0 0190b5c8d08cdd9d1d46bc8bde34a48f
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show

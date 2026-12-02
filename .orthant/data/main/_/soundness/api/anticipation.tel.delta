@@ -5,3 +5,16 @@ orthant 2 release
 
 @ 6 1 0 09d293e573825b2b16577b2f01399dbb
 +           val path: Path on Linux = p"/home/work"
+
+@ 2 0 0 176baffebc7d8be712023175d36048ac
++ entry .Timekeeper   whatever tells the time, in milliseconds since the Unix epoch
++   detail
++       The least that a library which stamps something with the present needs, so that it
++       takes the time from its context and does not read the system clock itself: a tar
++       entry's modification time and a cache's expiry are told by the `Timekeeper` in scope.
++       The companion's instance, `system`, is the system clock, so nothing need be imported;
++       a given in scope takes its place. Aviation's `Clock` is a `Timekeeper`, so `given Clock
++       = Clock.fixed(instant)` fixes the time for both.
++   entry .system   the system clock, `System.currentTimeMillis`; the default
++   entry #milliseconds   the time now, as milliseconds since the Unix epoch
++

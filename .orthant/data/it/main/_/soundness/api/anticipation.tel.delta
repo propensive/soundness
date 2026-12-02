@@ -3,3 +3,18 @@ orthant 2 language
 % 6 1 0 07429093a75841271cefd13a30d1e03a
 
 % 6 1 0 0d0ccb16e7175aea0b1b02a01e09eb21
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   qualunque cosa dica l'ora, in millisecondi dall'epoch Unix
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       Il minimo di cui ha bisogno una libreria che marca qualcosa con il presente, così che
++       prenda l'ora dal suo contesto e non legga essa stessa l'orologio di sistema: la data di
++       modifica di una voce tar e la scadenza di una cache sono indicate dal `Timekeeper`
++       nell'ambito. L'istanza del companion, `system`, è l'orologio di sistema, quindi non occorre
++       importare nulla; un given nell'ambito ne prende il posto. Il `Clock` di aviation è un
++       `Timekeeper`, quindi `given Clock = Clock.fixed(instant)` fissa l'ora per entrambi.
++   entry .system   l'orologio di sistema, `System.currentTimeMillis`; il predefinito
++   entry #milliseconds   l'ora attuale, in millisecondi dall'epoch Unix

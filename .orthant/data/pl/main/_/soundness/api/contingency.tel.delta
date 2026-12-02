@@ -50,3 +50,18 @@ orthant 2 language
 +     dopasowuje `InterruptedException`, `VirtualMachineError` takiego jak `OutOfMemoryError`,
 +     `ThreadDeath` ani sterującego throwable, takiego jak `boundary.Break`. To reguła, którą
 +     stosują `pacify`, `harmlessly` i `insulate`.
+
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   uruchamia blok, który ma zawieść, i zwraca zgłoszony przez niego błąd
++     `capture[error](block)` oblicza blok z `EitherTactic` i zwraca `error`, który blok
++     zarejestrował lub z którym przerwał. Blok, który się powiedzie, sam jest porażką – test
++     sprawdzał niewłaściwą rzecz – i przerywa z `Expectation.Error` niosącym wytworzoną
++     wartość: przez `Tactic[Expectation.Error[success]]` w zasięgu, jeśli taka jest, a w
++     przeciwnym razie rzucając go. Dla samego `capture` niczego nie trzeba importować: bez
++     `Diagnostics` w zasięgu jego błędy nie mają śladu stosu. Wyjątek
++     przechwytywanego typu, który został rzucony zamiast zgłoszony, również jest
++     przechwytywany; każdy inny wyjątek się propaguje.
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   to, do czego rozwija się `capture`, gdy już znajdzie swoją taktykę
++     Nie do bezpośredniego użytku: `capture` jest inline i przywołuje swoją taktykę, zanim to wywoła.

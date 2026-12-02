@@ -1,5 +1,8 @@
 orthant 2 release
 
+@ 0 1 0 16df2817e8e318f60bbfd8a36946ef62
++ val work = temporaryDirectory[Path on Local] / "archives" / Uuid()(using Random.global).show
+
 @ 0 1 0 1777a636647be95e12148d0969a00657
 + val entry = Zip.Entry(% / "hello.txt", t"Hello world".in[Data])
 

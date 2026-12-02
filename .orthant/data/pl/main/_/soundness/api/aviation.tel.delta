@@ -24,6 +24,11 @@ orthant 2 language
 @ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
 +   entry .millisecondsSpecificity   do milisekundy, tam gdzie zapisywane są sekundy
 
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   odczyt zegara w milisekundach, co czyni `Clock` obiektem `Timekeeper`
++       Zegar w zasięgu podaje więc czas także bibliotece, która wymaga jedynie `Timekeeper`,
++       tak jak archiwum, by opatrzyć wpis czasem, i pamięć podręczna, by wygasić wartość.
+
 @ 0 8 0 1aa28fb067d779510d17f6cac7024116
 +   entry .showable   przedstawia tarczę zegara przy `Format`, `Numerics`, `Separation` i `Specificity` w zasięgu
 +       Godzina jest sprowadzana do zakresu od 1 do 12, gdy `Format` to `halfDay`, dopełniana do dwóch

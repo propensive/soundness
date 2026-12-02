@@ -202,3 +202,5 @@ orthant 2 language
 +       `Path.Error` se viola una regola.
 +   entry .admissible   controlla una stringa letterale rispetto alle regole `Nominative` del piano mentre il codice compila
 +   entry #check   controlla il testo di un nome, sollevando un errore se non è ammissibile
+
+% 0 1 0 12fdd9453e46b6d9038fa0bb1df3ebc7

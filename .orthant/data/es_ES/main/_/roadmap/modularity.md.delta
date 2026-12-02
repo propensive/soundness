@@ -16,3 +16,9 @@ orthant 2 language
 + row  jacinta.url  no integrado: `JsonPointer` sigue teniendo como clave `HttpUrl`
 + row  stratiform.editing  no integrado
 + row  el traslado de stratiform.base256 a monotonous  no integrado
+
+@ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
++ Decidido el 2026-12-02 (#2612): `Uuid()` toma un `capricious.Random` y extrae de él sus 122 bits.
++ Las llamadas de las propias bibliotecas nombran `Random.secure`, un generador compartido sobre
++ `randomization.secureUnseededRandomization`, cuya entropía en JS, Native y WASI le corresponde
++ suministrar a esa `Randomization`, como hace `capricious.wasi`.

@@ -12,3 +12,6 @@ orthant 2 release
 + t"not gzip".in[Data].decompress[Gzip]
 + ```
 +
+
+@ 0 1 0 0d2077f7805542f805aa0e5560ae6811
++ val archive = temporaryDirectory[Path on Local] / "compression" / Uuid()(using Random.global).show / "fox.txt.gz"

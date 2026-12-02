@@ -675,6 +675,11 @@ them depends on whether `java.util.UUID.randomUUID` is actually deficient on JS,
 it compiles on all of them, so this is a question about entropy quality, and wants measuring on
 those platforms rather than assuming.
 
+Decided on 2026-12-02 (#2612): `Uuid()` takes a `capricious.Random`, and draws its 122 bits
+from it. The libraries' own calls name `Random.secure`, a shared generator over
+`randomization.secureUnseededRandomization`, whose entropy on JS, Native and WASI is that
+`Randomization`'s to supply, as `capricious.wasi` does.
+
 Progress (2026-09-25): the CRC and Adler tables are one implementation, in corpuscular —
 pneumatic, XZ's CRC-64 (#2043), gastronomy's Soundness hashing and hallucination's PNG codec
 delegate to it, and the two JVM-intrinsic users stay by design. corpuscular has no Huffman

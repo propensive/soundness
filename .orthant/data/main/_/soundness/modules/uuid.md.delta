@@ -1,0 +1,15 @@
+orthant 2 release
+
+@ 0 1 0 0525f93de4247ca30b6e0e4660fa30f7
++ row  `Uuid()`  a fresh random identifier, from the `Random` in scope
+
+@ 0 1 0 194df59fae3448d20d2a13bf7f773b62
++ `Uuid()` produces a fresh random identifier, different each time. It draws from the `Random`
++ in scope, so it is called within a `stochastic` block, whose source an import chooses: a secure
++ one for an identifier which is to be hard to guess, or a seeded one for an identifier which a
++ test is to see again.
+
+@ 0 1 0 113f7a54b0908329198c04c8de3c15fc
++ import randomization.secureUnseededRandomization
++
++ val fresh = stochastic(Uuid())

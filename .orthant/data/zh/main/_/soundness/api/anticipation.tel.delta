@@ -3,3 +3,18 @@ orthant 2 language
 % 6 1 0 07429093a75841271cefd13a30d1e03a
 
 % 6 1 0 0d0ccb16e7175aea0b1b02a01e09eb21
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   任何能报时的东西，以自 Unix 纪元起的毫秒数表示
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       一个要给某物打上当前时间戳的库所需的最低限度，使它从上下文取得时间，而不是自己读取系统时钟：
++       tar 条目的修改时间和缓存的过期时间都由作用域中的 `Timekeeper` 报出。
++       伴生对象的实例 `system` 就是系统时钟，因此无需导入任何东西；
++       作用域中的 given 会取代它。
++       aviation 的 `Clock` 是一个 `Timekeeper`，
++       因此 `given Clock = Clock.fixed(instant)` 会同时为两者固定时间。
++   entry .system   系统时钟，即 `System.currentTimeMillis`；默认值
++   entry #milliseconds   当前时间，以自 Unix 纪元起的毫秒数表示
