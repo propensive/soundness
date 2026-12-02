@@ -288,6 +288,25 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         capture[Websocket.Error](readMessages(frame(0x1, scala.Array[Byte](0xc3.toByte, 0x28)))).reason
       . assert(_ == Websocket.Error.Reason.InvalidText)
 
+    suite(m"Values over a transport"):
+      val newYear = 1483228800000L // 2017-01-01 00:00:00 UTC
+
+      test(m"An instant taken over another timeline is converted to it"):
+        val launch: Instant over Unix = Instant.of[Unix](newYear)
+        launch.over[Tai].long - newYear
+      . assert(_ == LeapSeconds.tai(newYear) - newYear)
+
+      test(m"Two instants taken over another timeline are subtracted there"):
+        val launch: Instant over Unix = Instant.of[Unix](newYear)
+        val landing: Instant over Unix = Instant.of[Unix](newYear + 2000L)
+        (landing.over[Tai] - launch.over[Tai]).value
+      . assert(_ == 2.0)
+
+      test(m"A value with no way to be transferred is tagged with its transport"):
+        val ping: Ping over Json = Ping(7).over[Json]
+        ping.value
+      . assert(_ == 7)
+
     suite(m"Typed messages"):
       test(m"A Ping round-trips through the composed over-Json codec"):
         val outgoing = infer[(Ping over Json) is Transmissible]
