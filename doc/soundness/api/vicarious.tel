@@ -227,6 +227,14 @@ entry .Specific   typeclass instances for named field paths of a type, for a der
       ```
 
       A `Specific` whose `#Transport` is for a different typeclass is ignored by a derivation.
+
+      The given may be local to a method or a block, or a member of an object or a package.
+      A derivation reads a local given's paths as the code compiles; a member's it cannot
+      read, so it asks `#instances` for each field's path as the code runs, with the same
+      result. In that case alone, an override for a field within a type which has an instance
+      of its own (`given Person is Json.Encodable`) cannot be applied, and is refused with an
+      `IllegalStateException` when the derived instance is first used: define the given
+      locally, or override the whole field.
   refer vicarious.specifically
   refer vicarious.root
   entry .Cases   the partial function of field-path cases `specifically` reads: proxy patterns to instances
@@ -242,6 +250,9 @@ entry .Specific   typeclass instances for named field paths of a type, for a der
       ##
       duelSpecific.instances.keys   // Set("opponent.name", "challenger.name")
       ```
+  entry #paths   the overridden dotted paths, as a list
+      What a derivation asks, as the code runs, where it could not read the paths as the code
+      compiled.
 
 entry .specifically   builds a `Specific` from `case` patterns naming field paths through `root`
     `specifically { case root.opponent.name() => instance; … }` is a macro whose `Key` and
