@@ -33,6 +33,13 @@ hard-space-embeds-soft-spaces
 hash-not-interpreter-directive
 inline-atom-multiple-preceding-spaces
 inline-atom-preceding-spaces
+inline-schema
+inline-schema-after-interpreter-directive
+inline-schema-declares-sigil
+inline-schema-layered
+inline-schema-only
+inline-schema-pragma-sigil
+inline-schema-with-signature
 interpreter-directive
 interpreter-directive-margin-zero
 interpreter-directive-only
@@ -67,7 +74,11 @@ pattern-value-matches
 peer-nodes
 pragma-after-blank-lines
 pragma-after-interpreter-and-blank
+pragma-blank-before-first-child
+pragma-children-comment-only
+pragma-comment-directly-after
 pragma-full-form
+pragma-indented-sets-margin
 pragma-layers-with-signature
 pragma-only-document
 pragma-pinned-tels
@@ -140,6 +151,7 @@ tabulation-second-starts-new-block
 tabulation-terminated-by-blank
 tabulation-three-columns
 tel-header-then-garbage
+tel-keyword-below-root
 unconstrained-scalar
 unicode-keyword
 word-separation-resets-per-line

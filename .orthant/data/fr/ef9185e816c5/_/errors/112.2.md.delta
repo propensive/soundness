@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 1 0 12d8121ab31feb8e04ced10b0d7a55ef
++ **Exemple.** `↯/s.112.2.1 could not deframe the message because the input ended before a complete frame could be read`
+
+@ 0 1 0 1998e0000fa4c8e8146dd44e5337a583
++ **Exemple.** `↯/s.112.2.2 could not deframe the message because a carriage return was not followed by a line feed`
+
+@ 0 1 0 140fa3d40095cbdd0db3ff78bb8b34b0
++ **Exemple.** `↯/s.112.2.3 could not deframe the message because the content-length header value could not be parsed`
+
+@ 0 1 0 103f68107cb4a02e1981b8809f88e308
++ **Exemple.** `↯/s.112.2.4 could not deframe the message because an unrecognized header was encountered`

@@ -32,7 +32,7 @@
                                                                                                   */
 package soundness
 
-export anticipation.{Dates, Durations, Instants, Times}
+export anticipation.{Dates, Durations, Instants, Timekeeper, Times}
 
 package abstractables:
   export

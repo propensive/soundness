@@ -1,0 +1,20 @@
+orthant 2 language
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 18 0 0e290fbe4925fbc71711e1f7087f7bd7
++       `timestampedLogFormat` 和 `untimestampedLogFormat` 可格式化任何 `Communicable` 值，`ansiTimestampedLogFormat` 和 `googleCloudPlatformLogFormat` 则只格式化 `Message`，`Logger[…, Message]` 会把每个事件转写成它。
++       渲染 `Log.Level` 的 `textLevelLogFormat` 和 `teletypeableLogFormat` 由其他格式使用。
++   entry .timestampedLogFormat   一行文本：日期和时间、方括号中的级别，以及消息
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`，以换行符结尾，适用于任何
++       `Communicable` 事件，日期和时间采用系统时区。
++   entry .untimestampedLogFormat   一行文本：方括号中的级别，以及消息
++       `[INFO] server listening on 8080`，以换行符结尾，适用于任何 `Communicable` 事件。
++       适合会自行添加时间戳的目的地，例如 `Syslog`。
++   entry .textLevelLogFormat   把 `Log.Level` 渲染为 `FINE`、`INFO`、`WARN` 或 `FAIL`
++       文本格式在插值中使用的 `Log.Level` 的 `Showable`。
++   entry .ansiTimestampedLogFormat   一种 teletype：暗淡的日期和时间、彩色底色上的级别、`>` 以及消息
++       一个 `Message is Inscribable in Teletype`，用于终端，位于 `eucalyptus.ansi` 中。
++       它需要作用域中有 `LogPalette` 来提供颜色。
++       消息被切分为最多 76 个字符的行，每个续行都缩进到与第一行的消息对齐。
++       以 `Out` 为目的地时，它还需要 `writables.outTeletypeWritable` 和一个 `Stdio`。

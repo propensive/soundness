@@ -1,0 +1,136 @@
+orthant 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   ドキュメントのインラインスキーマのスキーマ本体。あれば、スキーマドキュメントとして
++       プラグマの子（TEL §8.4）を、それだけで書かれた場合にそうなるはずのスキーマドキュメントとして返す。`Tel.Pragma#body` であり、このドキュメントが `parsing.trackPositions` のもとでパースされていれば、そのコンパウンドの位置を伴うので、スキーマ本体の誤りはこのドキュメントのソースの中で位置づけられる。
++       プラグマに子のコンパウンドがなければ `Unset` である。
++       `SchemaResolver.inlineSchema` は、その本体が定義するドキュメントスキーマを返す。
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   一つの段：キーワードと、それを共有する兄弟の中での省略可能な出現のインデックス
++     entry .Empty   ドキュメントのルートへのポインター
++     entry .of   キーワードから作るポインター。各キーワードは最初の出現を選ぶ
++     entry #steps   段の並び。ルートが先頭
++     entry #/   `pointer / keyword` または `pointer / (keyword, index)`：一段延ばしたポインター
++     entry #isEmpty   これがルートへのポインターかどうか
++   entry .LineEndings   ドキュメントの改行コード：`Lf` または `Crlf`。往復しても保たれる
++   entry .Pragma   `tel 1.0 …` の行：バージョン、スキーマの参照、レイヤーの選択、シグネチャ、シジル、およびその子
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         プラグマの位置によるパラメーター（TEL §8）であり、それぞれ形によって分類される。バージョンの組、省略可能なスキーマへの `Reference`、スキーマの宣言順に選ばれたレイヤー、省略可能な BASE-256 のスキーマのシグネチャ、そして `#` を置き換える省略可能なコメントのシジルである。
++         `Tel.Metadata` は読み込まれたドキュメントのプラグマを持ち、`Tel.Document#pragma` は木の上でそれを保持する。
++
++         プラグマの行はインデント 0 の通常の行である。その先頭の空白がドキュメントのマージンであり、その下にインデントされた行はプラグマの `#children` であって、ドキュメントの子に含まれることはない。
++         そのうちの一つにコンパウンドがあれば、それらは *インラインスキーマ*（§8.4）である。ドキュメントは自身のスキーマを、独立したスキーマドキュメントに書かれるのとまったく同じ形で持ち、`#body` がそのスキーマドキュメントである。
++     entry .Reference   スキーマの座標 `domain/name[:selector]`：バージョンまたはタグによる公開リリース、あるいはローカルのハンドル
+
+@ 0 27 0 1eab5792ebbf27080f1b4326f3e472fd
++           LIRA のスキーマ参照（§8.1）である。
++           ドメインは DNS 名であり、モジュール名は `/` または `.` でつないだケバブケースのセグメントである。数字で始まるセレクターは厳密に `x.y.z` であり、文字で始まるものはタグである。
++           セレクターのない参照は、ローカル専用の開発用ハンドルである。
++           `.tels` と `.acceptance` は二つの組み込みスキーマの固定された座標であり、`SchemaResolver` はネットワークにアクセスせずにそれらを認識する。
++       entry .Selector   `Version(major, minor, patch)` または `Tag(name)`。それぞれ `#text` として描画される
++       entry .tels   `specification.tel/tels:2.1.0`。組み込みのメタスキーマの座標
++       entry .telsEarlier   `specification.tel/tels:2.0.0`。以前の固定で、組み込みのものはいまもこれに応答する
++       entry .acceptance   `specification.tel/acceptance:1.0.0`。組み込みのアクセプタンスのスキーマの座標
++       entry .parse   テキストから得る参照。文法違反があれば `Unset`
++       entry #domain   DNS ドメイン
++       entry #name   モジュール名
++       entry #selector   バージョンまたはタグ。ローカルのハンドルでは `Unset`
++       entry #text   書かれたとおりの参照：`domain/name:selector`
++       entry #isTels   これが組み込みのメタスキーマの座標かどうか。固定の有無は問わない
++       entry #is   これが別の参照と同じモジュールを名指ししているかどうか。セレクターは無視する
++     entry #version   `(major, minor)` の組としての TEL のバージョン
++     entry #reference   プラグマがスキーマを名指ししていれば、その参照
++     entry #layers   レイヤーの選択。それぞれ `+name` で、宣言順に並ぶ
++     entry #signature   与えられていれば、BASE-256 の語としてのスキーマのシグネチャ
++     entry #sigil   `#` 以外が宣言されていれば、そのコメントのシジル
++     entry #children   プラグマの行の下のブロック。いずれかにコンパウンドがあれば、インラインスキーマのスキーマ本体
++     entry #body   子がなすスキーマドキュメント。子のコンパウンドのないプラグマでは `Unset`
++         子がコメントだけのプラグマは、インラインスキーマを持たない。
++         `SchemaResolver.inlineSchema` は、その本体が定義するスキーマを返す。
++   entry .Metadata   読み込まれたドキュメントの前置き：インタープリター指令、プラグマ、改行コード、継続
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17。
++         `#margin` はドキュメントのマージン（§7）であり、ドキュメントを直列化するときにすべての行に再び出力される。
++         `Document` は `show`（`.documentShowable`）で描画される。
++         エンコードした値のために手で作ったドキュメントは、`Tel.compound` と `show` がそうするように、指令もプラグマも持たず、改行コードは `Lf` で、マージンは 0 である。
++     entry #interpreterDirective   `#!` の行のペイロード。あれば
++     entry #pragma   プラグマ。あれば
++     entry #lineEndings   ソースが使っていた改行コード
++     entry #margin   空白の数で表したドキュメントのマージン
++         最初の空でない行の先頭の空白であり、プラグマの行があればそれがその行である。インタープリター指令の後ではゼロである。
++     entry #children   トップレベルのブロック
++         プラグマの子はこれに含まれない。
++     entry #sigil   内容の解決済みのシジル：プラグマのもの、または有効なインラインスキーマが宣言するもの、または `#`
++     entry #bodySigil   プラグマの子が書かれるシジル：プラグマのもの、または `#`
++     entry #continuation   `##` 区切りの後のソースの行。入力の終わりなら `Unset`
++   entry .Block   コメントの並び、省略可能な表のヘッダー、コンパウンド、末尾の空行からなるまとまり
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         ブロックは、空行とコメントが失われずに残る仕組みである。ドキュメントの子はブロックであり、それぞれはコメントが前に置かれ、`#trailingBlankLines` 個の空行が後に続くコンパウンドのグループである。
++         ドキュメント末尾の改行は、最後のブロックの末尾にある一つの空行である（子を持つコンパウンドでは、最も内側の最後の子ブロックのもの）。すべての変更はこれらの数を保存するので、ドキュメントは編集によって末尾の改行を得ることも失うこともない。
++
++         コンパウンドの行、またはプラグマの行と、その最初の子との間の空行は、それだけで一つのブロックとなる。それはその子たちの最初のものであり、コメントも表のヘッダーもコンパウンドも持たず、数だけを持つ（TEL §17）。
++         ほかにこのように空であるブロックはない。
++     entry #comments   コンパウンドの前にあるコメントの行
++     entry #tabulation   ブロックのコンパウンドが表の行であれば、その表のヘッダー
++     entry #compounds   コンパウンド。順に並ぶ
++     entry #trailingBlankLines   ブロックの後に続く空行の数
++   entry .Comment   コメント行のテキスト。シジルは含まない
++     entry #text   コメントのテキスト
++   entry .Tabulation   表のヘッダー：列のマーカーの位置と、各列の見出し
++     entry #markerOffsets   各シジルのマーカーが置かれた列
++     entry #headings   各マーカーの後にある見出しのテキスト
++   entry .Compound   一つのキーワード行：キーワード、そのアトム、省略可能なリマーク、子ブロック
+
+@ 0 20 0 1f6c9f6856f105330be37afe0ab0f5ab
++       entry #span   0 から数える `Span` としての位置
++     entry .describe   スパンをパーサーの 1 から数える表現で描画する：_line 2, column 5_ または _line 2, columns 5-8_
++     entry .spanAt   1 から数える行、列、長さから `Line` モードの `Span` を作る。範囲外は折り返さず切り詰める
++     entry .Recovery   各種の誤りの後にパーサーが適用する §19.5 の回復の戦略
++         `SkipBom`、`RestartFromPragma`、`AllowOversize`、`IgnoreVersion`、`UseDefaultSigil`、`AdjustMargin`、`ShallowerIndent`、`StripTrailing`、`AttachComment`、`SkipOverIndented`、`IgnoreDuplicateAtom`、`PayloadToEof`、`SuppressColumnAlignment`、`CollapseLineEndings`、`IgnorePhrase`、`IgnoreMisplacedPhrase`、`ReorderLayerSelections`、`CollapseHardSpace`、`DiscardAtom`、`UseInlineSchema`、そしてスキーマと検証のすべての誤りに対する `IgnoreErroneousNode` である。
++         `Reason.recoveryOf` は理由の戦略を返す。
++
++         `SkipOverIndented` はインデントが深すぎる行をドキュメントから省き、その後の各行は、省かれなかった最後のコンパウンドの行を基準に配置される。
++         `RestartFromPragma` は `PragmaNotFirst` の回復であり、名前はそのままだが何も再開しない。プラグマの行以外で、インデント 0 にありキーワードが `tel` であるコンパウンドの行は、現れるたびに報告され、通常のコンパウンドのままである。
++         `IgnoreVersion` は不正な形式のプラグマのバージョンを 1.0 として読む。
++     entry .Reason   E101 から E501 までのエラーコード。それぞれ番号とメッセージを持つ
+
+% 0 4 0 15de0b0858641de80797be5a5f19f13f
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. ドキュメントが持つスキーマ。プラグマの下のインラインスキーマ（§8.4）、または、自己完結した BinTEL コンテナーが渡されていれば、その埋め込まれたスキーマ。
++       1. 組み込みのもの（`tels` メタスキーマと `acceptance` スキーマ）。固定された座標（`specification.tel/tels:2.1.0`、またはそれ以前の `tels:2.0.0`。バージョンの固定はあってもなくてもよい）か、シグネチャによって、ネットワークアクセスなしに。
++       2. コンテンツアドレス方式のすべての `Tels.Resolution.Store`（スキーマのキャッシュ、LIRA ストア）。シグネチャによって。
++       3. すでに手元にあるスキーマドキュメントの*ライブラリ*。レイヤー選択を分解のヒントとして使い、シグネチャによって。
++       4. `Tels.Resolution.Delegate`（LIRA による解決）。シグネチャまたはセレクターによって。返されたものは最初のストアにキャッシュする。
++       5. 失敗。試みた最も深いステップを示す `Tels.Resolution.Error(Unresolved(step, identifier))` として。
+
+@ 0 30 0 1c1ac34e58060cf1160b6eea21d12f02
++   entry .telsSignature   組み込みの `tels` メタスキーマの、固定された BASE-256 シグネチャ
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ` である。
++       テストスイートが正準な `tels.tel` から再計算するゴールデン値である。
++       これを主張するプラグマは、組み込みのステップで解決される。
++   entry .acceptanceSignature   組み込みの `acceptance` スキーマの固定されたシグネチャ、`Tel.Acceptance.signature`
++       組み込みのステップで `tels` と並んで認識されるので、ピアはスキーマを交換する前にアクセプタンスをパースできる。
++   entry .builtins   組み込みのテーブル：各スキーマの固定された参照、そのシグネチャ、それに応える `Tels`
++       `tels` と `acceptance` の二行であり、それぞれ座標（バージョンの固定はあってもなくてもよい）またはシグネチャによって照合される。
++   entry .Resolved   解決の結果：合成されたスキーマ、その元のドキュメント、そのシグネチャによる同一性、ステップ
++     entry #schema   プラグマのレイヤー選択で合成されたスキーマ
++     entry #document   スキーマの元になったスキーマドキュメント。組み込みのものなら `Unset`
++     entry #signature   照合に使われたシグネチャによる同一性：ベースと選択されたレイヤー
++         デリゲートの答えが保存されるときには、キャッシュのキーでもある。
++     entry #step   どの `Tels.Resolution.Step` が応えたか：`Embedded`、`Builtin`、`Cache`、`Library`、`Lira`
++   entry .inlineSchema   インラインスキーマの本体が定義するスキーマ。それが宣言するすべてのレイヤーと合成される
++       `SchemaResolver.inlineSchema(body)` は、`Tel.Pragma#body` または `Tel#schemaBody` が返すスキーマドキュメントに対するものである。
++       本体は、組み込みの `tels` のもとでスキーマドキュメントとまったく同じように解釈されるので、`.Resolved` のシグネチャは、同じスキーマを独立したファイルに書いた場合のものであり、そのステップは `Embedded` である。
++       有効なスキーマでない本体は、それが引き起こす `Tel.Error` を発生させ、そのときドキュメントはドキュメントスキーマを持たない。
++   entry .resolve   与えられたストア、ライブラリ、デリゲート、埋め込まれたスキーマに対して、プラグマの解決ステップを実行する
++       `SchemaResolver.resolve(pragma, stores = List(), library = List(), delegate = Unset, embedded = Unset, axiom = Tels.Axiom.tels)` として使う。
++       `stores` は順に参照され、デリゲートの答えは最初のストアにキャッシュされる。
++       `library` はスキーマの `Tel` ドキュメントのリストである。
++       `embedded` は自己完結した BinTEL コンテナーが持つシグネチャとスキーマ本体の組であり、プラグマが主張するシグネチャはそれに一致しなければならない。
++       結果は `.Resolved` である。
++       インラインスキーマを持つプラグマは、その本体の `.inlineSchema` に解決され、何も検索されない。その参照とレイヤーの選択は無視され、プラグマが主張するシグネチャは計算されたものでなければならない。

@@ -5,7 +5,7 @@ orthant 2 language
 + alcun corriere, quindi gli esempi di questa pagina ne usano uno che non consegna nulla, e riferisce
 + ciò che gli è stato dato:
 
-% 0 7 0 18434f1b442ff15a0e8bbafadee7e870
+% 1 7 0 16d62ece116aa84a0a6cce334bfbd8af
 
 @ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
 + Un corriere è una [capability], quindi il given ne crea uno ogni volta che gli viene chiesto, con

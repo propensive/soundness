@@ -1,3 +1,20 @@
 orthant 2 language
 
-% 0 1 0 1190f1e63cc880770988fa416c366db8
+@ 0 1 0 1828591975a8bf7c000a8c398e9a8a3d
++ # `↯/s.24.9` — Des cas qui ne filtrent que certaines valeurs
+
+@ 0 3 0 03a967b7a64caf261715ea6797a43b0f
++ Levée par la macro d'analyse de motifs de Contingency lorsque les cas qu'un gestionnaire
++ consacre à un type d'erreur ne filtrent pas, à eux tous, toutes les valeurs de ce type.
+
+@ 0 5 0 190ca69cdf613abe13af7aa3862e924e
++ Un gestionnaire `recover`, `mitigate` ou `accrue` reçoit toutes les erreurs de chaque type que
++ nomment ses cas. Un cas peut ne filtrer que certaines valeurs d'un type, en nommant un littéral
++ ou un identifiant stable dans son motif, mais un autre cas doit alors filtrer le reste. Cet
++ arrêt se déclenche lorsqu'aucun ne le fait.
+
+% 0 1 0 0783921e002065b50fef1c03c2ca4389
+
+@ 0 2 0 10abaa6b174f370e1fafd2d47b673cb1
++ Ajoutez un cas qui filtre toutes les valeurs du type, après les cas qui filtrent des valeurs
++ particulières.

@@ -190,9 +190,31 @@ def throwErrors[error <: Hazard](using CanThrow[error])[success]
   block(using ThrowTactic())
 
 
-def capture[error <: Hazard: ClassTag](using erased void: Void)[success]
+// Neither of its own needs has to be imported, so that looking at one error asks nothing for
+// another. A block which does not fail is reported through the tactic in scope for
+// `Expectation.Error`, and where there is none, that error is thrown; and the errors are made
+// with the `Diagnostics` in scope, or else with no stack trace. The tactic is summoned inline
+// and is not a parameter with a default, which an exported forwarder cannot carry for a
+// capability.
+inline def capture[error <: Hazard: ClassTag](using erased void: Void)[success]
   ( block: Tactic[error]^ ?=> success )
-  ( using Tactic[Expectation.Error[success]]^, Diagnostics )
+  ( using diagnostics: Diagnostics = Diagnostics.omit )
+:   error =
+
+  scala.compiletime.summonFrom:
+    case tactic: Tactic[Expectation.Error[`success`]] =>
+      captured[error, success](block)(using summon[ClassTag[error]], tactic, diagnostics)
+
+    case _ =>
+      captured[error, success](block)
+        ( using summon[ClassTag[error]],
+                UncheckedTactic[Expectation.Error[success]](),
+                diagnostics )
+
+
+// What `capture` expands to, once it has found its tactic.
+def captured[error <: Hazard, success](block: Tactic[error]^ ?=> success)
+  ( using ClassTag[error], Tactic[Expectation.Error[success]]^, Diagnostics )
 :   error =
 
   try

@@ -212,6 +212,14 @@ entry .Transportive   declares the `Transport` member, which `over` refines
       attaches to any type; a type meant to be used with it extends `Transportive`.
   entry #Transport   what a value is carried over: a credit, a timeline, a format
 
+entry .Transferable   how a value over one transport is taken over another, where that changes more than its type
+  detail
+      `(Instant over Unix) is Transferable by Tai to (Instant over Tai)` converts an instant
+      from one timeline to another. `value.over[transport]` uses an instance where there is
+      one, and otherwise only names the transport the value is to ride. `Self` is the
+      value's type, `Operand` the transport it is taken over, and `Result` its type then.
+  entry #transfer   the value, taken over the other transport
+
 entry .Targetable   declares the `Target` member, which `onto` refines
   detail
       The *target* is what an operation lands on: the host-and-path target a telekinesis

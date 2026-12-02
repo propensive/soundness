@@ -1,0 +1,89 @@
+Document {
+    interpreter_directive: None,
+    pragma: Some(
+        Pragma {
+            version: (
+                1,
+                0,
+            ),
+            reference: None,
+            layers: [],
+            signature: Some(
+                "FṽῺЫάƥḁӯƝrιϗȚҚẁĝπӪӝӮẗӛᾸñǣḍȐǑswẁàο",
+            ),
+            sigil: None,
+            children: [
+                Block {
+                    comments: [],
+                    tabulation: None,
+                    compounds: [
+                        Compound {
+                            keyword: "name",
+                            atoms: [
+                                Inline {
+                                    text: "contact",
+                                    preceding_spaces: 1,
+                                },
+                            ],
+                            remark: None,
+                            children: [],
+                        },
+                        Compound {
+                            keyword: "document",
+                            atoms: [],
+                            remark: None,
+                            children: [
+                                Block {
+                                    comments: [],
+                                    tabulation: None,
+                                    compounds: [
+                                        Compound {
+                                            keyword: "field",
+                                            atoms: [
+                                                Inline {
+                                                    text: "name",
+                                                    preceding_spaces: 1,
+                                                },
+                                                Inline {
+                                                    text: "String",
+                                                    preceding_spaces: 1,
+                                                },
+                                            ],
+                                            remark: None,
+                                            children: [],
+                                        },
+                                    ],
+                                    trailing_blank_lines: 0,
+                                },
+                            ],
+                        },
+                    ],
+                    trailing_blank_lines: 0,
+                },
+            ],
+        },
+    ),
+    line_endings: LF,
+    children: [
+        Block {
+            comments: [],
+            tabulation: None,
+            compounds: [
+                Compound {
+                    keyword: "name",
+                    atoms: [
+                        Inline {
+                            text: "Portia",
+                            preceding_spaces: 1,
+                        },
+                    ],
+                    remark: None,
+                    children: [],
+                },
+            ],
+            trailing_blank_lines: 1,
+        },
+    ],
+}
+errors:
+  ↯/t.1.28 [8,41): Pragma signature differs from the inline schema's composed signature

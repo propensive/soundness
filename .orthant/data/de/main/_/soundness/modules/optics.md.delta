@@ -1,0 +1,33 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ Der Import ist eine Erlaubnis, keine Auswahl: In ein Dokument über den Namen eines Members
++ hineinzugreifen ist [dynamischer Zugriff](json.md#fields-as-members), den jedes Format mit
++ seinem eigenen Import gewährt.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Ein schlichter kodierbarer Wert, etwa ein `Text`, ein `Int` oder eine Case-Klasse, steht rechts
++ vom `=` für den eigenen Wert des Formats. JSON und XML kodieren ihn bei der Zuweisung, und die
++ anderen Formate verlangen einen Import aus `conversions`. Die Optiken eines Formats werden
++ entweder ohne Import in seinem Begleitobjekt gefunden oder aus `optics` importiert:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  keine: sie liegt im Begleitobjekt `Json`  im Begleitobjekt `Json`
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  keine: sie liegt im Begleitobjekt `Xml`  im Begleitobjekt `Xml`
++ row  YAML  `conversions.encodableToYaml`  im Begleitobjekt `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  im Begleitobjekt `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  im Begleitobjekt `Protobuf`, nach Feldnummer
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Wenn ein Pfad falsch ist
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Ein Fehler in einem Pfad wird als das gemeldet, was er ist. Ein Feld, das eine Case-Klasse nicht
++ hat, wird neben denen genannt, die sie hat, _`Scene` has no field `setting`; its fields are
++ `place`, `number`_; ein Wert des falschen Typs wird abgelehnt mit _a value of type `Text` was
++ assigned where a value of type `Int` is wanted_; und ein Pfad in ein Dokument, für das kein
++ dynamischer Zugriff gewährt wurde, nennt den Import, der ihn gewährt.

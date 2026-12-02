@@ -14,6 +14,7 @@ Document {
                 "ḀḁЂЃĄąĆćȈȉЊḋЌḍĎďȐȑĒГДȕЖЗĘęȚțĜĝḞḟḠḡḢḣḤ",
             ),
             sigil: None,
+            children: [],
         },
     ),
     line_endings: LF,

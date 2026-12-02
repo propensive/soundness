@@ -36,19 +36,6 @@ The §21.8 resource budget this implementation documents is
 reference's `STATE_BUDGET`. Exhausting it is reported as ↯/t.2.23, per §21.8's
 requirement that a budget exhaustion be treated as *not proven*.
 
-## Presentation model: a blank line opening a child block
-
-`pos/blank-before-first-child` and `pos/blank-before-deeper-comment` (from
-upstream 206686c, "a blank line opens a child block") parse to the same
-structure here, but the reference's dump has no place for the blank line
-itself: `Block.trailing_blank_lines` counts blank lines *after* a block, and
-nothing precedes the first child block, so the reference discards the line and
-its output cannot reproduce the source. This implementation represents it as a
-leading blank-only `Block` (no comments, no compounds, `trailing_blank_lines`
-= the run length), which prints back byte-for-byte; the round-trip tests in
-`stratiform_test` pin that. The two fixtures are exempted from the tree
-comparison for this reason (`treeDivergences` in `stratiform_test`).
-
 ## Presentation model: blank lines after a source atom
 
 §14 discards the blank lines between a source atom's last line and the dedent which ends
@@ -66,8 +53,55 @@ The final line ending of a document whose last line is in a source atom is likew
 kept (issue #2506), but outside the block tree: it is the atom's own line separator, so
 no block's `trailing_blank_lines` counts it, and the reference dumps are unaffected.
 
+## Inline schemas
+
+The ↯/t.2 and ↯/t.3 errors of an inline schema's body (§8.4) are not parsing errors: the
+reference's `inline_schema(doc)` returns them, and here they are raised by
+`SchemaResolver.inlineSchema` (and by `Tel.Type.assign` of `Tel#schemaBody` against `tels`),
+which the schema corpus suite calls for a document with an inline schema as the reference's
+test harness does. They are located in the document when it was parsed under
+`parsing.trackPositions`; the reference's dumps give them no position.
+
+The line which ends the pragma's children is examined once, without a schema, so an odd
+indent on it takes the schema-independent ↯/t.1.7 recovery even where the inline schema
+could have chosen between the two depths; the reference examines it again under the schema.
+
+There is no §22.3 canonical serializer here (`Tel.canonical` is the §22.2 canonical
+presentation of an encoded value, and writes no pragma), so nothing writes a document under
+the computed signature of its inline schema. What §8.4 requires of identity is checked
+through the value hash and the self-contained BinTEL encoding instead.
+
+## Recovered trees (§19.5)
+
+The accrual suite compares the tree the parser recovers from each ↯/t.1 negative fixture,
+and from each defective stream fixture, with the reference's. These differ
+(`recoveryDivergences` in `AccrualTests`):
+
+- `e109-comment-without-blank-line`: this implementation begins a new block at the misplaced
+  comment, as it would after a blank line; the reference attaches the comment to the head of
+  the block it interrupts.
+- `e115-unclosed-literal`: the line ending which ends the source is counted here as the
+  block's one trailing blank line; the reference counts none.
+- `e119-*`: a malformed tabulation heading aborts the parse here, where the reference
+  records an empty heading and goes on. (See also Diagnostics, below.)
+- `e120-bare-cr`: a `CR` which no `LF` follows aborts the parse here, where the reference
+  keeps it in the line's content.
+
+An over-indented line (↯/t.1.11, and ↯/t.1.12 and ↯/t.1.16 likewise) is omitted, as the
+reference omits it, and the fixtures for it agree. One arrangement that no fixture has
+still differs. Where a block that ends without a compound line which can take children (a
+block of comments alone, a tabulation line with no rows, or one whose last compound has a
+source or literal atom or is a tabulated row) is followed by an omitted line and then a line
+at its own indent, the reference continues that block and this implementation begins another.
+
 ## Diagnostics
 
 `e119-non-space-after-marker`: this implementation reports one ↯/t.1.19 per
 malformed heading, where the reference reports one per marker. The accrual
 tests exempt the fixture from their strict comparison for that reason.
+
+A pragma which is the keyword `tel` alone, with no version, is read as version 1.0 without
+a diagnostic; the reference reports ↯/t.1.4.
+
+The parser does not put the sigil of an invocation schema into effect: only the pragma's
+sigil and, failing that, the sigil a valid inline schema declares.

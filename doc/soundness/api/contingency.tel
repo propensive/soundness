@@ -463,14 +463,13 @@ entry .capture   runs a block which is expected to fail, and returns the error i
     `capture[error](block)` evaluates the block with an `EitherTactic` and returns the
     `error` it recorded or aborted with. A block which succeeds is itself a failure — the
     test was checking the wrong thing — and aborts with `Expectation.Error` carrying the value
-    produced, so `capture` needs a `Tactic[Expectation.Error[success]]^` in scope (the
-    ambient `strategies.throwUnsafely` serves) and a `Diagnostics`. An exception of the
-    captured type thrown rather than raised is captured too; any other exception propagates.
+    produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
+    otherwise by throwing it. Nothing need be imported for `capture` itself: with no
+    `Diagnostics` in scope its errors have no stack trace. An exception of the captured type
+    thrown rather than raised is captured too; any other exception propagates.
 
     ```scala
     import soundness.*
-    import errorDiagnostics.stackTracesDiagnostics
-    import strategies.throwUnsafely
 
     capture[Number.Error](t"abc".as[Int]).reason   // Number.Error.Reason.Unparseable
     ```
@@ -478,6 +477,9 @@ entry .capture   runs a block which is expected to fail, and returns the error i
     The error type must be given explicitly (`ClassTag` is needed to catch it), which is also
     what makes a `capture` in a test read as its assertion: the block must fail with exactly
     this.
+
+entry .captured   what `capture` expands to, once it has found its tactic
+    Not for direct use: `capture` is inline, and summons its tactic before calling this.
 
 entry .attempt   runs a block and returns an `Attempt`: its value, or the error it failed with
     `attempt[error](block)` evaluates the block with an `AttemptTactic` and returns

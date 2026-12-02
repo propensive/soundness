@@ -45,7 +45,8 @@ import vacuous.*
 // The schema-resolution engine of TEL §8.2, turning a pragma's schema
 // identification into a composed schema through the resolution steps:
 //
-//   0. embedded-schema lookup (a self-contained BinTEL container)
+//   0. embedded-schema lookup (an inline schema beneath the pragma, or
+//      a self-contained BinTEL container)
 //   1. built-in lookup — the `tels` meta-schema, matched by its pinned
 //      coordinate `specification.tel/tels:2.1.0` or its signature (or
 //      by those of the earlier `tels:2.0.0`, which it extends),
@@ -131,6 +132,19 @@ object SchemaResolver:
       fingerprints.synchronized(fingerprints.put(document, result))
       result
 
+  // Step 0 for a TEL document (§8.4): the schema an inline schema's `body`
+  // defines, composed with every layer it declares, in declaration order.
+  // The body is interpreted exactly as a schema document under the built-in
+  // `tels`, so the signature is that of the same schema written in a file of
+  // its own. A body which is not a valid schema raises the ↯/t.3 or ↯/t.2
+  // error it triggers, and the document then has no document schema.
+  def inlineSchema(body: Tel): Resolved raises Tel.Error raises Bintel.Error =
+    val axiom = Tels.Axiom.tels
+    val root = Tel.Type.assign(body, axiom).asInstanceOf[Tel.Element.Node]
+    val composed = Tels.Validation.validate(body.as[Tels])
+
+    Resolved(composed, body, SchemaSignature.fromElement(root, axiom), Step.Embedded)
+
   def resolve
     ( pragma:   Tel.Pragma,
       stores:   List[Tels.Resolution.Store]      = List(),
@@ -174,10 +188,24 @@ object SchemaResolver:
 
     var result: Optional[Resolved] = Unset
 
+    // Step 0: an inline schema (§8.4). The document carries its schema, so
+    // nothing is looked up, and any reference or layer selection beside it is
+    // ignored (↯/t.1.27). A claimed pragma signature must be the composed
+    // signature of the schema body, which the parser reports as ↯/t.1.28.
+    pragma.body.let: body =>
+      val resolved = inlineSchema(body)
+
+      claimed.let: signature =>
+        if !bytesEqual(signature, resolved.signature) then
+          val detail = t"the pragma's signature is not that of the inline schema beneath it"
+          abort(ResolutionError(Reason.Unverified(detail)))
+
+      result = resolved
+
     // Step 0: an embedded schema, carried with its signature by a
     // self-contained BinTEL container. A claimed pragma signature must
     // match the embedded one.
-    embedded.let: pair =>
+    if result.absent then embedded.let: pair =>
       val matches = claimed.let(bytesEqual(_, pair(0))).or(true)
       if matches then result = accept(pair(1).read[Tel], Step.Embedded)
 
@@ -264,7 +292,7 @@ object SchemaResolver:
 
       abort(ResolutionError(Reason.Unresolved(step, identifier)))
 
-  private def bytesEqual(a: Data, b: Data): Boolean =
+  private[stratiform] def bytesEqual(a: Data, b: Data): Boolean =
     a.length == b.length && {
       var i     = 0
       var equal = true

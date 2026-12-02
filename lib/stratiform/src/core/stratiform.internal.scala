@@ -612,8 +612,18 @@ object internal:
             case c: Char => '{${Expr(c)}: Optional[Char]}
             case _       => '{Unset}
 
+          val bodyExpr = emitBlocks(p.children)
+
           val pragma: Expr[Tel.Pragma] =
-            '{Tel.Pragma($versionExpr, $referenceExpr, $layersExpr, $signatureExpr, $sigilExpr)}
+            ' {
+                Tel.Pragma
+                  ( $versionExpr,
+                    $referenceExpr,
+                    $layersExpr,
+                    $signatureExpr,
+                    $sigilExpr,
+                    $bodyExpr )
+              }
 
           '{$pragma: Optional[Tel.Pragma]}
 

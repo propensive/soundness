@@ -40,7 +40,7 @@ import distillate.*
 import gossamer.*
 import hieroglyph.*
 import prepositional.*
-import quantitative.{Quantity, Radix, Seconds}
+import quantitative.{Measure, Quantity, Radix, Seconds}
 import rudiments.*
 import spectacular.*
 import symbolism.*
@@ -56,17 +56,48 @@ export Month.{Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec}
 // months can only be added to a date in that calendar — cross-calendar mixing is a compile error.
 trait MonthRadix extends Radix.Irregular
 
+// A regular radix has a fixed length, so it is a duration which quantity arithmetic can take as
+// an operand: `Metre/Minute` is a speed, and `Second/Minute` a number. On the right of an
+// operator it stands for its length in seconds, under whatever the left operand does with a
+// `Quantity[Seconds[1]]`; on the left it does the same for a quantity on the right. (`Hour/Minute`
+// is the first, resolved through the second.) The instances are members of each radix object, so
+// they are in the implicit scope of its singleton type, and a `Timespan` has their counterparts.
+trait RegularRadix(seconds: Double) extends Radix.Regular:
+  private def length: Quantity[Seconds[1]] = Quantity(seconds)
+
+  given divisor: [dividend] => (divisible: dividend is Divisible by Quantity[Seconds[1]])
+  =>  dividend is Divisible by this.type to divisible.Result =
+    Divisible: (left, _) => divisible.divide(left, length)
+
+  given multiplier
+  :   [ multiplicand ]
+  =>  ( multiplicable: multiplicand is Multiplicable by Quantity[Seconds[1]] )
+  =>  multiplicand is Multiplicable by this.type to multiplicable.Result =
+    Multiplicable: (left, _) => multiplicable.multiply(left, length)
+
+  given dividend
+  :   [ units <: Measure, divisor <: Quantity[units] ]
+  =>  ( divisible: Quantity[Seconds[1]] is Divisible by divisor )
+  =>  this.type is Divisible by divisor to divisible.Result =
+    Divisible: (_, right) => divisible.divide(length, right)
+
+  given multiplicand
+  :   [ units <: Measure, multiplier <: Quantity[units] ]
+  =>  ( multiplicable: Quantity[Seconds[1]] is Multiplicable by multiplier )
+  =>  this.type is Multiplicable by multiplier to multiplicable.Result =
+    Multiplicable: (_, right) => multiplicable.multiply(length, right)
+
 // Radices not already represented by an existing companion. `Week`/`Hour`/`Minute` are `Regular`
 // (constant ratio to the radix below); `Year` is `Irregular`; months are `MonthRadix`.
-object Week extends Radix.Regular:
+object Week extends RegularRadix(604800.0):
   given multiplicable: Int is Multiplicable by Week.type to (Timespan of Week.type) =
     Multiplicable: (n, _) => Timespan(Week, n)
 
-object Hour extends Radix.Regular:
+object Hour extends RegularRadix(3600.0):
   given multiplicable: Int is Multiplicable by Hour.type to (Timespan of Hour.type) =
     Multiplicable: (n, _) => Timespan(Hour, n)
 
-object Minute extends Radix.Regular:
+object Minute extends RegularRadix(60.0):
   given multiplicable: Int is Multiplicable by Minute.type to (Timespan of Minute.type) =
     Multiplicable: (n, _) => Timespan(Minute, n)
 
@@ -541,8 +572,12 @@ package chronometries:
 package gapPolicies:
   given pushBackwardGapPolicy: GapPolicy = (_, backward) => backward
 
-  given rejectGapPolicy: Tactic[Moment.Error] => GapPolicy =
-    (_, _) => abort(Moment.Error(_.Gap))
+  // `inline`, and with no context of its own, so that it is the policy found wherever it is
+  // imported, and asks for its tactic where it is used. Were the tactic its context, then with
+  // none in scope it would not be found, and `GapPolicy.pushForward` would be, silently.
+  inline given rejectGapPolicy: GapPolicy =
+    val tactic = scala.compiletime.summonInline[Tactic[Moment.Error]]
+    (_, _) => abort(Moment.Error(_.Gap))(using tactic)
 
 // Switch sub-day `Moment` arithmetic to count leap seconds (the default `LeapMode.Lenient` works on
 // the leap-free POSIX line). Import `leapModes.exactLeapMode` so adding a duration that crosses an

@@ -1,0 +1,11 @@
+orthant 2 language
+
+@ 0 2 0 18822eec3fa8c5d90945b36c4ea03d68
++ `Semver(1, 4, 2)` のように部品から作るバージョンは、テキストと同じように検査される。
++ 負の数や、文法が認めない識別子は `Semver.Error` を発生させる。
+
+% 0 1 0 1e166b797cba24bd04478a077f34c1de
+
+@ 0 2 0 19aef471d4cf6d14150e05c97361aad2
++ 各属性はその値の型を名付ける。`ImplementationVersion(v"1.4.2")` は `Semver` を受け取り、
++ `ClassPath` はテキストのリストを、`Sealed` は `Boolean` を受け取る。

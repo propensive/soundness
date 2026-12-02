@@ -45,6 +45,11 @@ case class ErrorA(value: Int)(using Diagnostics) extends Error(m"error a: $value
 case class ErrorB(value: Int)(using Diagnostics) extends Error(m"error b: $value")
 case class ErrorC(value: Int)(using Diagnostics) extends Error(m"error c: $value")
 
+enum Omen:
+  case Storm, Eclipse
+
+case class OmenError(omen: Omen, hour: Int)(using Diagnostics) extends Error(m"an omen at $hour")
+
 case class Accumulated(values: List[Int])(using Diagnostics)
 extends Error(m"accumulated ${values.size} errors")
 
@@ -61,6 +66,10 @@ object Tests extends Suite("errors", m"Contingency"):
   def failA(n: Int): String raises ErrorA =
     raise(ErrorA(n))
     "fallback"
+
+  def omen(omen: Omen): String raises OmenError =
+    raise(OmenError(omen, 3))
+    "fair weather"
 
   def failB(n: Int): String raises ErrorB =
     raise(ErrorB(n))
@@ -81,6 +90,48 @@ object Tests extends Suite("errors", m"Contingency"):
           case VarargsError(arguments*) => ()
         . protect(action())
       . assert()
+
+      test(m"a case naming a literal recovers that value alone"):
+        recover:
+          case ErrorA(7) => "seven"
+          case ErrorA(n) => s"other:$n"
+        . protect(failA(7))
+      . assert(_ == "seven")
+
+      test(m"a case naming a literal leaves other values to the next case"):
+        recover:
+          case ErrorA(7) => "seven"
+          case ErrorA(n) => s"other:$n"
+        . protect(failA(3))
+      . assert(_ == "other:3")
+
+      test(m"a case naming a stable identifier recovers that value alone"):
+        recover:
+          case OmenError(Omen.Eclipse, _) => "eclipse"
+          case error: OmenError          => "another omen"
+        . protect(omen(Omen.Eclipse))
+      . assert(_ == "eclipse")
+
+      test(m"a case naming a stable identifier leaves the rest to a typed case"):
+        recover:
+          case OmenError(Omen.Eclipse, _) => "eclipse"
+          case error: OmenError          => "another omen"
+        . protect(omen(Omen.Storm))
+      . assert(_ == "another omen")
+
+      test(m"a case naming a stable identifier needs a case for the rest"):
+        demilitarize:
+          recover:
+            case OmenError(Omen.Eclipse, _) => "eclipse"
+          . protect(omen(Omen.Storm))
+      . assert(_.exists(_.message.contains("the cases for OmenError match only some of its values")))
+
+      test(m"a case naming a literal needs a case for the rest"):
+        demilitarize:
+          recover:
+            case ErrorA(7) => "seven"
+          . protect(failA(7))
+      . assert(_.exists(_.message.contains("such as case error: ErrorA")))
 
       test(m"recover substitutes a value for a raised error"):
         recover:

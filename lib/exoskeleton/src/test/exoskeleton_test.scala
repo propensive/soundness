@@ -465,7 +465,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
             // A directory of known content, used as the working directory of each completion
             // invocation below so `Pathname`'s listings are deterministic.
             val fixture: Path on Linux = unsafely:
-              val dir: Path on Linux = temporaryDirectory[Path on Linux]/t"exoskeleton-${Uuid()}"
+              val dir: Path on Linux = temporaryDirectory[Path on Linux]/t"exoskeleton-${Uuid()(using capricious.Random.global)}"
               dir.create[Directory]()
               (dir/t"one.txt").create[File]()
               (dir/t"two.txt").create[File]()
@@ -1058,7 +1058,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
           effectful(Manpages.install(leafHelp.roff(using manual))).pathname
 
         def freshDataHome(): Path on Linux =
-          temporaryDirectory[Path on Linux]/t"exoskeleton-man-${Uuid()}"
+          temporaryDirectory[Path on Linux]/t"exoskeleton-man-${Uuid()(using capricious.Random.global)}"
 
         test(m"Manpages.install follows the XDG_DATA_HOME of the given environment"):
           val first = freshDataHome()
@@ -1376,7 +1376,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
         // `Pathname.complete`'s listings are deterministic.
         val fixture: Path on Linux = unsafely:
           val dir: Path on Linux =
-            temporaryDirectory[Path on Linux]/t"exoskeleton-operand-${Uuid()}"
+            temporaryDirectory[Path on Linux]/t"exoskeleton-operand-${Uuid()(using capricious.Random.global)}"
 
           dir.create[Directory]()
           (dir/t"one.txt").create[File]()

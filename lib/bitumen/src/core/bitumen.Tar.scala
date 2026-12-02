@@ -267,7 +267,8 @@ object Tar:
     Tar.Archivable[plane]
 
   object Entry:
-    // A file stamped with the current time. An explicit timestamp takes `at`, in the manner of
+    // A file stamped with the current time, as the `Timekeeper` in scope tells it: the system
+    // clock, unless another is given. An explicit timestamp takes `at`, in the manner of
     // zeppelin's `Zip.Entry`: as an optional parameter, its type would be left uninferred.
     def apply[data: Streamable by Data over Credit]
       ( name:  Tar.Ref,
@@ -275,9 +276,10 @@ object Tar:
         mode:  UnixMode  = UnixMode(),
         user:  UnixUser  = UnixUser(0),
         group: UnixGroup = UnixGroup(0) )
+      ( using timekeeper: Timekeeper )
     :   Entry =
 
-      file(name, data, mode, user, group, System.currentTimeMillis)
+      file(name, data, mode, user, group, timekeeper.milliseconds())
 
     def at[data: Streamable by Data over Credit, instant: Abstractable across Instants to Long]
       ( name:  Tar.Ref,

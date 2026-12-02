@@ -1565,6 +1565,113 @@ object Tests extends Suite("time", m"Aviation Tests"):
         Duration(60_000L).value
       . assert(_ == 60.0)
 
+    suite(m"Regular radices and timespans as quantity operands"):
+      test(m"A quantity divided by a radix of its dimension is a number"):
+        val ratio: Double = Second/Minute
+        ratio
+      . assert(_ == 1.0/60)
+
+      test(m"A length divided by a radix is a speed"):
+        val speed: Quantity[Metres[1] & Seconds[-1]] = (120*Metre)/Minute
+        speed
+      . assert(_ == 2*Metre/Second)
+
+      test(m"A quantity multiplied by a radix"):
+        val square: Quantity[Seconds[2]] = (2*Second)*Minute
+        square
+      . assert(_ == 120*Second*Second)
+
+      test(m"A radix divided by a quantity"):
+        val ratio: Double = Minute/Second
+        ratio
+      . assert(_ == 60.0)
+
+      test(m"A radix multiplied by a quantity"):
+        val distance: Quantity[Metres[1]] = Hour*(Metre/Second)
+        distance
+      . assert(_ == 3600*Metre)
+
+      test(m"A radix divided by a radix"):
+        val ratio: Double = Hour/Minute
+        ratio
+      . assert(_ == 60.0)
+
+      test(m"A week divided by a day"):
+        val ratio: Double = Week/Day
+        ratio
+      . assert(_ == 7.0)
+
+      test(m"A quantity divided by a timespan of its dimension"):
+        val ratio: Double = Second/(3*Minute)
+        ratio
+      . assert(_ == 1.0/180)
+
+      test(m"A length divided by a compound timespan is a speed"):
+        val speed: Quantity[Metres[1] & Seconds[-1]] = (9000*Metre)/(2*Hour + 30*Minute)
+        speed
+      . assert(_ == Metre/Second)
+
+      test(m"A timespan divided by a quantity"):
+        val ratio: Double = (3*Minute)/Second
+        ratio
+      . assert(_ == 180.0)
+
+      test(m"A timespan divided by a timespan"):
+        val ratio: Double = (2*Hour)/(30*Minute)
+        ratio
+      . assert(_ == 4.0)
+
+      test(m"A timespan divided by a radix"):
+        val ratio: Double = (90*Minute)/Hour
+        ratio
+      . assert(_ == 1.5)
+
+      test(m"A radix divided by a timespan"):
+        val ratio: Double = Hour/(30*Minute)
+        ratio
+      . assert(_ == 2.0)
+
+      test(m"A timespan multiplied by a quantity"):
+        val distance: Quantity[Metres[1]] = (2*Minute)*(Metre/Second)
+        distance
+      . assert(_ == 120*Metre)
+
+      test(m"An integer multiplied by a radix is still a timespan"):
+        val span: Timespan of Minute.type = 3*Minute
+        span
+      . assert(_ == Timespan(minutes = 3))
+
+      test(m"A timespan multiplied by an integer is still a timespan"):
+        val span: Timespan of Minute.type = (3*Minute)*2
+        span
+      . assert(_ == Timespan(minutes = 6))
+
+      test(m"A number divided by a radix is a frequency"):
+        val frequency: Quantity[Seconds[-1]] = 3/Minute
+        frequency
+      . assert(_ == 0.05/Second)
+
+      test(m"A fractional number multiplied by a radix is a quantity"):
+        val duration: Quantity[Seconds[1]] = 1.5*Minute
+        duration
+      . assert(_ == 90*Second)
+
+      test(m"A radix cannot be multiplied by a number"):
+        demilitarize(Hour*3)
+      . assert(!_.nil)
+
+      test(m"A timespan cannot be multiplied by a fractional number"):
+        demilitarize((3*Minute)*2.5)
+      . assert(!_.nil)
+
+      test(m"A quantity cannot be divided by an irregular radix"):
+        demilitarize(Second/Month)
+      . assert(!_.nil)
+
+      test(m"A quantity cannot be divided by an irregular timespan"):
+        demilitarize(Second/(3*Month))
+      . assert(!_.nil)
+
     suite(m"Timespan and calendar arithmetic"):
       import calendars.gregorianCalendar
 
@@ -1838,6 +1945,38 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"Subtracting instants on different timelines is a compile error"):
         demilitarize(Instant(newYear).over[Tai] - Instant(newYear))
       . assert(!_.nil)
+
+      test(m"Subtracting instants on different timelines says to convert one"):
+        demilitarize(Instant(newYear).over[Tai] - Instant(newYear)).map(_.message)
+      . assert(_.exists(_.contains("convert one of them first, with over[Tai]")))
+
+      test(m"An instant given its type converts to another timeline"):
+        val launch: Instant over Unix = Instant(newYear)
+        val landing: Instant over Tai = Instant(newYear + 1000L).over[Tai]
+        val converted: Instant over Tai = launch.over[Tai]
+        (landing - converted).value
+      . assert(_ == 1.0)
+
+      test(m"Two instants converted to TAI are subtracted"):
+        val first = Instant(newYear).over[Tai]
+        val second = Instant(newYear + 2000L).over[Tai]
+        (second - first).value
+      . assert(_ == 2.0)
+
+      test(m"Adding a month to a date with no policy says how one is chosen"):
+        demilitarize:
+          import calendars.gregorianCalendar
+          (2024-Jan-31) + 1*Month
+        . map(_.message)
+      . assert(_.exists(_.contains("import monthEnds.clampMonthEnd")))
+
+      test(m"A date literal which is not a date is reported as it is written"):
+        demilitarize((1900-Feb-29).jdn).map(_.message)
+      . assert(_.exists(_.contains("1900-Feb-29")))
+
+      test(m"A timestamp literal which is not a date is reported as it is written"):
+        demilitarize(ts"2024-02-30").map(_.message)
+      . assert(_.exists(_.contains("2024-2-30 is not a valid date")))
 
       test(m"untai inverts the discrete step"):
         LeapSeconds.untai(LeapSeconds.tai(newYear)) == newYear

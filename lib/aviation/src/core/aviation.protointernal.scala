@@ -146,6 +146,28 @@ object protointernal:
       Subtractable: (left, right) =>
         Quantity((raw(left) - raw(right))*resolution.nanos/1_000_000_000.0)
 
+    // What `instant.over[target]` means, for the `over` of any value (in perihelion), which is
+    // the one in scope where all of Soundness is imported.
+    given transferable: [transport, target]
+    =>  ( from: transport is Chronometry, to: target is Chronometry )
+    =>  (Instant over transport) is Transferable by target to (Instant over target) =
+      new Transferable:
+        type Self = Instant over transport
+        type Operand = target
+        type Result = Instant over target
+
+        def transfer(instant: Instant over transport): Instant over target =
+          Instant.of(to.fromTai(from.toTai(raw(instant))))
+
+    // Never found: it says why two instants are not subtracted. See `diagnosis`.
+    @scala.annotation.internal.diagnostic
+    transparent inline given unsubtracted: [left, right]
+    =>  (Instant over left) is Subtractable by (Instant over right) =
+      ${
+          aviation.diagnosis.unsubtracted
+            [left, right, (Instant over left) is Subtractable by (Instant over right)]
+       }
+
     given minusDuration: [transport, units <: Measure: Normalizable to Seconds[1]]
     =>  ( resolution: transport is Resolution )
     =>  (Instant over transport) is Subtractable by Quantity[units] to (Instant over transport) =

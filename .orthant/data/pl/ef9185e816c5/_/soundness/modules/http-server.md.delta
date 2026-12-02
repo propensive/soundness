@@ -1,0 +1,117 @@
+orthant 2 language
+
+@ 0 3 0 0269c9c35286868002e05e5a49a112ea
++ Żądanie można podnieść tylko wtedy, gdy ma nagłówek `Sec-WebSocket-Key`, którego wysłanie należy do
++ klienta. Dla żądania bez niego `webSocket` zgłasza `Websocket.Error`, więc procedura obsługi, która
++ się po nim odzyskuje, może zamiast tego odpowiedzieć `400 Bad Request`:
+
+% 2 1 0 052645b927d4269418360abef326358b
+
+% 0 1 0 0a5daaf083d9e59e1d6e57499894748a
+
+% 1 1 0 080c014b953a628614d7142c2c2b2347
+
+% 0 1 0 142bc3e7400a208b0c178898c6eb8a18
+
+% 0 1 0 17df4fdc96fbe13906761e5c11b996fe
+
+% 0 1 0 0c0160d3257fb6a10c94550168644b54
+
+% 0 1 0 14f38f4227d8c55a17be001d4910d0bb
+
+% 0 1 0 0064bc44e8f85623061e01a48f034049
+
+% 1 1 0 1fcf5e788a80ff9313928575cdef19f8
+
+% 0 2 0 0d49b2b47441b07d1f0e859907e0f399
+
+@ 0 1 0 16a078bb3431fc4e191008228355f1cb
++ ### Certyfikaty według nazwy
+
+@ 0 3 0 1387b25d8c7ed04d0657b703ea64c563
++ Serwer działający przez TLS otrzymuje `Tls`, które mówi, co on przedstawia. *Tożsamość*
++ to klucz prywatny wraz z łańcuchem certyfikatów, który go poświadcza, z certyfikatem
++ samego klucza na początku. `Tls.keyed` przedstawia jedną tożsamość każdemu klientowi:
+
+% 2 1 0 19626715162a24281c00a82b8655fd6e
+
+% 3 1 0 0dfe65de64391ba50e9de997cb6ba2ca
+
+% 4 1 0 087d4eb755f1987015578b30daaac2cc
+
+% 0 1 0 095118f374ecf6a11b3efde853371125
+
+% 0 1 0 058f685c44104d7a015e732dad629e0e
+
+% 0 1 0 1726764c46728b7a1f628da933545166
+
+% 0 1 0 0338d8e3c59300b51220cbb7b00544d9
+
+% 0 1 0 13c4baef14475eec0da3619cfafbc6a3
+
+% 0 1 0 18082736880930091ba903acd4c24d03
+
+% 0 1 0 15ca07acf0192e400ae66aaa22f7e54b
+
+% 0 1 0 15a06143c02edbcb07a0d313405341fd
+
+% 0 1 0 03319e0ab6fb395e1032dbfb46a86106
+
+% 0 1 0 0c81aa31554df38112123f54d392c5cb
+
+% 0 1 0 04c289dc572dbcb904cb7f9d839b54c9
+
+% 1 1 0 176fd1dc9d3015591fe14aa584794b16
+
+@ 0 6 0 10420aa86361372a0d99ac0198d25a29
++ Serwer przedstawia swój certyfikat podczas uzgadniania, zanim zostanie wysłane
++ jakiekolwiek żądanie. Nagłówek `Host` znajduje się wewnątrz zaszyfrowanego
++ strumienia i nadchodzi zbyt późno, by wybrać według niego certyfikat. Jedyne, na
++ czym można się oprzeć, to nazwa, o którą klient prosi w samym uzgadnianiu, czyli jego
++ [SNI](https://www.rfc-editor.org/rfc/rfc6066#section-3). `Tls.Identities` przechowuje tożsamość dla
++ każdej nazwy, a każde uzgadnianie otrzymuje tę przypisaną do nazwy, o którą poprosił jego klient:
+
+% 2 1 0 1adbf7bd64dd3c2a196499802e21f6a5
+
+% 3 1 0 13e2f4e2e1fad8db1717c6ccaff7c856
+
+% 4 1 0 1242b6bcd0e2395d01e3fe3690f4f787
+
+% 0 1 0 1b4bfbd540d80ffd02124533d5b30434
+
+% 0 1 0 0b1552d4f108b9c7030a7ebdc9570042
+
+% 0 1 0 09f536e5b10a5f9a1e1bcf871efd342f
+
+% 0 1 0 18da61f1a446622405b7e880b837209f
+
+% 0 1 0 01d21aff7b80bbeb0bd8fbde90049a20
+
+% 0 1 0 154fe678c0eb93f4082003b8b96d8236
+
+% 1 1 0 1c8f03c5a5474ea20d570f2537050d38
+
+@ 0 1 0 06acafca7afccfcb0c88ccf2971e7774
++ Wyboru dokonuje się tak:
+
+% 2 1 0 1a1d38d4c430cf8708aa5921d1ba99ec
+
+@ 0 6 0 1b2b863bc5603d911908683aa0ce08b2
++ column  Klient prosi o
++ column  Otrzymuje
++ row  nazwę, pod którą zarejestrowano tożsamość  tę tożsamość
++ row  nazwę, którą obejmuje certyfikat którejś tożsamości  tę tożsamość; symbol wieloznaczny obejmuje jedną dodatkową etykietę
++ row  dowolną inną nazwę lub żadną  tożsamość rezerwową, jeśli podano ją w `Tls.Identities(fallback)`
++ row  dowolną inną nazwę, bez tożsamości rezerwowej  nic: uzgadnianie kończy się niepowodzeniem jako `unrecognized_name`
+
+% 1 1 0 0bde750ce9ef7555192470fb1212d815
+
+@ 0 3 0 1360b21c86e0e60a1ba66a23f4120555
++ Magazyn można zmieniać podczas działania serwera. Tożsamość, którą zastąpiono, jest przedstawiana
++ od następnego uzgadniania, a połączenie, które jest już otwarte, działa dalej z tą, z którą się
++ zaczęło. [Automatyczny HTTPS](automatic-https.md) wykorzystuje to do odnawiania certyfikatów bez restartu.
+
+@ 0 3 0 1d4871119973cf8b181a1ea9aba38175
++ `Host` żądania może różnić się od nazwy, dla której nawiązano jego połączenie,
++ ponieważ klient może ponownie użyć połączenia dla dowolnej nazwy, którą
++ obejmuje jego certyfikat. Trasowanie odbywa się więc nadal według `Host`.

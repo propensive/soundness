@@ -105,7 +105,7 @@ object Semver:
               if patch.starts(t"0") && patch2 != 0
               then raise(Semver.Error(text, Semver.Error.Reason.LeadingZero))
 
-              Semver(major2, minor2, patch2, prerelease3, build3)
+              new Semver(major2, minor2, patch2, prerelease3, build3)
 
         case _ =>
           abort(Semver.Error(text, Semver.Error.Reason.BadFormat))
@@ -153,26 +153,68 @@ object Semver:
       case EmptyIdentifier  extends Reason(2)
       case LeadingZero      extends Reason(3)
       case InvalidCharacter extends Reason(4)
+      case Negative         extends Reason(5)
 
     given communicable: Reason is Communicable =
       case Reason.BadFormat        => m"the string did not match the SemVer 2.0 grammar"
       case Reason.EmptyIdentifier  => m"a prerelease or build identifier was empty"
       case Reason.LeadingZero      => m"a numeric identifier had a leading zero"
       case Reason.InvalidCharacter => m"an identifier contained a character outside `[0-9A-Za-z-]`"
+      case Reason.Negative         => m"a version number or a numeric identifier was negative"
 
   case class Error(version: Text, reason: Semver.Error.Reason)(using Diagnostics)
   extends fulminate.Error(97, 1, reason.number)
     ( m"$version is not a valid semantic version because $reason" )
 
-case class Semver
+  // A version is valid by construction: its numbers are not negative, and each identifier is
+  // one the grammar admits. The decoder and the `v"…"` literal have checked as much already, and
+  // construct theirs with `unchecked`.
+  def apply
+    ( major:      Long,
+      minor:      Long,
+      patch:      Long,
+      prerelease: List[Long | Text] = Nil,
+      build:      List[Long | Text] = Nil )
+  :   Semver raises Semver.Error =
+
+    val semver = new Semver(major, minor, patch, prerelease, build)
+    def fail(reason: Error.Reason): Unit = raise(Error(encodable.encoded(semver), reason))
+
+    if major < 0 || minor < 0 || patch < 0 then fail(Error.Reason.Negative)
+
+    for
+      identifiers <- List(prerelease, build)
+      identifier  <- identifiers
+    do identifier.absolve match
+      case number: Long => if number < 0 then fail(Error.Reason.Negative)
+
+      case text: Text => text match
+        case r"0[0-9]+"       => fail(Error.Reason.LeadingZero)
+        case r"[0-9A-Za-z-]+" => ()
+        case r""              => fail(Error.Reason.EmptyIdentifier)
+        case _                => fail(Error.Reason.InvalidCharacter)
+
+    semver
+
+  private[revolution] def unchecked
+    ( major:      Long,
+      minor:      Long,
+      patch:      Long,
+      prerelease: List[Long | Text],
+      build:      List[Long | Text] )
+  :   Semver =
+
+    new Semver(major, minor, patch, prerelease, build)
+
+case class Semver private[revolution]
   ( major:      Long,
     minor:      Long,
     patch:      Long,
-    prerelease: List[Long | Text] = Nil,
-    build:      List[Long | Text] = Nil ):
+    prerelease: List[Long | Text],
+    build:      List[Long | Text] ):
 
   def development: Boolean = major == 0
-  def release: Semver = Semver(major, minor, patch, Nil, Nil)
+  def release: Semver = new Semver(major, minor, patch, Nil, Nil)
 
   override def equals(that: Any): Boolean = that match
     case that: Semver =>
@@ -198,7 +240,10 @@ case class Semver
     import Compatibility.*
 
     api match
-      case Breaking  => if major == 0 then Semver(0, minor + 1, 0) else Semver(major + 1, 0, 0)
-      case Additions => Semver(major, minor + 1, 0)
-      case Internal  => Semver(major, minor, patch + 1)
-      case Unchanged => Semver(major, minor, patch + 1)
+      case Breaking =>
+        if major == 0 then new Semver(0, minor + 1, 0, Nil, Nil)
+        else new Semver(major + 1, 0, 0, Nil, Nil)
+
+      case Additions => new Semver(major, minor + 1, 0, Nil, Nil)
+      case Internal  => new Semver(major, minor, patch + 1, Nil, Nil)
+      case Unchanged => new Semver(major, minor, patch + 1, Nil, Nil)

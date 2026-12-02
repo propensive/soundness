@@ -1,0 +1,60 @@
+orthant 2 language
+
+% 8 1 0 0ec4c424115585bf0e021278f8888d98
+
+% 9 1 0 0a029f56a17c4bc811326f626ce4ede2
+
+% 11 1 0 13c23b6ffd1c8f5b0cd76703a9ff9b7c
+
+% 12 1 0 107207afa0c8bf34043e49ce37ca7a86
+
+% 14 1 0 09e99ceb466810141dc055d90dff4fcc
+
+% 0 1 0 0d3521f7ce74ec2d0812d9d92f42d70a
+
+@ 0 2 0 063de80885638ad60115bc802435e0d0
++     Il risultato di `send` è il tipo `Result` proprio del corriere: questo restituisce `Text`, e un
++     altro può restituire una ricevuta del proprio servizio di consegna, o `Unit`.
+
+@ 0 4 0 0d32317e41836fc6163c2c0de72d58b2
++     La libreria ha un solo insieme di sorgenti, `caduceus.core`: `Email`, `Envelope`, `Sender`,
++     `Courier`, le typeclass `Sendable` e `Attachable` e l'estensione `send`, tutti esportati
++     nell'ombrello `soundness`. Non fornisce alcun corriere: un programma ne fornisce uno, come
++     given, per il servizio di consegna che usa.
+
+% 8 1 0 1b3ffe6b745e9afc0a6248284affc56d
+
+% 9 1 0 1e0ec447156d0b19056e0c9a8b6f6365
+
+% 11 1 0 0bad61e08ada69a20a404015f440f173
+
+% 12 1 0 0ae8d555d6e52d480b6bb06ec5e7a5cc
+
+% 14 1 0 133b9e628ffe12db17fc4f8d99a98800
+
+@ 0 2 0 14fdd37241415eae06a96ccf896233db
++     Il tipo del risultato è il `Result` del corriere, e segnalare i fallimenti spetta al corriere:
++     uno che non riesce a consegnare può sollevare `Courier.Error`.
+
+@ 0 6 0 1348ca02caf0ae2311be1d15d0d52a83
++         Una parte inline ha un content ID, `cid`, a cui l'HTML fa riferimento come `cid:…`, un tipo
++         di media e un corpo. La sua presenza rende il contenuto `multipart/related`.
++     entry #cid   il content ID a cui fa riferimento l'HTML
++     entry #contentType   il tipo di media del contenuto inline
++     entry #body   il contenuto inline
++   entry .Content   un corpo con l'eventuale contenuto inline a cui fa riferimento
+
+@ 0 3 0 07b4baf79f3bddd21c4bc0fa40db7055
++       Un `Courier` invia un `Document[Email]` — l'email e il suo `Envelope` — e restituisce un
++       `Result` di sua scelta. Non ne è fornito alcuno; un servizio di consegna si collega
++       implementando l'unico metodo:
+
+@ 0 7 0 14ec814b33b8694b0d3e507e91125d33
++         Errore `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
++         Spetta a un corriere sollevarlo, per una mancata connessione al proprio servizio o una
++         risposta che non riesce a leggere. Nomina un solo destinatario, ad esempio il primo dei `to`
++         della busta.
++     entry #from   l'indirizzo del mittente
++     entry #to   l'indirizzo del primo destinatario principale
++     entry #subject   l'oggetto dell'email
++   entry #send   consegna un'email con la sua busta, restituendo il `Result` del corriere

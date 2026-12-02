@@ -1,0 +1,70 @@
+orthant 2 language
+
+% 0 1 0 0b9519dc878b57e5008fe7c2e46fdfac
+
+@ 0 1 0 1c284e1f771309751588e15f65047ea9
++ Publicada el 1 de diciembre de 2026, con 19 pull requests desde la 0.79.0. Los cambios que obligan a actualizar el código se enumeran en las [notas de migración](https://github.com/propensive/soundness/blob/main/etc/migration/0.80.0.md).
+
+% 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
+
+@ 0 15 0 0bfdb714d46afe81139f78a67e5aa593
++ - Soundness se compila sobre la línea `main` de Scala, con Proscala 1.2.1, y un proyecto que compila contra ella usa el mismo compilador. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Soundness pasa a Proscala 1.3.0, y se compila con `-Zdistinct-unions`. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - La comprobación de capturas cierra las brechas encontradas en sus garantías: el contenido de un fichero no puede salir de `open`, una región prestada o la marca de un cursor no pueden sobrevivir a su préstamo, y varias muestras corrientes que rechazaba ahora compilan. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Cada paquete, y todo Soundness, se publica como una única dependencia, y la documentación compilada como el jar `soundness-docs`. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Ningún mensaje de error empieza con el nombre de su biblioteca, y un código bolt se escribe sin corchetes. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - La versión se publica sin su jar de documentación, ya que ninguna versión publicada de Fuel puede compilar todavía contra jars construidos con el nuevo compilador. ([#2600](https://github.com/propensive/soundness/pull/2600))
++ - Un almacén de 853 ejemplos breves muestra el tema de cada [tutorial](../soundness/modules/overview.md) a la luz de una de 25 ideas de Soundness, como los literales comprobados, los errores tipados y la comprobación de capturas. ([#2566](https://github.com/propensive/soundness/pull/2566))
++ - Una presentación explica los literales que Soundness comprueba mientras se compila el código, bajo el principio de la gestión exacta, con una transcripción para leer sobre ella. ([#2579](https://github.com/propensive/soundness/pull/2579))
++ - La presentación de los literales comprobados se abre con el vídeo de Soundness. ([#2586](https://github.com/propensive/soundness/pull/2586))
++ - La presentación de los literales comprobados tiene la mitad de ejemplos, y recorre paso a paso el primero a medida que se escribe. ([#2592](https://github.com/propensive/soundness/pull/2592))
++ - La documentación vuelve a estar al día con la API, y `fuel compile` notifica 27 fallos en ella donde antes notificaba unos 310. ([#2562](https://github.com/propensive/soundness/pull/2562))
++ - Las muestras del tutorial de [derivación](../soundness/modules/derivation.md) se comprueban por completo, y Soundness se empaqueta con XEK 1.10.0. ([#2564](https://github.com/propensive/soundness/pull/2564))
++ - Una compilación completa notifica 289 advertencias, donde antes notificaba 1703. ([#2563](https://github.com/propensive/soundness/pull/2563))
++ - Se corrige una condición de carrera que hacía fallar la compilación de la versión cuando dos tareas descargaban XEK a la vez en una caché vacía. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Las entradas de migración aún no publicadas se registran bajo la 0.80.0. ([#2595](https://github.com/propensive/soundness/pull/2595))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Núcleo
+
+@ 0 9 0 0cab3af5e994fa9a115a31cb16659220
++ - La explicación de Frontier de un valor contextual ausente nombra lo que le falta al candidato más cercano, enumera los requisitos de cada cláusula de contexto y escribe los tipos como los escribiría el código. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - Un programa que importa `soundness.*` debe compilarse con `-Zdiagnostic-givens`, como mostró la fórmula genérica del tutorial de [cantidades](../soundness/modules/quantities.md), y ahora está documentado. ([#2583](https://github.com/propensive/soundness/pull/2583))
++ - Una tarea tiene un método `cancel` solo cuando su cuerpo termina en un punto de cancelación, como `Relenting[result]`, y se corrige la explicación de la cancelación del tutorial de [concurrencia](../soundness/modules/concurrency.md). ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Un bloque `supervise` liquida, al terminar, todas las tareas que siguen ejecutándose bajo él, con el probate en el ámbito; la comprobación de capturas rastrea cada manejador de tarea; y se corrige un interbloqueo en el supervisor con pool. ([#2593](https://github.com/propensive/soundness/pull/2593))
++ - Contingency incorpora `harmlessly`, `rescind` e `insulate`, para sobrevivir a un fallo sin capturarlo todo, y todos los `catch Throwable` sustituibles los usan. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Los literales `url"…"`, `sh"…"` y `v"…"` se construyen directamente en lugar de analizarse de nuevo cuando se ejecuta el código, y el error de cada literal comprobado se marca bajo el carácter culpable. ([#2580](https://github.com/propensive/soundness/pull/2580))
++ - Una ruta decodificada a partir de texto tiene sus nombres comprobados, y es igual a la misma [ruta](../soundness/modules/paths.md) escrita como literal. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Las marcas de tiempo de los [registros](../soundness/modules/logging.md) se escriben con Aviation, y un literal de lista se inspecciona como una lista. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Los datos que no se descomprimen lanzan `Compression.Error` con un motivo, donde antes lanzaban una excepción. ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Datos
+
+@ 0 2 0 0661f0227749192d17601932f7a94382
++ - Decodificar un valor [JSON](../soundness/modules/json.md) analizado en una case class derivada construye su tabla de campos una sola vez, y es hasta sesenta veces más rápido. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `distillate.Numerals` analiza números sin excepciones, y los decodificadores numéricos se construyen sobre él, leyendo solo dígitos ASCII. ([#2587](https://github.com/propensive/soundness/pull/2587))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Ciencia
+
+@ 0 2 0 1994ea5a0f860b790d1b6c4f5eae5505
++ - Se corrigen las [cantidades](../soundness/modules/quantities.md): una unidad y dos dimensiones tenían dimensiones erróneas, los factores imperiales y CGS tenían muy pocas cifras, tres constantes tenían sus valores anteriores a 2019 y un `Quanta` negativo se redondeaba en el sentido equivocado. ([#2582](https://github.com/propensive/soundness/pull/2582))
++ - El `prefix` de un given `UnitsNames` se escribe antes de los componentes que nombra. ([#2582](https://github.com/propensive/soundness/pull/2582))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Herramientas
+
+@ 0 1 0 096200145ae9afd319ea3f18d14e0d0f
++ - Puede construirse un cargador de clases sobre clases guardadas en memoria, en el [classpath](../soundness/modules/classpath.md). ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 7 0 00c31918e95aec711e86659c4cf77294
++ - Chaparral, una biblioteca nueva, obtiene y renueva certificados de Let's Encrypt o de cualquier otra autoridad ACME, y un servidor TLS elige su certificado según el nombre que pide cada cliente, para el [HTTPS automático](../soundness/modules/automatic-https.md). ([#2594](https://github.com/propensive/soundness/pull/2594))
++ - Un literal `css"…"` se comprueba mientras se compila el código, y una regla arroba como `@font-face` se comprueba contra sus propios descriptores, en [CSS](../soundness/modules/css.md). ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Una etiqueta [HTML](../soundness/modules/html.md) rechaza un atributo que no es suyo, y un literal `h"…"` representa un valor que es representable. ([#2581](https://github.com/propensive/soundness/pull/2581))
++ - `Noscript` es transparente, así que puede contener los hijos de su contexto. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Un host que no se resuelve y una conexión rechazada lanzan sus propios errores de [cliente HTTP](../soundness/modules/http-client.md), donde antes eran desconocidos. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Una actualización a WebSocket sin clave lanza `Websocket.Error`, donde antes provocaba un pánico. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - El mensajero Resend se elimina de Caduceus, y un consumidor implementa `Courier` para el [correo electrónico](../soundness/modules/email.md). ([#2589](https://github.com/propensive/soundness/pull/2589))

@@ -354,7 +354,7 @@ object Tests extends Suite("zip", m"Zeppelin tests"):
 
     suite(m"Archiving directories"):
       def tree(): Path on Local =
-        val source = workDir/Uuid().show
+        val source = workDir/Uuid()(using capricious.Random.global).show
         source.create[Directory]()
         (source/t"sub").create[Directory]()
         (source/t"b.txt").write(t"B")

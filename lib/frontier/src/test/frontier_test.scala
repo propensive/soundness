@@ -202,6 +202,31 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       . map(_.message)
     . assert(_.exists(_.contains("contextual value not found")))
 
+    test(m"another diagnostic given's account is reported in place of the tree"):
+      demilitarize:
+        import soundness.*
+        case class Scene(heading: Text, number: Int)
+        Scene(t"A heath", 1).lens(_.setting = t"A desert place")
+      . map(_.message)
+    . assert(_ == List(t"Scene has no field setting; its fields are heading, number"))
+
+    test(m"a mismatched lens assignment is reported in the lens's words"):
+      demilitarize:
+        import soundness.*
+        case class Scene(heading: Text, number: Int)
+        Scene(t"A heath", 1).lens(_.number = t"one")
+      . map(_.message)
+    . assert(_ == List(t"a value of type Text was assigned where a value of type Int is wanted"))
+
+    test(m"a lens with no permission for dynamic access names the import"):
+      demilitarize:
+        import soundness.*
+        import strategies.throwUnsafely
+        val json: Json = 1.in[Json]
+        json.lens(_.number = 2)
+      . map(_.message)
+    . assert(_.exists(_.contains("import dynamicAccess.dynamicJson")))
+
     test(m"explainMissingContext lists classpath givens for missing implicit"):
       demilitarize:
         import frontier.context.explainMissingContext

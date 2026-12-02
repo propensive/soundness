@@ -1,0 +1,32 @@
+orthant 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ Import jest pozwoleniem, a nie wyborem: sięganie do dokumentu po nazwie składowej to
++ [dostęp dynamiczny](json.md#fields-as-members), który każdy format przyznaje własnym importem.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Zwykła kodowalna wartość, taka jak `Text`, `Int` czy klasa case, zastępuje własną wartość
++ formatu po prawej stronie `=`. JSON i XML kodują ją podczas przypisania, a pozostałe formaty
++ wymagają importu z `conversions`. Optyki formatu są albo znajdowane w jego obiekcie
++ towarzyszącym bez importu, albo importowane z `optics`:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  brak: znajduje się w obiekcie towarzyszącym `Json`  w obiekcie towarzyszącym `Json`
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  brak: znajduje się w obiekcie towarzyszącym `Xml`  w obiekcie towarzyszącym `Xml`
++ row  YAML  `conversions.encodableToYaml`  w obiekcie towarzyszącym `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  w obiekcie towarzyszącym `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  w obiekcie towarzyszącym `Protobuf`, według numeru pola
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Gdy ścieżka jest błędna
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Błąd w ścieżce jest zgłaszany jako to, czym jest. Pole, którego klasa case nie ma, jest
++ wymieniane obok tych, które ma, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_; wartość niewłaściwego typu jest odrzucana jako _a value of type `Text` was assigned
++ where a value of type `Int` is wanted_; a ścieżka w głąb dokumentu, gdy nie przyznano dostępu
++ dynamicznego, wskazuje import, który go przyznaje.

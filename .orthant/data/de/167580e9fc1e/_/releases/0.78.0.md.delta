@@ -1,0 +1,41 @@
+orthant 2 language
+
+% 0 1 0 03509a883e5a8112049d036dd5d8a5b0
+
+@ 0 1 0 18aac1dcdbb85c3e043ff5e7430ec1ce
++ Veröffentlicht am 22. November 2026, mit 8 Pull-Requests seit 0.77.0. Die Änderungen, die eine Anpassung des Codes erfordern, sind in den [Migrationshinweisen](https://github.com/propensive/soundness/blob/main/etc/migration/0.78.0.md) aufgeführt.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Allgemein
+
+@ 0 4 0 19c2eb338df945020760aab2e980f713
++ - Die Dokumentation wird in einem Orthant-Speicher geführt, der jedes Dokument in jeder Sprache zu jedem Release enthält. ([#2540](https://github.com/propensive/soundness/pull/2540))
++ - Die Dokumentation ist ins Deutsche, Japanische, Russische, Spanische, brasilianische Portugiesisch und Italienische übersetzt, und die französische Übersetzung ist vervollständigt. ([#2544](https://github.com/propensive/soundness/pull/2544))
++ - Ein Release liest seine Migrationshinweise aus dem Orthant-Speicher. ([#2545](https://github.com/propensive/soundness/pull/2545))
++ - Der Build verwendet die neuesten Releases von Flare, Fume und Flame. ([#2533](https://github.com/propensive/soundness/pull/2533))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Kern
+
+@ 0 3 0 134612840ae06706095314c3aacf605e
++ - `Map.build` leiht einem Block einen Builder und gibt eine gewöhnliche `Map` zurück, gefüllt in einer flachen Hashtabelle, die um ein Mehrfaches schneller zu erzeugen und zu lesen ist, und das geprüfte `at` findet einen Schlüssel mit einer einzigen Sondierung. ([#2531](https://github.com/propensive/soundness/pull/2531))
++ - Map-Literale, Konvertierungen, umgeformte Maps und die aus JSON, CBOR, YAML, TEL und XML dekodierten Maps werden alle mit `Map.build` direkt gefüllt, ohne dass sich dort, wo sie verwendet werden, etwas ändern muss. ([#2532](https://github.com/propensive/soundness/pull/2532))
++ - `PerfectHash` findet einen perfekten Hash für eine Menge von Schlüsseln: `Map.fixed` erzeugt eine Map, deren Hash beim Kompilieren des Codes gefunden wird, und `optimize` findet einen zur Laufzeit. ([#2541](https://github.com/propensive/soundness/pull/2541))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Daten
+
+@ 0 2 0 15a2f1ca5a3b93850df3306fe2d60b42
++ - Generierte [JSON](../soundness/modules/json.md)-Parser schlagen Felder und Fälle von Aufzählungen über einen perfekten Hash nach, und der direkte Parser einer Collection wertet seinen Elementparser einmal aus, nicht für jedes Element. ([#2541](https://github.com/propensive/soundness/pull/2541))
++ - Ein [Diff](../soundness/modules/diffing.md) zählt seine Zeilen einmal, was die Arbeit seines Backtrackings halbiert. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Werkzeuge
+
+@ 0 1 0 0bf6fffeea05bf8c1c7b44702c70c919
++ - Das native [Git](../soundness/modules/git.md)-Backend liest jeden Pack-Index einmal statt für jedes Objekt, sodass das Durchlaufen der Historie eines Repositorys proportional zur durchlaufenen Historie ist. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 1 0 0de079eb69af030f0d4b37da831a739c
++ - Die Art von [Diagramm](../soundness/modules/charts.md), die einen `Dag` als konzentrische Ringe zeichnet, ist von `Doughnut` in `Annulus` umbenannt. ([#2541](https://github.com/propensive/soundness/pull/2541))

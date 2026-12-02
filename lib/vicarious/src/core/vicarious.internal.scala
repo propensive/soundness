@@ -144,6 +144,8 @@ object internal:
       case TypeApply(fun, _)    => proxyOf(fun)
       case Inlined(_, _, body)  => proxyOf(body)
 
+    val keys = scala.collection.mutable.ListBuffer[Expr[String]]()
+
     val pairs: List[Expr[(String, Any)]] = caseDefs.map: caseDef =>
       val index = proxyOf(caseDef.pattern).tpe.widen.dealias.asMatchable.absolve match
         case AppliedType(_, List(_, _, idType)) => idType.asMatchable.absolve match
@@ -157,9 +159,11 @@ object internal:
         report.errorAndAbort
           ( "the instance for this path is not a "+required.show, body.pos )
 
+      keys += Expr(all(index))
       '{(${Expr(all(index))}, ${body.asExpr})}
 
     val instancesExpr = '{Map(${Varargs(pairs)}*)}
+    val pathsExpr = '{proscenium.List(${Varargs(keys.toList)}*)}
 
     val result =
       ' {
@@ -167,6 +171,7 @@ object internal:
             type Self = key
             type Transport = transport
             def instances: Map[String, Any] = $instancesExpr
+            def paths: proscenium.List[String] = $pathsExpr
         }
 
     result.asExprOf[key is Specific over transport]

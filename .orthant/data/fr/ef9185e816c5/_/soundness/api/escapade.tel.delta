@@ -1,0 +1,8 @@
+orthant 2 language
+
+@ 0 4 0 0d5922678afede45184d727445786be9
++     detail
++         Une `Exception` dont le message est `#detail`. La macro `e"…"`
++         exécute l'analyseur à la compilation et signale le même détail comme erreur de
++         compilation ; à l'exécution, elle ne survient donc que lorsqu'on pilote `Runtime`
++         directement.

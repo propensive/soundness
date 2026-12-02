@@ -58,7 +58,7 @@ object Rgb32Opaque:
     def red: Int = (color >> 22)&1023
     def green: Int = (color >> 10)&4095
     def blue: Int = color&1023
-    def color: Color in Srgb = Srgb(red/1023.0, green/4095.0, blue/1023.0)
+    def color: Srgb = Srgb(red/1023.0, green/4095.0, blue/1023.0)
 
     def chroma: Chroma =
       Chroma((red*255 + 511)/1023, (green*255 + 2047)/4095, (blue*255 + 511)/1023)

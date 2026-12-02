@@ -45,9 +45,16 @@ object Coercible extends Coercible2:
   =>  value is Coercible to target =
     conversion(_)
 
-trait Coercible2:
+trait Coercible2 extends Coercible3:
   // A value whose type is already the target type (or a subtype) needs no coercion.
   given identity: [value, target >: value] => value is Coercible to target = value => value
+
+// A candidate for every coercion which is sought, and never the one found: its macro always
+// aborts, saying which type was assigned where which was wanted. See `Optic.absent`.
+trait Coercible3:
+  @scala.annotation.internal.diagnostic
+  transparent inline given mismatch: [value, target] => value is Coercible to target =
+    ${panopticon.internal.mismatch[value, target]}
 
 trait Coercible:
   type Self

@@ -81,6 +81,20 @@ object SchemaCorpusTests extends Suite("tel-schema-corpus", m"Stratiform schema 
   // errors abort, so the first is captured; assignment errors accrue.
   private def collectCodes(testcase: CorpusLoader.Case, category: Text): List[Int] =
     val tel = testcase.source.read[Tel]
+    tel.schemaBody.lay(referencedCodes(testcase, tel, category))(inlineCodes(tel, _))
+
+  // A document which carries an inline schema (§8.4) is governed by it,
+  // whatever its pragma refers to: the codes are the schema body's own
+  // against `tels`, or else those of the schema it defines, or else those of
+  // the document under that schema.
+  private def inlineCodes(tel: Tel, body: Tel): List[Int] =
+    val assigned = assignCodes(body, Tels.Axiom.tels)
+
+    if !assigned.nil then assigned else
+      try assignCodes(tel, SchemaResolver.inlineSchema(body).schema)
+      catch case error: Tel.Error => proscenium.List(error.reason.number)
+
+  private def referencedCodes(testcase: CorpusLoader.Case, tel: Tel, category: Text): List[Int] =
     val document = testcase.source.utf8.load[Tel]
     val tail = document.metadata.pragma.let(CorpusLoader.referenceStem(_))
 

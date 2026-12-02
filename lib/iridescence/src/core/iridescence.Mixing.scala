@@ -43,6 +43,13 @@ package iridescence
 // implicit scope would be found whenever the imported one did not apply — mixing CIELAB under
 // `import mixing.multiplyMixing` would quietly fall back to a proportional mix rather than being
 // rejected — so the mode is always named by an import from `mixing`.
+//
+// The one given here is not an instance: it is never found, and says why none was.
+object Mixing:
+  @scala.annotation.internal.diagnostic
+  transparent inline given unmixed: [color <: Color] => color is Mixing =
+    ${iridescence.internal.unmixed[color]}
+
 trait Mixing:
   type Self <: Color
 

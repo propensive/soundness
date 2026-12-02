@@ -444,7 +444,9 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
 entry .over   tags a value with the format it rides, `value.over[Json]`, so a reply serializes through it
     `over` is a phantom type member, so `value.over[Json]` is a no-op cast to `value over
     Json`, which selects `overTransmissible` for a `Reply` or `Conclude` and matches a
-    handler parameter typed `(ping: Ping over Json)`. Exported to `soundness`.
+    handler parameter typed `(ping: Ping over Json)`. Exported to `soundness`, where it is
+    the `over` of every value; one whose type has a `Transferable` instance, as an `Instant`
+    has, is transferred through it and not cast, so `instant.over[Tai]` converts the instant.
 
     ```scala
     import soundness.*

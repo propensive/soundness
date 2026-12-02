@@ -37,6 +37,15 @@ import prepositional.*
 object Perceptual:
   given identity: [color <: Color] => color is Perceptual in color = color => color
 
+  // A candidate for every conversion which is sought, and never the one found: its macro always
+  // aborts, saying that a white point is wanted, or that there is no such conversion. It is
+  // marked `@diagnostic`, so where the search fails, the compiler reports that account in place
+  // of its own (under `-Zdiagnostic-givens`).
+  @scala.annotation.internal.diagnostic
+  transparent inline given unconverted: [color <: Color, form <: Color]
+  =>  color is Perceptual in form =
+    ${iridescence.internal.unconverted[color, form]}
+
 trait Perceptual:
   type Self <: Color
   type Form <: Color

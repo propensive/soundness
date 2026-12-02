@@ -1,0 +1,20 @@
+orthant 2 language
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       Chaque composante affichée est son nombre suivi de son nom, et les composantes sont jointes
++       par `#separator`, après `#prefix`. Les composantes nulles sont omises, comme dans le rendu par
++       défaut, et chaque nom reste attaché à sa propre unité : `Quanta(5, 0)` en tant que `Height`
++       s'affiche `5'`. Une valeur dont toutes les composantes sont nulles s'affiche comme un zéro de
++       sa plus petite unité, `0"`.
+
+@ 0 1 0 1090b62d4f7bd3400064d413d7dd53f3
++   entry #prefix
++     info
++         le texte qui précède les composantes affichées : vide par défaut
+
+@ 0 4 0 1f8a102c9be884fb1d0d0ed153ae33ee
++       detail
++           L'implémentation derrière `.showable` et `.showableBare`. Sans `UnitsNames`, chaque
++           composante non nulle est son nombre et le symbole de son unité, séparés par des espaces
++           (`1st 3lb 2oz`) ; une valeur dont toutes les composantes sont nulles s'affiche comme un
++           zéro de sa plus petite unité (`0oz`).

@@ -72,8 +72,13 @@ object internal:
         halt(24, 2, m"unexpected AST: ${other.toString}")
 
 
+  // The error each case of a handler matches, and what it is mapped to, in the order of the
+  // cases. A `ListMap`, since the context function type which each of `track`, `validate`,
+  // `accrue` and `handle` makes takes its parameters in the order of this map's keys, and a hashed
+  // map of five or more symbols has the order of their numbers, which follows the order in which
+  // the compiler was given its sources.
   private def mapping[error <: Exception: Type](using Quotes)(handler: quotes.reflect.Term)
-  :   sci.Map[quotes.reflect.Symbol, quotes.reflect.Symbol] =
+  :   sci.ListMap[quotes.reflect.Symbol, quotes.reflect.Symbol] =
 
     import quotes.reflect.*
 
@@ -90,10 +95,17 @@ object internal:
 
           case _ => None
 
+    // Whether a pattern matches every value of `patternType`. A literal or a stable identifier
+    // matches some values only, so a case which names one refines its error type: it is allowed,
+    // so long as another case matches the rest (see `mapping`'s check below).
     def exhaustive(pattern: Tree, patternType: TypeRepr): Boolean = pattern match
-      case Wildcard()          => true
-      case Typed(_, matchType) => patternType <:< matchType.tpe
-      case Bind(_, pattern)    => exhaustive(pattern, patternType)
+      case Wildcard()             => true
+      case Typed(_, matchType)    => patternType <:< matchType.tpe
+      case Bind(_, pattern)       => exhaustive(pattern, patternType)
+      case Alternatives(patterns) => patterns.exists(exhaustive(_, patternType))
+      case Literal(_)             => false
+      case Ident(_)               => false
+      case Select(_, _)           => false
 
       case TypedOrTest(Unapply(Select(target, method), _, params), _) =>
         val types = patternType.typeSymbol.caseFields
@@ -110,10 +122,9 @@ object internal:
           case (param, pattern) =>
             exhaustive(param, pattern.info.typeSymbol.typeRef)
 
-        if isExhaustive then true else
-          if repetition
-          then halt(24, 6, m"the pattern (which involves repeated parameters) is not exhaustive")
-          else halt(24, 9, m"the pattern is not exhaustive")
+        if !isExhaustive && repetition
+        then halt(24, 6, m"the pattern (which involves repeated parameters) is not exhaustive")
+        else isExhaustive
 
       case Unapply(Select(target, method), _, params) =>
         // TODO: Check that extractor is exhaustive
@@ -123,38 +134,49 @@ object internal:
       case other =>
         halt(24, 8, m"bad pattern")
 
-    def unpack(repr: TypeRepr): sci.Set[TypeRepr] = repr.asMatchable match
-      case OrType(left, right) => unpack(left) ++ unpack(right)
-      case other               => sci.Set(other)
-
-    val requiredHandlers = unpack(TypeRepr.of[error]).map(_.typeSymbol)
-
-    def patternType(pattern: Tree): List[TypeRepr] = pattern match
+    // The error types a case handles, each with whether the case matches every value of it.
+    def patternType(pattern: Tree): List[(TypeRepr, Boolean)] = pattern match
       // A union-typed pattern (`case _: (AlphaError | BetaError)`) covers each member of the
       // union, so it contributes one handler per member; taken whole, the `OrType`'s
       // `typeSymbol` is no symbol at all, and the handler would silently register nothing
       // (issue #1793).
-      case Typed(_, matchType)   => internal.unpack(matchType.tpe)
+      case Typed(_, matchType)   => internal.unpack(matchType.tpe).map(_ -> true)
       case Bind(_, pattern)      => patternType(pattern)
       case Alternatives(patters) => patters.flatMap(patternType)
       case Wildcard()            => halt(24, 13, m"wildcard")
 
       case Unapply(select, _, _) =>
-        if exhaustive(pattern, TypeRepr.of[error]) then List(TypeRepr.of[error])
+        if exhaustive(pattern, TypeRepr.of[error]) then List(TypeRepr.of[error] -> true)
         else halt(24, 14, m"Unapply ${select.symbol.declaredType.toString}")
 
       case TypedOrTest(Unapply(Select(target, method), _, _), typeTree) =>
-        if exhaustive(pattern, typeTree.tpe) then List(typeTree.tpe) else Nil
+        List(typeTree.tpe -> exhaustive(pattern, typeTree.tpe))
 
       case other =>
         halt(24, 10, m"this pattern could not be recognized as a distinct `Error` type")
 
-    caseDefs(handler).flatMap:
+    val handled: List[(Symbol, Symbol, Boolean)] = caseDefs(handler).flatMap:
       case CaseDef(pattern, _, rhs) => rhs.asExpr.absolve match
         case '{$rhs: rhsType} =>
-          patternType(pattern).map(_.typeSymbol -> TypeRepr.of[rhsType].typeSymbol)
+          patternType(pattern).map: (repr, total) =>
+            (repr.typeSymbol, TypeRepr.of[rhsType].typeSymbol, total)
 
-    . to(sci.Map)
+    // The handler is given every error of each type it names, so the cases for a type must
+    // together match every value of it: a case which matches only some values (`case
+    // Http.Error(Http.NotFound, _)`) needs another which matches the rest, or the error it does
+    // not match would be a `MatchError` when the code runs (issue #2603).
+    handled.map(_(0)).distinct.each: symbol =>
+      if !handled.exists { (covered, _, total) => covered == symbol && total } then
+        val name = symbol.name.tt
+
+        halt
+          ( 24, 9,
+            m"""
+              the cases for $name match only some of its values; add a case which matches the
+              rest, such as `case error: $name`
+            """ )
+
+    handled.map { (symbol, result, _) => symbol -> result }.to(sci.ListMap)
 
 
   // Dealiased first, so an alias of a union (`type Both = AlphaError | BetaError`) decomposes

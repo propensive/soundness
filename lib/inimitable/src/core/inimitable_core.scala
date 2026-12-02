@@ -35,4 +35,4 @@ package inimitable
 extension (inline context: StringContext)
   inline def uuid(): Uuid = ${internal.uuid('context)}
 
-lazy val jvmInstanceId: Uuid = Uuid()
+lazy val jvmInstanceId: Uuid = Uuid()(using capricious.Random.secure)

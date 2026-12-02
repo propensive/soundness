@@ -1,0 +1,4 @@
+tel 1.0
+  # A pragma whose only children are comments carries no inline schema.
+
+hello world

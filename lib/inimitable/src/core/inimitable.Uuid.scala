@@ -71,8 +71,13 @@ object Uuid extends Extractor[Text, Uuid]:
       ju.UUID.fromString(text.s).nn.pipe: uuid =>
         Uuid(uuid.getMostSignificantBits, uuid.getLeastSignificantBits)
 
-  def apply(): Uuid = ju.UUID.randomUUID().nn.pipe: uuid =>
-    Uuid(uuid.getMostSignificantBits, uuid.getLeastSignificantBits)
+  // A random (version 4) UUID, from the `Random` in scope: 122 bits drawn from it, with the
+  // version and the variant set. Its randomness is that source's, so one which is to be hard to
+  // guess, as a session's is, is drawn under a secure `Randomization`.
+  def apply()(using random: capricious.Random): Uuid =
+    Uuid
+      ( (random.long() & 0xffffffffffff0fffL) | 0x0000000000004000L,
+        (random.long() & 0x3fffffffffffffffL) | 0x8000000000000000L )
 
   given communicable: Uuid is Communicable = uuid => Message(uuid.text)
   given encodable: Uuid is Encodable in Text = _.text

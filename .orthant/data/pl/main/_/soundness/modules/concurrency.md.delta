@@ -15,12 +15,12 @@ orthant 2 language
 + jako anulowane i czeka, aż się ono zatrzyma. Nic nie zatrzymuje zadania z zewnątrz: jego ciało
 + działa dalej, dopóki nie dotrze do *punktu anulowania*, i tam się zatrzymuje. Są trzy:
 
-@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
+@ 2 3 0 0d9ed47075cc7fb4006bd112e276adb5
 + - `snooze`, które pauzuje zadanie
 + - `await`, na innym zadaniu albo na obietnicy
 + - `relent()`, które nie robi nic poza tym
 
-@ 0 2 0 16b095167858550a12d41cce658c6a29
+@ 6 2 0 1c2181af649842c41fd9cd2a30eb13b1
 + `snooze` jest najprostszym z nich, więc zadanie, które w nim pauzuje, budzi się na swoje
 + anulowanie i nie działa dalej:
 
@@ -31,7 +31,7 @@ orthant 2 language
 + przez `relent()`. Gdy zadanie działa normalnie, nic ono nie robi. Jeśli zadanie zostało
 + anulowane, zatrzymuje się tam, nie wytwarzając wartości.
 
-@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
+@ 2 7 0 009c84e8c5a2464e0b03ec60e747b506
 + Nie każde zadanie ma `cancel`, które można wywołać. Jest ono składową `Cancellable`, a zadanie
 + jest `Cancellable` tylko wtedy, gdy jego ciało jest `Relenting`, czyli typu, który tworzy
 + wyłącznie punkt anulowania. `snooze` i `relent()` dają każde `Relenting[Unit]`. `relent(value)`
@@ -69,7 +69,7 @@ orthant 2 language
 
 % 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
 
-% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+% 2 1 0 03f1aafa4264733008db298c16c7ad7c
 
 @ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
 + Zadanie anulowane w `relent()` w pętli nigdy nie dociera do inkrementacji w następnym wierszu.

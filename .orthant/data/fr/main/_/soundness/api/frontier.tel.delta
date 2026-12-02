@@ -1,10 +1,17 @@
 orthant 2 language
 
-@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
-+     Le compilateur ne traite ainsi l'annotation qu'avec son option `-Zdiagnostic-givens` : un
-+     programme qui a le fourre-tout dans sa portée, comme tout programme qui importe
-+     `soundness.*`, doit donc être compilé avec cette option. Sans elle, le fourre-tout est un
-+     candidat ordinaire. Dans le corps d'une méthode `inline`, où il n'est pas développé, il est
-+     alors choisi à la place d'un given d'un compagnon, et le résultat de la recherche a le type
-+     `Nothing` : un opérateur tel que `*` y échoue avec
-+     `Nothing#Result is not defined in inferred type`.
+@ 0 12 0 124a825d4504f7e90e65814fe465d0ab
++     detail
++         Un `transparent inline given` de type `[any] => any`, marqué
++         `@scala.annotation.internal.diagnostic`, de sorte qu'il est candidat dans toute recherche
++         implicite. Lorsqu'il est essayé, il répète la recherche sans lui-même : si la recherche
++         réussit, le fourre-tout échoue, afin que le compilateur sélectionne lui-même l'instance
++         avec ses variables de type encore ouvertes ; si la recherche échoue, le fourre-tout
++         abandonne avec un arbre `Diagnostic` rendu, que le compilateur signale comme erreur si
++         aucun autre candidat ne réussit. Lorsque la recherche échoue avec l'explication d'un autre
++         given marqué `@scala.annotation.internal.diagnostic`, comme le fait celui d'une lentille
++         quand une case class n'a pas un tel champ, le fourre-tout abandonne avec cette explication
++         et ne dessine aucun arbre. Pour une cible `NotGiven[X]`, il réussit trivialement,
++         afin que la négation par candidat du compilateur le transforme en échec et que les propres
++         instances de `NotGiven` décident ; `NotGiven[X]` est alors vrai exactement lorsqu'il n'y a
++         pas de `X`.

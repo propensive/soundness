@@ -1,0 +1,171 @@
+orthant 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   el cuerpo de esquema del esquema en línea del documento, como documento de esquema, si lo tiene
++       Los hijos del pragma (TEL §8.4), como el documento de esquema que serían si se escribieran
++       solos: `Tel.Pragma#body`, con las posiciones de sus compuestos cuando este documento se
++       analizó con `parsing.trackPositions`, de modo que un fallo en el cuerpo de esquema se
++       localiza en el código fuente de este documento. `Unset` cuando el pragma no tiene ningún
++       compuesto hijo. `SchemaResolver.inlineSchema` da el esquema de documento que define el
++       cuerpo.
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   un paso: una palabra clave y un índice de aparición opcional entre los hermanos que la comparten
++     entry .Empty   el puntero a la raíz del documento
++     entry .of   un puntero a partir de palabras clave, cada una de las cuales elige la primera aparición
++     entry #steps   los pasos, empezando por la raíz
++     entry #/   `pointer / keyword` o `pointer / (keyword, index)`: el puntero ampliado con un paso
++     entry #isEmpty   si es el puntero a la raíz
++   entry .LineEndings   los finales de línea de un documento: `Lf` o `Crlf`, que se conservan en un viaje de ida y vuelta
++   entry .Pragma   la línea `tel 1.0 …`: versión, referencia de esquema, selecciones de capas, signatura y sigilo, y sus hijos
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         Los parámetros posicionales del pragma (TEL §8), clasificados cada uno por su forma: el par
++         de versión, una `Reference` opcional al esquema, las capas seleccionadas en el orden de
++         declaración del esquema, una signatura de esquema BASE-256 opcional y un sigilo de
++         comentario opcional que sustituye a `#`. `Tel.Metadata` lleva el pragma de un documento
++         cargado, y `Tel.Document#pragma` lo guarda en el árbol.
++
++         La línea del pragma es una línea ordinaria de sangría 0: sus espacios iniciales son el
++         margen del documento, y las líneas sangradas bajo ella son sus `#children`, que nunca
++         figuran entre los del documento. Cuando uno de ellos contiene un compuesto, forman un
++         *esquema en línea* (§8.4): el documento lleva su esquema, escrito exactamente como lo
++         estaría en un documento de esquema propio, y `#body` es ese documento de esquema.
++     entry .Reference   una coordenada de esquema, `domain/name[:selector]`: una versión publicada por número o etiqueta, o un descriptor local
+
+@ 0 27 0 1eab5792ebbf27080f1b4326f3e472fd
++           Una referencia de esquema LIRA (§8.1). El dominio es un nombre DNS, el nombre del módulo
++           son segmentos en kebab-case unidos por `/` o `.`, y un selector que empieza por un dígito
++           es exactamente `x.y.z`, mientras que uno que empieza por una letra es una etiqueta. Una
++           referencia sin selector es un descriptor de desarrollo solo local. `.tels` y
++           `.acceptance` son las coordenadas fijadas de los dos esquemas integrados, que
++           `SchemaResolver` reconoce sin acceso a la red.
++       entry .Selector   `Version(major, minor, patch)` o `Tag(name)`, cada uno representado como `#text`
++       entry .tels   `specification.tel/tels:2.1.0`, la coordenada del metaesquema integrado
++       entry .telsEarlier   `specification.tel/tels:2.0.0`, la fijación anterior, a la que el integrado sigue respondiendo
++       entry .acceptance   `specification.tel/acceptance:1.0.0`, la coordenada del esquema de aceptación integrado
++       entry .parse   una referencia a partir de su texto, o `Unset` ante cualquier violación de la gramática
++       entry #domain   el dominio DNS
++       entry #name   el nombre del módulo
++       entry #selector   la versión o la etiqueta, o `Unset` para un descriptor local
++       entry #text   la referencia tal como se escribe: `domain/name:selector`
++       entry #isTels   si es la coordenada del metaesquema integrado, con o sin su fijación
++       entry #is   si nombra el mismo módulo que otra, sin tener en cuenta los selectores
++     entry #version   la versión de TEL, como un par `(major, minor)`
++     entry #reference   la referencia de esquema, si el pragma nombra una
++     entry #layers   las selecciones de capas, cada una `+name`, en el orden de declaración
++     entry #signature   la signatura del esquema como palabra BASE-256, si se da
++     entry #sigil   el sigilo de comentario, si se declara uno distinto de `#`
++     entry #children   los bloques bajo la línea del pragma: el cuerpo de esquema de un esquema en línea, si alguno contiene un compuesto
++     entry #body   el documento de esquema que forman los hijos, o `Unset` para un pragma sin compuesto hijo
++         Un pragma cuyos únicos hijos son comentarios no lleva ningún esquema en línea.
++         `SchemaResolver.inlineSchema` da el esquema que define el cuerpo.
++   entry .Metadata   el prólogo de un documento cargado: directiva de intérprete, pragma, finales de línea y continuación
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17. El `#margin` es el margen del documento (§7), que se vuelve a emitir en cada línea
++         cuando se serializa el documento. Un `Document` se representa con `show`
++         (`.documentShowable`). Un documento construido a mano para un valor codificado, como hacen
++         `Tel.compound` y `show`, no tiene directiva ni pragma, usa finales `Lf` y un margen cero.
++     entry #interpreterDirective   la carga útil de la línea `#!`, si la hay
++     entry #pragma   el pragma, si lo hay
++     entry #lineEndings   los finales de línea que usaba la fuente
++     entry #margin   el margen del documento, en espacios
++         Los espacios iniciales de la primera línea no vacía, que es la línea del pragma si la hay;
++         cero tras una directiva de intérprete.
++     entry #children   los bloques de nivel superior
++         Los hijos del pragma no figuran entre ellos.
++     entry #sigil   el sigilo resuelto del contenido: el del pragma, o el que declara un esquema en línea válido, o `#`
++     entry #bodySigil   el sigilo con el que se escriben los hijos del pragma: el del pragma, o `#`
++     entry #continuation   la línea de la fuente que sigue al separador `##`, o `Unset` al final de la entrada
++   entry .Block   una secuencia de comentarios, una cabecera de tabulación opcional, compuestos y líneas en blanco finales
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         Los bloques son la manera en que sobreviven las líneas en blanco y los comentarios: los
++         hijos de un documento son bloques, cada uno un grupo de compuestos precedido por sus
++         comentarios y seguido de `#trailingBlankLines` líneas vacías. El salto de línea final del
++         documento es la única línea en blanco final del último bloque —para un compuesto con
++         hijos, la del último bloque hijo más interno—, y toda mutación conserva estos recuentos,
++         de modo que un documento ni gana ni pierde su salto de línea final por una edición.
++
++         Las líneas en blanco entre una línea de compuesto, o la línea del pragma, y el primero de
++         sus hijos forman un bloque propio, el primero de esos hijos, sin comentarios, tabulación
++         ni compuestos: solo su número (TEL §17). Ningún otro bloque está vacío de este modo.
++     entry #comments   las líneas de comentario que preceden a los compuestos
++     entry #tabulation   la cabecera de tabulación, si los compuestos del bloque son filas tabuladas
++     entry #compounds   los compuestos, en orden
++     entry #trailingBlankLines   cuántas líneas en blanco siguen al bloque
++   entry .Comment   el texto de una línea de comentario, sin su sigilo
++     entry #text   el texto del comentario
++   entry .Tabulation   una cabecera de tabulación: los desplazamientos de los marcadores de columna y el encabezado de cada columna
++     entry #markerOffsets   la columna en la que está cada marcador de sigilo
++     entry #headings   el texto del encabezado tras cada marcador
++   entry .Compound   una línea con palabra clave: la palabra clave, sus átomos, una observación opcional y sus bloques hijos
+
+@ 0 12 0 0852bded7522b5841b4ab6aa903b9abc
++         `IgnoreMisplacedPhrase`, `ReorderLayerSelections`, `CollapseHardSpace`, `DiscardAtom`,
++         `UseInlineSchema` y, para todos los fallos de esquema y de validación,
++         `IgnoreErroneousNode`. `Reason.recoveryOf` da la estrategia de un motivo.
++
++         `SkipOverIndented` omite del documento la línea con sangría excesiva, y cada línea
++         posterior se sitúa respecto de la última línea de compuesto que no se omitió.
++         `RestartFromPragma`, la recuperación de `PragmaNotFirst`, conserva su nombre pero no
++         reinicia nada: una línea de compuesto de sangría 0 cuya palabra clave es `tel`, distinta
++         de la línea del pragma, se notifica cada vez que aparece y sigue siendo un compuesto
++         ordinario. `IgnoreVersion` lee una versión de pragma mal formada como 1.0.
++     entry .Reason   los códigos de error, de E101 a E501, cada uno con su número y su mensaje
+
+% 0 4 0 15de0b0858641de80797be5a5f19f13f
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. el esquema que lleva el documento: el esquema en línea bajo su pragma (§8.4), o el esquema
++           incrustado de un contenedor BinTEL autocontenido, cuando se pasa uno;
++       1. los integrados —el metaesquema `tels` y el esquema `acceptance`—, por sus coordenadas
++           fijadas (`specification.tel/tels:2.1.0`, o la anterior `tels:2.0.0`, con o sin la
++           versión fijada) o por sus signaturas, sin acceso a la red;
++       2. cada `Tels.Resolution.Store` direccionado por contenido (una caché de esquemas, un
++           almacén LIRA), por signatura;
++       3. la *biblioteca* de documentos de esquema que ya se tienen a mano, por signatura, usando
++           las selecciones de capas como pistas de descomposición;
++       4. un `Tels.Resolution.Delegate` (resolución LIRA), por signatura o por selector,
++           guardando en caché en el primer almacén lo que devuelve;
++       5. el fallo, como `Tels.Resolution.Error(Unresolved(step, identifier))`, que nombra el
++           paso más profundo intentado.
+
+@ 0 22 0 1a74cab0c16dbdde059e5ff3ede2093c
++   entry .telsSignature   la signatura BASE-256 fijada del metaesquema integrado `tels`
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`: un valor de referencia, que la batería de pruebas
++       vuelve a calcular a partir del `tels.tel` canónico. Un pragma que la declara se resuelve
++       en el paso de los integrados.
++   entry .acceptanceSignature   la signatura fijada del esquema integrado `acceptance`, `Tel.Acceptance.signature`
++       Se reconoce en el paso de los integrados junto a `tels`, para que un par pueda analizar
++       una aceptación antes de que se haya intercambiado ningún esquema.
++   entry .builtins   la tabla de integrados: la referencia fijada de cada esquema, su signatura y el `Tels` que responde por él
++       Dos filas, `tels` y `acceptance`, cada una reconocida por su coordenada (con o sin la
++       versión fijada) o por su signatura.
++   entry .Resolved   el resultado de una resolución: el esquema compuesto, su documento de origen, la identidad de su signatura y el paso
++     entry #schema   el esquema compuesto con la selección de capas del pragma
++     entry #document   el documento de esquema del que procede, o `Unset` para un integrado
++     entry #signature   la identidad de signatura con la que se reconoció: la base más las capas seleccionadas
++         También es la clave con la que se guarda en caché, cuando se almacena la respuesta de un
++         delegado.
++     entry #step   qué `Tels.Resolution.Step` respondió: `Embedded`, `Builtin`, `Cache`, `Library` o `Lira`
++   entry .inlineSchema   el esquema que define el cuerpo de un esquema en línea, compuesto con todas las capas que declara
++       `SchemaResolver.inlineSchema(body)`, para el documento de esquema que dan `Tel.Pragma#body`
++       o `Tel#schemaBody`. El cuerpo se interpreta exactamente como un documento de esquema bajo el
++       `tels` integrado, de modo que la signatura del `.Resolved` es la del mismo esquema escrito
++       en un archivo propio, y su paso es `Embedded`. Un cuerpo que no es un esquema válido lanza
++       el `Tel.Error` que provoca, y el documento no tiene entonces esquema de documento.
++   entry .resolve   ejecuta los pasos de resolución para un pragma, sobre los almacenes, la biblioteca, el delegado y el esquema incrustado dados
+
+@ 0 7 0 1cd32119b58bbb921e3801357dfd937a
++       embedded = Unset, axiom = Tels.Axiom.tels)`: los `stores` se consultan por orden y el
++       primero es donde se guarda en caché la respuesta de un delegado; `library` es una lista
++       de documentos `Tel` de esquema; `embedded` es el par de signatura y cuerpo de esquema que
++       lleva un contenedor BinTEL autocontenido, con el que debe coincidir la signatura
++       declarada en un pragma. El resultado es un `.Resolved`.
+
+@ 1 0 0 0ade74510cf66fb90d53a2e3181b0dae
++       Un pragma con un esquema en línea se resuelve en el `.inlineSchema` de su cuerpo, y no se
++       busca nada: su referencia y sus selecciones de capas se ignoran, y la signatura que reclame
++       debe ser la calculada.

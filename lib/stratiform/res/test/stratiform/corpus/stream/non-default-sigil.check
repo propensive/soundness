@@ -15,6 +15,7 @@ Document {
             sigil: Some(
                 '%',
             ),
+            children: [],
         },
     ),
     line_endings: LF,
@@ -78,6 +79,7 @@ Document {
             layers: [],
             signature: None,
             sigil: None,
+            children: [],
         },
     ),
     line_endings: LF,

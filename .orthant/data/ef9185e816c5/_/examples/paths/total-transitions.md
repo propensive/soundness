@@ -28,10 +28,9 @@ frame
 run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
-import strategies.throwUnsafely
 
-Out.println(above(t"/home/viola".as[Path on Linux]).encode)
-Out.println(above(t"/".as[Path on Linux]).encode)
+Out.println(above(p"/home/viola").encode)
+Out.println(above(%).encode)
 ```
 
 The last frame is what a shell does: the parent of the root is the root.

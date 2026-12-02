@@ -1,0 +1,19 @@
+orthant 2 language
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 4 0 16eb5c29a07f2fb50f11ebe25805be24
++       `timestampedLogFormat` et `untimestampedLogFormat` formatent toute valeur `Communicable`,
++       `ansiTimestampedLogFormat` et `googleCloudPlatformLogFormat` seulement un `Message`, dans
++       lequel un `Logger[…, Message]` transcrit chaque événement. `textLevelLogFormat` et
++       `teletypeableLogFormat`, qui rendent un `Log.Level`, sont utilisés par les autres.
+
+@ 0 2 0 0029684d9ee02ad50b12b54013458956
++     detail
++         `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, terminée par un saut de ligne,
++         pour tout événement `Communicable`, avec la date et l'heure dans le fuseau horaire du
++         système.
+
+@ 0 1 0 04e5c473ba6deb220e5fee63b9167fa9
++     detail
++         Le `Showable` pour `Log.Level` qu'interpolent les formats textuels.

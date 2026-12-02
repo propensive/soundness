@@ -185,7 +185,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           capture[Io.Error](other.read[Text]).reason
       . assert(_ == Io.Error.Reason.Nonexistent)
 
-      val fresh: Text = Uuid().show
+      val fresh: Text = Uuid()(using capricious.Random.global).show
 
       test(m"An ungoverned path goes to the filesystem"):
         unsafely((% / "tmp" / fresh).on[Linux])

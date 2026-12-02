@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 7 0 146db64676720ab719ebb8fbf1530ab2
++       El given puede ser local a un método o a un bloque, o miembro de un objeto o de un paquete.
++       Una derivación lee las rutas de un given local mientras se compila el código; las de un
++       miembro no puede leerlas, así que pregunta a `#instances` por la ruta de cada campo mientras
++       se ejecuta el código, con el mismo resultado. Solo en ese caso, una sobrescritura de un campo
++       dentro de un tipo que tiene instancia propia (`given Person is Json.Encodable`) no puede
++       aplicarse, y se rechaza con una `IllegalStateException` cuando la instancia derivada se usa
++       por primera vez: hay que definir el given localmente o sobrescribir el campo entero.
+
+@ 0 3 0 014a4751443d0eca0fc734cfb8842813
++   entry #paths   las rutas con puntos sobrescritas, como lista
++       Lo que pregunta una derivación, mientras se ejecuta el código, cuando no pudo leer las rutas
++       mientras se compilaba el código.

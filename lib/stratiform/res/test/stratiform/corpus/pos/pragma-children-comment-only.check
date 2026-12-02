@@ -1,0 +1,48 @@
+Document {
+    interpreter_directive: None,
+    pragma: Some(
+        Pragma {
+            version: (
+                1,
+                0,
+            ),
+            reference: None,
+            layers: [],
+            signature: None,
+            sigil: None,
+            children: [
+                Block {
+                    comments: [
+                        Comment {
+                            text: "A pragma whose only children are comments carries no inline schema.",
+                        },
+                    ],
+                    tabulation: None,
+                    compounds: [],
+                    trailing_blank_lines: 0,
+                },
+            ],
+        },
+    ),
+    line_endings: LF,
+    children: [
+        Block {
+            comments: [],
+            tabulation: None,
+            compounds: [
+                Compound {
+                    keyword: "hello",
+                    atoms: [
+                        Inline {
+                            text: "world",
+                            preceding_spaces: 1,
+                        },
+                    ],
+                    remark: None,
+                    children: [],
+                },
+            ],
+            trailing_blank_lines: 1,
+        },
+    ],
+}

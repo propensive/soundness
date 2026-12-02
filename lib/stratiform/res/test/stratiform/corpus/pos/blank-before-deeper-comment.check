@@ -13,6 +13,12 @@ Document {
                     remark: None,
                     children: [
                         Block {
+                            comments: [],
+                            tabulation: None,
+                            compounds: [],
+                            trailing_blank_lines: 1,
+                        },
+                        Block {
                             comments: [
                                 Comment {
                                     text: "a note about the child",

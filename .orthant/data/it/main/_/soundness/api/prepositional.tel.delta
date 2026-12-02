@@ -1,3 +1,13 @@
 orthant 2 language
 
-% 0 1 0 0ac95123a3fd193c07d1c176f225623b
+@ 0 1 0 08ffb47967e846f200f45e928e7169cf
++ entry .Transferable   come un valore su un transport viene portato su un altro, quando ciò cambia più del suo tipo
+
+% 1 1 0 1bc37505a6b87a731bda8314fb14e55a
+
+@ 0 5 0 0b1a2305d427536019ef4f3730d49dcc
++       `(Instant over Unix) is Transferable by Tai to (Instant over Tai)` converte un istante da
++       una scala temporale a un'altra. `value.over[transport]` usa un'istanza dove ce n'è una, e
++       altrimenti si limita a nominare il transport su cui il valore deve viaggiare. `Self` è il
++       tipo del valore, `Operand` il transport su cui viene portato e `Result` il suo tipo dopo.
++   entry #transfer   il valore, portato sull'altro transport

@@ -1,7 +1,8 @@
 # The same update, in a JSON document
 
 A lens knows nothing of JSON, and JSON nothing of lenses, but a parsed document is updated
-with the path and the assignment which update a case class. The imports supply the optics for JSON.
+with the path and the assignment which update a case class. The one import it needs is the
+permission to reach into a document by name.
 
 ```scala fuel
 compile
@@ -17,8 +18,7 @@ frame
   label The same value, as JSON
   highlight in[Json]  a JSON value, not a case class
   code
-      import dynamicAccess.dynamicJson, conversions.encodableToJson
-      import optics.{jsonLens, jsonEachOptical}, strategies.throwUnsafely
+      import dynamicAccess.dynamicJson, strategies.throwUnsafely
 
       case class Scene(place: Text, number: Int)
       case class Act(name: Text, scenes: List[Scene])

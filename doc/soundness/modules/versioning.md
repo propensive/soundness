@@ -85,6 +85,9 @@ Out.println((v"1.0.0-rc.1" < v"1.0.0").inspect)
 Out.println((v"1.9.0" < v"1.10.0").inspect)
 ```
 
+A version made from its parts, as `Semver(1, 4, 2)`, is checked as text is: a negative number or
+an identifier the grammar does not admit raises a `Semver.Error`.
+
 A version knows whether it is still in initial `development`, with a major version of zero,
 when anything may change. `release` strips the prerelease and build parts.
 
@@ -97,12 +100,15 @@ standard attributes are named values, and reading one gives a value of its prope
 import manifestAttributes.*
 
 val manifest = Manifest
-  ( ManifestVersion(()),
+  ( ManifestVersion(),
     MainClass(fqcn"com.example.Main"),
     CreatedBy(t"Soundness") )
 
 val main: Optional[Fqcn] = manifest(MainClass)
 ```
+
+Each attribute names the type of its value: `ImplementationVersion(v"1.4.2")` takes a `Semver`,
+`ClassPath` a list of text and `Sealed` a `Boolean`.
 
 A manifest read from a JAR is parsed through the same type. Tools which inspect or rewrite
 manifests, as [Packaging](packaging.md) does, therefore work with values, not with the format's

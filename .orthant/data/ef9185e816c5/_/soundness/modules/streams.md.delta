@@ -7,6 +7,9 @@ orthant 2 release
 + drains the stream once into an [immutable] value, which may then be shared freely. That is the
 + explicit, bounded replacement for a lazy list's implicit caching.
 
+@ 0 1 0 132b9cdc3729bb6e1c7e4c4768355b52
++ val destination: Path on Local = p"/tmp/streams-tutorial.txt"
+
 @ 0 2 0 0d1446081cc0ccd40132f4f5240743d3
 + mark may be taken, grabbed from and returned to only within `hold`, which keeps the marked
 + region in the buffer until the block ends. Outside `hold`, the cursor is free to discard what

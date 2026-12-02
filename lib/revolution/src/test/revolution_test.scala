@@ -168,7 +168,7 @@ object Tests extends Suite("manifest", m"Revolution Tests"):
 
       test(m"A version literal is the version it is written as"):
         v"1.2.3-rc.1+build.7"
-      . assert(_ == Semver(1, 2, 3, List(t"rc", 1L), List(t"build", 7L)))
+      . assert(_ == safely(Semver(1, 2, 3, List(t"rc", 1L), List(t"build", 7L))))
 
       test(m"A version literal keeps its build metadata"):
         v"1.2.3-rc.1+build.7".build
@@ -187,3 +187,80 @@ object Tests extends Suite("manifest", m"Revolution Tests"):
       test(m"An invalid character in a prerelease is reported at the character"):
         demilitarize(v"1.2.3-rc_1").map(_.focus)
       . assert(_ == List("_"))
+
+    suite(m"Constructing a version"):
+      test(m"A version of three numbers is constructed"):
+        safely(Semver(1, 2, 3))
+      . assert(_ == v"1.2.3")
+
+      test(m"A constructed version needs a strategy for its error"):
+        demilitarize(Semver(1, 2, 3))
+      . assert(!_.nil)
+
+      test(m"A negative number is refused"):
+        safely(Semver(-1, 0, 0))
+      . assert(_.absent)
+
+      test(m"A negative number is refused for being negative"):
+        import strategies.throwUnsafely
+        import errorDiagnostics.emptyDiagnostics
+        capture[Semver.Error](Semver(1, -2, 0)).reason
+      . assert(_ == Semver.Error.Reason.Negative)
+
+      test(m"An identifier with a character outside the grammar is refused"):
+        safely(Semver(1, 0, 0, List(t"not valid!")))
+      . assert(_.absent)
+
+      test(m"An empty identifier is refused"):
+        safely(Semver(1, 0, 0, List(t"")))
+      . assert(_.absent)
+
+      test(m"A numeric identifier with a leading zero is refused"):
+        safely(Semver(1, 0, 0, Nil, List(t"007")))
+      . assert(_.absent)
+
+      test(m"A negative numeric identifier is refused"):
+        safely(Semver(1, 0, 0, List(-1L)))
+      . assert(_.absent)
+
+    suite(m"Manifest attributes"):
+      import manifestAttributes.*
+
+      test(m"The manifest version is written without an argument"):
+        Manifest(ManifestVersion()).entries
+      . assert(_ == Map(t"Manifest-Version" -> t"1.0"))
+
+      test(m"An implementation version is written from a version"):
+        Manifest(ImplementationVersion(v"1.2.3")).entries
+      . assert(_ == Map(t"Implementation-Version" -> t"1.2.3"))
+
+      test(m"An implementation version is read as a version"):
+        safely(Manifest(ImplementationVersion(v"1.2.3"))(ImplementationVersion))
+      . assert(_ == v"1.2.3")
+
+      test(m"A class path is written with spaces between its entries"):
+        Manifest(ClassPath(List(t"lib/tempest.jar", t"lib/hamlet.jar"))).entries
+      . assert(_ == Map(t"Class-Path" -> t"lib/tempest.jar lib/hamlet.jar"))
+
+      test(m"A class path is read as its entries"):
+        Manifest(Manifest.Entry(t"Class-Path", t"lib/tempest.jar  lib/hamlet.jar"))(ClassPath)
+      . assert(_ == List(t"lib/tempest.jar", t"lib/hamlet.jar"))
+
+      test(m"A sealed attribute is written and read as a boolean"):
+        Manifest(Sealed(true))(Sealed)
+      . assert(_ == true)
+
+      test(m"A title is read as text"):
+        Manifest(ImplementationTitle(t"The Tempest"))(ImplementationTitle)
+      . assert(_ == t"The Tempest")
+
+      test(m"A value of the wrong type is refused as the attribute's type"):
+        demilitarize(MainClass(t"globe.Prompter")).map(_.message)
+      . assert(_.exists(_.contains("Fqcn")))
+
+      test(m"An attribute read as another type is refused as the attribute's"):
+        demilitarize:
+          val title: Optional[Int] =
+            Manifest(ImplementationTitle(t"The Tempest"))(ImplementationTitle)
+        . map(_.message)
+      . assert(_.exists(_.contains("ImplementationTitle.Topic")))

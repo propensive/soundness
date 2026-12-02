@@ -105,7 +105,9 @@ entry .Cache   a single memoized value, computed once under a lock and optionall
       The lifetime is any duration which is `Abstractable across Durations to Long` — an
       aviation `Quantity` of seconds, with `durationInterfaces.aviationDuration` imported,
       for instance — read at millisecond precision. The lifetime is measured from the
-      moment the value was last computed, not from when it was last read.
+      moment the value was last computed, not from when it was last read. The time is told
+      by the `Timekeeper` in scope where the cache is made: the system clock, unless another
+      is given, as a test gives one to see a value expire.
   entry #establish   the cached value, computed by the given block if there is none or it has expired
       The block is passed by name and evaluated only when needed, while the cache's lock is
       held; other callers wait for it and receive the same value.

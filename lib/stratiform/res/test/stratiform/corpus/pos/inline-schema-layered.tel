@@ -1,0 +1,19 @@
+tel 1.0
+  name contact
+  document
+    field name String
+  layer
+    name with-email
+    overlay
+      field email String optional
+  layer
+    name with-status
+    select Status
+      variant active Flag
+      variant archived Flag
+    overlay
+      select Status optional
+
+name Portia
+email ada@example.org
+active

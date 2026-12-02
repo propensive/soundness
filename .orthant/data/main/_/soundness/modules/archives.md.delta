@@ -1,21 +1,4 @@
 orthant 2 release
 
-@ 0 1 0 1777a636647be95e12148d0969a00657
-+ val entry = Zip.Entry(% / "hello.txt", t"Hello world".in[Data])
-
-@ 0 1 0 0a41709dd612968b0722f6af48cfeee2
-+ The path of an entry is a `Path on Zip`, which is relative to the root of the archive. It is
-+ written from that root, as `% / "hello.txt"`, and neither a literal nor a text which is decoded
-+ can name an absolute path, or climb above the root with `..`.
-
-@ 0 1 0 122e80ce5030443b1b5870ed29c8a3dd
-+ Out.println(hello.entry(% / "hello.txt").read[Text])
-
-@ 0 1 0 03aefb2e8b838a6a1d3f4d26b25ece7e
-+ hello.entry(% / "missing.txt")
-
-@ 0 1 0 0fe0595a652c7a7817f710f35ccd9910
-+ val readme = Tar.Entry(? / "README", t"Read me first".in[Data])
-
-@ 0 1 0 003cdb8bdf5b988907496e495434df70
-+   ( path  = ? / "bin" / "run",
+@ 0 1 0 16df2817e8e318f60bbfd8a36946ef62
++ val work = temporaryDirectory[Path on Local] / "archives" / Uuid()(using Random.global).show

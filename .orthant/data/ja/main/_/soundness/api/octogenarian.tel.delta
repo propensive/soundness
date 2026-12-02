@@ -1,54 +1,152 @@
 orthant 2 language
 
-% 11 1 0 12f0b6a46ac30c570075726fd1049cda
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
 
-% 11 1 0 0aa2bcdb707ccbfb1013210319629afd
+@ 0 10 0 05fe1bed0fd54a730b1f731858c52236
++     - `gitBackends.commandlineGit` は、`gitCommands.searchpathGitCommand` が見つけた `git` コマンドを、スコープにある `WorkingDirectory` と `Environment` で実行し、呼び出しのたびに `Commandline.Event` としてログに記録する。フック、フィルター、クレデンシャルヘルパー、サブモジュールなど、git 自身の振る舞いをすべて求めるときに選ぶ。
++     - `gitBackends.soundnessGit` は `Native` で、リポジトリのファイルを git 自身の形式で自ら読み書きするバックエンドである。そのため、リポジトリは常に `git` 自身が理解できるものであり、一方が競合で止まった操作をもう一方が続けられる。`git` バイナリを必要としないので、JVM や Scala Native が動く場所ならどこでも動く。オブジェクト（loose と packed）、ref、インデックス、設定、notes、リンクされたワークツリー、マージ、リベース、stash はすべて独自に実装している。
 
-% 11 1 0 14d532e2f3ec76ae136592ad1ffd0eed
+@ 0 8 0 11a9314004bca58806235e62f60b7a26
++     ネイティブバックエンドは、同じファイルシステム上のリポジトリにはパスで到達する。
++     リモートのリポジトリには **トランスポート** が必要で、`gitTransports` パッケージには、git がサーバーに到達する方法ごとに given が一つずつある。
++     `smartHttp`（スコープにある `Http.Backend` の上で動く git のスマートプロトコル）、`sshCommand`（起動した `ssh`）、`soundnessSsh`（`ssh` バイナリを使わないネイティブの SSH クライアント）である。
++     `gitBackends.soundnessGit` は、そのうち自身と並べてインポートされたものを受け取り、それぞれの上でワイヤプロトコルのバージョン 2 を話す。
++     `Native(List(SmartHttp(), SshCommand()))` は、それらを自ら指定する。
++     コマンドラインバックエンドにはこのいずれも必要ない。
++     `git` が自身のトランスポートを持っているからである。
 
-% 11 1 0 0f82ee5e016f99400ae761e8259e2462
+@ 0 2 0 1d598aeadd0a2b4916d19e4e562fb5a5
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
++         row  `Unexpected`  30  _git reported an unexpected failure_  理由の表が知らない失敗。git のメッセージはエラーの `detail` として保持される
 
-% 11 1 0 0358b51f0f2a2dc00688858b670beaeb
+@ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  `Git.OpenFlag.Await` なしでの、この JVM 内における二つ目の `Exclusive` オープン
 
-% 2 1 0 18f731e3e8e569400bbc729834ef2a50
+@ 0 90 0 18a345fae644908e1a348e6385279c9a
++           `Unconditional` は ref が何を保持していても上書きする。
++           `Absent` は ref が存在しないことを要求する（ブランチやタグはこれで作る）。
++           `Exactly(hash)` は ref がそのハッシュを保持していることを要求する。
++           `.apply` は `Optional[Git.Hash]`（`Stale` の読み取り結果の値）を `Absent` または `Exactly` に持ち上げる。
++           すべての compare-and-swap はこのように書く。
++           これは、潰れてしまう `Optional[Optional[Git.Hash]]` ではなく enum である。
++       entry .apply   `Unset` なら `Absent`、そうでなければ `Exactly(hash)`
++       entry #expected   要求されるハッシュ、または `Unset`
++     entry .Target   ref の内容。`Direct(hash)` または `Symbolic(ref)`
++     entry .StatusLine   ハンドルの平面に型付けされる前の、パスをテキストとして持つ status の一行
++       entry #index   HEAD に対するインデックスの状態。変わっていれば
++       entry #worktree   インデックスに対する作業ファイルの状態。変わっていれば
++       entry #path   作業ツリーからの相対パス
++       entry #origin   名前変更またはコピーされたパスの元
++     entry .NoteEdit   notes のツリーに対する編集一つ。`Add`、`Append`、`Remove`、`Copy` のいずれか
++         `#editNotes` が適用するものである。
++         `Add(target, body, force)`、`Append(target, body)`、`Remove(target, ignoreMissing)`、`Copy(source, target, force)` がある。
++     entry .WorktreeEntry   バックエンドが列挙する、リンクされたワークツリー一つ。`Git.Worktree.Entry` はハンドルの側の形
++       entry #path   ワークツリーの根
++       entry #head   チェックアウトされたコミット。あれば
++       entry #branch   チェックアウトされたブランチ。HEAD が付いていれば
++       entry #bare   エントリがベアリポジトリそのものかどうか
++       entry #locked   ワークツリーがロックされていれば、ロックの理由
++       entry #prunable   ワークツリーを削除できる場合、その理由
++     entry #locate   パスを含むリポジトリの場所。なければ `Unset`
++     entry #init   パスにリポジトリを、初期ブランチ付きで、ベアかどうかを指定して作る
++     entry #clone   ソース（パスまたは URL）をパスにクローンし、アクティビティを通して報告する
++     entry #head   git ディレクトリにおける HEAD の位置
++     entry #readRef   ref の内容（直接またはシンボリック）。存在しなければ `Unset`
++     entry #listRefs   プレフィックスの下にあるすべての ref とそのハッシュ
++     entry #peel   タグオブジェクトが最終的に指すコミット
++     entry #updateRef   `Expectation` を前提として、reflog のメッセージ付きで ref を動かすか削除する
++         ref を動かすすべての操作が依拠する compare-and-swap である。
++         ref が期待したものを保持していなければ `Moved` を、ほかのプロセスがロックを保持していれば `Locked` を発生させる。
++     entry #updateSymbolicRef   `HEAD` のようなシンボリック ref を別の ref に向ける
++     entry #resolve   リビジョン式が指すハッシュ。なければ `Unset`
++     entry #revList   リビジョンから到達できるコミットを新しい順に返す。範囲、件数、パスで絞り込める
++     entry #reflog   ref または `HEAD` の reflog
++     entry #mergeBase   二つのコミットの最良の共通祖先。あれば
++     entry #isAncestor   一方のコミットが他方から到達できるかどうか
++     entry #readObject   オブジェクトの種類と生の内容。なければ `Unset`
++     entry #readObjects   複数のオブジェクトのハッシュ、種類、内容を一度に返す
++     entry #writeObject   生の内容をある種類のオブジェクトとして格納し、そのハッシュを返す
++     entry #diffTree   二つのツリーの間のファイルの差分
++     entry #status   status の行として表した、インデックスと作業ファイルの状態
++     entry #add   パスをステージする。`all` ならすべてをステージする
++     entry #remove   パスをインデックスから削除し、`cached` でなければ作業ツリーからも削除する
++     entry #move   インデックスと作業ツリーの中でパスの名前を変更する
++     entry #restore   インデックスまたは作業ツリーのパスをソースから復元する
++     entry #clean   追跡されていないファイルを削除し、削除したパスを返す
++     entry #writeTree   インデックスをツリーオブジェクトとして書き込み、そのハッシュを返す
++     entry #readTree   `ResetMode` に従って、インデックスを（`Hard` なら作業ファイルも）HEAD に合わせる
++     entry #diffWorktree   HEAD またはリビジョンに対する、作業ファイルまたはインデックスの差分
++     entry #tracked   インデックスが追跡しているすべてのパス
++     entry #conflicts   競合しているすべてのパス
++     entry #checkout   リビジョンをチェックアウトし、HEAD を切り離す
++     entry #switch   ブランチに切り替える。求められれば先に作る
++     entry #merge   fast-forward のポリシーのもとで、リビジョンを HEAD にマージする
++     entry #cherryPick   コミットを HEAD の上に適用する
++     entry #revert   コミットの逆を HEAD の上に適用する
++     entry #rebase   オプションを指定して、HEAD をリビジョンの上にリベースする
++     entry #sequence   進行中の操作を続ける、飛ばす、中止する、または抜ける
++     entry #operation   進行中の操作。あれば
++     entry #stash   コミットしていない状態を stash のエントリとして保存し、そのコミットを返す。何もなければ `Unset`
++     entry #stashes   stash のエントリを新しい順に返す
++     entry #applyStash   stash のエントリを適用し、求められればインデックスも復元し、求められれば削除する
++     entry #dropStash   stash のエントリを削除する
++     entry #readNote   notes の ref において、ターゲットに付けられた note。あれば
++     entry #listNotes   notes の ref にあるすべての note を、note の blob とターゲットの組として返す
++     entry #editNotes   ベースのコミットと編集から、どの ref にも属さない新しい notes のコミットを作る
++         その後、ハンドルが notes の ref を compare-and-swap でそこへ動かす。
++         これによって、二つの書き手が互いの notes を壊すことがなくなる。
++     entry #configRead   設定のソースのすべてのキーと値
++     entry #configWrite   キーを設定するか、キーに値を追加する
++     entry #configUnset   キーの値、またはそのすべての値を削除する
++     entry #remoteRefs   リモートが公開しているすべての ref とそのハッシュ
++     entry #fetch   リモートから refspec をフェッチし、更新した ref を返す
++     entry #push   強制ポリシーのもとでリモートに refspec をプッシュし、各 ref の結果を返す
++     entry #worktrees   リンクされたすべてのワークツリー
++     entry #addWorktree   パスに、リビジョンをチェックアウトしたリンクされたワークツリーを追加する
++     entry #removeWorktree   リンクされたワークツリーを削除する
++     entry #lockWorktree   理由を付けて、リンクされたワークツリーをロックする
++     entry #unlockWorktree   リンクされたワークツリーのロックを解除する
++     entry #moveWorktree   リンクされたワークツリーを別のパスに移す
++     entry #pruneWorktrees   ディレクトリがなくなったワークツリーの記録を削除し、そのパスを返す
++   entry .OpenFlag   オープン時に指定できるフラグ。`Await`
++       `Await` は、すぐに `Busy` で失敗するのではなく、この JVM 内で競合する排他的なハンドルが閉じるのを待つ。
++       `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)` として渡す。
++       排他性は、galilei のディレクトリハンドルと同じレジスタを通して、この JVM 内のハンドルの間でだけ調停される。
++       ほかのプロセスを待つことは決してない。
++   entry .Repo   パスをリポジトリとして開く形式。オブジェクトデータベースと ref で、`Handle` を貸し出す
 
-% 11 1 0 113c660237e5a93410b34d0b1c473ab1
+@ 0 6 0 04f4132ac27f2a7c1e9d7e7a0a9657c4
++       `commandlineGit` は `git` コマンドを実行するので、git のあらゆる動作、トランスポート、資格情報ヘルパーを備える。
++       `soundnessGit` は `Native` であり、リポジトリのファイルを自ら読み書きし、`git` を必要としない。その場合、リモートリポジトリには `Transport` が必要であり、`soundnessGit` は、summon された場所で given として与えられているものをすべて受け取る。したがって、ネイティブのバックエンドのもとでネットワーク越しにクローン、フェッチ、プッシュを行うプログラムは、使いたいトランスポートを `gitTransports` から並べてインポートする。
 
-% 11 1 0 0da5433ff19843e8152c6ee3de35b45b
+@ 0 8 0 0d46821adf49cbde16f26b4217e87954
++   entry .soundnessGit   ネイティブのバックエンド：`git` バイナリを使わず、リポジトリのファイルを自ら読み書きする
++       summon された場所のスコープで given として与えられているすべての `Transport` を持つ `Native` である。一つもなければ、同じファイルシステム上のリポジトリにはパスで到達し、それ以外の URL に対しては `Git.Error(Unsupported(the transport for <url>))` を発生させる。HTTP や SSH 越しにリモートからフェッチしたりリモートへプッシュしたりするプログラムは、`gitTransports.smartHttp`、`sshCommand`、`soundnessSsh` のいずれかを並べてインポートする。
++       `import soundness.*` は given をインポートしないので、名前でインポートする。`gitBackends.commandlineGit` は `git` コマンドを実行する代替である。
 
-% 4 1 0 152753925682d8640c3dbec5b955ff2d
+% 10 1 0 0fd6e307eb9be4030b5fcb944212f975
 
-% 11 1 0 11b85443902a7de201b75e8481301547
+@ 0 4 0 093c649d74a7a6ff07aacfe1a8cae48c
++       `Transport` は `Native` が URL に到達する方法である。`SmartHttp` は HTTP(S) 越しに、`SshCommand` は起動した `ssh` を通して、`SshNative` はネイティブの SSH クライアントを通して到達する。
++       ここにある given は、それぞれが必要とするコンテキストからトランスポートを作り、`gitBackends.soundnessGit` は自身と並べてインポートされたものを受け取る。
++       コマンドラインのバックエンドはこれらのどれも必要としない。
 
-% 11 1 0 097828c65e73ad361ea0369c27b09175
+% 2 1 0 0411d32720ea301f0c8f503cbe59c880
 
-% 11 1 0 0bf2d9a1adf2706a0006ac3daeab50e0
+% 0 1 0 0def6380f37aba280673fb268c180d6d
 
-% 11 1 0 0ff14f99e4031c4c1ee65b2981009cc9
+@ 0 6 0 0c92e64df93a3dff0289dc3fe1598755
++       `Native` は `Git.Backend` の純粋な Scala による実装である。`Git.Repo` や `Git.Worktree` のハンドルが行うすべての操作は、リポジトリ自身のファイルを git 自身のフォーマットで読み書きすることで実行される。そのため、これが触れたリポジトリは常に `git` 自身が理解できるものであり、一方が衝突で止めた操作をもう一方が続けられる。
++       `gitBackends.soundnessGit` は `Native` から作られる given で、名前でインポートして選ぶ。`gitBackends.commandlineGit` は `git` コマンドを実行する代替である。
 
-% 4 1 0 150d1545bf6c19a80ed4d343a76bad07
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
 
-% 11 1 0 13bfebd5f95226c402fa19917199ea2c
+@ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
++       同じファイルシステム上のリポジトリには、そのパス、あるいは `file://`、`./`、`../` の URL によって、トランスポートをまったく使わずに `Peer.Local` として到達する。
++       それ以外の URL には、バックエンドを構築するときの `transports` のリストから、それを受け入れる `Transport` が必要である。`http://` と `https://` には `SmartHttp()`（`http` コンポーネント）、`ssh://` の URL と `scp` 形式の `host:path` のアドレスには `SshCommand()`（`ssh` コンポーネント）または `SshNative()`（`sshNative` コンポーネント）を使う。
++       `gitBackends.soundnessGit` は、スコープで given として与えられているトランスポートを持つ `Native` であり、一つもなければローカルのリポジトリにしか到達しない。どのトランスポートも受け入れない URL は `Git.Error(Unsupported(the transport for <url>))` となる。
 
-% 4 1 0 0c70bd06e989db6e0f4d4d078ef92e14
-
-% 11 1 0 12692f12a397ea1402b2e58ba58c6e9b
-
-% 11 1 0 0a0fcf02c66baba003ccf346fca01f3b
-
-% 0 1 0 00b79850e461a53501afc28fc3a10209
-
-% 13 1 0 1b76f5af80100a8101e9cf05d2318db4
-
-% 2 1 0 185a6dc4ea50fbb410b1a6e4bf99c2cb
-
-% 2 1 0 1230d761abec3c2716266deba3db8fd1
-
-% 0 3 0 1c44801136d82e42087b45354ad95882
-
-% 2 1 0 087ef0896473a1e00316ae8f0fd1937d
-
-@ 0 5 0 027884cf2fc84d9703be74c4ee7fc38e
-+   entry .searchpathGitCommand   `which git` によって検索パス上に見つかった `git`
-+       given が最初に使われたときに、スコープ内の `WorkingDirectory` と `Environment` で解決され、`Commandline.Event` としてログに記録される。
-+       スコープ内に `Tactic[Exec.Error]`、`Tactic[Path.Error]`、`Tactic[Io.Error]`（`strategies.throwUnsafely` はこれらを満たす）と、テキストからインスタンス化できる `Path on Linux` を必要とする。
+@ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
++       トランスポートにはリストの順に問い合わせ、URL を最初に受け入れたものがそれに接続する。それが返す `Peer` はフェッチやプッシュの相手側であり、ワイヤプロトコル（`ls-refs` と `fetch` にはバージョン 2、プッシュにはバージョン 0 の `receive-pack` のやり取り）で駆動される。
++       独自のトランスポートは二つのメソッドを実装する。ワイヤプロトコルで接続するトランスポートは、サービスの広告と各リクエストとレスポンスを運ぶ `Channel` から、その `Peer` を組み立てる。
++       `gitBackends.soundnessGit` は、summon された場所で given として与えられているすべての `Transport` を受け取る。

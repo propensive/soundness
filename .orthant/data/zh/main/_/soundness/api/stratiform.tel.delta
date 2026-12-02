@@ -1,0 +1,123 @@
+orthant 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   文档内联 schema 的 schema 主体，作为 schema 文档（如果有的话）
++       pragma 的子项（TEL §8.4），作为它们单独书写时所成的 schema 文档：即 `Tel.Pragma#body`，当本文档在 `parsing.trackPositions` 下解析时带有其复合项的位置，因此 schema 主体中的故障会定位到本文档的源文本中。pragma 没有子复合项时为 `Unset`。`SchemaResolver.inlineSchema` 给出该主体所定义的文档 schema。
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   一步：一个关键字，以及在共享它的兄弟项中可选的出现索引
++     entry .Empty   指向文档根的指针
++     entry .of   由关键字构成的指针，每个关键字选择第一次出现
++     entry #steps   各步骤，根在前
++     entry #/   `pointer / keyword` 或 `pointer / (keyword, index)`：延长一步的指针
++     entry #isEmpty   这是否是根指针
++   entry .LineEndings   文档的行尾：`Lf` 或 `Crlf`，在往返转换中保留
++   entry .Pragma   `tel 1.0 …` 行：版本、schema 引用、层选择、签名和标记符，以及它的子项
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         pragma 的位置参数（TEL §8），每个按形式分类：版本对、可选的 schema `Reference`、按 schema 声明顺序选择的层、可选的 BASE-256 schema 签名，以及可选的替代 `#` 的注释标记符。
++         `Tel.Metadata` 携带加载文档的 pragma，`Tel.Document#pragma` 在树上保存它。
++
++         pragma 行是缩进为 0 的普通行：它的前导空格就是文档的页边距，缩进在它下面的行是它的 `#children`，它们从不属于文档的子项。当其中之一含有复合项时，它们就是一个*内联 schema*（§8.4）：文档携带着自己的 schema，写法与写在独立的 schema 文档中完全相同，而 `#body` 就是那个 schema 文档。
++     entry .Reference   schema 坐标 `domain/name[:selector]`：按版本或标签指定的已发布版本，或本地句柄
+
+@ 0 27 0 1eab5792ebbf27080f1b4326f3e472fd
++           LIRA schema 引用（§8.1）。
++           域是 DNS 名称，模块名是以 `/` 或 `.` 连接的 kebab-case 片段；以数字开头的选择器恰好是 `x.y.z`，以字母开头的则是标签。
++           没有选择器的引用是仅供本地开发使用的句柄。
++           `.tels` 和 `.acceptance` 是两个内置 schema 的固定坐标，`SchemaResolver` 无需网络访问即可识别它们。
++       entry .Selector   `Version(major, minor, patch)` 或 `Tag(name)`，各自渲染为 `#text`
++       entry .tels   `specification.tel/tels:2.1.0`，内置元 schema 的坐标
++       entry .telsEarlier   `specification.tel/tels:2.0.0`，较早的固定版本，内置 schema 仍然响应它
++       entry .acceptance   `specification.tel/acceptance:1.0.0`，内置接受声明 schema 的坐标
++       entry .parse   由文本得到的引用；违反任何语法时为 `Unset`
++       entry #domain   DNS 域
++       entry #name   模块名
++       entry #selector   版本或标签；本地句柄为 `Unset`
++       entry #text   按书写形式表示的引用：`domain/name:selector`
++       entry #isTels   这是否是内置元 schema 的坐标，无论是否带固定版本
++       entry #is   忽略选择器时，这是否与另一个引用指名同一模块
++     entry #version   TEL 版本，作为 `(major, minor)` 对
++     entry #reference   schema 引用（如果 pragma 指名了一个）
++     entry #layers   层选择，每个为 `+name`，按声明顺序
++     entry #signature   schema 签名，作为 BASE-256 单词（如有）
++     entry #sigil   注释标记符（如果声明了 `#` 以外的标记符）
++     entry #children   pragma 行下面的块：如果其中有块含复合项，即为内联 schema 的 schema 主体
++     entry #body   子项所构成的 schema 文档，对没有子复合项的 pragma 为 `Unset`
++         子项只有注释的 pragma 不携带内联 schema。`SchemaResolver.inlineSchema` 给出该主体所定义的 schema。
++   entry .Metadata   加载文档的前言：解释器指令、pragma、行尾和续接
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17。
++         `#margin` 是文档页边距（§7），序列化文档时在每一行重新输出。
++         `Document` 用 `show`（`.documentShowable`）渲染。
++         为编码值手工构建的文档（如 `Tel.compound` 和 `show` 所做的那样）没有指令、没有 pragma、使用 `Lf` 行尾，页边距为零。
++     entry #interpreterDirective   `#!` 行的载荷（如有）
++     entry #pragma   pragma（如有）
++     entry #lineEndings   源使用的行尾
++     entry #margin   文档页边距，以空格计
++         第一个非空行的前导空格；如果有 pragma 行，该行就是 pragma 行。在解释器指令之后为零。
++     entry #children   顶层块
++         pragma 的子项不在其中。
++     entry #sigil   内容的已解析标记符：pragma 的标记符，或有效的内联 schema 所声明的标记符，或 `#`
++     entry #bodySigil   书写 pragma 子项所用的标记符：pragma 的标记符，或 `#`
++     entry #continuation   `##` 分隔符之后的源行；在输入末尾时为 `Unset`
++   entry .Block   一系列注释、一个可选的表格化标题、若干复合项，以及尾随空行
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         块是空行和注释得以保留的方式：文档的子项是块，每个块是一组复合项，前面是其注释，后面跟着 `#trailingBlankLines` 个空行。
++         文档末尾的换行符是最后一个块唯一的尾随空行（对于带子项的复合项，则是最内层最后一个子块的尾随空行），每个变更都会保持这些计数，因此编辑既不会让文档多出、也不会让它丢失末尾换行符。
++
++         复合项行（或 pragma 行）与它的第一个子项之间的空行自成一个块，是这些子项中的第一个，没有注释、表格化标题和复合项，只有计数（TEL §17）。没有别的块会这样为空。
++     entry #comments   复合项之前的注释行
++     entry #tabulation   表格化标题（如果块的复合项是表格化的行）
++     entry #compounds   各复合项，按顺序
++     entry #trailingBlankLines   块之后有多少空行
++   entry .Comment   注释行的文本，不含其标记符
++     entry #text   注释的文本
++   entry .Tabulation   表格化标题：列标记的偏移量和每列的标题
++     entry #markerOffsets   每个标记符标记所在的列
++     entry #headings   每个标记之后的标题文本
++   entry .Compound   一个关键字行：关键字、其原子、可选的备注及其子块
+
+@ 0 20 0 1f6c9f6856f105330be37afe0ab0f5ab
++       entry #span   以从 0 开始的 `Span` 表示的位置
++     entry .describe   以解析器从 1 开始计数的方式渲染跨度：_line 2, column 5_ 或 _line 2, columns 5-8_
++     entry .spanAt   由从 1 开始计数的行、列和长度构造的 `Line` 模式 `Span`，超出时截断而不是回绕
++     entry .Recovery   解析器在每类故障之后采用的 §19.5 恢复策略
++         `SkipBom`、`RestartFromPragma`、`AllowOversize`、`IgnoreVersion`、`UseDefaultSigil`、`AdjustMargin`、`ShallowerIndent`、`StripTrailing`、`AttachComment`、`SkipOverIndented`、`IgnoreDuplicateAtom`、`PayloadToEof`、`SuppressColumnAlignment`、`CollapseLineEndings`、`IgnorePhrase`、`IgnoreMisplacedPhrase`、`ReorderLayerSelections`、`CollapseHardSpace`、`DiscardAtom`、`UseInlineSchema`，以及对每种 schema 故障和验证故障适用的 `IgnoreErroneousNode`。
++         `Reason.recoveryOf` 给出某个原因对应的策略。
++
++         `SkipOverIndented` 把缩进过深的行从文档中略去，其后的每一行都相对于最后一个未被略去的复合项行来安放。`RestartFromPragma` 是 `PragmaNotFirst` 的恢复策略，它保留了名称，但并不重新开始任何事情：缩进为 0、关键字为 `tel` 而又不是 pragma 行的复合项行，每次出现都会被报告，并且仍是普通的复合项。`IgnoreVersion` 把格式错误的 pragma 版本读作 1.0。
++     entry .Reason   错误代码 E101 到 E501，每个都带有编号和消息
+
+% 0 4 0 15de0b0858641de80797be5a5f19f13f
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. 文档自身携带的 schema：其 pragma 之下的内联 schema（§8.4），或自包含 BinTEL 容器中嵌入的 schema（如果传入了的话）；
++       1. 内置 schema——`tels` 元 schema 和 `acceptance` schema——按其固定坐标（`specification.tel/tels:2.1.0`，或较早的 `tels:2.0.0`，带或不带版本固定）或按其签名查找，无需网络访问；
++       2. 每个内容寻址的 `Tels.Resolution.Store`（schema 缓存、LIRA 存储），按签名查找；
++       3. 手头已有的 schema 文档*库*，按签名查找，并把层选择用作分解提示；
++       4. 一个 `Tels.Resolution.Delegate`（LIRA 解析），按签名或选择器查找，并将其返回的内容缓存在第一个存储中；
++       5. 失败，即 `Tels.Resolution.Error(Unresolved(step, identifier))`，指出尝试到的最深一步。
+
+@ 0 30 0 1c1ac34e58060cf1160b6eea21d12f02
++   entry .telsSignature   内置 `tels` 元 schema 的固定 BASE-256 签名
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`：一个黄金值，由测试套件从标准的 `tels.tel` 重新计算。
++       声称该签名的编译指示在内置这一步得到解析。
++   entry .acceptanceSignature   内置 `acceptance` schema 的固定签名，即 `Tel.Acceptance.signature`
++       与 `tels` 一起在内置这一步被识别，因此对等方在交换任何 schema 之前就能解析接受声明。
++   entry .builtins   内置表：每个 schema 的固定引用、它的签名以及为其作答的 `Tels`
++       两行，`tels` 和 `acceptance`，每行都可按坐标（带或不带版本固定）或按签名匹配。
++   entry .Resolved   解析的结果：组合后的 schema、它的源文档、它的签名身份，以及作答的步骤
++     entry #schema   与编译指示的层选择组合后的 schema
++     entry #document   它所来自的 schema 文档，对内置 schema 为 `Unset`
++     entry #signature   匹配它时所依据的签名身份：基础加上选中的层
++         当委托方的应答被存储时，也是它被缓存所用的键。
++     entry #step   作答的是哪个 `Tels.Resolution.Step`：`Embedded`、`Builtin`、`Cache`、`Library` 或 `Lira`
++   entry .inlineSchema   内联 schema 的主体所定义的 schema，与它声明的每一层组合
++       `SchemaResolver.inlineSchema(body)`，用于 `Tel.Pragma#body` 或 `Tel#schemaBody` 给出的 schema 文档。该主体完全按内置 `tels` 之下的 schema 文档来解释，因此 `.Resolved` 的签名就是同一 schema 写在独立文件中时的签名，其步骤为 `Embedded`。不是有效 schema 的主体会引发它所触发的 `Tel.Error`，此时文档没有文档 schema。
++   entry .resolve   针对给定的存储、库、委托方和嵌入的 schema，为编译指示运行各解析步骤
++       `SchemaResolver.resolve(pragma, stores = List(), library = List(), delegate = Unset, embedded = Unset, axiom = Tels.Axiom.tels)`：`stores` 按顺序查询，委托方的应答缓存在第一个存储中；`library` 是 schema `Tel` 文档的列表；`embedded` 是自包含 BinTEL 容器所携带的签名与 schema 主体对，声称的编译指示签名必须与之一致。
++       结果是一个 `.Resolved`。
++       带有内联 schema 的编译指示解析为其主体的 `.inlineSchema`，不做任何查找：它的引用和层选择被忽略，它所声称的签名必须是计算得出的签名。

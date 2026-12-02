@@ -1,0 +1,23 @@
+orthant 2 language
+
+@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
++ A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um escopo que é seu
++ dono, e esse escopo não termina até que suas tarefas terminem. Uma falha em uma tarefa chega ao
++ código que a aguarda, em vez de desaparecer sem ser notada, e cancelar um escopo cancela tudo o
++ que está abaixo dele. Os tempos de vida concorrentes se aninham como os blocos de um código
++ comum, então o trabalho paralelo tem o mesmo começo e o mesmo fim claros que o trabalho
++ sequencial, e nenhuma tarefa sobrevive ao escopo que a lançou.
+
+@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
++ **Uma falha tem para onde ir.** Uma thread que lança uma exceção não tem a quem relatá-la, então
++ sua exceção é impressa, ou engolida, ou entregue a um handler que não faz ideia do que se estava
++ tentando fazer. A falha de uma tarefa é entregue, com seu tipo, ao código que a aguarda. Se isso
++ encerra o corpo do escopo, o escopo decide o destino das tarefas ainda em execução antes de
++ retornar, de modo que nada fica trabalhando em nome de uma computação que já falhou.
+
+@ 0 5 0 01a87b57e4333c8b0601137df75357b2
++ column  Importação
++ column  Um filho ainda em execução quando o corpo termina
++ row  `probates.awaitProbate`  é aguardado
++ row  `probates.cancelProbate`  é cancelado
++ row  `probates.panicProbate`  é um pânico

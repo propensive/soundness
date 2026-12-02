@@ -1,0 +1,15 @@
+orthant 2 language
+
+@ 0 12 0 1c7f2ae32d7f99a0001db72dd61d0d91
++ column  Kod
++ column  Przyczyna
++ column  Znaczenie
++ column  Komunikat
++ column  Rozwiązanie
++ row  `↯/s.46.1.1`  `MissingEquals`  Składnik parametru nie miał `=` oddzielającego nazwę od wartości.  `` ↯/s.46.1.1 the geo URI is not in the correct format because the parameter does not contain an `=` ``  Parametry należy zapisywać jako `name=value`.
++ row  `↯/s.46.1.2`  `MultipleEquals`  Pojedynczy parametr zawierał więcej niż jeden znak `=`.  `` ↯/s.46.1.2 the geo URI is not in the correct format because the parameter contains more than one `=` ``  Znaki `=`, które mają wystąpić w wartości, należy zakodować procentowo.
++ row  `↯/s.46.1.3`  `BadScheme`  URI nie zaczynał się od `geo:`.  `` ↯/s.46.1.3 the geo URI is not in the correct format because the value does not begin with the `geo:` URI scheme ``  Należy poprzedzić URI przedrostkiem `geo:`.
++ row  `↯/s.46.1.4`  `ExpectedSemicolon`  Po wartości wysokości oczekiwano `;`, ale go nie znaleziono.  `` ↯/s.46.1.4 the geo URI is not in the correct format because a `;` was expected after the altitude value ``  Wysokość należy oddzielić od kolejnych parametrów znakiem `;`.
++ row  `↯/s.46.1.5`  `UnexpectedSuffix`  Po współrzędnych wystąpiła treść, która nie zaczynała się ani od `,`, ani od `;`.  `` ↯/s.46.1.5 the geo URI is not in the correct format because a `,` or `;` was expected ``  Wysokość należy wprowadzać znakiem `,`, a parametry znakiem `;`.
++ row  `↯/s.46.1.6`  `ExpectedCoordinates`  Brakowało szerokości i długości geograficznej lub nie dało się ich sparsować jako liczb.  `↯/s.46.1.6 the geo URI is not in the correct format because latitude and longitude coordinates were expected`  Bezpośrednio po `geo:` należy podać dwie liczby dziesiętne rozdzielone przecinkiem.
++ row  `↯/s.46.1.7`  `BadUncertainty`  Wartość parametru `u=` (niepewność) nie była poprawną liczbą.  `` ↯/s.46.1.7 the geo URI is not in the correct format because the `uncertainty` parameter vas not a valid number ``  Należy podać nieujemną wartość dziesiętną dla `u=`.

@@ -448,7 +448,8 @@ entry .Derivable   `Derivation` for a typeclass written in the `Self` style: `va
 
       Overrides for one field path come through vicarious: with a `Duel is Specific over
       Display` in scope, built as `specifically { case root.opponent.name() => shout }`, the
-      derived instance uses `shout` at exactly that path and the defaults elsewhere.
+      derived instance uses `shout` at exactly that path and the defaults elsewhere, whether
+      that given is local or a member of an object or a package.
   refer wisteria.Derivation
   refer wisteria.ProductDerivable
 

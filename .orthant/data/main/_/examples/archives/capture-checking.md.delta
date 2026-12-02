@@ -1,7 +1,0 @@
-orthant 2 release
-
-@ 0 1 0 1edee639961acff305e58033744f11fd
-+         () => zipfile.entry(% / "hamlet.txt").read[Text]
-
-@ 0 1 0 064d99d163dbbaaa071ff00608ecf7b1
-+         zipfile.entry(% / "hamlet.txt").read[Text]

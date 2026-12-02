@@ -1,0 +1,12 @@
+orthant 2 language
+
+@ 0 4 0 10eb560020e368651da600907a82f2e9
++ Ein Element wird über eine [Linse](optics.md) aktualisiert. Eine Linse reicht durch mehrere
++ Ebenen und kann Optiken wie `Each` mitführen, um jedes passende Element auf einmal zu ändern.
++ Eine Aktualisierung ergibt ein neues Dokument, da `Xml`-Werte unveränderlich sind. Die Linse und
++ ihre Optiken werden ohne Import gefunden, doch ein Pfad, der ein Kindelement benennt, braucht die
++ obige Erlaubnis:
+
+@ 0 2 0 1e60e75cf02ffca40f12d3a86483ab8c
++ Der Wert rechts vom `=` muss noch kein XML sein. Alles, was in XML kodiert werden kann, etwa
++ eine Case-Klasse, ein `Int` oder ein `Text`, wird bei der Zuweisung kodiert, ohne Import.

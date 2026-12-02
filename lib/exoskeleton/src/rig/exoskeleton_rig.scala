@@ -84,7 +84,7 @@ extension (shell: Shell)
     val command = rig.launch(shell, terminal = false)
 
     val tmux =
-      Tmux(Uuid().show, summon[WorkingDirectory], summon[Environment], width, height, shell)
+      Tmux(Uuid()(using capricious.Random.secure).show, summon[WorkingDirectory], summon[Environment], width, height, shell)
 
     mitigate:
       case guillotine.Exec.Error(_, _, _) => Pane.Error(Pane.Error.Reason.ExecFailed)

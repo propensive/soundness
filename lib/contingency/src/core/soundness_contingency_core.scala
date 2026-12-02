@@ -35,7 +35,7 @@ package soundness
 export
   contingency
   . { abort, abortive, accrual, Accrual, accrue, amalgamate, AmalgamateTactic, Attempt, attempt,
-      AttemptTactic, capture, certify, dare, deferAccrue, deferHandle, deferMitigate, deferRecover,
+      AttemptTactic, capture, captured, certify, dare, deferAccrue, deferHandle, deferMitigate, deferRecover,
       Disturbance, EitherTactic, Emit, Errors, Expectation, Fatal,
       Foci, focus, guard, Guard, HaltTactic, handle, Handler, harmlessly, insulate, lest,
       Mitigable, mitigate, Mitigation, mitigates, OptionalTactic, pacify, Pointer, raise, raises,

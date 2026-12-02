@@ -47,7 +47,7 @@ import strategies.throwUnsafely
 import temporaryDirectories.javaBaseTemporaryDirectory
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val work = temporaryDirectory[Path on Local] / "archives" / Uuid().show
+val work = temporaryDirectory[Path on Local] / "archives" / Uuid()(using Random.global).show
 work.create[Directory](CreateFlag.Parents)
 ```
 

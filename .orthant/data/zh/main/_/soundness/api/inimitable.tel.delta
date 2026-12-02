@@ -1,0 +1,25 @@
+orthant 2 language
+
+% 0 1 0 0858fff05fd2ba3a0dc07f2d03d5dbd9
+
+% 0 1 0 16f20f0800daec51110000a1cd09e264
+
+@ 0 5 0 10bb4ea6e1e07c011b7516eac521d9ba
++       `Uuid` 是一个 case class，由其最高和最低有效的 64 位 `#msb` 和 `#lsb` 组成。
++       它可以用 `Uuid()` 新建，即从 作用域中的 `Random` 取得一个随机（版本 4）标识符；可以用 `uuid"…"` 以字面量写出；可以从文本解析，用 `.parse`（抛出 `Uuid.Error`）或 `.extract`（给出 `Optional`）；也可以直接从其两个半部构建。
+
+% 0 1 0 19b89b6e036980d114701d03c0cb71f6
+
+@ 0 10 0 17dc6f8eed5e11b703d7cdd687040069
++   entry .apply   一个新的随机 UUID
++       从作用域中的 `Random` 取得一个版本 4 标识符：122 个随机位，并设置好版本和变体。
++       因此它要在 `stochastic` 内调用，或指名一个来源，如 `Uuid()(using Random.secure)`；在带种子的 `Randomization` 下会再次取得相同的标识符，而必须难以猜测的标识符则从安全的来源取得。
++       每次调用都给出一个新的；`jvmInstanceId` 则是每个运行中的程序只取一次的标识符。
++       case class 构造器 `Uuid(msb, lsb)` 从两个半部构建一个 UUID。
++   entry .parse   从文本读取 UUID，如果文本不是 UUID 则抛出 `Uuid.Error`
++       接受 `java.util.UUID.fromString` 所接受的形式：由连字符分隔的五组十六进制数字。
++       需要一个 `Tactic[Uuid.Error]`。
+
+@ 0 4 0 11bbeaa70627e5910489a5d395214b3b
++ entry .jvmInstanceId   每个运行中的程序只取一次的 UUID，用于标识本进程
++     一个惰性值，首次读取时从 `Random.secure` 取得，此后在程序的整个生命周期内保持不变，因此它能把一个运行中的实例与另一个区分开来，无论是在日志中，还是在必须指明其所有者的锁或消息中。

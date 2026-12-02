@@ -53,6 +53,30 @@ object Tests extends Suite("optics", m"Panopticon tests"):
 
     val play = Play(Troupe("Mechanicals", List(flute, quince, bottom)), "Pyramus")
 
+    test(m"a field which a case class does not have is named, with those it has"):
+      demilitarize(play.lens(_.troupe.motto = t"x")).map(_.message)
+    . assert(_ == List(t"Troupe has no field motto; its fields are name, players"))
+
+    test(m"a field which the value itself does not have is named"):
+      demilitarize(play.lens(_.motto = t"x")).map(_.message)
+    . assert(_ == List(t"Play has no field motto; its fields are troupe, title"))
+
+    test(m"a value of the wrong type is refused as the field's type"):
+      demilitarize(play.lens(_.troupe.name = 4)).map(_.message)
+    . assert(_ == List(t"a value of type Int was assigned where a value of type Text is wanted"))
+
+    test(m"a value of the wrong type is refused beyond a traversal"):
+      demilitarize(play.lens(_.troupe.players(Each).age = t"one")).map(_.message)
+    . assert(_ == List(t"a value of type Text was assigned where a value of type Int is wanted"))
+
+    test(m"a field missing before a traversal is named"):
+      demilitarize(play.lens(_.troupe.actors(Each).age = 4)).map(_.message)
+    . assert(_ == List(t"Troupe has no field actors; its fields are name, players"))
+
+    test(m"a traversal of a value which has none is refused as that"):
+      demilitarize(play.lens(_.troupe.name(Each) = t"x")).map(_.message)
+    . assert(_ == List(t"a value of type Text cannot be reached into with Each"))
+
     test(m"update play troupe"):
       play.lens(_.troupe = Troupe("Players", List(Person("Snug", 30))))
     . assert(_ == Play(Troupe("Players", List(Person("Snug", 30))), "Pyramus"))

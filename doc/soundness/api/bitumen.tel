@@ -339,7 +339,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
     refer bitumen.Archive
     refer bitumen.Tarfile
     refer bitumen.TypeFlag
-    entry .apply   a file entry, stamped with the current time
+    entry .apply   a file entry, stamped with the current time, as the `Timekeeper` in scope tells it
         `Tar.Entry(name, data, mode, user, group)` makes a `File` from anything `Streamable by
         Data` — `Data`, `Text` in a codepage, a `Stream` — read into an `Archive.Body` and
         memoized. The mode defaults to `UnixMode()` (`rw-r--r--`), the owner and group to id

@@ -351,12 +351,10 @@ The import grants the permission `Xml is Dynamical` to the rest of its scope.
 
 An element is updated through a [lens](optics.md). A lens reaches through several levels, and
 may carry optics such as `Each`, to change every matching element at once. An update gives a
-new document, since `Xml` values are immutable. The lens and its optics are givens, imported by
-name from the package `optics`:
+new document, since `Xml` values are immutable. The lens and its optics are found with no
+import, though a path which names a child element needs the permission above:
 
 ```scala
-import optics.{xmlEachOptical, xmlLens}
-
 val numbers = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
 ```
 
@@ -369,7 +367,6 @@ Out.println(numbers.lens(_(Each) = x"<x>0</x>").show)
 
 The value on the right of the `=` need not be XML already. Anything which can be encoded in
 XML, such as a case class, an `Int` or a `Text`, is encoded as it is assigned, with no import.
-The other formats ask for one, such as `conversions.encodableToJson`.
 
 ```scala
 val court = t"<court><Person><name>x</name><age>1</age></Person></court>".read[Xml]

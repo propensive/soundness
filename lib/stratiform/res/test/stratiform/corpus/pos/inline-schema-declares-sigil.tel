@@ -1,0 +1,10 @@
+tel 1.0
+  # The schema body is read under the default sigil,
+  name notes
+  sigil %
+  document
+    field note String optional repeatable
+
+% and the content after it under the sigil the schema declares (§8.3).
+note first  % a remark
+note  # is ordinary content here

@@ -1,0 +1,35 @@
+orthant 2 language
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       表示される各成分はその数と名前からなり、成分は `#prefix` の後に `#separator` でつながれる。
++       既定の描画と同じく、ゼロの成分は省かれ、各名前はそれ自身の単位に付く。`Height` としての `Quanta(5, 0)` は `5'` と表示される。
++       すべての成分がゼロの値は、最小の単位のゼロ `0"` として表示される。
+
+@ 0 3 0 19e74022b2a2f4d10373b7f097bfa2af
++   entry #prefix   表示される成分の前に置かれるテキスト。既定では空
++   entry #separator   表示される成分の間のテキスト。既定では空白一つ
++   entry #units   連なりの単位の名前。最大のものから順に並ぶ
+
+@ 0 27 0 1e16b1758e2bb0a112516b9e5eb9c7b5
++     entry .divisible   `Double` による `/`。最も近い基本単位に四捨五入する
++     entry .negatable   `Quanta` に対する単項の `-`。すべての成分の符号を反転する
++     entry .showQuanta   `Quanta` 型の `Showable` を作る。`UnitsNames` の given の名前か、単位の記号を使う
++         `.showable` と `.showableBare` の背後にある実装。
++         `UnitsNames` がなければ、ゼロでない各成分はその数と単位の記号からなり、空白でつながれる（`1st 3lb 2oz`）。すべての成分がゼロの値は、最小の単位のゼロ（`0oz`）として表示される。
++     entry .inspectQuanta   `Quanta` 型の `Inspectable` を作る。ゼロを含むすべての成分を示す
++         `.inspectable` と `.inspectableBare` の背後にある実装で、`Quanta(0st 3lb 2oz)` と描画するので、詰め込まれた `Long` が裸の数として検査用に表示されることはない。
++     entry .inspectable   `Form` を持つ `Quanta` を `Quanta(0st 3lb 2oz)` として検査用に表示する
++     entry .inspectableBare   裸の `Quanta[Base]` を `Quanta(9s)` として検査用に表示する
++     entry .showable   `Form` を持つ `Quanta` を、`3lb 2oz` のようにゼロでない成分で表示する
++     entry .showableBare   裸の `Quanta[Base]` を、`9s` のように個数と単位で表示する
++     entry .distributiveQuanta   `Quanta` 型の `Distributive` を、成分によって作る
++         `.distributive2` と `.distributive2Bare` の背後にある実装。値の部分は、最大の単位から順に並べた `Long` としての成分であり、整形された部分は `2 st, 3 lb, 4 oz` のように配置される。
++     entry .distributive2   `Form` を持つ `Quanta` を成分ごとに、`Distributive by Long` として整形する
++     entry .distributive2Bare   裸の `Quanta[Base]` を、その一つの成分として `Distributive by Long` で整形する
++     entry .distributive   部分を取り出す関数と配置する関数から `Distributive by Long` を作る
++   entry .long   一つの `Long` としての値：最小の単位で数えた値全体
++       すべての `Quanta` に対する拡張である。
++       `Quanta(1, 30, 0)` の `TimeSeconds` は `5400` である。
++   entry .apply   `Quanta` の、その単位の一つでの成分。`value[Minutes]` のように書く
++       すべての `Quanta` に対する拡張で、単位の型コンストラクター（`Feet[1]` ではなく `Feet`）を取る。
++       連なりにない単位はコンパイルエラー _the Quanta does not include this unit_（557）になる。

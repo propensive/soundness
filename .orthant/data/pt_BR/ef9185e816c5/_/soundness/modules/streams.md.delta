@@ -10,6 +10,8 @@ orthant 2 language
 + `memoize` esgota o stream uma vez em um valor [imutável], que pode então ser compartilhado
 + livremente. Essa é a substituta explícita e limitada do cache implícito de uma lista preguiçosa.
 
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
 @ 0 5 0 12ca85145116b4c61780eb29f34a75ef
 + Uma `mark` registra um ponto ao qual voltar, ou a partir do qual copiar. `grab` dá tudo o que está
 + entre duas marcas como um único valor, mesmo quando ele atravessa os blocos em que a origem foi

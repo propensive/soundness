@@ -562,7 +562,7 @@ private[sedentary] def stageOn(device: BenchmarkDevice, out: Path on Local)
     case error: Bench.Error => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
 
   . protect:
-    val uuid = Uuid()
+    val uuid = Uuid()(using capricious.Random.secure)
     import probates.cancelProbate
 
     val jarfile = supervise:

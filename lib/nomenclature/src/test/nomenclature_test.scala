@@ -120,6 +120,25 @@ object Tests extends Suite("names", m"Nomenclature tests"):
         val name: Name[EndsO] = n"world"
     . assert(!_.nil)
 
+    // Five members, since a set of four or fewer keeps the order in which it was filled.
+    test(m"An intersection of five is taken apart in the order it is written"):
+      demilitarize:
+        val parts: (Id, Id2, EndsO, Session, Other) =
+          disintersect[Id & Id2 & EndsO & Session & Other]
+    . assert(_.nil)
+
+    test(m"An intersection is not taken apart in another order"):
+      demilitarize:
+        val parts: (Other, Session, EndsO, Id2, Id) =
+          disintersect[Id & Id2 & EndsO & Session & Other]
+    . assert(!_.nil)
+
+    test(m"A member written twice in an intersection is given once"):
+      demilitarize:
+        val parts: (Id, Id2, EndsO, Session, Other) =
+          disintersect[Id & Id2 & EndsO & Session & Other & Id2]
+    . assert(_.nil)
+
     test(m"An identifier valid in no plane in scope is a compile error"):
       demilitarize:
         val name = n"."

@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
+@ 2 6 0 045aa4cff683107b1e2b669d52ce3a3a
 + Um listener apresenta uma *identidade*: uma chave privada com a cadeia de
 + certificados que a certifica. `Tls.keyed(identity)` apresenta uma única identidade,
 + seja qual for o nome que um cliente peça. `Tls.keyed(identities)` apresenta uma de

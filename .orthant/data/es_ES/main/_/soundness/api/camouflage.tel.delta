@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 10 0 1a5d328bb5bd979b084b05645521cf20
++   entry .apply   una caché con una vida útil, o sin ninguna, `Cache[Value]()`, que conserva su valor para siempre
++       La vida útil es cualquier duración que sea `Abstractable across Durations to Long` —una
++       `Quantity` de segundos de aviation, con `durationInterfaces.aviationDuration` importado, por
++       ejemplo—, leída con precisión de milisegundos. La vida útil se mide desde el momento en que
++       se calculó el valor por última vez, no desde que se leyó por última vez. La hora la da
++       el `Timekeeper` en el ámbito donde se crea la caché: el reloj del sistema, a menos que se
++       dé otro, como da uno una prueba para ver caducar un valor.
++   entry #establish   el valor en caché, calculado por el bloque dado si no hay ninguno o ha caducado
++       El bloque se pasa por nombre y solo se evalúa cuando hace falta, mientras se mantiene el
++       cerrojo de la caché; los demás que llaman lo esperan y reciben el mismo valor.

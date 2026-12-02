@@ -101,6 +101,7 @@ object Git:
       case NoSuchWorktree(path: Text)                                       extends Reason(32)
       case NoSuchStash                                                      extends Reason(33)
       case Locked(ref: Text)                                                extends Reason(34)
+      case Busy(path: Text)                                                 extends Reason(35)
 
     private def hash(hash: Optional[Git.Hash]): Text = hash.lay(t"nothing")(_.text)
 
@@ -151,6 +152,9 @@ object Git:
       case Reason.NoSuchWorktree(path)      => m"$path is not a linked working tree"
       case Reason.NoSuchStash               => m"the stash entry does not exist"
       case Reason.Locked(ref)               => m"the lock file for $ref is held by another process"
+
+        case Reason.Busy(path) =>
+          m"the repository at $path is already open exclusively elsewhere in this program"
 
   // `detail` is what git itself said, when a backend has it: its standard error, trimmed.
   case class Error(reason: Git.Error.Reason, detail: Optional[Text] = Unset)(using Diagnostics)
