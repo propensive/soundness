@@ -72,8 +72,13 @@ object internal:
         halt(24, 2, m"unexpected AST: ${other.toString}")
 
 
+  // The error each case of a handler matches, and what it is mapped to, in the order of the
+  // cases. A `ListMap`, since the context function type which each of `track`, `validate`,
+  // `accrue` and `handle` makes takes its parameters in the order of this map's keys, and a hashed
+  // map of five or more symbols has the order of their numbers, which follows the order in which
+  // the compiler was given its sources.
   private def mapping[error <: Exception: Type](using Quotes)(handler: quotes.reflect.Term)
-  :   sci.Map[quotes.reflect.Symbol, quotes.reflect.Symbol] =
+  :   sci.ListMap[quotes.reflect.Symbol, quotes.reflect.Symbol] =
 
     import quotes.reflect.*
 
@@ -129,12 +134,6 @@ object internal:
       case other =>
         halt(24, 8, m"bad pattern")
 
-    def unpack(repr: TypeRepr): sci.Set[TypeRepr] = repr.asMatchable match
-      case OrType(left, right) => unpack(left) ++ unpack(right)
-      case other               => sci.Set(other)
-
-    val requiredHandlers = unpack(TypeRepr.of[error]).map(_.typeSymbol)
-
     // The error types a case handles, each with whether the case matches every value of it.
     def patternType(pattern: Tree): List[(TypeRepr, Boolean)] = pattern match
       // A union-typed pattern (`case _: (AlphaError | BetaError)`) covers each member of the
@@ -177,7 +176,7 @@ object internal:
               rest, such as `case error: $name`
             """ )
 
-    handled.map { (symbol, result, _) => symbol -> result }.to(sci.Map)
+    handled.map { (symbol, result, _) => symbol -> result }.to(sci.ListMap)
 
 
   // Dealiased first, so an alias of a union (`type Both = AlphaError | BetaError`) decomposes
