@@ -11,10 +11,17 @@ Document {
                     keyword: "parent",
                     atoms: [],
                     remark: None,
-                    children: [],
+                    children: [
+                        Block {
+                            comments: [],
+                            tabulation: None,
+                            compounds: [],
+                            trailing_blank_lines: 1,
+                        },
+                    ],
                 },
             ],
-            trailing_blank_lines: 2,
+            trailing_blank_lines: 1,
         },
     ],
 }

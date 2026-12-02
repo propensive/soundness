@@ -1,0 +1,9 @@
+tel 1.0 ~
+  ~ A sigil in the pragma governs the schema body and the content alike.
+  name notes
+  sigil %
+  document
+    field note String optional repeatable
+
+~ so this is a comment
+note first

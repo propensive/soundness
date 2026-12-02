@@ -10,6 +10,7 @@ Document {
             layers: [],
             signature: None,
             sigil: None,
+            children: [],
         },
     ),
     line_endings: LF,

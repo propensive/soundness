@@ -14,7 +14,7 @@ Document {
                     children: [],
                 },
                 Compound {
-                    keyword: "rld",
+                    keyword: "world",
                     atoms: [],
                     remark: None,
                     children: [],

@@ -1,0 +1,48 @@
+Document {
+    interpreter_directive: None,
+    pragma: Some(
+        Pragma {
+            version: (
+                1,
+                0,
+            ),
+            reference: None,
+            layers: [],
+            signature: None,
+            sigil: None,
+            children: [
+                Block {
+                    comments: [],
+                    tabulation: None,
+                    compounds: [
+                        Compound {
+                            keyword: "server",
+                            atoms: [],
+                            remark: None,
+                            children: [],
+                        },
+                        Compound {
+                            keyword: "host",
+                            atoms: [
+                                Inline {
+                                    text: "localhost",
+                                    preceding_spaces: 1,
+                                },
+                            ],
+                            remark: None,
+                            children: [],
+                        },
+                    ],
+                    trailing_blank_lines: 1,
+                },
+            ],
+        },
+    ),
+    line_endings: LF,
+    children: [],
+}
+errors:
+  ↯/t.3.6 [0,0): Compound keyword is not recognized for its parent type: unrecognized keyword `server` for the document root
+  ↯/t.3.6 [0,0): Compound keyword is not recognized for its parent type: unrecognized keyword `host` for the document root
+  ↯/t.3.7 [0,0): Required member absent and no default available: required member `name` is absent and has no default
+  ↯/t.3.7 [0,0): Required member absent and no default available: required member `document` is absent and has no default

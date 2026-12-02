@@ -1,0 +1,7 @@
+#!/usr/bin/env tel-run
+tel 1.0
+  name job
+  document
+    field command String
+
+command build

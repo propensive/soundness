@@ -176,6 +176,35 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
         accrual + (prior.let(_.pointer.encode).or(t"/"), error)
     . protect(text.read[Tel])
 
+  // A document, and the documents of a stream, as the parser recovers them
+  // (§19.5) when their recoverable defects accrue rather than abort.
+  private def recoveredRead(text: Text): Tel =
+    val read = java.util.concurrent.atomic.AtomicReference[Tel](t"".read[Tel])
+
+    validate[Tel.Focus](Issues()) { case error: Tel.Error => accrual + (t"/", error) }
+    . protect(read.set(text.read[Tel]))
+
+    read.get.nn
+
+  private def recoveredStream(text: Text): List[Tel] =
+    val read = java.util.concurrent.atomic.AtomicReference[List[Tel]](List())
+
+    validate[Tel.Focus](Issues()) { case error: Tel.Error => accrual + (t"/", error) }
+    . protect(read.set(text.read[List[Tel]]))
+
+    read.get.nn
+
+  // Negative-corpus fixtures whose recovered tree differs from the reference
+  // parser's, each with the reason recorded here and in the corpus
+  // DIVERGENCES note.
+  private val recoveryDivergences: List[Text] = List
+    ( t"e109-comment-without-blank-line",   // we begin a block at the comment; it does not
+      t"e115-unclosed-literal",             // we count the final line ending as a blank line
+      t"e119-hard-space-not-before-marker", // a malformed tabulation heading aborts here
+      t"e119-heading-contains-sigil",       // likewise
+      t"e119-non-space-after-marker",       // likewise
+      t"e120-bare-cr" )                     // a CR with no LF aborts here
+
   // Negative-corpus fixtures whose accrued diagnostics legitimately differ
   // from the reference parser's report, each with the reason recorded here.
   // Keep this list small: every entry weakens the no-silent-truncation
@@ -478,6 +507,40 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
              Tel.Error.Reason.OverIndentation,
              Tel.Error.Reason.TrailingSpaces )
 
+      // §19.5: an over-indented line is omitted, and the lines after it are
+      // placed against the last compound line which was not.
+      test(m"An over-indented line is omitted from the document"):
+        recoveredRead(t"parent\n        too-deep\nnext\n").show
+      . assert(_ == t"parent\nnext\n")
+
+      test(m"A line one level under the compound before an omitted line is its child"):
+        validateRead(t"parent\n\n    orphan\n  child\n").items.map(_(1).reason).to[List]
+      . assert(_ == List(Tel.Error.Reason.OverIndentation))
+
+      test(m"The blank line which opened the children is kept when a line is omitted"):
+        recoveredRead(t"parent\n\n    orphan\n  child\n").show
+      . assert(_ == t"parent\n\n  child\n")
+
+      test(m"Each over-indented line is reported, and none cascades"):
+        validateRead(t"parent\n        one\n        two\n  child\n").items.size
+      . assert(_ == 2)
+
+      test(m"A line under a tabulated row is omitted"):
+        recoveredRead(t"parent\n  # Name  # Age\n  Percy   30\n    child\n").show
+      . assert(_ == t"parent\n  # Name  # Age\n  Percy   30\n")
+
+      test(m"The end of the source ends the block before an omitted line"):
+        val blocks = recoveredRead(t"# note\n  child\n").document.let(_.children.to[List])
+        blocks.let(_.map(_.trailingBlankLines))
+      . assert(_ == List(1))
+
+      test(m"Only the first block of a compound's children is blank lines alone"):
+        val tel = recoveredRead(t"# note\n\n    deep\nnext\n\nparent\n\n    deep\n\n  child\n")
+
+        tel.document.let(_.children.to[List]).or(List()).count: block =>
+          block.comments.nil && block.tabulation.absent && block.compounds.nil
+      . assert(_ == 0)
+
       // Issue #1834: a blank line followed by a deeper line used to unwind the
       // whole parse, silently dropping the rest of the document — the AST and
       // every subsequent diagnostic.
@@ -531,6 +594,25 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
         test(m"accrues no diagnostics on ${testcase.stem}"):
           validateRead(testcase.source.utf8).items.size
         . assert(_ == 0)
+
+    suite(m"Recovered trees match the reference (§19.5)"):
+      // What the parser makes of a defective document is specified too: each
+      // recovery leaves a definite presentation tree, which the `.check` file
+      // records beside the diagnostics.
+      CorpusLoader.negative.each: testcase =>
+        val check = CheckFormat.parse(testcase.check)
+
+        if !check.errors.nil && check.errors.all(_.code < 200)
+        && !recoveryDivergences.has(testcase.stem)
+        then
+          test(m"recovers the reference tree on ${testcase.stem}"):
+            TelCheckTree.of(recoveredRead(testcase.source.utf8))
+          . assert(_ == check.tree)
+
+      CorpusLoader.streaming.filter(_.check.s.contains("errors:")).each: testcase =>
+        test(m"recovers each document of ${testcase.stem}"):
+          recoveredStream(testcase.source.utf8).map(TelCheckTree.of)
+        . assert(_ == CheckFormat.parseStream(testcase.check).map(_.tree))
 
     suite(m"Located schema-validation errors (LSP diagnostics)"):
       test(m"Unknown-keyword errors carry their keyword pointer"):

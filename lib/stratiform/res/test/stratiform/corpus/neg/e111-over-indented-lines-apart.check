@@ -1,0 +1,36 @@
+Document {
+    interpreter_directive: None,
+    pragma: None,
+    line_endings: LF,
+    children: [
+        Block {
+            comments: [],
+            tabulation: None,
+            compounds: [
+                Compound {
+                    keyword: "parent",
+                    atoms: [],
+                    remark: None,
+                    children: [
+                        Block {
+                            comments: [],
+                            tabulation: None,
+                            compounds: [],
+                            trailing_blank_lines: 2,
+                        },
+                    ],
+                },
+                Compound {
+                    keyword: "x",
+                    atoms: [],
+                    remark: None,
+                    children: [],
+                },
+            ],
+            trailing_blank_lines: 1,
+        },
+    ],
+}
+errors:
+  ↯/t.1.11 [8,16): Over-indentation
+  ↯/t.1.11 [20,28): Over-indentation
