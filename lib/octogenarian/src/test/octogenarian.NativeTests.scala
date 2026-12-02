@@ -1021,6 +1021,32 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
           (gitOut(target, t"log", t"--format=%s"), gitOut(target, t"status", t"--porcelain"), gitOut(target, t"fsck", t"--strict"))
       .assert(_ == ((t"second\nfirst", t"", t"")))
 
+      test(m"the native backend finds a transport imported from gitTransports"):
+        val (source, mirror) = populated()
+        withHttpServer(mirror.parent.or(mirror)): base =>
+          import gitTransports.smartHttp
+          val target = freshDir()
+          sh"rm -rf $target".exec[Exit]()
+          Git.clone(t"$base/${mirror.name}".as[HttpUrl], target)
+          gitOut(target, t"log", t"--format=%s")
+      .assert(_ == t"second\nfirst")
+
+      test(m"the native backend with no transport imported cannot reach a remote"):
+        val (source, mirror) = populated()
+        withHttpServer(mirror.parent.or(mirror)): base =>
+          val target = freshDir()
+          sh"rm -rf $target".exec[Exit]()
+          capture[Git.Error](Git.clone(t"$base/${mirror.name}".as[HttpUrl], target)).reason
+      .matches:
+        case Git.Error.Reason.Unsupported(_) =>
+
+      test(m"a second exclusive open of a repository is refused as busy"):
+        val (source, mirror) = populated()
+        source.open[Git.Repo](Exclusive & Write): first ?=>
+          capture[Git.Error](source.open[Git.Repo](Exclusive & Write)(second ?=> ())).reason
+      .matches:
+        case Git.Error.Reason.Busy(_) =>
+
       test(m"a native push over smart HTTP is accepted by git's receive-pack"):
         val (source, mirror) = populated()
         gitCommit(source, t"c", t"c\n", t"third")
