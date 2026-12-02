@@ -42,13 +42,13 @@ object Xyz:
 
       val lightness: Double = 116*clamp(color.y/colorimetry.y2) - 16
 
-      val blueYellow: Double =
+      val greenRed: Double =
         500*(clamp(color.x/colorimetry.x2) - clamp(color.y/colorimetry.y2))
 
-      val greenRed: Double =
+      val blueYellow: Double =
         200*(clamp(color.y/colorimetry.y2) - clamp(color.z/colorimetry.z2))
 
-      Cielab(lightness, blueYellow, greenRed)
+      Cielab(lightness, greenRed, blueYellow)
 
   given srgb: Xyz is Perceptual in Srgb =
     color =>

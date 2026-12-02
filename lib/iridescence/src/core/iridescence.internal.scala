@@ -38,8 +38,56 @@ import scala.quoted.*
 
 import anticipation.*
 import fulminate.*
+import gigantism.*
+import prepositional.*
 
 object internal:
+  private def named(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
+    repr.widen.dealias.typeSymbol.name.tt
+
+  // Why a `color` is not converted to a `form`. It always aborts: `Perceptual.unconverted` is
+  // never the conversion which is found, only the account of there being none.
+  def unconverted[color <: Color: Type, form <: Color: Type]: Macro[color is Perceptual in form] =
+    import quotes.reflect.*
+
+    val source = TypeRepr.of[color].widen.dealias
+    val target = TypeRepr.of[form].widen.dealias
+
+    // `Cielab` and `Xyz` are measured against a white point, so every conversion to or from
+    // either takes a `Colorimetry`.
+    val measured = List(TypeRepr.of[Cielab], TypeRepr.of[Xyz]).exists: space =>
+      source <:< space || target <:< space
+
+    if measured && Expr.summon[Colorimetry].isEmpty then
+      halt:
+        m"""
+          a ${named(source)} is converted to a ${named(target)} by way of a white point, and none
+          is in scope: import a Colorimetry from colorimetry, such as
+          colorimetry.daylightColorimetry
+        """
+    else
+      halt(m"there is no conversion from a ${named(source)} to a ${named(target)}")
+
+
+  // Why no blend mode applies to a `color`. It always aborts.
+  def unmixed[color <: Color: Type]: Macro[color is Mixing] =
+    import quotes.reflect.*
+
+    val space = named(TypeRepr.of[color])
+
+    if Expr.summon[color is Tonal].isEmpty then
+      halt:
+        m"""
+          the only blend mode for a $space is mixing.proportionalMixing: every other mode combines
+          coordinates which run from 0 to 1, and those of a $space do not
+        """
+    else
+      halt:
+        m"""
+          no blend mode is in scope for a $space: import one from mixing, such as
+          mixing.proportionalMixing or mixing.multiplyMixing
+        """
+
   def rgbMacro(context: Expr[StringContext], insertions: Expr[Seq[Any]])(using Quotes)
   :   Expr[Chroma] =
 
