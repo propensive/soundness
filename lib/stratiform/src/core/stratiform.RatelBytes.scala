@@ -32,8 +32,17 @@
                                                                                                   */
 package stratiform
 
+import java.nio as jn
+
+import scala.language.unsafeNulls
+
 import anticipation.*
+import denominative.*
+import denominative.dysasymptotics.linearSize
+import gastronomy.*
 import rudiments.*
+import symbolism.*
+import vacuous.*
 import zephyrine.*
 
 // The byte-level vocabulary RaTEL's reader and writer share: its structural integers, its
@@ -119,6 +128,51 @@ private[stratiform] object RatelBytes:
 
       out.append(0.toByte)
       out.append(0.toByte)
+
+  // §9.4: the size of a cell which holds an entry or a separator after `head` bytes of its
+  // own: within the page if it is no longer than an eighth of one, and otherwise as a ref to
+  // an item of the variable region.
+  def cell(pageSize: Int, head: Int, bytes: Data): Int =
+    if bytes.length <= pageSize/8 then (head + 2 + bytes.length + 3)/4*4 else head + 8
+
+  // One page: its header, the pointers to its cells in the order of their keys, and the
+  // cells themselves, placed from the end of the page downwards in that order. An entry
+  // which is too long for the page is given to `spill`, which answers the ref of the item it
+  // makes of it.
+  def page(pageSize: Int, kind: Int, link: Long, cells: List[(Long, Data)])(spill: Data => Long)
+  :   Data =
+
+    val buffer = jn.ByteBuffer.allocate(pageSize).order(jn.ByteOrder.LITTLE_ENDIAN)
+    val head = if kind == 2 then 4 else 0
+
+    val start = cells.zip(List.range(0, cells.size)).fuse(pageSize):
+      val ((child, bytes), number) = next
+      val at = state - cell(pageSize, head, bytes)
+      buffer.putShort(16 + 2*number, at.toShort)
+      if kind == 2 then buffer.putInt(at, child.toInt)
+
+      if bytes.length <= pageSize/8 then
+        buffer.putShort(at + head, bytes.length.toShort)
+
+        List.range(0, bytes.length).each: index =>
+          buffer.put(at + head + 2 + index, bytes.u8(index).toByte)
+      else
+        buffer.putShort(at + head, 0xffff.toShort)
+        buffer.putInt(at + head + 4, spill(bytes).toInt)
+
+      at
+
+    buffer.put(0, kind.toByte)
+    buffer.putShort(2, cells.size.toShort)
+    buffer.putInt(4, start)
+    buffer.putInt(8, link.toInt)
+    Array.tabulate[Byte](pageSize)(buffer.get(_))
+
+  // The BLAKE3-256 digest of whatever a lambda gives a digestion, a part at a time.
+  def digest(lambda: (Data => Unit) => Unit): Data =
+    val digestion = Blake3.digestion()
+    lambda(digestion.append(_))
+    digestion.digest()
 
   // The order of two byte sequences, compared as unsigned bytes: a proper prefix sorts first.
   def order(left: Data, right: Data): Int =

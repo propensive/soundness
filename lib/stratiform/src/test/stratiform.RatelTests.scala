@@ -112,6 +112,13 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
   // A record of the catalogue, as a value which is put into it.
   case class Entry(name: Text, info: Optional[Text] = Unset)
 
+  // What an optional holds, where a test knows that it holds something.
+  extension [value](optional: Optional[value])
+    private def sure: value = optional.or(throw java.lang.IllegalStateException("absent"))
+
+  // A stage of the folio, as a value which is put into it.
+  case class Stage(theatre: Text, city: Optional[Text] = Unset)
+
   // A sonnet, whose second member has a keyword of two words.
   case class Sonnet(@key number: Text, firstLine: Text)
   case class Sonnets(sonnet: List[Sonnet])
@@ -133,6 +140,21 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
 
   // The condition a verifying reader reports for a working image, or nothing.
   private def sound(holding: Holding): Unit = Ratel.open(holding).verify()
+
+  // The image which a holding holds: its bytes as far as its committed length.
+  private def committed(holding: Holding): Data = holding.read(0L, holding.u64(8L).toInt)
+
+  // Whether two images are the same bytes.
+  private def same(left: Data, right: Data): Boolean = RatelBytes.order(left, right) == 0
+
+  // The image which the document of a holding seals to, written from its rows into another
+  // holding, and written from its model.
+  private def streamed(holding: Holding): Data =
+    val target = Holding()
+    holding.open[Ratel]()(ratel.seal(target))
+    committed(target)
+
+  private def modelled(holding: Holding): Data = holding.open[Ratel]()(ratel.seal().data)
 
   // The one declaration which a publisher and its observers share.
   case class Part(@key name: Text, play: Text)
@@ -653,6 +675,16 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
             hex(reader.materialise().bintel(schema, codecs)) == hex(element.bintel(schema, codecs))
           . assert(_ == true)
 
+          test(m"${testcase.stem} is sealed from its rows as it is from its model"):
+            val element =
+              Tel.Type.assign(testcase.source.read[Tel], schema, Tel.Validator.Registry.builtins, codecs)
+
+            val written = Ratel.encode(element, schema, codecs).data
+            val target = Holding()
+            Ratel.open(Terrain(written), codecs).seal(target)
+            same(committed(target), written)
+          . assert(_ == true)
+
     suite(m"Reader error conditions (§14)"):
       import Ratel.Error.Reason
       val image: Data = plain(catalogue, catalogueSchema)
@@ -666,6 +698,27 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       test(m"an untouched image is sound"):
         Ratel.open(Terrain(image)).verify()
       . assert(_ == ())
+
+      test(m"↯/t.5.26: the slot of a member which is absent, if it is not zero, is reported"):
+        reason(patched(image, entries + 24 + 16, List(4)))
+      . assert(_ == Reason.NonzeroPadding)
+
+      test(m"↯/t.5.26: padding after a value which is not zero is reported"):
+        reason(patched(image, variable + 0x10 + 4 + 5, List(1)))
+      . assert(_ == Reason.NonzeroPadding)
+
+      test(m"↯/t.5.26: padding at the end of a row which is not zero is reported"):
+        reason(patched(image, entries + 20, List(1)))
+      . assert(_ == Reason.NonzeroPadding)
+
+      test(m"↯/t.5.26: a bit of the presence bitmap which no slot has is reported if set"):
+        reason(patched(image, entries + 8, List(3)))
+      . assert(_ == Reason.NonzeroPadding)
+
+      test(m"↯/t.5.26: what is not zero is not reported by a reader which does not verify"):
+        Ratel(patched(image, entries + 20, List(1))).open[Ratel]():
+          (ratel.root / t"entry").find(t"alpha").let(_.text(t"info"))
+      . assert(_ == t"First letter")
 
       test(m"↯/t.5.1: another magic number is refused"):
         reason(patched(image, 0, List(0xb2)))
@@ -871,6 +924,31 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
         val measure = plain(t"tel 1.0\n\nreading 0.5\n".read[Tel], schema)
         reason(patched(measure, rows(measure, 0) + 8, List(0xff, 0xf8, 0, 0, 0, 0, 0, 0)))
       . assert(_ == Reason.CodecDecodeFailed)
+
+      test(m"↯/t.5.21: bytes which are not those their value encodes to are refused if asked"):
+        val schema = schemaOf:
+          Text("""|tel 1.0 specification.tel/tels:2.1.0
+              |
+              |name ledger
+              |
+              |scalar Amount
+              |  encoding decimal-varint
+              |
+              |document
+              |  field amount Amount
+              |""".stripMargin)
+
+        val codecs = CodecTests.bindings.orElse(Tel.Codec.Bindings.all)
+        val ledger = t"tel 1.0\n\namount 300\n".read[Tel].ratel(schema, codecs).data
+
+        // The varint of 300 gives way to an overlong one of zero, which the codec reads.
+        val overlong = Ratel(patched(ledger, start(ledger, 2) + 4, List(0x80, 0x00)))
+        val bound = Ratel.Flag.Codecs(CodecTests.bindings)
+
+        ( overlong.open[Ratel](bound)(ratel.root.text(t"amount")),
+          capture[Ratel.Error](overlong.open[Ratel](bound, Ratel.Flag.Canonical)(ratel.root.text(t"amount")))
+          . reason )
+      . assert(_ == (t"0", Reason.CodecNoncanonical))
 
       test(m"↯/t.5.22: a value which does not have its declared width is not written"):
         val schema = schemaOf:
@@ -1443,6 +1521,410 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
         sound(shelf)
       . assert(_ == ())
 
+      test(m"an image with interned values, arrays and selects is sealed from its rows"):
+        val holding = Holding(folio.ratel(folioSchema).data)
+        same(streamed(holding), modelled(holding))
+      . assert(_ == true)
+
+      test(m"an image which was changed is sealed from its rows as from its model"):
+        same(streamed(shelf), modelled(shelf))
+      . assert(_ == true)
+
+      test(m"an image whose index is of several levels is sealed from its rows"):
+        same(streamed(grown), modelled(grown))
+      . assert(_ == true)
+
+      test(m"an image with entries too long for a page is sealed from its rows"):
+        val holding = Holding(entries(60, 600).ratel(catalogueSchema).data)
+        same(streamed(holding), modelled(holding))
+      . assert(_ == true)
+
+      test(m"an index too large for the heap is sorted where it lies, to the same bytes"):
+        val target = Holding()
+        RatelTransfer(Ratel.open(grown), target, Holding(), Holding(), true, 1.0, 12, 0L)
+        same(committed(target), modelled(grown))
+      . assert(_ == true)
+
+      test(m"an image is repacked from its rows as it is from its model"):
+        val target = Holding()
+        grown.open[Ratel]()(ratel.repack(target, 2.0))
+        sound(target)
+
+        ( same(committed(target), grown.open[Ratel]()(ratel.repack(2.0).data)),
+          target.open[Ratel]()(ratel.state), target.open[Ratel]()(ratel.garbage) )
+      . assert(_ == (true, Ratel.State.Unsealed, 0L))
+
+      test(m"a row is found again in the image its own was repacked into"):
+        val target = Holding()
+
+        grown.open[Ratel]():
+          val old = (ratel.root / t"entry").find(key(7, 40)).sure
+
+          ratel.renumber(target, 1.5): renumbering =>
+            target.open[Ratel]()(renumbering(old).let(_.text(t"name")))
+      . assert(_ == key(7, 40))
+
+      test(m"an owner reserves room, and counts what it has left as garbage"):
+        val holding = Holding(catalogue.ratel(catalogueSchema).data)
+
+        holding.open[Ratel](Read & Write):
+          // An image which is unsealed has the room its digests took as its first garbage.
+          val before = ratel.garbage
+          ratel.reserve(1L << 20)
+          (ratel.root / t"entry").insert(Entry(t"gamma"))
+          (ratel.root / t"entry").find(t"gamma").let(_.delete())
+          (before, ratel.garbage > before, holding.size >= ratel.committed + (1L << 20) - 4096L)
+      . assert(_ == (64L, true, true))
+
+      test(m"room is not reserved in an image which was not opened for writing"):
+        val holding = Holding(catalogue.ratel(catalogueSchema).data)
+        capture[Ratel.Error](holding.open[Ratel]()(ratel.reserve(64L))).reason
+      . assert(_ == Reason.Unwritable)
+
+      test(m"a leaf which is emptied is put on the list of free pages, and used again"):
+        val holding = Holding(empty.ratel(listSchema).data)
+
+        holding.open[Ratel](Read & Write):
+          val entries = ratel.root / t"entry"
+          List.range(0, 600).each { number => entries.insert(Entry(key(number, 40))) }
+          List.range(0, 400).each { number => entries.find(key(number, 40)).let(_.delete()) }
+
+        sound(holding)
+        val image = holding.read(0L, holding.size.toInt)
+        val freed = image.u32(start(image, 4) + 20) != 0xffffffffL
+        val pages = image.u32(start(image, 4) + 8)
+
+        holding.open[Ratel](Read & Write):
+          val entries = ratel.root / t"entry"
+          List.range(0, 400).each { number => entries.insert(Entry(key(number, 40))) }
+
+        sound(holding)
+        val after = holding.read(0L, holding.size.toInt)
+
+        ( freed, after.u32(start(after, 4) + 8) <= pages + 1,
+          holding.open[Ratel]()((ratel.root / t"entry").sorted.map(_.text(t"name").or(t""))) ==
+            List.range(0, 600).map(key(_, 40)) )
+      . assert(_ == (true, true, true))
+
+      test(m"the pages of an index which grows begin at a multiple of their size"):
+        val image = grown.read(0L, grown.size.toInt)
+        image.u64(start(image, 4))%4096
+      . assert(_ == 0L)
+
+      test(m"a working image is written with room to grow"):
+        val element = Tel.Type.assign(catalogue, catalogueSchema)
+        val holding = Holding(Ratel.encode(element, catalogueSchema, slack = 2.0).data)
+        sound(holding)
+        (holding.open[Ratel]()(ratel.state), holding.u32(start(holding.read(0L, 200), 3) + 32 + 12))
+      . assert(_ == (Ratel.State.Unsealed, 4L))
+
+      test(m"an image which was left dirty is opened by an owner which asks to salvage it"):
+        val holding = Holding(catalogue.ratel(catalogueSchema).data)
+        holding.open[Ratel](Read & Write)(())
+        holding.set16(6L, 8)
+        val refused = capture[Ratel.Error](holding.open[Ratel](Read & Write)(())).reason
+
+        holding.open[Ratel](Read & Write, Ratel.Flag.Salvage):
+          (ratel.root / t"entry").insert(Entry(t"gamma"))
+
+        (refused, names(holding), holding.u16(6L))
+      . assert(_ == (Reason.Dirty, List(t"alpha", t"beta", t"gamma"), 0))
+
+      test(m"an image which was left dirty and is not sound is not salvaged"):
+        val holding = Holding(catalogue.ratel(catalogueSchema).data)
+        holding.open[Ratel](Read & Write)(())
+        val image = holding.read(0L, holding.size.toInt)
+        holding.set16(6L, 8)
+        holding.set32(rows(image, 1).toLong, 7L)
+        capture[Ratel.Error](holding.open[Ratel](Read & Write, Ratel.Flag.Salvage)(())).reason
+      . assert(_ == Reason.BadRowHeader)
+
+      // A playbill whose every part must be billed: a validator of the struct says so.
+      val billedSchema: Tels = schemaOf:
+        Text("""|tel 1.0 specification.tel/tels:2.1.0
+            |
+            |name playbill
+            |
+            |record Part
+            |  field name String key
+            |  field play String
+            |  field billed Flag optional
+            |  validate billed
+            |
+            |document
+            |  field part Part repeatable
+            |""".stripMargin)
+
+      // The validator `billed`: a part is valid if it has its flag, the third of its members.
+      val billing: Tel.Validator.Registry = new Tel.Validator.Registry:
+        def apply(request: Tel.Validator.Request): Tel.Validator.Response = request match
+          case Tel.Validator.Request.Struct(t"billed", element) =>
+            val billed = element.children.exists:
+              case Tel.Element.Node(index, _, _) => index.or(0) == 2
+              case _                             => false
+
+            if billed then Tel.Validator.Response.Valid
+            else Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Struct(t"the part is not billed"))
+
+          case other =>
+            Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar(t"unknown validator"))
+
+      val billed: Tel = t"tel 1.0\n\npart Hamlet\n  play Hamlet\n  billed\n".read[Tel]
+
+      val bill: Holding =
+        val registry = Tel.Validator.Registry.withFallback(billing)
+        val element = Tel.Type.assign(billed, billedSchema, registry, Tel.Codec.Bindings.all)
+        Holding(Ratel.encode(element, billedSchema).data)
+
+      test(m"a change which a struct's validator refuses is refused, and nothing is written"):
+        // The image is unsealed by being opened for writing, before it is compared.
+        bill.open[Ratel](Read & Write)(())
+        val before = hex(bill.read(0L, bill.size.toInt))
+
+        val refused = bill.open[Ratel](Read & Write, Ratel.Flag.Validators(billing)):
+          val hamlet = (ratel.root / t"part").find(t"Hamlet").sure
+          capture[Tel.Error](hamlet.unset(t"billed")).reason
+
+        val rejected = refused match
+          case Tel.Error.Reason.ValidatorRejected(message) => true
+          case _                                           => false
+
+        (rejected, bill.open[Ratel]()(hex(bill.read(0L, bill.size.toInt)) == before))
+      . assert(_ == (true, true))
+
+      test(m"a change which a struct's validator accepts is made"):
+        bill.open[Ratel](Read & Write, Ratel.Flag.Validators(billing)):
+          val hamlet = (ratel.root / t"part").find(t"Hamlet").sure
+          hamlet.play = t"The Mousetrap"
+          hamlet.text(t"play")
+      . assert(_ == t"The Mousetrap")
+
+      test(m"a record which a struct's validator refuses is not inserted"):
+        bill.open[Ratel](Read & Write, Ratel.Flag.Validators(billing)):
+          val parts = ratel.root / t"part"
+
+          capture[Tel.Error](parts.insert(Part(t"Viola", t"Twelfth Night"))).reason match
+            case Tel.Error.Reason.ValidatorRejected(message) => parts.count
+            case _                                           => -1L
+      . assert(_ == 1L)
+
+    suite(m"Changing records, choices and values where they lie (§10.3)"):
+      val stock: Holding = Holding(folio.ratel(folioSchema).data)
+
+      // The titles of the plays which are staged in London, by the index over that path.
+      def london(holding: Holding): List[Text] =
+        holding.open[Ratel]():
+          (ratel.root / t"play").where(t".stage.city", t"London").map(_.text(t"title").or(t""))
+
+      test(m"a record which may be absent is given, and the index through it finds it"):
+        stock.open[Ratel](Read & Write):
+          val twelfth = (ratel.root / t"play").find(t"Twelfth Night")
+          twelfth.let(_.fill(t"stage", Stage(t"Middle Temple", t"London")))
+          twelfth.let(_.record(t"stage")).let(_.text(t"theatre"))
+      . assert(_ == t"Middle Temple")
+
+      test(m"the plays staged in London now include it"):
+        london(stock)
+      . assert(_ == List(t"Hamlet", t"Twelfth Night"))
+
+      test(m"a record which may be absent is taken away, and the index forgets it"):
+        stock.open[Ratel](Read & Write):
+          val hamlet = (ratel.root / t"play").find(t"Hamlet")
+          hamlet.let(_.unset(t"stage"))
+          (hamlet.let(_.has(t"stage")), hamlet.let(_.text(t"title")))
+      . assert(_ == (false, t"Hamlet"))
+
+      test(m"the plays staged in London no longer include it"):
+        london(stock)
+      . assert(_ == List(t"Twelfth Night"))
+
+      test(m"a record gives way to another, and the index follows"):
+        stock.open[Ratel](Read & Write):
+          (ratel.root / t"play").find(t"Cardenio").let(_.fill(t"stage", Stage(t"Rose", t"London")))
+
+        london(stock)
+      . assert(_ == List(t"Twelfth Night", t"Cardenio"))
+
+      test(m"a select is given another variant, which holds a value"):
+        stock.open[Ratel](Read & Write):
+          val hamlet = (ratel.root / t"play").find(t"Hamlet")
+          hamlet.let(_.set(t"marriage", t"Gertrude"))
+          (hamlet.let(_.has(t"death")), hamlet.let(_.text(t"marriage")))
+      . assert(_ == (false, t"Gertrude"))
+
+      test(m"a select is given a variant which holds a record"):
+        stock.open[Ratel](Read & Write):
+          val hamlet = (ratel.root / t"play").find(t"Hamlet")
+          hamlet.let(_.fill(t"staged", Stage(t"Elsinore")))
+          (hamlet.let(_.has(t"marriage")), hamlet.let(_.record(t"staged")).let(_.text(t"theatre")))
+      . assert(_ == (false, t"Elsinore"))
+
+      test(m"a select whose variant held a record is given one which is a flag"):
+        stock.open[Ratel](Read & Write):
+          val cardenio = (ratel.root / t"play").find(t"Cardenio")
+          cardenio.let(_.set(t"death"))
+          (cardenio.let(_.has(t"staged")), cardenio.let(_.flag(t"death")))
+      . assert(_ == (false, true))
+
+      test(m"a select which may be absent is left without a choice"):
+        stock.open[Ratel](Read & Write):
+          val twelfth = (ratel.root / t"play").find(t"Twelfth Night")
+          twelfth.let(_.unset(t"death"))
+          val still = twelfth.let(_.has(t"marriage"))
+          twelfth.let(_.unset(t"marriage"))
+          (still, twelfth.let(_.has(t"marriage")))
+      . assert(_ == (true, false))
+
+      test(m"the fillings of a repeatable select are read by their positions"):
+        stock.open[Ratel]():
+          val marks = (ratel.root / t"play").find(t"Hamlet").let(_.selections(t"Mark"))
+          (marks.let(_.count), marks.let(_.keyword(Prim)), marks.let(_.keyword(Sec)), marks.let(_.text(Sec)))
+      . assert(_ == (2L, t"starred", t"note", t"quarto"))
+
+      test(m"fillings are put in, moved, replaced and taken out"):
+        stock.open[Ratel](Read & Write):
+          val marks = (ratel.root / t"play").find(t"Hamlet").let(_.selections(t"Mark")).sure
+          marks.insert(t"note", t"folio")
+          marks.insert(Prim, t"note", t"bad quarto")
+          marks.move(Prim, Ter)
+          marks.replace(Sec, t"starred")
+          marks.delete(Prim)
+          (marks.count, marks.keyword(Prim), marks.text(Sec), marks.text(Ter))
+      . assert(_ == (3L, t"starred", t"bad quarto", t"folio"))
+
+      test(m"a repeatable select which had no fillings is given one"):
+        stock.open[Ratel](Read & Write):
+          val marks = (ratel.root / t"play").find(t"Twelfth Night").let(_.selections(t"Mark")).sure
+          marks.insert(t"starred")
+          (marks.count, marks.keyword(Prim))
+      . assert(_ == (1L, t"starred"))
+
+      test(m"values are put into an indexed array, changed, taken out and moved"):
+        stock.open[Ratel](Read & Write):
+          val hamlet = (ratel.root / t"play").find(t"Hamlet").sure
+          val roles = hamlet.values(t"role")
+          roles.insert(t"Horatio")
+          roles.insert(Prim, t"Ghost")
+          roles(Sec) = t"Prince"
+          roles.delete(Ter)
+          roles.move(Ter, Prim)
+
+          ( hamlet.texts(t"role"), roles.count, roles(Prim), hamlet.holds(t"role", t"Prince"),
+            hamlet.holds(t"role", t"Ophelia"), hamlet.holds(t"role", t"Hamlet") )
+      . assert(_ == (List(t"Horatio", t"Ghost", t"Prince"), 3L, t"Horatio", true, false, false))
+
+      test(m"values of a fixed width are changed within their array"):
+        stock.open[Ratel](Read & Write):
+          val hamlet = (ratel.root / t"play").find(t"Hamlet").sure
+          val years = hamlet.values(t"year")
+          years.insert(Sec, t"1604")
+          years.delete(Prim)
+          years(Sec) = t"1632"
+
+          ( hamlet.texts(t"year"), hamlet.holds(t"year", t"1632"), hamlet.holds(t"year", t"1623"),
+            hamlet.holds(t"year", t"1604") )
+      . assert(_ == (List(t"1604", t"1632"), true, false, true))
+
+      test(m"an array which had no values is given one"):
+        stock.open[Ratel](Read & Write):
+          val cardenio = (ratel.root / t"play").find(t"Cardenio").sure
+          cardenio.values(t"role").insert(t"Cardenio")
+          (cardenio.texts(t"role"), cardenio.holds(t"role", t"Cardenio"))
+      . assert(_ == (List(t"Cardenio"), true))
+
+      test(m"a value which its scalar does not admit is refused, and nothing is written"):
+        val before = hex(stock.read(0L, stock.size.toInt))
+
+        val reason = stock.open[Ratel](Read & Write):
+          val years = (ratel.root / t"play").find(t"Hamlet").sure.values(t"year")
+          capture[Tel.Error](years.insert(t"never")).reason
+
+        (reason, hex(stock.read(0L, stock.size.toInt)) == before)
+      . assert(_ == (Tel.Error.Reason.EncodingRejected, true))
+
+      test(m"the image which was changed is sound"):
+        sound(stock)
+      . assert(_ == ())
+
+      test(m"it seals to the bytes which the document it now holds seals to"):
+        stock.open[Ratel]()(hex(ratel.seal().data))
+      . assert(_ == canonical(RatelFixture.changed, folioSchema))
+
+      // A season of revels: members which repeat and of which there must be one at least, and
+      // a repeatable select one of whose variants holds a record.
+      val revelsSchema: Tels = schemaOf:
+        Text("""|tel 1.0 specification.tel/tels:2.1.0
+            |
+            |name revels
+            |
+            |record Stage
+            |  field theatre String
+            |  field city String optional
+            |
+            |select Event
+            |  variant feast Flag
+            |  variant masque String
+            |  variant play Stage
+            |
+            |record Season
+            |  field year String key
+            |  field alias String repeatable
+            |  field held Flag repeatable
+            |  select Event repeatable
+            |
+            |document
+            |  field season Season optional repeatable
+            |""".stripMargin)
+
+      val revels: Tel =
+        t"tel 1.0\n\nseason\n  year 1604\n  alias Jacobean\n  held\n  masque Blackness\n".read[Tel]
+
+      val season: Holding = Holding(revels.ratel(revelsSchema).data)
+
+      test(m"a filling which holds a record is put into a repeatable select, and replaced"):
+        season.open[Ratel](Read & Write):
+          val events = (ratel.root / t"season").find(t"1604").sure.selections(t"Event")
+          events.fill(t"play", Stage(t"Whitehall", t"London"))
+          events.fill(Prim, t"play", Stage(t"Globe"))
+          events.refill(Prim, t"play", Stage(t"Blackfriars", t"London"))
+          events.replace(Ter, t"feast")
+
+          ( events.count, events.record(Prim).let(_.text(t"theatre")), events.keyword(Sec),
+            events.keyword(Ter), events.record(Ter) )
+      . assert(_ == (3L, t"Blackfriars", t"masque", t"feast", Unset))
+
+      test(m"the last of the fillings a member must have is not taken out"):
+        season.open[Ratel](Read & Write):
+          val events = (ratel.root / t"season").find(t"1604").sure.selections(t"Event")
+          events.delete(Prim)
+          events.delete(Prim)
+          (capture[Tel.Error](events.delete(Prim)).reason, events.count)
+      . assert(_ == (Tel.Error.Reason.RequiredMemberAbsent, 1L))
+
+      test(m"the last of the values a member must have is not taken out"):
+        season.open[Ratel](Read & Write):
+          val found = (ratel.root / t"season").find(t"1604").sure
+          val aliases = found.values(t"alias")
+          aliases.insert(t"Stuart")
+          aliases.delete(Prim)
+
+          ( capture[Tel.Error](aliases.delete(Prim)).reason,
+            capture[Tel.Error](found.set(t"alias", List[Text]())).reason, found.texts(t"alias") )
+      . assert(_ == (Tel.Error.Reason.RequiredMemberAbsent, Tel.Error.Reason.RequiredMemberAbsent, List(t"Stuart")))
+
+      test(m"the last of the flags a member must have is not unset"):
+        season.open[Ratel](Read & Write):
+          val found = (ratel.root / t"season").find(t"1604").sure
+          found.set(t"held")
+          found.unset(t"held")
+          (capture[Tel.Error](found.unset(t"held")).reason, found.count(t"held"))
+      . assert(_ == (Tel.Error.Reason.RequiredMemberAbsent, 1L))
+
+      test(m"the season which was changed is sound, and seals as its document does"):
+        sound(season)
+        season.open[Ratel]()(hex(ratel.seal().data))
+      . assert(_ == canonical(t"tel 1.0\n\nseason\n  year 1604\n  alias Stuart\n  held\n  feast\n".read[Tel], revelsSchema))
+
     suite(m"Owning a file which is changed in place"):
       import systems.javaBaseSystem
       import temporaryDirectories.systemTemporaryDirectory
@@ -1484,3 +1966,62 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
         test(m"the working file is left clean when its scope ends"):
           unsafely(work.open[Ratel]()(ratel.state))
         . check(_ == Ratel.State.Unsealed)
+
+        test(m"a file which is open for writing is not opened for reading"):
+          unsafely:
+            work.open[Ratel](Read & Write):
+              capture[Io.Error](work.open[Ratel]()(())).reason
+        . check(_ == Io.Error.Reason.Busy)
+
+        test(m"a file which is open for reading is not opened for writing, but is for reading"):
+          unsafely:
+            work.open[Ratel]():
+              ( capture[Io.Error](work.open[Ratel](Read & Write)(())).reason,
+                work.open[Ratel]()(ratel.state) )
+        . check(_ == (Io.Error.Reason.Busy, Ratel.State.Unsealed))
+
+        test(m"a file which has been read is opened for writing once its readers have gone"):
+          unsafely:
+            work.open[Ratel]()(work.open[Ratel]()(()))
+            work.open[Ratel](Read & Write)(ratel.state)
+        . check(_ == Ratel.State.Unsealed)
+
+        val ledger: Path on Local = directory / "catalogue.work"
+        val listed: Tel = listing(List(0), 40)
+        val numbers: List[Int] = List.range(1, 1500).map(_*7919%1500)
+
+        test(m"a mapped file grows as records are put into it, and is sound"):
+          unsafely:
+            ledger.claim[Ratel](_.publish(listed.ratel(catalogueSchema)))
+
+            ledger.open[Ratel](Read & Write):
+              val entries = ratel.root / t"entry"
+              numbers.each { number => entries.insert(Entry(key(number, 40))) }
+
+            ledger.open[Ratel](Ratel.Flag.Verify)((ratel.root / t"entry").count)
+        . check(_ == 1500L)
+
+        val expected: Data =
+          Ratel.encode(Tel.Type.assign(listing(0 :: numbers, 40), catalogueSchema), catalogueSchema).data
+
+        test(m"a mapped file is sealed into another file, from row to row"):
+          unsafely:
+            val shut: Path on Local = directory / "catalogue.ratel"
+            ledger.open[Ratel]()(ratel.seal(shut))
+            shut.mapped { terrain => same(terrain.read(0L, terrain.size.toInt), expected) }
+        . check(_ == true)
+
+        test(m"the files which were spared for sealing it are gone"):
+          unsafely(directory.children.to[List].map(_.name).filter(_.s.endsWith(".spare")))
+        . check(_ == Nil)
+
+        test(m"a mapped file is repacked into another, which is opened and changed"):
+          unsafely:
+            val repacked: Path on Local = directory / "catalogue.repacked"
+            ledger.open[Ratel]()(ratel.repack(repacked, 2.0))
+
+            repacked.open[Ratel](Read & Write):
+              (ratel.root / t"entry").find(key(1, 40)).let(_.delete())
+
+            repacked.open[Ratel](Ratel.Flag.Verify)((ratel.root / t"entry").count)
+        . check(_ == 1499L)

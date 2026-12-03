@@ -156,6 +156,66 @@ object RatelFixture:
         |    city London
         |""".stripMargin).read[Tel]
 
+  // The folio as the suite of changes in place leaves it.
+  val changed: Tel =
+    Text("""|tel 1.0
+        |
+        |name  First Folio
+        |
+        |play
+        |  title Hamlet
+        |  id 0192b1c2-3d4e-7f5a-8b6c-9d0e1f2a3b4c
+        |  genre tragedy
+        |  acts 5
+        |  lines 4024
+        |  author
+        |    name  William Shakespeare
+        |    born 1564
+        |  revised
+        |  revised
+        |  canon
+        |  role Horatio
+        |  role Ghost
+        |  role Prince
+        |  year 1604
+        |  year 1632
+        |  staged
+        |    theatre Elsinore
+        |  starred
+        |  note  bad quarto
+        |  note folio
+        |
+        |play
+        |  title  Twelfth Night
+        |  id 00000000-0000-0000-0000-000000000001
+        |  genre comedy
+        |  acts 5
+        |  author
+        |    name  William Shakespeare
+        |  stage
+        |    theatre  Middle Temple
+        |    city London
+        |  canon
+        |  role Viola
+        |  starred
+        |
+        |play
+        |  title Cardenio
+        |  id 00000000-0000-0000-0000-000000000002
+        |  genre tragedy
+        |  acts 4
+        |  author
+        |    name  Nick Bottom
+        |    born 1579
+        |  stage
+        |    theatre Rose
+        |    city London
+        |  lost
+        |  canon
+        |  role Cardenio
+        |  death
+        |""".stripMargin).read[Tel]
+
 object FolioRecords extends Ratel.Provider(RatelFixture.folioSchema)
 
 // A schema whose record contains itself, and a provider of each kind over it.

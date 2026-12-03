@@ -63,15 +63,20 @@ object Ratel:
   // declared, with its layers, and is carried in the image (§5.2). Scalars with an encoding
   // are stored as the bytes of the codec bound to it; `digests` adds a digest of each section
   // (§5.7), by which a reader may detect corruption.
+  //
+  // With `slack`, the image is not sealed: it is a working image (§10.4), with that many
+  // times the room it needs in everything which can grow, for an owner to change in place.
   def encode
     ( element: Tel.Element,
       schema:  Tels,
       codecs:  Tel.Codec.Bindings = Tel.Codec.Bindings.all,
-      digests: Boolean            = true )
+      digests: Boolean            = true,
+      slack:   Optional[Double]   = Unset )
     ( using Tactic[Tel.Error], Tactic[Ratel.Error] )
   :   Ratel =
 
-    Ratel(RatelWriter.write(element, schema, codecs, digests))
+    slack.lay(Ratel(RatelWriter.write(element, schema, codecs, digests))): slack =>
+      Ratel(RatelWriter.write(element, schema, codecs, false, false, slack.max(1.0)))
 
   // An image is `Viewable`, as the view of its bytes where they lie on the heap, so it is
   // opened as a file which holds it is.
@@ -139,11 +144,18 @@ object Ratel:
         SchemaSignature.fromElement(Tels.Renderer.element(Tels.tels[topic](t"root"), axiom), axiom)
 
   // What may be asked of `open[Ratel]`: `Verify` makes it a verifying reader (§7.2), which
-  // checks the whole image before the block runs, and `Codecs` binds the codecs of encodings
-  // which this module does not define, ahead of those it does.
+  // checks the whole image before the block runs; `Canonical` has every value of an encoded
+  // scalar encoded again as it is read, and refused if its bytes are not those it was read
+  // from (↯/t.5.21); `Codecs` binds the codecs of encodings which this module does not define,
+  // ahead of those it does, and `Validators` the validators which a schema names, likewise;
+  // and `Salvage` lets an owner open an image which was left dirty, once the whole of it has
+  // been verified (§10.1).
   enum Flag:
     case Verify
+    case Canonical
+    case Salvage
     case Codecs(bindings: Tel.Codec.Bindings)
+    case Validators(registry: Tel.Validator.Registry)
 
   class Openable[source]
     ( using viewable: (source is Viewable)^, tactic: Tactic[Ratel.Error] )
@@ -195,11 +207,8 @@ object Ratel:
 
     // An image which is read is not changed: one is changed through `owning`, below.
     if mode.atoms.has(Write) then fail(Error.Reason.Unwritable)
-    val codecs = bound(flags)
-
     val terrain: Terrain^{view} = view
-
-    val opening = inspect(view, codecs)
+    val opening = inspected(view, flags)
 
     if expected.length > 0 && RatelBytes.order(expected, opening.signature) != 0
     then fail(Error.Reason.Mismatched)
@@ -215,7 +224,22 @@ object Ratel:
     flags.fuse(Tel.Codec.Bindings.all):
       next match
         case Flag.Codecs(bindings) => bindings.orElse(state)
-        case Flag.Verify           => state
+        case _                     => state
+
+  private def registered(flags: List[Ratel.Flag]): Tel.Validator.Registry =
+    flags.fuse(Tel.Validator.Registry.builtins):
+      next match
+        case Flag.Validators(registry) => Tel.Validator.Registry.withFallback(registry)
+        case _                         => state
+
+  // An image as its flags have it inspected: only an owner which asks to salvage one is given
+  // one which is dirty.
+  private def inspected(view: Terrain^, flags: List[Ratel.Flag], owning: Boolean = false)
+    ( using Tactic[Ratel.Error] )
+  :   Opening =
+
+    inspect(view, bound(flags), owning && flags.has(Flag.Salvage)).copy
+      ( validators = registered(flags), canonical = flags.has(Flag.Canonical) )
 
   // §10.1: an image is opened for changing by the one process which owns it, which has it
   // as a holding: a file mapped under an exclusive lock, or bytes on the heap. It is inspected
@@ -229,13 +253,14 @@ object Ratel:
     ( using tactic: Tactic[Ratel.Error] )
   :   result =
 
-    val opening = inspect(ground, bound(flags))
+    val opening = inspected(ground, flags, true)
 
     if expected.length > 0 && RatelBytes.order(expected, opening.signature) != 0
     then fail(Error.Reason.Mismatched)
 
+    // An image which was left dirty is trusted only once the whole of it has been checked.
     val held: Holding^{ground} = ground
-    if flags.has(Flag.Verify) then new Unbranded(held, opening).verify()
+    if flags.has(Flag.Verify) || opening.dirty then new Unbranded(held, opening).verify()
 
     val editor = new RatelEditor(opening) with Granting[grants]:
       type Topic = Unit
@@ -260,7 +285,7 @@ object Ratel:
   :   Tel.Element =
 
     val under = reader.schema.copy(document = struct)
-    Tel.Type.assign(tel, under, Tel.Validator.Registry.builtins, reader.bindings)
+    Tel.Type.assign(tel, under, reader.validators, reader.bindings)
 
   // What `open` learns of an image before anything is read from it: its schema and layout,
   // its state, and where its sections, tables and indexes lie.
@@ -275,7 +300,10 @@ object Ratel:
       digested:  Boolean,
       sections:  Array[Extent]^{},
       tables:    Array[Extent]^{},
-      indexes:   Array[Tree]^{} )
+      indexes:   Array[Tree]^{},
+      dirty:      Boolean                = false,
+      validators: Tel.Validator.Registry = Tel.Validator.Registry.builtins,
+      canonical:  Boolean                = false )
 
   private[stratiform] def open
     ( view: Terrain^, codecs: Tel.Codec.Bindings = Tel.Codec.Bindings.all )
@@ -288,7 +316,8 @@ object Ratel:
   // §7.1: everything which decides how the rest of an image is read -- the header, the schema
   // and its signature, the directories of tables and indexes -- is checked here, in the order
   // the specification gives, and nothing else is read until it is asked for.
-  private[stratiform] def inspect(view: Terrain^, codecs: Tel.Codec.Bindings)
+  private[stratiform] def inspect
+    ( view: Terrain^, codecs: Tel.Codec.Bindings, salvage: Boolean = false )
     ( using Tactic[Ratel.Error] )
   :   Opening =
 
@@ -311,7 +340,7 @@ object Ratel:
     // §5.8: digests and a value hash belong to a sealed file alone, and a sealed file is
     // never one which is being changed.
     if (digested || hashed) && !sealing || sealing && dirty then fail(Reason.InvalidState)
-    if dirty then fail(Reason.Dirty)
+    if dirty && !salvage then fail(Reason.Dirty)
     val committed = header.u64(8)
 
     if committed < RatelBytes.header || committed%8 != 0 || committed > view.size
@@ -510,7 +539,8 @@ object Ratel:
         digested,
         spans.map { span => Extent(span.offset, span.length) }.to[Array],
         tables.to[Array],
-        indexes.to[Array] )
+        indexes.to[Array],
+        dirty )
 
   private[stratiform] def error(reason: Error.Reason): Error =
     import errorDiagnostics.emptyDiagnostics
@@ -576,15 +606,29 @@ object Ratel:
     def schema: Tels = opening.schema
     def signature: Data = opening.signature
 
+    // The schema as it was declared, with its layers, which the image carries.
+    private[stratiform] def declared: Tels = opening.declared
+
     // The document's value hash, if the header carries it.
     def valueHash: Optional[Digest in Blake3] = opening.valueHash
 
     // The layout the schema determines, and the codecs the image was opened with.
     private[stratiform] def arrangement: Layout = layout
     private[stratiform] def bindings: Tel.Codec.Bindings = codecs
+    private[stratiform] def validators: Tel.Validator.Registry = opening.validators
 
     // The state the image was opened in: sealed, or a working file its owner has closed.
     def state: State = opening.state
+
+    // §5.1: the end of the space which the image has allocated, and the number of bytes
+    // below it which are garbage (§3): which nothing of the document uses, and which a repack
+    // reclaims. An owner decides by the two when to repack.
+    def committed: Long = view.u64(8L)
+    def garbage: Long = view.u64(160L)
+
+    // §10.2: extends an image which was opened for writing so that it has `bytes` of reserve
+    // beyond its committed length.
+    def reserve(bytes: Long)(using Tactic[Ratel.Error]): Unit = fail(Reason.Unwritable)
 
     // Where a section, a table's rows and an index lie: as they were when the image was
     // opened, which for an image that nothing changes is where they stay. A reader through
@@ -658,6 +702,37 @@ object Ratel:
 
     private[stratiform] def copy(address: Long, length: Int): Data = view.read(address, length)
 
+    // ↯/t.5.26: bytes which hold nothing -- padding, and the slot of a member which is absent
+    // -- are zero, which a verifying reader checks.
+    private def blank(offset: Long, length: Long)(using Tactic[Ratel.Error]): Unit =
+      @scala.annotation.tailrec
+      def recur(index: Long): Boolean =
+        index >= length || view.u8(offset + index) == 0 && recur(index + 1)
+
+      if !recur(0L) then fail(Reason.NonzeroPadding)
+
+    // The padding which follows a value item, and that which follows the elements a growable
+    // item has room for, up to the next multiple of four.
+    private def tidy(strings: Boolean, ref: Long)(using Tactic[Ratel.Error]): Unit =
+      val extent = item(strings, ref)
+      blank(extent.end, (4 - extent.length%4)%4)
+
+    private def tidy(ref: Long, unit: Long)(using Tactic[Ratel.Error]): Unit =
+      if ref != RatelBytes.none then
+        val size = view.u32(section(2).offset + ref)*unit
+        blank(section(2).offset + ref + 8 + size, (4 - size%4)%4)
+
+    // The image from `offset`, for `length` bytes, given to a lambda a part at a time: none
+    // of what is read in place is ever held all at once.
+    private[stratiform] def chunks(offset: Long, length: Long)(lambda: Data => Unit): Unit =
+      @scala.annotation.tailrec
+      def recur(done: Long): Unit = if done < length then
+        val size = (length - done).min(65536L).toInt
+        lambda(view.read(offset + done, size))
+        recur(done + size)
+
+      recur(0L)
+
     // The text of a scalar's bytes: UTF-8, or whatever the codec of its encoding makes of
     // them.
     private[stratiform] def text(scalar: Tels.Scalar, bytes: Data)(using Tactic[Ratel.Error])
@@ -665,9 +740,21 @@ object Ratel:
 
       scalar.encoding.lay(if RatelBytes.utf8(bytes) then bytes.utf8 else fail(Reason.BadUtf8)):
         name =>
-          codecs(name).or(fail(Reason.CodecUnresolved)).decode(bytes) match
-            case Tel.Codec.Decoded.Value(text)      => text
+          val codec = codecs(name).or(fail(Reason.CodecUnresolved))
+
+          codec.decode(bytes) match
             case Tel.Codec.Decoded.Failure(message) => fail(Reason.CodecDecodeFailed)
+
+            // ↯/t.5.21: a reader which was asked to encodes the value again, and refuses bytes
+            // which are not those its text encodes to.
+            case Tel.Codec.Decoded.Value(text) =>
+              if opening.canonical then codec.encode(text) match
+                case Tel.Codec.Encoded.Invalid(message) => fail(Reason.CodecNoncanonical)
+
+                case Tel.Codec.Encoded.Bytes(again) =>
+                  if RatelBytes.order(again, bytes) != 0 then fail(Reason.CodecNoncanonical)
+
+              text
 
     // The bytes of the value in a scalar's slot of a row, where the member is present.
     private[stratiform] def load(address: Long, slot: Slot)(using Tactic[Ratel.Error]): Data =
@@ -701,6 +788,54 @@ object Ratel:
       Ratel
         ( RatelWriter.write
             ( materialise(), opening.declared, codecs, false, false, slack.max(1.0) ) )
+
+    // §10.5: `seal`, for an image which is not to be held on the heap: the document of this
+    // image is written as a sealed image into `to`, which is anything that is changed where
+    // it lies -- a path, whose file is made if it is not there, or a holding -- straight from
+    // the rows of this one, without the document or the new image being made in memory. The
+    // bytes are those which `seal()` gives. What must be kept while it is written is kept
+    // beside a file in files of its own, which are deleted afterwards.
+    def seal[target](to: target)
+      ( using viewable: (target is Viewable)^, tactic: Tactic[Ratel.Error] )
+    :   Unit =
+
+      relay(to, true, 1.0)(renumbering => ())
+
+    // §10.5: `repack`, likewise: the document of this image is written into `to` as a working
+    // image, with `slack` times the room it needs in everything which can grow.
+    def repack[target](to: target, slack: Double)
+      ( using viewable: (target is Viewable)^, tactic: Tactic[Ratel.Error] )
+    :   Unit =
+
+      relay(to, false, slack.max(1.0))(renumbering => ())
+
+    // As `repack`, for whoever holds rows of this image and wants those which the same records
+    // have in the new one: rows are numbered anew by a repack, and the block is given the
+    // mapping from the old numbers to the new, which is kept for as long as the block runs.
+    def renumber[target, result](to: target, slack: Double)
+      ( lambda: (Renumbering of Topic)^ => result )
+      ( using viewable: (target is Viewable)^, tactic: Tactic[Ratel.Error] )
+    :   result =
+
+      relay(to, false, slack.max(1.0))(lambda)
+
+    private def relay[target, result](to: target, sealing: Boolean, slack: Double)
+      ( lambda: (Renumbering of Topic)^ => result )
+      ( using viewable: (target is Viewable)^, tactic: Tactic[Ratel.Error] )
+    :   result =
+
+      viewable.rebuild(to) { (holding, scratch, spill) =>
+        val bases = RatelTransfer(this, holding, scratch, spill, sealing, slack)
+
+        val renumbering = new Renumbering:
+          type Topic = Reader.this.Topic
+
+          def index(table: Int, row: Long): Optional[Long] =
+            val found = scratch.u32(bases.get(table).toLong + 4*row)
+            if found == 0L then Unset else found - 1
+
+        lambda(renumbering)
+      } { fail(Reason.Unwritable) }
 
     // §8: the semantic model which the image encodes, from which it may be written again as
     // text or as BinTEL. Every row is visited once, and at most once.
@@ -747,7 +882,7 @@ object Ratel:
             node(chosen.keywordIndex, table, struct, payload, slot)
 
           case Payload.Value(scalar, intern) =>
-            val value = text(scalar, bytes(intern, payload))
+            val value = text(scalar, stored(intern, payload))
             out.add(Tel.Element.Value(chosen.keywordIndex, scalar, value))
 
           case Payload.Flag =>
@@ -761,6 +896,12 @@ object Ratel:
 
         recur(0L)
 
+      // The bytes of a value item, whose padding a verifying reader checks.
+      def stored(strings: Boolean, ref: Long): Data =
+        val found = bytes(strings, ref)
+        if walk.strict then tidy(strings, ref)
+        found
+
       // The elements of a collection slot. A verifying reader of a sealed file checks that
       // the item is exactly as large as what it holds, and that an empty one is the empty
       // ref (↯/t.5.28).
@@ -772,6 +913,7 @@ object Ratel:
           val capacity = view.u32(section(2).offset + ref)
           if found.length == 0L || capacity != found.length then fail(Reason.InvalidState)
 
+        if walk.strict then tidy(ref, unit)
         found
 
       entries.each:
@@ -783,6 +925,9 @@ object Ratel:
           val at = address + slot.offset
           def flag(): Unit = out.add(Tel.Element.Node(slot.keywordIndex, Tels.Flag, Array.empty))
 
+          // The slot of a member which is absent holds nothing.
+          if walk.strict && !present(address, slot) then blank(at, slot.kind.size.toLong)
+
           slot.kind match
             case Kind.Always    => flag()
             case Kind.Flag      => if present(address, slot) then flag()
@@ -793,7 +938,7 @@ object Ratel:
               out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Ref(scalar, intern) => if present(address, slot) then
-              val value = text(scalar, bytes(intern, word(at)))
+              val value = text(scalar, stored(intern, word(at)))
               out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Packed(scalar, width) =>
@@ -807,7 +952,7 @@ object Ratel:
               val array = elements(at, 4L)
 
               repeat(array.length): number =>
-                val value = text(scalar, bytes(intern, word(array.offset + 4*number)))
+                val value = text(scalar, stored(intern, word(array.offset + 4*number)))
                 out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Record(table, struct) =>
@@ -977,10 +1122,13 @@ object Ratel:
     def verify()(using Tactic[Ratel.Error]): Unit =
       val digests = section(5)
 
+      // The body is digested a part at a time, so an image of any size is checked without
+      // being read into memory.
       if digested then
-        if digests.offset - RatelBytes.header > Int.MaxValue then fail(Reason.Oversized)
-        val body = view.read(RatelBytes.header.toLong, (digests.offset - RatelBytes.header).toInt)
-        if !view.same(digests.offset, Blake3.hashOf(body, 32)) then fail(Reason.DigestMismatch)
+        val body = RatelBytes.digest: append =>
+          chunks(RatelBytes.header.toLong, digests.offset - RatelBytes.header)(append)
+
+        if !view.same(digests.offset, body) then fail(Reason.DigestMismatch)
         val header = Blake3.hashOf(view.read(0L, RatelBytes.header), 32)
         if !view.same(digests.offset + 32, header) then fail(Reason.DigestMismatch)
 
@@ -998,6 +1146,12 @@ object Ratel:
 
           if flags == RatelBytes.live then
             if !walk.reached(table, row.toInt) then fail(Reason.BadRowHeader)
+            idle(table).each: (offset, length) => blank(start + offset, length.toLong)
+            val bits = plan(table).presences
+
+            // The bits of the presence bitmap which no slot has are clear.
+            if bits%8 != 0 && (view.u8(start + 8 + bits/8) >> bits%8) != 0
+            then fail(Reason.NonzeroPadding)
           else
             if state == State.Sealed then fail(Reason.InvalidState)
             if view.u16(start + 4) != RatelBytes.unlinked then fail(Reason.BadRowHeader)
@@ -1018,6 +1172,28 @@ object Ratel:
           . protect(Blake3.hashOf(Bintel.encode(document0, schema, codecs), 32))
 
         if RatelBytes.order(recomputed, hash.data) != 0 then fail(Reason.ValueHashMismatch)
+
+    // The ranges of a row of a table which hold nothing: what lies between its slots, and
+    // after the last of them.
+    private def idle(table: Int)(using Tactic[Ratel.Error]): List[(Int, Int)] =
+      val plan = this.plan(table)
+
+      val covered: java.util.BitSet = java.util.BitSet(plan.rowSize)
+      covered.set(0, 8 + plan.bitmapBytes)
+
+      plan.slots.each: slot =>
+        if slot.kind.size > 0 then covered.set(slot.offset, slot.offset + slot.kind.size)
+
+      @scala.annotation.tailrec
+      def recur(from: Int, found: List[(Int, Int)]): List[(Int, Int)] =
+        val start = covered.nextClearBit(from)
+
+        if start >= plan.rowSize then found else
+          val next = covered.nextSetBit(start)
+          val stop = if next < 0 then plan.rowSize else next
+          recur(stop, (start, stop - start) :: found)
+
+      recur(0, Nil)
 
     // Whether the bytes of an entry, between its two record indices, are well-formed
     // components: each a single zero for an absent value, or a one before the value's bytes,
@@ -1261,10 +1437,10 @@ object Ratel:
       new Row(table, index, entries, struct) { type Topic = brand }
 
   abstract class Row private[stratiform]
-    ( table:   Int,
+    ( private[stratiform] val table:   Int,
       val index: Long,
-      entries: List[Entry],
-      struct:  Tels.Struct )
+      private[stratiform] val entries: List[Entry],
+      private[stratiform] val struct:  Tels.Struct )
   extends Dynamic:
 
     // The brand of the reader this row came from.
@@ -1549,21 +1725,21 @@ object Ratel:
       struct.members.to[List].sweep { case field: Tels.Field if field.keyword == keyword => field }
       . head.or(fail(Reason.Inapplicable(keyword)))
 
-    // Checks values for a member as a document which had only that member would be checked:
-    // against its scalar's validators, its patterns and its codec.
     private def admit(keyword: Text, values: List[Text])
       ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
     :   Unit =
 
-      val member: Tels.Member = field(keyword).copy(key = false, indexes = Nil)
-      val alone = Tels.Struct(Array(member), Array.empty)
-      val plain = Tels.Scalar(Array.empty)
-      val children: List[Tel.Element] = values.map(Tel.Element.Value(0, plain, _))
-      val under = reader.schema.copy(document = alone)
-      val model = Tel.Element.Node(Unset, alone, children.to[Array])
+      admitted(field(keyword), values, reader)
 
-      Tel.Type.assign
-        ( Bintel.present(model, under), under, Tel.Validator.Registry.builtins, reader.bindings )
+    // The model of a value as a record of a type, with the keyword index it is to have among
+    // the members of this record.
+    private def modelled[value: Tel.Encodable](value: value, keywordIndex: Int, inner: Tels.Struct)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Tel.Element =
+
+      element(value.encode, reader, inner) match
+        case Tel.Element.Node(_, kind, children) => Tel.Element.Node(keywordIndex, kind, children)
+        case value: Tel.Element.Value            => fail(Reason.Unencodable)
 
     // `update-value`: gives a scalar member a value.
     def set(keyword: Text, value: Text)
@@ -1575,7 +1751,17 @@ object Ratel:
           admit(keyword, List(value))
           editing(reader).assign(table, index, slot, value)
 
-        case _ =>
+        // A variant of a select which holds a value is chosen by being given one.
+        case Found.Choice(slot, variant) => variant.payload match
+          case Payload.Value(scalar, _) =>
+            admitted(variantField(variant.keyword, scalar), List(value), reader)
+            val chosen = Tel.Element.Value(variant.keywordIndex, scalar, value)
+            editing(reader).lodge(table, index, slot, chosen)
+
+          case _ =>
+            fail(Reason.Inapplicable(keyword))
+
+        case Found.Inner(_) =>
           fail(Reason.Inapplicable(keyword))
 
     // Gives a repeatable scalar member its values, in place of those it has.
@@ -1616,7 +1802,18 @@ object Ratel:
 
       lookup(keyword) match
         case Found.Member(slot) => editing(reader).flag(table, index, slot, true)
-        case _                  => fail(Reason.Inapplicable(keyword))
+
+        // A variant of a select which is a flag is chosen by being set.
+        case Found.Choice(slot, variant) => variant.payload match
+          case Payload.Flag =>
+            val chosen = Tel.Element.Node(variant.keywordIndex, Tels.Flag, Array.empty)
+            editing(reader).lodge(table, index, slot, chosen)
+
+          case _ =>
+            fail(Reason.Inapplicable(keyword))
+
+        case Found.Inner(_) =>
+          fail(Reason.Inapplicable(keyword))
 
     // `unset-flag`, or an `update-value` to no value: makes a flag absent, or counts one which
     // may be repeated once less; or leaves a scalar member which may be absent without a value.
@@ -1629,11 +1826,83 @@ object Ratel:
           case Kind.Always | Kind.Flag | Kind.FlagCount =>
             editing(reader).flag(table, index, slot, false)
 
+          case Kind.Record(_, _) =>
+            editing(reader).lodge(table, index, slot, Unset)
+
           case _ =>
             editing(reader).assign(table, index, slot, Unset)
 
+        // A select is left without a choice by unsetting the variant which is chosen; a
+        // variant which is not chosen is unset already.
+        case Found.Choice(slot, variant) =>
+          if chosen(slot, variant).present then editing(reader).lodge(table, index, slot, Unset)
+
+        case Found.Inner(_) =>
+          fail(Reason.Inapplicable(keyword))
+
+    // `insert`, or `replace`: gives a struct member which is not repeatable a record, in place
+    // of any it has; or, by the keyword of a variant which holds a record, chooses that
+    // variant of a select, in place of whichever is chosen. The value is checked as a document
+    // of the record's type is before anything is written. The member is left without a record
+    // by `unset`.
+    def fill[value: Tel.Encodable](keyword: Text, value: value)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      lookup(keyword) match
+        case Found.Member(slot) => slot.kind match
+          case Kind.Record(_, inner) =>
+            val model = modelled(value, slot.keywordIndex, inner)
+            editing(reader).lodge(table, index, slot, model)
+
+          case _ =>
+            fail(Reason.Inapplicable(keyword))
+
+        case Found.Choice(slot, variant) => variant.payload match
+          case Payload.Record(_, inner) =>
+            val model = modelled(value, variant.keywordIndex, inner)
+            editing(reader).lodge(table, index, slot, model)
+
+          case _ =>
+            fail(Reason.Inapplicable(keyword))
+
+        case Found.Inner(_) =>
+          fail(Reason.Inapplicable(keyword))
+
+    // The values of a repeatable scalar member, each read, and changed, where it lies.
+    def values(keyword: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Values of Topic =
+
+      lookup(keyword) match
+        case Found.Member(slot) => slot.kind match
+          case Kind.Packed(_, _) | Kind.Refs(_, _) =>
+            Values[Topic](table, index, slot, field(keyword))
+
+          case _ =>
+            fail(Reason.Inapplicable(keyword))
+
         case _ =>
           fail(Reason.Inapplicable(keyword))
+
+    // The fillings of a repeatable select, which is named as its definition is.
+    def selections(reference: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Selections of Topic =
+
+      val found: List[Selections of Topic] = entries.bind:
+        case Entry.Stored(slot) => slot.kind match
+          case Kind.SelectList(variants) =>
+            if slot.keyword == reference then List(Selections[Topic](table, index, slot, variants))
+            else Nil
+
+          case _ =>
+            Nil
+
+        case _ =>
+          Nil
+
+      found.head.or(fail(Reason.Unknown(reference)))
 
     // `delete`: takes this record, which must be one of a collection, out of it, with every
     // record within it. Nothing may be read through this row afterwards.
@@ -1745,7 +2014,7 @@ object Ratel:
 
     // §10.3, `reorder-within-group`: moves the record at one position to another.
     def move(from: Ordinal, to: Ordinal)
-      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
     :   Unit =
 
       editing(reader).move(host, parent, slot, from.n0.toLong, to.n0.toLong)
@@ -1842,6 +2111,325 @@ object Ratel:
         . or(fail(Reason.Unindexed))
 
       lookup(index, number, value).map(child(_))
+
+  // §10.5: where the rows of an image lie in the image it was repacked into. A row of the old
+  // image is given as the row which the same record has in the new one, to be read through
+  // the reader of the new image; a row which the document did not reach has none.
+  abstract class Renumbering:
+    // The brand of the reader of the image which was repacked.
+    type Topic
+
+    private[stratiform] def index(table: Int, row: Long): Optional[Long]
+
+    def apply(row: Row of Topic)(using reader: Reader^): Optional[Row of reader.Topic] =
+      index(row.table, row.index).let(Row[reader.Topic](row.table, _, row.entries, row.struct))
+
+  // A field which is all that a document holds, for checking values which are to be those of
+  // a variant of a select.
+  private[stratiform] def variantField(keyword: Text, scalar: Tels.Scalar): Tels.Field =
+    Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, keyword, scalar, Unset)
+
+  // Checks values for a member as a document which had only that member would be checked:
+  // against its scalar's validators, its patterns and its codec.
+  private[stratiform] def admitted(field: Tels.Field, values: List[Text], reader: Reader^)
+    ( using Tactic[Ratel.Error], Tactic[Tel.Error] )
+  :   Unit =
+
+    val member: Tels.Member = field.copy(key = false, indexes = Nil)
+    val alone = Tels.Struct(Array(member), Array.empty)
+    val plain = Tels.Scalar(Array.empty)
+    val children: List[Tel.Element] = values.map(Tel.Element.Value(0, plain, _))
+    val under = reader.schema.copy(document = alone)
+    val model = Tel.Element.Node(Unset, alone, children.to[Array])
+    Tel.Type.assign(Bintel.present(model, under), under, reader.validators, reader.bindings)
+
+  // The values of a repeatable scalar member of one record, in the order the document has
+  // them. Each is read where it lies; and in an image which was opened for writing, one is put
+  // in, taken out, moved or given another value without the others being written again.
+  object Values:
+    private[stratiform] def apply[brand](host: Int, parent: Long, slot: Slot, field: Tels.Field)
+    :   Values of brand =
+
+      new Values(host, parent, slot, field) { type Topic = brand }
+
+  abstract class Values private[stratiform]
+    ( host: Int, parent: Long, slot: Slot, field: Tels.Field ):
+
+    // The brand of the reader these values came from.
+    type Topic
+
+    import Error.Reason
+
+    private def unit: Long = slot.kind match
+      case Kind.Packed(_, width) => width.toLong
+      case _                     => 4L
+
+    private def array(using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error]): Extent =
+      reader.list(reader.word(reader.address(host, parent) + slot.offset), unit)
+
+    // How many values there are now.
+    def count(using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error]): Long = array.length
+
+    private def read(found: Extent, position: Long)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Text =
+
+      if position < 0 || position >= found.length then fail(Reason.BadRecordIndex)
+
+      slot.kind match
+        case Kind.Packed(scalar, width) =>
+          reader.text(scalar, reader.copy(found.offset + position*width, width))
+
+        case Kind.Refs(scalar, intern) =>
+          reader.text(scalar, reader.bytes(intern, reader.word(found.offset + 4*position)))
+
+        case _ =>
+          fail(Reason.Inapplicable(slot.keyword))
+
+    // The value at a position, counted from the first: one load through the array.
+    def apply(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Text =
+
+      read(array, ordinal.n0.toLong)
+
+    // Each value, in the order the document has them.
+    def each(lambda: Text => Unit)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Unit =
+
+      val length = count
+
+      @scala.annotation.tailrec
+      def recur(number: Long): Unit = if number < length then
+        lambda(read(array, number))
+        recur(number + 1)
+
+      recur(0L)
+
+    // §10.3, `insert`: puts a value after the others.
+    def insert(value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      admitted(field, List(value), reader)
+      editing(reader).include(host, parent, slot, count, value)
+
+    // As `insert`, before the value which is now at a position.
+    def insert(ordinal: Ordinal, value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      admitted(field, List(value), reader)
+      editing(reader).include(host, parent, slot, ordinal.n0.toLong, value)
+
+    // §10.3, `update-value`: gives the value at a position another value.
+    def update(ordinal: Ordinal, value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      admitted(field, List(value), reader)
+      editing(reader).amend(host, parent, slot, ordinal.n0.toLong, value)
+
+    // §10.3, `delete`: takes out the value at a position.
+    def delete(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).exclude(host, parent, slot, ordinal.n0.toLong)
+
+    // §10.3, `reorder-within-group`: moves the value at one position to another.
+    def move(from: Ordinal, to: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).move(host, parent, slot, from.n0.toLong, to.n0.toLong)
+
+  // The fillings of a repeatable select of one record, in the order the document has them:
+  // each is of one of the select's variants, which is named by its keyword, and holds a
+  // record, a value or nothing, as the variant is of a struct, a scalar or a flag.
+  object Selections:
+    private[stratiform] def apply[brand]
+      ( host: Int, parent: Long, slot: Slot, variants: List[RatelLayout.Variant] )
+    :   Selections of brand =
+
+      new Selections(host, parent, slot, variants) { type Topic = brand }
+
+  abstract class Selections private[stratiform]
+    ( host: Int, parent: Long, slot: Slot, variants: List[RatelLayout.Variant] ):
+
+    // The brand of the reader these fillings came from.
+    type Topic
+
+    import Error.Reason
+
+    private def pairs(using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error]): Extent =
+      reader.list(reader.word(reader.address(host, parent) + slot.offset), 8L)
+
+    // How many fillings there are now.
+    def count(using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error]): Long = pairs.length
+
+    // Where the filling at a position lies, and the variant it is of (↯/t.5.17).
+    private def filling(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   (RatelLayout.Variant, Long) =
+
+      val found = pairs
+      val position = ordinal.n0.toLong
+      if position < 0 || position >= found.length then fail(Reason.BadRecordIndex)
+      val pair = found.offset + 8*position
+      val tag = reader.word(pair)
+      (variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag)), reader.word(pair + 4))
+
+    // The keyword of the variant which the filling at a position is of.
+    def keyword(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Text =
+
+      filling(ordinal)(0).keyword
+
+    // The record of the filling at a position, if its variant holds one.
+    def record(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Optional[Row of Topic] =
+
+      val (variant, payload) = filling(ordinal)
+
+      variant.payload match
+        case Payload.Record(table, struct) =>
+          reader.address(table, payload)
+          Row[Topic](table, payload, reader.plan(table).entries, struct)
+
+        case _ =>
+          Unset
+
+    // The text of the filling at a position, if its variant holds a value.
+    def text(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error] )
+    :   Optional[Text] =
+
+      val (variant, payload) = filling(ordinal)
+
+      variant.payload match
+        case Payload.Value(scalar, intern) => reader.text(scalar, reader.bytes(intern, payload))
+        case _                             => Unset
+
+    private def variant(keyword: Text)(using Tactic[Ratel.Error]): RatelLayout.Variant =
+      variants.seek(_.keyword == keyword).or(fail(Reason.Unknown(keyword)))
+
+    // The model of a filling of the variant with a keyword: of a flag, of a value, of a record.
+    private def flagged(keyword: Text)(using Tactic[Ratel.Error]): Tel.Element =
+      val variant = this.variant(keyword)
+
+      variant.payload match
+        case Payload.Flag => Tel.Element.Node(variant.keywordIndex, Tels.Flag, Array.empty)
+        case _            => fail(Reason.Inapplicable(keyword))
+
+    private def valued(keyword: Text, value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Tel.Element =
+
+      val variant = this.variant(keyword)
+
+      variant.payload match
+        case Payload.Value(scalar, _) =>
+          admitted(variantField(keyword, scalar), List(value), reader)
+          Tel.Element.Value(variant.keywordIndex, scalar, value)
+
+        case _ =>
+          fail(Reason.Inapplicable(keyword))
+
+    private def recorded[value: Tel.Encodable](keyword: Text, value: value)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Tel.Element =
+
+      val variant = this.variant(keyword)
+
+      variant.payload match
+        case Payload.Record(_, struct) => element(value.encode, reader, struct) match
+          case Tel.Element.Node(_, kind, children) =>
+            Tel.Element.Node(variant.keywordIndex, kind, children)
+
+          case value: Tel.Element.Value =>
+            fail(Reason.Unencodable)
+
+        case _ =>
+          fail(Reason.Inapplicable(keyword))
+
+    // §10.3, `insert`: puts a filling of a variant which is a flag after the others, or before
+    // the one which is now at a position.
+    def insert(keyword: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).engage(host, parent, slot, count, flagged(keyword))
+
+    def insert(ordinal: Ordinal, keyword: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).engage(host, parent, slot, ordinal.n0.toLong, flagged(keyword))
+
+    // As `insert`, for a variant which holds a value.
+    def insert(keyword: Text, value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).engage(host, parent, slot, count, valued(keyword, value))
+
+    def insert(ordinal: Ordinal, keyword: Text, value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).engage(host, parent, slot, ordinal.n0.toLong, valued(keyword, value))
+
+    // As `insert`, for a variant which holds a record: the value is checked as a document of
+    // the record's type is before anything is written.
+    def fill[value: Tel.Encodable](keyword: Text, value: value)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).engage(host, parent, slot, count, recorded(keyword, value))
+
+    def fill[value: Tel.Encodable](ordinal: Ordinal, keyword: Text, value: value)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).engage(host, parent, slot, ordinal.n0.toLong, recorded(keyword, value))
+
+    // §10.3, `replace`: puts a filling in the place of the one at a position, which may be of
+    // another variant: of a flag, of a value, or -- as `refill` -- of a record.
+    def replace(ordinal: Ordinal, keyword: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).reengage(host, parent, slot, ordinal.n0.toLong, flagged(keyword))
+
+    def replace(ordinal: Ordinal, keyword: Text, value: Text)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).reengage(host, parent, slot, ordinal.n0.toLong, valued(keyword, value))
+
+    def refill[value: Tel.Encodable](ordinal: Ordinal, keyword: Text, value: value)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).reengage(host, parent, slot, ordinal.n0.toLong, recorded(keyword, value))
+
+    // §10.3, `delete`: takes out the filling at a position, with whatever it holds.
+    def delete(ordinal: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).disengage(host, parent, slot, ordinal.n0.toLong)
+
+    // §10.3, `reorder-within-group`: moves the filling at one position to another.
+    def move(from: Ordinal, to: Ordinal)
+      ( using reader: (Reader of Topic)^, tactic: Tactic[Ratel.Error], telling: Tactic[Tel.Error] )
+    :   Unit =
+
+      editing(reader).move(host, parent, slot, from.n0.toLong, to.n0.toLong)
 
   // What a record of a `Ratel.Provider` is made over, and what its members are read from: a
   // struct's row, the text of a scalar, the number of times a flag occurs, or nothing.

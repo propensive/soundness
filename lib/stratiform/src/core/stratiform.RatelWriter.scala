@@ -83,7 +83,7 @@ private[stratiform] object RatelWriter:
 
   // A page of an index which is being loaded: the child it is, the first entry beneath it,
   // and its cells, each a child of its own (for a branch) and an entry or a separator.
-  private case class Loading(first: Data, leftmost: Long, cells: List[(Long, Data)])
+  private[stratiform] case class Loading(first: Data, leftmost: Long, cells: List[(Long, Data)])
 
   // What an index comes to: its pages, which of them is the root, and how deep it is.
   private case class Loaded(pages: List[Data], root: Long, height: Int, count: Int)
@@ -115,17 +115,11 @@ private[stratiform] object RatelWriter:
     schema.scalars.each: scalar =>
       scalar.encoding.let: name => if codecs(name).absent then fail(Reason.CodecUnresolved)
 
-    val (signature, schemaBody, valueHash) =
+    val valueHash: Data =
       mitigate:
-        case _: Bintel.Error        => Ratel.error(Reason.Unencodable)
-        case _: Tels.Renderer.Error => Ratel.error(Reason.Unencodable)
+        case _: Bintel.Error => Ratel.error(Reason.Unencodable)
 
-      . protect:
-          val schemaRoot = Tels.Renderer.element(declared, axiom)
-
-          ( SchemaSignature.fromElement(schemaRoot, axiom),
-            Bintel.encode(schemaRoot, axiom),
-            Blake3.hashOf(Bintel.encode(root, schema, codecs), 32) )
+      . protect(Blake3.hashOf(Bintel.encode(root, schema, codecs), 32))
 
     val rows: java.util.ArrayList[java.util.ArrayList[Data]] = java.util.ArrayList()
     layout.tables.each: table => rows.add(java.util.ArrayList())
@@ -387,40 +381,10 @@ private[stratiform] object RatelWriter:
 
     emit(0, allocate(0), node0(root), 0, RatelBytes.none, RatelBytes.unlinked)
 
-    // §9.4: an entry or a separator as a cell holds it, after `head` bytes of the cell's own:
-    // within the page if it is no longer than an eighth of one, and otherwise as a ref to an
-    // item of the variable region.
-    def cell(head: Int, bytes: Data): Int =
-      if bytes.length <= pageSize/8 then (head + 2 + bytes.length + 3)/4*4 else head + 8
+    def cell(head: Int, bytes: Data): Int = RatelBytes.cell(pageSize, head, bytes)
 
-    // One page: its header, the pointers to its cells in the order of their keys, and the
-    // cells themselves, placed from the end of the page downwards in that order.
     def page(kind: Int, link: Long, cells: List[(Long, Data)]): Data =
-      val buffer = jn.ByteBuffer.allocate(pageSize).order(jn.ByteOrder.LITTLE_ENDIAN)
-      val head = if kind == 2 then 4 else 0
-
-      val start = cells.zip(List.range(0, cells.size)).fuse(pageSize):
-        val ((child, bytes), number) = next
-        val at = state - cell(head, bytes)
-        buffer.putShort(16 + 2*number, at.toShort)
-        if kind == 2 then buffer.putInt(at, child.toInt)
-
-        if bytes.length <= pageSize/8 then
-          buffer.putShort(at + head, bytes.length.toShort)
-
-          List.range(0, bytes.length).each: index =>
-            buffer.put(at + head + 2 + index, bytes.u8(index).toByte)
-        else
-          buffer.putShort(at + head, 0xffff.toShort)
-          buffer.putInt(at + head + 4, vary(bytes).toInt)
-
-        at
-
-      buffer.put(0, kind.toByte)
-      buffer.putShort(2, cells.size.toShort)
-      buffer.putInt(4, start)
-      buffer.putInt(8, link.toInt)
-      Array.tabulate[Byte](pageSize)(buffer.get(_))
+      RatelBytes.page(pageSize, kind, link, cells)(vary(_))
 
     // Fills pages from left to right, each with as many cells as fit: `head` is what a cell
     // holds besides its entry, and `first` whether the first thing given to a page is its
@@ -491,12 +455,7 @@ private[stratiform] object RatelWriter:
     // The extents, each beginning at a multiple of eight, in the order of §10.5: the schema,
     // the strings, the variable region, the table directory and the rows of each table, the
     // index directory and the pages of each index, and the digests.
-    val schemaSection = Array.collect[Byte](signature.length + schemaBody.length + 16): out =>
-      out.appendVarint(signature.length)
-      out.append(signature)
-      out.appendVarint(schemaBody.length)
-      out.append(schemaBody)
-      RatelBytes.pad(out, 8)
+    val schemaSection = this.schemaSection(declared)
 
     val tables: List[RatelLayout.Table] = layout.tables.to[List]
     val counts: List[Int] = List.range(0, tables.size).map(rows.get(_).size)
@@ -611,6 +570,28 @@ private[stratiform] object RatelWriter:
       if digesting then
         out.append(Blake3.hashOf(body, 32))
         out.append(Blake3.hashOf(header, 32))
+
+  // §5.2: the schema section, which carries a schema as it is declared: its signature and
+  // its body, each behind its length, and zero bytes to a multiple of eight.
+  def schemaSection(declared: Tels)(using Tactic[Ratel.Error]): Data =
+    val axiom = Tels.Axiom.tels
+
+    mitigate:
+      case _: Tel.Error           => Ratel.error(Ratel.Error.Reason.Unencodable)
+      case _: Bintel.Error        => Ratel.error(Ratel.Error.Reason.Unencodable)
+      case _: Tels.Renderer.Error => Ratel.error(Ratel.Error.Reason.Unencodable)
+
+    . protect:
+        val schemaRoot = Tels.Renderer.element(declared, axiom)
+        val signature = SchemaSignature.fromElement(schemaRoot, axiom)
+        val schemaBody = Bintel.encode(schemaRoot, axiom)
+
+        Array.collect[Byte](signature.length + schemaBody.length + 16): out =>
+          out.appendVarint(signature.length)
+          out.append(signature)
+          out.appendVarint(schemaBody.length)
+          out.append(schemaBody)
+          RatelBytes.pad(out, 8)
 
   private def node0(root: Tel.Element)(using Tactic[Ratel.Error]): Array[Tel.Element]^{} =
     root match
