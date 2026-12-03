@@ -387,7 +387,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
     requestRefresh(Set())
     var running = true
 
-    while running do events.next().absolve match
+    while running do events.next() match
       case Iterator.Exhausted => running = false
 
       case Keypress.Tab =>

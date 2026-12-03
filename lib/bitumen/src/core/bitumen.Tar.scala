@@ -336,7 +336,7 @@ object Tar:
 
         // Establish a nonempty current chunk, or report exhaustion.
         private update def replenish(): Boolean =
-          while offset >= chunk.length && !exhausted do chunks.next().absolve match
+          while offset >= chunk.length && !exhausted do chunks.next() match
             case Iterator.Exhausted => exhausted = true
 
             case next: Data @unchecked =>

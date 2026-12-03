@@ -259,7 +259,7 @@ def paint(root: Board^, pane: Pane): Unit =
   val cells = pane.leaves.zip(placement.cells).iterator
   var running = true
 
-  while running do cells.next().absolve match
+  while running do cells.next() match
     case Iterator.Exhausted => running = false
 
     case (leaf: Pane, region: Region) =>
