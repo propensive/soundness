@@ -1,0 +1,34 @@
+{
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAZcAAAAHc3NoLXJzYQAAAAMBAAEAAAGBANKeZiOgGy2ygR1XnKHjPk\nGD1dnDP8rPMDkaTfybosrPoQPXc6dnx28ZedTB+gQmW1RbBeFO4xOUWdP6MbJZbmQHko3e\n+OQAnqn8RD3zmJ4HYqG+OF1n9dS89tEG0yrlJaoMfWSm5uMK/iGeBVIAHPPPejKY41X0AP\nU/4G5o7+3Yv2JKcK/nB5vd1A0XBOnGJCOQGzOxxFAIX1t3btuEPyL04540eAOAtm6OxuMX\ntpy057iBQr89StE3OoQxU9Nxd8Qd0+6G1bqVjjdhhy+BU5D8Md3jkEyQP6Uan+nmcxA+TD\nG1m0ZNkusZqWtojXjgxqTCZqSiNO87JyyKtOpWLEeRlm9+hA7Xa8HPu8hsR+e0JhotXpLe\nxJvCBVK60ZTdzfmhCujT8GrXiRjMDMF7rHPyBaLIbUl5EuoU1yJyfu4pZdJgpxe1zHQX5I\nGGy8MXuOsJ9J2IqX9izuZINS5AsycfFX+Y1YvInzALxhAhEKjrsvyi/u3Kte/4hcoLvrbF\nwQAAAAxzb3VuZG5lc3MtY2kAAAAAAAAABnNoYTUxMgAAAZQAAAAMcnNhLXNoYTItNTEyAA\nABgIQlEKk+j4AVsMaZXTrxcljuarF9wEXgi4dRK95t3ZuP4qxf/ErmOXH9/ywaMO3m2DOx\npS/kBeCnTaZeZO5XS1Jjaqxhzu4QuJaEMcDxXbejJULJRhn73vbRpi9ee6A6xdPx8kP0Ue\nZOT1ZZgamGbt1QMycbuiiv+Z+yx9FSg/YEcUboo2PYWkH06trYlkdGDL1ctSaL+eRFGmp1\nF70z2+vOreoZHt5Lz6pwqva0hPd1w6Q7dXmyj2jvaANB7w3NX059dVl7ETsdCDqY5wD4q1\ncDdxzf0ielEHsEuBTZAt31aDikkCfWWZBsjBdOYwgxqoa0T//aN0EstrmaVFGlou6GWxvS\ne1y8gdDdhlGmKFDcCbcwa83MsFGnwhlDejsYu7wjv1OztF4YQBQhfmyrSw/mIomBR5MCqH\nNG1RZzUaBuQnap5W6//x5YSTOSGe7DJRvCTQopIcE3UAoR6NPvID8s3c0IJuALBs2qmLX6\n17+i80pXEEEHb7Mp2AQgZiV7yw==\n-----END SSH SIGNATURE-----\n",
+  "statement": {
+    "_type": "https://in-toto.io/Statement/v1",
+    "predicate": {
+      "commands": [
+        "./mill --no-daemon -j 6 --ticker false soundness.all.compile",
+        "./mill --no-daemon -j 6 --ticker false soundness.js.compile",
+        "./mill --no-daemon -j 6 --ticker false benches.compile",
+        "skipped: no Scala Native artifacts exist for the pinned compiler",
+        "./mill --no-daemon -j 6 --ticker false test.assembly",
+        "make ci",
+        "make wasm-e2e"
+      ],
+      "commit": "9afb9ab4cff2d67b6330ca3f20976a4b96b0ab89",
+      "ranAt": "2026-12-03T06:04:34Z",
+      "ranBy": "jon.pretty@propensive.com",
+      "result": "pass",
+      "tooling": {
+        "mill": "1.1.5"
+      }
+    },
+    "predicateType": "https://soundness.dev/local-ci/v1",
+    "subject": [
+      {
+        "digest": {
+          "gitTree": "26a00cb49977c3f090a49aecd7e31c689ddc7e02",
+          "sha256": "41e20becf4ea042ae32bf42271ae847c275da749992c0b9c8dca40c92f2d7ec5"
+        },
+        "name": "soundness-ci-inputs"
+      }
+    ]
+  }
+}
