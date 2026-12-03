@@ -1,0 +1,10 @@
+orthant 2 language
+
+@ 0 6 0 14b08e63dc2d701713f0287c57b4863a
++     detail
++         Un `case object` pur, et le type de son singleton, de sorte qu'un filtrage avec un cas
++         pour lui et un cas pour le type des éléments est reconnu exhaustif et n'exige aucun
++         `@unchecked`. Une union `element | Iterator.Exhausted` est pure dès que `element` l'est, et
++         `.nn` ne la retire pas, puisqu'il n'est pas `null`. Filtré en premier —
++         `case Iterator.Exhausted =>` — dans une boucle `#next` ou un filtrage `#pull` ; des
++         instances `CanEqual` permettent de le comparer avec `==` à n'importe quelle valeur.

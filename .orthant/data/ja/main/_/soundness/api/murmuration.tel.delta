@@ -1,0 +1,10 @@
+orthant 2 language
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   「これ以上要素はない」ことを表す番兵で、型と値の両方
++       純粋な `case object` であり、そのシングルトンの型でもある。そのため、これに対するケースと要素型に対するケースを持つマッチは網羅的と判定され、`@unchecked` は要らない。
++       ユニオン `element | Iterator.Exhausted` は `element` が純粋であれば常に純粋であり、`null` ではないので `.nn` はそれを取り除かない。
++       `#next` のループや `#pull` のマッチでは、最初に `case Iterator.Exhausted =>` でマッチする。`CanEqual` インスタンスにより、任意の値と `==` で比較できる。
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`。これにより `next() == Iterator.Exhausted` が型検査を通る
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`。同じ比較を逆向きに行う
++   entry .Cursor   存在する要素の上の線形なトークンで、それが来たイテレーターを所有する
