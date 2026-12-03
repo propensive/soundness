@@ -1,16 +1,14 @@
 orthant 2 language
 
-@ 0 1 0 025ea84612e53cf2047d8e43a212808b
-+ **Ejemplo.** `↯/s.81.2.1 multipart data could not be read because the character ':' was expected`
+% 0 1 0 14644cf113124db400a8e5689769adfa
 
-@ 0 1 0 03c2e1a352380b961f11782b00813781
-+ **Ejemplo.** `↯/s.81.2.2 multipart data could not be read because the stream continues beyond the last part`
+@ 0 2 0 1bf672c70eba3d0109e91e4446f51d17
++ La frontera declarada, en la cabecera `Content-Type` o como
++ segundo argumento de `Multipart.parse`, no se encontró en el cuerpo.
 
-@ 0 1 0 0c4ab33d0c9149a10bee9171383c3109
-+ **Ejemplo.** `↯/s.81.2.3 multipart data could not be read because unexpected content followed the boundary`
+@ 0 1 0 033a9dfca39444e317458f5a3e07efd2
++ **Ejemplo.** `↯/s.81.2.7 multipart data could not be read because the boundary xyz which was declared does not delimit the body`
 
-@ 0 1 0 1154f4619f003db701af253e34d881e7
-+ **Ejemplo.** `↯/s.81.2.4 multipart data could not be read because the media type is invalid`
-
-@ 0 1 0 1ba88616c7427e34131691b0b34bad6e
-+ **Ejemplo.** `` ↯/s.81.2.5 multipart data could not be read because the `Content-Disposition` header has the wrong format ``
+@ 0 2 0 12e11e51640df4e50c3697a776351137
++ **Solución.** Envía la frontera con la que está escrito el cuerpo, o
++ analiza el cuerpo sin ninguna para tomar la frontera de su primera línea.
