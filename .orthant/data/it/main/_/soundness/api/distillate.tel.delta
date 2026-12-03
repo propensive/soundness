@@ -1,16 +1,6 @@
 orthant 2 language
 
-@ 0 11 0 1973e450d744659c1778538ccfd6a3d6
-+   entry .int   decodifica un `Int` da testo decimale, distinguendo il non analizzabile dal fuori intervallo
-+       Ha bisogno di una `Tactic[Number.Error]`. Analizza con `Numerals.int`, quindi il testo
-+       deve essere un intero di cifre decimali ASCII con segno facoltativo e senza spazi attorno.
-+       Un testo che non è un intero solleva `Number.Error` con `Reason.Unparseable`; un intero
-+       fuori dall'intervallo di un `Int` lo solleva con `Reason.OutOfRange`.
-+   entry .byte   decodifica un `Byte` da testo decimale, distinguendo il non analizzabile dal fuori intervallo
-+       Ha bisogno di una `Tactic[Number.Error]`. Un testo che non è un intero solleva
-+       `Number.Error` con `Reason.Unparseable`; un intero fuori da −128 a 127 lo solleva con
-
-@ 0 18 0 10c01d2f140be7c3068dd55a110dc674
+@ 0 19 0 1aada1d7fa8883a41480cbf187422aad
 +   entry .short   decodifica uno `Short` da testo decimale, distinguendo il non analizzabile dal fuori intervallo
 +       Ha bisogno di una `Tactic[Number.Error]`. Un testo che non è un intero solleva `Number.Error`
 +       con `Reason.Unparseable`; un intero fuori dall'intervallo di uno `Short` lo solleva con
@@ -24,10 +14,10 @@ orthant 2 language
 +       `NaN` e `Infinity` sono accettati come li accetta Java.
 +   entry .float   decodifica un `Float` dal testo, sollevando `Number.Error` se non è analizzabile
 +       Ha bisogno di una `Tactic[Number.Error]`; analizza con `Numerals.float`.
-+   entry .char   decodifica un `Char` come primo carattere del testo
-+       Non ha bisogno di alcuna tattica. Qualsiasi testo oltre il primo carattere viene ignorato,
-+       e il testo vuoto non viene controllato: è preferibile `As[Char]`, che corrisponde solo a
-+       un testo di esattamente un carattere.
++   entry .char   decodifica un `Char` da un testo di esattamente un carattere, sollevando `Character.Error`
++       Ha bisogno di una `Tactic[Character.Error]`. Il testo vuoto, e il testo di più di un
++       carattere, sollevano `Character.Error`; un carattere oltre il Basic Multilingual Plane è
++       formato da due `Char`, quindi viene rifiutato anch'esso.
 +   entry .boolean   decodifica un `Boolean` da qualsiasi grafia di `Truth` nell'ambito, senza distinguere maiuscole e minuscole, sollevando `Truth.Error`
 +       Ha bisogno di una `Tactic[Truth.Error]` e raccoglie ogni `Truth` nell'ambito
 +       (`Every[Truth]`). Il testo viene ripulito dagli spazi e portato in minuscolo, poi offerto a
@@ -35,49 +25,39 @@ orthant 2 language
 +       `Truth.trueFalse`, nell'oggetto compagno di `Truth`, è sempre nell'ambito, e ogni given di
 +       `truths` importato aggiunge una grafia accanto a esso invece di sostituirlo.
 
-@ 2 1 0 18761310d9a4c8381b53f21a909b180b
-+ entry .Numerals   parser che leggono numeri dal testo senza eccezioni, ciascuno con un valore di ripiego
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   la sede di `Character.Error`, sollevato quando un testo non è un singolo carattere
 
-% 3 1 0 120bdd28d55393dd13199588ec8ed456
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
 
-@ 4 5 0 0cfbb3ddb8060911150d60b0ab30d4bf
-+       Ogni parser prende il testo e, per nome, il valore da produrre quando il testo non è un
-+       numero del suo tipo. Così `Numerals.int(text)(Unset)` è un `Optional[Int]`,
-+       `Numerals.int(text)(abort(…))` solleva un errore, e `Numerals.int(text)(0)` è un semplice
-+       `Int`, senza boxing. I parser sono inline, e sostituiscono
-+       `try Integer.parseInt(…) catch case _: NumberFormatException => …`; le istanze numeriche
-+       di `Decodable` ed `Extractable` sono costruite su di essi.
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Un oggetto senza membri tranne il suo tipo di errore. Prende il nome da
++       `java.lang.Character`, e lo oscura ovunque sia importato `distillate` o `soundness`: i
++       membri di quell'oggetto che accettano un `Char` sono metodi di estensione su `Char` in
++       _Hieroglyph_, come `char.letter`, `char.majuscule` e `char.highSurrogate`.
 
-% 10 1 0 035d5f65d8c04aac166e88a3d8859049
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
 
-% 11 1 0 1951f2891a08dd0107693d5c9461e809
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   un testo che non ha potuto essere decodificato come `Char`
 
-% 13 1 0 00fea81e33a9f22402bfc789fb332b56
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
 
-% 14 1 0 1fd6eadc007f015e15cb3afa685597e6
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Errore `↯/s.25.4`: _`text` is not a single character_. Sollevato dal decodificatore di
++         `Char` per il testo vuoto e per il testo di più di un carattere.
 
-% 15 1 0 15734a9136e699811ebe3d8962a9056d
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
 
-% 16 1 0 0cbb3b88201a8f6f08f90de60d5ffce3
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
 
-% 17 1 0 08c2434957b92d80016d20283a91d476
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
 
-@ 18 17 0 02423305da77772e152d6bc68de19197
-+   entry .int   legge un `Int` in una base da 2 a 36, o produce il valore di ripiego
-+       Un `+` o un `-` opzionale, poi una o più cifre della base, che sono le cifre ASCII e, oltre
-+       il dieci, le lettere ASCII maiuscole o minuscole. A differenza di `Integer.parseInt`, una
-+       cifra di un'altra scrittura non viene letta. Un numero fuori dall'intervallo di un `Int`
-+       produce il valore di ripiego.
-+   entry .long   legge un `Long` in una base da 2 a 36, o produce il valore di ripiego
-+       Come `int`, sull'intervallo di un `Long`.
-+   entry .short   legge uno `Short` in una base da 2 a 36, o produce il valore di ripiego
-+       Come `int`, sull'intervallo di uno `Short`.
-+   entry .byte   legge un `Byte` in una base da 2 a 36, o produce il valore di ripiego
-+       Come `int`, sull'intervallo di un `Byte`.
-+   entry .double   legge un `Double` come lo legge `Double.parseDouble`, o produce il valore di ripiego
-+       Il testo viene verificato rispetto alla grammatica che `Double.parseDouble` accetta — spazi
-+       attorno, un segno, poi `NaN`, `Infinity`, una mantissa decimale con esponente opzionale,
-+       o una esadecimale con esponente binario, e una `f`, `F`, `d` o `D` opzionale — e poi
-+       convertito da esso, così il risultato è arrotondato correttamente.
-+   entry .float   legge un `Float` come lo legge `Float.parseFloat`, o produce il valore di ripiego
-+       Come `double`, convertito da `Float.parseFloat`.
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   il testo, così come è stato dato

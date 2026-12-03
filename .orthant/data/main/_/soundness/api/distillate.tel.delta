@@ -1,6 +1,33 @@
 orthant 2 release
 
+@ 0 3 0 1d2ac803b75007250b83692188810a35
++   entry .char   decodes a `Char` from text of exactly one character, raising `Character.Error`
++       Needs a `Tactic[Character.Error]`. Empty text, and text of more than one character, raise
++       `Character.Error`; a character beyond the Basic Multilingual Plane is two `Char`s, so it
++       is refused too.
+
 @ 2 0 0 11a2e1dac5e0588d155c36d1f0e7d89f
++ entry .Character   the home of `Character.Error`, raised when text is not a single character
++   detail
++       An object with no members but its error type. It is named for `java.lang.Character`, and
++       shadows it wherever `distillate` or `soundness` is imported: the members of that object
++       which take a `Char` are extension methods on `Char` in _Hieroglyph_, as `char.letter`,
++       `char.majuscule` and `char.highSurrogate`.
++   refer distillate.Decodable.char
++   entry .Error   text which could not be decoded as a `Char`
++     detail
++         Error `↯/s.25.4`: _`text` is not a single character_. Raised by the `Char` decoder for
++         empty text and for text of more than one character.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         t"x".as[Char]                       // 'x'
++         capture[Character.Error](t"xy".as[Char]).text   // t"xy"
++         ```
++     entry #text   the text, as it was given
++
 + entry .Numerals   parsers reading numbers out of text without exceptions, each with a fallback
 +   detail
 +       Each parser takes the text and, by name, the value to yield when the text is not a number

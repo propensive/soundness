@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 30 0 1d656877d513d8041fb518737b4deec2
+@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
 +   entry .int   从十进制文本解码 `Int`，区分无法解析和超出范围
 +       需要一个 `Tactic[Number.Error]`。
 +       用 `Numerals.int` 解析，因此文本必须是由 ASCII 十进制数字组成、可带符号的整数，两侧不能有空格。
@@ -18,50 +18,41 @@ orthant 2 language
 +       需要一个 `Tactic[Number.Error]`；用 `Numerals.double` 解析，因此指数、`NaN` 和 `Infinity` 按 Java 的规则被接受。
 +   entry .float   从文本解码 `Float`，无法解析时抛出 `Number.Error`
 +       需要一个 `Tactic[Number.Error]`；用 `Numerals.float` 解析。
-+   entry .char   把文本的第一个字符解码为 `Char`
-+       不需要战术。
-+       第一个字符之后的文本被忽略，也不检查文本是否为空：宜改用 `As[Char]`，它只匹配恰好一个字符的文本。
++   entry .char   从恰好一个字符的文本解码 `Char`，抛出 `Character.Error`
++       需要一个 `Tactic[Character.Error]`。
++       空文本和多于一个字符的文本会抛出 `Character.Error`；基本多文种平面之外的字符是两个 `Char`，因此也会被拒绝。
 +   entry .boolean   根据作用域中任何 `Truth` 拼写、不区分大小写地解码 `Boolean`，抛出 `Truth.Error`
 +       需要一个 `Tactic[Truth.Error]`，并收集作用域中的每个 `Truth`（`Every[Truth]`）。
 +       文本先去除首尾空白并转为小写，然后依次交给每种拼写；没有任何拼写能识别的文本会抛出 `Truth.Error`。
 +       位于 `Truth` 伴生对象中的 `Truth.trueFalse` 总在作用域中，每导入一个 `truths` given，就在它之外增加一种拼写，而不是替换它。
 
-@ 2 1 0 18761310d9a4c8381b53f21a909b180b
-+ entry .Numerals   不借助异常从文本中读取数字的解析器，每个都带有回退值
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   `Character.Error` 的所在之处，在文本不是单个字符时抛出
 
-% 3 1 0 120bdd28d55393dd13199588ec8ed456
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
 
-@ 4 5 0 0cfbb3ddb8060911150d60b0ab30d4bf
-+       每个解析器接收文本，以及按名传递的、在文本不是其类型的数字时产生的值。
-+       因此 `Numerals.int(text)(Unset)` 是 `Optional[Int]`，`Numerals.int(text)(abort(…))` 会抛出错误，而 `Numerals.int(text)(0)` 是未装箱的普通 `Int`。
-+       这些解析器是内联的，取代了 `try Integer.parseInt(…) catch case _: NumberFormatException => …`；数值类型的 `Decodable` 和 `Extractable` 实例都建立在它们之上。
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       一个除错误类型外没有其他成员的对象。
++       它以 `java.lang.Character` 命名，在导入 `distillate` 或 `soundness` 的地方都会遮蔽后者：那个对象中接受 `Char` 的成员，在 _Hieroglyph_ 中都是 `Char` 上的扩展方法，如 `char.letter`、`char.majuscule` 和 `char.highSurrogate`。
 
-% 10 1 0 035d5f65d8c04aac166e88a3d8859049
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
 
-% 11 1 0 1951f2891a08dd0107693d5c9461e809
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   无法解码为 `Char` 的文本
 
-% 13 1 0 00fea81e33a9f22402bfc789fb332b56
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
 
-% 14 1 0 1fd6eadc007f015e15cb3afa685597e6
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         错误 `↯/s.25.4`：_`text` is not a single character_。
++         由 `Char` 解码器在文本为空或多于一个字符时抛出。
 
-% 15 1 0 15734a9136e699811ebe3d8962a9056d
+% 2 3 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
 
-% 16 1 0 0cbb3b88201a8f6f08f90de60d5ffce3
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
 
-% 17 1 0 08c2434957b92d80016d20283a91d476
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
 
-@ 18 17 0 02423305da77772e152d6bc68de19197
-+   entry .int   以 2 到 36 的基数读取 `Int`，或产生回退值
-+       可选的 `+` 或 `-`，然后是一个或多个该基数的数字：ASCII 数字，以及基数大于十时两种大小写的 ASCII 字母。
-+       与 `Integer.parseInt` 不同，其他文字体系的数字不会被读取。
-+       超出 `Int` 范围的数会产生回退值。
-+   entry .long   以 2 到 36 的基数读取 `Long`，或产生回退值
-+       同 `int`，范围为 `Long` 的范围。
-+   entry .short   以 2 到 36 的基数读取 `Short`，或产生回退值
-+       同 `int`，范围为 `Short` 的范围。
-+   entry .byte   以 2 到 36 的基数读取 `Byte`，或产生回退值
-+       同 `int`，范围为 `Byte` 的范围。
-+   entry .double   按 `Double.parseDouble` 的方式读取 `Double`，或产生回退值
-+       文本先依据 `Double.parseDouble` 所接受的语法进行检查——两侧的空白、符号，然后是 `NaN`、`Infinity`、带可选指数的十进制有效数字，或带二进制指数的十六进制有效数字，以及可选的 `f`、`F`、`d` 或 `D`——然后由它转换，因此结果是正确舍入的。
-+   entry .float   按 `Float.parseFloat` 的方式读取 `Float`，或产生回退值
-+       同 `double`，由 `Float.parseFloat` 转换。
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   原样给出的文本

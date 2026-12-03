@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 30 0 1d656877d513d8041fb518737b4deec2
+@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
 +   entry .int   十進のテキストから `Int` をデコードする。パース不能と範囲外を区別する
 +       `Tactic[Number.Error]` が必要である。
 +       `Numerals.int` でパースするので、テキストは前後に空白のない、符号を任意に付けた ASCII の十進数字からなる整数でなければならない。
@@ -24,52 +24,48 @@ orthant 2 language
 +   entry .float   テキストから `Float` をデコードする。パースできなければ `Number.Error` を発生させる
 +       `Tactic[Number.Error]` が必要である。
 +       `Numerals.float` でパースする。
-+   entry .char   テキストの最初の文字として `Char` をデコードする
-+       戦術は必要ない。
-+       最初の文字より後のテキストは無視され、空のテキストは検査されない。
-+       ちょうど一文字のテキストにだけマッチする `As[Char]` を使うほうがよい。
++   entry .char   ちょうど一文字のテキストから `Char` をデコードする。`Character.Error` を発生させる
++       `Tactic[Character.Error]` が必要である。
++       空のテキストと二文字以上のテキストは `Character.Error` を発生させる。
++       基本多言語面を超える文字は二つの `Char` なので、これも拒否される。
 +   entry .boolean   スコープ内の任意の `Truth` の綴りから、大文字小文字を問わず `Boolean` をデコードする。`Truth.Error` を発生させる
 +       `Tactic[Truth.Error]` が必要で、スコープ内のすべての `Truth` を集める（`Every[Truth]`）。
 +       テキストはトリムされて小文字にされ、それから各綴りに順に渡される。
 +       どれも認識しないテキストは `Truth.Error` を発生させる。
 +       `Truth` のコンパニオンにある `Truth.trueFalse` は常にスコープ内にあり、インポートした `truths` の given はそれぞれ、それを置き換えるのではなく、その横に綴りを加える。
 
-@ 2 1 0 18761310d9a4c8381b53f21a909b180b
-+ entry .Numerals   例外を使わずにテキストから数値を読むパーサー。それぞれがフォールバック値を伴う
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   テキストが一文字でないときに発生する `Character.Error` の置き場所
 
-% 3 1 0 120bdd28d55393dd13199588ec8ed456
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
 
-@ 4 5 0 0cfbb3ddb8060911150d60b0ab30d4bf
-+       各パーサーは、テキストと、テキストがその型の数値でないときに生成する値とを受け取る。後者は名前渡しである。
-+       したがって `Numerals.int(text)(Unset)` は `Optional[Int]` であり、`Numerals.int(text)(abort(…))` はエラーを発生させ、`Numerals.int(text)(0)` はボックス化されない素の `Int` である。
-+       パーサーはインラインであり、`try Integer.parseInt(…) catch case _: NumberFormatException => …` を置き換える。数値の `Decodable` と `Extractable` のインスタンスは、これらの上に作られている。
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       エラー型以外にメンバーを持たないオブジェクトである。
++       `java.lang.Character` にちなんで名付けられており、`distillate` または `soundness` をインポートした場所ではそれを隠す。
++       そのオブジェクトのメンバーのうち `Char` を取るものは、_Hieroglyph_ の `Char` に対する拡張メソッドになっている。`char.letter`、`char.majuscule`、`char.highSurrogate` などである。
 
-% 10 1 0 035d5f65d8c04aac166e88a3d8859049
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
 
-% 11 1 0 1951f2891a08dd0107693d5c9461e809
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   `Char` としてデコードできなかったテキスト
 
-% 13 1 0 00fea81e33a9f22402bfc789fb332b56
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
 
-% 14 1 0 1fd6eadc007f015e15cb3afa685597e6
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         エラー `↯/s.25.4`：_`text` is not a single character_。
++         `Char` のデコーダーが、空のテキストと二文字以上のテキストに対して発生させる。
 
-% 15 1 0 15734a9136e699811ebe3d8962a9056d
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
 
-% 16 1 0 0cbb3b88201a8f6f08f90de60d5ffce3
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
 
-% 17 1 0 08c2434957b92d80016d20283a91d476
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
 
-@ 18 17 0 02423305da77772e152d6bc68de19197
-+   entry .int   2 から 36 の基数で `Int` を読むか、フォールバック値を返す
-+       省略可能な `+` または `-` の後に、その基数の数字が一つ以上続く。数字とは ASCII の数字であり、十を超える基数では大文字小文字どちらかの ASCII の英字も含む。
-+       `Integer.parseInt` と違い、他の文字体系の数字は読まない。
-+       `Int` の範囲外の数はフォールバック値を返す。
-+   entry .long   2 から 36 の基数で `Long` を読むか、フォールバック値を返す
-+       `int` と同様だが、範囲は `Long` の範囲である。
-+   entry .short   2 から 36 の基数で `Short` を読むか、フォールバック値を返す
-+       `int` と同様だが、範囲は `Short` の範囲である。
-+   entry .byte   2 から 36 の基数で `Byte` を読むか、フォールバック値を返す
-+       `int` と同様だが、範囲は `Byte` の範囲である。
-+   entry .double   `Double.parseDouble` が読むとおりに `Double` を読むか、フォールバック値を返す
-+       テキストは、`Double.parseDouble` が受け付ける文法（前後の空白、符号、それに続く `NaN`、`Infinity`、省略可能な指数を伴う十進の仮数、または二進の指数を伴う十六進の仮数、そして省略可能な `f`、`F`、`d`、`D`）に照らして検査され、それから `Double.parseDouble` によって変換されるので、結果は正しく丸められる。
-+   entry .float   `Float.parseFloat` が読むとおりに `Float` を読むか、フォールバック値を返す
-+       `double` と同様だが、`Float.parseFloat` によって変換される。
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   与えられたままのテキスト

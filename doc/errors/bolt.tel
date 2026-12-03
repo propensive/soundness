@@ -181,6 +181,9 @@ project s soundness
     error 3 enumerable
       symbol Enumerable.Error
       source lib/distillate/src/core/distillate.Enumerable.scala
+    error 4 character
+      symbol Character.Error
+      source lib/distillate/src/core/distillate.Character.scala
 
   subdivision 26 anamnesis
     error 1 database
