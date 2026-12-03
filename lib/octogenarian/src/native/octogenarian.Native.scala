@@ -75,7 +75,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     mitigate:
       case error: Path.Error => Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
 
-    . protect(text.as[Path on Local])
+    . protect(Refstore.absolute(text).or(text.as[Path on Local]))
 
   private def commonDir(gitDir: Path on Local)(using Tactic[Git.Error]): Path on Local = io:
     val file = gitDir / "commondir"
@@ -83,7 +83,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     if !file.existent() then gitDir else
       val target = Objects.text(file.read[Data]).trim
 
-      safely(target.as[Path on Local]).or:
+      Refstore.absolute(target).or:
         Refstore.descend(gitDir, target.cut(t"/").filter(_ != dot))
 
   private def config(gitDir: Path on Local)(using Tactic[Git.Error]): List[(Git.Config.Key, Text)] =
@@ -96,6 +96,13 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     Git.Identity
       ( setting(gitDir, t"user.name").or(t"unknown"), setting(gitDir, t"user.email")
       . or(t"unknown") )
+
+  // `core.fileMode` and `core.symlinks`, each true unless it is set to a false value (#2528).
+  private def settings(gitDir: Path on Local)(using Tactic[Git.Error]): Workspace.Settings =
+    def enabled(key: Text): Boolean = setting(gitDir, key).lay(true): value =>
+      !List(t"false", t"no", t"off", t"0").has(value.lower)
+
+    Workspace.Settings(enabled(t"core.filemode"), enabled(t"core.symlinks"))
 
   private def bare(gitDir: Path on Local)(using Tactic[Git.Error]): Boolean =
     setting(gitDir, t"core.bare").lay(false)(_.lower == t"true")
@@ -125,7 +132,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
             val target = content.skip(8).trim
 
             val gitDir =
-              safely(target.as[Path on Local]).or:
+              Refstore.absolute(target).or:
                 Refstore.descend(path, target.cut(t"/").filter(_ != dot))
 
             Git.Backend.Location(gitDir, commonDir(gitDir), path)
@@ -138,6 +145,35 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
 
     else
       Unset
+
+  // Whether the filesystem holding `gitDir` keeps a file's executable bit, and whether it can
+  // hold a symbolic link, as `git init` probes them to set `core.fileMode` and `core.symlinks`
+  // (#2528). On Windows the JDK reports every file executable, and a link needs privilege.
+  private def probe(gitDir: Path on Local)(using Tactic[Io.Error]): (Boolean, Boolean) =
+    val file = gitDir / "probe"
+    val link = java.nio.file.Path.of((gitDir / "probe-link").encode.s).nn
+    file.write(Objects.bytes(t""))
+
+    val fileMode =
+      try
+        safely:
+          file.executable() = true
+          val set = file.executable()
+          file.executable() = false
+          set && !file.executable()
+
+        . or(false)
+
+      finally java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(file.encode.s).nn)
+
+    val symlinks =
+      try
+        java.nio.file.Files.createSymbolicLink(link, java.nio.file.Path.of("probe"))
+        true
+      catch case _: Exception => false
+      finally java.nio.file.Files.deleteIfExists(link)
+
+    (fileMode, symlinks)
 
   def init(target: Path on Local, initialBranch: Optional[Git.Branch], bare: Boolean)
     ( using Tactic[Git.Error] )
@@ -167,13 +203,16 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
       def entry(name: Text, value: Text): Gitconfig.Line =
         Gitconfig.Line.Entry(Git.Config.Key(t"core", Unset, name), value, t"\t$name = $value")
 
+      val (fileMode, symlinks) = probe(gitDir)
+
       val lines =
         List
           ( Gitconfig.Line.Section(t"core", Unset, t"[core]"),
             entry(t"repositoryformatversion", t"0"),
-            entry(t"filemode", t"true"),
+            entry(t"filemode", if fileMode then t"true" else t"false"),
             entry(t"bare", bareText) ) +
-          (if bare then Nil else List(entry(t"logallrefupdates", t"true")))
+          (if bare then Nil else List(entry(t"logallrefupdates", t"true"))) +
+          (if symlinks then Nil else List(entry(t"symlinks", t"false")))
 
       if !(gitDir / "config").existent()
       then (gitDir / "config").write(Objects.bytes(Gitconfig.render(lines)))
@@ -238,6 +277,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
           val tree =
             Workspace.treeSnapshot(context.objects, Revwalk.commit(context.objects, tip).tree)
 
+          given Workspace.Settings = settings(gitDir)
           val entries = Workspace.checkoutFiles(context.objects, target, Map(), tree)
           Index.write(gitDir, Index.Contents(2, entries, Nil))
 
@@ -366,12 +406,14 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[Git.Backend.StatusLine] =
 
+    given Workspace.Settings = settings(gitDir)
     io(Workspace.status(gitDir, commonDir(gitDir), objects(gitDir), worktree, ignored, untracked))
 
   def add(gitDir: Path on Local, worktree: Path on Local, paths: List[Text], all: Boolean)
     ( using Tactic[Git.Error] )
   :   Unit =
 
+    given Workspace.Settings = settings(gitDir)
     io(Workspace.add(gitDir, objects(gitDir), worktree, paths, all))
 
   def remove
@@ -383,6 +425,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
+    given Workspace.Settings = settings(gitDir)
     io(Workspace.remove(gitDir, worktree, paths, cached, force))
 
   def move(gitDir: Path on Local, worktree: Path on Local, from: Text, to: Text)
@@ -396,6 +439,8 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
       staged: Boolean, workingFiles: Boolean )
     ( using Tactic[Git.Error] )
   :   Unit =
+
+    given Workspace.Settings = settings(gitDir)
 
     io:
       Workspace.restore
@@ -417,6 +462,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[Text] =
 
+    given Workspace.Settings = settings(gitDir)
     io(Workspace.clean(gitDir, worktree, paths, directories, ignored))
 
   def writeTree(gitDir: Path on Local, worktree: Path on Local)(using Tactic[Git.Error]): Git.Hash =
@@ -426,12 +472,15 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
+    given Workspace.Settings = settings(gitDir)
     io(Workspace.readTree(gitDir, commonDir(gitDir), objects(gitDir), worktree, mode))
 
   def diffWorktree
     ( gitDir: Path on Local, worktree: Path on Local, staged: Boolean, against: Optional[Text] )
     ( using Tactic[Git.Error] )
   :   List[Git.Delta] =
+
+    given Workspace.Settings = settings(gitDir)
 
     io:
       Workspace.diffWorktree
@@ -450,6 +499,8 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   Unit =
 
+    given Workspace.Settings = settings(gitDir)
+
     io:
       Workspace.checkout
         ( gitDir,
@@ -463,6 +514,8 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
   def switch(gitDir: Path on Local, worktree: Path on Local, branch: Git.Branch, create: Boolean)
     ( using Tactic[Git.Error] )
   :   Unit =
+
+    given Workspace.Settings = settings(gitDir)
 
     io:
       Workspace.switch
@@ -480,7 +533,13 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
   :   Sequencer.Context =
 
     Sequencer.Context
-      ( gitDir, commonDir(gitDir), objects(gitDir), worktree, identity(gitDir), logging(gitDir) )
+      ( gitDir,
+        commonDir(gitDir),
+        objects(gitDir),
+        worktree,
+        identity(gitDir),
+        logging(gitDir),
+        settings(gitDir) )
 
   def merge
     ( gitDir: Path on Local,
@@ -604,7 +663,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
         absolute(System.getProperty("user.home").nn.tt) / ".gitconfig"
 
       case Git.Config.Source.Repository(_, Git.Config.Scope.System) =>
-        % / "etc" / "gitconfig"
+        Gitconfig.system
 
       case Git.Config.Source.Effective(gitDir)                      => commonDir(gitDir) / "config"
 
@@ -729,7 +788,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
           if gitdirFile.existent() then
             // A `gitdir` that is not an absolute path names no working tree.
             val text = Objects.text(gitdirFile.read[Data]).trim
-            safely(text.as[Path on Local]).let(_.parent)
+            Refstore.absolute(text).let(_.parent)
           else
             Unset
 
@@ -743,22 +802,27 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( gitDir: Path on Local, target: Path on Local, revision: Text, detach: Boolean,
       newBranch: Optional[Git.Branch] )
     ( using Tactic[Git.Error] )
-  :   Unit = io:
-    Worktrees.add
-      ( gitDir,
-        commonDir(gitDir),
-        objects(gitDir),
-        target,
-        revision,
-        detach,
-        newBranch,
-        identity(gitDir),
-        logging(gitDir) )
+  :   Unit =
+
+    given Workspace.Settings = settings(gitDir)
+
+    io:
+      Worktrees.add
+        ( gitDir,
+          commonDir(gitDir),
+          objects(gitDir),
+          target,
+          revision,
+          detach,
+          newBranch,
+          identity(gitDir),
+          logging(gitDir) )
 
   def removeWorktree(gitDir: Path on Local, path: Path on Local, force: Boolean)
     ( using Tactic[Git.Error] )
   :   Unit =
 
+    given Workspace.Settings = settings(gitDir)
     io(Worktrees.remove(commonDir(gitDir), objects(gitDir), path, force))
 
   def lockWorktree(gitDir: Path on Local, path: Path on Local, reason: Optional[Text])

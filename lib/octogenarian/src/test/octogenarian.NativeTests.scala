@@ -582,6 +582,81 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
         dir.open[Git.Worktree]() { worktree ?=> worktree.diffBetween(first, second) == expected }
       .assert(_ == true)
 
+    // What git sets on Windows, which has no executable bit the JDK can read and needs privilege
+    // for a symbolic link (#2528): each behaviour is driven by the configuration, so it can be
+    // checked on any host.
+    suite(m"Filesystems without modes or links"):
+      def write(dir: Path on Local, name: Text, content: Text): Unit =
+        val file = dir / name
+        if !file.existent() then file.create[File]()
+        file.open[File](Write) { handle ?=> handle.write(Chain(content.in[Data])) }
+
+      def executableRepo(): Path on Local =
+        val dir = gitRepo()
+        write(dir, t"prologue", t"echo chorus\n")
+        sh"chmod +x $dir/prologue".exec[Exit]()
+        sh"git -C $dir add prologue".exec[Exit]()
+        sh"git -C $dir commit -q -m first".exec[Exit]()
+        sh"chmod -x $dir/prologue".exec[Exit]()
+        dir
+
+      def changed(dir: Path on Local): Int =
+        dir.open[Git.Worktree]() { worktree ?=> worktree.status().value.size }
+
+      test(m"a cleared executable bit is a change where modes are kept"):
+        changed(executableRepo())
+      . assert(_ == 1)
+
+      test(m"a cleared executable bit is no change without core.fileMode"):
+        val dir = executableRepo()
+        sh"git -C $dir config core.fileMode false".exec[Exit]()
+        changed(dir)
+      . assert(_ == 0)
+
+      test(m"a new file is added as a regular file without core.fileMode"):
+        val dir = gitRepo()
+        gitCommit(dir, t"a", t"a\n", t"first")
+        write(dir, t"epilogue", t"echo exeunt\n")
+        sh"chmod +x $dir/epilogue".exec[Exit]()
+        sh"git -C $dir config core.fileMode false".exec[Exit]()
+
+        dir.open[Git.Worktree](Read & Write): worktree ?=>
+          worktree.add(Operations.planePath(worktree, t"epilogue"))
+
+        gitOut(dir, t"ls-files", t"-s", t"epilogue").keep(6)
+      . assert(_ == t"100644")
+
+      test(m"a link is restored as a file holding its target without core.symlinks"):
+        val dir = gitRepo()
+        write(dir, t"verona", t"fair\n")
+        sh"ln -s verona $dir/scene".exec[Exit]()
+        sh"git -C $dir add verona scene".exec[Exit]()
+        sh"git -C $dir commit -q -m first".exec[Exit]()
+        sh"git -C $dir config core.symlinks false".exec[Exit]()
+        sh"rm $dir/scene".exec[Exit]()
+
+        dir.open[Git.Worktree](Read & Write): worktree ?=>
+          worktree.restore(Operations.planePath(worktree, t"scene"))()
+
+        val scene = jnf.Path.of((dir / "scene").encode.s).nn
+        (jnf.Files.isSymbolicLink(scene), String(jnf.Files.readAllBytes(scene)).tt, changed(dir))
+      . assert(_ == (false, t"verona", 0))
+
+      test(m"a native init records the modes and links the filesystem keeps"):
+        val dir = freshDir()
+        Git.init(dir, initialBranch = Git.Branch(t"main"))
+        val config = String(jnf.Files.readAllBytes(jnf.Path.of((dir / ".git" / "config").encode.s))).tt
+        (config.contains(t"filemode = true"), config.contains(t"symlinks"))
+      . assert(_ == (true, false))
+
+      test(m"a forward-slash drive path is not absolute off Windows"):
+        Refstore.absolute(t"C:/Users/viola")
+      . assert(_ == Unset)
+
+      test(m"an absolute host path is absolute"):
+        Refstore.absolute(scratch.encode)
+      . assert(_ == scratch)
+
     suite(m"Merging and replaying"):
 
       def write(dir: Path on Local, name: Text, content: Text): Unit =

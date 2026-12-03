@@ -61,6 +61,25 @@ private[octogenarian] object Workspace:
   // A path's entry in a tree or the index: its mode and the hash of its content.
   type Snapshot = Map[Text, (Int, Git.Hash)]
 
+  // What the working tree's filesystem can be trusted to hold, from `core.fileMode` and
+  // `core.symlinks` (#2528), which git sets to false on Windows. Where `fileMode` is false, a
+  // working file's executable bit means nothing: a tracked file keeps the mode its index entry
+  // records, an untracked one is regular, and a checkout sets no bit. Where `symlinks` is
+  // false, a link is checked out as a plain file holding its target, which stands for the link.
+  case class Settings(fileMode: Boolean, symlinks: Boolean)
+
+  // The mode git takes a working file to have, from what is on disk and what the index records.
+  def mode(onDisk: Int, recorded: Optional[Int])(using settings: Settings): Int =
+    if onDisk == Index.symlink then onDisk
+    else recorded match
+      case Index.symlink if !settings.symlinks => Index.symlink
+
+      case recorded: Int if !settings.fileMode && kindOf(recorded) == 0 =>
+        if recorded == Index.executable then recorded else Index.regular
+
+      case _ =>
+        if settings.fileMode then onDisk else Index.regular
+
   private def modeInt(mode: Git.Object.Tree.Mode): Int = mode match
     case Git.Object.Tree.Mode.Regular    => Index.regular
     case Git.Object.Tree.Mode.Executable => Index.executable
@@ -120,7 +139,7 @@ private[octogenarian] object Workspace:
   // still matches is trusted, any other is hashed, a conflicted path gets a null entry, and a
   // deleted file has none. A checkout from this snapshot rewrites exactly what differs.
   def workingSnapshot(gitDir: Path on Local, worktree: Path on Local, contents: Index.Contents)
-    ( using Tactic[Io.Error], Tactic[Git.Error] )
+    ( using Tactic[Io.Error], Tactic[Git.Error], Settings )
   :   Snapshot =
 
     val indexModified = Index.modified(gitDir)
@@ -133,8 +152,9 @@ private[octogenarian] object Workspace:
       else
         val mode =
           if entry.mode == Index.symlink || entry.mode == Index.gitlink then entry.mode
-          else if target.executable() then Index.executable
-          else Index.regular
+          else
+            val onDisk = if target.executable() then Index.executable else Index.regular
+            Workspace.mode(onDisk, entry.mode)
 
         if Index.fresh(entry, worktree, indexModified) && mode == entry.mode
         then (entry.path, (mode, entry.hash))
@@ -142,8 +162,11 @@ private[octogenarian] object Workspace:
 
     contents.entries.bind { entry => working(entry).let(List(_)).or(Nil) }.to[Map]
 
-  // Every file and symbolic link beneath the worktree, except the git directory, with its mode.
-  def files(worktree: Path on Local)(using Tactic[Io.Error]): List[(Text, Int)] =
+  // Every file and symbolic link beneath the worktree, except the git directory, with the mode
+  // git takes it to have, given the modes `recorded` in the index.
+  def files(worktree: Path on Local, recorded: Snapshot)(using Tactic[Io.Error], Settings)
+  :   List[(Text, Int)] =
+
     val backend = summon[FilesystemBackend on Local]
 
     def recur(directory: Path on Local, prefix: Text, acc: List[(Text, Int)]): List[(Text, Int)] =
@@ -162,7 +185,8 @@ private[octogenarian] object Workspace:
 
                 case File =>
                   val executable = backend.attribute(child, FilesystemBackend.Attribute.Executable)
-                  val mode = if executable then Index.executable else Index.regular
+                  val onDisk = if executable then Index.executable else Index.regular
+                  val mode = Workspace.mode(onDisk, recorded.at(path).let(_(0)))
                   visit(rest, (path, mode) :: acc)
 
                 case _ => visit(rest, acc)
@@ -173,15 +197,17 @@ private[octogenarian] object Workspace:
 
     recur(worktree, t"", Nil)
 
-  // A working file's content as git would store it: a symbolic link is the text of its target.
+  // A working file's content as git would store it: a symbolic link is the text of its target,
+  // and so is a plain file which stands for a link where the filesystem has none.
   def content(worktree: Path on Local, path: Text, mode: Int)
     ( using Tactic[Io.Error], Tactic[Git.Error] )
   :   Data =
 
     val target = file(worktree, path)
+    val backend = summon[FilesystemBackend on Local]
 
-    if mode == Index.symlink
-    then Objects.bytes(summon[FilesystemBackend on Local].linkTarget(target))
+    if mode == Index.symlink && backend.stat(target, false).entry == Symlink
+    then Objects.bytes(backend.linkTarget(target))
     else target.read[Data]
 
   def hashFile(worktree: Path on Local, path: Text, mode: Int)
@@ -224,13 +250,13 @@ private[octogenarian] object Workspace:
       worktree: Path on Local,
       showIgnored: Boolean,
       showUntracked: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   List[Git.Backend.StatusLine] =
 
     val contents = Index.read(gitDir)
     val head = treeSnapshot(objects, headTree(gitDir, commonDir, objects))
     val staged = indexSnapshot(contents)
-    val present = files(worktree)
+    val present = files(worktree, staged)
     val presentModes = present.to[Map]
     val indexModified = Index.modified(gitDir)
     val rules = Ignore.load(gitDir, worktree)
@@ -300,11 +326,11 @@ private[octogenarian] object Workspace:
     path == t"." || candidate == path || candidate.starts(t"$path/")
 
   // The working files under a worktree-relative path, which may name a file or a directory.
-  private def expand(worktree: Path on Local, path: Text)
-    ( using Tactic[Io.Error] )
+  private def expand(worktree: Path on Local, path: Text, recorded: Snapshot)
+    ( using Tactic[Io.Error], Settings )
   :   List[(Text, Int)] =
 
-    val all = files(worktree)
+    val all = files(worktree, recorded)
     val prefix = t"$path/"
 
     if path == t"." || path.length == 0 then all
@@ -316,7 +342,7 @@ private[octogenarian] object Workspace:
       worktree: Path on Local,
       paths: List[Text],
       all: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val contents = Index.read(gitDir)
@@ -332,15 +358,15 @@ private[octogenarian] object Workspace:
       staged.at(entry(0)).present || !rules.ignored(entry(0), false) || entry(0) == requested
 
     def requestedFor(path: Text): List[(Text, Int)] =
-      val found = expand(worktree, path)
+      val found = expand(worktree, path, staged)
       if found == Nil && staged.at(path).absent then abort(Git.Error(Reason.Untracked(path)))
       found.filter(wanted(_, path))
 
     val requested: List[(Text, Int)] =
-      if all then files(worktree).filter(wanted(_, t"")) else paths.bind(requestedFor(_))
+      if all then files(worktree, staged).filter(wanted(_, t"")) else paths.bind(requestedFor(_))
 
     // Tracked files which no longer exist are removed from the index, as `git add` does.
-    val present = files(worktree).map(_(0))
+    val present = files(worktree, staged).map(_(0))
     val requestedPaths = requested.map(_(0))
 
     val vanished: List[Text] =
@@ -357,7 +383,7 @@ private[octogenarian] object Workspace:
       paths: List[Text],
       cached: Boolean,
       force: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val contents = Index.read(gitDir)
@@ -369,7 +395,7 @@ private[octogenarian] object Workspace:
       matched
 
     val targets: List[Text] = paths.bind(matching(_))
-    val present = files(worktree).to[Map]
+    val present = files(worktree, staged).to[Map]
 
     def modified(path: Text): Boolean =
       !force && present.at(path).lay(false): mode =>
@@ -421,7 +447,7 @@ private[octogenarian] object Workspace:
       source: Optional[Text],
       staged: Boolean,
       workingFiles: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val contents = Index.read(gitDir)
@@ -469,7 +495,7 @@ private[octogenarian] object Workspace:
   // Writes a blob to a working file with the given mode, creating directories as needed.
   def writeFile
     ( objects: Path on Local, worktree: Path on Local, path: Text, mode: Int, hash: Git.Hash )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val target = file(worktree, path)
@@ -477,12 +503,16 @@ private[octogenarian] object Workspace:
     target.parent.let(Refstore.ensureDirectory(_))
     if target.existent() then target.delete()
 
-    if mode == Index.symlink then
+    val settings = summon[Settings]
+
+    if mode == Index.symlink && settings.symlinks then
       java.nio.file.Files.createSymbolicLink
         ( java.nio.file.Path.of(target.encode.s), java.nio.file.Path.of(Objects.text(data).s) )
     else
       target.write(data)
-      target.executable() = mode == Index.executable
+
+      if settings.fileMode && mode != Index.symlink
+      then target.executable() = mode == Index.executable
 
   def clean
     ( gitDir: Path on Local,
@@ -490,7 +520,7 @@ private[octogenarian] object Workspace:
       paths: List[Text],
       directories: Boolean,
       showIgnored: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   List[Text] =
 
     val contents = Index.read(gitDir)
@@ -502,7 +532,7 @@ private[octogenarian] object Workspace:
       val wanted = paths == Nil || paths.exists(under(path, _))
       wanted && staged.at(path).absent && (showIgnored || !rules.ignored(path, false))
 
-    val candidates = files(worktree).filter(candidate(_))
+    val candidates = files(worktree, staged).filter(candidate(_))
 
     // Without `directories`, untracked files inside untracked directories stay, as git leaves them.
     val trackedDirectories = staged.keys.to[List].bind(ancestors(_))
@@ -573,7 +603,7 @@ private[octogenarian] object Workspace:
   // Brings the working files from one snapshot to another: files absent from `to` are deleted,
   // files whose entry differs are rewritten. Returns the index entries for `to`.
   def checkoutFiles(objects: Path on Local, worktree: Path on Local, from: Snapshot, to: Snapshot)
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   List[Index.Entry] =
 
     def removeAbsent(path: Text): Unit = if to.at(path).absent then
@@ -599,7 +629,7 @@ private[octogenarian] object Workspace:
       objects: Path on Local,
       worktree: Path on Local,
       mode: ResetMode )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val target = treeSnapshot(objects, headTree(gitDir, commonDir, objects))
@@ -631,7 +661,7 @@ private[octogenarian] object Workspace:
       commonDir: Path on Local,
       objects: Path on Local,
       worktree: Path on Local )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Set[Text] =
 
     status(gitDir, commonDir, objects, worktree, false, false)
@@ -647,7 +677,7 @@ private[octogenarian] object Workspace:
       revision: Text,
       identity: Git.Identity,
       logging: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val branchRef = t"refs/heads/$revision"
@@ -699,7 +729,7 @@ private[octogenarian] object Workspace:
       create: Boolean,
       identity: Git.Identity,
       logging: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
     val ref = t"refs/heads/${branch.text}"
@@ -921,7 +951,7 @@ private[octogenarian] object Workspace:
       worktree: Path on Local,
       staged: Boolean,
       against: Optional[Text] )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   List[Git.Delta] =
 
     val contents = Index.read(gitDir)
@@ -941,7 +971,7 @@ private[octogenarian] object Workspace:
         case _ => index
 
       // Only tracked files take part; each working file is hashed to find whether it changed.
-      val present = files(worktree).to[Map]
+      val present = files(worktree, index).to[Map]
 
       def workingEntry(path: Text): List[(Text, (Int, Git.Hash))] =
         present.at(path).lay(Nil): mode => List((path, (mode, hashFile(worktree, path, mode))))

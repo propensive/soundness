@@ -35,7 +35,6 @@ package octogenarian
 import anticipation.*
 import aperture.*
 import contingency.*
-import distillate.*
 import galilei.*
 import gossamer.*
 import prepositional.*
@@ -285,7 +284,7 @@ private[octogenarian] object Transfer:
 
   private def isLocalUrl(url: Text): Boolean =
     url.starts(t"file://") || url.starts(t"./") || url.starts(t"../") ||
-      safely(url.as[Path on Local]).present
+      Refstore.absolute(url).present
 
   private def localPath(url: Text): Text =
     if url.starts(t"file://") then url.skip(7) else url
@@ -299,7 +298,7 @@ private[octogenarian] object Transfer:
   :   Peer^ =
 
     if isLocalUrl(url) then
-      val path = Operations.path(localPath(url))
+      val path = Refstore.absolute(localPath(url)).or(Operations.path(localPath(url)))
       val location = locate(path).or(abort(Git.Error(Reason.NoRepository(path.encode))))
       Peer.Local(location, identity)
     else

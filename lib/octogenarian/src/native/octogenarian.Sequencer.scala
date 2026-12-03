@@ -65,7 +65,8 @@ private[octogenarian] object Sequencer:
       objects:   Path on Local,
       worktree:  Path on Local,
       identity:  Git.Identity,
-      logging:   Boolean )
+      logging:   Boolean,
+      settings:  Workspace.Settings )
 
   // ─────────────────────────────────────────── State files ────────────────────────────────────
 
@@ -119,7 +120,9 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Io.Error], Tactic[Git.Error] )
   :   Optional[Git.Operation] =
 
-    val context = Context(gitDir, gitDir, gitDir, gitDir, Git.Identity(t"", t""), false)
+    val identity = Git.Identity(t"", t"")
+    val settings = Workspace.Settings(true, true)
+    val context = Context(gitDir, gitDir, gitDir, gitDir, identity, false, settings)
     val rebaseMerge = gitDir / "rebase-merge"
     val rebaseApply = gitDir / "rebase-apply"
 
@@ -219,6 +222,7 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Unit =
 
+    given Workspace.Settings = context.settings
     val contents = Index.read(context.gitDir)
     val working = Workspace.workingSnapshot(context.gitDir, context.worktree, contents)
 
@@ -232,6 +236,8 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Unit =
 
+    given Workspace.Settings = context.settings
+
     val modified =
       Workspace.modifiedPaths(context.gitDir, context.commonDir, context.objects, context.worktree)
 
@@ -242,6 +248,8 @@ private[octogenarian] object Sequencer:
     if clobbered != Nil then abort(Git.Error(Reason.Dirty(clobbered)))
 
   private def ensureClean(context: Context)(using Tactic[Git.Error], Tactic[Io.Error]): Unit =
+    given Workspace.Settings = context.settings
+
     val modified =
       Workspace.modifiedPaths(context.gitDir, context.commonDir, context.objects, context.worktree)
 
@@ -252,6 +260,7 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Unit =
 
+    given Workspace.Settings = context.settings
     val contents = Index.read(context.gitDir)
     val entries = Workspace.checkoutFiles(context.objects, context.worktree, from, to)
     Index.write(context.gitDir, Index.Contents(contents.version, entries, contents.extensions))
@@ -264,6 +273,7 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[Text] =
 
+    given Workspace.Settings = context.settings
     val oursTree = treeOf(context, ours)
 
     val result =
@@ -817,6 +827,7 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Optional[Git.Hash] =
 
+    given Workspace.Settings = context.settings
     val head = headCommit(context)
     val contents = Index.read(context.gitDir)
 
@@ -896,10 +907,12 @@ private[octogenarian] object Sequencer:
       untrackedPaths.each(unlink(_))
       stashCommit
 
-  private def fileMode(file: Path on Local, default: Int)(using Tactic[Io.Error]): Int =
+  private def fileMode(file: Path on Local, default: Int)
+    ( using Tactic[Io.Error], Workspace.Settings )
+  :   Int =
+
     if default == Index.symlink || default == Index.gitlink then default
-    else if file.executable() then Index.executable
-    else Index.regular
+    else Workspace.mode(if file.executable() then Index.executable else Index.regular, default)
 
   private def stashEntry(context: Context, entry: Int)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
@@ -914,6 +927,7 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Git.Sequence.Outcome =
 
+    given Workspace.Settings = context.settings
     val stashHash = stashEntry(context, entry)
     val stashCommit = Revwalk.commit(context.objects, stashHash)
     val base = stashCommit.parents.head.or(abort(Git.Error(Reason.NoSuchStash)))

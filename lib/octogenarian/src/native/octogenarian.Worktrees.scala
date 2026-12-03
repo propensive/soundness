@@ -34,7 +34,6 @@ package octogenarian
 
 import anticipation.*
 import contingency.*
-import distillate.*
 import galilei.*
 import gossamer.*
 import prepositional.*
@@ -69,7 +68,7 @@ private[octogenarian] object Worktrees:
   // The working tree a registry entry names: the parent of the `.git` file in its `gitdir`.
   def workingTree(entry: Path on Local)(using Tactic[Io.Error]): Optional[Path on Local] =
     // A `gitdir` that is not an absolute path names no working tree.
-    readText(entry / "gitdir").let: text => safely(text.as[Path on Local]).let(_.parent)
+    readText(entry / "gitdir").let: text => Refstore.absolute(text).let(_.parent)
 
   def entries(commonDir: Path on Local)(using Tactic[Io.Error]): List[Path on Local] =
     val directory = registry(commonDir)
@@ -106,7 +105,7 @@ private[octogenarian] object Worktrees:
       newBranch: Optional[Git.Branch],
       identity: Git.Identity,
       logging: Boolean )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Workspace.Settings )
   :   Unit =
 
     if target.existent() && target.children.to[List] != Nil
@@ -163,7 +162,7 @@ private[octogenarian] object Worktrees:
     readText(entry / "locked")
 
   def remove(commonDir: Path on Local, objects: Path on Local, path: Path on Local, force: Boolean)
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Workspace.Settings )
   :   Unit =
 
     val registered = entry(commonDir, path)

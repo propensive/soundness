@@ -87,10 +87,18 @@ private[octogenarian] object Refstore:
     segments.fold(base): (path: Path on Local, segment: Text) =>
       path.unsafeChild(segment)(using Unsafe)
 
+  // A host path which one of git's own files names, if it is absolute. Git for Windows writes an
+  // absolute path with forward slashes, `C:/Users/viola/…`, which is the drive-rooted path
+  // `C:\Users\viola\…` (#2528); on any other host, such a text is not absolute.
+  def absolute(text: Text): Optional[Path on Local] =
+    safely(text.as[Path on Local]).or:
+      if !text.s.matches("[A-Za-z]:/.*") then Unset
+      else safely(text.s.replace('/', '\\').nn.tt.as[Path on Local])
+
   // A host path which one of git's own files names: an absolute one as it stands, or else one
   // relative to `base`, which git writes with `/` whatever the host.
   def resolve(base: Path on Local, text: Text)(using Tactic[Git.Error]): Path on Local =
-    safely(text.as[Path on Local]).or(descend(base, text.cut(t"/").filter(_ != t"")))
+    absolute(text).or(descend(base, text.cut(t"/").filter(_ != t"")))
 
   def location(gitDir: Path on Local, commonDir: Path on Local, name: Text)(using Tactic[Git.Error])
   :   Path on Local =

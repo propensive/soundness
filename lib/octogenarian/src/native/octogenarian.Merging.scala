@@ -273,7 +273,7 @@ private[octogenarian] object Merging:
   // conflicted paths.
   def apply
     ( gitDir: Path on Local, objects: Path on Local, worktree: Path on Local, result: Result )
-    ( using Tactic[Git.Error], Tactic[Io.Error] )
+    ( using Tactic[Git.Error], Tactic[Io.Error], Workspace.Settings )
   :   List[Text] =
 
     val contents = Index.read(gitDir)
@@ -287,7 +287,7 @@ private[octogenarian] object Merging:
         if target.existent() then target.delete()
         target.write(data)
         val mode = conflict.ours.or(conflict.theirs).let(_(0)).or(Index.regular)
-        target.executable() = mode == Index.executable
+        if summon[Workspace.Settings].fileMode then target.executable() = mode == Index.executable
 
       conflict.base.let(stageEntry(conflict.path, 1, _)).let(List(_)).or(Nil) +
         conflict.ours.let(stageEntry(conflict.path, 2, _)).let(List(_)).or(Nil) +
