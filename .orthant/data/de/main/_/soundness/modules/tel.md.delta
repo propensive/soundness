@@ -1,0 +1,129 @@
+orthant 2 language
+
+@ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
++ column  Methode
++ column  Liest
++ row  `text`  einen Skalar als seinen Text, oder `Unset`, wenn er fehlt
++ row  `data`  einen Skalar als die Bytes, die gespeichert sind
++ row  `texts`  die Werte eines wiederholbaren Skalars
++ row  `values`  die Werte eines wiederholbaren Skalars, als `Ratel.Values`, jeder dort gelesen, wo er liegt
++ row  `selections`  die Füllungen eines wiederholbaren Selects, als `Ratel.Selections`
++ row  `flag`, `count`  ob ein Flag vorhanden ist, und wie oft
++ row  `record`  ein nicht wiederholbares Struct, als weitere Zeile
++ row  `/`  die Datensätze eines wiederholbaren Structs, als `Ratel.Rows`
++ row  `has`  ob ein optionaler Member vorhanden ist
++ row  `as`  den ganzen Datensatz, als Wert dekodiert
+
+@ 0 11 0 08482e54641dbfe31026443ffa1a69ad
++ Eine `Ratel.Rows` hat eine `size`, wird über die Position oder mit `each` gelesen und hat `find`,
++ `where` und `sorted`, das ihre Datensätze in der Reihenfolge ihrer Schlüssel liefert. Eine
++ `Ratel.Values` hat einen `count` und wird über die Position oder mit `each` gelesen. Eine
++ `Ratel.Selections`, die über den Namen der Definition des Selects angefordert wird, hat einen
++ `count` und liefert für die Füllung an einer Position das `keyword` ihrer Variante und ihren `text`
++ oder ihren `record`. Eine Zeile ist
++ ein schlichter Wert, der sagt, wo ein Datensatz liegt, und wird über den Leser gelesen, den ihr Block
++ erhält, also nur, solange ihr Image geöffnet ist. Ihr Typ, `Ratel.Row of brand`, trägt die Marke
++ dieses Lesers. Jeder Accessor verlangt den Leser mit dieser Marke, sodass eine Zeile, wo mehrere
++ Images geöffnet sind, über ihren eigenen gelesen wird, und eine Zeile, die dorthin gebracht wird, wo
++ ihr Leser nicht im Geltungsbereich ist, dort nicht kompiliert. `as` dekodiert einen Datensatz, was
++ auch immer er enthält, über dieselben Typklassen wie ein TEL-Dokument:
+
+@ 0 11 0 0295699ed6fd49780cb2ce36b5802d28
++ Ein Leser, der eine Datei öffnet, die er nicht geschrieben hat, vertraut nichts darin: Jeder Offset
++ wird geprüft, bevor ihm gefolgt wird, und ein Fehler wird als `Ratel.Error` von dem Zugriff
++ ausgelöst, der auf ihn trifft, während andere Datensätze lesbar bleiben. Das `verify` des Lesers
++ prüft das ganze Image auf einmal, seine Hashwerte, seine Indizes gegen seine Zeilen und seinen
++ Werthash, und das Öffnen mit `Ratel.Flag.Verify` tut dies, bevor der Block läuft: Es prüft
++ außerdem, dass jedes Byte, das nichts enthält, die Auffüllung und die Slots fehlender Member, null
++ ist. `Ratel.Flag.Canonical` lässt jeden Wert eines kodierten Skalars beim Lesen erneut kodieren und
++ lehnt Bytes ab, die nicht diejenigen sind, zu denen sein Text kodiert wird. `materialise`
++ liefert das ganze Dokument als das Modell zurück, aus dem es geschrieben wurde, sodass sich die drei
++ Kodierungen verlustfrei ineinander umwandeln lassen. Eine Kodierung, die der Anwendung selbst gehört,
++ wird mit `Ratel.Flag.Codecs` an ihren Codec gebunden, und ein Validator, den ein Schema benennt,
++ wird mit `Ratel.Flag.Validators` gebunden.
+
+@ 0 4 0 15077e11e8c377131fb40cf89b5ff76b
++ Ein Pfad wird unter einer geteilten Sperre auf seiner Datei gelesen, die für die Dauer des Blocks
++ gehalten wird: Beliebig viele Programme lesen eine Arbeitsdatei gleichzeitig, und keines liest sie,
++ während ihr Besitzer sie zum Schreiben geöffnet hat; dann löst das Öffnen einen `Io.Error` von
++ `Busy` aus. Eine Datei, die veröffentlicht wird, indem sie ersetzt wird, wird ohne Sperre gelesen,
++ durch `observe`.
+
+@ 0 1 0 09ca03bca65d92ba0c11b1108d863265
++ row  `fill`  ein nicht wiederholbares Struct-Member, durch einen Wert, der zu seinem Datensatz wird, anstelle eines etwaigen, den es hat
+
+@ 0 4 0 04a8bc1a8efdb5f21839613849682cbf
++ Ein Select wird über seine Varianten geändert. `set` auf dem Schlüsselwort einer Variante wählt
++ diese Variante, mit einem Wert, wenn sie einen enthält, und `fill` wählt eine Variante, die einen
++ Datensatz enthält, jeweils anstelle der Variante, die gewählt war; `unset` auf der gewählten
++ Variante lässt ein Select, das fehlen darf, ohne Wahl, so wie es ein Struct-Member ohne seinen
++ Datensatz lässt.
+
+@ 0 2 0 15ddef9b30146de30f7f399e81f302c5
++ Die Werte eines wiederholbaren Skalars und die Füllungen eines wiederholbaren Selects werden
++ einzeln über `row.values(keyword)` und `row.selections(name)` geändert:
+
+% 2 1 0 1e5faa9fdec9fc6f106aefab668bcf2c
+
+@ 0 9 0 1b4ccc2a42f4aded012fad201984ab95
++ column  Methode
++ column  Ändert
++ row  `insert`  eine `Ratel.Values`, durch einen Wert, nach den anderen oder vor einer Position
++ row  `values(n) = …`  den Wert an einer Position
++ row  `insert`  eine `Ratel.Selections`, durch das Schlüsselwort einer Variante, die ein Flag ist, oder durch das einer Variante, die einen Wert enthält, und den Wert
++ row  `fill`  eine `Ratel.Selections`, durch das Schlüsselwort einer Variante, die einen Datensatz enthält, und einen Wert, der zu diesem wird
++ row  `replace`, `refill`  die Füllung an einer Position, durch eine andere, die von einer anderen Variante sein darf
++ row  `delete`  den Wert oder die Füllung an einer Position
++ row  `move`  den Wert oder die Füllung an einer Position, an eine andere
+
+% 1 1 0 0126f93416464272031ffe43caa33d52
+
+@ 0 11 0 099dacea57dbaa63182480564395f88d
++ Eine Änderung wird geprüft, bevor irgendetwas davon geschrieben wird. Ein Wert, den sein Skalar
++ nicht zulässt, ein Schlüssel, den ein anderer Datensatz hat, ein Member, das nicht fehlen darf, der
++ letzte der Werte, von denen ein wiederholbares Member einen haben muss, und ein Datensatz, den ein
++ Validator seines Structs oder eines Structs, in dem er liegt, zurückweist,
++ werden jeweils mit einem `Tel.Error` abgelehnt und lassen das Image, wie es war; die Indizes werden
++ mit dem Akzeptierten im Gleichschritt gehalten. Während der Block läuft, ist die Datei als in
++ Änderung befindlich markiert, und ein Leser öffnet sie nicht. `seal` liefert das Dokument als
++ versiegeltes Image, dessen Bytes die des Dokuments sind, was auch immer getan wurde, um dorthin zu
++ gelangen, und `sealAs` liefert es als Image eines Typs; `repack` liefert ein frisches Arbeitsimage
++ mit Platz zum Wachsen. Ein Image, das im versiegelten Zustand zum Schreiben geöffnet wird, wird
++ zuerst entsiegelt, daher muss es eine Kopie des eigenen Images des Besitzers sein und nie eine
++ Datei, die andere Programme abgebildet haben. `ratel.state` sagt, welches von beiden ein Image ist,
++ `Sealed` oder `Unsealed`.
+
+@ 0 7 0 17f2721031c8d1040dffa32fe726800d
++ Eine Arbeitsdatei wächst, während sie geändert wird: Was voll ist, wird an das Ende der Datei in
++ den doppelten Platz verschoben, und was es zurücklässt, ist *Müll*, den `ratel.garbage` zählt,
++ gegenüber der Länge `ratel.committed` dessen, was die Datei belegt hat. `ratel.reserve(bytes)`
++ erweitert die Datei vor einem Schub von Einfügungen, sodass sie seltener neu abgebildet wird. Ein
++ Repack gewinnt den Müll zurück. Ein Programm, das angehalten wurde, während es eine Datei zum
++ Schreiben geöffnet hatte, hinterlässt sie als in Änderung befindlich markiert, und sie wird dann von
++ nichts geöffnet außer von einem Besitzer, der `Ratel.Flag.Salvage` verlangt, wofür zuerst das ganze
++ Image verifiziert wird.
+
+@ 0 6 0 13068a465134c314024005f8b5e5121b
++ Ein Dokument, das zu groß ist, um es im Speicher zu halten, wird von einer Datei in eine andere
++ versiegelt oder neu gepackt. `seal` und `repack` nehmen das, wohinein das neue Image geschrieben
++ wird, einen Pfad oder ein `Holding`, und schreiben es dort Zeile für Zeile aus dem geöffneten Image,
++ ohne das Dokument oder das neue Image auf dem Heap zu erzeugen; die Bytes sind diejenigen, die
++ `seal()` und `repack()` liefern. Was unterdessen aufbewahrt werden muss, wird in Dateien neben der
++ neuen aufbewahrt, die danach gelöscht werden:
+
+% 2 1 0 09c74e244aced1e31a4ef88fc6b647e1
+
+% 3 1 0 11f4f7764a19303012db893110dd32b2
+
+% 0 1 0 0e3f840364dbe90b18625841040bf24d
+
+% 0 1 0 0102dc85a5548b1e0b51410cb5dd7f64
+
+% 0 1 0 08c4be98c80a82f20170f1ace2eb9c1d
+
+% 1 1 0 19a16b4157dcf6071aa5af40e23dcf05
+
+@ 0 3 0 0f0f3e1cb2ffbe18023dd0a008e8c830
++ Ein Repack nummeriert die Zeilen neu. `renumber` packt neu, wie `repack` es tut, und gibt seinem
++ Block ein `Ratel.Renumbering`, das auf eine Zeile des alten Images angewandt wird, innerhalb eines
++ Blocks, der das neue Image geöffnet hat, und die Zeile liefert, die derselbe Datensatz dort hat.

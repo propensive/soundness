@@ -3624,10 +3624,14 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
       A sealed image is compact and unchanging, and may be shared; an unsealed one is a
       working image which its owner has closed. One which is being changed is dirty, and is
       not read at all.
-  entry .Flag   what may be asked of `open[Ratel]`: `Verify`, and `Codecs(bindings)`
+  entry .Flag   what may be asked of `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` and `Validators(registry)`
       `Verify` runs the reader's `verify` before the block, making it a verifying reader in
-      the specification's sense. `Codecs(bindings)` binds codecs for encodings this module does
-      not define, ahead of `Tel.Codec.Bindings.all`.
+      the specification's sense. `Canonical` has each value of an encoded scalar encoded again
+      as it is read, and refused, as `CodecNoncanonical`, if its bytes are not those its text
+      encodes to. `Salvage` lets an owner open an image which was left dirty, once the whole
+      of it has been verified. `Codecs(bindings)` binds codecs for encodings this module does
+      not define, ahead of `Tel.Codec.Bindings.all`, and `Validators(registry)` the validators
+      a schema names, ahead of the built-in ones.
   entry .viewable   an image as a view of its bytes where they lie on the heap, so that it is opened as a file is
   entry .Reader   an open image: its schema, its root row, and whole-document operations
     entry #Topic   this reader's brand: a type of its own, which every row it gives carries
@@ -3641,6 +3645,16 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
     entry #seal   the document of this image, written afresh as a sealed image: the same bytes whatever its history
     entry #sealAs   as `seal`, for an image of a value of a type: a `Ratel of topic`, or `Mismatched`
     entry #repack   the document of this image, written afresh as a working image, with room to grow and no garbage
+        `seal(to)` and `repack(to, slack)` write the new image into `to`, anything
+        `Viewable` which can be held -- a path, or a `Holding` -- from the rows of this image,
+        without making the document or the new image on the heap. The bytes are those which
+        `seal()` and `repack(slack)` give. What must be kept meanwhile is kept, beside a file,
+        in files which are deleted afterwards. A target which cannot be changed is refused
+        with `Unwritable`.
+    entry #renumber   as `repack(to, slack)`, giving a block the mapping from the rows of this image to those of the new one
+    entry #committed   the end of the space the image has allocated, which is the length of a sealed image
+    entry #garbage   the number of bytes below the committed length which nothing uses, and which a repack reclaims
+    entry #reserve   extends an image which was opened for writing so that it has that many bytes of reserve
   entry .Row   one record, read in place: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
     detail
         A plain value — a table and a record index — which says where a record lies. Every
@@ -3663,6 +3677,20 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
     entry #unset   leaves a scalar member which may be absent without a value, or makes a flag absent
     entry #delete   takes the record, which must be one of a collection, out of it, with every record within it
     entry #replace   puts a value in the record's place in its collection, and answers the record which is there now
+    entry #fill   gives a struct member which is not repeatable a record, or chooses a variant of a select which holds one
+    entry #values   the values of a repeatable scalar member, as a `Ratel.Values`
+    entry #selections   the fillings of a repeatable select, named as its definition is, as a `Ratel.Selections`
+  entry .Values   the values of a repeatable scalar member: `count`, `apply`, `each`, and `insert`, `update`, `delete` and `move`
+      Each value is read where it lies. In an image which was opened for writing, one is put
+      in, given another value, taken out or moved without the others being written again; an
+      index over the values is kept in step.
+  entry .Selections   the fillings of a repeatable select: `count`, `keyword`, `text`, `record`, and `insert`, `fill`, `replace`, `refill`, `delete` and `move`
+      A filling is of one of the select's variants, named by its keyword. `insert` puts in one
+      whose variant is a flag, or holds a value; `fill` one whose variant holds a record;
+      `replace` and `refill` put one in the place of another.
+  entry .Renumbering   where the rows of an image lie in the image it was repacked into
+      Applied to a row of the old image, within a block which has the new image open, it gives
+      the row which the same record has there, or `Unset` for one the document did not reach.
   entry .Rows   the records of a repeatable member: `size`, `apply`, `each`, `find`, `where`, `sorted`, and `insert` and `move`
     entry #count   how many records there are now, which for an image that is being changed may not be `size`
     entry #insert   puts a value into the collection as a new record, after the others or before a position, and answers the record
@@ -3724,8 +3752,9 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
         change through a reader which was not opened for writing, and `Mismatched` (39) for an
         image which was written with another schema than the one it is read by. `↯/t.5.1` to
         `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28` and `↯/t.5.29` are raised as an image is opened; the
-        others by the access which meets them, or by `verify`. `CodecNoncanonical` and
-        `NonzeroPadding`, the specification's optional checks, are not yet raised.
+        others by the access which meets them, or by `verify`. `CodecNoncanonical` is raised
+        only by a reader which was opened with `Ratel.Flag.Canonical`, and `NonzeroPadding`
+        only by `verify`.
 
 entry .key   `@key`: marks a case-class field as the key of its record, in the schema derived from it
     The field is declared `key`, so no two records of one collection may share its value, and

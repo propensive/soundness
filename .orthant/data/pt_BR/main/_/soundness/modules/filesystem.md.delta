@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 9 0 0ccdbc369a6ab185079e5eb2dd3d6b63
++ `Terrain(data)` é uma visão de bytes que já estão na memória, para ler a partir de `Data` um
++ formato projetado para um arquivo mapeado. Um caminho é `Viewable`, a classe de tipos de um valor
++ que pode emprestar uma visão dos seus bytes, de modo que um formato lido no lugar é aberto
++ diretamente a partir do seu arquivo. O [RaTEL](tel.md#ratel) é um formato assim, um documento TEL
++ disposto de modo que um registro seja encontrado sem ler o resto, e `file.open[Ratel]()` mapeia o
++ arquivo durante o seu bloco. Um arquivo lido por meio de `Viewable` é mapeado sob um lock
++ compartilhado, enquanto `mapped` não toma nenhum: qualquer número de leitores o mantém em
++ conjunto, e ele fica `Busy` enquanto durar um `hold` do mesmo arquivo, assim como um `hold` fica
++ enquanto qualquer leitor o mantiver. O lock é tomado na JVM; no Scala Native o arquivo é mapeado
++ sem lock.

@@ -1,0 +1,123 @@
+orthant 2 language
+
+@ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
++ column  Metoda
++ column  Odczytuje
++ row  `text`  skalar, jako jego tekst, albo `Unset`, jeśli jest nieobecny
++ row  `data`  skalar, jako przechowywane bajty
++ row  `texts`  wartości powtarzalnego skalara
++ row  `values`  wartości powtarzalnego skalara, jako `Ratel.Values`, każdą odczytywaną tam, gdzie leży
++ row  `selections`  wypełnienia powtarzalnego selectu, jako `Ratel.Selections`
++ row  `flag`, `count`  czy flaga jest obecna i ile razy
++ row  `record`  strukturę, która nie jest powtarzalna, jako kolejny wiersz
++ row  `/`  rekordy powtarzalnej struktury, jako `Ratel.Rows`
++ row  `has`  czy opcjonalna składowa jest obecna
++ row  `as`  cały rekord, zdekodowany jako wartość
+
+@ 0 11 0 08482e54641dbfe31026443ffa1a69ad
++ `Ratel.Rows` ma `size`, odczytuje się go po pozycji lub za pomocą `each` i ma `find`, `where` oraz
++ `sorted`, które daje jego rekordy w kolejności ich kluczy. `Ratel.Values` ma `count` i odczytuje
++ się go po pozycji lub za pomocą `each`. `Ratel.Selections`, o które prosi się po nazwie definicji
++ selectu, ma `count` i daje, dla wypełnienia na danej pozycji, `keyword` jego wariantu oraz jego
++ `text` albo jego `record`. Wiersz to zwykła wartość, która mówi, gdzie leży rekord, i odczytuje
++ się go przez czytnik, który otrzymuje jego blok, więc można go odczytać tylko wtedy, gdy jego
++ obraz jest otwarty. Jego typ, `Ratel.Row of brand`, niesie markę tego czytnika. Każdy akcesor
++ prosi o czytnik z tą marką, więc gdy otwartych jest kilka obrazów, wiersz jest odczytywany przez
++ własny czytnik, a wiersz przeniesiony tam, gdzie jego czytnika nie ma w zasięgu, się tam nie
++ kompiluje. `as` dekoduje jeden rekord, i cokolwiek on zawiera, przez te same klasy typów co
++ dokument TEL:
+
+@ 0 11 0 0295699ed6fd49780cb2ce36b5802d28
++ Czytnik, który otwiera plik, którego sam nie zapisał, niczemu w nim nie ufa: każde przesunięcie
++ jest sprawdzane, zanim się za nim podąży, a wada jest zgłaszana jako `Ratel.Error` przez dostęp,
++ który na nią trafi, podczas gdy inne rekordy pozostają odczytywalne. `verify` czytnika sprawdza
++ cały obraz naraz – jego skróty, jego indeksy względem jego wierszy i jego hasz wartości – a
++ otwarcie z `Ratel.Flag.Verify` robi to przed wykonaniem bloku: sprawdza też, czy każdy bajt, który
++ niczego nie przechowuje – dopełnienie i miejsca składowych, które są nieobecne – jest zerem.
++ `Ratel.Flag.Canonical` sprawia, że każda wartość zakodowanego skalara jest przy odczycie kodowana
++ ponownie, i odrzuca bajty, które nie są tymi, do których koduje się jej tekst. `materialise`
++ oddaje cały dokument z powrotem jako model, z którego go zapisano, więc trzy kodowania
++ przekształcają się jedno w drugie bez strat. Kodowanie własne aplikacji wiąże się z jego kodekiem
++ za pomocą `Ratel.Flag.Codecs`, a walidator, który nazywa schemat, wiąże się za pomocą
++ `Ratel.Flag.Validators`.
+
+@ 0 4 0 15077e11e8c377131fb40cf89b5ff76b
++ Ścieżkę odczytuje się pod blokadą współdzieloną na jej pliku, trzymaną na czas trwania bloku:
++ dowolna liczba programów odczytuje plik roboczy naraz, a żaden nie odczytuje go, gdy jego
++ właściciel ma go otwartego do zapisu – wtedy jego otwarcie zgłasza `Io.Error` z przyczyną `Busy`.
++ Plik, który publikuje się przez zastąpienie, jest odczytywany bez blokady, przez `observe`.
+
+@ 0 1 0 09ca03bca65d92ba0c11b1108d863265
++ row  `fill`  składową będącą strukturą, która nie jest powtarzalna, przez wartość, która staje się jej rekordem, w miejsce tego, który ewentualnie ma
+
+@ 0 4 0 04a8bc1a8efdb5f21839613849682cbf
++ Select zmienia się przez jego warianty. `set` na słowie kluczowym wariantu wybiera ten wariant, z
++ wartością, jeśli ją przechowuje, a `fill` wybiera wariant, który przechowuje rekord, każde w
++ miejsce tego wariantu, który był wybrany; `unset` na wybranym wariancie zostawia select, który
++ może być nieobecny, bez wyboru, tak jak zostawia składową będącą strukturą bez jej rekordu.
+
+@ 0 2 0 15ddef9b30146de30f7f399e81f302c5
++ Wartości powtarzalnego skalara i wypełnienia powtarzalnego selectu zmienia się pojedynczo przez
++ `row.values(keyword)` i `row.selections(name)`:
+
+% 2 1 0 1e5faa9fdec9fc6f106aefab668bcf2c
+
+@ 0 9 0 1b4ccc2a42f4aded012fad201984ab95
++ column  Metoda
++ column  Zmienia
++ row  `insert`  `Ratel.Values`, przez wartość, po pozostałych lub przed daną pozycją
++ row  `values(n) = …`  wartość na danej pozycji
++ row  `insert`  `Ratel.Selections`, przez słowo kluczowe wariantu, który jest flagą, albo przez słowo kluczowe wariantu, który przechowuje wartość, i tę wartość
++ row  `fill`  `Ratel.Selections`, przez słowo kluczowe wariantu, który przechowuje rekord, i wartość, która się nim staje
++ row  `replace`, `refill`  wypełnienie na danej pozycji, przez inne, które może być innego wariantu
++ row  `delete`  wartość lub wypełnienie na danej pozycji
++ row  `move`  wartość lub wypełnienie z jednej pozycji na inną
+
+% 1 1 0 0126f93416464272031ffe43caa33d52
+
+@ 0 11 0 099dacea57dbaa63182480564395f88d
++ Zmiana jest sprawdzana, zanim jakakolwiek jej część zostanie zapisana. Wartość, której jej skalar
++ nie dopuszcza, klucz, który ma już inny rekord, składowa, która nie może być nieobecna, ostatnia z
++ wartości, z których składowa powtarzalna musi mieć jedną, i rekord, który odrzuca walidator jego
++ struktury albo struktury, w której on leży, są każde odrzucane z `Tel.Error` i pozostawiają obraz
++ takim, jaki był; indeksy są utrzymywane w zgodzie z tym, co zostało przyjęte. Podczas wykonywania
++ bloku plik jest oznaczony jako zmieniany i czytnik go nie otworzy. `seal` daje dokument jako obraz
++ zapieczętowany, którego bajty są bajtami dokumentu, niezależnie od tego, co zrobiono, by do niego
++ dojść, a `sealAs` daje go jako obraz danego typu; `repack` daje od nowa obraz roboczy, z miejscem
++ na wzrost. Obraz otwierany do zapisu, gdy jest zapieczętowany, jest najpierw odpieczętowywany,
++ więc musi być kopią należącą do właściciela, a nigdy plikiem, który odwzorowały inne programy.
++ `ratel.state` mówi, którym z nich jest obraz: `Sealed` czy `Unsealed`.
+
+@ 0 7 0 17f2721031c8d1040dffa32fe726800d
++ Plik roboczy rośnie w miarę zmian: to, co jest pełne, jest przenoszone w dwukrotnie większe
++ miejsce na końcu pliku, a to, co po sobie zostawia, to *śmieci*, które zlicza `ratel.garbage`,
++ wobec długości `ratel.committed` tego, co plik zaalokował. `ratel.reserve(bytes)` wydłuża plik
++ przed serią wstawień, tak by był rzadziej odwzorowywany ponownie. Przepakowanie odzyskuje śmieci.
++ Program, który zatrzymano, gdy miał plik otwarty do zapisu, zostawia go oznaczonym jako zmieniany
++ i wtedy nic go nie otwiera, poza właścicielem, który prosi o `Ratel.Flag.Salvage`, dla którego
++ najpierw weryfikowany jest cały obraz.
+
+@ 0 6 0 13068a465134c314024005f8b5e5121b
++ Dokument, który jest zbyt duży, by zmieścić go w pamięci, pieczętuje się albo przepakowuje z
++ jednego pliku do drugiego. `seal` i `repack` przyjmują to, do czego zapisuje się nowy obraz –
++ ścieżkę albo `Holding` – i zapisują go tam wiersz po wierszu z obrazu, który jest otwarty, nie
++ tworząc na stercie ani dokumentu, ani nowego obrazu; bajty są tymi, które dają `seal()` i
++ `repack()`. To, co trzeba w tym czasie przechować, jest przechowywane w plikach obok nowego, które
++ są potem usuwane:
+
+% 2 1 0 09c74e244aced1e31a4ef88fc6b647e1
+
+% 3 1 0 11f4f7764a19303012db893110dd32b2
+
+% 0 1 0 0e3f840364dbe90b18625841040bf24d
+
+% 0 1 0 0102dc85a5548b1e0b51410cb5dd7f64
+
+% 0 1 0 08c4be98c80a82f20170f1ace2eb9c1d
+
+% 1 1 0 19a16b4157dcf6071aa5af40e23dcf05
+
+@ 0 3 0 0f0f3e1cb2ffbe18023dd0a008e8c830
++ Przepakowanie numeruje wiersze od nowa. `renumber` przepakowuje tak jak `repack` i daje swojemu
++ blokowi `Ratel.Renumbering`, które stosuje się do wiersza starego obrazu, w bloku, który ma
++ otwarty nowy obraz, i które daje wiersz, który ma tam ten sam rekord.
