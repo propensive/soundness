@@ -133,10 +133,146 @@ orthant 2 language
 
 % 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
 
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **对象**：`objects/` 下的松散对象，`objects/pack/` 下的包文件及其 `.idx` 索引（偏移增量和引用增量都会被解析），以及 `objects/info/alternates` 中列出的存储。它写入的对象总是松散对象，先以临时名称写入再移动到位，因此并发的读取方永远不会看到不完整的对象；获取或克隆时收到的包被完整保存在内存中，然后解包为松散对象。
++       - **Ref**：松散 ref、`packed-refs`、符号 ref 和 reflog。每次移动 ref 的写入都是在一个以独占创建方式取得的 `<ref>.lock` 文件下进行的比较并交换：已被持有的锁为 `Git.Error(Locked)`，不再持有调用方的 `Stale` 读取结果所示内容的 ref 为 `Git.Error(Moved)`，并以调用方所用的名称（`HEAD`）报告，与 git 的报告方式相同。
++       - **配置**：系统文件（`/etc/gitconfig`，在 Windows 上则是 `%PROGRAMDATA%\Git\config` 以及 `PATH` 上 git 安装目录中的 `etc\gitconfig`）、XDG 和 `~/.gitconfig` 文件、仓库的 `config`，以及设置了 `extensions.worktreeconfig` 时的 `config.worktree`，按 git 的顺序读取，并拼接进 `include.path` 文件。提交者身份来自 `user.name` 和 `user.email`，`core.logallrefupdates` 决定是否写入 reflog。当 `core.fileMode` 为 false 时，工作文件的可执行位会被忽略；当 `core.symlinks` 为 false 时，链接会被检出为一个内容为其目标的文件，这与 git 在 Windows 上的做法相同。git 写作 `C:/…` 的路径，就是它所指的以驱动器为根的路径。
++       - **索引和工作树**：索引文件（版本 2，保留未知的扩展）、`.gitignore` 文件和 `info/exclude`，以及 status、add、remove、move、restore、clean、checkout 和 switch。
++       - **序列操作**：merge（使用 diff3 三方合并和冲突标记）、cherry-pick、revert、rebase 和 stash，使用与 git 相同的状态文件（`MERGE_HEAD`、`CHERRY_PICK_HEAD`、`sequencer/`、`rebase-merge/`、`refs/stash`），因此 `git` 可以继续或中止 `Native` 停下的操作，反之亦然。
++       - 任意 notes ref 下的 **note**、**链接工作树**（`worktrees/` 注册表），以及**传输**：fetch、push、clone 和 `remoteRefs`，对象可以是同一文件系统上按路径访问的仓库，也可以通过 `Transport` 经线上协议访问。
+
 @ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
 +       同一文件系统上的仓库通过其路径，或 `file://`、`./` 或 `../` URL，作为 `Peer.Local` 访问，完全不需要传输层。
 +       其他任何 URL 都需要一个接受它的 `Transport`，取自构造后端时所用的 `transports` 列表：`SmartHttp()`（`http` 组件）用于 `http://` 和 `https://`，`SshCommand()`（`ssh` 组件）或 `SshNative()`（`sshNative` 组件）用于 `ssh://` URL 和 `scp` 风格的 `host:path` 地址。
 +       `gitBackends.soundnessGit` 是带有作用域内给出的传输层的 `Native`，没有任何传输层时只能访问本地仓库；没有传输层接受的 URL 为 `Git.Error(Unsupported(the transport for <url>))`。
+
+@ 0 178 0 08339ed672e817c008b6bd0d23a51b8c
++   entry #locate   找出某个路径所属的仓库：它的 git 目录、公共目录和工作树
++       含有 `.git` 目录的目录是工作树；`.git` 是一个指明 `gitdir:` 的文件的目录是链接工作树，其自身的 git 目录在 `commondir` 中指明共享的 git 目录；含有 `HEAD`、`objects` 和 `refs` 的目录本身就是 git 目录（裸仓库，或其父目录为工作树的 `.git`）。
++       其他任何情况，或不存在的路径，都为 `Unset`。
++       这正是 `path.open[Git.Repo]` 和 `open[Git.Worktree]` 所参考的。
++   entry #init   创建一个仓库，`HEAD` 位于初始分支上
++       创建 `objects/`、`refs/heads/`、`refs/tags/`、`info/` 等目录，把 `HEAD` 写为指向该分支（未指定时为 `main`）的符号 ref，写入一个包含 `core.repositoryformatversion`、`core.filemode`、`core.bare` 以及（对于非裸仓库）`core.logallrefupdates` 的 `config`，并写入 `description` 文件。
++       与 git 一样，它会试探文件系统：如果可执行位不能保持设置时的状态，`core.filemode` 为 false；如果无法创建符号链接，则加入 `core.symlinks = false`。
++       裸仓库直接在目标位置创建，否则在其 `.git` 中创建。
++       已存在的文件会被保留，因此重新初始化是无害的。
++       `Git.init` 是其入口。
++   entry #clone   把一个仓库获取到一个新仓库中，并检出其默认分支
++       连接到源（本地路径，或某个传输层接受的 URL），在未指定分支时询问其符号 `HEAD` 以选择分支，初始化目标，以通常的获取 refspec（`+refs/heads/*:refs/remotes/origin/*`，裸克隆时为 `+refs/heads/*:refs/heads/*`）写入 `origin` 远程仓库，进行获取；对于非裸克隆，还会创建配置了上游的本地分支，检出树并写入索引。
++       `depth` 会进行浅克隆，其 `shallow` 文件为 git 所认可。
++       它需要 `Internet` 证据，递归克隆子模块为 `Git.Error(Unsupported(cloning submodules recursively))`。
++       传给它的 `Git.Activity` 报告 `Receiving` 和 `Checkout` 阶段。
++   entry #head   `HEAD` 是什么：附着于一个分支（可能尚未诞生），或分离于某个哈希
++       符号 `HEAD` 为带有该分支末端的 `Git.Head.Attached`，尚未诞生的分支则末端为 `Unset`；直接的 `HEAD` 为 `Git.Head.Detached`。
++       没有可读 `HEAD` 的仓库为 `Git.Error(NoSuchRef(HEAD))`。
++   entry #readRef   某个 ref 的内容，直接的或符号的，来自松散文件或 `packed-refs`
++   entry #listRefs   某个前缀下的每个 ref 及其哈希，按名称排序
++       松散 ref 会遮蔽同名的打包 ref，与 git 中的情况相同。
++   entry #peel   沿附注标签一路跟随到它们最终指明的对象
++   entry #updateRef   对 ref 的比较并交换：若它持有预期的值，则移动或删除它
++       以独占创建方式取得 `<ref>.lock`（若另一个进程持有它则为 `Git.Error(Locked)`），把 ref 的当前值与 `Git.Backend.Expectation` 比较（若不同则为 `Git.Error(Moved)`），写入或删除，并在 `core.logallrefupdates` 要求时追加一行带消息的 reflog。
++       被更新的打包 ref 会以松散形式写入。
++       这是句柄上每个移动 ref 的动词所依赖的原语。
++   entry #updateSymbolicRef   让一个符号 ref（例如 `HEAD`）指向另一个 ref
++   entry #resolve   把修订版本表达式解析为哈希，若无匹配则为 `Unset`
++       理解完整的和无歧义的缩写哈希，`HEAD` 和 `@`，按 git 的顺序尝试的 ref 名称（`refs/<name>`、`refs/tags/<name>`、`refs/heads/<name>`、`refs/remotes/<name>`、…），形如 `<ref>@{n}` 的 reflog 条目，以及从右向左结合的 `~n`、`^n`、`^{}`、`^{commit}`、`^{tree}` 和 `^{tag}` 后缀。
++   entry #revList   从一个修订版本可达、而从另一个不可达的提交，最新的在前
++       从 `from` 开始沿父提交遍历，在 `until` 和 `shallow` 边界处停止，按提交日期降序排列；`limit` 限制数量，`paths` 只保留更改了其中某个路径的提交。
++       无法解析的修订版本为 `Git.Error(NoSuchRef)`。
++   entry #reflog   某个 ref（默认为 `HEAD`）的 reflog，最新的在前
++   entry #mergeBase   两个提交最近的共同祖先，若没有则为 `Unset`
++   entry #isAncestor   一个提交是否可从另一个提交到达
++   entry #readObject   对象的种类和字节，来自松散存储、包或备用存储
++       没有任何存储持有它时为 `Unset`。
++       找不到某个哈希时会重新列出各个包，因为另一个进程可能已经重新打包。
++   entry #readObjects   一次读取多个对象，跳过缺失的对象
++   entry #writeObject   以松散形式存储一个对象并返回其哈希
++       按 git 的方式对 `<kind> <size>\0` 头部和字节计算哈希；已存在的对象不会被重写。
++   entry #diffTree   两棵树之间的文件差异，作为带有差异块的 `Delta`
++   entry #status   每个路径的索引和工作树状态，与 `git status --porcelain` 的报告相同
++       比较 `HEAD` 的树、索引和工作文件，遵循 `.gitignore` 和 `info/exclude`；`ignored` 和 `untracked` 指明是否列出那些文件。
++       stat 数据仍与文件相符的索引条目会被信任而不计算哈希，这是 git 的 racy-git 规则所允许的。
++   entry #add   暂存路径，或用 `all` 暂存工作树下的每处更改
++       为文件写入 blob 并更新索引，对尚未暂存的文件遵循 `.gitignore`；不匹配任何文件且未被暂存的路径为 `Git.Error(Untracked(path))`。
++   entry #remove   从索引中移除路径，并且除非指定 `cached`，也从工作树中移除
++       索引未跟踪的路径为 `Git.Error(Untracked(path))`；如果没有 `force`，暂存内容或工作内容与 `HEAD` 不同的文件为 `Git.Error(Dirty)`。
++   entry #move   在索引中和磁盘上重命名一个被跟踪的路径
++   entry #restore   从索引或某个源修订版本恢复路径，恢复到索引、工作文件或两者
++   entry #clean   删除未跟踪的文件，用 `directories` 时还删除未跟踪的目录，并返回被删除的内容
++       只有设置了 `ignored` 时，被忽略的文件才会被删除。
++   entry #writeTree   把索引写为一个树对象并返回其哈希
++       含有未合并条目的索引为 `Git.Error(Conflict(paths))`。
++   entry #readTree   把索引重置为 `HEAD`，对于 `ResetMode.Hard` 还重置工作文件
++       `Soft` 什么也不改变；`Mixed` 根据 `HEAD` 重写索引，stat 数据保持未验证，因此下一次 status 会对每个文件计算哈希；`Hard` 还会重写工作文件，并与磁盘上的内容而不是索引比较，因此被修改的文件会被替换。
++       其他任何模式为 `Git.Error(Unsupported)`。
++   entry #diffWorktree   工作文件（或使用 `staged` 时为索引）与 `HEAD` 或某个修订版本之间的差异
++   entry #tracked   索引中的每个路径
++   entry #conflicts   有未合并索引条目的路径
++   entry #checkout   把 `HEAD` 移到某个修订版本并使其分离，同时更新索引和文件
++       分支名以附着方式检出，其他任何东西以分离方式检出。
++       如果检出会覆盖在索引或工作树中被修改的路径，则为 `Git.Error(Dirty)`。
++   entry #switch   把 `HEAD` 移到一个分支，用 `create` 时从当前提交创建该分支
++       不用 `create` 时，不存在的分支为 `Git.Error(NoSuchRef)`，切换就是以附着方式检出该分支。
++       用 `create` 时，分支通过一次预期它不存在的比较并交换在当前提交处创建，因此已存在的分支为 `Git.Error(Moved)`，`HEAD` 被指向它而不触及文件。
++   entry #merge   把一个修订版本合并进 `HEAD`：快进、合并提交，或因冲突停止
++       遵循 `FastForward` 方针，根据双方相对于其合并基础的 diff3 合并写入冲突标记，发生冲突时留下 `MERGE_HEAD` 和 `MERGE_MSG`，供 `sequence` 继续或中止。
++       以原生方式为合并提交签名为 `Git.Error(Unsupported)`。
++   entry #cherryPick   把提交逐个应用到 `HEAD` 上，在第一个冲突处停止
++       写入 `CHERRY_PICK_HEAD` 和一个保留当前条目的 `sequencer/` 待办列表，与 git 的做法完全相同，因此任一方都可以继续。
++       使用 `noCommit` 时，更改被暂存而不创建提交；否则，不改变任何东西的拣选为 `Git.Error(NothingToCommit)`。
++   entry #revert   把提交的逆向更改应用到 `HEAD` 上，即反向的 `cherryPick`
++   entry #rebase   把自 `upstream` 以来的提交重放到 `onto` 上，在冲突处停止
++       把状态保存在 `rebase-merge/` 中，已停止的拣选已位于 `done` 中，与 git 的安排相同。
++       用于 sign-off 之类的 `Git.Rebase.Option` 会被遵循；`--autosquash` 为 `Git.Error(Unsupported)`。
++   entry #sequence   继续、跳过或中止正在进行的 merge、cherry-pick、revert 或 rebase
++       读取现有的状态文件，以判断是哪种操作；若没有则为 `Git.Error(NoOperationInProgress)`。
++       继续 `am` 风格的 rebase 和跳过一次合并为 `Git.Error(Unsupported)`。
++   entry #operation   正在进行的操作（如果有），及其冲突路径
++   entry #stash   把索引和工作区更改保存为一个 stash 条目，并重置树
++       在 `refs/stash` 下写入 git 所写的三个提交（索引、按要求包括的未跟踪文件，以及 stash 本身），并附带一个 reflog 条目；`keepIndex` 保留已暂存的更改。
++       干净的树不创建条目并给出 `Unset`；含有未合并条目的索引为 `Git.Error(Unmerged)`。
++   entry #stashes   各个 stash 条目，最新的在前，来自 `refs/stash` 的 reflog
++   entry #applyStash   把一个 stash 条目应用到树上，用 `index` 时也恢复索引，用 `drop` 时将其丢弃
++       缺失的条目为 `Git.Error(NoSuchStash)`；冲突会像合并那样使它停止。
++   entry #dropStash   从 reflog 中移除一个 stash 条目
++   entry #readNote   某个 notes ref 下对象上的 note（如果有）
++   entry #listNotes   某个 notes ref 下的每个 note，各自表示为被注释的对象和 note blob
++       平铺的和扇出的 notes 树都能读取。
++   entry #editNotes   添加、追加、移除或复制一个 note，写入一个新的 notes 提交
++       以 notes ref 的当前末端作为 `base`（第一个 note 时为 `Unset`），并返回新提交；由调用方移动 ref。
++       除非编辑强制覆盖，已存在的 note 为 `Git.Error(NoteExists)`，从没有 note 的对象复制为 `Git.Error(NoteNotFound)`。
++   entry #configRead   一个配置文件的条目，或所有生效的条目
++       `Git.Config.Source.Effective` 按 git 的顺序给出系统、XDG、全局、本地和工作树文件，并拼接进 `include.path` 文件（最多十层深）；其他任何来源都作为单个文件读取。
++   entry #configWrite   在配置文件中设置一个键，或用 `add` 追加一个值
++       在 `config.lock` 下写入，保留注释和文件的其余部分；新节中的键会得到节头。
++   entry #configUnset   从配置文件中移除一个键，或用 `all` 移除它的每个值
++   entry #remoteRefs   像 `ls-remote` 那样列出远程仓库的 ref，`HEAD` 在前，标签附带其剥离后的目标
++       需要 `Internet` 证据。
++       远程仓库是一个已配置的名称，其 URL 为 `remote.<name>.url`（推送时若设置了 `remote.<name>.pushurl` 则用它），或者是按原样使用的 URL 或路径。
++   entry #fetch   从远程仓库获取，移动 refspec 所指的本地 ref，并写入 `FETCH_HEAD`
++       未给出 refspec 时使用远程仓库已配置的 refspec，与对端的 `download` 协商，以松散形式存储收到的内容，把历史截断到 `depth` 并在 `shallow` 中记录边界，用 `tags` 时把 `refs/tags/*:refs/tags/*` 加入 refspec，用 `prune` 时删除匹配模式目标、而远程对应物已消失的本地 ref。
++       返回它更改的 ref。
++       需要 `Internet` 证据。
++   entry #push   发送远程仓库缺少的对象，并请求它移动它的 ref
++       每个 refspec 都成为一个 `RefUpdate`，其预期值由 `Git.Push.Force` 方针设定：普通推送预期远程仓库的当前值，并在本地拒绝非快进的移动；`Always` 不预期任何值；`Lease` 预期它所携带的读取结果。
++       结果把每个 ref 命名为 `Created`、`Updated`、`Deleted`、`UpToDate` 或 `Rejected`，并附带对端给出的原因；`setUpstream` 配置分支的 remote 和 merge 键。
++       需要 `Internet` 证据。
++   entry #worktrees   主工作树和每个链接工作树，及其 head、分支和锁定状态
++       `gitdir` 指向一个已不存在的目录的链接工作树会被标记为可修剪。
++   entry #addWorktree   把一个修订版本检出到一个新的链接工作树中，按要求位于一个新分支上
++       在 `worktrees/<name>` 下以 `gitdir`、`commondir` 和它自己的 `HEAD` 注册它，在新树中写入 `.git` 文件，检出文件并写入索引。
++       作为现有分支名的修订版本会使 `HEAD` 附着于该分支，除非设置了 `detach`；`newBranch` 会先在那里创建一个分支（若它已存在则为 `Git.Error(Moved)`）。
++       已存在且不为空的目标为 `Git.Error(Unexpected)`。
++   entry #removeWorktree   删除一个链接工作树及其注册表条目
++       被锁定的工作树为 `Git.Error(Locked)`；没有 `force` 时，有更改的工作树为 `Git.Error(Dirty)`。
++   entry #lockWorktree   写入一个 `locked` 文件（可带原因），使该工作树永远不会被修剪
++       锁定一个已被锁定的工作树为 `Git.Error(Locked)`。
++   entry #unlockWorktree   移除工作树的 `locked` 文件
++       未被锁定的工作树为 `Git.Error(Unexpected)`。
++   entry #moveWorktree   移动链接工作树的目录，并重写其注册表条目
++       被锁定的工作树为 `Git.Error(Locked)`，已存在的目的地为 `Git.Error(Unexpected)`。
++   entry #pruneWorktrees   移除其工作树已消失的注册表条目，并返回它们的路径
++       被锁定的条目会被保留。
 
 @ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
 +       按列表顺序询问各传输层，第一个接受该 URL 的传输层连接到它：它返回的 `Peer` 是获取或推送的另一端，由线上协议驱动（`ls-refs` 和 `fetch` 使用版本 2，推送使用版本 0 的 `receive-pack` 交换）。

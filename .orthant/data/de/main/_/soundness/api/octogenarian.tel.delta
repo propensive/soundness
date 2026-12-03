@@ -205,6 +205,41 @@ orthant 2 language
 
 % 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
 
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **Objekte**: lose Objekte unter `objects/`, Packfiles unter `objects/pack/` mit ihren
++         `.idx`-Indizes (Offset- und Referenz-Deltas aufgelöst) und die in
++         `objects/info/alternates` genannten Speicher. Objekte, die es schreibt, sind stets lose,
++         unter einem temporären Namen geschrieben und an ihren Platz verschoben, sodass ein
++         gleichzeitiger Leser nie ein unvollständiges Objekt sieht; ein durch Fetch oder Clone
++         empfangenes Pack wird vollständig im Speicher gehalten und in lose Objekte entpackt.
++       - **Refs**: lose Refs, `packed-refs`, symbolische Refs und Reflogs. Jeder Schreibvorgang,
++         der einen Ref bewegt, ist ein Compare-and-Swap unter einer Datei `<ref>.lock`, die durch
++         exklusives Anlegen genommen wird: Eine bereits gehaltene Sperre ist `Git.Error(Locked)`,
++         und ein Ref, der nicht mehr enthält, was der `Stale`-Lesewert des Aufrufers besagte, ist
++         `Git.Error(Moved)`, gemeldet unter dem Namen, den der Aufrufer verwendet hat (`HEAD`), so
++         wie git es meldet.
++       - **Konfiguration**: die Systemdatei (`/etc/gitconfig`, unter Windows
++         `%PROGRAMDATA%\Git\config` und die `etc\gitconfig` der git-Installation im `PATH`), die
++         XDG-Datei und `~/.gitconfig`, die `config` des Repositorys und, wenn
++         `extensions.worktreeconfig` gesetzt ist, `config.worktree`, in der Reihenfolge von git, mit
++         eingefügten `include.path`-Dateien. Die Committer-Identität stammt aus `user.name` und
++         `user.email`, und `core.logallrefupdates` entscheidet, ob Reflogs geschrieben werden. Ist
++         `core.fileMode` false, wird das Ausführbarkeitsbit einer Arbeitsdatei ignoriert, und ist
++         `core.symlinks` false, wird ein Link als Datei ausgecheckt, die sein Ziel enthält, wie git
++         es unter Windows tut. Ein Pfad, den git als `C:/…` geschrieben hat, ist der
++         laufwerksbasierte Pfad, den er bezeichnet.
++       - **Index und Arbeitsbaum**: die Indexdatei (Version 2, unbekannte Erweiterungen bleiben
++         erhalten), `.gitignore`-Dateien und `info/exclude`, Status, Add, Remove, Move, Restore,
++         Clean, Checkout und Switch.
++       - **Sequenzierung**: Merge (mit einem diff3-Dreiwege-Merge und Konfliktmarkern),
++         Cherry-Pick, Revert, Rebase und der Stash, mit denselben Zustandsdateien, die git
++         verwendet (`MERGE_HEAD`, `CHERRY_PICK_HEAD`, `sequencer/`, `rebase-merge/`,
++         `refs/stash`), sodass `git` eine von `Native` angehaltene Operation fortsetzen oder
++         abbrechen kann, und umgekehrt.
++       - **Notes** unter jedem Notes-Ref, **verknüpfte Worktrees** (Registry `worktrees/`) und
++         **Übertragungen**: Fetch, Push, Clone und `remoteRefs`, gegen ein Repository auf demselben
++         Dateisystem über seinen Pfad oder über das Wire-Protokoll durch einen `Transport`.
+
 @ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
 +       Ein Repository auf demselben Dateisystem wird über seinen Pfad oder eine URL mit `file://`,
 +       `./` oder `../` als `Peer.Local` erreicht, ganz ohne Transport. Jede andere URL braucht einen
@@ -215,6 +250,97 @@ orthant 2 language
 +       `Native` mit den im Geltungsbereich gegebenen Transporten und erreicht ohne einen nur
 +       lokale Repositorys; eine URL, die kein Transport akzeptiert, ist
 +       `Git.Error(Unsupported(the transport for <url>))`.
+
+@ 0 99 0 0dead08e7f0c6f501cdd6010bd654cf6
++   entry #locate   findet das Repository, zu dem ein Pfad gehört: sein Git-Verzeichnis, sein gemeinsames Verzeichnis und seinen Worktree
++       Ein Verzeichnis mit einem Verzeichnis `.git` ist ein Worktree; eines, dessen `.git` eine
++       Datei ist, die ein `gitdir:` nennt, ist ein verknüpfter Worktree, dessen eigenes
++       Git-Verzeichnis das gemeinsame in `commondir` nennt; ein Verzeichnis mit `HEAD`, `objects`
++       und `refs` ist selbst ein Git-Verzeichnis (ein Bare-Repository oder ein `.git`, dessen
++       Elternverzeichnis der Worktree ist). Alles andere, oder ein Pfad, der nicht existiert, ist
++       `Unset`. Dies ziehen `path.open[Git.Repo]` und `open[Git.Worktree]` heran.
++   entry #init   legt ein Repository an, mit `HEAD` auf dem initialen Branch
++       Legt `objects/`, `refs/heads/`, `refs/tags/`, `info/` und den Rest an, schreibt `HEAD` als
++       symbolischen Ref auf den Branch (`main`, wenn keiner genannt ist), eine `config` mit
++       `core.repositoryformatversion`, `core.filemode`, `core.bare` und, bei einem
++       Nicht-Bare-Repository, `core.logallrefupdates`, sowie die Datei `description`. Wie git prüft
++       es das Dateisystem: `core.filemode` ist false, wo ein Ausführbarkeitsbit nicht so bleibt, wie
++       es gesetzt wurde, und `core.symlinks = false` wird hinzugefügt, wo kein symbolischer Link
++       angelegt werden kann. Ein Bare-Repository wird direkt am Ziel angelegt, sonst in dessen
++       `.git`. Bereits vorhandene Dateien bleiben erhalten, daher ist erneutes Initialisieren
++       harmlos. `Git.init` ist der Haupteingang.
++   entry #clone   fetcht ein Repository in ein neues und checkt dessen Standard-Branch aus
++       Verbindet sich mit der Quelle (einem lokalen Pfad oder einer URL, die ein Transport
++       akzeptiert), fragt nach deren symbolischem `HEAD`, um den Branch zu wählen, wenn keiner
++       genannt ist, initialisiert das Ziel, schreibt das Remote `origin` mit der üblichen
++       Fetch-Refspec (`+refs/heads/*:refs/remotes/origin/*`, oder `+refs/heads/*:refs/heads/*`
++       für einen Bare-Clone), fetcht und legt bei einem Nicht-Bare-Clone den lokalen Branch mit
++       konfiguriertem Upstream an, checkt den Baum aus und schreibt den Index. Eine `depth` erzeugt
++       einen flachen Clone, dessen Datei `shallow` git beachtet. Es braucht `Internet` als
++       Nachweis, und rekursives Klonen von Submodulen ist
++       `Git.Error(Unsupported(cloning submodules recursively))`. Die übergebene `Git.Activity`
++       meldet die Phasen `Receiving` und `Checkout`.
++   entry #head   was `HEAD` ist: an einen Branch angehängt, eventuell ungeboren, oder abgelöst an einem Hash
++       Ein symbolisches `HEAD` ist `Git.Head.Attached` mit der Spitze des Branches, oder `Unset`
++       für einen ungeborenen Branch; ein direktes ist `Git.Head.Detached`. Ein Repository ohne
++       lesbares `HEAD` ist `Git.Error(NoSuchRef(HEAD))`.
++   entry #readRef   der Inhalt eines Refs, direkt oder symbolisch, aus der losen Datei oder aus `packed-refs`
++   entry #listRefs   jeder Ref unter einem Präfix, mit seinem Hash, nach Namen geordnet
++       Lose Refs verdecken gepackte gleichen Namens, wie bei git.
++   entry #peel   folgt annotierten Tags bis zu dem Objekt, das sie letztlich nennen
++   entry #updateRef   Compare-and-Swap eines Refs: bewegt oder löscht ihn, wenn er enthält, was erwartet wurde
++       Nimmt `<ref>.lock` durch exklusives Anlegen (`Git.Error(Locked)`, wenn ein anderer Prozess
++       die Sperre hält), vergleicht den aktuellen Wert des Refs mit der
++       `Git.Backend.Expectation` (`Git.Error(Moved)`, wenn er abweicht), schreibt oder löscht und
++       hängt eine Reflog-Zeile mit der Nachricht an, wenn `core.logallrefupdates` es verlangt.
++       Ein gepackter Ref, der aktualisiert wird, wird lose geschrieben. Dies ist das Primitiv,
++       auf dem jedes Ref-bewegende Verb eines Handles beruht.
++   entry #updateSymbolicRef   richtet einen symbolischen Ref (etwa `HEAD`) auf einen anderen Ref
++   entry #resolve   ein Revisionsausdruck als Hash, oder `Unset`, wenn nichts passt
++       Versteht vollständige und eindeutig abgekürzte Hashes, `HEAD` und `@`, Ref-Namen, die in
++       der Reihenfolge von git versucht werden (`refs/<name>`, `refs/tags/<name>`,
++       `refs/heads/<name>`, `refs/remotes/<name>`, …), Reflog-Einträge als `<ref>@{n}` und die
++       Suffixe `~n`, `^n`, `^{}`, `^{commit}`, `^{tree}` und `^{tag}`, die von rechts binden.
++   entry #revList   die Commits, die von einer Revision aus erreichbar sind und von einer anderen nicht, neueste zuerst
++       Durchläuft die Eltern ab `from`, hält bei `until` und an der `shallow`-Grenze an, in
++       absteigender Reihenfolge des Commit-Datums; `limit` begrenzt die Anzahl, und `paths` behält
++       nur Commits, die einen dieser Pfade ändern. Eine nicht auflösbare Revision ist
++       `Git.Error(NoSuchRef)`.
++   entry #reflog   das Reflog eines Refs (standardmäßig `HEAD`), neueste zuerst
++   entry #mergeBase   der nächste gemeinsame Vorfahre zweier Commits, oder `Unset`, wenn es keinen gibt
++   entry #isAncestor   ob ein Commit von einem anderen aus erreichbar ist
++   entry #readObject   die Art und die Bytes eines Objekts, aus dem losen Speicher, einem Pack oder einem Alternate
++       `Unset`, wenn kein Speicher es hat. Packs werden neu aufgelistet, wenn ein Hash nicht
++       gefunden wird, da ein anderer Prozess neu gepackt haben kann.
++   entry #readObjects   mehrere Objekte auf einmal, wobei fehlende übersprungen werden
++   entry #writeObject   speichert ein Objekt lose und gibt seinen Hash zurück
++       Gehasht wie bei git, über den Header `<kind> <size>\0` und die Bytes; ein bereits
++       vorhandenes Objekt wird nicht neu geschrieben.
++   entry #diffTree   die Dateiunterschiede zwischen zwei Bäumen, als `Delta`s mit Hunks
++   entry #status   der Index- und Arbeitsbaumzustand jedes Pfads, wie ihn `git status --porcelain` meldet
++       Vergleicht den Baum von `HEAD`, den Index und die Arbeitsdateien unter Beachtung von
++       `.gitignore` und `info/exclude`; `ignored` und `untracked` geben an, ob diese Dateien
++       aufgeführt werden. Indexeinträge, deren Stat-Daten noch zur Datei passen, werden ohne
++       Hashen der Datei als gültig angenommen, wie es die Racy-Git-Regeln von git erlauben.
++   entry #add   staget Pfade, oder mit `all` jede Änderung unter dem Worktree
++       Schreibt Blobs für die Dateien und aktualisiert den Index, unter Beachtung von
++       `.gitignore` für noch nicht gestagte Dateien; ein Pfad, der auf keine Datei passt und
++       nicht gestagt ist, ist `Git.Error(Untracked(path))`.
++   entry #remove   entfernt Pfade aus dem Index und, sofern nicht `cached`, aus dem Arbeitsbaum
++       Ein Pfad, den der Index nicht verfolgt, ist `Git.Error(Untracked(path))`, und eine Datei,
++       deren gestagter oder Arbeitsinhalt von `HEAD` abweicht, ist ohne `force`
++       `Git.Error(Dirty)`.
++   entry #move   benennt einen verfolgten Pfad im Index und auf der Platte um
++   entry #restore   stellt Pfade aus dem Index oder aus einer Quellrevision wieder her, im Index, in den Arbeitsdateien oder in beiden
++   entry #clean   löscht unverfolgte Dateien und mit `directories` unverfolgte Verzeichnisse und gibt zurück, was entfernt wurde
++       Ignorierte Dateien werden nur entfernt, wenn `ignored` gesetzt ist.
++   entry #writeTree   schreibt den Index als Baumobjekt und gibt dessen Hash zurück
++       Ein Index mit nicht zusammengeführten Einträgen ist `Git.Error(Conflict(paths))`.
++   entry #readTree   setzt den Index, und bei `ResetMode.Hard` die Arbeitsdateien, auf `HEAD` zurück
++       `Soft` ändert nichts; `Mixed` schreibt den Index aus `HEAD` neu, mit unverifizierten
++       Stat-Daten, sodass der nächste Status jede Datei hasht; `Hard` schreibt auch die
++       Arbeitsdateien neu und vergleicht dabei mit dem, was auf der Platte liegt, statt mit dem
++       Index, sodass eine geänderte Datei ersetzt wird. Jeder andere Modus ist
 
 @ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
 +       Die Transporte werden in der Reihenfolge der Liste gefragt, und der erste, der die URL
