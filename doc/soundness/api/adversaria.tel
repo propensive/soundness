@@ -102,9 +102,9 @@ entry .Annotated   a typeclass whose instances hold the static annotations on a 
   entry .Fields   the instance for a query on a type and its fields: their annotations, by field name
     detail
         What `summon[T is Annotated]` or `summon[T is Annotated by A]` gives when the answer
-        is not a single field. `#fields` maps each field carrying an annotation of *any* type
-        to its annotations of the requested type, so a field with only other annotations
-        appears with an empty set; `fieldAnnotations` filters those out.
+        is not a single field. `#fields` maps each field carrying an annotation of the
+        requested type to those annotations, so a field with only other annotations is not
+        in it.
 
         ```scala
         import soundness.*
@@ -218,7 +218,7 @@ entry .Dereferenceable   a typeclass for reaching a record's fields by name, as 
       arbitrary `Any`, so both are readable but `#lens`, `#update` and `#modify` give `Unset`
       for them.
   refer adversaria.membersOfType
-  entry #names   the names of the fields whose type conforms to the instance's `Result`
+  entry #names   the names of the fields whose type conforms to the instance's `Result`, in declaration order
   entry #select   the value of the field named
       `select(entity, name)` reads the field through its generated accessor. The name must be
       one of `#names`; any other fails at runtime with a missing key, so check `#names` (or

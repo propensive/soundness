@@ -1,0 +1,24 @@
+orthant 2 language
+
+@ 0 2 0 1351db3e12d2d0320002f464c3646f33
++ La respuesta se calcula mientras se compila el código, y es una constante en el programa compilado.
++ Un campo sin anotaciones tiene un conjunto vacío:
+
+@ 0 1 0 1027bb4e145058c5193ac783632baf26
++ Un nombre que no es un campo en absoluto no compila, y el error nombra los campos que hay:
+
+% 2 1 0 05e4041887af901b1ab47f8dbee823db
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 06b9aabd8171b795055d36daadd0f5b5
+
+% 1 1 0 1706ab93f95bc8e21841bcbc255a5780
+
+@ 0 2 0 0dd4cb72285d0e8a149bbc2baa03f0eb
++ Los nombres están en el orden en que se declaran los campos, y también los valores de
++ `membersOfType`; `members` es un mapa, indexado por nombre.
