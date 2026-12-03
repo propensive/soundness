@@ -35,7 +35,7 @@ package stenography
 import scala.collection.immutable as sci
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import gigantism.*

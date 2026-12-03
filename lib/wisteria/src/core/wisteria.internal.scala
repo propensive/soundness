@@ -33,7 +33,7 @@
 package wisteria
 
 import scala.collection.immutable as sci
-import scala.quoted.*
+import scala.quoted.{Type, *}
 import scala.reflect.ClassTag
 
 import anticipation.*

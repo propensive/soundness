@@ -2340,7 +2340,7 @@ object gesticulate extends Library:
       super.scalacOptions().filterNot(Set("-Yexplicit-nulls", "-Yno-flexible-types"))
 
 object gigantism extends Library:
-  object core extends Component():
+  object core extends Component(prepositional.core, murmuration.core, anticipation.text):
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))

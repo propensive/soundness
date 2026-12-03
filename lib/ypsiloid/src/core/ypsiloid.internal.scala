@@ -38,7 +38,7 @@ package ypsiloid
 import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contextual.*

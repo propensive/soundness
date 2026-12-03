@@ -33,7 +33,7 @@
 package serpentine
 
 import scala.collection.immutable.{List, Nil}
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import gigantism.*

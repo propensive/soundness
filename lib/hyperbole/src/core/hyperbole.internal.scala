@@ -33,7 +33,7 @@
 package hyperbole
 
 import scala.collection.mutable as scm
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import dotty.tools.*, dotc.util as dtdu
 

@@ -32,7 +32,7 @@
                                                                                                   */
 package hellenism
 
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contingency.*

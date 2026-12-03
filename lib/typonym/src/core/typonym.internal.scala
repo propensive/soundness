@@ -32,7 +32,7 @@
                                                                                                   */
 package typonym
 
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import gigantism.*
 import murmuration.*

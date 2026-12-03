@@ -35,7 +35,7 @@ package aviation
 import java.time as jt
 
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contextual.*

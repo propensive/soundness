@@ -32,7 +32,7 @@
                                                                                                   */
 package distillate
 
-import scala.quoted.*
+import scala.quoted.{Type, *}
 import scala.reflect
 
 import anticipation.*

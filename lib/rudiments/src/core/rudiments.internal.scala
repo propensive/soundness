@@ -32,7 +32,7 @@
                                                                                                   */
 package rudiments
 
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import fulminate.*

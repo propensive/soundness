@@ -33,7 +33,7 @@
 package fulminate
 
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import gigantism.*

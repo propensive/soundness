@@ -35,7 +35,7 @@ package rudiments
 import java.util.concurrent.atomic as juca
 
 import scala.collection.immutable as sci
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import fulminate.*
 import gigantism.*
