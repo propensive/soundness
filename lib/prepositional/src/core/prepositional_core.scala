@@ -50,8 +50,10 @@ infix type in [refined, form <: AnyKind] = refined { type Form = form }
 // Resultant
 infix type to [refined <: { type Result }, result] = refined { type Result = result }
 
-// Topical
-infix type of [refined <: { type Topic }, topic] = refined { type Topic = topic }
+// Topical. As with `in`, the `topic` parameter admits any kind, so a `Topic` member declared
+// `<: AnyKind` can be refined with an unapplied constructor: `Type of List`.
+infix type of [refined <: { type Topic <: AnyKind }, topic <: AnyKind] =
+  refined { type Topic = topic }
 
 // Planar
 infix type on [refined <: { type Plane }, plane] = refined { type Plane = plane }
