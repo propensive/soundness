@@ -61,6 +61,10 @@ import zephyrine.Stream
 // `Readable` instance — are in the implicit scope of every `Path on <platform>`, making
 // `path.read` discoverable without an explicit import.
 object Platform:
+  // Numbers the spare files which this process makes, so that no two have one name.
+  private val spares: java.util.concurrent.atomic.AtomicLong =
+    java.util.concurrent.atomic.AtomicLong(0L)
+
   given uuid: [uuid <: Uuid, filesystem <: Platform] => uuid is Admissible on filesystem =
     Admissible.unchecked[uuid, filesystem]
 
@@ -186,21 +190,59 @@ object Platform:
   // opened from a path with no import.
   given viewable: [filesystem: Filesystem, path <: Path on filesystem]
   =>  ( backend: FilesystemBackend on filesystem,
+        umask:   Umask,
         tactic:  Tactic[Io.Error] )
   =>  ( (path is zephyrine.Viewable)^{tactic} ) =
     new zephyrine.Viewable:
       type Self = path
 
+      // The file is mapped under a shared lock, for the length of the block: what is read in
+      // place from a path may be a file which its owner changes in place, and the lock keeps
+      // the two apart. A file which is published by being replaced is read without one, by
+      // `observe`.
       def view[result](value: path)(lambda: zephyrine.Terrain^ => result): result =
-        value.mapped(lambda)
+        val mapping = backend.sharing(value)
+        try lambda(mapping) finally mapping.unmap()
 
       // The file is mapped for changing, under an exclusive lock, for the length of the block.
       override def hold[result](value: path)(lambda: zephyrine.Holding^ => result)
         ( otherwise: => result )
       :   result =
 
-        val holding = backend.holding(value, 0L, Unset)
+        val holding = backend.holding(value, 0L, umask.mode(Umask.fileBits))
         try lambda(holding) finally holding.close()
+
+      // The holdings to spare are siblings of the file, `.<name>.<n>.spare`, which are
+      // deleted when the block ends, as any which an earlier block left behind is first.
+      override def rebuild[result](value: path)
+        ( lambda: (zephyrine.Holding^, zephyrine.Holding^, zephyrine.Holding^) => result )
+        ( otherwise: => result )
+      :   result =
+
+        def sibling(): Path on filesystem =
+          val name = t".${value.name}.${spares.incrementAndGet()}.spare"
+
+          safely(value.parent).let(_.unsafeChild(name)(using Unsafe))
+          . or(abort(Io.Error(value, Operation.Open, Io.Error.Reason.Unsupported)))
+
+        val first = sibling()
+        val second = sibling()
+        val mode = umask.mode(Umask.fileBits)
+        val holding = backend.holding(value, 0L, mode)
+
+        try
+          backend.deleteIfExists(first)
+          val scratch = backend.holding(first, 0L, mode)
+
+          try
+            backend.deleteIfExists(second)
+            val spill = backend.holding(second, 0L, mode)
+
+            try lambda(holding, scratch, spill) finally
+              try spill.close() finally backend.deleteIfExists(second)
+          finally
+            try scratch.close() finally backend.deleteIfExists(first)
+        finally holding.close()
 
   // The `Openable` instance for the `Directory` form: anchored here for the same reason as
   // the `File` instance above. With both in scope, a bare `path.open(...)` is ambiguous, and

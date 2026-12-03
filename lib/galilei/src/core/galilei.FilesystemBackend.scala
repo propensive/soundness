@@ -138,6 +138,14 @@ trait FilesystemBackend extends Planar:
   // raises `Unsupported`.
   def mapping(path: Path on Plane)(using Tactic[Io.Error]): FilesystemBackend.Mapping^
 
+  // As `mapping`, under a shared operating-system lock on the file, which is held until the
+  // mapping is unmapped: a reader of a file which its owner changes in place excludes the
+  // owner, whose `holding` is `Busy` meanwhile, and is itself `Busy` while an owner has the
+  // file. Any number of readers share the lock. A backend which has no such lock maps the
+  // file without one.
+  def sharing(path: Path on Plane)(using Tactic[Io.Error]): FilesystemBackend.Mapping^ =
+    mapping(path)
+
   // Maps the whole of a file into memory for changing in place, creating it with `mode` if it
   // is not there, and extending it to `reserve` bytes if it is shorter. An exclusive
   // operating-system lock is taken on the file itself, and held until the holding is closed:

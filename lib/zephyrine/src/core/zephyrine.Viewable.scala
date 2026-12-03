@@ -60,3 +60,13 @@ trait Viewable extends Typeclass:
   // and for them, as for anything which does not say otherwise, the answer is `otherwise`.
   def hold[result](value: Self)(lambda: Holding^ => result)(otherwise: => result): result =
     otherwise
+
+  // As `hold`, for a block which makes the value's bytes anew, and must keep more while it
+  // works than it would keep on the heap: it is lent two holdings besides, which are empty,
+  // and are nothing once the block has ended. Beside a file they are files, which are deleted
+  // afterwards; for anything else, they are on the heap after all.
+  def rebuild[result](value: Self)(lambda: (Holding^, Holding^, Holding^) => result)
+    ( otherwise: => result )
+  :   result =
+
+    hold(value)(lambda(_, Holding(), Holding()))(otherwise)
