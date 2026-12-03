@@ -186,6 +186,40 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
 
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
+      // The boundary which the `Content-Type` header declares (issue #2403).
+      val preamble = t"This is a message in MIME format.\r\nIt has two parts.\r\n"
+
+      for blockSize <- blockSizes do
+        test(m"Declared boundary, block size $blockSize: both parts are read"):
+          Multipart.parse(chunks(twoParts, blockSize), t"xyz").parts.map(bodyText)
+
+        . assert(_ == Chain(t"value1", t"value2"))
+
+        test(m"Declared boundary, block size $blockSize: a preamble is skipped"):
+          Multipart.parse(chunks(preamble + twoParts, blockSize), t"xyz").parts.map(bodyText)
+
+        . assert(_ == Chain(t"value1", t"value2"))
+
+      test(m"Undeclared boundary: a preamble is refused"):
+        capture[Multipart.Error](Multipart.parse(chunks(preamble + twoParts, 4096))).reason
+
+      . assert(_ == Multipart.Error.Reason.Expected('-'))
+
+      test(m"Declared boundary which does not delimit the body is refused"):
+        capture[Multipart.Error](Multipart.parse(chunks(twoParts, 4096), t"abc")).reason
+
+      . assert(_ == Multipart.Error.Reason.NoBoundary(t"abc"))
+
+      test(m"Declared boundary which only begins the first delimiter is refused"):
+        capture[Multipart.Error](Multipart.parse(chunks(twoParts, 4096), t"xy")).reason
+
+      . assert(_ == Multipart.Error.Reason.Expected('\r'))
+
+      test(m"Declared boundary of an empty body is refused"):
+        capture[Multipart.Error](Multipart.parse(Chain[Data](), t"xyz")).reason
+
+      . assert(_ == Multipart.Error.Reason.NoBoundary(t"xyz"))
+
       // Binary bodies larger than the cursor's buffer: emitted as several blocks, each
       // found by the bulk delimiter search, with pseudo-random content that contains `\r`,
       // `\r\n` and `\r\n--` fragments for it to reject.

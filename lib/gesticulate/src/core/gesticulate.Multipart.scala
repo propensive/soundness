@@ -62,9 +62,27 @@ object Multipart:
       case Substrate.Bytes => 65536
       case _               => capacity(substrate)
 
+  // The boundary a body announces: its first line, which must begin `--`. Leaves the cursor
+  // after the `\r` which ends that line.
+  private def inferred(cursor: Cursor[Data, {}]^)(using Tactic[Multipart.Error]): Data =
+    inline def expected(char: Char): Diagnostics ?=> Multipart.Error =
+      Multipart.Error(Multipart.Error.Reason.Expected(char))
+
+    cursor.hold:
+      val start = cursor.mark
+      cursor.expect('-')(expected('-'))
+      cursor.expect('-')(expected('-'))
+      cursor.seek('\r'.toByte.asInstanceOf[cursor.addressable.Operand])
+      cursor.grab(start, cursor.mark).also(cursor.next())
+
   // The evidence is a capturing `using` parameter rather than a context bound: a body's
   // instance retains the tactic its pull raises a cut-short read through.
-  def parse[input](input: input, boundary0: Optional[Text] = Unset)
+  //
+  // A `boundary` is the one the `Content-Type` header declares. With it, the first delimiter
+  // is searched for, so a preamble before it is skipped (RFC 2046 §5.1.1) and a body which is
+  // delimited by anything else is refused; without it, the boundary is whatever follows `--`
+  // on the body's first line.
+  def parse[input](input: input, boundary: Optional[Text] = Unset)
     ( using streamable: (input is Streamable by Data over Credit)^,
             tactic:     Tactic[Multipart.Error] )
   :   Multipart =
@@ -74,14 +92,30 @@ object Multipart:
     inline def expected(char: Char): Diagnostics ?=> Multipart.Error =
       Multipart.Error(Multipart.Error.Reason.Expected(char))
 
-    val boundary: Data = cursor.hold:
-      val start = cursor.mark
-      cursor.expect('-')(expected('-'))
-      cursor.expect('-')(expected('-'))
-      cursor.seek('\r'.toByte.asInstanceOf[cursor.addressable.Operand])
-      cursor.grab(start, cursor.mark)
+    // Sealed as telekinesis seals a request's body: the cursor is single-owner and reachable
+    // only through each part's spring, and the neutral carrier keeps the spring's result from
+    // naming the non-local cursor.
+    val cursorRef: AnyRef = cursor.asInstanceOf[AnyRef]
 
-    cursor.next()
+    // The cursor, lent as far as the next occurrence of a delimiter.
+    def lend(delimiter: Cursor.Delimiter): (Stream[Data] over Credit)^ =
+      streamOf(cursorRef.asInstanceOf[Cursor[Data, {}]^], delimiter)
+
+    // The delimiter line less its line break: `--`, then the boundary. Reading it leaves the
+    // cursor at the `\r` which ends the first delimiter line.
+    val marker: Data = boundary.lay(inferred(cursor)): declared =>
+      val marker: Data =
+        Array.from(t"--$declared".s.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn.iterator)
+
+      // The bulk search which ends each part's body also finds the first delimiter: what it
+      // lends is the preamble, which is skipped. It leaves the cursor after the delimiter, or
+      // exhausted if the input ended first.
+      lend(Cursor.Delimiter(marker)).drain: region => range => ()
+
+      if cursor.finished then abort(Multipart.Error(Multipart.Error.Reason.NoBoundary(declared)))
+      cursor.expect('\r')(expected('\r'))
+      marker
+
     cursor.expect('\n')(expected('\n'))
 
     // The token as one `String` straight off the buffer, as telekinesis reads a request head:
@@ -122,16 +156,11 @@ object Multipart:
     // What ends every body: a line break followed by the boundary line. Its skip table is
     // built once per message.
     val delimiter: Cursor.Delimiter =
-      val bytes = Array.allocate[Byte](boundary.length + 2)
+      val bytes = Array.allocate[Byte](marker.length + 2)
       bytes(0) = '\r'.toByte
       bytes(1) = '\n'.toByte
-      System.arraycopy(Array.unsafeJvm(boundary), 0, bytes, 2, boundary.length)
+      System.arraycopy(Array.unsafeJvm(marker), 0, bytes, 2, marker.length)
       Cursor.Delimiter(Array.freeze(bytes))
-
-    // Sealed as telekinesis seals a request's body: the cursor is single-owner and reachable
-    // only through each part's spring, and the neutral carrier keeps the spring's result from
-    // naming the non-local cursor.
-    val cursorRef: AnyRef = cursor.asInstanceOf[AnyRef]
 
     // A part's body, lent from the cursor up to the delimiter (`streamOf`) for as long as
     // the part is the current one. Forcing the tail of the parts chain closes it: whatever
@@ -147,8 +176,7 @@ object Multipart:
       // it lends; the calls are sequential.
       // [registry-lifetime] cast-erased AnyRef stream handle field
       @caps.unsafe.untrackedCaptures
-      private val stream: AnyRef =
-        streamOf(cursorRef.asInstanceOf[Cursor[Data, {}]^], delimiter).asInstanceOf[AnyRef]
+      private val stream: AnyRef = lend(delimiter).asInstanceOf[AnyRef]
 
       private def current: (Stream[Data] over Credit)^ =
         stream.asInstanceOf[(Stream[Data] over Credit)^]
@@ -255,6 +283,7 @@ object Multipart:
       case MediaType            extends Reason(4)
       case BadDisposition       extends Reason(5)
       case Truncated            extends Reason(6)
+      case NoBoundary(boundary: Text) extends Reason(7)
 
     given communicable: Reason is Communicable =
       case Multipart.Error.Reason.Expected(char)    => m"the character '$char' was expected"
@@ -262,6 +291,9 @@ object Multipart:
       case Multipart.Error.Reason.BadBoundaryEnding => m"unexpected content followed the boundary"
       case Multipart.Error.Reason.MediaType         => m"the media type is invalid"
       case Multipart.Error.Reason.Truncated         => m"the body ended before its closing boundary"
+
+      case Multipart.Error.Reason.NoBoundary(boundary) =>
+        m"the boundary $boundary which was declared does not delimit the body"
 
       case Multipart.Error.Reason.BadDisposition =>
         m"the `Content-Disposition` header has the wrong format"
