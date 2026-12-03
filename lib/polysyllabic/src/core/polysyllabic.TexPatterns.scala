@@ -34,6 +34,7 @@ package polysyllabic
 
 import anticipation.*
 import distillate.*
+import hieroglyph.*
 import vacuous.*
 
 private[polysyllabic] object TexPatterns:
@@ -56,7 +57,7 @@ private[polysyllabic] object TexPatterns:
     var i = 0
 
     while i < n do
-      if !Character.isDigit(s.charAt(i)) then letterCount += 1
+      if !s.charAt(i).digit then letterCount += 1
       i += 1
 
     val scores = Array.allocate[Byte](letterCount + 1)
@@ -67,7 +68,7 @@ private[polysyllabic] object TexPatterns:
     while i < n do
       val c = s.charAt(i)
 
-      if Character.isDigit(c) then scores(letterIndex) = (c - '0').toByte
+      if c.digit then scores(letterIndex) = (c - '0').toByte
       else
         letters.append(c)
         letterIndex += 1
@@ -145,7 +146,7 @@ private[polysyllabic] object TexPatterns:
       var i = idx + directive.length
       while i < content.length && (content.charAt(i) == ' ' || content.charAt(i) == '=') do i += 1
       val start = i
-      while i < content.length && Character.isDigit(content.charAt(i)) do i += 1
+      while i < content.length && content.charAt(i).digit do i += 1
 
       Numerals.int(content.substring(start, i).nn.tt)(Unset)
 

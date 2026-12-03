@@ -37,6 +37,7 @@ import scala.collection.mutable
 
 import anticipation.*
 import gossamer.*
+import hieroglyph.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
@@ -152,23 +153,13 @@ private[punctuation] object EmphasisProcessor:
 
   def isUnicodeWhitespace(c: Char): Boolean =
     c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '' ||
-      Character.getType(c) == Character.SPACE_SEPARATOR
+      c.category == Unicode.Category.SpaceSeparator
 
   def isUnicodePunctuation(c: Char): Boolean =
-    val t = Character.getType(c)
     // CommonMark §6.2: Unicode punctuation means a character in categories
     // Pc, Pd, Pe, Pf, Pi, Po, Ps, OR in any Symbol category Sc/Sk/Sm/So.
-    t == Character.CONNECTOR_PUNCTUATION ||
-      t == Character.DASH_PUNCTUATION ||
-      t == Character.START_PUNCTUATION ||
-      t == Character.END_PUNCTUATION ||
-      t == Character.INITIAL_QUOTE_PUNCTUATION ||
-      t == Character.FINAL_QUOTE_PUNCTUATION ||
-      t == Character.OTHER_PUNCTUATION ||
-      t == Character.CURRENCY_SYMBOL ||
-      t == Character.MODIFIER_SYMBOL ||
-      t == Character.MATH_SYMBOL ||
-      t == Character.OTHER_SYMBOL
+    val category = c.category
+    category.punctuation || category.symbol
 
   // Result is bit-packed (bit 0 = canOpen, bit 1 = canClose) so the hot path
   // doesn't allocate a Tuple2 per delimiter run.

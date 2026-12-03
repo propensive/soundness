@@ -38,6 +38,7 @@ import contingency.*
 import denominative.*
 import distillate.*
 import gossamer.*
+import hieroglyph.*
 import prepositional.*
 import rudiments.*
 import symbolism.*
@@ -107,8 +108,9 @@ object TelSchematic:
       def recur(index: Int, initial: Boolean): Unit = if index < text.s.length then
         val char = text.s.codePointAt(index)
 
-        if char >= 128 || !Character.isLetterOrDigit(char) then recur(index + 1, true) else
-          name.appendCodePoint(if initial then Character.toUpperCase(char) else char)
+        // Only ASCII is kept, so the codepoint is a `Char`
+        if char >= 128 || !char.toChar.alphanumeric then recur(index + 1, true) else
+          name.appendCodePoint(if initial then char.toChar.majuscule else char)
           recur(index + 1, false)
 
       recur(0, true)

@@ -35,6 +35,7 @@ package ethereal
 // The mode of the client's terminal. The Ethereal launcher raw-modes a terminal stdin so it
 import java.io as ji
 import java.nio.charset as jnc
+import hieroglyph.*
 
 // A Windows console whose input code page is not UTF-8 delivers bytes in that code page; the
 // rest of the daemon reads its input as UTF-8, so the bytes are decoded as they arrive and
@@ -53,7 +54,7 @@ class Transcoder(in: ji.InputStream, charset: jnc.Charset) extends ji.InputStrea
 
       case char =>
         val text: String =
-          if Character.isHighSurrogate(char.toChar) then reader.read() match
+          if char.toChar.highSurrogate then reader.read() match
             case -1  => char.toChar.toString
             case low => String(scala.Array(char.toChar, low.toChar))
           else char.toChar.toString

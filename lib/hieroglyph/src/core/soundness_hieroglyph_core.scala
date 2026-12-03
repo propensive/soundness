@@ -39,7 +39,11 @@ export
       Measurable,
       metrics, minuscule, Normalization, Nul, Sqt, subscript, superscript, TextSanitizer, ucs,
       Unicode, WideCharacterWidth, whitespace, control, designation, printable, unicode, letter,
-      digit, alphanumeric, majuscular, minuscular }
+      digit, alphanumeric, majuscular, minuscular, alphabetic, category, codepoint, defined,
+      directionality, highSurrogate, ideographic, ignorable, javaIdentifierPart,
+      javaIdentifierStart, lowSurrogate, mirrored, numeral, numeric, reversedBytes, separator,
+      surrogate, surrogatePair, titlecase, titular, unicodeIdentifierPart,
+      unicodeIdentifierStart }
 
 package encodingSanitizers:
   export hieroglyph.encodingSanitizers.{strictEncodingSanitizer, substituteEncodingSanitizer}

@@ -38,6 +38,7 @@ import denominative.*
 import denominative.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
+import hieroglyph.*
 import murmuration.*
 import rudiments.`:+`
 import rudiments.each
@@ -1117,7 +1118,7 @@ trait TelMutation:
     // covers White_Space in full (plus the U+001C–1F separators, which are
     // safe to over-reject).
     private def whitespace(c: Char): Boolean =
-      Character.isWhitespace(c) || c == '\u0085' || c == '\u00A0' || c == '\u2007' || c == '\u202F'
+      c.whitespace || c == '\u0085' || c == '\u00A0' || c == '\u2007' || c == '\u202F'
 
     // §22.3 literal delimiter: the shortest run of `-`, starting from
     // `initial`, that does not collide with a line of the value at any

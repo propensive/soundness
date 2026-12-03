@@ -42,6 +42,7 @@ import anticipation.Text
 import contingency.*
 import denominative.*
 import fulminate.{Diagnostics, Hazard, m, panic}
+import hieroglyph.*
 import prepositional.*
 import rudiments.*
 import symbolism.*
@@ -297,7 +298,7 @@ object Cursor:
             newlines += 1
             lastNewlineAt = index.n0
             skipped = 0
-          else if utf16 && Character.isLowSurrogate(char) then
+          else if utf16 && char.lowSurrogate then
             skipped += 1
 
         bumpLineation(end, newlines, lastNewlineAt, skipped)

@@ -207,7 +207,7 @@ object GraphemeBreak:
     if n == 0 then Array.freeze(Array.allocate[Int](1))
     else
       var index = 0
-      val firstCodepoint = Character.codePointAt(s, 0)
+      val firstCodepoint = java.lang.Character.codePointAt(s, 0)
       var prev = property(firstCodepoint)
       var regionalCount = if prev == RegionalIndicator then 1 else 0
       var inEmojiSeq = extendedPictographic(firstCodepoint)
@@ -217,10 +217,10 @@ object GraphemeBreak:
       var incbAfterConsonant = incb(firstCodepoint) == IncbValue.Consonant
       var incbHasLinker = false
 
-      index = Character.charCount(firstCodepoint)
+      index = java.lang.Character.charCount(firstCodepoint)
 
       while index < n do
-        val codepoint = Character.codePointAt(s, index)
+        val codepoint = java.lang.Character.codePointAt(s, index)
         val curr = property(codepoint)
         val currExtPict = extendedPictographic(codepoint)
         val currIncb = incb(codepoint)
@@ -275,7 +275,7 @@ object GraphemeBreak:
         incbHasLinker = nextIncbHasLinker
 
         prev = curr
-        index += Character.charCount(codepoint)
+        index += java.lang.Character.charCount(codepoint)
 
       breaks(size) = n
       size += 1

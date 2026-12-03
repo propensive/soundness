@@ -92,7 +92,7 @@ private[punctuation] object InlineSupport:
 
       val ch =
         if codePoint == 0 || codePoint > 0x10FFFF then "�"
-        else String.valueOf(Character.toChars(codePoint).nn).nn
+        else String.valueOf(java.lang.Character.toChars(codePoint).nn).nn
 
       EntityMatch(ch, i + 1)
     else

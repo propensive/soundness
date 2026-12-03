@@ -37,11 +37,12 @@ object WideCharacterWidth:
     if codePoint <= 0 then 0
     else if codePoint < 0x20 || codePoint >= 0x7f && codePoint < 0xa0 then 0
     else
-      val category = Character.getType(codePoint)
+      val category = java.lang.Character.getType(codePoint)
 
       if
-        ( category == Character.NON_SPACING_MARK || category == Character.ENCLOSING_MARK ||
-          category == Character.FORMAT )
+        ( category == java.lang.Character.NON_SPACING_MARK
+          || category == java.lang.Character.ENCLOSING_MARK
+          || category == java.lang.Character.FORMAT )
       then 0
       else Unicode.eastAsianWidth(codePoint).match
         case Unicode.EaWidth.Wide | Unicode.EaWidth.FullWidth => 2

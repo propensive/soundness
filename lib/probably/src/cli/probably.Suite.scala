@@ -38,6 +38,7 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import gossamer.*
+import hieroglyph.*
 import prepositional.*
 import rudiments.*
 import turbulence.*
@@ -69,7 +70,7 @@ object Suite:
     val builder: StringBuilder = StringBuilder()
 
     title.s.toLowerCase.nn.foreach: char =>
-      if Character.isLetterOrDigit(char) then builder.append(char)
+      if char.alphanumeric then builder.append(char)
       else if builder.length > 0 && builder.charAt(builder.length - 1) != '-'
       then builder.append('-')
 

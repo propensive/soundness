@@ -2057,8 +2057,8 @@ object Json extends Json1, Dynamic:
           val high = pending
           pending = 0
 
-          if Character.isLowSurrogate(char) then
-            val codepoint = Character.toCodePoint(high, char)
+          if char.lowSurrogate then
+            val codepoint = high.codepoint(char)
             byte(0xf0 | (codepoint >> 18))
             byte(0x80 | ((codepoint >> 12) & 0x3f))
             byte(0x80 | ((codepoint >> 6) & 0x3f))
@@ -2066,9 +2066,9 @@ object Json extends Json1, Dynamic:
           else
             replacement()
             encode(char)
-        else if Character.isHighSurrogate(char) then
+        else if char.highSurrogate then
           pending = char
-        else if Character.isLowSurrogate(char) then
+        else if char.lowSurrogate then
           replacement()
         else if char < 0x80 then
           byte(char)

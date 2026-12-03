@@ -41,6 +41,7 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import gossamer.*
+import hieroglyph.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
@@ -179,8 +180,8 @@ object Ergo:
       else t"$acc$next"
 
   private def merges(left: Char, right: Char): Boolean =
-    Character.isLetter(left) && Character.isLetter(right) ||
-      Character.isDigit(left) && Character.isDigit(right)
+    left.letter && right.letter ||
+      left.digit && right.digit
 
   // Wraps a compound in the grouping bracket when it is used as an operand or
   // carries attributes (so trailing directives bind to the whole unit).
@@ -468,15 +469,15 @@ object Ergo:
         parseVector(row = true)
       else if c == ColVec then
         parseVector(row = false)
-      else if Character.isLetter(c) then
+      else if c.letter then
         val start = pos
-        while pos < s.length && Character.isLetter(s.charAt(pos)) do pos += 1
+        while pos < s.length && s.charAt(pos).letter do pos += 1
         rooted(Mi(s.substring(start, pos).nn.tt))
-      else if Character.isDigit(c) then
+      else if c.digit then
         val start = pos
 
-        while pos < s.length && (Character.isDigit(s.charAt(pos)) ||
-          s.charAt(pos) == '.' && pos + 1 < s.length && Character.isDigit(s.charAt(pos + 1)))
+        while pos < s.length && (s.charAt(pos).digit ||
+          s.charAt(pos) == '.' && pos + 1 < s.length && s.charAt(pos + 1).digit)
         do pos += 1
 
         rooted(Mn(s.substring(start, pos).nn.tt))

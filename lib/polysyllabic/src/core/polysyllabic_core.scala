@@ -36,6 +36,7 @@ import scala.collection.mutable.ArrayBuffer
 
 import anticipation.*
 import fulminate.*
+import hieroglyph.*
 import vacuous.*
 
 extension (text: Text)
@@ -81,9 +82,9 @@ extension (text: Text)
       while i < length && needed == 0 do
         val c = source.charAt(i)
 
-        if Character.isLetter(c) then
+        if c.letter then
           var end = i
-          while end < length && Character.isLetter(source.charAt(end)) do end += 1
+          while end < length && source.charAt(end).letter do end += 1
           val wordOffset = i
           val wordLength = end - i
 
@@ -134,9 +135,9 @@ extension (text: Text)
     while i < length do
       val c = source.charAt(i)
 
-      if Character.isLetter(c) then
+      if c.letter then
         var end = i
-        while end < length && Character.isLetter(source.charAt(end)) do end += 1
+        while end < length && source.charAt(end).letter do end += 1
         val word = source.substring(i, end).nn.tt
 
         val breaks =
@@ -157,7 +158,7 @@ extension (text: Text)
         i = end
       else
         var end = i
-        while end < length && !Character.isLetter(source.charAt(end)) do end += 1
+        while end < length && !source.charAt(end).letter do end += 1
         parts += source.substring(i, end).nn.tt
         i = end
 

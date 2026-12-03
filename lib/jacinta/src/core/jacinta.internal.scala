@@ -47,6 +47,7 @@ import distillate.*
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import hieroglyph.*
 import hypotenuse.Bcd
 import prepositional.*
 import rudiments.*
@@ -440,7 +441,7 @@ object internal:
 
                 count +=
                   ( if char < 0x80 then 1
-                    else if char < 0x800 || Character.isSurrogate(char) then 2
+                    else if char < 0x800 || char.surrogate then 2
                     else 3 )
 
                 index += 1
