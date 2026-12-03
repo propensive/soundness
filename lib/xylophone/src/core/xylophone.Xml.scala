@@ -3193,7 +3193,7 @@ object Xml extends Tag.Container
           val length = chunk.length
 
           val (whole, rest) =
-            if length > 0 && Character.isHighSurrogate(chunk.charAt(length - 1))
+            if length > 0 && chunk.charAt(length - 1).highSurrogate
             then (chunk.substring(0, length - 1).nn, chunk.substring(length - 1).nn)
             else (chunk, "")
 
@@ -3480,7 +3480,7 @@ object Xml extends Tag.Container
       else
         ensureAvailable(4)
         val point = Utf8.point(cells, pos, bufEnd)
-        if point < 0 then '\ufffd' else Character.toChars(point).nn(0)
+        if point < 0 then '\ufffd' else java.lang.Character.toChars(point).nn(0)
 
     // Makes at least `n` bytes available from the current position, unless the input ends
     // first — for the look-ahead a multi-byte sequence needs at a refill boundary. Marks,
@@ -3636,8 +3636,8 @@ object Xml extends Tag.Container
 
       val named =
         point >= 0 &&
-          (if start then Character.isLetter(point)
-           else point == 0xb7 || Character.isLetterOrDigit(point))
+          (if start then java.lang.Character.isLetter(point)
+           else point == 0xb7 || java.lang.Character.isLetterOrDigit(point))
 
       if named then Utf8.width(peek & 0xff) else 0
 
@@ -3762,7 +3762,7 @@ object Xml extends Tag.Container
         advance()
 
         if value <= 0xffff then String.valueOf(value.toChar).nn.tt
-        else String.valueOf(Character.toChars(value).nn).nn.tt
+        else String.valueOf(java.lang.Character.toChars(value).nn).nn.tt
       else
         val nameStart = begin()
 

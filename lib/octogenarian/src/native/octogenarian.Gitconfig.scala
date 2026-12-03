@@ -35,7 +35,6 @@ package octogenarian
 import anticipation.*
 import aperture.*
 import contingency.*
-import distillate.*
 import galilei.*
 import gossamer.*
 import nomenclature.*
@@ -269,14 +268,50 @@ private[octogenarian] object Gitconfig:
     val worktreeEnabled =
       entries(readFile(local)).exists: (key, value) => key == worktreeKey && value.lower == enabled
 
-    val system: List[Path on Local] = List(% / "etc" / "gitconfig")
-
-    system + xdgFile.let(List(_)).or(Nil) + globalFile.let(List(_)).or(Nil) +
+    systemFiles + xdgFile.let(List(_)).or(Nil) + globalFile.let(List(_)).or(Nil) +
       List(local) + (if worktreeEnabled then List(worktree) else Nil)
+
+  // The system-wide file, which `git config --system` writes (#2528): `/etc/gitconfig`, or on
+  // Windows the `etc\gitconfig` of the git installation on the `PATH`, which is the directory
+  // above the one holding `git.exe`, or `mingw64\etc\gitconfig` there in an older installation.
+  private def windows: Boolean =
+    Optional(System.getProperty("os.name")).let(_.tt.starts(t"Windows")).or(false)
+
+  def system: Path on Local =
+    val unix: Path on Local = % / "etc" / "gitconfig"
+
+    def exists(path: Path on Local): Boolean =
+      java.nio.file.Files.exists(java.nio.file.Path.of(path.encode.s))
+
+    if !windows then unix else
+      val searched: List[Text] =
+        Optional(System.getenv("PATH")).let(_.tt.cut(t";")).or(Nil).filter(_ != t"")
+
+      def installation(entry: Text): Optional[Path on Local] =
+        Refstore.absolute(entry).let: directory =>
+          if !exists(directory / "git.exe") then Unset else directory.parent.let: parent =>
+            if parent.name == t"mingw64" then parent.parent else parent
+
+      val root: Optional[Path on Local] =
+        searched.bind { entry => installation(entry).let(List(_)).or(Nil) }.head
+
+      root.lay(unix): root =>
+        val current = root / "etc" / "gitconfig"
+        val older = root / "mingw64" / "etc" / "gitconfig"
+        if !exists(current) && exists(older) then older else current
+
+  // The system-wide files git reads, least specific first: on Windows, the one shared by every
+  // installation, `%PROGRAMDATA%\Git\config`, and then the installation's own.
+  def systemFiles: List[Path on Local] =
+    val shared: Optional[Path on Local] =
+      if !windows then Unset else Optional(System.getenv("PROGRAMDATA")).let: directory =>
+        Refstore.absolute(directory.tt).let(_ / "Git" / "config")
+
+    shared.let(List(_)).or(Nil) + List(system)
 
   // A configuration directory from the environment may be relative, which the XDG specification
   // says to ignore: such a file is simply absent.
-  private def path(text: Text): Optional[Path on Local] = safely(text.as[Path on Local])
+  private def path(text: Text): Optional[Path on Local] = Refstore.absolute(text)
 
   // Every entry in force, in the order git lists them, with `include.path` files spliced in.
   def effective(gitDir: Path on Local, commonDir: Path on Local)

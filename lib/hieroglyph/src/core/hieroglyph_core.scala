@@ -40,22 +40,57 @@ import contingency.*
 import fulminate.*
 import vacuous.*
 
+// The members of `java.lang.Character` which take a `Char`, as extensions on it. Predicates are
+// named as adjectives rather than with the JVM's `is` prefix. `majuscular`/`minuscular` are the
+// predicates corresponding to the `majuscule`/`minuscule` conversions below; they are
+// deliberately NOT called `upper`/`lower`, which are gossamer's `Text` case conversions and
+// would collide in the `soundness` umbrella. A value the JVM marks with a negative sentinel is
+// `Unset` here.
 extension (char: Char)
-  def whitespace: Boolean = Character.isWhitespace(char)
-  def control: Boolean = Character.isISOControl(char)
-  def printable: Boolean = !control && !whitespace
+  inline def whitespace: Boolean = java.lang.Character.isWhitespace(char)
+  inline def control: Boolean = java.lang.Character.isISOControl(char)
+  inline def printable: Boolean = !char.control && !char.whitespace
   def designation: Optional[Text] = Unicode.name(char)
 
-  // The Unicode general-category predicates, named as adjectives like their neighbours above
-  // rather than with the JVM's `is` prefix. `majuscular`/`minuscular` are the predicates
-  // corresponding to the `majuscule`/`minuscule` conversions below; they are deliberately NOT
-  // called `upper`/`lower`, which are gossamer's `Text` case conversions and would collide in
-  // the `soundness` umbrella.
-  def letter: Boolean = Character.isLetter(char)
-  def digit: Boolean = Character.isDigit(char)
-  def alphanumeric: Boolean = Character.isLetterOrDigit(char)
-  def majuscular: Boolean = Character.isUpperCase(char)
-  def minuscular: Boolean = Character.isLowerCase(char)
+  // The Unicode general category, and the predicates over it
+  inline def category: Unicode.Category = Unicode.Category(char)
+  inline def letter: Boolean = java.lang.Character.isLetter(char)
+  inline def digit: Boolean = java.lang.Character.isDigit(char)
+  inline def alphanumeric: Boolean = java.lang.Character.isLetterOrDigit(char)
+  inline def alphabetic: Boolean = java.lang.Character.isAlphabetic(char)
+  inline def ideographic: Boolean = java.lang.Character.isIdeographic(char)
+  inline def majuscular: Boolean = java.lang.Character.isUpperCase(char)
+  inline def minuscular: Boolean = java.lang.Character.isLowerCase(char)
+  inline def titular: Boolean = java.lang.Character.isTitleCase(char)
+  inline def separator: Boolean = java.lang.Character.isSpaceChar(char)
+  inline def defined: Boolean = java.lang.Character.isDefined(char)
+  inline def mirrored: Boolean = java.lang.Character.isMirrored(char)
+  inline def directionality: Byte = java.lang.Character.getDirectionality(char)
+
+  // Whether the character may begin or continue an identifier, by Java's rules or by Unicode's,
+  // and whether it is ignored within one
+  inline def javaIdentifierStart: Boolean = java.lang.Character.isJavaIdentifierStart(char)
+  inline def javaIdentifierPart: Boolean = java.lang.Character.isJavaIdentifierPart(char)
+  inline def unicodeIdentifierStart: Boolean = java.lang.Character.isUnicodeIdentifierStart(char)
+  inline def unicodeIdentifierPart: Boolean = java.lang.Character.isUnicodeIdentifierPart(char)
+  inline def ignorable: Boolean = java.lang.Character.isIdentifierIgnorable(char)
+
+  // The value of the character as a digit in `radix`, and its numeric value in Unicode (`Ⅻ` is
+  // 12); `Unset` where it has none, or, for `numeric`, where that value is not a whole number
+  inline def numeral(radix: Int): Optional[Int] =
+    java.lang.Character.digit(char, radix).unless(_ < 0)
+
+  inline def numeric: Optional[Int] = java.lang.Character.getNumericValue(char).unless(_ < 0)
+
+  // UTF-16 surrogates: a high surrogate followed by a low one encodes a codepoint beyond the
+  // Basic Multilingual Plane
+  inline def surrogate: Boolean = java.lang.Character.isSurrogate(char)
+  inline def highSurrogate: Boolean = java.lang.Character.isHighSurrogate(char)
+  inline def lowSurrogate: Boolean = java.lang.Character.isLowSurrogate(char)
+  inline def surrogatePair(low: Char): Boolean = java.lang.Character.isSurrogatePair(char, low)
+  inline def codepoint(low: Char): Int = java.lang.Character.toCodePoint(char, low)
+
+  inline def reversedBytes: Char = java.lang.Character.reverseBytes(char)
 
 package charsets:
   given utf8Charset: (sanitizer: TextSanitizer) => (Charset) =
@@ -153,11 +188,12 @@ extension (char: Char)
   def superscript: Optional[Char] = Chars.superscript.applyOrElse(char, _ => Unset)
   def subscript: Optional[Char] = Chars.subscript.applyOrElse(char, _ => Unset)
   def description: Optional[Text] = Unicode.name(char)
-  def minuscule: Char = char.toLower
-  def majuscule: Char = char.toUpper
+  inline def minuscule: Char = java.lang.Character.toLowerCase(char)
+  inline def majuscule: Char = java.lang.Character.toUpperCase(char)
+  inline def titlecase: Char = java.lang.Character.toTitleCase(char)
 
 extension (int: Int)
-  def unicode: Text = String(Character.toChars(int)).tt
+  def unicode: Text = String(java.lang.Character.toChars(int)).tt
 
 extension [measurable: Measurable](element: measurable) def metrics: Int = measurable.width(element)
 

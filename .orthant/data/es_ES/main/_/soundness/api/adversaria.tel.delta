@@ -1,0 +1,26 @@
+orthant 2 language
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         Lo que da `summon[T is Annotated]` o `summon[T is Annotated by A]` cuando la respuesta no es
++         un único campo. `#fields` asocia cada campo que lleva una anotación del tipo solicitado con
++         esas anotaciones, de modo que un campo con solo otras anotaciones no figura en él.
+
+@ 0 17 0 00f0a4bd3e98f90b1fbd155422af6dcb
++   entry #names   los nombres de los campos cuyo tipo es conforme al `Result` de la instancia, en orden de declaración
++   entry #select   el valor del campo nombrado
++       `select(entity, name)` lee el campo mediante su accesor generado. El nombre debe ser uno de
++       `#names`; cualquier otro falla en tiempo de ejecución por una clave inexistente, así que
++       comprueba `#names` (o usa `#members`) para un nombre procedente de fuera del programa.
++   entry #values   los valores de todos esos campos, en orden de declaración
++   entry #lens   una `Lens` de panopticon sobre el campo nombrado, o `Unset` si no puede escribirse
++       `Unset` cuando el nombre no es un campo, no es un parámetro del constructor primario o
++       tiene un tipo más estrecho que `Result`. La lente reconstruye el registro con el
++       constructor primario, sustituyendo un campo. Al ser una óptica, se compone con cualquier
++       otra.
++   entry #update   una copia del registro con el campo nombrado sustituido, o `Unset` si no puede escribirse
++       `update(entity, name, value)` es `lens(name)` aplicada, así que es `Unset` en los mismos
++       casos que `#lens`.
++   entry #modify   una copia del registro con una función aplicada al campo nombrado, o `Unset`
++       `modify(entity, name)(lambda)`: `numbers.modify(letters, t"gamma")(_*10)`. `Unset` en los
++       mismos casos que `#lens`.
++   entry #members   todos esos campos, como una asociación de su nombre a su valor

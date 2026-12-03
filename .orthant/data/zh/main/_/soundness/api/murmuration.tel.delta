@@ -1,0 +1,10 @@
+orthant 2 language
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   表示“没有更多元素”的哨兵值，既是类型也是值
++       一个纯的 `case object`，同时也是其单例的类型，因此一个含有它的分支和元素类型分支的匹配会被判定为穷尽的，不需要 `@unchecked`。
++       只要 `element` 是纯的，联合类型 `element | Iterator.Exhausted` 就是纯的；它不是 `null`，所以 `.nn` 不会去掉它。
++       在 `#next` 循环或 `#pull` 匹配中首先匹配它——`case Iterator.Exhausted =>`；`CanEqual` 实例使它能用 `==` 与任何值比较。
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`，使 `next() == Iterator.Exhausted` 通过类型检查
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`，方向相反的同一比较
++   entry .Cursor   位于一个存在的元素之上的线性令牌，拥有它所来自的迭代器

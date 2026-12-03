@@ -835,10 +835,10 @@ entry .Iterator   a one-shot, separation-checked pull over a source of elements;
   refer murmuration.Traversable
   refer murmuration.Reshapable
   entry .Exhausted   the sentinel for "no more elements", as both a type and the value
-      An opaque type `<: Matchable & caps.Pure`, backed by `null` so it costs nothing, and
-      the value of that type. Spelt as vacuous spells `Unset` (which this module, below
-      vacuous, cannot name): a union `element | Iterator.Exhausted` is pure whenever
-      `element` is, and `.nn` does not strip it. Matched first — `case Iterator.Exhausted =>` —
+      A pure `case object`, and the type of its singleton, so that a match with a case for it
+      and a case for the element type is seen to be exhaustive and needs no `@unchecked`. A
+      union `element | Iterator.Exhausted` is pure whenever `element` is, and `.nn` does not
+      strip it, as it is not `null`. Matched first — `case Iterator.Exhausted =>` —
       in a `#next` loop or a `#pull` match; `CanEqual` instances let it be compared with `==`
       against any value.
   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, so `next() == Iterator.Exhausted` typechecks

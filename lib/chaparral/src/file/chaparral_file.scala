@@ -42,7 +42,6 @@ import contingency.*
 import enigmatic.*
 import fulminate.*
 import gossamer.*
-import hieroglyph.*
 import prepositional.*
 import rudiments.*
 import turbulence.*
@@ -71,7 +70,7 @@ extension (store: Acme.Store.type)
       val builder = java.lang.StringBuilder()
 
       text.s.codePoints.nn.forEach: point =>
-        val plain = Character.isLetterOrDigit(point) || point == '.' || point == '-'
+        val plain = java.lang.Character.isLetterOrDigit(point) || point == '.' || point == '-'
         builder.appendCodePoint(if plain then point else '_')
 
       builder.toString.tt

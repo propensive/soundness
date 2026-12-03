@@ -167,6 +167,39 @@ orthant 2 language
 
 % 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
 
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **Objetos**: objetos soltos sob `objects/`, packfiles sob `objects/pack/` com os seus
++         índices `.idx` (com deltas por offset e por referência resolvidos), e os bancos nomeados
++         em `objects/info/alternates`. Os objetos que ele escreve são sempre soltos, escritos com
++         um nome temporário e movidos para o lugar, de modo que um leitor concorrente nunca vê um
++         objeto parcial; um pack recebido por um fetch ou clone é mantido inteiro na memória e
++         desempacotado em objetos soltos.
++       - **Refs**: refs soltas, `packed-refs`, refs simbólicas e reflogs. Toda escrita que move
++         uma ref é um compare-and-swap sob um arquivo `<ref>.lock` obtido com uma criação
++         exclusiva: um lock já obtido é `Git.Error(Locked)`, e uma ref que não contém mais o que
++         a leitura `Stale` de quem chama dizia é `Git.Error(Moved)`, informado sob o nome que
++         quem chama usou (`HEAD`), como o git o informa.
++       - **Configuração**: o arquivo do sistema (`/etc/gitconfig`, ou no Windows
++         `%PROGRAMDATA%\Git\config` e o `etc\gitconfig` da instalação do git no `PATH`), os arquivos
++         XDG e `~/.gitconfig`, o `config` do repositório e, quando `extensions.worktreeconfig` está
++         definido, `config.worktree`, na ordem do git, com os arquivos de `include.path` inseridos. A
++         identidade de quem faz o commit vem de `user.name` e `user.email`, e `core.logallrefupdates`
++         decide se os reflogs são escritos. Quando `core.fileMode` é false, o bit de execução de um
++         arquivo de trabalho é ignorado, e quando `core.symlinks` é false, um link é extraído como um
++         arquivo contendo o seu destino, como o git faz no Windows. Um caminho que o git escreveu
++         como `C:/…` é o caminho com raiz na unidade que ele nomeia.
++       - **O índice e a árvore de trabalho**: o arquivo de índice (versão 2, com as extensões
++         desconhecidas preservadas), os arquivos `.gitignore` e `info/exclude`, status, add,
++         remove, move, restore, clean, checkout e switch.
++       - **Sequenciamento**: merge (com um merge de três vias diff3 e marcadores de conflito),
++         cherry-pick, revert, rebase e o stash, com os mesmos arquivos de estado que o git usa
++         (`MERGE_HEAD`, `CHERRY_PICK_HEAD`, `sequencer/`, `rebase-merge/`, `refs/stash`), de modo
++         que o `git` pode continuar ou abortar uma operação em que o `Native` parou, e vice-versa.
++       - **Notas** sob qualquer ref de notas, **worktrees vinculados** (o registro `worktrees/`)
++         e **transferências**: fetch, push, clone e `remoteRefs`, com um repositório no mesmo
++         sistema de arquivos pelo caminho, ou pelo protocolo de transmissão por meio de um
++         `Transport`.
+
 @ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
 +       Um repositório no mesmo sistema de arquivos é alcançado pelo seu caminho, ou por uma URL
 +       `file://`, `./` ou `../`, como um `Peer.Local`, sem transporte algum. Qualquer outra URL
@@ -177,6 +210,38 @@ orthant 2 language
 +       `Native` com os transportes dados em escopo, e sem nenhum alcança apenas repositórios
 +       locais; uma URL que nenhum transporte aceita é
 +       `Git.Error(Unsupported(the transport for <url>))`.
+
+@ 0 29 0 1d27968606043fbe1dd6d81ebcb65aaa
++   entry #locate   encontra o repositório ao qual um caminho pertence: o seu diretório git, o diretório comum e o worktree
++       Um diretório com um diretório `.git` é um worktree; um cujo `.git` é um arquivo que nomeia
++       um `gitdir:` é um worktree vinculado, cujo próprio diretório git nomeia o compartilhado em
++       `commondir`; um diretório com `HEAD`, `objects` e `refs` é ele mesmo um diretório git (um
++       repositório bare, ou um `.git` cujo pai é o worktree). Qualquer outra coisa, ou um caminho
++       que não existe, é `Unset`. É isso que `path.open[Git.Repo]` e `open[Git.Worktree]`
++       consultam.
++   entry #init   cria um repositório, com o `HEAD` no branch inicial
++       Cria `objects/`, `refs/heads/`, `refs/tags/`, `info/` e o restante, escreve o `HEAD` como uma
++       ref simbólica para o branch (`main` se nenhum for nomeado), um `config` com
++       `core.repositoryformatversion`, `core.filemode`, `core.bare` e, para um repositório que não é
++       bare, `core.logallrefupdates`, e o arquivo `description`. Como o git faz, ele testa o sistema
++       de arquivos: `core.filemode` é false onde um bit de execução não permanece como foi definido,
++       e `core.symlinks = false` é adicionado onde um link simbólico não pode ser criado. Um
++       repositório bare é criado no próprio destino; caso contrário, no seu `.git`. Os arquivos já
++       presentes são mantidos, de modo que reinicializar é inofensivo. `Git.init` é a porta de
++       entrada.
++   entry #clone   faz fetch de um repositório para um novo e faz checkout do seu branch padrão
++       Conecta-se à origem (um caminho local, ou uma URL que algum transporte aceite), pede o seu
++       `HEAD` simbólico para escolher o branch quando nenhum é nomeado, inicializa o destino,
++       escreve o remoto `origin` com o refspec de fetch usual
++       (`+refs/heads/*:refs/remotes/origin/*`, ou `+refs/heads/*:refs/heads/*` para um clone
++       bare), faz fetch e, para um clone que não é bare, cria o branch local com o seu upstream
++       configurado, faz checkout da árvore e escreve o índice. Um `depth` faz um clone raso cujo
++       arquivo `shallow` o git respeita. Precisa de evidência `Internet`, e clonar submódulos
++       recursivamente é `Git.Error(Unsupported(cloning submodules recursively))`. A
++       `Git.Activity` que ele recebe informa as fases `Receiving` e `Checkout`.
++   entry #head   o que o `HEAD` é: vinculado a um branch, talvez ainda não nascido, ou destacado em um hash
++       Um `HEAD` simbólico é `Git.Head.Attached` com a ponta do branch, ou `Unset` para um branch
++       ainda não nascido; um direto é `Git.Head.Detached`. Um repositório sem `HEAD` legível é
 
 @ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
 +       Os transportes são consultados na ordem da lista, e o primeiro a aceitar a URL se conecta

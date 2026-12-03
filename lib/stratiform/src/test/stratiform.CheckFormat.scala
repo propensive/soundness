@@ -191,7 +191,7 @@ object CheckFormat:
             if cursor.peek() == '{' then cursor.advance(1)
             val hex = cursor.takeWhile(c => isHexDigit(c))
             if cursor.peek() == '}' then cursor.advance(1)
-            builder.append(Character.toChars(Integer.parseInt(hex, 16)))
+            builder.append(java.lang.Character.toChars(Integer.parseInt(hex, 16)))
 
           case other =>
             builder.append(other)

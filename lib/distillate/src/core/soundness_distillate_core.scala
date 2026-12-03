@@ -34,7 +34,7 @@ package soundness
 
 export
   distillate
-  . { As, as, Codecs, Decodable, Decodable2, Enumerable, Extractable, Identifiable,
+  . { As, as, Character, Codecs, Decodable, Decodable2, Enumerable, Extractable, Identifiable,
       Irrefutable, Number, Numerals, Parsable, Truth }
 
 package truths:

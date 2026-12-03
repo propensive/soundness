@@ -308,6 +308,11 @@ A part's body is lent from the input, without copying. It must be read, with
 `part.read[Data]`, or with `part.body()` for the stream, before moving on to the next part.
 After that, whatever remained of it has been skipped, and it reads as empty.
 
+The boundary is read from the body's first line. Where a `Content-Type` header has declared
+one, pass it as a second argument, `Multipart.parse(body, t"xyz")`: any preamble before the
+first delimiter is skipped, and a body which that boundary does not delimit raises
+`Multipart.Error`.
+
 ### Related
 
 - [Audio](audio.md), [images](images.md), [interpolation](interpolation.md) and [OpenAPI](openapi.md) name their formats by media type.

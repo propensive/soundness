@@ -117,8 +117,15 @@ object Property:
 
   //   _.cut(system(t"path.separator").or(t":")).to[List].map(path(_))
 
-  given fileSeparator: ("file.separator" is Property of Char) = Property(_.as[Char])
-  given pathSeparator: ("path.separator" is Property of Char) = Property(_.as[Char])
+  // The JVM defines each separator as a single character, so one which is not is a fault in the
+  // runtime, not in the program, and panics as an unavailable property does.
+  given fileSeparator: ("file.separator" is Property of Char) =
+    Property: text =>
+      safely(text.as[Char]).or(panic(m"the system property file.separator was $text"))
+
+  given pathSeparator: ("path.separator" is Property of Char) =
+    Property: text =>
+      safely(text.as[Char]).or(panic(m"the system property path.separator was $text"))
   given lineSeparator: ("line.separator" is Property of Text) = Property(identity)
   given userName: ("user.name" is Property of Text) = Property(identity)
 

@@ -37,6 +37,7 @@ import scala.collection.mutable
 
 import anticipation.*
 import gossamer.*
+import hieroglyph.*
 import murmuration.*
 import denominative.dysasymptotics.linearSize
 import denominative.{nil, size}
@@ -1129,7 +1130,7 @@ object Degustation:
       case '\b' | '\t' | '\n' | '\f' | '\r' | '"' | '\'' | '\\' => true
 
       case _ =>
-        char < ' ' || char == '\u007f' || Character.isISOControl(char)
+        char < ' ' || char == '\u007f' || char.control
 
     private def escaped(builder: java.lang.StringBuilder, char: Char): Unit =
       val replacement = char match

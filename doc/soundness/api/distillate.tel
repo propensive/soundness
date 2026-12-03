@@ -172,9 +172,10 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
       `NaN` and `Infinity` are accepted as Java accepts them.
   entry .float   decodes a `Float` from text, raising `Number.Error` if it is unparseable
       Needs a `Tactic[Number.Error]`; parses with `Numerals.float`.
-  entry .char   decodes a `Char` as the first character of the text
-      Needs no tactic. Any text beyond the first character is ignored, and empty text is not
-      checked for: prefer `As[Char]`, which matches only text of exactly one character.
+  entry .char   decodes a `Char` from text of exactly one character, raising `Character.Error`
+      Needs a `Tactic[Character.Error]`. Empty text, and text of more than one character, raise
+      `Character.Error`; a character beyond the Basic Multilingual Plane is two `Char`s, so it
+      is refused too.
   entry .boolean   decodes a `Boolean` from any `Truth` spelling in scope, in any case, raising `Truth.Error`
       Needs a `Tactic[Truth.Error]` and collects every `Truth` in scope (`Every[Truth]`). The
       text is trimmed and lowercased, then offered to each spelling in turn; text which none
@@ -493,6 +494,27 @@ entry .Number   the home of `Number.Error`, raised when text cannot be decoded a
     entry #text   the text which could not be decoded
     entry #specializable   the numeric type the text was decoded as
     entry #reason   why it could not be decoded, as a `Number.Error.Reason`
+
+entry .Character   the home of `Character.Error`, raised when text is not a single character
+  detail
+      An object with no members but its error type. It is named for `java.lang.Character`, and
+      shadows it wherever `distillate` or `soundness` is imported: the members of that object
+      which take a `Char` are extension methods on `Char` in _Hieroglyph_, as `char.letter`,
+      `char.majuscule` and `char.highSurrogate`.
+  refer distillate.Decodable.char
+  entry .Error   text which could not be decoded as a `Char`
+    detail
+        Error `↯/s.25.4`: _`text` is not a single character_. Raised by the `Char` decoder for
+        empty text and for text of more than one character.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        t"x".as[Char]                       // 'x'
+        capture[Character.Error](t"xy".as[Char]).text   // t"xy"
+        ```
+    entry #text   the text, as it was given
 
 entry .Numerals   parsers reading numbers out of text without exceptions, each with a fallback
   detail

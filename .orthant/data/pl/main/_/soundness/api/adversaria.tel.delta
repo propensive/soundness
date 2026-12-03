@@ -1,0 +1,25 @@
+orthant 2 language
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         To, co daje `summon[T is Annotated]` lub `summon[T is Annotated by A]`, gdy odpowiedzią nie
++         jest pojedyncze pole. `#fields` odwzorowuje każde pole niosące adnotację żądanego typu na te
++         adnotacje, więc pole mające tylko inne adnotacje się w nim nie pojawia.
+
+@ 0 17 0 00f0a4bd3e98f90b1fbd155422af6dcb
++   entry #names   nazwy pól, których typ jest zgodny z `Result` instancji, w kolejności deklaracji
++   entry #select   wartość wskazanego pola
++       `select(entity, name)` odczytuje pole przez jego wygenerowany akcesor. Nazwa musi być
++       jedną z `#names`; każda inna kończy się w czasie wykonania błędem brakującego klucza,
++       więc nazwę spoza programu należy sprawdzić w `#names` (lub użyć `#members`).
++   entry #values   wartości wszystkich takich pól, w kolejności deklaracji
++   entry #lens   `Lens` z panopticon na wskazane pole lub `Unset`, jeśli nie da się go zapisać
++       `Unset`, gdy nazwa nie jest polem, nie jest parametrem konstruktora głównego lub ma typ
++       węższy niż `Result`. Soczewka odbudowuje rekord konstruktorem głównym, zastępując jedno
++       pole. Jako element optyki składa się z każdą inną.
++   entry #update   kopia rekordu ze wskazanym polem zastąpionym lub `Unset`, jeśli nie da się go zapisać
++       `update(entity, name, value)` to zastosowane `lens(name)`, więc daje `Unset` w tych
++       samych przypadkach co `#lens`.
++   entry #modify   kopia rekordu z funkcją zastosowaną do wskazanego pola lub `Unset`
++       `modify(entity, name)(lambda)`: `numbers.modify(letters, t"gamma")(_*10)`. `Unset` w tych
++       samych przypadkach co `#lens`.
++   entry #members   wszystkie takie pola, jako odwzorowanie z nazwy na wartość

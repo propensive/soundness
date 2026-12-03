@@ -1,0 +1,36 @@
+orthant 2 language
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   パートをどう提示するか：`Inline`、`Attachment`、`FormData`
++       パートの `Content-Disposition` ヘッダーのトークンである。
++       フォームのアップロードのパートは `FormData` で、`Inline` と `Attachment` はメッセージのパートの配置である。
++       これら以外のトークンは、`Multipart.Error.Reason.BadDisposition` でパースを失敗させる。
++   entry .parse   任意のバイトの供給源からマルチパートの本文をパースし、各パートに到達するとそれを貸し出す
++       `Multipart.parse(input)` は `is Streamable by Data over Credit` である任意の値（`Chain[Data]`、リクエストの本文、ファイル）を取り、その最初の行（`--boundary`）から境界を読むので、境界を前もって知る必要はない。
++       `Content-Type` ヘッダーから境界を得た呼び出し側は、それを二番目のパラメーター `boundary` として渡す。その場合は最初の区切りが探されるので、その前にあるプリアンブルは読み飛ばされ、その境界で区切られていない本文は `NoBoundary(boundary)` を発生させる。
++       `Tactic[Multipart.Error]` が必要で、結果はそれを保持する（パートの本文は、途中で切れた読み込みをそれを通じて発生させる）。
++       最初の不正なバイトで `Multipart.Error` を発生させる。
++       あるべき境界や行末がないときは `Expected(char)`、読めない `Content-Disposition` には `BadDisposition` である。
++       ヘッダーは ASCII として読まれる。
++       `Content-Disposition` のないパートは、名前のない `FormData` である。
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         エラー `↯/s.81.2`：_multipart data could not be read because `reason`_。
++         `Multipart.parse` によって、誤りに到達した時点で `Tactic[Multipart.Error]` を通じて発生する。
++         パートは遅延的に読まれるので、それは呼び出しの時点ではなく、後のパートが強制されるときかもしれない。
++         `.Reason` の番号がエラーのサブ番号（937.1 から 937.7）である。
++     entry .Reason   マルチパートの本文を読めなかった理由
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  `parse` に境界が渡された場合にのみ発生する
+
+@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
++       entry #number   理由の番号。`1` から `7` で、エラーのサブ番号である
++     entry .communicable   各理由をそのメッセージとして描画する
++     entry #reason   本文を読めなかった理由
++   entry #parts   パート。順序どおり、遅延的なチェーンとして
++       各パートはチェーンが強制されるにつれてパースされ、パートの後続を強制すると、そのパートの本文は読み飛ばされて閉じられる。
++       チェーンはメモ化するので、複数回たどれるが、本文はそのパートが最後に強制されたものである間しか読めない。
++   entry #at   フィールド名を持つパート。なければ `Unset`
++       `upload.at(t"avatar")` は、`Content-Disposition` がそのフィールドを名指す最初のパートを見つける。
++       見つけるにはそこまでのすべてのパートを強制するので、それより前のパートの本文は閉じられる。

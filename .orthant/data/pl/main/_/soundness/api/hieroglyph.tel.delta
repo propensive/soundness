@@ -1,0 +1,185 @@
+orthant 2 language
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   tekst z małymi literami ASCII zastąpionymi kapitalikami
++       `a`–`z` stają się `ᴀ`–`ᴢ` (z `ꜰ` dla `f`, `ǫ` dla `q`, a `s` i `x`, które nie mają form
++       kapitalikowych, pozostają bez zmian); każdy inny znak pozostaje niezmieniony. Używane
++       przez `communication.unicodeCharNamesCommunicable` do składu nazwy znaku.
++   entry .Category   ogólna kategoria Unicode znaku, wraz z jej skrótem w Unicode
++     detail
++         Trzydzieści kategorii przypisywanych przez Unicode, od `UppercaseLetter` (`Lu`) do
++         `PrivateUse` (`Co`), wraz z `Unassigned` (`Cn`) dla znaku, którego Unicode nie
++         przypisał. Kategorią znaku jest `char.category`, odczytywana z tabel JVM. Predykaty
++         `#letter`, `#mark`, `#number`, `#punctuation`, `#symbol`, `#separator` i `#other`
++         są prawdziwe każdy dla jednej klasy głównej, czyli kategorii, których skrót zaczyna się
++         od `L`, `M`, `N`, `P`, `S`, `Z` lub `C`.
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   kategoria znaku
++     entry #abbreviation   dwuliterowy skrót kategorii w Unicode, jak `Lu`
++     entry #letter   czy kategoria jest literą: `Lu`, `Ll`, `Lt`, `Lm` lub `Lo`
++     entry #mark   czy kategoria jest znakiem diakrytycznym: `Mn`, `Mc` lub `Me`
++     entry #number   czy kategoria jest liczbą: `Nd`, `Nl` lub `No`
++     entry #punctuation   czy kategoria jest interpunkcją: `Pc`, `Pd`, `Ps`, `Pe`, `Pi`, `Pf` lub `Po`
++     entry #symbol   czy kategoria jest symbolem: `Sm`, `Sc`, `Sk` lub `So`
++     entry #separator   czy kategoria jest separatorem: `Zs`, `Zl` lub `Zp`
++     entry #other   czy kategoria jest znakiem sterującym, formatującym, surogatem, do użytku prywatnego lub nieprzypisanym
++   entry .EaWidth   kategoria szerokości wschodnioazjatyckiej punktu kodowego, z `EastAsianWidth.txt`
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   znak zapisany małą literą
++     Rozszerzenie dla `Char`: `java.lang.Character.toLowerCase`. Predykatem jest `minuscular`.
++     Para jest nazwana od form liter, a nie `lower`/`upper`, które są konwersjami wielkości
++     liter `Text` w gossamer i kolidowałyby z nimi w module zbiorczym `soundness`.
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   znak zapisany wielką literą
++     Rozszerzenie dla `Char`: `java.lang.Character.toUpperCase`. Predykatem jest `majuscular`.
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   znak zapisany jako wielka litera tytułowa
++     Rozszerzenie dla `Char`: `java.lang.Character.toTitleCase`. Dwuznak ma formę tytułową
++     pośrednią między formą wielką a małą: `'ǆ'.titlecase` to `'ǅ'`, podczas gdy
++     `'ǆ'.majuscule` to `'Ǆ'`. Dla pozostałych liter forma tytułowa jest ich wielką literą.
++     Predykatem jest `titular`.
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   czy znak jest białym znakiem
++     Rozszerzenie dla `Char`: `java.lang.Character.isWhitespace`, które uznaje spacje,
++     tabulacje, znaki końca wiersza i separatory spacji Unicode, ale nie spację nierozdzielającą.
+
+@ 0 2 0 1e100b8469bdf9fc143aed4a529c4909
++ entry .control   czy znak jest znakiem sterującym ISO
++     Rozszerzenie dla `Char`: `java.lang.Character.isISOControl`, czyli `0x00`–`0x1f` i
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   czy znak jest literą w dowolnym piśmie
++     Rozszerzenie dla `Char`: `java.lang.Character.isLetter`, więc `'é'.letter` i `'身'.letter`
++     są prawdziwe tak jak `'a'.letter`, a `'7'.letter` i `'.'.letter` nie.
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   czy znak jest cyfrą w dowolnym piśmie
++     Rozszerzenie dla `Char`: `java.lang.Character.isDigit`, które obejmuje cyfry innych
++     pism (arabsko-indyjskie, dewanagari, …), a także `0`–`9`.
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   czy znak jest literą lub cyfrą
++     Rozszerzenie dla `Char`: `java.lang.Character.isLetterOrDigit`. Interpunkcja i białe
++     znaki nie są ani jednym, ani drugim.
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   czy znak jest wielką literą
++     Rozszerzenie dla `Char`: `java.lang.Character.isUpperCase`. `'A'.majuscular` jest
++     prawdziwe; `'a'` i `'7'`, który nie ma wielkości liter, nie. Konwersją jest `majuscule`.
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   czy znak jest małą literą
++     Rozszerzenie dla `Char`: `java.lang.Character.isLowerCase`. `'a'.minuscular` jest
++     prawdziwe; `'A'` i `'7'`, który nie ma wielkości liter, nie. Konwersją jest `minuscule`.
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   czy znak jest wielką literą tytułową
++     Rozszerzenie dla `Char`: `java.lang.Character.isTitleCase`. Są nimi tylko nieliczne
++     dwuznaki, jak `'ǅ'`. Konwersją jest `titlecase`.
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   czy znak jest alfabetyczny
++     Rozszerzenie dla `Char`: `java.lang.Character.isAlphabetic`. Szersze niż `letter`: jest
++     prawdziwe także dla liczb literowych, jak `'Ⅻ'`.
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   czy znak jest ideogramem CJK
++     Rozszerzenie dla `Char`: `java.lang.Character.isIdeographic`, więc `'身'.ideographic` jest
++     prawdziwe.
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   ogólna kategoria Unicode znaku
++     Rozszerzenie dla `Char`: `Unicode.Category`, odczytana z `java.lang.Character.getType`.
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   czy znak jest separatorem spacji, wiersza lub akapitu Unicode
++     Rozszerzenie dla `Char`: `java.lang.Character.isSpaceChar`, kategorie `Zs`, `Zl` i `Zp`.
++     W odróżnieniu od `whitespace` obejmuje spację nierozdzielającą, a wyklucza tabulację i
++     znak nowego wiersza.
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   czy Unicode przypisuje ten znak
++     Rozszerzenie dla `Char`: `java.lang.Character.isDefined`. `'\uffff'.defined` nie jest
++     prawdziwe.
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   czy znak jest odbijany lustrzanie w tekście od prawej do lewej
++     Rozszerzenie dla `Char`: `java.lang.Character.isMirrored`, więc `'('.mirrored` jest
++     prawdziwe: w tekście od prawej do lewej jest wyświetlany jako `)`.
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   klasa dwukierunkowości znaku
++     Rozszerzenie dla `Char`: `java.lang.Character.getDirectionality`, `Byte` będący jedną ze
++     stałych `DIRECTIONALITY_` z `java.lang.Character`.
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   czy znak może rozpoczynać identyfikator Javy
++     Rozszerzenie dla `Char`: `java.lang.Character.isJavaIdentifierStart`. Litery, `$` i `_`.
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   czy znak może kontynuować identyfikator Javy
++     Rozszerzenie dla `Char`: `java.lang.Character.isJavaIdentifierPart`. Cyfry, a także to,
++     co może go rozpoczynać, oraz znaki ignorowalne.
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   czy znak może rozpoczynać identyfikator Unicode
++     Rozszerzenie dla `Char`: `java.lang.Character.isUnicodeIdentifierStart`. W odróżnieniu
++     od reguły Javy `$` i `_` nie mogą.
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   czy znak może kontynuować identyfikator Unicode
++     Rozszerzenie dla `Char`: `java.lang.Character.isUnicodeIdentifierPart`.
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   czy znak jest ignorowany wewnątrz identyfikatora
++     Rozszerzenie dla `Char`: `java.lang.Character.isIdentifierIgnorable`. Znaki sterujące,
++     które nie są białymi znakami, oraz znaki formatujące, jak spacja o zerowej szerokości.
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   wartość znaku jako cyfry w danej podstawie albo `Unset`
++     Rozszerzenie dla `Char`: `java.lang.Character.digit`. `'f'.numeral(16)` to `15`,
++     `'g'.numeral(16)` to `Unset`, a cyfry innych pism też się liczą, więc
++     `'٣'.numeral(10)` to `3`.
+
+@ 0 4 0 0ff7792ded8c1d6109e63faacc301f7d
++ entry .numeric   wartość liczbowa znaku w Unicode albo `Unset`
++     Rozszerzenie dla `Char`: `java.lang.Character.getNumericValue`. `'Ⅻ'.numeric` to `12`.
++     Znak bez wartości liczbowej albo z wartością, która nie jest liczbą całkowitą, jak `'½'`,
++     daje `Unset`.
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   czy znak jest surogatem UTF-16
++     Rozszerzenie dla `Char`: `java.lang.Character.isSurrogate`. Punkt kodowy spoza Basic
++     Multilingual Plane to dwa `Char`y: wysoki surogat, po którym następuje niski.
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   czy znak jest wysokim (wiodącym) surogatem UTF-16
++     Rozszerzenie dla `Char`: `java.lang.Character.isHighSurrogate`.
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   czy znak jest niskim (końcowym) surogatem UTF-16
++     Rozszerzenie dla `Char`: `java.lang.Character.isLowSurrogate`.
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   czy znak i podany znak są wysokim i niskim surogatem
++     Rozszerzenie dla `Char`: `high.surrogatePair(low)`, `java.lang.Character.isSurrogatePair`.
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   punkt kodowy kodowany przez wysoki surogat i podany niski
++     Rozszerzenie dla `Char`: `high.codepoint(low)`, `java.lang.Character.toCodePoint`. Para
++     nie jest sprawdzana: najpierw użyj `surrogatePair`.
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   znak z zamienionymi miejscami dwoma bajtami
++     Rozszerzenie dla `Char`: `java.lang.Character.reverseBytes`.

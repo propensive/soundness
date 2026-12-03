@@ -39,6 +39,7 @@ import denominative.*
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
+import hieroglyph.*
 import prepositional.*
 import probably.*
 import proscenium.*
@@ -96,7 +97,7 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
     while builder.length < (4 << 20) do
       seed = (seed*6364136223846793005L + 1442695040888963407L)
       val word = vocabulary(((seed >>> 33)%vocabulary.length).toInt)
-      if sentence == 0 then builder.append(Character.toUpperCase(word.charAt(0)))
+      if sentence == 0 then builder.append(word.charAt(0).majuscule)
       builder.append(word, if sentence == 0 then 1 else 0, word.length)
       sentence += 1
 

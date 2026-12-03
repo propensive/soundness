@@ -231,7 +231,7 @@ object Grpc:
       expectOk(response)
       val messages = stream.body.stream.records.frames[Framing]
 
-      val first: Optional[Data] = messages.next().absolve match
+      val first: Optional[Data] = messages.next() match
         case Iterator.Exhausted       => Unset
         case message: Data @unchecked => message
 
@@ -260,7 +260,7 @@ object Grpc:
       expectOk(response)
       val messages = stream.body.stream.records.frames[Framing]
 
-      def recur(): Chain[response] = messages.next().absolve match
+      def recur(): Chain[response] = messages.next() match
         case Iterator.Exhausted =>
           expectStatus(stream)
           Chain()

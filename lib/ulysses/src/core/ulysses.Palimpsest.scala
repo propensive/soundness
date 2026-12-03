@@ -149,7 +149,7 @@ case class Palimpsest(data: Data, length: Int):
                 var found: Optional[List[Data]] = Unset
                 var searching = true
 
-                while found.absent && remaining > 0 && searching do candidates.next().absolve match
+                while found.absent && remaining > 0 && searching do candidates.next() match
                   case Iterator.Exhausted => searching = false
 
                   case hash: Data @unchecked =>

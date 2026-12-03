@@ -1,0 +1,13 @@
+orthant 2 language
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   wartownik oznaczający „brak kolejnych elementów”, jako typ i jako wartość
++       Czysty `case object` i typ jego singletonu, dzięki czemu dopasowanie z przypadkiem dla niego
++       i przypadkiem dla typu elementów jest uznawane za wyczerpujące i nie wymaga `@unchecked`.
++       Unia `element | Iterator.Exhausted` jest czysta zawsze, gdy czysty jest `element`, a `.nn`
++       jej nie usuwa, bo nie jest to `null`. Dopasowywany jako pierwszy –
++       `case Iterator.Exhausted =>` – w pętli `#next` lub w dopasowaniu `#pull`; instancje
++       `CanEqual` pozwalają porównywać go przez `==` z dowolną wartością.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, dzięki czemu `next() == Iterator.Exhausted` przechodzi sprawdzanie typów
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, to samo porównanie w drugą stronę
++   entry .Cursor   liniowy token nad obecnym elementem, właściciel iteratora, z którego pochodzi

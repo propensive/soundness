@@ -44,6 +44,15 @@ import Redraft.Directive as D
 
 object Tests extends Suite("diff", m"Dissonance tests"):
   def run(): Unit =
+    suite(m"Inspection"):
+      test(m"A diff of characters can be inspected"):
+        diff(Sequence('a', 'b'), Sequence('a', 'c')).inspect
+      . assert(_ == t"Diff(edits:“List(Par(0,0,a), Del(1,b), Ins(1,c))”)")
+
+      test(m"A diff of lines can be inspected"):
+        diff(Sequence(t"a", t"b"), Sequence(t"a", t"c")).rdiff(_ == _).inspect
+      . assert(_ == t"RDiff(changes:“List(Par(0,0,a), Sub(1,1,b,c))”)")
+
     suite(m"Diff tests"):
       test(m"Empty lists"):
         diff(Sequence[Char](), Sequence[Char]())

@@ -87,13 +87,21 @@ Out.println(summon[Speech is Annotated by ident].fields.inspect)
 ```
 
 The answer is computed as the code compiles, and is a constant in the compiled program. A field
-with no annotations has an empty set, and so does a name which is not a field at all:
+with no annotations has an empty set:
 
 ```scala fuel
 run
 ##
 Out.println(summon[Speech is Annotated on "speaker"]().inspect)
-Out.println(summon[Speech is Annotated on "scene"]().inspect)
+```
+
+A name which is not a field at all does not compile, and the error names the fields there are:
+
+```scala fuel
+compile
+errors show
+##
+summon[Speech is Annotated on "scene"]()
 ```
 
 ### Finding the annotated field
@@ -247,7 +255,8 @@ Out.println(fields.select(letters, t"beta").inspect)
 Out.println(fields.members(letters).inspect)
 ```
 
-The names and members come from a map, and are not in the order of declaration.
+The names are in the order the fields are declared, and so are the values of `membersOfType`;
+`members` is a map, keyed by name.
 
 `membersOfType` picks the values of one type out of any record. A generic renderer or a template
 engine can use it to read the fields of a value without casting:

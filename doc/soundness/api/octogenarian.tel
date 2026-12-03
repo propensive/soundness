@@ -2123,10 +2123,15 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
         already held is `Git.Error(Locked)`, and a ref which no longer holds what the caller's
         `Stale` reading said is `Git.Error(Moved)`, reported under the name the caller used
         (`HEAD`), as git reports it.
-      - **Configuration**: `/etc/gitconfig`, the XDG and `~/.gitconfig` files, the repository's
-        `config` and, when `extensions.worktreeconfig` is set, `config.worktree`, in git's order,
-        with `include.path` files spliced in. The committer identity comes from `user.name` and
-        `user.email`, and `core.logallrefupdates` decides whether reflogs are written.
+      - **Configuration**: the system file (`/etc/gitconfig`, or on Windows
+        `%PROGRAMDATA%\Git\config` and the `etc\gitconfig` of the git installation on the
+        `PATH`), the XDG and `~/.gitconfig` files, the repository's `config` and, when
+        `extensions.worktreeconfig` is set, `config.worktree`, in git's order, with
+        `include.path` files spliced in. The committer identity comes from `user.name` and
+        `user.email`, and `core.logallrefupdates` decides whether reflogs are written. Where
+        `core.fileMode` is false, a working file's executable bit is ignored, and where
+        `core.symlinks` is false, a link is checked out as a file holding its target, as git
+        does on Windows. A path git wrote as `C:/…` is the drive-rooted path it names.
       - **The index and working tree**: the index file (version 2, with unknown extensions
         preserved), `.gitignore` files and `info/exclude`, status, add, remove, move, restore,
         clean, checkout and switch.
@@ -2196,7 +2201,9 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       Makes `objects/`, `refs/heads/`, `refs/tags/`, `info/` and the rest, writes `HEAD` as a
       symbolic ref to the branch (`main` if none is named), a `config` with
       `core.repositoryformatversion`, `core.filemode`, `core.bare` and, for a non-bare
-      repository, `core.logallrefupdates`, and the `description` file. A bare repository is
+      repository, `core.logallrefupdates`, and the `description` file. As git does, it tries
+      the filesystem: `core.filemode` is false where an executable bit does not stay as it was
+      set, and `core.symlinks = false` is added where a symbolic link cannot be made. A bare repository is
       made at the target itself, otherwise in its `.git`. Files already present are kept, so
       re-initialising is harmless. `Git.init` is the front door.
   entry #clone   fetches a repository into a fresh one and checks out its default branch

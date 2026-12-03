@@ -88,12 +88,12 @@ object Flow:
       val codepoint = plain.codePointAt(i)
 
       val width =
-        if Character.charCount(codepoint) == 2
+        if java.lang.Character.charCount(codepoint) == 2
         then measurable.width(plain.charAt(i)) + measurable.width(plain.charAt(i + 1))
         else measurable.width(plain.charAt(i))
 
       if width > max then max = width
-      i += Character.charCount(codepoint)
+      i += java.lang.Character.charCount(codepoint)
 
     max
 

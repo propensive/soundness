@@ -89,6 +89,76 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
         ('7'.majuscular, '7'.minuscular)
       . assert(_ == (false, false))
 
+      test(m"a titlecase digraph is titular, and converts to its title case"):
+        ('ǅ'.titular, 'ǆ'.titular, 'ǆ'.titlecase)
+      . assert(_ == (true, false, 'ǅ'))
+
+      test(m"a character converts to upper and lower case"):
+        ('a'.majuscule, 'Ä'.minuscule, '7'.majuscule)
+      . assert(_ == ('A', 'ä', '7'))
+
+      test(m"a digit has a value in a radix which admits it"):
+        ('7'.numeral(10), 'f'.numeral(16), 'g'.numeral(16), '٣'.numeral(10))
+      . assert(_ == (7, 15, Unset, 3))
+
+      test(m"a Roman numeral has a numeric value, and a letter has none"):
+        ('Ⅻ'.numeric, '5'.numeric, '½'.numeric, '.'.numeric)
+      . assert(_ == (12, 5, Unset, Unset))
+
+      test(m"a surrogate pair combines into one codepoint"):
+        val text = String(java.lang.Character.toChars(0x1f600))
+        val high = text.charAt(0)
+        val low = text.charAt(1)
+
+        ( high.highSurrogate, low.lowSurrogate, high.surrogate, 'a'.surrogate,
+          high.surrogatePair(low), high.codepoint(low) )
+      . assert(_ == (true, true, true, false, true, 0x1f600))
+
+      test(m"identifier characters are told apart"):
+        ( '$'.javaIdentifierStart, '7'.javaIdentifierStart, '7'.javaIdentifierPart,
+          '$'.unicodeIdentifierStart, '_'.unicodeIdentifierPart, '\u200b'.ignorable,
+          'a'.ignorable )
+      . assert(_ == (true, false, true, false, true, true, false))
+
+      test(m"space separators, ideographs and defined characters"):
+        ( ' '.separator, '\t'.separator, '身'.ideographic, 'Ⅻ'.alphabetic, '\uffff'.defined,
+          '('.mirrored )
+      . assert(_ == (true, false, true, true, false, true))
+
+    suite(m"General categories"):
+      test(m"each character has its category"):
+        List('A', 'a', 'ǅ', '7', '-', '(', ')', '+', '$', ' ', '\u0007').map(_.category)
+      . assert(_ == List
+          ( Unicode.Category.UppercaseLetter, Unicode.Category.LowercaseLetter,
+            Unicode.Category.TitlecaseLetter, Unicode.Category.DecimalNumber,
+            Unicode.Category.DashPunctuation, Unicode.Category.OpenPunctuation,
+            Unicode.Category.ClosePunctuation, Unicode.Category.MathSymbol,
+            Unicode.Category.CurrencySymbol, Unicode.Category.SpaceSeparator,
+            Unicode.Category.Control ))
+
+      test(m"a category has Unicode's abbreviation"):
+        List('A', '-', '\u0301', '\uffff').map(_.category.abbreviation)
+      . assert(_ == List(t"Lu", t"Pd", t"Mn", t"Cn"))
+
+      test(m"every category belongs to exactly one major class"):
+        List.tabulate(Unicode.Category.values.length)(Unicode.Category.fromOrdinal).filter:
+          category =>
+            List
+              ( category.letter, category.mark, category.number, category.punctuation,
+                category.symbol, category.separator, category.other )
+            . count(identity) != 1
+      . assert(_ == Nil)
+
+      test(m"the major classes are those of the abbreviation's first letter"):
+        List.tabulate(Unicode.Category.values.length)(Unicode.Category.fromOrdinal).filter:
+          category =>
+            val first = category.abbreviation.s.charAt(0)
+            !(first == 'L' && category.letter || first == 'M' && category.mark
+              || first == 'N' && category.number || first == 'P' && category.punctuation
+              || first == 'S' && category.symbol || first == 'Z' && category.separator
+              || first == 'C' && category.other)
+      . assert(_ == Nil)
+
     suite(m"Roundtrip decoding"):
 
       test(m"Decode Japanese from UTF-8"):

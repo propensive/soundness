@@ -201,6 +201,19 @@ object Tests extends Suite("decode", m"Distillate Tests"):
         capture[Number.Error](t"3000000000".as[Byte]).reason
       . assert(_ == Number.Error.Reason.OutOfRange)
 
+    suite(m"Character decoding"):
+      test(m"A single character decodes as a Char"):
+        t"x".as[Char]
+      . assert(_ == 'x')
+
+      test(m"Empty text is not a Char"):
+        capture(t"".as[Char])
+      . assert(_ == Character.Error(t""))
+
+      test(m"Text of several characters is not a Char"):
+        capture(t"abc".as[Char])
+      . assert(_ == Character.Error(t"abc"))
+
     suite(m"Boolean decoding"):
       test(m"true decodes as a Boolean"):
         t"true".as[Boolean]

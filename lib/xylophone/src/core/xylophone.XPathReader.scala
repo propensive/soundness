@@ -38,6 +38,7 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import gossamer.*
+import hieroglyph.*
 import vacuous.*
 import zephyrine.*
 
@@ -84,10 +85,10 @@ private[xylophone] object XPathReader:
     case _ =>
       false
 
-  private def nameStart(char: Char): Boolean = Character.isLetter(char) || char == '_'
+  private def nameStart(char: Char): Boolean = char.letter || char == '_'
 
   private def namePart(char: Char): Boolean =
-    Character.isLetterOrDigit(char) || char == '_' || char == '-' || char == '.'
+    char.alphanumeric || char == '_' || char == '-' || char == '.'
 
   private def axisFor(name: String): Optional[Axis] = name match
     case "ancestor"           => Axis.Ancestor

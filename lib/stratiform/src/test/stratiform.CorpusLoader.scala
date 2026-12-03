@@ -38,6 +38,7 @@ import scala.language.unsafeNulls
 
 import anticipation.*
 import gossamer.*
+import hieroglyph.*
 import rudiments.*
 import vacuous.*
 
@@ -72,10 +73,10 @@ object CorpusLoader:
   // return Unset and are skipped by the error-code assertion.
   def expectedCode(stem: Text): Optional[Int] =
     val s = stem.s
-    if s.startsWith("e") && s.length > 1 && Character.isDigit(s.charAt(1)) then
+    if s.startsWith("e") && s.length > 1 && s.charAt(1).digit then
       val end =
         var idx = 1
-        while idx < s.length && Character.isDigit(s.charAt(idx)) do idx += 1
+        while idx < s.length && s.charAt(idx).digit do idx += 1
         idx
 
       try s.substring(1, end).toInt: Optional[Int] catch case _: NumberFormatException => Unset

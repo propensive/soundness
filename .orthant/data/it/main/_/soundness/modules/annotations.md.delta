@@ -1,0 +1,24 @@
+orthant 2 language
+
+@ 0 2 0 1351db3e12d2d0320002f464c3646f33
++ La risposta è calcolata mentre il codice compila, ed è una costante nel programma compilato. Un
++ campo senza annotazioni ha un insieme vuoto:
+
+@ 0 1 0 1027bb4e145058c5193ac783632baf26
++ Un nome che non è affatto un campo non compila, e l'errore nomina i campi che ci sono:
+
+% 2 1 0 05e4041887af901b1ab47f8dbee823db
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 06b9aabd8171b795055d36daadd0f5b5
+
+% 1 1 0 1706ab93f95bc8e21841bcbc255a5780
+
+@ 0 2 0 0dd4cb72285d0e8a149bbc2baa03f0eb
++ I nomi sono nell'ordine in cui i campi sono dichiarati, e così i valori di `membersOfType`;
++ `members` è una mappa, indicizzata per nome.

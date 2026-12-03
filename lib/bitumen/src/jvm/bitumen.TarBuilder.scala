@@ -203,7 +203,7 @@ extends caps.ExclusiveCapability:
     insert(Tar.Entry.File
       ( name, UnixMode(), UnixUser(0), UnixGroup(0), 0.bits.u32,
         Archive.Body.deferred: () =>
-          iterator.next().absolve match
+          iterator.next() match
             case Iterator.Exhausted     => Unset
             case chunk: Data @unchecked => chunk ))
 

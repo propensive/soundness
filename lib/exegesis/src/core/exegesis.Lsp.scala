@@ -47,6 +47,7 @@ import distillate.*
 import fulminate.*
 import gossamer.*
 import guillotine.*
+import hieroglyph.*
 import jacinta.*
 import obligatory.*
 import parasite.*
@@ -1004,7 +1005,7 @@ object Lsp:
     def word(position: Position): Optional[Text] =
       val string = state.text.s
       val point = state.offset(position)
-      def wordChar(char: Char): Boolean = Character.isLetterOrDigit(char) || char == '_'
+      def wordChar(char: Char): Boolean = char.alphanumeric || char == '_'
       var start: Int = point
       while start > 0 && wordChar(string.charAt(start - 1)) do start -= 1
       var end: Int = point

@@ -406,9 +406,11 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
   entry .parse   parses a multipart body from any source of bytes, lending each part as it is reached
       `Multipart.parse(input)` takes any value which `is Streamable by Data over Credit` — a
       `Chain[Data]`, a request body, a file — and reads the boundary from its first line
-      (`--boundary`), so the boundary need not be known in advance; the second parameter,
-      `boundary`, is accepted for a caller which has it from a `Content-Type` header but is
-      not consulted. It needs a `Tactic[Multipart.Error]`, which the result retains (a part's
+      (`--boundary`), so the boundary need not be known in advance. A caller which has the
+      boundary from a `Content-Type` header passes it as the second parameter, `boundary`: the
+      first delimiter is then searched for, so a preamble before it is skipped, and a body
+      which that boundary does not delimit raises `NoBoundary(boundary)`. It needs a
+      `Tactic[Multipart.Error]`, which the result retains (a part's
       body raises a cut-short read through it), and raises `Multipart.Error` at the first
       malformed byte: `Expected(char)` for a boundary or line ending that is not there,
       `BadDisposition` for an unreadable `Content-Disposition`. Headers are read as ASCII; a
@@ -426,7 +428,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
         Error `↯/s.81.2`: _multipart data could not be read because `reason`_. Raised through a
         `Tactic[Multipart.Error]` by `Multipart.parse` as it reaches the fault, which, since
         the parts are read lazily, may be while a later part is forced rather than at the
-        call. The `.Reason`'s number is the error's sub-number (937.1 to 937.6).
+        call. The `.Reason`'s number is the error's sub-number (937.1 to 937.7).
     entry .Reason   why a multipart body could not be read
       detail
           ```tabular
@@ -440,8 +442,9 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
           row  `MediaType`  4  _the media type is invalid_  raised by scintillate's `Acceptable.multipart` for a request whose `Content-Type` is not `multipart/form-data` with a `boundary`
           row  `BadDisposition`  5  _the `Content-Disposition` header has the wrong format_
           row  `Truncated`  6  _the body ended before its closing boundary_  which `Acceptable.multipart` raises for a request body cut short
+          row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  raised only where a boundary is passed to `parse`
           ```
-      entry #number   the reason's number, `1` to `6`, which is the error's sub-number
+      entry #number   the reason's number, `1` to `7`, which is the error's sub-number
     entry .communicable   renders each reason as its message
     entry #reason   why the body could not be read
   entry #parts   the parts, in order, as a lazy chain

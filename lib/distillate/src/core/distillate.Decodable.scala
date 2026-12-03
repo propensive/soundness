@@ -84,7 +84,11 @@ object Decodable extends Decodable2:
     text =>
       Numerals.float(text)(abort(Number.Error(text, Float, Number.Error.Reason.Unparseable)))
 
-  given char: Char is Decodable in Text = _.s.charAt(0)
+  // Exactly one character: empty text, or more than one character, is not a `Char`
+  given char: (tactic: Tactic[Character.Error]^)
+  =>  ( (Char is Decodable in Text)^{tactic, caps.any} ) =
+    text =>
+      if text.s.length == 1 then text.s.charAt(0) else abort(Character.Error(text))
 
   // Every `Truth` in scope is consulted, lowercased and trimmed, so `true`/`false` is always
   // read and the spellings in `truths` join it by import.

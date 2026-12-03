@@ -33,6 +33,7 @@
 package nomenclature
 
 import anticipation.*
+import hieroglyph.*
 
 export nomenclature.internal.Name
 
@@ -100,12 +101,12 @@ private[nomenclature] object identifierRules:
     val text = name.s
     val length = text.length
 
-    if length == 0 || !Character.isJavaIdentifierStart(text.charAt(0)) then false else
+    if length == 0 || !text.charAt(0).javaIdentifierStart then false else
       var index = 1
       var valid = true
 
       while valid && index < length do
-        if !Character.isJavaIdentifierPart(text.charAt(index)) then valid = false
+        if !text.charAt(index).javaIdentifierPart then valid = false
         index += 1
 
       valid

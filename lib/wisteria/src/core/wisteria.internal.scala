@@ -397,7 +397,8 @@ object internal:
     import quotes.reflect.*
 
     tpe.dealias match
-      case AndType(_, _)          => false
+      // A variant which is itself a sealed trait, as `Edit` is a variant of `Change`, is a sum.
+      case AndType(left, _)       => isSumType(left)
       case Refinement(base, _, _) => isSumType(base)
 
       case other =>
@@ -434,7 +435,56 @@ object internal:
   :   quotes.reflect.TypeRepr =
 
     import quotes.reflect.*
-    AndType(variantType(child), parent)
+    AndType(instantiated(child, parent), parent)
+
+  // A generic case-class variant applied to the type arguments its parent implies: `Del[Char]`
+  // for `case class Del[+element](…) extends Edit[element]` under `Edit[Char]`, where the bare
+  // `Del` would leave its parameter unknown (#2446). A parameter the parent does not fix keeps
+  // the bare constructor.
+  private def instantiated(using Quotes)
+    ( child: quotes.reflect.Symbol, parent: quotes.reflect.TypeRepr )
+  :   quotes.reflect.TypeRepr =
+
+    if !child.isType || child.typeMembers.forall(!_.isTypeParam) then variantType(child)
+    else typeArguments(child, parent).fold(variantType(child))(child.typeRef.appliedTo(_))
+
+  // The type arguments of the generic class `symbol` which `tpe` fixes, read from every part of
+  // `tpe` which is an applied type: `Del[?] & Edit[Char]`, from a sum's variant, fixes `Del`'s
+  // parameter through `Edit[Char]`, as `Del[element]` extends `Edit[element]`. `None` if some
+  // parameter is not fixed.
+  private def typeArguments(using Quotes)
+    ( symbol: quotes.reflect.Symbol, tpe: quotes.reflect.TypeRepr )
+  :   Option[sci.List[quotes.reflect.TypeRepr]] =
+
+    import quotes.reflect.*
+
+    def parts(repr: TypeRepr): sci.List[TypeRepr] = repr.dealias match
+      case AndType(left, right)         => parts(left) ++ parts(right)
+      case AnnotatedType(underlying, _) => parts(underlying)
+      case Refinement(base, _, _)       => parts(base)
+      case other                        => sci.List(other)
+
+    val parameters = symbol.typeMembers.filter(_.isTypeParam)
+    val generic = symbol.typeRef.appliedTo(parameters.map(_.typeRef))
+
+    val fixed: sci.List[(Symbol, TypeRepr)] =
+      parts(tpe).filter(_.typeArgs.nonEmpty).flatMap: part =>
+        val base = generic.baseType(part.typeSymbol).typeArgs
+
+        // A wildcard, `?` in `Del[?]`, fixes nothing; it is matched by pattern, as `TypeBounds`
+        // is abstract and an `isInstanceOf` test would be unchecked.
+        base.zip(part.typeArgs).flatMap: (argument, actual) =>
+          actual match
+            case TypeBounds(_, _) => sci.Nil
+
+            case _ =>
+              if parameters.contains(argument.typeSymbol)
+              then sci.List(argument.typeSymbol -> actual)
+              else sci.Nil
+
+    val arguments = parameters.map: parameter => fixed.find(_(0) == parameter).map(_(1))
+
+    if arguments.forall(_.isDefined) then Some(arguments.map(_.get)) else None
 
   // A "wrapper" given supplies `typeclass[T]` at a bare type parameter `T` — the derivation's own
   // `derived`, or a `summonFrom` catch-all routing data types in — unlike a structural codec like
@@ -1287,14 +1337,15 @@ object internal:
     val methodName: String = "$lessinit$greater$default$"+(index.valueOrAbort + 1)
     val productSymbol = TypeRepr.of[product].classSymbol
 
+    // A generic product is applied to the type arguments its type fixes; one whose type leaves
+    // a parameter unknown, as a sum's variant `Del[?] & Edit[Char]` might, would be a
+    // partially-applied getter, so it is treated as having no default.
     productSymbol.flatMap: symbol =>
-      symbol.companionClass.declaredMethod(methodName).headOption.map: method =>
-        Ref(symbol.companionModule).select(method)
+      symbol.companionClass.declaredMethod(methodName).headOption.flatMap: method =>
+        val selection = Ref(symbol.companionModule).select(method)
 
-    . map: selection =>
-        TypeRepr.of[product].typeArgs match
-          case Nil       => selection
-          case arguments => selection.appliedToTypes(arguments)
+        if symbol.typeMembers.forall(!_.isTypeParam) then Some(selection)
+        else typeArguments(symbol, TypeRepr.of[product]).map(selection.appliedToTypes(_))
 
     // Both branches are ascribed, not bare: the macro's declared result is `Optional[field]`,
     // and the conformance check on a macro expansion dealiases opaque types on both sides,

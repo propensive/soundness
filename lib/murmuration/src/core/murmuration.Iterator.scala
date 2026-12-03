@@ -42,12 +42,12 @@ import scala.language.experimental.pureFunctions
 import prepositional.*
 
 object Iterator:
-  // The sentinel for "no more elements". Spelt as vacuous spells `Unset` (which this module,
-  // below vacuous, cannot name): `<: caps.Pure` rather than `<: Null`, so a union with it is
-  // pure whenever the other side is, and `.nn` does not strip it; backed by `null`, so it costs
-  // nothing.
-  opaque type Exhausted <: Matchable & caps.Pure = Null & caps.Pure
-  val Exhausted: Exhausted = null.asInstanceOf[Exhausted]
+  // The sentinel for "no more elements": a singleton, so that a `match` over `next()` with a
+  // case for `Exhausted` and a case for the element type is seen to be exhaustive (#2517). It
+  // is pure, so a union with it is pure whenever the other side is, and it is not `null`, so
+  // `.nn` does not strip it.
+  case object Exhausted extends caps.Pure
+  type Exhausted = Exhausted.type
 
   given exhaustedEquality: [value] => CanEqual[value, Exhausted] = CanEqual.derived
   given equalityExhausted: [value] => CanEqual[Exhausted, value] = CanEqual.derived

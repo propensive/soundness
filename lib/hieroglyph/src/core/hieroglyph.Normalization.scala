@@ -173,10 +173,10 @@ object Normalization:
     var index = 0
 
     while index < n do
-      val codepoint = Character.codePointAt(s, index)
+      val codepoint = java.lang.Character.codePointAt(s, index)
       raw(count) = codepoint
       count += 1
-      index += Character.charCount(codepoint)
+      index += java.lang.Character.charCount(codepoint)
 
     val trimmed = Array.scratch[Int](count)
     java.lang.System.arraycopy(raw, 0, trimmed, 0, count)

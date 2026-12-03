@@ -122,6 +122,42 @@ orthant 2 language
 
 % 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
 
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **Objets** : les objets libres sous `objects/`, les packfiles sous `objects/pack/` avec
++         leurs index `.idx` (deltas par décalage et par référence résolus), et les magasins nommés
++         dans `objects/info/alternates`. Les objets qu'il écrit sont toujours libres, écrits sous
++         un nom temporaire puis mis en place, si bien qu'un lecteur concurrent ne voit jamais un
++         objet partiel ; un pack reçu par un fetch ou un clone est tenu en entier en mémoire puis
++         dépaqueté en objets libres.
++       - **Refs** : les refs libres, `packed-refs`, les refs symboliques et les reflogs. Toute
++         écriture qui déplace une ref est un compare-and-swap sous un fichier `<ref>.lock` pris
++         par une création exclusive : un verrou déjà détenu donne `Git.Error(Locked)`, et une ref
++         qui ne contient plus ce que disait la lecture `Stale` de l'appelant donne
++         `Git.Error(Moved)`, signalée sous le nom qu'a utilisé l'appelant (`HEAD`), comme le
++         signale git.
++       - **Configuration** : le fichier système (`/etc/gitconfig`, ou sous Windows
++         `%PROGRAMDATA%\Git\config` et le `etc\gitconfig` de l'installation de git trouvée dans le
++         `PATH`), les fichiers XDG et `~/.gitconfig`, le `config` du dépôt et, quand
++         `extensions.worktreeconfig` est défini, `config.worktree`, dans l'ordre de git, avec les
++         fichiers `include.path` insérés. L'identité du committer vient de `user.name` et
++         `user.email`, et `core.logallrefupdates` décide si les reflogs sont écrits. Lorsque
++         `core.fileMode` vaut false, le bit exécutable d'un fichier de travail est ignoré, et lorsque
++         `core.symlinks` vaut false, un lien est extrait comme un fichier contenant sa cible, comme
++         le fait git sous Windows. Un chemin que git a écrit sous la forme `C:/…` est le chemin
++         enraciné au lecteur qu'il désigne.
++       - **L'index et l'arbre de travail** : le fichier d'index (version 2, les extensions
++         inconnues étant préservées), les fichiers `.gitignore` et `info/exclude`, status, add,
++         remove, move, restore, clean, checkout et switch.
++       - **Séquencement** : la fusion (avec une fusion à trois voies diff3 et des marqueurs de
++         conflit), le cherry-pick, le revert, le rebase et le stash, avec les mêmes fichiers d'état
++         que git (`MERGE_HEAD`, `CHERRY_PICK_HEAD`, `sequencer/`, `rebase-merge/`, `refs/stash`),
++         si bien que `git` peut poursuivre ou abandonner une opération que `Native` a arrêtée, et
++         inversement.
++       - Les **notes** sous n'importe quelle ref de notes, les **worktrees liés** (registre
++         `worktrees/`), et les **transferts** : fetch, push, clone et `remoteRefs`, vers un dépôt
++         du même système de fichiers par son chemin, ou via le protocole réseau à travers un
++         `Transport`.
+
 @ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
 +       Un dépôt du même système de fichiers est atteint par son chemin, ou par une URL `file://`,
 +       `./` ou `../`, comme un `Peer.Local`, sans aucun transport. Toute autre URL exige un
@@ -132,6 +168,18 @@ orthant 2 language
 +       est `Native` avec les transports donnés dans la portée, et sans aucun n'atteint que les
 +       dépôts locaux ; une URL qu'aucun transport n'accepte donne
 +       `Git.Error(Unsupported(the transport for <url>))`.
+
+@ 0 8 0 1bde4f3516e2dc4e1cf9d23a46f5fe77
++     detail
++         Crée `objects/`, `refs/heads/`, `refs/tags/`, `info/` et le reste, écrit `HEAD` comme ref
++         symbolique vers la branche (`main` si aucune n'est nommée), un `config` avec
++         `core.repositoryformatversion`, `core.filemode`, `core.bare` et, pour un dépôt non nu,
++         `core.logallrefupdates`, ainsi que le fichier `description`. Comme git, il éprouve le
++         système de fichiers : `core.filemode` vaut false là où un bit exécutable ne reste pas tel
++         qu'il a été fixé, et `core.symlinks = false` est ajouté là où un lien symbolique ne peut pas
++         être créé. Un dépôt nu est créé à la cible elle-même, sinon dans son `.git`. Les fichiers
++         déjà présents sont conservés : réinitialiser est donc sans danger. `Git.init` est la porte
++         d'entrée.
 
 @ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
 +       Les transports sont interrogés dans l'ordre de la liste, et le premier qui accepte l'URL s'y

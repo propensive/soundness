@@ -247,7 +247,7 @@ object sortingInternal:
       var exhausted = false
 
       while index < size && !exhausted do
-        elements.next().absolve match
+        elements.next() match
           case Iterator.Exhausted => exhausted = true
 
           case element: AnyRef =>

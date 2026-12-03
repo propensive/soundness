@@ -54,9 +54,25 @@ orthant 2 release
 @ 10 1 0 0190b5c8d08cdd9d1d46bc8bde34a48f
 +       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
 
+@ 0 4 0 1080048b3c6d62991b92ccf6b91540f0
++       - **Configuration**: the system file (`/etc/gitconfig`, or on Windows
++         `%PROGRAMDATA%\Git\config` and the `etc\gitconfig` of the git installation on the
++         `PATH`), the XDG and `~/.gitconfig` files, the repository's `config` and, when
++         `extensions.worktreeconfig` is set, `config.worktree`, in git's order, with
++         `include.path` files spliced in. The committer identity comes from `user.name` and
++         `user.email`, and `core.logallrefupdates` decides whether reflogs are written. Where
++         `core.fileMode` is false, a working file's executable bit is ignored, and where
++         `core.symlinks` is false, a link is checked out as a file holding its target, as git
++         does on Windows. A path git wrote as `C:/…` is the drive-rooted path it names.
+
 @ 0 2 0 1e2799d9758368fc047aed06d702913c
 +       `host:path` addresses. `gitBackends.soundnessGit` is `Native` with the transports given
 +       in scope, and with none reaches local repositories only; a URL no transport accepts is
+
+@ 0 1 0 102be8254aa396620da953b64bc48c1f
++       repository, `core.logallrefupdates`, and the `description` file. As git does, it tries
++       the filesystem: `core.filemode` is false where an executable bit does not stay as it was
++       set, and `core.symlinks = false` is added where a symbolic link cannot be made. A bare repository is
 
 @ 0 2 0 0d85e9e5bf13f66d113bed2139275489
 +       advertisement and each request and response. `gitBackends.soundnessGit` takes every

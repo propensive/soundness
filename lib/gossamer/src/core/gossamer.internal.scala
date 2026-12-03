@@ -152,15 +152,15 @@ object internal:
         var i = 0
 
         while i < s.length do
-          val cp = Character.codePointAt(s, i)
+          val cp = java.lang.Character.codePointAt(s, i)
 
           val w =
-            if Character.charCount(cp) == 2
+            if java.lang.Character.charCount(cp) == 2
             then charM.width(s.charAt(i)) + charM.width(s.charAt(i + 1))
             else charM.width(s.charAt(i))
 
           if w > max then max = w
-          i += Character.charCount(cp)
+          i += java.lang.Character.charCount(cp)
 
         max
 

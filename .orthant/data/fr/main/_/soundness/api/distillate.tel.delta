@@ -1,78 +1,47 @@
 orthant 2 language
 
-@ 0 5 0 06d0d0b7df0b54121ed0dd9363a158fa
-+   entry .int
+@ 0 4 0 1bc052658450f3471db2c4e10df310ab
++   entry .char
 +     info
-+         décode un `Int` depuis un texte décimal, en distinguant l'impossibilité d'analyse du
-+         dépassement d'intervalle
++         décode un `Char` depuis un texte d'exactement un caractère, en levant `Character.Error`
 +     detail
-+         Nécessite une `Tactic[Number.Error]`. Analyse avec `Numerals.int`, de sorte que le texte
-+         doit être un entier de chiffres décimaux ASCII éventuellement signé, sans espace autour.
-+         Un texte qui n'est pas un entier lève `Number.Error` avec `Reason.Unparseable` ; un entier
-+         hors de l'intervalle d'un `Int` la lève avec `Reason.OutOfRange`.
++         Nécessite une `Tactic[Character.Error]`. Un texte vide, et un texte de plus d'un
++         caractère, lèvent `Character.Error` ; un caractère au-delà du plan multilingue de base
++         fait deux `Char`, il est donc refusé aussi.
 
-@ 0 4 0 0a1b7917d02e9e921ba34a1395f5be56
-+   entry .long
-+     info
-+         décode un `Long` depuis un texte décimal, en distinguant l'impossibilité d'analyse du
-+         dépassement d'intervalle
-+     detail
-+         Nécessite une `Tactic[Number.Error]` ; analyse avec `Numerals.long`. Un texte qui n'est
-+         pas un entier lève `Number.Error` avec `Reason.Unparseable` ; un entier hors de
-+         l'intervalle d'un `Long` la lève avec `Reason.OutOfRange`.
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   le foyer de `Character.Error`, levée lorsqu'un texte n'est pas un caractère unique
 
-@ 0 2 0 0129bcf3f9c839aa0997e591bcb5cda6
-+     detail
-+         Nécessite une `Tactic[Number.Error]` ; analyse avec `Numerals.double`, de sorte que les
-+         exposants, `NaN` et `Infinity` sont acceptés comme Java les accepte.
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
 
-@ 0 1 0 1ace2cdfb319391310b696bbe4bc3d7c
-+     detail
-+         Nécessite une `Tactic[Number.Error]` ; analyse avec `Numerals.float`.
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Un objet sans autre membre que son type d'erreur. Il est nommé d'après
++       `java.lang.Character`, et le masque partout où `distillate` ou `soundness` est importé :
++       les membres de cet objet qui prennent un `Char` sont des méthodes d'extension sur `Char`
++       dans _Hieroglyph_, comme `char.letter`, `char.majuscule` et `char.highSurrogate`.
 
-@ 2 1 0 18761310d9a4c8381b53f21a909b180b
-+ entry .Numerals   des analyseurs qui lisent des nombres dans un texte sans exceptions, chacun avec une valeur de repli
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
 
-% 3 1 0 120bdd28d55393dd13199588ec8ed456
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   un texte qui n'a pu être décodé en `Char`
 
-@ 4 5 0 0cfbb3ddb8060911150d60b0ab30d4bf
-+       Chaque analyseur prend le texte et, par nom, la valeur à produire lorsque le texte n'est pas
-+       un nombre de son type. Ainsi `Numerals.int(text)(Unset)` est un `Optional[Int]`,
-+       `Numerals.int(text)(abort(…))` lève une erreur, et `Numerals.int(text)(0)` est un simple
-+       `Int`, sans boxing. Les analyseurs sont inline, et remplacent
-+       `try Integer.parseInt(…) catch case _: NumberFormatException => …` ; les instances
-+       numériques de `Decodable` et d'`Extractable` reposent sur eux.
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
 
-% 10 1 0 035d5f65d8c04aac166e88a3d8859049
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Erreur `↯/s.25.4` : _`text` is not a single character_. Levée par le décodeur de `Char`
++         pour un texte vide et pour un texte de plus d'un caractère.
 
-% 11 1 0 1951f2891a08dd0107693d5c9461e809
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
 
-% 13 1 0 00fea81e33a9f22402bfc789fb332b56
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
 
-% 14 1 0 1fd6eadc007f015e15cb3afa685597e6
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
 
-% 15 1 0 15734a9136e699811ebe3d8962a9056d
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
 
-% 16 1 0 0cbb3b88201a8f6f08f90de60d5ffce3
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
 
-% 17 1 0 08c2434957b92d80016d20283a91d476
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
 
-@ 18 17 0 02423305da77772e152d6bc68de19197
-+   entry .int   lit un `Int` dans une base de 2 à 36, ou produit la valeur de repli
-+       Un `+` ou un `-` optionnel, puis un ou plusieurs chiffres de la base, qui sont les chiffres
-+       ASCII et, au-delà de dix, les lettres ASCII de l'une ou l'autre casse. Contrairement à
-+       `Integer.parseInt`, un chiffre d'une autre écriture n'est pas lu. Un nombre hors de
-+       l'intervalle d'un `Int` produit la valeur de repli.
-+   entry .long   lit un `Long` dans une base de 2 à 36, ou produit la valeur de repli
-+       Comme `int`, sur l'intervalle d'un `Long`.
-+   entry .short   lit un `Short` dans une base de 2 à 36, ou produit la valeur de repli
-+       Comme `int`, sur l'intervalle d'un `Short`.
-+   entry .byte   lit un `Byte` dans une base de 2 à 36, ou produit la valeur de repli
-+       Comme `int`, sur l'intervalle d'un `Byte`.
-+   entry .double   lit un `Double` comme le lit `Double.parseDouble`, ou produit la valeur de repli
-+       Le texte est vérifié selon la grammaire qu'accepte `Double.parseDouble` — des espaces
-+       autour, un signe, puis `NaN`, `Infinity`, une mantisse décimale avec un exposant optionnel,
-+       ou une mantisse hexadécimale avec un exposant binaire, et un `f`, `F`, `d` ou `D`
-+       optionnel — puis converti par elle, de sorte que le résultat est correctement arrondi.
-+   entry .float   lit un `Float` comme le lit `Float.parseFloat`, ou produit la valeur de repli
-+       Comme `double`, converti par `Float.parseFloat`.
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   le texte, tel qu'il a été donné

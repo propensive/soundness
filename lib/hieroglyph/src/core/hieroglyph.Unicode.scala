@@ -48,6 +48,82 @@ import vacuous.*
 object Unicode:
   import hieroglyph.internal.*
 
+  // The general category of a character, with the abbreviation Unicode gives it (`Lu`, `Pd`)
+  object Category:
+    def apply(char: Char): Category = java.lang.Character.getType(char) match
+      case java.lang.Character.UPPERCASE_LETTER           => UppercaseLetter
+      case java.lang.Character.LOWERCASE_LETTER           => LowercaseLetter
+      case java.lang.Character.TITLECASE_LETTER           => TitlecaseLetter
+      case java.lang.Character.MODIFIER_LETTER            => ModifierLetter
+      case java.lang.Character.OTHER_LETTER               => OtherLetter
+      case java.lang.Character.NON_SPACING_MARK           => NonspacingMark
+      case java.lang.Character.COMBINING_SPACING_MARK     => SpacingMark
+      case java.lang.Character.ENCLOSING_MARK             => EnclosingMark
+      case java.lang.Character.DECIMAL_DIGIT_NUMBER       => DecimalNumber
+      case java.lang.Character.LETTER_NUMBER              => LetterNumber
+      case java.lang.Character.OTHER_NUMBER               => OtherNumber
+      case java.lang.Character.CONNECTOR_PUNCTUATION      => ConnectorPunctuation
+      case java.lang.Character.DASH_PUNCTUATION           => DashPunctuation
+      case java.lang.Character.START_PUNCTUATION          => OpenPunctuation
+      case java.lang.Character.END_PUNCTUATION            => ClosePunctuation
+      case java.lang.Character.INITIAL_QUOTE_PUNCTUATION  => InitialPunctuation
+      case java.lang.Character.FINAL_QUOTE_PUNCTUATION    => FinalPunctuation
+      case java.lang.Character.OTHER_PUNCTUATION          => OtherPunctuation
+      case java.lang.Character.MATH_SYMBOL                => MathSymbol
+      case java.lang.Character.CURRENCY_SYMBOL            => CurrencySymbol
+      case java.lang.Character.MODIFIER_SYMBOL            => ModifierSymbol
+      case java.lang.Character.OTHER_SYMBOL               => OtherSymbol
+      case java.lang.Character.SPACE_SEPARATOR            => SpaceSeparator
+      case java.lang.Character.LINE_SEPARATOR             => LineSeparator
+      case java.lang.Character.PARAGRAPH_SEPARATOR        => ParagraphSeparator
+      case java.lang.Character.CONTROL                    => Control
+      case java.lang.Character.FORMAT                     => Format
+      case java.lang.Character.SURROGATE                  => Surrogate
+      case java.lang.Character.PRIVATE_USE                => PrivateUse
+      case _                                              => Unassigned
+
+  enum Category(val abbreviation: Text):
+    case Unassigned           extends Category("Cn".tt)
+    case UppercaseLetter      extends Category("Lu".tt)
+    case LowercaseLetter      extends Category("Ll".tt)
+    case TitlecaseLetter      extends Category("Lt".tt)
+    case ModifierLetter       extends Category("Lm".tt)
+    case OtherLetter          extends Category("Lo".tt)
+    case NonspacingMark       extends Category("Mn".tt)
+    case SpacingMark          extends Category("Mc".tt)
+    case EnclosingMark        extends Category("Me".tt)
+    case DecimalNumber        extends Category("Nd".tt)
+    case LetterNumber         extends Category("Nl".tt)
+    case OtherNumber          extends Category("No".tt)
+    case ConnectorPunctuation extends Category("Pc".tt)
+    case DashPunctuation      extends Category("Pd".tt)
+    case OpenPunctuation      extends Category("Ps".tt)
+    case ClosePunctuation     extends Category("Pe".tt)
+    case InitialPunctuation   extends Category("Pi".tt)
+    case FinalPunctuation     extends Category("Pf".tt)
+    case OtherPunctuation     extends Category("Po".tt)
+    case MathSymbol           extends Category("Sm".tt)
+    case CurrencySymbol       extends Category("Sc".tt)
+    case ModifierSymbol       extends Category("Sk".tt)
+    case OtherSymbol          extends Category("So".tt)
+    case SpaceSeparator       extends Category("Zs".tt)
+    case LineSeparator        extends Category("Zl".tt)
+    case ParagraphSeparator   extends Category("Zp".tt)
+    case Control              extends Category("Cc".tt)
+    case Format               extends Category("Cf".tt)
+    case Surrogate            extends Category("Cs".tt)
+    case PrivateUse           extends Category("Co".tt)
+
+    // The cases are grouped by the first letter of their abbreviations, so each major class is
+    // a range of ordinals.
+    def letter: Boolean = ordinal >= 1 && ordinal <= 5
+    def mark: Boolean = ordinal >= 6 && ordinal <= 8
+    def number: Boolean = ordinal >= 9 && ordinal <= 11
+    def punctuation: Boolean = ordinal >= 12 && ordinal <= 18
+    def symbol: Boolean = ordinal >= 19 && ordinal <= 22
+    def separator: Boolean = ordinal >= 23 && ordinal <= 25
+    def other: Boolean = ordinal == 0 || ordinal >= 26
+
   private object Hex:
     def unapply(text: Text): Option[Int] =
       Numerals.int(text, 16)(Unset).option
@@ -116,7 +192,7 @@ object Unicode:
             val hexInt = Integer.parseInt(hex, 16)
 
             val value: Char | Text =
-              if hexInt < 65536 then hexInt.toChar else new String(Character.toChars(hexInt)).tt
+              if hexInt < 65536 then hexInt.toChar else new String(java.lang.Character.toChars(hexInt)).tt
 
             (name.nn.tt, value)
 

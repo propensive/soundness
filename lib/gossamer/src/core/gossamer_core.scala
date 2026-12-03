@@ -681,14 +681,14 @@ package collations:
       var result = 0
 
       while result == 0 && leftIndex < leftString.length && rightIndex < rightString.length do
-        val leftCodepoint = Character.codePointAt(leftString, leftIndex)
-        val rightCodepoint = Character.codePointAt(rightString, rightIndex)
+        val leftCodepoint = java.lang.Character.codePointAt(leftString, leftIndex)
+        val rightCodepoint = java.lang.Character.codePointAt(rightString, rightIndex)
 
         if leftCodepoint != rightCodepoint
         then result = if leftCodepoint < rightCodepoint then -1 else 1
 
-        leftIndex += Character.charCount(leftCodepoint)
-        rightIndex += Character.charCount(rightCodepoint)
+        leftIndex += java.lang.Character.charCount(leftCodepoint)
+        rightIndex += java.lang.Character.charCount(rightCodepoint)
 
       if result != 0 then Comparison(result)
       else if leftIndex < leftString.length then Comparison.More
@@ -702,10 +702,10 @@ package collations:
       var index = 0
 
       while index < string.length do
-        val codepoint = Character.codePointAt(string, index)
+        val codepoint = java.lang.Character.codePointAt(string, index)
         buffer(size) = codepoint
         size += 1
-        index += Character.charCount(codepoint)
+        index += java.lang.Character.charCount(codepoint)
 
       val result = Array.scratch[Int](size)
       java.lang.System.arraycopy(buffer, 0, result, 0, size)

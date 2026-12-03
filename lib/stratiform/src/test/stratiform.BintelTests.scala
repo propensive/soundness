@@ -130,14 +130,14 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == List.from((0 to 255).map(_.toByte)))
 
       test(m"strict decode reports every non-alphabet character by code-point index"):
-        val input = Text("A B" + new String(Character.toChars(0x1f600)) + "C")
+        val input = Text("A B" + new String(java.lang.Character.toChars(0x1f600)) + "C")
         capture[Base256.Error](Base256.decodeStrict(input)).reason match
           case Base256.Error.Reason.NotInAlphabet(offenders) =>
             offenders.map(o => (o.position, o.codepoint))
       . assert(_ == scala.collection.immutable.List((1, 0x20), (3, 0x1f600)))
 
       test(m"permissive decode counts a supplementary character as one character"):
-        Base256.decode(Text("A" + new String(Character.toChars(0x1f600)))).size
+        Base256.decode(Text("A" + new String(java.lang.Character.toChars(0x1f600)))).size
       . assert(_ == 2)
 
       // §11 normative test vectors.
