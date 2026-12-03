@@ -59,6 +59,9 @@ object internal:
     // enabled, put there by the compiler; it is nobody's annotation, so it is never reported.
     val experimental = TypeRepr.of[scala.annotation.experimental].typeSymbol
 
+    def field(name: String, annotations: List[Term]): Expr[(Text, Set[operand])] =
+      '{(${Expr(name)}.tt, ${matching(annotations)}.pipe(_.to(Set)))}
+
     def matching(annotations: List[Term]): Expr[List[operand]] =
       Expr.ofList:
         annotations.filter(_.tpe <:< operand).filter(_.tpe.typeSymbol != experimental)
@@ -68,35 +71,42 @@ object internal:
     if limit =:= TypeRepr.of[Any] then
       val annotations = matching(self.typeSymbol.annotations)
 
-      val params2 = params.per(plane.literal[String]): (params, field) =>
-        params.filter(_.name == field)
+      // A field named by the plane must exist: the structure is known here, so a name which is
+      // not a field is a mistake to report, not an empty answer (#2448). The named field is
+      // the answer even if it carries none of the annotations, so that its lens is available.
+      // Without a plane, a field is listed only if it carries one of them.
+      val annotated: List[(String, Expr[(Text, Set[operand])])] =
+        params.flatMap: param =>
+          val found = param.annotations.filter(_.tpe <:< operand)
 
-      val fields =
-        params2.flatMap: param =>
-          if param.annotations.isEmpty then Nil else
-            List
-              ( param.name ->
-                '{(${Expr(param.name)}.tt, ${matching(param.annotations)}.pipe(_.to(Set)))} )
+          if found.forall(_.tpe.typeSymbol == experimental) then Nil
+          else List(param.name -> field(param.name, param.annotations))
 
-        . to(scala.collection.immutable.Map)
+      val fields = plane.literal[String].lay(annotated): name =>
+        params.find(_.name == name) match
+          case Some(param) =>
+            List(name -> field(name, param.annotations))
+
+          case None =>
+            report.errorAndAbort(missing(self, name))
 
       if fields.size == 1
       then
-        val field: String = fields.head(0)
-        val target: TypeRepr = ConstantType(StringConstant(field))
+        val name: String = fields.head(0)
+        val target: TypeRepr = ConstantType(StringConstant(name))
 
-        (params.find(_.name == field).get.info.asType, target.asType).absolve match
+        (params.find(_.name == name).get.info.asType, target.asType).absolve match
           case ('[topic], '[type target <: Label; target]) =>
             ' {
                 Annotated.AnnotatedField[operand, self, plane, limit, topic, target]
                   ( $annotations.pipe(_.to(Set)),
-                    ${Expr.ofList(fields.values.to(List))}.pipe(_.to(Map)) )
+                    ${Expr.ofList(fields.map(_(1)))}.pipe(_.to(Map)) )
               }
       else
         ' {
             Annotated.AnnotatedFields[operand, self, plane, limit]
               ( $annotations.pipe(_.to(Set)),
-                ${Expr.ofList(fields.values.to(List))}.pipe(_.to(Map)) )
+                ${Expr.ofList(fields.map(_(1)))}.pipe(_.to(Map)) )
           }
 
     else
@@ -108,6 +118,28 @@ object internal:
             ( ${Expr.ofList(subtypes)}.pipe(_.to(Map)) )
         }
 
+
+  // Why a type has no field `name`, with the fields it does have.
+  private def missing(using Quotes)(self: quotes.reflect.TypeRepr, name: String): String =
+    val names = fieldSymbols(self).map(_.name).mkString(", ")
+    val typeName = classOf(self).name
+
+    if names.isEmpty then s"$typeName has no field $name; it has no fields"
+    else s"$typeName has no field $name; its fields are $names"
+
+  // The reason there is no `Annotated` instance, for the diagnostic given; it always aborts.
+  def absent[operand <: StaticAnnotation: Type, self: Type, plane: Type, limit: Type]
+  :   Macro[self is Annotated by operand on plane under limit] =
+
+    import quotes.reflect.*
+
+    val self = TypeRepr.of[self]
+    val fields = fieldSymbols(self).map(_.name)
+
+    TypeRepr.of[plane].literal[String].let: name =>
+      if !fields.contains(name) then report.errorAndAbort(missing(self, name))
+
+    report.errorAndAbort(s"the annotations of ${self.show} cannot be read")
 
   // The class a derivation is about. `classSymbol`, not `typeSymbol`: wisteria derives
   // `derivation & Product`, and an intersection has no type symbol, but its class symbol is
@@ -223,18 +255,23 @@ object internal:
   def dereferenceable[entity: Type, value: Type]: Macro[entity is Dereferenceable to value] =
     import quotes.reflect.*
 
+    // The fields in the order they are declared (#2447): the primary constructor's parameters
+    // first, then the rest by their position in the source. `fieldMembers` is in no particular
+    // order.
+    val members: List[Symbol] =
+      val symbol = TypeRepr.of[entity].typeSymbol
+      val parameters = symbol.primaryConstructor.paramSymss.flatten.filter(!_.isTypeParam)
+      val fields = symbol.fieldMembers.filter(_.info <:< TypeRepr.of[value])
+      val (declared, others) = fields.partition: field => parameters.exists(_.name == field.name)
+      val ordered = parameters.flatMap: parameter => declared.find(_.name == parameter.name)
+
+      ordered ++ others.sortBy(_.pos.fold(Int.MaxValue)(_.start))
+
     def namesList: Expr[List[Text]] = Expr.ofList:
-      TypeRepr.of[entity]
-      . typeSymbol
-      . fieldMembers
-      . filter(_.info <:< TypeRepr.of[value])
-      . map: field => '{${Literal(StringConstant(field.name)).asExprOf[String]}.tt}
+      members.map: field => '{${Literal(StringConstant(field.name)).asExprOf[String]}.tt}
 
     def lambdaMap: Expr[List[(Text, entity => value)]] = Expr.ofList:
-      TypeRepr.of[entity]
-      . typeSymbol
-      . fieldMembers
-      . filter(_.info <:< TypeRepr.of[value])
+      members
       . map: field =>
           val name = '{${Literal(StringConstant(field.name)).asExprOf[String]}.tt}
           '{($name, (value: entity) => ${'value.asTerm.select(field).asExprOf[value]})}
@@ -253,8 +290,7 @@ object internal:
       val names = parameters.map(_.name).toSet
 
       Expr.ofList:
-        symbol.fieldMembers
-        . filter(_.info <:< TypeRepr.of[value])
+        members
         . filter(TypeRepr.of[value] <:< _.info)
         . filter: field => names.contains(field.name)
         . map: field =>

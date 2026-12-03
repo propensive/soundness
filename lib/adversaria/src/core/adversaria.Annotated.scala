@@ -41,7 +41,20 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 
-object Annotated:
+// A candidate for every `Annotated` which is sought, and never the one found: its macro always
+// aborts, with the reason there is no instance, such as a plane naming a field which the type
+// does not have (#2448). It is marked `@diagnostic`, so where the search fails, the compiler
+// reports that reason in place of its own account (under `-Zdiagnostic-givens`).
+trait Annotated2:
+  @scala.annotation.internal.diagnostic
+  transparent inline given absent: [topic <: StaticAnnotation, self, plane, limit]
+  =>  self is Annotated by topic on plane under limit =
+
+    ${adversaria.internal.absent[topic, self, plane, limit]}
+
+object Annotated extends Annotated2:
+  // Where a plane names a field which `self` does not have, this aborts, and it is `absent`
+  // which says so.
   transparent inline given annotations: [topic <: StaticAnnotation, self, plane, limit]
   =>  self is Annotated by topic on plane under limit =
 

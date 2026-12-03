@@ -100,7 +100,7 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
     test(m"read a type-parameterized annotation, filtered by type argument"):
       summon[Marked is Annotated by marker[Person]].fields
-    . assert(_ == Map("one" -> Set(marker[Person](1)), "two" -> Set()))
+    . assert(_ == Map("one" -> Set(marker[Person](1))))
 
     test(m"a different type argument selects different annotations"):
       summon[Marked is Annotated by marker[Play]].fields
@@ -165,6 +165,30 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
     test(m"typeAnnotation is Unset for a type annotated with something else"):
       typeAnnotation[Play, unique]
     . assert(_ == Unset)
+
+    test(m"a field without the queried annotation is not listed"):
+      summon[Part is Annotated by unique].fields
+    . assert(_ == Map("lines" -> Set(unique())))
+
+    test(m"a named field without the annotation has an empty set"):
+      summon[Part is Annotated by unique on "player"]()
+    . assert(_ == Set())
+
+    test(m"naming a field which the type does not have does not compile"):
+      demilitarize(summon[Part is Annotated on "costume"]()).map(_.message)
+    . assert(_ == List(t"Part has no field costume; its fields are player, lines"))
+
+    test(m"the names of a case class's fields are in declaration order"):
+      summon[Letters is Dereferenceable to Int].names(Letters(1, 2, 3, 4))
+    . assert(_ == List(t"alpha", t"beta", t"gamma", t"delta"))
+
+    test(m"the members of a type are in declaration order"):
+      Letters(1, 2, 3, 4).membersOfType[Int]
+    . assert(_ == List(1, 2, 3, 4))
+
+    test(m"the fields of an object are in declaration order"):
+      summon[Example1.type is Dereferenceable to Int].names(Example1)
+    . assert(_ == List(t"lines", t"night"))
 
     test(m"List map of fields of an object"):
       summon[Example1.type is Dereferenceable to Int].members(Example1)

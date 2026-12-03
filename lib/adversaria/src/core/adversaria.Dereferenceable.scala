@@ -47,7 +47,8 @@ object Dereferenceable:
 trait Dereferenceable extends Typeclass, Resultant:
   def names(entity: Self): List[Text]
   def select(entity: Self, name: Text): Result
-  def values(entity: Self): List[Result] = members(entity).values
+  // In the order of `names`, which is the order the fields are declared.
+  def values(entity: Self): List[Result] = names(entity).map(select(entity, _))
 
   // A panopticon `Lens` onto the named field, which is `select` plus the write half the read-only
   // accessors structurally lack — and, being an optic, composable with any other. `Unset` where
