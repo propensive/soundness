@@ -34,7 +34,7 @@ package mercator
 
 import scala.collection.immutable.List
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import fulminate.*

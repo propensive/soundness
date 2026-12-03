@@ -32,7 +32,7 @@
                                                                                                   */
 package nomenclature
 
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import gigantism.*
 

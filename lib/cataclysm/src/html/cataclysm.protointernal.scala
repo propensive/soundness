@@ -33,7 +33,7 @@
 package cataclysm
 
 import scala.compiletime.asMatchable
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contingency.*

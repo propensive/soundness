@@ -33,7 +33,7 @@
 package obligatory
 
 import scala.annotation.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contingency.*

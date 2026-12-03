@@ -89,3 +89,41 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         import Colours.{red, green}
         Set.from(summon[Every[Colour]].values.map(_.name))
       . assert(_ == Set(t"red", t"green"))
+
+    suite(m"Terms"):
+      val text: Text = t"hello"
+
+      test(m"An application of a selection is seen by its shape"):
+        val count: Int = 3
+        shape(count + 1)
+      . assert(_ == t"apply count + 1")
+
+      test(m"A literal is seen by its shape"):
+        shape(42)
+      . assert(_ == t"literal 42")
+
+      test(m"A local identifier is seen by its shape"):
+        val count: Int = 3
+        shape(count)
+      . assert(_ == t"ident count")
+
+      test(m"A quote pattern matches a term and rebuilds it"):
+        swap(text.length - 10)
+      . assert(_ == -5)
+
+      test(m"Operands swapped by a quote keep their meaning"):
+        swap(text.length + 10)
+      . assert(_ == 15)
+
+    suite(m"Types"):
+      test(m"An applied type is seen by its shape"):
+        typeShape[List[Int]]
+      . assert(_ == t"applied List 1")
+
+      test(m"A type constructor is a type of a higher kind"):
+        typeShape[Option]
+      . assert(_ == t"ref Option")
+
+      test(m"A type known only as a value can be quoted"):
+        none[Text]
+      . assert(_ == None)

@@ -33,7 +33,7 @@
 package apoplexy
 
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contingency.*

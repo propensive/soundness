@@ -34,7 +34,7 @@ package panopticon
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import denominative.*

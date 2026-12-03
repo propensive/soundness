@@ -34,7 +34,7 @@ package nomenclature
 
 import scala.collection.immutable.{List, Nil, ::}
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import dotty.tools.dotc.*
 

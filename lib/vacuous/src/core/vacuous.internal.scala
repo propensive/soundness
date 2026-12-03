@@ -33,7 +33,7 @@
 package vacuous
 
 import scala.collection.immutable.List
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import fulminate.*
 import gigantism.*

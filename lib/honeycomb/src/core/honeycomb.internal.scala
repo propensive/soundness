@@ -39,7 +39,7 @@ import scala.collection.immutable.Seq
 import scala.collection.immutable.VectorMap
 import scala.collection.immutable.{List, Nil, ::}
 import scala.language.dynamics
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import contextual.*

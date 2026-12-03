@@ -34,7 +34,7 @@ package abacist
 
 import scala.collection.immutable.*
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import anticipation.*
 import fulminate.*

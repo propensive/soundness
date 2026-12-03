@@ -35,7 +35,7 @@ package quantitative
 // Deliberate stdlib opt-out: macro-internal unit algebra.
 import scala.collection.immutable.{List, Map, Nil, ::}
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 import scala.{caps, compiletime, math}
 
 import anticipation.*

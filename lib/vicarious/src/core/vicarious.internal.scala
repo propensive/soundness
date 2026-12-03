@@ -34,7 +34,7 @@ package vicarious
 
 import scala.collection.immutable.{List, Nil}
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import denominative.*
 import gigantism.*
