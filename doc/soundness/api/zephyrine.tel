@@ -991,6 +991,9 @@ entry .Viewable   the typeclass of a value whose bytes can be lent as a `Terrain
       A file is mapped for writing under an exclusive lock, and a holding in hand is lent as it
       is; bytes which are immutable, like anything which does not say otherwise, answer
       `otherwise`.
+  entry #rebuild   as `hold`, lending two empty holdings besides, for what a block keeps while it makes the value's bytes anew
+      Beside a file the two are files, which are deleted when the block ends; for anything
+      else they are on the heap.
 
 entry .Surveyable   the typeclass of a form which is read in place from a view of its bytes: `Form is Surveyable by Flag to Handle`
   detail

@@ -388,7 +388,10 @@ designed for a mapped file from `Data` instead. A path is `Viewable`, the typecl
 which can lend a view of its bytes, so a format which is read in place is opened straight from
 its file. [RaTEL](tel.md#ratel) is such a format, a TEL document laid out so that one record is
 found without reading the rest, and `file.open[Ratel]()` maps the file for the length of its
-block.
+block. A file which is read through `Viewable` is mapped under a shared lock, where `mapped`
+takes none: any number of readers hold it together, and it is `Busy` while a `hold` of the
+same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
+Native the file is mapped without one.
 
 `hold` maps a whole file for changing where it lies, and lends a `Holding`: a `Terrain` which
 is stored to as well as loaded from. `set8`, `set16`, `set32` and `set64` store an integer at

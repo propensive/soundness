@@ -93,6 +93,98 @@ orthant 2 language
 
 % 0 4 0 15de0b0858641de80797be5a5f19f13f
 
+@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
++       镜像总是携带其组合后的 schema 及其签名；已封存的镜像还携带文档的值哈希，并且可以携带其正文和头部的摘要。
++       工作镜像不是字节确定的，而已封存的镜像是：它的字节只取决于文档本身。
++   entry #Topic   镜像所对应的值的类型（如果已知）：`Ratel of Cast`
++   entry .encode   按规范的标准写出器，将一个已赋类型的 `Tel.Element` 根写成 RaTEL 镜像
++       `Ratel.encode(element, schema, codecs, digests)` 按 `schema` 对文档进行布局；`schema` 按其声明形式给出——连同其层——并以 BinTEL 形式嵌入在其签名旁边。
++       `codecs` 默认为 `Tel.Codec.Bindings.all`；`digests`（默认为 `true`）会添加摘要节。
++       它写出的镜像是已封存的。
++       它抛出 `Ratel.Error`：`SchemaUnlayoutable`（`↯/t.5.11`）、`CodecUnresolved`（`↯/t.5.19`）、当值的字节宽度不是其标量所声明的宽度时为 `WidthMismatch`（`↯/t.5.22`）、schema 未描述的模型为 `Unencodable`、2 GiB 或更大的镜像为 `Oversized`；当值被其编解码器拒绝时抛出 `Tel.Error(EncodingRejected)`。
++       扩展方法 `tel.ratel(schema)`、`element.ratel(schema)` 和 `value.ratel` 都调用它。
++   entry .openable   将任何 `Viewable` 的东西——路径、镜像、手中的 `Terrain`——作为 `Ratel` 打开，以便就地读取
++       `source.open[Ratel]()` 通过源的 `zephyrine.Viewable` 实例借出它的一个 `Terrain` 视图，复制并检查头部，解码嵌入的 schema，重新计算其签名，推导出布局并据此检查表目录和索引目录（`↯/t.5.1`–`↯/t.5.13`、`↯/t.5.19`、`↯/t.5.28`、`↯/t.5.29`），然后交给代码块一个 `Ratel.Reader`，由访问器 `ratel` 指称。
++       在被要求之前，它不读取任何其他内容。
++       读取器捕获了该视图，不能比代码块存活得更久。
++       标志是 `Ratel.Flag`。
++
++       当模式包含 `Write` 时，源通过 `Viewable#hold` 借出它的字节以供修改——文件在独占锁下被映射，`Holding` 则按原样取用——镜像由其拥有者打开：已封存的镜像被解封，在代码块执行期间被标记为脏，读取器接受 `Ratel.Row` 和 `Ratel.Rows` 所做的修改。
++       无法修改的源，例如 `Ratel` 值，会以 `Unwritable` 被拒绝。
++   entry .typedOpenable   将任何 `Viewable` 的东西作为 `Ratel of topic` 打开：类型 `topic` 的一个值的镜像，而不是别的
++       与 `openable` 相同，但如果镜像的 schema 签名不是从 `topic` 派生的 schema 的签名，就会在代码块运行之前以 `Mismatched` 被拒绝。
++   entry .surveyable   从别处借出的视图中就地读取镜像：已发布名称的 `Observer` 正是借此打开它
++   entry .typedSurveyable   与 `surveyable` 相同，用于类型 `topic` 的一个值的镜像，以 `Mismatched` 拒绝其他任何镜像
++   entry .State   读取镜像时它所处的状态：`Sealed` 或 `Unsealed`
++       已封存的镜像紧凑且不变，可以共享；未封存的镜像是其拥有者已关闭的工作镜像。
++       正在被修改的镜像是脏的，根本不会被读取。
++   entry .Flag   可以向 `open[Ratel]` 提出的要求：`Verify`、`Canonical`、`Salvage`、`Codecs(bindings)` 和 `Validators(registry)`
++       `Verify` 在代码块之前运行读取器的 `verify`，使其成为规范意义上的校验读取器。
++       `Canonical` 让已编码标量的每个值在读取时被重新编码，如果其字节不是其文本编码所得的字节，就以 `CodecNoncanonical` 被拒绝。
++       `Salvage` 让拥有者在整个镜像经过校验之后，打开一个遗留为脏状态的镜像。
++       `Codecs(bindings)` 为本模块未定义的编码绑定编解码器，优先于 `Tel.Codec.Bindings.all`；`Validators(registry)` 则绑定 schema 所指名的验证器，优先于内置的验证器。
++   entry .viewable   将镜像视为其字节在堆上所在之处的视图，使其能像文件一样被打开
++   entry .Reader   一个已打开的镜像：它的 schema、它的根行，以及作用于整个文档的操作
++     entry #Topic   此读取器的品牌：一个专属于它的类型，它给出的每一行都带有这个类型
++     entry #root   文档的根，作为 `Ratel.Row of reader.Topic`
++     entry #schema   镜像携带的组合后的 schema
++     entry #signature   镜像携带的 schema 签名，要求可信 schema 的读取器会对它进行比较
++     entry #valueHash   文档的值哈希，如果头部携带了它
++     entry #materialise   镜像所编码的语义模型，与 `Bintel.decode` 给出的相同
++     entry #verify   检查摘要、整个文档、每一行的头部、每个索引作为树的结构及其与行的一致性，以及值哈希
++     entry #state   镜像是以已封存状态打开的，还是作为工作镜像打开的
++     entry #seal   此镜像的文档，重新写成一个已封存的镜像：无论其历史如何，字节都相同
++     entry #sealAs   与 `seal` 相同，用于某个类型的一个值的镜像：给出 `Ratel of topic`，或 `Mismatched`
++     entry #repack   此镜像的文档，重新写成一个工作镜像，留有增长的空间且没有垃圾
++         `seal(to)` 和 `repack(to, slack)` 根据此镜像的行，把新镜像写入 `to`，即任何可以被持有的 `Viewable` 的东西——路径或 `Holding`——而不在堆上生成文档或新镜像。
++         其字节就是 `seal()` 和 `repack(slack)` 给出的字节。
++         其间必须保留的内容，在文件旁边时，保存在随后会被删除的文件中。
++         无法修改的目标会以 `Unwritable` 被拒绝。
++     entry #renumber   与 `repack(to, slack)` 相同，并交给代码块一个从此镜像的行到新镜像的行的映射
++     entry #committed   镜像已分配空间的末尾，对已封存的镜像而言就是其长度
++     entry #garbage   已提交长度以下没有被任何东西使用的字节数，重新打包会回收它们
++     entry #reserve   扩展一个为写入而打开的镜像，使其拥有那么多字节的预留空间
++   entry .Row   一条就地读取的记录：`text`、`data`、`texts`、`flag`、`count`、`record`、`/`、`has`、`holds`、`as`
+
+@ 0 42 0 0c6851504bc0e79d09b25eea2067b868
++         一个普通的值——一张表和一个记录索引——说明一条记录位于何处。
++         每个访问器都以上下文方式接收 `Ratel.Reader`，即 `open[Ratel]` 的代码块所给出的那个，因此行可以被保存、收集或返回，但只能在给出了读取器的地方被读取。
++         它的类型是 `Ratel.Row of brand`，其中 brand 是它所来自的读取器的 `Topic`，每个访问器都要求一个 `Ratel.Reader of brand`：当打开了多个镜像时，一行通过它自己的读取器读取，而不能通过另一个镜像的读取器读取，也不能在其代码块结束之后读取。
++
++         在为写入而打开的镜像中，`set`、`unset`、`delete` 和 `replace` 修改记录。
++         每个操作在写入任何内容之前都会经过检查——值对照其标量，键对照该记录的兄弟记录的键，以及不可缺失的成员——被拒绝的操作会抛出 `Tel.Error`，并让镜像保持原样。
++         通过未为写入而打开的读取器，每个操作都会以原因 `Unwritable` 抛出 `Ratel.Error`。
++     entry #Topic   此行所来自的读取器的品牌
++     entry #set   为标量成员赋一个值，为可重复标量赋其各个值，或使标志出现
++     entry #updateDynamic   `set`，写成对成员名称的赋值：`row.firstLine = value` 设置 `first-line`
++     entry #unset   使可缺失的标量成员没有值，或使标志不出现
++     entry #delete   将记录（它必须属于某个集合）连同其中的每条记录从集合中取出
++     entry #replace   将一个值放到记录在其集合中的位置上，并返回此时位于那里的记录
++     entry #fill   为不可重复的结构体成员赋一条记录，或选中 select 中持有记录的一个变体
++     entry #values   可重复标量成员的值，作为 `Ratel.Values`
++     entry #selections   可重复 select 的填入项，按其定义的名称指名，作为 `Ratel.Selections`
++   entry .Values   可重复标量成员的值：`count`、`apply`、`each`，以及 `insert`、`update`、`delete` 和 `move`
++       每个值都在其所在之处读取。
++       在为写入而打开的镜像中，可以放入一个值、给它另一个值、取出或移动它，而无需重写其他值；基于这些值的索引保持同步。
++   entry .Selections   可重复 select 的填入项：`count`、`keyword`、`text`、`record`，以及 `insert`、`fill`、`replace`、`refill`、`delete` 和 `move`
++       填入项属于 select 的某个变体，以其关键字指名。
++       `insert` 放入一个其变体是标志或持有值的填入项；`fill` 放入一个其变体持有记录的填入项；`replace` 和 `refill` 把一个填入项放到另一个的位置上。
++   entry .Renumbering   一个镜像的行在它被重新打包成的镜像中位于何处
++       在打开了新镜像的代码块中，应用于旧镜像的一行，它给出同一条记录在那里所对应的行；对于文档未到达的行则给出 `Unset`。
++   entry .Rows   可重复成员的记录：`size`、`apply`、`each`、`find`、`where`、`sorted`，以及 `insert` 和 `move`
++     entry #count   当前有多少条记录；对于正在被修改的镜像，它可能不等于 `size`
++     entry #insert   将一个值作为新记录放入集合，放在其他记录之后或某个位置之前，并返回该记录
++         镜像必须是为写入而打开的。
++         在写入任何内容之前，值会像该记录类型的文档那样接受检查，其键也会对照其他记录的键接受检查。
++     entry #move   将一个位置上的记录移动到另一个位置
++   entry .Cell   `Ratel.Provider` 的记录建立在其上、其成员从中读取的东西
+
+@ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
++         错误 `↯/s.118.11`：_the RaTEL image cannot be used because `reason`_。
++         `Ratel.Error.Reason` 按 RaTEL 规范的 `↯/t.5` 代码（错误的 bolt 代码携带该代码）将其分支编号为 1 到 30——`BadMagic`、`UnsupportedVersion`、`ReservedSet`、`BadLength`、`BadDirectory`、`ExtentsOverlap`、`DigestMismatch`、`BadSignature`、`SchemaUndecodable`、`SignatureMismatch`、`SchemaUnlayoutable`、`BadTableDirectory`、`BadRootTable`、`BadRef`、`BadRecordIndex`、`RowRevisited`、`BadTag`、`BadUtf8`、`CodecUnresolved`、`CodecDecodeFailed`、`CodecNoncanonical`、`WidthMismatch`、`BadIndex`、`BadTree`、`IndexDisagrees`、`NonzeroPadding`、`ValueHashMismatch`、`InvalidState`、`Dirty`、`BadRowHeader`——并以该分类之外的原因继续编号：`NestingLimitExceeded`（31）、`Unencodable`（32）、`Oversized`（33）、没有索引能回答的查找为 `Unindexed`（34），行中没有、以另一种形式拥有、或没有值的成员分别为 `Unknown`（35）、`Inapplicable`（36）和 `Absent`（37），无法修改的镜像或通过未为写入而打开的读取器进行的修改为 `Unwritable`（38），用不同于读取所用 schema 的另一个 schema 写出的镜像为 `Mismatched`（39）。
++         `↯/t.5.1` 到 `↯/t.5.13`、`↯/t.5.19`、`↯/t.5.28` 和 `↯/t.5.29` 在打开镜像时抛出；其余的由遇到它们的访问或 `verify` 抛出。
++         `CodecNoncanonical` 仅由以 `Ratel.Flag.Canonical` 打开的读取器抛出，`NonzeroPadding` 仅由 `verify` 抛出。
+
 @ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
 +       0. 文档自身携带的 schema：其 pragma 之下的内联 schema（§8.4），或自包含 BinTEL 容器中嵌入的 schema（如果传入了的话）；
 +       1. 内置 schema——`tels` 元 schema 和 `acceptance` schema——按其固定坐标（`specification.tel/tels:2.1.0`，或较早的 `tels:2.0.0`，带或不带版本固定）或按其签名查找，无需网络访问；

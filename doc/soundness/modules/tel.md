@@ -582,6 +582,8 @@ column  Reads
 row  `text`  a scalar, as its text, or `Unset` if it is absent
 row  `data`  a scalar, as the bytes which are stored
 row  `texts`  the values of a repeatable scalar
+row  `values`  the values of a repeatable scalar, as a `Ratel.Values`, each read where it lies
+row  `selections`  the fillings of a repeatable select, as a `Ratel.Selections`
 row  `flag`, `count`  whether a flag is present, and how many times
 row  `record`  a struct which is not repeatable, as another row
 row  `/`  the records of a repeatable struct, as a `Ratel.Rows`
@@ -590,7 +592,10 @@ row  `as`  the whole record, decoded as a value
 ```
 
 A `Ratel.Rows` has a `size`, is read by position or with `each`, and has `find`, `where` and
-`sorted`, which gives its records in the order of their keys. A row is a plain value which
+`sorted`, which gives its records in the order of their keys. A `Ratel.Values` has a `count`
+and is read by position or with `each`. A `Ratel.Selections`, which is asked for by the name
+of the select's definition, has a `count`, and gives, for the filling at a position, the
+`keyword` of its variant and its `text` or its `record`. A row is a plain value which
 says where a record lies, and is read through the reader which its block is given, so it is
 read only while its image is open. Its type, `Ratel.Row of brand`, carries the brand of that
 reader. Each accessor asks for the reader with that brand, so where several images are open a
@@ -644,9 +649,18 @@ A reader which opens a file it did not write trusts nothing in it: every offset 
 before it is followed, and a fault is raised as a `Ratel.Error`, by the access which meets it,
 while other records remain readable. The reader's `verify` checks the whole image at once, its
 digests, its indexes against its rows and its value hash, and opening with `Ratel.Flag.Verify`
-does so before the block runs. `materialise` gives the whole document back as the model it was
-written from, so the three encodings convert between one another without loss. An encoding
-which is the application's own is bound to its codec with `Ratel.Flag.Codecs`.
+does so before the block runs: it also checks that every byte which holds nothing, the padding
+and the slots of members which are absent, is zero. `Ratel.Flag.Canonical` has each value of
+an encoded scalar encoded again as it is read, and refuses bytes which are not those its text
+encodes to. `materialise` gives the whole document back as the model it was written from, so
+the three encodings convert between one another without loss. An encoding which is the
+application's own is bound to its codec with `Ratel.Flag.Codecs`, and a validator which a
+schema names is bound with `Ratel.Flag.Validators`.
+
+A path is read under a shared lock on its file, which is held for the length of the block:
+any number of programs read a working file at once, and none reads it while its owner has it
+open for writing, when opening it raises an `Io.Error` of `Busy`. A file which is published
+by being replaced is read without a lock, by `observe`.
 
 A schema need not be written out. The schema which is [derived](#schemas) from a case class
 says how its records are found, and how its scalars are stored, if its fields say so, with
@@ -723,6 +737,27 @@ row  `set`  a scalar member's value, the values of a repeatable scalar, or a fla
 row  `unset`  a scalar member which may be absent, or a flag
 row  `delete`  the collection a record is one of, which loses it and every record within it
 row  `replace`  a record, by a value which takes its place in its collection
+row  `fill`  a struct member which is not repeatable, by a value which becomes its record, in place of any it has
+```
+
+A select is changed through its variants. `set` on the keyword of a variant chooses that
+variant, with a value if it holds one, and `fill` chooses a variant which holds a record,
+each in place of whichever variant was chosen; `unset` on the variant which is chosen leaves a
+select which may be absent without a choice, as it leaves a struct member without its record.
+
+The values of a repeatable scalar, and the fillings of a repeatable select, are changed one
+at a time through `row.values(keyword)` and `row.selections(name)`:
+
+```tabular
+column  Method
+column  Changes
+row  `insert`  a `Ratel.Values`, by a value, after the others or before a position
+row  `values(n) = …`  the value at a position
+row  `insert`  a `Ratel.Selections`, by the keyword of a variant which is a flag, or by that of one which holds a value, and the value
+row  `fill`  a `Ratel.Selections`, by the keyword of a variant which holds a record, and a value which becomes it
+row  `replace`, `refill`  the filling at a position, by another, which may be of another variant
+row  `delete`  the value or the filling at a position
+row  `move`  the value or the filling at one position, to another
 ```
 
 An assignment names a member as a field of a case class names it, so `row.firstLine = …`
@@ -730,14 +765,42 @@ changes the member whose keyword is `first-line`; `set` takes the keyword itself
 way to a member whose name a method of `Ratel.Row` already has.
 
 A change is checked before any of it is written. A value which its scalar does not admit, a
-key which another record has, and a member which may not be absent are each refused, with a
-`Tel.Error`, and leave the image as it was; the indexes are kept in step with what is
-accepted. While the block runs the file is marked as being changed, and a reader will not
-open it. `seal` gives the document as a sealed image, whose bytes are those of the document,
-whatever was done to reach it, and `sealAs` gives it as an image of a type; `repack` gives a
-working image afresh, with room to grow. An image which is opened for writing while sealed is
-unsealed first, so it must be a copy of the owner's own, and never a file which other
-programs have mapped. `ratel.state` says which an image is, `Sealed` or `Unsealed`.
+key which another record has, a member which may not be absent, the last of the values a
+repeatable member must have one of, and a record which a validator of its struct, or of a
+struct it lies within, rejects are each refused, with a `Tel.Error`, and leave the image as it
+was; the indexes are kept in step with what is accepted. While the block runs the file is
+marked as being changed, and a reader will not open it. `seal` gives the document as a sealed
+image, whose bytes are those of the document, whatever was done to reach it, and `sealAs`
+gives it as an image of a type; `repack` gives a working image afresh, with room to grow. An
+image which is opened for writing while sealed is unsealed first, so it must be a copy of the
+owner's own, and never a file which other programs have mapped. `ratel.state` says which an
+image is, `Sealed` or `Unsealed`.
+
+A working file grows as it is changed: what is full is moved to twice the room, at the end of
+the file, and what it leaves behind is *garbage*, which `ratel.garbage` counts, against the
+`ratel.committed` length of what the file has allocated. `ratel.reserve(bytes)` extends the
+file ahead of a burst of insertions, so that it is mapped again less often. A repack reclaims
+the garbage. A program which was stopped while it had a file open for writing leaves it
+marked as being changed, and it is then opened by nothing, but by an owner which asks for
+`Ratel.Flag.Salvage`, for which the whole image is verified first.
+
+A document which is too large to hold in memory is sealed, or repacked, from one file into
+another. `seal` and `repack` take what the new image is written into, a path or a
+`Holding`, and write it there row by row from the image which is open, making neither the
+document nor the new image on the heap; the bytes are those which `seal()` and `repack()`
+give. What must be kept meanwhile is kept in files beside the new one, which are deleted
+afterwards:
+
+<!-- doccheck: skip -->
+```scala
+work.open[Ratel of Playbill]():
+  ratel.seal(folder / ".playbill.part")       // then moved over the published name
+  ratel.repack(folder / "playbill.next", 2.0) // a working file, with room to grow
+```
+
+A repack numbers the rows anew. `renumber` repacks as `repack` does, and gives its block a
+`Ratel.Renumbering`, which is applied to a row of the old image, within a block that has the
+new image open, and gives the row which the same record has there.
 
 ### Acceptances
 

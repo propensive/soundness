@@ -59,6 +59,50 @@ orthant 2 release
 +           row  `IdentifiedInlineSchema`  127  _the pragma has a schema reference or layer selection beside its inline schema_
 +           row  `InlineSignatureMismatch`  128  _the pragma signature is not the composed signature of the inline schema_
 
+@ 0 1 0 01864f436e4f1d17066bef95ebbab6d9
++   entry .Flag   what may be asked of `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` and `Validators(registry)`
+
+@ 0 2 0 0d55abe1130c4b6313f646f933a3ada1
++       the specification's sense. `Canonical` has each value of an encoded scalar encoded again
++       as it is read, and refused, as `CodecNoncanonical`, if its bytes are not those its text
++       encodes to. `Salvage` lets an owner open an image which was left dirty, once the whole
++       of it has been verified. `Codecs(bindings)` binds codecs for encodings this module does
++       not define, ahead of `Tel.Codec.Bindings.all`, and `Validators(registry)` the validators
++       a schema names, ahead of the built-in ones.
+
+@ 1 0 0 190c883f69440dcd08a24a3ceb794bfd
++         `seal(to)` and `repack(to, slack)` write the new image into `to`, anything
++         `Viewable` which can be held -- a path, or a `Holding` -- from the rows of this image,
++         without making the document or the new image on the heap. The bytes are those which
++         `seal()` and `repack(slack)` give. What must be kept meanwhile is kept, beside a file,
++         in files which are deleted afterwards. A target which cannot be changed is refused
++         with `Unwritable`.
++     entry #renumber   as `repack(to, slack)`, giving a block the mapping from the rows of this image to those of the new one
++     entry #committed   the end of the space the image has allocated, which is the length of a sealed image
++     entry #garbage   the number of bytes below the committed length which nothing uses, and which a repack reclaims
++     entry #reserve   extends an image which was opened for writing so that it has that many bytes of reserve
+
+@ 1 0 0 14277ab8311a4ac506bedd50bb01a0da
++     entry #fill   gives a struct member which is not repeatable a record, or chooses a variant of a select which holds one
++     entry #values   the values of a repeatable scalar member, as a `Ratel.Values`
++     entry #selections   the fillings of a repeatable select, named as its definition is, as a `Ratel.Selections`
++   entry .Values   the values of a repeatable scalar member: `count`, `apply`, `each`, and `insert`, `update`, `delete` and `move`
++       Each value is read where it lies. In an image which was opened for writing, one is put
++       in, given another value, taken out or moved without the others being written again; an
++       index over the values is kept in step.
++   entry .Selections   the fillings of a repeatable select: `count`, `keyword`, `text`, `record`, and `insert`, `fill`, `replace`, `refill`, `delete` and `move`
++       A filling is of one of the select's variants, named by its keyword. `insert` puts in one
++       whose variant is a flag, or holds a value; `fill` one whose variant holds a record;
++       `replace` and `refill` put one in the place of another.
++   entry .Renumbering   where the rows of an image lie in the image it was repacked into
++       Applied to a row of the old image, within a block which has the new image open, it gives
++       the row which the same record has there, or `Unset` for one the document did not reach.
+
+@ 0 2 0 18de96f44f732f01138e433259ec1164
++         others by the access which meets them, or by `verify`. `CodecNoncanonical` is raised
++         only by a reader which was opened with `Ratel.Flag.Canonical`, and `NonzeroPadding`
++         only by `verify`.
+
 @ 0 1 0 16e73d22bdd7ff820e0b8717075826c6
 +       0. the schema the document carries: the inline schema beneath its pragma (§8.4), or the
 +           embedded schema of a self-contained BinTEL container, when one is passed;

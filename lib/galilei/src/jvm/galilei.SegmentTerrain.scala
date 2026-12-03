@@ -148,6 +148,49 @@ extends SegmentTerrain(initial), FilesystemBackend.Hold:
 
 // A whole-file, read-only mapping: the segment's memory belongs to `arena`, and is unmapped
 // -- deterministically, rather than whenever the garbage collector notices -- by closing it.
-private[galilei] class SegmentMapping(arena: jlf.Arena, segment: jlf.MemorySegment)
+private[galilei] class SegmentMapping
+  ( arena: jlf.Arena, segment: jlf.MemorySegment, release: () => Unit = () => () )
 extends SegmentTerrain(segment), FilesystemBackend.Mapping:
-  def unmap(): Unit = arena.close()
+  def unmap(): Unit = try arena.close() finally release()
+
+// The shared locks which readers in this process hold on files they have mapped. A lock is
+// the process's, not a thread's or a channel's, and the operating system may give up every
+// lock the process has on a file when any channel on it is closed: so each file has one
+// channel and one lock here, whatever the number of its readers, which are counted; and each
+// reader maps the file through that channel.
+private[galilei] object SharedLocks:
+  private final class Held(val channel: jnc.FileChannel, val lock: jnc.FileLock, var count: Int)
+
+  private val held: java.util.HashMap[String, Held] = java.util.HashMap()
+
+  // The channel through which a file is mapped by its readers, or nothing if another has the
+  // file for changing.
+  def acquire(key: String, path: java.nio.file.Path): Option[jnc.FileChannel] = synchronized:
+    val found: Held | Null = held.get(key)
+
+    if found != null then
+      found.count += 1
+      Some(found.channel)
+    else
+      val channel = jnc.FileChannel.open(path, java.nio.file.StandardOpenOption.READ).nn
+
+      val lock: jnc.FileLock | Null =
+        try channel.tryLock(0L, Long.MaxValue, true) catch
+          case _: jnc.OverlappingFileLockException => null
+
+      if lock == null then
+        channel.close()
+        None
+      else
+        held.put(key, Held(channel, lock, 1))
+        Some(channel)
+
+  def release(key: String): Unit = synchronized:
+    val found: Held | Null = held.get(key)
+
+    if found != null then
+      found.count -= 1
+
+      if found.count == 0 then
+        held.remove(key)
+        try found.lock.release() finally found.channel.close()

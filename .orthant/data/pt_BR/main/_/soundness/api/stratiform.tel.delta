@@ -118,6 +118,145 @@ orthant 2 language
 
 % 0 4 0 15de0b0858641de80797be5a5f19f13f
 
+@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
++       Uma imagem sempre traz o seu schema composto, com a sua assinatura, e uma imagem selada
++       traz o hash de valor do documento, e pode trazer digests do seu corpo e do seu cabeçalho.
++       Uma imagem de trabalho não é determinística em bytes, mas uma selada é: os seus bytes são
++       uma função apenas do documento.
++   entry #Topic   o tipo de cujo valor a imagem é, se ele for conhecido: `Ratel of Cast`
++   entry .encode   uma raiz `Tel.Element` com tipo atribuído, como imagem RaTEL, pelo escritor canônico da especificação
++       `Ratel.encode(element, schema, codecs, digests)` dispõe o documento sob `schema`, que é
++       dado tal como é declarado — com as suas camadas — e é incorporado como BinTEL ao lado da
++       sua assinatura. `codecs` tem como padrão `Tel.Codec.Bindings.all`; `digests` (por padrão
++       `true`) acrescenta a seção de digests. O que ele escreve é selado. Lança `Ratel.Error`:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch`
++       (`↯/t.5.22`) para um valor cujos bytes não têm a largura que o seu escalar declara,
++       `Unencodable` para um modelo que o schema não descreve e `Oversized` para uma imagem de
++       2 GiB ou mais; e `Tel.Error(EncodingRejected)` para um valor que o seu codec rejeita. As
++       extensões `tel.ratel(schema)`, `element.ratel(schema)` e `value.ratel` chamam este método.
++   entry .openable   abre qualquer coisa `Viewable` — um caminho, uma imagem, um `Terrain` em mãos — como `Ratel`, para leitura no próprio lugar
++       `source.open[Ratel]()` empresta uma visão `Terrain` da origem por meio da sua instância
++       `zephyrine.Viewable`, copia e verifica o cabeçalho, decodifica o schema incorporado,
++       recalcula a sua assinatura, deriva o layout e verifica os diretórios de tabelas e de
++       índices contra ele (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), e dá ao
++       bloco um `Ratel.Reader`, que o acessor `ratel` nomeia. Não lê mais nada até que lhe seja
++       pedido. O leitor captura a visão e não pode sobreviver ao bloco. As flags são
++       `Ratel.Flag`s.
++
++       Com um modo que inclui `Write`, a origem empresta os seus bytes para alteração, por meio
++       de `Viewable#hold` -- um arquivo é mapeado sob um lock exclusivo, um `Holding` é tomado
++       tal como é -- e a imagem é aberta pelo seu proprietário: uma imagem selada é desselada,
++       é marcada como suja durante o bloco, e o leitor aceita as alterações de `Ratel.Row` e
++       `Ratel.Rows`. Uma origem que não pode ser alterada, como um valor `Ratel`, é recusada com
++       `Unwritable`.
++   entry .typedOpenable   abre qualquer coisa `Viewable` como `Ratel of topic`: uma imagem de um valor do tipo `topic`, e de nada mais
++       Como `openable`, mas uma imagem cuja assinatura de schema não é a do schema derivado de
++       `topic` é recusada com `Mismatched`, antes de o bloco ser executado.
++   entry .surveyable   lê no próprio lugar uma imagem a partir de uma visão que outra coisa empresta: é por onde um `Observer` de um nome publicado a abre
++   entry .typedSurveyable   como `surveyable`, para uma imagem de um valor do tipo `topic`, recusando qualquer outra com `Mismatched`
++   entry .State   o estado em que uma imagem é lida: `Sealed` ou `Unsealed`
++       Uma imagem selada é compacta e imutável, e pode ser compartilhada; uma não selada é uma
++       imagem de trabalho que o seu proprietário fechou. Uma que está sendo alterada está suja,
++       e não é lida de forma alguma.
++   entry .Flag   o que se pode pedir a `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` e `Validators(registry)`
++       `Verify` executa o `verify` do leitor antes do bloco, tornando-o um leitor verificador no
++       sentido da especificação. `Canonical` faz com que cada valor de um escalar codificado seja
++       codificado de novo à medida que é lido, e recusado, como `CodecNoncanonical`, se os seus
++       bytes não forem aqueles em que o seu texto é codificado. `Salvage` permite a um proprietário
++       abrir uma imagem que foi deixada suja, depois que toda ela foi verificada.
++       `Codecs(bindings)` vincula codecs para codificações que este módulo não define, antes de
++       `Tel.Codec.Bindings.all`, e `Validators(registry)` os validadores que um schema nomeia,
++       antes dos embutidos.
++   entry .viewable   uma imagem como visão dos seus bytes onde eles estão no heap, para que seja aberta como um arquivo é
++   entry .Reader   uma imagem aberta: o seu schema, a sua linha raiz e as operações sobre o documento inteiro
++     entry #Topic   a marca deste leitor: um tipo próprio, que cada linha que ele dá carrega
++     entry #root   a raiz do documento, como um `Ratel.Row of reader.Topic`
++     entry #schema   o schema composto que a imagem traz
++     entry #signature   a assinatura de schema que a imagem traz, que um leitor que exige um schema confiável compara
++     entry #valueHash   o hash de valor do documento, se o cabeçalho o trouxer
++     entry #materialise   o modelo semântico que a imagem codifica, tal como `Bintel.decode` o daria
++     entry #verify   verifica os digests, o documento inteiro, o cabeçalho de cada linha, cada índice como árvore e contra as suas linhas, e o hash de valor
++     entry #state   se a imagem foi aberta selada ou como imagem de trabalho
++     entry #seal   o documento desta imagem, escrito de novo como imagem selada: os mesmos bytes, qualquer que seja a sua história
++     entry #sealAs   como `seal`, para uma imagem de um valor de um tipo: um `Ratel of topic`, ou `Mismatched`
++     entry #repack   o documento desta imagem, escrito de novo como imagem de trabalho, com espaço para crescer e sem lixo
++         `seal(to)` e `repack(to, slack)` escrevem a nova imagem em `to`, qualquer coisa `Viewable`
++         que possa ser mantida -- um caminho, ou um `Holding` -- a partir das linhas desta imagem,
++         sem criar o documento nem a nova imagem no heap. Os bytes são os que `seal()` e
++         `repack(slack)` dão. O que precisa ser guardado enquanto isso é guardado, ao lado de um
++         arquivo, em arquivos que são apagados depois. Um destino que não pode ser alterado é
++         recusado com `Unwritable`.
++     entry #renumber   como `repack(to, slack)`, dando a um bloco o mapeamento das linhas desta imagem para as da nova
++     entry #committed   o fim do espaço que a imagem alocou, que é o comprimento de uma imagem selada
++     entry #garbage   o número de bytes abaixo do comprimento alocado que nada usa, e que um reempacotamento recupera
++     entry #reserve   estende uma imagem que foi aberta para escrita para que ela tenha essa quantidade de bytes de reserva
++   entry .Row   um registro, lido no próprio lugar: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 42 0 0c6851504bc0e79d09b25eea2067b868
++         Um valor simples — uma tabela e um índice de registro — que diz onde um registro está.
++         Cada acessor recebe o `Ratel.Reader` contextualmente, tal como o bloco de `open[Ratel]`
++         o dá, de modo que uma linha pode ser guardada, coletada ou retornada, mas só é lida onde
++         um leitor é dado. O seu tipo é `Ratel.Row of brand`, em que a marca é o `Topic` do
++         leitor do qual ela veio, e cada acessor pede um `Ratel.Reader of brand`: onde várias
++         imagens estão abertas, uma linha é lida pelo seu próprio leitor, e não pode ser lida
++         pelo leitor de outra imagem, nem depois que o seu bloco terminou.
++
++         Em uma imagem que foi aberta para escrita, `set`, `unset`, `delete` e `replace` alteram
++         o registro. Cada um é verificado antes que qualquer coisa seja escrita -- um valor contra
++         o seu escalar, uma chave contra as dos irmãos do registro, um membro que não pode estar
++         ausente -- e um que é recusado, com um `Tel.Error`, deixa a imagem como estava. Por meio
++         de um leitor que não foi aberto para escrita, cada um lança `Ratel.Error` com o motivo
++         `Unwritable`.
++     entry #Topic   a marca do leitor do qual esta linha veio
++     entry #set   dá um valor a um membro escalar, os seus valores a um escalar repetível, ou torna uma flag presente
++     entry #updateDynamic   `set`, como uma atribuição ao nome do membro: `row.firstLine = value` define `first-line`
++     entry #unset   deixa sem valor um membro escalar que pode estar ausente, ou torna uma flag ausente
++     entry #delete   retira o registro, que deve pertencer a uma coleção, dessa coleção, com todos os registros dentro dele
++     entry #replace   coloca um valor no lugar do registro na sua coleção, e responde com o registro que está lá agora
++     entry #fill   dá um registro a um membro struct que não é repetível, ou escolhe uma variante de um select que contém um
++     entry #values   os valores de um membro escalar repetível, como um `Ratel.Values`
++     entry #selections   os preenchimentos de um select repetível, nomeado como a sua definição, como um `Ratel.Selections`
++   entry .Values   os valores de um membro escalar repetível: `count`, `apply`, `each`, e `insert`, `update`, `delete` e `move`
++       Cada valor é lido onde está. Em uma imagem que foi aberta para escrita, um valor é inserido,
++       recebe outro valor, é retirado ou é movido sem que os outros sejam escritos de novo; um
++       índice sobre os valores é mantido em sincronia.
++   entry .Selections   os preenchimentos de um select repetível: `count`, `keyword`, `text`, `record`, e `insert`, `fill`, `replace`, `refill`, `delete` e `move`
++       Um preenchimento é de uma das variantes do select, nomeada pela sua palavra-chave. `insert`
++       insere um cuja variante é uma flag, ou contém um valor; `fill`, um cuja variante contém um
++       registro; `replace` e `refill` colocam um no lugar de outro.
++   entry .Renumbering   onde as linhas de uma imagem ficam na imagem em que ela foi reempacotada
++       Aplicado a uma linha da imagem antiga, dentro de um bloco que tem a nova imagem aberta, dá a
++       linha que o mesmo registro tem ali, ou `Unset` para uma que o documento não alcançou.
++   entry .Rows   os registros de um membro repetível: `size`, `apply`, `each`, `find`, `where`, `sorted`, e `insert` e `move`
++     entry #count   quantos registros há agora, o que, para uma imagem que está sendo alterada, pode não ser `size`
++     entry #insert   coloca um valor na coleção como um novo registro, depois dos outros ou antes de uma posição, e responde com o registro
++         A imagem deve ter sido aberta para escrita. O valor é verificado como um documento do
++         tipo do registro o é, e a sua chave contra as dos outros registros, antes que qualquer
++         coisa seja escrita.
++     entry #move   move o registro de uma posição para outra
++   entry .Cell   aquilo sobre o que um registro de um `Ratel.Provider` é feito, e de onde os seus membros são lidos
+
+@ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
++         Erro `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`
++         numera os seus casos de 1 a 30 pelo código `↯/t.5` da especificação RaTEL, que o código
++         bolt do erro carrega — `BadMagic`, `UnsupportedVersion`, `ReservedSet`, `BadLength`,
++         `BadDirectory`, `ExtentsOverlap`, `DigestMismatch`, `BadSignature`,
++         `SchemaUndecodable`, `SignatureMismatch`, `SchemaUnlayoutable`, `BadTableDirectory`,
++         `BadRootTable`, `BadRef`, `BadRecordIndex`, `RowRevisited`, `BadTag`, `BadUtf8`,
++         `CodecUnresolved`, `CodecDecodeFailed`, `CodecNoncanonical`, `WidthMismatch`,
++         `BadIndex`, `BadTree`, `IndexDisagrees`, `NonzeroPadding`, `ValueHashMismatch`,
++         `InvalidState`, `Dirty`, `BadRowHeader` — e continua com os que estão fora dessa
++         taxonomia: `NestingLimitExceeded` (31), `Unencodable` (32), `Oversized` (33),
++         `Unindexed` (34) para uma busca que nenhum índice responde, e `Unknown` (35),
++         `Inapplicable` (36) e `Absent` (37) para um membro que uma linha não tem, tem em outra
++         categoria ou não tem com valor, `Unwritable` (38) para uma imagem que não pode ser
++         alterada, ou uma alteração por meio de um leitor que não foi aberto para escrita, e
++         `Mismatched` (39) para uma imagem que foi escrita com um schema diferente daquele pelo
++         qual é lida. `↯/t.5.1` a `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28` e `↯/t.5.29` são lançados
++         quando uma imagem é aberta; os outros, pelo acesso que os encontra, ou por `verify`.
++         `CodecNoncanonical` é lançado apenas por um leitor aberto com `Ratel.Flag.Canonical`, e
++         `NonzeroPadding` apenas por `verify`.
+
 @ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
 +       0. o schema que o documento carrega: o schema em linha sob o seu pragma (§8.4), ou o schema
 +           incorporado de um contêiner BinTEL autocontido, quando um é passado;

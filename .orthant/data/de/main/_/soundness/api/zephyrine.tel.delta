@@ -1,0 +1,6 @@
+orthant 2 language
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   wie `hold`, wobei zusätzlich zwei leere Holdings verliehen werden, für das, was ein Block aufbewahrt, während er die Bytes des Wertes neu erzeugt
++       Neben einer Datei sind die beiden Dateien, die gelöscht werden, wenn der Block endet; bei
++       allem anderen liegen sie auf dem Heap.

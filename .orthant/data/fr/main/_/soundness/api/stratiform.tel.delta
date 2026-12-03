@@ -158,6 +158,75 @@ orthant 2 language
 +           row  `NotScalar(value, expected)`  402  _the value `value` could not be parsed as `expected`_
 +           row  `NestingLimitExceeded`  501  _the document nesting exceeds the supported limit of 256_
 
+@ 0 1 0 10033c537ef22947184e18d7d1a751df
++   entry .Flag
++     info
++         ce que l'on peut demander à `open[Ratel]` : `Verify`, `Canonical`, `Salvage`,
++         `Codecs(bindings)` et `Validators(registry)`
+
+@ 0 7 0 144680e4e9af332308d3593aadf8a03b
++     detail
++         `Verify` exécute le `verify` du lecteur avant le bloc, ce qui en fait un lecteur
++         vérificateur au sens de la spécification. `Canonical` fait encoder à nouveau chaque
++         valeur d'un scalaire encodé à mesure qu'elle est lue, et la fait refuser, comme
++         `CodecNoncanonical`, si ses octets ne sont pas ceux que donne l'encodage de son texte.
++         `Salvage` permet à un propriétaire d'ouvrir une image qui a été laissée sale, une fois
++         qu'elle a été vérifiée tout entière. `Codecs(bindings)` lie des codecs pour des
++         encodages que ce module ne définit pas, avant `Tel.Codec.Bindings.all`, et
++         `Validators(registry)` les validateurs que nomme un schéma, avant ceux qui sont
++         intégrés.
+
+@ 0 10 0 06f4b71cdf7e78bc19814d005a2337aa
++         `seal(to)` et `repack(to, slack)` écrivent la nouvelle image dans `to`, n'importe quelle valeur
++         `Viewable` qui peut être tenue — un chemin, ou un `Holding` —, à partir des lignes de cette image,
++         sans constituer ni le document ni la nouvelle image sur le tas. Les octets sont ceux que
++         donnent `seal()` et `repack(slack)`. Ce qui doit être conservé entre-temps l'est, à côté d'un fichier,
++         dans des fichiers qui sont supprimés ensuite. Une cible qui ne peut pas être modifiée est refusée
++         avec `Unwritable`.
++     entry #renumber   comme `repack(to, slack)`, en donnant à un bloc la correspondance entre les lignes de cette image et celles de la nouvelle
++     entry #committed   la fin de l'espace que l'image a alloué, qui est la longueur d'une image scellée
++     entry #garbage   le nombre d'octets en deçà de la longueur allouée que rien n'utilise, et qu'un réempaquetage récupère
++     entry #reserve   étend une image ouverte en écriture de sorte qu'elle ait autant d'octets de réserve
+
+@ 0 14 0 10e9831510c966c80339163fa7aa90dc
++     entry #fill   donne un enregistrement à un membre de structure non répétable, ou choisit une variante d'une sélection qui en contient un
++     entry #values   les valeurs d'un membre scalaire répétable, sous forme de `Ratel.Values`
++     entry #selections   les remplissages d'une sélection répétable, nommée comme l'est sa définition, sous forme de `Ratel.Selections`
++   entry .Values   les valeurs d'un membre scalaire répétable : `count`, `apply`, `each`, ainsi que `insert`, `update`, `delete` et `move`
++       Chaque valeur est lue là où elle se trouve. Dans une image ouverte en écriture, on en insère
++       une, on lui donne une autre valeur, on la retire ou on la déplace sans que les autres soient réécrites ; un
++       index sur les valeurs est tenu à jour.
++   entry .Selections   les remplissages d'une sélection répétable : `count`, `keyword`, `text`, `record`, ainsi que `insert`, `fill`, `replace`, `refill`, `delete` et `move`
++       Un remplissage relève de l'une des variantes de la sélection, nommée par son mot-clé. `insert` en insère un
++       dont la variante est un indicateur, ou contient une valeur ; `fill` un dont la variante contient un enregistrement ;
++       `replace` et `refill` en mettent un à la place d'un autre.
++   entry .Renumbering   où se trouvent les lignes d'une image dans l'image dans laquelle elle a été réempaquetée
++       Appliqué à une ligne de l'ancienne image, dans un bloc où la nouvelle image est ouverte, il donne
++       la ligne qu'y a le même enregistrement, ou `Unset` pour un enregistrement que le document n'a pas atteint.
+
+@ 0 20 0 079ca794b58522ea0526702f22f9541b
++     detail
++         Erreur `↯/s.118.11` : _the RaTEL image cannot be used because `reason`_.
++         `Ratel.Error.Reason` numérote ses cas de 1 à 30 selon le code `↯/t.5` de la
++         spécification RaTEL, que porte le code bolt de l'erreur — `BadMagic`,
++         `UnsupportedVersion`, `ReservedSet`, `BadLength`, `BadDirectory`, `ExtentsOverlap`,
++         `DigestMismatch`, `BadSignature`, `SchemaUndecodable`, `SignatureMismatch`,
++         `SchemaUnlayoutable`, `BadTableDirectory`, `BadRootTable`, `BadRef`, `BadRecordIndex`,
++         `RowRevisited`, `BadTag`, `BadUtf8`, `CodecUnresolved`, `CodecDecodeFailed`,
++         `CodecNoncanonical`, `WidthMismatch`, `BadIndex`, `BadTree`, `IndexDisagrees`,
++         `NonzeroPadding`, `ValueHashMismatch`, `InvalidState`, `Dirty`, `BadRowHeader` — et
++         continue avec ceux qui sont hors de cette taxonomie : `NestingLimitExceeded` (31),
++         `Unencodable` (32), `Oversized` (33), `Unindexed` (34) pour une recherche à laquelle
++         aucun index ne répond, et `Unknown` (35), `Inapplicable` (36) et `Absent` (37) pour un
++         membre qu'une ligne n'a pas, a sous une autre nature, ou pour lequel elle n'a pas de
++         valeur, `Unwritable` (38) pour une image qui ne peut pas être modifiée, ou une
++         modification par un lecteur qui n'a pas été ouvert en écriture, et `Mismatched` (39)
++         pour une image écrite avec un autre schéma que celui par lequel elle est lue. `↯/t.5.1`
++         à `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28` et `↯/t.5.29` sont levés à l'ouverture d'une image
++         ; les autres par l'accès qui les rencontre, ou par `verify`. `CodecNoncanonical` n'est
++         levée que par un lecteur ouvert avec `Ratel.Flag.Canonical`, et `NonzeroPadding` que par
++         `verify`.
+
 @ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
 +       0. le schéma que porte le document : le schéma en ligne sous son pragma (§8.4), ou le
 +           schéma embarqué d'un conteneur BinTEL autonome, lorsqu'il en est passé un ;

@@ -1,0 +1,14 @@
+orthant 2 language
+
+@ 0 9 0 0ccdbc369a6ab185079e5eb2dd3d6b63
++ `Terrain(data)` ist eine Ansicht von Bytes, die bereits im Speicher liegen, um ein für eine
++ abgebildete Datei entworfenes Format stattdessen aus `Data` zu lesen. Ein Pfad ist
++ `Viewable`, die Typklasse eines Werts, der eine Ansicht seiner Bytes leihen kann, sodass ein
++ Format, das an Ort und Stelle gelesen wird, direkt aus seiner Datei geöffnet wird.
++ [RaTEL](tel.md#ratel) ist ein solches Format, ein TEL-Dokument, das so angelegt ist, dass sich
++ ein Datensatz finden lässt, ohne den Rest zu lesen, und `file.open[Ratel]()` bildet die Datei
++ für die Dauer seines Blocks ab. Eine Datei, die über `Viewable` gelesen wird, wird unter einer
++ geteilten Sperre abgebildet, wo `mapped` keine nimmt: Beliebig viele Leser halten sie gemeinsam,
++ und sie ist `Busy`, solange ein `hold` derselben Datei andauert, so wie ein `hold` es ist,
++ solange irgendein Leser sie hält. Die Sperre wird auf der JVM genommen; auf Scala Native wird
++ die Datei ohne Sperre abgebildet.

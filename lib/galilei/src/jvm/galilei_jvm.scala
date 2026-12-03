@@ -365,6 +365,26 @@ package filesystemBackends:
               new SegmentMapping(arena, segment.asReadOnly.nn)
           finally channel.close()
 
+      override def sharing(path: Path on Plane)(using Tactic[Io.Error])
+      :   FilesystemBackend.Mapping =
+
+        protect(path, Operation.Open):
+          val file = javaPath(path)
+          val key = file.toRealPath().nn.toString
+
+          SharedLocks.acquire(key, file) match
+            case None =>
+              abort(Io.Error(path, Operation.Open, Reason.Busy))
+
+            case Some(channel) =>
+              rescind(SharedLocks.release(key)):
+                val arena = java.lang.foreign.Arena.ofShared().nn
+
+                rescind(arena.close()):
+                  val mode = jnc.FileChannel.MapMode.READ_ONLY.nn
+                  val segment = channel.map(mode, 0L, channel.size, arena).nn
+                  new SegmentMapping(arena, segment.asReadOnly.nn, () => SharedLocks.release(key))
+
       def holding(path: Path on Plane, reserve: Long, mode: Optional[Int])
         ( using Tactic[Io.Error] )
       :   FilesystemBackend.Hold =

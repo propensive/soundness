@@ -114,7 +114,10 @@ private[stratiform] object RatelLayout:
       entries:     List[Entry],
       slots:       List[Slot],
       bitmapBytes: Int,
-      rowSize:     Int )
+      rowSize:     Int ):
+
+    // The number of slots which have a bit in the presence bitmap.
+    def presences: Int = slots.fuse(0)(if next.presence >= 0 then state + 1 else state)
 
   // One component of an index key (§9.2), as it is found from a child: `keywords` are the
   // keyword indices to follow through the child's semantic model, and `hops` the record slots
