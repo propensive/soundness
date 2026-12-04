@@ -62,7 +62,7 @@ import vacuous.*
 // resolves an overload that mentions it.
 into opaque type Term <: Statement & { type Topic } = Statement & { type Topic }
 
-object Term extends scala.caps.Pure, Traversal, TermShapes:
+object Term extends scala.caps.Pure, TermShapes:
   given test: TypeTest[Tree, Term] = shapeTest(_.isTerm)
 
 

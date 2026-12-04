@@ -59,16 +59,15 @@ private[gigantism] def shapeTest[shape <: Tree](predicate: tpd.Tree -> Boolean)
     def unapply(tree: Tree): Option[tree.type & shape] =
       if predicate(tree.rawTree) then Some(tree.asInstanceOf[tree.type & shape]) else None
 
-// The operations which every kind of `Tree` has, for looking through what it is made of.
-// The companion of each kind — `Term`, `Definition`, `Pattern`, `Case` — extends this, since
-// an operation is found for a value only in the companion of its own type, and not in that of
-// a type it is a subtype of.
+// The operations which every kind of `Tree` has, for looking through what it is made of. They
+// are found for a `Term`, a `Pattern` or a `Term.Case` here, in the companion of the type each
+// is a subtype of.
 //
 // These stand for the stock `TreeAccumulator`, `TreeTraverser` and `TreeMap`, which are classes
 // to be extended, with an owner to be passed down by hand. A macro which searches a tree wants
 // one of three things: everything of some shape in it, a running result, or the same tree with
 // some terms replaced.
-trait Traversal:
+object Tree extends scala.caps.Pure:
   extension (tree: Tree)
     // The parts this one is directly made of, in the order they are written.
     def children(using Quotes): List[Tree] =
@@ -109,5 +108,3 @@ trait Traversal:
           else super.transform(node)
 
       map.transform(subject.rawTree)(using context).asInstanceOf[tree]
-
-object Tree extends scala.caps.Pure, Traversal

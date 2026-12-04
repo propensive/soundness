@@ -54,7 +54,7 @@ extension (statement: Statement)
 // A statement which introduces a name: a `val`, a `def` or a class.
 opaque type Definition <: Statement = Statement
 
-object Definition extends scala.caps.Pure, Traversal:
+object Definition extends scala.caps.Pure:
   // A definition which a macro makes is of a new name, local to the place the macro is expanded.
   // The stock API has a macro say which definition owns each one it makes, and move whatever
   // the body of a definition itself defines to the new owner (`changeOwner`); a mistake in

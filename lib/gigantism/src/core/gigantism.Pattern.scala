@@ -48,7 +48,7 @@ import anticipation.*
 // to be one by where it was found: in a `Term.Case`, or within another pattern.
 opaque type Pattern <: Tree = Tree
 
-object Pattern extends scala.caps.Pure, Traversal:
+object Pattern extends scala.caps.Pure:
   private def wrap(tree: tpd.Tree): Pattern = tree.asInstanceOf[Pattern]
 
   private def wildcard(tree: tpd.Tree): Boolean = tree match
