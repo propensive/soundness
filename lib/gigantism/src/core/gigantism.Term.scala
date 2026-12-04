@@ -157,6 +157,12 @@ object Term extends scala.caps.Pure:
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asExprOf[result].term
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
 
+    // The term an argument stands for. Inlining binds an argument to a name and refers to it by
+    // that name; here each such name, and any other local value, is replaced by what it is
+    // defined as, and the wrappers which inlining leaves around a term are removed.
+    def underlying(using Quotes): Term =
+      wrapTerm(tpd.TreeOps(term.tree).underlyingArgument(using context))
+
     // The definition a term refers to, if it refers to one.
     def symbol(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
