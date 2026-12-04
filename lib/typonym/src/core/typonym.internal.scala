@@ -46,8 +46,8 @@ object internal:
   def reifyAs[result: Lucid](phantom: Type)(using Quotes): Term of result =
     reify(phantom).narrow[result]
 
-  def reify(phantom: Type)(using Quotes): Term of Any =
-    def constant(tpe: Type): Term of Any = tpe.absolve match
+  def reify(phantom: Type)(using Quotes): Term of (? <: Any) =
+    def constant(tpe: Type): Term of (? <: Any) = tpe.absolve match
       case Type.Constant(boolean: Boolean) => Term(boolean)
       case Type.Constant(int: Int)         => Term(int)
       case Type.Constant(double: Double)   => Term(double)
@@ -55,7 +55,7 @@ object internal:
 
     phantom match
       case '[type list <: Tuple; TypeList[list]] =>
-        Term.list(untuple(Type[list]).map(reify))
+        Term.list[Any](untuple(Type[list]).map(reify))
 
       case '[type map <: Tuple; TypeMap[map]] =>
         def pair(tpe: Type): Term of (Any, Any) = tpe.absolve match

@@ -66,9 +66,7 @@ object protointernal:
       case 64 => Term(long)
       case _  => halt(27, 5, m"a binary literal must be 8, 16, 32 or 64 bits long")
 
-  // The result stays an `Expr`: its type has a capture set, which a `Term`'s invariant `Topic`
-  // cannot carry through the capture checker.
-  def hex(context: Term of StringContext): Macro[Array[Byte]^{}] =
+  def hex(context: Term of StringContext)(using Quotes): Term of (? <: Array[Byte]^{}) =
     val nibbles = context.value.or(halt(m"the hexadecimal value is not a literal")).parts.head
     val nibbles2 = nibbles.map(_.toLower)
 

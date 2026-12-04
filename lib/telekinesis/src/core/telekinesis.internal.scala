@@ -109,15 +109,15 @@ object internal:
 
       case _ =>
         (method, status, Term.list(done.reverse))
-  // The `Postable` evidence stays an `Expr`: its type has a capture set, which a `Term`'s
-  // invariant `Topic` cannot carry.
+  // The `Postable` evidence is known by a bound: its type has a capture set, which need only
+  // be within the one written here.
   def submit[target: Lucid, payload: Lucid]
     ( submit:   Term of Http.Submit[target],
       headers:  Term of (Seq[(Label, Any)] | Seq[Any]),
       online:   Term of Online,
       loggable: Term of (Http.Event is Loggable),
       payload:  Term of payload,
-      postable: Expr[(payload is Postable)^],
+      postable: Term of (? <: (payload is Postable)^),
       client:   Term of (Http.Client onto target) )
     ( using Quotes )
   :   Term of Http.Response =
@@ -221,5 +221,5 @@ object internal:
 
         served.or:
           val (_, status, headers2) = expand(terms)
-          val status2 = status.lay[Term of Optional[Http.Status]]('{Unset})(status => status)
+          val status2: Term of (? <: Optional[Http.Status]) = status.or('{Unset})
           '{Http.Response.Protoresponse($status2, $headers2)}
