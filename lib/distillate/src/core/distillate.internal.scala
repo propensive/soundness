@@ -46,7 +46,7 @@ import vacuous.*
 object internal:
   def strictFailure[value: Lucid](format: Term of String)(using Quotes): Term of Nothing =
     val name = Type[value].dealias.show
-    val library = format.constant.or(halt(m"the name of the format is not a literal")).tt
+    val library = format.value.or(halt(m"the name of the format is not a literal")).tt
 
     halt:
       m"$library: $name has no direct codec, and `codecs.strict` does not take the derived one"

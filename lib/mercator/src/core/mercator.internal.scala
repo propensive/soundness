@@ -79,7 +79,7 @@ object internal:
   def functor[functor[_]: Lucid](using Quotes): Term of Functor[functor] =
     val name = Type[functor].symbol.lay(Type[functor].show)(_.name)
 
-    val identity = Term.instance[Identity[functor]].or:
+    val identity = Term.summon[Identity[functor]].or:
       halt(17, 8, m"could not find Identity value for $name")
 
     Type[functor].methods.filter(_.name == "map".tt) match
@@ -121,7 +121,7 @@ object internal:
   def monad[monad[_]: Lucid](using Quotes): Term of Monad[monad] =
     val name = Type[monad].symbol.lay(Type[monad].show)(_.name)
 
-    val functor = Term.instance[Functor[monad]].or:
+    val functor = Term.summon[Functor[monad]].or:
       halt(17, 5, m"could not find Functor value for $name")
 
     Type[monad].methods.filter(_.name == "flatMap".tt) match
