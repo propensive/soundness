@@ -99,7 +99,7 @@ object Macros:
 
   def gathered(first: Term of Int, second: Term of String)(using Quotes): Term of List[Any] =
     val terms: List[Term of (? <: Any)] = List(first, second)
-    Term.list[Any](terms.map(term => term: Term of Any))
+    Term.list[Any](terms)
 
   def answer(using Quotes): Term of (? <: Int) = '{42}
 

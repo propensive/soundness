@@ -33,7 +33,7 @@
 package rudiments
 
 import scala.caps
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import denominative.*
@@ -51,10 +51,10 @@ import vacuous.*
 // ordinal, so an ordinal literal keeps its plain type everywhere else (a refined literal type
 // infers into every `val` and `var` that binds it, and defeats exact-type typeclass lookups).
 object sizedMacros:
-  // The array stays an `Expr`: its type has a capture set, and a `Term`'s `Topic` is invariant,
-  // so the capture checker cannot unify the set a quote gives it with the one written here.
+  // The array is known by a bound: its type has a capture set, and the set a quote gives it
+  // need only be within the one written here, where an exact `Topic` would have to equal it.
   def read[element: Lucid, length <: Int: Lucid]
-    ( array:   Expr[Array[element]^{caps.any.rd} & Sized[length]],
+    ( array:   Term of (? <: Array[element]^{caps.any.rd} & Sized[length]),
       ordinal: Term of Ordinal )
     ( using Quotes )
   :   Term of Any =

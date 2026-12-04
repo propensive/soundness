@@ -316,7 +316,7 @@ trait protointernal extends caps.Pure:
   def multiply[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
     ( using Quotes )
-  :   Term of Any =
+  :   Term of (? <: Any) =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -325,7 +325,7 @@ trait protointernal extends caps.Pure:
     val resultUnits = left2*right2
     val resultValue: Term of Double = '{$leftValue*$rightValue}
 
-    resultUnits.repr.lay[Term of Any](resultValue):
+    resultUnits.repr.lay[Term of (? <: Any)](resultValue):
       case '[type units <: Measure; units] => '{Quantity[units]($resultValue)}
       case _                               => resultValue
 
@@ -333,7 +333,7 @@ trait protointernal extends caps.Pure:
   def divide[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
     ( using Quotes )
-  :   Term of Any =
+  :   Term of (? <: Any) =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -342,7 +342,7 @@ trait protointernal extends caps.Pure:
     val resultUnits = left2/right2
     val resultValue: Term of Double = '{$leftValue/$rightValue}
 
-    resultUnits.repr.lay[Term of Any](resultValue):
+    resultUnits.repr.lay[Term of (? <: Any)](resultValue):
       case '[type units <: Measure; units] => '{Quantity[units]($resultValue)}
       case _                               => resultValue
 
@@ -550,7 +550,7 @@ trait protointernal extends caps.Pure:
   def add[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
     ( using Quotes )
-  :   Term of Any =
+  :   Term of (? <: Any) =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -560,7 +560,7 @@ trait protointernal extends caps.Pure:
     if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
       val resultValue: Term of Double = '{$leftValue + $rightValue}
 
-      left2.repr.lay[Term of Any](resultValue):
+      left2.repr.lay[Term of (? <: Any)](resultValue):
         case '[type unitsType <: Measure; unitsType] => '{Quantity[unitsType]($resultValue)}
         case _                                       => resultValue
 
@@ -582,7 +582,7 @@ trait protointernal extends caps.Pure:
   def sub[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
     ( using Quotes )
-  :   Term of Any =
+  :   Term of (? <: Any) =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -592,7 +592,7 @@ trait protointernal extends caps.Pure:
     if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
       val resultValue: Term of Double = '{$leftValue - $rightValue}
 
-      left2.repr.lay[Term of Any](resultValue):
+      left2.repr.lay[Term of (? <: Any)](resultValue):
         case '[type unitsType <: Measure; unitsType] => '{Quantity[unitsType]($resultValue)}
         case _                                       => resultValue
 
@@ -771,13 +771,13 @@ trait protointernal extends caps.Pure:
   def norm[units <: Measure: Lucid, norm[power <: Nat] <: Units[power, ?]: Lucid]
     ( term: Term of Quantity[units] )
     ( using Quotes )
-  :   Term of Any =
+  :   Term of (? <: Any) =
 
     val units: UnitsMap = UnitsMap(Type[units])
     val norm: UnitsMap = UnitsMap(Type[norm[1]])
     val (units2, value) = normalize(units, norm, '{$term.underlying}, true)
 
-    units2.repr.lay[Term of Any](value):
+    units2.repr.lay[Term of (? <: Any)](value):
       case '[type unitsType <: Measure; unitsType] => '{Quantity[unitsType]($value)}
       case _                                       => value
 

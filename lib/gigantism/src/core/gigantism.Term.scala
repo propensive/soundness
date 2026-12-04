@@ -78,11 +78,6 @@ object Term extends scala.caps.Pure:
     _.asInstanceOf[Term of topic].expr
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
 
-  // A term's static type is a refinement, so a `Term of Int` is not a `Term of Any` as an
-  // `Expr[Int]` is an `Expr[Any]`; this conversion, which does nothing, makes it one.
-  given widening: [topic, wider >: topic] => Conversion[Term of topic, Term of wider] =
-    _.asInstanceOf[Term of wider]
-
   // The term for a value which is known when the macro runs. Its static type may be any
   // supertype of the value's — the one the context expects — so that the value's own type is
   // still what decides how it is lifted.
@@ -125,13 +120,16 @@ object Term extends scala.caps.Pure:
   def classOf(tpe: Type)(using Quotes): Term of Class[?] =
     positioned[Term](tpd.clsOf(tpe.rawType)(using context)).asInstanceOf[Term of Class[?]]
 
-  def list[element: Lucid](terms: List[Term of element])(using Quotes): Term of List[element] =
-    Lifts.list(terms.map(_.expr)).term
+  // The elements may each be of a narrower type than the list's.
+  def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
+  :   Term of List[element] =
 
-  def varargs[element: Lucid](terms: List[Term of element])(using Quotes)
+    Lifts.list[element](terms.map(_.asInstanceOf[Term of element].expr)).term
+
+  def varargs[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of scala.Seq[element] =
 
-    Lifts.varargs(terms.map(_.expr)).term
+    Lifts.varargs[element](terms.map(_.asInstanceOf[Term of element].expr)).term
 
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
