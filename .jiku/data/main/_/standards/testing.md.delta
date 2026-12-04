@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0858fe6142af0a110c07833b1c1ec988
++ This document defines how tests are written and organized in the Soundness
+
+@ 0 1 0 1cecc23f3011e14315ffd49afb8018cf
++ Test the behavior a user relies on: the result of each public operation, the

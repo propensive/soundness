@@ -1,5 +1,28 @@
 jiku 2 language
 
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`、`uncheckedErrors`、`fatalErrors` は、追跡されるケイパビリティではなく純粋な値である：スコープを持たない throw（あるいはその場での終了）は戻り先を保持せず、追跡されるアンビエントの戦術は、導出されたコーデックの合成されたサンクの中でレベル検査に失敗するか、それを通してエラーを発生させるすべてのラムダに捕捉されてしまう。
++       `throwSafely` はスコープを持つものであり、それが投げる根拠となる `CanThrow` の証拠を捕捉する。
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   `Fatal` と印付けられたエラーについて、エラーの `Exit` ステータスでプロセスを終了する
++       `is Fatal` given を持つ任意のエラー型のための純粋な `FatalTactic[exception]^{}` であり、その given がどのステータスで終了するかを述べる。
++       続行する意味のある方法がない初期化中の失敗に向く。
++   entry .uncheckedErrors   `Unchecked` と印付けられた任意のエラーを、処理せずに投げる
++       消去される `error is Unchecked` given を持つ任意のエラーのための純粋な `UncheckedTactic[error]^{}` である。
++       エラーはスタックトレースとともに投げられる（`Diagnostics.capture`）。
++       これにより、エラーを処理する価値のない型（実際には起こりえない失敗）を、宣言はしたまま、各箇所でハンドラなしに発生させられる。
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     `raises` の呼び出しで初期化した `val` は、コンテキスト関数型ではなく結果の型を得る：戦術は呼び出しの時点で解決される。
++     メソッドの結果が `S raises E` である型クラスのインスタンスは、キャプチャ検査のもとでは書けない（`?=>` ごとに新しいルートが作られる）。そうしたインスタンスは、代わりに `Tactic[E]` を `using` パラメーターとして受け取る。
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   エラーを報告して続行する：値を保つ報告
++     `raise(error)` は、スコープにある `Emit[error]^` の `record` を呼び出し、`Unit` を返す。
++     即座に失敗する戦術（`throwUnsafely`、`safely`、`attempt`…）のもとでは制御は決して戻らない。蓄積型の戦術（`accrue`、`track`、`validate`、`handle`）のもとでは戻るので、コードは続行し、囲むスコープの結果は最終的に捨てられて、蓄積されたエラーが代わりになる。
++     エラーは `Diagnostics ?=> error` のサンクであり、戦術自身の `Diagnostics` で作られるので、エラーを発生させるメソッドは自身の `Diagnostics` を必要としない。
+
 @ 0 8 0 1694ccd32b417576123f86115a9e245f
 + entry .capture   失敗すると予期されるブロックを実行し、それが発生させたエラーを返す
 +     `capture[error](block)` は `EitherTactic` でブロックを評価し、それが記録した、あるいは中断に用いた `error` を返す。
@@ -10,3 +33,26 @@ jiku 2 language
 @ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
 + entry .captured   戦術を見つけた後に `capture` が展開されるもの
 +     直接使うためのものではない。`capture` はインラインであり、これを呼ぶ前に自分の戦術を召喚する。
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   `venture` のブロックが受け取る唯一のケイパビリティ：その戦術であり、同時にその `Guard` でもある
++     `Venturer[error]` は `Tactic[error] & Guard` である：venture の区切りとなる戦術と、その venture 自身の省略スコープの証人とは同じオブジェクトであり、一度だけ渡される。分離検査のもとでは、同じケイパビリティを二度渡すことはできないからである。
++     名前付きの別名になっているのは、括弧で囲んだキャプチャを伴う交差型を、コンテキスト関数の位置でパースできないからである。
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   `strategies.throwUnsafely` の背後にある純粋な `ThrowTactic[Hazard]^{}`
++       `unsafeExceptions.canThrowAny` と同じく純粋な値である：スコープを持たない throw は戻り先を保持しない。また、追跡されたアンビエントの戦術では、導出が合成するサンクも、それを通じてエラーを発生させるラムダも満たすことができない。
++   entry #diagnostics   `Diagnostics.capture`：投げられたエラーはスタックトレースを運ぶ
++   entry #record   エラーを投げる
++   entry #abort   エラーを投げる
++   entry #certify   何もしない：投げられたエラーはすでに抜け出している
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       `boundary.Label[Optional[success]]` に対する `Tactic[error]` である：`record` と `abort` の両方が `Unset` でブロックから抜け出し、エラーは決して実体化されないので、`Diagnostics.omit` で構築される。
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   マクロのための戦術：エラーは、そのラベル付きのメッセージでコンパイルを停止させる
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal` は、エラーを、プロセスが終了すべき `Exit` ステータスに写す。`strategies.fatalErrors` のもとでは、そうしたエラーを発生させるとプロセスが終了する。
++       続行する意味のある方法がない、初期化中の失敗に向いている。

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  分支
++       column  PDF 对象
++       column  说明
++       row  `Nil`  `null` 对象  值为 `Nil` 的字典条目等同于不存在的键，`apply` 遵循这一点
++       row  `Truth(value)`  布尔值
++       row  `Integral(value)`  整数  作为 `Long`
++       row  `Real(value)`  实数  作为 `Double`；`double` 读取任一种数值类型，二者的区别为写出而保留
++       row  `Name(text)`  名称，例如 `/Type`  不含其斜杠
++       row  `Chars(bytes)`  字符串  作为其原始字节；对它们的解释（PDFDocEncoding、UTF-16、日期）推迟到 `text` 和有类型的层
++       row  `Sequence(elements)`  数组
++       row  `Dictionary(entries)`  字典
++       row  `Body(entries, start)`  流  一个*定位器*：它的字典以及其原始载荷在文件中的偏移，载荷只能通过 `Pdf#payload` 或 `Pdf#spring` 读取；由 `newStream` 创建的流具有负的 `start`，作为其字节在写入覆盖层中的键
++       row  `Ref(number, generation)`  间接引用  由 `Pdf#apply` 或 `Pdf#resolved` 解析

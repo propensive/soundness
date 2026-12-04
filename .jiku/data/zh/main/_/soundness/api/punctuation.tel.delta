@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 6 0 01ed15579da58da005844d1dfb17009c
++   entry .parse   把 Markdown 解析为 `Markdown of Layout`，输入为文本或数据块
++       四个重载：`parse(text: Text)`、`parse(chain: Chain[Text])`、`parse(iterator: Iterator[Text])` 和 `parse(stream: Stream[Text] over Credit)(using Buffering)`，最后一个会消耗它的流。
++       文本形式使用 JVM 的向量化行搜索进行扫描，对于已在内存中的文本最快；其他形式增量读取。
++       对于同一输入，四者产生同一棵树。
+
+@ 0 13 0 0f0e0fdc71930066127342f835cb96c2
++       `punctuation.ansi` 中的终端渲染器，由扩展 `terminal` 和 given `markdownPrintable` 驱动。
++       它把 `Markdown of Layout` 转换为给定列宽的 escapade `Teletype`：标题为粗体并着色，一级标题下方有一条 `━` 线，二级标题下方有一条 `─` 线，其余标题带有淡化的 `###` 前缀；段落按宽度换行，宽字符计为两个单元格，并通过作用域中的 `Hyphenation` 在行尾对长单词断字；强调为斜体，着重强调为粗体；代码跨度在背景上着色；链接加下划线、着色，并包裹在指向其目标的 OSC 8 超链接中，图像也是如此，以方括号中的替代文本显示；块引用缩进在一条 `▎` 竖线之后；列表项挂在 `•` 或其编号之后；主题分隔线是一条全宽的 `─` 线；代码块缩进两列，由作用域中第一个接受其语言的 `TeletypeFormattable` 做语法高亮，如果没有一个接受，则淡化显示。
++       块之间以空行分隔，紧凑列表的列表项之间则不加空行。
+
+@ 0 6 0 16b2b61ffe58249905fe592c7fbd17f7
++       颜色来自作用域中的 `MarkdownPalette`，其伴生对象中的默认值适合浅色或深色背景上的真彩色终端；`Hyphenation` 是必需的，而伴生对象的回退不断任何字，因此对英文文本要导入 `hyphenations.englishHyphenation`；`TeletypeFormattable` 则是调用处可见的那些，标准的两个是 `teletypeFormattables.scalaTeletypeFormattable` 和 `teletypeFormattables.javaTeletypeFormattable`。
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   终端渲染器使用的颜色，是一个带默认值的 case class
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       七种 24 位 `Chroma` 颜色，每一种都是一个字段，其默认值经过挑选，在真彩色终端的浅色和深色背景上都清晰可读：
+
+@ 0 6 0 01ea089611d22af71d58c574ab7f12e4
++       `Formattable` 在终端中的对应物。
++       `Renderer` 遇到 `Layout.CodeBlock` 时，调用处可见的每个 `TeletypeFormattable` given 被收集到一个 `Every[TeletypeFormattable]` 中，并依次把该块的信息字符串和内容交给每一个；`#format` 返回要显示的 `Teletype`，或返回 `Unset` 表示拒绝，没有任何 formattable 接受的块以调色板的淡化颜色显示。
++       `Self` 是语言的标注类型，因此一个 given 读作 `"scala" is TeletypeFormattable`。
+
+@ 0 6 0 18b23fb3ba0e0e0a190e47aa99a69d70
++       供 `Renderer` 和 `terminal` 使用的 `TeletypeFormattable` given 的选择包。
++       每一个按围栏信息字符串的第一个单词认领一种语言，用 harlequin 的词法分析器处理该块，并按作用域中的 given `ScalaSyntaxPalette` 为词法单元着色；`ScalaSyntaxPalette` 是 iridescence 的 `Palette`，为每种强调（`scalaKeyword`、`scalaString`、`scalaType` 等）各提供一种颜色，因此必须随导入一起提供一个调色板。
++       没有任何导入时，代码块以淡化颜色不加高亮地显示。
+
+@ 0 6 0 0bed904994b66acb1d9df59cd0e20a71
++   entry .scalaTeletypeFormattable   用 harlequin 高亮 `scala` 代码块，按作用域中的 `ScalaSyntaxPalette` 着色
++       接受信息字符串以 `scala` 开头的块，拒绝其他任何块。
++       需要一个 `ScalaSyntaxPalette` given。
++   entry .javaTeletypeFormattable   用 harlequin 高亮 `java` 代码块，按作用域中的 `ScalaSyntaxPalette` 着色
++       接受信息字符串以 `java` 开头的块，拒绝其他任何块。
++       需要一个 `ScalaSyntaxPalette` given。
+
+@ 0 9 0 0a39b605648097250303923c70f26801
++       供 `Markdown of Layout` 上的 `html` 使用的 `Formattable` given 的选择包，由 harlequin 库的 `harlequin.md` 组件贡献给这个包。
++       每一个按围栏信息字符串的第一个单词认领一种语言，用 harlequin 对该块进行词法分析，并输出一个类为 `amok` 的 `div`，其中持有一个 `pre`，每行一个 `span.line`，每个词法单元是一个 `code` 元素，其类名表示它的强调（`keyword`、`string`、`type` 等），对于项或类型还表示它的角色（`binding` 或 `usage`），从而由样式表决定颜色。
++       两者都是 `CommonFormattable`，即 harlequin 中此类 HTML formattable 的基类。
++       没有导入时，代码块渲染为带有 `language-scala` 类的普通 `pre` 和 `code`。
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   解析器内部：在一行上识别出的无序列表标记
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   解析器内部：在一行上识别出的有序列表标记
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   解析器内部：识别出的反引号代码跨度
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   解析器内部：识别出的 `<…>` 自动链接

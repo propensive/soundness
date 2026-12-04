@@ -16,7 +16,7 @@ detail
     editor while holding a session with a real server, forwarding everything and amending what
     the `rewrite` combinators register.
 
-    The protocol's vocabulary is modelled as ordinary case classes and enums inside `object Lsp`
+    The protocol's vocabulary is modeled as ordinary case classes and enums inside `object Lsp`
     — `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`, `Lsp.CompletionList`,
     `Lsp.ServerCapabilities` and the rest — each with a derived JSON codec, so a handler takes
     typed values and returns typed values and never assembles JSON by hand. The wire surface
@@ -240,7 +240,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .TextDocumentContentChangeEvent   one edit: a range replaced by text, or the whole text replaced
     detail
         An event with a `range` splices the text at the range's UTF-16 offsets; one without
-        replaces the whole document, which is how an editor using full synchronisation
+        replaces the whole document, which is how an editor using full synchronization
         reports every change. `Connection#edit` sends a list of these, and `Connection#replace`
         sends the unranged form.
     entry #range   the range replaced, or `Unset` to replace the whole document
@@ -329,7 +329,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #documentHighlightProvider   document highlights
     entry #foldingRangeProvider   folding ranges
     entry #selectionRangeProvider   selection ranges
-    entry #colorProvider   document colours and colour presentations
+    entry #colorProvider   document colors and color presentations
     entry #documentRangeFormattingProvider   range formatting
     entry #documentLinkProvider   document links, with their options
     entry #codeLensProvider   code lenses, with their options
@@ -431,7 +431,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     detail
         What `rename` returns, and what the `creatingFiles`, `renamingFiles` and
         `deletingFiles` handlers may return to amend a file operation before it happens.
-        Only the `changes` form of the protocol's edit is modelled, not document changes with
+        Only the `changes` form of the protocol's edit is modeled, not document changes with
         versions.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed edit throws `Json.Error`
@@ -522,23 +522,23 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #target   the URI the range links to, if computed
     entry #tooltip   text shown when hovering the link, if any
     entry #data   anything the server wants back at `documentLink/resolve`, as raw JSON
-  entry .Color   a colour as red, green, blue and alpha, each from 0 to 1
+  entry .Color   a color as red, green, blue and alpha, each from 0 to 1
     entry #red   the red component
     entry #green   the green component
     entry #blue   the blue component
     entry #alpha   the alpha component
-  entry .ColorInformation   a colour literal in a document: its range and its value
+  entry .ColorInformation   a color literal in a document: its range and its value
     detail
         What a `documentColors` handler returns a list of; the editor shows a swatch at
         each.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
-    entry #range   where the colour literal is
-    entry #color   the colour it denotes
-  entry .ColorPresentation   one way of writing a colour, as a labelled edit
+    entry #range   where the color literal is
+    entry #color   the color it denotes
+  entry .ColorPresentation   one way of writing a color, as a labeled edit
     detail
         What a `colorPresentations` handler returns a list of: each is a spelling of the
-        colour the user picked (`#ff0000`, `rgb(255, 0, 0)`, …) with the edit that writes it.
+        color the user picked (`#ff0000`, `rgb(255, 0, 0)`, …) with the edit that writes it.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
     entry #label   the spelling shown to the user
@@ -631,7 +631,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .InlineValueText   a value shown inline at a range while debugging
     detail
         What an `inlineValues` handler returns a list of. Only the literal-text form of the
-        protocol's inline value is modelled.
+        protocol's inline value is modeled.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
     entry #range   where the value is shown
@@ -651,7 +651,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .DocumentDiagnosticReport   the pull-diagnostics answer for one document
     detail
         What a `diagnostics` handler returns, and `Connection#diagnostics` asks for. Only the
-        `full` kind is modelled: `kind` defaults to it, and an unchanged report is expressed by
+        `full` kind is modeled: `kind` defaults to it, and an unchanged report is expressed by
         returning the same `resultId`.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed report throws `Json.Error`
@@ -875,7 +875,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #root   the workspace root URI the editor reported, if any
     entry #folders   the workspace folders the editor reported
     entry #clientCapabilities   the editor's capabilities, as the raw JSON it sent
-        Not modelled, since the client-capabilities record is large and a server reads only
+        Not modeled, since the client-capabilities record is large and a server reads only
         the corners it cares about; a `dynamicAccess.dynamicJson` import reaches into it.
     entry #trace   the trace level the editor last set with `$/setTrace`, if any
     entry #client   the notifications the server may send its editor, as an `Lsp.Client`
@@ -985,7 +985,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .character   the character typed, in an on-type formatting request
   entry .savedText   the text the editor sent with `didSave`, if it included it
   entry .reason   why a document is being saved, in a `saving` or `savingEdits` handler
-  entry .color   the `Color` a colour-presentation request concerns
+  entry .color   the `Color` a color-presentation request concerns
   entry .positions   the positions a selection-range request asks about
   entry .previousResultId   the result id a semantic-tokens delta request builds on
   entry .identifier   the diagnostic identifier a pull-diagnostics request names, if any
@@ -1099,8 +1099,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .codeLenses   registers the code-lens handler
       `resolveProvider` in the advertised `CodeLensOptions` is set if `resolveCodeLens` is
       registered.
-  entry .documentColors   registers the document-colours handler, and advertises `colorProvider`
-  entry .colorPresentations   registers the colour-presentations handler
+  entry .documentColors   registers the document-colors handler, and advertises `colorProvider`
+  entry .colorPresentations   registers the color-presentations handler
   entry .formatRange   registers the range-formatting handler
   entry .formatOnType   registers the on-type formatting handler, with its trigger characters
       `formatOnType(first, more*)(handler)`: the protocol requires one trigger character; the
@@ -1240,7 +1240,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #trace   a `$/logTrace` message
     entry #telemetry   a `telemetry/event`, as raw JSON
     entry #progress   a `$/progress` notification: its token and value, as raw JSON
-    entry #cancel   a `$/cancelRequest`, with the id the server wants cancelled
+    entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
     entry #request   a request the server made of its client, answered raw
         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
         `client/registerCapability` and whatever else a server asks: the set is open, so the
@@ -1531,7 +1531,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         The generated proxies behind the methods are the public `vals` `#lifecycle`,
         `#language`, `#navigation`, `#editing`, `#advanced`, `#workspace` and `#resolve`, one
         per wire trait, for a request the named methods do not cover (selection ranges,
-        colours, the hierarchies, resolves, file operations): each wire method takes the
+        colors, the hierarchies, resolves, file operations): each wire method takes the
         protocol's own parameters and summons its result's decoder under the call's tactic.
     refer exegesis.Lsp.Server
     refer exegesis.Lsp.Error
@@ -1539,7 +1539,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #Origin   the far end of the connection: `Lsp`
     entry #lifecycle   the generated client for `LspLifecycle`: initialize, shutdown and document sync
     entry #language   the generated client for `LspLanguage`: completion, hover, definition and the rest
-    entry #navigation   the generated client for `LspNavigation`: declaration, folding, links, colours
+    entry #navigation   the generated client for `LspNavigation`: declaration, folding, links, colors
     entry #editing   the generated client for `LspEditing`: range and on-type formatting, hierarchies
     entry #advanced   the generated client for `LspAdvanced`: semantic tokens, inlay hints, diagnostics
     entry #workspace   the generated client for `LspWorkspace`: symbols, commands, file operations
@@ -1553,7 +1553,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         otherwise, and the server's answer is an `InitializeResult`. Follow it with
         `#initialized`.
     entry #initialized   tells the server the handshake is complete
-    entry #shutdown   asks the server to shut down, and awaits its acknowledgement
+    entry #shutdown   asks the server to shut down, and awaits its acknowledgment
     entry #exit   tells the server to exit; the notification which ends a well-behaved server
     entry #open   tells the server a document is open, with its language, text and version
         `open(uri, language, text, version = 1)`.
@@ -1810,7 +1810,7 @@ entry .LspLanguage   the wire trait for the core language features
     `textDocument/rename`, `textDocument/codeAction` and `textDocument/signatureHelp`. See
     `LspLifecycle` for why the surface is split; `Lsp.Connection#language` is its client.
 
-entry .LspNavigation   the wire trait for navigation, folding, links, lenses and colours
+entry .LspNavigation   the wire trait for navigation, folding, links, lenses and colors
     `textDocument/declaration`, `textDocument/typeDefinition`,
     `textDocument/implementation`, `textDocument/documentHighlight`,
     `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,

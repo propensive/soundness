@@ -1,5 +1,25 @@
 jiku 2 language
 
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       Nell'ambito implicito, quindi il testo semplice servito o allegato viene etichettato
++       `text/plain` senza alcun import.
++   entry .nominable   qualsiasi cosa `Nominable` è `Media`, in base all'estensione del suo nome
++       Il given che dà a una cosa con nome — un file, un percorso, una risorsa — un tipo di media
++       dedotto dal testo dopo l'ultimo `.` del suo nome, tramite `Extensions.guess`:
++       `report.pdf` è `application/pdf`, e un nome con un'estensione sconosciuta o senza
++       estensione è `application/octet-stream`.
++   entry .Group   il tipo di primo livello: uno di esattamente undici
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       Il corpo di una parte è **prestato** dall'input, senza copie, finché quella parte è la
++       corrente: lo si legga (`part.read[Data]`, oppure `part.body()` per lo stream) prima di
++       passare alla parte successiva, perché forzare la parte successiva salta ciò che restava di
++       questa, che poi risulta vuota alla lettura. Una `Chain` memoizza, quindi `parts.size`
++       seguito da `parts.head.let(_.read[Data])` non legge nulla. I corpi vengono trovati con una
++       ricerca in blocco del delimitatore, così un corpo binario di 100 KB arriva in poche grandi
++       regioni qualunque sia la suddivisione in chunk dell'input, e un corpo si può leggere a
++       pezzi, ogni `body()` riprendendo da dove si era fermato il precedente.
+
 @ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
 +   entry .Disposition   come una parte deve essere presentata: `Inline`, `Attachment` o `FormData`
 +       Il token dell'intestazione `Content-Disposition` della parte. Le parti di un caricamento da
@@ -30,7 +50,7 @@ jiku 2 language
 @ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
 +           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  sollevata solo quando a `parse` viene passato un confine
 
-@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
 +       entry #number   il numero del motivo, da `1` a `7`, che è il sottonumero dell'errore
 +     entry .communicable   rende ogni motivo come il suo messaggio
 +     entry #reason   perché il corpo non ha potuto essere letto

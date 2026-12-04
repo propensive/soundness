@@ -1,6 +1,37 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   mostra un `Option` di Scala: il suo valore, oppure `none`
++   entry .memory   mostra un conteggio `Memory` tramite la sua resa `text`
++   entry .enumeration   mostra un caso di qualunque `enum` di Scala con il suo nome
++       Ogni `reflect.Enum` si mostra come il suo `toString`, il nome del caso, quindi un enum non
++       ha bisogno di un'istanza propria a meno che non si voglia una forma diversa; un caso con
++       parametri si mostra con i suoi argomenti ma senza etichette.
++   entry .set   mostra un `Set` come `{a, b}`, mostrando ogni elemento
++   entry .list   mostra una `List` come `[a, b]`, mostrando ogni elemento
++       Scritto sui sottotipi di `List[element]`, quindi si mostra anche una lista con un marchio
++       (una `List` di cui si sa che è popolata).
++   entry .sequence   mostra una `Sequence` come `[ a b ]`, mostrando ogni elemento
++   entry .none   mostra `None` come `none`
++   entry .specializable   mostra un marcatore `Specializable` con il suo nome in minuscolo
++   entry .zerary   mostra un `Ordinal` nella sua forma a base zero, `3.₀`
++   entry .typeRepr   mostra il `TypeRepr` di una macro come il suo nome nel sorgente, dentro una macro
++       Richiede un `Quotes`; il nome viene reso come stenography rende un tipo.
++   entry .meta   mostra il `Type[T]` di una macro come il suo nome nel sorgente, dentro una macro
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Poiché un'istanza mancante non è mai un errore di compilazione, la copertura può regredire
++       in silenzio: un tipo acquisisce un raffinamento e la sua resa scende a `toString`.
++       `.fallbacks` è ciò su cui i test di una libreria fanno asserzioni per impedirlo. Un'istanza
++       va scritta sui sottotipi del suo soggetto (`[self <: Port] => self is Inspectable`), perché
++       `Self` è invariante e un'istanza per `Port` non copre `Port over Tcp`; per un soggetto con
++       parametri, si lega il parametro con un carattere jolly (`[self <: Cookie[?]]`) anziché con
++       un secondo parametro di tipo, che potrebbe non risolversi senza segnalarlo. Le collezioni
++       opache `List`, `Set`, `Map` e `Chain` sono le eccezioni, e mantengono un `Self` esatto.
++       Un'istanza va nell'oggetto compagno del soggetto, non al livello principale, così che non
++       serva alcun import per trovarla.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         Un `Derivable[Inspectable]` di wisteria. Un prodotto si rende come
 +         `Name(field:value ╱ …)`, con ogni campo reso dall'istanza per il suo tipo statico, e un
 +         case object senza campi come il suo nome nudo; una tupla omette il nome e le etichette.

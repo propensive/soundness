@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 20 0 166b67a09d71893c108ed632c11ff9cd
++ column  Точка расширения
++ column  Рисует
++ column  Определена в
++ row  `fontStyle`, `lettering`  размер и цвет текста; каждый фрагмент текста  `Chart.Style`
++ row  `backdrop`  холст за диаграммой  `Chart.Style`
++ row  `swatch`, `legendLabel`  запись легенды  `Chart.Style`
++ row  `leader`  линию от перемещённой подписи обратно к её точке  `Chart.Style`
++ row  `axisLine`  штрих каждой оси  `Chart.Cartesian`
++ row  `axisBreak`  знак разрыва там, где линейная ось начинается не от нуля  `Chart.Cartesian`
++ row  `arrowhead`  конец оси  `Chart.Cartesian`
++ row  `tick`, `gridLine`  градацию и её линию сетки  `Chart.Cartesian`
++ row  `tickLabel`  подпись деления, где она стоит и повёрнута ли она  `Chart.Cartesian`
++ row  `axisTitle`  заголовок оси  `Chart.Cartesian`
++ row  `marker`, `errorBar`  точку и её интервал  `Chart.Cartesian`
++ row  `pointLabel`  примечание точки `Noted`  `Chart.Cartesian`
++ row  `bar`  столбец  `Bars.Style`
++ row  `line`, `band`  линию ряда и полосу оценки  `Lines.Style`
++ row  `box`, `whisker`, `median`  части ящичковой диаграммы  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  сектор и его процент  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  цвет сектора и две его части  `Annulus.Style`
+
+@ 0 10 0 13e49b3a0aaf297e11f89f753ab77166
++ column  Идентификатор
++ column  Содержит
++ column  Где
++ row  `backdrop`  холст цвета фона палитры  в каждой диаграмме
++ row  `grid`  линии сетки  в декартовых диаграммах
++ row  `abscissa`, `ordinate`  каждую ось, её градации и её заголовок  в декартовых диаграммах
++ row  `legend`  легенду  в диаграммах с легендой
++ row  `series-0`, `series-1`, …  каждый ряд  в декартовых диаграммах
++ row  `wedges`  каждый сектор и его подпись  `Pie`
++ row  `rank-0`, `rank-1`, …  каждую полосу  `Annulus`

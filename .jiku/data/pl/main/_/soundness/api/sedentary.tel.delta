@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 9 0 160ce960bbab9e6a1fb9337f8a8a8b0a
++     - `Bench` mierzy **szybkość**: ile trwa jedna operacja powtarzana szeregowo, wraz z
++       rozrzutem, przedziałem ufności, alokacją na operację oraz, przy podanym
++       `OperationSize`, przepustowością w bajtach lub znakach na sekundę;
++     - `Stress` mierzy **zachowanie pod obciążeniem**: operację uruchamianą współbieżnie na
++       wielu workerach przez okno czasu ściennego, raportując alokację, szczytowe zużycie
++       sterty, zbiór żywych obiektów, odśmiecanie i percentyle opóźnień jako `Strain`, i
++       opcjonalnie przeglądając lub przeszukując liczbę workerów w poszukiwaniu najlepszej
++       utrzymywalnej przepustowości (`StressSearch`);
++     - `Profile` mierzy, **na co idzie czas**: operację uruchamianą pod nagraniem JFR wewnątrz
++       procesu, z jej najgorętszymi metodami raportowanymi jako `Hotspots`.
+
+@ 0 7 0 199bc89f55dfc73708b0bb62d64249e9
++       Podczas gdy `Bench` mierzy, jak szybko działa operacja, a `Stress` – jak się skaluje,
++       `Profile` mierzy, na co idzie jej czas. Ciało działa wielokrotnie na jednym wątku przez
++       docelowy czas, podczas gdy nagranie JFR wewnątrz procesu próbkuje wykonanie co
++       milisekundę, rejestrując obok próbki metod natywnych, dzięki czemu potok ograniczony
++       kodem natywnym (na przykład zlib) nie jest niewidoczny. Zliczana jest górna ramka każdej
++       próbki – metoda faktycznie wykonywana, jej **czas własny** – a najgorętsze metody są
++       raportowane jako `Hotspots` z probably, przedstawiane jako histogram z metodami
++       pokolorowanymi według pakietu.

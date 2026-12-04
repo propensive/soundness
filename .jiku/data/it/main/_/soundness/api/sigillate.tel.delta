@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     È il tipo della chiave a scegliere l'algoritmo. L'`alg` di un'intestazione viene
++     confrontato con l'algoritmo che il cifrario della chiave rappresenta, e non viene mai
++     usato per decidere che cosa fare con la chiave, quindi un token non può essere
++     rietichettato per essere controllato in un altro modo:

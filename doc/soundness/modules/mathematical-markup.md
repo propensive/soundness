@@ -215,7 +215,7 @@ row  `◻` / `▭`  `display`  block or inline, on the root
 row  `●[colour]`  `mathcolor`  foreground color
 row  `▨[colour]`  `mathbackground`  background color
 row  `⟑[length]`  `mathsize`  font size
-row  `⦱`  `mathvariant`  upright, canceling automatic italicisation
+row  `⦱`  `mathvariant`  upright, canceling automatic italicization
 row  `⊩` / `⫣`  `dir`  left-to-right or right-to-left
 row  `⊰` / `⊹` / `⊱`  `form`  prefix, infix or postfix operator
 row  `∥` / `∤`  `fence`  mark as a fence

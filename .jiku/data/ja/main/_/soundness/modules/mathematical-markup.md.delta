@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  グリフ
++ column  属性
++ column  意味
++ row  `⧆` / `⧄`  `displaystyle`  別行立てのスタイル、またはインライン/テキストのスタイル
++ row  `⌄[±n]`  `scriptlevel`  相対的な添字の大きさ。`+n` で縮む
++ row  `◻` / `▭`  `display`  ブロックまたはインライン。ルートに付ける
++ row  `●[colour]`  `mathcolor`  前景色
++ row  `▨[colour]`  `mathbackground`  背景色
++ row  `⟑[length]`  `mathsize`  フォントの大きさ
++ row  `⦱`  `mathvariant`  立体。自動的なイタリック化を取り消す
++ row  `⊩` / `⫣`  `dir`  左から右、または右から左
++ row  `⊰` / `⊹` / `⊱`  `form`  前置、中置、後置の演算子
++ row  `∥` / `∤`  `fence`  囲みとして印を付ける
++ row  `▮` / `▯`  `separator`  区切りとして印を付ける
++ row  `⇿` / `↮`  `stretchy`  周囲の内容に合わせて伸びることを許す
++ row  `⋈` / `⋊`  `symmetric`  軸に対して対称に伸ばす
++ row  `◆` / `◇`  `largeop`  別行立てのスタイルで大型の演算子として扱う
++ row  `⧳` / `⧯`  `movablelimits`  別行立てでは極限を上下に、インラインでは添字にする
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  演算子の両側の空き
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  伸びの上限と下限
++ row  `↔[length]`  `width`  ボックスの送り幅
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  ベースラインの上と下の広がり
++ row  `↕[length]`  `voffset`  パディングされた内容の垂直方向のずらし
++ row  `═[length]`  `linethickness`  分数の横線の太さ。`0` でなし
++ row  `◠` / `⌢`  `accent`  上部の添え字を詰まったアクセントとして扱う
++ row  `◡` / `⌣`  `accentunder`  下部の添え字を詰まったアクセントとして扱う
++ row  `⚙[type]`  `actiontype`  旧式。Core では未定義

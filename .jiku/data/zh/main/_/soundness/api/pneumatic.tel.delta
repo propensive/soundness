@@ -23,6 +23,11 @@ jiku 2 language
 +       DEFLATE 系列在其流结束处停止，并消费 gzip 尾部而不验证它；`Xz` 验证每个块的 CRC-32、CRC-64 或 SHA-256 校验，截断的流是一个错误。
 +       它还接受一个 `Tactic[Compression.Error]`，管道保留它并通过它抛出错误；提前结束的 gzip、zlib 或 deflate 流同样是一个错误。
 
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   每种压缩格式都扩展的标记类型
++     `Deflate`、`Gzip`、`Zlib`、`Brotli`、`Xz`、`Lzma2` 和 `Lzw` 都是 `sealed trait extends Compressor`，没有实例：格式只作为类型参数被指名，如 `compress[Gzip]`，而动词上的界 `format <: Compressor` 使无关的类型无法出现在该位置。
++     格式的行为完全存在于它的 `Compression` given 中。
+
 @ 0 6 0 1bb955c7b37df5050d5c513d78a35350
 +       各种形式可以互通：`compress` 作为整体产生的结果可以通过流解压，反之亦然。
 +       不是所指名格式、已损坏或被截断的输入会通过作用域中的 `Tactic` 抛出 `Compression.Error`——在 `Data` 形式返回时，或在链或流被强制求值时——其原因指明是哪一种情况。

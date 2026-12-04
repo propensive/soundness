@@ -463,7 +463,7 @@ entry .Architecture   the processor architecture, as a value decoded from `os.ar
   refer ambience.System
   refer ambience.Os
   entry .decodable   reads an `os.arch` text as an `Architecture`
-      Decoding never fails; an unrecognised name is kept as `Other(name)`:
+      Decoding never fails; an unrecognized name is kept as `Other(name)`:
 
       ```tabular
       column  `os.arch`
@@ -591,7 +591,7 @@ entry .temporaryDirectory   the `TemporaryDirectory` in scope, resolved to a pat
 entry .Xdg   the XDG base directories, from the environment where set and the specification's defaults where not
   detail
       The XDG base directory specification says where a program's data, configuration, cache
-      and state belong, honouring the user's environment (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`,
+      and state belong, honoring the user's environment (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`,
       …) where it is set and falling back to the specification's defaults beneath the home
       directory (from the `user.home` property) where it is not. Each method takes the path
       type to return as a type argument, and needs an `Environment` and a `System` in scope.
@@ -773,7 +773,7 @@ entry .environments   the environments to import by name: the JVM's, the empty o
       `Environment.Error`.
   entry .wasiEnvironment   a Wasm component's environment, from `wasi:cli/environment`'s `get-environment`
       In the `ambience.wasi` source set. An `inline` given, so that the Wasm Component import
-      materialises at the site which summons it, in code compiled for a Wasm target; a
+      materializes at the site which summons it, in code compiled for a Wasm target; a
       WASI-linked application summons it once. It cannot enumerate: `entries` is `Unset`.
   entry .daemonEnvironment   the environment of the invocation which started the daemon; shipped by `ethereal`
       The launcher starts a daemon with a sanitized environment of its own, so that the
@@ -817,12 +817,12 @@ entry .workingDirectories   the working directories to import by name: the JVM's
       In a daemon, the directory each invocation was made from is
       `daemonClientWorkingDirectory`, not the JVM's.
   entry .javaBaseWorkingDirectory   the JVM's `user.dir` property
-      `systemWorkingDirectory` specialised to `systems.javaBaseSystem`.
+      `systemWorkingDirectory` specialized to `systems.javaBaseSystem`.
   entry .systemWorkingDirectory   `user.dir` read from the `System` in scope
       Needs a `System`, which lets a test fix the working directory by fixing the system;
       panics if the property is not set.
   entry .wasiWorkingDirectory   a Wasm component's initial directory, from `wasi:cli/environment`'s `initial-cwd`
-      In the `ambience.wasi` source set; an `inline` given, materialised where it is summoned.
+      In the `ambience.wasi` source set; an `inline` given, materialized where it is summoned.
       A component with no initial directory falls back to `/`.
   entry .daemonClientWorkingDirectory   the directory the current daemon invocation was made from; shipped by `ethereal`
       Needs a `Cli` in scope, the invocation, and is its working directory. Each client of a
@@ -848,7 +848,7 @@ entry .temporaryDirectories   the temporary directories to import by name: by pr
 
 entry .termcaps   the terminal capabilities read from the environment, as a given to import by name
   detail
-      A `Termcap` says what the terminal can do — whether it takes ANSI escapes, its colour
+      A `Termcap` says what the terminal can do — whether it takes ANSI escapes, its color
       depth, its width and height — and styled output is rendered to fit it. The fixed ones
       (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`) are in the
       `anticipation` library's `termcapDefinitions` package; this package's
@@ -862,14 +862,14 @@ entry .termcaps   the terminal capabilities read from the environment, as a give
   entry .environmentTermcap   a terminal described by `COLUMNS` and `COLORTERM`, or by `tput colors`
       Needs an `Environment`. ANSI escapes are assumed. The width is `COLUMNS` where the
       invoking context set it; where it is absent or malformed — output redirected to a file
-      or a pipe, say — the width is unbounded and nothing wraps. The colour depth is
+      or a pipe, say — the width is unbounded and nothing wraps. The color depth is
       `TrueColor` where `COLORTERM` is `truecolor`, and otherwise is read by running `tput
       colors`, falling back to `NoColor` if that fails. Both are computed once, lazily, when
       first asked for.
 
 entry .wasiApis   the WIT interface definitions of `ambience.wasi`, as givens to import by name
   detail
-      The `call` materialiser of a WASI import consults the interface in scope for the
+      The `call` materializer of a WASI import consults the interface in scope for the
       function's module id. Only in the `ambience.wasi` source set.
   entry .wasiEnvironmentApi   the `wasi:cli/environment` interface, from the bundled `/ambience/environment.wit`
       A `WasiEnvironmentApi`, read from the classpath resource. Import it by name where

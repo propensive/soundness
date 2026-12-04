@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 2 0 1f011a6c6952518915a1cab441a5db9d
++ Spesso i contenuti arrivano senza un'etichetta affidabile, e vanno riconosciuti dai loro byte.
++ Un pattern `Media["…"]` lo fa per uno stream — un `Cursor` di Zephyrine — e lega una
++ `Detection`:
+
 @ 0 3 0 0cf2507239a0857706feecb320f15ef9
 + Il confine viene letto dalla prima riga del corpo. Quando un'intestazione `Content-Type` ne ha dichiarato
 + uno, lo si passa come secondo argomento, `Multipart.parse(body, t"xyz")`: qualsiasi preambolo prima del

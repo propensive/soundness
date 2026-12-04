@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       Модель проверяется на корпусе опубликованных описаний (примеры OpenAPI Initiative,
++       Petstore от Swagger, Museum от Redocly, Twilio, Kubernetes, Discord, Box и Stripe —
++       1 538 схем) и загружает описания GitHub, OpenAI и Cloudflare. `callbacks`, `links`,
++       `webhooks` и ссылки на другие документы не моделируются.

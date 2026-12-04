@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 0f8a8f5d5dbfe2a91223c2e926748ec4
+@ 0 9 0 062b3e5c398331d91fdaf8477ea12232
 + column  Résolution
 + row  `↯/s.117.1.1`  `Connection`  A TCP/TLS connection to the OAuth provider failed.  `↯/s.117.1.1 OAuth failed because could not connect to the OAuth provider at https://example.com because the connection was refused`  Verify network connectivity, the provider URL, and TLS configuration. Inspect the inner `ConnectError.Reason` for specifics.
 + row  `↯/s.117.1.2`  `InvalidJsonResponse`  The provider returned a body that could not be parsed as JSON.  `↯/s.117.1.2 OAuth failed because Invalid JSON response`  Check the provider's documentation for the expected response format; inspect the raw response for clues.

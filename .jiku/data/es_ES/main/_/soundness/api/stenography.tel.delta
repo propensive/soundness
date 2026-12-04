@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 26 0 1ca24b6647d9a0a312197780ebc78b60
++       - `Simple(designator)`, un tipo con nombre, escrito como `designator.text`, y
++         `Value(designator)`, un tipo singleton de una ruta estable, escrito con `.type`.
++       - `Symbolic(text)` y `Primitive(text)`, texto escrito literalmente: un parámetro de tipo,
++         una raíz de captura, `?`, un tipo constante como `42L` o `"hello"`.
++       - `Application(left, elements, infix)`, un tipo aplicado, `List[Int]`; cuando `infix` está
++         activado (el constructor de tipos se declara `infix`) y su nombre es accesible sin
++         cualificar, se escribe `A op B` en su lugar.
++       - `Infix(left, middle, right)`, un tipo operador binario: `|`, `&`, `is`, `<:`, `>:`, `=>`
++         y `=>>` entre parámetros de tipo y un cuerpo, y cualquier alias infijo.
++       - `Prefix(middle, right)` y `Suffix(left, suffix)`: `into T`, los tipos por nombre
++         `=> T` y `-> T`, `case P => R`, un `T *` repetido, un `T?` flexible, una capacidad de
++         alcance `c*` y una de solo lectura `c.rd`.
++       - `Projection(base, text)`, una proyección de tipo `A#B`, que pone entre paréntesis una base
++         refinada o infija; y `Selection(left, right)`, una selección de ruta `a.B`.
++       - `Structural(syntax, types, terms)`, un refinamiento `Play { type A = X; def f: Y }`, cuyos
++         miembros alias pueden escribirse con un alias infijo en su lugar: `Play { type Form = Json }`
++         como `Play in Json`. Un miembro que solo acota su tipo, `type A <: X`, sigue siendo una
++         `Declaration` y nunca se escribe con un alias.
++       - `Named(isUsing, name, syntax)`, un parámetro con nombre o un elemento de tupla con nombre,
++         `x: Int`, o `using x: Int`.
++       - `Sequence(style, syntaxes)`, una lista separada por comas entre corchetes `(`, `[` o `{`:
++         una tupla, parámetros de tipo, un conjunto de captura.
++       - `Declaration(method, syntaxes, result)`, la signatura de un miembro, `(x: Int): String`,
++         tal como la crea `Syntax.signature`.
++       - `Compound(syntaxes)`, varios árboles escritos uno tras otro.
++       - `Match(scrutinee, cases)`, un tipo match, escrito en una línea como
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       El resultado es un `Text` literal, calculado mientras se compila el código. Dentro de una
++       misma ejecución del compilador se guardan en caché los árboles de los tipos ya representados
++       y los resúmenes de los ámbitos examinados, de modo que el coste de representar muchos tipos
++       según un ámbito grande se paga una sola vez.
++   entry .apply   `Syntax(repr)`: un tipo del compilador convertido en un árbol `Syntax`, dentro de una macro
++       Toma un `quotes.reflect.TypeRepr`, con un `Quotes` y un `Bindings` en el ámbito (por
++       defecto, un `Bindings()` nuevo), y devuelve su árbol. El árbol depende solo del tipo, no de
++       dónde se escribirá: no se abrevia ningún nombre, no se sustituye ningún alias infijo y no se
++       elige ninguna flecha hasta `#text`. Los resultados se guardan en caché en el `Bindings`, con
++       el tipo como clave, de modo que un árbol convertido dos veces con un mismo `Bindings` se
++       construye una sola vez. Un tipo de una forma que el método no reconoce se reintenta como la
++       referencia de su símbolo de tipo y, si no, se convierte en `Primitive("<unknown>")`, así que
++       la conversión nunca falla.
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       Un skolem, el `?1` del compilador para el argumento inestable de un método dependiente, se
++       escribe como el tipo que representa, y un miembro de tipo seleccionado de él, como el alias
++       del miembro cuando ese tipo lo define como alias, o como una proyección sobre el tipo cuando
++       solo lo acota.
++   entry .term   el `Designator` de una referencia a un término, dentro de una macro
++       Convierte un `quotes.reflect.TermRef` con `Syntax(…)` y devuelve el designador del `Value`
++       en que se convierte, como el designador de un paquete u objeto nombrado en una importación.
++       Entra en pánico si la referencia no se convierte en un `Value`.
++   entry .signature   el tipo declarado de un miembro como `Syntax.Declaration`, para escribir la signatura de un miembro
++       Toma el nombre de un miembro y su información como `TypeRepr`, con un `Quotes` y un
++       `Bindings` en el ámbito. Un tipo método se convierte en su lista de parámetros y su
++       resultado, `(x: Int): String`; un miembro sin parámetros o por nombre, solo en su resultado,
++       `: Int`; un miembro de tipo acotado, en sus cotas, `? <: Int`; y una lambda de tipo, en sus
++       parámetros de tipo y su cuerpo. El indicador `method` del resultado dice si es un miembro
++       término (`def`) o un miembro de tipo (`type`).
++   entry .clause   una cláusula de parámetros como texto fuente: `(x: Int, y: Text)`, `(using Play)` o `[T <: U: Bound]`
++       Representa una `quotes.reflect.ParamClause`. En una cláusula de términos, cada parámetro se
++       escribe con su nombre y su tipo, con `inline` donde se declara así, y con `using` delante de
++       un parámetro contextual cuando `showUsing` está activado; un parámetro contextual anónimo se
++       escribe solo como su tipo, y uno solo sin nombre, sin paréntesis. Los parámetros llamados
++       `evidence$…`, el desazucarado de las cotas de contexto, se omiten, ya que se escriben en su
++       lugar como cotas de los parámetros de tipo. En una cláusula de tipos, cada parámetro se
++       escribe con sus cotas y con la cota de contexto dada para su nombre en `context`, el mapa
++       que crea `.contextBounds`.
++   entry .contextBounds   las cotas de contexto de un método, recuperadas de sus parámetros `evidence$`
++       Toma las cláusulas de parámetros de un método y devuelve un mapa de cada nombre de
++       parámetro de tipo a la cota con que se declaró: `T is Showable` o `Showable[T]` se
++       convierte en la cota `Showable` sobre `T`, y varias cotas sobre un mismo parámetro se
++       convierten en una secuencia `{A, B}`. Es lo que necesita `.clause` para escribir
++       `[T: Showable]` en lugar de un parámetro `evidence$1`.
++   entry .typeBounds   un tipo con sus cotas, `T <: U`, `T >: L` o ambas, omitiendo las triviales
++       Toma el `Syntax` del nombre acotado y sus cotas inferior y superior. Una cota inferior
++       `Nothing` y una cota superior `Any` se omiten, unas cotas iguales se escriben como el tipo
++       que fijan, y un parámetro de conjunto de captura, que el compilador codifica como las cotas
++       `>: CapSet <: CapSet^`, se escribe como se declaró, `cap^`, solo con sus cotas no triviales:
++       `cap^ >: {alpha}`.
++   entry .symbolic   un nombre como `Syntax.Symbolic`, sin el prefijo `_$` de un nombre sintetizado por el compilador
++       Para un parámetro de tipo u otro nombre desnudo leído del compilador, cuya forma
++       sintetizada, como `_$1`, no debe llegar al usuario tal cual.
++   entry .Space   el `Syntax.Symbolic` de un espacio, para ensamblar secuencias de tokens
++   entry .Colon   el `Syntax.Symbolic` de `: `, entre un nombre y su tipo
++   entry .Comma   el `Syntax.Symbolic` de `, `, entre los elementos de una lista
++   entry .Open   el `Syntax.Symbolic` de `(`, que abre una lista de parámetros o una tupla
++   entry .Close   el `Syntax.Symbolic` de `)`, que cierra una lista de parámetros o una tupla
++   entry .OpenType   el `Syntax.Symbolic` de `[`, que abre una lista de parámetros o argumentos de tipo
++   entry .CloseType   el `Syntax.Symbolic` de `]`, que cierra una lista de parámetros o argumentos de tipo
++   entry .Plus   el `Syntax.Symbolic` de `+`, un marcador de covarianza
++   entry .Minus   el `Syntax.Symbolic` de `-`, un marcador de contravarianza
++   entry #text   el árbol escrito como texto fuente, cualificado y abreviado según indique un `Imports`
++       Necesita un `Imports` en el ámbito. Cada `Designator` se escribe como lo escribe
++       `Designator#text`, sin cualificar donde él o su propietario están importados; un
++       constructor de tipos infijo se escribe `A op B` donde su nombre es accesible sin cualificar;
++       un miembro de refinamiento que refina un alias infijo de `Imports#aliases` se escribe con
++       ese alias; y un tipo función sin conjunto de captura se escribe `->` donde `Imports#pureFuns`
++       está activado, y `=>` donde no lo está, igual que un tipo por nombre puro.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       Solo se añaden paréntesis donde la precedencia los exige, según `#precedence`: `|` es el
++       que liga más débilmente, luego `&` y luego las flechas, y un tipo función a la izquierda de
++       una flecha va entre paréntesis y uno a la derecha no, ya que los tipos función se asocian
++       por la derecha. Los operadores infijos alfabéticos como `is` y `by` puntúan lo más bajo de
++       todo, así que un tipo función cuyo parámetro es uno de ellos se escribe
++       `(Addable by Int) => String`, con paréntesis que Scala no necesitaría estrictamente.
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   el árbol escrito totalmente cualificado: `#text` según `Imports.empty`
++       Cada nombre con su ruta completa, sin alias infijos y suponiendo funciones puras, para
++       que `->` y `=>` sigan siendo distintos. Es la forma para un log, una clave de caché o una
++       comparación, donde se desconocen las importaciones del lector.
++   entry #precedence   con qué fuerza liga el nodo, de 0 (la más débil) a 10, lo que decide dónde pone paréntesis `#text`
++       Los tipos con nombre, las aplicaciones, las secuencias y otros átomos valen 10; una
++       proyección o un tipo con captura, 9; un tipo operador infijo puntúa según el primer carácter
++       de su operador, como hacen los operadores de Scala (`|` 1, `^` 2, `&` 3, `=` y `!` 4, `<` y
++       `>` 5, `:` 6, `+` y `-` 7, `*`, `/` y `%` 8, una letra 0); un tipo función, 4; y un
++       refinamiento, prefijo, sufijo o nodo con nombre, 0, de modo que va entre paréntesis allí
++       donde esté encerrado.

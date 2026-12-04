@@ -148,7 +148,7 @@ attachments carry one.
 
 ### Detecting a media type
 
-Content often arrives without a trustworthy label, and has to be recognised from its bytes. A
+Content often arrives without a trustworthy label, and has to be recognized from its bytes. A
 `Media["…"]` pattern does that for a stream — a Zephyrine `Cursor` — and binds a `Detection`:
 
 ```scala

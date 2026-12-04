@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Receptor
++ column  Drenável
++ column  Por que não
++ row  `Array[element]^{}` congelado, `Data`  sim
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  sim
++ row  `List`, `Chain`  por trás de um reconhecimento dysasymptotic
++ row  `scala.Array` mutável  não  nenhuma instância de `Countable` ou `Applicable`
++ row  `Seq` de varargs (um parâmetro de classe; o parâmetro repetido de um método é uma `List`)  não  nenhuma instância de `Countable` ou `Applicable`
++ row  `IndexedSeq` cujos elementos carregam capabilities  não  a instância de `Countable` é livre de capturas, e uma capability não pode fluir para ela
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ As implementações fornecem o núcleo rápido — `update def advance(): Boolean`, que se move e
++ materializa o elemento em um `var`, e `def current: element`, uma leitura simples — e herdam
++ todo o resto. Os combinadores preguiçosos (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`,
++ `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) consomem seu
++ receptor e retornam um iterador novo cujo conjunto de capturas nomeia o lambda, de modo que um
++ lambda que captura um valor exclusivo torna o resultado exclusivo também; `flatMap` recebe um
++ lambda que retorna uma *coleção* (`Traversable`), nunca um iterador.

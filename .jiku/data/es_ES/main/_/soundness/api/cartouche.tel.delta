@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Una case class con la geometría de un rótulo. `width` y `height` son su tamaño medido;
++       `x` e `y`, el objetivo que describe. `attachments` enumera los lados del objetivo en los
++       que puede situarse, el mejor primero (por defecto `Caption.Attachment.compass`); una
++       leyenda sin ninguno se trata como una que puede situarse al este. `standoff` es la
++       separación entre el objetivo y el borde cercano del rótulo, para un rótulo junto a un
++       marcador y no sobre su centro. `reach` es cuánto puede alejarse el ancla del rótulo de su
++       objetivo cuando todos los lados están bloqueados; el valor por defecto, cero, lo fija.
++       `padding` es el margen libre que se exige alrededor del rótulo. Las leyendas con mayor
++       `priority` se colocan primero, y así conservan sus objetivos. `fallback` dice qué pasa con
++       un rótulo que choca dondequiera que se ponga.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Una enumeración, en un marco con el eje y hacia abajo, de modo que `North` está encima
++         del objetivo. Sus casos son `North`, `Northeast`, `East`, `Southeast`, `South`,
++         `Southwest`, `West`, `Northwest` y `Center`. El ancla de un rótulo es su borde más
++         cercano al objetivo: para `East`, el centro de su borde izquierdo; para `North`, el
++         centro de su borde inferior; para `Center`, su centro; así, quien representa deduce su
++         propia alineación a partir del lado (el `text-anchor` y el `dominant-baseline` de un
++         elemento `text` de SVG).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   la huella de un rótulo anclado en un punto de un lado de su objetivo
++         `Obstacle.Box.around(x, y, width, height, attachment)`: para `East`, el ancla es el
++         centro del lado izquierdo de la caja; para `North`, el centro del inferior; para
++         `Center`, su centro.
++     entry #left   el borde izquierdo de la caja
++     entry #top   el borde superior de la caja
++     entry #width   la anchura de la caja
++     entry #height   la altura de la caja
++     entry #right   el borde derecho de la caja
++     entry #bottom   el borde inferior de la caja
++     entry #area   el área de la caja
++     entry #centerX   la coordenada horizontal del centro de la caja
++     entry #centerY   la coordenada vertical del centro de la caja
++     entry #pad   la caja agrandada en una cantidad por cada lado
++     entry #excess   cuánto del área de esta caja queda fuera de otra caja, como el lienzo
++     entry #contains   si un punto está dentro de la caja, bordes incluidos
++     entry #nearest   el punto del perímetro de la caja más cercano a un punto dado, donde la toca una línea guía
++   entry .Line   un segmento trazado: una arista de una polilínea dibujada, o una línea guía
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         Centrado en (`#x`, `#y`). Una caja está libre de él exactamente cuando el punto más
++         cercano de la caja está al menos a `#radius` del centro; en otro caso, el solapamiento se
++         estima como el solapamiento de la caja con el cuadrado que delimita el disco, escalado
++         por π/4.
++     entry #x   la coordenada horizontal del centro
++     entry #y   la coordenada vertical del centro
++     entry #radius   el radio del disco

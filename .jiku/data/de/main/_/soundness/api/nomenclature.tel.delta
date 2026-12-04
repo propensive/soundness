@@ -1,6 +1,57 @@
 jiku 2 language
 
-@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
+@ 0 12 0 10d807f29f7ca4810dac6ceb2271014d
++     Ein `Name` ist ein Subtyp von `Text`, wird also überall übergeben, wo Text erwartet wird,
++     und ist gleich dem Text, den er umhüllt; er ist kovariant in seiner Ebene, sodass ein
++     `Name[A & B]` dort dient, wo ein `Name[A]` oder ein `Name[B]` verlangt ist. So nimmt ein
++     einziges `n"…"`-Literal den Typ jeder Ebene im Geltungsbereich an, deren Regeln es erfüllt.
++     Die Regeln sind `Rule`-Objekte, gepaart mit `Check`-Typen — `MustStart`, `MustNotStart`,
++     `MustEnd`, `MustNotEnd`, `MustContain`, `MustNotContain`, `MustNotEqual`, `MustMatch` und
++     `MustNotMatch`, jeweils mit einem Literal parametrisiert — sowie drei Prädikatregeln, die
++     stattdessen mit ihrer eigenen Beschreibung parametrisiert sind: `JavaIdentifier`,
++     `CssIdentifier` und `DomIdentifier`. Eine Regel weiß, wie sie sich selbst beschreibt; daher
++     sagen der Kompilierfehler für ein fehlerhaftes Literal und der Laufzeitfehler für fehlerhafte
++     Eingaben dasselbe, mit denselben Worten. Die Ebenen `DomId`, `CssClass` und `Required` sind
++     eingebaut; die Dateisystemebenen von galilei (`Linux`, `Windows`, `MacOs`, …), die Ebene
++     `Classpath` von hellenism und die Ebene `Probing` für die Test-IDs von probably sind auf
++     dieselbe Weise definiert.
+
+@ 0 6 0 1742caf5ff2a0c341fff318da6bfd1fb
++ entry .Check   der Typ einer auf ihren Parameter angewandten Regel: `MustStart["x-"]` ist ein `Check["x-"]`
++     Der Trait, den der versiegelte Trait einer Regel erweitert, parametrisiert mit dem
++     Literalparameter der Regel. Die Regeln einer Ebene sind ein Schnitt von `Check`s; die Makros
++     zerlegen den Schnitt in seine `Check`-Member, lesen den Parameter jedes Members als
++     String-Konstante und finden das `Rule`-Objekt, das seinen Namen trägt. Ein `Check` wird nie
++     instanziiert: Er ist ausschließlich eine Beschreibung auf Typebene.
+
+@ 0 8 0 0061ccbc2875d44b089bbea15e9895cd
++ entry .JavaIdentifier   die Regel, dass ein Name ein Java-Bezeichner ist, parametrisiert mit ihrer Beschreibung
++     _must be a valid Java identifier_, für `JavaIdentifier["a valid Java identifier"]`. Die
++     Prüfung folgt der Definition von `java.lang.Character`: nicht leer, ein Zeichen, das einen
++     Bezeichner beginnen kann, gefolgt von Zeichen, die Teil eines Bezeichners sein können;
++     Schlüsselwörter werden nicht ausgeschlossen. Anders als bei den `Must…`-Regeln ist der
++     Parameter nichts, womit verglichen wird, sondern die Formulierung, die der Fehler verwenden
++     soll; diese Gestalt nimmt eine Regel an, deren Prüfung ein eigenes Prädikat statt eines
++     Vergleichs mit einem Literal ist. Sie ist die Regel der Ebene `Probing` von probably, der
++     Ebene der Test-IDs.
+
+@ 0 7 0 0d89d18e708d8eeb0a46d59570db1bb1
++ entry .CssIdentifier   die Regel, dass ein Name ein CSS-Bezeichner ist, parametrisiert mit ihrer Beschreibung
++     _must be a valid CSS identifier_, für `CssIdentifier["a valid CSS identifier"]`. Die
++     Prüfung folgt der Grammatik von `<ident-token>` aus CSS Syntax Module Level 3 ohne
++     Escape-Sequenzen: ein optionales führendes `-` oder `--`, ein Zeichen, das einen Bezeichner
++     beginnen kann (ein Buchstabe, `_` oder ein beliebiges Nicht-ASCII-Zeichen), dann
++     Bezeichnerzeichen, zu denen auch Ziffern und `-` zählen. Ein alleinstehendes `-`, eine
++     führende Ziffer und eine Escape-Sequenz werden alle abgelehnt. Sie ist die Regel der Ebene
++     `CssClass`.
+
+@ 0 4 0 0adb34d2d666cbee0567089bedc4124f
++ entry .DomIdentifier   die Regel, dass ein Name eine ID eines HTML-Elements ist, parametrisiert mit ihrer Beschreibung
++     _must be a valid DOM id_, für `DomIdentifier["a valid DOM id"]`. Die Prüfung folgt dem HTML
++     Living Standard: mindestens ein Zeichen und kein ASCII-Leerraum (Tabulator, Zeilenumbruch,
++     Seitenvorschub, Wagenrücklauf oder Leerzeichen). Sie ist die Regel der Ebene `DomId`.
+
+@ 0 23 0 058507c1570f496e184b3e5745fbb804
 +     entry .verify   `Name.verify[literal, plane]`: ein Literal, beim Kompilieren gegen eine Ebene geprüft
 +         Eine `inline`-Methode, die den Namen als String-Literaltyp und die Ebene als Typ nimmt und
 +         entweder zum auf `Name[plane]` gecasteten Literal expandiert oder die Kompilierung mit den
@@ -26,3 +77,11 @@ jiku 2 language
 +         der Text scheitert. So kann jedes Format, das seine Felder über `Decodable` dekodiert —
 +         ein JSON-Dokument, ein Kommandozeilenargument, ein Pfadelement — einen `Name[plane]`
 +         direkt lesen und einen ungültigen an der Grenze zurückweisen.
+
+@ 0 6 0 14802cd909618fe30e0334c84d33a2b3
++       entry #name   der zurückgewiesene Text
++       entry #rule   die `Rule`, die ihn zurückgewiesen hat, etwa `MustNotStart` oder `CssIdentifier`
++       entry #parameter   der Parameter der Regel: das Literal, auf das ihr `Check`-Typ angewandt wurde
++           Für `MustNotStart["0"]` ist dies `0`; für eine mit einer Beschreibung parametrisierte
++           Regel wie `CssIdentifier["a valid CSS identifier"]` ist es die Beschreibung.
++     entry .Extractor   das Objekt, zu dem ein `n"…"`-Literal expandiert: ein Name durch Inferenz oder ein Pattern

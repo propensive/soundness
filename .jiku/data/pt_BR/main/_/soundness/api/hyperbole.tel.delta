@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   a árvore tipada de uma expressão, como uma `Tasty.Tree`, com ou sem a expansão inline
++       `Introspect.syntax(inlining)(expression)` é uma macro transparent inline: a expressão é
++       tipada, e sua árvore é serializada numa `Tasty.Tree` cujos nós carregam a tag, a categoria
++       do nó (`Apply`, `Ident`, `Literal`, …), seu tipo, o código-fonte de onde veio e seus
++       filhos. Com `inlining = true` (o padrão é `false`), a árvore é a obtida depois da expansão
++       inline, de modo que os corpos de métodos inline e macros aparecem nela; com `false`, é
++       mostrada a própria árvore da expressão, e as chamadas expandidas inline continuam como
++       chamadas.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   as cores com que árvores e símbolos TASTy são renderizados
++     Uma `Palette` em sRGB com, além do `background` e do `foreground` que toda paleta tem:
++     `typeDefinition` e `termDefinition` para nós que definem um tipo ou um termo,
++     `typeReference` e `termReference` para nós que se referem a um, `flagOn`/`flagOff` e
++     `propertyOn`/`propertyOff` para as flags e propriedades de um símbolo, `outline` para tipos e
++     valores de detalhe, e `accented` para nomes de parâmetros. Uma `TastyPalette` precisa estar
++     em escopo para renderizar uma `Tasty.Tree` ou um `Tasty.Symbol` como `Teletype`; a biblioteca
++     não fornece nenhuma.
+
+@ 0 6 0 13473a29924e8a221758c5e742b1e51b
++ entry .tastySymbolTeletypeable   renderiza um `Tasty.Symbol` como uma tabela de duas colunas com suas propriedades
++     O given `Teletypeable` para `Tasty.Symbol`, que precisa de uma `TastyPalette`. A tabela tem
++     uma linha para o nome (prefixo esmaecido, nome em negrito), uma linha de flags com as ativas
++     realçadas sobre a cor `flagOn` da paleta, uma linha de propriedades com as ativas sobre
++     `propertyOn`, e uma linha por detalhe. É um given de nível superior, de modo que é resolvido
++     sem import dentro de `hyperbole` e pelo nome em outros lugares:
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   renderiza uma `Tasty.Tree` como um diagrama indentado com colunas de tipo e de código-fonte
++     O given `Teletypeable` para `Tasty.Tree`, que precisa de uma `TastyPalette`. Cada nó é uma
++     linha: as linhas da árvore, a tag do nó entre sinais de menor e maior (ou `▪` para um nó sem
++     tag), seu nome colorido como definição ou referência de termo ou de tipo, e um nome de
++     parâmetro na cor `accented`; depois seu tipo, após o demangle com `StackTrace.rewrite`;
++     depois o código-fonte de onde veio, com a indentação comum cortada. Um given de nível
++     superior, importado pelo nome fora de `hyperbole`: `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         O que a resolução de um stack frame precisa de uma definição. `#name` é o nome no
++         código-fonte (`<init>` para um construtor); `#owners`, a cadeia de definições
++         envolventes, da mais interna para fora, incluindo o pacote; `#kind`, um
++         `StackTrace.Frame.Kind` (`Method`, `Lambda`, `Value`, `Class`, `Constructor`, …);
++         `#start` e `#end`, os deslocamentos em caracteres de sua extensão, e `#firstLine` e
++         `#lastLine`, as linhas. Uma definição que o compilador sintetizou — o construtor de um
++         `object` — tem uma extensão vazia em qualquer posição que estivesse à mão.
++     entry #name   o nome da definição no código-fonte; `<init>` para um construtor
++     entry #owners   as definições envolventes, da mais interna para fora, terminando no pacote
++     entry #kind   o que a definição é, como um `StackTrace.Frame.Kind`
++     entry #start   o deslocamento em caracteres onde a definição começa
++     entry #end   o deslocamento em caracteres onde ela termina
++     entry #firstLine   a primeira linha de código-fonte que ela abrange
++     entry #lastLine   a última linha de código-fonte que ela abrange
++     entry #span   o comprimento da extensão, `end - start`: `0` para uma definição sintetizada
++     entry #covers   se uma linha cai entre `#firstLine` e `#lastLine`
++   entry .File   as definições de uma classe de nível superior, e o caminho de código-fonte a partir do qual foram compiladas

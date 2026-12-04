@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   o único valor ausente; o seu tipo é o opaco `Unset`
++       `Unset` é ao mesmo tempo o tipo opaco `Unset <: Matchable & caps.Pure` e o único valor
++       dele. A representação subjacente é `null`, então um valor presente nunca sofre boxing e
++       uma ausência não custa nada, mas o tipo é opaco: `Unset` não é subtipo de `Null`, então
++       `nn` não o remove e `Unset | value` se normaliza de forma previsível na resolução de
++       givens. Ele é puro, então `Optional[value]` é puro sempre que `value` for. O nome também é
++       exportado no nível do pacote, de modo que `Unset` é alcançado apenas com
++       `import soundness.*`.
++   entry .unsetEquality   `CanEqual[value, Unset]`: qualquer valor pode ser comparado com `Unset`
++       Sob igualdade estrita, `optional == Unset` seria rejeitado, de outro modo, para um
++       `value` sem `CanEqual` próprio; este given e `.equalityUnset` admitem a comparação em
++       qualquer ordem, que é aquilo em que `absent` e `present` são compilados.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` pode ser comparado com qualquer valor
++   entry .apply   transforma um valor anulável em um `Optional`: `Optional(javaResult)`
++       `Optional(value)` é `Unset` quando `value` é `null`, e `value` caso contrário. É o
++       ponto de entrada para o resultado anulável de uma API Java:
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` é covariante e puro (`scala.caps.Pure` diretamente, já que é parametrizado, em
++       vez de selecionado por meio de um membro `Self`), e `Findable`, o marcador de beneficence
++       para um tipo cujos valores são fornecidos contextualmente.
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   as implementações de macro por trás das provas e do `or` otimizado

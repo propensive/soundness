@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 108503a38a1e19491293e2cebd049081
++         registration is canceled. It is a single-owner drain of the event queue: two
+
+@ 0 1 0 1dec9cf2b03fafd9148c8bbc56b5dcdc
++         What `Watcher#watch` returns: canceling it stops delivery of further events for the
+
+@ 0 1 0 039fbdb9e6ea3be61ac9398371b32c49
++     canceled; registration raises `Watch.Error` with `Nonexistent` or `NotDirectory` when a

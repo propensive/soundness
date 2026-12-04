@@ -1,0 +1,106 @@
+jiku 2 language
+
+@ 0 10 0 0b8da8d11482a64100fd984e0e980450
++     - `Classfile` 是**字节码**视图：类的方法，每个方法都有其 `Bytecode`，即一个 `Bytecode.Instruction` 列表，每条指令被解码为带类型的 `Bytecode.Opcode`，并携带它所来自的源代码行，以及对它运行后操作数栈的模拟。
++       它在终端上渲染为彩色表格，而 `disassemble` 会编译一个被引用的代码块并直接读回其字节码。
++     - `ClassSurface` 是**声明**视图：编译后的使用方所链接的名称、描述符、访问标志、超类型和泛型签名，不包含同一源代码的两次构建之间可以合理存在差异的任何内容。
++     - `ClasspathIndex` 基于一组保存在内存中的类加上一个类路径，将 JVM 内部类名解析为其 `ClassSurface`，并遍历一个类的超类型闭包。
+
+@ 0 3 0 0ee08a845154d0ae0844b790cdac80c4
++     将 `Bytecode` 渲染到终端需要作用域中有一个 `BytecodePalette`，即一个指定源代码引用、源代码行和栈轮廓所用颜色的 `Palette`；库不提供默认调色板，因此程序需要自行定义。
+
+@ 0 5 0 07ddced7231d40600949fa9125ffe28a
++       渲染需要作用域中有一个 `BytecodePalette`：`bytecode.teletype` 是一个四列表格，包含源代码位置、偏移量、操作码（按 `Opcode#cost` 着色）和栈，`bytecode.printable` 则将其打印出来。
++       `#linearize` 会跟随方法发出的静态调用和实际上静态的调用，进入被调用方的字节码，直到有限的深度，借此可以在一个列表中看到热路径的完整指令序列。
+
+@ 0 13 0 1b878b1ee98f0c2b124af179d5a8484e
++   entry .teletypeable   将字节码渲染为彩色表格：源代码行、偏移量、操作码和栈
++       即 `Teletypeable` given，需要一个 `BytecodePalette`。
++       每条指令一行：在指令开始一行之处显示源文件和行号（使用调色板的 `bytecode` 和 `sourceCode` 颜色），以下标形式显示字节偏移量，按 `Opcode#cost` 着色的操作码，以及用调色板的 `outline` 颜色勾出轮廓的模拟栈。
++       表格按 160 列排版。
++   entry .printable   打印字节码列表，作为 `Printable`
++       为打印到的终端渲染 `.teletypeable` 的表格；需要一个 `BytecodePalette`。
++   entry .stack   将模拟的操作数栈（一个 `List[Bytecode.Frame]`）渲染为一行
++       栈的 `Teletypeable` given，需要一个 `BytecodePalette`：各栈项从底部开始显示，用 `┊` 分隔，并用调色板 `outline` 颜色的 `┃` 勾出轮廓。
++   entry .Frame   操作数栈中的一个槽位或一个校验类型：基本类型、引用或数组
+
+@ 0 13 0 1cc34da723a254610d5bb2b33448ad80
++         `Bytecode#linearize` 返回的列表的元素。
++         对于方法自身的指令，`#depth` 为 `0`，每跟随一次调用进入被调用方就加一；`#source` 以 `owner.method` 的形式指明被调用方，在深度 `0` 时为空；`#instruction` 是指令本身。
++         `List[Linearized]` 在有 `BytecodePalette` 时渲染为一个缩进的列表。
++     entry .teletypeable   渲染线性化列表，每级深度缩进两个空格
++         `List[Bytecode.Linearized]` 的 `Teletypeable` given，需要一个 `BytecodePalette`：每行按其深度缩进，以调色板 `bytecode` 颜色显示的来源方法为前缀，后跟操作码。
++     entry #depth   指令位于多少层调用之内：在所列方法自身中为 `0`
++     entry #source   指令内联自的 `owner.method`，深度 `0` 时为空
++     entry #instruction   指令
++   entry .Opcode   将每条 JVM 指令表示为一个枚举分支，并解码其操作数
+
+@ 0 29 0 18f2f9ecf9c755680d3f13141754a3ad
++         操作码是 `Showable` 的，显示为其助记符：复合名称的各部分之间用 `·` 分隔，常量和槽位用下标表示（`a·load₀`、`i·const₋₁`、`dup²∕₁`），后跟其操作数；它也是 `Teletypeable` 的，按 `#cost` 为助记符着色，并将操作数设为斜体。
++         这两个 given 都是匿名的，位于伴生对象中，因此总在作用域中。
++         `Opcode` 用 `.apply` 从 JDK 的指令模型读取。
++     entry .apply   将 `java.lang.classfile.Instruction` 解码为 `Opcode`
++         `Opcode(instruction, labels)` 将 JDK 的指令对象映射为其操作码对应的枚举分支，并解码其操作数。
++         `labels` 将代码中的 `Label` 映射为字节偏移量，使分支的 `target` 成为偏移量；标签不在映射中的指令得到 `0`。
++         解码器无法识别的操作码会引发 panic。
++     entry #cost   指令的大致相对开销，从 `0` 到 `3`
++         用于为列表着色的粗略分级：`0` 表示常量、加载、存储、栈重排和拓宽转换；`1` 表示算术、比较、条件分支以及静态或特殊调用；`2` 表示数组访问、字段访问、类型转换、无条件跳转、返回和虚方法调用；`3` 表示 switch、内存分配、监视器、`athrow`、接口调用和动态调用。
++     entry #describe   对指令作用的一行描述，适用于它所知道的操作码
++         用文字描述常量指令、压栈指令和保留的操作码——如 `push the int constant 1`——其余则给出 `unrecognized`。
++     entry #highlight   与指令的 `#cost` 对应的颜色，从青绿色（`0`）到深红色（`3`）
++     entry #transform   给定指令执行前的栈，得出执行后的操作数栈
++         即栈模拟：弹出指令所消耗的值，压入它所产生的值；`int` 结果为 `Frame.I`，`new` 创建的对象或加载的类类型字段为 `Frame.L(name)`，指令无法指明其类的引用为 `Frame.L(t"?")`，调用指令则压入方法的返回栈项（从其描述符解析得出）。
++         栈以栈顶在前。
++         对空栈执行 `Dup` 会失败；对长度不足的栈执行重排操作，栈保持不变。
++   entry .Error   当编译出的类文件无法打开或读取时，由 `disassemble` 抛出
+
+@ 0 52 0 0b0368f959f131e6119b2e76bb61a65d
++     entry #kind   `Kind.Method` 或 `Kind.Field`
++     entry #name   成员编译后的名称
++     entry #descriptor   JVM 描述符：方法的 `(params)result`，或字段的类型
++     entry #flags   `access_flags` 位掩码
++     entry #signature   泛型 `Signature` 属性，之所以保留，是因为擦除会丢失重新编译的使用方所需的信息
++     entry #exceptions   `Exceptions` 属性中的内部名称，已排序；字段为 `Nil`
++     entry #constant   `static final` 字段的 `ConstantValue`，形式为 `class:value`，例如 `java.lang.Integer:1`
++         常量的类与其值合在一起，因为作为 `Integer` 的 `1` 和作为 `String` 的 `"1"` 是不同的契约，尽管它们的 `toString` 相同。
++     entry #selector   成员在其类中的键：名称和描述符，方法以 `#` 为前缀，字段以 `.` 为前缀
++         标记符将同名的方法和字段区分开，描述符则将各重载区分开，因此一个选择符标识类中的一个成员。
++     entry #public   是否设置了 `ACC_PUBLIC`
++     entry #protect   是否设置了 `ACC_PROTECTED`
++     entry #priv   是否设置了 `ACC_PRIVATE`
++     entry #static   是否设置了 `ACC_STATIC`
++     entry #finl   是否设置了 `ACC_FINAL`
++     entry #abstrakt   是否设置了 `ACC_ABSTRACT`
++     entry #bridge   是否设置了 `ACC_BRIDGE`：编译器生成的桥接方法
++     entry #synthetic   是否设置了 `ACC_SYNTHETIC`
++     entry #visible   成员是否为 `public` 或 `protected`：可从其包外链接
++     entry #inlinable   使用方的编译器是否可能已将此字段的值复制到其自身的常量池中
++         对于有 `#constant` 的基本类型或 `String` 类型的 `static final` 字段为真：按照 JLS 的规则，编译器会在每个使用处内联这样的常量，因此改变其值不会破坏链接，但会改变使用方的行为，直到它们被重新编译。
++         任何其他字段上的 `ConstantValue` 都不会被内联，因此仅凭该属性不能作为判断依据。
++   entry .apply   将类文件的字节解析为其 `ClassSurface`
++       `ClassSurface(data)` 通过 `java.lang.classfile` 读取类文件，只保留链接表面。
++       字段连同其签名和常量一起读取，方法连同其签名和异常一起读取；成员按 `Member#selector` 排序，接口按名称排序。
++       字节不会被保留。
++   entry #name   类的内部名称，如 `scala/Option`
++   entry #flags   类的 `access_flags` 位掩码，与类文件中的记录一致
++   entry #superclass   超类的内部名称，`java/lang/Object` 本身则为 `Unset`
++   entry #interfaces   直接实现的接口的内部名称，已排序
++   entry #signature   类的泛型 `Signature` 属性（如果有的话）
++   entry #members   字段和方法，按 `Member#selector` 排序
++   entry #innerFlags   若此类是嵌套类，则为 `InnerClasses` 属性为它记录的标志
++       嵌套类自身的 `access_flags` 显示的是外部视角，在这一视角下 `protected` 成员类既不是 public 也不是 protected；它真正的可访问性记录在外围类为它准备的 `InnerClasses` 条目中，此成员将其读回。
++       顶层类则为 `Unset`。
++   entry #interface   该类是否为接口（`ACC_INTERFACE`）
++   entry #isFinal   该类是否为 final（`ACC_FINAL`）
++   entry #synthetic   该类是否由编译器生成（`ACC_SYNTHETIC`）
++   entry #access   决定可访问性的标志：存在 `#innerFlags` 时取它，否则取 `#flags`
++   entry #visible   按其 `#access` 标志，该类是否为 `public` 或 `protected`
++   entry #supertypes   直接指明的超类型，超类在前，然后是接口
++       这是 JVM 自身解析时遍历的顺序，也是 `ClasspathIndex#closure` 为继承成员建立键的顺序。
++   entry #member   具有给定 `Member#selector` 的成员，或 `Unset`
+
+@ 0 7 0 0f223e2abf2e13d417d5e733343937c7
++ entry .BytecodePalette   渲染字节码列表所用的颜色
++     一个 sRGB 的 `Palette`，除每个调色板都有的 `background` 和 `foreground` 之外，还有三种颜色：`bytecode`，用于源文件引用以及线性化指令所来自的方法；`sourceCode`，用于行号；`outline`，用于栈列的边框。
++     要将 `Bytecode`、`List[Bytecode.Frame]` 或 `List[Bytecode.Linearized]` 渲染为 `Teletype`，作用域中必须有一个 `BytecodePalette`；库不提供默认值，因此程序需要自行定义。
++     操作码的颜色不在调色板中：它们来自 `Bytecode.Opcode#highlight`，按开销决定。

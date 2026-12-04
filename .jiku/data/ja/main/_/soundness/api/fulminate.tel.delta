@@ -12,7 +12,7 @@ jiku 2 language
 +       エラーは `doc/work/errors/<module>.<number>.md` に、その原因と通常の対処法とともに文書化されるので、ユーザーの報告にある `↯/s.25.1` は推測するのではなく調べられる。
 +       `Error(message)` と書かれたエラーは `module = 0` であり、コードを持たず、`getMessage` はそのメッセージだけである。コードは、`#labelled`、`getMessage`、コンパイル時の `halt` のメッセージの先頭に置かれる `↯/s.25.1.2` である。
 
-@ 0 26 0 0cc79e353559c51203d21c4b19d74730
+@ 0 26 0 13e4e5c917863fe01be8bfb508bfd298
 +   entry .apply   任意の `Throwable` を `Error` として：それが `Error` ならそのまま、そうでなければ `Error.Unchecked` として包む
 +       `Error(throwable)` は `Error` をそのまま通し、それ以外の `Throwable` を `Error.Unchecked` に包む。これはメッセージとスタックトレースを保つ。
 +       こうして JDK の例外は、発生させることのできる `Hazard` になる。
@@ -36,7 +36,7 @@ jiku 2 language
 +       エラーに番号がなければメッセージだけである。
 +       エラーがコンパイルエラーになるときに `HaltTactic` が報告するのはこれである。
 
-@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
+@ 0 18 0 0d50cb3388f0a9f21040f3eb3453c797
 +   entry .Soundness   ボルトコードが Soundness を名付ける文字、`s`
 +   entry .Uncoded   コードを持たない診断のコード
 +   entry .prefix   テキストの先頭にあるコード（括弧付きかどうかを問わない）と、それが占める文字数
@@ -56,10 +56,44 @@ jiku 2 language
 +   entry #label   メッセージの前に書かれるとおりのコード：`#text` と同じで、括弧は付かない
 +   entry #colorLabel   ANSI カラー付きのコード
 
-@ 0 12 0 115df4bb9c1488181c02d03ec4f8a293
+@ 0 25 0 0caa393d471c2358092a80d3848f8a7a
++   entry .apply   一つのリテラルテキストからなるメッセージ
++       `Message(text)` は埋め込まれた部分のないメッセージである。
++       オーバーロード `Message[tuple] (messages, done)` は、置換のタプルをその `Communicable` インスタンスを通して変換するために `m"…"` マクロが使うインラインのヘルパーであり、直接使うためのものではない。
++   entry .communicable   `Message` はそれ自身として別のメッセージに埋め込まれる
++       `Message is Transcribable to Message` の暗黙のスコープに入るように `Message` 自身のコンパニオンにあり、これによってロガーは裸のメッセージを記録できる。
++   entry #texts   リテラルの断片。埋め込まれた部分より一つ多い。部分が隣接するところでは空のテキスト
++   entry #messages   埋め込まれた部分を順に
++   entry #+   `left + right`：連結。継ぎ目のテキストは一つの断片に統合される
++   entry #segments   メッセージを、テキストと部分を交互に並べた一つの平らなリストとしたもの
++   entry #fold   メッセージを深さ優先で描画する。関数は各テキストをその入れ子の深さとともに受け取る
++       `message.fold(initial)((accumulator, text, level) => …)`：メッセージとその部分のすべてのリテラルの断片を、読む順に、埋め込まれた深さ（トップレベルは 0）とともに渡す。
++       `#text` と `#colorText` は fold である。
++   entry #text   プレーンテキストに平坦化したメッセージ。複数行のリテラルは展開される
++       三重引用符の `m"""…"""` の各行は前後の空白が除かれて一つの空白で連結され、空行は改行になる。そのため、メッセージをソース上で複数行に配置しても、そのレイアウトは読み手に届かない。
++   entry #colorText   端末テキストとしてのメッセージ。埋め込まれた部分はイタリック、さらに深い部分は太字のイタリック
++       名前に反して色は付けず、ANSI のスタイルだけを使う。深さ 1 はイタリック、深さ 2 以上は太字のイタリックである。
++       マクロの `halt` は、コンパイラのカラー設定が有効なときにこれを使う。
++   entry #unwrap   複数行の文字列をまとめる。各行の前後の空白を除いて空白で連結し、空行を改行とする
++       `#text` が適用する正規化である。描画器がリテラルに同じ規則を適用できるように公開されている。
+
+@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
 + entry .halt   マクロからコンパイルエラーを報告し、展開を中止する
 +     マクロの実装用で、`Quotes` がスコープにあるときに使う。
 +     `halt(message)` は `Message` のテキストを（コンパイラの `-color` 設定が有効なときは `Message#colorText` を通して色付きで）`report.errorAndAbort` で報告し、`halt(message, position)` は位置を添える。
 +     番号付きのオーバーロードは、診断の接頭辞にエラーのコードを `↯/s.25.1 ` として付けるか（`halt(module, number, message)`、`halt(module, number, message, position)`）、その理由の番号を `↯/s.25.1.2 ` として付ける（`halt(module, number, reason, message)` と `halt(module, number, reason, message, position)`。ここで `reason` は `Clarification` である）。
 +     番号付きの形の位置パラメーターは `Matchable` であり、`quotes.reflect.Position` でない値（または `null`）では位置なしで報告する。
 +     マクロが発生させるすべてのコードは、実行時のエラーと同じく `doc/work/errors` にページを持つ。
+
+@ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
++       `m"…"` と他の補間子が共有するエスケープの規則を、入力中でエスケープに出会うパーサーのための実行時の関数として提供する。
++       `escape(text)` はテキスト中のすべてのエスケープをデコードし、`standardEscape` はそのループの一段階である。
++       認識されるエスケープは `\\`、`\n`、`\r`、`\f`、`\b`、`\t`、`\e`、`\"`、`\'`、`\uXXXX` である。
++       これらの関数は `TextEscapes.Error` を検査例外として投げる（`raises` ではなく `throws`）ので、呼び出し側には `CanThrow[TextEscapes.Error]` または `unsafeExceptions.canThrowAny` がスコープに必要である。
+
+@ 0 8 0 1d1e41982ca43d1b142913421323e9d3
++   entry .standardEscape   ある位置の 1 文字をデコードする：文字（または -1）、次の位置、エスケープが開いているかどうか
++       `standardEscape(text, cursor, escaping)` は、`cursor` の位置の文字を `escaping` が示す状態で読み、デコードした文字（その文字がエスケープを開いて何も生まなかったときは `-1`）、続きを読む位置、新しい状態を返す。
++   entry .escape   テキスト中のすべてのエスケープをデコードする
++       認識できないエスケープ、不完全な `\u` シーケンス、単独のバックスラッシュで終わるテキストに対して `TextEscapes.Error` を投げる。
++   entry .Error   エスケープシーケンスが有効でないときに発生する

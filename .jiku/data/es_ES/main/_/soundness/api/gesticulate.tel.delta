@@ -1,5 +1,25 @@
 jiku 2 language
 
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       Está en el ámbito implícito, así que el texto plano que se sirve o se adjunta se etiqueta
++       como `text/plain` sin ninguna importación.
++   entry .nominable   todo lo que es `Nominable` es `Media`, por la extensión de su nombre
++       El given que da a una cosa con nombre (un fichero, una ruta, un recurso) un tipo de medio
++       deducido del texto que sigue al último `.` de su nombre, mediante `Extensions.guess`:
++       `report.pdf` es `application/pdf`, y un nombre con una extensión desconocida o sin
++       extensión es `application/octet-stream`.
++   entry .Group   el tipo de nivel superior: uno de exactamente once
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       El cuerpo de una parte se **presta** desde la entrada, sin copia, mientras esa parte sea la
++       actual: hay que leerlo (`part.read[Data]`, o `part.body()` para obtener el flujo) antes de
++       pasar a la parte siguiente, porque forzar la parte siguiente salta lo que quedara de esta,
++       que a partir de entonces se lee como vacía. Una `Chain` memoiza, así que `parts.size`
++       seguido de `parts.head.let(_.read[Data])` no lee nada. Los cuerpos se encuentran mediante
++       una búsqueda masiva del delimitador, así que un cuerpo binario de 100 KB llega como unas
++       pocas regiones grandes sea cual sea la fragmentación de la entrada, y un cuerpo se puede
++       leer por partes, continuando cada `body()` donde se detuvo el anterior.
+
 @ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
 +   entry .Disposition   cómo se pretende presentar una parte: `Inline`, `Attachment` o `FormData`
 +       El token de la cabecera `Content-Disposition` de la parte. Las partes de una subida de
@@ -30,7 +50,7 @@ jiku 2 language
 @ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
 +           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  se lanza solo cuando se pasa una frontera a `parse`
 
-@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
 +       entry #number   el número del motivo, de `1` a `7`, que es el subnúmero del error
 +     entry .communicable   representa cada motivo como su mensaje
 +     entry #reason   por qué no se pudo leer el cuerpo

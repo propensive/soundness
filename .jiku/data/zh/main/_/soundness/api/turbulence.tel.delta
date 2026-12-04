@@ -1,0 +1,129 @@
+jiku 2 language
+
+@ 0 43 0 153cd3a6b42014281e6885283c846559
++   entry #Transport   拉取流所用的需求类型：这里的每个实例都是 `Credit`
++   entry #stream   将值打开为一个全新的拉取端点
++       每次调用都生成一个新的 `(Stream[Operand] over Transport)^`；该流是一种独占的能力，由一个消费者排空。
++       `value.source[element]` 是其流畅写法。
++   entry #contramap   通过先将 `self2` 转换为 `Self`，为 `self2` 得到一个实例
++       `streamable.contramap(lambda)` 是 `self2 is Streamable by Operand over Transport`，流式传输 `lambda(value)`。
++       结果同时捕获原实例和该 lambda。
++   entry .bytes   `Data` 以自身流式传输，只有一个窗口
++       `Data is Streamable by Data over Credit`：即 `Stream(data)`，一个区域稳定的流，其唯一的窗口就是该数组本身，按引用共享，从不复制。
++   entry .sizedBytes   `Data & Sized[length]` 以其字节流式传输
++       带大小的块是 `Data` 的一个细化，精确匹配 `Self` 的 `.bytes` 实例不匹配它，因此它有一个行为相同的自身实例。
++   entry .transported   带有格式标签的字节 `Data over transport` 作为普通字节流式传输
++       `value.in[Data over Protobuf]` 写出的内容通过普通的字节管道读回：标签是幻影类型，流即 `Stream(data)`。
++   entry .text   `Text`（或其任何子类型）以自身流式传输，只有一个窗口
++       对每个 `textual <: Text` 都有 `textual is Streamable by Text over Credit`，因此细化的或带品牌的文本无需自己的实例。
++   entry .textData   `Text` 作为字节流式传输，通过作用域中的 `Codepage` 编码
++       需要一个 `Codepage` 和一个 `Buffering`。
++       文本通过编码器管道增量编码，因此 `text.source[Data]` 和 `text.read[Data]` 从不一次持有整个编码结果。
++       作用域中有 `Codepage` 时，`load` 与 `read` 一样，对 `Text` 源优先选择这条字节路径。
++   entry .chainData   由数据块构成的惰性 `Chain[Data]` 是一个字节源
++       每个数据块成为一个窗口。
++       链的生产不受流的需求控制——`Chain` 由构建它的人产生——因此额度只限制每个数据块一次暴露多少。
++   entry .chainText   由数据块构成的惰性 `Chain[Text]` 是一个文本源
++   entry .httpBody   `HttpStreams.Body`（HTTP 正文交换协议）是一个字节源
++       需要一个 `Buffering`。
++       每次重新填充都向正文请求一个块大小的数据块，因此请求或响应的正文可以直接 `read`，而无需先物化。
++   entry .spring   zephyrine 的 `Spring[Data]` 是一个字节源，每次拉取都生成一个全新的端点
++       需要一个 `Tactic[Truncation.Error]`，由实例捕获：源被截断时，spring 的 `apply()` 会抛出它，因此请求正文或 multipart 的某一部分可以直接 `read`，或原样交给解析器。
++   entry .inputStream   任何 `java.io.InputStream` 都是一个字节源
++       需要一个 `Tactic[Truncation.Error]` 和一个 `Buffering`。
++       读取通过该流之上的通道进行，直接读入流自身的存储，每次至多一个被授予的块（`buffering.capacity(Substrate.Bytes)`）。
++       输入结束时关闭 `InputStream`；读取中途发生 `IOException` 时关闭它，并以携带已交付字节的 `Truncation.Error` 中止。
+
+@ 0 7 0 1e82c6bb196ea45c1b710b988dd56c47
++       `source is Readable to result` 是 `value.read[result]` 所需要的。
++       它几乎从不手写：`Readable` 的伴生对象由源的 `Streamable` 实例和结果的 `Aggregable` 实例组合出它，当二者不一致时，通过作用域中的 `Charset` 或 `Codepage` 在字节与文本之间桥接。
++       四条管道都是普通的带优先级的 given：`Readable` 自身中的 `dataToData` 优先级最高，其次是 `Readable1` 中的 `textToText`、`Readable2` 中的 `dataToText` 和 `Readable3` 中的 `textToData`。
++       按源和结果列出：
+
+@ 0 7 0 1c25a60a0e1881f3021a922d9960e724
++       该特质有两个方法。
++       `#aggregate` 接受旧式的形状，即由数据块构成的惰性 `Chain`；`#accept` 接受一个拉取端点，默认每次重新填充物化一个数据块，并委托给 `aggregate`。
++       `Data` 和 `Text` 实例覆盖了 `accept`，将每个窗口直接复制到构建器中，没有中间数据块；`accept` 以流式方式工作的格式也应如此。
++       `#map` 为一个可由已聚合类型得到的类型派生实例，它既转发 `aggregate` 也转发 `accept`，使流式的 `accept` 不会因映射而丢失。
+
+@ 0 17 0 1c6befeb585ba02f08665acf6eb0782d
++   entry #aggregate   从由数据块构成的惰性 `Chain` 构建结果
++   entry #accept   通过排空一个拉取端点构建结果
++       默认实现以无界额度重新填充，将每个窗口物化为一个数据块，并将由它们构成的惰性链交给 `#aggregate`。
++       覆盖它以直接读取窗口。
++   entry #map   通过变换已聚合的 `Self`，为 `self2` 得到一个实例
++       映射后的实例同时转发 `accept` 和 `aggregate`，并捕获原实例和该 lambda。
++   entry .bytesData   `Data` 的流聚合为一个 `Data`
++       将每个窗口复制到一个不断增长的字节构建器中，每个区域复制一次，最后一次性构建结果。
++       `aggregate` 形式先累加数据块的长度，再放置每个数据块。
++   entry .bytesText   `Data` 的流聚合为 `Text`，通过作用域中的 `Charset` 解码
++       即经 `Charset#decoded` 映射的 `.bytesData`：字节被整体收集，然后一步解码。
++   entry .textText   `Text` 的流聚合为一个 `Text`
++   entry .stream   只要 `element2` 可按 `element` 聚合，`Chain[element2]` 就可按 `element` 聚合
++       每个数据块单独聚合，因此 `read[Chain[Text]]` 为源的每个数据块产生一个元素，而不是一个连接起来的值。
+
+@ 0 6 0 096594943c21462c081244b1a799deb5
++ entry .inputStream   作为 `java.io.InputStream` 的字节流，用于交给 JDK API
++     有两种形式。
++     在 `(Stream[Data] over Credit)^` 上（需要一个 `Buffering`），结果每次以一个块的额度穿过窗口拉取，从不物化数据块；`close` 关闭端点，到达末尾时也会关闭。
++     在 `Chain[Data]` 上，结果遍历链的各个数据块；其 `close` 什么也不做。
++     二者都是通向坚持要求 `InputStream` 的 Java 库的桥接。
+
+@ 0 5 0 10d50fe056f393c20e3e12f5f8153d7a
++ entry .httpBody   作为 `HttpStreams.Body`（HTTP 正文交换协议）的字节流
++     作用于 `(Stream[Data] over Credit)^`（被消耗）的扩展方法：正文的每次 `next(limit)` 以 `limit` 额度重新填充流并物化所交付的区域，流结束后返回 `null`。
++     它是正文上 `stream` 扩展方法的逆操作。
++     不导出到总括包：以 `turbulence.httpBody` 访问它。
+
+@ 0 3 0 04981f61728219f912a7422119d87395
++       `more` 是 `flow` 在 `next` 旁边绑定的、标注为 `"more"` 的上下文 `Chain`：仍待消费的尾部。
++       它是一个解析该标注值的内联访问器，因此在 `stream.flow(end)(... more ...)` 中，它读起来就像一个普通名称。
+
+@ 0 5 0 1b0215bccbc374ef1b40416f7263c704
++       `chain.flow(termination)(proceed)` 在链非空时以绑定为上下文值的 `next`（头部）和 `more`（尾部）求值 `proceed`，否则求值 `termination`。
++       它是以组合子形式表达的模式 `case next #:: more => … case _ => …`，`condense`、`drop` 和 `take` 都用它编写。
++       在捕获检查下，这些标注绑定在某些位置可能需要写成 `next.asInstanceOf[element]`。
+
+@ 0 6 0 0563a2837a9c8d4e0c2120f5c6c81d4a
++       `Out.print` 和 `Out.println` 在 `Stdio` 的 `Termcap` 下渲染任何 `Printable` 值——`Text`、带样式的 `Teletype`、任何具有 `Printable` 实例的东西——因此颜色和样式只在终端能够显示时才输出，并将结果写入 `Stdio` 的 `out`。
++       参数是 `Termcap ?=> textual`，因此需要 termcap 才能渲染的表达式可以直接传入。
++       `println` 接受任意数量的行，并在锁的保护下写入，因此并发写入者的行不会交错。
+
+@ 0 19 0 060722ace84d8281081a1058f449684c
++   entry .muteStdio   丢弃所有输出且处于输入结束状态的 `Stdio`，使用基本的 `Termcap`
++       用于测试，或不得打印的程序：`out` 和 `err` 是 `Stdio.MutePrintStream`，`in` 是 `Stdio.MuteInputStream`。
++       不需要 `Termcap`。
++   entry .javaLangSystemStdio   JVM 的 `System.out`、`System.err` 和 `System.in`，使用作用域中的 `Termcap`
++       经由它写入的输出受 `Stdio.divert` 和 `Stdio.capture` 影响，因为二者重定向的是 JVM 的流。
++   entry .fileDescriptorStdio   进程自己的文件描述符 0、1 和 2，使用作用域中的 `Termcap`
++       基于 `FileDescriptor.out`、`err` 和 `in` 新建的 `PrintStream` 和 `FileInputStream`：即操作系统交给进程时的流，绕过 JVM 或宿主安装在 `System.out` 中的任何东西。
++       经由它写入的任何内容都不会到达 `Stdio.divert`。
++   entry .wasiStdio   基于 WASI CLI 流资源的 `Stdio`，用于 Wasm 组件
++       位于 `turbulence.wasi` 中，使用作用域中的 `Termcap`。
++       每次写入都获取 `stdout` 或 `stderr` 流句柄，调用其 `blocking-write-and-flush`，然后释放该句柄；读取则获取 `stdin` 并调用 `blocking-read`，阻塞直到有字节可用，已关闭的流被视为输入结束。
++       `print` 和 `printErr` 直接发送文本的 UTF-8 字节，而不经由 `PrintStream`。
++       该 given 是 `inline` 的，因此 WASI 导入在召唤它的地方物化，那里也必须能看到 `wasiApis.wasiCliApi`；应在组件的入口点召唤它一次。
+
+@ 0 9 0 07307d8470d070ef0ac25462a699a808
++       `Confluence(sources*)` 实现扇入。
++       拉取式架构无法对阻塞的重新填充做 `select`，因此合并是多路复用的真实代价：每个输入一个泵任务，各自将传输大小的额度拉入一个共享的有界队列——队列满时泵会停驻，因此消费缓慢会对每个输入均匀地施加背压——再加上一个在队列为空时停驻的读取端点。
++       合并后的流在每个输入都结束时结束；某个输入的失败会在读取者下一次重新填充时重新抛出。
++       位于 `turbulence.async` 中：它需要介质的 `Addressable`、一个 `Buffering`，以及 parasite 的 `Monitor` 和 `Probate`，因此在 `supervise` 内运行。
++       泵是外围作用域的子任务，取消该作用域会释放停驻在一个无人读取的合并上的泵。
+
+@ 0 10 0 1946cd2179ee088305e4d8dc3e7177e9
++       `Divergence(source, count)` 实现扇出：一个泵任务拉取源，并通过每个订阅者各一个的有界环形缓冲区，将每个数据块递送给 `count` 个订阅者端点中的每一个。
++       数据块只物化一次，并在订阅者之间以只读方式共享；环形缓冲区满时泵会停驻，因此最慢的订阅者控制着源的速度，这正是复制所需的背压。
++       关闭其流的订阅者会关闭它的环形缓冲区，释放泵并丢弃之后的递送，因此被放弃的慢订阅者不会卡住其他订阅者。
++       源的失败会在每个订阅者下一次重新填充时重新抛出。
++       位于 `turbulence.async` 中：需要介质的 `Addressable`、一个 `Buffering`，以及 parasite 的 `Monitor` 和 `Probate`，因此在 `supervise` 内运行；源会被消耗。
+
+@ 0 6 0 1a0ccf9ab3e6afed14eab4b33ef0e9ad
++       `turbulence.async` 中针对被消耗的 `(Stream[medium] over transport)^` 的扩展方法：`stream.convey(intake)` 就是在 parasite 任务上运行的 `stream.pump(intake)`，返回 `Task[Unit]`，用于发后即忘的传输，以及带有异步边界的流水线，在那里它就是唯一的泵线程。
++       两个端点都移交给该任务；调用者不保留任何一个。
++       需要一个 `Monitor` 和一个 `Probate`，因此在 `supervise` 内运行，取消该作用域会释放阻塞在空管道上的泵。
+
+@ 0 4 0 052837c67e811ce6174b76ebf518bdbd
++       位于 `turbulence.wasi` 中。
++       `stdios.wasiStdio` 的导航据以进行类型检查的类型，`call` 物化器也会查阅它，以处理 `get-stdout`、`get-stderr` 和 `get-stdin` 导入以及流资源的方法。
++       它的值是 `wasiApis.wasiCliApi`。

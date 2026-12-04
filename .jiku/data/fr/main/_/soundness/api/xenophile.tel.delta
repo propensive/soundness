@@ -1,0 +1,187 @@
+jiku 2 language
+
+@ 0 26 0 0a2821c4afddfb980332c08133babd42
++     - `xenophile.core` — `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
++       `Interoperable`, `Materializer` et `call`. Indépendant de la plateforme : il compile pour
++       la JVM, Scala.js et Scala Native, et ne dépend d'aucun écosystème ni d'aucun backend (les
++       deux sont atteints par réflexion à la compilation, par les noms qu'un `Ecosystem`
++       enregistre).
++     - `xenophile.cffi` — le front end C : l'écosystème `Native` avec ses marqueurs
++       `Interoperable`, l'analyseur et le dialecte `CHeader`, et `Address`, le pointeur brut
++       opaque. Indépendant de la plateforme.
++     - `xenophile.native` — le backend JVM pour C : `PanamaInvoke`, ainsi que `ForeignLibrary`
++       (chargement de bibliothèques et résolution de symboles) et `ForeignBuffer` (mémoire
++       étrangère gérée manuellement), reposant sur Panama.
++     - `xenophile.scalanative` — `NativeInvoke`, le backend Scala Native pour C, avec les
++       jumeaux Scala Native de `ForeignLibrary` et `ForeignBuffer`, qui présentent la même
++       surface au-dessus de `dlopen`/`dlsym` et de `malloc`. Un build dépend de
++       `xenophile.native` *ou* de `xenophile.scalanative`, jamais des deux ; l'écosystème C
++       nomme les deux et `call` utilise celui qu'il trouve.
++     - `xenophile.wit` et `xenophile.wasm` — l'écosystème `Wit` et `WitDialect`, et le backend
++       Wasm : `WasmInvoke`, la forme de marshalling `Wasm` avec ses codecs, et `Wasm.Handle`,
++       `Wasm.Case`, `Wasm.Variant` et `Wasm.Error` pour les ressources, variantes et résultats
++       WIT.
++     - `xenophile.typescript`, `xenophile.webidl` et `xenophile.js` — les écosystèmes
++       `Typescript` et `WebIdl` avec leurs dialectes, et `JsInvoke` avec la forme `Js`, le
++       backend Scala.js partagé par les deux.
++     - `xenophile.kotlin` — l'écosystème `Kotlin`, dont le `KotlinDialect` lit les déclarations
++       dans les fichiers de classe du classpath de compilation plutôt que dans un fichier,
++       `KotlinInvoke`, et la `Facade` qui enveloppe une valeur Kotlin ou Java vivante, de sorte
++       que `make[kotlin.text.Regex](t"[0-9]+")` navigue par des appels JVM directs et typés
++       statiquement : `companion`, `singleton` et `enumEntry` atteignent les autres sortes de
++       déclarations Kotlin.
+
+@ 0 7 0 086a0f9636b5307a1297580dcfd1ed7c
++   detail
++       `Int is Interoperable in Native of "int"` indique qu'un `Int` peut être passé là où les
++       déclarations C attendent un `int`. C'est un marqueur purement au niveau des types : la
++       macro de navigation l'utilise pour vérifier le type des arguments, et `Foreign.converter`
++       l'utilise pour donner à une valeur Scala convertie son type `Foreign of Topic from Form`.
++       Il n'a aucune représentation à l'exécution — le marshalling de la valeur à travers la
++       frontière est le travail du backend, via `ForeignLibrary` sur la JVM, l'appel Scala
++       Native, ou les codecs `Encodable in Wasm`/`Decodable in Js`.
+
+@ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
++       Les types C qu'un programme peut exprimer en arguments sont les scalaires `int`, `long`,
++       `short`, `char` (un `Byte`), `double`, `float` et `bool`, la chaîne C, et les pointeurs.
++       Les structs par valeur sont hors du vocabulaire de marshalling : les *champs* d'une
++       struct se parcourent et se typent, mais une fonction qui en prend ou en renvoie une par
++       valeur ne peut pas être appelée par `call`, et en Scala Native cela donne _xenophile:
++       library.f uses a struct type, unsupported on native_.
+
+@ 0 1 0 1674b54c76553348096832ed5ea5c0bc
++     detail
++         C'est aussi ce en quoi se canonicalisent `unsigned int`, `int32_t`, `uint32_t` et toute
++         `enum`.
+
+@ 0 7 0 17222b2eddcec645015d33d4c6b2dc6c
++     detail
++         `CHeader.Parser.parse(source)` découpe l'en-tête en jetons (en ignorant les commentaires
++         et les lignes du préprocesseur) et lit chaque déclaration : `extern` et `static` sont
++         supprimés, le nom d'un paramètre est ignoré (les appels C sont positionnels), `(void)`
++         est une liste de paramètres vide, `const` sur un type par valeur disparaît alors que
++         `const` à travers un pointeur est conservé, et `volatile` est ignoré. Elle lève une
++         `CHeader.Error` en cas d'erreur de syntaxe ou de construction non prise en charge.
+
+@ 0 1 0 16a11d30a7fc199c1a52bdd192614e63
++   entry .apply
++     info
++         `ForeignBuffer(size)` : un bloc non initialisé ; `ForeignBuffer(data)` : un bloc contenant
++         une copie des octets
+
+@ 0 1 0 0a3203bf16a2f7f70e4d1192c21eb197
++   entry .layout
++     info
++         le `MemoryLayout` Panama d'un type C, tel que `CHeader.Dialect` le canonicalise
+
+@ 0 8 0 063dcfb1552f73551d4ad7711fbbeb5a
++   detail
++       Un `Js` enveloppe une valeur convertie vers le type porteur sous lequel elle franchit un
++       appel JavaScript — une `String` pour `Text`, un `Boolean`, ou un `Byte`/`Short`/`Int`
++       pour les entiers dimensionnés, que Scala.js représente tous comme des valeurs
++       JavaScript. Une forme unique permet à `JsInvoke` d'invoquer un codec pour n'importe quel
++       type Scala sans connaître à l'avance son porteur JavaScript : l'objet compagnon contient
++       des givens `Encodable in Js` et `Decodable in Js` dont le membre de type `Carrier` le
++       nomme, et une valeur sans codec ne peut pas franchir la frontière, ce qui est signalé à
++       la compilation : _xenophile: no way to read a T from a JavaScript boundary_.
+
+@ 0 4 0 1c1aacf4f65de2ce1b085137635c3dfc
++       Les codecs couvrent `Text`, `Boolean` et les entiers de `hypotenuse` jusqu'à 32 bits —
++       `S8`, `S16`, `S32`, `U8`, `U16`, `U32` — qui se canonicalisent en `Byte`, `Short` et
++       `Int`. L'unique type numérique de JavaScript est un double IEEE-754 ; `S64` et `U64`
++       n'ont donc pas de porteur fidèle sans `BigInt` et ne sont pas fournis ; les types
++       flottants ne le sont pas encore non plus.
+
+@ 0 3 0 1f29b6bcf5df5cad06c1747520370f4e
++       Ce backend matérialise les appels nullaires, `receiver.method()` ; le marshalling des
++       arguments via `Encodable in Js` n'est pas encore fourni. Non destiné à un usage direct :
++       `call` l'atteint par son nom.
+
+@ 0 9 0 0216fcf9e25bb3950cf44bd201b9aae6
++   detail
++       Un `Wasm` enveloppe une valeur convertie vers le type porteur sous lequel elle franchit
++       une fonction WIT : une `String` pour `Text`, un `Long` pour `U64`, un `Array[Byte]` pour
++       `Data`, et ainsi de suite. Une forme unique permet à `WasmInvoke` d'invoquer un codec pour
++       n'importe quel type Scala sans connaître à l'avance son porteur : l'objet compagnon
++       contient des givens `Encodable in Wasm` et `Decodable in Wasm` dont le membre de type
++       `Carrier` nomme le type que le compilateur scala-wasm accepte dans une signature WIT, et
++       une valeur sans codec ne peut pas franchir la frontière, ce qui est signalé à la
++       compilation : _xenophile: no way to pass a T across a WIT boundary_, ou _no way to read a
++       T from a WIT boundary_.
+
+@ 0 9 0 1737cae2193195f21b3b2ca5c30b9f60
++     detail
++         `facade.name(arguments)` résout le membre par rapport aux métadonnées Kotlin et à la vue
++         Scala de la classe, choisit la surcharge que satisfont tous les arguments (la conformité
++         exacte l'emporte sur l'adaptation, si bien que `Text` ne rend jamais ambiguës deux
++         surcharges de type `String`), adapte les arguments — `Text` pour `String`, façades
++         désenveloppées, lambdas vers les types fonction et les interfaces fonctionnelles,
++         collections et tableaux convertis, numériques élargis — et émet l'appel direct. Les
++         paramètres finaux dotés de valeurs par défaut Kotlin peuvent être omis ; une propriété
++         suivie d'une liste d'arguments atteint l'`operator fun get` de Kotlin sur la valeur de
++         la propriété. Un membre manquant, une liste d'arguments impossible à satisfaire ou une
++         surcharge ambiguë est une erreur de compilation qui cite le membre tel que Kotlin le
++         déclare.
+
+@ 0 12 0 1d4b288c42e5047b10ad4eaf9e806690
++   detail
++       `KotlinDialect` est le `Dialect` qui donne ses définitions à l'écosystème `Kotlin`. Il
++       est autorésolu (`#resolves` vaut true) : au lieu d'analyser une ressource texte,
++       `#resolve` charge la classe nommée via le chargeur de classes de la macro — sans
++       exécuter ses initialiseurs statiques —, lit son annotation `kotlin.Metadata` avec
++       kotlin-metadata-jvm, et renvoie les membres sous forme de `Prototype` indépendants de
++       l'écosystème : fonctions, propriétés `val` et `var` (via leurs accesseurs, ou comme simples
++       champs pour `const` et `@JvmField`) et constructeurs (sous le nom `<init>`). Les membres
++       d'une façade multifichier sont rassemblés depuis ses classes parties ; une classe
++       imbriquée peut être nommée avec des points (`Regex.Companion`), et le nom binaire séparé
++       par `$` en est dérivé. Les fonctions suspendues sont omises, puisque leur forme JVM prend
++       un paramètre de continuation caché ; le diagnostic pour l'une d'elles est donc
++       `no member`. Les résolutions sont mises en cache par nom de type pendant toute la durée
++       d'une compilation.
+
+@ 0 8 0 1138fe0049c3fa290aecf0bdeda74953
++     detail
++         L'entrée de la table annexe à partir de laquelle les materializers émettent. Elle
++         enregistre la classe déclarante (`#owner`, qui pour une façade multifichier est la classe
++         partie), le `#jvmName` et le `#descriptor` JVM, si le membre est `#static`, une
++         `#property`, atteint directement comme `#field`, son `#arity`, quels paramètres
++         déclarent des `#defaults`, les noms des paramètres (`#parameters`, pour les arguments
++         nommés) et s'il est `#vararg`. Les membres d'une value class portent des noms décorés
++         contenant `-`, ce qui permet à la façade de les reconnaître et de les rejeter.
+
+@ 0 4 0 1af8bb8e5f8885a20e08875fc671b97b
++     detail
++         Son `#name`, son type étranger `#typed`, et s'il est `#optional`, `#variadic`
++         (`T... args`) ou porte une valeur `#default` ; la valeur elle-même relève du
++         comportement plutôt que du contrat, seule sa présence est donc conservée.
+
+@ 0 1 0 15451590e091bb781d9a63ce23721513
++     entry #typed
++       info
++           le type de l'argument, canonicalisé comme le dialecte le canonicalise
+
+@ 0 12 0 18f9957126a23d1611484eca3f3b6860
++     detail
++         Lit un fragment, tel que les spécifications et webref le publient, en
++         `WebIdl.Definition` : interfaces, mixins, partials, interfaces de callback,
++         dictionnaires, namespaces, enums, typedefs, fonctions de callback et instructions
++         `includes`, avec leurs attributs, constantes, opérations (y compris les opérations
++         spéciales `getter`/`setter`/`deleter` et les membres `static`), constructeurs,
++         déclarations intrinsèques et portées `[Exposed]`. Tout autre attribut étendu est une
++         structure reconnue puis abandonnée. Les types sont canonicalisés exactement comme
++         `WebIdlDialect` les canonicalise — les numériques vers des noms explicitant leur
++         largeur, les types chaînes vers `string`, `T?` vers une union avec `null`, `void` vers
++         `undefined` — si bien que les deux lecteurs d'un même fichier s'accordent sur le nom
++         d'un type. Une construction hors du vocabulaire lève une `WebIdl.Error` au lieu d'être
++         ignorée ; une définition doit se terminer par `};`.
+
+@ 0 1 0 04ead712b16f365b18d0401b0692fc2e
++   entry #Grammar
++     info
++         `WitDialect`, la grammaire qui projette les déclarations sur le vocabulaire de marshalling
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect
++   info
++       la grammaire WIT pour la navigation étrangère : déclarations projetées sur le vocabulaire de
++       marshalling, et mondes

@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 7 0 04d710d2dd86801008aff88d7ad46ec9
++   detail
++       `xs.to[Form]` passe par une instance `Convertible` du receveur vers la forme, qui peut être
++       un type propre ou un constructeur non appliqué ; tout `Traversable` a des instances pour les
++       collections, et un `Text` se convertit en collection de `Char`. Une seconde surcharge
++       convertit un tuple en case class : `(t"Hamlet", 30).to[Person]`, au moyen de
++       `Mirror.ProductOf`. Transparent, si bien que le résultat est entièrement appliqué au site
++       d'appel ; là où aucun type attendu ne le fixe, le constructeur nu peut rester non appliqué,
++       et la forme de fabrique entre parenthèses `xs.to(List)` sert alors de repli.
+
+@ 0 2 0 1a354847d45465ca107314075dd20580
++   detail
++       `map.establish(key)(compute)` sur une `scala.collection.mutable.Map` est
++       `getOrElseUpdate` : l'idiome de mémoïsation, sous un nom qui indique que l'entrée est
++       établie une fois.
+
+@ 0 7 0 0e3128220c850e44106b232064b17051
++     detail
++         `Atomic.Int(initial)` (ou `Atomic.Int()`, qui commence à zéro) en crée un. Les lectures
++         sont `count()`, les écritures `count() = n`. Les transitions `ere` et `since`
++         reconnaissent la forme du lambda à la compilation : `_ + 1` devient
++         `getAndIncrement`/`incrementAndGet`, `_ + n` devient `getAndAdd`/`addAndGet`, `_ - 1` et
++         `_ - n` leurs jumeaux de décrémentation, une constante devient `getAndSet`, et toute autre
++         forme une boucle de compare-and-set avec le corps de la transition inliné. Rien n'est
++         alloué dans aucun cas.
+
+@ 0 4 0 157bd41f0d036a860a41896d5f1e52d0
++   detail
++       Pas destiné à un usage direct. Chacune de `int`, `long`, `bool` et `ref` inspecte l'arbre
++       du lambda de transition et émet l'intrinsèque du JDK pour une forme reconnue (`_ + 1`,
++       `_ + n`, `_ -
++       n`, une constante) ou une boucle de compare-and-set sinon.
+
+@ 0 5 0 0794d64470e273ec0c1a7b2aada7407c
++   detail
++       Produit un `Optional[Operand in xs.type]` : `Unset` si l'indice n'est pas défini, et sinon
++       l'indice lui-même avec la preuve qu'il est dans les bornes pour `xs`, si bien qu'un `xs(i)`
++       ultérieur est nu et n'effectue pas de seconde vérification. Il généralise le `within` de
++       denominative (pour les ordinaux) à tout type d'indice, clés de map comprises. Correct pour
++       les receveurs immuables sur des chemins stables. Livré dans la bibliothèque `concordance`.
+
+@ 0 8 0 0d2f41b12fbc6ac81671c7b3eb05fdb1
++   detail
++       Une extension sur l'objet compagnon `Array`, livrée dans la bibliothèque `concordance` :
++       le prêteur extensible, pour un résultat dont la longueur n'est pas connue à l'avance — ce
++       pour quoi on recourait partout à `java.io.ByteArrayOutputStream`, sans sa synchronisation,
++       son impossible `IOException`, ni la copie que fait `toByteArray` à chaque appel. Le scribe
++       commence à `hint` éléments (au moins 16), double à mesure qu'`append` l'exige, et le
++       résultat est gelé sans copie lorsque le tampon a été rempli exactement. Le lambda ne reçoit
++       aucune étendue marquée, puisqu'il n'y a pas d'étendue fixe à marquer : un scribe sans
++       taille fixée s'écrit au moyen d'`append` et de `place`. Non exportée dans le package
++       parapluie : `import rudiments.collect`.
+
+@ 0 7 0 11a418063f53fba60ba4f32f060cee05
++   detail
++       Pas destiné à un usage direct. `read` est développé par l'`apply` sur un
++       `Array[element] & Sized[n]` : il reconnaît un ordinal littéral — un littéral `Int` passant
++       par `z`, ou l'un des ordinaux nommés de `Prim` à `Sept` — dans l'arbre inliné, le compare à
++       `n`, et émet une lecture nue ou l'erreur de compilation _the ordinal i is beyond the
++       array's proven length of n_ ; un ordinal variable est émis sous forme de lecture
++       `Optional` vérifiée. Livré dans la bibliothèque `concordance`.

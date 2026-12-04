@@ -424,7 +424,7 @@ entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[
     collections, and a `Text` converts to a collection of `Char`. A second overload converts a
     tuple to a case class: `(t"Hamlet", 30).to[Person]`, through `Mirror.ProductOf`. Transparent,
     so the result is fully applied at the call site; where no expected type pins it, the bare
-    constructor may be left unapplied, and the parenthesised factory form `xs.to(List)` is the
+    constructor may be left unapplied, and the parenthesized factory form `xs.to(List)` is the
     fallback there.
 
     ```scala
@@ -693,7 +693,7 @@ entry .collate   merges two maps, combining the values of keys present in both
 
 entry .establish   the value at a key of a mutable map, computing and storing it if absent
     `map.establish(key)(compute)` on a `scala.collection.mutable.Map` is `getOrElseUpdate`: the
-    memoising idiom, under a name which says that the entry is established once.
+    memoizing idiom, under a name which says that the entry is established once.
 
 entry .plus   adds an element to the list at a key of a `Map[key, List[value]]`
     `map.plus(key, value)` prepends `value` to the list under `key`, starting a new list when
@@ -849,7 +849,7 @@ entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`
   entry .Int   an atomic 32-bit integer, over `AtomicInteger`
     detail
         `Atomic.Int(initial)` (or `Atomic.Int()`, starting at zero) makes one. Reads are
-        `count()`, writes `count() = n`. The transitions `ere` and `since` recognise the lambda's
+        `count()`, writes `count() = n`. The transitions `ere` and `since` recognize the lambda's
         shape at compile time: `_ + 1` becomes `getAndIncrement`/`incrementAndGet`, `_ + n`
         becomes `getAndAdd`/`addAndGet`, `_ - 1` and `_ - n` their decrementing twins, a constant
         becomes `getAndSet`, and any other shape a compare-and-set retry loop with the
@@ -999,7 +999,7 @@ entry .atomicMacros   the macros behind `Atomic`'s `ere` and `since`
   hidden
   detail
       Not for direct use. Each of `int`, `long`, `bool` and `ref` inspects the transition
-      lambda's tree and emits the JDK intrinsic for a recognised shape (`_ + 1`, `_ + n`, `_ -
+      lambda's tree and emits the JDK intrinsic for a recognized shape (`_ + 1`, `_ + n`, `_ -
       n`, a constant) or a compare-and-set loop otherwise.
   entry .int   the transition macro for `Atomic.Int`
   entry .long   the transition macro for `Atomic.Long`
@@ -1307,7 +1307,7 @@ entry .defines   `xs.defines(index)`: whether an index or key is defined for a v
 entry .confine   `xs.confine(index)`: checks an index against a value and returns it branded to that value
     Yields `Optional[Operand in xs.type]`: `Unset` if the index is undefined, and otherwise the
     index itself with the proof that it is in range for `xs`, so that a subsequent `xs(i)` is
-    bare and does no second check. It generalises denominative's `within` (for ordinals) to any
+    bare and does no second check. It generalizes denominative's `within` (for ordinals) to any
     index type, including map keys. Sound for immutable receivers on stable paths. Shipping in
     the `concordance` library.
 
@@ -1562,7 +1562,7 @@ entry .scribe   `Array.scribe[element](size)(scribe => extent => …)`: allocate
 entry .collect   `Array.collect[element](hint)(scribe => …)`: an array of exactly what a block appends
     An extension on the `Array` companion, shipping in the `concordance` library: the growable
     lender, for a result whose length is not known in advance — what
-    `java.io.ByteArrayOutputStream` was reached for everywhere, without its synchronisation,
+    `java.io.ByteArrayOutputStream` was reached for everywhere, without its synchronization,
     its impossible `IOException`, or the copy `toByteArray` makes on every call. The scribe
     starts at `hint` elements (at least 16), doubles as `append` demands, and the result is
     frozen without a copy when the buffer was filled exactly. The lambda receives no branded
@@ -1764,7 +1764,7 @@ entry .sizedMacros   the macro behind the literal-ordinal read on a `Sized` arra
   hidden
   detail
       Not for direct use. `read` is expanded by the `apply` on an `Array[element] & Sized[n]`:
-      it recognises a literal ordinal — an `Int` literal through `z`, or one of the named
+      it recognizes a literal ordinal — an `Int` literal through `z`, or one of the named
       ordinals `Prim` to `Sept` — in the inlined tree, compares it with `n`, and emits a bare
       read or the compile error _the ordinal i is beyond the array's proven length of n_; a
       variable ordinal is emitted as a checked `Optional` read. Shipping in the `concordance`

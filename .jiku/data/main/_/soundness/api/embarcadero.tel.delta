@@ -1,0 +1,28 @@
+jiku 2 release
+
+@ 0 1 0 034d23f6128c23a618a3e53458faca59
++     digest of its bytes, in the format the Open Container Initiative (OCI) standardizes and
+
+@ 0 1 0 0d82ffb21dcea34d192ea880339e7709
++     a task with `createTask`, started, signaled, awaited and deleted with the `…Task`
+
+@ 0 1 0 1f96b2bef3f4e39f1783f5d3a7b372a5
++         modeled. It is the OCI JSON descriptor; containerd's protobuf one is
+
+@ 0 1 0 075f1399802e05d50589d78ab3463eeb
++         filesystem. The member names are capitalized to match the wire format inherited from
+
+@ 0 1 0 08cd4a239a41345111df79b14e215865
++         dispatches on those two fields to recognize a Wasm workload at all. `Image.wasm` builds
+
+@ 0 1 0 1502caa8c9ca503605f5b71afd0884ac
++       container with the `Mount`s of its root filesystem, started, signaled, awaited and
+
+@ 0 1 0 1e0be5eeb250fbb9172807c33c26f660
++         modeled.
+
+@ 0 1 0 008da83932ad781a032068c284f1b61d
++   entry .Grant   the grants particular to workloads: `Launch` (the task is started) and `Signal` (it may be signaled)
+
+@ 0 1 0 0c0ec57a68415abd141b145c6a632b79
++         available only on a started task and `kill` only when signaling was asked for.

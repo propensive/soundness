@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0bd68cccd3db70ec076ff701f9950f8a
++ fume est un front-end et un exécuteur au-dessus du framework probably, qui reste la
++ bibliothèque. TEL — le langage de configuration sur lequel toute la toolchain se standardise —
++ est spécifié et implémenté, avec stratiform pour implémentation de référence. Le test
++ d'amorçage de tout le chantier est que Soundness puisse être construit par fury, avec une
++ attestation égale à celle du build Mill.

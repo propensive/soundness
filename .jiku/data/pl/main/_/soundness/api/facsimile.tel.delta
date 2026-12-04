@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  Przypadek
++       column  Obiekt PDF
++       column  Uwagi
++       row  `Nil`  obiekt `null`  wpis słownika o wartości `Nil` jest równoważny nieobecnemu kluczowi, co respektuje `apply`
++       row  `Truth(value)`  wartość logiczna
++       row  `Integral(value)`  liczba całkowita  jako `Long`
++       row  `Real(value)`  liczba rzeczywista  jako `Double`; `double` odczytuje oba typy liczbowe, a rozróżnienie jest zachowywane na potrzeby zapisu
++       row  `Name(text)`  nazwa, taka jak `/Type`  bez ukośnika
++       row  `Chars(bytes)`  napis  jako surowe bajty; ich interpretacja (PDFDocEncoding, UTF-16, daty) jest odkładana do `text` i warstwy typowanej
++       row  `Sequence(elements)`  tablica
++       row  `Dictionary(entries)`  słownik
++       row  `Body(entries, start)`  strumień  *lokalizator*: jego słownik i przesunięcie w pliku jego surowego ładunku, odczytywanego tylko przez `Pdf#payload` lub `Pdf#spring`; strumień utworzony przez `newStream` ma ujemny `start`, będący kluczem jego bajtów w nakładce zapisu
++       row  `Ref(number, generation)`  odwołanie pośrednie  rozwiązywane przez `Pdf#apply` lub `Pdf#resolved`

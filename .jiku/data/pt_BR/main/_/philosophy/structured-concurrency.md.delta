@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
+@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
 + A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um escopo que é seu
 + dono, e esse escopo não termina até que suas tarefas terminem. Uma falha em uma tarefa chega ao
 + código que a aguarda, em vez de desaparecer sem ser notada, e cancelar um escopo cancela tudo o
@@ -15,7 +15,7 @@ jiku 2 language
 + encerra o corpo do escopo, o escopo decide o destino das tarefas ainda em execução antes de
 + retornar, de modo que nada fica trabalhando em nome de uma computação que já falhou.
 
-@ 0 5 0 01a87b57e4333c8b0601137df75357b2
+@ 0 5 0 11d214f00e0320fe003754b2fbbc91d8
 + column  Importação
 + column  Um filho ainda em execução quando o corpo termina
 + row  `probates.awaitProbate`  é aguardado

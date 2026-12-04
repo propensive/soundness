@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **La cache.** I JAR delle dipendenze vengono conservati, per hash, come
++     `~/.cache/soundness/jars/<sha256>.jar`. La macro `externalize` e il riconfezionatore usano
++     quella directory sotto la home dell'utente; il bootstrap rispetta `XDG_CACHE_HOME`, usando
++     `$XDG_CACHE_HOME/soundness/jars` quando è impostata e non vuota. Le release precedenti
++     usavano `~/.cache/burdock`; nulla la migra, quindi il primo avvio dopo l'aggiornamento
++     scarica di nuovo ogni requisito, e la vecchia directory può essere eliminata.
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   la barra di avanzamento del riconfezionatore: un indicatore di quaranta celle nei colori della brace

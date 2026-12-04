@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 1 0 00f11d7cea85a13712a814f463a384a7
++           row  `UnknownCommand`  7  _the WebDriver does not recognise the command_  `unknown command`
+
+@ 0 2 0 1140fe626badada311ea985208055956
++       entry .apply   `no such element` などの W3C のエラーコードを、その `Reason` にデコードする
++           全域的である：認識できないコードは `Other(code)` になる。
+
+@ 0 8 0 1499ece3e2e90ee10dbba25d4134850f
++       entry #x   ビューポートまたは画面の原点から測った左端
++       entry #y   ビューポートまたは画面の原点から測った上端
++       entry #width   幅。CSS ピクセル単位
++       entry #height   高さ。CSS ピクセル単位
++     entry .cm   センチメートル単位の長さ。印刷のページと余白が受け取る `Quantity[Metres[1]]` として表す
++         `WebDriver.Session.cm(1.5)` は 15 ミリメートルである。
++         `Page` や `Margin` にはどんな長さの量でも使える（`21.0*Centi(Metre)`、`8.5*Inch`）ので、これは便宜のためのものにすぎない。
++     entry .Page   印刷をレイアウトする用紙のサイズ。デフォルトは US レター
+
+@ 0 3 0 134592f498efdbde021b25424d880a4c
++           長さは `Quantity[Metres[1]]` なので、どの単位でも書け、プロトコルが求めるセンチメートルでドライバーに送られる。
++           デフォルトは仕様自身のもので、21.59cm × 27.94cm である。
+
+@ 0 3 0 0260b2fa9c42d6e3123bff1ac48f0c05
++       entry #width   ページの幅。長さとして表す
++       entry #height   ページの高さ。長さとして表す
++     entry .Margin   印刷されるページの四つの余白。デフォルトはそれぞれ 1 センチメートル
+
+@ 0 3 0 09dfb0ad1a19e0911a60e2cdfe981bd6
++           長さは `Quantity[Metres[1]]` で、センチメートルでドライバーに送られる。
++           `.uniform` は四つの等しい余白を作る。
++       entry .uniform   与えた長さの四つの等しい余白
+
+@ 0 4 0 167c5a1f0b31e4de1997703be1579bc5
++           どのフィールドにも仕様のデフォルトがある：`Portrait`、倍率 `1.0`、背景グラフィックなし、US レターの `Page`、1 センチメートルの `Margin`、幅に合わせた縮小、すべてのページ。
++           `pageRanges` は、`List(t"1-3", t"5")` のような、プロトコル自身のテキスト形式である。そこでは範囲の端を開いたままにできるからである。
+
+@ 0 8 0 1621f1d53a22e20d002b00d6c8c2573e
++       entry #orientation   `Portrait` または `Landscape`
++       entry #scale   倍率。0.1 から 2.0。デフォルトは `1.0`
++       entry #background   背景の色と画像を印刷するかどうか。デフォルトは `false`
++       entry #page   用紙のサイズ。`WebDriver.Session.Page` として表す
++       entry #margin   余白。`WebDriver.Session.Margin` として表す
++       entry #shrinkToFit   内容をページの幅に合わせて縮小するかどうか。デフォルトは `true`
++       entry #pageRanges   印刷するページ。`1-3` や `5` のようなテキストで表す。空ならすべてのページ
++     entry .Timeouts   セッションが保持する三つのタイムアウト。ミリ秒単位
+
+@ 0 34 0 1ca14ddfb081e19e1ecafc70f0a6f038
++       entry .encodable   アクションを、`{"type":"keyDown","value":"a"}` のような仕様の JSON としてエンコードする
++           判別子がキャメルケースの値を持つ `type` フィールドであり、各バリアントが独自のキーを持つので、手で書いている。原点のない `PointerMove` は `viewport` からの相対である。
++       entry .KeyDown   キーを、それが入力する文字またはコードポイントで指定して押す
++         entry #value   キー。文字、または `WebDriver.Session.Action.codepoint` による私用領域のコードポイントとして表す
++       entry .KeyUp   キーを、それが入力する文字またはコードポイントで指定して離す
++         entry #value   キー。文字、または `WebDriver.Session.Action.codepoint` による私用領域のコードポイントとして表す
++       entry .Pause   次の段の前に、指定したミリ秒だけ待つ
++         entry #duration   一時停止の時間。ミリ秒単位
++       entry .PointerDown   ポインターのボタンを押す。デフォルトは左ボタン
++         entry #button   ボタン。DOM と同じ番号付けで、`0` が左、`1` が中、`2` が右
++       entry .PointerUp   ポインターのボタンを離す。デフォルトは左ボタン
++         entry #button   ボタン。DOM と同じ番号付けで、`0` が左、`1` が中、`2` が右
++       entry .PointerMove   ポインターを、ビューポートまたは要素の中心からの相対で動かす
++         entry #x   水平方向のオフセット。CSS ピクセル単位
++         entry #y   垂直方向のオフセット。CSS ピクセル単位
++         entry #duration   移動にかかる時間。ミリ秒単位。デフォルトは `100`
++         entry #origin   オフセットの基準となる中心を持つ要素。ビューポートなら `Unset`
++     entry #sessionId   作成時にドライバーがこのセッションに与えた id
++     entry #capabilities   ドライバーが同意したもの。求めたものと異なることがある
++         `POST /session` に対するドライバーの応答に含まれる、交渉済みのケイパビリティオブジェクトである。応答したブラウザとそのバージョンを示し、`setWindowRect` や `acceptInsecureCerts` などの任意の振る舞いが使えるかどうかを示す。
++         ベンダーのキー（`moz:*`、`goog:*`）は `Json` のまま残る。`#browserName`、`#browserVersion`、`#platformName` は共通のものを読む。
++     entry #browserName   交渉済みのケイパビリティによる、応答したブラウザの名前
++     entry #browserVersion   応答したブラウザのバージョン。ドライバーが示さなかったなら `Unset`
++     entry #platformName   ブラウザが動くオペレーティングシステム。ドライバーが示さなかったなら `Unset`
++     entry #navigateTo   現在のウィンドウで URL を読み込み、読み込みが終わるまで待つ
++         `url"https://…"` の結果のような `HttpUrl`、または `Abstractable across Urls to Text` である任意の URL 型を受け取る。
++         `HttpUrl` のためのオーバーロードがあるのは、補間子の結果がシングルトン型 `Url["https"]` を持ち、`Url["http" | "https"]` に対して宣言された汎用の形ではそれが拒まれるからである。
+
+@ 0 21 0 06523951e7356d0a1a19054d2e2bd61a
++     entry #url   現在のウィンドウの URL。呼び出し側が選んだ URL 型として表す
++         `browser.url[HttpUrl]()`、または `Instantiable across Urls from Text` である任意の型。
++     entry #back   現在のウィンドウの履歴で一ページ戻る
++     entry #forward   現在のウィンドウの履歴で一ページ進む
++     entry #refresh   現在のページを再読み込みする
++     entry #title   現在のページのタイトル
++     entry #source   現在のページのマークアップ。ブラウザが DOM を直列化したもの
++         サーバーが送ったバイトではなく、今の状態の DOM を直列化したものである：ページのスクリプトが変えたものはすべて含まれる。
++     entry #screenshotData   現在のビューポート、または一つの要素の PNG。生のバイトとして表す
++         `screenshotData()` はビューポートを、`screenshotData(element)` は一つの要素を撮る。
++         バイトはドライバーが送ったものを Base64 からデコードしたものである。
++         `tarantula.image` コンポーネントの `screenshot` 拡張は、それをさらに `Raster in Png` にデコードする。
++     entry #window   現在のウィンドウまたはタブのハンドル
++     entry #windows   開いているすべてのウィンドウとタブのハンドル。順序は決まっていない
++     entry #closeWindow   現在のウィンドウを閉じ、残ったウィンドウのハンドルを返す
++         `#switchTo` が別のウィンドウを選ぶまで、コマンドはどのウィンドウにも届かない。最後のウィンドウを閉じると、ドライバーから見てブラウザのセッションは終わる。
++     entry #switchTo   別のウィンドウまたはタブを、そのハンドルで指定して、すべてのコマンドの対象にする
++         コマンドに応答するのは現在のウィンドウだけなので、`#newWindow` や `#windows` から得たハンドルは、そのウィンドウを使う前にここに渡す。
+
+@ 0 15 0 1f8baeed0726c23a1fbda2702d19b014
++     entry #newWindow   新しいタブまたはウィンドウを開き、そこに切り替えずにハンドルを返す
++         `newWindow()` はタブを、`newWindow(tab = false)` はウィンドウを開く。
++         仕様のとおり、現在のウィンドウはそのまま残る：使うにはハンドルを `#switchTo` に渡す。
++     entry #windowRect   現在のウィンドウの位置とサイズを返す、またはウィンドウを移動しサイズを変える
++         `windowRect()` はウィンドウの `WebDriver.Session.Rect` を読む。`windowRect(rect)` は新しいものを求めるが、ウィンドウマネージャーはそれを完全には認めないことがあり、ヘッドレスのブラウザは無視することがある。
++     entry #maximize   現在のウィンドウを最大化し、実際に取った形状を返す
++     entry #minimize   現在のウィンドウを最小化し、実際に取った形状を返す
++     entry #fullscreen   現在のウィンドウを全画面にし、実際に取った形状を返す
++     entry #frame   フレームに、その要素またはインデックスで指定して入り、すべてのコマンドの対象にする
++         コマンドは現在のブラウジングコンテキストに宛てられるので、フレームに入ることは各コマンドへの引数ではなく、モードの変更である。
++         `#parentFrame` は一段外に戻り、`#topFrame` はどの深さからでもトップレベルの文書に戻る。
++         存在しないフレームは理由 `NoSuchFrame` の `WebDriver.Error` を発生させる。
+
+@ 0 29 0 1dc7a62c129e75570cf4f96e1f54a4fe
++     entry #shadowRoot   要素が持つ開いたシャドウルート
++         ふつうは要素の `shadowRoot` 拡張を通して書く。
++         閉じた、または存在しないシャドウルートは理由 `NoSuchShadowRoot` の `WebDriver.Error` を発生させる。
++     entry #click   要素の中心をクリックする。先にスクロールして表示させる
++         ふつうは `click` 拡張を通して書く：`button.click()`。
++         別の要素に覆われた要素は理由 `ElementClickIntercepted` の `WebDriver.Error` を発生させ、クリックできない要素は `ElementNotInteractable` を発生させる。
++     entry #clear   入力欄やテキストエリアなどの編集可能な要素を空にする
++     entry #value   キーボードと同じように、要素にテキストを入力する
++         ふつうは `value` 拡張を通して書く：`field.value(t"search terms")`。
++         テキストはすでにあるものに追加される。置き換えるには先に `#clear` する。
++     entry #innerText   要素の描画されたテキスト。`innerText` アルゴリズムによる
++         DOM の `textContent` ではなく、読む人に見えるものであり、隠れたテキストは省かれ、レイアウトが置く場所で改行される。
++         `text` ではなく `innerText` という名前なのは、`text` がすでに `soundness` アンブレラの拡張だからである。
++     entry #tagName   `h1` などの、要素のタグ名
++     entry #role   `button` や `heading` などの、要素の算出された ARIA ロール
++     entry #label   スクリーンリーダーが読み上げるような、要素の算出されたアクセシブルな名前
++     entry #enabled   フォームのコントロールが有効かどうか
++     entry #selected   チェックボックス、ラジオボタン、オプションが選択されているかどうか
++     entry #attribute   マークアップにあるとおりの属性。要素が持たなければ `Unset`
++         スクリプトがノードに触れるとすぐに `#property` と違ってくる：入力欄の `value` 属性はページが送られたときのものであり、そのプロパティはフィールドが今保持しているものである。
++     entry #property   要素の生きた DOM プロパティ。持たなければ `Unset`
++     entry #css   `color` などの、要素の CSS プロパティの算出値
++     entry #rect   要素の境界ボックス。CSS ピクセル単位の `WebDriver.Session.Rect` として表す
++     entry #displayed   仕様の表示判定による、要素が表示されているかどうか
++         W3C の仕様は JSON Wire Protocol の `displayed` コマンドを削除したので、これは適合するすべてのクライアントと同じく、要素の `getClientRects().length > 0` をスクリプトとして実行する。
+
+@ 0 3 0 162be19f0493f12110fa158b6ae9bccc
++ entry .click   スコープにある `WebDriver.Session` を通して、要素の中心をクリックする
++     `WebDriver.Element` の拡張で、`WebDriver.Session#click` に委譲する。
++     別の要素に覆われた要素は理由 `ElementClickIntercepted` の `WebDriver.Error` を発生させる。

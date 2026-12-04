@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 1c7c6cd69ab44942111838a5ff019ab2
++         What each side sends about itself when the session is initialized: a client in
+
+@ 0 1 0 1f86ea5e4c815e841f3e78aea7f49c45
++   entry .Tasks   the tasks capability: listing, canceling and which requests may be tasks
+
+@ 0 1 0 1505d192cb9cb4f0016ff54d1902df4b
++     entry #cancel   whether tasks may be canceled, if stated
+
+@ 0 1 0 1f45b963c67f27660cff4fd3c924aefb
++   entry .TaskStatus   the state of a task: working, awaiting input, completed, failed or canceled
+
+@ 0 1 0 0cb6020a7d12563c03a98930b692d039
++     entry #annotations   behavioral hints, as `ToolAnnotations`, if given
+
+@ 0 1 0 1d12f6f67e92736802ea467ac049b1ad
++   entry .ToolAnnotations   hints about a tool's behavior: read-only, destructive, idempotent, open-world
+
+@ 0 1 0 1b0e7b9d8cb3a9cd1ccd1e8b5114a4a2
++   entry .ElicitAction   what the user did with an elicitation: accepted, declined or canceled

@@ -1,3 +1,12 @@
 jiku 2 language
 
+@ 0 2 0 1be4e1561cc5832615b51a6187ee820a
++ Lançado pela macro de análise de padrões do Contingency quando a estrutura de um padrão
++ extrator não corresponde ao reconhecedor.
+
+@ 0 3 0 0332f254dc189eb01547cae2a46f60d4
++ A macro decompõe os padrões nos campos de case class que espera
++ encontrar. Algumas formas de extrator (`unapply`s personalizados, projeções
++ complexas) não são reconhecidas.
+
 % 0 1 0 0167846ac0abc99b19f82ff35cadfa58

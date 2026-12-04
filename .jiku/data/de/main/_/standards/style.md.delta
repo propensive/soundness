@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Zeigen, nicht ankündigen.** Präsentieren Sie die Idee selbst, nicht Ihre Absicht, sie zu
++   präsentieren. Vermeiden Sie Räuspern („In diesem Abschnitt…“, „Es ist wichtig zu beachten,
++   dass…“) und Wegweiser („Erstens…“, „Abschließend…“).
++ - **Außer Sicht bleiben.** Vermeiden Sie Pronomen der ersten Person und Metadiskussionen über
++   das Schreiben, das Dokument oder seine Struktur. Bezeichnen Sie das Dokument nicht nach seiner
++   Gattung: Rechtfertigen Sie eine Wahl nie damit, dass sie „zu einem Tutorial passt“ oder „für
++   diesen Leitfaden“ getroffen wurde. Nennen Sie die Wahl stattdessen direkt — schreiben Sie „die
++   Strategie `throwUnsafely` wirft bei einem Fehlschlag eine Exception“, nicht „eine Exception zu
++   werfen passt zu einem Tutorial“.
++ - **Schlicht und direkt sein.** Bevorzugen Sie geradlinige Formulierungen gegenüber
++   verschnörkelten, aufgeblähten oder unnötig technischen. Streichen Sie Ballast,
++   Absicherungen und überflüssige Einschränkungen.
++ - **Zuversicht ausstrahlen.** Sagen Sie die Dinge schlicht, statt sich abzusichern oder zu
++   entschuldigen; vermeiden Sie akademische Überqualifizierung.
++ - **Das Abstrakte verankern.** Greifen Sie zu konkreten Bildern und Beispielen, um abstrakte
++   Ideen zu verankern.
++ - **Den Blick des Lesers lenken.** Bauen Sie jeden Satz so, dass die Aufmerksamkeit von selbst
++   auf das Wichtigste fällt.
++ - **Klingen wie jemand, der das Thema kennt.** Die Stimme ist ruhig, kundig und ungezwungen; die
++   Prosa wirkt mühelos, selbst wenn sie stark überarbeitet ist.
++ - **Stilmittel vermeiden, die gemeinsamen Kontext voraussetzen.** Sagen Sie den Punkt direkt
++   statt durch rhetorische Fragen oder Anspielungen. Vermeiden Sie Behördenprosa, übermäßiges
++   Passiv und gespreizte Ausdrucksweise.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Geben Sie grundlegenden Details und den am häufigsten verwendeten Features Vorrang; stellen Sie
++ Implementierungsdetails und entlegene Features zurück.

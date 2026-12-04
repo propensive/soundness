@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **Les classes de types fournissent le sens.** `read` est une méthode unique dont le comportement
++ vient d'une instance de `Readable` ; `as`, d'un `Decodable` ; `show`, d'un `Showable`. La méthode
++ est le nom d'une *relation*, et non d'une implémentation.

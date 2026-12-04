@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name` ist der qualifizierte Name des Kopfsymbols des Givens — bei einer abgeleiteten
++         Instanz der der Ableitungsmethode —, und `#tpe` der erweiterte Typ des Arguments, als
++         stenography-`Syntax`.
++     entry #name   der qualifizierte Name des gelieferten Givens oder der Methode, die es abgeleitet hat
++     entry #tpe   der erweiterte Typ des synthetisierten Arguments, als `Syntax`
++   entry .scan   jede elaborierte Aufrufstelle in einem typisierten Baum, nach Position geordnet
++       Nimmt ein `Quotes` und einen typisierten `Tree` und gibt eine nach `#start` sortierte
++       `List[Elaboration]` zurück, wobei die Typ- und Given-Argumente der verschiedenen Klauseln
++       eines Aufrufs zusammengeführt werden. Der Scan funktioniert gleichermaßen auf einem
++       laufenden Typer und auf aus TASTy entpickelten Bäumen: Ein inferiertes Typargument wird
++       daran erkannt, dass es den ganzen Funktionsbaum überspannt, um den es gelegt wurde, und
++       ein synthetisiertes `using`-Argument daran, dass es am Ende seiner Klausel die Ausdehnung
++       null hat.
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         Das Element, das ein Zweig eines `KeywordPattern` gegen ein einzelnes Lexem des
++         umgekehrten Kontexts abgleicht. `Exact(lexeme)` passt auf ein Lexem; die
++         Klassenelemente sind der Wildcard-Mechanismus, mit dem ein kuratierter Baum
++         verallgemeinern kann, ohne jeden wörtlichen Kontext aufzuzählen: `AnyKeyword` passt
++         auf jedes `Lexeme.Keyword`; `AnySymbol` auf jedes `Lexeme.Symbol`, die offene Klasse
++         der Operatoren wie `+`, `::` und `++`; `ValueEnd` auf jedes Token, das einen Ausdruck
++         beendet (eine schließende Klammer, einen Term-Bezeichner oder ein Literal); `TypeEnd`
++         auf jedes Token, das einen Typ beendet (einen Typbezeichner oder ein schließendes `]`);
++         `AnyOf(lexemes)` auf eines aus einer Menge; und `Any` auf jedes Lexem.
++     entry #matches   ob dieses Element ein Lexem akzeptiert
++   entry .Expectation   welchen Inhalt, der kein Schlüsselwort ist, die Grammatik an der Einfügemarke erwartet
++       Ein Enum: `TermBinding`, wo ein frischer Termname geschrieben wird (nach `val`, `def` oder
++       am Kopf eines Parameters), sodass Member-Vervollständigungen unterdrückt werden sollten;
++       `TypeBinding`, wo ein frischer Typname geschrieben wird (nach `class`, `trait`, `type`);
++       `TypeIdentifier`, wo nur ein Typ folgen darf (nach `new`, `extends`, dem `:` einer
++       Typzuschreibung), sodass die Angebote auf Typen eingeengt werden; und `Nothing`, wo kein
++       Schlüsselwort möglich ist, Member-Vervollständigungen aber gültig bleiben, etwa nach `.`.
++   entry #result   die durch den bisher abgeglichenen Kontext bestimmten Schlüsselwörter, oder `Unset`, um die des umschließenden Knotens zu erben
++   entry #branches   die Verfeinerungen dieses Knotens, jeweils ein `Element` und der Teilbaum, in den bei Übereinstimmung abgestiegen wird
++   entry #apply   sucht die Schlüsselwörter für einen umgekehrten Lexem-Kontext, von der Einfügemarke aus nach außen gelesen
++       Gibt die tiefsten `Keywords` zurück, die entlang des ersten passenden Pfads gefunden
++       werden, oder `Keywords.empty`, wenn kein Knoten darauf ein Ergebnis hat. Der Kontext wird
++       nur so tief verbraucht, wie der Baum reicht, sodass die Übergabe einer ganzen langen Zeile
++       nicht mehr kostet als die Übergabe ihrer letzten Tokens.

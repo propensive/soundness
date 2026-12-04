@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 7 0 15bd5281f7f5a0ce1b76e294cb5294af
++ detail
++     _Superlunary_ généralise la mise en étapes (staging) de Scala, afin que du code quoté —
++     `'{…}` — s'exécute dans un *environnement* différent plutôt que dans la phase suivante du même
++     programme. Un `Rig` indique comment le code compilé est déployé et invoqué ; sa méthode
++     `dispatch` prend un bloc quoté, y insère par splice des valeurs de la portée englobante,
++     compile le bloc à l'exécution (une fois par site d'appel et par arbre), l'expédie, l'exécute,
++     et en rapporte la réponse. Les valeurs qui franchissent la frontière sont encodées par un
++     `Stageable` : en JSON pour le rig `Jvm`, en arbres `Pojo` pour `Isolation`.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     Une valeur insérée avec `${…}` est convertie en `Expr` par
++     `embeddings.automaticEmbedding`, qui s'importe par son nom : `import soundness.*` n'importe
++     pas les givens. Un envoi a aussi besoin d'un `System` et d'un `TemporaryDirectory` dans la
++     portée, et lève `Compiler.Error` (le code mis en étape n'a pas compilé) et `Rig.Error` (il
++     n'a pas pu être sérialisé, mis en étape ou invoqué).
+
+@ 0 5 0 0fbd2a4052cf594d1cae8db22ccc3e1c
++     detail
++         Erreur `↯/s.121.1` : _failed to perform a remote operation because `reason`_. C'est un
++         échec de la sérialisation et du déploiement qui entourent le code mis en étape, et non du
++         code lui-même ; un bloc mis en étape qui ne compile pas lève plutôt `Compiler.Error`. La
++         raison est l'un des cas de `Rig.Error.Reason`.

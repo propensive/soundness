@@ -1,3 +1,27 @@
 jiku 2 language
 
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   der bei der Konstruktion angegebene Port: der zu bindende, oder `0` für einen beliebigen freien Port
++       Der von `#handle` zurückgegebene `Service` meldet den tatsächlich gebundenen Port, ebenso
++       wie jede bediente `Http.Connection`, sodass ein mit `0` gebauter Server trotzdem
++       adressierbar ist.
++   entry #local   ob nur `localhost` gebunden wird (`true`, die Vorgabe) oder jede Schnittstelle
++   entry #ssl   der `SSLContext`, mit dem TLS bereitgestellt wird, oder `Unset` für Klartext
++       Ein TLS-Server bietet per ALPN `h2` und `http/1.1` an; eine Verbindung, die `h2`
++       aushandelt, wird von der HTTP/2-Engine mit demselben Handler betrieben. Der TLS-Pfad
++       verwendet immer einen virtuellen Thread pro Verbindung, egal welches `Frontend` im
++       Geltungsbereich ist, da ein `SSLSocket` nicht auf einem Selektor laufen kann.
++   entry #handle   bedient jeden Request mit einem Handler, auf einem gewählten `Frontend`
++       Bindet den Port und gibt einen `Service^` zurück, der den Server stoppt, wenn er
++       abgebrochen wird. Der Handler ist eine Kontextfunktion von der `Http.Connection` zu einer
++       `Http.Response^{connection}`: Er darf die Verbindung in einem gestreamten Body
++       festhalten, und sonst nichts. Er benötigt einen `Monitor` und ein `Probate` (die
++       Accept-Schleife des Servers und jede Verbindung laufen unter ihnen als Daemons), ein
++       `Httpd.Event is Loggable`, einen `Tactic[Httpd.Error]` (ausgelöst, wenn der Port nicht
++       gebunden werden kann) und ein `Frontend`, das das Begleitobjekt mit
++       `Frontend.ThreadPerConnection` vorgibt und das
++       `import frontends.reactiveFrontend` für einen Klartext-Server überschreibt: Dann bedient
++       ihn der Selektor-Schleifen-`Reactor`, wobei der Handler inline auf der Schleife läuft. Ein
++       TLS-Server ignoriert das Frontend und nimmt den Pfad mit einem Daemon pro Verbindung.
+
 % 0 2 0 12a057ec165d82cc1ae32769efa4a20a

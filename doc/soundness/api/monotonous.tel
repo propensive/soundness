@@ -31,7 +31,7 @@ detail
     No alphabet is in scope by default: the `alphabets` package's givens must be imported by
     name, since `import alphabets.*` does not import givens, and `import alphabets.given`
     brings in every alphabet of each encoding at once, which is ambiguous. A *strict* alphabet
-    reads back only its own characters, while a *tolerant* one also accepts recognised
+    reads back only its own characters, while a *tolerant* one also accepts recognized
     equivalents (the other case of hexadecimal, say), so the strictness of a decode is chosen
     by the import.
 
@@ -300,7 +300,7 @@ entry .Serializable   renders bytes as text in one encoding: the typeclass behin
       type, and is selected by its `#Form` alone. The companion has one given for each
       encoding, each built from the `Alphabet` of that encoding in scope, so an instance
       exists exactly when an alphabet has been imported. The kernels for Base64, Base32 and
-      hexadecimal are specialised, and all write ASCII bytes directly, so a serialized `Text`
+      hexadecimal are specialized, and all write ASCII bytes directly, so a serialized `Text`
       is built without a character-by-character copy.
 
       ```scala

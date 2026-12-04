@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     La aritmética no se define en el propio `Complex`, sino mediante las clases de tipos de
++     symbolism: el objeto compañero de `Complex` contiene givens `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible` y `Negatable` que existen exactamente cuando los componentes tienen
++     las operaciones correspondientes, y cuyos resultados son números complejos de los tipos de
++     resultado de los componentes. El producto de dos longitudes complejas es un área compleja; la
++     suma de pulgadas y pies es una longitud compleja en metros. Todos los givens están en el ámbito
++     implícito, así que no hace falta importar nada aparte de `soundness.*`.
+
+@ 0 5 0 13ec7f159db4f2da17da7e763e9ab2d0
++   entry .multiplicable   multiplica dos números complejos, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Un given inline. Necesita que los componentes sean `Multiplicable` a un tipo producto, y que
++       ese producto sea `Addable` y `Subtractable` a sí mismo; el resultado es un complejo de los
++       tipos de la suma y la diferencia del producto, así que metros complejos por segundos
++       complejos dan un complejo de metros-segundo.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   divide dos números complejos, multiplicando ambos términos por el conjugado del divisor
++       Un given inline. El cociente es `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, así que necesita
++       que ambos tipos de componente se multipliquen, que el componente del dividendo sea
++       `Negatable`, que los productos se sumen y que la suma del dividendo se divida por la del
++       divisor. Dividir metros complejos por pies complejos da un complejo adimensional.

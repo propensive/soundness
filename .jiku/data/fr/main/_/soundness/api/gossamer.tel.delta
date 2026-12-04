@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   l'interpolateur `txt"…"` : un `Text` dont les lignes source repliées sont réunies en une seule
++     Comme `t"…"`, mais les espaces d'un littéral écrit sur plusieurs lignes du code source
++     sont normalisés : chaque suite d'espaces (y compris un simple saut de ligne et
++     l'indentation qui le suit) devient une seule espace, et une ligne vide — deux sauts de
++     ligne — devient un unique `\n` ; ainsi un paragraphe replié pour le lecteur du code source
++     est déplié pour celui de la sortie, et une ligne vide sépare les paragraphes.
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     Les substitutions sont rendues au moyen de `Showable`, comme dans `t"…"`, et sont
++     normalisées avec le reste du texte.
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   décode un `Data` en texte UTF-16, en respectant une marque d'ordre des octets
++     `bytes.utf16` : sans marque, les octets sont lus en gros-boutiste.
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   des mots joints en Pascal case : chacun avec une majuscule initiale, sans séparateur
++     Une extension sur tout `Traversable` d'un type textuel à éléments `Char` :
++     `List(t"one", t"two").pascal` vaut `t"OneTwo"`. Chaque mot est mis en minuscules puis
++     reçoit une majuscule initiale ; ainsi `List(t"ONE", t"two").pascal` vaut aussi
++     `t"OneTwo"`.
+
+@ 0 1 0 18142c567f0476c61accfa7c34b42c49
++ entry .punycode
++   info
++       un nom de domaine internationalisé sous sa forme ASCII (Punycode)
+
+@ 0 5 0 0fe2ccad16fbe6651b5765b4b6025cc5
++   detail
++       `t"Hello world".proximity(t"Hello orld")` vaut `1` sous
++       `proximities.levenshteinProximity` (et `caseSensitivity.caseSensitive`) : le type du
++       résultat est l'`Operand` de la mesure — un `Int` pour Levenshtein et les mesures de
++       préfixe, un `Double` pour Jaro, Jaro–Winkler et Levenshtein normalisé. Une `Proximity` et
++       une `CaseSensitivity` doivent toutes deux être importées par leur nom.
+
+@ 0 6 0 074a77c194788c6d035734dd0a048768
++   detail
++       `Proximity by operand` a une seule méthode, `#distance(left, right)`, dont le type de
++       résultat est `#Operand` : un `Int` pour un nombre de modifications ou de caractères
++       correspondants, un `Double` pour un score normalisé. Il n'y a pas de valeur par défaut :
++       une mesure est importée par son nom depuis le package `proximities`, et chacune consulte
++       la `CaseSensitivity` dans la portée pour décider si deux caractères sont identiques ; on
++       importe donc aussi celle-ci.
+
+@ 0 5 0 06b2af1898a03c041297e16ebef9e53e
++       Les distances de Levenshtein et de préfixe sont des `Int`, et zéro signifie identique ;
++       les mesures de Jaro, de Jaro–Winkler et de Levenshtein normalisé sont des `Double`. Jaro et
++       Jaro–Winkler sont des *similarités* (un signifie identique), tandis que Levenshtein
++       normalisé est une *distance* (zéro signifie identique) ; `fuzzy`, qui choisit le cas de
++       plus petite valeur, attend une distance.
+
+@ 0 2 0 0a99eec300b3d5cb05bb6341507d0c22
++     detail
++         Jaro, plus un dixième de la longueur du préfixe commun (plafonnée à quatre) multiplié par
++         ce qui manque à Jaro pour atteindre `1.0` ; elle favorise les textes qui commencent de la
++         même façon, comme c'est souvent le cas des fautes d'orthographe.
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++       Le raffinement doit être mis entre parenthèses comme indiqué, sinon les accolades sont
++       analysées comme le corps du given. L'inversion construit le résultat élément par élément
++       au moyen du `Builder` du type ; ainsi un texte stylé reste stylé.
+
+@ 0 2 0 0e0c5cb1ede1d4d61e52d03b7a6767d3
++     detail
++         Le décodage traite `_` comme une limite de mot, comme le fait le given du snake case,
++         avant de remettre les majuscules.

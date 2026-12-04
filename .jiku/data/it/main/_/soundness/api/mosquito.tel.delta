@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       L'aritmetica avviene per istanza di typeclass, ciascuna `inline` e indicizzata sulla
++       dimensione, quindi una discrepanza non compila: `+` e `-` tra due vettori di una stessa
++       dimensione (`.addable`, `.subtractable`), `-` unario (`.negatable`), `*` e `/` per uno
++       scalare (`.scalarMultiplicable`, `.scalarDivisible`) o elemento per elemento per un
++       altro vettore della stessa dimensione (`.vectorMultiplicable`, `.vectorDivisible`). Il
++       prodotto scalare di due vettori è `dot`, non `*`; uno scalare va a destra (`v*2`, non
++       `2*v`); e sono gli elementi a decidere il risultato, quindi sommare un vettore di piedi
++       a un vettore di metri dà metri, e il prodotto elemento per elemento di due vettori di
++       metri è un vettore di metri quadrati. Le operazioni che non sono istanze — `element`,
++       `apply`, `list`, `iarray`, `size`, `norm`, `map`, `unitary`, `dot` e `cross` — sono
++       metodi di estensione dichiarati in `mosquito.internal`, disponibili con
++       `import soundness.*`, e ciascuno ha lì la sua pagina.
+
+@ 0 4 0 01a205c0423c852910a63db85979ad4e
++   entry .andThen   `first.andThen(next)`: la trasformazione che applica `first` e poi `next`
++       Il prodotto per vettori colonna `next*first`, che è il prodotto per vettori riga
++       `first*next` di PDF, specializzato sulle sei voci variabili. Richiede `Multiplicable`,
++       `Addable`, `Zeroic`, `Unital` dell'elemento e un `ClassTag`. Si importa per nome:
++       `import mosquito.Affine.andThen`.
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   `v + w` tra due vettori di una stessa dimensione: gli elementi sommati a coppie
++         Un'istanza inline che richiede `value is Addable by value2 to result` per i due tipi di
++         elemento e un `ClassTag[result]`; il risultato è un `Vector[result, size]`. La somma
++         degli elementi viene risolta nel punto di espansione, quindi due `Vector[Double, n]` si
++         sommano in un ciclo di `dadd`, e due vettori di grandezze si sommano tramite la somma con
++         verifica delle unità di quantitative:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` è in metri. Dimensioni
++         diverse non compilano.
++     entry .subtractable   `v - w` tra due vettori di una stessa dimensione: gli elementi sottratti a coppie
++         Come `.addable`, e richiede `value is Subtractable by value2 to result`.
++     entry .negatable   `-v`: ogni elemento negato
++         Richiede `value is Negatable to result`; `-Vector(1, -2, 3)` è `Vector(-1, 2, -3)`.
++     entry .scalarMultiplicable   `v*scalar`: ogni elemento moltiplicato per lo scalare
++         Richiede `value is Multiplicable by scalar to result`: `Vector(1, 2, 3)*2` è
++         `Vector(2, 4, 6)`, e `Vector(1.0*Metre, 2.0*Metre)*2.0` un vettore di metri. Lo scalare
++         va solo a destra; `2*v` non è definito. Un operando `Vector` raggiunge invece
++         `.vectorMultiplicable`, poiché nessun elemento si moltiplica per un vettore.
++     entry .scalarDivisible   `v/scalar`: ogni elemento diviso per lo scalare
++         Richiede `value is Divisible by scalar to result`: `Vector(2.0, 4.0)/2.0` è
++         `Vector(1.0, 2.0)`, e `Vector(7, 8, 9)/2` è `Vector(3, 4, 4)`, divisione intera come
++         si dividono gli elementi.
++     entry .vectorMultiplicable   `v*w` tra due vettori di una stessa dimensione: gli elementi moltiplicati a coppie
++         Il prodotto di Hadamard, che richiede `value is Multiplicable by value2 to result`:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` è `Vector(4, 10, 18)`, e due vettori di metri si
++         moltiplicano in un vettore di metri quadrati. Il prodotto scalare è `dot`. Dimensioni
++         diverse non compilano.
++     entry .vectorDivisible   `v/w` tra due vettori di una stessa dimensione: gli elementi divisi a coppie
++         `Vector(8, 9)/Vector(2, 3)` è `Vector(4, 3)`.
++     entry .inspectable   la resa di debug, su una riga: `⟨1 ∣ 2 ∣ 3⟩`
++         Disponibile per qualsiasi vettore il cui elemento sia `Inspectable`; il separatore `∣`
++         è quello che `Matrix` usa tra gli elementi di una riga.
++     entry .showable   rende un vettore come colonna tra parentesi alte
++         `Vector(1, 3, 6).show` è formato da tre righe, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`, con gli
++         elementi allineati a destra sul più largo; un vettore di due elementi non ha la riga di
++         mezzo, e un vettore di un elemento è `( 42 )`. Richiede che l'elemento sia `Showable`,
++         la dimensione come `ValueOf`, e un `Text is Measurable` nell'ambito
++         (`import textMetrics.uniformMetric`) per misurare le larghezze degli elementi.
++     entry #data   le componenti, come `Array[element]^{}` congelato della classe propria dell'elemento
++   entry .element   `v.element(i)`: una componente, a partire da zero
++       Inline, quindi una lettura da un `Vector[Double, n]` è un `daload`; non è richiesta
++       alcuna prova dei limiti, e un indice fuori intervallo lancia un'eccezione.
++   entry .apply   `v(i)`: una componente, a partire da zero; lo stesso di `element`
++   entry .list   le componenti come `List[element]`
++   entry .iarray   le componenti come l'`Array[element]^{}` congelato in cui sono memorizzate
++   entry .size   il numero di componenti, come valore, dalla dimensione nel tipo
++   entry .norm   la lunghezza euclidea: la radice quadrata della somma dei quadrati delle componenti
++       Inline, richiede `Multiplicable`, `Addable` e `Rootable[2]` dell'elemento con ritorno al
++       tipo dell'elemento: `Vector(3.0, 4.0).norm` è 5.0, e un vettore di metri ha una norma in
++       metri.
++   entry .map   `v.map(f)`: un vettore della stessa dimensione con `f` applicata a ogni componente
++       La funzione è inline, applicata nel corpo del ciclo invece che tramite una `Function1`,
++       quindi un elemento primitivo non subisce boxing lungo il percorso; può cambiare il tipo
++       dell'elemento (`Vector(1, 2, 3).map(_.toString)`), dato un `ClassTag` per il risultato.
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` è un vettore di metri quadrati.
++   entry .unitary   il vettore unitario nella stessa direzione, un `Vector[Double, size]`
++       Ogni componente divisa per la `norm`: `Vector(3.0, 4.0).unitary` è `Vector(0.6, 0.8)`.
++   entry .dot   `v.dot(w)`: il prodotto scalare di due vettori di una stessa dimensione
++       La somma dei prodotti a coppie, nel tipo dato dal `Multiplicable` dell'elemento:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` è 31, e
++       `Vector(5*Inch, 2*Inch, Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` è 22 pollici
++       quadrati. Inline, con l'aritmetica degli elementi risolta nel punto di chiamata.
++       Dimensioni diverse non compilano.
++   entry .cross   `v.cross(w)`: il prodotto vettoriale, in tre o sette dimensioni
++       Due overload, su `Vector[left, 3]` e `Vector[left, 7]` — le sole dimensioni in cui
++       esiste un prodotto vettoriale — ciascuno dei quali richiede `Multiplicable`, `Addable` e
++       `Subtractable` dell'elemento: `Vector(1, 2, 3).cross(Vector(4, 3, 7))` è
++       `Vector(5, 5, -5)`, anticommutativo e ortogonale a entrambi gli operandi. Il prodotto in
++       sette dimensioni segue le terne di indici del piano di Fano. Qualsiasi altra dimensione
++       non compila.

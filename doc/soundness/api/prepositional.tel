@@ -122,7 +122,7 @@ entry .Typeclass   the base of every Soundness typeclass: an instance for a `Sel
 
       `Typeclass` extends `Findable`, beneficence's marker trait for a type whose values
       are supplied as contextual values (`System`, `Environment` and `Calendar` wear it
-      too), so a typeclass instance is recognised as something to be found rather than
+      too), so a typeclass instance is recognized as something to be found rather than
       constructed.
   refer prepositional.Typeclass.Pure
   entry .Pure   the typeclasses whose instances the compiler has verified hold no capability

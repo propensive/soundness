@@ -1,5 +1,38 @@
 jiku 2 release
 
+@ 0 1 0 0b5daf19d4611f791561355b2e5b1284
++ info   character encodings, sanitizers, display widths, Unicode properties, grapheme breaks and collation
+
+@ 0 1 0 003ea09a2390077a1edb9409e6380745
++     - **normalization and collation** — `Normalization.decompose` gives a text's canonical
+
+@ 0 1 0 18fb933eab3c41d61be5c691097fae1e
++     `import soundness.*` imports no givens, a program names the encoding, sanitizer and metric
+
+@ 0 1 0 1efc57a710cf97b515bf77627aecae68
++ entry .Charset   decodes bytes as text in one encoding, treating bad input as its sanitizer says
+
+@ 0 1 0 14667f49f6d0790e1455eaefcd5e9e06
++       position, so a truncated `café` under the strict sanitizer is `Charset.Error(4, …)`.
+
+@ 0 1 0 107833a8c24de14117ce87e623648301
++   entry .system   the platform's default charset, with the sanitizer in scope
+
+@ 0 1 0 1ed3c1fe2248559e0db38eb6a02a90e7
++   entry .Focus   the position being decoded, for an accruing sanitizer's `validate` block
+
+@ 0 1 0 072be40d893759e20c5a2fe21cd01012
++   entry .Error   raised when a byte sequence cannot be decoded and the sanitizer is strict
+
+@ 0 1 0 11cce8b8514a557701b67f823b683e22
++         the input is reported at the input's length. The skipping and substituting sanitizers
+
+@ 0 1 0 0958622cb9bed2d4096e4e45b9f31a43
++   entry #sanitizer   the sanitizer consulted at each undecodable byte sequence
+
+@ 0 1 0 01f690dbbb0fb7c20d95a5121caab39b
++       tolerant in another according to which sanitizer is imported there.
+
 @ 1 0 0 1ad225cae4c081540e192d3d642f86e7
 +   entry .Category   a character's Unicode general category, with Unicode's abbreviation for it
 +     detail
@@ -26,6 +59,15 @@ jiku 2 release
 +     entry #symbol   whether the category is a symbol: `Sm`, `Sc`, `Sk` or `So`
 +     entry #separator   whether the category is a separator: `Zs`, `Zl` or `Zp`
 +     entry #other   whether the category is a control, format, surrogate, private-use or unassigned character
+
+@ 0 1 0 0c8045f1ca9e95c51f4a16f4357cd24d
++       word capitalized. `Unset` for a character the table does not name, such as a control
+
+@ 0 1 0 037e2657fb08f151022e4d2f6a474ee0
++       A lazily built `Map[Text, Char | Text]` from the capitalized name to the character — a
+
+@ 0 1 0 1cd0a71ed156a2a7129e8bdc87439321
++       capitalized: `Unicode.name` reads it.
 
 @ 0 2 0 01cfa83d666654ac0f66e59d79ed3084
 +     An extension on `Char`: `java.lang.Character.toLowerCase`. The predicate is `minuscular`. The
@@ -143,3 +185,19 @@ jiku 2 release
 + entry .reversedBytes   a character with its two bytes swapped
 +     An extension on `Char`: `java.lang.Character.reverseBytes`.
 +
+
+@ 0 1 0 167ce45d7a7966211b1fa119d79f944d
++       The normalization `CollationTable` needs: a text's canonical decomposition, with Hangul
+
+@ 0 8 0 10da7c0a799920a7164ff3743a868e85
++   entry .utf8Charset   UTF-8, with the sanitizer in scope
++   entry .utf16Charset   UTF-16, reading a byte-order mark and defaulting to big-endian, with the sanitizer in scope
++   entry .utf16LeCharset   UTF-16 little-endian, with the sanitizer in scope
++   entry .utf16BeCharset   UTF-16 big-endian, with the sanitizer in scope
++   entry .asciiCharset   US-ASCII, with the sanitizer in scope
++       Any byte above `0x7f` is a fault, handled as the sanitizer says.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), with the sanitizer in scope
++       Every byte is a valid Latin-1 character, so the sanitizer is never consulted, but one
+
+@ 0 1 0 1606a205d1fb8bfb182da0eaffaa3f13
++       fault and the encoding. The sanitizer retains the tactic, so it lives as long as the

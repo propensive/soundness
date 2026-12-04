@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 02a5e0f4d01c123e03a2c3e65c5e96f8
++         a `java.net.ServerSocket` (which honors a `Timeout` option); WASI binds a
+
+@ 0 1 0 088e48d0936259a80818cb01224544bd
++       entry #seconds   the linger interval, or `Unset` for the default behavior
+
+@ 0 1 0 01b516bcba10c07d1cc0db74cb43140e
++       representation its role needs — a TCP server is a `ServerSocket` (which honors a
+
+@ 0 1 0 14d9c0e9636a0fa70f4210fa8cab7af5
++       behavior is lost. Multicast sends go once through each joined interface. Bind and
+
+@ 0 1 0 124f5f34e412688f02415a4290e50509
++       security property. It must run before any JSSE machinery is initialized — later calls

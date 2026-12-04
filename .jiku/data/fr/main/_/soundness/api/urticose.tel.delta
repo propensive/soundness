@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 12 0 0191fb7b9024941b1fb8ed62cdda6f12
++     - `urticose.core` — `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4Subnet`, `Ipv6Subnet`,
++       `MacAddress`, `EmailAddress`, `Port` avec `Tcp`, `Udp` et `Quic`, `Endpoint` et
++       l'extension `on`, `NetworkInterface`, `Internet`/`Online` et le package
++       `internetAccess`, ainsi que les interpolateurs `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"`
++       et `udp"…"`.
++     - `urticose.url` — `Url` avec `HttpUrl`, `Scheme`, `Authority`, `Origin`, le plan `Www`
++       sur lequel vit le chemin d'une URL, et les interpolateurs `url"…"`, `host"…"` et
++       `email"…"`.
++     - `urticose.ansi` — le given `teletypeables.urlTeletype`, qui rend une URL soulignée et en
++       couleur dans un terminal, avec `UrlPalette` pour sa couleur ; tenu à part pour que
++       l'analyse des URL n'entraîne pas la pile ANSI.
++     - `urticose.dns` — `Dns` : le vocabulaire RFC 1035 des noms, questions, enregistrements et
++       messages, leur codec binaire, `Dns.resolve` via le résolveur de la plateforme,
++       l'interpolateur `dns"…"` et les extensions `dnsName` et `reverseName`.
+
 @ 0 4 0 166ea1d261627ec1130fdd7d08242462
 +   detail
 +       `host"www.example.com"` est un `Hostname`, et un texte qui n'est pas un nom d'hôte valide
@@ -36,3 +52,33 @@ jiku 2 language
 +       Comme `tcp"…"`, pour le transport UDP : `udp"53"` et `udp"domain"` sont chacun un
 +       `Port over Udp of 53`, et un nom enregistré seulement sur TCP ne compile pas
 +       (`↯/s.100.11 docker is not a valid UDP port`).
+
+@ 0 1 0 1802bc9227b2d6dd18926b3d129e85c9
++ entry .UrlPalette
++   info
++       les couleurs dont a besoin une URL stylée : une `Palette` en sRGB avec une couleur `link`
+
+@ 0 3 0 0e35d6422d614dbc0ceaad2bea87800b
++   detail
++       Un raffinement de la `Palette` d'`escapade`, `Palette { type Form = Srgb; def link: Color in
++       Srgb }`, que `teletypeables.urlTeletype` prend de manière contextuelle pour colorer une URL.
++       Déclaré dans `urticose.ansi`.
+
+@ 0 3 0 00858b0420527ea11bd71b69da665ebc
++   entry .urlTeletype
++     info
++         rend une `Url` soulignée, dans la couleur `link` de la palette
++     detail
++         Requiert un given `UrlPalette` dans la portée pour la couleur. Le texte brut du rendu est
++         la forme affichée de l'URL.
+
+@ 0 4 0 18da5681b40ea3151cfef21de59ec2d5
++     detail
++         `Dns.Type(number)` enveloppe n'importe quel numéro ; `A`, `Ns`, `Cname`, `Soa`, `Ptr`,
++         `Mx`, `Txt`, `Aaaa`, `Srv`, `Opt`, `Nsec` et `Any` sont ceux qui sont reconnus. Un type
++         s'affiche par son mnémonique, ou `TYPE99` (RFC 3597) pour un numéro inconnu.
+
+@ 0 1 0 0d27ed489cd58fc212f3df895f379022
++   entry .Rdata
++     info
++         les données typées d'un enregistrement : un cas par type reconnu, ou `Unknown`

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
++ La previsibilidad es una propiedad de seguridad. Un desarrollador —o un agente— que ha aprendido un
++ rincón de Soundness debería poder adivinar correctamente el siguiente: las operaciones similares
++ comparten una API, la variación se expresa en parámetros y no en nombres, y los nombres son
++ honestos. Si dos declaraciones comparten nombre, son la misma cosa; si difieren en el nombre,
++ difieren en el significado. Una superficie exportada que infringe estas reglas cobra un peaje a
++ cada usuario en cada búsqueda, y se lo cobra con más dureza a los agentes, porque los agentes
++ generalizan agresivamente a partir de patrones.

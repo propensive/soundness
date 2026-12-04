@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     Le type central est `Css` : une feuille de style sous forme de liste de `Css.Node` —
++     règles, déclarations et at-rules — lue à partir de texte avec `read[Css]`, écrite avec
++     l'interpolateur `css"…"`, jointe avec `+`, et rendue avec `show` sous un
++     `Css.Formatting` choisi par son nom dans le package `formatting`. Le sélecteur d'une
++     règle est une `SelectorList` de `Selector`, chacun étant un `Selector.Compound` de
++     parties `Selector.Simple` jointes par des `Selector.Combinator`, couvrant l'intégralité
++     de Selectors Level 4. Les valeurs des propriétés sont typées : les longueurs, les
++     angles, les durées et les fractions de grille sont des quantités dans les propres unités
++     du CSS (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), une couleur se rend sous forme de
++     triplet hexadécimal, et la classe de types `Css.Convertible` indique quel type natif est
++     acceptable pour quel type de définition de valeur.
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       Le compagnon contient aussi les mots-clés globaux du CSS (`.inherit`, `.initial`,
++       `.unset`, `.revert`, `.revertLayer`) et les mots-clés de couleur (`.transparent`,
++       `.currentColor`) sous forme de valeurs typées pour la substitution, le constructeur
++       `.Style` pour les styles en ligne, la classe de types `.Convertible`, le type de
++       grammaire `.Syntax` et les `.Error`.
+
+@ 0 6 0 157f4bf5ef880d011187adf389e05de1
++     detail
++         Un `Css.Style` est une liste de paires propriété–valeur sans sélecteur, pour l'attribut
++         `style` d'un élément. On le construit avec des arguments nommés, où chaque nom est un
++         nom de propriété en camelCase (converti en kebab-case : `borderWidth` donne
++         `border-width`) et chaque valeur est de n'importe quel type doté d'un `Css.Convertible`
++         dont la propriété accepte le type de définition de valeur — un `4.0*Px` pour une
++         longueur, une couleur pour une couleur, `Css.inherit` partout :
+
+@ 0 7 0 1baf62a079fa5e060bcca3d7f1a64526
++     detail
++         Un `Css.Value` est du texte déjà rendu pour le CSS, dont le membre de type `Topic` nomme
++         le type de définition de valeur qu'il satisfait : `"length"`, `"color"`, `"time"`,
++         `"angle"`, `"percentage"`, `"number"`, `"integer"`, `"flex"`, ou `"*"` pour les
++         mots-clés globaux du CSS. Le trait est `into` ; une valeur native dotée d'un
++         `Css.Convertible` — une quantité, une couleur, un `Int` — est donc acceptée partout où un
++         `Css.Value of` son sujet est attendu, relevée par `.converter`. `Css.Value(text)`
++         enveloppe du texte sans sujet.
+
+@ 0 1 0 1e397db9fdfe1255171c22b6bd30cf1e
++   entry .ColorKeyword
++     info
++         les mots-clés de couleur `transparent` et `currentcolor`
+
+@ 0 2 0 09d748cbeed1ee7b035576edcaa8375e
++   entry .transparent
++     info
++         le mot-clé de couleur `transparent`
++   entry .currentColor
++     info
++         le mot-clé de couleur `currentcolor`
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         Les instances du compagnon couvrent les unités CSS — toute `Quantity` dans les unités
++         `Pixels`, `Rems`, `Exs`, `Chs`, de zone d'affichage et de pourcentage, et les propres
++         `Ems`, `Metres`, `Inches`, `Points`, `Picas` et `Seconds` de quantitative — les unités
++         d'angle et de fraction, `Int` et `Double`, les mots-clés, et toute couleur dotée d'une
++         instance `Chromatic`. Un nombre se rend sans `.0` redondant (`12px`, et non `12.0px`),
++         arrondi à six décimales pour qu'une longueur physique convertie ne laisse pas fuir de
++         bruit de virgule flottante.
+
+@ 0 3 0 0fdf5db3d9af00640f39d59cde0ec231
++       detail
++           Une quantité `Distance` — écrite `3.0*Cm`, `10.0*Mm`, `1.0*Metre` ou toute longueur de
++           quantitative — se rend en millimètres, puisque le CSS lit indifféremment `cm`, `mm` et
++           `m` : `3.0*Cm` donne `30mm`. Les pouces, les points et les picas gardent leurs propres
++           unités.
+
+@ 0 7 0 152c4bd36dcc7f9015fbc5d173d64331
++     entry .chromatic
++       info
++           toute couleur dotée d'une instance `Chromatic` comme `<color>`, rendue en hexadécimal
++       detail
++           Couvre le `Chroma` d'anticipation et toutes les formes de couleur d'iridescence
++           (`Srgb`, `Hsl`, `Cielab`, …, et le littéral `rgb"#3344ff"`) au moyen de leur instance
++           `Color.chromatic`, chacune rendue sous forme de triplet hexadécimal à six chiffres à
++           partir de ses canaux rouge, vert et bleu, bornés à 0–255. L'instance est recherchée pour
++           tout supertype de la couleur, si bien qu'une classe de couleur qui tient son
++           `Chromatic` de sa forme est trouvée lorsque `Css.Style(…)` demande le type exact de la
++           valeur.
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++       Les substitutions sont typées. En position de **valeur**, `$value` doit constituer toute
++       la valeur d'une déclaration, et son type doit avoir un `Css.Convertible` dont la
++       propriété accepte le sujet : une couleur pour `color`, une longueur pour `width`, une
++       durée pour `transition-duration`, ou un mot-clé global du CSS pour n'importe quoi. En
++       position de **sélecteur**, `$name` doit être un `Name[CssClass]` ou un `Name[DomId]`, qui
++       se rendent comme un sélecteur de classe (point et nom) ou un sélecteur d'identifiant
++       (dièse et nom) et peuvent être combinés avec du texte littéral (`div$button`). Partout
++       ailleurs — un nom de propriété, un prélude d'at-rule, ou un mélange avec du texte
++       littéral à l'intérieur d'une valeur (`margin: $width 0`) — c'est une erreur de
++       compilation.
+
+@ 0 1 0 11531b7151492f4e193373bf75c40cba
++ entry .Cm
++   info
++       un centimètre, en `Metres` de quantitative : `3.0*Cm` se rend sous la forme `30mm`
+
+@ 0 3 0 01c51f4c49ebde00163e7679317bb611
++   detail
++       Une grandeur commode de `Metres`, et non un nouveau type : `3.0*Cm == 0.03*Metre`, et
++       toute longueur physique se rend en millimètres au moyen de `Css.Convertible.metres`.
++ entry .Mm
++   info
++       un millimètre, en `Metres` de quantitative : `10.0*Mm` se rend sous la forme `10mm`
+
+@ 0 1 0 117bffd38c05889f18f49e5b3a02361e
++   detail
++       Les `Points` de quantitative ; il se convertit donc en pouces, en picas et en mètres.
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       Le type d'un given nommé est analysé avec la grammaire restreinte des types de given,
++       dans laquelle un opérande infixe ne peut pas être un type littéral ; la police est donc
++       mise entre parenthèses :
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. Une fourniture que
++       d'autres moteurs de rendu que le navigateur peuvent aussi utiliser — le `<style>` d'un
++       SVG, un PDF — demande `Typesettable in (? >: Web)`, que satisfont à la fois une
++       fourniture `Web` et une fourniture `Medium` embarquée.
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       La ressource est lue et analysée pendant l'expansion de la macro (une fois par chemin) ;
++       la feuille de style doit donc se trouver sur le classpath du compilateur, et le type du
++       given nommé est mis entre parenthèses, comme doit l'être un type de given contenant un
++       littéral. Une feuille de style qui ne peut pas être lue ou analysée est une erreur de
++       compilation qui nomme le chemin. Seul `cataclysm.html` offre ceci ; il dépend de
++       hellenism et de honeycomb.

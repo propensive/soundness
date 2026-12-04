@@ -274,7 +274,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
           row  `JavascriptError`  4  _a JavaScript error occurred while evaluating it_  `javascript error`
           row  `ScriptTimeout`  5  _the asynchronous script did not complete in time_  `script timeout`
           row  `Timeout`  6  _the operation timed out_  `timeout`
-          row  `UnknownCommand`  7  _the WebDriver does not recognise the command_  `unknown command`
+          row  `UnknownCommand`  7  _the WebDriver does not recognize the command_  `unknown command`
           row  `Other(code)`  8  _the WebDriver reported the error code `code`_  any other, kept as `code`
           row  `ElementClickIntercepted`  9  _the click was intercepted by another element_  `element click intercepted`
           row  `ElementNotInteractable`  10  _the element cannot be interacted with_  `element not interactable`
@@ -313,7 +313,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
                 == WebDriver.Error.Reason.NoSuchElement
           ```
       entry .apply   decodes a W3C error code, such as `no such element`, to its `Reason`
-          Total: an unrecognised code is `Other(code)`.
+          Total: an unrecognized code is `Other(code)`.
 
           ```scala
           import soundness.*
@@ -483,13 +483,13 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
       entry #y   the top edge, from the viewport's or the screen's origin
       entry #width   the width, in CSS pixels
       entry #height   the height, in CSS pixels
-    entry .cm   a length in centimetres, as the `Quantity[Metres[1]]` a print's page and margins take
-        `WebDriver.Session.cm(1.5)` is fifteen millimetres. Any length quantity will do in a
+    entry .cm   a length in centimeters, as the `Quantity[Metres[1]]` a print's page and margins take
+        `WebDriver.Session.cm(1.5)` is fifteen millimeters. Any length quantity will do in a
         `Page` or `Margin` — `21.0*Centi(Metre)`, `8.5*Inch` — so this is only a convenience.
     entry .Page   the paper size a print is laid out on; US Letter by default
       detail
           Lengths are `Quantity[Metres[1]]`, so they can be written in any unit, and are sent to
-          the driver in the centimetres the protocol requires. The defaults are the
+          the driver in the centimeters the protocol requires. The defaults are the
           specification's own: 21.59cm by 27.94cm.
 
           ```scala
@@ -499,9 +499,9 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
           ```
       entry #width   the page's width, as a length
       entry #height   the page's height, as a length
-    entry .Margin   the four margins of a printed page; one centimetre each by default
+    entry .Margin   the four margins of a printed page; one centimeter each by default
       detail
-          Lengths are `Quantity[Metres[1]]`, sent to the driver in centimetres. `.uniform` makes
+          Lengths are `Quantity[Metres[1]]`, sent to the driver in centimeters. `.uniform` makes
           four equal margins.
       entry .uniform   four equal margins of the given length
           ```scala
@@ -518,7 +518,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
     entry .Print   the options `WebDriver.Session#printPage` takes: orientation, scale, paper, margins, pages
       detail
           Every field has the specification's default: `Portrait`, a scale of `1.0`, no
-          background graphics, a US Letter `Page`, one-centimetre `Margin`s, shrinking to fit, and
+          background graphics, a US Letter `Page`, one-centimeter `Margin`s, shrinking to fit, and
           every page. `pageRanges` is the protocol's own textual form, such as `List(t"1-3",
           t"5")`, since a range there may be open-ended.
 
@@ -536,7 +536,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
           ```
       entry #orientation   `Portrait` or `Landscape`
       entry #scale   the scale factor, from 0.1 to 2.0; `1.0` by default
-      entry #background   whether background colours and images are printed; `false` by default
+      entry #background   whether background colors and images are printed; `false` by default
       entry #page   the paper size, as a `WebDriver.Session.Page`
       entry #margin   the margins, as a `WebDriver.Session.Margin`
       entry #shrinkToFit   whether content is shrunk to fit the page width; `true` by default
@@ -640,15 +640,15 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         entry #button   the button, numbered as the DOM does: `0` left, `1` middle, `2` right
       entry .PointerUp   releases a pointer button; the left one by default
         entry #button   the button, numbered as the DOM does: `0` left, `1` middle, `2` right
-      entry .PointerMove   moves the pointer, relative to the viewport or to the centre of an element
+      entry .PointerMove   moves the pointer, relative to the viewport or to the center of an element
         entry #x   the horizontal offset, in CSS pixels
         entry #y   the vertical offset, in CSS pixels
         entry #duration   how long the movement takes, in milliseconds; `100` by default
-        entry #origin   the element whose centre the offsets are from, or `Unset` for the viewport
+        entry #origin   the element whose center the offsets are from, or `Unset` for the viewport
     entry #sessionId   the id the driver gave this session when it was created
     entry #capabilities   what the driver agreed to, which may differ from what was asked for
         The negotiated capabilities object from the driver's reply to `POST /session`: it names
-        the browser and version which answered and says whether optional behaviour, such as
+        the browser and version which answered and says whether optional behavior, such as
         `setWindowRect` or `acceptInsecureCerts`, is available. Vendor keys (`moz:*`, `goog:*`)
         are left as `Json`; `#browserName`, `#browserVersion` and `#platformName` read the common
         ones.
@@ -675,8 +675,8 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
     entry #forward   goes forward one page in the current window's history
     entry #refresh   reloads the current page
     entry #title   the current page's title
-    entry #source   the current page's markup, as the browser serialises its DOM
-        The DOM as it now stands, serialised, not the bytes the server sent: whatever the page's
+    entry #source   the current page's markup, as the browser serializes its DOM
+        The DOM as it now stands, serialized, not the bytes the server sent: whatever the page's
         scripts have changed is included.
     entry #screenshotData   a PNG of the current viewport, or of one element, as raw bytes
         `screenshotData()` captures the viewport and `screenshotData(element)` one element. The
@@ -710,8 +710,8 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         `windowRect()` reads the window's `WebDriver.Session.Rect`; `windowRect(rect)` asks for a
         new one, which a window manager may not grant in full, and which a headless browser may
         ignore.
-    entry #maximize   maximises the current window, returning the geometry it actually took
-    entry #minimize   minimises the current window, returning the geometry it actually took
+    entry #maximize   maximizes the current window, returning the geometry it actually took
+    entry #minimize   minimizes the current window, returning the geometry it actually took
     entry #fullscreen   makes the current window full-screen, returning the geometry it actually took
     entry #frame   enters a frame, by its element or its index, as the target of every command
         Commands address the current browsing context, so entering a frame is a change of mode
@@ -873,7 +873,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
     entry #shadowRoot   the open shadow root an element hosts
         Usually written through the `shadowRoot` extension on the element. A closed or absent
         shadow root raises `WebDriver.Error` with reason `NoSuchShadowRoot`.
-    entry #click   clicks an element at its centre, scrolling it into view first
+    entry #click   clicks an element at its center, scrolling it into view first
         Usually written through the `click` extension: `button.click()`. An element covered by
         another raises `WebDriver.Error` with reason `ElementClickIntercepted`, and one which
         cannot be clicked `ElementNotInteractable`.
@@ -915,7 +915,7 @@ entry .browser   the `WebDriver.Session` in scope, so that commands read as `bro
         browser.source().length
     ```
 
-entry .click   clicks an element at its centre, through the `WebDriver.Session` in scope
+entry .click   clicks an element at its center, through the `WebDriver.Session` in scope
     An extension on `WebDriver.Element`, delegating to `WebDriver.Session#click`. An element
     covered by another raises `WebDriver.Error` with reason `ElementClickIntercepted`.
 

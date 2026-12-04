@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  Glifos
++ column  Atributo
++ column  Significado
++ row  `⧆` / `⧄`  `displaystyle`  estilo de exibição destacada, ou estilo inline/de texto
++ row  `⌄[±n]`  `scriptlevel`  tamanho relativo de índice; `+n` reduz
++ row  `◻` / `▭`  `display`  block ou inline, na raiz
++ row  `●[colour]`  `mathcolor`  cor de frente
++ row  `▨[colour]`  `mathbackground`  cor de fundo
++ row  `⟑[length]`  `mathsize`  tamanho da fonte
++ row  `⦱`  `mathvariant`  reto, cancelando a italicização automática
++ row  `⊩` / `⫣`  `dir`  da esquerda para a direita ou da direita para a esquerda
++ row  `⊰` / `⊹` / `⊱`  `form`  operador prefixo, infixo ou pós-fixo
++ row  `∥` / `∤`  `fence`  marca como cerca
++ row  `▮` / `▯`  `separator`  marca como separador
++ row  `⇿` / `↮`  `stretchy`  permite esticar até o conteúdo ao redor
++ row  `⋈` / `⋊`  `symmetric`  estica simetricamente em torno do eixo
++ row  `◆` / `◇`  `largeop`  trata como operador grande no estilo de exibição destacada
++ row  `⧳` / `⧯`  `movablelimits`  limites acima/abaixo na exibição destacada, índices inline
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  espaço de cada lado de um operador
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  limites de esticamento
++ row  `↔[length]`  `width`  largura de avanço de uma caixa
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  extensão acima e abaixo da linha de base
++ row  `↕[length]`  `voffset`  deslocamento vertical de conteúdo com preenchimento
++ row  `═[length]`  `linethickness`  espessura do traço de fração; `0` para nenhum
++ row  `◠` / `⌢`  `accent`  trata um índice superior como um acento justo
++ row  `◡` / `⌣`  `accentunder`  trata um índice inferior como um acento justo
++ row  `⚙[type]`  `actiontype`  legado; indefinido no Core

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   jedyna wartość nieobecna; jej typ to nieprzezroczysty `Unset`
++       `Unset` to zarówno typ nieprzezroczysty `Unset <: Matchable & caps.Pure`, jak i jego jedyna
++       wartość. Reprezentacją bazową jest `null`, więc wartość obecna nigdy nie jest opakowywana, a
++       brak nic nie kosztuje, ale typ jest nieprzezroczysty: `Unset` nie jest podtypem `Null`,
++       więc `nn` go nie usuwa, a `Unset | value` normalizuje się przewidywalnie przy rozwiązywaniu
++       givenów. Jest czysty, więc `Optional[value]` jest czysty, gdy tylko `value` jest. Nazwa
++       jest eksportowana także na poziomie pakietu, więc do `Unset` sięga się samym
++       `import soundness.*`.
++   entry .unsetEquality   `CanEqual[value, Unset]`: dowolną wartość można porównać z `Unset`
++       Przy ścisłej równości `optional == Unset` zostałoby w przeciwnym razie odrzucone dla `value`
++       bez własnego `CanEqual`; ten given i `.equalityUnset` dopuszczają porównanie
++       w dowolnej kolejności, i do tego kompilują się `absent` i `present`.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` można porównać z dowolną wartością
++   entry .apply   zamienia wartość mogącą być nullem na `Optional`: `Optional(javaResult)`
++       `Optional(value)` to `Unset`, gdy `value` jest `null`, a w przeciwnym razie `value`. Jest to
++       punkt wejścia dla wyniku API Javy, który może być nullem:
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` jest kowariantny i czysty (bezpośrednio `scala.caps.Pure`, ponieważ jest
++       parametryzowany, a nie wybierany przez składową `Self`) oraz `Findable`,
++       czyli jest oznaczony znacznikiem beneficence dla typu, którego wartości są dostarczane kontekstowo.
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   implementacje makr stojące za dowodami i zoptymalizowanym `or`

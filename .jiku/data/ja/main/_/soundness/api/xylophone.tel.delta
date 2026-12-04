@@ -6,7 +6,86 @@ jiku 2 language
 +     各パッケージはアンブレラ自身の同名のパッケージと統合されるので、`import soundness.*` の後で `import formatting.indentedXmlFormatting` が使える。
 +     コーデックのモード `codecs.direct`、`codecs.derived`、`codecs.strict` は distillate から来るもので、スコープ内のすべてのレコードについて、`read[T in Xml]` と `in[Text over Xml]` が生成された木を作らないコーデックを使うか、導出された木のコーデックを使うか、あるいは生成されたものを使い、生成できない場合はコンパイルエラーとするかを選ぶ。
 
-@ 0 88 0 01fea68e730246381ba224d59662cc51
+@ 0 23 0 117c249eca88c0920ae5ac71b0de8815
++       フォーカス上の位置は `Unset` のままである。各フォーカスにソースの行と列を持たせるには、`parsing.trackPositions` をスコープに置いて読み込んだ `Document[Xml]` を `asTracked` を通じてデコードする。
++   entry #elements   解決された名前を持つすべての子要素。`Fragment` として返す
++       `xml.elements(Xml.Name(t"urn:a", t"x"))` は、ここにあるすべての要素ノードの子のうち、文書がどの接頭辞で束縛していても、名前空間 URI とローカル部がその名前のものと一致するものすべてである。`Xml.Name(t"x")` は名前空間に属さない子を選択する。
++       `selectDynamic` と異なり、`Dynamical` も `Scope` も必要としない。
++   entry #element   ある序数の位置にある、解決された名前を持つ子要素。ノード一つの `Fragment` として返す
++       `xml.element(name)` は最初に一致するもの、`xml.element(name, Sec)` は二番目のものである。一致するもののない序数は、エラーではなく空の `Fragment` を返す。
++   entry #selectDynamic   `xml.child`：その名前を持つすべての子要素。`Fragment` として返す
++       動的なナビゲーションであり、消去された `Xml is Dynamical`（`import dynamicAccess.dynamicXml` または `dynamically[Xml]:` ブロック）と、スコープ内の `Xml.Scope` によって許可される。
++       `xml.book` は、フラグメント内のすべての要素ノードの子要素のうち `book` というラベルのものすべてを文書順に選択する。XML のタグは一意ではないので、結果は零個以上の要素からなる `Fragment` である。
++       接頭辞付きの名前（`` xml.`a:x` ``）は、その接頭辞が `Scope` given か親要素自身の束縛によって束縛されていれば、子がどの接頭辞を使っていても解決された名前で選択する。束縛されていない接頭辞は生のラベルと照合される。
++   entry #applyDynamic   `xml.child(ordinal)`：その名前を持つ子要素一つ。デフォルトは最初のもの
++       `xml.book()` は `book` というラベルの最初の子要素、`xml.book(Sec)` は二番目のもので、それぞれノード一つの `Fragment` として返り、そのような子がなければ空の `Fragment` となる。
++       `#selectDynamic` と同様に許可されるので、`data.b().c().as[Int]` のように段階を連ねられる。
+
+@ 0 6 0 0afc5406157c91c8115149f09a855f27
++         `Xml.Text(t"hello")` はテキストノードであり、その `Topic` は `"#text"` である。
++         実体参照は読み込み時に解決され（`text` の中で `&amp;` は文字 `&` になる）、書き出し時に再びエスケープされる。キャリッジリターンは、改行の正規化で書き換えられないよう `&#xD;` として書き出される。
++         型付きタグの子の中では、テキストと `String` の値は暗黙のうちに `Xml.Text` に変換される（`.text`、`.string`）。
++     entry #text   実体参照を解決した文字列
+
+@ 0 5 0 04237d4e7bbfc48b06f738daa9c8a4bf
++         プロローグにあるスタイルシートの命令は、読み込みと書き出しを経ても残る。
++         ターゲットは大文字小文字を問わず `xml` であってはならない。これは宣言のために予約されている。
++     entry #target   命令のターゲット
++     entry #data   命令のデータ。`<?target?>` では空のテキスト
++   entry .Doctype   `<!DOCTYPE …>` 宣言。そのままシリアライズして書き戻される
+
+@ 0 22 0 1dfb42fb9969cf001feb7ef10757e858
++   entry .loadableData   `data.load[Xml]` または `path.load[Xml]`：バイトのソースからの文書。届いたそばからパースされる
++       バイト列から読む `.loadable` である。ファイル、クラスパスのリソース、HTTP 本文は `Charset` なしで読み込まれ、位置はバイトを数える。
++   entry .streamable   `Document[Xml]` は `Text` としてストリームになり、ファイバー上でシリアライズされる
++       `.emit` のプル形式の上に築かれた `Streamable by Text over Credit` given である。`Monitor` と `Probate` を必要とするので、`supervise` のもとで使う。
++       `document.read[Text]` は、スコープ内の `Xml.Formatting` のもとで、ヘッダーも含めて文書全体を描画する。
++   entry .abstractable   HTTP 本文としての `Xml` 値：`Codepage` の文字セットを持つ `application/xml`
++       `Abstractable across HttpStreams` given であり、telekinesis はこれから `Postable` と `Servable` を導出する。本文は値の `show` であり、スコープ内の `Codepage` でエンコードされる。
++       `xylophone.http` の `postables.xmlPostable` と `servables.xmlServable` の given は、その直接の形である。
++   entry .instantiable   HTTP のリクエストまたはレスポンスの本文。`Xml` として読み戻す
++       `Instantiable across HttpRequests from Text` given である。スコープ内のパースのコンテキストで本文のテキストをパースし、不正な形式の XML には `Parse.Error` を発生させる。
++   entry .showable   スコープ内の `Xml.Formatting` のもとで、任意の `Xml` をテキストとして描画する
++       `xml.show` はノード、フラグメント、ヘッダーを一つの `Text` に描画する。デフォルトでは一行にコンパクトに、`formatting.indentedXmlFormatting` をインポートすればインデントして描画する。
++       文字データはエスケープされ（`&`、`<`、`>`、そして `\r` は `&#xD;` として）、属性値ではさらに `"`、タブ、改行もエスケープされる。コメント、CDATA セクション、doctype、処理命令の内容はそのまま書き出される。
++       要素のスコープが、それが使う接頭辞で祖先が宣言していないものを束縛している場合、その要素には `xmlns` 宣言が書き出される。
+
+@ 0 8 0 0bd1eabca0505d70128107ca88f11f03
++       子の中に文字データを持つ要素は常にインラインで書き出されるので、インデントがその内容を変えることはない。
++   entry .inspectable   `xml"…"` リテラルとしてのデバッグ用の描画。コンパクトで一行
++       デバッガーは `Formatting` を与えられないのでコンパクトな書式に固定し、ノード自身のソースをエスケープしてリテラルとして描画する。`xml"<message>hello</message>"` となり、同じマークアップを持つ `Text` とも、honeycomb の `html"…"` とも区別できる。
++   entry .Formatting   木のシリアライズ方法：インデントの単位（あれば）と、末尾を改行で終えるかどうか
+
+@ 0 21 0 1f2bbcd25bb7bfbc1eab1842aaf86e4c
++         `indent` は要素のみの内容をインデントするときに入れ子の段ごとに出力する空白であり、すべてを一行に保つには `Unset` とする。`trailingNewline` は最後に改行を付け加える。
++         コンパニオンの `default` はコンパクトであり、`formatting` パッケージは名前でインポートする `compactXmlFormatting`（同じもの）と `indentedXmlFormatting`（スペース二つで、末尾に改行あり）をまとめている。
++         すべての描画器、すなわち `show`、`emit`、`lend`、`Streamable`、`in[Text over Xml]` は、スコープ内の `Xml.Formatting` を取る。
++     entry .apply   省略可能なインデントの単位と末尾改行のフラグからの書式
++     entry .default   コンパクト：インデントなし、末尾改行なし
++     entry #indent   インデントの単位。一行の出力では `Unset`
++     entry #trailingNewline   出力の末尾を改行で終えるかどうか
++   entry .emit   `Document[Xml]` をブロック単位でシリアライズする：イテレーターでプルするか、関数にプッシュする
++       二つの形がある。
++       `Xml.emit(document)` はファイバー上でシリアライズし、`Iterator[Text]` を通じてテキストを渡すので、大きな文書は完全に描画される前にソケットやファイルへ書き出される。`Xml.Formatting`、`Monitor`、`Probate` を必要とするので、`supervise` のもとで実行する。
++       `Xml.emit[medium](document, deliver)` はプッシュ形式である。呼び出し側のスレッドでシリアライズし、ブロックが満ちるたびに `deliver` に渡すので、ファイバーもブロックごとのスレッドの受け渡しもない。これはファイル、ソケット、`OutputStream` への書き出しに適した形である。
++       媒体は `Xml.Emitter` を通じて型引数で選ぶ。`emit[Text]` はテキストのブロックを渡し、`emit[Data]` はシリアライザーから直接エスケープしエンコードした UTF-8 のバイト列を、中間の `Text` なしで渡す。
++       どちらも `Xml.Formatting` を取り、プッシュ形式はブロックの大きさのための `Buffering` も取る。
+
+@ 0 6 0 13d10789d7bf4b150575eebde971225d
++   entry .lend   文書を UTF-8 にシリアライズし、満ちたブロックを何もコピーせずに一つずつ貸し出す
++       プッシュ形式の `emit` の借用版である。消費側は書き込み器自身のバッファーを `Region[Data]` として見る。それにはすべてのインデックスが範囲内であることを証明するブランド付きの区間が付き、呼び出しの間だけ有効である。これは `Stream.lend` の規律である。
++       バイト列を保持しなければならない消費側は、自らそれを実体化する。よくある場合には、`emit[Data]` がその消費側である。
++       `Xml.Formatting` と `Buffering` を必要とする。
+
+@ 0 8 0 1e986738b0b6dc381b90e8b968ddae4f
++         媒体に対する型クラスである。`Emitter[Text]` は `Producer[Text]` を通じて書き、`Emitter[Data]` は `lend` の背後にあるバイト単位の UTF-8 書き込み器を通じて、各ブロックを実体化しながら書く。
++         どちらの given もコンパニオンにあるので、`emit[Text]` と `emit[Data]` にインポートは不要である。
++     entry .text   テキストの媒体：`Text` のブロック
++     entry .data   バイトの媒体：シリアライザーから直接エンコードした UTF-8 の `Data` のブロック
++     entry #emit   書式のもとで文書を書き出し、各ブロックを関数に渡す
++   entry .Out   `Xml.Printable` が書き込む出力：マークアップの種類ごとに一つ、五つの葉の操作
+
+@ 0 88 0 1b4c9ba304090a13012e90529aa0cd7d
 +         シリアライザーと生成されたプリンターが書き込む、排他的で状態を持つケイパビリティである。そのため、一度の走査でテキストの出力（`show`、プル形式の `emit`）にもバイトの出力（`lend`、`emit[Data]`）にも同じように対応できる。
 +         その実装は内部のものである。手書きの `Xml.Printable` はこれらのメソッドか、`writeLeaf` など `Xml.Printable` にある補助を呼ぶ。
 +     entry #ascii   ASCII であるとわかっているマークアップ：区切り記号とキーワード
@@ -74,3 +153,196 @@ jiku 2 language
 +       接頭辞付きの名前テストは、パス自身のスコープ（`XPath#in(scope)`、または `xp"…"` リテラルが書かれたときの `Namespace` given）を通じて解決される。
 +   entry .selectText   最初に一致したノード、またはスカラー式の文字列値
 +       `xml.selectText(xp"//a/@href")` は属性の値であり、何も一致しなければ `Unset` である。数値、真偽値、文字列の式では、その値のテキストである。
+
+@ 0 17 0 0eaff2bf8f6cc45815ab70a2030a1c54
++         独自の名前空間を持たない型は、文書がフィールドの要素をどの名前空間に置いていても、ローカル名だけでそれらと照合する。
++         直接パーサーとステージングされたパーサー（`Xml.Parsable.derived`、`.staged`）は生のラベルで照合し、このアノテーションを参照しない。
++     entry #uri   名前空間 URI
++     entry #qualified   フィールドの要素が名前空間を共有するか（デフォルト）、名前空間に属さないか
++   entry .unqualified   一つのフィールドの要素を、その型の名前空間の外に置くアノテーション
++       `@xmlns` 型のフィールドに付けた `@unqualified reference: Text` は `<reference xmlns="">` を書き出し、名前空間に属さない要素を読む。
++       `xylophone.unqualified` と `soundness.unqualified` としてエクスポートされる。
++   entry .attribute   フィールドを子要素ではなく属性にするアノテーション
++       `case class Play(title: Text, @attribute year: Int)` は `<Play year="1603"><title>Hamlet</title></Play>` としてエンコードされ、属性からデコードし戻される。
++       `Optional` の属性フィールドは、`Unset` のときは単に存在しない。
++       このアノテーションは、アンブレラの型エイリアス `soundness.attribute` を通じて `@attribute` として（`attribute` という名前の項は galilei や tarantula のものと衝突する）、あるいは `@Xml.attribute` や `@xylophone.attribute` として参照する。
++       直接パーサーとステージングされたパーサーもこれに従う。
+
+@ 0 34 0 19139aee901ae0e11b36bc574585530f
++         `Decodable in Xml` または `Encodable in Xml` にミックスインするものである。繰り返し可能なフィールド（コレクション、`Map`、あるいはエンコード側の `Optional`）は、フィールドの名前を共有するすべての子要素として項目ごとに一つずつ書き出され、それらすべてから文書順に読まれる（連続している必要はない）。
++         積の導出はこのミックスインを認識し、一致する子からなる合成の `Fragment` をデコーダーに渡す。
++         このミックスインを持たないコーデックは、最初に一致する子だけを読む。
++     entry #repeatable   上書きされない限り `true`
++   entry .collectionDecodable   フィールドの名前を持つすべての要素から、任意の `Iterable` コレクションを読む
++       標準ライブラリの `Factory` を持つコレクション型と、`Decodable in Xml` を持つ要素型のためのものである。一致する子はそれぞれ一つの項目としてデコードされ、子が零個なら空のコレクションとなり（存在しない繰り返しフィールドは空であって、決してエラーではない）、単独の要素は項目一つのコレクションとしてデコードされる。これは文書のルートで `as[List[T]]` が見る形である。
++       繰り返し可能である。
++   entry .listDecodable   `.collectionDecodable` と同様に、`List[T]` を読む
++       Soundness の不透明なコレクションは `Iterable` に適合しないので、`List`、`Set`、`Sequence` はそれぞれ専用の given を持つ。
++   entry .setDecodable   `.collectionDecodable` と同様に、`Set[T]` を読む
++   entry .seriesDecodable   `.collectionDecodable` と同様に、`Sequence[T]` を読む
++   entry .collectionEncodable   `Iterable` を項目ごとに一つのノードからなる `Fragment` として書き出し、積のエンコーダーがラベルを付け直す
++       繰り返し可能である。積のエンコーダーはこのフラグメントを、同名の繰り返される子へと平坦化する。
++       項目ごとの要素の形を持たない入れ子のコレクションは、名前のない要素の下に入れ子になり、それを囲む積がラベルを付け直す。
++   entry .listEncodable   `.collectionEncodable` と同様に、`List[T]` を書き出す
++   entry .setEncodable   `.collectionEncodable` と同様に、`Set[T]` を書き出す
++   entry .seriesEncodable   `.collectionEncodable` と同様に、`Sequence[T]` を書き出す
++   entry .optionalDecodable   `Optional[T]` のフィールドを読む：要素または属性が存在しなければ `Unset`
++       存在しない子要素（`@attribute` フィールドでは存在しない属性）は `Unset` にデコードされるか、`optionalityOptions.strictXmlAbsence` のもとでは `Missing` とともに `Xml.Error` を発生させる。存在する要素は `T` としてデコードされるか、`optionalityOptions.lenientXmlFaults` のもとで内側のデコーダーがそれを拒否すれば `Unset` となる。
++       XML には null がない。空の要素も存在する値なので、null の扱いに関するオプションはない。
++       繰り返し可能ではない（存在するオプショナルの値は最初に一致する子である）ので、`Optional[List[T]]` は対応している形ではない（`List` フィールドは存在しなければすでに空である）。
+
+@ 0 7 0 1e1976c95e2225f119b8299edd2c5fc7
++   entry .optionalEncodable   `Optional[T]` のフィールドを書き出す：`Unset` のときは要素をまったく書かない
++       `Unset` は空の `Fragment` にエンコードされ、繰り返しを考慮する積のエンコーダーはそれを子要素なし（または属性なし）へと平坦化する。存在する値は、必須のフィールドが生み出すのと同じ、ラベルを付け直した単一の子としてエンコードされる。
++   entry .mapEncodable   `Map[K, V]` をエントリーごとに一つの子として書き出す。それぞれ `<key>` と `<value>` を持つ
++       キーと値は XML にエンコードできる任意の型なので、キーが要素名として有効である必要はない。
++       各エントリーの要素は、積のエンコーダーによってフィールドの名前でラベルを付け直される。
+
+@ 0 10 0 1abe7f1454b3453e0b85a8e52fc3d214
++         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")` は、デフォルトのラベルをバリアントとする方式（`.xmlDiscriminable`）の代わりに、導出されたコーデックが要素に `kind="Circle"` 属性を書き出し、そこからバリアントを読むようにする。
++         ステージングされたパーサーも、`xylophone.staged` のステージングコンパイラを通じてこれを認識する。
++     entry #attribute   属性の名前
++     entry #discriminate   要素上の属性の値。なければ `Unset`
++     entry #rewrite   属性をバリアント名に設定した要素のコピー
++     entry #variant   要素そのもの：バリアントの内容は要素である
++   entry .DecodableDerivation   ケースクラスとシールされた型のための、Wisteria による `Decodable in Xml` の導出
+
+@ 0 24 0 1152fa6e139cf6f71778181f95055178
++         `.DecodableDerivation` と対をなすものである。
++         積は、型の短い名前をラベルとする要素にエンコードされる。各フィールドはフィールドのワイヤ上の名前をラベルとする子要素となり（そのフィールド自身のエンコーダーが生み出したもののラベルを付け直す）、`@attribute` フィールドは属性となり、繰り返し可能なフィールドは繰り返される子へと平坦化され、`@xmlns` や `Xml.Namespaced` を持つ型の要素は、ルートに宣言を置いてその名前空間に配置される。
++         和はそのバリアントをエンコードし、要素のラベルをバリアントの名前に付け直すので、`.xmlDiscriminable` を通じて往復できる。
++         直接呼び出すものではなく、`.encodable` がこれに到達する。
++     entry .conjunction   積のエンコーダーを導出する
++     entry .disjunction   和のエンコーダーを導出する
++   entry .aggregableDerived   `import codecs.derived` のもとでは、直接パーサーがあっても `read[T in Xml]` は木の経路を使う
++       コーデックのモードの given の一つである。`codecs.derived` は、スコープ内のすべてのレコードについて導出された木のコーデックを選び、直接のインスタンスを上書きする。
++   entry .aggregableDerivedText   `.aggregableDerived` の `Text` 版
++   entry .readableDerived   `.aggregableDerived` の `Data` 全体版
++   entry .readableDerivedText   `.aggregableDerived` の `Text` 全体版
++   entry .encodableOverDerived   `import codecs.derived` のもとでは、`in[Text over Xml]` は木を通じて描画する
++   entry .aggregableStrict   `import codecs.strict` のもとでは、`read[T in Xml]` は直接パースするか、コンパイルに失敗する
++       `Xml1#aggregableStrictFailure` と組になる。直接コーデックを持つ型はそれを通じて読まれ、持たない型は、黙って木にフォールバックするのではなく、その型を名指すコンパイルエラーとなる。
++   entry .aggregableStrictText   `.aggregableStrict` の `Text` 版
++   entry .encodableOverStrict   `import codecs.strict` のもとでは、`in[Text over Xml]` は直接書き出すか、コンパイルに失敗する
++   entry .Parsing   直接パーサーの基盤：木を作らずに `Xml.Reader` から値を読む
+
+@ 0 6 0 107c1742e6f8842906494fa6f443de6a
++         名目的な `Xml.Parsing` である。
++         型がスコープに `Xml.Parsable` を持つと、`source.read[T in Xml]`（`Xml1#aggregableParsed` を通じて）は、`Xml.Reader` を通じて入力の上でそれを駆動し、直接読む値については `Xml` の木を決して実体化しない。`Decodable in Xml` しか持たないフィールドの型は `fromDecodable` を通じて橋渡しされ、それは要素を一つ実体化する。
++         包括的な given はないので、型が選択するまで、どの読み込みの振る舞いも変わらない。
+
+@ 0 46 0 1e18057e121d72cb0fbd15c2f3ce3f54
++     entry .apply   リーダーに対する関数から作るパーサー
++         `Xml.Parsable[T](reader => …)`：関数は要素が開かれた状態で呼ばれ、`Xml.Parsing#parse` と同じく、その要素を消費しなければならない。
++     entry .fromDecodable   木の世界からの橋渡し：要素を一つ実体化してデコードする
++         カスタムのデコーダーを導出された直接パーサーより優先させるときの、一行の抜け道である。
++         繰り返し可能なデコーダー（カスタムのコレクション）は収集の意味論を保つ。各出現は別々に実体化され、合成された `Fragment` としてまとめてデコードされる。
++         存在しない場合と属性の読み取りは、木の導出が渡すのと同じ番兵の入力でデコーダーに委譲される。
++     entry .derived   ケースクラスまたはシールされた型に対する Wisteria で導出された直接パーサーを、名目的なものとして包んだもの
++         `given Play is Xml.Parsable = Xml.Parsable.derived`。
++         各フィールドのパーサーは `Xml.Field` を通じて解決される。明示的な `Parsable`、テキストのコーデック、構造的な導出、または `Decodable in Xml` に対する橋渡しのいずれかであり、入れ子のレコードも直接パースされる。
++     entry .staged   ケースクラスに対するマクロ生成の単相パーサーで、`derived` より速い
++         `derived` のステージング版である。フィールドの値は型付きのローカル変数に置かれ、子要素はパックされた `Long` リテラルの比較で振り分けられ、レコードはコンストラクターの直接呼び出しで構築される。`Array[Any]` のバッファも `Mirror` もフィールドごとのボックス化もない。
++         意味論は `derived` と同じである。
++         パラメーターリストが一つだけの、トップレベルまたはオブジェクト内に入れ子になったケースクラスが必要である。直和型、メソッドローカルなクラス、その他の形には `derived` を使う。
++     entry .fromField   任意の `Xml.Parsing`（`Xml.Field` など）を名目的な `Parsable` として包む
++     entry .iterable   任意の `Iterable` コレクションに対する直接パーサーで、フィールドの各出現を収集する
++         `.fieldCollection` の土台である。要素は与えられた要素パーサーでパースされるので、入れ子の直積型も直接パースされる。
++     entry .declared   `derives Xml.Direct` する型の `Parsable`
++         型のコンパニオンにある `Xml.Direct` インスタンスを通じて解決される given。
++     entry .Direct   生成されたパーサーの基底で、リーダーを中立なキャリアとして受け取る
++       entry #parse   `parseCarrier` を通じて読む
++     entry .parseField   生成されたパーサーのフィールド位置で名目的なパーサーを呼ぶ
++         キャプチャが消去された生成コードのための呼び出し口である。パーサーとリーダーは `AnyRef` として渡され、ケイパビリティはここで再び主張される。
++         手書きのコードで使うものではない。
++     entry .absentField   生成されたパーサーから名目的なパーサーの `absent()` を呼ぶ
++     entry .assemble   生成されたパーサーのために、フィールド値の配列から直積を構築する
++     entry .wireNames   生成されたパーサーのために、フィールド名の配列に `@name` による改名を適用する
++     entry .missing   生成されたパーサーのために、`Xml.Error(Missing)` を発生させ、番兵で処理を続ける
++     entry .focusing   生成されたパーサーのために、フィールドを指すフォーカスの下でブロックを実行する
++     entry .childIndex   レコードの属性以外のフィールドキーの中での子のラベルの添字、または `-1`
++     entry .repeats   パーサーが繰り返される出現を収集するかどうか
++     entry .parseElement   導出された直積エンジンのために、繰り返されるフィールドの一つの出現をパースする
++     entry .gathered   収集した出現から、繰り返されるフィールドの値を構築する
++     entry .product   導出された直積エンジン：フィールド、代替のデフォルト値、コンストラクターから作る `Xml.Field`
++         `ParsableDerivation.conjunction` が構築するものである。まず属性を読み、次に各子をそのワイヤ名で読み、繰り返されるフィールドを収集し、未知の子と重複を読み飛ばし、存在しないフィールドをそのパーサーかレコードのデフォルト値で埋める。
++         直接使うものではない。
++   entry .Field   直接パースのフィールドごとの面で、汎用の代替を持つ
+
+@ 0 28 0 1dc346bc1d9655241d872af64f06e3d3
++         直積の導出が各フィールドに対して解決する型クラスである。
++         その代替の given（`Xml3` から継承される `field`）は `.decodable` の順序をなぞるので、フィールドのワイヤ形式は直接の経路と木の経路で同一になる。明示的な `Xml.Parsable`、`Decodable in Text` のコーデック、構造的な導出、残る任意の `Decodable in Xml` に対する橋渡しの順である。
++         `Xml.Field(parsing)` は任意の `Xml.Parsing` をフィールドパーサーとして使えるように適合させる。
++     entry .apply   `Xml.Parsing` をキャプチャを保ったままフィールドパーサーとして適合させる
++   entry .intParsable   `Int` の直接パーサー：バッファされたバイト列から内容を直接読む
++       直接プリミティブ（`.intParsable`、`.longParsable`、`.shortParsable`、`.byteParsable`、`.doubleParsable`、`.floatParsable`、`.booleanParsable`）の一つで、木のプリミティブと完全に一致する。要素が存在しないか形が誤っている場合や、値がパースできない場合は、（中断ではなく）`Xml.Error` を発生させてゼロの番兵で処理を続けるので、`validate[Xml.Focus]` の下での蓄積はどちらの経路でも同じように振る舞う。
++       `Int`、`Long`、`Double`、`Boolean` は `Text` を実体化せずにバイト列からパースされる。
++   entry .longParsable   `Long` の直接パーサー、`.intParsable` と同様
++   entry .shortParsable   `Short` の直接パーサー、`.intParsable` と同様
++   entry .byteParsable   `Byte` の直接パーサー、`.intParsable` と同様
++   entry .doubleParsable   `Double` の直接パーサー、`.intParsable` と同様
++   entry .floatParsable   `Float` の直接パーサー、`.intParsable` と同様
++   entry .booleanParsable   `Boolean` の直接パーサー、`.intParsable` と同様
++   entry .fieldCollection   任意の `Iterable` コレクションに対する `Xml.Field`：同じ名前の子をすべて収集する
++       代替より上に宣言されているので、コレクションが `Reflection` の場合に達することはない（`List` 自身のミラーはそれを直和型として導出してしまう）。
++       要素はその要素自身のフィールドパーサーでパースされる。
++   entry .fieldList   `List[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .fieldSet   `Set[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .fieldSeries   `Sequence[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .ParsableDerivation   ケースクラスとシールされた型に対する `Xml.Field` の Wisteria による導出
+
+@ 0 6 0 1167a7284dd00b5104894f5a4ff3ac2e
++         `Encodable in Xml` の直接プリント版である。
++         `write(value, out)` は値をそれ自身の要素として、`write(value, label, out)` はラベル付きのフィールドの要素として、`Xml.Out` に書き込む。
++         書式がコンパクトなところではどこでも、`in[Text over Xml]` と `in[Data over Xml]`（`Xml1#encodableOverPrinted`）を通じて到達する。インデントされた書式は引き続き木を通じて描画される。
++         その表面は、明示的なインスタンス、`Inlinable.printable[T]`、`derives Xml.Direct`、`import codecs.direct` である。
+
+@ 0 23 0 0ce2ee6d528515a81d7859870c5020d2
++     entry .print   値の `Printable` を通じた、値全体のコンパクトな XML テキスト
++     entry .emit   `Buffering` の容量ごとのブロックに分けた値のテキストで、各ブロックは満ちるたびに関数に渡される
++         値全体のテキストは構築されない。
++         値の `Xml.Printable` と `Buffering` が必要である。
++     entry .fromEncodable   木の世界からの橋渡し：値をエンコードし、その場で木を書き込む
++         入れ子になっている場合は、導出がそうするように要素のラベルを付け替える。
++     entry .declared   `derives Xml.Direct` する型の `Printable`
++     entry .Direct   生成されたプリンターの基底で、ライターを中立なキャリアとして受け取る
++       entry #write   `writeCarrier` を通じて、値自身の要素またはラベル付きのフィールドとして書く
++     entry .writeAscii   生成されたプリンターから ASCII のマークアップを書く
++         生成されたプリンターが呼ぶヘルパー（`.writeAscii`、`.writeName`、`.writeLeaf`、`.absent`、`.nodes`、`.some`、`.writeNodes`、`.writeField`）である。ライターは `AnyRef` として渡され、ここで再び主張される。
++         生成されたプリンターはユーザーのモジュールに埋め込まれるので公開されているが、手書きのコードで使うものではない。
++     entry .writeName   生成されたプリンターから名前を書く
++     entry .writeLeaf   葉要素を書く：エスケープされたテキストをラベルで囲む
++     entry .absent   `Optional` の値が存在せず、したがって要素を書かないかどうか
++     entry .nodes   `Encodable` を通じてエンコードされたフィールドが寄与するノードを、ラベルを付け替えて平坦化したもの
++     entry .some   フィールドがノードを一つでも寄与したかどうか
++     entry .writeNodes   フィールドのノードをコンパクトに書く
++     entry .writeField   生成されたプリンターのフィールド位置で名目的な `Printable` を呼ぶ
++     entry #write   値をそれ自身の要素として、またはラベル付きのフィールドの要素として書く
++   entry .Direct   生成されたパーサーとプリンターのための `derives` のキャリア：`case class Play(…) derives Xml.Direct`
+
+@ 0 24 0 100effd1ad394c580b45c45f70d7b825
++         リーダーを構築するのは xylophone の読み取り経路だけである。
++     entry .NameEnd   `-1`：閉じタグを表す `childWord` の番兵
++     entry .NameOpaque   `-2`：`Long` にパックできない名前を表す `childWord` の番兵
++     entry #errorTactic   読み取り地点の `Tactic[Xml.Error]`
++     entry #foci   読み取り地点の `Foci[Xml.Focus]`
++     entry #attributes   開かれたばかりの要素の属性で、次の要素が開かれるまで有効
++     entry #name   開かれたばかりの要素の、スコープ内の束縛を通じて解決された `Xml.Name`
++     entry #nextChild   次の子要素を開いてその名前を返す。閉じタグが消費された後は `Unset`
++         子要素の間にある文字データ、コメント、CDATA セクション、処理命令は透過的に消費される。
++     entry #childWord   `Long` にパックされた次の子の名前、または `NameEnd` か `NameOpaque`
++         フィールド名をリテラル定数として比較するステージングされたパーサーのためのものである。上位ワードには `childWordHigh` を、パックできない名前には `childLabel` を併用する。
++     entry #childWordHigh   パックされた子の名前の上位ワード
++     entry #childLabel   `childWord` によって開かれたばかりの子のラベル
++     entry #text   要素のテキスト内容を閉じタグとともに消費したもの。テキストの連なりがちょうど一つでなければ `Unset`
++         木のデコーダーの形の規則に合わせ、ここでは CDATA はテキストではない。
++     entry #int   バイト列から直接 `Int` としてパースした内容を閉じタグとともに消費したもの、または `Unset`
++     entry #long   `Long` としての内容、`#int` と同様
++     entry #double   `Double` としての内容、`#int` と同様
++     entry #boolean   `Boolean` としての内容、`#int` と同様
++     entry #skipElement   要素の部分木全体を読み飛ばす。すべての閉じタグを検証し、何も構築しない
++     entry #element   `Decodable in Xml` しか持たない型のために、要素を `Xml` の木として実体化する
++     entry #fault   読み取り地点の戦術を通じて理由付きの `Xml.Error` を発生させ、処理を続ける
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2   木を実体化する読み取り経路と `in[Text over Xml]` を持つ、`Xml` のコンパニオンのレイヤー

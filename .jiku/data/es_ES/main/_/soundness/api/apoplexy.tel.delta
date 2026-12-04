@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       El modelo se ejercita contra un corpus de descripciones publicadas —los ejemplos de la
++       OpenAPI Initiative, la Petstore de Swagger, el Museum de Redocly, Twilio, Kubernetes,
++       Discord, Box y Stripe (1.538 esquemas)— y carga las de GitHub, OpenAI y Cloudflare. No se
++       modelan los `callbacks`, los `links`, los `webhooks` ni las referencias a otros
++       documentos.

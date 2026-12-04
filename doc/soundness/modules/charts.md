@@ -192,7 +192,7 @@ The hooks cover the details on which a chart is usually judged:
 column  Hook
 column  Draws
 column  Defined on
-row  `fontStyle`, `lettering`  the size and colour of text; every run of text  `Chart.Style`
+row  `fontStyle`, `lettering`  the size and color of text; every run of text  `Chart.Style`
 row  `backdrop`  the canvas behind the chart  `Chart.Style`
 row  `swatch`, `legendLabel`  a legend entry  `Chart.Style`
 row  `leader`  the line from a moved label back to its point  `Chart.Style`
@@ -208,7 +208,7 @@ row  `bar`  a bar  `Bars.Style`
 row  `line`, `band`  a series line and an estimate's band  `Lines.Style`
 row  `box`, `whisker`, `median`  a box plot's parts  `Boxes.Style`
 row  `wedge`, `wedgeLabel`  a wedge and its percentage  `Pie.Style`
-row  `shade`, `sector`, `remainder`  a sector's colour and its two parts  `Annulus.Style`
+row  `shade`, `sector`, `remainder`  a sector's color and its two parts  `Annulus.Style`
 ```
 
 `labelRoom` tells the layout how much space the tick labels take, so a style which rotates them
@@ -302,7 +302,7 @@ revisable:
 column  Identifier
 column  Holds
 column  In
-row  `backdrop`  the canvas, in the palette's background colour  every chart
+row  `backdrop`  the canvas, in the palette's background color  every chart
 row  `grid`  the grid lines  cartesian charts
 row  `abscissa`, `ordinate`  each axis, its gradations and its title  cartesian charts
 row  `legend`  the legend  charts with a legend

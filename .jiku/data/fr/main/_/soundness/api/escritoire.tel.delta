@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     Le type des cellules est n'importe quel `Textual` dont les éléments sont des `Char` : `Text`,
++     ou le `Teletype` d'escapade pour la couleur et le style, auquel cas la largeur d'une cellule
++     est sa largeur visible, et non la longueur de ses codes d'échappement. Un tableau est
++     `Printable`, de sorte que `Out.println(table)` le met en page à la largeur même du terminal.
+
+@ 0 11 0 1db7e5bb003840e4054509520f6bf42c
++     detail
++         `Columnation.layout(items, width, gap, uniform, downward, align)` choisit le plus grand
++         nombre de colonnes pour lequel le contenu de chaque colonne tient à côté des autres, avec
++         `gap` cellules (deux par défaut) entre voisines. Les colonnes de largeur égale — chacune
++         aussi large que l'élément le plus large — sont préférées, mais une disposition avec une
++         colonne de plus est admise quand les éléments qui tombent dans une colonne se trouvent
++         être plus étroits ; la largeur disponible est alors redistribuée vers l'égalité, aucune
++         colonne ne dépassant l'élément le plus large. `uniform = true` ne considère que les
++         dispositions à largeurs égales ; `downward = true` lit les éléments en descendant chaque
++         colonne plutôt qu'en parcourant chaque rangée ; `align` complète chaque cellule dans sa
++         colonne, et une rangée alignée à gauche ne porte aucun remplissage après son dernier
++         élément. Un élément plus large que la largeur occupe tout de même une seule colonne, et
++         l'absence d'éléments ne produit aucune ligne. Requiert un `Text is Measurable`.
+
+@ 0 9 0 12df48284bb5fda90f40f3be588207ca
++   detail
++       `row is Tabulable[text]` est une fonction `#table()` qui renvoie le `Scaffold[row, text]` du
++       type ; `#tabulate` l'applique à une liste. Son objet compagnon dérive une instance pour
++       toute case class — une colonne par champ, chacune intitulée d'après le nom de son champ
++       décamélisé et capitalisé (`linesOfCode` devient `Lines Of Code`), à moins qu'une
++       `Table.Relabelling` pour le type dans la portée n'en décide autrement — et fournit des
++       instances pour `Int`, `Double` et `Text`, chacune une seule colonne sans titre. La colonne
++       d'un champ est le scaffold `Tabulable` propre au type du champ, adapté à l'enregistrement
++       avec `Column#contramap`, de sorte qu'un champ d'un type case class apporte à son tour les
++       colonnes de ce type.
+
+@ 0 5 0 13dffc6da042f0c807da7e9561baaf75
++     detail
++         Le `Tabulable` de chaque champ donne ses colonnes, qui sont adaptées à l'enregistrement et
++         réintitulées d'après l'étiquette du champ — par une `Table.Relabelling[derivation]` s'il y
++         en a une dans la portée, et sinon décamélisées et capitalisées. C'est ce qu'appelle le
++         given `derived` hérité du `ProductDerivation` de wisteria, de sorte qu'une case class n'a
++         besoin d'aucune annotation pour être tabulée.
+
+@ 0 6 0 024054af2473fd6d05149c86732d8ec1
++     detail
++         Une `Relabelling[target]` est une fonction `#relabelling()` des noms de champs vers les
++         titres voulus à leur place, consultée par le `Tabulable` dérivé pour `target` : un champ
++         nommé dans la map prend le titre associé, et tout autre son nom décamélisé et capitalisé.
++         Un given dans la portée au point de dérivation suffit ; le trait est covariant dans sa
++         cible, de sorte qu'un réétiquetage pour un supertype s'applique à ses sous-types.
+
+@ 0 8 0 14bbb833d810bf0b0b5450bbe299b9c6
++   detail
++       Une `Attenuation` est appelée par `Layout.solve` avec la largeur minimale dont le tableau
++       avait besoin et la largeur dont il disposait, quand la première dépasse la seconde même
++       après la suppression de toutes les colonnes repliables. C'est une politique, pas un
++       comportement que la bibliothèque impose : un rapport écrit dans un fichier, où personne ne
++       verra que les colonnes ont été abîmées, veut un échec ; un affichage interactif, où
++       l'utilisateur peut élargir la fenêtre, veut le rendu. Les deux politiques sont les givens du
++       package `columnAttenuation`, importés par leur nom ; chaque `grid`, `layout`, `extend` et
++       `resize` en requiert une dans la portée.

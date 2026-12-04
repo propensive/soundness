@@ -1,0 +1,378 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - A forma está nos tipos. Uma `Series[x, y]` é uma sequência nomeada de pontos; o tipo da sua
++       abscissa decide o eixo: um `Text`, um enum ou uma `Chart.Category` é `Categorical`; um
++       número, uma `Duration`, um `Instant` ou qualquer `Quantity` é `Continuous`. `Samples[y]` são
++       medições brutas, `Chart.Estimate` é um valor com seu intervalo, `Noted` é um valor com uma
++       nota, e um `Dag` de nós `Weighted` e `Progressive` é um grafo de dependências.
++     - Uma espécie é um valor — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` ou `Annulus()` — e `data.chart(kind)` só compila onde uma instância
++       de `Plottable` diz que a espécie pode desenhar a forma dos dados: uma pizza de três séries ou
++       uma linha passando por rótulos de categoria é um erro de compilação.
++     - O ajuste — o intervalo, a transformação e as graduações de cada eixo — é escolhido por uma
++       `Calibration` indexada pelo tipo de valor do eixo, e sobrescrito por um given em escopo, por
++       uma importação de `calibrations` ou por um argumento da espécie. O resultado é uma `Scale` ou
++       `Bands`: dados simples, que é o que permite a um gráfico dizer se novos dados ainda cabem nos
++       seus eixos.
++     - O estilo é um valor `Chart.Style` — `Chart.Standard` por padrão — com um método para cada
++       componente desenhado, uma `ChartPalette` de cores nomeadas por papel e uma `FontMetric` que
++       mede o texto para o layout.
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         O ponto de ancoragem `#point` de um rótulo, com o `Lettering.Anchor` e o
++         `Lettering.Baseline` que põem o texto do lado certo dele. `Chart.Cartesian#tickLabel`,
++         `#pointLabel` e `Pie.Style#wedgeLabel` recebem um: a posição cabe a cartouche escolher, já
++         que um rótulo pode ter sido movido para outro lado do seu ponto, ou afastado dele com uma
++         linha de chamada, para evitar uma colisão; um estilo desenha o texto em `at.point` com
++         `at.anchor` e `at.baseline`, aplicando ao ponto qualquer transformação própria.
++     entry .of   a ancoragem para uma `Caption.Position` posicionada por cartouche
++         Um texto a leste do seu ponto começa nele e fica centralizado nele na vertical; um texto a
++         oeste termina nele; um texto ao norte se apoia nele (linha de base alfabética) e um texto ao
++         sul pende dele; as posições diagonais combinam as duas, e `Center` é meio e meio.
++     entry #point   o ponto de ancoragem, nas coordenadas do desenho
++     entry #anchor   o `text-anchor`: se o ponto é o início, o meio ou o fim do texto
++     entry #baseline   a `dominant-baseline`: qual linha dos glifos fica sobre o ponto
++   entry .Style   o que toda espécie de gráfico compartilha: canvas, fonte, legenda e como os componentes comuns são desenhados
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   o estilo padrão sem importação: `Chart.Standard()`
++         Um given do objeto companheiro, de modo que qualquer given `Chart.Standard` (ou de outro
++         estilo) em escopo léxico tem precedência sobre ele.
++     entry #width   a largura do desenho, em pixels
++     entry #height   a altura do desenho, em pixels
++     entry #inset   a margem entre a borda do desenho e qualquer coisa desenhada, em pixels
++     entry #font   a fonte em que todo texto é composto, uma `Font in Web`
++     entry #fontSize   o corpo da letra, em pixels, do qual deriva o espaçamento dos componentes
++     entry #legend   onde a legenda fica, uma `Chart.Legend`
++     entry #gap   a unidade de espaçamento entre componentes: quatro décimos do tamanho da fonte
++     entry #fontStyle   o CSS para um texto em uma cor: `font-size` e `fill`
++         A face em si não está aqui; ela é a `font` da inscrição. Uma sobrescrita pode acrescentar
++         propriedades, como um espaçamento entre letras ou um peso.
++     entry #lettering   põe um texto em um ponto: todo rótulo, título e entrada da legenda passa por aqui
++         Cria uma `Lettering` de savagery na posição, com a âncora, a linha de base, o `#fontStyle`
++         da cor, a `#font` do estilo e quaisquer transformações. Sobrescrevê-lo muda o estilo de todo
++         o texto de um gráfico de uma vez; os ganchos mais específicos (`tickLabel`, `legendLabel`,
++         …) o chamam.
++     entry #backdrop   as figuras por trás de tudo: um retângulo na cor de fundo da paleta
++         Desenhado primeiro, como a parte `backdrop`, para que as inscrições de uma paleta escura não
++         sejam postas sobre o branco da página. Sobrescreva-o para retornar `Nil` para um gráfico
++         transparente.
++     entry #legendLineHeight   a altura de uma entrada da legenda: 1,6 vez o tamanho da fonte
++     entry #swatchSize   o lado de uma amostra de cor da legenda: o tamanho da fonte
++     entry #swatch   a amostra de cor ao lado do nome de uma entrada da legenda: um quadrado preenchido por padrão
++         Recebe o canto superior esquerdo da amostra, a cor da série e seu índice, de modo que um
++         estilo pode desenhar uma amostra de linha para uma série e uma caixa para outra.
++     entry #legendLabel   o nome de uma entrada da legenda, posto à direita da sua amostra de cor
++     entry #leader   a linha que liga um rótulo que precisou se afastar do seu ponto de volta a esse ponto
++         Por padrão, uma polilinha traçada com um pixel. A nota de um ponto, ou a porcentagem de uma
++         fatia de pizza, é afastada com uma linha de chamada quando todos os lados do seu ponto estão
++         ocupados; sobrescreva isto para estilizar ou suprimir a linha.
++   entry .Cartesian   o que todo gráfico com abscissa e ordenada compartilha: eixos, grade, títulos, marcadores
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   o espaço que uma graduação quer ao longo de um eixo, em pixels: quantas marcas de escala o eixo recebe
++         Um eixo de comprimento `L` recebe um orçamento de `L / pitch` graduações; a régua escolhe
++         passos redondos dentro dele, e uma abscissa cujos rótulos ainda se sobreporiam recebe menos.
++     entry #tickLength   quanto uma marca de escala se estende além da linha do eixo, em pixels
++     entry #grid   se as linhas de grade são desenhadas nas graduações principais
++     entry #abscissaTitle   um título para a abscissa, ou `Unset` para o que o seu tipo fornece
++         Um eixo de grandeza recebe como título sua dimensão e unidade, `distance / m`, a partir do
++         tipo; um título dado aqui substitui o nome, mas mantém a unidade: `tide height / m`.
++     entry #ordinateTitle   um título para a ordenada, ou `Unset` para o que o seu tipo fornece
++     entry #strokeWidth   a largura da linha de uma série e da mediana de um box plot, em pixels
++     entry #markerRadius   o raio do marcador de um ponto, em pixels
++     entry #axisLine   a linha de um eixo, de uma ponta à outra
++     entry #arrowhead   uma marca na ponta mais distante de um eixo; nada por padrão
++     entry #axisBreak   uma marca na ponta da origem de um eixo linear cujo intervalo exclui o zero; nada por padrão
++         Chamado só para uma escala linear que começa acima do zero ou termina abaixo dele, que é
++         onde um leitor poderia, do contrário, supor que o eixo começa no zero.
++     entry #gridLine   uma linha de grade que atravessa a área do gráfico em uma graduação principal, se `#grid` estiver definido
++     entry #tick   uma marca de escala em uma graduação: para baixo a partir de uma abscissa, para a esquerda a partir de uma ordenada
++         `major` é falso para uma graduação secundária sem rótulo, como os múltiplos de `2` a `9` em
++         um eixo logarítmico.
++     entry #tickLabel   o rótulo de uma graduação, na ancoragem que o arranjo escolheu
++         Posto além da sua marca de escala a `tickLength + gap`: abaixo da de uma abscissa, ao lado
++         da de uma ordenada. Um rótulo que se sobreporia ao vizinho é ocultado em vez de desenhado.
++         Uma sobrescrita que gira ou move rótulos precisa também sobrescrever `#labelRoom`, para que
++         o layout reserve o espaço certo.
++     entry #labelRoom   o espaço que as marcas de escala e os rótulos de um eixo ocupam além da sua linha, que o layout reserva
++         Para a abscissa, a marca de escala, o espaçamento e uma linha de texto; para a ordenada, a
++         marca de escala, o espaçamento e o rótulo mais largo, conforme a `FontMetric` em escopo o
++         mede.
++     entry #titleRoom   o espaço que o título de um eixo ocupa: 1,6 vez o tamanho da fonte
++     entry #axisTitle   o título de um eixo: abaixo do meio da abscissa, ou em pé ao lado da ordenada
++         O título da ordenada é posto na borda esquerda do desenho, girado noventa graus no sentido
++         anti-horário em torno da sua âncora.
++     entry #marker   a marca em um ponto: um círculo preenchido de raio `#markerRadius`
++         Recebe o índice da série, de modo que os marcadores podem diferir por série.
++     entry #errorBar   a barra do limite inferior de um valor até o superior, com remates
++         Desenhada para um `Estimate`: uma linha vertical entre `top` e `bottom` e um remate
++         horizontal de meia largura `cap` em cada ponta, na cor dos eixos da paleta.
++     entry #pointLabel   a nota que um valor `Noted` carrega, posta ao lado do seu marcador
++         À direita por padrão, ou em qualquer lado que o arranjo tenha encontrado livre de outros
++         rótulos, marcadores e linhas, na `Chart.Anchoring` dada.
++   entry .Standard   o estilo padrão de toda espécie de gráfico, como uma case class de parâmetros nomeados
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         O que `Series#categorical` cria a partir de uma abscissa numérica, ou qualquer coisa
++         envolvida à mão: `Category(42)` tem o rótulo `t"42"`. Uma `Category` é `Categorical` pelo
++         seu `#label`.
++     entry .apply   `Category(value)`: uma categoria rotulada por qualquer valor exibível
++     entry #label   o rótulo, como texto
++   entry .Estimate   um valor com o intervalo em que se acredita que esteja, desenhado com barras de erro ou uma faixa
++       `Estimate(value, lower, upper)`: uma média com seu intervalo de confiança, uma mediana com
++       seus quartis. É `Continuous` pelo seu `value`, com `bounds` iguais a `(lower, upper)`, de
++       modo que um gráfico de dispersão ou de barras desenha uma barra de erro em cada um
++       (`Chart.Cartesian#errorBar`) e um gráfico de linhas preenche uma faixa translúcida entre os
++       limites (`Lines.Style#band`); os limites também contam para a extensão do eixo, de modo que
++       o intervalo inteiro fica no eixo.
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       Uma `Series[x, y]` é um nome e uma `Sequence` de pares `(x, y)`. O tipo da abscissa decide o
++       eixo: um `Text`, enum ou `Chart.Category` é `Categorical` e serve para `Bars`,
++       `StackedBars` e `Pie`; um número, `Duration`, `Instant` ou `Quantity` é `Continuous` e serve
++       para `Lines` e `Scatter`. A ordenada é sempre `Continuous` e pode ser um `Chart.Estimate`
++       (desenhado com barras de erro ou uma faixa) ou um valor `Noted` (rotulado ao lado do seu
++       marcador). Várias séries são qualquer coleção delas — uma `List`, um `Set` ou uma
++       `Sequence` —, já que as instâncias `traversable` das espécies cobrem qualquer coisa que se
++       possa percorrer por séries.
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   um `Int` pelo seu valor
++   entry .long   um `Long` pelo seu valor
++   entry .double   um `Double` por si mesmo
++   entry .float   um `Float` pelo seu valor
++   entry .f64   um `F64` de hypotenuse pelo seu valor
++   entry .quantity   qualquer `Quantity`, pela sua magnitude nas suas próprias unidades, que nomeiam e intitulam o eixo
++       Um given inline: as unidades e a dimensão da grandeza são lidas do tipo onde o gráfico é
++       criado, de modo que um eixo de `Quantity[Metres[1]]` recebe o título `distance / m`, e um
++       de valores `Metre/Second`, `velocity / m·s¯¹`, com as unidades escritas como em todo o
++       Soundness. O `abscissaTitle` ou o `ordinateTitle` de um estilo substitui o nome e mantém a
++       unidade. O `.duration`, mais específico, tem precedência para segundos.
++   entry .QuantityContinuous   a classe por trás de `.quantity`: um `Continuous` para um tipo `Quantity` com sua notação
++       Nomeada em vez de anônima, porque um given inline duplicaria, do contrário, a classe em cada
++       local de expansão. Normalmente não é escrita por um usuário.
++   entry .duration   uma `Duration` de aviation, pelos seus segundos, em um eixo com passos de relógio intitulado `time`
++       Sua notação é `Spacing.Sexagesimal` e `Labelling.Interval`: as graduações caem em segundos,
++       meios minutos, minutos, horas, e levam suas próprias unidades, `250ms`, `1m30s`.
++   entry .instant   um `Instant` de aviation, pelos seus segundos desde a época, rotulado como uma hora do dia
++       Qualquer que seja a resolução da sua linha do tempo. A notação é sexagesimal com
++       `Labelling.Clock`, de modo que as graduações se leem `01:01:01`, em UTC.
++   entry .estimate   um `Estimate` pelo seu valor, com seu intervalo como limites
++   entry .noted   um valor `Noted` pelo seu valor, com sua nota como anotação
++   entry #position   onde o valor fica no eixo, como número
++   entry #bounds   o intervalo em torno do valor, ou `Unset`
++       Desenhado como barra de erro ou faixa, e incluído na extensão do eixo.
++   entry #annotation   uma nota a pôr ao lado do marcador do valor, ou `Unset`
++   entry #notation   como um eixo desse tipo é espaçado, rotulado, nomeado e provido de unidade: uma `Scale.Notation`
++       Espaçamento decimal com números simples e sem nome nem unidade, a menos que sobrescrito.
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         Estende `Chart.Cartesian`. `StackedBars.Style` e `Histogram.Style` estendem este, por sua
++         vez, de modo que uma sobrescrita de `bar` se aplica às três espécies.
++     entry #barGap   a fração da faixa de uma categoria deixada vazia em torno do seu grupo de barras
++         `0.25` em `Chart.Standard`: o grupo ocupa três quartos da faixa.
++     entry #bar   uma barra, a partir do seu canto superior esquerdo, com sua largura e altura, na cor da série
++         Um `Rectangle` preenchido por padrão. O canto é o topo de uma barra positiva, ou a linha do
++         zero de uma negativa, de modo que o retângulo sempre se estende para baixo.
++   entry .series   uma série categórica pode ser desenhada como barras
++       Precisa de `x is Categorical`, `y is Continuous` e `y is Calibration`.
++   entry .traversable   qualquer coleção que se possa percorrer por séries categóricas pode ser desenhada como barras
++       A evidência de travessia é resolvida primeiro, já que é ela que determina `x` e `y`.
++   entry #ordinate   uma calibração para a ordenada, ou `Unset` para a dada para o tipo de valor
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         Estende `Chart.Cartesian` com `#markers` e `#smoothing` como parâmetros e três hooks. A cor
++         e o índice de uma série são passados a cada um, de modo que as linhas podem diferir por
++         série.
++     entry #markers   se um marcador é desenhado em cada ponto
++     entry #smoothing   quanto a linha é suavizada: a razão entre o ruído de medição e o de processo do Kalman
++         Zero desenha a linha passando pelos pontos; uma razão maior confia menos em cada medição e
++         suaviza mais. Veja `Kalman.smooth`.
++     entry #line   a linha que passa pelos pontos de uma série: uma polilinha traçada com `strokeWidth`
++     entry #band   a área entre os limites superior e inferior de uma série: uma polilinha fechada preenchida com 20% de opacidade
++         Os pontos percorrem os limites superiores e voltam pelos inferiores.
++     entry #lineMarker   o marcador em um ponto, se `#markers` estiver definido: `marker` por padrão
++   entry .series   uma série com eixos contínuos pode ser desenhada como linhas
++   entry .traversable   qualquer coleção que se possa percorrer por tais séries pode ser desenhada como linhas
++   entry #abscissa   uma calibração para a abscissa, ou `Unset` para a dada para o seu tipo
++   entry #ordinate   uma calibração para a ordenada, ou `Unset` para a dada para o seu tipo
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         Estende `Chart.Cartesian`. Bigodes, remates e medianas são desenhados na cor de eixo da
++         paleta; a caixa, na cor da série.
++     entry #boxGap   a fração da faixa de um conjunto deixada vazia em torno da sua caixa: `0.25` por padrão
++     entry #box   a caixa entre os quartis: um retângulo preenchido
++     entry #whisker   a linha de um quartil até um extremo
++     entry #whiskerCap   a travessa curta em um extremo
++     entry #median   a linha que atravessa a caixa na mediana, traçada com `strokeWidth`
++   entry .samples   um conjunto de amostras pode ser desenhado como box plot
++   entry .traversable   qualquer coleção que se possa percorrer por conjuntos de amostras pode ser desenhada como box plot
++   entry #ordinate   uma calibração para a ordenada, ou `Unset` para a dada para o tipo de valor
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       Uma espécie de gráfico para exatamente uma `Series[x, y]`, em que `x` é `Categorical` e `y`
++       é `Continuous`; uma coleção de séries não pode ser desenhada como pizza. As fatias seguem em
++       sentido horário a partir do topo, cada uma varrendo sua parcela do total dos valores não
++       negativos, com sua porcentagem posta dentro dela (ou afastada para fora com uma linha de
++       chamada onde o rótulo de uma vizinha estiver no caminho) quando a parcela é de pelo menos o
++       `labelThreshold` do estilo. Uma pizza não tem eixos e não precisa de `Calibration`.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` esvazia o centro até três décimos do raio. As partes do
++       desenho são `backdrop`, `wedges` e `legend`. Uma pizza não tem eixos para manter parados,
++       então uma revisão mantém o ajuste — e substitui apenas `wedges` — enquanto as categorias
++       forem as mesmas, e redesenha caso contrário.
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         Estende `Chart.Style` (não `Chart.Cartesian`). `Chart.Standard` fornece `hole`.
++     entry #hole   a fração do raio esvaziada a partir do centro: `0.0` para uma pizza cheia
++         Limitada a `[0, 0.95]`. As fatias de uma pizza oca são anéis recortados pela regra par-ímpar.
++     entry #labelThreshold   a menor parcela do todo de que uma fatia precisa para que sua porcentagem seja posta: `0.04`
++     entry #wedge   uma fatia, a partir das operações de caminho do seu contorno, na cor da série
++         Um `Outline` preenchido com `fill-rule: evenodd`, de modo que uma fatia oca mantém seu
++         buraco. As operações são listadas da última para a primeira, como um `Outline` as guarda.
++     entry #wedgeLabel   a porcentagem de uma fatia, na ancoragem que o arranjo escolheu
++         Centralizada na fatia quando ali não há conflito com outros rótulos, ou afastada para fora
++         com uma linha de chamada quando há.
++   entry .series   uma série categórica pode ser desenhada como pizza
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       Uma espécie de gráfico para um `Dag[node]` de acyclicity cujos nós são `Weighted` e
++       `Progressive`, com um `Ranking` em escopo (o padrão do objeto companheiro de acyclicity;
++       `import rankings.balancedRanking` desenha cada nó o mais perto possível dos seus
++       dependentes). Os nós que não dependem de nada formam a faixa mais interna, e cada faixa
++       seguinte os nós uma camada mais para fora, de modo que um build se preenche do centro para
++       fora. O setor de um nó varre um ângulo proporcional ao seu peso dentro da sua camada,
++       ordenado de modo a ficar sobre as dependências para as quais foi atraído, e uma faixa é tão
++       grossa quanto a parcela da sua camada no peso total. O setor se preenche em sentido horário
++       na medida em que o nó está completo, com o restante em um tom atenuado; a cor é a primeira
++       cor da paleta, sombreada conforme a posição do setor. Um anel não tem rótulos, nem eixos,
++       nem legenda.
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         Os ângulos são em radianos, em sentido horário a partir do norte.
++     entry #node   o nó
++     entry #start   o ângulo em que o setor começa
++     entry #end   o ângulo em que o setor termina
++     entry #size   o peso com que o setor foi disposto
++   entry .Band   a faixa de uma camada, contada do centro para fora, com suas bordas e seus setores
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` e `#outer` são frações da distância entre o buraco e o aro.
++     entry #rank   a camada, de `0` no centro
++     entry #inner   a borda interna, como fração do raio utilizável
++     entry #outer   a borda externa, como fração do raio utilizável
++     entry #sectors   os setores da camada, em ordem de desenho
++   entry .Fit   tudo o que fica parado entre revisões: as `#bands`
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         Estende `Chart.Style`. `Chart.Standard` fornece `hole`, `sectorGap` e `bandGap`.
++     entry #hole   a fração do raio esvaziada a partir do centro, compartilhada com `Pie.Style`
++     entry #sectorGap   a largura em pixels do rejunte entre setores vizinhos
++     entry #bandGap   a largura em pixels do rejunte entre faixas vizinhas
++     entry #shade   a cor de um setor a partir da sua posição, partindo da primeira cor da paleta
++         `x` e `y` vão de -1 à esquerda ou embaixo do anel até 1 à direita ou em cima: o matiz
++         gira trinta graus da esquerda para a direita e, de baixo para cima, a cor passa de um
++         quinto mais escura, pelo matiz puro, até um quinto mais clara.
++     entry #sector   a parte completa do setor de um nó, a partir das suas operações de caminho: `sector-N`
++     entry #remainder   a parte inacabada, em um tom atenuado: `sector-N-rest`
++   entry .dag   um `Dag` de nós ponderados e progressivos pode ser desenhado como anel, dado um `Ranking`
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`. Uma graduação secundária — os múltiplos de `2`
++       a `9` entre as décadas de um eixo logarítmico — tem rótulo vazio, é desenhada como uma
++       marca de escala sem rótulo e não recebe linha de grade.
++   entry #position   a posição da marca, de `0.0` no início do eixo a `1.0` no seu fim
++   entry #label   o texto do rótulo, vazio para uma graduação secundária
++   entry #major   se a marca recebe rótulo e linha de grade
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   os rótulos de categoria, na ordem de primeira aparição
++   entry #count   o número de faixas
++   entry #width   a parcela do eixo de uma faixa: `1.0/count`, ou `1.0` se não houver faixas
++   entry #centre   a posição do meio de uma faixa, a partir do seu índice
++   entry #index   a faixa de um rótulo, ou `Unset` se o rótulo não for uma categoria
++   entry #gradations   uma graduação principal por categoria, no seu centro, rotulada com ela
++       O orçamento é ignorado: toda categoria é marcada. O layout esconde um rótulo que se
++       sobreporia ao do vizinho.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   um eixo numérico ajustado: seu intervalo, sua transformação e como é graduado e rotulado
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   como uma posição decorre de um valor: `Linear`, `Logarithmic` ou `Exponential(curvature)`
++       A linear é proporcional ao valor; a logarítmica, ao seu logaritmo, em que um valor igual ou
++       abaixo de zero não tem posição e é cortado no início do eixo; a exponencial, a uma
++       exponencial dele, que abre o topo do intervalo para que pequenas diferenças entre valores
++       grandes apareçam. Em um eixo exponencial, as graduações continuam caindo a intervalos
++       regulares de valor, como em um linear; é o espaçamento entre elas que cresce. A
++       `curvature` é a amplitude do expoente ao longo do eixo: o topo é esticado `e^curvature`
++       vezes mais que a base.
++   entry .Spacing   como as graduações são espaçadas em uma escala linear: `Decimal` ou `Sexagesimal`
++       Os passos decimais são 1, 2 e 5 vezes uma potência de dez, como se leem números; os passos
++       sexagesimais são os do tempo de relógio, de um milissegundo a um dia, e dias decimais além
++       disso.
++   entry .Labelling   como o valor de uma graduação é escrito: um `Number(suffix)`, um `Interval` ou um horário `Clock`
++       `Number(t"")` escreve `250`; `Interval` escreve segundos como `250ms`, `2m30s`, `1h05m`;
++       `Clock` escreve segundos desde a época como `HH:MM:SS` em UTC.
++   entry .Notation   como um eixo de algum tipo é lido: espaçamento, rotulagem, nome e unidade
+
+@ 0 27 0 0f356f1d5e10d2fb1ff24f0eda581f86
++   entry .decimals   as casas decimais necessárias para escrever múltiplos de um passo exatamente
++       `0` para um passo de `1.0` ou mais, `1` para `0.5`, `2` para `0.05`.
++   entry .format   um número com uma quantidade fixa de casas decimais: `format(2.5, 1)` é `2.5`
++       Um número inteiro não tem ponto (`format(1000.0, 0)` é `1000`), um negativo pequeno mantém
++       seu zero à esquerda (`-0.05`) e zero é `0`.
++   entry .interval   segundos como um intervalo curto: `250ms`, `1.5µs`, `41s`, `1m30s`, `1h01m`, `3d02h`
++       Abaixo de um segundo, a unidade mantém o número curto e os zeros à direita são removidos; a
++       partir de um minuto, as duas maiores unidades são pareadas, a menor preenchida com zero, e
++       descartada quando arredonda para nada (`2m`, não `2m00s`).
++   entry .clock   segundos desde a época como hora do dia, `HH:MM:SS`, em UTC
++   entry #lower   o valor no início do eixo
++   entry #upper   o valor no fim do eixo
++   entry #transform   posições lineares, logarítmicas ou exponenciais
++   entry #notation   a `Scale.Notation` com que o eixo é graduado e intitulado
++   entry #spacing   o espaçamento da notação
++   entry #labelling   a rotulagem da notação
++   entry #unit   onde um valor fica ao longo do eixo, como fração do seu comprimento
++       `0.5` em toda parte em um intervalo vazio; em uma escala logarítmica, `0.0` para um valor
++       igual ou abaixo de zero.
++   entry #accommodates   se um valor está dentro de `[lower, upper]`
++   entry #label   o rótulo de um valor para um dado passo, na rotulagem da escala
++   entry #gradations   marcas em passos redondos para um orçamento: o maior passo que dá aproximadamente essa quantidade
++       Uma escala linear ou exponencial avança em passos decimais ou sexagesimais, conforme seu
++       espaçamento, a partir do primeiro múltiplo igual ou acima de `lower`; uma escala logarítmica
++       marca as potências de dez (a cada `stride`-ésima década quando há mais décadas que
++       orçamento) e, quando o orçamento permite duas marcas por década, os múltiplos de `2` a `9`
++       como graduações secundárias. Uma escala logarítmica com `lower` não positivo é graduada
++       linearmente.
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   as cores com que um gráfico desenha, nomeadas pelo papel de cada uma e não pelo matiz
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       A rampa das séries (repetida em ciclo quando há mais séries que cores), os eixos e suas
++       graduações, a grade, as inscrições e — como uma `Palette` — o fundo e a frente. Um mesmo
++       estilo é renderizado sob qualquer paleta. O padrão sem import é `.slate`, uma paleta clara
++       com oito matizes distinguíveis; `palettes.solarizedDarkChartPalette` e
++       `palettes.solarizedLightChartPalette` são escolhidas por import, e `.of` cria uma a partir
++       de um `Theme` de iridescence.
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   o padrão sem import: uma paleta clara com uma rampa categórica de oito matizes
++       Um given do objeto companheiro, sobre o qual qualquer `import palettes.…` tem precedência.
++   entry .of   uma paleta a partir de um `Theme` `Srgb`: suas cores para as séries, sua cor de frente para eixos e texto
++       A cor dos eixos é a cor de frente misturada três décimos do caminho em direção ao fundo; a
++       da grade, 85% do caminho.
++   entry #series   as cores das séries, em ordem
++   entry #axis   a cor das linhas dos eixos, das marcas de escala, dos bigodes e das barras de erro
++   entry #grid   a cor das linhas de grade
++   entry #text   a cor de todas as inscrições
++   entry #color   a cor de uma série pelo índice, percorrendo `#series` em ciclo; a cor de frente se não houver nenhuma
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   uma paleta clara: fundo branco, texto e eixos cinza-escuros, oito matizes distintos
++   entry .solarizedDarkChartPalette   o tema escuro Solarized: fundo azul-escuro quase preto, oito acentos Solarized
++   entry .solarizedLightChartPalette   o tema claro Solarized: fundo creme, os mesmos oito acentos

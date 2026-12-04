@@ -1,0 +1,210 @@
+jiku 2 language
+
+@ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
++     底层的协议被建模为值。
++     虚拟机分发的每个标识符都是一个按其种类打上标签的 `Jdwp.Ref`——`ThreadId`、`FrameId`、`MethodId`、`ObjectId` 等等——因此一种标识符永远不能被传到需要另一种的位置，而它们在运行时都没有任何开销。
++     一次停止是一个 `Halt`：一个借出给断点或单步处理函数的能力，其有效期恰好是线程保持挂起的这段时间，而这也是它分发的标识符唯一有效的时间。
++     会话本身 `Debug` 由捕获检查限制在它的代码块中，因此在被调试程序消失之后无法再使用它。
+
+@ 0 7 0 16fd11ff872f4f691b7c9f599ddb20cb
++       `port` 是代理监听的 TCP 端口，默认为 `5005`。
++       `port` 为 `0` 时，代理会自行绑定一个空闲端口，会话在附加之前从被调试程序标准输出上代理打印的 `Listening for transport dt_socket at address: N` 行中读取它，因此其间没有其他进程能占用该端口；DAP 适配器的 `launch` 正是这样做的。
++       `suspended`（默认为 `true`）使虚拟机在运行 `main` 之前等待，这是初始化中的断点——或任何在程序运行之前设置的断点——所需要的：先设置断点，再调用 `debug.resume()`。
+
+@ 0 3 0 060a08e57ff5a9911e67d9ca1fa7e689
++       entry #number   JDWP 错误码，`Disconnected` 则为 −1
++       entry .apply   `Reason(code)`：某个 JDWP 错误码对应的原因，无法识别的错误码则为 `Other(code)`
++     entry .communicable   把每个原因渲染为一条消息，例如 _the thread was not suspended_
+
+@ 0 11 0 136fc4bab86af9c313e5d39aab8d7ea9
++         逻辑单步在*源代码位置*发生变化时完成，源代码位置通过类的 SMAP 读取：对包含内联调用的行单步跳过时，会越过整行，连同内联主体一起，而字节码层面则会下降到内联主体中；单步进入内联调用时会停在内联主体的第一行，就像它是一次调用一样；而落在辅助性代码中——桥接方法、混入或静态转发器、字段或惰性 val 访问器、除 lambda 主体之外的合成方法，或 `java.*`、`javax.*`、`jdk.*`、`sun.*`、`com.sun.*` 或 `scala.runtime.*` 下的任何类——的情形永远不会显示：对于 `Into`，单步执行继续向内，否则向外，直到停在程序员编写的代码中。
++         访问器和转发器不带任何标志，因此要通过其字节码形状识别，这需要虚拟机的 `canGetBytecodes` 和 `canGetConstantPool`。
++         SMAP 无法读取的落点，或者 64 次迭代的安全上限，会按原样报告这次停止。
+
+@ 0 11 0 0be8f2d19153ea95166f75d3692cac98
++         `Primitive(value)` 保存一个已解码的 `Jdwp.Value`；`Str(id, text)` 是一个字符串，会被立即获取；`Arr(id, component, length, prefix)` 是数组的标识、元素 `Jdwp.Tag`、长度以及前十个元素，会被立即获取；`Obj(id, cls)` 是任何其他对象的摘要——它的标识和经过名称还原的类——供 `Halt#children` 展开；`Null` 是 null 引用。
++     entry .inspectable   渲染快照：字面量按原样，数组为 `⦋🅸₀1∣₁2∣…⦌＠id`，对象为 `Cls＠id`
++         远程标识渲染为类名（或数组的元素类型字母），后跟一个全角 `＠` 和 JDWP 对象标识符——与 Java 的 `Play@1a2b` 足够接近，可以读作一个标识，又与任何字面量的渲染都不同。
++         这个 given 对枚举的各分支类型参数化，因为 `Inspectable` 是不变的。
++   entry .Provenance   找到变量存储的位置，携带写入所需的任何标识
+
+@ 0 15 0 07a52b862e14ff3f0c3a45196955828a
++         `VirtualMachine.IDSizes`：`field`、`method`、`objectId`（它也决定字符串、线程、线程组、类加载器、类对象和数组的宽度）、`referenceType` 和 `frame`。
++         `Reader` 或 `Writer` 用连接协商得到的宽度（`Connection#sizes`）构建；`IdSizes.bootstrap` 全部为八，只用于解码布局固定的 IDSizes 回复本身，以及对不携带标识符的数据包分帧。
++     entry #field   字段标识符的宽度
++     entry #method   方法标识符的宽度
++     entry #objectId   对象标识符的宽度，以及每个可拓宽为对象标识符的种类的宽度
++     entry #referenceType   引用类型标识符的宽度
++     entry #frame   帧标识符的宽度
++     entry .bootstrap   全部为八：协商之前使用的宽度，用于 IDSizes 回复和数据包头部
++   entry .TypeTag   引用类型是类（1）、接口（2）还是数组（3）
++     entry .apply   `TypeTag(byte)`：线上字节对应的标签，无法识别的字节对应 `Class`
++     entry #id   线上字节
++   entry .SuspendPolicy   事件触发时挂起虚拟机的多少部分：`None`、`EventThread` 或 `All`
+
+@ 0 7 0 0a64db754c16c940108d8bfd7eefa2b2
++         `None`（0）不挂起任何线程，`EventThread`（1）只挂起引发事件的线程，`All`（2）挂起所有线程。
++         JDWP 每个复合事件挂起一次，分发器按复合事件的方针恢复执行；带处理函数的断点使用 `All`，单步或类准备请求使用 `EventThread`。
++     entry .apply   `SuspendPolicy(byte)`：线上字节对应的方针，无法识别的字节对应 `None`
++     entry #id   线上字节
++   entry .EventKind   请求可以要求、复合事件可以报告的事件种类，按其 JDWP 编号
+
+@ 0 12 0 14cb6eee1e5dc20e0fb4b937dba50121
++         `SingleStep`（1）、`Breakpoint`（2）、`FramePop`（3）、`Exception`（4）、`UserDefined`（5）、`ThreadStart`（6）、`ThreadDeath`（7）、`ClassPrepare`（8）、`ClassUnload`（9）、`ClassLoad`（10）、`FieldAccess`（20）、`FieldModified`（21）、`MethodEntry`（40）、`MethodExit`（41）、`VmStart`（90）、`VmDeath`（99），以及用于此处未命名的任何编号的 `Other(id)`。
++         `Debug#clear` 接受要取消的请求的种类。
++     entry .apply   `EventKind(int)`：线上编号对应的种类，无法识别的编号对应 `Other(id)`
++     entry #id   线上编号
++   entry .StepDepth   单步的方向：`Into`（0）、`Over`（1）或 `Out`（2）
++     entry #id   线上编号
++   entry .StepSize   单步的粒度：`Min`（0），即一条字节码指令，或 `Line`（1），即一行源码
++     entry #id   线上编号
++   entry .Tag   在线上标识值的运行时类型的标签字节
+
+@ 0 15 0 12339a9a7d3c405606db87b2238f2c72
++         `ArrayTag`（`[`）、`ByteTag`（`B`）、`CharTag`（`C`）、`ObjectTag`（`L`）、`FloatTag`（`F`）、`DoubleTag`（`D`）、`IntTag`（`I`）、`LongTag`（`J`）、`ShortTag`（`S`）、`VoidTag`（`V`）、`BooleanTag`（`Z`）、`StringTag`（`s`）、`ThreadTag`（`t`）、`GroupTag`（`g`）、`LoaderTag`（`l`）和 `ClassTag0`（`c`，如此命名是为了不遮蔽 `scala.reflect.ClassTag`）。
++         请求值时使用其声明类型的标签，即 JVM 签名的第一个字符，而回复携带精确的标签。
++     entry .apply   `Tag(char)`：签名字符或线上字符对应的标签，无法识别的字符对应 `ObjectTag`
++     entry .isObject   标签的线上载荷是否为对象标识符，而非内联的原始值
++     entry #id   线上字符
++   entry .Location   一个可执行位置：一个引用类型、它的一个方法，以及该方法内的一个字节码索引
++     entry #tag   该类型是类、接口还是数组
++     entry #cls   引用类型
++     entry #method   方法
++     entry #index   方法内的字节码索引；行号表把它映射到源码行
++   entry .Value   从槽、字段或数组元素读取或写入其中的带标签的值
+
+@ 0 34 0 059917bf3f3248b117d80bb747469e37
++         `Count(count)`（1）使请求触发这么多次后失效；`ThreadOnly`（3）、`ClassOnly`（4）、`ClassMatch(pattern)`（5）和 `ClassExclude(pattern)`（6）按线程或类加以限制，其中的模式是一个确切的名称，或以单个 `*` 为界的名称；`LocationOnly(location)`（7）设置断点；`ExceptionOnly(cls, caught, uncaught)`（8）选择异常，空引用表示任何类；`FieldOnly(cls, field)`（9）指定被监视的字段；`Step(thread, size, depth)`（10）描述一次单步；`SourceNameMatch(pattern)`（12）在虚拟机支持时按源文件限制类准备事件。
++         JDWP 只把 `Count` 应用于通过了它之前各修饰符的事件，因此它放在最后。
++   entry .Version   虚拟机的版本回复：一段描述、JDWP 主版本号和次版本号，以及虚拟机的版本和名称
++     entry #description   虚拟机自己的描述文本
++     entry #major   JDWP 主版本号
++     entry #minor   JDWP 次版本号
++     entry #vmVersion   虚拟机的版本字符串
++     entry #vmName   虚拟机的名称
++   entry .ClassInfo   一个已加载的引用类型：其标签、标识符、JNI 签名和状态
++     entry #tag   类、接口或数组
++     entry #cls   引用类型
++     entry #signature   JNI 签名，如 `Lcom/example/Main;`
++     entry #status   类的状态位：已验证、已准备、已初始化、出错
++   entry .MethodInfo   引用类型的一个方法：其标识符、名称、JNI 签名和修饰符
++     entry #method   方法
++     entry #name   方法名，构造器为 `<init>`
++     entry #signature   JNI 签名，如 `(I)Ljava/lang/String;`
++     entry #modifiers   访问标志；位 0x40 标记桥接方法，0x1000 标记合成方法
++   entry .FieldInfo   引用类型的一个字段：其标识符、名称、JNI 签名和修饰符
++     entry #field   字段
++     entry #name   字段名
++     entry #signature   JNI 签名
++     entry #modifiers   访问标志；位 0x8 标记静态字段
++   entry .LineEntry   行号表的一行：一个字节码索引，以及从那里开始的源码行
++     entry #index   字节码索引
++     entry #line   源码行
++   entry .LineTable   方法的行号表：其第一个和最后一个字节码索引，以及各行
+
+@ 0 14 0 125151eb908fb2a11be34627df90df44
++         由 `Connection#capabilitiesNew` 解码，并由 `Debug#capabilities` memoize；旧虚拟机的回复较短时，缺失的标志为 false。
++         构造器参数的顺序是 `canWatchFieldModification`、`canWatchFieldAccess`、`canGetBytecodes`、`canGetSyntheticAttribute`、`canPopFrames`、`canGetSourceDebugExtension`、`canUseSourceNameFilters`、`canGetConstantPool`。
++     entry #canWatchFieldModification   能否对写操作使用 `Debug#watch`
++     entry #canWatchFieldAccess   能否对读操作使用 `Debug#watch`
++     entry #canGetBytecodes   能否读取方法的字节码，单步过滤器用它识别转发器
++     entry #canGetSyntheticAttribute   虚拟机是否报告合成成员
++     entry #canPopFrames   能否使用 `Halt#pop`
++     entry #canGetSourceDebugExtension   能否读取 SMAP，感知内联的位置和单步需要它
++     entry #canUseSourceNameFilters   类准备请求能否按源文件缩小范围
++     entry #canGetConstantPool   能否读取类的常量池，单步过滤器需要它
++   entry .Reader   解码数据包载荷：大端序，标识符按协商的宽度读取
+
+@ 0 4 0 16f175bf89fd015901135406d0c560df
++         `Reader(data, sizes)` 从头遍历一个已具体化的 `Data` 载荷；每次读取都推进其位置，因此它是一个 `caps.Mutable` 类，以 `Reader^` 的形式持有，并且每次只由一个解码器按顺序使用。
++         `Connection#request` 返回一个覆盖回复载荷的读取器，`Event.composite` 则从读取器解码一个复合事件。
+
+@ 0 11 0 072bd1556d6d179505ca1f99d24b1782
++         `VmStart(request, thread)`、`VmDeath(request)`、`ThreadStart` 和 `ThreadDeath`（`request, thread`）、`Breakpoint`、`SingleStep`、`MethodEntry` 和 `MethodExit`（`request, thread, location`）、`Thrown(request, thread, location, exception, catchLocation)`、`FieldAccess(request, thread, location, tag, cls, field, obj)`、`FieldModified(…, obj, incoming)`、`ClassPrepared(request, thread, tag, cls, signature, status)` 和 `Unknown(kind, request)`。
++         只有本调试器会请求的种类才得到完整建模：无法识别的种类解码为 `Unknown` 并结束该复合事件，因为它的载荷长度未知，在数据包内无法重新同步流（下一个数据包不受影响，因为它按长度分帧）。
++         `request` 是引发该事件的事件请求的 id，对于 `VmStart` 这类自动事件则为 `0`。
++     entry .Composite   一条 Composite 命令：一个挂起方针，以及它携带的事件
+
+@ 0 8 0 09875a7d934736441c110917d3792987
++         `Connection` 拥有会话所需的各个泵：单个写入任务排空待发的数据包，使写入永不交错；读取任务重组按长度分帧的数据包，兑现每个回复所对应的 promise，或把每个复合事件放入队列；分发任务运行已注册的处理函数，而绝不是由读取任务来运行，因此处理函数自己发出的命令不会等待那个必须交付其回复的任务。
++         发出命令的处理函数在等待期间会重入地抽取复合事件队列，因为被调用的方法可能引发一个事件（链接期间的类准备），挂起正在执行该调用的那个线程，而只有分发器才能处理它。
+
+@ 0 6 0 0ddd119c48ea39040506d16b1825d55f
++         它是一个 `SharedCapability`，同时由它的三个任务和会话的线程驱动，其所有状态都经过同步。
++         `Debug` 包装一个 `Connection`；对于会话不公开的命令，可以直接使用它，正如 `Evaluator` 为在被调试程序中分配数组、驻留字符串和调用 `defineClass` 所做的那样。
++         各命令方法以规范中的名称命名，按命令集分组，并且每个都接受一个 `Tactic[Debugger.Error]`，回复的错误码通过它抛出。
+
+@ 0 78 0 1dbf90eb5aa0c7ed0665faa33dcf432d
++     entry #sizes   会话开始时协商的标识符宽度
++     entry #request   对命令分帧并发出，交回一个覆盖回复载荷的读取器
++         `request(set, command)(write)` 把一个 `Writer` 借给 `write`，发送数据包，等待回复，并返回一个定位在其载荷处的 `Reader^`。
++         失败的回复会抛出一个 `Debugger.Error`，带有虚拟机给出的原因和细节 `command (set, command)`，并返回一个空读取器，使解码降级而不是崩溃。
++     entry #version   `VirtualMachine.Version`（1, 1）：虚拟机的版本
++     entry #allClasses   `VirtualMachine.AllClasses`（1, 3）：每个已加载的引用类型
++         它枚举整个虚拟机，因此当某个线程持有类加载锁而处于挂起状态时（在 `ClassPrepare` 事件处），不得调用它：请使用 `Connection#classesBySignature`。
++     entry #classesBySignature   `VirtualMachine.ClassesBySignature`（1, 2）：恰好具有某个 JNI 签名的已加载类
++         每个定义加载器一个。
++         与 `Connection#allClasses` 不同，在 `ClassPrepare` 事件处使用是安全的。
++     entry #allThreads   `VirtualMachine.AllThreads`（1, 4）：所有线程
++     entry #suspendAll   `VirtualMachine.Suspend`（1, 8）：挂起所有线程
++     entry #resumeAll   `VirtualMachine.Resume`（1, 9）：恢复所有线程
++     entry #dispose   `VirtualMachine.Dispose`（1, 6）：结束调试会话，清除所有请求
++     entry #createString   `VirtualMachine.CreateString`（1, 11）：在被调试程序中驻留一个字符串，供调用使用
++     entry #capabilitiesNew   `VirtualMachine.CapabilitiesNew`（1, 17）：`Capabilities` 中列出的标志
++     entry #signature   `ReferenceType.Signature`（2, 1）：类型的 JNI 签名
++     entry #sourceFile   `ReferenceType.SourceFile`（2, 7）：编译出该类型的源文件，取其基本名
++     entry #classLoader   `ReferenceType.ClassLoader`（2, 2）：定义该类型的加载器，引导类则为空引用
++     entry #smap   类的已解析 SMAP，在会话内 memoize；没有则为 `Unset`
++         由 digression 从 `Connection#sourceDebugExtension` 解析；不存在的情况也会被 memoize，因此没有调试扩展的类（或不具备 `canGetSourceDebugExtension` 的虚拟机）总共只花费一次往返。
++         正是它使位置和单步能够感知内联。
++     entry #sourceDebugExtension   `ReferenceType.SourceDebugExtension`（2, 12）：原始 SMAP 文本
++     entry #methods   `ReferenceType.Methods`（2, 5）：类型的方法
++     entry #fields   `ReferenceType.Fields`（2, 4）：类型自己的字段，不含继承的字段
++     entry #constantPool   `ReferenceType.ConstantPool`（2, 18）：类的方法引用所携带的名称，经过 memoize
++         返回本库自己解析的常量池，单步过滤器查阅它，按被调用者的名称识别转发器；它是包私有的，因此库外的调用者只能把它传递下去。
++         需要 `canGetConstantPool`；没有它时常量池为空。
++     entry #bytecodes   `Method.Bytecodes`（6, 3）：方法的字节码，以位于其第一条操作码处的读取器表示
++         需要 `canGetBytecodes`。
++     entry #superclass   `ClassType.Superclass`（3, 1）：直接超类，`Object` 则为空引用
++         沿它向上遍历可以找到 `Connection#fields` 省略的继承字段；`Halt#exceptionInfo` 遍历它来找到 `Throwable` 的 `detailMessage`。
++     entry #invokeStatic   `ClassType.InvokeMethod`（3, 3）：在挂起的线程上调用静态方法
++         单线程执行：在此期间其他所有线程都保持挂起，因此需要其他线程的方法会死锁。
++         返回带有结果和任何异常的 `Invocation`。
++     entry #newInstance   `ClassType.NewInstance`（3, 4）：在挂起的线程上构造一个对象
++     entry #newArray   `ArrayType.NewInstance`（4, 1）：在被调试程序中分配给定长度的数组
++     entry #lineTable   `Method.LineTable`（6, 1）：方法从字节码到行号的映射
++     entry #variableTable   `Method.VariableTable`（6, 2）：方法的局部变量表，没有调试信息时为 `Unset`
++         对于编译时没有局部变量调试信息的类，虚拟机回答 `AbsentInformation`（101），它被解码为 `Unset` 而不是被抛出，因为调用者会降级到捕获的状态和字段状态。
++     entry #referenceType   `ObjectReference.ReferenceType`（9, 1）：对象的运行时类型，连同其标签
++     entry #fieldValues   `ObjectReference.GetValues`（9, 2）：对象各字段的值
++     entry #setFieldValues   `ObjectReference.SetValues`（9, 3）：写入对象的字段，不带标签
++     entry #invokeMethod   `ObjectReference.InvokeMethod`（9, 6）：在挂起的线程上调用实例方法
++         与 `Connection#invokeStatic` 一样是单线程执行。
++         JDWP 调用会忽略访问控制，`Evaluator` 正是借此调用类加载器受保护的 `defineClass`。
++     entry #reflectedType   `ClassObjectReference.ReflectedType`（17, 1）：一个 `java.lang.Class` 对象所代表的引用类型
++     entry #stringValue   `StringReference.Value`（10, 1）：字符串对象的文本
++     entry #threadName   `ThreadReference.Name`（11, 1）：线程的名称
++     entry #suspendThread   `ThreadReference.Suspend`（11, 2）：挂起一个线程
++     entry #resumeThread   `ThreadReference.Resume`（11, 3）：恢复一个线程
++     entry #threadStatus   `ThreadReference.Status`（11, 4）：线程的运行状态和挂起状态
++     entry #frameCount   `ThreadReference.FrameCount`（11, 7）：挂起线程的栈深度
++     entry #frames   `ThreadReference.Frames`（11, 6）：挂起线程的一段帧，连同其位置
++     entry #arrayLength   `ArrayReference.Length`（13, 1）：数组的长度
++     entry #arrayValues   `ArrayReference.GetValues`（13, 2）：数组的一段元素
++     entry #setArrayValues   `ArrayReference.SetValues`（13, 3）：写入数组的一段元素，不带标签
++     entry #eventRequestSet   `EventRequest.Set`（15, 1）：安装一个事件请求，返回其 id
++         接受 `EventKind`、`SuspendPolicy` 和各个 `Modifier`；`Connection#eventRequestClear` 和 `Debug#clear` 接受的就是这个 id。
++     entry #eventRequestClear   `EventRequest.Clear`（15, 2）：按种类和 id 取消一个事件请求
++     entry #slotValues   `StackFrame.GetValues`（16, 1）：帧中各槽的值，每个槽都以其类型的标签请求
++     entry #setSlotValues   `StackFrame.SetValues`（16, 2）：写入帧的槽
++     entry #thisObject   `StackFrame.ThisObject`（16, 3）：帧的 `this`，在静态帧或本地帧中为空对象
++     entry #popFrames   `StackFrame.PopFrames`（16, 4）：丢弃直到并包括某一帧的所有帧，使恢复执行时重新执行该调用
++         需要 `canPopFrames`，以及一个因事件而挂起的线程。
++     entry .Reply   命令的结果：带载荷的 `Ok(data)`，或带虚拟机错误码的 `Failed(code)`
++         这是一个专用类型而不是 `Either`，因此回复通道不携带 `Nothing` 类型的载荷。
++         `Failed(-1)` 表示连接丢失。
++     entry .Slot   在连接的注册表中以 `Halt => Unit` 的形式持有一个断点处理函数
+
+@ 0 4 0 1e00dca47e08b9180476ef309c64cd04
++       每个方法在任何失败时（类不在类路径上、编译器无法读取 TASTy）都会降级为空结果，因为调试器是伺机读取类型的，绝不能让帧失败。
++       打印为 `proscenium.Int` 的类型会被规范化为合成求值类编译时所用的普通名称。

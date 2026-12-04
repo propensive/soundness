@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 3 0 1bf968c28ed025d60313b4090f4f290a
+@ 0 3 0 1f474342442d2e791197b69f37f09a62
 + Il prefisso reso compare nell'output di compilazione come `↯/s.m.n.v`, colorato se
 + l'impostazione `-color` del compilatore è attiva. Nel sorgente, i numeri sono i primi argomenti di
 + `fulminate.Error` e di `halt`: `Error(118, 1,

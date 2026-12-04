@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   一行在更宽范围内的水平位置：左对齐、右对齐、居中或两端对齐
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   在右侧填充内容
++   entry .Right   在左侧填充内容
++   entry .Center   使内容居中，把多出的一个空余单元格放在右侧
++       这与 gossamer 的 `center` 不同，后者把多出的单元格放在左侧。
++   entry .Justify   拉伸单词之间的间隙以填满宽度，段落的最后一行除外
++       当 `last` 为 true 时，该行在右侧填充，与 `Left` 的填充方式相同：段落的最后一行不拉伸。
++       否则，空余空间在各单词间隙之间分配，余数分给靠后的间隙。
++   entry .Vertical   内容在更高范围内的垂直位置：`Top`、`Middle` 或 `Bottom`
++       一个有三个分支的枚举，用于单元格比它所在的行更矮的情况——即该行的另一个单元格换行成更多行时。
++   entry #pad   把内容填充到恰好某个宽度，并给出它是否为段落的最后一行
++       `pad(content, width, last)`，`last` 默认为 true；只有 `Justify` 关注它。
++       它需要作用域中有一个 `Text is Measurable`。
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   沿一个轴争夺空间的轨道：其度量、权重、上界和收起行为

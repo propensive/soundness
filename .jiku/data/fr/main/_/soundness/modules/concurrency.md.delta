@@ -113,3 +113,10 @@ jiku 2 language
 + l'erreur met fin au corps de la portée, l'homologation règle le sort des tâches qui
 + restent : sous `cancelProbate` elles sont annulées, si bien qu'un travail devenu inutile
 + s'arrête, et sous `awaitProbate` elles peuvent se terminer.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Certains états étrangers ne peuvent être manipulés que depuis un seul thread : un compilateur et son
++ contexte en sont l'exemple habituel. Une `Lane` est un thread unique auquel on confie du travail, et
++ qui l'effectue un bloc à la fois, dans l'ordre où il a été soumis. `submit` donne une `Task`
++ ordinaire du résultat du bloc ; elle est donc attendue, annulée et supervisée comme n'importe quelle
++ autre, quelle que soit la tâche qui l'a soumise :

@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`, `S64` i `U64` nie mają poszerzenia, ponieważ konwersja byłaby niedokładna;
++       wartość jednego z tych typów konwertuje się jawnie. Metody rozszerzające `F64` to
++       `double`, `**` (potęga, z dowolnym poszerzalnym operandem), `mantissa` (młodsze 52 bity
++       jako `B64`), `exponent` (jako `B16`), `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`,
++       `increment` i `successor` (następna reprezentowalna wartość w górę), `decrement`
++       i `predecessor`, `round` (do `Long`), `scalb`, `signum`, `ulp`, `bits` i `rawBits`
++       (wzorzec IEEE, z kanonizacją `NaN` i bez niej) oraz testy `finite`, `infinite` i `nan`.
++       Funkcje trygonometryczne i logarytmiczne `sin`, `cos`, `exp`, `ln` i pozostałe są
++       zwykłymi funkcjami na `F64`.
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         Obiekt towarzyszący typu nieprzezroczystego `Decimal`, eksportowany wraz z nim do
++         pakietu `hypotenuse`.
++     entry .Zero   jedyna reprezentacja zera
++     entry .Rounding   jak iloraz jest zaokrąglany do swojej skali: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown` lub `HalfEven`
++         `Up` zaokrągla od zera, a `Down` w stronę zera; `Ceiling` w stronę dodatniej
++         nieskończoności, a `Floor` w stronę ujemnej; trzy tryby `Half` zaokrąglają do
++         najbliższej wartości, rozstrzygając remis od zera, w stronę zera lub do parzystego
++         sąsiada. Każdy jest zgodny z `java.math.RoundingMode` o tej samej nazwie.
++     entry .apply   `Decimal` z `Int`, `Long`, nieskalowanego `Long` ze skalą lub z `Double`
++         `Decimal(unscaled, scale)` to `unscaled × 10⁻ˢᶜᵃˡᵉ`, więc `Decimal(-1234567, 4)` to
++         `-123.4567`, a `Decimal(42, -3)` to `42000`. `Decimal(double)` konwertuje skończony
++         `Double` przez jego najkrótszą dziesiętną reprezentację zachowującą pełny obieg, więc
++         `Decimal(0.1)` to dokładnie `0.1`, a nie 55-cyfrowe rozwinięcie dwójkowe, jakie daje
++         konstruktor `java.math.BigDecimal` przyjmujący `Double`; dla `NaN` lub nieskończoności
++         zgłasza `Decimal.Error`.
++     entry .parse   `Decimal` z tekstu takiego jak `-12.34e+2` lub `Decimal.Error`
++         Gramatyka to opcjonalny znak, cyfry z opcjonalną kropką (z cyframi przynajmniej po jednej
++         jej stronie) i opcjonalny wykładnik z własnym znakiem. Wszystko inne – `1.2.3`, pusty
++         napis, sam wykładnik – zgłasza `Decimal.Error`.
++     entry .comparison   trójwartościowe porównanie ze znakiem: `-1`, `0` lub `1`
++         Rozstrzyga najpierw według znaku, potem według liczby cyfr przed kropką, a wartości
++         bezwzględne wyrównuje tylko wtedy, gdy te są zgodne, więc patologiczne różnice skali
++         nigdy nie są rozwijane.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` i `max` na liczbach dziesiętnych, według `Decimal.comparison`
++     entry .fromDigits   `Decimal` z literału liczbowego, przy `genericNumberLiterals`
++         `val price: Decimal = 12.99`. Cyfry literału są sprawdzane przez kompilator, więc
++         parsowanie nie może się dla nich nie powieść.
++     entry .negation   wartość z odwróconym znakiem; zero pozostaje bez zmian
++     entry .sum   dokładna suma dwóch liczb dziesiętnych, wyrównana do większej skali
++     entry .product   dokładny iloczyn dwóch liczb dziesiętnych, z dodanymi skalami
++     entry .addable   `Decimal + Decimal`, dokładnie
++     entry .subtractable   `Decimal - Decimal`, dokładnie
++     entry .multiplicable   `Decimal * Decimal`, dokładnie
++     entry .negatable   przedrostkowy `-` na `Decimal`
++     entry .textualizable   przedstawia liczbę dziesiętną w zwykłym zapisie, tak jak `.text`
++     entry .signum   rozszerzenie dla `Decimal`: `-1`, `0` lub `1`
++     entry .scale   rozszerzenie dla `Decimal`: potęga dziesięciu, przez którą dzieli się wartość bezwzględną
++         Ujemna dla wartości z zerami końcowymi, ponieważ postać kanoniczna je wchłania:
++         `Decimal(42000).scale` to `-3`.
++     entry .abs   rozszerzenie dla `Decimal`: wartość bezwzględna
++     entry .divide   rozszerzenie dla `Decimal`: iloraz z podaną skalą i zaokrągleniem
++         `left.divide(right, scale, rounding)` oblicza iloraz z dokładnością do `scale` miejsc
++         dziesiętnych i zaokrągla resztę zgodnie z `Rounding`, algorytmem D Knutha o podstawie
++         10⁹. Zgłasza `Arithmetic.Error` (przyczyna `DivisionByZero`) przez
++         `Tactic[Arithmetic.Error]`, gdy dzielnik jest równy zero. Wynik jest kanoniczny, więc
++         iloraz, który potrzebuje mniej miejsc niż `scale`, ma ich mniej.
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       `Q64` to liczba wymierna upakowana w jednym słowie maszynowym, więc ich kolekcja jest
++       prymitywną tablicą `long[]`, a arytmetyka na nich niczego nie alokuje. Moduł wartości
++       to jej ułamek łańcuchowy w kodowaniu gamma Eliasa, co daje każdej liczbie wymiernej
++       dokładnie jedno kodowanie, od razu w postaci nieskracalnej: równość bitowa jest równością
++       wartości i nigdzie nie ma normalizacji przez NWD. Znak to najwyższy bit, a zerowy moduł
++       z ustawionym znakiem to `NaR`, „not a rational”, wynik dzielenia przez zero, który
++       przenosi się przez arytmetykę i porównuje się jako nieuporządkowany, jak `Double.NaN`.
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   dowód, że `Q64` jest pod spodem `Long`
++     entry .canEqual   `Q64` można porównywać przez `==` tylko z innym `Q64`
++     entry .classTag   `ClassTag`, dzięki któremu `Array[Q64]` jest prymitywną tablicą `long[]`
++     entry .apply   `Q64` z `Int` lub `Long`, z licznika i mianownika albo z `Double`
++         `Q64(numerator, denominator)` skraca ułamek do postaci nieskracalnej i przenosi znak
++         minus do licznika; zerowy mianownik daje `Nar`, a wartość poza budżetem zaokrągla się
++         do najlepszego przybliżenia. `Q64(double)` to najlepsze reprezentowalne przybliżenie
++         skończonego `Double` (`Q64(0.375)` to dokładnie `3/8`), a `Nar` dla `NaN` lub
++         nieskończoności.
++     entry .parse   `Q64` z `7`, `-5/3` lub `NaR`, albo `Rational.Error`
++     entry .comparison   porównanie trójwartościowe ze znakiem, z `NaR` poniżej wszystkiego
++         Same operatory relacyjne traktują `NaR` jako nieuporządkowane; to jest porządek
++         liniowy, którego potrzebuje sortowanie.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` i `max` na liczbach wymiernych; każde porównanie z `NaR` jest fałszywe
++     entry .fromDigits   `Q64` z literału całkowitego lub dziesiętnego, przy `genericNumberLiterals`
++         `val ratio: Q64 = 0.35` to dokładnie `7/20`; literał dziesiętny konwertuje się
++         dokładnie zawsze, gdy ułamek mieści się w ładunku.
++     entry .textualizable   wyświetla liczbę wymierną jako `7`, `-5/3` lub `NaR`
++     entry .addable   `Q64 + Q64`, dokładnie lub do najlepszego przybliżenia, które się mieści
++         Inline, z `add` inline, więc użycie na samym typie wykonuje arytmetykę na `Long` bez
++         wywołania instancji i bez boxingu; typowane `[self <: Q64]`, aby
++         skolemizowany typ elementu, jaki tworzą redukcje statystyczne, nadal je znajdował.
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   opakowuje świeżo zbudowaną `Array[Double]` jako `Bcd`, jednokrotnie zwalniając zdolność tablicy
++   entry .NibblesPerDouble   szesnaście: tyle półbajtów mieści jedno słowo danych
++   entry .MaxBcdLongNibbles   czternaście: najwięcej półbajtów, ile mieści upakowanie w jednym `Long`
++   entry .packBcdLong   pakuje zgromadzoną zawartość `content`, liczbę jej półbajtów i znak do postaci jednego `Long`
++       Bit 63 to znak, bity 56–62 liczba półbajtów, a bity 0–55 półbajty, najnowszy w czterech
++       najniższych bitach. Wywołujący sprawdza, że liczba wynosi najwyżej
++       `MaxBcdLongNibbles`; `0L` jest zarezerwowane dla niezainicjowanego miejsca, bo poprawna
++       wartość ma co najmniej jeden półbajt.
++   entry .bcdLongNibbleCount   liczba półbajtów wartości w jednym `Long`
++   entry .bcdLongNegative   znak wartości w jednym `Long`
++   entry .bcdLongText   kanoniczny tekst liczby JSON wartości w jednym `Long`
++   entry .bcdLongToDouble   wartość w jednym `Long` jako `Double`, poprzez jej tekst
++   entry .MaxBcdIntNibbles   siedem: najwięcej półbajtów, ile mieści upakowanie w jednym `Int`
++   entry .packBcdInt   pakuje zgromadzoną zawartość `content`, liczbę jej półbajtów i znak do postaci jednego `Int`
++       Bit 31 to znak, bity 28–30 liczba półbajtów, a bity 0–27 półbajty.
++   entry .bcdIntNibbleCount   liczba półbajtów wartości w jednym `Int`
++   entry .bcdIntNegative   znak wartości w jednym `Int`
++   entry .bcdIntText   kanoniczny tekst liczby JSON wartości w jednym `Int`
++   entry .bcdIntToDouble   wartość w jednym `Int` jako `Double`, poprzez jej tekst
++   entry .repackBcdIntAsLong   postać jednego `Int` przekodowana na postać jednego `Long`
++   entry .packBcdIntFromLong   postać jednego `Long` przekodowana na postać jednego `Int`, dla wartości o najwyżej siedmiu półbajtach
++   entry .fromContent15   `Bcd` z dokładnie piętnastu półbajtów, wprost z akumulatora `Long` parsera
++   entry .apply   `Bcd(bigDecimal)`: cyfry zwykłego napisu `BigDecimal`
++   entry .fromString   `Bcd` z napisu liczby o dodatnim module i flagi znaku
++       Tekst może zawierać cyfry, jedną `.` i wykładnik `e`/`E` z opcjonalnym znakiem;
++       wywołujący usuwa wiodący `-` i przekazuje go jako `negative`. Wiodące `0.` jest
++       zapisywane bez zera, tak jak robi to parser.
++   entry .Builder   składa `Bcd` po jednym półbajcie, tak jak odczytuje je parser
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   wzorzec bitowy prymitywu jako `B8`, `B16`, `B32` lub `B64` jego szerokości
++     `(0xf0: Byte).bits` to `B8`, `0xf0.bits` to `B32`, `0xf0L.bits` to `B64`, bez kosztu, a
++     odwrotnością są `Short(bits)`, `Int(bits)` i `Long(bits)`. Dla `Float` i `Double` jest to
++     wzorzec IEEE (`floatToIntBits`, `doubleToLongBits`, z kanonizacją `NaN`), dla `Double`
++     jako `B64`. Każdy z typów `U*` i `S*` ma `bits`, które daje jego wzorzec, a `bits` dla
++     `F64` i `F32` daje wzorzec IEEE.
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   wzorzec IEEE `Float` lub `Double` z zachowanym ładunkiem `NaN`
++     `floatToRawIntBits` i `doubleToRawLongBits` jako rozszerzenia; `bits` sprowadza każde
++     `NaN` do jednego wzorca. Także dla `F32` i `F64`.
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   środek zakresu
++   entry #tolerance   połowa szerokości zakresu
++   entry #covers   czy wartość leży w zakresie, włącznie z granicami

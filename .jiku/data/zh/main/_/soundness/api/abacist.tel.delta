@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 00e85b9a54242a2816a5c09f1e88c0da
++ entry .UnitsNames   显示 `Quanta` 类型时各分量的标注方式，取代单位的符号
+
 @ 0 4 0 16f37026cb55f1f20dc093849446ab6f
 +       显示的每个分量都是其数字后跟其名称，各分量在 `#prefix` 之后用 `#separator` 连接。
 +       与默认呈现一样，零分量会被省略，而每个名称始终对应它自己的单位：作为 `Height` 的 `Quanta(5, 0)` 显示为 `5'`。

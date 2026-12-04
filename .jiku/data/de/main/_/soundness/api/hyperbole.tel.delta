@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   der typisierte Baum eines Ausdrucks als `Tasty.Tree`, mit oder ohne sein Inlining
++       `Introspect.syntax(inlining)(expression)` ist ein transparentes Inline-Makro: Der Ausdruck
++       wird typisiert, und sein Baum wird in einen `Tasty.Tree` serialisiert, dessen Knoten den
++       Tag tragen, die Art des Knotens (`Apply`, `Ident`, `Literal`, …), seinen Typ, die Quelle,
++       aus der er stammt, und seine Kinder. Mit `inlining = true` (die Vorgabe ist `false`) ist
++       der Baum derjenige nach der Inline-Expansion, sodass die Rümpfe von Inline-Methoden und
++       Makros darin erscheinen; mit `false` wird der eigene Baum des Ausdrucks gezeigt, und
++       geinlinte Aufrufe bleiben Aufrufe.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   die Farben, mit denen TASTy-Bäume und -Symbole dargestellt werden
++     Eine `Palette` in sRGB mit, über `background` und `foreground` hinaus, die jede Palette
++     hat: `typeDefinition` und `termDefinition` für Knoten, die einen Typ oder einen Term
++     definieren, `typeReference` und `termReference` für Knoten, die sich auf einen beziehen,
++     `flagOn`/`flagOff` und `propertyOn`/`propertyOff` für die Flags und Eigenschaften eines
++     Symbols, `outline` für Typen und Detailwerte und `accented` für Parameternamen. Eine
++     `TastyPalette` muss im Geltungsbereich sein, um einen `Tasty.Tree` oder ein `Tasty.Symbol`
++     als `Teletype` darzustellen; die Bibliothek liefert keine.
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   stellt ein `Tasty.Symbol` als zweispaltige Tabelle seiner Eigenschaften dar
++     Das `Teletypeable`-Given für `Tasty.Symbol`, das eine `TastyPalette` benötigt. Die Tabelle
++     hat eine Zeile für den Namen (Präfix abgeblendet, Name fett), eine Zeile mit Flags, in der
++     die gesetzten auf der Farbe `flagOn` der Palette hervorgehoben sind, eine Zeile mit
++     Eigenschaften, in der die gesetzten auf `propertyOn` stehen, und eine Zeile pro Detail. Es
++     ist ein Top-Level-Given, wird also innerhalb von `hyperbole` ohne Import aufgelöst und
++     anderswo beim Namen importiert: `import soundness.tastySymbolTeletypeable`.
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   stellt einen `Tasty.Tree` als eingerücktes Diagramm mit Spalten für Typ und Quelle dar
++     Das `Teletypeable`-Given für `Tasty.Tree`, das eine `TastyPalette` benötigt. Jeder Knoten
++     ist eine Zeile: die Baumlinien, der Tag des Knotens in spitzen Klammern (oder `▪` für einen
++     Knoten ohne Tag), sein Name, eingefärbt als Term- oder Typdefinition oder -referenz, und ein
++     Parametername in der Farbe `accented`; dann sein Typ, demangelt mit `StackTrace.rewrite`;
++     dann die Quelle, aus der er stammt, mit gekürzter gemeinsamer Einrückung. Ein
++     Top-Level-Given, außerhalb von `hyperbole` beim Namen importiert:
++     `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         Das, was das Auflösen eines Stackframes von einer Definition braucht. `#name` ist der
++         Quellname (`<init>` für einen Konstruktor); `#owners` die Kette der umschließenden
++         Definitionen, die innerste zuerst, einschließlich des Pakets; `#kind` eine
++         `StackTrace.Frame.Kind` (`Method`, `Lambda`, `Value`, `Class`, `Constructor`, …);
++         `#start` und `#end` die Zeichen-Offsets ihres Umfangs und `#firstLine` und `#lastLine`
++         die Zeilen. Eine Definition, die der Compiler synthetisiert hat — der Konstruktor eines
++         `object` —, hat einen leeren Umfang an der Position, die gerade zur Hand war.
++     entry #name   der Quellname der Definition; `<init>` für einen Konstruktor
++     entry #owners   die umschließenden Definitionen, die innerste zuerst, mit dem Paket am Ende
++     entry #kind   was die Definition ist, als `StackTrace.Frame.Kind`
++     entry #start   der Zeichen-Offset, an dem die Definition beginnt
++     entry #end   der Zeichen-Offset, an dem sie endet
++     entry #firstLine   die erste Quellzeile, die sie abdeckt
++     entry #lastLine   die letzte Quellzeile, die sie abdeckt
++     entry #span   die Länge des Umfangs, `end - start`: `0` für eine synthetisierte Definition
++     entry #covers   ob eine Zeile zwischen `#firstLine` und `#lastLine` liegt
++   entry .File   die Definitionen einer Top-Level-Klasse und der Quellpfad, aus dem sie kompiliert wurden

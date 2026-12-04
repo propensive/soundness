@@ -14,7 +14,7 @@ the model, the criteria below with their weights, and this file as the rubric; f
 candidate definitions from the parse tree, has the model answer the criteria in batches, and
 records each verdict as BinTEL in git notes under `refs/notes/flare-assess/plumbing`. A
 definition is identified by its *locus* — path, enclosing definitions and signature, never a
-line — and its verdict is keyed by a digest of its normalised text, so a definition is judged
+line — and its verdict is keyed by a digest of its normalized text, so a definition is judged
 once for as long as its text, this rubric, the criteria and the model stand. `make plumbing`
 runs it; `flare assess plumbing --show HEAD` prints the ranking recorded for a commit.
 

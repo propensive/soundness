@@ -1,6 +1,30 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   Scala の `Option` を、その値か `none` として表示する
++   entry .memory   `Memory` の量を、それ自身の `text` 描画を通して表示する
++   entry .enumeration   あらゆる Scala の `enum` のケースを、その名前で表示する
++       すべての `reflect.Enum` はその `toString`、つまりケースの名前として表示されるので、別の形が欲しい場合を除いて、enum に専用のインスタンスは要らない。
++       パラメーターを持つケースは引数とともに表示されるが、ラベルは付かない。
++   entry .set   `Set` を `{a, b}` として表示し、各要素を表示する
++   entry .list   `List` を `[a, b]` として表示し、各要素を表示する
++       `List[element]` の部分型にわたって書かれているので、ブランド付きのリスト（要素があると分かっている `List`）も表示できる。
++   entry .sequence   `Sequence` を `[ a b ]` として表示し、各要素を表示する
++   entry .none   `None` を `none` として表示する
++   entry .specializable   `Specializable` マーカーを小文字にした名前で表示する
++   entry .zerary   `Ordinal` をゼロ始まりの形 `3.₀` で表示する
++   entry .typeRepr   マクロ内で、マクロの `TypeRepr` をそのソース上の名前として表示する
++       `Quotes` が必要である。名前は stenography が型を描画するように描画される。
++   entry .meta   マクロ内で、マクロの `Type[T]` をそのソース上の名前として表示する
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       インスタンスがなくてもコンパイルエラーにはならないので、扱える範囲は黙って後退しうる。型が細分化を得て、その描画が `toString` に落ちるのである。
++       `.fallbacks` は、それを防ぐためにライブラリのテストが検査するものである。
++       インスタンスはその対象の部分型にわたって書くべきである（`[self <: Port] => self is Inspectable`）。`Self` は非変であり、`Port` に対するインスタンスは `Port over Tcp` を扱わないからである。パラメーターを持つ対象では、二つ目の型パラメーターではなくワイルドカードでパラメーターを束縛する（`[self <: Cookie[?]]`）。型パラメーターは黙って解決に失敗することがある。
++       不透明なコレクション `List`、`Set`、`Map`、`Chain` は例外であり、厳密な `Self` を保つ。
++       インスタンスは、インポートなしで見つかるように、トップレベルではなく対象のコンパニオンに置く。
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         wisteria の `Derivable[Inspectable]` である。
 +         直積は `Name(field:value ╱ …)` として描画され、各フィールドはその静的な型のインスタンスで描画される。フィールドのないケースオブジェクトは名前だけになる。タプルは名前とラベルを省く。
 +         直和は値が該当するバリアントを描画する。

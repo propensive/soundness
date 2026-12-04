@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       Les tables d'une police se lisent au moyen de `#tables`, une `Map` de `Sfnt.Table.Tag`
++       vers la `TableOffset` de la table ; les tags que la bibliothèque ne nomme pas en
++       sont écartés. `Sfnt.assemble` est l'inverse : il sérialise un ensemble de tables en un
++       fichier de police, et c'est ainsi que `Truetype#subset` écrit son résultat.
+
+@ 0 2 0 04d1fec1d20ba857091d9f37e55c551b
++       entry .extract   le tag `Otf` pour un texte de quatre caractères, ou `Unset`
++   entry .assemble   sérialise des tables taguées en un fichier sfnt complet, avec sommes de contrôle
++       `Sfnt.assemble(version, tables)` prend la version sur quatre octets (les quatre premiers
++       octets d'une police : `0x00010000` pour TrueType) et une liste de paires `(tag, bytes)`,
++       et écrit l'en-tête, un répertoire trié par tag avec les champs de recherche
++       qu'exige le format, et les tables alignées sur quatre octets et complétées par des zéros.
++       Chaque entrée du répertoire porte la somme de contrôle de sa table, et si une table
++       `head` en fait partie, son ajustement de somme de contrôle est fixé de sorte que le
++       fichier entier ait pour somme la constante du format. La table `head` doit être fournie
++       avec son ajustement à zéro. `Truetype#subset` construit son résultat de cette façon.
++   entry #data   les octets du fichier de police
++   entry #TableOffset   une entrée du répertoire : le tag, la somme de contrôle, la position et la longueur d'une table
+
+@ 0 37 0 0cb41ca3b201cbbb0b49d86d574b84a7
++       def measure(font: Sfnt): Quantity[Ems[1]] = font.width(t"AB")
++       ```
++   entry #leftSideBearing   l'approche gauche d'un caractère en unités de dessin de la police
++       L'approche du glyphe du caractère d'après `hmtx`, qui se poursuit dans un tableau propre
++       pour les glyphes au-delà du nombre de métriques. Lève `Font.Error` si une table
++       nécessaire manque.
++   entry #head   la table `head` : unités par em, boîte englobante, dates de création et format de `loca`
++       Décodée en `HeadTable` ; lève `Font.Error` avec `MissingTable` si elle est absente
++       et avec `MagicNumber` si la constante de contrôle de la table n'est pas le `0x5f0f3cf5`
++       du format.
++   entry #cmap   la table `cmap` : les correspondances des caractères vers les glyphes
++       Sous forme de `CmapTable`, dont la sous-table `best` est choisie selon une préférence
++       Unicode et dont `glyph` résout un caractère. Lève `Font.Error` avec `MissingTable` si elle
++       est absente.
++   entry #hhea   la table `hhea` : jambage supérieur, jambage inférieur, interligne et nombre de métriques
++       Décodée en `HheaTable` ; lève `Font.Error` avec `MissingTable` si elle est absente.
++   entry #hmtx   la table `hmtx` : chasses et approches gauches par glyphe
++       Sous forme de `HmtxTable` dimensionnée par `hhea.numberOfHMetrics` ; lève `Font.Error` si
++       l'une ou l'autre table est absente.
++   entry #maxp   la table `maxp` : le nombre de glyphes
++       Sous forme de `MaxpTable` ; lève `Font.Error` avec `MissingTable` si elle est absente.
++   entry #post   la table `post` : angle d'italique, métriques du soulignement et chasse fixe ou non de la police
++       Sous forme de `PostTable` ; lève `Font.Error` avec `MissingTable` si elle est absente.
++   entry #os2   la table `OS/2` : classes de graisse et de largeur, métriques typographiques, droits d'incorporation
++       Sous forme d'`Os2Table` ; lève `Font.Error` avec `MissingTable` si elle est absente.
++   entry #name   la table `name` : les noms localisés de la police, par `Sfnt.NameId`
++       Sous forme de `NameTable` ; lève `Font.Error` avec `MissingTable` si elle est absente.
++   entry #fontName   le nom PostScript de la police, ou `Unset`
++       `name(Sfnt.NameId.PostScriptName)`, toute `Font.Error` étant absorbée : le nom sous lequel
++       les documents PDF et PostScript font référence à une police. `Unset` pour une police qui
++       n'en enregistre pas ou qui n'a pas de table `name`.
++   entry #familyName   le nom de famille de la police, ou `Unset`
++       `name(Sfnt.NameId.Family)`, toute `Font.Error` étant absorbée.
++   entry #fvar   la table `fvar` d'une police variable, ou `Unset` pour une police statique
++       Les axes le long desquels se déplacent les contours d'une police variable, chacun avec
++       sa plage. `Font.Coverage.of` lit ici les plages de graisse et de largeur quand la table est
++       présente.
++   entry #features   les fonctionnalités de mise en page qu'implémente la police, par tag, d'après `GSUB` et `GPOS`
++       Les listes de fonctionnalités des deux tables de mise en page, sous forme de
++       `Face.Feature`, dédupliquées. Une police sans aucune de ces tables n'en implémente
++       aucune. C'est ce qu'enregistre `Font.Coverage.of` ; ainsi une fonte qui active une
++       fonctionnalité dont la police est dépourvue est refusée.
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   la position de la table dans le fichier
++     entry #version   la version de la table, qui détermine quels champs plus récents sont présents
++     entry #weightClass   la graisse sur l'échelle 1–1000 ; `Weight(weightClass)` est la `Weight`
++     entry #widthClass   la classe de largeur, de 1 à 9 ; `Stretch.widthClass` la nomme
++     entry #fsType   les bits des droits d'incorporation
++     entry #familyClass   la classe et la sous-classe de police IBM
++     entry #selection   les bits `fsSelection` : italique, souligné, négatif, contour, barré, gras, …
++     entry #typoAscender   le jambage supérieur typographique
++     entry #typoDescender   le jambage inférieur typographique
++     entry #typoLineGap   l'interligne typographique
++     entry #winAscent   l'ascendance Windows : le haut de la zone de découpage
++     entry #winDescent   la descendance Windows : le bas de la zone de découpage
++     entry #xHeight   la hauteur d'x, à partir de la version 2 de la table ; `Unset` auparavant
++     entry #capHeight   la hauteur des capitales, à partir de la version 2 de la table ; `Unset` auparavant
++     entry #embeddable   si la police peut être incorporée dans un document
++         L'incorporation installable vaut 0, et parmi les bits de restriction seul `0x0002`
++         interdit purement et simplement l'incorporation ; ainsi les polices en
++         aperçu-et-impression et modifiables comptent comme incorporables.
++     entry #italic   si les bits de sélection marquent le style comme italique ou oblique
++         Le bit 0 de `fsSelection` marque un style italique et le bit 9 un style oblique ; l'un
++         comme l'autre est incliné.
++   entry #NameTable   la table des noms : des chaînes localisées et propres à chaque plateforme, comme les noms de famille et PostScript
+
+@ 0 11 0 0114d79c612830a114eb71a934b15786
++       detail
++           Le `format` de la sous-table est analysé une seule fois, à la première utilisation, en
++           un `Format` dont `glyph` effectue la recherche ; l'analyse est mémoïsée sous un mutex
++           pour que des lectures concurrentes la partagent.
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       Chaque moteur de rendu déclare son propre support sous forme de trait doté d'un
++       compagnon, et c'est dans le compagnon, dans la portée implicite, que se trouvent les
++       fournitures que ce support peut toujours honorer : l'`object Web` de cataclysm contient
++       les familles génériques CSS, l'`object Print` de facsimile contient les quatorze polices
++       standard de PDF. Un test ou un moteur de rendu propre en déclare un en une ligne :
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       Une fourniture est `Locative` : créée à partir d'une ressource du classpath
++       (`Typesettable.embedded
++       (cp"/fonts/Inter.ttf")`), elle conserve le chemin comme son `Locus`, et une `Font` créée
++       à partir d'elle est vérifiée par rapport au fichier pendant la compilation du code. Le
++       type entier est alors mis entre parenthèses dans un given nommé, car une chaîne infixe
++       comportant un type littéral n'est pas admise autrement dans le type du given :

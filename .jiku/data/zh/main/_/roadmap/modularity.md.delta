@@ -1,5 +1,48 @@
 jiku 2 language
 
+@ 0 5 0 13d3fd838dd4853e0f18cf264efd653f
++ 贯穿始终的约束是：**语义和行为不变**。
++ 代码可以被重写、移动、拆分和合并，但每一步都必须让可观察的行为保持一致，独立通过 `make attest`，并保持基准测试可以编译（`make build`）。
++ 本文档出自对代码库的一次全面审计（2026-08）；其中的文件和行号引用是那次审计时的快照，实施时必须重新核实。
+
+@ 0 26 0 1e40d118e338f303030417b4d9b3c54b
++ - 一个新组件意味着：一个 `build.mill` 对象、一个 `lib/<name>/src/<sub>/` 目录、一个 `soundness_<lib>_<sub>.scala` 导出文件，以及在**恰好一个**捆绑包中的成员资格；`./mill groupCheck.validate` 强制检查这一点。新库还需要一个 `allLibraries` 条目。自 #1744 起，捆绑包是发布的单位，每个捆绑包从其闭包推导出 POM 依赖，因此不属于任何捆绑包的组件根本不会被发布，属于两个捆绑包的组件会被打包两次；`groupCheck.excluded` 不再列出接口模块，只保留三个独立的编译器插件。优先选择已经拥有该组件同级组件的捆绑包（所有 `anticipation.*` 都在 `base` 中），并确认新的跨捆绑包边是依赖图中已有的边。
++ - 当一个定义在组件之间移动时，它在旧 `soundness_*.scala` 导出文件中的那一行必须**在同一个提交中**删除——重复的顶层导出会按类路径顺序悄无声息地解析。
++ - `scalaJs`/`scalaNative` 标志必须与新的依赖闭包相符。从一个模块中拆出只限 JVM 的尾部，可能使剩余部分*获得*平台（例如，facsimile.core 在拆出文件系统层之后就可以去掉 `scalaJs = false`）；这样的获得会改变 `soundness.js`/`soundness.native` 聚合模块，要审慎地进行。
++ - `*.wasi` 组件（turbulence.wasi、capricious.wasi、…）提供替代的后端；对 Stdio 或熵的任何重构都必须让它们改为指向新的目标，并保持 `soundness.wasi` 通过。
++ - `bench.model` 依赖全部六个 `*.staged` 模块，而基准测试对 `soundness.all` 不可见；每一步之后都要运行 `make build`。
++ - 从伴生对象中移出的 given 会离开隐式作用域，需要在下游清理导入；移*入*主体类型伴生对象的 given 会重新进入隐式作用域（这是反转边时的首选——不需要清理）。
++ - 每一步的验证：`make attest` 和 `make build`；涉及分阶段派生或格式解析器的步骤还要为受影响的格式运行 `make bench`——性能持平是行为保持的一部分。
+
+@ 0 42 0 026e8d0efad26e991d3597f449977630
++ - **urticose.ansi**：`Url is Teletypeable` given（urticose.Url.scala:61）和 `UrlPalette` 移到新的 `urticose.ansi`（依赖：urticose.url、escapade.core）。这把 escapade 和 iridescence 从每个 URL、JSON 和 YAML 使用者的闭包中去除。陷阱：通用的回退 `given showable: [value: Showable] => value is Teletypeable`（escapade.Teletypeable.scala:68）意味着漏掉新导入的调用处仍能编译，并悄无声息地以无样式方式呈现——要从 `soundness` 顶层导出该 given，清理内部对 URL 的 `e"…"` 插值，并增加一个断言样式的测试。
++ - **honeycomb → anticipation.url**：特定的 `HttpUrl is Attributive to Whatwg.Url` given（honeycomb.Attributive.scala:67）在行为上与 :64 处的通用 given 完全相同（后者经由 `Url` 的 `abstractable = _.show`）。增加一个证明输出相同的呈现测试，删除 :67，并把 honeycomb.core 的依赖从 urticose.url 换成 anticipation.url。
++ - **anticipation.check**（此后已移到 `hypotenuse.check`，包为 `hypotenuse`，因为它的 `Commensurable` 界定使它无论如何都要依赖 hypotenuse）：一个新的 anticipation 子模块（与其同级模块一起在 `base` 捆绑包中），容纳 probably 的 `Checkable` 类型类；probably.core 重新导出它，quantitative.core 把对 probably.core 的依赖换成 anticipation.check（宏的位置在 quantitative.internal.scala:208 和 protointernal.scala:790）。这让约 40 个模块——abacist、aviation 以及它们之上的一切——摆脱测试框架的闭包。
++ - **chiaroscuro 拆分**：`chiaroscuro.core` 保留 Contrastable/Decomposable/Similarity；新的 `chiaroscuro.render` 接收 Juxtaposition.scala，并随之接收 escapade、escritoire 和 dendrology 依赖。probably.core 依赖两者，因此其行为不变，但所有只需要结构对比的东西都摆脱了呈现栈。
++ - **escapade 分解**：新的 `digression.ansi` 接收 StackTrace/帧/方法的 Teletypeable given、堆栈跟踪调色板以及 `graphical` given（escapade.Teletypeable.scala:75–213），从 escapade.core 中切掉 escritoire、digression、anticipation.gfx 以及（待核实的）iridescence；可写入 Stdio 的 given（escapade.Teletype.scala:71–79、134——escapade 对 turbulence 的唯一使用）移到 `escapade.io`。escapade.core 最终只剩 csi + gossamer + anticipation.url：真正是 ANSI 形状的。与 urticose.ansi 相同的静默回退陷阱同样适用。
++ - **fulminate.print**：`Message is Printable`（fulminate.Message.scala:46，它忽略自己的 termcap）从 Message 的伴生对象移到 `fulminate.print`，从 fulminate.core 中切掉 anticipation.print。清理以 Message 召唤 Printable 的地方，并核实它与 escapade 中需选择启用的竞争者 `displayableTypes.messagePrintable` 之间的交互。
++ - **tarantula.image**：依照更正 4；tarantula.core 从浏览器自动化中去掉 hallucination（及其 gesticulate/pneumatic.flate/iridescence 闭包）。
++ - **spectacular 反转**（在 escapade 那一步之后）：`Uuid is Showable` 移入 inimitable 中 Uuid 的伴生对象；`StackTrace is Showable` 移入 digression 中 StackTrace 的伴生对象；每次移动都在同一个提交中翻转构建边（spectacular 失去该依赖；叶子模块获得 spectacular.core——已核实无环）。伴生对象到伴生对象的移动保留隐式作用域，因此不需要清理导入。`typeRepr`/`meta` given **不**移动：编译器拥有的类型没有可以容纳它们的伴生对象，失去隐式作用域会悄无声息地改变 spectacular.Inspectable.scala:241 中 `summonFrom` 的落空行为。
+
+@ 0 8 0 0e561ad88151c6ba093987091362deeb
++   早先的尝试之所以失败，是因为它试图保留 `Bcd` 的构造器在 `object internal` 内部被*推断*出的捕获行为：那里的每个结果都带有一个新鲜的 `any.rd` 能力，而 jacinta 的解析器用 `unsafeAssumePure` 把它洗掉了。显式声明这一点修好了 jacinta，却弄坏了 ypsiloid，反之亦然。解决办法是：`Bcd` 就是一个纯值——它是不可变 `IArray[Double]` 的不透明别名——因此构造器以纯的形式返回它，围绕它们的每个 `unsafeAssumePure` 都消失了，唯一真正不纯的一步，即接管一个新构建的可变数组，由伴生对象中的 `Bcd.adopt` 一次性处理，而不是在每个调用处处理。
+
+@ 0 18 0 0d601c139ba6f61e02a3c14198d57ccf
++   这一步中 YamlPath 的那一半与 `Bcd` 无关，并且**同样受阻**，原因与 ethereal.dist 受阻相同：YamlPath 确实是 ypsiloid 中 serpentine、urticose、beneficence 和 symbolism 的唯一导入者，但 `ypsiloid.core` 处处使用它——`Yaml.Focus` 带有一个 `pointer: YamlPath`，存在一个 `Yaml is Positionable by YamlPath` given，`yp"…"` 插值器及其宏也在 core 中——因此它无法移到 core 之上的组件，而把它移到 core 之下又不会改变 core 的依赖闭包。要切断这四个依赖，就要把 Yaml 抽象语法树与其指针类型分开，这比这一步所描述的改动大得多。
++ - **jacinta.optics 以及 JsonPointer 去除 URL**（在 ypsiloid 那一步之后；涉及公共 API，因此要格外小心）：panopticon 的透镜 given 离开 jacinta.Json.scala，移到 `jacinta.optics`；JsonPointer 的文档注册表键从 `HttpUrl` 改为 Text 或 `Abstractable across Urls`，具体的 HttpUrl 便捷方法放在 `jacinta.url` 中，jacinta.schema 通过它保留基于 URL 的查找。RFC 6901 指针核心（在 ypsiloid.YamlPath 和 apoplexy.internal 中也有手写版本）作为这一步的一部分被共享。
++ - **stratiform 拆分**（两个 PR）：（a）`stratiform.base256` 是一个通用的二进制到文本编解码器，移入 **monotonous**（把 `Serializable` 扩展到非 ASCII 字母表）；stratiform.binary 和 revolution 改为指向它；bitumen 手写的 `decodeOctal` 改用 monotonous.Octal；面向 turbulence 的 given 移到 `stratiform.io`。
+
+@ 0 26 0 1c0c6ea8a9b20de516cbee8dc2fbe389
++   `stratiform.editing` **已部分分析，尚未尝试**。
++   一个有用的发现：`Tel.scala` 的 `import aperture.*` 是无用的——该文件没有引用其中的任何东西——因此 aperture 这条边完全取决于 `TelHandle.scala` 外加两个 `Openable` given。
++   这两个 given 就是障碍：`Tel` 的 `telOpenable`（Tel.scala:83）有意优先于 `Tel2` 的 `telViewOpenable`（Tel2.scala:100），因为对象中的 given 胜过从特质继承的 given，正是这一点让可写的来源解析为回写实例。
++   把两者都展平为新组件中的顶层 given，会破坏这种优先顺序，并使它们对既是 `Readable` 又是 `Writable` 的来源产生歧义。
++   做这一步意味着在 `stratiform.editing` 内部有意地重建对象扩展特质的分层，并用一个测试固定读写来源所选择的实例。
++ - **turbulence.stdio**——对“turbulence 需要更清晰的用途”的具体回答：*流*和*标准流*是不同的模块。已核实：Stdio、In、Out 和 Err 从不触及流代数（它们只导入 java.io、anticipation.print、rudiments 和 beneficence）。它们移到 turbulence **之下**的一个模块（`Component(anticipation.print, rudiments.core, beneficence.core)`，约 290 行，包括 `stdios` given）；turbulence.wasi 改为指向这个新模块，而这恰好就是 turbulence.wasi 存在所要替代的东西。`Stdio` 和 `stdios` 顶层导出在同一个提交中移动。
++   **已完成**，但有更正。预测的六个只使用 stdio 的使用者是错的：camouflage 根本没有指名任何 stdio 类型，dendrology 和 escritoire 的类路径上从来没有 turbulence，而 burdock、probably 和 ultimatum 确实分别通过 zeppelin、eucalyptus 和 profanity 用到了流代数——改变它们的指向什么也改变不了。
++   枚举每个*声明*了 turbulence.core 却不使用任何流名称的组件，恰好得到两个：`pneumatic.core` 和 `dendrology.demo`。
++   让 pneumatic.core 改为指向新模块（它还必须声明原本通过 turbulence 得到的 contingency 和 zephyrine），使它的编译类路径从 42 个模块降到 23 个，去掉了 turbulence.core、parasite、capricious 和 hieroglyph。
+
 @ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
 + column  步骤
 + column  状态
@@ -17,8 +60,51 @@ jiku 2 language
 + row  stratiform.editing  未落地
 + row  stratiform.base256 移入 monotonous  未落地
 
+@ 0 6 0 068cff1113c8e5bc04b3f17ffa94c574
++   核心大小的估计是对的：留下的文件合计约 880 行。
++   aperture 组件**已完成**，但命名为 `hallucination.canvas`——嵌套在 `object hallucination` 中、名为 `aperture` 的组件会遮蔽它所依赖的 `aperture` 库，而 mill 的构建文件会先解析内层的名称。
++   `Canvas` 的 `openable` given 随 `CanvasHandle` 和 `RasterOpenable` 一起移走，这清空了 `Canvas` 的伴生对象，因此伴生对象已不复存在，`Canvas` 现在只是形式幻影。
+
+@ 0 4 0 084aff54c745825c0ada96660fbaa661
++   丢弃高位是 protobuf 对非规范编码的规则，因此统一两者会改变其中一方在格式错误输入上的行为；共享的解码器要么在 protobuf 的热循环中分配内存，要么需要一个目前没有任何来源具备的游标式 API；而位置是 protobuf 诊断信息的一部分。
+
+@ 0 10 0 003ec8079b98ac82070abebfc616eb0a
++   *编码器*则更接近，`size`/`write` 也许仍值得共享。
++   真正的重复在 **locomotion 内部**：`ProtobufParser` 有两份相同的解码循环，区别只在于它是以 `data.length` 还是以 `boundary` 为界。
++   这是一次局部重构，把界限参数化——值得做，但它是热循环，因此需要在改动前后为 protobuf 运行 `make bench`，而不是看到就改。
++ - **校验和放入 ~~gastronomy~~ `corpuscular`**：一个快速的、非 `Digestion` 的 CRC-32/CRC-64/Adler-32 API。**已完成**（2026-10-21）：`corpuscular_core.scala` 容纳了 `lib/` 中唯一的 `Crc32`、`Crc64` 和 `Adler32` 表生成，每个原来的来源都从那里读取它们；zeppelin 保留 `java.util.zip.CRC32`，如下文所决定。Huffman 构建器和变长整数循环都还在各自的来源中，corpuscular 两者都没有：
+
+@ 0 8 0 17fbb8e0bcf6095b1af66e0d18c72ac2
++   字符串转义器*并非*原样复制。
++   jacinta 指名了七种转义（引号、反斜杠、退格、换页、换行、回车、制表符）；ypsiloid 指名了五种，省略了退格和换页，它的 `c < ' '` 分支随后把这两者输出为六个字符的 unicode 引用——是合法的 YAML，但字节不同。
++   ypsiloid 还把整个例程包在 `if plainSafe(string)` 中，因为 YAML 可以输出不加引号的纯标量，而 JSON 不可以。
++   真正共享的是大约十二行滑动窗口循环和一个 `escape` 辅助函数；而差异恰恰是要紧的部分。
++   共享它意味着在两个热点序列化器中对转义表进行参数化，只为了十二行代码。
++   （ypsiloid 的省略是否有意，值得一问。）
+
 @ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
 + 已于 2026-12-02 决定（#2612）：`Uuid()` 接受一个 `capricious.Random`，并从中抽取它的 122 位。
 + 各库自身的调用指名 `Random.secure`，
 + 这是基于 `randomization.secureUnseededRandomization` 的共享生成器，
 + 它在 JS、Native 和 WASI 上的熵由该 `Randomization` 负责提供，就像 `capricious.wasi` 所做的那样。
+
+@ 0 7 0 15057a063de83ff5112da73705ef1496
++ 一个新的 `prescience.staged`（与其同级模块一起归入捆绑包）一次性提供这个内核，以格式特质的 `Class` 参数化（用 `TypeRepr.typeConstructorOf` 代替静态的 `TypeRepr.of`）。
++ 特定于格式的生成器、`fieldSeam` 内联方法、`Inlinable` 特质以及六个 `XxxReader` 类**保留在各自的格式包中**：生成器引用 `private[jacinta]` 式的 `rawParser`/`rawTactic` 成员，在包外编写的引用无法指名它们，而这道能力封印至关重要。
++ 预期去重：约 1,600–1,800 行。
+
+@ 0 8 0 173c08af421cb00c180bf6674661ee78
++ 五个 PR，每个阶段一个：mod-1 和 mod-2 合在一起，然后 mod-3、mod-4、mod-5 和 mod-6 各自独立。
++ 一个阶段内的各步仍可单独验证——每一步都必须让代码树能够编译且行为不变——但它们被合并成一个可评审的改动，而不是每步一个 PR。
++ 在一个 PR 内，相互独立的轨道可以按任意顺序完成：escapade 链（urticose.ansi → escapade 分解 → spectacular 反转）；anticipation.check + chiaroscuro；legerdemain.query；ethereal.dist；ypsiloid → jacinta 链；stratiform 的拆分；turbulence.stdio → rudiments；pneumatic → hallucination → facsimile → 去重链；以及分阶段执行内核。
++ mod-7 在单独获批之前不予纳入。
+
+@ 0 34 0 02ecbccdf81108a106c0a176ebb60d4a
++ - **gossamer.core → distillate.core** 取决于同一文件中的五个 given：`textDecodable`（gossamer_core.scala:124）和四个 case 风格的 `enumIdentification` `Identifiable` given（gossamer_core.scala:614–625）——后者已经需要显式导入才能启用，因此迁移不会给其使用者带来任何代价。把它们移到一个 `gossamer.codec` 式的子模块。仅切断这一条边就能让关键路径缩短三层（它把 distillate → digression → iridescence → geodesy.angle 从扇入为 44 的节点之下移除）。
++ - **distillate.core → digression.core** 只是一个两行的 given（`fqcn` Decodable，distillate.Decodable.scala:62）。反转它：`Fqcn` 是 digression 的类型，因此该 given 属于一个依赖 distillate 的 digression 侧组件。
++ - **distillate.core → inimitable.core** 是完全相同的形态（`uuid` Decodable，distillate.Decodable.scala:64），采用完全相同的反转。
++ - **distillate.core → wisteria.core** 只把 `VariantError` 用作 `enumeration` given 的错误类型（distillate.Decodable.scala:108–114）。把该错误类（wisteria.VariantError.scala 中一个普通的 fulminate `Error`）迁移到两者都能看到的组件中；`enumeration` given 本身留在伴生对象作用域中。注意，无论如何 wisteria 都会经由 spectacular.core 留在闭包中——这次切断是为了 distillate 自己的依赖方。
++ - **digression.core → iridescence.core** 是 `StackTrace.Palette`、`hex` 和 `defaultPalette`（digression.StackTrace.scala:135–163），约 30 行纯粹的颜色代码。它们移到 **digression.ansi**，后者新增对 iridescence.core 的依赖；两个现有使用方（digression_ansi.scala、probably.AnsiRenderer.scala:137、355）已经位于它的下游。这一步就能把 iridescence → geodesy.angle 从主干上切下。
++ - **digression.core → spectacular.core** 是一个 given（`showable`，digression.StackTrace.scala:111–133）加上对一个 `Int` 的一次 `.show`（第 128 行，可以轻松改为 `int.toString.tt`）。可以移到一个 `digression.show` 中，但把它排在其他各项之后：该 given 位于 `StackTrace` 的伴生对象中，因此移动它会让下游的每个 `stackTrace.show` 失去隐式作用域解析，而 spectacular 自身的闭包（stenography、wisteria）是主干无论如何都会保留的模块。
++ - **parasite.core → mercator.core** 是一个 given，`Monad[Task]`（parasite.Task.scala:90–99）。一个 `parasite.monad` 组件就能切断它；需要注意的还是老问题（对 `Task` 的 for 推导式目前无需导入，从伴生对象中解析）。
++ - **turbulence.core → capricious.core** 已确认恰好就是延后处理的 `shred` 项（turbulence_core.scala:319–324），别无其他；mod-3 中关于 `shred` 归属的待定决策不变，只是现在它就是这条边的全部。

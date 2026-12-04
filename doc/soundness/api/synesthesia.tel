@@ -172,7 +172,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry #title   a human-readable title, if given
   entry .Implementation   the name, version and description of a client or server program
     detail
-        What each side sends about itself when the session is initialised: a client in
+        What each side sends about itself when the session is initialized: a client in
         `initialize`, and a server in its `Initialize` reply, where `Mcp.Interface` builds it
         from the server's `name` and `version`. The companion holds anchored derived JSON
         codecs; decoding needs a `Tactic[Json.Error]`.
@@ -222,9 +222,9 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry #call   the capability's value, if stated
   entry .RequestsSampling   the sampling requests a task may make
     entry #createMessage   whether `sampling/createMessage` may run as a task, if stated
-  entry .Tasks   the tasks capability: listing, cancelling and which requests may be tasks
+  entry .Tasks   the tasks capability: listing, canceling and which requests may be tasks
     entry #list   whether tasks may be listed, if stated
-    entry #cancel   whether tasks may be cancelled, if stated
+    entry #cancel   whether tasks may be canceled, if stated
     entry #requests   which requests may run as tasks, as `Requests`, if stated
   entry .ListTasks   the reply to `tasks/list`: tasks and a continuation cursor
     entry #nextCursor   the cursor for the next page, if there is one
@@ -317,7 +317,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry #level   the severity, as `LoggingLevel`
     entry #logger   the logger's name, if given
     entry #data   the message, as JSON
-  entry .TaskStatus   the state of a task: working, awaiting input, completed, failed or cancelled
+  entry .TaskStatus   the state of a task: working, awaiting input, completed, failed or canceled
     detail
         `Working`, `InputRequired`, `Completed`, `Failed` and `Cancelled`, encoded as `working`,
         `input_required`, `completed`, `failed` and `cancelled`.
@@ -407,11 +407,11 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry #icons   icons, if given
     entry #description   a description, for the model to decide when to call it, if given
     entry #execution   whether the tool may run as a task, if stated
-    entry #annotations   behavioural hints, as `ToolAnnotations`, if given
+    entry #annotations   behavioral hints, as `ToolAnnotations`, if given
     entry #_meta   protocol metadata, if any; a `@ui` tool's user-interface resource is named here
   entry .ToolExecution   how a tool executes: its task support
     entry #taskSupport   whether the tool may run as a task, if stated
-  entry .ToolAnnotations   hints about a tool's behaviour: read-only, destructive, idempotent, open-world
+  entry .ToolAnnotations   hints about a tool's behavior: read-only, destructive, idempotent, open-world
     entry #title   a human-readable title, if given
     entry #readOnlyHint   whether the tool changes nothing, if stated
     entry #destructiveHint   whether the tool may make destructive changes, if stated
@@ -472,7 +472,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry #pollInterval   how often to poll, in milliseconds, if suggested
   entry .CreateTaskResult   the reply to a request which became a task
     entry #task   the task created, as `Task`
-  entry .ElicitAction   what the user did with an elicitation: accepted, declined or cancelled
+  entry .ElicitAction   what the user did with an elicitation: accepted, declined or canceled
     detail
         `Accept`, `Decline` and `Cancel`, encoded as `accept`, `decline` and `cancel`.
     entry .encodable   writes the case as its lowercase name

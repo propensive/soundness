@@ -153,7 +153,7 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
     detail
         Error `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Raised by
         `Diff.aggregable` (`read[Diff[Text]]`) for a command line whose ranges are not numbers,
-        or which is not a command at all. A malformed range aborts the read; an unrecognised
+        or which is not a command at all. A malformed range aborts the read; an unrecognized
         command line is raised and then skipped, so under a tactic which recovers, the rest of
         the diff is still read.
     entry #lineNo   the line number, counting from 1, of the line which could not be read

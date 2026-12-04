@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       このモデルは、公開された記述のコーパス、すなわち OpenAPI Initiative の例、Swagger の Petstore、Redocly の Museum、Twilio、Kubernetes、Discord、Box、Stripe（1,538 のスキーマ）に対して検証されており、GitHub、OpenAI、Cloudflare のものも読み込める。
++       `callbacks`、`links`、`webhooks`、ほかのドキュメントへの参照はモデル化されていない。

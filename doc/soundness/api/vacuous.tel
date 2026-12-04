@@ -135,7 +135,7 @@ entry .Optional   a value which may be absent, as the flat union `Unset | value`
       `Unset` is both the opaque type `Unset <: Matchable & caps.Pure` and the one value of
       it. The underlying representation is `null`, so a present value is never boxed and
       an absence costs nothing, but the type is opaque: `Unset` is not a subtype of `Null`,
-      so `nn` does not strip it and `Unset | value` normalises predictably in given
+      so `nn` does not strip it and `Unset | value` normalizes predictably in given
       resolution. It is pure, so `Optional[value]` is pure whenever `value` is. The name
       is exported at the package level too, so `Unset` is reached with `import soundness.*`
       alone.
@@ -389,7 +389,7 @@ entry .Default   the value a type falls back to, used by `presume` and `default`
       ```
 
       `Default` is covariant and pure (`scala.caps.Pure` directly, since it is
-      parameterised rather than selected through a `Self` member), and `Findable`,
+      parameterized rather than selected through a `Self` member), and `Findable`,
       beneficence's marker for a type whose values are supplied contextually.
   refer vacuous.presume
   refer vacuous.default
@@ -517,7 +517,7 @@ entry .Unsafe   the capability token which gates operations that bypass a safety
     The token is a greppable claim, confined to the operations which need it; a method
     should take it only where its own body genuinely relies on an unproven property.
 
-entry .internal   the macro implementations behind the proofs and the optimised `or`
+entry .internal   the macro implementations behind the proofs and the optimized `or`
   hidden
   detail
       Not for direct use. `check[value]` is the `Optionality` and `Optional.check` macro;

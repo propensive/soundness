@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`, `S64` et `U64` n'ont pas d'élargissement, puisque la conversion serait inexacte ;
++       une valeur de l'un de ces types se convertit explicitement. Les méthodes d'extension sur
++       un `F64` sont `double`, `**` (puissance, avec tout opérande élargissable), `mantissa` (les
++       52 bits de poids faible sous forme de `B64`), `exponent` (sous forme de `B16`), `abs`,
++       `sqrt`, `cbrt`, `ceiling`, `floor`, `increment` et `successor` (la valeur représentable
++       immédiatement supérieure), `decrement` et `predecessor`, `round` (vers un `Long`),
++       `scalb`, `signum`, `ulp`, `bits` et `rawBits` (le motif IEEE, avec et sans
++       canonicalisation de `NaN`), et les tests `finite`, `infinite` et `nan`. Les fonctions
++       trigonométriques et logarithmiques `sin`, `cos`, `exp`, `ln` et les autres sont de simples
++       fonctions sur `F64`.
+
+@ 0 4 0 1c7dcb9ae2e464270e9ed87b54c9e7dc
++       detail
++           `Up` arrondit en s'éloignant de zéro et `Down` en s'en rapprochant ; `Ceiling` vers
++           l'infini positif et `Floor` vers l'infini négatif ; les trois modes `Half`
++           arrondissent au plus proche, en départageant une égalité en s'éloignant de zéro, en
++           s'en rapprochant, ou vers le voisin pair. Chacun concorde avec le
++           `java.math.RoundingMode` de même nom.
+
+@ 0 8 0 0b420963bbf7b00d14aa37f523cdbfc8
++   detail
++       Un `Q64` est un nombre rationnel tassé dans un unique mot machine, si bien qu'une
++       collection de ceux-ci est un `long[]` primitif et que leur arithmétique n'alloue rien. La
++       grandeur est la fraction continue de la valeur, codée en gamma d'Elias, ce qui donne à
++       chaque rationnel exactement un encodage, déjà sous forme irréductible : l'égalité des bits
++       est l'égalité des valeurs, et aucune normalisation par pgcd n'existe nulle part. Le signe
++       est le bit de poids fort, et la grandeur entièrement nulle avec le signe positionné est
++       `NaR`, « not a rational », le résultat d'une division par zéro, qui se propage à travers
++       l'arithmétique et se compare comme non ordonné, comme `Double.NaN`.
+
+@ 0 3 0 1676923e184fc47917682b738350ed91
++       detail
++           Inline, avec un `add` inline, si bien qu'une utilisation sur le type lui-même effectue
++           l'arithmétique sur `Long` sans appel d'instance ni boxing ; typé `[self <: Q64]` afin
++           qu'un type d'élément skolémisé, tel qu'en produisent les réductions statistiques, le
++           trouve quand même.
+
+@ 0 3 0 14db92afa342f041086259b4f1496acd
++     detail
++         Le bit 63 est le signe, les bits 56–62 le nombre de quartets, et les bits 0–55 les
++         quartets, le plus récent dans les quatre bits de poids faible. L'appelant vérifie que le
++         nombre vaut au plus `MaxBcdLongNibbles` ; `0L` est réservé à un emplacement non
++         initialisé, puisqu'une valeur valide a au moins un quartet.
+
+@ 0 5 0 15d40a2bbf215aa01f2cd9c65abe03f7
++   detail
++       `(0xf0: Byte).bits` est un `B8`, `0xf0.bits` un `B32`, `0xf0L.bits` un `B64`,
++       gratuitement, et l'inverse est `Short(bits)`, `Int(bits)` et `Long(bits)`. Pour un `Float`
++       et un `Double`, c'est le motif IEEE (`floatToIntBits`, `doubleToLongBits`, avec
++       canonicalisation de `NaN`), celui du `Double` sous forme de `B64`. Les types `U*` et `S*`
++       ont chacun un `bits` qui donne leur motif, et ceux de `F64` et de `F32` donnent le motif
++       IEEE.
+
+@ 0 2 0 1f38e81639baa51d1af582bd60dbf5df
++   detail
++       `floatToRawIntBits` et `doubleToRawLongBits`, sous forme de méthodes d'extension ; `bits`
++       canonicalise chaque `NaN` en un motif unique. Existe aussi sur `F32` et `F64`.
+
+@ 0 1 0 0db131b2d2bd7b0f1c404ac06a1c7894
++   entry #base
++     info
++         le centre de l'intervalle

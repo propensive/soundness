@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12b8ce3d3f765bac00ba36e1ea7464b5
++ Ce document définit la façon dont les benchmarks sont écrits et organisés dans les
++ bibliothèques Soundness. Les benchmarks reposent sur [Probably](https://github.com/propensive/probably/)
++ et, pour le travail de compilation mis en étapes, sur [Sedentary](https://github.com/propensive/sedentary/).
++ Il complète `testing.md`. Les exemples sont tirés de `lib/*/src/bench/*.scala`.

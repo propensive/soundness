@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name` è il nome qualificato del simbolo di testa del given — per un'istanza
++         derivata, quello del metodo di derivazione — e `#tpe` il tipo allargato
++         dell'argomento, come `Syntax` di stenography.
++     entry #name   il nome qualificato del given fornito, o del metodo che lo ha derivato
++     entry #tpe   il tipo allargato dell'argomento sintetizzato, come `Syntax`
++   entry .scan   ogni punto di chiamata elaborato in un albero tipizzato, ordinato per posizione
++       Accetta un `Quotes` e un `Tree` tipizzato, e restituisce una `List[Elaboration]`
++       ordinata per `#start`, unendo gli argomenti di tipo e i given delle diverse clausole di
++       una stessa chiamata. La scansione funziona allo stesso modo su un'esecuzione attiva del
++       typer e su alberi deserializzati da TASTy: un argomento di tipo inferito si riconosce
++       perché copre l'intero albero della funzione attorno a cui è stato avvolto, e un
++       argomento `using` sintetizzato perché ha estensione nulla alla fine della sua clausola.
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         L'elemento che un ramo di un `KeywordPattern` confronta con un singolo lessema del
++         contesto invertito. `Exact(lexeme)` corrisponde a un solo lessema; gli elementi di
++         classe sono il meccanismo jolly, che permette a un albero curato di generalizzare senza
++         enumerare ogni contesto letterale: `AnyKeyword` corrisponde a qualsiasi
++         `Lexeme.Keyword`; `AnySymbol` a qualsiasi `Lexeme.Symbol`, la classe aperta degli
++         operatori come `+`, `::` e `++`; `ValueEnd` a qualsiasi token che termina
++         un'espressione (una parentesi di chiusura, un identificatore di termine o un
++         letterale); `TypeEnd` a qualsiasi token che termina un tipo (un identificatore di tipo
++         o una `]` di chiusura); `AnyOf(lexemes)` a uno qualsiasi di un insieme; e `Any` a ogni
++         lessema.
++     entry #matches   se questo elemento accetta un lessema
++   entry .Expectation   quale contenuto diverso dalle parole chiave la grammatica si aspetta in corrispondenza del cursore
++       Un enum: `TermBinding`, dove si sta scrivendo un nome di termine nuovo (dopo `val`,
++       `def`, o all'inizio di un parametro), quindi i completamenti dei membri vanno soppressi;
++       `TypeBinding`, dove lo è un nome di tipo nuovo (dopo `class`, `trait`, `type`);
++       `TypeIdentifier`, dove può seguire solo un tipo (dopo `new`, `extends`, il `:` di
++       un'ascrizione), quindi le proposte si restringono ai tipi; e `Nothing`, dove nessuna
++       parola chiave è possibile ma i completamenti dei membri restano validi, come dopo `.`.
++   entry #result   le parole chiave determinate dal contesto confrontato finora, o `Unset` per ereditare quelle del nodo che lo racchiude
++   entry #branches   i raffinamenti di questo nodo, ciascuno un `Element` e il sottoalbero in cui scendere quando corrisponde
++   entry #apply   cerca le parole chiave per un contesto di lessemi invertito, letto verso l'esterno a partire dal cursore
++       Restituisce il `Keywords` più profondo trovato lungo il primo percorso corrispondente, o
++       `Keywords.empty` se nessun nodo su di esso ha un risultato. Il contesto viene consumato
++       solo fin dove arriva l'albero, quindi passare un'intera riga lunga non costa nulla di
++       più che passarne gli ultimi token.

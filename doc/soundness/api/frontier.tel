@@ -136,12 +136,12 @@ entry .Diagnostic   a pre-rendered tree describing a failed implicit search, and
       `Diagnostic` is not exported to the `soundness` umbrella, where it would clash with
       `harlequin.Diagnostic`.
   refer frontier.context.explainMissingContext
-  entry .render   renders a diagnostic tree as ANSI-coloured text, under a headline, to at most a limit of lines
+  entry .render   renders a diagnostic tree as ANSI-colored text, under a headline, to at most a limit of lines
       The root should be a `Resolving` node, which supplies the _■ resolving T_ line; any other
       node is wrapped in one. `headline` defaults to _contextual value not found_, and `limit`
       to 100: at most that many lines of the tree are written, followed by _… n more_ when
       lines were omitted. A non-leaf subtree identical to one already written is written as
-      its first line alone, labelled _as above_, since an explanation in a large scope could
+      its first line alone, labeled _as above_, since an explanation in a large scope could
       otherwise run to thousands of lines.
 
       ```scala
@@ -152,7 +152,7 @@ entry .Diagnostic   a pre-rendered tree describing a failed implicit search, and
 
       frontier.Diagnostic.render(frontier.Diagnostic.Resolving(t"Root", Unset, List(first)))
       ```
-  entry .markup   renders a diagnostic tree as semantic markup: the text `.render` writes, without its colours, with its structure marked
+  entry .markup   renders a diagnostic tree as semantic markup: the text `.render` writes, without its colors, with its structure marked
       A `tree` marker goes around the tree, and a `node` marker around each node's line and
       its children's, as `delicious.Markup` reads them. Stripped of the markers it is the same
       text, so a reader of plain text loses nothing. The explaining macro writes this when

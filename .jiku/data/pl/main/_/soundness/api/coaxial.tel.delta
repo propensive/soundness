@@ -1,0 +1,132 @@
+jiku 2 language
+
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   uchwyt związanego, nasłuchującego gniazda strumieniowego (TCP lub uniksowego)
++     entry #DatagramSocket   uchwyt związanego gniazda datagramowego
++     entry #MulticastSocket   uchwyt gniazda dołączonego do grupy multicastowej na każdym ze swoich interfejsów
++     entry #Exchange   uchwyt połączenia klienta typu żądanie/odpowiedź
++     entry #Courier   uchwyt celu datagramów typu fire-and-forget
++     entry #listenTcp   wiąże port TCP, na jednym interfejsie lub na wszystkich, z danymi opcjami
++         `listenTcp(port, interface, options)` zgłasza `Bind.Error` – `PortInUse`,
++         `PermissionDenied` lub `AddressUnavailable`, sklasyfikowane na podstawie błędu platformy
++         – i zwraca `#ServerSocket`, który przyjmuje `#accept`. Backendy JVM i Native wiążą
++         `java.net.ServerSocket` (który respektuje opcję `Timeout`); WASI wiąże gniazdo TCP
++         `wasi:sockets` na wieloznacznym adresie IPv4.
++     entry #listenDomain   wiąże gniazdo uniksowe pod ścieżką, z danymi opcjami
++         Zgłasza `Bind.Error(Unsupported)` na Scala Native i WASI, które nie mają gniazd
++         uniksowych. Na JVM plik gniazda jest tworzony pod ścieżką `Uds` i nie może już
++         istnieć.
++     entry #accept   blokuje do następnego połączenia przychodzącego, jako `Duplex`
++         Handler odczytuje żądanie z `source` dupleksu, a pętla akceptowania zapisuje odpowiedź
++         przez `send`. Zgłasza `Socket.Error(Accept)`, gdy akceptowanie się nie powiedzie; to
++         właśnie zgłasza przerwane akceptowanie, gdy serwer zostaje zatrzymany.
++     entry #shutdown   zamyka nasłuchujące gniazdo strumieniowe, odblokowując oczekujące `#accept`
++     entry #listenUdp   wiąże port UDP, z danymi opcjami, do odbierania datagramów
++         Opcje są stosowane przed związaniem, więc `ReuseAddress` i `ReusePort` działają.
++         Interfejs, jeśli podany, staje się wychodzącym interfejsem multicastowym gniazda. Opcja
++         `DatagramSize` ustala bufor, do którego odbierany jest każdy datagram (1472 bajty,
++         jeśli nie jest ustawiona). Na WASI, gdzie każda operacja na datagramach zgłasza błąd,
++         zwraca uchwyt typu unit.
++     entry #receive   blokuje do następnego datagramu na związanym gnieździe UDP, jako `Packet`
++         Zgłasza `Socket.Error(Timeout)`, gdy upłynie czas z opcji `Timeout`, a `Accept` przy
++         każdej innej awarii. Datagram dłuższy niż `DatagramSize` jest do niego obcinany.
++     entry #reply   wysyła datagram z powrotem do nadawcy i portu odebranego pakietu
++         Zgłasza `Socket.Error(Transmit)`, jeśli wysyłka się nie powiedzie.
++     entry #unbind   zamyka związane gniazdo UDP, odblokowując oczekujące `#receive`
++     entry #exchangeUdp   wysyła jeden datagram z efemerycznego portu i blokuje do jednej odpowiedzi
++         `exchangeUdp(endpoint, interface, options, data)` ma kształt zapytania DNS, NTP lub
++         STUN: świeże gniazdo, jeden datagram wysłany, jeden `Packet` odebrany, gniazdo
++         zamknięte. `Socket.Option.Timeout` w `options` ogranicza czekanie, co objawia się jako
++         `Socket.Error(Timeout)`; odpowiedź niesie swojego nadawcę, więc wywołujący może
++         sprawdzić, czy przyszła z właściwego miejsca. Na niej zbudowane jest `ask` w
++         `coaxial.dns`. Na WASI, które nie ma UDP, zgłasza `Transmit`.
++     entry #joinMulticast   wiąże port grupy z ponownym użyciem adresu i portu i dołącza do grupy na każdym interfejsie
++         `joinMulticast(multicast, interfaces, options)` wiąże port z `SO_REUSEADDR` i
++         `SO_REUSEPORT` (to cecha projektu, a nie opcja: kilku subskrybentów na jednym hoście
++         współdzieli port), następnie dołącza do grupy na każdym z interfejsów, który ma adres
++         z rodziny grupy – interfejs, którego odmówi system operacyjny, jest pomijany – i
++         utrzymuje członkostwa aż do `#leaveMulticast`. Unika się dołączania wieloznacznego,
++         ponieważ wybiera ono jeden interfejs arbitralnie, a na macOS w sposób zawodny.
++     entry #receiveMulticast   blokuje do następnego datagramu dostarczonego przez grupę, jako `Packet`
++     entry #sendGroup   wysyła datagram do samej grupy
++         Na JVM raz przez każdy dołączony interfejs (grupa IPv6 link-local wymaga interfejsu
++         jako swojego zasięgu); na Scala Native raz, domyślną trasą multicastową jądra. Przy
++         awarii zgłasza `Socket.Error(Transmit)`.
++     entry #sendTo   wysyła datagram z gniazda grupy do jednego celu unicastowego i portu
++         Odpowiedź dla nadawcy, który o nią poprosił. Przy awarii zgłasza
++         `Socket.Error(Transmit)`.
++     entry #leaveMulticast   zamyka gniazdo grupy, porzucając jego członkostwa i odblokowując oczekujący odbiór
++     entry #dialTcp   łączy się ze zdalnym endpointem TCP dla jednej wymiany żądanie/odpowiedź
++         Zgłasza `Socket.Error` z `Dns` dla hosta, którego nie da się rozwiązać, `Refused`,
++         `Timeout` lub `Connect`. Na WASI host musi być literałem IPv4 (nie ma resolvera), w
++         przeciwnym razie `Dns`.
++     entry #dialTcpPort   łączy się z portem TCP na lokalnym hoście dla jednej wymiany żądanie/odpowiedź
++     entry #dialDomain   łączy się z gniazdem uniksowym dla jednej wymiany żądanie/odpowiedź
++         Na Scala Native i WASI zgłasza `Socket.Error(Unsupported)`.
++     entry #request   strumieniuje żądanie i półzamyka stronę wyjściową
++         Przyjmuje strumień żądania jako parametr `consume`: jest on tutaj opróżniany i
++         zamykany i nie może być potem używany.
++     entry #response   odpowiedź, jako świeży jednorazowy strumień typu pull, który kończy się przy półzamknięciu przez drugą stronę
++         `response(exchange)` wymaga `Buffering` (okna napełnienia) i
++         `Tactic[Truncation.Error]`, zgłaszanego z liczbą dotąd odczytanych bajtów, gdy odczyt
++         zawiedzie w połowie. Strumień przechwytuje taktykę, więc odczytuje się go tam, gdzie
++         został utworzony.
++     entry #hangUp   zamyka połączenie żądanie/odpowiedź
++     entry #duplexTcp   łączy się ze zdalnym endpointem TCP jako trwały `Duplex`
++         Kanał jest blokujący, więc pętla odczytu parkuje w `read` zamiast aktywnie odpytywać, a
++         opcje (oraz, gdy podano interfejs, lokalne wiązanie) są stosowane przed połączeniem.
++         Zgłasza `Socket.Error` tak jak `#dialTcp`.
++     entry #duplexDomain   łączy się z gniazdem uniksowym jako trwały `Duplex`
++         Na Scala Native i WASI zgłasza `Socket.Error(Unsupported)`.
++     entry #routeUdp   kurier do zdalnego endpointu UDP, z efemerycznego portu
++         Rozwiązuje hosta endpointu przy tworzeniu kuriera; interfejs, jeśli podany,
++         staje się wychodzącym interfejsem multicastowym gniazda.
++     entry #routeUdpPort   kurier do portu UDP na lokalnym hoście
++     entry #dispatch   wysyła cały strumień jako pojedynczy datagram do celu kuriera
++         Strumień jest zapamiętywany w jednym datagramie, więc musi się w nim zmieścić.
++   entry .Event   to, co loguje gniazdo: nasłuchiwanie, połączenie i zamknięcie, każde oznaczone tagiem `Log.Network`
+
+@ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
++           Tworzona przez `socketOptions.linger(seconds)`.
++       entry #seconds   czas oczekiwania przy zamykaniu lub `Unset` dla zachowania domyślnego
++     entry .TrafficClass   `IP_TOS`: klasa ruchu lub wartość DSCP pakietów wychodzących; TCP i UDP
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   backend JVM, nad `java.net` i `java.nio.channels`; w `coaxial.jvm`
++       Gniazda TCP, UDP, multicastowe i uniksowe. Każdy uchwyt zachowuje reprezentację Javy,
++       której wymaga jego rola – serwer TCP to `ServerSocket` (respektujący `Timeout`), serwer
++       uniksowy to `ServerSocketChannel`, wymiana żądanie–odpowiedź to blokujący `Socket` dla
++       TCP i `SocketChannel` dla gniazda uniksowego – więc żadne zachowanie specyficzne dla roli
++       nie ginie. Wysłania multicastowe idą raz przez każdy interfejs, na którym dołączono.
++       Błędy wiązania i łączenia są klasyfikowane do przyczyn `Bind.Error` i `Socket.Error` na
++       podstawie wyjątków i komunikatów JDK.
++   entry .wasiSockets   backend WASI, nad `wasi:sockets`; w `coaxial.wasi`
++       Tylko TCP i tylko do literałów IPv4 (WASI nie oferuje tu resolvera, więc nazwa hosta
++       zgłasza `Socket.Error(Dns)`). Listener wiąże wildcard IPv4; `start-connect`/`accept`
++       doprowadza się do końca, blokując na pollable gniazda; dostęp do sieci musi przyznać
++       host (`wasmtime run -S inherit-network`). Gniazda uniksowe zgłaszają `Unsupported`;
++       UDP, multicast i TLS zgłaszają `Socket.Error`. Given jest `inline`, więc wywołania WIT
++       rozwijają się tam, gdzie go przywołano, co wymaga interfejsu `wasiApis.wasiSocketsApi`
++       i fasad WASI na ścieżce klas.
+
+@ 0 19 0 0c67417b2d8a763b19a5397f175443e3
++         `TlsAcceptance#versions` wymienia dozwolone wersje. Samo dopuszczenie `Tls10` lub
++         `Tls11` nie wystarcza: JSSE wyłącza je dla całego procesu, więc najpierw musi zostać
++         wykonane `.unlock`.
++     entry #id   nazwa JSSE: `TLSv1`, `TLSv1.1`, `TLSv1.2` lub `TLSv1.3`
++   entry .Revocation   sposób sprawdzania unieważnienia: `Required`, `SoftFail` lub `Unchecked`
++       `Required` odrzuca połączenie, którego stanu nie da się ustalić; `SoftFail`, wartość
++       domyślna, toleruje nieustalony stan, ale odrzuca unieważniony certyfikat; `Unchecked`
++       przyjmuje nawet unieważniony i wymaga `Permit[Concession.UncheckedRevocation]`.
++   entry .Strict   domyślne kryteria: niewygasły, niesamopodpisany, sprawdzana nazwa hosta, kotwice platformy, nic nie przypięte
++   entry .unlock   ponownie włącza przestarzałe wersje TLS w całym procesie; wymaga zezwoleń `Tls10` i `Tls11`
++       `Trust.unlock(versions)` usuwa wersje z właściwości bezpieczeństwa
++       `jdk.tls.disabledAlgorithms`. Musi zostać wykonane przed zainicjowaniem jakiegokolwiek
++       mechanizmu JSSE – późniejsze wywołania nie wpływają na już utworzone konteksty – i
++       dotyczy całego procesu, dlatego jest jawnym wywołaniem pod
++       `import cryptoPermits.permitLegacyTls`, a nie ustawieniem dla połączenia.
++   entry #expired   czy przyjmuje się wygasły łańcuch
++   entry #selfSigned   czy przyjmuje się łańcuch bez ścieżki do kotwicy
++   entry #hostname   czy certyfikat jest sprawdzany względem nazwy hosta
++   entry #anchors   certyfikaty X.509 zaufane jako kotwice albo `Nil` dla kotwic platformy
++   entry #pinned   odcisk SHA-256 jedynego przyjmowanego certyfikatu albo `Unset`

@@ -32,6 +32,13 @@ jiku 2 language
 +       é um erro. Recebe também uma `Tactic[Compression.Error]`, que o duct retém e por meio da qual
 +       lança; um stream gzip, zlib ou deflate que termina antes da hora também é um erro.
 
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   o tipo marcador que todo formato de compressão estende
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` e `Lzw` são cada um uma `sealed trait
++     extends Compressor`, sem instâncias: um formato só é nomeado como argumento de tipo, como em
++     `compress[Gzip]`, e o limite `format <: Compressor` nos verbos mantém um tipo não relacionado
++     fora dessa posição. O comportamento do formato vive inteiramente no seu given `Compression`.
+
 @ 0 6 0 1bb955c7b37df5050d5c513d78a35350
 +       As formas interoperam: o que `compress` produziu como um todo é descomprimido por um stream, e
 +       vice-versa. Uma entrada que não está no formato nomeado, está corrompida ou está truncada

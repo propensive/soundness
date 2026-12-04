@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         Was `Connection#prompt` zurückgibt, sobald der Agent alles beendet hat, was er im Turn
++         getan hat. `EndTurn` bedeutet, dass der Agent fertig ist; `MaxTokens` und
++         `MaxTurnRequests`, dass sein Budget erschöpft ist, an Tokens oder an Modellanfragen;
++         `Refusal`, dass er es abgelehnt hat, weiterzumachen; und `Cancelled`, dass der Client
++         den Turn mit `Connection#cancel` abgebrochen hat, worauf der Agent so antworten muss. In
++         der Übertragungsform sind die Fälle `end_turn`, `max_tokens`, `max_turn_requests`,
++         `refusal` und `cancelled`.
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         Das Ergebnis eines Genehmigungs-Handlers. `Selected` nennt eine der angebotenen Optionen;
++         `Cancelled` verzichtet auf eine Wahl. `Cancelled` ist auch die Antwort, die das Protokoll
++         auf jede Genehmigungsanfrage verlangt, die noch offen ist, wenn ihr Turn abgebrochen wird,
++         und die Verbindung liefert sie selbst: Eine Anfrage, die nach `Connection#cancel`
++         eintrifft, wird mit `Cancelled` beantwortet, ohne den Handler aufzurufen, und eine, die
++         schon im Handler ist, wenn der Abbruch eintrifft, wird mit `Cancelled` beantwortet, wenn
++         der Handler zurückkehrt, und ihre Auswahl wird verworfen. In der Übertragungsform wird das
++         Ergebnis durch ein Mitglied `outcome` unterschieden.
++     entry .encodable   kodiert ein Ergebnis mit seinem `outcome`-Diskriminator
++     entry .decodable   dekodiert nach dem Mitglied `outcome` und löst für ein unbekanntes Ergebnis `Json.Error` aus
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   die Genehmigungsantwort, die nichts wählt, für einen abgebrochenen Turn verlangt
++       Ein `RequestPermissionOutcome`. Ein Handler gibt sie zurück, um abzulehnen, und sie ist
++       die Antwort auf eine Anfrage, für die kein Handler registriert wurde. Sie ist verschieden
++       von `StopReason.Cancelled`, mit dem ein abgebrochener Turn endet.
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   registriert den Handler für `session/request_permission`
++       Ein `PermissionHandler`, dem `Acp.sessionId`, `Acp.toolCall` und `Acp.options` geliehen
++       werden und der `Acp.Selected(optionId)` oder `Acp.Cancelled` zurückgibt. Ist kein Handler
++       registriert, wird jede Anfrage mit `Cancelled` beantwortet. Eine Anfrage in einem
++       abgebrochenen Turn wird mit `Cancelled` beantwortet, was auch immer der Handler sagt.
++   entry .readFile   registriert den Handler für `fs/read_text_file` und kündigt die Capability an
++       Ein `ReadFileHandler`, dem `Acp.path`, `Acp.line` und `Acp.limit` geliehen werden und der
++       den Text zurückgibt. Seine Registrierung setzt `FsCapabilities#readTextFile`.
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         Nachrichten des Agenten werden nach Art weitergeleitet. Antworten werden mit den
++         Anfragen korreliert, die auf sie warten, sodass mehrere Anfragen unterwegs sein und in
++         beliebiger Reihenfolge beantwortet werden können. `session/update`-Benachrichtigungen
++         werden auf der Leser-Aufgabe verteilt, in Reihenfolge. Anfragen — Genehmigungen,
++         Dateioperationen, Terminals — werden jeweils auf einer gestarteten Aufgabe verteilt,
++         sodass ein Genehmigungs-Handler, der auf den Benutzer wartet, weder die Updates noch die
++         Antworten aufhält. Eine Anfrage nach einer Methode, die diese Bibliothek nicht modelliert,
++         wird mit `Method not found` beantwortet, und eine nicht modellierte Benachrichtigung wird
++         ignoriert.
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   das ferne Ende der Verbindung: `Acp.Agent`
++     entry #lifecycle   der generierte Client für `Acp.Agent.Lifecycle`: `initialize` und `authenticate`
++         Ihn direkt aufzurufen umgeht die Fehlerumwandlung und die Versionsprüfung, die die
++         eigenen Methoden der Verbindung vornehmen.
++     entry #sessions   der generierte Client für `Acp.Agent.Session`: die `session/*`-Methoden
++         Wie bei `#lifecycle` sind die eigenen Methoden der Verbindung vorzuziehen.
++     entry #send   sendet eine Nachricht genau wie angegeben, ohne eine ID zu vergeben und ohne auf eine Antwort zu warten
++         Die rohe Nahtstelle für eine Erweiterungsmethode oder eine Benachrichtigung, die diese
++         Bibliothek nicht modelliert. Die Antwort auf eine so gesendete Anfrage wird nirgendwohin
++         weitergeleitet; dies ist also für Benachrichtigungen gedacht.
++     entry #initialize   der Handshake: sendet die Protokollversion und die Capabilities des Clients
++         `Acp.connect` ruft ihn auf, bevor es die Verbindung leiht, sodass ein Client es nicht
++         tut. Er löst `Acp.Error` mit dem Grund `Incompatible` aus, wenn der Agent mit einer
++         anderen Protokollversion als `Acp.version` antwortet, und hält die Antwort des Agenten
++         für `#agentCapabilities` und `#authMethods` fest.
++     entry #authenticate   authentifiziert sich mit einer der Methoden, die der Agent angeboten hat, über ihre ID
++         Für einen Agenten, der eine Anfrage mit `Acp.Error.Reason.AuthRequired` beantwortet hat:
++         Die ID ist eine `AuthMethod#id` aus `#authMethods`.
++     entry #newSession   öffnet eine Sitzung in einem Arbeitsverzeichnis, mit optionalen MCP-Servern
++         `newSession(cwd, mcpServers)` gibt ein `NewSessionResult` zurück, dessen `sessionId`
++         jeder spätere Aufruf zu der Sitzung nimmt. `cwd` sollte ein absoluter Pfad sein: Der
++         Agent arbeitet relativ dazu.
++     entry #loadSession   setzt eine Sitzung über ihre ID fort und spielt ihre Historie über den Update-Handler erneut ab
++         Der Agent spielt das ganze Gespräch als `session/update`-Benachrichtigungen erneut ab —
++         weitergeleitet an den mit `Acp.updated` registrierten Handler, `UserMessageChunk`s
++         eingeschlossen —, bevor dies zurückkehrt. Nur ein Agent, dessen
++         `AgentCapabilities#loadSession` `true` ist, unterstützt es.
++     entry #prompt   ein Prompt-Turn: blockiert, bis der Agent meldet, warum der Turn endete
++         `prompt(sessionId, content)` nimmt eine `List[ContentBlock]` und `prompt(sessionId,
++         text)` einen einzelnen `TextContent`. Es gibt den `StopReason` zurück, sobald der Agent
++         alles beendet hat, was er im Turn getan hat, während die Updates des Turns nebenläufig
++         zum Update-Handler strömen. Das Öffnen eines Turns setzt den Abbruch der Sitzung zurück,
++         sodass ein Client nach einem Abbruch erneut einen Prompt senden kann.
++     entry #cancel   bricht den aktuellen Turn der Sitzung ab
++         Eine Benachrichtigung, keine Anfrage: Das Ergebnis des Turns ist der laufende `#prompt`,
++         den der Agent mit `StopReason.Cancelled` abschließen muss. Genehmigungsanfragen, die beim
++         Aufruf noch offen sind, und alle, die eintreffen, bevor der nächste Turn beginnt, werden
++         mit `Cancelled` beantwortet, wie es das Protokoll verlangt.
++     entry #setMode   schaltet die Sitzung in einen ihrer Modi, über die ID
++         Die IDs sind die `SessionMode#id`s in `NewSessionResult#modes`.
++     entry #agentCapabilities   was der Agent bei der Initialisierung als seine Fähigkeiten gemeldet hat
++     entry #authMethods   die Wege, auf denen der Agent bei der Initialisierung Authentifizierung angeboten hat

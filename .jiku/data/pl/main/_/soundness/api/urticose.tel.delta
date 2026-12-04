@@ -1,5 +1,19 @@
 jiku 2 language
 
+@ 0 12 0 0191fb7b9024941b1fb8ed62cdda6f12
++     - `urticose.core` – `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4Subnet`, `Ipv6Subnet`,
++       `MacAddress`, `EmailAddress`, `Port` z `Tcp`, `Udp` i `Quic`, `Endpoint` i rozszerzenie
++       `on`, `NetworkInterface`, `Internet`/`Online` i pakiet `internetAccess` oraz interpolatory
++       `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` i `udp"…"`.
++     - `urticose.url` – `Url` z `HttpUrl`, `Scheme`, `Authority`, `Origin`, płaszczyzna `Www`, na
++       której leży ścieżka URL-a, oraz interpolatory `url"…"`, `host"…"` i `email"…"`.
++     - `urticose.ansi` – given `teletypeables.urlTeletype`, który przedstawia URL podkreślony
++       i pokolorowany w terminalu, z `UrlPalette` dla jego koloru; wydzielony, aby parsowanie URL-i
++       nie wciągało stosu ANSI.
++     - `urticose.dns` – `Dns`: słownictwo RFC 1035 nazw, pytań, rekordów i komunikatów, ich kodek
++       przesyłowy, `Dns.resolve` przez resolver platformy, interpolator `dns"…"` oraz rozszerzenia
++       `dnsName` i `reverseName`.
+
 @ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
 + entry .host   interpolator `host"…"`: nazwa hosta sprawdzana podczas kompilacji kodu
 +     `host"www.example.com"` jest `Hostname`, a tekst niebędący poprawną nazwą hosta jest błędem
@@ -34,3 +48,50 @@ jiku 2 language
 + entry .udp   interpolator `udp"…"`: port UDP według numeru lub nazwy usługi IANA, sprawdzany podczas kompilacji kodu
 +     Jak `tcp"…"`, dla transportu UDP: `udp"53"` i `udp"domain"` są każdy `Port over Udp of 53`,
 +     a nazwa zarejestrowana tylko dla TCP się nie kompiluje (`↯/s.100.11 docker is not a
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   kolory, których potrzebuje stylizowany URL: `Palette` w sRGB z kolorem `link`
++     Rafinacja `Palette` z `escapade`, `Palette { type Form = Srgb; def link: Color in
++     Srgb }`, którą `teletypeables.urlTeletype` przyjmuje kontekstowo, by pokolorować URL.
++     Zadeklarowana w `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Bez importu URL nadal jest przedstawiany w napisie `e"…"`, przez instancję rezerwową
++       escapade dla dowolnego typu `Showable`, ale bez stylu: zgubiony import degraduje się po
++       cichu, zamiast powodować błąd kompilacji. Zadeklarowane w `urticose.ansi`.
++   entry .urlTeletype   przedstawia `Url` podkreślony, w kolorze `link` palety
++       Wymaga givena `UrlPalette` w zasięgu dla koloru. Zwykły tekst przedstawienia to postać
++       wyświetlana URL-a.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` opakowuje dowolny numer; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
++         `Aaaa`, `Srv`, `Opt`, `Nsec` i `Any` to typy rozpoznawane. Typ jest wyświetlany jako jego
++         mnemonik albo jako `TYPE99` (RFC 3597) dla nieznanego numeru.
++     entry .A   typ 1: adres IPv4
++     entry .Ns   typ 2: serwer nazw
++     entry .Cname   typ 5: nazwa kanoniczna
++     entry .Soa   typ 6: początek strefy autorytatywnej
++     entry .Ptr   typ 12: wskaźnik
++     entry .Mx   typ 15: serwer wymiany poczty
++     entry .Txt   typ 16: napisy tekstowe
++     entry .Aaaa   typ 28: adres IPv6
++     entry .Srv   typ 33: lokalizacja usługi
++     entry .Opt   typ 41: pseudorekord EDNS(0)
++     entry .Nsec   typ 47: next secure, w sposób, w jaki używa go mDNS
++     entry .Any   typ 255: dowolny typ, w pytaniu
++     entry .showable   przedstawia typ jako jego mnemonik albo `TYPE1234` dla nieznanego numeru
++     entry .inspectable   przedstawienie diagnostyczne, takie samo jak postać wyświetlana
++     entry #number   numer typu w postaci przesyłanej
++   entry .NetClass   klasa rekordu: `Internet`, `Any` lub dowolny numer
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Pole
++         `unicast` to bit „QU” mDNS (RFC 6762 §5.4), ustawiany, gdy pytający przyjmuje odpowiedź
++         unicastową; w postaci przesyłanej zapisuje się go jako najwyższy bit klasy, a w zwykłym DNS jest
++         wyłączony.
++     entry .showable   przedstawia pytanie jako `name class type`
++     entry #name   nazwa, o którą się pyta
++     entry #rtype   typ rekordu, o który się pyta
++     entry #netClass   klasa, `Internet`, chyba że ustawiono inaczej
++     entry #unicast   czy przyjmowana jest odpowiedź unicastowa (mDNS)
++   entry .Rdata   typowane dane rekordu: po jednym przypadku na rozpoznawany typ albo `Unknown`

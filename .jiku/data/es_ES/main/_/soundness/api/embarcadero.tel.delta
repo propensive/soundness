@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ cubre las dos mitades de ejecutar software en contenedores. La primera es la
++     **imagen**: una pila de capas de sistema de ficheros y una configuración, cada pieza
++     direccionada por el resumen de sus bytes, en el formato que estandariza la Open Container
++     Initiative (OCI) y que entienden Docker, containerd, podman y todo registro. La segunda es el
++     **demonio**: containerd, el entorno de ejecución que hay bajo Docker y Kubernetes, dirigido
++     mediante gRPC sobre un socket local para registrar contenedores, ejecutar tareas dentro de
++     ellos y gestionar imágenes y espacios de nombres.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Un cliente `Containerd` se conecta a un demonio a través de un `Http2.Endpoint`
++     (normalmente un socket Unix que lleva HTTP/2 en claro) dentro de un ámbito `supervise`,
++     ligado a un espacio de nombres de containerd, y cada uno de sus métodos es una llamada gRPC
++     que intercambia registros con tipo: un `Containerd.Container` se registra con
++     `createContainer`, recibe un sistema de ficheros raíz de `Containerd.Mount` y una tarea con
++     `createTask`, se inicia, recibe señales, se espera y se borra con los métodos `…Task`, y se
++     inspecciona como un `Workload` cuyo `state` es un `Containerd.ProcessStatus`. El openable de
++     `Workload` liga todo ese ciclo de vida a un ámbito,
++     `container.open[Workload](Read & Launch & Signalling)`, de modo que una tarea se crea, se
++     inicia opcionalmente y siempre se mata, se recoge y se borra al terminar el bloque. Los
++     mensajes de la red —todo `…Request` y todo `…Response`, `Containerd.AnyMessage`,
++     `Containerd.Timestamp`, `Containerd.Empty`— son case classes corrientes con números de
++     campo de protobuf, así que hacen el viaje de ida y vuelta con el demonio y pueden
++     codificarse y decodificarse directamente mediante el `Protobuf` de locomotion.
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         El puntero con tipo y direccionado por resumen que usa todo documento OCI para nombrar un
++         blob: el `config` y las `layers` de un manifiesto, los `manifests` de un índice.
++         `#digest` es el `sha256:<lowercase hex>` del blob tal como se almacena (para una capa,
++         comprimido) y `#size` su longitud en bytes, para que un lector pueda obtener el blob y
++         comprobar ambos. `Layer#descriptor` crea uno para una capa, e `Image#configDescriptor` e
++         `Image#manifestDescriptor` para los documentos. El miembro `platform` de la especificación
++         para los índices multiarquitectura aún no está modelado. Es el descriptor JSON de OCI; el
++         de protobuf de containerd es `Containerd.ContentDescriptor`.
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         El miembro `config` de un `Image.Config`: lo que hace un entorno de ejecución con el
++         sistema de ficheros de la imagen. Los nombres de los miembros van en mayúscula inicial
++         para coincidir con el formato de transmisión heredado de la especificación de imágenes de
++         Docker (`Cmd`, `Env`, `WorkingDir`), y cada campo es opcional y se omite del JSON cuando no
++         está fijado.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         El blob de configuración de un artefacto OCI Wasm (tipo de medio
++         `application/vnd.wasm.config.v0+json`). Ocupa el lugar de un `Image.Config`, pero describe
++         un componente en lugar de un sistema de ficheros: no hay `rootfs`, porque no hay capas que
++         apilar; `#layerDigests` nombra directamente el único blob `application/wasm`, y
++         `#component` indica las interfaces que necesita. `#architecture` es `wasm` y `#os` nombra
++         la generación de WASI (`wasip1`, `wasip2` o `wasip3`): un entorno de ejecución se basa en
++         esos dos campos para reconocer siquiera una carga de trabajo Wasm. `Image.wasm` construye
++         uno, `Image#wasmConfig` e `Image.Handle#wasmConfig` lo devuelven, y es una de las ramas de
++         `Oci.Config`. El JSON usa la clave `layerDigests` en camelCase de la especificación, y
++         omite `created` y `author` cuando no están fijados.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Un contenedor es una definición; una *tarea* es una instancia en ejecución de uno, creada a
++       partir del contenedor con los `Mount` de su sistema de ficheros raíz, iniciada, señalizada,
++       esperada y borrada en ese orden (containerd se niega a borrar una tarea que no ha
++       recogido). El openable de `Workload` realiza esa secuencia para un ámbito, con desmontaje
++       en todos los caminos de salida.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         El mensaje `containerd.types.Descriptor`, tal como el `ImageRecord#target` apunta a su
++         manifiesto. Se llama `ContentDescriptor` para no confundirse con el `Oci.Descriptor` JSON
++         de OCI, que tiene el mismo significado al otro lado de la biblioteca. El miembro
++         `platform` no está modelado.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   el given que hay detrás de `container.open[Workload](…)`: un `Workload.Openable` sobre el `Containerd^` del ámbito
++       Un given en el objeto compañero, de modo que se resuelve sin importación. Necesita un given
++       `Containerd^` y un `Monitor^`, y tácticas para `Grpc.Error`, `Http2.Error`, `Async.Error` y
++       `Protobuf.Error`, que captura todas.
++   entry .Grant   las concesiones propias de las cargas de trabajo: `Launch` (la tarea se inicia) y `Signal` (se le pueden enviar señales)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         Dos traits de la jerarquía abierta `Grant` de aperture, seleccionados por los modos
++         `Launch` y `Signalling` y que refinan el `Workload.Handle` que recibe un bloque, de modo
++         que `await` solo está disponible en una tarea iniciada y `kill` solo cuando se pidió el
++         envío de señales.
++     entry .Launch   la concesión de que la tarea se inicia al abrir, que confiere `await`
++     entry .Signal   la concesión que confiere `kill`
++         La concesión conserva el nombre `Signal`; su modo es `Signalling`, ya que la interrupción
++         de profanity ocupa `Signal` en el paraguas `soundness`.
++   entry .Handle   el descriptor con ámbito de una tarea en ejecución o creada: su pid, su estado, su salida y sus señales

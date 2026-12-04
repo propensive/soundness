@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       Die Tabellen einer Schrift werden über `#tables` gelesen, eine `Map` von `Sfnt.Table.Tag`
++       auf den `TableOffset` der Tabelle; Tags, die die Bibliothek nicht benennt, werden daraus
++       entfernt. `Sfnt.assemble` ist die Umkehrung: Es serialisiert eine Menge von Tabellen als
++       Schriftdatei, und so schreibt `Truetype#subset` sein Ergebnis.
+
+@ 0 13 0 1650c32a890ec4af15fb6873adb25c62
++           `Stat`, `Svg`, `Vdmx`, `Vorg` und `Vvar`. Das Begleitobjekt extrahiert einen Fall aus
++           seinem Text (`Sfnt.Table.Otf(t"OS/2")`), wobei `OS/2` und `CFF ` so geschrieben werden,
++           wie die Datei sie schreibt.
++       entry .extract   das `Otf`-Tag für einen vierstelligen Text, oder `Unset`
++   entry .assemble   serialisiert getaggte Tabellen als vollständige sfnt-Datei, mit Prüfsummen
++       `Sfnt.assemble(version, tables)` nimmt die vier Byte lange Version (die ersten vier Bytes
++       einer Schrift: `0x00010000` für TrueType) und eine Liste von `(tag, bytes)`-Paaren und
++       schreibt den Kopf, ein nach Tag sortiertes Verzeichnis mit den Suchfeldern, die das Format
++       verlangt, und die Tabellen, auf vier Bytes ausgerichtet und mit Nullen aufgefüllt. Jeder
++       Verzeichniseintrag trägt die Prüfsumme seiner Tabelle, und ist eine `head`-Tabelle
++       darunter, wird ihre Prüfsummenkorrektur so gesetzt, dass die ganze Datei die Konstante
++       des Formats ergibt. Die `head`-Tabelle muss mit genullter Korrektur geliefert werden.
++       `Truetype#subset` baut sein Ergebnis auf diese Weise.
++   entry #data   die Bytes der Schriftdatei
++   entry #TableOffset   ein Verzeichniseintrag: Tag, Prüfsumme, Offset und Länge einer Tabelle
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   der linke Seitenabstand eines Zeichens in den Designeinheiten der Schrift
++       Der Abstand der Glyphe des Zeichens aus `hmtx`, der sich für Glyphen jenseits der
++       Metrikanzahl in einem eigenen Array fortsetzt. Löst `Font.Error` aus, wenn eine benötigte
++       Tabelle fehlt.
++   entry #head   die `head`-Tabelle: Einheiten pro Geviert, Bounding Box, Erstellungsdaten und das `loca`-Format
++       Als `HeadTable` entpackt; löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt, und
++       mit `MagicNumber`, wenn die Prüfkonstante der Tabelle nicht die `0x5f0f3cf5` des Formats
++       ist.
++   entry #cmap   die `cmap`-Tabelle: die Zuordnungen von Zeichen zu Glyphen
++       Als `CmapTable`, deren `best`-Subtabelle nach Unicode-Präferenz gewählt wird und deren
++       `glyph` ein Zeichen auflöst. Löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt.
++   entry #hhea   die `hhea`-Tabelle: Oberlänge, Unterlänge, Zeilenabstand und die Metrikanzahl
++       Als `HheaTable` entpackt; löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt.
++   entry #hmtx   die `hmtx`-Tabelle: Vorschubbreiten und linke Seitenabstände nach Glyphe
++       Als `HmtxTable`, bemessen nach `hhea.numberOfHMetrics`; löst `Font.Error` aus, wenn eine
++       der beiden Tabellen fehlt.
++   entry #maxp   die `maxp`-Tabelle: die Glyphenanzahl
++       Als `MaxpTable`; löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt.
++   entry #post   die `post`-Tabelle: Kursivwinkel, Unterstreichungsmetriken und ob die Schrift dicktengleich ist
++       Als `PostTable`; löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt.
++   entry #os2   die `OS/2`-Tabelle: Stärke- und Breitenklassen, typografische Metriken, Einbettungsrechte
++       Als `Os2Table`; löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt.
++   entry #name   die `name`-Tabelle: die lokalisierten Namen der Schrift, nach `Sfnt.NameId`
++       Als `NameTable`; löst `Font.Error` mit `MissingTable` aus, wenn sie fehlt.
++   entry #fontName   der PostScript-Name der Schrift, oder `Unset`
++       `name(Sfnt.NameId.PostScriptName)`, wobei jeder `Font.Error` geschluckt wird: der Name,
++       unter dem PDF- und PostScript-Dokumente auf eine Schrift verweisen. `Unset` für eine
++       Schrift, die keinen vermerkt oder keine `name`-Tabelle hat.
++   entry #familyName   der Familienname der Schrift, oder `Unset`
++       `name(Sfnt.NameId.Family)`, wobei jeder `Font.Error` geschluckt wird.
++   entry #fvar   die `fvar`-Tabelle einer variablen Schrift, oder `Unset` für eine statische Schrift
++       Die Achsen, entlang derer sich die Umrisse einer variablen Schrift bewegen, jede mit ihrem
++       Bereich. `Font.Coverage.of` liest die Stärke- und Breitenbereiche von hier, wenn die Tabelle
++       vorhanden ist.
++   entry #features   die Layout-Features, die die Schrift implementiert, nach Tag, aus `GSUB` und `GPOS`
++       Die Feature-Listen der beiden Layout-Tabellen, als `Face.Feature`s, ohne Duplikate. Eine
++       Schrift ohne beide Tabellen implementiert keine. Diese vermerkt `Font.Coverage.of`, daher wird
++       ein Schriftschnitt, der ein Feature aktiviert, das der Schrift fehlt, verweigert.
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   der Offset der Tabelle innerhalb der Datei
++     entry #version   die Version der Tabelle, die entscheidet, welche späteren Felder vorhanden sind
++     entry #weightClass   die Stärke auf der Skala 1–1000; `Weight(weightClass)` ist das `Weight`
++     entry #widthClass   die Breitenklasse, 1 bis 9; `Stretch.widthClass` benennt sie
++     entry #fsType   die Bits der Einbettungsrechte
++     entry #familyClass   die IBM-Schriftklasse und -Unterklasse
++     entry #selection   die `fsSelection`-Bits: kursiv, unterstrichen, negativ, konturiert, durchgestrichen, fett, …
++     entry #typoAscender   die typografische Oberlänge
++     entry #typoDescender   die typografische Unterlänge
++     entry #typoLineGap   der typografische Zeilenabstand
++     entry #winAscent   der Windows-Ascent: die Oberkante des Clipping-Bereichs
++     entry #winDescent   der Windows-Descent: die Unterkante des Clipping-Bereichs
++     entry #xHeight   die x-Höhe, ab Version 2 der Tabelle; davor `Unset`
++     entry #capHeight   die Versalhöhe, ab Version 2 der Tabelle; davor `Unset`
++     entry #embeddable   ob die Schrift in ein Dokument eingebettet werden darf
++         Installierbare Einbettung ist 0, und von den Einschränkungsbits verbietet nur `0x0002`
++         die Einbettung ganz, daher gelten Schriften für Vorschau und Druck sowie bearbeitbare
++         Schriften als einbettbar.
++     entry #italic   ob die Auswahlbits den Schriftschnitt als kursiv oder schräg markieren
++         Bit 0 von `fsSelection` markiert einen kursiven Schriftschnitt und Bit 9 einen schrägen;
++         beide neigen sich.
++   entry #NameTable   die Namenstabelle: lokalisierte, plattformspezifische Zeichenketten wie die Familien- und PostScript-Namen
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           Das `format` der Subtabelle wird einmal, bei der ersten Verwendung, in ein `Format`
++           geparst, dessen `glyph` das Nachschlagen erledigt; das Parsen wird unter einem Mutex
++           memoisiert, sodass nebenläufige Lesevorgänge es teilen.
++       entry #platformId   die Plattform der Subtabelle
++       entry #encodingId   die Kodierung der Subtabelle
++       entry #offset   der Offset der Subtabelle innerhalb der Datei
++       entry #formatId   die Formatnummer der Subtabelle, sofort gelesen
++       entry #format   die geparste Subtabelle; löst `Font.Error` mit `UnknownFormat` für ein nicht gelesenes Format aus
++       entry #Segment   ein Segment des Formats 4: ein Zeichenbereich mit seinem Delta und seinem Bereichs-Offset
++         entry #start   das erste Zeichen des Segments
++         entry #end   das letzte Zeichen des Segments
++         entry #delta   wird zu einem Zeichen addiert, um seine Glyphe zu ergeben, wenn der Bereichs-Offset null ist
++         entry #rangeOffset   ungleich null, wenn das Segment über das Array der Glyphenkennungen indirekt verweist
++       entry #Format   was jede geparste Subtabelle kann: ein Zeichen auf eine Glyphe dieser Schrift abbilden
++         entry #glyph   die Glyphe für ein Zeichen, oder Glyphe 0, wenn nicht zugeordnet
++       entry #Format0   ein byteindiziertes Array von Glyphenkennungen, nur für die ersten 256 Zeichencodes
++         entry #start   der Offset des Arrays
++         entry #glyph   die Glyphe für ein Zeichen unter 256, sonst Glyphe 0
++       entry #Format4   segmentierte Bereiche über der Basic Multilingual Plane, per Delta oder Indirektion
++         entry #idRangeOffsetsStart   der Offset des Arrays der Bereichs-Offsets, auf das sich Indirektionen beziehen
++         entry #segments   die Segmente, in der Reihenfolge ihrer Endzeichen
++         entry #glyph   die Glyphe für ein Zeichen: per Segment gefunden, dann per Delta oder über das Array der Glyphenkennungen
++       entry #Format6   eine dichte Folge von Glyphenkennungen für einen zusammenhängenden Bereich von Zeichencodes
++         entry #first   der erste Zeichencode der Folge
++         entry #count   die Anzahl der Codes in der Folge
++         entry #start   der Offset des Arrays der Glyphenkennungen
++         entry #glyph   die Glyphe für ein Zeichen innerhalb der Folge, sonst Glyphe 0
++       entry #Format12   Gruppen sequenzieller Zuordnungen, die ganz Unicode abdecken, binär durchsucht
++         entry #groupCount   die Anzahl der Gruppen
++         entry #start   der Offset des Gruppen-Arrays
++         entry #glyph   die Glyphe für ein Zeichen, per binärer Suche über die Gruppen
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       Jeder Renderer deklariert sein eigenes Medium als Trait mit Begleitobjekt, und im
++       Begleitobjekt leben, im impliziten Geltungsbereich, die Bereitstellungen, die dieses
++       Medium immer erfüllen kann: `object Web` von cataclysm enthält die generischen
++       CSS-Familien, `object Print` von facsimile die vierzehn Standardschriften von PDF. Ein Test
++       oder ein eigener Renderer deklariert eines in einer Zeile:
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       Eine Bereitstellung ist `Locative`: Aus einer Klassenpfad-Ressource gebildet
++       (`Typesettable.embedded
++       (cp"/fonts/Inter.ttf")`), behält sie den Pfad als ihren `Locus`, und ein daraus gebildeter
++       `Font` wird beim Kompilieren gegen die Datei geprüft. Der ganze Typ wird dann in einem
++       benannten Given geklammert, da eine Infix-Kette mit einem Literaltyp im Typ des Givens
++       sonst nicht zugelassen ist:

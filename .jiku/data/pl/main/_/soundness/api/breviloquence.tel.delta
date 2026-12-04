@@ -1,0 +1,210 @@
+jiku 2 language
+
+@ 0 13 0 05247a5bdac48f9f162570cee0d7048f
++   entry .abstractable   `Cbor` jako treść HTTP: `application/cbor` i zakodowane bajty
++       Given `Abstractable across HttpStreams`, z którego telekinesis derywuje treść żądania
++       lub odpowiedzi: `cbor.generic` to para typu mediów i bajtów. `postables.cborPostable` i
++       `servables.cborServable` z komponentu `breviloquence.http` to nazwane postacie dla
++       `post` klienta i odpowiedzi serwera, a treść parsuje się z powrotem przez
++       `.aggregable`.
++   entry .discriminatedUnion   `Discriminable in Cbor` dla zapieczętowanej hierarchii, według nazwanego klucza mapy
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")` deklaruje,
++       jednorazowo, że `Status` koduje się jako mapa swojego wariantu z dodatkowym wpisem
++       `kind` zawierającym nazwę wariantu (zmienioną przez `@name[Cbor]` na przypadku) i
++       dekoduje przez odczytanie tego samego wpisu z powrotem. Wynikiem jest
++       `.DiscriminantKey`, jedyny kształt, jaki potrafi rozpoznać generator kodeków
++       bezpośrednich, więc sumę z tą instancją może też wygenerować `Inlinable.parsable`, gdy
++       `breviloquence.staged` jest na ścieżce klas kompilacji.
+
+@ 0 1 0 105bdfd5c5c6b97b06bff210efe3d9a6
++   entry .DiscriminantKey   `Discriminable in Cbor` z dyskryminacją kluczem mapy, jako klasa, którą generator potrafi rozpoznać
+
+@ 0 54 0 04b38332761c3bf002a5f61eca1c7d02
++     entry .KeyOpaque   wartość zwracana przez `#keyWord` dla klucza, którego nie potrafi spakować: `-2L`
++         Niemożliwa jako spakowany klucz, którego bajty są w całości 7-bitowym ASCII. Wywołujący,
++         który ją zobaczy, wykonuje zamiast tego krok `#keyName`.
++     entry .of   przywraca czytnik, który podróżował jako nośnik `AnyRef`, na potrzeby wygenerowanych parserów
++         `Cbor.Reader.of(carrier)` rzutuje neutralną referencję z powrotem na `Cbor.Reader^`.
++         Jest punktem wejścia parserów, które `Inlinable.parsable` wplata w moduły użytkownika,
++         gdzie wygenerowane ciało otrzymuje czytnik z wymazanymi przechwyceniami; ręcznie
++         pisany kod nie ma z niego pożytku.
++     entry #long   pobiera element liczby całkowitej jako `Long` lub obciętą do niego liczbę zmiennoprzecinkową
++     entry #int   pobiera element liczby całkowitej jako `Int`
++     entry #double   pobiera element liczby zmiennoprzecinkowej jako `Double` lub poszerzoną do niego liczbę całkowitą
++     entry #boolean   pobiera element `true` lub `false`
++     entry #text   pobiera element napisu tekstowego jako `Text`
++     entry #string   pobiera element napisu tekstowego jako `String`
++     entry #byteString   pobiera element ciągu bajtów jako zamrożoną `Array[Byte]`
++     entry #hasUndefined   czy następnym elementem jest `undefined`, bez jego pobierania
++         Podgląd, który wykonuje opakowanie opcjonalne, aby odwzorować `undefined` z postaci
++         przesyłanej (0xF7) na wartość nieobecną, dokładnie tak jak robi to `Cbor.optional` na
++         ścieżce drzewiastej.
++     entry #undefined   pobiera element `undefined`
++     entry #openMap   otwiera mapę: liczba jej wpisów lub `-1` dla mapy o nieokreślonej długości
++         Mapa o nieokreślonej długości kończy się kodem zatrzymania break, pobieranym przez
++         `#breakEnd`. Każdy inny element jest pobierany w całości i odczytywany jako pusta mapa
++         – z każdym polem nieobecnym – co robi z wartością niebędącą mapą dekoder rekordów na
++         ścieżce drzewiastej.
++     entry #openArray   otwiera tablicę: liczba jej elementów lub `-1` dla tablicy o nieokreślonej długości
++         Element niebędący tablicą zawodzi z `Cbor.Error(NotType(found, Array))`, tak jak
++         akcesor drzewa `array`.
++     entry #breakEnd   pobiera kod zatrzymania break, jeśli jest następny: koniec elementu o nieokreślonej długości
++         `true`, gdy break był obecny i został pobrany, `false` (bez pobierania czegokolwiek),
++         gdy następnym elementem jest kolejny element lub wpis.
++     entry #keyWord   następny klucz mapy spakowany do `Long`, do porównania z literałami
++         Wygenerowane parsery kompilują nazwy pól do wartości natychmiastowych: tekstowy klucz
++         o określonej długości, od jednego do szesnastu bajtów, czysto 7-bitowy, pakuje się w
++         dwa słowa – młodsze jest zwracane, a starsze pozostawiane w `#keyHigh` – i klucz jest
++         pobierany. Klucz, którego nie da się spakować, daje `.KeyOpaque` i niczego nie
++         pobiera, więc wywołujący wykonuje zamiast tego `#keyName`. Klucz podzielony granicą
++         porcji jest najpierw buforowany w całości, więc pakuje się tak jak taki, który
++         nadszedł w całości.
++     entry #keyHigh   starsze słowo klucza ostatnio spakowanego przez `#keyWord`
++     entry #keyName   pobiera następny klucz mapy: zawartość klucza tekstowego lub `null` dla klucza nietekstowego
++         Wpis z kluczem nietekstowym jest ignorowany przez dekodery rekordów, więc wywołujący,
++         który zobaczy `null`, pomija wartość wpisu przez `#skipValue` i kontynuuje.
++     entry #value   pobiera jeden cały element jako dokument `Cbor`
++         Spoina z powrotem do świata drzew: pole, którego typ ma tylko `Decodable in Cbor`,
++         jest odczytywane przez nią i dekodowane, z materializacją jedynie poddrzewa tego pola.
++     entry #skipValue   pobiera jeden cały element, niczego nie budując
++         Dla nieznanego klucza: zawartość napisu jest pomijana, a nie buforowana, więc
++         pomijanie zużywa ograniczoną pamięć niezależnie od rozmiaru elementu, a źle
++         sformowany element zawodzi dokładnie tak, jak przy parsowaniu.
++     entry #discriminant   wartość tekstowa pod kluczem nadchodzącej mapy, z pozostawieniem czytnika tam, gdzie był
++         Prymityw rozsyłania dla zapieczętowanej hierarchii: wpis dyskryminatora może
++         wystąpić w dowolnym miejscu mapy, więc mapa jest przeszukiwana z wyprzedzeniem, a
++         czytnik cofany do jej początku, zanim wybrany wariant ją sparsuje. `Unset`, gdy
++         element nie jest mapą, nie ma takiego klucza lub wartość klucza nie jest tekstem. Mapa
++         jest trzymana w buforze na czas przeszukiwania – to jedyne miejsce, w którym odczyt
++         bezpośredni trzyma więcej niż pojedynczy element.
++   entry .Parsable   klasa typów parsowania bezpośredniego: typ, który pobiera elementy CBOR z `Cbor.Reader`
+
+@ 0 10 0 1fc716c5e5f29ec117b109b6cf6e5be5
++         `Cbor.Parsable` to odpowiednik `Decodable in Cbor` do parsowania bezpośredniego:
++         tam, gdzie dekoder przechodzi zmaterializowane drzewo, `parse(reader)` instancji
++         pobiera elementy danych wprost z danych wejściowych przez `Cbor.Reader`, więc
++         `read[T in Cbor]` tworzy wartość bez budowania drzewa i trzyma tylko odczytywany
++         element. Jest to włączany na żądanie interfejs ścieżki bezpośredniej: jawna instancja
++         (`Cbor.Parsable(reader => …)`), instancja wygenerowana w czasie kompilacji przez
++         `Inlinable.parsable[T]`, instancja wygenerowana do obiektu towarzyszącego przez
++         `derives Cbor.Direct` lub `import codecs.direct` dla każdego rekordu w zasięgu. Bez
++         któregoś z nich żaden odczyt nie zmienia zachowania. Typ pola bez instancji jest
++         łączony mostem przez `.fromDecodable`, który parsuje poddrzewo pola i je dekoduje.
+
+@ 0 12 0 1deb196240b67bbc1c9dcc181b2ff2db
++     entry .conjunction   dekoduje produkt: każde pole z wpisu mapy o jego (zmienionej) nazwie
++         Nazwy pól odwzorowują się na klucze przez zmianę etykiety `@name[Cbor]` (albo samym
++         `@name`); brakujący klucz przyjmuje wartość domyślną pola, jeśli ją ma, a w przeciwnym
++         razie dekoduje `undefined` (`Optional` odczytuje `Unset`, typ wymagany zgłasza
++         `Cbor.Error(Absent)`). W kumulującym zasięgu `Validate` każde wadliwe pole
++         rejestruje własny błąd z `Pointer`, a konstruktor uruchamia się tylko wtedy, gdy każde
++         pole było poprawne. Wartość niebędąca mapą dekoduje się jak mapa bez wpisów.
++     entry .disjunction   dekoduje sumę: dyskryminator wybiera wariant, który dekoduje tę samą mapę
++         Wymaga `Discriminable in Cbor` dla typu, takiego jak `Cbor.discriminatedUnion(t"kind")`;
++         brakujący dyskryminator zgłasza `Cbor.Error(Absent)`. `@name[Cbor]` na przypadku
++         zmienia wartość jego dyskryminatora.
++   entry #EncodableDerivation   derywacja wisteria stojąca za `Cbor.encodable`
+
+@ 0 8 0 0d3e5f8a5ae022c41f634ea6e3105581
++         `Derivable[Encodable in Cbor]`: `.conjunction` koduje klasę case jako mapę, a
++         `.disjunction` – zapieczętowaną hierarchię jako mapę wariantu z wpisem dyskryminatora.
++     entry .conjunction   koduje produkt jako mapę jego pól, pomijając te, które kodują się jako `undefined`
++         Kluczami są nazwy pól, z etykietami zmienionymi przez `@name[Cbor]`; pole, którego
++         kodowaniem jest `undefined` – nieustawiony `Optional`, `None` – jest pomijane w mapie.
++     entry .disjunction   koduje sumę jako mapę wariantu z dodanym wpisem dyskryminatora
++         Przez `Discriminable in Cbor` typu, z nazwą wariantu zmienioną przez `@name[Cbor]` na
++         przypadku.
+
+@ 0 48 0 03066df40f4dde320f41f76713b7a2ba
++   entry .of   ponownie potwierdza parser, który podróżował jako nośnik `AnyRef`, dla generowanych parserów
++       `CborParser.of(carrier)` rzutuje neutralną referencję z powrotem na `CborParser^`: to
++       punkt ponownego potwierdzenia parserów, które `Inlinable.parsable` wkleja do modułów
++       użytkownika. Ręcznie pisany kod nie ma z niego pożytku.
++   entry #directKeyHigh   wysokie słowo klucza ostatnio spakowanego przez `#directKeyWord`
++   entry #value   parsuje jeden cały element danych do `Cbor.Ast`
++       Ścieżka drzewa: szybkie ścieżki dla małych liczb całkowitych w nagłówku, krótkich
++       napisów tekstowych i bajtowych, a następnie ogólne dekodowanie według typu głównego.
++       Elementy kontenera są parsowane rekurencyjnie; tag opakowuje swoją sparsowaną zawartość
++       w `Cbor.Tag`. Wymaga `Tactic[Cbor.Error]` i zgłasza `Truncated`, `Reserved`,
++       `BadSimpleValue`, `InvalidUtf8`, `Overflow` lub `UnexpectedBreak` z przesunięciem usterki.
++   entry #directLong   konsumuje element całkowity jako `Long` albo zmiennoprzecinkowy obcięty do niego
++   entry #directDouble   konsumuje element zmiennoprzecinkowy jako `Double` albo całkowity rozszerzony do niego
++   entry #directBoolean   konsumuje element `true` lub `false`
++   entry #directString   konsumuje element napisu tekstowego jako `String`, odczytując go w miejscu
++       Napis o określonej długości jest dekodowany wprost z bufora; porcje napisu o
++       nieokreślonej długości są łączone. Niepoprawny UTF-8 zgłasza `InvalidUtf8(offset)`.
++   entry #directBytes   konsumuje element napisu bajtowego jako zamrożoną `Array[Byte]`
++   entry #directIsUndefined   czy następnym elementem jest `undefined` (0xF7), bez konsumowania go
++   entry #directUndefined   konsumuje element `undefined`
++   entry #directOpenMap   otwiera mapę: liczba jej wpisów albo `-1` dla nieokreślonej długości
++       Każdy inny element jest konsumowany w całości i odczytywany jako pusta mapa, tak jak
++       dekoder rekordów ścieżki drzewa traktuje wartość niebędącą mapą.
++   entry #directOpenArray   otwiera tablicę: liczba jej elementów albo `-1` dla nieokreślonej długości
++       Każdy inny element zawodzi z `Cbor.Error(NotType(found, Array))`, tak jak akcesor
++       drzewa `array`.
++   entry #directBreak   konsumuje kod zatrzymania break (0xFF), jeśli jest następny
++       `true`, gdy został skonsumowany: krok końcowy mapy lub tablicy o nieokreślonej długości.
++   entry #directKeyWord   następny klucz mapy spakowany w `Long` albo `Cbor.Reader.KeyOpaque`
++       Klucz tekstowy o określonej długości, od jednego do szesnastu bajtów, czysto 7-bitowy,
++       pakuje się w dwa słowa – niskie jest zwracane, wysokie pozostawiane w `#directKeyHigh`
++       – i jest konsumowany; cokolwiek innego daje `KeyOpaque` i niczego nie konsumuje, więc
++       wywołujący sięga po `#directKeyName`. Klucz rozdzielony granicą porcji jest najpierw
++       buforowany w całości; nieprzezroczysty jest tu tylko obcięty klucz, a obcięcie zgłasza
++       wtedy krok ogólny.
++   entry #directKeyName   konsumuje następny klucz mapy: zawartość klucza tekstowego albo `null` dla klucza nietekstowego
++       Dekodery rekordów ignorują wpis pod kluczem nietekstowym, więc wywołujący pomija jego
++       wartość przez `#directSkipValue` i kontynuuje.
++   entry #directSkipValue   konsumuje jeden cały element, niczego nie budując
++       Dla nieznanych kluczy i rekordów niemających kształtu mapy: odrzuca dokładnie te
++       kształty nagłówka, które odrzuca `#value`, więc pominięty niepoprawny element zawodzi
++       tak, jak zawiodłaby ścieżka drzewa, a zawartość napisu jest pomijana, a nie buforowana,
++       więc pomijanie odbywa się w ograniczonej pamięci niezależnie od rozmiaru elementu.
++   entry #directDiscriminant   tekst pod kluczem nadchodzącej mapy, z pozostawieniem parsera tam, gdzie zaczął
++       Prymityw rozdziału dla wpisu dyskryminanta zapieczętowanej hierarchii, który może
++       występować w dowolnym miejscu mapy: mapa jest skanowana, pozycja cofana, a wynikiem
++       jest tekstowa wartość klucza albo `null`, gdy element nie jest mapą, nie ma takiego
++       klucza lub wartość nie jest tekstem. Mapa jest przechowywana w buforze na czas
++       skanowania – jedyne miejsce, w którym bufor rośnie ponad pojedynczy element – i
++       zwalniana przed rozpoczęciem parsowania samego wariantu.
+
+@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
++         Klasa typów typowana przez `Self` nie może wystąpić w klauzuli `derives`, więc
++         `case class Play(…) derives Inlinable.ForCbor` syntetyzuje ten sparametryzowany
++         podtrait – który *jest* `Play is Inlinable` – w obiekcie towarzyszącym `Play`, gdzie
++         znajduje go etapujące przywołanie, gdy `Play` jest polem typu generowanego w
++         późniejszym przebiegu kompilacji. Deleguje każdą operację do opakowanej instancji
++         strukturalnej.
++     entry .derived   punkt zaczepienia `derives`: opakowuje `Inlinable.derived[T]`
++     entry #parse   deleguje do generatora opakowanej instancji
++     entry #absent   deleguje do generatora brakującego pola opakowanej instancji
++     entry #prints   czy opakowana instancja generuje drukarkę
++     entry #write   deleguje do generatora zapisu opakowanej instancji
++   entry #parse   generuje kod, który parsuje jeden element `Self` z wyrażenia czytnika
++       Otrzymuje `Expr[Cbor.Reader]`, `Quotes` i `Type[Self]` i zwraca `Expr[Self]`, które
++       wkleja generujące makro. Ciało ręcznie napisanej instancji to zwykły cytowany kod nad
++       metodami czytnika (`'{$reader.int()}`), do którego odwołuje się w czasie rozwinięcia
++       tylko przy `breviloquence.staged` na ścieżce klas kompilacji.
++   entry #prints   czy ta instancja generuje również drukarkę: `false`, o ile nie nadpisano
++       Instancja tylko do parsowania pozostaje uczciwa: pole jej typu jest zapisywane przez
++       swoją spoinę `Encodable in Cbor`, zamiast zawodzić.
++   entry #write   generuje kod, który zapisuje wartość `Self` do wyrażenia producenta
++       Producent podróżuje jako `Expr[AnyRef]`, ponieważ generowany kod ma wymazane
++       przechwycenia; metody `write…` `Cbor.Printable` ponownie go potwierdzają. Domyślnie
++       zgłasza błąd kompilacji, _breviloquence: the Inlinable for `T` generates no printer_;
++       instancja, która to nadpisuje, nadpisuje też `#prints`.
++   entry #absent   generuje to, co daje pole `Self`, gdy jego klucza brak w mapie
++       Przerwanie z `Cbor.Error(Absent)` przez `Cbor.Parsable.missing`, o ile nie nadpisano,
++       odzwierciedlające instancje czasu wykonania.
++   entry .int   generator liścia dla `Int`: `reader.int()`
++   entry .long   generator liścia dla `Long`: `reader.long()`
++   entry .double   generator liścia dla `Double`: `reader.double()`
++   entry .float   generator liścia dla `Float`: `reader.double().toFloat`
++   entry .boolean   generator liścia dla `Boolean`: `reader.boolean()`
++   entry .text   generator liścia dla `Text`: `reader.text()`
++   entry .string   generator liścia dla `String`: `reader.string()`
++   entry .byteString   generator liścia dla `Data`: `reader.byteString()`
++   entry .cbor   generator liścia dla pola `Cbor`: jeden cały element zachowany jako dokument
++   entry .iterable   generator dla dowolnej kolekcji `Iterable` o elemencie dającym się wstawić
++       Składa pętlę po tablicy o określonej lub nieokreślonej długości przez instancję
++       elementu i `Factory` kolekcji; własne `List`, `Set` i `Sequence` z Soundness są
++       rozpoznawane po symbolu i budowane w swoim typie bazowym.

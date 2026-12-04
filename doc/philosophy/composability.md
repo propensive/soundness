@@ -19,7 +19,7 @@ parse
 file.stream.decompress[Gzip].via(decoder).records
 ```
 
-Nothing in that line is special-cased for its neighbours. Decompression does not know it
+Nothing in that line is special-cased for its neighbors. Decompression does not know it
 is reading from a file; the decoder does not know its input was compressed. Because each
 stage is a value, the chain can be assembled at runtime, held in a variable, or built by
 a function that decides which stages a particular job needs.

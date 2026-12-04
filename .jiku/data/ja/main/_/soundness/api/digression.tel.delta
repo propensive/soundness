@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core`：`StackTrace`、`Codepoint`、`Fqcn`、`Smap`、`stackTrace`、`fqcn"…"`、`idempotent` と、プレーンテキストの描画（`Showable` と `Communicable`）。ファイルを読まないので、すべてのプラットフォーム向けにコンパイルされる。既定の `StackTrace.Resolver` は何もせず、TASTy を読んで各フレームのソースを見つけるリゾルバーは hyperbole の `stackResolutions.tastyStackResolution` である。
++     - `digression.ansi`：`StackTracePalette` と `teletypeables` パッケージ。トレース、フレーム、メソッド、例外の、色付きで表形式の端末向けの描画である。
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       `Codepoint` はケースクラスなので、同じファイルと行を名指す二つは等しい。`idempotent` が位置を見分けるのはこのためである。
++       `Findable` なので、コンテキスト値として召喚できる。
++   entry .default   given が召喚された場所でマクロが見つける、呼び出し位置の位置
++   entry #source   コンパイラが見たとおりの、ソースファイルの完全なパス
++   entry #line   1 から数えた行番号
++   entry #text   ファイルのパスの最後のセグメントと行。`app.scala:42` のように
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       トレースは、`show` で整列したプレーンテキストとして（`.showable`）、メッセージとして（`.communicable`）、また `digression.ansi` コンポーネントがあれば `teletypeables.stackTraceTeletype` を通じて `teletype` で色付きで描画される。
++       Soundness 自身のエラーがそもそもトレースを捕捉するかどうかは、スコープ内の `Diagnostics` の given が決める。
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   端末のスタックトレースを描く色：メッセージ、ファイル、メソッド、行、アクセント色
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       `digression.ansi` コンポーネントにある、`teletypeables` の描画のための sRGB の色の `iridescence.Palette`：`#message`、`#file`、`#method`、`#line` の色、`#separator`、そしてフレームのパッケージを順に色付けする五つのアクセント色であり、一つのパッケージのフレームは同じ色を共有する。
++       コンパニオンの `.default` は暗黙のスコープにある。自分の given はそれを上書きする。
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   黒地に白の文字。ファイルと行は青緑で、アクセント色は暖色
++   entry #Form   パレットの色空間、`Srgb`
++   entry #message   例外の行と `caused by:` の色
++   entry #file   ファイル名の色
++   entry #method   メソッド名の色
++   entry #line   行番号の色
++   entry #separator   区切りの色：`at`、`.`、`:`
++   entry #accent1   一つ目のパッケージのアクセント色
++   entry #accent2   二つ目のパッケージのアクセント色
++   entry #accent3   三つ目のパッケージのアクセント色
++   entry #accent4   四つ目のパッケージのアクセント色
++   entry #accent5   五つ目のパッケージのアクセント色。六つ目のパッケージは再び一つ目を使う
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   トレース、フレーム、メソッド、例外の、色付きの端末向けの描画。名前でインポートする
+
+@ 0 11 0 14abd1ab8d4037900dda5e3e0dee3c7d
++   entry .stackTraceTeletype   罫線のない表としてのトレース：フレームごとに一行で、整列し、パッケージによって色付けされる
++       例外の行、次にフレームごとの行（`at`、整列した一つの列としてのクラスとメソッド、別の列としてのファイルと行、そして解決されたフレームの引用されたソース。端末が狭いときに最初に消えるのはこの列である）があり、その下にインライン化の段階ごとに `↳` の行が続く。
++       上と同じクラスのフレームは控えめに表示され、コンパイラの配管も同様である。原因は `caused by:` の後に続く。
++   entry .exceptionTeletype   スコープ内のリゾルバーで捕捉した、スタックトレースとして描画される `Exception`
++       `Text is Measurable` と `StackTrace.Resolver` が必要であり、`.stackTraceTeletype` を通じて描画する。
++   entry .frameTeletype   一行に一つのフレーム：四十列に収めたクラスとメソッド、次にファイルと行
++   entry .methodTeletype   `⌗` で区切られた、クラスとメソッドとしての `StackTrace.Method`

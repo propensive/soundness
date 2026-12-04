@@ -1,5 +1,58 @@
 jiku 2 language
 
+@ 0 9 0 036e669f10f280d305b19aa8ce0ed883
++     _Quantitative_ 把物理量（距离、质量、速度、能量）表示为一个 `Quantity`，其**单位是类型的一部分**。
++     `Quantity[Metres[1]]` 是长度，`Quantity[Metres[1] & Seconds[-1]]` 是速度，而量纲分析由编译器完成：把长度与时间相加是编译错误，错误消息会用文字说明不匹配之处；力乘以长度得到能量，其类型自动推算出来；同一量纲的不同单位（英尺和米）的量相遇时会自动转换。
++     这一切都不会留到运行时：`Quantity` 是不透明的 `Double`，每个运算都是 `inline` 的，测试套件还会检查算术运算的字节码，确认它与裸 `Double` 产生的 `dadd`/`dmul` 完全相同。
+
+@ 0 6 0 00514f2299f9a7d202abcf2e5da9fd1a
++       每个单位都是以其幂为参数的类型构造器，幂是一个 `Nat`（即 `Int & Singleton`）：`Metres` 是 `Distance` 的 SI 单位，`Metres[2]` 是平方米，`Metres[-1]` 是每米。
++       `Measure` 是其中之一，或若干个的交集。
++       SI 基本单位在此是密封特质（`Metres`、`Kilograms`、`Seconds`、`Amperes`、`Kelvins`、`Candelas`、`Moles`），`quantitative.units` 则添加英制、时间和排版单位（`Feet`、`Pounds`、`Hours`、`Points`……）。
+
+@ 0 23 0 05d6552dfb3619bc1a73ca4248ff986b
++ entry .Metres   米，`Distance` 的 SI 单位和主单位：`Metres[power]`
++     符号 `m`（`Designation.metres`）；混合单位的距离转换为这个单位。
++ entry .Kilograms   千克，`Mass` 的 SI 单位和主单位：`Kilograms[power]`
++     符号 `kg`：它的 `Designation` 是带 `Kilo` 词头的 `g`，所以单位*值*是 `Gram`（千分之一千克），一千克写作 `Kilo(Gram)`。
++     质量总是规范化为千克并以千克显示。
++ entry .Seconds   秒，`Time` 的 SI 单位和主单位：`Seconds[power]`
++     符号 `s`。
++     `Seconds[1]` 同时也是一个 `Radix.Regular`，因此 SI 秒既可以作为 aviation 时间跨度或时间戳的一级，又仍是一个普通单位。
++ entry .Amperes   安培，`Current` 的 SI 单位和主单位：`Amperes[power]`
++     符号 `A`。
++ entry .Kelvins   开尔文，`Heat` 的 SI 单位和主单位：`Kelvins[power]`
++     符号 `K`。
++     `Quantity[Kelvins[1]]` 是温度的*差*；绝对温度是 `Temperature`。
++ entry .Candelas   坎德拉，`Luminosity` 的 SI 单位和主单位：`Candelas[power]`
++     符号 `cd`。
++ entry .Moles   摩尔，`AmountOfSubstance` 的 SI 单位和主单位：`Moles[power]`
++     符号 `mol`。
++ entry .Bytes   字节，`Information` 的主单位：`Bytes[power]`
++     符号 `B`。
++     字节数是一个 `Quantity[Bytes[1]]`，写作 `512.0*Byte` 或 `14.2*Mebi(Byte)`，速率则是 `Quantity[Bytes[1] & Seconds[-1]]`。
++     rudiments 的 `Memory` 是精确的整数字节数；这里的是测量得到的量。
++ entry .Rankines   兰氏度，`Heat` 的一个单位：`Rankines[power]`
+
+@ 0 17 0 1747787157f3d5e9121a6231b15a4453
++       `Principal[dimension, unit]` 指明两个单位相遇时该量纲的量规范化为哪个单位：`2*Metre + 2*Foot` 和 `2*Foot + 2*Metre` 都以米计，`(2*Metre)*(3*Foot)` 以平方米计，因为 `Principal.distance` 指定的是 `Metres`。
++       它也是转换的中介：两个非主单位之间不必存在 `Ratio`，因为每个都可以经由主单位转换。
++       七个 given 是 SI 基本单位；拥有多个单位的自定义量纲需要在作用域中有一个 given `Principal[MyDimension, MyUnits]()`，否则其单位之间的算术运算会失败，报告 _the operands both represent the physical quantity …, but there is no principal unit specified for this dimension_。
++   entry .distance   `Metres` 是 `Distance` 的主单位
++   entry .mass   `Kilograms` 是 `Mass` 的主单位
++   entry .time   `Seconds` 是 `Time` 的主单位
++   entry .current   `Amperes` 是 `Current` 的主单位
++   entry .luminosity   `Candelas` 是 `Luminosity` 的主单位
++   entry .heat   `Kelvins` 是 `Heat` 的主单位
++   entry .amountOfSubstance   `Moles` 是 `AmountOfSubstance` 的主单位
++   entry .information   `Bytes` 是 `Information` 的主单位
+
+@ 0 12 0 0a8639b334a2a8971f10af9f651b40af
++ entry .Ratio   同一量纲的两个单位之间的换算率，以单例 `Double` 类型表示
++     `Ratio[From[1] & To[-1], rate]` 表示一个 `To` 等于 `rate` 个 `From`：`Ratio[Metres[1] & Feet[-1], 0.3048]`（或者等价地写作 `Ratio[Feet[-1] & Metres[1], 0.3048]`，交集的顺序无关紧要）表示一英尺等于 0.3048 米。
++     换算率是一个*类型*，即 `Double & Singleton` 字面量，因此该 given 被擦除，转换折叠为它所表示的那一次乘法；`quantitative.units` 中的每个 `ratio` given 都声明为 `erased`。
++     算术宏通过隐式作用域查找比率，两种顺序都尝试，否则经由量纲的 `Principal` 单位中转，都不存在时抛出编译错误：_both operands represent the physical quantity distance, but the conversion ratio between them is not known. To provide the conversion ratio, please provide a contextual instance in scope, with the type `Ratio[Feet[1] & Metres[-1]]` or `Ratio[Metres[1] & Feet[-1]]`._
+
 @ 0 13 0 15250cfdf1fa13981533573a93dd8805
 +       七个基本量纲是 `distance`、`mass`、`time`、`current`、`temperature`、`luminosity` 和 `amount of substance`；派生名称遵循物理量列表，`quantitative.units` 中的 `Typometry.quantity` 添加了 `em`。
 +   entry .apply   `Amount[units]`：以文本表示的度量名称；没有名称时是编译错误
@@ -25,7 +78,52 @@ jiku 2 language
 +   entry #reading   温度在此温标上的读数，以 `Double` 表示
 +   entry #unapply   提取此温标上的读数：`case Celsius(degrees) =>`
 
-@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
+@ 0 22 0 19f6eb729a128b3a1174fb19b9c05c32
++ entry .Metre   米，一个 `Metres[1]`：距离的 SI 单位，一个 `MetricUnit`
++     `5*Metre` 是五米；`Kilo(Metre)` 是一千米；`Metre*Metre` 是一平方米。
++     符号 `m`。
++ entry .Gram   克，千分之一个 `Kilograms[1]`：质量的单位值，一个 `MetricUnit`
++     质量的 SI 基本单位是千克，它本身就是带词头的单位，因此为与其他所有单位保持一致，单位值取克，一千克写作 `Kilo(Gram)`。
++     质量总是以 `kg` 显示：`(10.4*Kilo(Gram)/Second).show` 是 `10.4 kg·s¯¹`。
++ entry .Second   秒，一个 `Seconds[1]`：时间的 SI 单位，一个 `MetricUnit`
++     `2*Second`；`Metre/Second` 是速度；`Milli(Second)` 是毫秒。
++     符号 `s`。
++     作为量的小时和分钟是 `Quantity[Hours[1]](1.0)` 和 `Quantity[Minutes[1]](1.0)`，因为 `Hour` 和 `Minute` 这两个名称是 aviation 的进制。
++ entry .Byte   字节，一个 `Bytes[1]`：信息的单位，一个 `MetricUnit`
++     `512.0*Byte`；带二进制词头时为 `4.0*Mebi(Byte)`。
++     符号 `B`。
++ entry .Ampere   安培，一个 `Amperes[1]`：电流的 SI 单位，一个 `MetricUnit`
++ entry .Kelvin   开尔文，一个 `Kelvins[1]`：温度差的 SI 单位，一个 `MetricUnit`
++     `300*Kelvin` 是一个 `Quantity[Kelvins[1]]`，即 `Temperature` 可以加减的*差*；`Kelvin(303.15)`（需 `import quantitative.*`）是绝对 `Temperature`。
++ entry .Candela   坎德拉，一个 `Candelas[1]`：发光强度的 SI 单位，一个 `MetricUnit`
++ entry .Mole   摩尔，一个 `Moles[1]`：物质的量的 SI 单位，一个 `MetricUnit`
++ entry .Em   排版用的 em，一个 `Ems[1]`：与任何物理单位都没有比率的相对长度
++     `Typometry` 量纲中的 `Quantity[Ems[1]]`，由 CSS 和字体度量共用；它按设计不能转换为米或点。
+
+@ 0 21 0 044c5e569cc54ad9146f7219032fbdcb
++ entry .Hertz   赫兹，每秒一次：频率的 SI 单位，一个 `MetricUnit`
++ entry .Newton   牛顿，kg·m·s⁻²：力的 SI 单位，一个 `MetricUnit`；显示为 `N`
++ entry .Pascal   帕斯卡，每平方米一牛顿：压强的 SI 单位，一个 `MetricUnit`
++ entry .Joule   焦耳，一牛顿米：能量的 SI 单位，一个 `MetricUnit`；显示为 `J`
++ entry .Calorie   卡路里，4.184 焦耳，一个 `MetricUnit`
++ entry .Watt   瓦特，每秒一焦耳：功率的 SI 单位，一个 `MetricUnit`
++ entry .Coulomb   库仑，一安培秒：电荷的 SI 单位，一个 `MetricUnit`
++ entry .Volt   伏特，每安培一瓦特：电势的 SI 单位，一个 `MetricUnit`
++ entry .Farad   法拉，每伏特一库仑：电容的 SI 单位，一个 `MetricUnit`
++ entry .Ohm   欧姆，每安培一伏特：电阻的 SI 单位，一个 `MetricUnit`
++ entry .Siemens   西门子，每伏特一安培：电导的 SI 单位，一个 `MetricUnit`
++ entry .Weber   韦伯，一伏特秒：磁通量的 SI 单位，一个 `MetricUnit`
++ entry .Tesla   特斯拉，每平方米一韦伯：磁通量密度的 SI 单位，一个 `MetricUnit`
++ entry .Henry   亨利，每安培一韦伯：电感的 SI 单位，一个 `MetricUnit`
++ entry .Lux   勒克斯，每平方米一坎德拉：照度的 SI 单位，一个 `MetricUnit`
++ entry .Becquerel   贝可勒尔，每秒一次：放射性活度的 SI 单位，一个 `MetricUnit`
++     从量纲上看是频率，因此与 `Hertz` 是同一类型。
++ entry .Gray   戈瑞，每千克一焦耳：吸收剂量的 SI 单位，一个 `MetricUnit`
++ entry .Sievert   希沃特，每千克一焦耳：当量剂量的 SI 单位，一个 `MetricUnit`
++     与 `Gray` 是同一类型；两者的区别不在量纲上。
++ entry .Katal   开特，每秒一摩尔：催化活性的 SI 单位，一个 `MetricUnit`
+
+@ 0 19 0 0d5a7cf2c1bb268e11e5130bf5b530ef
 + entry .Dyne   达因，力的 CGS 单位，一个 `MetricUnit`
 + entry .Erg   尔格，能量的 CGS 单位，一个 `MetricUnit`
 + entry .Barye   微巴，十分之一帕斯卡：压强的 CGS 单位，一个 `MetricUnit`
@@ -46,12 +144,92 @@ jiku 2 language
 + entry .Kayser   凯塞，每厘米一的波数，一个 `MetricUnit`
 + entry .Darcy   达西，9.869233×10⁻¹³ 平方米：渗透率的一个单位，一个 `MetricUnit`
 
-@ 0 4 0 11dd2cb54430e583136b34be56733427
+@ 0 24 0 17a8d482831ba62d195f8ada705fb974
++ entry .Inch   英寸，即一个 `Inches[1]`
++ entry .Foot   英尺，即一个 `Feet[1]`
++     `3*Foot` 遇到米时会转换为米：`2*Metre + 2*Foot` 为 2.61 m。
++ entry .Yard   码，即一个 `Yards[1]`
++ entry .Mile   英里，即一个 `Miles[1]`
++     `Mile === 1760*Yard` 为真。
++ entry .Furlong   弗隆，即一个 `Furlongs[1]`
++ entry .NauticalMile   海里，即一个 `NauticalMiles[1]`
++ entry .Lightyear   光年，即一个 `Lightyears[1]`
++ entry .Grain   格令，即一个 `Grains[1]`
++ entry .Ounce   盎司，即一个 `Ounces[1]`
++ entry .Pound   磅，即一个 `Pounds[1]`
++ entry .Stone   英石，即一个 `Stones[1]`
++ entry .Hundredweight   英担，即一个 `Hundredweights[1]`
++ entry .Ton   长吨，即一个 `Tons[1]`
++ entry .SolarDay   太阳日，即一个 `Days[1]`
++ entry .Are   公亩，即一百平方米，是一个 `MetricUnit[Metres[2]]`
++ entry .Acre   英亩，即十分之一平方弗隆，是一个 `Quantity[Furlongs[2]]`
++ entry .Litre   升，即千分之一立方米，是一个 `MetricUnit[Metres[3]]`
++     `Milli(Litre)` 是毫升，英制容积单位都由它定义。
++ entry .FluidOunce   英制液量盎司，28.41 毫升，是一个 `Quantity[Metres[3]]`
++ entry .Pint   英制品脱，568.26 毫升，是一个 `Quantity[Metres[3]]`
++ entry .Quart   英制夸脱，1136.52 毫升，是一个 `Quantity[Metres[3]]`
++ entry .Gallon   英制加仑，4546.09 毫升，是一个 `Quantity[Metres[3]]`
+
+@ 0 4 0 11ec22c8c62dafbf189774340f69da5c
++       符号为 `in`；一英寸等于 0.0254 米。
++       它的单位值是 `Inch`。
++   entry .designation   符号 `in`
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`：一英寸等于 0.0254 米
++ entry .Feet   英尺，`Distance` 的一个英制单位：`Feet[power]`
+
+@ 0 5 0 1ae97188e04e17b60bdfd2c6ef274914
++       符号为 `ft`；一英尺等于 0.3048 米。
++       它的单位值是 `Foot`，而 `(3*Metre).convert[Feet]` 为 9.84 ft。
++   entry .designation   符号 `ft`
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`：一英尺等于 0.3048 米
++ entry .Yards   码，`Distance` 的一个英制单位：`Yards[power]`
+
+@ 0 4 0 07670de69f1263d71ce5796d585070ec
++       符号为 `yd`；一码等于 0.9144 米。
++       它的单位值是 `Yard`。
++   entry .designation   符号 `yd`
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`：一码等于 0.9144 米
++ entry .Miles   英里，`Distance` 的一个英制单位：`Miles[power]`
+
+@ 0 4 0 05f99adb1a5b58a30d9bde44dcde008c
++       符号为 `mi`；一英里等于 1609.344 米。
++       它的单位值是 `Mile`。
++   entry .designation   符号 `mi`
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`：一英里等于 1609.344 米
++ entry .Furlongs   弗隆，`Distance` 的一个英制单位：`Furlongs[power]`
+
+@ 0 4 0 0aeb0cdc46c7ad330ef22d75b207263a
++       符号为 `fur`；一弗隆等于 201.168 米。
++       它的单位值是 `Furlong`。
++   entry .designation   符号 `fur`
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`：一弗隆等于 201.168 米
++ entry .NauticalMiles   海里，`Distance` 的一个单位：`NauticalMiles[power]`
+
+@ 0 4 0 0c074fb594e87ed31d0f05145ee68084
++       符号为 `NM`；一海里等于 1852 米。
++       它的单位值是 `NauticalMile`。
++   entry .designation   符号 `NM`
++   entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`：一米等于这么多海里
++ entry .Lightyears   光年，`Distance` 的一个单位：`Lightyears[power]`
+
+@ 0 4 0 187fc3a321fb51b810f16480f41ff509
 +       符号为 `ly`。
 +       它的单位值是 `Lightyear`。
 +   entry .designation   符号 `ly`
 +   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`：一米等于 1.057×10⁻¹⁶ 光年
 + entry .Points   排版用的点，`Distance` 的一个单位：`Points[power]`
+
+@ 0 5 0 1276620b1e4c7f3d0c824cda70687f96
++       符号为 `pt`；一点等于七十二分之一英寸，即 0.3528 毫米。
++       与相对单位 `Ems` 不同，它是真实的长度，可以转换为英寸和米。
++   entry .designation   符号 `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`：一点等于这么多米
++ entry .Picas   排版用的派卡，`Distance` 的一个单位：`Picas[power]`
+
+@ 0 3 0 0bd65ac019010d33125fe068851bdc2c
++       符号为 `pc`；一派卡等于十二点，即六分之一英寸。
++   entry .designation   符号 `pc`
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`：一派卡等于这么多米
 
 @ 0 4 0 06684336247de2650612dacbfebbbc39
 +       符号为 `gr`；一格令等于 64.8 毫克。
@@ -110,3 +288,113 @@ jiku 2 language
 +   entry .ElementaryCharge   e，1.602×10⁻¹⁹ C
 +   entry .AvogadroConstant   N_A，6.022×10²³ mol⁻¹
 +   entry .BoltzmannConstant   k，玻尔兹曼常数，单位为 J·K⁻¹
+
+@ 0 106 0 18fcadb05c7e47c1170bdcd6074675f5
++         不透明类型 `Quantity` 的伴生对象，与它一起导出到 `quantitative` 包。
++     entry .apply   `Quantity[units](value)`：由 `Double` 构造给定单位的量
++         这是由裸数字构造量的唯一途径，因为 `Double` 不会隐式转换：`Quantity[Metres[1]](5.0)` 是五米，而 `Quantity(1)/(2*Metre/Second)` 用一个无量纲的量除以一个速度。
++         它是内联的，因此没有开销。
++     entry .units   度量的单位符号，作为文本：`Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]` 是文本 `m·s¯²`，这些符号通过每个单位的 `Designation` given 找到（或者通过整个度量的 `Redesignation`，因此 `Kilograms[1] & Metres[2] & Seconds[-2]` 为 `J`）。
++         它是一个宏，在代码编译时解析。
++         实例上的 `quantity.units`，即符号到幂次的映射，是扩展方法 `internal2.Protoquantity#units`。
++     entry .unitsMap   度量的符号到幂次的映射，`Quantity.unitsMap[units]`
++         度量的单位符号及其幂次组成的 `Map[Text, Int]`，在编译时根据 `Designation` given 计算；`expressUnits` 把它渲染为文本。
++     entry .expressUnits   把符号到幂次的映射渲染为 `m·s¯²`
++         用 `·` 连接各符号，把不为 `1` 的幂次写成上标数字，并以 `¯` 作为负号。
++     entry .dimension   度量的物理名称：`velocity`、`area`、`chemical potential`
++         `Quantity.dimension[units]` 是一个 `Optional[Text]`，当没有 `Amount` given 为这一量纲组合命名时为 `Unset`。
++         它是一个宏，在 `Amount` given 中查找度量的量纲组成，因此要为自己的量纲命名，只需声明一个这样的 given。
++         实例上的 `quantity.dimension` 是扩展方法 `internal2.Protoquantity#dimension`。
++     entry .zeroic   `zero[Quantity[units]]`：任意单位的零量
++     entry .underlying   让量可以代替 `Double` 使用的 `Underlying` given
++         把 `Quantity[units]` 标记为底层是 `Double`，供那些接受任何具有这种表示的值的 API 使用。
++     entry .canEqual   在严格相等下，允许在单位类型相同的两个量之间使用 `==`
++         只有单位类型匹配的量才能用 `==` 比较；同一量纲下不同单位的两个量没有 `==`（在 `import language.strictEquality` 下无法编译），这正是 `===` 填补的空缺。
++     entry .numeric   一个 `Numeric[Quantity[units]]`，即标准库的那个，供针对它编写的代码使用
++     entry .addable   同一量纲的量之间的 `+`，转换为主单位
++         一个透明内联 given，由一个宏展开，该宏检查量纲并计算结果类型：`2*Metre + 2*Foot` 和 `2*Foot + 2*Metre` 都是 2.61 m，英尺被转换为 SI 单位。
++         两个不同的量纲会导致编译错误，错误信息用文字说出两者。
++         `quantityAddOp` 是作为 `AddOp` 的同一运算，symbolism 的 `+` 会把这种形式内联为一条 `dadd`。
++     entry .subtractable   同一量纲的量之间的 `-`，转换为主单位
++         与 `.addable` 相同，只是用于减法：`2*Metre - 2*Foot` 为 1.39 m。
++         `quantitySubOp` 是它的 `SubOp` 形式。
++     entry .multiplicable   两个量之间的 `*`：单位相乘，或者相消为 `Double`
++         一个透明内联 given：`2*Second*3*Metre` 是一个 `Quantity[Metres[1] & Seconds[1]]`，两边用不同单位度量的任何量纲都会先转换为主单位，因此 `2*Metre*3*Foot` 为 1.83 m²。
++         当所有幂次都相消时，结果是一个普通的 `Double`。
++         `multiplicable2` 到 `multiplicable5` 分别是 `quantity*Double`、`Double*quantity`、`Int*quantity` 和 `quantity*Int`，结果都是单位相同的 `Quantity`，而 `quantityMulOp` 是 `MulOp` 形式。
++     entry .multiplicable2   `quantity*Double`，单位相同的量
++     entry .multiplicable3   `Double*quantity`，单位相同的量
++     entry .multiplicable4   `Int*quantity`，单位相同的量
++     entry .multiplicable5   `quantity*Int`，单位相同的量
++     entry .divisible   两个量之间的 `/`：单位相除，或者相消为 `Double`
++         与 `.multiplicable` 相同，只是幂次相减：`(2*Metre*Metre)/(3*Foot)` 为 2.19 m，而 `(20*Metre*Second)/(Metre*Second)` 是 `Double` 值 20.0。
++         `divisible2` 和 `divisible3` 用 `Double` 或 `Int` 除以一个量，把它的单位取倒数；`divisibleDouble` 和 `divisibleInt` 用普通数字除一个量；`quantityDivOp` 是 `DivOp` 形式。
++     entry .divisible2   `Double/quantity`，量的单位取倒数
++     entry .divisible3   `Int/quantity`，量的单位取倒数
++     entry .divisibleDouble   `quantity/Double`，单位相同的量
++     entry .divisibleInt   `quantity/Int`，单位相同的量
++     entry .negatable   量上的一元 `-`，结果是单位相同的量
++         内联为一条 `dneg`。
++     entry .squareRoot   `Rootable[2]`：量的平方根，每个幂次减半
++         `sqrt` 背后的透明内联 given；当某个幂次为奇数时产生编译错误 _only quantities with units in even powers can have square roots calculated_。
++     entry .cubeRoot   `Rootable[3]`：量的立方根，每个幂次除以三
++     entry .commensurable   同一量纲的量之间的 `<`、`>`、`<=`、`>=`，像算术一样进行转换
++         `6*Foot < 2*Metre` 和 `9*Foot*Foot < Metre*Metre` 都为真。
++         比较两个不同的量纲，或同一量纲的两个不同幂次，会产生说出两者的编译错误：_the left operand represents distance, but the right operand represents area; these are incompatible physical quantities_。
++     entry .checkable   同一量纲的量之间的 `===`：它们度量的是否是同一个量？
++         `Mile === 1760*Yard` 为真，`Mile === Inch` 为假；`Mile === Joule` 无法编译。
++         比较会进行转换并且是精确的，因此如果转换引入了舍入误差，两个纸面上相等的量就会不相等。
++     entry .quantityAddOp   `.addable` 的 `AddOp` 形式，symbolism 的 `+` 会把它内联为一条 `dadd`
++         一个透明内联 given，其展开结果是一个 `QuantityAddOp` 实例；不兼容的量纲会使搜索落到 `.addable`，由它报告一次错误。
++     entry .quantitySubOp   `.subtractable` 的 `SubOp` 形式
++     entry .quantityMulOp   `.multiplicable` 的 `MulOp` 形式，一个 `QuantityMulOp`，或在单位相消时为 `QuantityMulOpDouble`
++     entry .quantityDivOp   `.divisible` 的 `DivOp` 形式，一个 `QuantityDivOp`，或在单位相消时为 `QuantityDivOpDouble`
++     entry .QuantityAddOp   `+` 背后的 `AddOp` 类，带有一个内联 `op`，它就是一条 `dadd`
++         透明的 `quantityAddOp` given 展开成的类；给它命名是为了让调用处的静态类型带上内联的 `op`，而不是供手工构造的。
++     entry .QuantitySubOp   `-` 背后的 `SubOp` 类
++     entry .QuantityMulOp   乘积带有单位时 `*` 背后的 `MulOp` 类
++     entry .QuantityMulOpDouble   单位相消为 `Double` 时 `*` 背后的 `MulOp` 类
++     entry .QuantityDivOp   商带有单位时 `/` 背后的 `DivOp` 类
++     entry .QuantityDivOpDouble   单位相消为 `Double` 时 `/` 背后的 `DivOp` 类
++     entry .showable   把量渲染为 `value units`，需要一个 `Decimalizer`
++         在 `Decimalizer(3)` 下，`(7.567*Metre).show` 为 `7.57 m`，`(1.4*Metre*Metre).show` 为 `1.40 m²`，`(45*Joule).show` 为 `45.0 J`。
++         当作用域中有 `Prefixes` given 时，会缩放到某个词头；参见 `express`。
++     entry .inspectable   量的调试渲染，与 `show` 相同
++     entry .ShowableQuantity   `showable` given 所实例化的 `Showable` 类
++     entry .InspectableQuantity   `inspectable` given 所实例化的 `Inspectable` 类
++     entry .genericDuration   把时间量当作以纳秒计的时长，供接受时长的 API 使用
++         任何单位为 `Normalizable to Seconds[1]` 的 `Quantity`——秒、分钟、小时、毫秒——都是 `Abstractable across Durations to Long`，因此可以传给任何接受通用时长的地方，例如休眠或超时。
++     entry .specificDuration   由以纳秒计的时长构造的时间量
++         `.genericDuration` 的逆操作：`Instantiable across Durations from Long`，给出所请求时间单位的 `Quantity`。
++   entry .MetricUnit   不透明的 `MetricUnit[units] <: Quantity[units]`；参见 `quantitative.MetricUnit`
++   entry .Temperature   以开尔文计的不透明 `Temperature = Double`；参见 `quantitative.Temperature`
+
+@ 0 44 0 1a89a9297dc6acda1a2e572e8eb9dc0c
++       不供直接使用：`Protoquantity` 以扩展方法的形式持有量的实例侧操作——`convert`、`invert`、`normalize`、`sqrt`、`cbrt`、`units`、`express`、`dimension`——`quantitative.internal.Quantity` 扩展了它，使这些方法可以从伴生对象解析。
++   entry .Protoquantity   扩展方法 `convert`、`invert`、`normalize`、`sqrt`、`cbrt`、`units`、`express` 和 `dimension`
++     entry #convert   `quantity.convert[Feet]`：同一个量，用其某个量纲的另一个单位表示
++         接受一个单位类型构造器——`Feet`、`Metres`、`Rankines`——把量中以该单位的量纲度量的每个分量都换算为该单位，其他量纲的分量保持不变：`(3*Foot).convert[Metres]` 为 0.914 m，而 `(π*Metre*Metre).convert[Feet]` 以平方英尺表示。
++         指定量所不具有的量纲的单位不是错误；它什么也不做。
++         比率来自一个 `Ratio` given，可以是直接的，也可以经由该量纲的主单位；缺少比率是编译错误 _both operands represent the physical quantity distance, but the conversion ratio between them is not known_。
++         它是透明内联的：结果类型在代码编译时计算。
++     entry #normalize   `quantity.normalize[Seconds[1]]`：把一个量纲转换为带幂次书写的单位
++         与 `convert` 相同，但目标是一个带完整幂次的 `Units` 类型，通过 `Normalizable` given 解析：`(2*Hour).normalize[Seconds[1]]` 为 7200 s，而 `(1*Inch).normalize[Metres[1]]` 为 0.0254 m。
++         其他量纲的分量不受影响。
++     entry #invert   倒数，每个幂次取反
++         `(2*Metre/Second).invert` 是每米半秒，即一个 `Quantity[Seconds[1] & Metres[-1]]`。
++         它是透明内联的。
++     entry #express   量的文本形式，如果作用域中有 `Prefixes`，则缩放到某个公制词头
++         `show` 调用的就是它。
++         当作用域中有 `Prefixes on units` given（或任何 `Prefixes`）时，值会除以所选词头的因子，并在单位之前写出词头符号（`5.00 kB`）；否则按 `Decimalizer` 的格式写出值，对于很大或很小的数字会切换为科学记数法（`3.00×10⁸ m·s¯¹`）。
++     entry #sqrt   平方根，每个幂次减半；当某个幂次为奇数时产生编译错误
++         `(4*Metre*Metre).sqrt` 为 2 m。
++         通过 `Quantity.squareRoot` 解析，它拒绝带有奇数幂次的度量：_only quantities with units in even powers can have square roots calculated_。
++     entry #cbrt   立方根，每个幂次除以三；当某个幂次不能整除时产生编译错误
++         通过 `Quantity.cubeRoot` 解析：_only quantities with units whose powers are multiples of 3 can have cube roots calculated_。
++     entry #units   量背后的符号到幂次的映射，作为 `Map[Text, Int]`
++         实例上的 `quantity.units` 是其背后从符号到幂次的 `Map[Text, Int]`，即 `Map(t"m" -> 1, t"s" -> -2)`。
++         它是一个宏，在代码编译时解析；度量单位的文本形式是 `Quantity.units[units]`。
++     entry #dimension   量的度量的物理名称：`velocity`、`area`、`chemical potential`
++         实例上的 `quantity.dimension` 是 `Text`；没有名称时产生编译错误——_quantitative: there is no descriptive name for this physical quantity_。
++         它是一个宏，像 `Quantity.dimension[units]` 一样在 `Amount` given 中查找度量的量纲组成。

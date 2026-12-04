@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core` — `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`, `fqcn"…"` e
++       `idempotent`, com renderizações em texto puro (`Showable` e `Communicable`). Ele não lê
++       arquivos, então compila para todas as plataformas; o `StackTrace.Resolver` padrão não faz
++       nada, e o resolvedor que lê TASTy para encontrar o código-fonte de cada frame é
++       `stackResolutions.tastyStackResolution`, no hyperbole.
++     - `digression.ansi` — `StackTracePalette` e o pacote `teletypeables`: renderizações
++       coloridas e tabuladas para terminal de um stack trace, um frame, um método e uma exceção.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       Um `Codepoint` é uma case class, de modo que dois são iguais quando nomeiam o mesmo arquivo
++       e a mesma linha, que é como `idempotent` reconhece um ponto. Ele é `Findable`, de modo que
++       pode ser convocado como valor contextual.
++   entry .default   a posição do ponto de chamada, como a macro a encontra onde o given é convocado
++   entry #source   o caminho completo do arquivo-fonte, como o compilador o viu
++   entry #line   o número da linha, contado a partir de 1
++   entry #text   o último segmento do caminho do arquivo e a linha, como `app.scala:42`
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Um stack trace é renderizado como texto puro alinhado com `show` (`.showable`), como uma
++       mensagem (`.communicable`) e, com o componente `digression.ansi`, em cores com `teletype`,
++       por meio de `teletypeables.stackTraceTeletype`. Se os próprios erros do Soundness capturam
++       um stack trace é decidido pelo given `Diagnostics` em escopo.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   as cores em que um stack trace de terminal é desenhado: mensagem, arquivo, método, linha e acentos
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       Uma `iridescence.Palette` de cores sRGB para as renderizações de `teletypeables`, no
++       componente `digression.ansi`: as cores de `#message`, `#file`, `#method` e `#line`, um
++       `#separator`, e cinco acentos que colorem, um de cada vez, os pacotes dos frames, de modo
++       que frames de um mesmo pacote compartilham uma cor. O `.default` do companheiro está no
++       escopo implícito; um given próprio o sobrepõe.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   texto branco sobre preto, com arquivos e linhas em azul-petróleo e acentos quentes
++   entry #Form   o espaço de cores da paleta, `Srgb`
++   entry #message   a cor da linha da exceção e de `caused by:`
++   entry #file   a cor dos nomes de arquivo
++   entry #method   a cor dos nomes de método
++   entry #line   a cor dos números de linha
++   entry #separator   a cor dos separadores: `at`, `.`, `:`
++   entry #accent1   o primeiro acento de pacote
++   entry #accent2   o segundo acento de pacote
++   entry #accent3   o terceiro acento de pacote
++   entry #accent4   o quarto acento de pacote
++   entry #accent5   o quinto acento de pacote; um sexto pacote volta a receber o primeiro
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   as renderizações coloridas para terminal de stack traces, frames, métodos e exceções, importadas pelo nome
+
+@ 0 8 0 1dd0aa36af7c43e10e49ef2441e337f1
++   entry .stackTraceTeletype   um stack trace como tabela sem bordas: uma linha por frame, alinhada, colorida por pacote
++       A linha da exceção, depois uma linha por frame — `at`, a classe e o método como uma coluna
++       alinhada, o arquivo e a linha como outra, e o código-fonte citado de um frame resolvido,
++       que é a primeira coluna a sair quando o terminal é estreito — com uma linha `↳` abaixo para
++       cada nível de expansão inline. Um frame da mesma classe que o de cima é atenuado, assim
++       como o encanamento do compilador; as causas vêm depois de `caused by:`.
++   entry .exceptionTeletype   uma `Exception` renderizada como seu stack trace, capturado com o resolvedor em escopo
++       Precisa de um `Text is Measurable` e de um `StackTrace.Resolver`, e renderiza por meio de

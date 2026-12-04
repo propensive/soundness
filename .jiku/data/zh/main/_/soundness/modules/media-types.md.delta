@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1f011a6c6952518915a1cab441a5db9d
++ 内容常常在没有可信标注的情况下到达，必须从它的字节中识别出来。
++ `Media["…"]` 模式为流（Zephyrine 的 `Cursor`）做这件事，并绑定一个 `Detection`：
+
 @ 0 4 0 18b7e3304103f2631e32fd845763a6a2
 + 边界从正文的第一行读取。
 + 如果 `Content-Type` 头部已声明了边界，就把它作为第二个参数传入，即 `Multipart.parse(body, t"xyz")`：

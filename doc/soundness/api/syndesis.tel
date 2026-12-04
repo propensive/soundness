@@ -284,7 +284,7 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
     detail
         The seam behind `advertise`, `browse` and `resolve`: each loan calls a start and, in a
         `finally`, the matching stop. Each start takes the `Monitor^` under which the backend
-        runs its background tasks (so cancelling the monitor ends them), a `Probate.Shared`, a
+        runs its background tasks (so canceling the monitor ends them), a `Probate.Shared`, a
         `Tactic[Discovery.Error]` and the `Loggable` the loan's `Activity` goes to. A backend
         holds no capabilities of its own, which is what lets loans nest — a browse inside an
         advertisement. `Mdns.Responder` is the implementation provided; the given
@@ -404,7 +404,7 @@ entry .advertise   `service.advertise(description) { … }`: advertises an insta
       An extension on `Discovery.Service`. The instance is probed for, claimed — renamed
       `Elsinore (2)` if another host holds the name, or this responder already advertises it —
       and announced; it stays advertised for the block, and a goodbye is sent when the block
-      ends, normally or by an exception, or when the `Monitor` is cancelled. The block
+      ends, normally or by an exception, or when the `Monitor` is canceled. The block
       receives a `Discovery.Advertisement`, from which the name actually claimed is read.
 
       ```scala fuel
@@ -625,7 +625,7 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
     entry #reply   sends a unicast reply to an address and port; raises `Socket.Error`
     entry #inlets   the inlets to receive from, one per joined socket
     entry #close   closes the transport, making any pending receive fail
-  entry .Cache   the records heard on the link, by name, type and data, honouring their TTLs
+  entry .Cache   the records heard on the link, by name, type and data, honoring their TTLs
     detail
         The responder's memory of what other hosts have said, keyed by a record's identity
         (name, type and data) and kept in the monotonic nanoseconds of `System.nanoTime`. It
@@ -683,7 +683,7 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
     detail
         `Mdns.Responder(open)` takes a function which opens an `Mdns.Transport`; the transport
         is opened at the first loan and closed when the last ends, and its receive loops and
-        cache sweeper run as tasks under the `Monitor` the loan supplies, so cancelling that
+        cache sweeper run as tasks under the `Monitor` the loan supplies, so canceling that
         monitor ends them too. It is a `Discovery.Backend`, so it is what `advertise`,
         `browse` and `resolve` call; `discoveryBackends.mdnsSockets` is one over the sockets,
         and one over an `Mdns.Transport.Bus` is how a program is tested.
@@ -694,8 +694,8 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
         later response conflicts with it; answering queries, with known-answer suppression, a
         random 20–120 ms delay for shared records, answers falling due together aggregated
         into one message, and legacy unicast replies for a querier not on port 5353; goodbyes;
-        TTL-honouring browsing with exponential re-query; and resolving. Its own echoes are
-        recognised by message ID.
+        TTL-honoring browsing with exponential re-query; and resolving. Its own echoes are
+        recognized by message ID.
 
         ```scala
         import soundness.*

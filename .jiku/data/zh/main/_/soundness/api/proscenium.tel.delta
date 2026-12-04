@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   在宏中把有限的 `Chain` 提升为 `Expr`，会完全强制求值
++       常量树不可能是惰性的，因此提升会强制求值整个链；它只适用于宏已经物化了的有限链。
++       刻意没有 `FromExpr`。
++   entry .chainIsSpreadable   让链可以拼接到可变参数中：`f(chain*)`，会强制求值
++   entry .size   长度，会强制求值整个链：受 `unboundedSize` 门控的 `size` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；`size`、`last` 和 `lead` 会强制求值整个链，在无限链上会发散，这就是它们的扩展受门控的原因。
++   entry .nil   链是否为空，只强制求值第一个节点：原语
++   entry .head   第一个元素，偏函数：受 `Populated` 门控的 `head` 的原语
++   entry .tail   第一个元素之后的链，不强制求值尾部的内容：原语
++   entry .last   最后一个元素，会强制求值整个链：原语
++   entry .lead   最后一个元素之前的所有元素，会强制求值整个链：原语
++   entry .append   惰性追加了一个元素的链：原语
++   entry .prepend   惰性地在开头添加了一个元素的链：原语
++   entry .concat   惰性连接的两个链：原语
++   entry .map   惰性地对每个元素应用一个函数后的链：原语
++   entry .iterator   链上的标准库迭代器：`Traversable` 的原语
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`，重新导出：一个可以用 `break` 跳出的带标号代码块
++ entry .break   `scala.util.boundary.break`，重新导出：带着一个值离开外围的 `boundary`

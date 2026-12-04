@@ -1,5 +1,155 @@
 jiku 2 language
 
+@ 0 5 0 13d3fd838dd4853e0f18cf264efd653f
++ Il vincolo, sempre, è che **la semantica e il comportamento non cambiano**. Il codice si può
++ riscrivere, spostare, dividere e unire, ma ogni tappa deve lasciare identico il comportamento
++ osservabile, superare da sola `make attest` e mantenere compilabili i benchmark (`make build`).
++ Questo documento è il prodotto di un audit completo del codice (2026-08); i riferimenti a file
++ e righe sono istantanee di quell'audit e vanno riverificati al momento dell'implementazione.
+
+@ 0 26 0 1e40d118e338f303030417b4d9b3c54b
++ - Un nuovo componente significa: un oggetto in `build.mill`, una directory
++   `lib/<name>/src/<sub>/`, un file di export `soundness_<lib>_<sub>.scala` e l'appartenenza a
++   **esattamente un** bundle; `./mill groupCheck.validate` lo impone. Una nuova libreria richiede
++   inoltre una voce in `allLibraries`. Dalla #1744 il bundle è l'unità di pubblicazione e ogni
++   bundle deriva le dipendenze del suo POM dalla propria chiusura, quindi un componente che non
++   sta in alcun bundle non viene pubblicato affatto, e un componente che sta in due viene
++   impacchettato due volte; `groupCheck.excluded` non elenca più i moduli di interfaccia, e
++   contiene solo i tre plugin del compilatore autonomi. È preferibile il bundle che possiede già
++   i fratelli del componente (tutti gli `anticipation.*` stanno in `base`), e va verificato che
++   un nuovo arco tra bundle sia uno che il grafo ha già.
++ - Quando una definizione si sposta tra componenti, la sua riga nel vecchio file di export
++   `soundness_*.scala` va cancellata **nello stesso commit**: export toplevel duplicati si
++   risolvono silenziosamente secondo l'ordine del classpath.
++ - Le flag `scalaJs`/`scalaNative` devono corrispondere alla nuova chiusura delle dipendenze.
++   Staccare da un modulo una coda solo JVM può far *acquisire* piattaforme a ciò che resta (per
++   esempio facsimile.core può togliere `scalaJs = false` una volta separato il suo strato di
++   filesystem); queste acquisizioni cambiano gli aggregati `soundness.js`/`soundness.native` e
++   si fanno deliberatamente.
++ - I componenti `*.wasi` (turbulence.wasi, capricious.wasi, …) forniscono backend alternativi;
++   qualsiasi ristrutturazione di Stdio o dell'entropia deve reindirizzarli e mantenere verde
++   `soundness.wasi`.
++ - `bench.model` dipende da tutti e sei i moduli `*.staged`, e i benchmark sono invisibili a
++   `soundness.all`; si esegue `make build` dopo ogni tappa.
++ - Un given spostato fuori da un oggetto compagno esce dall'ambito implicito, e richiede una
++   revisione degli import a valle; un given spostato *dentro* il compagno del tipo soggetto
++   rientra nell'ambito implicito (preferibile per le inversioni di arco: nessuna revisione
++   necessaria).
++ - Verifica per tappa: `make attest` e `make build`; le tappe che toccano la derivazione in
++   staging o i parser dei formati eseguono anche `make bench` per il formato interessato: la
++   parità di prestazioni fa parte della conservazione del comportamento.
+
+@ 0 42 0 026e8d0efad26e991d3597f449977630
++ - **urticose.ansi**: il given `Url is Teletypeable` (urticose.Url.scala:61) e `UrlPalette` si
++   spostano in un nuovo `urticose.ansi` (dipendenze: urticose.url, escapade.core). Toglie
++   escapade e iridescence dalla chiusura di ogni utente di URL, JSON e YAML. Trappola: il
++   ripiego generico `given showable: [value: Showable] => value is Teletypeable`
++   (escapade.Teletypeable.scala:68) fa sì che un punto di chiamata a cui manca il nuovo import
++   compili comunque e renda silenziosamente senza stile — esportare il given dal toplevel di
++   `soundness`, rivedere le interpolazioni interne `e"…"` di URL e aggiungere un test che
++   verifichi lo stile.
++ - **honeycomb → anticipation.url**: il given specifico `HttpUrl is Attributive to Whatwg.Url`
++   (honeycomb.Attributive.scala:67) ha un comportamento identico al given generico alla riga
++   :64 (che passa per l'`abstractable = _.show` di `Url`). Aggiungere un test di rendering che
++   provi l'identità dell'output, cancellare la :67 e sostituire la dipendenza di honeycomb.core
++   da urticose.url con anticipation.url.
++ - **anticipation.check** (poi spostato in `hypotenuse.check`, package `hypotenuse`, perché il
++   suo vincolo `Commensurable` lo faceva comunque dipendere da hypotenuse): un nuovo
++   sottomodulo di anticipation (nel bundle `base` con i suoi fratelli) che contiene la
++   typeclass `Checkable` di probably; probably.core la riesporta, e quantitative.core sostituisce
++   la sua dipendenza da probably.core con anticipation.check (i punti delle macro sono
++   quantitative.internal.scala:208 e protointernal.scala:790). Questo libera ~40 moduli —
++   abacist, aviation e tutto ciò che sta sopra di loro — dalla chiusura del framework di test.
++ - **divisione di chiaroscuro**: `chiaroscuro.core` mantiene Contrastable/Decomposable/Similarity;
++   un nuovo `chiaroscuro.render` prende Juxtaposition.scala e con esso le dipendenze da escapade,
++   escritoire e dendrology. probably.core dipende da entrambi, quindi il suo comportamento non
++   cambia, ma tutto ciò che richiede solo il contrasto strutturale sfugge allo stack di
++   rendering.
++ - **scomposizione di escapade**: un nuovo `digression.ansi` prende i given Teletypeable di
++   StackTrace/frame/metodo, la tavolozza delle stack trace e il given `graphical`
++   (escapade.Teletypeable.scala:75–213), togliendo escritoire, digression, anticipation.gfx e
++   (da verificare) iridescence da escapade.core; i given scrivibili su Stdio
++   (escapade.Teletype.scala:71–79, 134 — l'unico uso di turbulence in escapade) si spostano in
++   `escapade.io`. escapade.core finisce per essere csi + gossamer + anticipation.url: davvero
++   a forma di ANSI. Vale la stessa trappola del ripiego silenzioso di urticose.ansi.
++ - **fulminate.print**: `Message is Printable` (fulminate.Message.scala:46, che ignora il suo
++   termcap) esce dal compagno di Message per andare in `fulminate.print`, togliendo
++   anticipation.print da fulminate.core. Rivedere i punti in cui si evoca Printable su Message e
++   verificare l'interazione con il concorrente ad adesione volontaria di escapade,
++   `displayableTypes.messagePrintable`.
++ - **tarantula.image**: secondo la correzione 4; tarantula.core elimina hallucination (e la sua
++   chiusura gesticulate/pneumatic.flate/iridescence) dall'automazione del browser.
++ - **inversioni di spectacular** (dopo la tappa di escapade): `Uuid is Showable` si sposta nel
++   compagno di Uuid in inimitable; `StackTrace is Showable` nel compagno di StackTrace in
++   digression; ogni spostamento inverte l'arco della build nello stesso commit (spectacular
++   perde la dipendenza; la foglia acquisisce spectacular.core — verificato aciclico). Gli
++   spostamenti da compagno a compagno preservano l'ambito implicito, quindi nessuna revisione
++   degli import. I given `typeRepr`/`meta` **non** si spostano: i tipi posseduti dal compilatore
++   non hanno un compagno che li ospiti, e perdere l'ambito implicito cambierebbe
++   silenziosamente il passaggio a cascata di `summonFrom` in spectacular.Inspectable.scala:241.
+
+@ 0 8 0 0e561ad88151c6ba093987091362deeb
++   Il tentativo precedente era fallito perché cercava di preservare il comportamento di cattura
++   che i costruttori di `Bcd` avevano, per *inferenza*, dentro `object internal`, dove ogni
++   risultato portava una capability `any.rd` fresca che il parser di jacinta ripuliva con
++   `unsafeAssumePure`. Dichiararlo esplicitamente aggiustava jacinta e rompeva ypsiloid, e
++   viceversa. La soluzione è che `Bcd` è semplicemente un valore puro — è un alias opaco per un
++   `IArray[Double]` immutabile — quindi i costruttori lo restituiscono puro, ogni
++   `unsafeAssumePure` attorno a essi scompare, e l'unico passo davvero impuro, l'adozione di un
++   array mutabile appena costruito, viene risolto una volta sola da `Bcd.adopt` nel compagno
++   anziché in ogni punto di chiamata.
+
+@ 0 18 0 0d601c139ba6f61e02a3c14198d57ccf
++   La metà di questa tappa che riguarda YamlPath è indipendente da `Bcd`, ed è **anch'essa
++   bloccata**, per la ragione che ha bloccato ethereal.dist: YamlPath è in effetti l'unico a
++   importare serpentine, urticose, beneficence e symbolism in ypsiloid, ma `ypsiloid.core` lo
++   usa ovunque — `Yaml.Focus` porta un `pointer: YamlPath`, c'è un given `Yaml is Positionable
++   by YamlPath`, e l'interpolatore `yp"…"` e la sua macro stanno nel core — quindi non può
++   spostarsi in un componente sopra il core, e spostarlo sotto il core lascerebbe invariata la
++   chiusura delle dipendenze del core. Tagliare quelle quattro dipendenze significa separare
++   l'AST di Yaml dal suo tipo di puntatore, un cambiamento molto più grande di quello descritto
++   da questa tappa.
++ - **jacinta.optics e JsonPointer senza URL** (dopo la tappa di ypsiloid; API pubblica, quindi
++   con la massima cura): i given delle lenti di panopticon lasciano jacinta.Json.scala per
++   `jacinta.optics`; la chiave del registro dei documenti di JsonPointer passa da `HttpUrl` a
++   Text o `Abstractable across Urls`, con le comodità concrete per HttpUrl in `jacinta.url`, e
++   jacinta.schema che mantiene attraverso di esso la ricerca orientata agli URL. Il nucleo del
++   puntatore RFC 6901 (scritto a mano anche in ypsiloid.YamlPath e in apoplexy.internal) viene
++   condiviso nell'ambito di questa tappa.
++ - **divisioni di stratiform** (due PR): (a) `stratiform.base256` è un codec generico da binario
++   a testo e si sposta in **monotonous** (estendendo `Serializable` agli alfabeti non ASCII);
++   stratiform.binary e revolution si reindirizzano; il `decodeOctal` scritto a mano di bitumen
++   adotta monotonous.Octal; i given rivolti a turbulence si spostano in `stratiform.io`.
+
+@ 0 26 0 1c0c6ea8a9b20de516cbee8dc2fbe389
++   `stratiform.editing` è **analizzato in parte e non tentato**. Una scoperta utile: l'`import
++   aperture.*` di `Tel.scala` è morto — il file non vi fa riferimento a nulla — quindi l'arco
++   verso aperture poggia interamente su `TelHandle.scala` più due given `Openable`. Sono quei due
++   l'ostacolo: il `telOpenable` di `Tel` (Tel.scala:83) ha deliberatamente la precedenza sul
++   `telViewOpenable` di `Tel2` (Tel2.scala:100) perché un given nell'oggetto batte uno ereditato
++   dal trait, ed è questo che fa risolvere una sorgente scrivibile nell'istanza con riscrittura.
++   Appiattirli entrambi in given toplevel in un nuovo componente distrugge l'ordinamento e li
++   rende ambigui per una sorgente che è sia `Readable` sia `Writable`. Fare questa tappa
++   significa ricostruire deliberatamente, dentro `stratiform.editing`, la stratificazione in cui
++   l'oggetto estende il trait, con un test che fissi quale istanza seleziona una sorgente di
++   lettura e scrittura.
++ - **turbulence.stdio** — la risposta concreta a "turbulence ha bisogno di uno scopo più
++   chiaro": *gli stream* e *gli stream standard* sono moduli diversi. Verificato: Stdio, In, Out
++   ed Err non toccano mai l'algebra degli stream (importano solo java.io, anticipation.print,
++   rudiments e beneficence). Si spostano in un modulo **sotto** turbulence
++   (`Component(anticipation.print, rudiments.core, beneficence.core)`, ~290 righe compresi i
++   given `stdios`); turbulence.wasi si reindirizza al nuovo modulo, che è esattamente ciò che
++   esiste per sostituire. Gli export toplevel `Stdio` e `stdios` si spostano nello stesso commit.
++   **Fatto**, con correzioni. I sei consumatori previsti che usano solo stdio erano sbagliati:
++   camouflage non nomina alcun tipo di stdio, dendrology ed escritoire non hanno mai avuto
++   turbulence nel loro classpath, e burdock, probably e ultimatum raggiungono davvero l'algebra
++   degli stream, rispettivamente attraverso zeppelin, eucalyptus e profanity: reindirizzarli non
++   cambia nulla. Elencando ogni componente che *dichiara* turbulence.core e non usa alcun nome
++   degli stream se ne ottengono esattamente due: `pneumatic.core` e `dendrology.demo`.
++   Reindirizzare pneumatic.core (che ha dovuto anche dichiarare contingency e zephyrine, che
++   riceveva attraverso turbulence) porta il suo classpath di compilazione da 42 moduli a 23,
++   eliminando turbulence.core, parasite, capricious e hieroglyph.
+
 @ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
 + column  Tappa
 + column  Stato
@@ -17,8 +167,107 @@ jiku 2 language
 + row  stratiform.editing  non integrata
 + row  lo spostamento di stratiform.base256 in monotonous  non integrato
 
+@ 0 6 0 068cff1113c8e5bc04b3f17ffa94c574
++   La stima della dimensione del core è giusta: i file che restano arrivano a ~880 righe. Il
++   componente aperture è **fatto**, ma con il nome `hallucination.canvas`: un componente
++   chiamato `aperture` annidato dentro `object hallucination` mette in ombra la libreria
++   `aperture` da cui dipende, e il file di build di mill risolve prima il nome interno. Il given
++   `openable` di `Canvas` ha viaggiato con `CanvasHandle` e `RasterOpenable`, il che ha
++   svuotato il compagno di `Canvas`, quindi il compagno non c'è più e `Canvas` ora è solo il
++   fantasma di forma.
+
+@ 0 4 0 084aff54c745825c0ada96660fbaa661
++   Scartare i bit alti è la regola di protobuf per le codifiche non canoniche, quindi unificare
++   le due cambia il comportamento dell'una o dell'altra su input malformato; un decoder
++   condiviso o alloca nel ciclo critico di protobuf o richiede un'API a cursore che nessun
++   donatore ha al momento; e le posizioni fanno parte della diagnostica di protobuf.
+
+@ 0 10 0 003ec8079b98ac82070abebfc616eb0a
++   Gli *encoder* sono più vicini, e `size`/`write` potrebbero ancora valere la condivisione. Ciò
++   che è davvero duplicato sta **dentro locomotion**: `ProtobufParser` ha due volte lo stesso
++   ciclo di decodifica, che differisce solo nel limitarsi a `data.length` o a `boundary`. È un
++   refactoring locale, che parametrizza il limite — vale la pena farlo, ma è un ciclo critico,
++   quindi richiede `make bench` per protobuf prima e dopo la modifica anziché essere fatto a
++   vista.
++ - **Checksum in ~~gastronomy~~ `corpuscular`**: un'API veloce, non `Digestion`, per
++   CRC-32/CRC-64/Adler-32. **Fatto** (2026-10-21): `corpuscular_core.scala` contiene l'unica
++   generazione delle tabelle `Crc32`, `Crc64` e `Adler32` in `lib/`, e ogni ex donatore le legge
++   da lì; zeppelin mantiene `java.util.zip.CRC32`, come deciso più sotto. I costruttori di
++   Huffman e i cicli dei varint stanno ancora tutti nei loro donatori, e corpuscular non ha né
++   gli uni né gli altri:
+
+@ 0 8 0 17fbb8e0bcf6095b1af66e0d18c72ac2
++   L'escaper delle stringhe *non* è copiato alla lettera. jacinta nomina sette escape (virgolette,
++   backslash, backspace, form feed, newline, ritorno a capo, tabulazione); ypsiloid ne nomina
++   cinque, omettendo backspace e form feed, che il suo ramo `c < ' '` emette invece come
++   riferimenti unicode di sei caratteri -- YAML valido, byte diversi. ypsiloid inoltre avvolge
++   l'intera routine in `if plainSafe(string)`, perché YAML può emettere uno scalare semplice
++   senza virgolette e JSON no. Ciò che è davvero condiviso sono circa dodici righe di ciclo a
++   finestra scorrevole e un helper `escape`; le differenze sono proprio le parti che contano.
++   Condividerlo significa parametrizzare sulla tabella degli escape, in due serializzatori
++   critici, per dodici righe. (Varrebbe la pena chiedersi se l'omissione di ypsiloid sia
++   deliberata.)
+
 @ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
 + Deciso il 2026-12-02 (#2612): `Uuid()` prende un `capricious.Random` e ne estrae i suoi 122
 + bit. Le chiamate delle librerie stesse nominano `Random.secure`, un generatore condiviso su
 + `randomization.secureUnseededRandomization`, la cui entropia su JS, Native e WASI spetta a
 + quella `Randomization` fornire, come fa `capricious.wasi`.
+
+@ 0 7 0 15057a063de83ff5112da73705ef1496
++ Un nuovo `prescience.staged` (nel bundle dei suoi fratelli) fornisce quel nucleo una sola
++ volta, parametrizzato dalla `Class` del trait del formato (`TypeRepr.typeConstructorOf` invece
++ di un `TypeRepr.of` statico). I generatori specifici dei formati, i metodi inline `fieldSeam`,
++ i trait `Inlinable` e le sei classi `XxxReader` **restano nei package dei loro formati**: i
++ generatori fanno la quote di membri `rawParser`/`rawTactic` in stile `private[jacinta]`, che
++ una quote scritta fuori dal package non può nominare, e quel sigillo di capability è portante.
++ Deduplicazione attesa: ~1.600–1.800 righe.
+
+@ 0 8 0 173c08af421cb00c180bf6674661ee78
++ Cinque PR, una per fase: mod-1 e mod-2 insieme, poi mod-3, mod-4, mod-5 e mod-6 ciascuna per
++ conto proprio. Le tappe all'interno di una fase restano verificabili singolarmente — ciascuna
++ deve lasciare l'albero compilabile e il comportamento invariato — ma vengono raggruppate in un
++ unico cambiamento revisionabile anziché in una PR ciascuna. All'interno di una PR i filoni
++ indipendenti possono essere svolti in qualsiasi ordine: la catena di escapade (urticose.ansi →
++ scomposizione di escapade → inversioni di spectacular); anticipation.check + chiaroscuro;
++ legerdemain.query; ethereal.dist; la catena ypsiloid → jacinta; le divisioni di stratiform;
++ turbulence.stdio → rudiments; la catena pneumatic → hallucination → facsimile →
++ deduplicazione; e il nucleo in staging. mod-7 resta fuori finché non viene approvato
++ separatamente.
+
+@ 0 34 0 02ecbccdf81108a106c0a176ebb60d4a
++ - **gossamer.core → distillate.core** poggia su cinque given in un solo file: `textDecodable`
++   (gossamer_core.scala:124) e i quattro given `Identifiable` per stile di maiuscole
++   `enumIdentification` (gossamer_core.scala:614–625) — questi ultimi già ad adesione volontaria
++   dietro un import esplicito, quindi ricollocarli non costa nulla ai loro utenti. Spostarli in
++   un sottomodulo nello stile di `gossamer.codec`. Tagliare questo solo arco vale tre livelli di
++   percorso critico (toglie distillate → digression → iridescence → geodesy.angle da sotto il
++   nodo con fan-in 44).
++ - **distillate.core → digression.core** è un unico given di due righe (il Decodable `fqcn`,
++   distillate.Decodable.scala:62). Invertirlo: `Fqcn` è un tipo di digression, quindi il given
++   appartiene a un componente dal lato di digression che dipende da distillate.
++ - **distillate.core → inimitable.core** ha la stessa identica forma (il Decodable `uuid`,
++   distillate.Decodable.scala:64) e subisce la stessa identica inversione.
++ - **distillate.core → wisteria.core** usa solo `VariantError` come tipo di errore del given
++   `enumeration` (distillate.Decodable.scala:108–114). Ricollocare la classe di errore (un
++   semplice `Error` di fulminate in wisteria.VariantError.scala) in un componente che entrambi
++   possano vedere; il given `enumeration` stesso resta nell'ambito del compagno. Si noti che
++   wisteria resta comunque nella chiusura tramite spectacular.core — questo taglio serve ai
++   dipendenti di distillate stesso.
++ - **digression.core → iridescence.core** è `StackTrace.Palette`, `hex` e `defaultPalette`
++   (digression.StackTrace.scala:135–163), ~30 righe di puro colore. Si spostano in
++   **digression.ansi**, che acquisisce iridescence.core; entrambi i consumatori esistenti
++   (digression_ansi.scala, probably.AnsiRenderer.scala:137, 355) sono già a valle di esso. Ciò
++   recide iridescence → geodesy.angle dalla spina dorsale in un solo passo.
++ - **digression.core → spectacular.core** è un unico given (`showable`,
++   digression.StackTrace.scala:111–133) più un `.show` su un `Int` (riga 128, banalmente
++   `int.toString.tt`). Spostabile in un `digression.show`, ma da mettere dopo gli altri: il given
++   sta nel compagno di `StackTrace`, quindi spostarlo costa la risoluzione attraverso l'ambito
++   implicito per ogni `stackTrace.show` a valle, e la chiusura di spectacular stesso
++   (stenography, wisteria) è fatta di moduli che la spina dorsale conserva comunque.
++ - **parasite.core → mercator.core** è un unico given, `Monad[Task]`
++   (parasite.Task.scala:90–99). Un componente `parasite.monad` lo recide; l'avvertenza è quella
++   solita (le for-comprehension su `Task` attualmente si risolvono senza import dal compagno).
++ - **turbulence.core → capricious.core** è confermato essere esattamente la voce rimandata
++   `shred` (turbulence_core.scala:319–324) e nient'altro; la decisione aperta di mod-3 sulla sede
++   di `shred` è invariata, solo che ora è l'intero arco.

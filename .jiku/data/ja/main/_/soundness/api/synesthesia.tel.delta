@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         セッションの初期化時に各側が自分について送るもの。
++         クライアントは `initialize` で、サーバーは `Initialize` の返答で送り、後者では `Mcp.Interface` がサーバーの `name` と `version` からこれを構築する。
++         コンパニオンは固定された導出 JSON コーデックを保持する。デコードには `Tactic[Json.Error]` が必要である。
++     entry #name   プログラムの名前
++     entry #title   与えられていれば、人間向けのタイトル
++     entry #icons   与えられていれば、プログラムを表すアイコン
++     entry #version   プログラムのバージョン。テキストとして表す
++     entry #description   与えられていれば、プログラムの説明
++     entry #websiteUrl   与えられていれば、プログラムのウェブサイト
++   entry .ClientInfo   クライアントの名前、タイトル、バージョン、説明、アイコン
++     entry #name   クライアントの名前
++     entry #title   クライアントのタイトル
++     entry #version   クライアントのバージョン
++     entry #description   クライアントの説明
++     entry #icons   与えられていれば、クライアントを表すアイコン
++   entry .ServerInfo   サーバーの名前、タイトル、バージョン、説明、アイコン、ウェブサイト
++     entry #name   サーバーの名前
++     entry #title   サーバーのタイトル
++     entry #version   サーバーのバージョン
++     entry #description   サーバーの説明
++     entry #icons   与えられていれば、サーバーを表すアイコン
++     entry #websiteUrl   サーバーのウェブサイト。`HttpUrl` として表す
++   entry .Initialize   `initialize` へのサーバーの返答。バージョン、ケイパビリティ、識別情報、指示
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize` は、`Mcp.version`、デフォルトの `ServerCapabilities()`（ツール、プロンプト、リソースで、それぞれ一覧変更の通知付き）、サーバーの名前とバージョンの `Implementation`、そして指示としてのサーバーの `description` で応答する。
++     entry #protocolVersion   サーバーが話すプロトコルのバージョン
++     entry #capabilities   サーバーにできること。`ServerCapabilities` として表す
++     entry #serverInfo   サーバーの識別情報。`Implementation` として表す
++     entry #instructions   与えられていれば、サーバーの使い方についてのモデル向けのテキスト
++   entry .ListChanged   ケイパビリティのフラグ。一覧変更の通知が送られるかどうか
++     entry #listChanged   示されていれば、一覧が変わったときにサーバーが通知するかどうか
++   entry .Resources   リソースのケイパビリティ。購読と一覧変更のサポート
++     entry #subscribe   クライアントがリソースを購読できるかどうか。デフォルトは `true`
++     entry #listChanged   リソースの一覧が変わったときにサーバーが通知するかどうか。デフォルトは `true`
++   entry .Sampling   クライアントのサンプリングのケイパビリティ。コンテキストの包含とツールの使用
++     entry #context   示されていれば、コンテキストを含めることへのクライアントのサポート
++     entry #tools   示されていれば、サンプリング中のツールへのクライアントのサポート
++   entry .Elicitation   クライアントの入力要求のケイパビリティ。フォームと URL のモード
++     entry #form   示されていれば、クライアントがフォームを表示できるかどうか
++     entry #url   示されていれば、クライアントが URL を開けるかどうか
++   entry .RequestsElicitation   タスクが行える入力要求のリクエスト
++     entry #create   示されていれば、`elicitation/create` をタスクとして実行できるかどうか
++   entry .Call   `tools/call` をタスクとして実行できるかどうか
++     entry #call   示されていれば、ケイパビリティの値
++   entry .RequestsSampling   タスクが行えるサンプリングのリクエスト
++     entry #createMessage   示されていれば、`sampling/createMessage` をタスクとして実行できるかどうか
++   entry .Tasks   タスクのケイパビリティ。一覧、キャンセル、どのリクエストがタスクになれるか
++     entry #list   示されていれば、タスクを一覧できるかどうか
++     entry #cancel   示されていれば、タスクをキャンセルできるかどうか
++     entry #requests   示されていれば、どのリクエストをタスクとして実行できるか。`Requests` として表す
++   entry .ListTasks   `tasks/list` への返答。タスクと続きのカーソル
++     entry #nextCursor   次のページがあれば、そのカーソル
++     entry #tasks   タスク。`Task` のリストとして表す
++   entry .Requests   どのリクエストをタスクとして実行できるか。サンプリング、入力要求、ツール呼び出し
++     entry #sampling   示されていれば、サンプリングのリクエスト。`RequestsSampling` として表す
++     entry #elicitation   示されていれば、入力要求のリクエスト。`RequestsElicitation` として表す
++     entry #tools   示されていれば、ツール呼び出し。`Call` として表す
++   entry .ServerCapabilities   サーバーが提供するもの。ツール、プロンプト、リソース、ロギング、補完、タスク
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`、`Info`、`Notice`、`Warning`、`Error`、`Critical`、`Alert`、`Emergency` で、小文字の名前としてエンコードされる。
++         `Mcp.Client#log` は `Info` で送り、`logging/setLevel` は `Mcp.Interface` が保持するレベルを設定する。
++     entry .encodable   ケースを小文字の名前として書く
++     entry .decodable   小文字のレベル名を読み、それ以外には `Json.Error` を発生させる
++   entry .LoggingMessage   ログの通知。レベル、ロガー名、データ
++     entry #level   重大度。`LoggingLevel` として表す
++     entry #logger   与えられていれば、ロガーの名前
++     entry #data   メッセージ。JSON として表す
++   entry .TaskStatus   タスクの状態。実行中、入力待ち、完了、失敗、キャンセル済み
+
+@ 0 28 0 05b09084782f224e05935e971cfc13aa
++         `Mcp.Specification` マクロは、`@tool` メソッドごとに一つを構築する。
++         `name` はメソッドの名前である。
++         `inputSchema` はパラメーターごとにプロパティを持つ `JsonSchema.Object` で（各スキーマはパラメーターの型から導出され、その `description` はパラメーターの `@about` から得る）、その `required` のリストは、`Optional` 型のパラメーターと、デフォルト引数を持つパラメーターをすべて除く。
++         `outputSchema` は、結果の型のスキーマである必須のプロパティ `result` を一つだけ持つオブジェクトである。
++         `title` と `description` は `@title` と `@about` から得る。
++         そして `_meta` は、`@ui` アノテーションが指すリソースを `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}` として示す。
++     entry #name   ツールの名前
++     entry #inputSchema   ツールの引数の JSON スキーマ
++     entry #outputSchema   与えられていれば、ツールの構造化された結果の JSON スキーマ
++     entry #title   与えられていれば、人間向けのタイトル
++     entry #icons   与えられていれば、アイコン
++     entry #description   与えられていれば、モデルがいつ呼び出すかを決めるための説明
++     entry #execution   示されていれば、ツールをタスクとして実行できるかどうか
++     entry #annotations   与えられていれば、振る舞いのヒント。`ToolAnnotations` として表す
++     entry #_meta   あれば、プロトコルのメタデータ。`@ui` ツールのユーザーインターフェースのリソースはここで示される
++   entry .ToolExecution   ツールの実行方式。そのタスクのサポート
++     entry #taskSupport   示されていれば、ツールをタスクとして実行できるかどうか
++   entry .ToolAnnotations   ツールの振る舞いについてのヒント。読み取り専用、破壊的、冪等、開いた世界
++     entry #title   与えられていれば、人間向けのタイトル
++     entry #readOnlyHint   示されていれば、ツールが何も変更しないかどうか
++     entry #destructiveHint   示されていれば、ツールが破壊的な変更を行いうるかどうか
++     entry #idempotentHint   示されていれば、同じ引数で呼び出しを繰り返してもそれ以上の効果がないかどうか
++     entry #openWorldHint   示されていれば、ツールが自分の閉じた世界の外に到達するかどうか
++   entry .ToolChoice   サンプリングのリクエストが、モデルにツールをどう選ばせるか
++     entry #mode   示されていれば、モード。`Mode` として表す
++   entry .Mode   サンプリングのモデルがツールを使ってよいか、使わなければならないか、使ってはならないか
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         型エイリアスは自分のコンパニオンを持たないので、このコンパニオンは、これがメンバーであるユニオン `SamplingMessageContentBlock` の JSON コーデックも固定する。
++     entry .encodable   任意の `SamplingMessageContentBlock` をその `type` 判別子付きで書く
++     entry .decodable   `SamplingMessageContentBlock` をその `type` によって読み、未知のものには `Json.Error` を発生させる
++     entry #id   結果の照合に使われる id
++     entry #name   呼び出すツール
++     entry #input   引数。JSON として表す
++   entry .ToolResultContent   サンプリングのメッセージの中の、ツール呼び出しの結果
++     entry #toolUseId   これが応答する `ToolUseContent` の id
++     entry #content   コンテンツブロックとしての結果
++     entry #structuredContent   与えられていれば、JSON としての結果
++     entry #isError   示されていれば、ツールが失敗したかどうか
++   entry .ModelPreferences   どのモデルがサンプリングするかについてのサーバーの希望。ヒントと優先度
++     entry #hints   与えられていれば、優先するモデル名。順に並べる
++     entry #costPriority   与えられていれば、コストをどれだけ重視するか。0 から 1 まで
++     entry #speedPriority   与えられていれば、速度をどれだけ重視するか。0 から 1 まで
++     entry #intelligencePriority   与えられていれば、能力をどれだけ重視するか。0 から 1 まで
++   entry .ModelHint   優先するモデルまたはモデルの系統を示すヒント
++     entry #name   与えられていれば、モデルの名前またはその部分文字列
++   entry .CreateMessage   `sampling/createMessage` への返答。モデルのメッセージ
++     entry #role   話し手。`Role` として表す
++     entry #content   メッセージのブロック。それぞれ `SamplingMessageContentBlock`
++     entry #model   応答したモデルの名前
++     entry #stopReason   与えられていれば、生成が止まった理由
++   entry .Task   長時間実行されるリクエスト。その id、状態、タイムスタンプ、ポーリング間隔
++     entry #taskId   タスクの id
++     entry #status   タスクの状態。`TaskStatus` として表す
++     entry #statusMessage   与えられていれば、状態についての人間向けの説明
++     entry #createdAt   タスクが作られた時刻。ISO 8601 のタイムスタンプとして表す
++     entry #lastUpdatedAt   タスクが最後に変わった時刻。ISO 8601 のタイムスタンプとして表す
++     entry #ttl   与えられていれば、結果を保持する時間（ミリ秒）
++     entry #pollInterval   提案されていれば、ポーリングの頻度（ミリ秒）
++   entry .CreateTaskResult   タスクになったリクエストへの返答
++     entry #task   作られたタスク。`Task` として表す
++   entry .ElicitAction   ユーザーが入力要求に対して行ったこと。承諾、辞退、キャンセル

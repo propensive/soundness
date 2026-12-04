@@ -147,7 +147,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       - `Prefix(middle, right)` and `Suffix(left, suffix)`: `into T`, the by-name types
         `=> T` and `-> T`, `case P => R`, a repeated `T *`, a flexible `T?`, a reach
         capability `c*` and a read-only `c.rd`.
-      - `Projection(base, text)`, a type projection `A#B`, parenthesising a refined or infix
+      - `Projection(base, text)`, a type projection `A#B`, parenthesizing a refined or infix
         base; and `Selection(left, right)`, a path selection `a.B`.
       - `Structural(syntax, types, terms)`, a refinement `Play { type A = X; def f: Y }`, whose
         alias members may be written with an infix alias instead: `Play { type Form = Json }`
@@ -205,7 +205,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       not on where it will be written: no name is abbreviated, no infix alias is substituted
       and no arrow is chosen until `#text`. Results are cached in the `Bindings`, keyed by the
       type, so a tree converted twice with one `Bindings` is built once. A type of a shape the
-      method does not recognise is retried as its type symbol's reference, and otherwise
+      method does not recognize is retried as its type symbol's reference, and otherwise
       becomes `Primitive("<unknown>")`, so conversion never fails.
 
       ```scala fuel
@@ -252,8 +252,8 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       type they fix, and a capture-set parameter, which the compiler encodes as the bounds
       `>: CapSet <: CapSet^`, is written as it was declared, `cap^`, with only its nontrivial
       bounds: `cap^ >: {alpha}`.
-  entry .symbolic   a name as a `Syntax.Symbolic`, without the `_$` prefix of a compiler-synthesised name
-      For a type parameter or other bare name read from the compiler, whose synthesised form
+  entry .symbolic   a name as a `Syntax.Symbolic`, without the `_$` prefix of a compiler-synthesized name
+      For a type parameter or other bare name read from the compiler, whose synthesized form
       such as `_$1` should not reach the user as written.
   entry .Space   the `Syntax.Symbolic` for a single space, for assembling token sequences
   entry .Colon   the `Syntax.Symbolic` for `: `, between a name and its type
@@ -274,7 +274,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
 
       Parentheses are added only where precedence requires them, by `#precedence`: `|` binds
       loosest, then `&`, then the arrows, and a function type to the left of an arrow is
-      parenthesised where one to the right is not, since function types associate to the
+      parenthesized where one to the right is not, since function types associate to the
       right. Alphabetic infix operators such as `is` and `by` score lowest of all, so a
       function type whose parameter is one is written `(Addable by Int) => String`, with
       parentheses Scala would not strictly need.
@@ -301,7 +301,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       type 9; an infix operator type scores by its operator's first character as Scala's
       operators do (`|` 1, `^` 2, `&` 3, `=` and `!` 4, `<` and `>` 5, `:` 6, `+` and `-` 7,
       `*`, `/` and `%` 8, a letter 0); a function type 4; and a refinement, prefix, suffix or
-      named node 0, so it is parenthesised wherever it is enclosed.
+      named node 0, so it is parenthesized wherever it is enclosed.
 
 entry .Designator   a path to a named type or term, such as `scala.collection.immutable.List`, as a tree of selections
   detail

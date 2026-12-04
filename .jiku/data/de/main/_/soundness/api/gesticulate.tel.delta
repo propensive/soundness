@@ -1,5 +1,26 @@
 jiku 2 language
 
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       Im impliziten Geltungsbereich, sodass ausgelieferter oder angehängter schlichter Text
++       ohne Import als `text/plain` gekennzeichnet wird.
++   entry .nominable   alles, was `Nominable` ist, ist `Media`, anhand der Endung seines Namens
++       Das Given, das einem benannten Ding – einer Datei, einem Pfad, einem Asset – einen
++       Medientyp gibt, der aus dem Text nach dem letzten `.` seines Namens erraten wird, über
++       `Extensions.guess`: `report.pdf` ist `application/pdf`, und ein Name mit unbekannter
++       oder ohne Endung ist `application/octet-stream`.
++   entry .Group   der Typ der obersten Ebene: einer von genau elf
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       Der Body eines Teils wird aus der Eingabe **geliehen**, ohne Kopie, solange dieser Teil
++       der aktuelle ist: Lesen Sie ihn (`part.read[Data]` oder `part.body()` für den Stream),
++       bevor Sie zum nächsten Teil übergehen, denn das Erzwingen des nächsten Teils überspringt,
++       was von diesem übrig war, und danach liest er sich als leer. Eine `Chain` memoisiert,
++       daher liest `parts.size` gefolgt von `parts.head.let(_.read[Data])` nichts. Bodys werden
++       durch eine Massensuche nach dem Trennzeichen gefunden, sodass ein binärer Body von 100 KB
++       unabhängig von der Chunk-Aufteilung der Eingabe als wenige große Bereiche ankommt, und
++       ein Body kann stückweise gelesen werden, wobei jedes `body()` dort weitermacht, wo das
++       letzte aufgehört hat.
+
 @ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
 +   entry .Disposition   wie ein Teil dargestellt werden soll: `Inline`, `Attachment` oder `FormData`
 +       Das Token des `Content-Disposition`-Headers des Teils. Die Teile eines Formular-Uploads
@@ -31,7 +52,7 @@ jiku 2 language
 @ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
 +           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  wird nur ausgelöst, wenn `parse` eine Begrenzung übergeben wird
 
-@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
 +       entry #number   die Nummer des Grundes, `1` bis `7`, die die Unternummer des Fehlers ist
 +     entry .communicable   stellt jeden Grund als seine Meldung dar
 +     entry #reason   warum der Body nicht gelesen werden konnte

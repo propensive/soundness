@@ -1,3 +1,7 @@
 jiku 2 language
 
+@ 0 5 0 066a45536ca421a713061ec17293049a
++ Nomenclature 定义了类似 `Name` 的类型，它们以一个 `Nominative` 体系为参数，该体系的规则约束了有效的值。
++ 当某个候选值违反一条规则时，会抛出此错误，其中携带 `name`、未通过的 `Rule`，以及一个描述该规则具体异议的 `parameter`。
+
 % 0 1 0 1ec1279b769169380d1aa8dd7ec58f8b

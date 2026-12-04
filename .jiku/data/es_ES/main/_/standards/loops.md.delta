@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Receptor
++ column  Convertible
++ column  Por qué no
++ row  `Array[element]^{}` congelado, `Data`  sí
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  sí
++ row  `List`, `Chain`  tras un reconocimiento disasintótico
++ row  `scala.Array` mutable  no  no hay instancia `Countable` ni `Applicable`
++ row  `Seq` de varargs (un parámetro de clase; el parámetro repetido de un método es una `List`)  no  no hay instancia `Countable` ni `Applicable`
++ row  `IndexedSeq` cuyos elementos llevan capacidades  no  la instancia `Countable` está libre de capturas, y una capacidad no puede fluir hacia ella
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Las implementaciones proporcionan el núcleo rápido —`update def advance(): Boolean`, que avanza
++ y materializa el elemento en un `var`, y `def current: element`, una lectura simple— y heredan
++ todo lo demás. Los combinadores perezosos (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`,
++ `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) consumen su receptor
++ y devuelven un iterador nuevo cuyo conjunto de capturas nombra la lambda, de modo que una lambda
++ que captura un valor exclusivo hace también exclusivo el resultado; `flatMap` recibe una lambda
++ que devuelve una *colección* (`Traversable`), nunca un iterador.

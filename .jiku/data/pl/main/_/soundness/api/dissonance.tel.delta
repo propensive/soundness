@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         Błąd `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Zgłaszany przez
++         `Diff.aggregable` (`read[Diff[Text]]`) dla wiersza polecenia, którego zakresy nie są
++         liczbami lub który w ogóle nie jest poleceniem. Niepoprawny zakres przerywa odczyt;
++         nierozpoznany wiersz polecenia jest zgłaszany, a następnie pomijany, więc przy taktyce,
++         która przywraca działanie, reszta diffu zostaje odczytana.
++     entry #lineNo   numer wiersza, liczony od 1, którego nie dało się odczytać
++     entry #line     tekst wiersza, którego nie dało się odczytać
++   entry #edits     edycje, w kolejności ich stosowania
++   entry #size      liczba wstawień i usunięć, bez elementów niezmienionych
++       Zero dokładnie wtedy, gdy obie sekwencje były równe.
++   entry #flip      odwrotny diff, który przekształca prawą sekwencję z powrotem w lewą
++       Każdy `Ins` staje się `Del`, każdy `Del` – `Ins`, a pozycje każdego `Par` zostają
++       zamienione. Typem elementu staje się `Optional[element]`, ponieważ odwrócone wstawienie to
++       usunięcie, którego wartość jest obecna, ale typowana jako opcjonalna.
++   entry #map       stosuje funkcję do elementu każdej edycji
++       Pozycje są zachowywane; edycja bez wartości pozostaje bez niej. Wynikiem jest zwykły
++       `Diff`, a nie `Retained`: należy go ponownie oznaczyć za pomocą `retained`, jeśli każda
++       edycja nadal przenosi swoją wartość.
++   entry #patch     stosuje diff do oryginalnej sekwencji, dając sekwencję docelową

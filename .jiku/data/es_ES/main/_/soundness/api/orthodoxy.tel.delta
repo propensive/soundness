@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 132deba24d3de8281f93318b87b6a306
++       Pon nombre a estos givens: dos givens anónimos de distintos tipos de credencial en un
++       mismo ámbito se sintetizan con el mismo nombre y colisionan. Una credencial se indexa solo
++       por el nombre del esquema, así que a dos especificaciones que usan el mismo nombre para
++       esquemas distintos hay que darles sus credenciales en ámbitos separados.

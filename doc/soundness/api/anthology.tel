@@ -611,7 +611,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         probing constructors — `WasiToolchain()` for `wasm-tools` and `wit-bindgen`,
         `nativeEdges()` for `clang` and `clang++` — so that an edge whose tooling is absent
         cannot be built, and a missing tool is found when the toolchain is assembled, not
-        when a link fails. `nativeEdges()` also reports an unrecognised build host, which
+        when a link fails. `nativeEdges()` also reports an unrecognized build host, which
         cannot name its own triple, as the absence of `clang`.
     entry #tool   the name of the missing tool
   entry .Setting   a tool setting, addressed to the formats whose production it configures
@@ -829,8 +829,8 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         Toolchain.Triple.host.let(Artifact.Binary(_))          // the build host's own binary node, or Unset
         ```
     refer anthology.nativeEdges
-    entry .host   the build host's own triple, from `os.name` and `os.arch`, or `Unset` if unrecognised
-        macOS, Linux and Windows on ARM64 or x86-64 are recognised; any other platform is
+    entry .host   the build host's own triple, from `os.name` and `os.arch`, or `Unset` if unrecognized
+        macOS, Linux and Windows on ARM64 or x86-64 are recognized; any other platform is
         `Unset`, and `nativeEdges()` with no explicit triples reports it as the absence of
         `clang`, since such a host has no Scala Native runtime either.
     entry #text   the LLVM target triple
@@ -852,7 +852,7 @@ entry .EntryPoint   a class whose `main(args: Array[String])` runs when the link
       (none means a JAR with no main class; two raise `Link.Error` reason `ManyEntryPoints`);
       a native `Artifact.Binary` requires exactly one (`NoEntryPoint` otherwise); an `Apk`
       requires exactly one, which is its launcher activity; JavaScript and Wasm links
-      initialise each as a module initializer; and a `Library` or a `Dex` ignores them
+      initialize each as a module initializer; and a `Library` or a `Dex` ignores them
       entirely, since neither records an entry point.
   entry #mainClass   the fully-qualified class name
 
@@ -1108,7 +1108,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       detail
           A `Compiler.Process` whose result is already complete when it is returned, since
           session compiles run synchronously; `complete()` still works and returns it.
-          `#classfiles` holds what the compile emitted and `#save` materialises it.
+          `#classfiles` holds what the compile emitted and `#save` materializes it.
       entry #classfiles   every artifact the compile emitted, keyed by its path on the classpath
           Classfiles, TASTy, `.sjsir` or `.nir`, as a `Map[Path on Classpath, Data]` keyed by
           the location each would have on a classpath rooted at the output (`/Alpha.class`,
@@ -1583,7 +1583,7 @@ entry .kotlincOptions   the Kotlin compiler's options as typed values
 entry .kotlincEdges   the Kotlin compile edge of a toolchain: `Language.Kotlin` to `Toolchain.Universe.Classfile`
   detail
       `kotlincEdges(kotlinc)` is a one-edge list carrying the `Kotlinc` it drives. Only the
-      JVM backend is modelled: Kotlin's other backends emit klib rather than a universe
+      JVM backend is modeled: Kotlin's other backends emit klib rather than a universe
       anthology knows. The tool, named `kotlinc`, maps a failure to `Link.Error` reason
       `CompilationFailed(notices)`, a crash to `CompilerCrash` and an unconfigurable compiler
       to `CompilerUnusable(t"kotlinc")`, as `scalacEdges` does.
@@ -1934,11 +1934,11 @@ entry .nativeOptions   settings for native binaries: garbage collector, build mo
     entry .none   no garbage collection
   entry .mode   the build mode: `debug`, `releaseFast` or `releaseFull`
     detail
-        `debug` is the default and quickest to link; the release modes optimise, `releaseFull`
+        `debug` is the default and quickest to link; the release modes optimize, `releaseFull`
         most aggressively.
     entry .debug   a debug build (the default)
-    entry .releaseFast   an optimised build, favouring link time
-    entry .releaseFull   a fully optimised build
+    entry .releaseFast   an optimized build, favoring link time
+    entry .releaseFull   a fully optimized build
   entry .lto   link-time optimization: `none`, `thin` or `full`
     detail
         `none` is the default.
@@ -1993,7 +1993,7 @@ entry .nativeEdges   the native link edges: `Nir` to an `Artifact.Binary` per ta
   refer anthology.NirPlugin
   entry .apply   probes for `clang` and `clang++`, then one edge per triple (or the host's)
       Raises `Toolchain.Error(t"clang")` for a missing compiler, and the same for a build host
-      whose triple is unrecognised when no triples are named.
+      whose triple is unrecognized when no triples are named.
 
 entry .Dex   Dalvik bytecode bound to the Android runtime: an archive of `classes*.dex` files
   detail

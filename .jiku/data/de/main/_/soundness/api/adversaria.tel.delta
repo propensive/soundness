@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 5 0 0d606f679e64564304757007715b3883
++     Die Bibliothek definiert außerdem `@name`, die Annotation, die jedes
++     Serialisierungsformat von Soundness beachtet, um ein Feld oder eine Variante bei der
++     Übertragung umzubenennen, mit `relabelling` und `variantRelabelling`, die
++     Formatableitungen lesen; und `Dereferenceable`, das die Felder eines Datensatzes zur
++     Laufzeit über ihren Namen erreicht, mittels einer beim Kompilieren erzeugten Tabelle von
++     Accessoren, von denen jeder eine panopticon-`Lens` ist.
+
 @ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
 +         Was `summon[T is Annotated]` oder `summon[T is Annotated by A]` liefert, wenn die Antwort
 +         nicht ein einzelnes Feld ist. `#fields` bildet jedes Feld, das eine Annotation des

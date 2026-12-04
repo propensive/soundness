@@ -1,0 +1,92 @@
+jiku 2 language
+
+@ 0 6 0 01ed15579da58da005844d1dfb17009c
++   entry .parse   parst Markdown zu einem `Markdown of Layout`, aus Text oder aus Chunks
++       Vier Überladungen: `parse(text: Text)`, `parse(chain: Chain[Text])`,
++       `parse(iterator: Iterator[Text])` und `parse(stream: Stream[Text] over Credit)(using
++       Buffering)`, deren letzte ihren Stream konsumiert. Die Textform sucht mit der vektorisierten
++       Zeilensuche der JVM und ist für bereits im Speicher liegenden Text am schnellsten; die
++       anderen lesen inkrementell. Alle vier erzeugen für dieselbe Eingabe denselben Baum.
+
+@ 0 13 0 0f0e0fdc71930066127342f835cb96c2
++       Der Terminal-Renderer in `punctuation.ansi`, den die Erweiterung `terminal` und das Given
++       `markdownPrintable` antreiben. Er macht aus einem `Markdown of Layout` ein `Teletype` aus
++       escapade mit gegebener Spaltenbreite: Überschriften sind fett und farbig, mit einer
++       `━`-Linie unter einer Überschrift der Ebene 1, einer `─`-Linie unter einer Überschrift der
++       Ebene 2 und einem gedämpften `###`-Präfix für die übrigen; Absätze werden bei der Breite
++       umbrochen, wobei breite Zeichen als zwei Zellen gemessen und lange Wörter am Zeilenende
++       über die `Hyphenation` im Geltungsbereich getrennt werden; Hervorhebung ist kursiv und starke
++       Hervorhebung fett; ein Code-Span ist auf einem Hintergrund eingefärbt; ein Link ist
++       unterstrichen, farbig und in einen OSC-8-Hyperlink zu seinem Ziel gehüllt, ebenso ein Bild,
++       das als sein Alternativtext in Klammern gezeigt wird; ein Blockzitat ist hinter einem
++       `▎`-Balken eingerückt; Listeneinträge hängen an einem `•` oder ihrer Nummer; ein
++       thematischer Umbruch ist eine `─`-Linie über die volle Breite; und ein Codeblock ist um zwei
++       Spalten eingerückt, mit Syntaxhervorhebung durch das erste `TeletypeFormattable` im
++       Geltungsbereich, das seine Sprache akzeptiert, oder gedämpft, wenn keines es tut. Blöcke
++       sind durch eine Leerzeile getrennt, die Einträge einer engen Liste nicht.
+
+@ 0 6 0 16b2b61ffe58249905fe592c7fbd17f7
++       Die Farben kommen aus der `MarkdownPalette` im Geltungsbereich, deren Standard im
++       Begleitobjekt zu einem True-Color-Terminal auf hellem oder dunklem Hintergrund passt; eine
++       `Hyphenation` ist erforderlich, und der Rückfall des Begleitobjekts trennt nichts, daher wird
++       für englischen Text `hyphenations.englishHyphenation` importiert; und die
++       `TeletypeFormattable`s sind die, die an der Aufrufstelle sichtbar sind, wobei
++       `teletypeFormattables.scalaTeletypeFormattable` und
++       `teletypeFormattables.javaTeletypeFormattable` die beiden Standard-Formatter sind.
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   die Farben, die der Terminal-Renderer verwendet, als Case-Klasse mit einem Standard
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       Sieben 24-Bit-`Chroma`-Farben, jede ein Feld mit einem Standardwert, der so gewählt ist, dass
++       er in einem True-Color-Terminal auf hellem wie auf dunklem Hintergrund lesbar ist:
+
+@ 0 6 0 01ea089611d22af71d58c574ab7f12e4
++       Das Terminal-Gegenstück zu `Formattable`. Wenn `Renderer` auf einen `Layout.CodeBlock` trifft,
++       wird jedes an der Aufrufstelle sichtbare `TeletypeFormattable`-Given in einem
++       `Every[TeletypeFormattable]` gesammelt, und jedem werden nacheinander der Info-String und der
++       Inhalt des Blocks angeboten; `#format` gibt das anzuzeigende `Teletype` zurück oder `Unset`,
++       um abzulehnen, und ein Block, den kein Formattable akzeptiert, wird in der gedämpften Farbe
++       der Palette gezeigt. `Self` ist der Beschriftungstyp der Sprache, sodass ein Given als
++       `"scala" is TeletypeFormattable` gelesen wird.
+
+@ 0 6 0 18b23fb3ba0e0e0a190e47aa99a69d70
++       Das Auswahlpaket der `TeletypeFormattable`-Givens für `Renderer` und `terminal`. Jedes
++       beansprucht eine Sprache anhand des ersten Worts des Info-Strings eines Zauns, schickt den
++       Block durch den Tokenizer von harlequin und färbt die Tokens nach dem
++       `ScalaSyntaxPalette`-Given im Geltungsbereich — einer `Palette` aus iridescence mit einer
++       Farbe für jeden Akzent (`scalaKeyword`, `scalaString`, `scalaType`, …) —, daher muss neben
++       dem Import eine Palette bereitgestellt werden. Ohne Import werden Codeblöcke ohne
++       Hervorhebung in der gedämpften Farbe gezeigt.
+
+@ 0 6 0 0bed904994b66acb1d9df59cd0e20a71
++   entry .scalaTeletypeFormattable   hebt einen `scala`-Codeblock mit harlequin hervor, gefärbt nach der `ScalaSyntaxPalette` im Geltungsbereich
++       Akzeptiert einen Block, dessen Info-String mit `scala` beginnt, und lehnt jeden anderen ab.
++       Braucht ein `ScalaSyntaxPalette`-Given.
++   entry .javaTeletypeFormattable   hebt einen `java`-Codeblock mit harlequin hervor, gefärbt nach der `ScalaSyntaxPalette` im Geltungsbereich
++       Akzeptiert einen Block, dessen Info-String mit `java` beginnt, und lehnt jeden anderen ab.
++       Braucht ein `ScalaSyntaxPalette`-Given.
+
+@ 0 9 0 0a39b605648097250303923c70f26801
++       Das Auswahlpaket der `Formattable`-Givens für `html` auf einem `Markdown of Layout`, diesem
++       Paket von der Komponente `harlequin.md` der Bibliothek harlequin beigesteuert. Jedes
++       beansprucht eine Sprache anhand des ersten Worts des Info-Strings eines Zauns, zerlegt den
++       Block mit harlequin in Tokens und gibt ein `div` der Klasse `amok` aus, das ein `pre` mit
++       einem `span.line` pro Zeile enthält, wobei jedes Token ein `code`-Element ist, dessen Klassen
++       seinen Akzent (`keyword`, `string`, `type`, …) und, bei einem Term oder Typ, seine Rolle
++       (`binding` oder `usage`) benennen, sodass ein Stylesheet über die Farben entscheidet. Beide
++       sind `CommonFormattable`s, die Basis von harlequin für solche HTML-Formattables. Ohne den
++       Import wird ein Codeblock als einfaches `pre` und `code` mit einer Klasse `language-scala`
++       dargestellt.
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   parserintern: ein erkannter Aufzählungslisten-Marker auf einer Zeile
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   parserintern: ein erkannter Marker einer nummerierten Liste auf einer Zeile
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   parserintern: ein erkannter Code-Span in Backticks
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   parserintern: ein erkannter Autolink `<…>`

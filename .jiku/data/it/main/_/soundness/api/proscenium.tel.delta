@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   solleva una `Chain` finita in un'`Expr` in una macro, forzandola interamente
++       Un albero costante non può essere pigro, quindi il sollevamento forza l'intera catena;
++       serve solo per una catena finita che una macro ha già materializzato. Di proposito non
++       c'è alcun `FromExpr`.
++   entry .chainIsSpreadable   permette di inserire una catena nei varargs: `f(chain*)`, forzandola
++   entry .size   la lunghezza, che forza l'intera catena: una primitiva per la `size` subordinata a `unboundedSize`
++       Le operazioni primitive dell'oggetto compagno sono semplici metodi per le istanze di
++       typeclass superiori; `size`, `last` e `lead` forzano l'intera catena e divergono su una
++       infinita, ed è per questo che le loro estensioni sono subordinate.
++   entry .nil   se la catena è vuota, forzando solo il primo nodo: una primitiva
++   entry .head   il primo elemento, parziale: una primitiva per l'`head` subordinato a `Populated`
++   entry .tail   la catena dopo il suo primo elemento, senza forzare il contenuto della coda: una primitiva
++   entry .last   l'ultimo elemento, che forza l'intera catena: una primitiva
++   entry .lead   tutto ciò che precede l'ultimo elemento, che forza l'intera catena: una primitiva
++   entry .append   la catena con un elemento aggiunto in fondo in modo pigro: una primitiva
++   entry .prepend   la catena con un elemento aggiunto in testa, in modo pigro: una primitiva
++   entry .concat   due catene unite in modo pigro: una primitiva
++   entry .map   la catena con una funzione applicata in modo pigro a ogni elemento: una primitiva
++   entry .iterator   un iteratore della stdlib sulla catena: una primitiva per `Traversable`
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`, riesportato: un blocco etichettato da cui uscire con `break`
++ entry .break   `scala.util.boundary.break`, riesportato: esce dal `boundary` che lo racchiude con un valore

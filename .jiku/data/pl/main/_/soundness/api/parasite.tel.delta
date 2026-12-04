@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 5 0 1efbedd6b46ab01b1f7edf9a927f3563
++     _Parasite_ nadaje pracy współbieżnej kształt zwykłych bloków. Każde zadanie jest
++     uruchamiane wewnątrz **nadzorowanego zasięgu**, który jest jego właścicielem, a zasięg nie
++     kończy się, dopóki jego zadania się nie rozstrzygną: zadanie nie może przeżyć kodu, który
++     je uruchomił, porażka w zadaniu dociera do kodu, który na nie czeka, a anulowanie zasięgu
++     anuluje wszystko, co znajduje się pod nim. Struktura programu współbieżnego jest więc
++     widoczna w jego zagnieżdżeniu.
+
 @ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
 +     Dwa wybory dokonuje się przez import givena po nazwie, a `import soundness.*` nie dokonuje
 +     żadnego z nich za użytkownika, ponieważ `import pkg.*` nigdy nie importuje givenów.
@@ -13,7 +21,7 @@ jiku 2 language
 +     wymaga też w zasięgu `Tactic[Async.Error]`, którą dostarcza `strategies.throwUnsafely` lub
 +     blok `safely`.
 
-@ 0 8 0 0f41ee03345c69c70040603dcff55199
+@ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     **Anulowanie** jest kooperacyjne. `task.cancel()` przerywa zadanie tam, gdzie *pauzuje* –
 +     w `snooze`, `await`, `attend` – i zatrzymuje je tam, gdzie *ustępuje*: w wywołaniu
 +     `relent()` w ciele, które w inny sposób nie pauzuje. `sleep` to nieprzerywalna pauza,
@@ -23,12 +31,12 @@ jiku 2 language
 +     gdy jego ciało jest `Relenting[result]` – takim, które kończy się na `relent()`,
 +     `relent(value)` lub `snooze` – a w przeciwnym razie zwykłe `Task[result]`.
 
-@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
+@ 0 3 0 0afb9509c9fa845a1cdbd4408c9d08b4
 +       Gdy blok się kończy, przez powrót lub przez rzucenie wyjątku, `Probate` w zasięgu
 +       rozstrzyga los każdego zadania uruchomionego bezpośrednio pod nim, które nadal działa, a
 +       każdy taki demon zostaje anulowany: żadne zadanie nie przeżywa bloku.
 
-@ 2 4 0 1ef19550e4629a3e151566fd612d32d6
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
 +       Wymaga `Threading` (importowanego po nazwie z `threads`), `Probate` (z `probates`) i
 +       `Codepoint`, a jego wynikiem jest `Tactic[Async.Error] ?=> result`, więc tam, gdzie jest
 +       wywoływany, w zasięgu musi być `Tactic[Async.Error]`, którą dostarcza
@@ -39,6 +47,16 @@ jiku 2 language
 +       wyrażeniem jest `relent(value)`, `relent()` lub `snooze` – daje
 +       `Task[result] & Cancellable`. Każde inne ciało daje `Task` o własnym typie ciała, bez
 +       `cancel`. Wyboru dokonuje instancja `Spawnable` dla typu ciała.
+
+@ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
++ entry .relent   punkt anulowania w ciele, które w inny sposób nie pauzuje
++     `relent()` nic nie robi, dopóki zadanie działa normalnie; jeśli zadanie zostało
++     anulowane, rzuca w tym miejscu `InterruptedException`, więc ciało zatrzymuje się bez
++     wytworzenia wartości, a `await` uchwytu zgłasza `Async.Error(Cancelled)`. Praca, która
++     nigdy nie pauzuje – długa pętla po danych – udostępnia swoje punkty anulowania, wywołując
++     go, zwykle raz na iterację; ciało, które ani nie ustępuje, ani nie pauzuje, nie może
++     zostać anulowane i działa do końca. Wymaga w zasięgu `Worker`, więc można go wywołać
++     tylko wewnątrz ciała zadania, i jest też wliczane do `Worker#relentlessness`.
 
 @ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
 +     Jego wynikiem jest `Relenting[Unit]`, które jest też `Unit`. `relent(value)` robi to
@@ -51,11 +69,59 @@ jiku 2 language
 
 % 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
+@ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
++ entry .snooze   pauzuje na określony czas lub do danej chwili, budząc się natychmiast po anulowaniu
++     Punkt anulowania: `snooze(2.0*Second)` pauzuje na dwie sekundy, a
++     `snooze(now() + 2.0*Second)` – do chwili za dwie sekundy, i anulowane zadanie budzi się z
++     każdej z tych pauz natychmiast z `InterruptedException`, co sprawia, że jego `await`
++     zgłasza `Async.Error(Cancelled)`. Argumentem jest dowolne `Schedulable` – czas z
++     `quantitative`, `aviation.Timespan` lub `aviation.Instant` – a typ czasu trwania lub
++     chwili mówi, o co chodzi. Goły `Long` jest akceptowany dopiero po wybraniu jednostki po
++     nazwie (`abstractables.millisecondsAbstractable` lub `epochMillisecondsAbstractable`);
++     gdy w zasięgu są zarówno jednostka czasu trwania, jak i interpretacja jako chwili, jest
++     odrzucany jako niejednoznaczny. Wymaga w zasięgu `Monitor`.
+
+@ 0 6 0 164028142fb3795108e4e378c45d8588
++ entry .sleep   pauzuje na określony czas lub do danej chwili i zawsze odczekuje cały swój termin
++     Nie jest punktem anulowania: wcześniejsze przebudzenie – fałszywe albo przez przerwanie,
++     które dostarcza anulowanie – ponownie parkuje na pozostały czas, konsumując przerwanie,
++     tak by nie skróciło ono następnego parkowania. Stan anulowania zadania się utrzymuje,
++     więc nadal zatrzymuje się ono przy następnym `snooze` lub `relent()`. Argumentem jest
++     dowolne `Schedulable`, jak w `snooze`, i wymaga w zasięgu `Monitor`.
+
 % 1 1 0 039c9989a016fb8415faf7cac209c85f
 
 % 2 1 0 12d843992f6abd4b1afd843863a49eee
 
-@ 2 8 0 100009a68071e6040bf9a8343fa1862a
+@ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
++ entry .concurrent   wymusza każdą komórkę `Chain` w osobnym zadaniu, aby blokujące źródło nie blokowało konsumenta
++     Rozszerzenie dla `Chain[result]`: `stream.concurrent` to łańcuch z tymi samymi
++     elementami, w którym pytanie „czy jest następna komórka?” zadaje się wewnątrz zadania i
++     czeka na odpowiedź, tak by wymuszenie komórki blokującej się na żywym źródle odbywało się
++     na osobnym paśmie. Reszta łańcucha jest opakowywana w ten sam sposób, leniwie. Wymaga
++     `Monitor` i `Probate.Shared` i zgłasza `Async.Error`, jeśli wymuszające zadanie zostanie
++     anulowane.
+
+@ 0 7 0 09307368ca01a1011423ccc350f8980b
++       `retry(body)` uruchamia ciało, któremu pożyczane są dwie operacje: `persevere()` prosi o
++       kolejną próbę po opóźnieniu wyznaczonym przez `Tenacity`, a `surrender()` natychmiast
++       się poddaje. Zwrócenie wartości oznacza sukces. Harmonogram – jak długo czekać przed
++       każdą próbą i kiedy przestać – to given `Tenacity`, importowany po nazwie z
++       `retryTenacities` albo budowany przez `Tenacity.exponential` lub `Tenacity.fixed` i
++       `limit`; wyczerpanie prób zgłasza `Tenacity.Error` z liczbą podjętych prób. Wymaga
++       `Monitor`, ponieważ opóźnienie jest wykonywane przez `snooze`, a więc anulowane zadanie
++       poddaje się przy następnym opóźnieniu.
+
+@ 0 6 0 0b100c33d6c731430373ecdb2dabc720
++ entry .intercept   rejestruje akcję dla zdarzenia na jego celu: `Vm.intercept[Shutdown](…)`
++     Rozszerzenie dla dowolnej wartości z givenem `event is Interceptable onto target`: akcja
++     jest wykonywana za każdym razem, gdy zachodzi zdarzenie, ze zdarzeniem jako wartością
++     kontekstową, dopóki zwrócony `Hook` nie zostanie anulowany. Cele i zdarzenia
++     udostępniane przez parasite to `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]`,
++     `Vm.intercept[GarbageCollection]` (w `parasite.jvm`) i `value.intercept[Destruction]`
++     dla dowolnego odwołania.
+
+@ 0 8 0 0539667c4e3c77fa00fd11ecf6262bb4
 + entry .Cancellable   uchwyt, przez który można anulować pracę: `task.cancel()`
 +     `Task` jest nim tylko wtedy, gdy jego ciało było `Relenting`, więc `async(relent(6*7))` to
 +     `Task[Int] & Cancellable`, a `async(6*7)` to `Task[Int]`, na którym `cancel` się nie
@@ -65,9 +131,9 @@ jiku 2 language
 +       Zadanie, które się zakończyło, pozostaje nienaruszone. Wywołanie czeka na zakończenie
 +       pasma zadania, więc po powrocie nic z ciała już nie działa; jego `await` zgłasza wtedy
 
-% 10 1 0 18ed3dab7871a9eb0fda918324897dee
+% 0 1 0 0c76796821c45ebd162c8c28d24964c3
 
-@ 12 6 0 0f89b537a792012d07618ed1fb218bb2
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
 + entry .Relenting   wartość, która przeszła przez punkt anulowania
 +     Typ nieprzezroczysty, `Relenting[+result] <: result`. Nic poza `parasite` nie może
 +     utworzyć go ze zwykłej wartości: jego źródłami są `relent()` i `snooze`, które dają
@@ -75,19 +141,111 @@ jiku 2 language
 +     Ciało zadania tego typu tworzy zadanie `Cancellable`, więc ten, kto chce anulować zadanie,
 +     musi zdecydować, gdzie jego ciało miałoby się zatrzymać.
 
-@ 19 4 0 1014bb57e0bfc83508ffda107964b109
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
 +     Dowodzi niewiele: ciało, które przez godzinę wykonuje pętlę, a potem raz ustępuje, jest
 +     `Relenting`. Długo działające ciało nadal potrzebuje `relent()` wewnątrz swojej pętli.
 +     `Relenting[result]` jest `result`, więc `snooze` i `relent()` pozostają użyteczne
 +     wszędzie tam, gdzie wymagany jest `Unit`.
 
-@ 24 4 0 095c0380f0a3454f0cb60830280cab92
+@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
 + entry .Spawnable   rozstrzyga typ uchwytu zadania na podstawie typu jego ciała: `body is Spawnable`
 +     `async`, `task` i `transfer` przyjmują jedną dla typu swojego ciała. Dla
 +     `Relenting[result]` ma ona `Result = result` i `Mark = Cancellable`; dla każdego innego
 +     typu ma `Result` równe temu typowi i `Mark = Any`. Uchwyt to
 
-% 28 1 0 023e4d50de47c20e109dc40a8fbf52b8
+% 0 1 0 1d627bc247e069ea059891663c606ba6
+
+@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
++   entry #promise   obietnica rozstrzygana wynikiem zasięgu po jego zakończeniu
++   entry #name   nazwa zasięgu, jeśli ją ma: nazwa `task` albo, dla korzenia, nazwa nadzorcy
++   entry #chain   punkty kodu, w których uruchomiono ten zasięg i każdego z jego przodków, od najbardziej wewnętrznego
++       Pusty dla `Root`; łańcuch workera to jego własny `Codepoint`, a po nim łańcuch jego
++       rodzica.
++   entry #stack   pełna ścieżka zasięgu przez jego przodków, jako tekst
++       Korzeń przedstawia się jako `virtual:` (nazwa jego nadzorcy); worker jako
++       `virtual://parent-name@file:line//child-name@file:line`, z nazwą każdego zadania (albo
++       samym punktem kodu, gdy zadanie jest nienazwane) połączoną przez `//`. Jej obliczenie
++       przechodzi przez cały łańcuch rodziców, a domyślni nadzorcy nigdy jej nie wartościują,
++       chyba że potrzebna jest nazwa wątku.
++   entry #daemon   czy ten zasięg jest typu fire-and-forget: `true` dla `Daemon` i dla `Root`
++       Polityka losu dzieci postępowania spadkowego dotyczy dzieci, dla których jest to
++       `false`; dziecko będące demonem jest zawsze anulowane, gdy kończy się jego rodzic.
++   entry #attend   czeka, aż zasięg się zakończy, bez wyniku i bez błędu
++       Parkuje wywołujące pasmo na `#promise`, pod `Monitor` w zasięgu, i wraca, gdy zasięg
++       się zakończy, zakończy porażką lub zostanie anulowany. Rzuca `InterruptedException`,
++       jeśli wywołujące zadanie zostanie w międzyczasie anulowane.
++   entry #ready   czy zasięg się zakończył, zakończył porażką lub został anulowany
++   entry #cancel   anuluje zasięg i wszystko pod nim
++       Dla `Worker` przerywa jego pasmo tam, gdzie pauzuje, oznacza je jako anulowane, tak by
++       następne `relent()` je zatrzymało, i czeka na koniec pasma; dla `Root` nic nie robi.
++   entry #supervisor   `Supervisor`, na którego pasmach działają zadania tego zasięgu
++       Dziedziczony od korzenia: każde zadanie bloku `supervise` działa na nadzorcy wybranym
++       przez jego `Threading`. Otypowany jako `Supervisor^{this}`, ponieważ nadzorca jest
++       zdolnością zatrzymywaną przez monitor.
++   entry #snooze   pauzuje wywołujące pasmo na czas wyrażony w dowolnym typie `Abstractable across Durations`
++       Metoda stojąca za `snooze` z poziomu pakietu; `Worker` nadpisuje ją, by natychmiast
++       rzucić `InterruptedException`, jeśli zadanie jest anulowane, przed pauzą lub po niej.
+
+@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
++   entry #promise   obietnica rozstrzygana wynikiem ciała, gdy worker się kończy
++   entry #chain   miejsce uruchomienia tego workera, a po nim punkty kodu jego przodków
++   entry #evaluate   ciało, uruchamiane raz na paśmie workera z workerem jako argumentem
++   entry #supervisor   nadzorca rodzica, otypowany jako `Supervisor^{this}`
++   entry #apply   wynik albo `Unset`, jeśli worker się nie zakończył
++       `worker()` odczytuje `#promise` bez czekania.
++   entry #relentlessness   milisekundy, które upłynęły od startu workera, podzielone przez liczbę wywołań `relent()`
++       Przybliżony wskaźnik tego, jak często ciało udostępnia punkt anulowania: długo działające
++       ciało o wysokiej wartości to takie, którego nie da się szybko anulować.
++   entry #delegate   stosuje politykę do każdego żywego dziecka niebędącego demonem, anulując dzieci-demony
++       `worker.delegate(child => …)` to sposób, w jaki `Probate#cleanup` sięga do dzieci, które
++       zakończony rodzic pozostawił działające: każde dziecko-demon jest anulowane, a lambda
++       rozstrzyga los każdego innego (`probates.awaitProbate` czeka na nie,
++       `probates.cancelProbate` je anuluje).
++   entry #stack   ścieżka workera przez jego rodziców, jako `supervisor://name@site//name@site`
++   entry #relent   punkt anulowania: wraca natychmiast albo rzuca `InterruptedException`, jeśli worker jest anulowany
++       Wliczane do `#relentlessness`; wywołuje panikę, jeśli zostanie wywołane po zakończeniu
++       lub porażce workera, ponieważ żadne ciało nie powinno wtedy jeszcze działać.
++   entry #snooze   pauzuje na określony czas, rzucając `InterruptedException` przed pauzą lub po niej, jeśli worker jest anulowany
++   entry #map   zadanie, które stosuje funkcję do wyniku tego workera
++       `worker.map(f)` to `async(f(worker.join()))`: nowe zadanie, dziecko monitora w zasięgu,
++       które czeka na ten worker i przekształca jego wynik. Funkcja może przechwytywać tylko to,
++       co może przechwytywać ciało zadania. Wymaga `Monitor` i `Probate.Shared`.
++   entry #bind   zadanie, które uruchamia funkcję tworzącą zadanie na wyniku tego workera i czeka na nie
++       `worker.bind(f)` to `async(f(worker.join()).join())`, monadyczne wiązanie nad zadaniami;
++       `Task.monad` to zbudowana z niego `mercator.Monad[Task]`.
++   entry #cancel   anuluje worker: przerywa jego pasmo, oznacza je jako anulowane i czeka na koniec pasma
++       Worker, który już się zakończył lub zakończył porażką, pozostaje nienaruszony, a
++       anulowanie anulowanego workera po prostu na niego czeka. Efekty anulowania zachodzą
++       dokładnie raz i dopiero wtedy, gdy stan anulowania jest widoczny, więc oczekujący
++       obudzony przez anulowanie nigdy nie widzi nieaktualnego stanu. Worker anulowany przed
++       rozpoczęciem ciała nigdy go nie uruchamia.
++   entry #result   wynik, jeśli worker się zakończył, bez czekania
++       Zgłasza `Async.Error(Incomplete)`, jeśli ciało się nie zakończyło,
++       `Async.Error(Cancelled)`, jeśli zostało anulowane, i ponownie rzuca oryginalny wyjątek,
++       jeśli zakończyło się porażką. Wymaga `Tactic[Async.Error]`.
++   entry #join   surowe, nietypowane oczekiwanie: czeka na workera i zwraca jego wynik, ponownie rzucając porażkę bez zmian
++       `join()` czeka bez ograniczenia; `join(duration)` zgłasza `Async.Error(Timeout)`, jeśli
++       wcześniej minie termin. Wyjątek ciała zakończonego porażką jest ponownie rzucany w
++       niezmienionej postaci, więc statycznym błędem jest tylko `Async.Error`; typowanym
++       oczekiwaniem jest `Task#await`, które przechodzi przez `#deliver`. Wymaga `Monitor` i
+
+@ 0 7 0 068ff565f41103e701f7decde1dbac51
++ entry .VirtualSupervisor   uruchamia każde zadanie na wątku wirtualnym (JVM) lub platformowym (Native)
++     Na JVM `fork` to `Thread.ofVirtual().start(…)`: wirtualny wątek Loom, na tyle tani, że
++     można go uruchamiać w wielkiej liczbie, który wymaga Javy 21 i na starszej JVM zawodzi w
++     czasie wykonania z `UnsupportedOperationException`. W Scala Native, gdzie nie ma Loom,
++     obiekt istnieje pod tą samą nazwą i rozwidla wątek platformowy, więc kod napisany dla
++     `threads.virtualThreads` jest zgodny na poziomie źródeł: żądanie dotyczy taniej
++     współbieżności i jest spełniane najtańszą dostępną. Nazywa się `virtual`.
+
+@ 0 7 0 16c6af7c4ae9d13e0463387a3a423bb9
++   entry #active   liczba nośników, które aktualnie wykonują zadanie
++       Pula w spoczynku nie ma żadnego; pula, która nie wraca do tego stanu, ma zadanie, które
++       nigdy się nie zakończyło.
++   entry #idling   liczba nośników zaparkowanych w oczekiwaniu na zadanie
++   entry #fork   przekazuje blok bezczynnemu nośnikowi albo uruchamia nowy
++   entry #strand   pasmo wywołującego nośnika, jeśli wywołujący jest nośnikiem, w przeciwnym razie pasmo bieżącego wątku
++   entry #park   przez chwilę aktywnie czeka, a potem parkuje wywołujący nośnik, respektując zezwolenie pozostawione przez wcześniejsze odparkowanie
 
 @ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
 + entry .Task   uchwyt uruchomionego obliczenia, na którego wynik się oczekuje
@@ -101,7 +259,34 @@ jiku 2 language
 +       otypowany. `Async.Error` jest zawsze możliwy – anulowanie, przekroczenie limitu czasu –
 +       więc jest dodawany w miejscu `await`.
 
-@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
+@ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
++       Zadania dają się składać: `map` i `bind` wyprowadzają jedno zadanie z drugiego,
++       `sequence` dla `List[Task[result]]` to jedno zadanie wszystkich ich wyników po kolei,
++       `race()` kolekcji to pierwszy wynik z anulowaniem pozostałych, a `Task.monad` czyni z
++       `Task` `mercator.Monad`. Uchwyt zadania jest współdzieloną zdolnością przechwytującą swój
++       monitor, więc nie może opuścić bloku `supervise`, w którym zadanie uruchomiono.
+
+@ 0 17 0 1472d40ffc85c1170295a74fc9592501
++         Czysta wartość opakowująca zasób na wyłączność, który skonsumowała strona uruchamiająca,
++         odbierana jako pierwszy parametr kontekstowy ciała:
++         `producer.transfer: (producer, _, _) ?=> producer().put(…)`. Konstruuje ją wyłącznie
++         `transfer`.
++     entry #apply   zasób, jako świeża referencja na wyłączność przy każdym dostępie
++   entry .monad   `mercator.Monad[Task]`, dzięki któremu zadania składają się za pomocą ogólnych kombinatorów monadycznych
++       Przy rozwiązywaniu wymaga `Monitor` i `Probate.Shared` w zasięgu: `point` to `async`,
++       `bind` to `Task#bind`, a `apply` (map) to `Task#map`. Zadania, które tworzy, są wiązane i
++       oczekiwane w obrębie tego samego zasięgu monitora.
++   entry .sleep   zadanie, które kończy się po upływie czasu trwania lub w danej chwili: monadyczne `snooze`
++       `Task.sleep(0.5*Second)` to `async(snooze(time))`, do składania za pomocą `bind`/`map`
++       bez zawieszania wywołującego pasma; akceptowane jest dowolne `Schedulable`. Wymaga
++       `Monitor`, `Probate.Shared` i `Codepoint`.
++   entry .sequence   jedno zadanie wszystkich wyników `List[Task[result]]`, w kolejności listy
++       Rozszerzenie dla `List[Task[result]]`: `tasks.sequence` to zadanie, które po kolei czeka
++       na każde i zwraca `List[result]` w tej samej kolejności, więc kolejność wyników nic nie
++       mówi o kolejności zakończenia; zadania i tak działają równolegle. Anulowany lub nieudany
++       element zgłasza błąd przy `await` sekwencji. Wymaga `Monitor` i `Probate.Shared`.
+
+@ 0 6 0 03ab4e1f25e2ec2b1fa7c97460e87a98
 +   entry .race   pierwszy wynik kolekcji zadań, z anulowaniem pozostałych
 +       Rozszerzenie dla `List`, `Sequence`, `Chain` lub `Set` zadań oraz dla
 +       `Iterable[Task[result]]`: `tasks.race()` czeka na obietnicę, której każde zadanie
@@ -109,12 +294,12 @@ jiku 2 language
 +       `finally`, ponieważ pozostałe wyniki nie były potrzebne. Zadanie już zakończone wygrywa
 +       od razu. Wymaga `Monitor`, `Probate.Shared` i `Tactic[Async.Error]`.
 
-@ 0 3 0 1e18c124a4036fc202c8cbeffba277fe
+@ 0 3 0 1939f8107c26308107288c5ddcc9f541
 +   entry #Error   błędy, które ciało może zgłosić, dostarczane przy `await`; w najszerszym przypadku `Hazard`
 +   entry #ready   czy zadanie się zakończyło, zawiodło lub zostało anulowane
 +   entry #attend   czeka na rozstrzygnięcie zadania, bez wyniku i bez błędu
 
-@ 0 7 0 082b20faf50059800de86b2dddb8be5b
+@ 0 7 0 1b880d31e4d08e14007b8cb2f977250d
 +   entry #await   czeka na wynik, dostarczając zgłoszony błąd przez taktykę wywołującego
 +       `task.await()` czeka bez limitu; `task.await(duration)` zgłasza `Async.Error(Timeout)`,
 +       jeśli zadanie nie rozstrzygnęło się do upływu terminu, i w tym momencie je porzuca, nie
@@ -123,7 +308,52 @@ jiku 2 language
 +       `Async.Error(Cancelled)`. Na zadanie można czekać dowolną liczbę razy; późniejsze
 +       oczekiwania zwracają dostarczoną wartość bezpośrednio.
 
-@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
+@ 0 30 0 0b7c712e748cf5410af2379abada6286
++   entry .State   trzy stany obietnicy: niespełniona wraz z oczekującymi, spełniona z wartością lub anulowana
++       `Incomplete(waiting)` przechowuje pasma zaparkowane na obietnicy; `Complete(value)` i
++       `Cancelled` są końcowe.
++   entry #cancelled   czy obietnica została anulowana
++   entry #apply   wartość lub `Unset`, jeśli obietnica nie jest spełniona, bez czekania
++   entry #ready   czy obietnica jest rozstrzygnięta, wartością lub anulowaniem
++   entry #complete   czy obietnica przechowuje wartość
++   entry #task   spełnienie obietnicy jako `Task`: monadyczne `await`
++       `promise.task` to `async(promise.await())`, do składania za pomocą `bind`/`map` bez
++       zawieszania wywołującego pasma. Wymaga `Monitor`, `Probate.Shared` i `Codepoint`.
++   entry #fulfill   rozstrzyga obietnicę wartością, zgłaszając `Async.Error`, jeśli jest już rozstrzygnięta
++       Zgłasza `Async.Error(AlreadyComplete)`, jeśli przechowuje wartość, i
++       `Async.Error(Cancelled)`, jeśli została anulowana, przez `Tactic[Async.Error]` w zasięgu;
++       w przeciwnym razie instaluje wartość i budzi każdego oczekującego. Argument przekazywany
++       przez nazwę jest obliczany dokładnie raz.
++   entry #offer   rozstrzyga obietnicę wartością, jeśli jest nadal niespełniona, a w przeciwnym razie nic nie robi
++       Wyrozumiała postać `#fulfill`: pierwsza z wielu współbieżnych ofert wygrywa, a reszta
++       jest ignorowana, anulowana obietnica pozostaje anulowana i żaden błąd nie jest
++       zgłaszany. `race` używa jej dla zadań, które przegrywają.
++   entry #await   czeka na wartość, zgłaszając `Async.Error` przy anulowaniu lub przekroczeniu limitu czasu
++       `promise.await()` parkuje wywołujące pasmo do czasu rozstrzygnięcia obietnicy, a potem
++       zwraca wartość lub zgłasza `Async.Error(Cancelled)`; `promise.await(duration)` zgłasza
++       też `Async.Error(Timeout)`, gdy wcześniej upłynie termin. Rozstrzygnięta obietnica wraca
++       od razu. Wymaga `Monitor` i `Tactic[Async.Error]` oraz rzuca `InterruptedException`,
++       jeśli wywołujące zadanie zostanie anulowane w trakcie czekania, więc zadanie czekające
++       na obietnicę daje się anulować.
++   entry #attend   czeka na rozstrzygnięcie obietnicy, wartością lub anulowaniem, bez błędu
++       `promise.attend()` wraca, gdy obietnica jest rozstrzygnięta w jakikolwiek sposób;
++       `promise.attend(duration)` wraca bez sygnału, gdy upłynie termin, więc wywołujący
++       sprawdza `#ready`. Wymaga `Monitor`.
++   entry #cancel   rozstrzyga obietnicę bez wartości, budząc każdego oczekującego z `Async.Error(Cancelled)`
++       Obietnica, która już przechowuje wartość, zachowuje ją; dwukrotne anulowanie jest
++       nieszkodliwe.
+
+@ 0 8 0 0e275c553b918a220e6b491a2b1e88c6
++   entry .Rules   czym może być nazwa zadania: litera, a po niej litery, cyfry, `-` i `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`: żadnego separatora, na którym polega złożony
++       `Monitor#stack` (`:`, `/`, `@`, `.`), żadnych białych znaków i niepusta, więc nazwa nigdy
++       nie może uszkodzić stosu ani wyprowadzonej z niego nazwy wątku.
++       `Name[Async](t"bad/name")` zgłasza `Name.Error`, _the name bad/name is not valid because
++       it must match [A-Za-z][A-Za-z0-9_-]*_, a `n"bad/name"` jest błędem kompilacji.
++   entry .nominative   given, który podporządkowuje `Name[Async]` regułom `.Rules`; dla `n"…"` należy go zaimportować po nazwie
++   entry .Error   zgłaszany, gdy oczekiwanie nie kończy się wartością: anulowane, niezakończone, już spełnione, przekroczony limit czasu
+
+@ 0 5 0 0214f7345ca0d9c71888ef20ae7251f4
 +         Zgłaszany przez `Tactic[Async.Error]`, której wymaga każde `await`, `fulfill` i
 +         `supervise`. Jego `#reason` mówi, który przypadek zaszedł: `Cancelled` przy czekaniu na
 +         anulowane zadanie lub obietnicę albo spełnianiu anulowanej obietnicy; `Incomplete` przy
@@ -136,6 +366,17 @@ jiku 2 language
 +       założeniem jest czekanie na każde uruchomione zadanie, wymaga `panicProbate`, aby
 +       zapomniane `await` było błędem, a nie cichym czekaniem.
 
+@ 0 9 0 102e2ee3ea51184f117b676c012b4e95
++   entry #cleanup   los niezakończonego dziecka, gdy jego rodzic się kończy
++       Wywoływane na własnym paśmie kończącego się workera, przed rozstrzygnięciem jego
++       obietnicy, z workerem, którego dzieci należy uporządkować; `worker.delegate(child => …)`
++       odwiedza każde żywe dziecko niebędące demonem, a demony są anulowane bezwarunkowo.
++   entry #trap   los błędu, który wydostał się z workera typu fire-and-forget; domyślnie `Remedy.Escalate(error)`
++       Wywoływane przed rozstrzygnięciem obietnicy workera. `Accept` konsumuje błąd, `Reject`
++       pozwala oryginałowi propagować się na zewnątrz, a `Escalate(other)` propaguje zamiennik;
++       na końcu łańcucha nieprzyjęty błąd jest ponownie rzucany na paśmie workera i trafia do
++       handlera nieprzechwyconych wyjątków.
+
 @ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
 +   entry .Shared   `Probate`, które przechwytuje tylko zdolności `Durable`
 +       `Probate^{caps.any.only[anticipation.Durable]}`: to, co zachowuje `Worker`, musi być
@@ -144,6 +385,24 @@ jiku 2 language
 +       postępowania spadkowe z `probates` są z nim trywialnie zgodne; postępowania
 +       spadkowego domykającego się nad zasobem na wyłączność lub nad `Tactic` nie można
 +       przekazać zadaniu.
+
+@ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
++ entry .Fulfillment   cykl życia workera: inicjalizowany, aktywny, zakończony, dostarczony, nieudany lub anulowany
++     `Initializing`, zanim pasmo rozpoczęło ciało; `Active(startTime)`, gdy działa;
++     `Completed(duration, value)`, gdy ma wynik, na który nikt jeszcze nie czekał;
++     `Delivered(duration, value)` po pierwszym oczekiwaniu, aby późniejsze oczekiwania
++     pomijały przejście; `Failed(error)` z wyjątkiem, który ciało zgłosiło lub rzuciło; oraz
++     `Cancelled`. Czasy trwania są w milisekundach. Workery przechowują swój stan w jednym z
++     tych przypadków; poza tym nie jest on udostępniany.
+
+@ 0 1 0 1c18df8061d9242d19f99721d942dba4
++ entry .Hook   zarejestrowane przechwycenie, anulowane, aby je zatrzymać
+
+@ 0 4 0 1a2da63c880ca68f1ce931052b2523c4
++       Postępowanie spadkowe rozstrzyga, co rodzic robi z dzieckiem, które nadal działa, gdy
++       ciało rodzica się kończy, i jedno musi być w zasięgu dla każdego `async`, `task` i
++       `daemon`; `import soundness.*` nie wnosi żadnego. Dziecko będące demonem jest anulowane
++       przy każdej polityce; polityki różnią się wobec zwykłych dzieci.
 
 @ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
 +       Praca mutująca stan wymaga `awaitProbate`, aby każde dziecko doszło do końca; praca czysta

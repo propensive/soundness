@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     Zwei Typklassen tragen den größten Teil des Verkehrs, jede parametrisiert durch eine
++     **Domäne**, einen versiegelten Markertyp, der das ausgetauschte Konzept benennt (`Paths`,
++     `Urls`, `Instants`, `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`,
++     `HttpStreams`, …):
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     Der Rest des Moduls ist dieselbe Idee, angewandt auf andere Konzepte: `Text` selbst (der
++     opake String, den alle Bibliotheken teilen), `Data` für Bytes, `Encodable` für das Kodieren
++     in ein benanntes Format, `Loggable`/`LogSink`/`Transcribable` für Logging ohne
++     Logging-Laufzeitsystem, `Printable` und `Termcap` für die Darstellung im Terminal,
++     `Chromatic`, `Chroma` und die Pixel-`Channel`s für Farbe, `Graphical` für Bilder,
++     `Focusable` für Browser-Lokatoren, `Nominable` für Namen, `Textualizable` für die
++     Umwandlung in Text und `Durable` für Capabilities, die sich gefahrlos über Threads hinweg
++     teilen lassen.
+
 @ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
 + entry .Timekeeper   was auch immer die Zeit angibt, in Millisekunden seit der Unix-Epoche
 
@@ -14,3 +30,117 @@ jiku 2 language
 +       ist ein `Timekeeper`, sodass `given Clock = Clock.fixed(instant)` die Zeit für beide festlegt.
 +   entry .system   die Systemuhr, `System.currentTimeMillis`; der Standard
 +   entry #milliseconds   die jetzige Zeit, als Millisekunden seit der Unix-Epoche
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Eine Senke ist eine `Durable`-Capability: Sie ist geteilt und synchronisiert, da jede
++       Aufgabe in sie schreibt, und ambient, typischerweise ein importiertes Paket-Given.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` stellt einen Wert bei gegebenem `Termcap` als `Text` dar, sodass ein
++       Wert, der Farbe oder Gestaltung tragen kann (ein `Teletype` aus Escapade, eine `Message`),
++       auf einem Terminal ohne ANSI-Unterstützung zu schlichtem Text herabgestuft wird.
++       `Out.println` und `Err.println` aus Turbulence nehmen jeden `Printable`-Wert, mit einem
++       `Termcap` im Geltungsbereich.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   die Fähigkeiten eines Terminals: ANSI-Unterstützung, Farbtiefe und Größe
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       Ein `Termcap` im Geltungsbereich sagt einem `Printable`, wie es darstellen soll: ob
++       ANSI-Escapes verstanden werden, wie viele Farben verfügbar sind sowie Breite und Höhe des
++       Terminals, die standardmäßig unbegrenzt sind (`Int.MaxValue`), sodass nichts umbricht. Ein
++       festes wird namentlich aus `termcapDefinitions` importiert; `termcaps.environmentTermcap`
++       aus Ambience liest die Fähigkeiten des Terminals aus der Umgebung, und der Aufruf eines
++       Daemons trägt die seines Clients.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    ob das Terminal ANSI-Escape-Sequenzen versteht
++   entry #color   wie viele Farben das Terminal zeigen kann
++   entry #width   die Breite des Terminals in Spalten; unbegrenzt, sofern nicht bekannt
++   entry #height   die Höhe des Terminals in Zeilen; unbegrenzt, sofern nicht bekannt
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   wie viele Farben ein Terminal anzeigen kann, von keiner bis zu 24-Bit-True-Color
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       Ein Enum, vom wenigsten zum meisten Fähigen: `NoColor`; `Indexed8` und `Indexed16`, die
++       grundlegenden ANSI-Paletten; `Cube4` und `Cube6`, die Paletten mit 88 und 256 Farben und
++       einem Farbwürfel; und `TrueColor`, 24-Bit-Farbe.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   die Farbtiefe für die Farbanzahl eines Terminals, wie `tput colors` sie meldet
++       8 ist `Indexed8`; 15 oder 16 `Indexed16`; 52, 64 oder 88 `Cube4`; 256 `Cube6`; 65536 oder
++       16777216 `TrueColor`; alles andere `NoColor`.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   ein Terminal ohne ANSI-Unterstützung und ohne Farbe: schlichter Text
++   entry .xterm256Termcap   ein ANSI-Terminal mit der Palette aus 256 Farben
++   entry .xtermTrueColorTermcap   ein ANSI-Terminal mit 24-Bit-True-Color
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   eine Typklasse, die eine Farbe beliebiger Darstellung auf ein gepacktes 24-Bit-RGB-`Chroma` reduziert
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` lässt eine API, die zeichnet oder gestaltet, eine Farbe aus jeder
++       Bibliothek akzeptieren: Das CSS von Cataclysm, das SVG von Savagery und die
++       Terminalgestaltung von Escapade nehmen jeweils einen `Chromatic`-Wert, und die Farbräume und
++       Pixel von Iridescence stellen Instanzen bereit.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   die Farbe als `Chroma`
++   entry #chroma   die Farbe als `Chroma`: `color.chroma`
++   entry #red     der Rotanteil der Farbe, 0 bis 255
++   entry #green   der Grünanteil der Farbe, 0 bis 255
++   entry #blue    der Blauanteil der Farbe, 0 bis 255
++   entry #contramap   eine Instanz für einen anderen Typ, indem er zuerst auf eine Farbe dieses Typs abgebildet wird
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   eine Farbe als 24-Bit-RGB, in ein `Int` gepackt, die gemeinsame Währung von `Chromatic`
++     `Chroma` ist der opake Typ `anticipation.internal2.Chroma`, hier exportiert: ein `Int`,
++     dessen untere 24 Bit Rot, Grün und Blau halten, je acht Bit, das höchstwertige zuerst. Es
++     ist der Typ, in den jede `Chromatic`-Instanz umwandelt, und ist selbst `Chromatic`.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     Die Erweiterungen `red`, `green` und `blue` maskieren den Anteil, sodass die obersten acht Bit
++     des `Int` nie Teil der Farbe sind; `underlying` liefert das gepackte `Int`.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       Nicht zur direkten Verwendung: `Chroma` wird von hier in das Paket `anticipation`
++       exportiert, und seine Seite dort enthält die vollständige Beschreibung.
++   entry .Chroma   eine gepackte 24-Bit-RGB-Farbe; siehe `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       Ein Kanal ist ein Farbanteil mit einer Bittiefe, der nie instanziiert wird: `Red[10]` sind
++       zehn Bit Rot. Ein Pixel-**Layout** ist ein Tupel von Kanälen, der höchstwertige zuerst, etwa
++       `(Red[10], Green[12], Blue[10])`, und die Pixeltypen von Iridescence sind mit einem solchen
++       parametrisiert. Jede Kanalfamilie trägt eine literale Beschriftung (`"red"`, `"cyan"`, …),
++       über die die Match-Typen im Begleitobjekt sie innerhalb eines Layouts finden; die Hierarchie
++       ist offen, sodass eine Bibliothek Kanäle mit eigenen Beschriftungen hinzufügen kann.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   die literale Beschriftung eines Kanals: `Label[Red[8]]` ist `"red"`
++   entry .Bits   die Bittiefe eines Kanals: `Bits[Red[8]]` ist `8`
++   entry .TotalBits   die gesamte Bitbreite eines Layouts
++   entry .Has   ob ein Layout einen Kanal mit einer Beschriftung hat, als literales `Boolean`
++   entry .Shift   der Bit-Offset eines beschrifteten Kanals innerhalb eines Layouts
++       Die Gesamtbreite der darunter gepackten Kanäle. Er reduziert sich nicht für ein Layout ohne
++       den Kanal, was Accessors wie `.red` oder `.cyan` statisch auf Layouts beschränkt, die ihn
++       haben.
++   entry .Depth   die Bittiefe eines beschrifteten Kanals innerhalb eines Layouts
++   entry .Storage   das schmalste Primitiv, das ein Pixel eines Layouts aufnimmt: `Byte`, `Short`, `Int` oder `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   ein Pixelkanal für Rot, mit gegebener Bittiefe, beschriftet `"red"`
++   entry .Green   ein Pixelkanal für Grün, mit gegebener Bittiefe, beschriftet `"green"`
++   entry .Blue   ein Pixelkanal für Blau, mit gegebener Bittiefe, beschriftet `"blue"`
++   entry .Alpha   ein Pixelkanal für Deckkraft, mit gegebener Bittiefe, beschriftet `"alpha"`
++   entry .Cyan   ein Pixelkanal für Cyan, für CMYK-Layouts, beschriftet `"cyan"`
++   entry .Magenta   ein Pixelkanal für Magenta, für CMYK-Layouts, beschriftet `"magenta"`
++   entry .Yellow   ein Pixelkanal für Gelb, für CMYK-Layouts, beschriftet `"yellow"`
++   entry .Key   ein Pixelkanal für Schwarz (das K von CMYK), beschriftet `"key"`
++   entry .Grey   ein Pixelkanal für Grauintensität, für monochrome Layouts, beschriftet `"grey"`
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    die Breite des Bilds in Pixeln
++   entry #height   die Höhe des Bilds in Pixeln
++   entry #pixel    die Farbe des Pixels in einer Spalte und Zeile

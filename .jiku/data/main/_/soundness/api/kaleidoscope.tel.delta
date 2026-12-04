@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 1da8ebde26a2772512518010f1051665
++       `Regex.Group` recording the offsets of a parenthesized group, a character class or a
+
+@ 0 1 0 07df051708bd2eaf176690bc741f5a4f
++   entry .makePattern   renders a group tree back to pattern text, naming or plainly parenthesizing its groups
+
+@ 0 1 0 1275bf631305d272192d49ad77e11654
++         A `Group` records a parenthesized group, a character class or — when captured by a
+
+@ 0 1 0 1f24dfa89819dc820f4a7aa916b38e0b
++     entry #charClass   whether this group is a `[…]` character class rather than a parenthesized group
+
+@ 0 1 0 0589dfc0623761bb1a6f93378eb0d6f3
++         parenthesized group binds `Text`.
+
+@ 0 1 0 00a3dcacacf3f0d30f065932bf111890
++         parenthesized group gains an inner `(…)` so the name wraps the whole repetition. Used
+
+@ 0 1 0 0ac0ddddd2051cb50783a16fcd15c543
++   entry #capturePattern   the pattern rendered with every group parenthesized and each capture named `g0`, `g1`, …

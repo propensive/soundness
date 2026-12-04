@@ -1,0 +1,325 @@
+jiku 2 language
+
+@ 0 10 0 084889c96f4521c80ddd88ba89f3a1d4
++     Centralnym typem jest `Protobuf`, pojedyncza wartość przesyłowa: `Wire(wireType, bytes)`,
++     `Absent` albo `Repeated` ze wszystkimi wystąpieniami numeru pola. Cały komunikat to jedno
++     `Wire` z prefiksem długości, a instancje `Encodable in Protobuf` i `Decodable in Protobuf` –
++     skalarne w obiekcie towarzyszącym `Protobuf`, a komunikatów derywowane przez wisterię z
++     kształtu klasy case – zamieniają wartości w wartości przesyłowe i z powrotem. Typy liczbowe
++     o określonym rozmiarze z hypotenuse wybierają odmiany liczb całkowitych proto3 samym typem:
++     `U32` i `U64` to varinty `uint`, `S32` i `S64` – `sint` w kodowaniu zig-zag, `B32` i `B64` –
++     `fixed32` i `fixed64`. `Optional` to jawna obecność, `List`, `Set` lub `Sequence` to pole
++     powtarzane (spakowane, gdy jego element jest `Packable`), zamrożona `Array[Long]^{}` to to
++     samo pole bez boxingu, a `Map` to standardowy powtarzany komunikat wpisu.
+
+@ 0 8 0 0c4938ea9c5e3d72128154bb11fb373f
++       Obiekt towarzyszący zawiera kodeki. Instancje skalarne są givenami samego obiektu
++       (`intEncodable`, `textDecodable`, `u32Encodable`, …), podobnie jak instancje spakowanych
++       kolekcji i tablic zamrożonych, `optionalEncodable`, `mapEncodable` i selektory trybów.
++       Warstwy o niższym priorytecie, `Protobuf2` (kodeki derywowane, instancje niespakowanych
++       kolekcji i ścieżka `read` materializująca drzewo) i `Protobuf1` (ścieżka bezpośrednia,
++       wybierana zawsze, gdy w zasięgu jest `Protobuf.Parsable` lub `Protobuf.Printable`), to
++       traity, które obiekt rozszerza, więc ich giveny też są składowymi `Protobuf` i są
++       rozwiązywane z zasięgu niejawnego bez importu.
+
+@ 0 50 0 156cb739f70202cb1e9328408815e9c1
++   entry .intEncodable   `Int` jako varint `int32`
++       Wartości ujemne zajmują pełne dziesięć bajtów, jak określa proto3; wartość, która ma być
++       ujemna, lepiej typować jako `S32`, którego kodowanie zig-zag utrzymuje ją krótką.
++   entry .longEncodable   `Long` jako varint `int64`
++   entry .booleanEncodable   `Boolean` jako varint 1 lub 0
++   entry .doubleEncodable   `Double` jako 64-bitowa wartość little-endian (`I64`)
++   entry .floatEncodable   `Float` jako 32-bitowa wartość little-endian (`I32`)
++   entry .textEncodable   `Text` jako jego bajty UTF-8, z prefiksem długości
++   entry .dataEncodable   `Data` jako pole `bytes` z prefiksem długości
++   entry .sizedDataEncodable   blok `Data & Sized[n]` koduje się dokładnie tak jak zwykłe `Data`
++       Dzięki temu blok, którego rozmiar jest udowodniony na poziomie typów, koduje się bez utraty
++       tego dowodu.
++   entry .intDecodable   varint `int32` jako `Int`; zero, gdy nieobecny
++       Przyjmuje `Tactic[Protobuf.Error]`, zgłaszany dla obciętego lub niepoprawnego varinta.
++       Każdy dekoder skalarny odczytuje nieobecne pole jako wartość zerową proto3.
++   entry .longDecodable   varint `int64` jako `Long`; zero, gdy nieobecny
++   entry .booleanDecodable   varint jako `Boolean`: każda wartość niezerowa to `true`
++   entry .doubleDecodable   64-bitowa wartość stała jako `Double`; `0.0`, gdy nieobecna
++   entry .floatDecodable   32-bitowa wartość stała jako `Float`; `0.0f`, gdy nieobecna
++   entry .textDecodable   ładunek z prefiksem długości jako `Text`, dekodowany jako UTF-8
++   entry .dataDecodable   ładunek z prefiksem długości jako `Data`, bajty takie, jakie są
++   entry .u32Encodable   `U32` z hypotenuse jako varint `uint32`
++       Typy liczb całkowitych o określonym rozmiarze wybierają odmianę liczby całkowitej proto3
++       typem, bez adnotacji: `U32`/`U64` to zwykłe varinty `uint`, `S32`/`S64` – varinty `sint`
++       w kodowaniu zig-zag, a `B32`/`B64` – `fixed32`/`fixed64` little-endian.
++   entry .u64Encodable   `U64` jako varint `uint64`
++   entry .s32Encodable   `S32` jako varint `sint32` w kodowaniu zig-zag
++       Zig-zag odwzorowuje 0, -1, 1, -2, … na 0, 1, 2, 3, …, więc mała liczba ujemna pozostaje
++       krótkim varintem tam, gdzie `Int` zająłby dziesięć bajtów.
++   entry .s64Encodable   `S64` jako varint `sint64` w kodowaniu zig-zag
++   entry .b32Encodable   `B32` jako `fixed32`, cztery bajty little-endian
++   entry .b64Encodable   `B64` jako `fixed64`, osiem bajtów little-endian
++   entry .u32Decodable   varint `uint32` jako `U32`; wymaga `Tactic[Protobuf.Error]`
++   entry .u64Decodable   varint `uint64` jako `U64`
++   entry .s32Decodable   varint `sint32` w kodowaniu zig-zag jako `S32`
++   entry .s64Decodable   varint `sint64` w kodowaniu zig-zag jako `S64`
++   entry .b32Decodable   `fixed32` jako `B32`
++   entry .b64Decodable   `fixed64` jako `B64`
++   entry .optionalEncodable   pole `Optional[T]`: kodowane, gdy ustawione, `Absent`, gdy `Unset`
++       Jawna obecność: nieustawione pole niczego nie zapisuje, podczas gdy obecny skalar równy
++       zeru zapisuje swój tag i wartość. Dotyczy każdego typu, który jest `Mandatable` do swojego
++       typu wewnętrznego, więc działają `Optional[Text]`, `Optional[Point]` i
++       `Optional[List[Int]]`.
++   entry .optionalDecodable   nieobecne pole odczytuje się jako `Unset`; obecne – przez dekoder wewnętrzny
++   entry .packedEncodable   kolekcja skalarów `Packable` jako jedno spakowane pole `Len`
++       Domyślna postać proto3 dla powtarzanych liczb: kodowania wszystkich elementów są łączone w
++       jedno pole z prefiksem długości. Ma pierwszeństwo przed niespakowanym
++       `Protobuf2#listEncodable`, ponieważ `Packable` ogranicza element; pusta kolekcja to
++       `Absent`.
++   entry .packedDecodable   powtarzane pole `Packable` ze spakowanych lub niespakowanych wystąpień
++       Akceptuje obie postaci przesyłowe, jak specyfikacja proto3 wymaga od czytnika: wystąpienie
++       `Len` jest dzielone przez `ProtobufParser.packed` według typu przesyłowego elementu, a
++       każde inne wystąpienie to jeden element. Wymaga `Factory` dla kolekcji i
+
+@ 0 19 0 0df3191b1417a27608f81fca494b4237
++     entry #Transport   typ transportu, `Protobuf`
++     entry #Reader   typ czytnika, `ProtobufReader`
++     entry .apply   `Parsable` z funkcji nad czytnikiem
++         `Protobuf.Parsable[Point](reader => …)`: instancja przechwytuje funkcję. Wewnątrz
++         `tag`, `enterField`, `varint`, `text` i `leaveField` czytnika przechodzą okno; zob.
++         `ProtobufReader`.
++     entry .fromDecodable   `Parsable`, który materializuje okno jako komunikat i go dekoduje
++         Pomost ze świata drzew: `reader.message()` kopiuje pozostałą część okna jako
++         `Wire(Len, bytes)`, a `Decodable` ją dekoduje. Przez to czyta typ, który ma tylko
++         `Decodable in Protobuf`, gdy wygenerowany parser napotka go jako całą wartość; w ten
++         sposób też własny dekoder wygrywa z wygenerowanym parserem.
++     entry .declared   parser, który typ wygenerował do swojego obiektu towarzyszącego przez `derives Protobuf.Direct`
++         Ma pierwszeństwo przed `Parsable2#generated` (`import codecs.direct`), więc typ, który
++         derywuje `Direct`, używa kodeka wygenerowanego raz.
++     entry .parseField   wywołuje nominalny `Parsable` na pozycji pola wygenerowanego parsera
++         `Protobuf.Parsable.parseField[T](parsable, reader)` przyjmuje oba jako neutralne nośniki
++         `AnyRef` – wygenerowany kod ma wymazane przechwytywania – i tutaj, w punkcie poddanym
++         audytowi, ponownie je potwierdza. Wywołuje go wygenerowany kod; kod pisany ręcznie nie
++         ma powodu tego robić.
++     entry .Direct   klasa bazowa wygenerowanych parserów, przyjmująca czytnik jako neutralny nośnik
+
+@ 0 44 0 0c222161d319690502886dc394672dc5
++       Trait, który rozszerza obiekt `Protobuf`, więc każdy z jego givenów jest składową
++       `Protobuf` i jest rozwiązywany z zasięgu niejawnego. To najniższa z trzech warstw –
++       poniżej `Protobuf1` (ścieżka bezpośrednia) i samego obiektu (skalary, spakowane kolekcje i
++       selektory trybów) – tak że jej ogólne instancje są wybierane tylko wtedy, gdy nie stosuje
++       się nic bardziej szczegółowego: derywowane kodeki komunikatów ustępują ręcznie napisanym,
++       instancje niespakowanych kolekcji – spakowanym dla elementów `Packable`, a odczyt
++       materializujący drzewo – parserowi bezpośredniemu. Eksportowany do modułu zbiorczego,
++       ponieważ nazywa go derywacja.
++   entry #encodable   derywuje `Encodable in Protobuf` dla każdego typu z `Reflection` z wisterii
++       Given inline, który rozwija `Protobuf.EncodableDerivation` dla klasy case lub
++       zapieczętowanej sumy; typ bez refleksji i bez innej instancji nie przechodzi wyszukiwania.
++   entry #decodable   derywuje `Decodable in Protobuf` dla każdego typu z `Reflection` z wisterii
++   entry #listEncodable   dowolny `Iterable` jako niespakowane pole powtarzane, jeden tag na element
++       Ścieżka rezerwowa dla elementów bez instancji `Packable` – napisów, tablic bajtów i
++       zagnieżdżonych komunikatów – z których każdy jest zapisywany jako osobne wystąpienie pola.
++       Własne wystąpienia `Repeated` elementu są spłaszczane, `Absent` jest pomijane, a pusta
++       kolekcja to `Absent`. Przechwytuje przekazywany przez nazwę kodek elementu.
++   entry #listDecodable   dowolny `Iterable` z jego wystąpień, przez `Factory`
++       Dekoduje każde wystąpienie dekoderem elementu. Spakowane pole nadal przechodzi tu pełny
++       obieg, gdy w zasięgu nie ma `Packable`, ponieważ dekoder elementu odczytuje jedną wartość.
++   entry #aliasListEncodable   niespakowany koder dla `List` z preludium
++       Nieprzezroczyste kolekcje preludium nie są zgodne z `Iterable`, więc `List`, `Set` i
++       `Sequence` mają każda parę aliasów zbudowaną dla bazowego typu biblioteki standardowej.
++   entry #aliasListDecodable   niespakowany dekoder dla `List` z preludium
++   entry #aliasSetEncodable   niespakowany koder dla `Set` z preludium
++   entry #aliasSetDecodable   niespakowany dekoder dla `Set` z preludium
++   entry #aliasSeriesEncodable   niespakowany koder dla `Sequence` z preludium
++   entry #aliasSeriesDecodable   niespakowany dekoder dla `Sequence` z preludium
++   entry #arrayEncodable   zamrożona `Array[T]^{}` komunikatów, tekstu lub bajtów jako niespakowane pole powtarzane
++       Bajty postaci `List`, więc powtarzane pole komunikatów można zadeklarować jako
++       `Array[Message]^{}` i zebrać wygenerowanym parserem bez komórki na element. Wymaga
++       `ClassTag`. Zamrożona tablica skalarów `Packable` zamiast tego się pakuje, przez
++       `Protobuf.longArrayEncodable` i pokrewne.
++   entry #arrayDecodable   pole powtarzane jako zamrożona `Array[T]^{}`, dla elementów nieskalarnych
++   entry #aggregableIn   `read[T in Protobuf]` przez drzewo: agreguje bajty, potem `as[T]`
++       Given `(value in Protobuf) is Aggregable by Data` dla dowolnego `Decodable in Protobuf`,
++       przechwytujący jego `Tactic[Protobuf.Error]`. Pojedynczy blok w pamięci jest dekodowany w
++       miejscu, łańcuch kilku bloków jest najpierw zbierany w jeden blok, a strumień jest
++       zbierany w miarę nadchodzenia – w każdym przypadku przechowywany jest cały komunikat,
++       ponieważ wartość `Protobuf` to jej bajty. `Protobuf1#aggregableParsed` ma przed nim
++       pierwszeństwo zawsze, gdy w zasięgu jest `Parsable`.
++   entry #encodableOver   `value.in[Data over Protobuf]`: bajty przesyłowe komunikatu
++       Zapisowe lustro `read[T in Protobuf]`: ładunek tego `Encodable in
++       Protobuf`, który zostanie rozwiązany, więc drukuje bezpośrednio tam, gdzie w zasięgu jest
++       `Printable`, a w przeciwnym razie koduje przez drzewo.
+
+@ 0 13 0 191fc3f053c23d21163e6fb34643464c
++         Klasa typów typowana przez `Self` nie może wystąpić w klauzuli `derives`, więc
++         `case class Play(…) derives Inlinable.ForProtobuf` syntetyzuje tę sparametryzowaną
++         podklasę – która *jest* `Play is Inlinable` – w obiekcie towarzyszącym `Play`, gdzie
++         znajduje ją przywołanie generatora innego komunikatu w czasie rozwijania. Deleguje
++         każdą metodę do instancji strukturalnej budowanej przez `Inlinable.derived`, a
++         drabina rozstrzygania ją rozpakowuje, aby instancja zachowała tożsamość generatora.
++     entry .derived   opakowuje `Inlinable.derived[T]` dla klauzuli `derives`
++     entry #parse   deleguje do instancji strukturalnej
++     entry #absent   deleguje do instancji strukturalnej
++     entry #prints   deleguje do instancji strukturalnej
++     entry #measure   deleguje do instancji strukturalnej
++     entry #write   deleguje do instancji strukturalnej
++   entry .Generates   dowód, że kodek typu można wygenerować strukturalnie: komunikat lub oneof
+
+@ 0 82 0 04de56da5f55384c19980abf3cb4e1df
++   entry .apply   parser nad całym `Data`, nad `Chain[Data]` lub nad skonsumowanym `Stream[Data] over Credit`
++       Nad `Data` tablica jest buforem, pożyczonym i nigdy niezapisywanym, a okno ma jej
++       długość. Nad łańcuchem lub strumieniem okno jest nieograniczone – komunikat kończy się
++       tam, gdzie dane wejściowe, co strumień ujawnia dopiero, kończąc się – a komórki są
++       pobierane w miarę potrzeb parsera. Przeciążenie dla strumienia przyjmuje argument jako
++       `consume`: strumień jest używany dokładnie raz, przez parser.
++   entry .of   przywraca do typu `ProtobufParser^` parser, który podróżował jako neutralny nośnik `AnyRef`
++       Dla generowanych parserów, które otrzymują parser czytnika jako nośnik i potrzebują
++       zdolności na wyłączność przy każdym wywołaniu `update`; inline, aby samo wyrażenie
++       rzutowania trafiło do modułu użytkownika. Kod pisany ręcznie nie ma nośnika do
++       przywrócenia.
++   entry .varintOf   varint z początku ładunku w pamięci; wymaga `Tactic[Protobuf.Error]`
++       Bezalokacyjny odczyt skalara ścieżki drzewa: `Protobuf.intDecodable` i jego rodzeństwo
++       wywołują go na zapisanym ładunku pola. Jednobajtowy varint jest czytany w miejscu;
++       więcej niż dziesięć bajtów to `MalformedVarint`, wyczerpanie danych to `Truncated`, a
++       dziesiąty bajt wnoszący więcej niż bit 63 to `Overflow`.
++   entry .fixed32Of   32-bitowa wartość little-endian z ładunku; `Truncated`, jeśli jest krótszy niż cztery bajty
++   entry .fixed64Of   64-bitowa wartość little-endian z ładunku; `Truncated`, jeśli jest krótszy niż osiem bajtów
++   entry .fields   ładunek komunikatu jako mapa z numeru pola na wszystkie jego wystąpienia, w kolejności pierwszego wystąpienia
++       Przechodzi ładunek raz i kopiuje ładunek każdego pola do jego własnego `Protobuf.Wire`,
++       zachowując powtórzenia i nieznane pola. `fieldOptical` używa go, aby przepisać jedno
++       pole i przepuścić resztę. Wystąpienia pola są wymienione w kolejności przesyłowej.
++   entry .packed   dzieli spakowany ciąg na jedną wartość przesyłową na element, według typu przesyłowego elementu
++       `ProtobufParser.packed(payload, WireType.Varint)` dzieli ładunek `Len` złożony ze
++       sklejonych varintów; `I32` i `I64` dzielą według stałych szerokości. Typ przesyłowy
++       pochodzi z instancji `Packable` elementu. Ucięty ostatni element to `Truncated`.
++   entry #directAtLimit   czy okno nie ma już treści; na najwyższym poziomie – czy dane wejściowe się skończyły
++       Test pętli rekordu: `while !parser.directAtLimit` czyta tagi, aż okno zostanie
++       skonsumowane. Przy nieograniczonym oknie przed odpowiedzią prosi kursor o więcej, więc
++       kompletne pole strumienia na żywo jest czytane bez czekania na następne.
++   entry #directMark   bieżące bezwzględne przesunięcie, jako `Int`
++   entry #directBoundary   przesunięcie końca okna, jako `Int`; `Int.MaxValue`, gdy nieograniczone
++   entry #directTag   tag następnego pola, `(number << 3) | wireCode`; wywoływać tylko poniżej limitu
++   entry #directVarint   varint ograniczony oknem
++       `Truncated` na końcu okna lub danych wejściowych, `MalformedVarint` po dziesięciu
++       bajtach, `Overflow` dla dziesiątego bajtu powyżej bitu 63; przesunięcie w każdym z nich
++       to miejsce, w którym varint się zaczął.
++   entry #directFixed32   cztery bajty little-endian jako `Int`, w obrębie okna
++   entry #directFixed64   osiem bajtów little-endian jako `Long`, w obrębie okna
++   entry #directEnterField   zawęża okno do wartości jednego pola według jego kodu przesyłowego; zwraca granicę okna nadrzędnego
++       Kod 0 obejmuje własne bajty varinta, 1 – następne osiem, 5 – następne cztery, a 2
++       konsumuje prefiks długości i obejmuje tyle bajtów; kod 3, 4, 6 lub 7 to
++       `UnexpectedWireType` na przesunięciu tagu. Pole, które wyszłoby poza okno nadrzędne,
++       to `Truncated`; nieograniczone okno nadrzędne nie może przy wejściu dowieść, że bajty
++       istnieją, więc zamiast tego ucięcie zgłaszają jego odczyty, na tym samym przesunięciu.
++       Zwracany żeton jest przeznaczony dla `#directLeaveField`.
++   entry #directLeaveField   przywraca okno nadrzędne, pomijając to, co zostało z pola
++       Parsowanie może zgodnie z zasadami przeczytać mniej niż ładunek pola – akcesory drzewa
++       też ignorują końcowe bajty ładunku – więc reszta jest pomijana, a nie buforowana.
++   entry #directSkipField   pomija całe jedno pole według jego kodu przesyłowego: wejście, potem wyjście
++       W ten sposób generowany parser przechodzi nad numerem pola, którego nie zna.
++   entry #directLong   wartość pola jako `Long`, według jego kodu przesyłowego
++       Przy kodzie 0 varint jest czytany w miejscu; przy każdym innym kodzie następuje wejście
++       w okno pola, a jego ładunek jest interpretowany tak, jak akcesor drzewa
++       zinterpretowałby zapisany ładunek – ładunek `Len` z jednym varintem czyta się jako ten
++       varint.
++   entry #directDouble   wartość pola jako `Double`: w miejscu dla kodu 1, w przeciwnym razie przez okno
++   entry #directFloat   wartość pola jako `Float`: w miejscu dla kodu 5, w przeciwnym razie przez okno
++   entry #directString   zawartość pola z prefiksem długości jako `String`, scalona dla kodu 2
++       Dla kodu 2 prefiks długości, sprawdzenie granic i dekodowanie UTF-8 to jeden krok;
++       każdy inny kod idzie ścieżką okna.
++   entry #directData   zawartość pola z prefiksem długości skopiowana jako `Data`
++   entry #directWire   wartość jednego pola zmaterializowana jako `Protobuf.Wire`
++       Spoina czasu wykonania dla typu pola bez `Inlinable`: każde wystąpienie jest zbierane w
++       ten sposób, a pole dekodowane raz przez jego `Decodable in Protobuf`, dokładnie tak, jak
++       ścieżka drzewa dekoduje `Repeated(values)`.
++   entry #directStringWindow   całe bieżące okno jako `String`
++       Odczyt na poziomie okna stojący za `ProtobufReader#text`, dla ciała `parse`, które już
++       posiada okno pola.
++   entry #directDataWindow   całe bieżące okno skopiowane jako `Data`
++   entry #directMessage   pozostała część okna jako komunikat `Protobuf.Wire` z prefiksem długości
++       Spoina całej wartości stojąca za `Protobuf.Parsable.fromDecodable`.
++   entry #directBufferWindow   buforuje w całości pozostałą treść okna, przed przeszukaniem oneof
++       Nieograniczone okno staje się ograniczone końcem danych wejściowych, który znalazło
++       napełnianie; potem ani przeszukanie, ani ponowne wejście nie może ponownie napełnić – a
++       zatem skompaktować – bufora, więc przesunięcia zwrócone przez `#directMark` pozostają
++       ważne dla `#directWindow`, dopóki okno nie zostanie opuszczone. Musi poprzedzać
++       `#directWindow` i `#directRestore`.
++   entry #directWindow   przechodzi do bezwzględnej rozciągłości w zbuforowanym oknie; zwraca żeton dla `#directRestore`
++       `directWindow(start, end)` przesuwa się do `start` i ogranicza okno na `end` –
++       zapisanej rozciągłości wariantu – pakując poprzednią pozycję i granicę w zwracany
++       `Long`. Tylko po `#directBufferWindow`.
++   entry #directEmptyWindow   puste okno na pozycji odczytu, z którego parsuje się nieobecna wartość zagnieżdżona
++       Nieobecne pole komunikatu parsuje się jako pusty komunikat, więc generowany parser
++       wchodzi w puste okno i uruchamia nad nim parser zagnieżdżony. Przywracane przez
++       `#directRestore`.
++   entry #directRestore   przywraca pozycję i granicę, które przechowuje żeton `#directWindow` lub `#directEmptyWindow`
+
+@ 0 16 0 09508c362bfa766f095c98a76321e5e8
++   entry .of   przywraca do typu `ProtobufReader^` czytnik, który podróżował jako neutralny nośnik `AnyRef`
++       Wejście `parseCarrier(reader: AnyRef)` generowanego parsera, wklejone do modułu
++       użytkownika; inline, aby rzutowanie trafiło tam, gdzie wynik `^` metody byłby tylko do
++       odczytu w module ze sprawdzaniem przechwytywania, ale bez sprawdzania separacji.
++   entry #more   czy okno ma więcej treści: test pętli rekordu
++   entry #tag   tag następnego pola, `(number << 3) | wireCode`
++   entry #enterField   zawęża okno do wartości następnego pola według jego kodu przesyłowego; zwraca żeton do wyjścia
++   entry #leaveField   przywraca okno nadrzędne, pomijając resztę pola
++   entry #skipField   pomija całe następne pole, według jego kodu przesyłowego
++   entry #varint   varint z okna
++   entry #fixed32   cztery bajty little-endian jako `Int`
++   entry #fixed64   osiem bajtów little-endian jako `Long`
++   entry #text   całe okno jako `Text` w UTF-8
++   entry #data   całe okno skopiowane jako `Data`
++   entry #wire   wartość jednego pola zmaterializowana jako `Protobuf`, do dekodowania przez `Decodable in Protobuf`
++   entry #message   pozostała część okna jako komunikat `Protobuf`, dla `Protobuf.Parsable.fromDecodable`
+
+@ 0 38 0 13b937a69f1481c71d1fd6a399f20468
++   entry .exact   drukarka o dokładnie `size` bajtach, której `#data` to ta tablica, bez kopiowania
++   entry .growing   drukarka nad rosnącym buforem, zaczynającym od `hint` bajtów (co najmniej 16)
++   entry .blocks   drukarka, która przekazuje każdy zapełniony blok `size` bajtów konsumentowi
++       `deliver` jest przyjmowany jako `consume`: należy do drukarki. Bloki mają co najmniej
++       16 bajtów. `#flush` dostarcza ostatni, niepełny blok; zwykle wywołuje go
++       `Protobuf.Printable.emit`.
++   entry .of   przywraca do typu `ProtobufPrinter^` drukarkę, która podróżowała jako neutralny nośnik `AnyRef`
++       Dla generowanych drukarek, których `writeCarrier` otrzymuje drukarkę jako `AnyRef`;
++       inline, tak jak `ProtobufParser.of`.
++   entry .varintSize   długość LEB128 wartości czytanej jako 64-bitowa bez znaku: od 1 do 10 bajtów
++   entry .utf8Length   długość kodowania UTF-8 napisu, bez kodowania go
++   entry .tagSize   długość tagu pola: jeden bajt do pola 15, potem varint
++   entry .fieldSize   liczba bajtów, które `#field` zapisuje dla numeru i wartości przesyłowej
++       `Absent` to 0, `Repeated` – suma jego wartości, a `Wire` – jego tag plus, dla `Len`,
++       prefiks długości, plus ładunek.
++   entry .varintData   bajty LEB128 wartości jako `Data` o dokładnie ich długości
++   entry .fixedData   najmłodsze `width` bajtów wartości, little-endian, jako `Data`
++   entry #data   zapisane bajty, w trybie dokładnego rozmiaru lub rosnącym
++       Drukarka o dokładnym rozmiarze, której rozmiar został osiągnięty, zwraca swoją tablicę
++       bez kopiowania; w przeciwnym razie bajty zapisane do tej pory są kopiowane.
++   entry #flush   w trybie blokowym przekazuje konsumentowi jako blok bajty zapisane do tej pory
++   entry #byte   zapisuje jeden bajt
++   entry #raw   zapisuje bajty bez zmian
++       Typowy przypadek – bajty się mieszczą – to jedno porównanie i kopia; w trybie blokowym
++       ładunek dłuższy niż blok jest otaczany opróżnieniami i dostarczany w całości.
++   entry #chunk   zapisuje ładunek z prefiksem długości: jego długość jako varint, potem jego bajty
++   entry #varint   zapisuje wartość jako varint LEB128, od 1 do 10 bajtów
++   entry #utf8   zapisuje kodowanie UTF-8 napisu wprost do wyjścia
++       Jego długość, którą drukarka najpierw mierzy, to `ProtobufPrinter.utf8Length`.
++   entry #stashedText   zapisuje napis odłożony przez przebieg mierzący: jego prefiks długości, potem jego bajty z tabeli
++       Czyta następne przesunięcie i długość z `ProtobufSizes` i kopiuje bajty z obszaru
++       tymczasowego tabeli; odpowiednik `ProtobufSizes#stashText`.
++   entry #fixed32   zapisuje `Int` jako cztery bajty little-endian
++   entry #fixed64   zapisuje `Long` jako osiem bajtów little-endian
++   entry #tag   zapisuje tag pola, `(number << 3) | wireType.id`, jako varint
++   entry #field   zapisuje numerowane pole z wartości `Protobuf`: tag, prefiks długości dla `Len`, ładunek
++       `Absent` nie zapisuje niczego, `Repeated` zapisuje każdą wartość pod tym samym numerem,
++       a `Wire` zapisuje swój tag i bajty. Dokładnie `ProtobufPrinter.fieldSize` bajtów.
+
+@ 0 13 0 081c44951f7785e5023a765df787c03a
++   entry .of   przywraca do typu `ProtobufSizes^` tabelę, która podróżowała jako neutralny nośnik `AnyRef`
++       Dla generowanych drukarek; inline, tak jak `ProtobufParser.of`.
++   entry #reserve   miejsce na rozmiar znany dopiero po zmierzeniu dzieci; zwraca jego indeks
++   entry #set   wypełnia zarezerwowane miejsce
++   entry #record   zapisuje rozmiar w następnym miejscu: `set(reserve(), size)`
++   entry #rewind   przenosi pozycję odczytu na początek, dla przebiegu zapisującego
++   entry #next   następny zapisany rozmiar, w kolejności zapisania
++   entry #stashText   koduje napis do obszaru tymczasowego, zapisując jego przesunięcie i długość; zwraca długość po zakodowaniu
++       Mierząca połowa jednokrotnego zapisu napisu; `ProtobufPrinter#stashedText` to połowa
++       zapisująca, która odczytuje obie zapisane wartości przez `#next`.
++   entry #stash   zachowuje referencję dla przebiegu zapisującego, po kolei
++       `Protobuf.Printable.fromEncodable` odkłada `Protobuf`, który zakodował podczas
++       mierzenia.
++   entry #unstash   następna odłożona referencja, w kolejności odkładania

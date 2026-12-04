@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   o formato esperado, ou `Unset` se o formato devia ser detectado
++   entry #channels   o número de canais: 1 para mono, 2 para estéreo
++   entry #bitsPerSample   a profundidade de bits de cada amostra: 8, 16, 24 ou 32
++   entry #frames   o número de frames, cada um contendo uma amostra por canal
++   entry #sampleRate   a taxa de amostragem como frequência: `8000.0*Hertz`
++       Uma `Quantity[Seconds[-1]]`, de modo que participa de aritmética com outras grandezas, em
++       vez de ser um número puro.
++   entry #duration   a duração do áudio em segundos: os frames divididos pela taxa de amostragem
++       Uma `Quantity[Seconds[1]]`.
++   entry #apply   a amostra em um canal e um frame, como um inteiro com sinal
++       `audio(channel, frame)` decodifica uma amostra a partir dos bytes, respeitando a ordem de
++       bytes e o sinal do formato, e estende seu sinal, de modo que uma amostra de 16 bits fica
++       entre −32768 e 32767. Os índices não são verificados contra `#channels` e `#frames`.
++   entry #to   o mesmo áudio reexpresso em outro formato: `audio.to[Aiff]`
++       As amostras são compartilhadas, não copiadas, e o layout de canais é mantido; apenas o
++       `Form` muda, e com ele os bytes como os quais o valor é lido e o tipo de mídia com que é
++       servido.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Gravar de um feed que está indisponível ou não consegue atender à configuração lança
++         `Feed.Error`. No macOS, a JVM precisa ter recebido permissão de microfone, ou `Feed.list`
++         fica vazia.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   o formato AIFF, como `Audio in Aiff`
++     Um tipo selado cujo companheiro contém a instância de `Audible`, `audibility`, com o nome
++     `AIFF` e o tipo de mídia `audio/x-aiff`; `Aiff()` a retorna. Um arquivo AIFF é big-endian,
++     o que `Audio#apply` respeita ao indexar uma amostra.

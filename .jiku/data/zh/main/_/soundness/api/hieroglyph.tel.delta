@@ -1,5 +1,57 @@
 jiku 2 language
 
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   字符编码、清理器、显示宽度、Unicode 属性、字素断点与排序规则
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **显示宽度**：`metrics` 通过作用域中的 `Measurable` given 度量 `Char` 或 `Text`，该 given 从 `textMetrics` 中选择：`uniformMetric` 把每个字符都算作一列，`eastAsianScriptsMetric` 给宽表意字符两列，`wideCharacterWidthMetric` 还给组合标记和控制字符零列；
++     - **Unicode 属性**：`Char` 上的扩展方法 `letter`、`digit`、`whitespace`、`control`、`printable`、`majuscular`、`minuscular`、`description`、`superscript` 和 `subscript`，按 Unicode 名称取字符的 `ucs"…"` 插值器，以及 `Unicode` 中的名称表和东亚宽度表；
++     - **字素簇**：`GraphemeBreak.boundaries` 按 UAX #29 的规则找出一个用户感知字符在何处结束、下一个从何处开始；
++     - **规范化与排序**：`Normalization.decompose` 给出文本的规范分解（NFD），`CollationTable` 按 Unicode 排序算法（UTS #10）为文本排序，并用 `tailor` 提供常见的欧洲语言定制。gossamer 的 `collations.unicodeCollation` 和 `Writing` 正是建立在它们之上。排序相关的类型通过 `hieroglyph.CollationTable`、`hieroglyph.CollationRule` 和 `hieroglyph.CollationLevel` 访问，`soundness` 总括包不导出它们。
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     除排序相关的类型外，一切都导出到 `soundness` 总括包，五个选择包（`charsets`、`codepages`、`textSanitizers`、`textMetrics` 和 `communication`）与总括包中同名的包合并。
++     由于 `import soundness.*` 不导入任何 given，程序要指明它想要的编码、清理器和度量：`import codepages.utf8Codepage`、`import textSanitizers.strictSanitizer`、`import textMetrics.uniformMetric`。
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   以一种编码把字节解码为文本，按其清理器的规定处理错误输入
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       解码数据块的流（`decoded(stream: Chain[Data])`）是增量的：跨两个数据块分开的多字节字符会被带过边界并整体解码，而输入结束时仍不完整的序列是位于最终位置的错误，因此在严格清理器下，截断的 `café` 得到 `Charset.Error(4, …)`。
+
+@ 0 11 0 14cebbd3fc014c9b12483c05130f2560
++   entry .system   平台的默认 charset，使用作用域中的清理器
++       包装为 `Charset` 的 `Charset.defaultCharset`，它取决于区域设置和 JVM 的 `file.encoding`，因此它不是 given，也永远不会被隐式解析：想要平台默认值的程序要按这个名称请求它。
++       需要一个 `TextSanitizer`。
++   entry .unapply   在运行时按编码名称查找 charset，结果为 `Option`
++       `Charset.unapply(t"ISO-8859-1")` 是用作用域中的 `TextSanitizer` 包装为 `Charset` 的 `Encoding.unapply(name)`：平台有该编码时（按显示名或别名，不区分大小写）为 `Some`，否则为 `None`。
++       可在匹配中用作提取器。
++       `charsets` 中的 given 就是这样构建的，`Content-Type` 头部中指名的 charset 也是这样解析的。
++   entry .Focus   正在解码的位置，供累积式清理器的 `validate` 块使用
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   错误发生处的字节偏移量
++   entry .Error   在字节序列无法解码且清理器为严格时抛出
+
+@ 0 24 0 175aab8060e8205b08702b1b8da791ad
++         _The byte sequence at position `position` could not be decoded with the encoding `encoding`_。
++         由 `textSanitizers.strictSanitizer` 在第一个无法解码的序列处，以及由 `textSanitizers.accrueSanitizer` 在每一个这样的序列处（它会继续解码），通过 `Tactic[Charset.Error]` 抛出。
++         位置是输入中的字节偏移量，解码流时跨数据块计数；在输入末尾仍不完整的序列在输入的长度处报告。
++         跳过式和替换式清理器从不抛出它。
++     entry #position   无法解码的序列的字节偏移量
++     entry #encoding   无法解码它的编码
++   entry #encoding   此 charset 解码所用的编码
++   entry #sanitizer   在每个无法解码的字节序列处咨询的清理器
++       创建 charset 时作用域中的 `TextSanitizer`。
++       `charsets` 中的 given 从使用处获取它，因此同一个 `charsets.utf8Charset` 可以在一个块中是严格的，在另一个块中是宽容的，取决于那里导入了哪个清理器。
++   entry #Self   此 charset 产出的类型：`Text`
++   entry #Form   此 charset 消费的类型：`Data`
++   entry #decoded   一组字节的文本，或由字节流得到的文本流
++       `decoded(bytes)` 把整个 `Data` 解码为一个 `Text`。
++       `decoded(stream)` 接受 `Chain[Data]` 并给出 `Chain[Text]`，在每批缓冲数据到达时解码，并把不完整的多字节序列带到下一个数据块，因此输入如何分块永远不影响文本；空数据块会从输出中删去。
++       二者都在每个错误处咨询 `#sanitizer`，因此在 `strictSanitizer` 或 `accrueSanitizer` 下可能通过其战术抛出 `Charset.Error`。
++       双参数重载 `decoded(bytes, omit)` 与 `decoded(bytes)` 相同。
+
 @ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
 +   entry .smallCaps   把其中的小写 ASCII 字母替换为小型大写字母的文本
 +       `a`–`z` 变为 `ᴀ`–`ᴢ`（`f` 用 `ꜰ`，`q` 用 `ǫ`，没有小型大写形式的 `s` 和 `x` 保持原样）；其他字符不变。
@@ -27,6 +79,37 @@ jiku 2 language
 +     entry #separator   该类别是否为分隔符：`Zs`、`Zl` 或 `Zp`
 +     entry #other   该类别是否为控制、格式、代理、私用或未分配字符
 +   entry .EaWidth   码点的东亚宽度类别，来自 `EastAsianWidth.txt`
+
+@ 0 38 0 1f7520746c997b00104d0e26e6aadd93
++         Unicode 指定的六个类别：`Neutral`（`N`）、`Narrow`（`Na`）、`Wide`（`W`）、`Ambiguous`（`A`）、`FullWidth`（`F`）和 `HalfWidth`（`H`）。
++         `#width` 把它们归结为列数，`.unapply` 从表中的两字母代码读取类别。
++         `Ambiguous` 字符（希腊字母、西里尔字母、部分符号）在东亚的传统环境中是宽的，在其他地方是窄的；`#width` 把它们计为一列。
++     entry .unapply   表代码对应的类别：`N`、`Na`、`W`、`A`、`F` 或 `H`
++         作用于 `Text` 的提取器，对其他任何文本为 `None`。
++     entry #width   类别以列计的宽度：`Wide` 和 `FullWidth` 为二，其他为一
++   entry .eastAsianWidth   字符或码点的 `EaWidth`，表中没有时为 `Unset`
++       接受 `Char` 或 `Int` 码点。
++       查找是在表的各区间中搜索，因此每个字符的开销是表大小的对数；没有区间覆盖的码点为 `Unset`，`textMetrics` 把它视为一列。
++   entry .visible   把控制字符显示为其“控制图片”字形
++       `DEL` 变为 `␥`，空格变为 `␣`，其他小于等于空格的字符变为 `␀`–`␟` 区块中对应的图片（`'\t'` 为 `␉`，`'\n'` 为 `␊`）；其余字符保持原样。
++       用于显示其中控制字符原本不可见、或会作用于终端的文本。
++   entry .apply   具有某个 Unicode 名称的字符，或 `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")` 为 `'α'`。
++       名称按 `UnicodeData.txt` 的拼写，全部大写。
++       基本多文种平面之外的字符是由其代理对组成的 `Text`，而不是 `Char`，因此结果为 `Optional[Char | Text]`。
++       查找使用 `.unicodeData`，因此第一次调用会加载该表。
++   entry .name   字符的 Unicode 名称，首字母大写，或 `Unset`
++       `Unicode.name('é')` 为 `t"Latin Small Letter E With Acute"`：表中的名称，每个单词首字母大写。
++       对表中未命名的字符（如控制字符或未分配的码点）为 `Unset`。
++       也可以通过 `char.description` 和 `char.designation` 得到。
++   entry .unicodeData   每个具名字符，按 `UnicodeData.txt` 拼写的名称索引
++       惰性构建的 `Map[Text, Char | Text]`，从大写名称映射到字符：一个 `Char`，或者对于基本多文种平面之外的字符，是由两个代理组成的 `Text`。
++       `<CJK Ideograph, First>` 之类的区间条目被省略。
++   entry .unicodeNames   每个具名字符的名称，首字母大写，按字符索引
++       `.unicodeData` 的逆，类型为 `Map[Char | Text, Text]`，名称的每个单词首字母大写：`Unicode.name` 读取的就是它。
++   entry .eastAsianWidths   东亚宽度表，从码点区间映射到 `EaWidth`
++       惰性加载的 `TreeMap`，从 `hieroglyph.internal.CharRange` 映射到 `EaWidth`，相邻的同类别区间已合并。
++       `.eastAsianWidth` 在其中搜索；它是公开的，以便工具可以枚举这张表。
 
 @ 0 4 0 08213c07f730391909b1e59464a142a4
 + entry .minuscule   字符的小写形式
@@ -176,3 +259,28 @@ jiku 2 language
 @ 0 2 0 11fff30b0696043904bdcf3b3035439d
 + entry .reversedBytes   交换了两个字节的字符
 +     `Char` 上的扩展方法：`java.lang.Character.reverseBytes`。
+
+@ 0 4 0 18ae7505c01722ab0a33e6c06ad0e6fd
++       `CollationTable` 所需的规范化：文本的规范分解，按 Unicode 规范化形式 D 的规定，把韩文音节以算术方式分解为字母，并按组合类重排组合标记。
++       不提供组合（NFC）。
+
+@ 0 9 0 06b47927f8158ac31db1fa3c4835820a
++   entry .utf8Charset   UTF-8，使用作用域中的清理器
++   entry .utf16Charset   UTF-16，读取字节顺序标记，默认为大端序，使用作用域中的清理器
++   entry .utf16LeCharset   UTF-16 小端序，使用作用域中的清理器
++   entry .utf16BeCharset   UTF-16 大端序，使用作用域中的清理器
++   entry .asciiCharset   US-ASCII，使用作用域中的清理器
++       任何高于 `0x7f` 的字节都是错误，按清理器的规定处理。
++   entry .iso88591Charset   ISO-8859-1（Latin-1），使用作用域中的清理器
++       每个字节都是有效的 Latin-1 字符，因此从不咨询清理器，但与其他 charset 一样，作用域中必须有一个清理器。
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   丢弃无法解码的序列并继续
++       在每个错误处回答 `Unset`：文本就是能够解码的部分，丢失了什么没有任何迹象。
++   entry .substituteSanitizer   用 `?` 代替无法解码的序列并继续
++   entry .strictSanitizer   在第一个无法解码的序列处以 `Charset.Error` 中止
++       需要在解析它的地方的作用域中有一个 `Tactic[Charset.Error]`（`strategies.throwUnsafely`，或 `safely`、`capture`、`recover` 块），错误会指明出错处的字节偏移量和编码。
++       清理器保留该战术，因此它的生存期与解析它的作用域相同。
++   entry .accrueSanitizer   记录每个无法解码的序列，写入 `?` 并继续
++       在每个错误处于 `Charset.Focus(position)` 焦点下抛出一个 `Charset.Error`，然后替换为 `?` 并继续，因此解码得以完成，每个错误都会被报告。
++       需要一个 `Tactic[Charset.Error]` 和一个 `Foci[Charset.Focus]`，由 `validate[Charset.Focus](accumulator)` 块提供：它的第一个块说明每个错误如何并入累积器（`prior` 为焦点），它的 `protect` 块执行解码。

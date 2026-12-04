@@ -1,0 +1,393 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - Kształt wynika z typów. `Series[x, y]` to nazwany ciąg punktów; typ odciętej decyduje o
++       osi: `Text`, enum lub `Chart.Category` jest `Categorical`, a liczba, `Duration`,
++       `Instant` lub dowolna `Quantity` jest `Continuous`. `Samples[y]` to surowe pomiary,
++       `Chart.Estimate` – wartość wraz z jej przedziałem, `Noted` – wartość z notatką, a `Dag`
++       węzłów `Weighted` i `Progressive` to graf zależności.
++     - Rodzaj jest wartością – `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` lub `Annulus()` – a `data.chart(kind)` kompiluje się tylko
++       wtedy, gdy instancja `Plottable` stwierdza, że dany rodzaj potrafi narysować kształt
++       danych: wykres kołowy z trzech serii albo linia poprowadzona przez etykiety kategorii to
++       błąd kompilacji.
++     - Dopasowanie – zakres, przekształcenie i podziałki każdej osi – wybiera `Calibration`
++       kluczowana typem wartości osi, a nadpisuje je given w zasięgu, import z `calibrations`
++       lub argument rodzaju. Wynikiem jest `Scale` lub `Bands`: zwykłe dane, dzięki czemu
++       wykres może stwierdzić, czy nowe dane wciąż mieszczą się na jego osiach.
++     - Styl to wartość `Chart.Style` – domyślnie `Chart.Standard` – z metodą dla każdego
++       rysowanego komponentu, `ChartPalette` kolorów nazwanych według roli oraz `FontMetric`,
++       który mierzy tekst na potrzeby układu.
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         Punkt zakotwiczenia etykiety (`#point`) wraz z `Lettering.Anchor` i `Lettering.Baseline`,
++         które umieszczają tekst po właściwej stronie punktu. Otrzymują go
++         `Chart.Cartesian#tickLabel`, `#pointLabel` i `Pie.Style#wedgeLabel`: o położeniu
++         decyduje cartouche, ponieważ etykieta mogła zostać przesunięta na inną stronę swojego
++         punktu albo odsunięta od niego z linią odniesienia, aby uniknąć kolizji; styl rysuje
++         tekst w `at.point` z `at.anchor` i `at.baseline`, stosując do punktu ewentualne własne
++         przekształcenia.
++     entry .of   zakotwiczenie dla umieszczonej pozycji `Caption.Position` z cartouche
++         Tekst na wschód od punktu zaczyna się w nim i jest względem niego wyśrodkowany w
++         pionie; tekst na zachód kończy się w nim; tekst na północ stoi na nim (linia bazowa
++         alfabetyczna), a tekst na południe zwisa z niego; zaczepienia ukośne łączą oba
++         przypadki, a `Center` to środek w obu kierunkach.
++     entry #point   punkt zakotwiczenia we współrzędnych rysunku
++     entry #anchor   `text-anchor`: czy punkt jest początkiem, środkiem czy końcem tekstu
++     entry #baseline   `dominant-baseline`: która linia glifów leży na punkcie
++   entry .Style   to, co wspólne dla wszystkich rodzajów wykresów: płótno, czcionka, legenda i sposób rysowania wspólnych komponentów
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   domyślny styl niewymagający importu: `Chart.Standard()`
++         Given w obiekcie towarzyszącym, więc dowolny given `Chart.Standard` (lub innego stylu)
++         w zasięgu leksykalnym ma przed nim pierwszeństwo.
++     entry #width   szerokość rysunku w pikselach
++     entry #height   wysokość rysunku w pikselach
++     entry #inset   margines między krawędzią rysunku a czymkolwiek narysowanym, w pikselach
++     entry #font   czcionka, którą składany jest każdy napis, `Font in Web`
++     entry #fontSize   rozmiar pisma w pikselach, od którego zależą odstępy między komponentami
++     entry #legend   położenie legendy, `Chart.Legend`
++     entry #gap   jednostka odstępu między komponentami: cztery dziesiąte rozmiaru czcionki
++     entry #fontStyle   CSS napisu w danym kolorze: `font-size` i `fill`
++         Samej odmiany pisma tu nie ma; jest nią `font` napisu. Nadpisanie może dodać
++         właściwości, takie jak odstęp między literami czy grubość.
++     entry #lettering   umieszcza napis w punkcie: przechodzi tędy każda etykieta, tytuł i wpis legendy
++         Tworzy `Lettering` z savagery w danym położeniu, z zakotwiczeniem, linią bazową,
++         `#fontStyle` w danym kolorze, `#font` stylu i ewentualnymi przekształceniami.
++         Nadpisanie tej metody zmienia styl całego tekstu wykresu naraz; bardziej szczegółowe
++         metody (`tickLabel`, `legendLabel`, …) ją wywołują.
++     entry #backdrop   figury pod wszystkim innym: prostokąt w kolorze tła palety
++         Rysowany jako pierwszy, jako część `backdrop`, aby napisy ciemnej palety nie były
++         składane na białym tle strony. Nadpisanie zwracające `Nil` daje przezroczysty wykres.
++     entry #legendLineHeight   wysokość jednego wpisu legendy: 1,6 rozmiaru czcionki
++     entry #swatchSize   bok próbki koloru w legendzie: rozmiar czcionki
++     entry #swatch   próbka koloru obok nazwy we wpisie legendy: domyślnie wypełniony kwadrat
++         Przyjmuje lewy górny róg próbki, kolor serii i jej indeks, więc styl może dla jednej
++         serii narysować próbkę w postaci linii, a dla innej prostokąt.
++     entry #legendLabel   nazwa we wpisie legendy, umieszczona na prawo od próbki koloru
++     entry #leader   linia od etykiety, którą trzeba było odsunąć od jej punktu, z powrotem do tego punktu
++         Domyślnie obrysowana łamana o grubości jednego piksela. Notatka punktu lub procent
++         wycinka koła jest odsuwana z linią odniesienia, gdy każda strona punktu jest zajęta;
++         nadpisanie tej metody pozwala nadać linii styl lub ją pominąć.
++   entry .Cartesian   to, co wspólne dla każdego wykresu z osią odciętych i osią rzędnych: osie, siatka, tytuły, znaczniki punktów
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   miejsce, jakiego wymaga jedna działka wzdłuż osi, w pikselach: ile znaczników osi dostaje oś
++         Oś o długości `L` dostaje budżet `L / pitch` działek; linijka wybiera w jego ramach
++         okrągłe kroki, a oś odciętych, której etykiety wciąż by się nakładały, dostaje ich mniej.
++     entry #tickLength   jak daleko znacznik osi wystaje poza linię osi, w pikselach
++     entry #grid   czy linie siatki są rysowane przy głównych działkach
++     entry #abscissaTitle   tytuł osi odciętych lub `Unset`, by użyć tytułu dostarczanego przez jej typ
++         Oś wielkości fizycznej jest tytułowana z typu jej wymiarem i jednostką, `distance / m`;
++         tytuł podany tutaj zastępuje nazwę, ale zachowuje jednostkę: `tide height / m`.
++     entry #ordinateTitle   tytuł osi rzędnych lub `Unset`, by użyć tytułu dostarczanego przez jej typ
++     entry #strokeWidth   grubość linii serii i mediany wykresu pudełkowego, w pikselach
++     entry #markerRadius   promień znacznika punktu, w pikselach
++     entry #axisLine   linia osi, od jednego końca do drugiego
++     entry #arrowhead   znak na dalekim końcu osi; domyślnie nic
++     entry #axisBreak   znak na początkowym końcu osi liniowej, której zakres nie obejmuje zera; domyślnie nic
++         Wywoływana tylko dla skali liniowej, która zaczyna się powyżej zera lub kończy poniżej
++         niego, czyli tam, gdzie czytelnik mógłby inaczej założyć, że oś zaczyna się od zera.
++     entry #gridLine   linia siatki w poprzek wykresu przy głównej działce, jeśli ustawiono `#grid`
++     entry #tick   znacznik osi przy działce: w dół od osi odciętych, w lewo od osi rzędnych
++         `major` jest fałszem dla nieopisanej działki pomocniczej, takiej jak wielokrotności
++         `2`–`9` na osi logarytmicznej.
++     entry #tickLabel   etykieta działki, w zakotwiczeniu wybranym przez rozmieszczenie
++         Umieszczana za swoim znacznikiem osi w odległości `tickLength + gap`: pod znacznikiem
++         osi odciętych, obok znacznika osi rzędnych. Etykieta, która nakładałaby się na
++         sąsiednią, jest ukrywana zamiast rysowana. Nadpisanie, które obraca lub przesuwa
++         etykiety, musi też nadpisać `#labelRoom`, aby układ zarezerwował właściwe miejsce.
++     entry #labelRoom   miejsce, jakie znaczniki i etykiety osi zajmują poza jej linią, rezerwowane przez układ
++         Dla osi odciętych: znacznik, odstęp i jeden wiersz tekstu; dla osi rzędnych: znacznik,
++         odstęp i najszersza etykieta zmierzona przez `FontMetric` w zasięgu.
++     entry #titleRoom   miejsce, jakie zajmuje tytuł osi: 1,6 rozmiaru czcionki
++     entry #axisTitle   tytuł osi: pod środkiem osi odciętych lub pionowo obok osi rzędnych
++         Tytuł osi rzędnych jest umieszczany przy lewej krawędzi rysunku, obrócony o
++         dziewięćdziesiąt stopni przeciwnie do ruchu wskazówek zegara wokół swojego punktu
++         zakotwiczenia.
++     entry #marker   znacznik w punkcie: wypełnione koło o promieniu `#markerRadius`
++         Przyjmuje indeks serii, więc znaczniki mogą się różnić między seriami.
++     entry #errorBar   odcinek od dolnej granicy wartości do górnej, z poprzeczkami
++         Rysowany dla `Estimate`: pionowa linia między `top` a `bottom` i pozioma poprzeczka o
++         połowie szerokości `cap` na każdym końcu, w kolorze osi z palety.
++     entry #pointLabel   notatka, którą niesie wartość `Noted`, umieszczona obok jej znacznika
++         Domyślnie na prawo albo po tej stronie, którą rozmieszczenie uznało za wolną od innych
++         etykiet, znaczników i linii, w podanym `Chart.Anchoring`.
++   entry .Standard   domyślny styl każdego rodzaju wykresu, jako klasa case z nazwanymi parametrami
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         To, co `Series#categorical` tworzy z liczbowej odciętej, albo cokolwiek opakowanego
++         ręcznie: `Category(42)` ma etykietę `t"42"`. `Category` jest `Categorical` przez swoją
++         etykietę (`#label`).
++     entry .apply   `Category(value)`: kategoria opisana dowolną wartością dającą się pokazać
++     entry #label   etykieta, jako tekst
++   entry .Estimate   wartość z przedziałem, w którym według przypuszczeń leży, rysowana z odcinkami błędu lub pasem
++       `Estimate(value, lower, upper)`: średnia z przedziałem ufności, mediana z kwartylami.
++       Jest `Continuous` przez swoje `value`, z `bounds` równym `(lower, upper)`, więc wykres
++       punktowy lub słupkowy rysuje przez każdą z nich odcinek błędu
++       (`Chart.Cartesian#errorBar`), a wykres liniowy wypełnia półprzezroczysty pas między
++       granicami (`Lines.Style#band`); granice wliczają się też do rozciągłości osi, więc cały
++       przedział mieści się na osi.
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       `Series[x, y]` to nazwa i `Sequence` par `(x, y)`. Typ odciętej decyduje o osi: `Text`,
++       enum lub `Chart.Category` jest `Categorical` i pasuje do `Bars`, `StackedBars` i `Pie`;
++       liczba, `Duration`, `Instant` lub `Quantity` jest `Continuous` i pasuje do `Lines` i
++       `Scatter`. Rzędna jest zawsze `Continuous` i może być `Chart.Estimate` (rysowaną z
++       odcinkami błędu lub pasem) albo wartością `Noted` (opisaną obok swojego znacznika). Kilka
++       serii to dowolna ich kolekcja – `List`, `Set` lub `Sequence` – ponieważ instancje
++       `traversable` rodzajów obejmują wszystko, co da się przechodzić seriami.
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   `Int` przez swoją wartość
++   entry .long   `Long` przez swoją wartość
++   entry .double   `Double` przez siebie samego
++   entry .float   `Float` przez swoją wartość
++   entry .f64   `F64` z hypotenuse przez swoją wartość
++   entry .quantity   dowolna `Quantity`, przez swoją wielkość we własnych jednostkach, które nazywają i tytułują oś
++       Given inline: jednostki i wymiar wielkości są odczytywane z typu w miejscu tworzenia
++       wykresu, więc oś `Quantity[Metres[1]]` ma tytuł `distance / m`, a oś wartości
++       `Metre/Second` – `velocity / m·s¯¹`, z jednostkami zapisanymi tak jak wszędzie w
++       Soundness. `abscissaTitle` lub `ordinateTitle` stylu zastępuje nazwę i zachowuje
++       jednostkę. Dla sekund pierwszeństwo ma bardziej szczegółowy `.duration`.
++   entry .QuantityContinuous   klasa stojąca za `.quantity`: `Continuous` dla jednego typu `Quantity` z jego notacją
++       Nazwana, a nie anonimowa, ponieważ inaczej given inline powielałby klasę w każdym
++       miejscu rozwinięcia. Zwykle nie pisze się jej samodzielnie.
++   entry .duration   `Duration` z aviation, przez swoje sekundy, na osi o krokach zegarowych z tytułem `time`
++       Jej notacja to `Spacing.Sexagesimal` i `Labelling.Interval`: działki wypadają co
++       sekundy, pół minuty, minuty, godziny i niosą własne jednostki, `250ms`, `1m30s`.
++   entry .instant   `Instant` z aviation, przez swoje sekundy od epoki, opisany jako pora dnia
++       Bez względu na rozdzielczość jego osi czasu. Notacja jest sześćdziesiątkowa z
++       `Labelling.Clock`, więc działki mają postać `01:01:01`, w UTC.
++   entry .estimate   `Estimate` przez swoją wartość, z przedziałem jako granicami
++   entry .noted   wartość `Noted` przez swoją wartość, z notatką jako adnotacją
++   entry #position   miejsce wartości na osi, jako liczba
++   entry #bounds   przedział wokół wartości lub `Unset`
++       Rysowany jako odcinek błędu lub pas i wliczany do rozciągłości osi.
++   entry #annotation   notatka do umieszczenia obok znacznika wartości lub `Unset`
++   entry #notation   jak oś tego typu jest dzielona, opisywana, nazywana i opatrywana jednostką: `Scale.Notation`
++       Podział dziesiętny z samymi liczbami, bez nazwy i jednostki, chyba że zostanie nadpisany.
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         Rozszerza `Chart.Cartesian`. `StackedBars.Style` i `Histogram.Style` z kolei
++         rozszerzają ten trait, więc nadpisanie `bar` dotyczy wszystkich trzech rodzajów.
++     entry #barGap   część pasa kategorii pozostawiona pusta wokół jej grupy słupków
++         `0.25` w `Chart.Standard`: grupa zajmuje trzy czwarte pasa.
++     entry #bar   jeden słupek, od lewego górnego rogu, z szerokością i wysokością, w kolorze serii
++         Domyślnie wypełniony `Rectangle`. Róg to wierzchołek słupka dodatniego albo linia zera
++         słupka ujemnego, więc prostokąt zawsze rozciąga się w dół.
++   entry .series   jedną serię kategorialną da się narysować jako słupki
++       Wymaga `x is Categorical`, `y is Continuous` i `y is Calibration`.
++   entry .traversable   dowolną kolekcję, którą da się przechodzić seriami kategorialnymi, da się narysować jako słupki
++       Dowód przechodzenia jest rozstrzygany najpierw, ponieważ to on wyznacza `x` i `y`.
++   entry #ordinate   kalibracja osi rzędnych lub `Unset`, by użyć tej podanej dla typu wartości
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         Rozszerza `Chart.Cartesian` o parametry `#markers` i `#smoothing` oraz trzy metody.
++         Każda otrzymuje kolor i indeks serii, więc linie mogą się różnić między seriami.
++     entry #markers   czy w każdym punkcie rysowany jest znacznik
++     entry #smoothing   stopień wygładzenia linii: stosunek szumu pomiaru do szumu procesu w filtrze Kalmana
++         Zero prowadzi linię przez punkty; większy stosunek oznacza mniejsze zaufanie do
++         każdego pomiaru i silniejsze wygładzenie. Zobacz `Kalman.smooth`.
++     entry #line   linia przez punkty serii: łamana obrysowana z grubością `strokeWidth`
++     entry #band   obszar między górnymi i dolnymi granicami serii: zamknięta łamana wypełniona z kryciem 20%
++         Punkty biegną wzdłuż górnych granic i z powrotem wzdłuż dolnych.
++     entry #lineMarker   znacznik w punkcie, jeśli ustawiono `#markers`: domyślnie `marker`
++   entry .series   jedną serię z osiami ciągłymi da się narysować jako linie
++   entry .traversable   dowolną kolekcję, którą da się przechodzić takimi seriami, da się narysować jako linie
++   entry #abscissa   kalibracja osi odciętych lub `Unset`, by użyć tej podanej dla jej typu
++   entry #ordinate   kalibracja osi rzędnych lub `Unset`, by użyć tej podanej dla jej typu
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         Rozszerza `Chart.Cartesian`. Wąsy, poprzeczki i mediany są rysowane kolorem osi z palety,
++         a pudełko – kolorem serii.
++     entry #boxGap   część pasa zbioru pozostawiona pusta wokół jego pudełka: domyślnie `0.25`
++     entry #box   pudełko między kwartylami: wypełniony prostokąt
++     entry #whisker   linia od kwartyla do wartości skrajnej
++     entry #whiskerCap   krótka poprzeczka przy wartości skrajnej
++     entry #median   linia w poprzek pudełka na wysokości mediany, rysowana z grubością `strokeWidth`
++   entry .samples   jeden zbiór próbek można narysować jako wykres pudełkowy
++   entry .traversable   dowolną kolekcję, po której można przejść zbiorami próbek, można narysować jako wykres pudełkowy
++   entry #ordinate   kalibracja osi rzędnych lub `Unset` dla tej, która jest givenem dla typu wartości
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       Rodzaj wykresu dla dokładnie jednej `Series[x, y]`, w której `x` jest `Categorical`, a `y`
++       jest `Continuous`; kolekcji serii nie można narysować jako wykresu kołowego. Wycinki
++       biegną zgodnie z ruchem wskazówek zegara od góry, każdy obejmuje swój udział w sumie
++       nieujemnych wartości, a jego procent jest umieszczany wewnątrz (lub przesuwany na zewnątrz
++       z linią odniesienia, gdy przeszkadza etykieta sąsiada), jeśli udział wynosi co
++       najmniej `labelThreshold` stylu. Wykres kołowy nie ma osi i nie potrzebuje `Calibration`.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` wydrąża środek do trzech dziesiątych promienia. Części
++       rysunku to `backdrop`, `wedges` i `legend`. Wykres kołowy nie ma osi, które mogłyby
++       pozostać bez zmian, więc rewizja zachowuje dopasowanie – i zastępuje tylko `wedges` – dopóki
++       kategorie są te same, a w przeciwnym razie rysuje wykres od nowa.
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         Rozszerza `Chart.Style` (nie `Chart.Cartesian`). `Chart.Standard` dostarcza `hole`.
++     entry #hole   część promienia wydrążona od środka: `0.0` dla pełnego koła
++         Przycinana do `[0, 0.95]`. Wycinki wydrążonego wykresu kołowego to pierścienie
++         wycinane regułą even-odd.
++     entry #labelThreshold   najmniejszy udział w całości, jakiego wycinek potrzebuje, by umieścić jego procent: `0.04`
++     entry #wedge   jeden wycinek, z operacji ścieżki jego konturu, w kolorze serii
++         `Outline` wypełniany z `fill-rule: evenodd`, tak by wydrążony wycinek zachował otwór.
++         Operacje są wymienione od ostatniej do pierwszej, tak jak przechowuje je `Outline`.
++     entry #wedgeLabel   procent wycinka, z zakotwiczeniem wybranym przez rozmieszczenie
++         Wyśrodkowany w wycinku, gdy nie koliduje z innymi etykietami, lub przesunięty na zewnątrz
++         z linią odniesienia, gdy koliduje.
++   entry .series   jedną serię kategorialną można narysować jako wykres kołowy
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       Rodzaj wykresu dla `Dag[node]` z acyclicity, którego węzły są `Weighted` i `Progressive`,
++       z `Ranking` w zasięgu (domyślnym z obiektu towarzyszącego w acyclicity; `import
++       rankings.balancedRanking` rysuje każdy węzeł możliwie blisko węzłów od niego zależnych).
++       Węzły, które od niczego nie zależą, tworzą najbardziej wewnętrzny pas, a każdy kolejny
++       pas – węzły o jeden poziom dalej, więc kompilacja wypełnia się od środka na zewnątrz.
++       Wycinek węzła obejmuje kąt proporcjonalny do jego wagi w obrębie poziomu, w kolejności
++       sprawiającej, że leży nad zależnościami, do których został przyciągnięty, a pas jest tak
++       gruby, jak udział jego poziomu w całkowitej wadze. Wycinek wypełnia się zgodnie z ruchem
++       wskazówek zegara w takim stopniu, w jakim węzeł jest ukończony, a reszta ma przygaszony
++       odcień; kolorem jest pierwszy kolor palety, cieniowany zależnie od położenia wycinka.
++       Wykres pierścieniowy nie ma etykiet, osi ani legendy.
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         Kąty są wyrażone w radianach, zgodnie z ruchem wskazówek zegara od północy.
++     entry #node   węzeł
++     entry #start   kąt, przy którym wycinek się zaczyna
++     entry #end   kąt, przy którym wycinek się kończy
++     entry #size   waga, z jaką rozmieszczono wycinek
++   entry .Band   pas poziomu, liczony od środka na zewnątrz, z jego krawędziami i wycinkami
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` i `#outer` to ułamki odległości między otworem a obrzeżem.
++     entry #rank   poziom, od `0` w środku
++     entry #inner   wewnętrzna krawędź, jako ułamek użytecznego promienia
++     entry #outer   zewnętrzna krawędź, jako ułamek użytecznego promienia
++     entry #sectors   wycinki poziomu, w kolejności rysowania
++   entry .Fit   wszystko, co pozostaje bez zmian między rewizjami: pasy `#bands`
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         Rozszerza `Chart.Style`. `Chart.Standard` dostarcza `hole`, `sectorGap` i `bandGap`.
++     entry #hole   część promienia wydrążona od środka, wspólna z `Pie.Style`
++     entry #sectorGap   szerokość w pikselach fugi między sąsiednimi wycinkami
++     entry #bandGap   szerokość w pikselach fugi między sąsiednimi pasami
++     entry #shade   kolor wycinka zależny od jego położenia, wyprowadzany z pierwszego koloru palety
++         `x` i `y` biegną od -1 na lewej lub dolnej krawędzi wykresu pierścieniowego do 1 na
++         prawej lub górnej: od lewej do prawej barwa obraca się o trzydzieści stopni, a od dołu
++         do góry kolor przechodzi od ciemniejszego o jedną piątą, przez czystą barwę, do
++         jaśniejszego o jedną piątą.
++     entry #sector   ukończona część wycinka węzła, z jego operacji ścieżki: `sector-N`
++     entry #remainder   nieukończona część, w przygaszonym odcieniu: `sector-N-rest`
++   entry .dag   `Dag` ważonych, postępowych węzłów można narysować jako wykres pierścieniowy, jeśli dany jest `Ranking`
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`. Podziałka pomocnicza – wielokrotności od `2`
++       do `9` między dekadami osi logarytmicznej – ma pustą etykietę, jest rysowana jako
++       znacznik osi bez etykiety i nie dostaje linii siatki.
++   entry #position   położenie znacznika, od `0.0` na początku osi do `1.0` na jej końcu
++   entry #label   tekst etykiety, pusty dla podziałki pomocniczej
++   entry #major   czy znacznik ma etykietę i linię siatki
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   etykiety kategorii, w kolejności pierwszego wystąpienia
++   entry #count   liczba pasów
++   entry #width   udział jednego pasu w osi: `1.0/count` lub `1.0`, gdy pasów nie ma
++   entry #centre   położenie środka pasa, na podstawie jego indeksu
++   entry #index   pas etykiety lub `Unset`, jeśli etykieta nie jest kategorią
++   entry #gradations   jedna główna podziałka na kategorię, w jej środku, opisana jej etykietą
++       Budżet jest ignorowany: każda kategoria zostaje oznaczona. Układ ukrywa etykietę, która
++       zachodziłaby na sąsiednią.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   dopasowana oś liczbowa: jej zakres, przekształcenie oraz sposób podziałki i opisu
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   jak położenie wynika z wartości: `Linear`, `Logarithmic` lub `Exponential(curvature)`
++       Liniowe jest proporcjonalne do wartości; logarytmiczne – do jej logarytmu, przy czym
++       wartość równa zeru lub od niego mniejsza nie ma położenia i jest przycinana do początku
++       osi; wykładnicze – do jej funkcji wykładniczej, co rozciąga górę zakresu, tak że widać
++       małe różnice między dużymi wartościami. Na osi wykładniczej podziałki nadal wypadają w
++       regularnych odstępach wartości, jak na liniowej; rośnie natomiast ich rozstaw. `curvature`
++       to zakres wykładnika na całej osi: góra jest rozciągnięta `e^curvature` razy bardziej niż
++       dół.
++   entry .Spacing   jak rozmieszczone są podziałki na skali liniowej: `Decimal` lub `Sexagesimal`
++       Kroki dziesiętne to 1, 2 i 5 razy potęga dziesięciu, tak jak odczytuje się liczby; kroki
++       sześćdziesiątkowe to kroki czasu zegarowego, od milisekundy do doby, a powyżej –
++       dziesiętne wielokrotności doby.
++   entry .Labelling   jak zapisywana jest wartość podziałki: `Number(suffix)`, `Interval` lub czas `Clock`
++       `Number(t"")` zapisuje `250`; `Interval` zapisuje sekundy jako `250ms`, `2m30s`, `1h05m`;
++       `Clock` zapisuje sekundy od epoki jako `HH:MM:SS` w UTC.
++   entry .Notation   jak odczytywana jest oś danego typu: rozstaw, opis, nazwa i jednostka
+
+@ 0 43 0 0e05d426fa4789431f48bfb7dea97bca
++         przechodzi z instancji `Continuous` przez `Calibration#scale` do `Scale`. Nazwa i
++         jednostka tworzą tytuł osi – `distance / m` – chyba że styl podaje tytuł; wtedy
++         jednostka jest dołączana do niego.
++     entry #spacing   kroki dziesiętne lub sześćdziesiątkowe
++     entry #labelling   jak zapisywana jest każda podziałka
++     entry #name   jak nazywa się wielkość – `distance`, `time` – lub `Unset`
++     entry #unit   jednostka, w której wyrażone są wartości – `m`, `kg·s¯²` – lub `Unset`
++     entry #title   tytuł osi: podany tytuł lub nazwa, z dołączonym ` / unit`, jeśli jest jednostka
++         `Unset`, jeśli nie ma ani tytułu, ani nazwy, ani jednostki, jak w przypadku samej liczby.
++   entry .step   najmniejsza z wartości 1, 2 i 5 razy potęga dziesięciu, nie mniejsza niż surowy krok
++       `Scale.step(1.9)` to `2.0`, `Scale.step(0.3)` to `0.5`; surowy krok równy zeru lub
++       mniejszy daje `1.0`.
++   entry .sexagesimalStep   najmniejszy krok zegarowy nie mniejszy niż surowy krok, w sekundach
++       Od milisekundy przez sekundy, ćwierć- i półminuty, minuty, godziny i pół doby do doby;
++       powyżej doby – dziesiętne wielokrotności doby. Poniżej milisekundy – `.step`.
++   entry .decimals   liczba miejsc po przecinku potrzebna do dokładnego zapisu wielokrotności kroku
++       `0` dla kroku `1.0` lub większego, `1` dla `0.5`, `2` dla `0.05`.
++   entry .format   liczba ze stałą liczbą miejsc po przecinku: `format(2.5, 1)` to `2.5`
++       Liczba całkowita nie ma przecinka (`format(1000.0, 0)` to `1000`), mała liczba ujemna
++       zachowuje wiodące zero (`-0.05`), a zero to `0`.
++   entry .interval   sekundy jako krótki przedział: `250ms`, `1.5µs`, `41s`, `1m30s`, `1h01m`, `3d02h`
++       Poniżej sekundy jednostka utrzymuje liczbę krótką, a końcowe zera są obcinane; od minuty
++       w górę łączone są w parę dwie największe jednostki, mniejsza jest dopełniana zerami i
++       pomijana, gdy zaokrągla się do zera (`2m`, a nie `2m00s`).
++   entry .clock   sekundy od epoki jako pora dnia, `HH:MM:SS`, w UTC
++   entry #lower   wartość na początku osi
++   entry #upper   wartość na końcu osi
++   entry #transform   położenia liniowe, logarytmiczne lub wykładnicze
++   entry #notation   `Scale.Notation`, według której oś ma podziałkę i tytuł
++   entry #spacing   rozstaw notacji
++   entry #labelling   sposób opisu notacji
++   entry #unit   gdzie wartość leży wzdłuż osi, jako ułamek jej długości
++       `0.5` wszędzie przy pustym zakresie; na skali logarytmicznej `0.0` dla wartości równej
++       zeru lub mniejszej.
++   entry #accommodates   czy wartość leży w `[lower, upper]`
++   entry #label   etykieta wartości dla danego kroku, w sposobie opisu skali
++   entry #gradations   znaczniki o okrągłych krokach dla budżetu: największy krok dający mniej więcej tyle znaczników
++       Skala liniowa lub wykładnicza stawia kroki dziesiętnie lub sześćdziesiątkowo, zależnie
++       od rozstawu, od pierwszej wielokrotności równej `lower` lub większej; skala logarytmiczna
++       oznacza potęgi dziesięciu (co `stride`-tą dekadę, gdy dekad jest więcej niż budżetu), a
++       gdy budżet pozwala na dwa znaczniki na dekadę – wielokrotności od `2` do `9` jako
++       podziałki pomocnicze. Skala logarytmiczna z niedodatnim `lower` ma podziałkę liniową.
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   kolory, którymi rysuje wykres, nazwane według pełnionej roli, a nie według barwy
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       Rampa serii (cyklicznie powtarzana, gdy serii jest więcej niż kolorów), osie i ich
++       podziałki, siatka, napisy oraz – jako `Palette` – tło i pierwszy plan. Jeden styl
++       renderuje się z każdą paletą. Domyślną paletą bez importu jest `.slate`, jasna paleta z
++       ośmioma rozróżnialnymi barwami; `palettes.solarizedDarkChartPalette` i
++       `palettes.solarizedLightChartPalette` wybiera się importem, a `.of` tworzy paletę z
++       `Theme` z iridescence.
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   wartość domyślna bez importu: jasna paleta z kategorialną rampą ośmiu barw
++       Given w obiekcie towarzyszącym, ustępujący każdemu `import palettes.…`.
++   entry .of   paleta z `Theme` w `Srgb`: jej kolory dla serii, jej pierwszy plan dla osi i tekstu
++       Kolor osi to pierwszy plan zmieszany w trzech dziesiątych drogi do tła; siatka – w 85%
++       drogi.
++   entry #series   kolory serii, w kolejności
++   entry #axis   kolor linii osi, znaczników osi, wąsów i słupków błędów
++   entry #grid   kolor linii siatki
++   entry #text   kolor wszystkich napisów
++   entry #color   kolor serii według indeksu, cyklicznie przez `#series`; pierwszy plan, jeśli kolorów nie ma
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   jasna paleta: białe tło, ciemnoszary tekst i osie, osiem wyraźnych barw
++   entry .solarizedDarkChartPalette   ciemny motyw Solarized: głęboko niebieskoczarne tło, osiem akcentów Solarized
++   entry .solarizedLightChartPalette   jasny motyw Solarized: kremowe tło, te same osiem akcentów

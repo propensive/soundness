@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       Tu gromadzą się powtórzone wykonania tej samej komórki, co uogólnia akumulację
++       powtarzanych werdyktów na wszystkie rodzaje testów. Chroniony muteksem, ponieważ
++       workery runnera z kolejką zapisują współbieżnie.
++   entry #record   dołącza przebieg
++   entry #runs   dotychczasowe przebiegi
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   jedna zmienna wejściowa testu: oznaczona etykietą dziedzina wartości, z których każda jest współrzędną komórek testu
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         Specyfikacja, różne wartości komórek dopuszczonych przez selekcję w kolejności
++         pierwszego wystąpienia (żadnych dla osi emergentnej) oraz – dla osi emergentnej,
++         której producent je zadeklarował – granice, w których będą leżeć jej wartości. Host
++         uzupełnia na ich podstawie ograniczenia osi.
++     entry #spec   oś
++     entry #values   wartości dopuszczonych komórek; puste dla osi emergentnej
++     entry #least   najmniejsza wartość, jaką wytworzy oś emergentna, jeśli zadeklarowano
++     entry #most   największa wartość, jaką wytworzy oś emergentna, jeśli zadeklarowano
++   entry .apply   oś z etykiety i wartości, z etykiety i `Range` albo z obiektu towarzyszącego wyliczenia
++       `Axis(label)(values*)` wymaga `Axable` dla typu wartości; `Axis(label)(range)` jest
++       `Axis[Int]`; `Axis(companion)` przyjmuje obiekt towarzyszący wyliczenia (cokolwiek z
++       `valueOf`) z `Enumerable`, z etykietą będącą prostą nazwą wyliczenia małymi literami.
++   entry .emergent   oś bez zadeklarowanych wartości, którą wypełnia przebieg
++       `Axis.emergent[Int](t"N")`: specyfikacja jest oznaczona jako emergentna, a
++       `Entry#cell` rozszerza wartości osi w miarę napływu współrzędnych.
++   entry .companion   `Conversion`, dzięki której obiekt towarzyszący wyliczenia może zastąpić oś
++       Pozycje generyczne, takie jak `over`, nie mogą uruchomić tej konwersji, więc zamiast
++       tego mają jawne przeciążenia dla obiektów towarzyszących.
++   entry #label   etykieta osi
++   entry #values   zadeklarowane wartości, w kolejności deklaracji
++   entry #emergent   czy wartości pochodzą z przebiegu
++   entry #axable   `Axable` dla typu wartości
++   entry #spec   wymazana `Axis.Spec`
++   entry #point   jedna wartość jako `Value`
++   entry #coordinate   jedna wartość jako para `(Axis.Spec, Value)`, którą adresuje się komórkę
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       Klasa typów stojąca za `Axis`. Obiekt towarzyszący obejmuje `Int` i `Long`
++       (całkowite), `Double` (dziesiętny, z etykietą tworzoną przez `Decimalizer` z zasięgu),
++       `Text` (dyskretny) i każde `reflect.Enum` z `Enumerable` (dyskretne, z etykietą będącą
++       nazwą przypadku). Własny typ wywołującego dostarcza `label`, a gdy jest liczbowy, także
++       `domain`/`numeric`.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   `Int` na osi całkowitej
++   entry .long   `Long` na osi całkowitej
++   entry .double   `Double` na osi dziesiętnej
++   entry .text   `Text` na osi dyskretnej, z samym sobą jako etykietą
++   entry .enumerable   dowolne wyliczenie z `Enumerable` na osi dyskretnej, z nazwą przypadku jako etykietą
++   entry #domain   dziedzina osi dla typu; domyślnie `Discrete`
++   entry #label   stabilny tekst wartości, używany w raportach i dopasowywany przez selekcje `axis=value`
++   entry #numeric   wartość jako liczba, dla dziedzin liczbowych; domyślnie `Unset`
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` domyślnie przyjmuje `Mean` metryki `Cadential` w
++       trybie `Geometric`. Przypadki trzech wyliczeń są eksportowane na poziomie pakietu,
++       więc `Baseline(Min, Temporal, Arithmetic)` czyta się bez kwalifikacji.
++   entry .Compare   która statystyka komórki jest porównywana: `Min`, `Mean` lub `Max`
++   entry .Metric   która wartość jest porównywana: `Cadential` (przepustowość) lub `Temporal` (czas)
++   entry .Mode   która średnia podsumowuje porównanie: `Geometric` lub `Arithmetic`
++   entry #compare   statystyka
++   entry #metric   wartość
++   entry #mode   średnia
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       Wytwarzany przez `Profile` z sedentary z próbek wykonania JFR: w oknie profilowania
++       pobrano `#total` próbek, a `#frames` to najgorętsze metody w malejącej kolejności
++       liczby próbek, według czasu własnego. Host przedstawia je jako histogram, kolorowany
++       według pakietu.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` odczytuje argumenty, które host przekazuje do `Suite#invoke`.
++       Argumenty tożsamości – sześcioznakowe skróty szesnastkowe, przydomki i wzorce glob nazw
++       – łączą się ze sobą w sumę; argumenty `kind:test|bench|stress|profile`, argumenty
++       `tag:a,b` (dowolny z wymienionych tagów; drugi argument `tag:` daje część wspólną) i
++       ograniczenia osi (`parser=jacinta`, `N<32`, `N>=4`, `N=4..64`, `N=4..`, `N=..64`)
++       dają część wspólną z tą sumą; a argumenty `not:<term>` są odejmowane na końcu, każdy
++       usuwając to, co dopuściłby jego argument. Nierozpoznany argument jest wzorcem glob
++       nazwy. Wzorce glob podlegają regułom kaleidoscope: `*` dopasowuje w obrębie jednego
++       ogniwa ścieżki łączonej przez `/`, więc objęcie zestawu testów wymaga `**`, jak w
++       `jacinta/**` lub `**/parseJson`; dopasowuje się także identyfikator zestawu (który może
++       zawierać `-`). Pusta selekcja dopuszcza wszystko.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       Niskopoziomowy odpowiednik akumulatora `Report`: każda dana zapisana przez przebieg
++       wychodzi także, przez ujście instalowane przez `Suite#invoke`, jako jedno z tych
++       zdarzeń, a host (fume lub `Suite.run`) przedstawia je jako widok terminalowy, HTML lub
++       cokolwiek innego. Zdarzenia są bogate, ale **bezpieczne do przesyłu**: każdy ładunek
++       to płaska klasa case złożona ze skalarów, `Optional`, `List` i `Map[Text, Text]`, więc
++       całe wyliczenie derywuje schemat i kodek BinTEL bez ręcznie pisanych instancji, a
++       `Streamer` przenosi je przez granicę classloadera. Struktury rekurencyjne są
++       spłaszczane strukturalnie: ślad stosu staje się łańcuchem przyczyn w kolejności
++       (`Trace`), `Juxtaposition` – wierszami indeksowanymi głębokością (`CompareRow`), z
++       których mechanizm przedstawiający odbudowuje drzewo, a rejestr metryk – listą
++       oznaczonych etykietami wartości (`MetricValue`). `Message` jest przedstawiany jako
++       `Text` na tej granicy.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - I file e le directory temporanei sono creati come prestiti `Scratch`, che eliminano ciò che hanno creato quando il loro ambito termina, e i file temporanei propri del JDK sono vietati in tutto Soundness. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - I percorsi sul [filesystem](../soundness/modules/filesystem.md) dell'host stesso sono tipizzati `Path on Local` anziché `Path on Linux`, così che un percorso radicato in un'unità possa essere passato alle librerie di build, di staging, dei demoni e di git. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` mappa un file per modificarlo sul posto su Scala Native, come fa sulla JVM. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` rispetta `createParents` quando è nell'ambito, e `Home.Config` e altri quattro layout seguono le variabili XDG dell'[ambiente](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))

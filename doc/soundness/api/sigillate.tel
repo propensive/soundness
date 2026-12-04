@@ -13,7 +13,7 @@ detail
 
     The key's type chooses the algorithm. A header's `alg` is compared with the algorithm
     the key's cipher stands for, and is never used to decide what to do with the key, so a
-    token cannot be relabelled to be checked some other way:
+    token cannot be relabeled to be checked some other way:
 
     ```scala fuel
     typecheck

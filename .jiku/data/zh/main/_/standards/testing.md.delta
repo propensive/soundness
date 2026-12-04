@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 4 0 1114ef713182a9fc0e5d1d8dee7c4528
++ 本文档规定 Soundness 各库中测试的编写和组织方式。
++ 测试使用 [Probably](https://github.com/propensive/probably/)。
++ 它是对 `syntax.md`（空白和格式）和 `benchmarking.md`（性能测量）的补充。
++ 示例取自 `lib/*/src/test/*.scala`。
+
+@ 0 4 0 04e272d9f4edb4871f9c3d06f10068c9
++ 测试用户所依赖的行为：每个公开操作的结果、边界情形（空、缺失、最大），以及应当抛出的失败。
++ 测试无效的构造无法通过编译。
++ 不要直接测试私有的内部实现；通过公开接口去触及它们。

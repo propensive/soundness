@@ -37,7 +37,7 @@ detail
       files, so it compiles for every platform; the default `StackTrace.Resolver` does
       nothing, and the resolver which reads TASTy to find each frame's source is
       `stackResolutions.tastyStackResolution`, in hyperbole.
-    - `digression.ansi` — `StackTracePalette` and the `teletypeables` package: coloured,
+    - `digression.ansi` — `StackTracePalette` and the `teletypeables` package: colored,
       tabulated terminal renderings of a trace, a frame, a method and an exception.
 
     Everything is exported to the `soundness` umbrella, and the `teletypeables` choice
@@ -118,7 +118,7 @@ entry .Codepoint   the source file and line of a call site, captured automatical
       ```
 
       A `Codepoint` is a case class, so two are equal when they name the same file and line,
-      which is how `idempotent` recognises a site. It is `Findable`, so it may be summoned as
+      which is how `idempotent` recognizes a site. It is `Findable`, so it may be summoned as
       a contextual value.
   entry .default   the position of the call site, as the macro finds it where the given is summoned
   entry #source   the full path of the source file, as the compiler saw it
@@ -220,7 +220,7 @@ entry .StackTrace   a captured stack trace as a value: exception class, message,
       definition it came from.
 
       A trace renders as aligned plain text with `show` (`.showable`), as a message
-      (`.communicable`), and, with the `digression.ansi` component, in colour with `teletype`
+      (`.communicable`), and, with the `digression.ansi` component, in color with `teletype`
       through `teletypeables.stackTraceTeletype`. Whether Soundness's own errors capture a
       trace at all is the `Diagnostics` given in scope.
 
@@ -469,12 +469,12 @@ entry .Smap   a parsed JSR-45 source map: where a classfile's synthetic line num
       itself; empty for a file foreign to the SMAP. A line inlined at several sites gives
       several ranges, as a breakpoint on it belongs at every one.
 
-entry .StackTracePalette   the colours a terminal stack trace is drawn in: message, file, method, line and accents
+entry .StackTracePalette   the colors a terminal stack trace is drawn in: message, file, method, line and accents
   detail
-      An `iridescence.Palette` of sRGB colours for the `teletypeables` renderings, in the
-      `digression.ansi` component: the `#message`, `#file`, `#method` and `#line` colours, a
-      `#separator`, and five accents which colour the frames' packages in turn, so frames from
-      one package share a colour. The companion's `.default` is in implicit scope; a given of
+      An `iridescence.Palette` of sRGB colors for the `teletypeables` renderings, in the
+      `digression.ansi` component: the `#message`, `#file`, `#method` and `#line` colors, a
+      `#separator`, and five accents which color the frames' packages in turn, so frames from
+      one package share a color. The companion's `.default` is in implicit scope; a given of
       one's own overrides it.
 
       ```scala
@@ -486,19 +486,19 @@ entry .StackTracePalette   the colours a terminal stack trace is drawn in: messa
       Exception("boom").stackTrace.teletype
       ```
   entry .default   white text on black, with teal files and lines and warm accents
-  entry #Form   the colour space of the palette, `Srgb`
-  entry #message   the colour of the exception line and of `caused by:`
-  entry #file   the colour of file names
-  entry #method   the colour of method names
-  entry #line   the colour of line numbers
-  entry #separator   the colour of separators: `at`, `.`, `:`
+  entry #Form   the color space of the palette, `Srgb`
+  entry #message   the color of the exception line and of `caused by:`
+  entry #file   the color of file names
+  entry #method   the color of method names
+  entry #line   the color of line numbers
+  entry #separator   the color of separators: `at`, `.`, `:`
   entry #accent1   the first package accent
   entry #accent2   the second package accent
   entry #accent3   the third package accent
   entry #accent4   the fourth package accent
   entry #accent5   the fifth package accent; a sixth package takes the first again
 
-entry .teletypeables   the coloured terminal renderings of traces, frames, methods and exceptions, imported by name
+entry .teletypeables   the colored terminal renderings of traces, frames, methods and exceptions, imported by name
   detail
       In the `digression.ansi` component. Each given makes its subject `Teletypeable`, so
       `teletype` renders it as styled text for a terminal; each needs a `Text is Measurable`
@@ -513,7 +513,7 @@ entry .teletypeables   the coloured terminal renderings of traces, frames, metho
 
       Exception("boom").teletype
       ```
-  entry .stackTraceTeletype   a trace as a borderless table: one row per frame, aligned, coloured by package
+  entry .stackTraceTeletype   a trace as a borderless table: one row per frame, aligned, colored by package
       The exception line, then a row per frame — `at`, the class and method as one aligned
       column, the file and line as another, and a resolved frame's quoted source, which is the
       first column to go when the terminal is narrow — with a `↳` row beneath for each level of

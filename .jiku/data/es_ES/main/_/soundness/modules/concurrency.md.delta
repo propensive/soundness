@@ -108,3 +108,10 @@ jiku 2 language
 + pone fin al cuerpo del ámbito, la testamentaría decide la suerte de las tareas que quedan:
 + bajo `cancelProbate` se cancelan, así que el trabajo que ha perdido su sentido se detiene, y
 + bajo `awaitProbate` se les permite terminar.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Cierto estado ajeno solo puede tocarse desde un único hilo: un compilador y su contexto son el
++ ejemplo habitual. Un `Lane` es un hilo al que se entrega trabajo, y que hace ese trabajo de
++ bloque en bloque, en el orden en que se envió. `submit` da una `Task` ordinaria del resultado
++ del bloque, de modo que se espera, se cancela y se supervisa como cualquier otra, sea cual sea
++ la tarea que la envió:

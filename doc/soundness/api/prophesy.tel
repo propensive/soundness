@@ -166,7 +166,7 @@ entry .Elaboration   one call site the typer elaborated beyond its source text, 
       Takes a `Quotes` and a typed `Tree`, and returns a `List[Elaboration]` sorted by
       `#start`, merging the type and given arguments of the several clauses of one call. The
       scan works equally on a live typer run and on trees unpickled from TASTy: an inferred
-      type argument is recognised by spanning the whole function tree it was wrapped around,
+      type argument is recognized by spanning the whole function tree it was wrapped around,
       and a synthesized `using` argument by being zero-extent at the end of its clause.
 
       An `Inlined` node contributes its original call and is not descended into, since the
@@ -246,7 +246,7 @@ entry .KeywordPattern   a trie over reversed lexeme contexts, answering which ke
     detail
         The element a branch of a `KeywordPattern` matches against a single lexeme of the
         reversed context. `Exact(lexeme)` matches one lexeme; the class elements are the
-        wildcard mechanism, letting a curated tree generalise without enumerating every
+        wildcard mechanism, letting a curated tree generalize without enumerating every
         literal context: `AnyKeyword` matches any `Lexeme.Keyword`; `AnySymbol` any
         `Lexeme.Symbol`, the open class of operators such as `+`, `::` and `++`; `ValueEnd`
         any token which ends an expression (a closing bracket, a term identifier or a

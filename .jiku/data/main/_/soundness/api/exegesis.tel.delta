@@ -1,0 +1,58 @@
+jiku 2 release
+
+@ 0 1 0 17072c72cf747428096141dfd1142e0a
++     The protocol's vocabulary is modeled as ordinary case classes and enums inside `object Lsp`
+
+@ 0 1 0 0892bf256c917a0701d2ba234fa65446
++         replaces the whole document, which is how an editor using full synchronization
+
+@ 0 1 0 011e474ae2226e1704a35df2c5ea09dc
++     entry #colorProvider   document colors and color presentations
+
+@ 0 1 0 1621efddf3ee4e611c26398b6050c5ea
++         Only the `changes` form of the protocol's edit is modeled, not document changes with
+
+@ 0 1 0 1abf9d626e6114be0cc4fd04a2347733
++   entry .Color   a color as red, green, blue and alpha, each from 0 to 1
+
+@ 0 1 0 09ff3741a0fc78d90517b24b297761b7
++   entry .ColorInformation   a color literal in a document: its range and its value
+
+@ 0 3 0 01140f32ef5b37320c76493b7cd0b1c3
++     entry #range   where the color literal is
++     entry #color   the color it denotes
++   entry .ColorPresentation   one way of writing a color, as a labeled edit
+
+@ 0 1 0 0adcb6cea6d0e6511619636eeafaab88
++         color the user picked (`#ff0000`, `rgb(255, 0, 0)`, …) with the edit that writes it.
+
+@ 0 1 0 0d4adec89ee4384115179b2da3fee484
++         protocol's inline value is modeled.
+
+@ 0 1 0 16b5934897b0993e02714a73b9447d59
++         `full` kind is modeled: `kind` defaults to it, and an unchanged report is expressed by
+
+@ 0 1 0 073913f79c59fb901c392ac0b65da63c
++         Not modeled, since the client-capabilities record is large and a server reads only
+
+@ 0 1 0 1f13da7106fdf6ed1daafa784b64df1d
++   entry .color   the `Color` a color-presentation request concerns
+
+@ 0 2 0 16d9830227e6404015a81602f7e246b5
++   entry .documentColors   registers the document-colors handler, and advertises `colorProvider`
++   entry .colorPresentations   registers the color-presentations handler
+
+@ 0 1 0 15dba664764d363e14eb15da47d6b2a4
++     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
+
+@ 0 1 0 07325098feef716a19dee0f646feed08
++         colors, the hierarchies, resolves, file operations): each wire method takes the
+
+@ 0 1 0 0ea276c33858bd261027d78a82ca41f0
++     entry #navigation   the generated client for `LspNavigation`: declaration, folding, links, colors
+
+@ 0 1 0 19d074f93cd098540f655eca8f5e4421
++     entry #shutdown   asks the server to shut down, and awaits its acknowledgment
+
+@ 0 1 0 00463cdaa0b8bf1b14ce68d4d8813029
++ entry .LspNavigation   the wire trait for navigation, folding, links, lenses and colors

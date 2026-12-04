@@ -1,5 +1,85 @@
 jiku 2 language
 
+@ 0 9 0 036e669f10f280d305b19aa8ce0ed883
++     _Quantitative_ representa una magnitud física —una distancia, una masa, una velocidad, una
++     energía— como un `Quantity` cuyas **unidades forman parte de su tipo**. Un
++     `Quantity[Metres[1]]` es una longitud, un `Quantity[Metres[1] & Seconds[-1]]` una velocidad,
++     y el compilador realiza el análisis dimensional: sumar una longitud a un tiempo es un error de
++     compilación cuyo mensaje describe con palabras la discrepancia, multiplicar una fuerza por
++     una longitud da una energía cuyo tipo se calcula por ti, y las magnitudes en distintas
++     unidades de una misma dimensión —pies y metros— se convierten automáticamente cuando se
++     encuentran. Nada de ello sobrevive hasta el tiempo de ejecución: un `Quantity` es un `Double`
++     opaco, toda operación es `inline`, y la batería de pruebas inspecciona el bytecode de la
++     aritmética para confirmar que es el mismo `dadd`/`dmul` que produciría el `Double` sin
++     envolver.
+
+@ 0 6 0 00514f2299f9a7d202abcf2e5da9fd1a
++       Toda unidad es un constructor de tipos sobre su potencia, un `Nat` (un `Int & Singleton`):
++       `Metres` es la unidad SI de `Distance`, y `Metres[2]` son metros cuadrados, `Metres[-1]`
++       por metro. Un `Measure` es uno de ellos o una intersección de varios. Las unidades básicas
++       del SI son aquí traits sellados —`Metres`, `Kilograms`, `Seconds`, `Amperes`, `Kelvins`,
++       `Candelas`, `Moles`— y `quantitative.units` añade las imperiales, de tiempo y tipográficas
++       (`Feet`, `Pounds`, `Hours`, `Points`, …).
+
+@ 0 23 0 05d6552dfb3619bc1a73ca4248ff986b
++ entry .Metres   el metro, la unidad SI y principal de `Distance`: `Metres[power]`
++     Símbolo `m` (`Designation.metres`); la unidad a la que se convierten las distancias de
++     unidades mixtas.
++ entry .Kilograms   el kilogramo, la unidad SI y principal de `Mass`: `Kilograms[power]`
++     Símbolo `kg`: su `Designation` es `g` con el prefijo `Kilo`, y por eso el *valor* de unidad
++     es `Gram` (la milésima parte de un kilogramo) y un kilogramo se escribe `Kilo(Gram)`. Las
++     masas siempre se normalizan a kilogramos y se muestran en ellos.
++ entry .Seconds   el segundo, la unidad SI y principal de `Time`: `Seconds[power]`
++     Símbolo `s`. `Seconds[1]` también es un `Radix.Regular`, de modo que el segundo del SI
++     puede ser un escalón de un lapso o una marca de tiempo de aviation sin dejar de ser una
++     unidad ordinaria.
++ entry .Amperes   el amperio, la unidad SI y principal de `Current`: `Amperes[power]`
++     Símbolo `A`.
++ entry .Kelvins   el kelvin, la unidad SI y principal de `Heat`: `Kelvins[power]`
++     Símbolo `K`. Un `Quantity[Kelvins[1]]` es una *diferencia* de temperatura; una temperatura
++     absoluta es una `Temperature`.
++ entry .Candelas   la candela, la unidad SI y principal de `Luminosity`: `Candelas[power]`
++     Símbolo `cd`.
++ entry .Moles   el mol, la unidad SI y principal de `AmountOfSubstance`: `Moles[power]`
++     Símbolo `mol`.
++ entry .Bytes   el byte, la unidad principal de `Information`: `Bytes[power]`
++     Símbolo `B`. Una cantidad de bytes es un `Quantity[Bytes[1]]`, que se crea como
++     `512.0*Byte` o `14.2*Mebi(Byte)`, y una tasa un `Quantity[Bytes[1] & Seconds[-1]]`. El
++     `Memory` de rudiments es la cuenta entera exacta de bytes; esto es la magnitud medida.
++ entry .Rankines   el grado Rankine, una unidad de `Heat`: `Rankines[power]`
+
+@ 0 17 0 1747787157f3d5e9121a6231b15a4453
++       `Principal[dimension, unit]` nombra la unidad a la que se normaliza una magnitud de esa
++       dimensión cuando se encuentran dos unidades: `2*Metre + 2*Foot` y `2*Foot + 2*Metre` están
++       ambas en metros, y `(2*Metre)*(3*Foot)` está en metros cuadrados, porque
++       `Principal.distance` nombra `Metres`. También media en la conversión: no hace falta que
++       exista un `Ratio` entre dos unidades no principales, ya que cada una puede convertirse a
++       través de la principal. Los siete givens son las unidades básicas del SI; una dimensión
++       propia con más de una unidad necesita un given `Principal[MyDimension, MyUnits]()` en el
++       ámbito, o la aritmética entre sus unidades falla con _the operands both represent the
++       physical quantity …, but there is no principal unit specified for this dimension_.
++   entry .distance   `Metres` es la principal de `Distance`
++   entry .mass   `Kilograms` es la principal de `Mass`
++   entry .time   `Seconds` es la principal de `Time`
++   entry .current   `Amperes` es la principal de `Current`
++   entry .luminosity   `Candelas` es la principal de `Luminosity`
++   entry .heat   `Kelvins` es la principal de `Heat`
++   entry .amountOfSubstance   `Moles` es la principal de `AmountOfSubstance`
++   entry .information   `Bytes` es la principal de `Information`
+
+@ 0 11 0 1e4f9c6e553db24500e05b59eeafc186
++ entry .Ratio   la tasa de conversión entre dos unidades de una dimensión, como un tipo singleton `Double`
++     `Ratio[From[1] & To[-1], rate]` dice que un `To` es `rate` de `From`: `Ratio[Metres[1] &
++     Feet[-1], 0.3048]` (o igualmente `Ratio[Feet[-1] & Metres[1], 0.3048]`, pues el orden de
++     la intersección es indiferente) dice que un pie son 0,3048 metros. La tasa es un *tipo*, un
++     literal `Double & Singleton`, así que el given se borra y la conversión se reduce a la única
++     multiplicación que denota; todo given `ratio` de `quantitative.units` se declara `erased`.
++     Las macros aritméticas encuentran una razón por ámbito implícito, probando el par en ambos
++     órdenes y, si no, pasando por la unidad `Principal` de la dimensión, y lanzan un error de
++     compilación cuando no existe ninguna: _both operands represent the physical quantity
++     distance, but the conversion ratio between them is not known. To provide the conversion
++     ratio, please provide a contextual instance in scope, with the type `Ratio[Feet[1] &
+
 @ 0 1 0 1f8691b1782495660b01673b3ac9d434
 +   entry .Absement   distancia·tiempo
 
@@ -20,7 +100,55 @@ jiku 2 language
 +   entry #reading   la lectura de una temperatura en esta escala, como un `Double`
 +   entry #unapply   extrae la lectura en esta escala: `case Celsius(degrees) =>`
 
-@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
+@ 0 22 0 19f6eb729a128b3a1174fb19b9c05c32
++ entry .Metre   el metro, un `Metres[1]`: la unidad SI de distancia, un `MetricUnit`
++     `5*Metre` son cinco metros; `Kilo(Metre)` un kilómetro; `Metre*Metre` un metro cuadrado.
++     Símbolo `m`.
++ entry .Gram   el gramo, la milésima parte de un `Kilograms[1]`: el valor de unidad de masa, un `MetricUnit`
++     La unidad básica de masa del SI es el kilogramo, que es a su vez una unidad con prefijo, así
++     que el valor es el gramo por coherencia con todas las demás unidades y un kilogramo es
++     `Kilo(Gram)`. Las masas siempre se muestran en `kg`: `(10.4*Kilo(Gram)/Second).show` es
++     `10.4 kg·s¯¹`.
++ entry .Second   el segundo, un `Seconds[1]`: la unidad SI de tiempo, un `MetricUnit`
++     `2*Second`; `Metre/Second` una velocidad; `Milli(Second)` un milisegundo. Símbolo `s`. La
++     hora y el minuto como magnitudes son `Quantity[Hours[1]](1.0)` y
++     `Quantity[Minutes[1]](1.0)`, ya que `Hour` y `Minute` como nombres son bases de aviation.
++ entry .Byte   el byte, un `Bytes[1]`: la unidad de información, un `MetricUnit`
++     `512.0*Byte`; `4.0*Mebi(Byte)` con un prefijo binario. Símbolo `B`.
++ entry .Ampere   el amperio, un `Amperes[1]`: la unidad SI de corriente, un `MetricUnit`
++ entry .Kelvin   el kelvin, un `Kelvins[1]`: la unidad SI de diferencia de temperatura, un `MetricUnit`
++     `300*Kelvin` es un `Quantity[Kelvins[1]]`, una *diferencia* que una `Temperature` suma y
++     resta; `Kelvin(303.15)` (con `import quantitative.*`) es una `Temperature` absoluta.
++ entry .Candela   la candela, un `Candelas[1]`: la unidad SI de intensidad luminosa, un `MetricUnit`
++ entry .Mole   el mol, un `Moles[1]`: la unidad SI de cantidad de sustancia, un `MetricUnit`
++ entry .Em   el em tipográfico, un `Ems[1]`: una longitud relativa sin razón con ninguna unidad física
++     Un `Quantity[Ems[1]]` en la dimensión `Typometry`, compartido por CSS y las métricas de
++     fuentes; por diseño, no se puede convertir a un metro ni a un punto.
+
+@ 0 21 0 044c5e569cc54ad9146f7219032fbdcb
++ entry .Hertz   el hercio, uno por segundo: la unidad SI de frecuencia, un `MetricUnit`
++ entry .Newton   el newton, kg·m·s⁻²: la unidad SI de fuerza, un `MetricUnit`; se muestra como `N`
++ entry .Pascal   el pascal, un newton por metro cuadrado: la unidad SI de presión, un `MetricUnit`
++ entry .Joule   el julio, un newton-metro: la unidad SI de energía, un `MetricUnit`; se muestra como `J`
++ entry .Calorie   la caloría, 4,184 julios, un `MetricUnit`
++ entry .Watt   el vatio, un julio por segundo: la unidad SI de potencia, un `MetricUnit`
++ entry .Coulomb   el culombio, un amperio-segundo: la unidad SI de carga eléctrica, un `MetricUnit`
++ entry .Volt   el voltio, un vatio por amperio: la unidad SI de potencial eléctrico, un `MetricUnit`
++ entry .Farad   el faradio, un culombio por voltio: la unidad SI de capacidad eléctrica, un `MetricUnit`
++ entry .Ohm   el ohmio, un voltio por amperio: la unidad SI de resistencia, un `MetricUnit`
++ entry .Siemens   el siemens, un amperio por voltio: la unidad SI de conductancia, un `MetricUnit`
++ entry .Weber   el weber, un voltio-segundo: la unidad SI de flujo magnético, un `MetricUnit`
++ entry .Tesla   el tesla, un weber por metro cuadrado: la unidad SI de densidad de flujo magnético, un `MetricUnit`
++ entry .Henry   el henrio, un weber por amperio: la unidad SI de inductancia, un `MetricUnit`
++ entry .Lux   el lux, una candela por metro cuadrado: la unidad SI de iluminancia, un `MetricUnit`
++ entry .Becquerel   el becquerel, uno por segundo: la unidad SI de radiactividad, un `MetricUnit`
++     Dimensionalmente es una frecuencia, así que es el mismo tipo que `Hertz`.
++ entry .Gray   el gray, un julio por kilogramo: la unidad SI de dosis absorbida, un `MetricUnit`
++ entry .Sievert   el sievert, un julio por kilogramo: la unidad SI de dosis equivalente, un `MetricUnit`
++     El mismo tipo que `Gray`; la distinción no es dimensional.
++ entry .Katal   el katal, un mol por segundo: la unidad SI de actividad catalítica, un `MetricUnit`
+
+@ 0 19 0 0d5a7cf2c1bb268e11e5130bf5b530ef
 + entry .Dyne   la dina, la unidad CGS de fuerza, un `MetricUnit`
 + entry .Erg   el ergio, la unidad CGS de energía, un `MetricUnit`
 + entry .Barye   la baria, la décima parte de un pascal: la unidad CGS de presión, un `MetricUnit`
@@ -41,11 +169,87 @@ jiku 2 language
 + entry .Kayser   el kayser, un número de onda de uno por centímetro, un `MetricUnit`
 + entry .Darcy   el darcy, 9,869233×10⁻¹³ metros cuadrados: una unidad de permeabilidad, un `MetricUnit`
 
-@ 0 4 0 11dd2cb54430e583136b34be56733427
+@ 0 24 0 17a8d482831ba62d195f8ada705fb974
++ entry .Inch   la pulgada, un `Inches[1]`
++ entry .Foot   el pie, un `Feet[1]`
++     `3*Foot` se convierte a metros cuando se encuentra con uno: `2*Metre + 2*Foot` es 2,61 m.
++ entry .Yard   la yarda, un `Yards[1]`
++ entry .Mile   la milla, un `Miles[1]`
++     `Mile === 1760*Yard` es verdadero.
++ entry .Furlong   el furlong, un `Furlongs[1]`
++ entry .NauticalMile   la milla náutica, un `NauticalMiles[1]`
++ entry .Lightyear   el año luz, un `Lightyears[1]`
++ entry .Grain   el grano, un `Grains[1]`
++ entry .Ounce   la onza, un `Ounces[1]`
++ entry .Pound   la libra, un `Pounds[1]`
++ entry .Stone   la stone, un `Stones[1]`
++ entry .Hundredweight   el quintal, un `Hundredweights[1]`
++ entry .Ton   la tonelada larga, un `Tons[1]`
++ entry .SolarDay   el día solar, un `Days[1]`
++ entry .Are   el área, cien metros cuadrados, un `MetricUnit[Metres[2]]`
++ entry .Acre   el acre, la décima parte de un furlong cuadrado, un `Quantity[Furlongs[2]]`
++ entry .Litre   el litro, la milésima parte de un metro cúbico, un `MetricUnit[Metres[3]]`
++     `Milli(Litre)` es el mililitro, a partir del cual se definen los volúmenes imperiales.
++ entry .FluidOunce   la onza líquida imperial, 28,41 mililitros, un `Quantity[Metres[3]]`
++ entry .Pint   la pinta imperial, 568,26 mililitros, un `Quantity[Metres[3]]`
++ entry .Quart   el cuarto de galón imperial, 1136,52 mililitros, un `Quantity[Metres[3]]`
++ entry .Gallon   el galón imperial, 4546,09 mililitros, un `Quantity[Metres[3]]`
+
+@ 0 4 0 11ec22c8c62dafbf189774340f69da5c
++       Símbolo `in`; una pulgada son 0,0254 metros. Su valor de unidad es `Inch`.
++   entry .designation   el símbolo `in`
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: una pulgada son 0,0254 metros
++ entry .Feet   el pie, una unidad imperial de `Distance`: `Feet[power]`
+
+@ 0 5 0 1ae97188e04e17b60bdfd2c6ef274914
++       Símbolo `ft`; un pie son 0,3048 metros. Su valor de unidad es `Foot`, y
++       `(3*Metre).convert[Feet]` es 9,84 ft.
++   entry .designation   el símbolo `ft`
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: un pie son 0,3048 metros
++ entry .Yards   la yarda, una unidad imperial de `Distance`: `Yards[power]`
+
+@ 0 4 0 07670de69f1263d71ce5796d585070ec
++       Símbolo `yd`; una yarda son 0,9144 metros. Su valor de unidad es `Yard`.
++   entry .designation   el símbolo `yd`
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: una yarda son 0,9144 metros
++ entry .Miles   la milla, una unidad imperial de `Distance`: `Miles[power]`
+
+@ 0 4 0 05f99adb1a5b58a30d9bde44dcde008c
++       Símbolo `mi`; una milla son 1609,344 metros. Su valor de unidad es `Mile`.
++   entry .designation   el símbolo `mi`
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: una milla son 1609,344 metros
++ entry .Furlongs   el furlong, una unidad imperial de `Distance`: `Furlongs[power]`
+
+@ 0 4 0 0aeb0cdc46c7ad330ef22d75b207263a
++       Símbolo `fur`; un furlong son 201,168 metros. Su valor de unidad es `Furlong`.
++   entry .designation   el símbolo `fur`
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: un furlong son 201,168 metros
++ entry .NauticalMiles   la milla náutica, una unidad de `Distance`: `NauticalMiles[power]`
+
+@ 0 4 0 0c074fb594e87ed31d0f05145ee68084
++       Símbolo `NM`; una milla náutica son 1852 metros. Su valor de unidad es `NauticalMile`.
++   entry .designation   el símbolo `NM`
++   entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`: un metro es esa cantidad de millas náuticas
++ entry .Lightyears   el año luz, una unidad de `Distance`: `Lightyears[power]`
+
+@ 0 4 0 187fc3a321fb51b810f16480f41ff509
 +       Símbolo `ly`. Su valor de unidad es `Lightyear`.
 +   entry .designation   el símbolo `ly`
 +   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: un metro son 1,057×10⁻¹⁶ años luz
 + entry .Points   el punto tipográfico, una unidad de `Distance`: `Points[power]`
+
+@ 0 5 0 1276620b1e4c7f3d0c824cda70687f96
++       Símbolo `pt`; un punto es la septuagésima segunda parte de una pulgada, 0,3528
++       milímetros. Es una longitud real, convertible a pulgadas y metros, a diferencia de la
++       relativa `Ems`.
++   entry .designation   el símbolo `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: un punto es esa cantidad de metros
++ entry .Picas   la pica tipográfica, una unidad de `Distance`: `Picas[power]`
+
+@ 0 3 0 0bd65ac019010d33125fe068851bdc2c
++       Símbolo `pc`; una pica son doce puntos, la sexta parte de una pulgada.
++   entry .designation   el símbolo `pc`
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: una pica es esa cantidad de metros
 
 @ 0 4 0 06684336247de2650612dacbfebbbc39
 +       Símbolo `gr`; un grano son 64,8 miligramos. Su valor de unidad es `Grain`.
@@ -96,3 +300,66 @@ jiku 2 language
 +   entry .ElementaryCharge   e, 1,602×10⁻¹⁹ C
 +   entry .AvogadroConstant   N_A, 6,022×10²³ mol⁻¹
 +   entry .BoltzmannConstant   k, la constante de Boltzmann, en J·K⁻¹
+
+@ 0 11 0 1e2d30fd0c95509f0978d39f7f85b499
++         El objeto compañero del tipo opaco `Quantity`, exportado con él al paquete
++         `quantitative`.
++     entry .apply   `Quantity[units](value)`: una magnitud de las unidades dadas a partir de un `Double`
++         La única manera de crear una magnitud a partir de un número desnudo, ya que un `Double`
++         no se convierte implícitamente: `Quantity[Metres[1]](5.0)` son cinco metros, y
++         `Quantity(1)/(2*Metre/Second)` divide una magnitud adimensional entre una velocidad. Es
++         inline, así que no cuesta nada.
++     entry .units   los símbolos de unidad de una medida, como texto: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]` es el texto `m·s¯²`, con los símbolos
++         encontrados a través del given `Designation` de cada unidad (o de una `Redesignation`
++         para toda la medida, de modo que `Kilograms[1] & Metres[2] & Seconds[-2]` es `J`). Es
++         una macro, que se resuelve mientras se compila el código. `quantity.units` sobre una
++         instancia, el mapa de símbolo a potencia, es la extensión
+
+@ 0 44 0 1a89a9297dc6acda1a2e572e8eb9dc0c
++       No es para uso directo: `Protoquantity` contiene las operaciones de instancia sobre una
++       magnitud —`convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express`,
++       `dimension`— como métodos de extensión, que `quantitative.internal.Quantity` extiende
++       para que se resuelvan desde el objeto compañero.
++   entry .Protoquantity   los métodos de extensión `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express` y `dimension`
++     entry #convert   `quantity.convert[Feet]`: la misma magnitud en otra unidad de una de sus dimensiones
++         Recibe un constructor de tipo de unidad —`Feet`, `Metres`, `Rankines`— y reescala a él
++         cada componente de la magnitud medido en la dimensión de esa unidad, dejando como están
++         los componentes de otras dimensiones: `(3*Foot).convert[Metres]` es 0,914 m, y
++         `(π*Metre*Metre).convert[Feet]` está en pies cuadrados. Nombrar una unidad de una
++         dimensión que la magnitud no tiene no es un error; no hace nada. La ratio procede de un
++         given `Ratio`, directamente o a través de la unidad principal de la dimensión, y si
++         falta es un error de compilación, _both operands represent the physical quantity
++         distance, but the conversion ratio between them is not known_. Es transparent inline:
++         el tipo del resultado se calcula mientras se compila el código.
++     entry #normalize   `quantity.normalize[Seconds[1]]`: convierte una dimensión a una unidad escrita con su potencia
++         Como `convert`, pero el destino es un tipo `Units` con su potencia completa, resuelto a
++         través de un given `Normalizable`: `(2*Hour).normalize[Seconds[1]]` son 7200 s, y
++         `(1*Inch).normalize[Metres[1]]` es 0,0254 m. Los componentes de otras dimensiones no se
++         tocan.
++     entry #invert   el recíproco, con cada potencia negada
++         `(2*Metre/Second).invert` es medio segundo por metro, un `Quantity[Seconds[1] &
++         Metres[-1]]`. Es transparent inline.
++     entry #express   la magnitud como texto, escalada a un prefijo métrico si hay un `Prefixes` en el ámbito
++         Lo que llama `show`. Con un given `Prefixes on units` (o cualquier `Prefixes`) en el
++         ámbito, el valor se divide entre el factor del prefijo elegido y el símbolo del prefijo
++         se escribe delante de las unidades (`5.00 kB`); si no, el valor se escribe tal como lo
++         formatea el `Decimalizer`, que pasa a notación científica para números muy grandes o
++         muy pequeños (`3.00×10⁸ m·s¯¹`).
++     entry #sqrt   la raíz cuadrada, que divide a la mitad cada potencia; un error de compilación cuando una potencia es impar
++         `(4*Metre*Metre).sqrt` son 2 m. Se resuelve a través de `Quantity.squareRoot`, que
++         rechaza una medida con una potencia impar: _only quantities with units in even powers
++         can have square roots calculated_.
++     entry #cbrt   la raíz cúbica, que divide cada potencia entre tres; un error de compilación cuando alguna no es divisible
++         Se resuelve a través de `Quantity.cubeRoot`: _only quantities with units whose powers
++         are multiples of 3 can have cube roots calculated_.
++     entry #units   el mapa de símbolo a potencia detrás de una magnitud, como `Map[Text, Int]`
++         `quantity.units` sobre una instancia es el `Map[Text, Int]` de símbolo a potencia que
++         hay detrás de ella, `Map(t"m" -> 1, t"s" -> -2)`. Es una macro, que se resuelve
++         mientras se compila el código; la forma de texto de las unidades de una medida es
++         `Quantity.units[units]`.
++     entry #dimension   el nombre físico de la medida de una magnitud: `velocity`, `area`, `chemical potential`
++         `quantity.dimension` sobre una instancia es el `Text`, o un error de compilación
++         —_quantitative: there is no descriptive name for this physical quantity_— cuando no lo
++         hay. Es una macro que busca la dimensionalidad de la medida entre los givens `Amount`,
++         como hace `Quantity.dimension[units]`.

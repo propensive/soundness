@@ -1,6 +1,45 @@
 jiku 2 language
 
-@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
+@ 0 12 0 10d807f29f7ca4810dac6ceb2271014d
++     `Name` は `Text` の部分型なので、テキストを渡せるところならどこにでも渡せ、包んでいるテキストと等しいと比較される。
++     プレーンについて共変なので、`Name[A & B]` は `Name[A]` や `Name[B]` が必要なところで使える。
++     一つの `n"…"` リテラルが、その規則を満たすスコープ内のすべてのプレーンの型を持つのはこのためである。
++     規則は `Check` 型と対になった `Rule` オブジェクトである。
++     `MustStart`、`MustNotStart`、`MustEnd`、`MustNotEnd`、`MustContain`、`MustNotContain`、`MustNotEqual`、`MustMatch`、`MustNotMatch` があり、それぞれリテラルでパラメーター化されている。
++     加えて、代わりに自身の説明でパラメーター化された三つの述語の規則、`JavaIdentifier`、`CssIdentifier`、`DomIdentifier` がある。
++     規則は自身を説明する方法を知っているので、不正なリテラルに対するコンパイルエラーと、不正な入力に対する実行時エラーは、同じことを同じ言葉で述べる。
++     プレーン `DomId`、`CssClass`、`Required` は組み込みである。
++     galilei のファイルシステムのプレーン（`Linux`、`Windows`、`MacOs`、…）、hellenism の `Classpath` プレーン、probably のテスト id の `Probing` プレーンも同じ方法で定義されている。
+
+@ 0 6 0 1742caf5ff2a0c341fff318da6bfd1fb
++ entry .Check   パラメーターに適用された規則の型：`MustStart["x-"]` は `Check["x-"]` である
++     規則のシールされたトレイトが継承するトレイトであり、規則のリテラルのパラメーターでパラメーター化されている。
++     プレーンの規則は `Check` の交差であり、マクロはその交差を `Check` のメンバーに分解し、それぞれのパラメーターを文字列定数として読み、同じ名前を持つ `Rule` オブジェクトを見つける。
++     `Check` がインスタンス化されることはない。型レベルの記述にすぎない。
+
+@ 0 8 0 0061ccbc2875d44b089bbea15e9895cd
++ entry .JavaIdentifier   名前が Java の識別子であるという規則。説明でパラメーター化されている
++     `JavaIdentifier["a valid Java identifier"]` なら _must be a valid Java identifier_。
++     検査は `java.lang.Character` の定義による。空でなく、識別子の先頭に使える文字の後に識別子の一部に使える文字が続くことである。キーワードは除外されない。
++     `Must…` の規則と違い、パラメーターは比較の相手ではなく、エラーが使うべき句である。
++     検査がリテラルとの比較ではなく独自の述語であるとき、規則はこの形をとる。
++     probably の `Probing` プレーン、つまりテスト id のプレーンの規則である。
+
+@ 0 7 0 0d89d18e708d8eeb0a46d59570db1bb1
++ entry .CssIdentifier   名前が CSS の識別子であるという規則。説明でパラメーター化されている
++     `CssIdentifier["a valid CSS identifier"]` なら _must be a valid CSS identifier_。
++     検査は、エスケープを除いた CSS Syntax Module Level 3 の `<ident-token>` の文法である。
++     省略可能な先頭の `-` または `--`、識別子の先頭に使える文字（英字、`_`、または任意の非 ASCII 文字）、そして数字と `-` も認める識別子の文字が続く。
++     `-` 単独、先頭の数字、エスケープシーケンスはすべて拒否される。
++     `CssClass` プレーンの規則である。
+
+@ 0 4 0 0adb34d2d666cbee0567089bedc4124f
++ entry .DomIdentifier   名前が HTML 要素の id であるという規則。説明でパラメーター化されている
++     `DomIdentifier["a valid DOM id"]` なら _must be a valid DOM id_。
++     検査は HTML Living Standard のものであり、一文字以上で、ASCII の空白文字（タブ、改行、フォームフィード、復帰、空白）を含まないことである。
++     `DomId` プレーンの規則である。
+
+@ 0 23 0 058507c1570f496e184b3e5745fbb804
 +     entry .verify   `Name.verify[literal, plane]`：コンパイル時に一つのプレーンと照合して検査されるリテラル
 +         名前をリテラルの文字列型として、プレーンを型として受け取る `inline` メソッドである。
 +         リテラルを `Name[plane]` にキャストしたものに展開されるか、規則自身の言葉 _the name 0day is not valid because it must not start with 0_ でコンパイルに失敗する。
@@ -18,3 +57,10 @@ jiku 2 language
 +         スコープに `Nominative` の given を持つ任意の `plane` について使える `inline` の given であり、`Name[plane](text)` によってテキストをデコードする。
 +         スコープに `Tactic[Name.Error]` を必要とし、テキストが最初に満たさなかった規則でエラーが発生する。
 +         したがって、フィールドを `Decodable` を通じてデコードする任意の形式（JSON 文書、コマンドライン引数、パスの要素）は、`Name[plane]` を直接読み、不正なものを境界で拒否できる。
+
+@ 0 6 0 14802cd909618fe30e0334c84d33a2b3
++       entry #name   拒否されたテキスト
++       entry #rule   それを拒否した `Rule`。`MustNotStart` や `CssIdentifier` など
++       entry #parameter   規則のパラメーター：その `Check` 型が適用されたリテラル
++           `MustNotStart["0"]` ならこれは `0` である。`CssIdentifier["a valid CSS identifier"]` のような説明でパラメーター化された規則なら、その説明である。
++     entry .Extractor   `n"…"` リテラルが展開されるオブジェクト：推論による名前、またはパターン

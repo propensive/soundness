@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   la collocazione orizzontale di una riga in un'estensione più ampia: a sinistra, a destra, al centro o giustificata
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   aggiunge il padding a destra del contenuto
++   entry .Right   aggiunge il padding a sinistra del contenuto
++   entry .Center   centra il contenuto, mettendo a destra una cella dispari di spazio in eccesso
++       A differenza di `center` di gossamer, che mette la cella dispari a sinistra.
++   entry .Justify   allarga gli spazi fra le parole per riempire la larghezza, tranne sull'ultima riga di un paragrafo
++       Quando `last` è vero, la riga riceve il padding a destra, come con `Left`: l'ultima riga di
++       un paragrafo non viene allargata. Altrimenti lo spazio in eccesso si ripartisce fra gli
++       spazi fra le parole, e l'eventuale resto va agli spazi successivi.
++   entry .Vertical   la collocazione verticale del contenuto in un'estensione più alta: `Top`, `Middle` o `Bottom`
++       Un'enumerazione di tre casi, usata dove una cella è più bassa della riga in cui si trova —
++       quando un'altra cella della riga va a capo su più righe.
++   entry #pad   estende il contenuto con il padding esattamente fino a una larghezza, sapendo se è l'ultima riga di un paragrafo
++       `pad(content, width, last)`, con `last` vero per impostazione predefinita; solo `Justify`
++       ne tiene conto. Richiede un `Text is Measurable` nell'ambito.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   una traccia che compete per lo spazio lungo un asse: le sue metriche, il peso, il limite e il comportamento di collasso

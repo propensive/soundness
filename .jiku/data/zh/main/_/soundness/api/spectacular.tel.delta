@@ -1,6 +1,29 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   显示 Scala `Option`：其值，或 `none`
++   entry .memory   通过 `Memory` 计数自身的 `text` 呈现来显示它
++   entry .enumeration   按名称显示任何 Scala `enum` 的分支
++       每个 `reflect.Enum` 都显示为其 `toString`，即分支的名称，因此除非需要不同的形式，枚举无需自己的实例；带参数的分支会连同其参数一起显示，但不带标注。
++   entry .set   将 `Set` 显示为 `{a, b}`，每个元素都以 show 形式显示
++   entry .list   将 `List` 显示为 `[a, b]`，每个元素都以 show 形式显示
++       针对 `List[element]` 的子类型编写，因此带品牌的列表（已知非空的 `List`）也能显示。
++   entry .sequence   将 `Sequence` 显示为 `[ a b ]`，每个元素都以 show 形式显示
++   entry .none   将 `None` 显示为 `none`
++   entry .specializable   按小写名称显示 `Specializable` 标记
++   entry .zerary   以从零开始的形式显示 `Ordinal`，即 `3.₀`
++   entry .typeRepr   在宏中将宏的 `TypeRepr` 显示为其源代码名称
++       需要 `Quotes`；名称的呈现方式与 stenography 呈现类型的方式相同。
++   entry .meta   在宏中将宏的 `Type[T]` 显示为其源代码名称
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       由于缺少实例从不是编译错误，覆盖范围可能会悄无声息地退化：某个类型增加了一个细化，其呈现就降为 `toString`。
++       `.fallbacks` 正是库的测试用来断言以防止这种情况的工具。
++       实例应针对其主体的子类型编写（`[self <: Port] => self is Inspectable`），因为 `Self` 是不变的，`Port` 的实例并不覆盖 `Port over Tcp`；对于带参数的主体，应用通配符绑定参数（`[self <: Cookie[?]]`），而不是使用第二个类型参数，后者可能悄无声息地无法解析。
++       不透明集合 `List`、`Set`、`Map` 和 `Chain` 是例外，它们保留精确的 `Self`。
++       实例应放在主体的伴生对象中，而不是顶层，这样无需导入就能找到它。
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         这是一个 wisteria `Derivable[Inspectable]`。
 +         积类型呈现为 `Name(field:value ╱ …)`，每个字段由其静态类型的实例呈现；没有字段的 case object 呈现为其裸名称；元组省略名称和标注。
 +         和类型呈现为该值所属的变体。

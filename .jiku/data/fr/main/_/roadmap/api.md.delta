@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
++ La prévisibilité est une propriété de sûreté. Un développeur — ou un agent — qui a appris un coin
++ de Soundness doit pouvoir deviner correctement le coin suivant : les opérations semblables
++ partagent une même API, les variations s'expriment par des paramètres plutôt que par des noms, et
++ les noms sont honnêtes. Si deux déclarations partagent un nom, elles sont la même chose ; si leurs
++ noms diffèrent, leur sens diffère. Une surface exportée qui viole ces règles taxe chaque
++ utilisateur à chaque recherche, et elle taxe le plus durement les agents, parce que les agents
++ généralisent agressivement à partir des motifs.

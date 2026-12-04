@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       Das Modell wird an einem Korpus veröffentlichter Beschreibungen erprobt — den Beispielen
++       der OpenAPI Initiative, Swaggers Petstore, Redoclys Museum, Twilio, Kubernetes, Discord,
++       Box und Stripe (1.538 Schemas) — und lädt die von GitHub, OpenAI und Cloudflare.
++       `callbacks`, `links`, `webhooks` und Verweise in andere Dokumente werden nicht modelliert.

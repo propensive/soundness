@@ -1,0 +1,96 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     Wynikiem `Scala.highlight` jest `SourceCode`: siatka wierszy, z których każdy jest
++     `List` tokenów `SourceCode.Token`, gdzie token ma swój tekst, `Accent` (kategorię koloru,
++     którą paleta odwzorowuje na kolor), opcjonalną `Token.Role` (wiązanie lub użycie), swoje
++     położenie jako `Span` oraz, na głębszych poziomach, `SourceCode.Token.Meta`
++     przechowujące jego typ.
+
+@ 0 21 0 0da44a7091892e450485065e950858ba
++       entry #elaboration   to, co typer dodał w tym miejscu wywołania, jeśli cokolwiek
++           Obecne na tokenie wywoływanego, którego wywołanie typer rozwinął poza jego tekst
++           źródłowy: `prophesy.Elaboration` wymieniająca wywnioskowane argumenty typów
++           i zsyntetyzowane argumenty `using`, każdy z nazwą rozwiązanego givena. Argumenty
++           zapisane jawnie nigdy nie są rejestrowane.
++     entry #text   tekst tokenu, nigdy niezawierający znaku nowego wiersza
++     entry #accent   kategoria koloru: słowo kluczowe, term, typ, liczba, napis, symbol, …
++     entry #meta   wiedza typera o tokenie lub `Unset` na głębokości tokenizacji
++     entry #span   gdzie jest token: `Span` w trybie wierszy, z wierszem, kolumną i długością liczonymi od 0
++         `Span.empty` dla tokenu utworzonego ręcznie; token w `SourceCode` ma swój wiersz
++         i kolumnę, odczytywane jako `span.startLine`, `span.startColumn` i `span.endColumn`,
++         każde jako `Ordinal`.
++     entry #role   `Role.Binding` lub `Role.Usage` dla identyfikatora termu lub typu, w przeciwnym razie `Unset`
++         Ustalana na podstawie drzewa parsowania, więc jest obecna na każdej głębokości: nazwa
++         definicji `val`, `def`, parametru, wzorca lub typu jest wiązaniem, a identyfikator
++         odwołujący się do niej jest użyciem. Słowa kluczowe, literały i interpunkcja nie mają
++         roli.
++     entry #length   długość tekstu tokenu
++     entry #snip   token rozcięty na dwa przy przesunięciu znakowym
++         `token.snip(point)` to para tokenów z tekstem przed `point` i od `point`, z których
++         każdy zachowuje akcent, meta, span i rolę oryginału.
++     entry .Role   czy token termu lub typu wiąże nazwę, czy się do niej odwołuje
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   kategoria koloru tokenu, którą paleta odwzorowuje na jeden kolor
+
+@ 0 8 0 1f976325e0a195670902fab96bd4c231
++       Akcent to kategoria koloru i nic więcej. `Error` to token, którego skaner nie zdołał
++       odczytać (na przykład niezakończony literał); `Number` – literał liczbowy; `String` –
++       literał napisowy, znakowy lub interpolowanego napisu; `Term` – identyfikator termu,
++       w tym operatory symboliczne, takie jak `+` i `::`, które Scala traktuje jako
++       identyfikatory; `Typal` – identyfikator typu; `Keyword` – twarde słowo kluczowe;
++       `Modifier` – słowo kluczowe modyfikatora (`private`, `lazy`, `override` oraz miękki
++       modyfikator, taki jak `inline`, tam, gdzie nim jest); `Symbol` – token interpunkcyjny,
++       taki jak `=`, `=>`, `:` czy `,`; `Parens` – nawias; a `Unparsed` – białe znaki,
++       komentarze i wszystko inne, co skaner pominął.
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       To, czy token `Term` lub `Typal` definiuje nazwę, czy jej używa, jest osobną adnotacją,
++       `Token.Role`, więc nazwa `val` i jej użycie mają wspólny akcent, a polityka stylów może
++       dodać do wiązań kursywę lub pogrubienie ponad kolorem. W terminalu `ScalaSyntaxPalette`
++       nadaje każdemu akcentowi kolor; w HTML `CommonFormattable` czyni z każdego akcentu klasę
++       CSS o tej samej nazwie zapisanej małymi literami.
+
+@ 0 3 0 10490a4e73710f900acdacccf3e01118
++ entry .ScalaSyntaxPalette   paleta z jednym kolorem na akcent, do renderowania kodu źródłowego w terminalu
++     Typ, który renderery `syntaxHighlighting` przyjmują jako given: `Palette` z iridescence
++     z `Form = Srgb`, doprecyzowana o kolor dla każdego `Accent` – `scalaError`,
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     Żadna biblioteka nie dostarcza palety domyślnej, ponieważ paleta jest wyborem kolorów;
++     program definiuje ją jako given, wypełniając pola kolorami z iridescence:
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++     Paleta odwzorowuje każdy akcent na kolor i nic więcej: to, czy token jest wiązaniem,
++     czy użyciem, to jego `Token.Role`, a wszelkie dalsze stylowanie wiązań jest polityką
++     nakładaną na wierzch. Ta sama paleta służy `scalaTeletypeFormattable` z punctuation
++     oraz renderowaniu komunikatów kompilatora jako `teletype` w delicious. W `harlequin.ansi`.
+
+@ 0 15 0 059d62ed1d2d2fdc0706d4e87653d35e
++   entry .tokenTeletypeable   renderuje jeden `Token` kolorem palety odpowiadającym jego akcentowi
++       Każdy akcent jest renderowany kolorem palety o tej samej nazwie (`Error`
++       w `scalaError`, `Parens` w `scalaParenthesis` i tak dalej), a token `Unparsed` – białe
++       znaki i komentarze – w `scalaComment` i kursywą. Rola tokenu nie jest stylowana.
++       Wymaga `ScalaSyntaxPalette`.
++   entry .numberedTeletypeable   renderuje `SourceCode` z marginesem numerów wierszy, oznaczając jego wyróżniony obszar
++       Każdy wiersz jest poprzedzony swoim numerem (od `SourceCode#offset`), wyrównanym do
++       prawej do szerokości numeru ostatniego wiersza, w kolorze `accented` palety na jej tle
++       `margin`, a po nim następuje separator `┋` w kolorze `subdued`. `SourceCode#focus`
++       jest oznaczany: jednowierszowy span o zerowej szerokości otrzymuje karetkę `╱╲` pod
++       swoją kolumną, a span o pewnej szerokości podkreślenie z `‾`, oba w `scalaError`; span
++       obejmujący kilka wierszy oznacza objęte wiersze znakiem `║` na marginesie. Wymaga
++       `ScalaSyntaxPalette`.
++   entry .unnumberedTeletypeable   renderuje `SourceCode` jako same jego wiersze, pokolorowane według akcentu
++       Wiersze połączone znakami nowego wiersza, każdy token w kolorze swojego akcentu, bez
++       marginesu i bez oznaczania wyróżnionego obszaru. Wymaga `ScalaSyntaxPalette`.
+
+@ 0 7 0 1fb32f82c93530c61775d75efb80e583
++       `Formattable` z punctuation, na którym opierają się `formattables.scalaFormattable`
++       i `formattables.javaFormattable`, w `harlequin.md`: ogrodzony blok oznaczony `scala`
++       lub `java` w dokumencie Markdown jest podświetlany przez `Scala.highlight` lub
++       `Java.highlight` i renderowany jako `<div class="amok"><pre>…</pre></div>`, przy czym
++       każdy wiersz to `<span class="line">`, a każdy token to `<code>`, którego klasami są
++       jego akcent i rola. Arkusz stylów jest polityką stylów dla tego frontu: `.keyword`
++       koloruje słowa kluczowe, a `.binding` może dodać kursywę do wiązań ponad kolorem ich
++       akcentu.

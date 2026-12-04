@@ -1,0 +1,184 @@
+jiku 2 language
+
+@ 0 26 0 0a2821c4afddfb980332c08133babd42
++     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Materializer` 和 `call`。它与平台无关：可编译到 JVM、Scala.js 和 Scala Native，并且不依赖任何生态系统和任何后端（两者都在编译时通过 `Ecosystem` 记录的名称以反射方式获得）。
++     - `xenophile.cffi`：C 前端，即 `Native` 生态系统及其 `Interoperable` 标记、`CHeader` 解析器和方言，以及不透明的原始指针 `Address`。与平台无关。
++     - `xenophile.native`：C 的 JVM 后端，即 `PanamaInvoke`，以及基于 Panama 的 `ForeignLibrary`（库加载和符号解析）和 `ForeignBuffer`（手动管理的外来内存）。
++     - `xenophile.scalanative`：C 的 Scala Native 后端 `NativeInvoke`，以及 `ForeignLibrary` 和 `ForeignBuffer` 的 Scala Native 孪生实现，它们在 `dlopen`/`dlsym` 和 `malloc` 之上提供相同的接口。构建依赖 `xenophile.native` *或* `xenophile.scalanative`，绝不同时依赖两者；C 生态系统同时指明两者，`call` 使用它找到的那一个。
++     - `xenophile.wit` 和 `xenophile.wasm`：`Wit` 生态系统和 `WitDialect`，以及 Wasm 后端，即 `WasmInvoke`、带有编解码器的 `Wasm` 编组形式，以及用于 WIT 资源、变体和结果的 `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant` 和 `Wasm.Error`。
++     - `xenophile.typescript`、`xenophile.webidl` 和 `xenophile.js`：`Typescript` 和 `WebIdl` 生态系统及其方言，以及 `JsInvoke` 和 `Js` 形式，即两者共用的 Scala.js 后端。
++     - `xenophile.kotlin`：`Kotlin` 生态系统，其 `KotlinDialect` 从编译类路径上的类文件而不是从某个文件读取声明；`KotlinInvoke`；以及包装活动的 Kotlin 或 Java 值的 `Facade`，使 `make[kotlin.text.Regex](t"[0-9]+")` 可以用直接的、静态类型的 JVM 调用来导航：`companion`、`singleton` 和 `enumEntry` 可以获得其他种类的 Kotlin 声明。
+
+@ 0 6 0 18ec9f22656f5d5700ebaed98cd686dd
++       `Int is Interoperable in Native of "int"` 表示在 C 声明需要 `int` 的地方可以传递 `Int`。
++       它是纯粹的类型层面标记：导航宏用它对参数进行类型检查，`Foreign.converter` 用它为转换后的 Scala 值赋予 `Foreign of Topic from Form` 类型。
++       它没有运行时表示：跨越边界编组值是后端的工作，通过 JVM 上的 `ForeignLibrary`、Scala Native 调用，或 `Encodable in Wasm`/`Decodable in Js` 编解码器完成。
+
+@ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
++       程序可以作为参数表达的 C 类型是标量 `int`、`long`、`short`、`char`（一个 `Byte`）、`double`、`float` 和 `bool`，C 字符串，以及指针。
++       按值传递的结构体不在编组词汇之内：结构体的*字段*可以导航并有类型，但按值接收或返回结构体的函数不能被 `call`，在 Scala Native 上会报告 _xenophile: library.f uses a struct type, unsupported on native_。
+
+@ 0 18 0 146e3c42ff66818916333869890d16d4
++   entry .int   `Int` 代表 C 的 `int`
++       `unsigned int`、`int32_t`、`uint32_t` 以及每个 `enum` 也都规范化为它。
++   entry .long   `Long` 代表 C 的 `long`
++       `long long`、各种无符号 long、`int64_t`、`uint64_t`、`intptr_t`、`uintptr_t`、`size_t` 和 `ssize_t` 也是如此，`CHeader.Dialect` 把它们折叠为 `long`，使布局保持八字节宽。
++   entry .short   `Short` 代表 C 的 `short`，有符号或无符号
++   entry .char   `Byte` 代表作为标量的 C `char`，而不是 `char*`，后者是 `string`
++   entry .double   `Double` 代表 C 的 `double`
++   entry .float   `Float` 代表 C 的 `float`
++   entry .boolean   `Boolean` 代表 C 的 `bool`
++   entry .string   `Text` 代表 C 字符串：普通的 `char*` 或 `const char*`
++       只有*普通的* `char*` 才是字符串类型；按惯例，`unsigned char*` 和 `signed char*` 表示字节缓冲区，仍然是指针。
++       `Text` 参数被复制到每次调用专用的原生内存中，`char*` 结果则作为以 NUL 结尾的文本读回。
++   entry .pointer   `Address` 代表任何其他 C 指针：`T*`、`void*`、不透明句柄、输出参数
++       导航宏对每个 `ptr<T>` 参数都接受 `pointer` topic，因此一个 `Address` 类型可服务于所有所指类型。
+
+@ 0 8 0 13b73ec815a03add07680e30df5c0551
++         `CHeader.Parser.parse(source)` 对头文件进行词法分析（跳过注释和预处理行）并读取每个声明：去掉 `extern` 和 `static`，忽略参数名（C 调用是按位置的），`(void)` 是空参数列表，按值类型上的 `const` 被去掉，而经由指针的 `const` 被保留，`volatile` 被忽略。
++         遇到语法错误或不支持的结构时，它抛出 `CHeader.Error`。
++     entry .parse   头文件的声明，按顺序；抛出 `CHeader.Error`
++   entry .Dialect   C 的 `Dialect`：头文件投影到下行调用能够编组的内容上
+
+@ 0 9 0 184c8925dd71cdc81b043abe0c2464be
++   entry .apply   `ForeignBuffer(size)`：未初始化的内存块；`ForeignBuffer(data)`：保存字节副本的内存块
++       在 JVM 上，内存块来自一个新的共享 `Arena`；在 Scala Native 上来自 `malloc`。
++   entry #size   内存块的字节长度
++   entry #pointer   内存块的地址，用于在 C 参数为指针的地方传递
++   entry #data   内存块的前 `length` 个字节，复制出来作为 `Data`
++       用于输出缓冲区：在写入它的调用之后使用 `output.data(outputLength.int)`。
++   entry #int   内存块开头的 32 位整数，用于 `int*` 输出参数
++       分配 `ForeignBuffer(4)`，传递它的 `#pointer`，然后读取被调用方写入的值。
++   entry #free   释放内存：关闭 arena，或 `free` 该分配
+
+@ 0 37 0 056c6c8e5b345872180183cc698f82c3
++   entry .register   从若干候选库路径中加载第一个可加载的，在进程生命周期内有效
++       按顺序尝试每个路径——在 JVM 上是绑定到全局 arena 的 `SymbolLookup.libraryLookup`，在 Scala Native 上是带 `RTLD_NOW` 的 `dlopen`——保留第一个加载成功的，并将其加入 `call` 解析符号的搜索路径。
++       若没有一个能加载，则抛出 `IllegalArgumentException`（JVM）或 panic（Scala Native），并列出这些路径。
++       已注册的库永不卸载。
++       应在首次调用之前、从提供方的对象初始化器中注册，这样就不会有并发调用与注册发生竞争。
++   entry .downcall   某个符号的已缓存 Panama `MethodHandle`，无论该符号位于何处
++       仅限 JVM：`PanamaInvoke` 生成的调用用它来绑定。
++       符号在默认查找范围和每个已注册的库中搜索，绑定到给定的 `FunctionDescriptor`，并按名称缓存；找不到的符号会 panic，消息为 _no such foreign symbol: name (is its library `ForeignLibrary.register`ed?)_。
++   entry .apply   将 `paths` 中第一个可加载的库加载为一个 `ForeignLibrary`，其原型解析自 `header`
++       仅限 JVM。
++       查找绑定到作用域中的 `Arena`；头文件的顶层函数成为 `#handle` 构建描述符所依据的签名。
++       若没有路径能加载，则抛出 `IllegalArgumentException`。
++   entry .system   基于进程级默认查找范围的 `ForeignLibrary`，用于 libc 符号
++       仅限 JVM：将 `Linker.nativeLinker.defaultLookup` 与头文件的原型配对，用于在不指明库文件的情况下调用 C 标准库。
++   entry .layout   C 类型的 Panama `MemoryLayout`，按 `CHeader.Dialect` 规范化后的形式
++       仅限 JVM。
++       `int`、`long`、`short`、`char`、`double`、`float` 和 `bool` 映射到同宽度的 `ValueLayout`；其余一切——`string`、每种指针、任何不透明名称——都是 `ADDRESS`。
++   entry .descriptor   原型的 `FunctionDescriptor`：其结果布局和参数布局
++       仅限 JVM。
++       `void` 结果对应 `FunctionDescriptor.ofVoid`。
++   entry .segment   将字节拷贝到作用域中 `Arena` 内新分配的本地内存
++       仅限 JVM。
++   entry .bytes   从 `MemorySegment` 中读回 `length` 个字节，作为 `Data`
++       仅限 JVM。
++   entry .text   从下行调用的 `ADDRESS` 结果中读取以 NUL 结尾的 C 字符串，作为 `Text`
++       仅限 JVM。
++       下行调用的地址结果是一个长度为零的段，因此在读取字符串之前先将其重新解释为无界段。
++   entry #handle   本库某个具名函数的已绑定 `MethodHandle`，依据其解析出的原型
++       仅限 JVM。
++       用 `invokeWithArguments` 调用它，指针和字符串参数传入 `MemorySegment`，其余参数传入装箱的基本类型值。
++       头文件未声明的函数会 panic，消息为 _no such foreign function: name_；库未导出的函数则在符号查找时抛出异常。
+
+@ 0 7 0 01bd7e5431f8deed0ccc032987cc7771
++       `Js` 包装一个已编组为某载体类型的值，该值以此类型跨越 JavaScript 调用——`Text` 对应 `String`，还有 `Boolean`，定长整数对应 `Byte`/`Short`/`Int`，Scala.js 将这些都表示为 JavaScript 值。
++       单一形式使 `JsInvoke` 能为任何 Scala 类型召唤编解码器，而无需预先知道其 JavaScript 载体：伴生对象持有 `Encodable in Js` 和 `Decodable in Js` 的 given，其 `Carrier` 类型成员指明该载体；没有编解码器的值无法跨越，并在编译时报告：_xenophile: no way to read a T from a JavaScript boundary_。
+
+@ 0 4 0 1c1aacf4f65de2ce1b085137635c3dfc
++       编解码器覆盖 `Text`、`Boolean` 以及 32 位及以下的 `hypotenuse` 整数——`S8`、`S16`、`S32`、`U8`、`U16`、`U32`——它们规范化到 `Byte`、`Short` 和 `Int`。
++       JavaScript 唯一的数字类型是 IEEE-754 双精度浮点数，因此 `S64` 和 `U64` 在没有 `BigInt` 的情况下没有忠实的载体，故不提供；浮点类型目前也未提供。
+
+@ 0 3 0 1f29b6bcf5df5cad06c1747520370f4e
++       本后端物化无参调用 `receiver.method()`；通过 `Encodable in Js` 编组参数目前尚未提供。
++       不供直接使用：`call` 按名称找到它。
+
+@ 0 8 0 00d5a4ed1bd63fc41c312aafd51aa04b
++       `Wasm` 包装一个已编组为某载体类型的值，该值以此类型跨越 WIT 函数：`Text` 对应 `String`，`U64` 对应 `Long`，`Data` 对应 `Array[Byte]`，依此类推。
++       单一形式使 `WasmInvoke` 能为任何 Scala 类型召唤编解码器，而无需预先知道其载体：伴生对象持有 `Encodable in Wasm` 和 `Decodable in Wasm` 的 given，其 `Carrier` 类型成员指明 scala-wasm 编译器在 WIT 签名中接受的类型；没有编解码器的值无法跨越，并在编译时报告：_xenophile: no way to pass a T across a WIT boundary_，或 _no way to read a T from a WIT boundary_。
+
+@ 0 57 0 1a64e559fc63bef5079ed8d90a8bd15f
++   entry .apply   将 JVM 值包装为 `Facade over T`
++       `Facade[T](value)` 是唯一的构造器：它将 `T` 记录为门面的 `Transport`，并原样保留值。
++       用户代码很少需要它，因为 `make`、`companion`、`singleton` 和 `enumEntry` 会构建门面，而每个导航结果到达时都已包装；lambda 的门面形参就是用它创建的，从普通 Java 互操作中获得的值也是用它带入门面导航的。
++   entry .completions   门面的成员作为 tab 补全，以 Kotlin 语法呈现
++       补全引擎通过反射调用的 `Completable` 钩子：底层类的成员，每个都以 Kotlin 自己的写法呈现为 `fun name(Type): Result` 或 `val name: Type`，可空性用 `?` 表示。
++       不供直接使用。
++   entry #raw   底层值，取其擦除后的运行时类型 `Any`
++       生成的代码读取的访问器；用户代码更应使用 `#k`，它能恢复精确的静态类型。
++   entry #k   底层值，取其完整记录的 Scala 类型
++       回到普通 Java 层面互操作的逃生舱口（`k` 代表 Kotlin）：`pair.k` 是 `kotlin.Pair[Text, Text]`，无需类型转换，可用于接受该类型的 Java API，或用于门面包装器无法拦截的 `toString`、`equals` 和 `hashCode`。
++   entry #selectDynamic   读取属性、`const`/`@JvmField` 字段或 Java bean getter
++       `facade.name` 通过 getter 读取 Kotlin 属性，将 `const` 或 `@JvmField` 属性作为字段读取，或者——对于没有 Kotlin 元数据的类——读取 bean getter `getName()` 或 `isName()`。
++       `String` 结果读作 `Text`，可空结果读作 `Optional`，Kotlin 类型的结果读作另一个门面。
++       未知成员是编译错误，并以 Kotlin 语法列出相近的名称。
++   entry #applyDynamic   调用函数或方法，参数适配到其声明的形参
++       `facade.name(arguments)` 依据 Kotlin 元数据和类的 Scala 视图解析成员，挑选每个参数都满足的重载（精确符合优先于适配，因此 `Text` 永远不会使两个 `String` 风格的重载产生歧义），适配参数——`Text` 对应 `String`，门面解包，lambda 转为函数类型和函数式接口，集合与数组桥接，数值拓宽——并生成直接调用。
++       带 Kotlin 默认值的尾部形参可以省略；属性后跟参数列表会访问属性值上 Kotlin 的 `operator fun get`。
++       缺失的成员、无法满足的参数列表或有歧义的重载都是编译错误，并引用 Kotlin 声明该成员的形式。
++   entry #applyDynamicNamed   以具名（或混合）参数调用函数
++       `regex.find(startIndex = 2, input = t"1a2b")`：每个具名值被分配到其声明形参的位置，位置参数填充最早的未分配位置；未填充的位置必须声明 Kotlin 默认值。
++       未知的形参名是编译错误，并列出已声明的名称；缺失且没有默认值的形参会被指名报告。
++   entry #updateDynamic   对 `var` 属性或 Java bean setter 赋值
++       `facade.name = value` 生成 Kotlin setter，对没有元数据的类则生成 `setName(value)`。
++       当 setter 有重载（`setColor(int)` 和 `setColor(long)`）时，值精确匹配的重载胜过需要转换才能匹配的重载。
++       对 `val` 或没有 setter 的名称赋值是编译错误。
++   entry #tuple   数据类的各分量，作为 Scala 元组
++       `make[kotlin.Pair[Text, Text]](t"a", t"b").tuple` 是 `(t"a", t"b")`：按顺序调用 `componentN` 函数，每个都带有经门面细化的类型。
++       未声明分量的类是编译错误。
++   entry #scala   将 Kotlin 或 Java 集合显式拷贝为 Soundness 中的对应类型
++       `java.util.List` 拷贝为 `List`，`java.util.Set` 拷贝为 `Set`，`java.util.Map` 拷贝为 `Map`，`String` 元素读作 `Text`（`regex.split(t"a1b2").scala` 是 `List[Text]`）。
++       拷贝是显式的，因为门面在其他情况下都是零成本视图；对其他任何类型的门面使用它是编译错误。
++   entry #apply   `facade(key)`：Kotlin 的 `operator fun get`
++       以给定参数访问类的 `get` 方法，与 Kotlin 的索引语法相同，因此对 `MatchResult` 门面调用 `groups(0)` 就是 `groups.get(0)`。
++   entry #update   `facade(key) = value`：Kotlin 的 `operator fun set`
++       访问类的 `set` 方法，丢弃其结果。
+
+@ 0 11 0 023fdd0598c3d1bf1bfd93b51acfbb8e
++       `KotlinDialect` 是为 `Kotlin` 生态系统提供定义的 `Dialect`。
++       它是自解析的（`#resolves` 为 true）：`#resolve` 不解析文本资源，而是通过宏类加载器加载具名类——不运行其静态初始化器——用 kotlin-metadata-jvm 读取其 `kotlin.Metadata` 注解，并将成员作为与生态系统无关的 `Prototype` 返回：函数、`val` 和 `var` 属性（通过其 getter，对 `const` 和 `@JvmField` 则作为裸字段）以及构造器（名为 `<init>`）。
++       多文件门面的成员从其各部分类中收集；嵌套类可以用点号指名（`Regex.Companion`），并由此推导出以 `$` 分隔的二进制名称。
++       挂起函数被省略，因为其 JVM 形状带有一个隐藏的后续代码形参，所以对它的诊断是 `no member`。
++       解析结果按类型名称缓存，在一次编译的生命周期内有效。
+
+@ 0 17 0 0760e6a470911e2d16414782a8fb2179
++         物化器据以生成代码的附表条目。
++         它记录声明类（`#owner`，对多文件门面而言是部分类）、JVM 的 `#jvmName` 和 `#descriptor`、成员是否为 `#static`、是否为 `#property`、是否作为 `#field` 直接访问、其 `#arity`、哪些形参声明了 `#defaults`、形参名称（`#parameters`，用于具名参数）以及是否为 `#vararg`。
++         值类的成员带有包含 `-` 的修饰名称，门面正是借此识别并拒绝它们。
++     entry #owner   声明类的名称
++     entry #jvmName   成员在类文件中的名称
++     entry #descriptor   成员的 JVM 描述符，`(Ljava/lang/String;)Z`
++     entry #static   成员是否为静态（顶层函数或 `@JvmStatic` 函数）
++     entry #property   成员是否为属性而非函数
++     entry #field   属性是否作为字段直接读取（`const`、`@JvmField`）
++     entry #arity   已声明形参的个数
++     entry #defaults   每个形参是否声明了默认值
++     entry #parameters   已声明的形参名称，按顺序
++     entry #vararg   最后一个形参是否为 `vararg`
+
+@ 0 9 0 0d4ea33f8f0661301345720c244f0f63
++         它的 `#name`、它的 `#typed` 外来类型，以及它是否为 `#optional`、`#variadic`（`T... args`），或带有 `#default` 值；值本身属于行为而不是契约，因此只保留它是否存在。
++     entry #name   参数的名称
++     entry #typed   参数的类型，按方言的规范化方式规范化
++     entry #optional   参数是否为 `optional`
++     entry #variadic   参数是否为可变参数
++     entry #default   参数是否声明了默认值
++   entry .Member   接口、混入或命名空间的一个成员：属性、操作、常量或构造器
+
+@ 0 11 0 05bf470daadf4039169dbe40805fdc9f
++         把规范和 webref 所发布的片段读取为 `WebIdl.Definition`：接口、混入、部分定义、回调接口、字典、命名空间、枚举、typedef、回调函数和 `includes` 语句，连同它们的属性、常量、操作（包括特殊的 `getter`/`setter`/`deleter` 操作和 `static` 成员）、构造器、内在声明和 `[Exposed]` 作用域。
++         其他每个扩展属性都作为已识别的结构被丢弃。
++         类型的规范化方式与 `WebIdlDialect` 完全相同（数值类型规范化为显式标明宽度的名称，字符串类型规范化为 `string`，`T?` 规范化为与 `null` 的联合类型，`void` 规范化为 `undefined`），因此同一文件的两个读取者对类型的名称看法一致。
++         词汇之外的构造会抛出 `WebIdl.Error`，而不是被跳过；定义必须以 `};` 结尾。
+
+@ 0 5 0 16ace14a2fa38353000449cf0a0995be
++         解析器需要作用域中有一个 `Tactic[Wit.Error]`：`strategies.throwUnsafely`，或者用 `safely` 把无法读取的源码读作 `Unset`。
++     entry .parse   WIT 源码的文档，每个 `package` 段一个，无法读取时抛出 `Wit.Error`
++   entry #Grammar   `WitDialect`，把声明投影到编组词汇上的语法
++   entry #Emission   物化器的名称，`xenophile.WasmInvoke`
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect   用于外来导航的 WIT 语法：投影到编组词汇上的声明，以及 world

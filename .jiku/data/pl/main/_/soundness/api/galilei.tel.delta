@@ -1,5 +1,136 @@
 jiku 2 language
 
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **Zasięgi.** `path.open[File](Read & Write)` wykonuje blok z `Handle`, który istnieje
++     tylko na czas bloku, a `path.open[Directory](…)` – z `Directory.Handle`, którego ścieżki
++     żyją na nowej płaszczyźnie, więc `..` się nie kompiluje i nic wyprowadzonego z uchwytu nie
++     wycieka. `Mode` jest przenoszony w typie uchwytu jako uprawnienia `Grant`, więc zapis przez
++     uchwyt tylko do odczytu jest błędem kompilacji; `Exclusive` i `Shared` dodatkowo zakładają
++     doradcze blokady systemu operacyjnego i rejestrują się w wewnątrzprocesowym
++     `AccessRegister`. `create[File]()` i `create[Directory]()` to odpowiedniki dla czegoś, co
++     jeszcze nie istnieje. `Scratch` i `Scratch.File` to formy, których wpis jest tworzony od
++     nowa i usuwany po zakończeniu zasięgu, jakkolwiek się on zakończy. `Ram` (JVM) mapuje plik
++     w pamięci, a `Slice` wyznacza okno na jeden zakres jego bajtów.
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     Poza pojedynczymi ścieżkami: `Cas` to adresowany treścią magazyn blobów pod katalogiem;
++     `Searchpaths.Stems` rozwiązuje płaszczyznę ścieżek wyszukiwania XDG (`Xdg.Data`,
++     `Xdg.Config`) na rzeczywiste katalogi przez `discover`, `locations`, `listing` i
++     `destination`; `Umask` i `Fdtable` to wartości kontekstowe, które demon dostarcza w imieniu
++     klienta (maska, której przestrzegają tworzone przez niego wpisy, i tablica deskryptorów,
++     przez którą otwierają się jego ścieżki `/dev/fd/N`).
+
 % 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
 
 % 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
++       - `create[…]`: żadna nie jest wymagana. `CreateFlag.Parents` i `CreateFlag.Replace`
++         wyrażają zamiar w miejscu wywołania; polityka `CreateParents`, jeśli jest w zasięgu
++         tam, gdzie wywoływane jest `create`, również jest respektowana.
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   podążaj za dowiązaniem symbolicznym w ostatnim komponencie: operuj na tym, na co wskazuje
++       Pobłażliwe `DereferenceSymlinks`: `entry()` zwraca typ celu, `copyTo` kopiuje zawartość
++       celu, `descendants` i `checksum` przechodzą przez dowiązane katalogi, `hardLinks()`
++       liczy dowiązania celu.
++   entry .preserveSymlinks   nie podążaj za dowiązaniem symbolicznym: operuj na samym dowiązaniu
++       Ścisłe `DereferenceSymlinks`: `entry()` zwraca `Symlink`, `copyTo` kopiuje dowiązanie,
++       przechodzenie nie schodzi do dowiązanego katalogu. `filesize()` zawsze używa tej
++       polityki, więc rozmiar dowiązania to rozmiar samego dowiązania.
++   entry .moveAtomically   `moveTo` musi być atomowe i jest `Unsupported` tam, gdzie nie może być
++       `MoveAtomically`, które prosi backend o atomową zmianę nazwy (`ATOMIC_MOVE` na JVM).
++       Czytelnik nigdy nie widzi wpisu przeniesionego w połowie; przeniesienie między
++       woluminami, które nie może być atomowe, zgłasza `Io.Error` z `Unsupported`, zamiast
++       uciekać się do kopiowania.
++   entry .moveNonAtomically   `moveTo` może być kopią, po której następuje usunięcie
++       `MoveAtomically`, które dopuszcza nieatomowe przeniesienie, więc przeniesienie między
++       woluminami się udaje, kosztem tego, że niepowodzenie w połowie może pozostawić zarówno
++       źródło, jak i częściowy cel.
++   entry .copyAttributes   kopia przenosi ze sobą atrybuty źródła (znaczniki czasu, uprawnienia)
++       Pobłażliwe `CopyAttributes`. Obecnie żadna operacja z niego nie korzysta: polityka
++       istnieje po to, aby traktowanie atrybutów przy kopiowaniu było określone, gdy backendy
++       zaczną go przestrzegać.
++   entry .discardAttributes   kopia bierze tylko zawartość; atrybuty kopii są nowe
++       Ścisłe `CopyAttributes`; jego obecny status opisuje `.copyAttributes`.
++   entry .deleteRecursively   `delete` i `wipe` na katalogu najpierw usuwają wszystko, co się pod nim znajduje
++       Pobłażliwe `DeleteRecursively on <plane>`, dla dowolnej płaszczyzny z `Explorable` i
++       backendem. Usuwa dzieci w głąb przed operacją, którą chroni, więc `wipe()` usuwa całe
++       drzewo. Tego też wymaga `overwritePreexisting`, aby zastąpienie katalogu mogło go
++       opróżnić.
++   entry .deleteOnlyEmpty   `delete` i `wipe` odmawiają usunięcia katalogu, który ma dzieci
++       Ścisłe `DeleteRecursively`: katalog z jakimkolwiek dzieckiem zgłasza `Io.Error` z
++       `Operation.Delete` i `Reason.DirectoryNotEmpty`, zanim cokolwiek zostanie dotknięte.
++       Importuje je program, który nigdy nie może usunąć więcej niż jednego wpisu naraz.
++   entry .overwritePreexisting   miejsce docelowe, które już istnieje, jest najpierw usuwane
++       Pobłażliwe `OverwritePreexisting on <plane>`, które wymaga `DeleteRecursively on
++       <plane>` w zasięgu (aby opróżnić zastępowany katalog). `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo` i `Device.create` nie mogą wtedy zgłosić `AlreadyExists`.
++   entry .failOnPreexisting   miejsce docelowe, które już istnieje, to `Io.Error`
++       Ścisłe `OverwritePreexisting`: operacja przebiega bez zmian, a backend zgłasza
++       `Io.Error` z `Reason.AlreadyExists`, gdy natrafi na istniejący wpis, co wywołujący musi
++       wtedy obsłużyć.
++   entry .createParents   brakujące katalogi nadrzędne miejsca docelowego są tworzone
++       Pobłażliwe `CreateParents on <plane>`, wymagające backendu. Przed operacją
++       tworzony jest każdy nieobecny przodek miejsca docelowego, idąc w górę od najbliższego.
++       Katalogi są tworzone z własną maską procesu. `copyInto`, `moveInto` i `symlinkInto`
++       używają go niejawnie, ponieważ ich katalog docelowy jest nazwany. Gdy jest w zasięgu,
++       `create[…]` również tworzy brakujących przodków, tak jakby podano `CreateFlag.Parents`.
++   entry .requireParents   miejsce docelowe, którego katalog nadrzędny nie istnieje, to `Io.Error`
++       Ścisłe `CreateParents`: nic nie jest tworzone, a backend zgłasza `Io.Error` z
++       `Reason.Nonexistent` dla brakującego katalogu nadrzędnego.
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       Polityka zależna od płaszczyzny (`CreateParents on Linux`), której `#apply`
++       opakowuje operację. `filesystemOptions.createParents` tworzy każdego
++       brakującego przodka; `filesystemOptions.requireParents` pozostawia backendowi zgłoszenie
++       `Nonexistent`. Wymagana przez `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` i
++       `Device.create`. Operacje `create[…]` jej nie potrzebują, ale respektują taką, która jest w
++       zasięgu w miejscu ich wywołania: przy `createParents` tworzą brakujących przodków bez
++       `CreateFlag.Parents`.
++   entry #apply   wykonuje operację w `path`, utworzywszy uprzednio jej brakujących przodków lub nie
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         Instancja dla `create[Directory]`. Jej uprawnienia to `Read & Write`, a wynik to
++         `Directory.Handle { type Under = filesystem }`. Nowo powstały katalog ma widoczną
++         nazwę wybraną przez wywołującego, więc w odróżnieniu od zasięgu `Scratch` uczestniczy
++         w `AccessRegister` jak każdy otwarty katalog, a kolidujące otwarcie zgłasza `Busy`.
++         Obiekt rzucany opuszczający blok usuwa katalog, zanim się propaguje.
++     entry #make   tworzy katalog, z uwzględnieniem `Parents`, `Replace` i `Umask`
++     entry #create   tworzy katalog i wykonuje blok z uchwytem do niego, usuwając go w razie niepowodzenia
++   entry .FileCreatable   tworzy pusty plik albo wypełnia go w tymczasowym pliku siostrzanym przenoszonym na miejsce po sukcesie
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         Instancja dla `create[File]`. Postać zasięgowa zapisuje treść do tymczasowego pliku
++         siostrzanego (nazwa celu z wiodącą `.` i przyrostkiem `part`) i atomowo przenosi go
++         na cel, gdy blok się zakończy: tworzenie to jedyny moment, w którym atomowa podmiana
++         nic nie kosztuje, bo nic nie może jeszcze trzymać ścieżki. Obiekt rzucany opuszczający
++         blok usuwa plik siostrzany, więc cel nigdy nie istnieje w połowie zapisany. Bez
++         `Replace` istniejący cel daje `AlreadyExists` przed jakimkolwiek zapisem.
++     entry #make   tworzy pusty plik, z uwzględnieniem `Parents`, `Replace` i `Umask`
++     entry #create   gromadzi zapisy bloku w pliku siostrzanym i po sukcesie przenosi go na cel
++   entry .FifoCreatable   tworzy potok nazwany; postać zasięgowa jest odrzucana
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         Instancja dla `create[Fifo]`. Coś robi tylko `#make`: `#create` zgłasza `Io.Error`
++         z `Unsupported`, ponieważ otwarcie dowolnego końca FIFO blokuje do pojawienia się
++         drugiej strony, więc uchwytu zasięgowego nie dałoby się nigdy bezpiecznie dostarczyć.
++     entry #make   tworzy FIFO, z uwzględnieniem `Parents`, `Replace` i `Umask`
++     entry #create   zgłasza `Io.Error` z `Unsupported`
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         Tworzy plik o podanej nazwie, powiększa go do rozmiaru, mapuje do odczytu i zapisu
++         na czas zasięgu i usuwa go, jeśli zasięg zakończy się niepowodzeniem.
++         `CreateFlag.Parents` i `CreateFlag.Replace` są uwzględniane; brak `Size`, rozmiar
++         niedodatni lub większy niż `Int.MaxValue` daje `Unsupported`, a istniejący plik bez
++         `Replace` daje `AlreadyExists`.
++     entry #create   tworzy plik, ustala jego rozmiar, mapuje go i wykonuje blok z `RamHandle`
++   entry .creatable   `path.create[Ram](…)` dla dowolnej ścieżki platformy, wymagające backendu i `Tactic[Io.Error]`
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`: wiąże gniazdo domeny Unix pod ścieżką POSIX, na czas zasięgu bloku
++     Given `Creatable` dla postaci `Sock`, w `galilei.jvm`, wymagający backendu
++     i `Tactic[Io.Error]`. Blok otrzymuje `Sock` przechowujące związany
++     `ServerSocketChannel`, zamykany, gdy blok się kończy; `CreateFlag.Parents`
++     i `CreateFlag.Replace` są uwzględniane. Plik gniazda pozostaje potem, chyba że wyjątek
++     opuścił zasięg.

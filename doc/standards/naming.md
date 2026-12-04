@@ -1,6 +1,6 @@
 # Method Naming Conventions
 
-This document defines the canonical meanings of named factory and initialisation
+This document defines the canonical meanings of named factory and initialization
 methods used consistently across the codebase. For *why* names are chosen as they
 are — phrase-forming methods, word-length type parameters, and uniqueness across the
 whole namespace — see [naming](../philosophy/naming.md) and
@@ -85,7 +85,7 @@ follow the general factory naming scheme.
 
 ### `of`
 
-Used only as an instance method that narrows a type to a phantom-parameterised
+Used only as an instance method that narrows a type to a phantom-parameterized
 form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
 is literally `this.type of topic`. These methods are private to their
 respective packages.

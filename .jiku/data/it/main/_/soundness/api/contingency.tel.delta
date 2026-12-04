@@ -1,5 +1,41 @@
 jiku 2 language
 
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`, `uncheckedErrors` e `fatalErrors` sono valori puri anziché capability
++       tracciate: un lancio senza ambito (o una terminazione sul posto) non trattiene alcun punto
++       di ritorno, e una tattica ambiente tracciata o fallirebbe il controllo di livello dentro il
++       thunk sintetizzato di un codec derivato o verrebbe catturata da ogni lambda che solleva
++       attraverso di essa. `throwSafely` è quella con ambito, che cattura la prova `CanThrow`
++       sotto cui lancia.
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   termina il processo con lo stato `Exit` dell'errore, per gli errori contrassegnati `Fatal`
++       Una `FatalTactic[exception]^{}` pura per qualsiasi tipo di errore con un given `is Fatal`,
++       che dice con quale stato uscire. Si addice ai fallimenti durante l'inizializzazione,
++       quando non c'è un modo sensato di proseguire.
++   entry .uncheckedErrors   lancia, senza gestirlo, qualsiasi errore contrassegnato `Unchecked`
++       Una `UncheckedTactic[error]^{}` pura per qualsiasi errore con un given cancellato
++       `error is Unchecked`. L'errore è lanciato con uno stack trace (`Diagnostics.capture`).
++       Permette a un tipo i cui errori non vale la pena gestire — un fallimento impossibile in
++       pratica — di essere sollevato senza un handler in ogni punto, pur restando dichiarato.
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     Una `val` inizializzata da una chiamata `raises` riceve il tipo del risultato, non il tipo
++     della funzione contestuale: la tattica viene risolta nella chiamata. Un'istanza di
++     typeclass il cui metodo ha come risultato `S raises E` non può essere scritta sotto il
++     capture checking (ogni `?=>` conia una nuova radice); un'istanza del genere prende invece la
++     sua `Tactic[E]` come parametro `using`.
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   segnala un errore e prosegue: la segnalazione che preserva il valore
++     `raise(error)` chiama `record` sull'`Emit[error]^` nell'ambito e restituisce `Unit`. Sotto
++     una tattica fail-fast (`throwUnsafely`, `safely`, `attempt`…) il controllo non torna mai;
++     sotto una tattica cumulativa (`accrue`, `track`, `validate`, `handle`) torna, quindi il
++     codice prosegue, e il risultato dell'ambito che lo racchiude viene alla fine scartato in
++     favore degli errori accumulati. L'errore è un thunk `Diagnostics ?=> error`, costruito con
++     il `Diagnostics` della tattica stessa, quindi un metodo che solleva non ha bisogno di un
++     `Diagnostics` proprio.
+
 @ 0 8 0 1694ccd32b417576123f86115a9e245f
 + entry .capture   esegue un blocco che ci si aspetta fallisca, e restituisce l'errore che ha sollevato
 +     `capture[error](block)` valuta il blocco con una `EitherTactic` e restituisce l'`error`
@@ -14,3 +50,36 @@ jiku 2 language
 @ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
 + entry .captured   ciò in cui si espande `capture`, una volta trovata la sua tattica
 +     Non per uso diretto: `capture` è inline, ed evoca la sua tattica prima di chiamare questo.
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   l'unica capability che riceve un blocco `venture`: la sua tattica, che è anche il suo `Guard`
++     `Venturer[error]` è `Tactic[error] & Guard`: la tattica che delimita la venture e il suo
++     testimone dell'ambito di salto sono lo stesso oggetto, passato una sola volta, poiché sotto
++     il controllo di separazione la stessa capability non si può passare due volte. È un alias
++     con nome perché un'intersezione che cattura, tra parentesi, non si può analizzare in
++     posizione di funzione contestuale.
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   il `ThrowTactic[Hazard]^{}` puro dietro `strategies.throwUnsafely`
++       Un valore puro, come lo è `unsafeExceptions.canThrowAny`: un lancio senza ambito non
++       trattiene alcun punto di ritorno, e una tattica d'ambiente tracciata non potrebbe
++       soddisfare né il thunk sintetizzato di una derivazione né una lambda che solleva
++       attraverso di essa.
++   entry #diagnostics   `Diagnostics.capture`: un errore lanciato porta con sé il suo stack trace
++   entry #record   lancia l'errore
++   entry #abort   lancia l'errore
++   entry #certify   un'operazione nulla: un errore lanciato è già uscito
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       Una `Tactic[error]` su un `boundary.Label[Optional[success]]`: `record` e `abort` escono
++       entrambi dal blocco con `Unset`, e l'errore non viene mai materializzato, quindi si
++       costruisce con `Diagnostics.omit`.
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   una tattica per le macro: un errore arresta la compilazione con il suo messaggio etichettato
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal` associa a un errore lo stato `Exit` con cui il processo deve terminare;
++       sotto `strategies.fatalErrors`, sollevare un errore del genere termina il processo. È
++       adatta ai fallimenti durante l'inizializzazione, quando non esiste un modo sensato di
++       proseguire.

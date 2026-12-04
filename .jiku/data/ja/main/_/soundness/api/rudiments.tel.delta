@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   コレクションを要求された形に変換する。`xs.to[List]`、`text.to[Set]`、`pairs.to[Map]`
++     `xs.to[Form]` は、レシーバからその形への `Convertible` のインスタンスを通じて行われる。形は適切な型でも、適用されていないコンストラクターでもよい。
++     任意の `Traversable` はコレクションへのインスタンスを持ち、`Text` は `Char` のコレクションに変換される。
++     二つ目のオーバーロードは、`Mirror.ProductOf` を通じてタプルをケースクラスに変換する（`(t"Hamlet", 30).to[Person]`）。
++     transparent なので、結果は呼び出し箇所で完全に適用される。
++     期待される型がそれを固定しない場所では、素のコンストラクターが適用されないまま残ることがあり、そこでは括弧で囲んだファクトリーの形 `xs.to(List)` が代わりになる。
+
+@ 0 3 0 0a257113605d4d23186effe38b07891e
++ entry .establish   可変のマップのキーの値。存在しなければ計算して格納する
++     `scala.collection.mutable.Map` に対する `map.establish(key)(compute)` は `getOrElseUpdate` である。
++     メモ化の慣用句であり、項目が一度だけ確立されることを示す名前を持つ。
+
+@ 0 6 0 047d032087df0f8713a48b82d95c172e
++         `Atomic.Int(initial)`（または、ゼロから始まる `Atomic.Int()`）で作る。
++         読み取りは `count()`、書き込みは `count() = n` である。
++         遷移 `ere` と `since` はラムダの形をコンパイル時に認識する。`_ + 1` は `getAndIncrement`／`incrementAndGet` に、`_ + n` は `getAndAdd`／`addAndGet` に、`_ - 1` と `_ - n` はそれらの減算版になり、定数は `getAndSet` になる。それ以外の形は、遷移の本体をインライン化した compare-and-set の再試行ループになる。
++         どの場合も何もアロケーションされない。
+
+@ 0 7 0 0f208376b254f4851b5997aab5dafd84
++       直接使うためのものではない。
++       `int`、`long`、`bool`、`ref` のそれぞれは遷移のラムダの木を検査し、認識できる形（`_ + 1`、`_ + n`、`_ - n`、定数）に対しては JDK の組み込み関数を、それ以外に対しては compare-and-set のループを生成する。
++   entry .int   `Atomic.Int` のための遷移マクロ
++   entry .long   `Atomic.Long` のための遷移マクロ
++   entry .bool   `Atomic.Bool` のための遷移マクロ
++   entry .ref   `Atomic.Ref` のための遷移マクロ
+
+@ 0 6 0 1b52d572e6ffbc6f151cb9242dc91199
++ entry .confine   `xs.confine(index)`：インデックスを値に対して検査し、その値のブランドを付けて返す
++     `Optional[Operand in xs.type]` を返す。インデックスが定義されていなければ `Unset` であり、そうでなければ `xs` に対して範囲内であるという証明を伴ったインデックスそのものである。そのため、その後の `xs(i)` は裸になり、二度目の検査をしない。
++     これは denominative の（序数のための）`within` を、マップのキーを含む任意のインデックスの型に一般化したものである。
++     安定したパス上の不変なレシーバに対して健全である。
++     `concordance` ライブラリに含まれる。
+
+@ 0 9 0 089e6915eef6704e0d30a95499514d7c
++ entry .collect   `Array.collect[element](hint)(scribe => …)`：ブロックが追加したものちょうどの配列
++     `Array` のコンパニオンに対する拡張で、`concordance` ライブラリに含まれる。長さが前もって分からない結果のための、伸長可能な貸し出し手である。
++     これまであらゆる場所で `java.io.ByteArrayOutputStream` が使われていた役割を、その同期も、起こりえない `IOException` も、`toByteArray` が呼ぶたびに行う複製もなしに果たす。
++     スクライブは `hint` 個（少なくとも 16）の要素から始まり、`append` の求めに応じて倍になり、バッファーがちょうど満たされていれば結果は複製なしで凍結される。
++     ブランドを付ける固定の範囲がないので、ラムダはブランド付きの範囲を受け取らない。大きさの決まっていないスクライブには `append` と `place` で書く。
++     アンブレラにはエクスポートされない：`import rudiments.collect`。
+
+@ 0 7 0 14f499e40b66f7cd0418a31f9fdd6d33
++       直接使うものではない。
++       `read` は `Array[element] & Sized[n]` に対する `apply` によって展開される。
++       インライン化された木の中のリテラルの序数（`z` を通した `Int` のリテラル、または名前付きの序数 `Prim` から `Sept` のいずれか）を認識し、それを `n` と比較して、裸の読み出しか、コンパイルエラー _the ordinal i is beyond the array's proven length of n_ を出力する。
++       変数の序数は、検査付きの `Optional` の読み出しとして出力される。
++       `concordance` ライブラリに含まれる。
++   entry .read   マクロ：リテラルの序数を、コンパイル時に証明された長さに照らして検査する

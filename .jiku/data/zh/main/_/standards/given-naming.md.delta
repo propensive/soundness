@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 18d26adc5144c07d17ed9124a7fa56c7
++ 由此推论，不存在开关式成员。
++ 开关在两侧都以其所选择的行为命名：
+
 @ 0 2 0 104d47488194876904455c1027da83db
 + row  Soundness 自己的纯 Scala 代码  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
 + row  第三方  其自身名称  `opensslProvider`, `re2`

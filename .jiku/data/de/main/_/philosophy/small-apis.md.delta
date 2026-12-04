@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **Typklassen liefern die Bedeutung.** `read` ist eine Methode, deren Verhalten aus einer
++ `Readable`-Instanz kommt; `as` aus einem `Decodable`; `show` aus einem `Showable`. Die Methode
++ ist ein Name für eine *Beziehung*, nicht für eine Implementierung.

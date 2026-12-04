@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 11 0 1b786c4d6028adc4105515eee91921f5
++         `#aes` 和遗留分组密码所履行的契约。
++         `transformation` 是 `BlockCipher` 构建的完整 JCE 规格，例如 `AES/CBC/PKCS5Padding`；提供了 IV 时，`encrypt` 和 `decrypt` 把 IV 作为密文的首个块来组织；`stream` 和 `decryptStream` 打开一个 `Cipher.Session` 用于分块处理。
++     entry #encrypt   用 `key` 加密 `data`，给定 `iv` 时将其作为前缀加在密文前
++     entry #decrypt   解密 `data`，给定大小时把开头的 `ivSize` 个字节读作 IV
++     entry #blockSize   变换的分组大小（字节）：AES 为 16，DES、Triple-DES、Blowfish 和 RC2 为 8
++     entry #generateKey   新的 `bits` 位随机密钥材料
++     entry #stream   在 `key` 下加密、已应用 `iv` 的 `Cipher.Session`
++     entry #decryptStream   在 `key` 下解密、IV 已与密文分离的 `Cipher.Session`
++   entry .PublicKeyCipher   非对称密码算法：用公钥加密，用私钥解密
+
+@ 0 8 0 098951aeac8c96a1102ad539c359d488
++         `#rsa` 所履行的契约。
++         密钥为 PKCS#8（私钥）和 `SubjectPublicKeyInfo`（公钥）；`generateKeyPair` 返回私钥，`privateToPublic` 从中恢复公钥。
++     entry #encrypt   在 `SubjectPublicKeyInfo` 公钥下加密 `input`
++     entry #decrypt   用 PKCS#8 私钥解密 `input`
++     entry #generateKeyPair   新的 `bits` 位 PKCS#8 私钥
++     entry #privateToPublic   PKCS#8 私钥的 `SubjectPublicKeyInfo`
++   entry .SignatureScheme   签名方案：用私钥签名，用公钥验证
+
+@ 0 11 0 00db0693acd7b72502f8ec318417a5e5
++         `#rsaSignature` 以及结构化成员 `dsa`、`ecdsa`、`ed25519` 和 `mlDsa` 所履行的契约。
++         签名无法解码时，`verify` 回答 `false` 而不是抛出异常（JDK 的 ML-DSA 在最后一个字节损坏时会抛出异常，提供者必须捕获它）。
++     entry #sign   用 PKCS#8 私钥对 `data` 生成的签名
++     entry #verify   在 `SubjectPublicKeyInfo` 密钥下，`signature` 是否为对 `data` 的有效签名
++     entry #generateKeyPair   新的 PKCS#8 私钥，在方案无法派生公钥时携带其公钥部分
++     entry #privateToPublic   PKCS#8 私钥的 `SubjectPublicKeyInfo`
++   entry .Mac   带密钥的消息认证码
++     entry #mac   在 `key` 下对 `data` 的认证码
++   entry .KeyAgreement   Diffie–Hellman 式的协商：两个密钥对，一个共享秘密
+
+@ 0 8 0 0d107aa0cff750be16255f094cd48ea9
++         结构化成员 `x25519` 和 `ecdh` 所履行的契约。
++         `generateKeyPair` 返回携带其公钥部分的 PKCS#8 私钥，`privateToPublic` 把该部分恢复为 `SubjectPublicKeyInfo`，而 `agree` 是原始共享秘密，协议会把它送入密钥派生函数，而不是直接使用。
++     entry #generateKeyPair   携带其公钥部分的新 PKCS#8 私钥
++     entry #privateToPublic   PKCS#8 私钥的 `SubjectPublicKeyInfo`
++     entry #agree   私钥与对方公钥的原始共享秘密
++   entry .StreamCipher   作为密钥流、通过 `xor` 应用的流密码
+
+@ 0 6 0 0368f83c126f75081a945c5e3e0f4b66
++         结构化成员 `chaCha20` 所履行的契约：`xor` 把对应于密钥、nonce 和起始块计数器的密钥流应用到数据上，这既是加密也是解密。
++     entry #generateKey   新的 `bits` 位随机密钥材料
++     entry #xor   `data` 与由 `key`、`nonce` 和块 `counter` 决定的密钥流相结合
++   entry .Aead   带关联数据的认证加密：在 nonce 下封装，解封或拒绝
+
+@ 0 9 0 05ddc42fec6ff8ff0ecc55bcf3c0e010
++         结构化成员 `aesGcm` 和 `chaCha20Poly1305` 所履行的契约。
++         `seal` 返回附加了认证码的密文；认证码验证失败时，`unseal` 为 `Unset`。
++     entry #generateKey   新的 `bits` 位随机密钥材料
++     entry #seal   在 `key` 和 `nonce` 下 `plaintext` 的密文，同时认证 `associated`，并附加认证码
++     entry #unseal   `ciphertext` 的明文，认证码验证失败时为 `Unset`
++   entry .Random   密码学强度的随机字节来源
++     entry #bytes   `size` 个随机字节
++   entry .Error   解密或解封失败时抛出：密钥错误、数据损坏、认证码不正确
+
+@ 0 7 0 1c49c373c07266c11d024d526f236c7a
++       不供直接使用：用户代码只能通过 `Password`、`PrivateKey` 和 `SymmetricKey` 及其 `uncloak` 方法接触秘密。
++       `Secret` 本身不是能力；它是否被追踪，取决于创建它的 `Cloak`：来自堆外或加密遮蔽器的秘密捕获该遮蔽器，来自堆遮蔽器的秘密是纯的。
++   entry #uncloak   把秘密作为可变字节数组借给一个块，块退出时将其清零
++       该数组从遮蔽器存储它的任何地方物化出来，并在 `finally` 中清零，无论块是正常退出还是异常退出，因此它不能逃出该块。
+
+@ 0 5 0 1ba99dce0b1a1b7e07c4c2440c1c94ef
++       `PrivateKey[cipher]` 由创建它时作用域中的那个 `Cloak` 不透明地持有（用 `.generate` 生成，或用 `.pemDecodable` 和 `.derDecodable` 从密钥文档读取），并捕获该遮蔽器。
++       需要材料的操作（`#public`、`#sign`、`uncloak`、`agree`）通过遮蔽器临时物化材料，并在完成后立即把副本清零；只有以 `Divulgence` 为门槛的 `#pem` 允许它逃出。
+
+@ 0 9 0 0d793704c71d4d4e1f3a664f61c4a7f0
++       PKCS#8 `PrivateKeyInfo` 和 X.509 `SubjectPublicKeyInfo` 都携带一个 `AlgorithmIdentifier`（一个对象标识符，带有可选参数，例如 EC 密钥的曲线），以及密钥材料；对 RSA 和 DSA 而言，密钥材料的大小是密钥强度的唯一记录。
++       把文件读取为 `PrivateKey[Rsa[2048]]` 时必须检查这两者，因为 JDK 会毫不在意地用以该类型交给它的 4096 位密钥签名，那样类型就成了谎言。
++       `cipher is KeyAlgorithm` 就是这一检查，每个具有密钥文档的密码算法（`Rsa`、`Dsa`、`Ecdsa`、`Ecdh`、`Ed25519`、`X25519` 和 `MlDsa`）的伴生对象中都有一个 given。
++       伴生对象保存着库所知道的对象标识符弧，用于识别标识符以及为所找到的内容命名。
+
+@ 0 6 0 0b1959930d1eadec17c210912cdd8f6a
++       由 CRYSTALS-Dilithium 标准化而来的模格签名方案，写作 `MlDsa[44]`、`MlDsa[65]` 或 `MlDsa[87]`（矩阵的维数，ML-DSA-65 为 6×5）：一种直接对消息签名的 `Cipher & Signing`，因此不涉及 `Signature.Digest`。
++       经由提供者的结构成员 `mlDsa(level)` 获得，只有 JDK 的提供者有，而且只在 JDK 24 或更高版本上可用（更早的 JDK 在首次使用时会 panic）。
++       不需要许可。
+
+@ 0 4 0 03a52b0cc9d307e311a17ac95beb04c1
++       `Hmac in algorithm` 是 `hmac` 扩展方法的结果：认证码的字节，以哈希算法作为幻影类型成员 `#Form`。
++       它以 base64 形式 `Showable`（需要作用域中有 `Alphabet[Base64]`），以十六进制形式 `Inspectable`，并且 `Encodable in Data`，因此可以通过任何基数编码序列化。
+
+@ 0 10 0 0fb8949244e9d0ce07a6f7c4bb88f403
++       三个扩展方法：`publicKey.uncloak(block)` 借出一个 `Encryptor[cipher]`，`privateKey.uncloak(block)` 借出一个 `Decryptor[cipher]`，`symmetricKey.uncloak(block)` 则同时借出两者。
++       每个都是一个有界作用域：块是以这些能力为参数的上下文函数，`encrypt` 和 `decrypt` 扩展方法会取用它们，而捕获检查把它们限定在块内：返回一个能力、返回一个稍后才加密或解密的闭包，或把能力存入外层变量，都是编译错误（_leaks into outer capture set_、_outlives its scope_）。
++       在块执行期间，密钥材料经由密钥的遮蔽器物化，并在块退出时清零；借出的能力查看的就是这个临时数组，因此它们的视图随之失效，这就是为什么惰性加密的流必须在块内取尽。
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       解码是**全函数**：这里没有建模的标签——`T61String`、`BMPString`、`ENUMERATED`、应用类或私有类标签——解码为 `Unknown`，而构造式上下文标签只有在其内容恰好是一个格式良好的值时才解码为 `Tagged(_, true, _)`，否则解码为 `Unknown`。
++       因此*隐式*标签是只写的：`[0] IMPLICIT INTEGER` 和 `[0] IMPLICIT OCTET STRING` 的字节完全相同，区分它们需要模块的 schema，所以对于基本类型的隐式标签，解码器产生 `Unknown(Asn1.Context, 0, false, bytes)`。
++       这就是 `Certificate.issued` 写出的授权密钥标识符读回时为 `Unknown` 的原因。
++       由于没有任何内容被丢弃，解码再重新编码会精确地再现原始字节，而验证证书 `TBSCertificate` 上的签名正依赖于这一点。
+
+@ 0 27 0 137ed2a87a54c39914ba02cd434ffa16
++   entry .Universal   通用标签类，`0`
++       标识符八位字节的最高两位指明标签类；`Universal` 是每个已建模类型的类，也是容纳未建模通用类型的 `Asn1.Unknown` 的 `tagClass`。
++   entry .Application   应用标签类，`1`
++       应用类标签没有建模，因此带有这类标签的值解码为以它为 `tagClass` 的 `Asn1.Unknown`。
++   entry .Context   上下文特定标签类，`2`
++       每个 `Asn1.Tagged` 值的类，也是从隐式上下文标签读取的 `Asn1.Unknown` 的 `tagClass`，如 `Asn1.Unknown(Asn1.Context, 1, false, bytes)`。
++   entry .Private   私有标签类，`3`
++       私有类标签没有建模，因此带有这类标签的值解码为以它为 `tagClass` 的 `Asn1.Unknown`。
++   entry .encodable   把值编码为 DER，即 `value.in[Der]`
++       隐式作用域中的 `Asn1 is Encodable in Der` given。
++       每个节点先呈现自己的内容，因为定长长度必须位于它所度量的内容之前，而 `SET` 按其成员的编码排序，这样每层嵌套要付出一次复制的代价：对于它所服务的千字节级结构而言无关紧要。
++       编码永不失败：弧少于两个的 `ObjectId` 按其弧的原样写出。
++   entry .decodable   解码 DER 文档，即 `der.as[Asn1]`
++       隐式作用域中的 `Asn1 is Decodable in Der` given，需要 `Tactic[Asn1.Error]` 并捕获它。
++       它解析整个文档，并对任何不是严格 DER 的内容抛出 `Asn1.Error`，包括值之后的字节（`Reason.Trailing`）。
++   entry .aggregable   从字节来源读取值，即 `bytes.read[Asn1 in Der]`
++       `(Asn1 in Der) is Aggregable by Data` given，需要 `Tactic[Asn1.Error]`。
++       解析前会读取整个来源；结果是 `Asn1` 值。
+
+@ 0 9 0 1b23a2fabf9ebf691f5c3c919123e79e
++       `cipher is SignatureAlgorithm` 针对某个 `Signature.Digest` 给出 ASN.1 `AlgorithmIdentifier`，它指明证书签名所用的签名方案；当该组合没有标识符时则给出 `Unset`。
++       它是*组合*的属性，而不只是密码算法的属性——`sha256WithRSAEncryption` 和 `sha384WithRSAEncryption` 是同一密钥类型上的不同对象标识符——但 Ed25519 或 ML-DSA 这类不接受摘要的方案除外，它们的标识符只指明密码算法。
++       `Certificate` 为签名密钥的密码算法召唤它，并把 `Unset` 转为 `Certificate.Error(UnknownAlgorithm)`，而不是写入一个没有验证者能识别的标识符。

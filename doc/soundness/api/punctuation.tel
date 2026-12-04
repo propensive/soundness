@@ -418,7 +418,7 @@ entry .Parser   the CommonMark parser: `Parser.parse` from text, a chain, an ite
       Four overloads: `parse(text: Text)`, `parse(chain: Chain[Text])`,
       `parse(iterator: Iterator[Text])` and `parse(stream: Stream[Text] over Credit)(using
       Buffering)`, the last of which consumes its stream. The text form scans with the
-      JVM's vectorised line search and is fastest for text already in memory; the others
+      JVM's vectorized line search and is fastest for text already in memory; the others
       read incrementally. All four produce the same tree for the same input.
 
 entry .Formattable   renders a fenced code block to HTML, for the languages it knows
@@ -486,12 +486,12 @@ entry .Renderer   renders a document as styled terminal text: `Renderer.render(m
   detail
       The terminal renderer in `punctuation.ansi`, which the `terminal` extension and the
       `markdownPrintable` given drive. It turns a `Markdown of Layout` into an escapade
-      `Teletype` of a given column width: headings are bold and coloured, with a `━` rule
+      `Teletype` of a given column width: headings are bold and colored, with a `━` rule
       under a level-1 heading, a `─` rule under a level-2 heading, and a subdued `###` prefix
       for the rest; paragraphs are wrapped at the width, measuring wide characters as two
       cells and hyphenating long words at line ends through the `Hyphenation` in scope;
-      emphasis is italic and strong is bold; a code span is coloured on a background; a link
-      is underlined, coloured and wrapped in an OSC 8 hyperlink to its destination, as is an
+      emphasis is italic and strong is bold; a code span is colored on a background; a link
+      is underlined, colored and wrapped in an OSC 8 hyperlink to its destination, as is an
       image, shown as its alternative text in brackets; a block quote is indented behind a
       `▎` bar; list items hang off a `•` or their number; a thematic break is a `─` rule of
       the full width; and a code block is indented two columns, syntax-highlighted by the
@@ -506,8 +506,8 @@ entry .Renderer   renders a document as styled terminal text: `Renderer.render(m
       Renderer.render(document, width = 20).plain   // "Hello" over a rule, the long word broken with a ‐
       ```
 
-      The colours come from the `MarkdownPalette` in scope, whose companion default suits a
-      true-colour terminal on a light or dark background; a `Hyphenation` is required, and
+      The colors come from the `MarkdownPalette` in scope, whose companion default suits a
+      true-color terminal on a light or dark background; a `Hyphenation` is required, and
       the companion's fallback hyphenates nothing, so `hyphenations.englishHyphenation` is
       imported for English text; and the `TeletypeFormattable`s are whichever are visible at
       the call site, `teletypeFormattables.scalaTeletypeFormattable` and
@@ -573,10 +573,10 @@ entry .markdownPrintable   prints a document to a terminal at the width its `Ter
   refer punctuation.Renderer
   refer punctuation.terminal
 
-entry .MarkdownPalette   the colours the terminal renderer uses, as a case class with a default
+entry .MarkdownPalette   the colors the terminal renderer uses, as a case class with a default
   detail
-      Seven 24-bit `Chroma` colours, each a field with a default chosen to read on both light
-      and dark backgrounds in a true-colour terminal:
+      Seven 24-bit `Chroma` colors, each a field with a default chosen to read on both light
+      and dark backgrounds in a true-color terminal:
 
       ```tabular
       column  Field
@@ -618,7 +618,7 @@ entry .TeletypeFormattable   renders a fenced code block as styled terminal text
       every `TeletypeFormattable` given visible at the call site is collected into an
       `Every[TeletypeFormattable]` and each is offered the block's info string and content
       in turn; `#format` returns the `Teletype` to show, or `Unset` to decline, and a block
-      no formattable accepts is shown in the palette's subdued colour. `Self` is the
+      no formattable accepts is shown in the palette's subdued color. `Self` is the
       language's label type, so a given reads as `"scala" is TeletypeFormattable`.
 
       The standard instances are `teletypeFormattables.scalaTeletypeFormattable` and
@@ -644,10 +644,10 @@ entry .teletypeFormattables   syntax highlighting for `scala` and `java` code bl
   detail
       The choice package of `TeletypeFormattable` givens for `Renderer` and `terminal`. Each
       claims one language by the first word of a fence's info string, runs the block through
-      harlequin's tokenizer, and colours the tokens by the `ScalaSyntaxPalette` given in
-      scope — an iridescence `Palette` with a colour for each accent (`scalaKeyword`,
+      harlequin's tokenizer, and colors the tokens by the `ScalaSyntaxPalette` given in
+      scope — an iridescence `Palette` with a color for each accent (`scalaKeyword`,
       `scalaString`, `scalaType`, …) — so a palette must be provided alongside the import.
-      Without any import, code blocks are shown unhighlighted in the subdued colour.
+      Without any import, code blocks are shown unhighlighted in the subdued color.
 
       ```scala
       import soundness.*
@@ -679,10 +679,10 @@ entry .teletypeFormattables   syntax highlighting for `scala` and `java` code bl
       the caller's.
   refer punctuation.TeletypeFormattable
   refer punctuation.Renderer
-  entry .scalaTeletypeFormattable   highlights a `scala` code block with harlequin, coloured by the `ScalaSyntaxPalette` in scope
+  entry .scalaTeletypeFormattable   highlights a `scala` code block with harlequin, colored by the `ScalaSyntaxPalette` in scope
       Accepts a block whose info string begins `scala` and declines any other. Needs a
       `ScalaSyntaxPalette` given.
-  entry .javaTeletypeFormattable   highlights a `java` code block with harlequin, coloured by the `ScalaSyntaxPalette` in scope
+  entry .javaTeletypeFormattable   highlights a `java` code block with harlequin, colored by the `ScalaSyntaxPalette` in scope
       Accepts a block whose info string begins `java` and declines any other. Needs a
       `ScalaSyntaxPalette` given.
 
@@ -694,7 +694,7 @@ entry .formattables   syntax highlighting for `scala` and `java` code blocks in 
       with harlequin, and emits a `div` of class `amok` holding a `pre` of one `span.line`
       per line, each token a `code` element whose classes name its accent (`keyword`,
       `string`, `type`, …) and, for a term or type, its role (`binding` or `usage`), so a
-      stylesheet decides the colours. Both are `CommonFormattable`s, harlequin's base for
+      stylesheet decides the colors. Both are `CommonFormattable`s, harlequin's base for
       such HTML formattables. Without the import, a code block renders as a plain `pre` and
       `code` with a `language-scala` class.
 
@@ -870,13 +870,13 @@ entry .InlineList   parser-internal: the inline parser's doubly-linked list of n
       `InlineData`, `insertAfter` and `remove` splice the list, and `iterator` walks it
       from the first node.
 
-entry .BulletMarker   parser-internal: a recognised bullet-list marker on a line
+entry .BulletMarker   parser-internal: a recognized bullet-list marker on a line
   hidden
   detail
       Not for direct use. The marker `char`, the column at which the item's content begins
       (`contentIndent`) and the `rest` of the line after the marker.
 
-entry .OrderedMarker   parser-internal: a recognised ordered-list marker on a line
+entry .OrderedMarker   parser-internal: a recognized ordered-list marker on a line
   hidden
   detail
       Not for direct use. The `start` number, the `.` or `)` `delimiter`, the column at
@@ -887,13 +887,13 @@ entry .EntityMatch   parser-internal: a decoded HTML entity or numeric character
   detail
       Not for direct use. The `decoded` text and the `end` offset after the reference.
 
-entry .CodeSpanMatch   parser-internal: a recognised backtick code span
+entry .CodeSpanMatch   parser-internal: a recognized backtick code span
   hidden
   detail
       Not for direct use. The span's `content`, with the specification's stripping of one
       surrounding space applied, and the `end` offset after the closing backticks.
 
-entry .AutolinkMatch   parser-internal: a recognised `<…>` autolink
+entry .AutolinkMatch   parser-internal: a recognized `<…>` autolink
   hidden
   detail
       Not for direct use. The `Prose.Link` for the URL or email address, and the `end`

@@ -1,13 +1,124 @@
 jiku 2 language
 
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info   あらゆるモデル（sRGB、HSL、HSV、CIELAB、XYZ、CMY、CMYK）の色を、変換し、混ぜ、調整し、パックする
+
+@ 0 6 0 14996bf8010acdd104eab89b2ad61e90
++     _Iridescence_ は、色を作業に合ったモデルで表す。画面には `Srgb`、知覚上の距離には `Cielab`、直感的な調整には `Hsl` か `Hsv`、印刷には `Cmy` と `Cmyk`、そしてデバイスに依存しない中継点として `Xyz` を使い、それらの間を一つのメソッド `to[Model]` で変換する。
++     各モデルはそれぞれ独自の型なので、値がどのモデルにあるかをコンパイラが知っている。また、観察条件に依存する変換は、光源が何であるかを示す `Colorimetry` がスコープになければ書けない。
+
+@ 0 7 0 1149cd0e913493ba174e1dafa9e3328e
++     その周りには次のものがある：141 個の名前付きの `WebColors`。`rgb"#abcdef"` は、コードのコンパイル時に検査される 16 進のリテラルで、端末が求める整数の `Chroma` を与え、`color` で `Color in Srgb` に変換される。
++     混色は、`mix` による二色間のもの、または `Daub` の算術（`5*Red + 3*Yellow`）による割合でのもので、`mixing` からインポートした混色モードのもとで行う。
++     `Theme` と `Palette` は調和した色の集合のためのもので、Solarized が組み込まれ、`luminosity` で選ぶ。
++     そして `Pixel[layout]` は、任意のチャンネルの配置で整数にパックした色であり、二つの固定のパッキングとして `Rgb12` と `Rgb32` がある。
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color   何らかのモデルの色。`to[Model]` で別のモデルに変換する
+
+@ 0 5 0 0657368ab4c6e5fb1271eafc2c329d90
++       すべての色モデルが継承するトレイトである。
++       `Color` の型メンバー `Form` はそれ自身のモデルであり、`to[Model]` は、二つのモデルのコンパニオンにある `Form` から `Model` への `Perceptual` インスタンスを通してそれを変換する。
++       前置詞を使った綴り `Color in Srgb` は `Form` が `Srgb` である色を指し、`WebColors` の項目と `Palette` の役割が持つ型である。具体的な `Srgb` もその一つである。
+
+@ 0 3 0 07cff04bc9efdd1103195184bd98191b
++       色は `Pure` である：ケイパビリティを保持しないので、自由に保存して共有できる。
++       どの色も `Chromatic`（`.chromatic`）なので、端末や画像が `Chroma` を求める場所ならどこでも受け入れられ、`n*color` はそれを混色のために `n` 割合の `Daub` に持ち上げる。
+
+@ 0 18 0 095e78863339f17d022d9ebe5c5b0d2d
++   entry .chromatic   `Srgb` への変換を持つ色はすべて `Chromatic` である：端末と画像のための 24 ビットの `Chroma`
++       `Srgb` に変換し、各チャンネルを `0`–`255` に拡大して切り捨てる（`0.5` は `127`）。
++       これによって、`e"${WebColors.Red}(text)"` が端末のテキストに色を付け、`Fg(WebColors.Red)` が色を直接受け取れる。
++       `Pixel#chroma` は代わりに丸めるので、パックしてアンパックした色は、あるチャンネルでこれと一だけ違うことがある。
++   entry .multiplicable   `Double` に対する `parts*color`：その色をその割合だけ含む `Daub`
++       `Daub` は結果にしか現れないので、`Multiplicable` インスタンスは `Daub` のコンパニオンではなくここにある：`0.5*WebColors.Red` の暗黙のスコープは `Double` と色の型から作られる。
++       `Color in Srgb` と普通の `Srgb` はどちらも同じ `Daub[Srgb]` に持ち上がるので、互いに足し合わせられる。
++   entry .wholeMultiplicable   `Int` に対する `parts*color`：その色をその割合だけ含む `Daub`
++       `5*WebColors.Red` は赤 5 割合である。
++       割合が意味を持つのは、ダブを足し合わせるときだけである。
++   entry #Form   色自身のモデル：`Srgb` なら `Srgb`、以下同様
++   entry #to   別のモデルに変換した色：`color.to[Cielab]`
++       `Form is Perceptual in Model` インスタンスが必要であり、コンパニオンがすべての組についてそれを与える。また、`Srgb`、`Xyz`、`Cielab` が変換元か変換先のとき（`Xyz` から `Srgb` を除く）は、スコープに `Colorimetry` が必要である。
++       色をそれ自身のモデルに変換すると恒等写像になる。
++       結果は変換先の具体的な型なので、`to[Hsl].rotate(…)` のように連鎖できる。
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb   最大強度に対する赤、緑、青の比率としての色。画面のモデル
+
+@ 0 4 0 15be838fce13c0811aa7ca0d4bedd58f
++       `Srgb(red, green, blue)` で、それぞれ `0`–`1` である。
++       他のすべてのものが変換の経由地とするモデルである：`Chromatic` インスタンスは色をここに変換して描画し、`Palette` と `Spectrum` はここで色を比べ、`WebColors` はここで定義される。
++       `Xyz` への途中では、D65 の原色による標準の sRGB ガンマが適用される。
+
 % 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
 
-@ 0 7 0 195dbd45b08c36b71507a5df2359f03b
+@ 0 14 0 1285e6e2de2996c90f1a32852574e74d
++   entry .xyz   `Srgb` から `Xyz` へ：各チャンネルを線形化し、sRGB 行列を適用する。`Colorimetry` が必要
++   entry .cielab   `Xyz` を通した `Srgb` から `Cielab` へ。`Colorimetry` が必要
++   entry .cmy   `Srgb` から `Cmy` へ：各チャンネルの補数
++   entry .cmyk   `Cmy` を通した `Srgb` から `Cmyk` へ
++   entry .hsl   `Srgb` から `Hsl` へ：色相環上の `Angle` としての色相、彩度、明度
++       灰色（すべてのチャンネルが等しい）は、色相 `0`、彩度 `0` である。
++   entry .hsv   `Srgb` から `Hsv` へ：`Angle` としての色相、彩度、明るさ（最も明るいチャンネル）
++   entry #red   赤のチャンネル。`0`–`1`
++   entry #green   緑のチャンネル。`0`–`1`
++   entry #blue   青のチャンネル。`0`–`1`
++   entry #mix   この色と別の色を、チャンネルごとにある比率で混ぜたもの
++       `mix(that, ratio)` は、各チャンネルでこの色を `(1 - ratio)`、`that` を `ratio` だけ取る。したがって `mix(that)`（比率 `0.5`）は平均であり、`mix(that, 0)` はこの色、`mix(that, 1)` は相手の色である。
++       これは画面の値の混合である。`Cielab#mix` は目が知覚するものを混ぜる。
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl   色相、彩度、明度としての色：色を調整するためのモデル
+
+@ 0 5 0 1ece9779724b739c0cf4f70d7da9b432
++       `Hsl(hue, saturation, lightness)` で、色相は `Angle` である。それは色相環上の点なので、単位は仮定されず書かれる（`208.8.deg`、`π.rad`）。残りの二つは `0`–`1` である。
++       そのメソッドは人が手を伸ばす調整である：色相を `rotate` し、`saturate` または `desaturate` し、`lighten` または `darken` し、`complement` を取る。
++       `Hsl` に変換し、調整し、元に戻す。
+
+@ 0 15 0 0bf73bbc5ad20f271e9faeba0f2f3344
++   entry .perceptual   `Hsl` から `Srgb` へ
++   entry #hue   色相。色相環を回る `Angle` として表す
++   entry #saturation   彩度。`0`（灰色）から `1`（純色）
++   entry #lightness   明度。`0`（黒）から `1`（白）
++   entry #saturate   色相と明度が同じで、彩度が最大のもの
++   entry #desaturate   明度が同じで、彩度がないもの：灰色
++   entry #rotate   ある角度だけ回し、主値に折り返した色相
++       `rotate(360.deg)` は色相を変えず、ゼロを越えて逆向きに回すと色相環の上端に折り返す。ちょうどゼロに着く回転は、一回転ではなく `0` である。
++   entry #complement   半周回した色相：`rotate(180.deg)`
++   entry #pure   彩度が最大で明度が中間の色相：その色相の最も純粋な色
++   entry #lighten   `1` に向かってある割合だけ動かした明度
++       明度 `0.4` に `lighten(0.5)` を使うと `0.7` になる。`lighten(1)` は白である。
++   entry #darken   `0` に向かってある割合だけ動かした明度
++       明度 `0.4` に `darken(0.5)` を使うと `0.2` になる。`darken(1)` は黒である。
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv   色相、彩度、明るさとしての色。ティント、シェード、トーンを持つ
+
+@ 0 14 0 18dd052dd283bc0604ffa4c7070af825
++   entry .perceptual   `Hsv` から `Srgb` へ
++   entry #hue   色相。`Angle` として表す
++   entry #saturation   彩度。`0`–`1`
++   entry #value   明るさ：最も強いチャンネルの強度。`0`–`1`
++   entry #saturate   色相と明るさが同じで、彩度が最大のもの
++   entry #desaturate   明るさが同じで、彩度がないもの
++   entry #rotate   ある角度だけ回し、主値に折り返した色相
++   entry #complement   半周回した色相
++   entry #pure   彩度も明るさも最大の色相
++   entry #shade   暗くした色：明るさを `1 - black` 倍したもの
++       `shade(0)` は色を変えない。`shade(1)` は明るさが `0` になる。
++   entry #tint   白くした色：彩度を `1 - white` 倍したもの
++       `tint(0)` は色を変えない。`tint(1)` は彩度が `0` になる。
++   entry #tone   `shade(black)` の後に `tint(white)`
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab   CIE L*a*b*：色の間の距離が、見た目の違いの大きさに一致するモデル
+
+@ 0 7 0 1d326111cff3ef550eb3ac3314774b88
 +       `Cielab(lightness, greenRed, blueYellow)`：L* は `0`（黒）から `100`（白）であり、二つの反対色の軸 a*（`greenRed`、負が緑の方向）と b*（`blueYellow`、負が青の方向）は、それぞれおよそ `-128`–`127` である。
 +       この空間は、等しい距離が等しい知覚上の違いに対応するように作られており、それを測るのが `#delta` である：デルタが小さいことは、二つの色を見分けにくいことを意味する。
 +       背景に対して読みやすい前景を選ぶのに適したモデルであり、そこでは生の RGB の距離は誤解を招く。またここでの `#mix` は、画面の値を混ぜるよりも自然な中間点を与える。
 
-@ 0 8 0 1aef1505cfc639df1d292ea0cdddd4ad
+@ 0 8 0 0097a1f38d14aa291b72ac14c3f31283
 +   entry .xyz   `Colorimetry` の 2° 基準白色に対する、`Cielab` から `Xyz` へ
 +   entry .srgb   `Xyz` を通した `Cielab` から `Srgb` へ。`Colorimetry` が必要
 +   entry #lightness   L*：`0` が黒、`100` が白
@@ -17,7 +128,21 @@ jiku 2 language
 +   entry #mix   この色と別の色を、三つの軸すべてである比率で混ぜたもの
 +       `mix(that)` は中間点である。`mix(that, ratio)` は `that` に向かって `ratio` だけ進んだものである。
 
-@ 0 10 0 19a43446efa8914c190fe826f28ae648
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy   シアン、マゼンタ、イエローとしての色：sRGB の減法混色の補数
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk   シアン、マゼンタ、イエロー、キー（黒）としての色：印刷機のモデル
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual   色モデル間の変換の型クラス：`Form is Perceptual in Model`
+
+@ 0 7 0 056b2d93667e88eb0fd209d04154ed9e
++       `color.to[Model]` は `color.Form is Perceptual in Model` を召喚し、その `#convert` を呼ぶ。
++       インスタンスは変換元のモデルのコンパニオン（`Srgb.hsl`、`Cielab.xyz`、…）で宣言されるので、インポートなしで解決される。新しいモデルは、`type Form = NewModel` で `Color` を継承し、そのコンパニオンで `Srgb` との相互の `Perceptual` を宣言することで、ライブラリに加わる。
++       コンパニオンの `identity` インスタンスにより、色をそれ自身のモデルに変換するのはコストがかからず、`Daub.perceptual` により、ダブはそれが持つ色として変換できる。
+
+@ 0 10 0 0549d96cc1dd06d512af7293d0210f96
 +   entry .identity   どの色も、それ自身のモデルには変わらずに変換される
 +   entry .unconverted   決して見つからない。あるモデルが別のモデルに変換されない理由を述べて中止する
 +       `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` であり、求められるすべての変換の候補になる。
@@ -26,6 +151,23 @@ jiku 2 language
 +   entry #Self   変換元のモデル
 +   entry #Form   変換先のモデル
 +   entry #convert   変換。`Self` の色から `Form` の色へ
+
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable   色を座標ごとに組み合わせられるモデルの型クラス
+
+@ 0 7 0 12581a1d68fd61310d225e485a05561b
++       混色は一度に一つの座標ずつ行われるので、モデルは、その座標に対する点ごとの演算がどのように色を組み立て直すかを示すだけでよい：`#zip(left, right, operation)`。
++       `Daub` の加算には、`Mixing` モードとともにこれが必要である。
++       `Srgb`、`Cmy`、`Cmyk`、`Cielab`、`Xyz` はコンパニオンにインスタンスを持つ。`Hsl` と `Hsv` は意図的に持たない。それらの色相は円上の角度であり、二つの色相を座標ごとに平均すると、二つがゼロをまたぐたびに遠回りすることになるからである。二つの赤からシアンができてしまう。
+
+@ 0 7 0 1a8ecc60ecb3d5f31a8760ccd0309b0d
++   entry .srgb   `Srgb` は赤、緑、青で混ぜる
++   entry .cmy   `Cmy` はシアン、マゼンタ、イエローで混ぜる
++   entry .cmyk   `Cmyk` はシアン、マゼンタ、イエロー、キーで混ぜる
++   entry .cielab   `Cielab` は L*、a*、b* で混ぜる
++   entry .xyz   `Xyz` は X、Y、Z で混ぜる
++   entry #Self   色を混ぜるモデル
++   entry #zip   座標の各組に適用する関数で組み合わせた二つの色
 
 @ 0 1 0 1f556b1173e185e812ecdfdd884c9964
 +       コンパニオンのただ一つの given である `unmixed` はインスタンスではない：決して見つからない。
@@ -37,6 +179,296 @@ jiku 2 language
 +       `mixing.proportionalMixing` であると述べ、`Tonal` であるモデルについては、モードを
 +       `mixing` からインポートすべきであると述べる。
 
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub   絵の具の量：色と、混合物に入るその割合の数
+
+@ 0 5 0 147f3a5b8496e19c0ae7401e9fce043d
++       `5*WebColors.Red` は赤 5 割合の `Daub[Srgb]` である（`Color.wholeMultiplicable` を通す。`Double` なら `Color.multiplicable`）。
++       ダブはそれ自身 `Color` である。赤 5 割合はやはり赤である。そのため、`5*Red + 3*Yellow` のような式は、他の色と同じように変換し、描画し、測ることができ、`#parts` が意味を持つのは別のダブを足すときだけである。
++       足すには、モデルが `Blendable` であることと、`mixing` からインポートした `Mixing` モードが必要である。
+
+@ 0 6 0 073133f870bd6cc81d9c24603df32e20
++       割合は比なので、`5*Red + 3*Yellow` と `50*Red + 30*Yellow` は同じ色であり、三つ目のダブは隣のダブではなく、それまでの合計に対して重み付けされる：`1*Red + 1*Lime + 1*Blue` はそれぞれちょうど三分の一である。
++       割合ゼロのダブはまったく関与しない。`multiply` のもとで `0*Red + 1*Blue` は青であり、赤で暗くはならない。
++       `Color in Srgb` と普通の `Srgb` は同じ `Daub[Srgb]` に持ち上がるので、`WebColors` の項目とリテラルを一緒に混ぜられる。
+
+@ 0 8 0 0b558878745352e018e2718b52ceacee
++   entry .addable   `left + right`：スコープにある `Mixing` のもとで、右のダブを、割合に占める分だけ左のダブの上に重ねる
++       `topic is Blendable` と `topic is Mixing` が必要である。
++       結果は割合の和を持ち、座標ごとに `backdrop + (mode(backdrop, layer) - backdrop)*share` となる。ここで `share` は、新しい合計に右のダブが占める比率である。
++       どちらかの側のダブが割合を持たなければ、もう一方をそのまま返す。
++   entry .perceptual   ダブは、その色が変換できるどのモデルにも変換できる
++   entry #parts   色の割合の数：別のダブを足すときに持つ重み
++   entry #color   色そのもの。そのモデルで表す
+
+@ 0 7 0 1a5607ff895df7311bb626a8fbae957e
++       `Colorimetry(x2, y2, z2, x10, y10, z10)` は、CIE 1931 の 2° 観察者と CIE 1964 の 10° 観察者に対する基準白色の XYZ 三刺激値を保持する。
++       `Xyz` と `Cielab` の間（したがって `Srgb` と `Cielab` の間）の変換はそれで割るので、同じ座標でも、昼光のもとと白熱電球のもとでは別の色を意味する。変換は 2° の値を使う。
++       `colorimetry` パッケージから given をインポートするか、ローカルに束縛して一つを選ぶ。光源を仮定することは観察条件を仮定することになるので、デフォルトはない。
+
+@ 0 6 0 1e40f3ee755313ea0e7d44e2a5f85d5b
++       `proportionalMixing` は色をその割合で平均する。これは二色間の `mix` がすることであり、座標が `0`–`1` に限られないモデルで意味を持つ唯一のモードである。
++       残りは Photoshop と GIMP の混色モードで、W3C の合成の仕様が定めるとおりに定義され、`Tonal` なモデル（`Srgb`、`Cmy`、`Cmyk`）にだけ提供される：`Cielab` でそれを求めるとコンパイルできない。
++       ダブを足す場所では、ちょうど一つをインポートする。デフォルトでスコープにあるものはない。
+
+@ 0 3 0 1abdbd42ecdad1af1fd28273ad548c5f
++       ダブが全割合に占める分は、その不透明度として働く：モードは最大の強さで適用され、その結果がその比率で混ぜ戻される。したがって `multiply` のもとで `3*White + 1*Black` は `Srgb(0.75, 0.75, 0.75)` であり、`9*White + 1*Black` は `0.9` の灰色である。
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme   調和した色の集合：背景、前景、アクセント、そして暗いか明るいか
+
+@ 0 6 0 18c859e368a585cc09478275324ed072
++       `Theme` は、モデル（`#Form`。`Srgb` に変換できる）、そのモデルでの `#background` と `#foreground`、アクセントの `#colors` のリスト、そしてその `#luminosity` を持つ。
++       その `#spectrum` は、アクセントを八つの原色の役割（赤、黄、緑、青、シアン、マゼンタ、黒、白）に最も近い色で割り当てるので、「テーマの赤」を求めるプログラムはスペクトルに問い合わせる。
++       `Solarized` が組み込みのテーマであり、`themes.solarizedTheme` は、スコープにある `Brightness` でそれを選ぶ given である。
+
+@ 0 7 0 0fdfa2cd2801c73c1aa955f86b6622f4
++   entry #Form   テーマの色が属するモデル
++   entry #luminosity   テーマが暗いか明るいか
++   entry #background   背景色
++   entry #foreground   前景色
++   entry #colors   テーマのアクセントの色。スペクトルはここから割り当てられる
++   entry #spectrum   最も近い色によって八つの原色の役割に一度だけ割り当てたアクセント
++       `lazy val` であり、最初に使われたときに `#colors` から `Spectrum.apply` で計算される。
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized   Solarized テーマの十六色。`Srgb` の `Theme` として表す
+
+@ 0 3 0 17935f6bdbcfc811115ec848382af271
++   entry .solarizedTheme   スコープにある `Brightness` が選ぶ暗い版または明るい版の Solarized
++       `Brightness` given（`luminosity.darkBrightness` または `luminosity.lightBrightness`）が必要であり、`Solarized` なので、その十六色に名前で届く。
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum   八つの原色の役割に割り当てたテーマのアクセント
+
+@ 0 6 0 1bd82e0191b1b38818595921382ea5a7
++       `Spectrum(colors)` は、`Srgb` に変換できる任意のモデルの色のリストを受け取り、`black`、`white`、`red`、`green`、`blue`、`yellow`、`cyan`、`magenta` のそれぞれにこの順で一つずつ割り当てる。それぞれは、まだ割り当てられていない色のうち、純粋な原色に（sRGB の距離で）最も近いものである。リストが尽きると補充されるので、短いリストでもすべての役割を満たせる。
++       `Theme#spectrum` は、テーマのアクセントから計算したその一つである。
+
+@ 0 11 0 036cde28a102833d1e3f2b782d56751d
++   entry .apply   `Spectrum(colors)`：最も近い色で割り当てた役割。リストが尽きるまで重複しない
++       リストが空のときにだけパニックする。
++   entry #Form   色が属するモデル
++   entry #red   純粋な赤に最も近い色
++   entry #yellow   純粋な黄に最も近い色
++   entry #green   純粋な緑に最も近い色
++   entry #blue   純粋な青に最も近い色
++   entry #cyan   純粋なシアンに最も近い色
++   entry #magenta   純粋なマゼンタに最も近い色
++   entry #black   黒に最も近い色
++   entry #white   白に最も近い色
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette   役割ごとの色の集合。`subdue` と `accent` で、色を背景に寄せたり背景から遠ざけたりする
+
+@ 0 7 0 0064c05ed02a8e4417125f6157e5459e
++       `Palette` は、モデル（`#Form`）、`#background` と `#foreground`、そしてそれを継承するトレイトが宣言する役割を持つ（`palettes.Reporting` は `success`、`error`、`warning` を加え、ライブラリ独自のパレットのトレイトは独自の役割を加える）。
++       `#subdue(color)` は色を背景に向かって半分混ぜ、`#accent(color)` は前景に向かって混ぜる。`#mix` は任意の二つの役割を混ぜるので、少数の役割のパレットから多くの色が得られる。
++       このトレイトは `into` なので、`Palette` が求められる場所で値がそれに適合させられ、また `Selectable` なので、JVM では `selectDynamic` で役割を名前で読める。
+
+@ 0 11 0 0bebd43196016f261a2024057f52e26a
++   entry #Form   役割が属するモデル。`Srgb` に変換できる
++   entry #background   背景色
++   entry #foreground   前景色
++   entry #black   純粋な黒 `Srgb(0, 0, 0)`
++   entry #white   純粋な白 `Srgb(1, 1, 1)`
++   entry #subdue   背景に向かって混ぜた色。デフォルトは半分
++   entry #accent   前景に向かって混ぜた色。デフォルトは半分
++   entry #mix   sRGB でチャンネルごとに混ぜた二つの色。デフォルトは半分
++   entry #selectDynamic   リフレクションを通して名前で読んだ役割：`palette.selectDynamic("error")`
++       JVM のみ：その名前のメソッドをリフレクションで呼ぶので、Scala Native では使えない。そこでは名前付きの役割は普通の呼び出しのままである。
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes   `Palette` が宣言できる役割の集合：報告の結果、端末の十六色、構文
+
+@ 0 5 0 102cb9806640defb1cb063daae69326e
++         `Palette` のための自分型付きのミックスインである。
++     entry #success   成功の色
++     entry #error   エラーの色
++     entry #warning   警告の色
++   entry .Terminal   役割としての十六の ANSI カラー：`black` から `white`、`brightBlack` から `brightWhite`
+
+@ 0 19 0 009954f5cc8010eb1e917d8147bfeca1
++         `Palette` のための自分型付きのミックスインで、端末自身の十六色のパレットを再現する、または置き換えるパレットのためのものである。
++     entry #black   ANSI カラー 0
++     entry #red   ANSI カラー 1
++     entry #green   ANSI カラー 2
++     entry #yellow   ANSI カラー 3
++     entry #blue   ANSI カラー 4
++     entry #magenta   ANSI カラー 5
++     entry #cyan   ANSI カラー 6
++     entry #white   ANSI カラー 7
++     entry #brightBlack   ANSI カラー 8
++     entry #brightRed   ANSI カラー 9
++     entry #brightGreen   ANSI カラー 10
++     entry #brightYellow   ANSI カラー 11
++     entry #brightBlue   ANSI カラー 12
++     entry #brightMagenta   ANSI カラー 13
++     entry #brightCyan   ANSI カラー 14
++     entry #brightWhite   ANSI カラー 15
++   entry .Syntax   構文ハイライトのパレットの役割
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors   CSS の 141 個の名前付きの色。それぞれ `Color in Srgb` である
+
+@ 0 4 0 17aa76cd4187bff901ebee871e807c98
++       ウェブページが名前で指定できる色を、`AliceBlue` から `YellowGreen` まで、`Color in Srgb` 型の値として提供する。そのため、それぞれが他の色と同じように変換し、混ぜ、描画でき、また `Chromatic` なので、端末のテキストを直接装飾できる。
++       `.colors` は、おおむねアルファベット順にそれらをすべて並べる。
+
+@ 0 4 0 053327a5d4ce9cf807052d86f047f01c
++       値は CSS の定義を小数点以下三桁に丸めたものなので、`WebColors.Tomato` は `Srgb(1, 0.388, 0.278)` であり、その `Chroma` は `Chroma(255, 98, 70)` である。`Chromatic` の変換は切り捨てるので、これは CSS の `rgb(255, 99, 71)` とチャンネルごとに一以内の違いである。
++       `Gray` などの灰色の名前は、アメリカ式の綴りだけを使う。
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors   すべての名前付きの色。おおむねアルファベット順のリストとして表す
++   entry .AliceBlue   CSS の色 `aliceblue`：`Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   CSS の色 `antiquewhite`：`Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   CSS の色 `aquamarine`：`Srgb(0.498, 1, 0.831)`
++   entry .Aqua   CSS の色 `aqua`：`Srgb(0, 1, 1)`
++   entry .Azure   CSS の色 `azure`：`Srgb(0.941, 1, 1)`
++   entry .Beige   CSS の色 `beige`：`Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   CSS の色 `bisque`：`Srgb(1, 0.894, 0.769)`
++   entry .Black   CSS の色 `black`：`Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   CSS の色 `blanchedalmond`：`Srgb(1, 0.922, 0.804)`
++   entry .Blue   CSS の色 `blue`：`Srgb(0, 0, 1)`
++   entry .BlueViolet   CSS の色 `blueviolet`：`Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   CSS の色 `brown`：`Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   CSS の色 `burlywood`：`Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   CSS の色 `cadetblue`：`Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   CSS の色 `chartreuse`：`Srgb(0.498, 1, 0)`
++   entry .Chocolate   CSS の色 `chocolate`：`Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   CSS の色 `coral`：`Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   CSS の色 `cornflowerblue`：`Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   CSS の色 `cornsilk`：`Srgb(1, 0.973, 0.863)`
++   entry .Crimson   CSS の色 `crimson`：`Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   CSS の色 `cyan`：`Srgb(0, 1, 1)`
++   entry .DarkBlue   CSS の色 `darkblue`：`Srgb(0, 0, 0.545)`
++   entry .DarkCyan   CSS の色 `darkcyan`：`Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   CSS の色 `darkgoldenrod`：`Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   CSS の色 `darkgray`：`Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   CSS の色 `darkgreen`：`Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   CSS の色 `darkkhaki`：`Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   CSS の色 `darkmagenta`：`Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   CSS の色 `darkolivegreen`：`Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   CSS の色 `darkorange`：`Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   CSS の色 `darkorchid`：`Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   CSS の色 `darkred`：`Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   CSS の色 `darksalmon`：`Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   CSS の色 `darkseagreen`：`Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   CSS の色 `darkslateblue`：`Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   CSS の色 `darkslategray`：`Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   CSS の色 `darkturquoise`：`Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   CSS の色 `darkviolet`：`Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   CSS の色 `deeppink`：`Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   CSS の色 `deepskyblue`：`Srgb(0, 0.749, 1)`
++   entry .DimGray   CSS の色 `dimgray`：`Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   CSS の色 `dodgerblue`：`Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   CSS の色 `firebrick`：`Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   CSS の色 `floralwhite`：`Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   CSS の色 `forestgreen`：`Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   CSS の色 `fuchsia`：`Srgb(1, 0, 1)`
++   entry .Gainsboro   CSS の色 `gainsboro`：`Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   CSS の色 `ghostwhite`：`Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   CSS の色 `goldenrod`：`Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   CSS の色 `gold`：`Srgb(1, 0.843, 0)`
++   entry .Gray   CSS の色 `gray`：`Srgb(0.502, 0.502, 0.502)`
++   entry .Green   CSS の色 `green`：`Srgb(0, 0.502, 0)`
++   entry .GreenYellow   CSS の色 `greenyellow`：`Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   CSS の色 `honeydew`：`Srgb(0.941, 1, 0.941)`
++   entry .HotPink   CSS の色 `hotpink`：`Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   CSS の色 `indianred`：`Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   CSS の色 `indigo`：`Srgb(0.294, 0, 0.51)`
++   entry .Ivory   CSS の色 `ivory`：`Srgb(1, 1, 0.941)`
++   entry .Khaki   CSS の色 `khaki`：`Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   CSS の色 `lavenderblush`：`Srgb(1, 0.941, 0.961)`
++   entry .Lavender   CSS の色 `lavender`：`Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   CSS の色 `lawngreen`：`Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   CSS の色 `lemonchiffon`：`Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   CSS の色 `lightblue`：`Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   CSS の色 `lightcoral`：`Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   CSS の色 `lightcyan`：`Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   CSS の色 `lightgoldenrodyellow`：`Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   CSS の色 `lightgray`：`Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   CSS の色 `lightgreen`：`Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   CSS の色 `lightpink`：`Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   CSS の色 `lightsalmon`：`Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   CSS の色 `lightseagreen`：`Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   CSS の色 `lightskyblue`：`Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   CSS の色 `lightslategray`：`Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   CSS の色 `lightsteelblue`：`Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   CSS の色 `lightyellow`：`Srgb(1, 1, 0.878)`
++   entry .LimeGreen   CSS の色 `limegreen`：`Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   CSS の色 `lime`：`Srgb(0, 1, 0)`
++   entry .Linen   CSS の色 `linen`：`Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   CSS の色 `magenta`：`Srgb(1, 0, 1)`
++   entry .Maroon   CSS の色 `maroon`：`Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   CSS の色 `mediumaquamarine`：`Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   CSS の色 `mediumblue`：`Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   CSS の色 `mediumorchid`：`Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   CSS の色 `mediumpurple`：`Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   CSS の色 `mediumseagreen`：`Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   CSS の色 `mediumslateblue`：`Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   CSS の色 `mediumspringgreen`：`Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   CSS の色 `mediumturquoise`：`Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   CSS の色 `mediumvioletred`：`Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   CSS の色 `midnightblue`：`Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   CSS の色 `mintcream`：`Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   CSS の色 `mistyrose`：`Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   CSS の色 `moccasin`：`Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   CSS の色 `navajowhite`：`Srgb(1, 0.871, 0.678)`
++   entry .Navy   CSS の色 `navy`：`Srgb(0, 0, 0.502)`
++   entry .OldLace   CSS の色 `oldlace`：`Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   CSS の色 `olivedrab`：`Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   CSS の色 `olive`：`Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   CSS の色 `orangered`：`Srgb(1, 0.271, 0)`
++   entry .Orange   CSS の色 `orange`：`Srgb(1, 0.647, 0)`
++   entry .Orchid   CSS の色 `orchid`：`Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   CSS の色 `palegoldenrod`：`Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   CSS の色 `palegreen`：`Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   CSS の色 `paleturquoise`：`Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   CSS の色 `palevioletred`：`Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   CSS の色 `papayawhip`：`Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   CSS の色 `peachpuff`：`Srgb(1, 0.855, 0.725)`
++   entry .Peru   CSS の色 `peru`：`Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   CSS の色 `pink`：`Srgb(1, 0.753, 0.796)`
++   entry .Plum   CSS の色 `plum`：`Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   CSS の色 `powderblue`：`Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   CSS の色 `purple`：`Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   CSS の色 `rebeccapurple`：`Srgb(0.4, 0.2, 0.6)`
++   entry .Red   CSS の色 `red`：`Srgb(1, 0, 0)`
++   entry .RosyBrown   CSS の色 `rosybrown`：`Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   CSS の色 `royalblue`：`Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   CSS の色 `saddlebrown`：`Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   CSS の色 `salmon`：`Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   CSS の色 `sandybrown`：`Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   CSS の色 `seagreen`：`Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   CSS の色 `seashell`：`Srgb(1, 0.961, 0.933)`
++   entry .Sienna   CSS の色 `sienna`：`Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   CSS の色 `silver`：`Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   CSS の色 `skyblue`：`Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   CSS の色 `slateblue`：`Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   CSS の色 `slategray`：`Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   CSS の色 `snow`：`Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   CSS の色 `springgreen`：`Srgb(0, 1, 0.498)`
++   entry .SteelBlue   CSS の色 `steelblue`：`Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   CSS の色 `tan`：`Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   CSS の色 `teal`：`Srgb(0, 0.502, 0.502)`
++   entry .Thistle   CSS の色 `thistle`：`Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   CSS の色 `tomato`：`Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   CSS の色 `turquoise`：`Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   CSS の色 `violet`：`Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   CSS の色 `wheat`：`Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   CSS の色 `whitesmoke`：`Srgb(0.961, 0.961, 0.961)`
++   entry .White   CSS の色 `white`：`Srgb(1, 1, 1)`
++   entry .YellowGreen   CSS の色 `yellowgreen`：`Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   CSS の色 `yellow`：`Srgb(1, 1, 0)`
+
+@ 0 7 0 04fb490bcd922786036f612c182a0045
++ entry .rgb   `rgb"…"` 補間子。コンパイル時に検査される、`Chroma` としての 16 進の色
++     `rgb"#rrggbb"` または `rgb"rrggbb"` は、大文字でも小文字でもよい 6 桁の 16 進数を、端末や画像が受け取る整数の 24 ビットの色である `Chroma` の赤、緑、青のチャンネルとして読む。
++     マクロはコードのコンパイル中にリテラルをパースして `Chroma(r, g, b)` をスプライスするので、不正な形式のリテラルはコンパイルエラーになる。_the color must be in the form `rgb"#rrggbb"` or `rgb"rrggbb"` where rr, gg and bb are 2-digit hex values_ である。
++     この補間子は埋め込みを受け付けない。_an rgb literal cannot have substitutions_ となる。
+
 % 0 1 0 10b9b7257a8131270b42ecd47e412943
 
 @ 0 5 0 036562bc0fdf26560737456b58d272b8
@@ -44,18 +476,86 @@ jiku 2 language
 +     anticipation の `Chroma` に対する拡張である。
 +     `Chroma` はすでに sRGB であり、チャンネルが整数であるだけなので、変換はチャンネルごとに一回の割り算で、何も失わない。これは、`rgb"…"` リテラルや他の任意の `Chroma` から、ライブラリの残りの部分へ進むための一つの段階である。
 
-@ 0 8 0 1b8042b34049a07311d39c61acf3fba3
+@ 0 2 0 05c7b3944f5d58470f5b1e98684daafb
++     戻る方法は `Color.chromatic` given であり、これは各チャンネルを切り捨てる。そのため、チャンネルが `1/255` の倍数でない色は、一つ低くなって戻ることがある。
+
+@ 0 3 0 04e2d89a57daf6d713fcf5f28fa1cb93
++ entry .Rgb   24 ビットの色のピクセルの配置。赤、緑、青がそれぞれ 8 ビット
++     `(Red[8], Green[8], Blue[8])` であり、`Chroma` と `chroma.packed` の配置である。
++     その格納型 `anticipation.Channel.Storage[Rgb]` は `Int` である。
+
+@ 0 3 0 14b4d360bc6cca6409c47d036d673395
++ entry .Rgba   アルファ付きの 32 ビットの色のピクセルの配置。赤、緑、青、アルファがそれぞれ 8 ビット
++     `(Red[8], Green[8], Blue[8], Alpha[8])` である。
++     `Color` は透明度を持たないので、`Pixel[Rgba](color)` はアルファチャンネルを完全に不透明にする。
+
+@ 0 4 0 10e5ed7c159249970d4568e6d14fa23f
++ entry .Cmyk8   32 ビットの CMYK のピクセルの配置。シアン、マゼンタ、イエロー、キーがそれぞれ 8 ビット
++     `(Cyan[8], Magenta[8], Yellow[8], Key[8])` である。
++     `Cmyk` は `Double` に基づく色モデルなので、`Cmyk8` と名付けられている。
++     `Pixel[Cmyk8](color)` は `to[Cmyk]` と同じように色をインクに分解し、ピクセルの `color` は `Cmyk` である。
+
+@ 0 8 0 106d51d37ff8ab76160747e07ececff4
 + entry .Pixel   チャンネルの配置に従って整数にパックされた一つの色。`Pixel[Rgb]`、`Pixel[Rgba]`、`Pixel[Cmyk8]`、…
 +     `Pixel[layout]` は不透明型 `iridescence.PixelOpaque.Pixel` であり、ここにエクスポートされている。これは、`layout`（`(Red[5], Green[6], Blue[5])` のような anticipation のチャンネル型のタプルで、最上位のものが先）のチャンネルを下位のビットに保持する `Long` である。
 +     各チャンネルのシフトとマスクはコードのコンパイル中にタプルから導かれるので、チャンネルの読み取りは定数のオペランドによる一回のシフトとマスクであり、実行時のディスパッチはない。また、配置が持たないチャンネルは読むべきものが存在しない。`Pixel[Rgb]` には `alpha` がなく、それを求めると _this pixel's layout has no alpha channel_ というコンパイルエラーになる。
 
-@ 0 6 0 0cb8ce7e155bad911b4ff68c70b80420
+@ 0 5 0 1006941a94fc663615843760cf36f335
++     `Pixel[layout](color)` は、任意の `Color in Srgb` を配置が持つチャンネルにパックする。赤、緑、青（アルファチャンネルがあれば完全に不透明にする）、シアン、マゼンタ、イエロー、キー、あるいは Rec. 601 の輝度による単一のグレーのチャンネルである。
++     各割合はチャンネルの深さに合わせて拡大され、丸められる。
++     `Pixel.make` はすでにその配置にある生の `Long` を包み、`Pixel.value` はそれを取り出す。
+
+@ 0 6 0 0dbaffeaf6f454da05d5f215a191ae0a
++     チャンネルのアクセサー（`red`、`green`、`blue`、`alpha`、`cyan`、`magenta`、`yellow`、`key`、`grey`、そして任意のラベルに対する `channel["label"]` と `proportion["label"]`）は、チャンネルの生の値、またはその最大深さに対する割合を返す。
++     `color` はその配置の自然なモデルでのピクセル（RGB とグレーの配置では `Srgb`、CMYK の配置では `Cmyk`）であり、`srgb` は常に `Srgb`、`chroma` は 24 ビットの `Chroma` で、`Rgb32` の `chroma` と同じように丸める。
++     ピクセルは `Chromatic` なので、端末のテキストに直接スタイルを付ける。
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel   チャンネルの配置に従って `Long` にパックされた色。`iridescence.Pixel` を参照
+
+@ 0 35 0 1a0f8635e1316e19061de95d95fed3c8
++         不透明型 `Pixel[layout <: Tuple] = Long` とそのコンパニオンである。
++     entry .underlying   `Pixel` の実体が `Long` であることを示す `Underlying` given
++     entry .chromatic   `Pixel` は `chroma` によって `Chromatic` であり、端末のテキストに直接スタイルを付ける
++     entry .make   `Pixel.make[layout](value)`。すでにその配置でパックされた生の `Long` を `Pixel` にする
++         `Pixel.make[(Red[10], Green[12], Blue[10])](1023L << 22 | 2048L << 10 | 512L).red` は `1023` である。
++         ビットの検査やマスクは行われない。
++     entry .value   `Pixel` の生の `Long`
++     entry .apply   `Pixel[layout](color)`。`Color in Srgb` を配置のチャンネルに合わせて拡大し、パックしたもの
++         色を `Srgb` に変換し、RGB の配置（アルファチャンネルがあれば完全に不透明にする）、CMYK の配置（キーは最も明るいチャンネルの補数、インクは残り）、または単一のグレーのチャンネル（Rec. 601 の輝度、`0.299·red + 0.587·green + 0.114·blue`）にパックする。各割合はチャンネルの深さに合わせて拡大され、丸められる。
++   entry .channel   `pixel.channel["label"]`。具体的な配置での、ラベル付きのチャンネルの生の値
++       定数のオペランドによる一回のシフトと一回のマスクにコンパイルされる。
++       配置が含まないラベルは、シフトを計算できないのでコンパイルに失敗する。
++   entry .red   赤のチャンネルを持つ配置での、その生の値
++   entry .green   緑のチャンネルを持つ配置での、その生の値
++   entry .blue   青のチャンネルを持つ配置での、その生の値
++   entry .alpha   アルファチャンネルを持つ配置での、その生の値
++   entry .cyan   シアンのチャンネルを持つ配置での、その生の値
++   entry .magenta   マゼンタのチャンネルを持つ配置での、その生の値
++   entry .yellow   イエローのチャンネルを持つ配置での、その生の値
++   entry .key   キー（黒）のチャンネルを持つ配置での、その生の値
++   entry .grey   グレーのチャンネルを持つ配置での、その生の値
++   entry .proportion   `pixel.proportion["label"]`。チャンネルを最大深さに対する割合（`0`–`1`）にしたもの
++       `Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]` は `1.0` である。
++   entry .color   配置の自然なモデルでのピクセル。RGB とグレーでは `Srgb`、CMYK では `Cmyk`
++       transparent inline メソッドなので、結果の静的な型はモデルそのものである。
++       どのチャンネルの深さでも正確である。
++   entry .srgb   配置のモデルにかかわらず、`Srgb` としてのピクセル
++       CMYK のピクセルは `Cmyk` を通じて変換され、グレーのピクセルは等しいチャンネルを持つ。
++   entry .chroma   24 ビットの `Chroma` に拡大縮小し、最も近い段階に丸めたピクセル
++       RGB の配置はチャンネルごとに、`Rgb32` の `chroma` と同じように丸めて拡大縮小される。それ以外の配置は `srgb` を通じる。
++       `Color.chromatic` の変換は切り捨てるが、これは丸めるので、両者はチャンネルで一だけ異なることがある。
+
+@ 0 6 0 1639b49f56abc738134ce2292455a799
 + entry .Rgb12   12 ビット、チャンネルあたり 4 ビットの色。CSS の短縮形の `#rgb`
 +     `Rgb12` は不透明型 `iridescence.Rgb12Opaque.Rgb12` であり、ここにエクスポートされている。これは赤、緑、青をそれぞれ 4 ビットで保持する `Int` である。
 +     `Rgb12(red, green, blue)` は各チャンネルを `0`–`15` で受け取り、下位の 4 ビットだけを残す。拡張 `red`、`green`、`blue` はそれらを読み戻す。
 +     `color` は `Srgb`（各チャンネルを `15` で割る）を与え、`chroma` は各チャンネルに `17` を掛けた 24 ビットの `Chroma` を与えるので、`f` は `ff` になる。
 
-@ 0 10 0 1c0b4f85d5f075bd04385da6906970f6
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12   `Int` に収めた 12 ビットの色。`iridescence.Rgb12` を参照
+
+@ 0 10 0 1c87d83a6c05895715b87583a6c9e7e2
 +         不透明型 `Rgb12 = Int` とそのコンパニオンである。
 +     entry .underlying   `Rgb12` の実体が `Int` であることを示す `Underlying` given
 +     entry .inspectable   `Rgb12` は 3 桁の 16 進数 `#f0f` として検査用に表示される
@@ -67,12 +567,15 @@ jiku 2 language
 +   entry .color   `Srgb` としての色。各チャンネルを `15` で割る
 +   entry .chroma   24 ビットの `Chroma` としての色。各チャンネルに `17` を掛ける
 
-@ 0 7 0 05d2cffc5006e76300cca0400c7c6dec
+@ 0 7 0 0e3a6897afe0c1991bb0a0bc159d0b7e
 + entry .Rgb32   32 ビットの色。赤が 10、緑が 12、青が 10 ビット
 +     `Rgb32` は不透明型 `iridescence.Rgb32Opaque.Rgb32` であり、ここにエクスポートされている。これは赤を `0`–`1023`、緑を `0`–`4095`、青を `0`–`1023` で保持する `Int` で、緑の余分なビットは、緑に対する目のより高い感度に合わせたものである。
 +     `Rgb32(red, green, blue)` は各チャンネルをその幅にマスクし、拡張 `red`、`green`、`blue` はそれらを読み戻し、`color` は `Srgb` を与え、`chroma` は最も近い段階に丸めた 24 ビットの `Chroma` を与える。
 
-@ 0 10 0 19b7b8a5d584033a033833cbc0b23dd7
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32   `Int` に収めた 10/12/10 ビットの色。`iridescence.Rgb32` を参照
+
+@ 0 10 0 1bef92de82caf1b6192b9af4f20cfb61
 +         不透明型 `Rgb32 = Int` とそのコンパニオンである。
 +     entry .underlying   `Rgb32` の実体が `Int` であることを示す `Underlying` given
 +     entry .chromatic   `Rgb32` は `chroma` によって `Chromatic` である

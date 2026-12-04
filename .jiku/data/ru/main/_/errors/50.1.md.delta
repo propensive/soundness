@@ -1,7 +1,17 @@
 jiku 2 language
 
+@ 0 3 0 1ad0acda2d7dcfd519412561b3ce793d
++ Plutocrat проверяет, что ISIN имеет длину двенадцать символов,
++ начинается с распознаваемого двухбуквенного кода страны, содержит
++ только цифры и прописные буквы и проходит контрольную сумму Луна.
++ Сообщение — `the ISIN
+
 @ 0 1 0 15a2a3b31602acab0f3a55d5f94f62dc
 + **Пример.** `↯/s.50.1.1 the ISIN number is not valid because the character - at position 4 is not a digit or uppercase letter`
+
+@ 0 2 0 19b579315f7887200a8054a7d5075021
++ Первые два символа не являются распознаваемым кодом страны ISO
++ 3166-1 alpha-2.
 
 @ 0 1 0 02c6b774d8239fc101beb0d0adead639
 + **Пример.** `↯/s.50.1.2 the ISIN number is not valid because its country code XX was not valid`

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 15cb67c4e010dcc307cf1853f31fbc8d
++ Die Liste ist bewusst abgeschlossen: fünf Standards, gewählt, weil jeder eine Geschichte
++ vervollständigt, die die Plattform bereits erzählt. JOSE/JWT ist die größte Lücke –
++ tokenbasierte Authentifizierung ist allgegenwärtig, und die benachbarten Teile (COSE, OAuth 2,
++ X.509) gibt es bereits. TOML ist Grundvoraussetzung für die Zusammenarbeit mit der weiteren Welt
++ der Werkzeuge. WebAuthn vervollständigt die Web-Authentifizierung. QUIC/HTTP-3 und IMAP runden
++ Transport und Mail ab. Nur die ersten drei liegen innerhalb des Gates der Produktionsreife; der
++ Rest liegt dahinter. Eine Zeile ist vollständig,
++ wenn ihr Modul mit Tests, Fehlerseiten und einem Themenleitfaden ausgeliefert wird – dieselbe
++ Messlatte wie für jedes andere Modul, denn eine Batterie, die undokumentiert oder unvollständig
++ ist, ist nicht enthalten, sondern bloß vorhanden.

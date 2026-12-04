@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 5 0 1efbedd6b46ab01b1f7edf9a927f3563
++     _Parasite_ dá ao trabalho concorrente a forma de blocos comuns. Toda tarefa é criada dentro
++     de um **escopo supervisionado** que é seu dono, e o escopo não termina até que suas tarefas
++     tenham se resolvido: uma tarefa não pode sobreviver ao código que a iniciou, uma falha numa
++     tarefa chega ao código que faz join dela, e cancelar um escopo cancela tudo abaixo dele. A
++     estrutura de um programa concorrente fica, portanto, visível no seu aninhamento.
+
 @ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
 +     Duas escolhas são feitas importando um given pelo nome, e `import soundness.*` não faz
 +     nenhuma delas por você, já que `import pkg.*` nunca importa givens. O **modelo de threads**
@@ -12,7 +19,7 @@ jiku 2 language
 +     e `panicProbate` entra em pânico. Toda suspensão também precisa de uma `Tactic[Async.Error]`
 +     no escopo, que `strategies.throwUnsafely` ou um bloco `safely` fornece.
 
-@ 0 8 0 0f41ee03345c69c70040603dcff55199
+@ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     O **cancelamento** é cooperativo. `task.cancel()` interrompe uma tarefa onde ela *pausa*
 +     — um `snooze`, um `await`, um `attend` — e a detém onde ela *cede*: uma chamada a
 +     `relent()` num corpo que não pausa de outra forma. `sleep` é a pausa ininterruptível, que
@@ -22,12 +29,12 @@ jiku 2 language
 +     `Relenting[result]` — um que termina em `relent()`, `relent(value)` ou um `snooze` — e
 +     uma simples `Task[result]` caso contrário.
 
-@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
+@ 0 3 0 0afb9509c9fa845a1cdbd4408c9d08b4
 +       Quando o bloco termina, retornando ou lançando uma exceção, a `Probate` no escopo decide
 +       o destino de toda tarefa iniciada diretamente sob ele que ainda esteja em execução, e
 +       todo daemon nessa situação é cancelado: nenhuma tarefa sobrevive ao bloco.
 
-@ 2 4 0 1ef19550e4629a3e151566fd612d32d6
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
 +       Ele precisa de um `Threading` (importado pelo nome de `threads`), de uma `Probate` (de
 +       `probates`) e de um `Codepoint`, e seu resultado é um `Tactic[Async.Error] ?=> result`, então
 +       uma `Tactic[Async.Error]` precisa estar no escopo onde ele é chamado, o que
@@ -38,6 +45,16 @@ jiku 2 language
 +       última expressão é `relent(value)`, `relent()` ou um `snooze` — dá uma
 +       `Task[result] & Cancellable`. Qualquer outro corpo dá uma `Task` do próprio tipo do
 +       corpo, sem `cancel`. A escolha é feita pela instância de `Spawnable` do tipo do corpo.
+
+@ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
++ entry .relent   um ponto de cancelamento num corpo que não pausa de outra forma
++     `relent()` não faz nada enquanto a tarefa executa normalmente; se a tarefa foi cancelada,
++     lança ali uma `InterruptedException`, de modo que o corpo para sem produzir um valor e o
++     `await` do handle lança `Async.Error(Cancelled)`. Um trabalho que nunca pausa — um laço
++     longo sobre dados — oferece seus pontos de cancelamento chamando-o, tipicamente uma vez
++     por iteração; um corpo que nem cede nem pausa não pode ser cancelado e executa até o fim.
++     Precisa de um `Worker` no escopo, então só pode ser chamado dentro do corpo de uma tarefa,
++     e também conta para `Worker#relentlessness`.
 
 @ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
 +     Seu resultado é um `Relenting[Unit]`, que também é um `Unit`. `relent(value)` faz o
@@ -50,11 +67,59 @@ jiku 2 language
 
 % 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
+@ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
++ entry .snooze   pausa por uma duração ou até um instante, acordando imediatamente se cancelada
++     Um ponto de cancelamento: `snooze(2.0*Second)` pausa por dois segundos e
++     `snooze(now() + 2.0*Second)` até dois segundos a partir de agora, e uma tarefa cancelada
++     acorda de qualquer dos dois imediatamente com uma `InterruptedException`, o que faz seu
++     `await` lançar `Async.Error(Cancelled)`. O argumento é qualquer `Schedulable` — um tempo de
++     `quantitative`, um `aviation.Timespan` ou um `aviation.Instant` —, e o tipo de uma duração
++     ou de um instante diz qual se pretende. Um `Long` puro só é aceito depois que uma unidade
++     é escolhida pelo nome (`abstractables.millisecondsAbstractable` ou
++     `epochMillisecondsAbstractable`); com uma unidade de duração e a leitura como instante
++     ambas no escopo, ele é rejeitado como ambíguo. Precisa de um `Monitor` no escopo.
+
+@ 0 6 0 164028142fb3795108e4e378c45d8588
++ entry .sleep   pausa por uma duração ou até um instante, e sempre espera todo o seu prazo
++     Não é um ponto de cancelamento: um despertar antecipado — espúrio, ou a interrupção que um
++     cancelamento entrega — volta a estacionar pelo tempo que ainda resta, consumindo a
++     interrupção para que o próximo estacionamento não seja interrompido por ela. O estado
++     cancelado da tarefa persiste, então ela ainda para no seu próximo `snooze` ou `relent()`.
++     O argumento é qualquer `Schedulable`, como para `snooze`, e precisa de um `Monitor` no
++     escopo.
+
 % 1 1 0 039c9989a016fb8415faf7cac209c85f
 
 % 2 1 0 12d843992f6abd4b1afd843863a49eee
 
-@ 2 8 0 100009a68071e6040bf9a8343fa1862a
+@ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
++ entry .concurrent   força cada célula de uma `Chain` na sua própria tarefa, para que uma origem bloqueante não bloqueie o consumidor
++     Uma extensão sobre `Chain[result]`: `stream.concurrent` é uma cadeia com os mesmos
++     elementos, na qual a pergunta “há uma próxima célula?” é feita dentro de uma tarefa e
++     aguardada, de modo que forçar uma célula que bloqueia numa origem ao vivo acontece num fio
++     próprio. O resto da cadeia é envolvido da mesma forma, de maneira preguiçosa. Precisa de
++     um `Monitor` e de um `Probate.Shared`, e lança `Async.Error` se a tarefa que força for
++     cancelada.
+
+@ 0 7 0 09307368ca01a1011423ccc350f8980b
++       `retry(body)` executa o corpo, ao qual são emprestadas duas operações: `persevere()` pede
++       outra tentativa depois do atraso que a `Tenacity` prescreve, e `surrender()` desiste
++       imediatamente. Retornar um valor é prevalecer. O cronograma — quanto esperar antes de cada
++       tentativa e quando parar — é um given `Tenacity`, importado pelo nome de
++       `retryTenacities` ou construído com `Tenacity.exponential` ou `Tenacity.fixed` e `limit`;
++       esgotar as tentativas lança `Tenacity.Error`, que informa quantas foram feitas. Precisa de
++       um `Monitor`, já que o atraso é um `snooze`, e assim uma tarefa cancelada desiste no seu
++       próximo atraso.
+
+@ 0 6 0 0b100c33d6c731430373ecdb2dabc720
++ entry .intercept   registra uma ação para um evento no seu alvo: `Vm.intercept[Shutdown](…)`
++     Uma extensão sobre qualquer valor com um given `event is Interceptable onto target`: a
++     ação executa cada vez que o evento ocorre, com o evento como valor contextual, até que o
++     `Hook` retornado seja cancelado. Os alvos e eventos que parasite fornece são
++     `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]` (em
++     `parasite.jvm`) e `value.intercept[Destruction]` para qualquer referência.
+
+@ 0 8 0 0539667c4e3c77fa00fd11ecf6262bb4
 + entry .Cancellable   um handle através do qual um trabalho pode ser cancelado: `task.cancel()`
 +     Uma `Task` só é um se seu corpo era um `Relenting`, então `async(relent(6*7))` é uma
 +     `Task[Int] & Cancellable` e `async(6*7)` é uma `Task[Int]` sobre a qual `cancel` não
@@ -64,9 +129,9 @@ jiku 2 language
 +       Uma tarefa que já terminou não é afetada. A chamada espera o fim do fio da tarefa, de
 +       modo que, no retorno, nada do corpo ainda está em execução; seu `await` então lança
 
-% 10 1 0 18ed3dab7871a9eb0fda918324897dee
+% 0 1 0 0c76796821c45ebd162c8c28d24964c3
 
-@ 12 6 0 0f89b537a792012d07618ed1fb218bb2
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
 + entry .Relenting   um valor que passou por um ponto de cancelamento
 +     Um tipo opaco, `Relenting[+result] <: result`. Nada fora de `parasite` pode criar um a
 +     partir de um valor comum: suas fontes são `relent()` e `snooze`, que dão um
@@ -74,17 +139,106 @@ jiku 2 language
 +     tarefa desse tipo produz uma tarefa `Cancellable`, então quem queira cancelar uma tarefa
 +     tem de decidir onde seu corpo pararia.
 
-@ 19 4 0 1014bb57e0bfc83508ffda107964b109
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
 +     Ele prova pouco: um corpo que fica num laço por uma hora e então cede uma vez é um
 +     `Relenting`. Um corpo de longa duração ainda precisa de um `relent()` dentro do seu laço.
 +     Um `Relenting[result]` é um `result`, então `snooze` e `relent()` continuam utilizáveis
 +     onde quer que se queira um `Unit`.
 
-@ 24 5 0 023e4d50de47c20e109dc40a8fbf52b8
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
 + entry .Spawnable   decide o tipo do handle de uma tarefa a partir do tipo do seu corpo: `body is Spawnable`
 +     `async`, `task` e `transfer` recebem uma para o tipo do seu corpo. Para um
 +     `Relenting[result]`, ela tem `Result = result` e `Mark = Cancellable`; para qualquer outro
 +     tipo, tem `Result` como esse tipo e `Mark = Any`. O handle é uma `Task[Result] & Mark`.
+
+@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
++   entry #promise   a promessa resolvida com o resultado do escopo quando ele termina
++   entry #name   o nome do escopo, se tiver um: o nome de um `task`, ou o do supervisor para uma raiz
++   entry #chain   os codepoints nos quais este escopo e cada um dos seus ancestrais foram criados, do mais interno para fora
++       Vazia para um `Root`; a cadeia de um worker é seu próprio `Codepoint` seguido da do seu
++       pai.
++   entry #stack   o caminho completo do escopo através dos seus ancestrais, como texto
++       Uma raiz é renderizada como `virtual:` (o nome do seu supervisor); um worker como
++       `virtual://parent-name@file:line//child-name@file:line`, com o nome de cada tarefa (ou
++       apenas seu codepoint, quando não tem nome) unido por `//`. Calculá-lo percorre toda a
++       cadeia de pais, e os supervisores padrão nunca o avaliam, a menos que se queira um nome
++       de thread.
++   entry #daemon   se este escopo é fire-and-forget: `true` para um `Daemon` e para um `Root`
++       A política de destino dos filhos de uma sucessão se aplica aos filhos para os quais isto
++       é `false`; um filho daemon é sempre cancelado quando seu pai termina.
++   entry #attend   espera até que o escopo tenha terminado, sem resultado e sem erro
++       Estaciona o fio que chama em `#promise`, sob o `Monitor` no escopo, e retorna quer o
++       escopo tenha terminado, falhado ou sido cancelado. Lança `InterruptedException` se a
++       tarefa que chama for cancelada nesse meio-tempo.
++   entry #ready   se o escopo terminou, falhou ou foi cancelado
++   entry #cancel   cancela o escopo e tudo abaixo dele
++       Para um `Worker`, isso interrompe seu fio onde ele pausa, marca-o como cancelado para que
++       seu próximo `relent()` o detenha e espera que o fio termine; para um `Root`, não faz
++       nada.
++   entry #supervisor   o `Supervisor` em cujos fios executam as tarefas deste escopo
++       Herdado da raiz: toda tarefa de um bloco `supervise` executa no supervisor que seu
++       `Threading` escolheu. Tipado `Supervisor^{this}`, já que um supervisor é uma capability
++       que o monitor retém.
++   entry #snooze   pausa o fio que chama por uma duração, em qualquer tipo `Abstractable across Durations`
++       O método por trás do `snooze` do nível do pacote; um `Worker` o sobrescreve para lançar
++       `InterruptedException` imediatamente se a tarefa for cancelada, antes ou depois da pausa.
+
+@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
++   entry #promise   a promessa resolvida com o resultado do corpo quando o worker termina
++   entry #chain   o ponto de criação deste worker seguido dos codepoints dos seus ancestrais
++   entry #evaluate   o corpo, executado uma vez no fio do worker, com o worker como argumento
++   entry #supervisor   o supervisor do pai, tipado `Supervisor^{this}`
++   entry #apply   o resultado, ou `Unset` se o worker não terminou
++       `worker()` lê `#promise` sem esperar.
++   entry #relentlessness   milissegundos decorridos desde o início do worker, divididos pelo número de chamadas a `relent()`
++       Um indicador aproximado de com que frequência um corpo oferece um ponto de
++       cancelamento: um corpo de longa duração com um relentlessness alto é um que não pode ser
++       cancelado prontamente.
++   entry #delegate   aplica uma política a cada filho vivo que não é daemon, cancelando os filhos daemon
++       `worker.delegate(child => …)` é como um `Probate#cleanup` alcança os filhos que um pai
++       terminado deixou em execução: todo filho daemon é cancelado, e a lambda decide o destino
++       de cada um dos outros (`probates.awaitProbate` espera por ele, `probates.cancelProbate`
++       o cancela).
++   entry #stack   o caminho do worker através dos seus pais, como `supervisor://name@site//name@site`
++   entry #relent   um ponto de cancelamento: retorna imediatamente, ou lança `InterruptedException` se o worker for cancelado
++       Conta para `#relentlessness`; entra em pânico se chamado depois que o worker terminou ou
++       falhou, já que nenhum corpo deveria estar executando então.
++   entry #snooze   pausa por uma duração, lançando `InterruptedException` antes ou depois dela se o worker for cancelado
++   entry #map   uma tarefa que aplica uma função ao resultado deste worker
++       `worker.map(f)` é `async(f(worker.join()))`: uma nova tarefa, filha do monitor no
++       escopo, que faz join desta e transforma seu resultado. A função só pode capturar o que o
++       corpo de uma tarefa pode. Precisa de um `Monitor` e de um `Probate.Shared`.
++   entry #bind   uma tarefa que executa uma função produtora de tarefas sobre o resultado deste worker e faz join dela
++       `worker.bind(f)` é `async(f(worker.join()).join())`, o bind monádico sobre tarefas;
++       `Task.monad` é o `mercator.Monad[Task]` construído a partir dele.
++   entry #cancel   cancela o worker: interrompe seu fio, marca-o como cancelado e espera que o fio termine
++       Um worker que já terminou ou falhou não é afetado, e cancelar um worker cancelado
++       simplesmente espera por ele. Os efeitos do cancelamento disparam exatamente uma vez, e só
++       depois que o estado cancelado está visível, de modo que quem faz join e é acordado pelo
++       cancelamento nunca vê um estado desatualizado. Um worker cancelado antes de seu corpo ter
++       começado nunca o executa.
++   entry #result   o resultado, se o worker terminou, sem esperar
++       Lança `Async.Error(Incomplete)` se o corpo não terminou, `Async.Error(Cancelled)` se foi
++       cancelado, e relança a exceção original se ele falhou. Precisa de uma
+
+@ 0 7 0 068ff565f41103e701f7decde1dbac51
++ entry .VirtualSupervisor   executa cada tarefa numa thread virtual (JVM) ou numa thread de plataforma (Native)
++     Na JVM, `fork` é `Thread.ofVirtual().start(…)`: uma thread virtual do Loom, barata o
++     bastante para ser criada em grande número, que precisa do Java 21 e falha em tempo de
++     execução com `UnsupportedOperationException` numa JVM mais antiga. No Scala Native, onde
++     não há Loom, o objeto existe sob o mesmo nome e faz fork de uma thread de plataforma, de
++     modo que código escrito para `threads.virtualThreads` é compatível em código-fonte: o
++     pedido é por concorrência barata, atendido com a mais barata disponível. Chama-se
++     `virtual`.
+
+@ 0 7 0 16c6af7c4ae9d13e0463387a3a423bb9
++   entry #active   o número de portadoras executando uma tarefa no momento
++       Um pool em repouso não tem nenhuma; um que não volta a esse estado tem uma tarefa que
++       nunca terminou.
++   entry #idling   o número de portadoras estacionadas à espera de uma tarefa
++   entry #fork   entrega o bloco a uma portadora ociosa, ou inicia uma nova
++   entry #strand   o fio da portadora que chama, se quem chama é uma portadora, ou senão o da thread atual
++   entry #park   gira brevemente e então estaciona a portadora que chama, respeitando uma autorização deixada por um unpark anterior
 
 @ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
 + entry .Task   o handle de uma computação criada, aguardado pelo seu resultado
@@ -98,7 +252,36 @@ jiku 2 language
 +       tipado. `Async.Error` é sempre possível — cancelamento, um timeout —, por isso é
 +       acrescentado no ponto do `await`.
 
-@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
+@ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
++       As tarefas se compõem: `map` e `bind` derivam uma tarefa de outra, o `sequence` de uma
++       `List[Task[result]]` é uma única tarefa com todos os resultados delas em ordem, o
++       `race()` de uma coleção é o primeiro resultado, com as demais canceladas, e `Task.monad`
++       faz de `Task` uma `mercator.Monad`. O handle de uma tarefa é uma capability compartilhada
++       que captura seu monitor, de modo que ele não pode sair do bloco `supervise` em que foi
++       criado.
+
+@ 0 17 0 1472d40ffc85c1170295a74fc9592501
++         Um valor puro que envolve o recurso exclusivo consumido por quem criou a tarefa,
++         recebido como o primeiro parâmetro de contexto do corpo:
++         `producer.transfer: (producer, _, _) ?=> producer().put(…)`. Só é construído por
++         `transfer`.
++     entry #apply   o recurso, como uma nova referência exclusiva a cada acesso
++   entry .monad   a `mercator.Monad[Task]`, para que as tarefas se componham com os combinadores monádicos genéricos
++       Precisa de um `Monitor` e de um `Probate.Shared` no escopo quando é resolvida: `point` é
++       `async`, `bind` é `Task#bind` e `apply` (map) é `Task#map`. As tarefas que ela produz são
++       encadeadas e aguardadas dentro do mesmo escopo de monitor.
++   entry .sleep   uma tarefa que termina depois de uma duração ou num instante: o `snooze` monádico
++       `Task.sleep(0.5*Second)` é `async(snooze(time))`, para compor com `bind`/`map` sem
++       suspender o fio que chama; qualquer `Schedulable` é aceito. Precisa de um `Monitor`, de
++       um `Probate.Shared` e de um `Codepoint`.
++   entry .sequence   uma única tarefa com todos os resultados de uma `List[Task[result]]`, na ordem da lista
++       Uma extensão sobre `List[Task[result]]`: `tasks.sequence` é uma tarefa que faz join de
++       cada uma por vez e produz uma `List[result]` na mesma ordem, de modo que a ordem dos
++       resultados nada diz sobre a ordem de término; as tarefas já executam em paralelo. Um
++       membro cancelado ou que falhou lança no `await` da sequência. Precisa de um `Monitor` e
++       de um `Probate.Shared`.
+
+@ 0 6 0 03ab4e1f25e2ec2b1fa7c97460e87a98
 +   entry .race   o primeiro resultado de uma coleção de tarefas, cancelando as demais
 +       Uma extensão sobre uma `List`, uma `Sequence`, uma `Chain` ou um `Set` de tarefas, e
 +       sobre um `Iterable[Task[result]]`: `tasks.race()` aguarda uma promessa à qual cada
@@ -107,12 +290,12 @@ jiku 2 language
 +       vence de imediato. Precisa de um `Monitor`, de um `Probate.Shared` e de um
 +       `Tactic[Async.Error]`.
 
-@ 0 3 0 1e18c124a4036fc202c8cbeffba277fe
+@ 0 3 0 1939f8107c26308107288c5ddcc9f541
 +   entry #Error   os erros que o corpo pode lançar, entregues no `await`; `Hazard` no caso mais amplo
 +   entry #ready   se a tarefa terminou, falhou ou foi cancelada
 +   entry #attend   espera que a tarefa se resolva, sem resultado e sem erro
 
-@ 0 7 0 082b20faf50059800de86b2dddb8be5b
+@ 0 7 0 1b880d31e4d08e14007b8cb2f977250d
 +   entry #await   espera o resultado, entregando um erro lançado pela tática de quem chama
 +       `task.await()` espera sem limite; `task.await(duration)` lança `Async.Error(Timeout)` se
 +       a tarefa não tiver se resolvido quando o prazo passar, e a abandona nesse ponto sem
@@ -121,7 +304,51 @@ jiku 2 language
 +       `Async.Error(Cancelled)`. Uma tarefa pode ser aguardada qualquer número de vezes; os
 +       joins seguintes retornam diretamente o valor entregue.
 
-@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
+@ 0 30 0 0b7c712e748cf5410af2379abada6286
++   entry .State   os três estados de uma promessa: incompleta com seus aguardantes, completa com um valor, ou cancelada
++       `Incomplete(waiting)` guarda os fios estacionados na promessa; `Complete(value)` e
++       `Cancelled` são terminais.
++   entry #cancelled   se a promessa foi cancelada
++   entry #apply   o valor, ou `Unset` se a promessa não estiver completa, sem esperar
++   entry #ready   se a promessa está resolvida, por um valor ou por cancelamento
++   entry #complete   se a promessa contém um valor
++   entry #task   o término da promessa como um `Task`: o `await` monádico
++       `promise.task` é `async(promise.await())`, para compor com `bind`/`map` sem suspender o
++       fio que chama. Precisa de um `Monitor`, de um `Probate.Shared` e de um `Codepoint`.
++   entry #fulfill   resolve a promessa com um valor, lançando `Async.Error` se ela já estiver resolvida
++       Lança `Async.Error(AlreadyComplete)` se ela contiver um valor e `Async.Error(Cancelled)`
++       se tiver sido cancelada, pelo `Tactic[Async.Error]` no escopo; caso contrário, instala o
++       valor e acorda todos os aguardantes. O argumento by-name é avaliado exatamente uma vez.
++   entry #offer   resolve a promessa com um valor se ela ainda estiver incompleta, e caso contrário não faz nada
++       A forma tolerante de `#fulfill`: a primeira de muitas ofertas concorrentes vence e as
++       demais são ignoradas, uma promessa cancelada continua cancelada, e nenhum erro é lançado.
++       `race` a usa para as tarefas que perdem.
++   entry #await   espera o valor, lançando `Async.Error` em caso de cancelamento ou timeout
++       `promise.await()` estaciona o fio que chama até que a promessa esteja resolvida, e então
++       retorna o valor ou lança `Async.Error(Cancelled)`; `promise.await(duration)` também lança
++       `Async.Error(Timeout)` quando o prazo passa antes. Uma promessa resolvida retorna de
++       imediato. Precisa de um `Monitor` e de um `Tactic[Async.Error]`, e lança
++       `InterruptedException` se a tarefa que chama for cancelada enquanto espera, de modo que
++       uma tarefa que aguarda uma promessa pode ser cancelada.
++   entry #attend   espera que a promessa se resolva, por valor ou cancelamento, sem erro
++       `promise.attend()` retorna assim que a promessa se resolve, de um jeito ou de outro;
++       `promise.attend(duration)` retorna silenciosamente quando o prazo passa, e quem chama
++       verifica `#ready`. Precisa de um `Monitor`.
++   entry #cancel   resolve a promessa sem valor, acordando todos os aguardantes com `Async.Error(Cancelled)`
++       Uma promessa que já contém um valor o mantém; cancelar duas vezes é inofensivo.
+
+@ 0 8 0 0e275c553b918a220e6b491a2b1e88c6
++   entry .Rules   o que um nome de tarefa pode ser: uma letra, seguida de letras, dígitos, `-` e `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`: nenhum separador do qual o `Monitor#stack`
++       composto dependa (`:`, `/`, `@`, `.`), nenhum espaço em branco, e não vazio, de modo que
++       um nome nunca pode corromper a pilha nem um nome de thread derivado dela.
++       `Name[Async](t"bad/name")` lança `Name.Error`,
++       _the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*_, e
++       `n"bad/name"` é um erro de compilação.
++   entry .nominative   o given que submete `Name[Async]` a `.Rules`; importe-o pelo nome para usar `n"…"`
++   entry .Error   lançado quando uma espera não termina com um valor: cancelada, incompleta, já completa, com o prazo esgotado
+
+@ 0 5 0 0214f7345ca0d9c71888ef20ae7251f4
 +         Lançado pelo `Tactic[Async.Error]` de que todo `await`, `fulfill` e `supervise`
 +         precisa. Seu `#reason` diz qual: `Cancelled` ao aguardar uma tarefa ou promessa
 +         cancelada, ou ao cumprir uma promessa cancelada; `Incomplete` em `Worker#result` antes
@@ -134,6 +361,17 @@ jiku 2 language
 +       `cancelProbate`; e código cujo design é aguardar toda tarefa que cria pede
 +       `panicProbate`, para que um `await` esquecido seja um erro, e não uma espera silenciosa.
 
+@ 0 9 0 102e2ee3ea51184f117b676c012b4e95
++   entry #cleanup   o destino de um filho inacabado quando seu pai termina
++       Chamado no próprio fio do worker que termina, antes que sua promessa seja resolvida, com
++       o worker cujos filhos devem ser arrumados; `worker.delegate(child => …)` visita cada
++       filho ativo que não é daemon, sendo os daemons cancelados incondicionalmente.
++   entry #trap   o destino de um erro que escapou de um worker fire-and-forget; `Remedy.Escalate(error)` por padrão
++       Chamado antes que a promessa do worker seja resolvida. `Accept` consome o erro, `Reject`
++       deixa o original se propagar para fora, e `Escalate(other)` propaga um substituto; no fim
++       da cadeia, um erro não aceito é relançado no fio do worker, chegando ao handler de
++       exceções não capturadas.
+
 @ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
 +   entry .Shared   uma `Probate` que captura apenas capabilities `Durable`
 +       `Probate^{caps.any.only[anticipation.Durable]}`: o que um `Worker` retém precisa ser
@@ -141,6 +379,24 @@ jiku 2 language
 +       `(using Monitor^, Shared)` recebe uma sucessão desse tipo. As sucessões puras de
 +       `probates` se conformam trivialmente; uma sucessão que fecha sobre um recurso exclusivo,
 +       ou sobre um `Tactic`, não pode ser entregue a uma tarefa.
+
+@ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
++ entry .Fulfillment   o ciclo de vida de um worker: inicializando, ativo, concluído, entregue, falho ou cancelado
++     `Initializing` antes que o fio tenha iniciado o corpo; `Active(startTime)` enquanto ele
++     executa; `Completed(duration, value)` quando há um resultado do qual ninguém ainda fez
++     join; `Delivered(duration, value)` depois do primeiro join, para que os joins seguintes
++     pulem a transição; `Failed(error)` com o throwable que o corpo lançou; e `Cancelled`. As
++     durações são em milissegundos. Os workers guardam seu estado num destes; ele não é exposto
++     de outra forma.
+
+@ 0 1 0 1c18df8061d9242d19f99721d942dba4
++ entry .Hook   uma interceptação registrada, cancelada para interrompê-la
+
+@ 0 4 0 1a2da63c880ca68f1ce931052b2523c4
++       Uma sucessão decide o que um pai faz com um filho ainda em execução quando o corpo do pai
++       termina, e uma precisa estar no escopo para todo `async`, `task` e `daemon`;
++       `import soundness.*` não traz nenhuma. Um filho daemon é cancelado sob todas as
++       políticas; as políticas diferem quanto aos filhos comuns.
 
 @ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
 +       Trabalho que altera estado pede `awaitProbate`, para que todo filho execute até o fim;

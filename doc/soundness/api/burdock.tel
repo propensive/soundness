@@ -42,7 +42,7 @@ detail
 
     **The cache.** Dependency JARs are kept, by hash, as `~/.cache/soundness/jars/<sha256>.jar`.
     The `externalize` macro and the repackager use that directory under the user's home; the
-    bootstrap honours `XDG_CACHE_HOME`, using `$XDG_CACHE_HOME/soundness/jars` when it is set
+    bootstrap honors `XDG_CACHE_HOME`, using `$XDG_CACHE_HOME/soundness/jars` when it is set
     and non-empty. Earlier releases used `~/.cache/burdock`; nothing migrates it, so the first
     launch after upgrading downloads every requirement again, and the old directory may be
     deleted.
@@ -334,7 +334,7 @@ entry .DepsEvent   what Burdock logs as it resolves dependencies
     entry #repository   the repository, as `owner/repo`
     entry #assets   how many assets were indexed
 
-entry .ProgressBar   the repackager's progress bar: a forty-cell gauge in ember colours
+entry .ProgressBar   the repackager's progress bar: a forty-cell gauge in ember colors
   detail
       The drawing is ultimatum's gauge, with the smooth eighth-block bar, Unicode glyphs and
       the ember palette fixed; redrawing it in place is left to the caller.

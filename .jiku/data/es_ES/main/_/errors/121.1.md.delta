@@ -1,7 +1,23 @@
 jiku 2 language
 
+@ 0 4 0 1677c4ffdacbc78416a4b4e6ad854330
++ Es un fallo de *serialización*, no del propio código preparado: el valor no pudo escribirse en el
++ `Transport` del montaje (`Json` o `Pojo`), o no pudo leerse de vuelta. Un fallo al compilar el árbol
++ preparado es `Compiler.Error`, que `Rig.dispatch` declara junto a este.
+
+@ 0 3 0 024ebf3890a41b710be8bc8181b79574
++ Superlunary serializa una llamada a un proceso remoto y lee el resultado de vuelta. Cualquier fallo
++ al serializar la llamada, al deserializar el resultado o al transportarlo de cualquier otro modo
++ produce este error. El mensaje es
+
+@ 0 2 0 1686a628a7a95d78171d5f77ec88fe55
++ La salida (la llamada o sus argumentos) no pudo serializarse para su transmisión.
+
 @ 0 1 0 03e8c2a9b98f8c501ba6c3b51744b960
 + **Ejemplo.** `↯/s.121.1.1 failed to perform a remote operation because the output could not be serialized`
+
+@ 0 1 0 1a252f8ef1fe326617c3b977abde9da5
++ La respuesta del proceso remoto no pudo deserializarse.
 
 @ 0 1 0 013063456a27e6600cdcdbecd4a0875a
 + **Ejemplo.** `↯/s.121.1.2 failed to perform a remote operation because the input could not be deserialized`

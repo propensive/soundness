@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     API każdego dostawcy to dialekt JSON: żądanie z modelem, dotychczasowymi wiadomościami i
++     kilkoma pokrętłami strojenia; odpowiedź z blokami treści, przyczyną zatrzymania i liczbą
++     tokenów; strumieniowy wariant ze zdarzeniami wysyłanymi przez serwer; oraz protokół
++     wywoływania narzędzi. Dialekty różnią się w każdym szczególe i zgadzają w każdym pojęciu,
++     więc pojęcia modeluje się raz – `Llm.Message`, `Llm.Content`, `Llm.Reply`, `Llm.Usage`,
++     `Llm.Tool`, `Llm.Stop`, `Llm.Event` – i tłumaczy na każde łącze za pomocą prywatnego
++     `Llm.Dialect`, który konstruuje `Sessional` dostawcy. Blok, którego łącze nie modeluje,
++     zachowuje się dosłownie jako `Llm.Content.Opaque`, więc transkrypt nigdy nie kłamie.
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         Dialekt posługuje się dwiema metodami: `#exchange` dla jednej pełnej odpowiedzi i
++         `#stream` dla strumienia zdarzeń, obie na podstawie czystej `Exchange`; `#name` nazywa
++         łącze, a `#structured` mówi, czy natywnie respektuje `Exchange#format`. Cztery dialekty
++         biblioteki (Messages API Anthropic, Chat Completions i Responses OpenAI, Gemini) są
++         prywatne i konstruuje je `Sessional` każdego dostawcy, przechwytując zdolności HTTP i
++         taktykę wywołującego, więc sesja nigdy nie dotyka HTTP. Trait jest publiczny, aby test
++         mógł go podrobić; konstruktor `Session`, który przyjmuje dialekt, publiczny nie jest,
++         więc własnego dialektu nie da się napędzać przez `Session` spoza biblioteki.

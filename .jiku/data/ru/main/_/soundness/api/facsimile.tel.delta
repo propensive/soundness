@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  Кейс
++       column  Объект PDF
++       column  Примечания
++       row  `Nil`  объект `null`  запись словаря со значением `Nil` равносильна отсутствующему ключу, что учитывает `apply`
++       row  `Truth(value)`  логическое значение
++       row  `Integral(value)`  целое число  в виде `Long`
++       row  `Real(value)`  вещественное число  в виде `Double`; `double` читает любой из числовых типов, а различие сохраняется для записи
++       row  `Name(text)`  имя, например `/Type`  без косой черты
++       row  `Chars(bytes)`  строка  в виде сырых байтов; их интерпретация (PDFDocEncoding, UTF-16, даты) откладывается до `text` и типизированного слоя
++       row  `Sequence(elements)`  массив
++       row  `Dictionary(entries)`  словарь
++       row  `Body(entries, start)`  поток  *локатор*: его словарь и смещение в файле его сырой полезной нагрузки, которая читается только через `Pdf#payload` или `Pdf#spring`; у потока, созданного через `newStream`, `start` отрицателен и служит ключом его байтов в наложении записи
++       row  `Ref(number, generation)`  косвенная ссылка  разрешается через `Pdf#apply` или `Pdf#resolved`

@@ -146,7 +146,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
   entry .apply   `Motif(text)`: the same as `.parse`
   entry .staged   rebuilds a motif compiled at compile time, at most once per pattern
       `Motif.staged(pattern, captures, program)` is what a staged motif expands to: the
-      program is by-name and is materialised only on the first call for a pattern, then
+      program is by-name and is materialized only on the first call for a pattern, then
       served from a cache keyed by the pattern text. A `case r"…" =>` under
       `regexBackends.re2` constructs its extractor on every match, so without the cache the
       staged tables would be rebuilt each time. A staged motif's `node` is `Node.Empty`.
@@ -371,7 +371,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
         A `Ranges` holds its `#spans` as an interleaved list of inclusive bounds, `lo :: hi ::
         lo :: hi :: …`, sorted, disjoint and never adjacent, so two sets are equal exactly when
         their spans are. The constructor is private; `.apply`, `.point`, `.empty` and the named
-        classes build normalised sets, and `#union`, `#negate`, `#intersect` and `#folded`
+        classes build normalized sets, and `#union`, `#negate`, `#intersect` and `#folded`
         preserve the invariant. Symbols are `Int`-encoded members of an ordered alphabet,
         Unicode codepoints up to `.maxSymbol` today.
 
@@ -405,7 +405,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
     entry .where   every symbol a predicate admits, as coalesced runs
         Scans the whole codepoint domain once, which is how the Unicode classes are made exact
         without a second copy of the Unicode database: the JDK's own `Character` tables answer
-        the predicate. One pass per distinct class, which `.unicode` memoises.
+        the predicate. One pass per distinct class, which `.unicode` memoizes.
     entry .posix   the POSIX classes of `[[:name:]]`, by name, all ASCII-only
         `alnum`, `alpha`, `ascii`, `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`,
         `punct`, `space`, `upper`, `word` and `xdigit`, as a `Map[String, Ranges]`; a name
@@ -414,7 +414,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
         `Any` is the whole domain; a two-letter category such as `Lu` or `Nd` is matched
         exactly; a one-letter group such as `L` is the union of its subcategories, as RE2
         defines it; and any other name is tried as a script, `Greek` or `Han`. The result is
-        memoised, since each class costs one pass over the domain. An unknown name is
+        memoized, since each class costs one pass over the domain. An unknown name is
         `Motif.Error.Reason.UnknownUnicodeClass` when parsed.
     entry #spans   the interleaved inclusive bounds, `lo :: hi :: lo :: hi :: …`
     entry #vacant   whether the set is empty
@@ -452,7 +452,7 @@ entry .Subsumption   decides containment and intersection of the languages of co
   detail
       Two questions a backtracking engine cannot answer, decidable here because RE2 patterns
       are regular languages: `.subsumes`, whether every input one program matches another
-      also matches (worst-case exponential: the covering program is determinised on the fly,
+      also matches (worst-case exponential: the covering program is determinized on the fly,
       so the exploration is budgeted by `.maxStates`), and `.intersects`, whether some input
       matches both (polynomial). `Motif#subsumes`, `Motif#intersects` and kaleidoscope's
       `Regex#subsumes` and `Regex#intersects` are the usual way to ask them. Word and line
@@ -465,7 +465,7 @@ entry .Subsumption   decides containment and intersection of the languages of co
       `Subsumption.subsumes(first, second)` decides `L(second) ⊆ L(first)`;
       `Subsumption.subsumes(cover, candidates)` decides `L(⋂candidates) ⊆ L(cover)`: each
       candidate is explored program counter by program counter while the cover is
-      determinised, and containment fails at a reachable state which every candidate accepts
+      determinized, and containment fails at a reachable state which every candidate accepts
       and the cover does not. An empty candidate list answers `false`, failing closed, rather
       than deciding whether the cover matches everything. Raises `Motif.Error` for
       `Unverifiable` or `BudgetExceeded`.
@@ -485,7 +485,7 @@ entry .Symbolizer   how an input is read as successive `Int`-encoded symbols, so
   refer praxinoscope.Pike
   entry .text   `Text is Symbolizer`: Unicode codepoints over UTF-16 text
       `codePointAt` and `codePointBefore`, so an astral character is one symbol; `find` is
-      `String.indexOf`, which the JVM intrinsifies into a vectorised scan.
+      `String.indexOf`, which the JVM intrinsifies into a vectorized scan.
   entry #Self   the input type
   entry #length   the input's length in offsets
   entry #symbol   the symbol at an offset

@@ -19,6 +19,15 @@ jiku 2 language
 
 % 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
 
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     Les mises à jour qui partagent un préfixe sont fusionnées par la macro `lens`, si bien que la
++     structure partagée n'est reconstruite qu'une fois ; un chemin que la macro ne peut analyser
++     (un parcours `Filter`, dont l'opérande n'est pas un singleton) se rabat sur l'application des
++     mises à jour l'une après l'autre, avec le même résultat. Les mises à jour suivantes d'un
++     appel voient les résultats des précédentes : de deux écritures dans un même champ, la
++     dernière l'emporte, et une écriture à l'intérieur d'un champ après une écriture du champ
++     entier la précise.
+
 @ 0 6 0 1d44f74fe86b7720113da52c4eaad74f
 +     detail
 +         Un given inline transparent, si bien que `summon["name" is Lens from Person]` est une

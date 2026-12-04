@@ -116,7 +116,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
       `url.submit` return and whose `apply` builds and sends the request; `Http.Client`
       runs the redirect loop and logging over an `Http.Backend`, the transport chosen from
       `httpBackends`. The server side parses with `Http.Request.parse`, answers through an
-      `Http.Connection`, and serialises with `Http.Response.serialize`. `Http.Session` is
+      `Http.Connection`, and serializes with `Http.Response.serialize`. `Http.Session` is
       one connection to one origin over which several requests are exchanged.
 
       The errors are `Http.Error` (a response outside the success range), `Http.Request.Error`
@@ -135,7 +135,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         companion renders and parses it: `1.1` shows as `HTTP/1.1`, `2.0` as `HTTP/2`.
     entry .showable   renders a version as `HTTP/1.1`, `HTTP/2`, `HTTP/3`
     entry .parse   reads `HTTP/1.1`, `HTTP/2` or `HTTP/2.0`, `HTTP/3`; anything else is `1.0`
-        Lenient by design: a version the parser does not recognise is taken as `1.0`, the
+        Lenient by design: a version the parser does not recognize is taken as `1.0`, the
         version a server must assume for a client which sends nothing better.
   entry .Header   one header field: a key and a value, both text
     detail
@@ -161,7 +161,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         whether it has a request body: `Http.Post.Payload` is `true`, `Http.Get.Payload` is
         `false`, and `#payload` is the runtime counterpart readable through the erased
         `Method` type. A method shows as its upper-case name and decodes from text
-        case-insensitively, with anything unrecognised read as `GET`.
+        case-insensitively, with anything unrecognized read as `GET`.
 
         ```scala
         import soundness.*
@@ -245,7 +245,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
       export of `Http.Status`'s members.
   entry .emptyBody   a fresh, already-empty request body stream
       `Http.emptyBody()` is the `Stream[Data] over Credit` with nothing in it, built anew on
-      each call so that a request body `Spring` which returns it can be re-materialised
+      each call so that a request body `Spring` which returns it can be re-materialized
       (for a redirect, or for logging) as the `Spring` contract requires.
 
       ```scala
@@ -796,7 +796,7 @@ entry .Auth   the credentials of an `Authorization` header, by scheme
       `Basic` credentials are decoded from their one base64 text and split at the first
       colon, so a password may contain colons; a text with no colon after decoding is an
       `Auth.Error`. Needs a `Tactic[Auth.Error]`, which the instance retains.
-  entry .Error   raised when a header value is not a recognised authentication scheme
+  entry .Error   raised when a header value is not a recognized authentication scheme
     detail
         Error `↯/s.103.4`: _the authentication value `value` is not valid_, raised by `.decodable`
         for a scheme it does not know or malformed `Basic` credentials.
@@ -807,7 +807,7 @@ entry .Connect   the namespace of `Connect.Error`: a server which could not be r
       `Connect` holds the error for failing to reach a server at all — DNS, the TCP
       connection, the TLS handshake — as distinct from `Http.Error`, which reports a response
       the server did send, and coaxial's `Socket.Error`, which reports a connection that was
-      made and then failed. The neighbours are differently named on purpose: `Http.Connect`
+      made and then failed. The neighbors are differently named on purpose: `Http.Connect`
       is the `CONNECT` method and `Http.Connection` an established exchange; neither is this.
   refer telekinesis.Http.Error
   entry .Error   raised when a request cannot reach the server: DNS, refusal, TLS, timeout
@@ -1576,7 +1576,7 @@ entry .httpBackends   the HTTP transports, each an `Http.Backend` given to impor
       verifies hostnames and chains; `TlsAcceptance().permitSelfSigned` and its siblings
       relax it under a `cryptoPermits` import), and builds one JDK client per distinct
       acceptance, cached. Redirect following is left to `Http.Client`, so the
-      `Http.Redirection` limit is honoured exactly. A request to a cleartext `http://`
+      `Http.Redirection` limit is honored exactly. A request to a cleartext `http://`
       origin is sent as HTTP/1.1, never offering the `h2c` upgrade; over `https`, ALPN may
       negotiate HTTP/2 inside the JDK. The body is published lazily from a fresh stream on
       each subscription, so a large body is never held whole in memory. The JDK's
@@ -1602,7 +1602,7 @@ entry .httpBackends   the HTTP transports, each an `Http.Backend` given to impor
   entry .wasiHttp   the transport over `wasi:http/outgoing-handler`, for a Wasm component
       In `telekinesis.wasi`. An `inline` given: the `wasi:http/types` calls expand at the
       site which summons it, which must have `wasiApis.wasiHttpApi` in scope, and only
-      materialise in code compiled for a Wasm target. The request is assembled from a
+      materialize in code compiled for a Wasm target. The request is assembled from a
       `fields` resource and an `outgoing-request`, with an `outgoing-body` when the method
       carries one; the response is awaited through its pollable and its body read whole
       from the `input-stream`, so the result is a `Fixed` body. Any failure of the host
@@ -1727,12 +1727,12 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
       `sessional` session; and the `Error` and `Event` the engine raises and logs.
 
       A connection multiplexes many request streams over one persistent `Duplex`. A writer
-      daemon drains an outbound queue of frames to the socket, so every write is serialised
+      daemon drains an outbound queue of frames to the socket, so every write is serialized
       without a lock, and a reader daemon decodes inbound frames and dispatches them by stream
       id; both run under the `Monitor` of an enclosing `supervise`, which is why a connection
       can only be made inside one. The handshake is `start()`: each side's `SETTINGS` and a
       `WINDOW_UPDATE` raising the connection window to its receive budget. Flow control is
-      honoured in both directions — a body larger than the peer's window parks the sending
+      honored in both directions — a body larger than the peer's window parks the sending
       fiber until a `WINDOW_UPDATE` grants more, and an inbound body the application has not
       drained holds the peer at the advertised window — and the frame types the stack does not
       act on (`PRIORITY`, `PUSH_PROMISE`, extensions) are decoded only to be ignored, as the RFC
@@ -1884,7 +1884,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         cut short while being memoized).
     entry #close   sends `GOAWAY`, stops the daemons and closes the `Duplex`
         A clean shutdown: `GOAWAY` with `NoError`, then the outbound queue is stopped, the reader
-        and writer are cancelled, and the duplex is closed. A connection made inside a
+        and writer are canceled, and the duplex is closed. A connection made inside a
         `supervise` block should be closed before the block ends, or the block waits on the
         daemons. Closing the client does not stop a `ServerConnection` on the other side of an
         in-memory pair, which must be closed on its own.
@@ -1990,7 +1990,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         stream. Encoded with a fresh HPACK encoder.
     entry #close   sends `GOAWAY`, stops the serve loop and the daemons, and closes the `Duplex`
         `GOAWAY` with `NoError`, then the outbound queue and the accepted-stream queue are
-        stopped (so `#eachStream` returns), the reader and writer are cancelled, and the duplex
+        stopped (so `#eachStream` returns), the reader and writer are canceled, and the duplex
         is closed. Call it before the enclosing `supervise` block ends.
   entry .Stream   one HTTP/2 stream's receive side: promises for its header blocks and a flow-controlled body
     detail
@@ -2101,7 +2101,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         readable for the scope's lifetime rather than being closed per request; nothing closes
         it before then. It needs a `Monitor` and a `Probate` (so it is called inside
         `supervise`), a `Tactic[Socket.Error]` for an address which cannot be connected, and a
-        `Tactic[Async.Error]` for a connection which is cancelled before it is ready. The
+        `Tactic[Async.Error]` for a connection which is canceled before it is ready. The
         result retains the monitor. `.sessional` is the scoped alternative, which closes the
         connection when its block ends.
   entry .EndpointSessional   the `Sessional` instance which lends an `Http2.Connection` to a scope on an `Http2.Endpoint`
@@ -2160,7 +2160,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
           val client = summon[Http.Client onto Http2.Endpoint[Endpoint[Tcp.Port]]]
           client.request(request, Http2.Endpoint(Endpoint(t"localhost", Port[Tcp](8080)), t"localhost"))
         ```
-  entry .Frame   an HTTP/2 frame: a nine-byte header and a type-specific payload, decoded from and serialised to bytes
+  entry .Frame   an HTTP/2 frame: a nine-byte header and a type-specific payload, decoded from and serialized to bytes
     detail
         The wire unit of HTTP/2 (RFC 7540 §4): a 24-bit length, an 8-bit type, 8 flag bits, a
         31-bit stream id, and a payload whose shape the type decides. `Frame` is an enum of the
@@ -2173,11 +2173,11 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         row  `Continuation(streamId, headerBlock, endHeaders)`  the rest of a block too large for one `HEADERS` frame
         row  `Data(streamId, payload, endStream)`  body bytes, padding stripped
         row  `RstStream(streamId, errorCode)`  the peer abandoning a stream
-        row  `Settings(settings, ack)`  a list of `Setting`s, or an empty acknowledgement
+        row  `Settings(settings, ack)`  a list of `Setting`s, or an empty acknowledgment
         row  `Ping(opaque, ack)`  eight opaque bytes, echoed back with `ack`
         row  `GoAway(lastStreamId, errorCode, debug)`  the peer closing the connection
         row  `WindowUpdate(streamId, increment)`  flow-control credit, for the connection on stream `0`
-        row  `Ignored(typeId, streamId)`  an inbound frame of a type the engine does not model (`PRIORITY`, `PUSH_PROMISE`, an extension), decoded only to be discarded, as the protocol requires; it can never be serialised
+        row  `Ignored(typeId, streamId)`  an inbound frame of a type the engine does not model (`PRIORITY`, `PUSH_PROMISE`, an extension), decoded only to be discarded, as the protocol requires; it can never be serialized
         ```
 
         ```scala

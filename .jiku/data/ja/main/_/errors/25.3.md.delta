@@ -1,4 +1,8 @@
 jiku 2 language
 
+@ 0 3 0 0c189bbebf5981a40512517aec364051
++ `distillate.Decodable.enumeration` は、`reflect.Enum` を（ラベルを付け直されている場合もある）その名前でデコードする。
++ 描画されるメッセージは `the specified variant ($inputLabel) is not one of the valid variants ($validVariants) of the enumeration $sum` である。
+
 @ 0 2 0 000670fd32b0daad173e2cc989a2c62e
 + **例。** `↯/s.25.3 the specified variant (blue) is not one of the valid variants (red, green) of the enumeration Colour`

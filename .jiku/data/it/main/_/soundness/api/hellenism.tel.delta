@@ -1,5 +1,41 @@
 jiku 2 language
 
+@ 0 21 0 1a313c4e5c59df9e143eecf3ee0f3c92
++         `Deferential` è parent-first, l'ordine standard della JVM: il loader chiede al
++         genitore ogni nome prima di cercare nelle proprie voci, che è ciò che fa un semplice
++         `URLClassLoader`, quindi una classe che il genitore sa caricare è condivisa con il
++         codice caricato. `Preferential` è child-first: il loader cerca prima nelle proprie voci
++         e si rimette al genitore solo per un nome che non trova, quindi le versioni delle
++         librerie condivise del classpath oscurano quelle del genitore. Un loader
++         `Preferential` rispetta comunque il contratto di `ClassLoader`: consulta
++         `findLoadedClass` sotto il lock di caricamento per nome prima di definire una classe,
++         quindi una seconda richiesta per lo stesso nome, o due thread in competizione su di
++         esso, non raggiungono mai `defineClass` due volte.
++   entry #java   il `java.lang.ClassLoader` sottostante
++       Il classloader Java grezzo, per le API Java che ne prendono uno. Due `Classloader` sono
++       lo stesso loader quando lo sono le loro istanze `java`.
++   entry #Plane   il piano su cui questo classloader trova i percorsi: `Classpath`
++   entry #parent   il classloader genitore, o `Unset` per il bootstrap loader
++       Ogni classloader della JVM tranne il bootstrap loader ha un genitore a cui delega; questo
++       risale di un passo lungo la catena, avvolto come `Classloader`.
++   entry #use   esegue un blocco con questo come classloader di contesto del thread
++       Installa questo classloader come classloader di contesto del thread corrente, valuta il
++       blocco e ripristina il precedente in un `finally`, quindi un cambio di classloader è
++       circoscritto esattamente al codice che ne ha bisogno — il caricamento di un plugin, o la
++       chiamata a una libreria Java che legge il loader di contesto — invece di restare
++       impostato per il thread.
+
+@ 0 9 0 0e833990cbbaf75c165aecb265102690
++   entry #on   carica e inizializza una classe per il suo nome binario, se questo loader la ha
++       `Class.forName(name, true, java)`: la classe viene inizializzata, e il risultato è
++       `Unset` anziché un `ClassNotFoundException` lanciato quando il loader non la trova. Il
++       nome è il nome binario JVM, con `$` tra una classe annidata e la sua proprietaria.
++   entry #resource   i byte di una risorsa, o `Unset` se questo loader non la ha
++       Legge per intero `getResourceAsStream(path)` e chiude lo stream. Il percorso è
++       relativo, senza `/` iniziale, come lo prende l'API Java. Il metodo non prende alcuna
++       capability, quindi il suo risultato non trattiene nulla e la lettura può stare in un
++       blocco `safely`; `#apply` è la stessa lettura con il risultato registrato nel log.
+
 @ 2 6 0 06562909828a88011fdb394bae673eb9
 +       Una seconda estensione con lo stesso nome, su una `Map` da qualsiasi `Path on Classpath` a
 +       `Data`, costruisce un classloader su classi e risorse tenute in memoria. La classe

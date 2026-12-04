@@ -1,21 +1,26 @@
 jiku 2 language
 
+@ 0 5 0 1efbedd6b46ab01b1f7edf9a927f3563
++     _Parasite_ は、並行処理に普通のブロックの形を与える。
++     すべてのタスクは、それを所有する**監督されたスコープ**の中で生成され、スコープはそのタスクが決着するまで完了しない。タスクはそれを開始したコードより長く生きることはできず、タスクの失敗はそれを合流するコードに届き、スコープをキャンセルするとその下のすべてがキャンセルされる。
++     したがって、並行プログラムの構造はその入れ子に現れる。
+
 @ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
 +     二つの選択は given を名前でインポートすることでなされ、`import pkg.*` は given をインポートしないので、`import soundness.*` はどちらも代わりに行わない。
 +     **スレッドモデル**は `threads` オブジェクトの `Threading` である。`virtualThreads` は各タスクを JVM の仮想スレッドで、`platformThreads` はプラットフォームスレッドで、`adaptiveThreads` は JVM が持つほうで、`pooledThreads` は細かいファンアウトのために再利用可能なキャリアスレッドで実行し、`javascriptThreads` はイベントループのために単一のストランドで即座に実行する。
 +     `probates` パッケージの**検認**は、親の本体が完了したときにまだ実行中の子の運命を決める。`awaitProbate` はそれを待ち、`cancelProbate` はそれをキャンセルし、`panicProbate` はパニックする。
 +     すべての中断には、スコープ内に `Tactic[Async.Error]` も必要であり、`strategies.throwUnsafely` か `safely` ブロックがそれを与える。
 
-@ 0 8 0 0f41ee03345c69c70040603dcff55199
+@ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     **キャンセル**は協調的である。
 +     `task.cancel()` は、タスクが*一時停止*する場所（`snooze`、`await`、`attend`）でタスクに割り込み、タスクが*譲る*場所、つまり他に一時停止しない本体の中の `relent()` 呼び出しでタスクを止める。
 +     `sleep` は割り込めない一時停止で、何が起きても期限まで待ち切る。キャンセルされたタスクは、その後の次の `snooze` か `relent()` で止まる。
 +     そもそも `cancel` を持つのは、本体がそのような地点に達すると分かっているタスクだけである。`async` は、本体が `Relenting[result]`（`relent()`、`relent(value)`、`snooze` のいずれかで終わるもの）であれば `Task[result] & Cancellable` を与え、そうでなければ素の `Task[result]` を与える。
 
-@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
+@ 0 3 0 0afb9509c9fa845a1cdbd4408c9d08b4
 +       ブロックが終わるとき、戻ることによってであれ例外を投げることによってであれ、スコープ内の `Probate` が、その直下で開始されてまだ実行中のすべてのタスクを決着させ、そのようなデーモンはすべてキャンセルされる。どのタスクもブロックより長く生きることはない。
 
-@ 2 4 0 1ef19550e4629a3e151566fd612d32d6
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
 +       これには `Threading`（`threads` から名前でインポートする）、`Probate`（`probates` から）、`Codepoint` が必要で、その結果は `Tactic[Async.Error] ?=> result` なので、呼び出す場所のスコープに `Tactic[Async.Error]` がなければならない。`strategies.throwUnsafely` か `safely` ブロックがそれを与える。
 
 @ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
@@ -23,6 +28,12 @@ jiku 2 language
 +         `Relenting[result]` である本体（最後の式が `relent(value)`、`relent()`、`snooze` のいずれかであるもの）は `Task[result] & Cancellable` を与える。
 +         それ以外の本体は、本体自身の型の `Task` を与え、それには `cancel` がない。
 +         この選択は、本体の型の `Spawnable` インスタンスによってなされる。
+
+@ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
++ entry .relent   他に一時停止しない本体の中のキャンセル地点
++     `relent()` は、タスクが普通に実行されている間は何もしない。タスクがキャンセルされていれば、そこで `InterruptedException` を投げるので、本体は値を生まずに止まり、ハンドルの `await` は `Async.Error(Cancelled)` を発生させる。
++     一時停止しない処理（データに対する長いループ）は、これを呼ぶことで自らキャンセル地点を設ける。普通は反復ごとに一回呼ぶ。譲りも一時停止もしない本体はキャンセルできず、完了するまで実行される。
++     スコープ内に `Worker` が必要なので、タスクの本体の中でしか呼べず、`Worker#relentlessness` にも数えられる。
 
 @ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
 +     その結果は `Relenting[Unit]` であり、これは `Unit` でもある。`relent(value)` は同じことをしてから、`value` を `Relenting` として返す。
@@ -34,11 +45,41 @@ jiku 2 language
 
 % 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
+@ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
++ entry .snooze   一定の時間、またはある時点まで一時停止し、キャンセルされればすぐに目覚める
++     キャンセル地点である。`snooze(2.0*Second)` は二秒間一時停止し、`snooze(now() + 2.0*Second)` は今から二秒後まで一時停止する。キャンセルされたタスクはどちらからも `InterruptedException` とともにすぐに目覚め、その `await` は `Async.Error(Cancelled)` を発生させる。
++     引数は任意の `Schedulable`（`quantitative` の時間、`aviation.Timespan`、`aviation.Instant`）であり、時間の長さと時点のどちらを意味するかはその型が示す。
++     素の `Long` は、単位が名前で選ばれて初めて受け入れられる（`abstractables.millisecondsAbstractable` または `epochMillisecondsAbstractable`）。時間の長さの単位と時点としての読み方の両方がスコープにあると、曖昧として拒否される。
++     スコープ内に `Monitor` が必要である。
+
+@ 0 6 0 164028142fb3795108e4e378c45d8588
++ entry .sleep   一定の時間、またはある時点まで一時停止し、常に期限まで待ち切る
++     キャンセル地点ではない。早すぎる目覚め（偽の目覚め、またはキャンセルが届ける割り込み）があると、残りの時間だけ再びパークし、次のパークがそれで途中で終わらないように割り込みを消費する。
++     タスクのキャンセルされた状態は残るので、それでも次の `snooze` か `relent()` で止まる。
++     引数は `snooze` と同じく任意の `Schedulable` であり、スコープ内に `Monitor` が必要である。
+
 % 1 1 0 039c9989a016fb8415faf7cac209c85f
 
 % 2 1 0 12d843992f6abd4b1afd843863a49eee
 
-@ 2 9 0 18ed3dab7871a9eb0fda918324897dee
+@ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
++ entry .concurrent   `Chain` の各セルをそれぞれのタスクで強制し、ブロックするソースが消費側をブロックしないようにする
++     `Chain[result]` に対する拡張である。`stream.concurrent` は同じ要素を持つチェーンで、「次のセルがあるか」という問いがタスクの中で問われて待たれるので、ライブなソースでブロックするセルの強制は、それ自身のストランドで起こる。
++     チェーンの残りも同じように遅延して包まれる。
++     `Monitor` と `Probate.Shared` が必要で、強制するタスクがキャンセルされると `Async.Error` を発生させる。
+
+@ 0 7 0 09307368ca01a1011423ccc350f8980b
++       `retry(body)` は本体を実行し、本体には二つの操作が貸し出される。`persevere()` は `Tenacity` が定める遅延の後にもう一度試みることを求め、`surrender()` はすぐに諦める。
++       値を返せば成功である。
++       スケジュール（各試行の前にどれだけ待つか、いつやめるか）は `Tenacity` の given であり、`retryTenacities` から名前でインポートするか、`Tenacity.exponential` や `Tenacity.fixed` と `limit` で組み立てる。試行が尽きると、試行の回数を示す `Tenacity.Error` を発生させる。
++       遅延は `snooze` なので `Monitor` が必要であり、したがってキャンセルされたタスクは次の遅延で諦める。
+
+@ 0 6 0 0b100c33d6c731430373ecdb2dabc720
++ entry .intercept   対象のイベントに対する動作を登録する：`Vm.intercept[Shutdown](…)`
++     `event is Interceptable onto target` の given を持つ任意の値に対する拡張である。動作は、返された `Hook` がキャンセルされるまで、イベントが起きるたびにそのイベントをコンテキスト値として実行される。
++     parasite が提供する対象とイベントは、`Vm.intercept[Shutdown]`、`Vm.intercept[Fault]`、`Vm.intercept[GarbageCollection]`（`parasite.jvm` 内）、そして任意の参照に対する `value.intercept[Destruction]` である。
+
+@ 0 9 0 162d1d79380239811239be9ebf9752e8
 + entry .Cancellable   処理をキャンセルできるハンドル：`task.cancel()`
 +     `Task` がこれであるのは本体が `Relenting` だった場合だけなので、`async(relent(6*7))` は `Task[Int] & Cancellable` であり、`async(6*7)` は `cancel` がコンパイルできない `Task[Int]` である。
 +     `map`、`bind`、`sequence`、`Promise#task`、`Task.sleep` はキャンセル可能なタスクを与える。それぞれがキャンセル地点で待つからである。
@@ -46,21 +87,93 @@ jiku 2 language
 +       すでに終了したタスクには影響しない。
 +       この呼び出しはタスクのストランドが終わるまで待つので、戻ったときには本体の何もまだ実行されていない。その後、その `await` は `Async.Error(Cancelled)` を発生させる。
 
-@ 12 6 0 0f89b537a792012d07618ed1fb218bb2
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
 + entry .Relenting   キャンセル地点を通過した値
 +     不透明型 `Relenting[+result] <: result` である。`parasite` の外では、素の値からこれを作ることはできない。その源は、`Relenting[Unit]` を与える `relent()` と `snooze`、そして引数の `Relenting` を与える `relent(value)` である。
 +     この型のタスク本体は `Cancellable` なタスクを作るので、タスクをキャンセルしたい者は、その本体がどこで止まるかを決めなければならない。
 
-@ 19 4 0 1014bb57e0bfc83508ffda107964b109
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
 +     これが証明することはわずかである。一時間ループしてから一度だけ譲る本体も `Relenting` である。
 +     長時間実行される本体には、やはりループの中に `relent()` が必要である。
 +     `Relenting[result]` は `result` であるので、`snooze` と `relent()` は `Unit` が求められる場所ではどこでも引き続き使える。
 
-@ 24 5 0 023e4d50de47c20e109dc40a8fbf52b8
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
 + entry .Spawnable   本体の型からタスクのハンドルの型を決める：`body is Spawnable`
 +     `async`、`task`、`transfer` は、本体の型に対するこれを一つ取る。
 +     `Relenting[result]` に対しては `Result = result` と `Mark = Cancellable` を持ち、それ以外の型に対しては、その型を `Result` とし、`Mark = Any` を持つ。
 +     ハンドルは `Task[Result] & Mark` である。
+
+@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
++   entry #promise   スコープが完了したときにその結果で決着するプロミス
++   entry #name   スコープの名前があればその名前。`task` の名前、またはルートではスーパーバイザーの名前
++   entry #chain   このスコープとその各祖先が生成されたコードポイント。内側のものから順に並ぶ
++       `Root` では空である。ワーカーの連鎖は、それ自身の `Codepoint` の後に親の連鎖が続く。
++   entry #stack   祖先をたどったスコープの完全なパスをテキストで表したもの
++       ルートは `virtual:`（スーパーバイザーの名前）と描画される。ワーカーは `virtual://parent-name@file:line//child-name@file:line` と描画され、各タスクの名前（名前がなければコードポイントだけ）が `//` でつながれる。
++       その計算は親の連鎖全体をたどるので、デフォルトのスーパーバイザーはスレッド名が求められない限りそれを評価しない。
++   entry #daemon   このスコープが投げっぱなしかどうか。`Daemon` と `Root` では `true`
++       検認の子の運命のポリシーは、これが `false` である子に適用される。デーモンである子は、親が完了すると常にキャンセルされる。
++   entry #attend   結果もエラーもなしに、スコープが完了するまで待つ
++       スコープ内の `Monitor` のもとで、呼び出し側のストランドを `#promise` 上でパークし、スコープが完了したか、失敗したか、キャンセルされたかにかかわらず返る。
++       その間に呼び出し側のタスクがキャンセルされると、`InterruptedException` を投げる。
++   entry #ready   スコープが完了したか、失敗したか、キャンセルされたかどうか
++   entry #cancel   スコープとその下のすべてをキャンセルする
++       `Worker` では、一時停止する場所でそのストランドに割り込み、次の `relent()` で止まるようにキャンセル済みの印を付け、ストランドが終わるのを待つ。`Root` では何もしない。
++   entry #supervisor   このスコープのタスクが実行されるストランドを持つ `Supervisor`
++       ルートから受け継がれる。`supervise` ブロックのすべてのタスクは、その `Threading` が選んだスーパーバイザーで実行される。
++       スーパーバイザーはモニターが保持するケイパビリティなので、`Supervisor^{this}` と型付けされる。
++   entry #snooze   任意の `Abstractable across Durations` 型の時間だけ、呼び出し側のストランドを一時停止する
++       パッケージレベルの `snooze` の背後にあるメソッドである。`Worker` はこれをオーバーライドし、タスクがキャンセルされていれば一時停止の前でも後でもすぐに `InterruptedException` を投げる。
+
+@ 0 45 0 0085f97e03c0f71313dfc97dbb13963a
++   entry #promise   ワーカーが終わったときに本体の結果で決着するプロミス
++   entry #chain   このワーカーの生成場所と、それに続く祖先のコードポイント
++   entry #evaluate   ワーカーを引数として、ワーカーのストランド上で一度だけ実行される本体
++   entry #supervisor   親のスーパーバイザー。`Supervisor^{this}` と型付けされる
++   entry #apply   結果。ワーカーが完了していなければ `Unset`
++       `worker()` は待たずに `#promise` を読む。
++   entry #relentlessness   ワーカーの開始からの経過ミリ秒を `relent()` の呼び出し回数で割ったもの
++       本体がどれほど頻繁にキャンセル地点を設けるかの大まかなゲージである。relentlessness が高い長時間の本体は、すぐにはキャンセルできない本体である。
++   entry #delegate   生きているデーモンでない各子にポリシーを適用し、デーモンの子をキャンセルする
++       `worker.delegate(child => …)` は、`Probate#cleanup` が、完了した親が実行中のまま残した子に到達する方法である。デーモンの子はすべてキャンセルされ、ラムダが他の各子の運命を決める（`probates.awaitProbate` はそれを待ち、`probates.cancelProbate` はそれをキャンセルする）。
++   entry #stack   親をたどったワーカーのパス。`supervisor://name@site//name@site` の形をとる
++   entry #relent   キャンセル地点。すぐに返るか、ワーカーがキャンセルされていれば `InterruptedException` を投げる
++       `#relentlessness` に数えられる。ワーカーが完了または失敗した後に呼ばれるとパニックする。その時点でまだ実行中の本体があるはずはないからである。
++   entry #snooze   一定の時間だけ一時停止し、ワーカーがキャンセルされていればその前か後に `InterruptedException` を投げる
++   entry #map   このワーカーの結果に関数を適用するタスク
++       `worker.map(f)` は `async(f(worker.join()))` である。これはスコープ内のモニターの子である新しいタスクで、このワーカーと合流してその結果を変換する。
++       関数はタスクの本体が捕捉できるものしか捕捉できない。
++       `Monitor` と `Probate.Shared` が必要である。
++   entry #bind   このワーカーの結果に対してタスクを生む関数を実行し、それと合流するタスク
++       `worker.bind(f)` は `async(f(worker.join()).join())` であり、タスクに対するモナドの bind である。`Task.monad` はそれから作られた `mercator.Monad[Task]` である。
++   entry #cancel   ワーカーをキャンセルする。ストランドに割り込み、キャンセル済みの印を付け、ストランドが終わるのを待つ
++       すでに完了または失敗したワーカーは影響を受けず、キャンセル済みのワーカーをキャンセルすると、単にそれを待つ。
++       キャンセルの効果はちょうど一度だけ、キャンセル済みの状態が見えるようになった後にのみ発生するので、キャンセルで起こされた合流側が古い状態を見ることはない。
++       本体が開始される前にキャンセルされたワーカーは、本体を決して実行しない。
++   entry #result   ワーカーが完了していれば、待たずにその結果を返す
++       本体が終わっていなければ `Async.Error(Incomplete)` を、キャンセルされていれば `Async.Error(Cancelled)` を発生させ、失敗していれば元の例外を再び投げる。
++       `Tactic[Async.Error]` が必要である。
++   entry #join   生の、型のない合流。ワーカーを待ってその結果を返し、失敗はそのまま再び投げる
++       `join()` は際限なく待ち、`join(duration)` は先に期限が過ぎると `Async.Error(Timeout)` を発生させる。
++       失敗した本体の例外はそのまま再び投げられるので、静的なエラーは `Async.Error` だけである。型付きの合流は `Task#await` であり、それは `#deliver` を通る。
++       `Monitor` と `Tactic[Async.Error]` が必要である。
++   entry #deliver   型付きの合流。結果を返すか、本体が発生させたエラーを呼び出し側の戦術を通して届ける
++       `deliver[error]()` と `deliver[error](duration)` は、ワーカーを待ってから、その結果を返すか、本体が発生させたエラー（`error` として再構成される。これは本体の `AsyncTactic` を通して発生させたものについては健全である）でスコープ内の `Tactic[error | Async.Error]` を通して中断するか、`Async.Error(Cancelled)` や `Async.Error(Timeout)` を発生させるか、本当に検査されないスロー可能オブジェクトを再び投げる。
++       `Task#await` は、タスク自身の `Error` 型を使ったこれである。
+
+@ 0 7 0 068ff565f41103e701f7decde1dbac51
++ entry .VirtualSupervisor   各タスクを仮想スレッド（JVM）またはプラットフォームスレッド（Native）で実行する
++     JVM では、`fork` は `Thread.ofVirtual().start(…)` である。これは大量に生成できるほど安価な Loom の仮想スレッドで、Java 21 が必要であり、それより古い JVM では実行時に `UnsupportedOperationException` で失敗する。
++     Loom のない Scala Native では、このオブジェクトは同じ名前で存在してプラットフォームスレッドをフォークするので、`threads.virtualThreads` 向けに書かれたコードはソース互換である。求められているのは安価な並行性であり、利用できる最も安価なもので応えられる。
++     名前は `virtual` である。
+
+@ 0 7 0 16c6af7c4ae9d13e0463387a3a423bb9
++   entry #active   現在タスクを実行しているキャリアの数
++       休止しているプールでは零である。その状態に戻らないプールには、終わらなかったタスクがある。
++   entry #idling   タスクを待ってパークしているキャリアの数
++   entry #fork   ブロックをアイドル状態のキャリアに渡すか、新しいキャリアを開始する
++   entry #strand   呼び出し側がキャリアならそのキャリアのストランド、そうでなければ現在のスレッドのストランド
++   entry #park   少しの間スピンしてから呼び出し側のキャリアをパークする。先のアンパークが残した許可を尊重する
 
 @ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
 + entry .Task   生成された計算のハンドル。結果を得るために待つ
@@ -70,13 +183,33 @@ jiku 2 language
 +       その `Error` 型メンバーは本体が発生させうるエラーのユニオンを持ち、`emits` エイリアスで細分化される。したがって `async(abort(CueError(1)))` は `Task[Nothing] emits (CueError | Async.Error)` であり、`await` は発生したエラーを、型を保ったまま呼び出し側の `Tactic[Error | Async.Error]` を通して届ける。
 +       `Async.Error` は常に起こりうる（キャンセル、タイムアウト）ので、`await` の場所で加えられる。
 
-@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
+@ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
++       タスクは合成できる。
++       `map` と `bind` はあるタスクから別のタスクを導き、`List[Task[result]]` の `sequence` はそのすべての結果を順に持つ一つのタスクであり、コレクションの `race()` は最初の結果で、残りはキャンセルされる。また `Task.monad` は `Task` を `mercator.Monad` にする。
++       タスクのハンドルはそのモニターをキャプチャする共有ケイパビリティなので、生成された `supervise` ブロックから出ることはできない。
+
+@ 0 17 0 1472d40ffc85c1170295a74fc9592501
++         生成側が消費した排他的な資源を包む純粋な値で、本体の最初のコンテキストパラメーターとして受け取る：`producer.transfer: (producer, _, _) ?=> producer().put(…)`。
++         これは `transfer` によってのみ構築される。
++     entry #apply   資源。アクセスのたびに新しい排他的な参照となる
++   entry .monad   `mercator.Monad[Task]`。これによりタスクは汎用のモナドのコンビネーターと合成できる
++       解決時にスコープ内に `Monitor` と `Probate.Shared` が必要である。`point` は `async`、`bind` は `Task#bind`、`apply`（map）は `Task#map` である。
++       これが生成するタスクは、同じモニターのスコープの中で束ねられ、待たれる。
++   entry .sleep   期間の後、またはある時点に完了するタスク：モナドの `snooze`
++       `Task.sleep(0.5*Second)` は `async(snooze(time))` であり、呼び出し側のストランドを中断させずに `bind`/`map` と合成するためのものである。任意の `Schedulable` を受け付ける。
++       `Monitor`、`Probate.Shared`、`Codepoint` が必要である。
++   entry .sequence   `List[Task[result]]` のすべての結果を持つ一つのタスク。リストの順に並ぶ
++       `List[Task[result]]` の拡張メソッドである。`tasks.sequence` は各タスクに順に合流し、同じ順の `List[result]` を返すタスクなので、結果の順序は完了の順序について何も語らない。タスクはすでに並行して実行されている。
++       キャンセルされたか失敗したメンバーは、シーケンスの `await` で発生する。
++       `Monitor` と `Probate.Shared` が必要である。
+
+@ 0 6 0 03ab4e1f25e2ec2b1fa7c97460e87a98
 +   entry .race   タスクのコレクションの最初の結果。他はキャンセルする
 +       タスクの `List`、`Sequence`、`Chain`、`Set` と、`Iterable[Task[result]]` の拡張メソッドである。`tasks.race()` は、各タスクが結果を申し出るプロミスを待ち、最初に申し出られたものを返し、他の結果は不要なので `finally` ですべてのタスクをキャンセルする。
 +       すでに完了しているタスクは即座に勝つ。
 +       `Monitor`、`Probate.Shared`、`Tactic[Async.Error]` が必要である。
 
-@ 0 10 0 125e735c6f3ca51907cbc083bb1565a4
+@ 0 10 0 1ca34c6d69b82b881a9df3e482174109
 +   entry #Error   本体が発生させうるエラーで、`await` で届けられる。最も広い場合は `Hazard`
 +   entry #ready   タスクが完了したか、失敗したか、キャンセルされたか
 +   entry #attend   タスクが決着するのを待つ。結果もエラーもない
@@ -85,17 +218,70 @@ jiku 2 language
 +       どちらも `Monitor` と `Tactic[Error | Async.Error]` が必要である。本体が発生させたエラーは本体の `Error` として型付けされて届き、キャンセルは `Async.Error(Cancelled)` として届く。
 +       タスクは何度でも待つことができ、後の合流は届けられた値を直接返す。
 
-@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
+@ 0 30 0 0b7c712e748cf5410af2379abada6286
++   entry .State   プロミスの三つの状態：待機者を持つ未完了、値を持つ完了、キャンセル
++       `Incomplete(waiting)` はプロミスの上でパークしているストランドを保持する。`Complete(value)` と `Cancelled` は終端状態である。
++   entry #cancelled   プロミスがキャンセルされたか
++   entry #apply   値。プロミスが完了していなければ `Unset`。待たない
++   entry #ready   プロミスが値またはキャンセルによって決着したか
++   entry #complete   プロミスが値を持っているか
++   entry #task   プロミスの完了を表す `Task`：モナドの `await`
++       `promise.task` は `async(promise.await())` であり、呼び出し側のストランドを中断させずに `bind`/`map` と合成するためのものである。
++       `Monitor`、`Probate.Shared`、`Codepoint` が必要である。
++   entry #fulfill   プロミスを値で決着させる。すでに決着していれば `Async.Error` を発生させる
++       値を持っていれば `Async.Error(AlreadyComplete)` を、キャンセルされていれば `Async.Error(Cancelled)` を、スコープ内の `Tactic[Async.Error]` を通して発生させる。そうでなければ値を設定し、すべての待機者を起こす。
++       名前渡しの引数はちょうど一度だけ評価される。
++   entry #offer   まだ未完了であればプロミスを値で決着させ、そうでなければ何もしない
++       `#fulfill` の寛大な形である。多数の並行した申し出のうち最初のものが勝ち、残りは無視される。キャンセルされたプロミスはキャンセルされたままで、エラーは発生しない。
++       `race` は負けたタスクのためにこれを使う。
++   entry #await   値を待つ。キャンセルやタイムアウトでは `Async.Error` を発生させる
++       `promise.await()` はプロミスが決着するまで呼び出し側のストランドをパークし、それから値を返すか `Async.Error(Cancelled)` を発生させる。`promise.await(duration)` は、先に期限が過ぎたときにも `Async.Error(Timeout)` を発生させる。
++       決着済みのプロミスは即座に戻る。
++       `Monitor` と `Tactic[Async.Error]` が必要であり、待っている間に呼び出し側のタスクがキャンセルされると `InterruptedException` を投げるので、プロミスを待つタスクはキャンセル可能である。
++   entry #attend   プロミスが値かキャンセルによって決着するのを待つ。エラーはない
++       `promise.attend()` はプロミスがどちらかで決着したときに戻る。`promise.attend(duration)` は期限が過ぎると黙って戻るので、呼び出し側が `#ready` を確かめる。
++       `Monitor` が必要である。
++   entry #cancel   プロミスを値なしで決着させ、すべての待機者を `Async.Error(Cancelled)` で起こす
++       すでに値を持つプロミスはそれを保持する。二度キャンセルしても害はない。
+
+@ 0 8 0 0e275c553b918a220e6b491a2b1e88c6
++   entry .Rules   タスク名に許されるもの：一文字の英字、それに続く英字、数字、`-` と `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]` である。合成された `Monitor#stack` が頼る区切り文字（`:`、`/`、`@`、`.`）を含まず、空白も含まず、空でもないので、名前がスタックやそこから導かれるスレッド名を壊すことは決してない。
++       `Name[Async](t"bad/name")` は `Name.Error`、_the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*_ を発生させ、`n"bad/name"` はコンパイルエラーになる。
++   entry .nominative   `Name[Async]` に `.Rules` を課す given。`n"…"` のために名前でインポートする
++   entry .Error   待機が値で終わらなかったときに発生する：キャンセル、未完了、完了済み、タイムアウト
+
+@ 0 5 0 0214f7345ca0d9c71888ef20ae7251f4
 +         すべての `await`、`fulfill`、`supervise` が必要とする `Tactic[Async.Error]` を通して発生する。
 +         その `#reason` がどれであるかを示す。`Cancelled` はキャンセルされたタスクやプロミスを待ったとき、またはキャンセルされたプロミスを満たそうとしたとき、`Incomplete` は本体が終了する前の `Worker#result`、`AlreadyComplete` はプロミスを二度満たそうとしたとき、`Timeout` は期限が過ぎたときの `await(duration)` から発生する。
 
 @ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
 +       どれを選ぶかは子が何をするかから決まる。状態を変更する処理には、すべての子が最後まで実行されるように `awaitProbate` が適している。純粋な処理は `cancelProbate` を使える。そして、生成したすべてのタスクを待つように設計されたコードには、忘れられた `await` が黙った待機ではなくエラーになるように、`panicProbate` が適している。
 
+@ 0 9 0 102e2ee3ea51184f117b676c012b4e95
++   entry #cleanup   親が完了したときの未完了の子の運命
++       完了するワーカー自身のストランドの上で、そのプロミスが決着する前に、子を片付ける対象のワーカーを引数として呼ばれる。`worker.delegate(child => …)` は生きているデーモンでない子をそれぞれ訪れ、デーモンは無条件にキャンセルされる。
++   entry #trap   投げっぱなしのワーカーから逃れたエラーの運命。既定では `Remedy.Escalate(error)`
++       ワーカーのプロミスが決着する前に呼ばれる。
++       `Accept` はエラーを消費し、`Reject` は元のエラーを外側へ伝え、`Escalate(other)` は代わりのエラーを伝える。連鎖の終わりで受け入れられなかったエラーはワーカーのストランドの上で再び投げられ、捕捉されない例外のハンドラに届く。
+
 @ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
 +   entry .Shared   `Durable` なケイパビリティだけをキャプチャする `Probate`
 +       `Probate^{caps.any.only[anticipation.Durable]}` である。ワーカーは共有された `Monitor` なので、`Worker` が保持するものは共有されたものでなければならず、したがってすべての `(using Monitor^, Shared)` シグネチャはこの型の検認を取る。
 +       `probates` の純粋な検認は自明に適合する。排他的な資源、または `Tactic` を閉じ込める検認はタスクに渡すことができない。
+
+@ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
++ entry .Fulfillment   ワーカーのライフサイクル：初期化中、実行中、完了、引き渡し済み、失敗、キャンセル
++     `Initializing` はストランドが本体を開始する前、`Active(startTime)` は実行中、`Completed(duration, value)` はまだ誰も合流していない結果を持ったとき、`Delivered(duration, value)` は最初の合流の後で、後の合流が遷移を省けるようにするもの、`Failed(error)` は本体が発生させたか投げた Throwable を持つもの、そして `Cancelled` である。
++     期間はミリ秒である。
++     ワーカーは状態をこれらのいずれかとして保持し、それ以外の方法では公開されない。
+
+@ 0 1 0 1c18df8061d9242d19f99721d942dba4
++ entry .Hook   登録されたインターセプト。キャンセルすると止まる
+
+@ 0 4 0 1a2da63c880ca68f1ce931052b2523c4
++       検認は、親の本体が完了したときにまだ実行中の子を親がどう扱うかを決める。すべての `async`、`task`、`daemon` にはスコープ内に検認が一つ必要であり、`import soundness.*` はどれも持ち込まない。
++       デーモンの子はどのポリシーのもとでもキャンセルされる。ポリシーが異なるのは普通の子についてである。
 
 @ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
 +       状態を変更する処理には、すべての子が最後まで実行されるように `awaitProbate` が適している。純粋な処理は `cancelProbate` を使い、どこにいてもその場で止まってよい。そして、生成したすべてのタスクを待つように設計されたコードには、忘れられた `await` が黙った待機ではなくエラーになるように、`panicProbate` が適している。

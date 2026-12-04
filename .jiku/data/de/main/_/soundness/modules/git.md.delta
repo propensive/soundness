@@ -2,6 +2,13 @@ jiku 2 language
 
 % 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
 
+@ 0 5 0 0a5cef6d2ccaf4cc07de6687d5a01a88
++ column  Arbeitet durch
++ column  Erreicht Remotes
++ column  Die Wahl für
++ row  `gitBackends.commandlineGit`  Aufruf des Befehls `git`  wie `git` selbst  Gits eigenes Verhalten vollständig: Hooks, Filter, Credential-Helper, Submodule
++ row  `gitBackends.soundnessGit`  direktes Lesen und Schreiben der Formate von Git  über einen Transport: `SmartHttp`, `SshCommand`  keine Abhängigkeit von `git`
+
 @ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
 + `gitBackends.soundnessGit` ist das native Backend. Objekte, lose und gepackt, Refs, der Index, die
 + Konfiguration, Notes, verknüpfte Worktrees, Merging, Rebasing und der Stash werden alle direkt in

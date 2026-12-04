@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 8 0 118e71a9cb717e591a17b7ae9c830681
++ `contingency.Emit` – a więc `Tactic`, zdolność stojąca za `raises` – jest
++ `caps.ExclusiveCapability`, wybraną w lipcu jako „zachowawcza klasyfikacja”. To największa
++ pojedyncza przyczyna źródłowa w pozostałości. Kodek przywołany dla `Json#as` przechwytuje
++ taktykę otoczenia, a `as` przyjmuje tę samą taktykę jako parametr using: dwa użycia jednej
++ zdolności *na wyłączność* w jednym wywołaniu, co sprawdzanie separacji odrzuca
++ (`rep/sepcheck-probes/p15`). Każde `unsafeAssumeSeparate(json.as[…])` to ten błąd, a kotwice
++ derywacji w powiązaniach JSON-RPC porzuciły uczciwą postać parametryzowaną taktyką z tego
++ samego powodu wewnątrz derywacji.
+
+@ 0 7 0 1d5f311e436650250b99fd539ab58488
++ Ponad połowa wszystkich miejsc `unsafeAssumeSeparate` znajduje się w zestawach testów, prawie
++ żadne nie jest skomentowane, w kilku kształtach: sterowniki uzupełniania tmux
++ (`Bash.tmux()(Tmux.completions(…))`), `async(…).await()`, `recur()` i `gather.data`. Testy
++ podlegają sprawdzaniu przechwytywania tak jak biblioteki, więc to prawdziwa pozostałość, i to
++ najbardziej mechaniczna partia: jedna metoda pomocnicza w kształcie pożyczki na harness
++ (spoina z coaxial – trait start/stop i pożyczka `transparent inline` – sprawdzona w syndesis),
++ `Task#await`, który nie aliasuje `Monitor` z uchwytem, po sondzie dla każdego kształtu, która
++ określi, czemu sprzeciwia się sprawdzacz.
+
+@ 0 8 0 063a22bcc101f3791b48b2520cbd4910
++ Parametr przez nazwę (`inner: => (X is Codec)^`) nie jest stabilnym odwołaniem, więc given,
++ którego instancja go zatrzymuje, nie może zadeklarować `^{inner}` i zamiast tego jest
++ pieczętowany do czystego thunka `() -> …` – postać z Fazy 6, zgodnie z prawdą skomentowana,
++ ale mimo wszystko pieczęć. Ten kształt jest nośny: rozwiązywanie givenów syntetyzuje thunk, a
++ rekurencyjna derywacja zależy od jego odroczenia, więc żadna postać po stronie źródła nie
++ zachowuje obu. To luka kompilatora („kandydat do zgłoszenia w górę nr 5” w
++ `rep/DECISIONS.md`): parametr przez nazwę powinien dać się nazwać jako zbiór przechwyceń jego
++ syntetyzowanego thunka. Najpierw samodzielny przypadek `rep/byname-capture`; potem zmiana w
++ forku; zgłoszenie w górę wraz z przypadkiem.
+
+@ 0 2 0 17fd9edc7ee62ebb1393e2935ab867db
++ Ukończone, gdy: `doc/standards/capabilities.md` istnieje, definiuje każdy tag, który rozpoznaje
++ spis, a sekcje przepisów w `rep/DECISIONS.md` odsyłają do niego, zamiast powtarzać jego treść.

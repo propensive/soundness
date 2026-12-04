@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     各プロバイダーの API は JSON の方言である。
++     モデル、それまでのメッセージ、いくつかの調整用のつまみを持つリクエスト。
++     コンテンツブロック、停止理由、トークン数を持つ応答。
++     server-sent events によるストリーミング版。
++     そしてツール呼び出しのプロトコルである。
++     方言はあらゆる細部で異なり、あらゆる概念で一致する。
++     そこで概念は一度だけモデル化され（`Llm.Message`、`Llm.Content`、`Llm.Reply`、`Llm.Usage`、`Llm.Tool`、`Llm.Stop`、`Llm.Event`）、プロバイダーの `Sessional` が構築する非公開の `Llm.Dialect` によってそれぞれのワイヤへ翻訳される。
++     ワイヤがモデル化しないブロックは `Llm.Content.Opaque` としてそのまま保たれるので、トランスクリプトが偽ることはない。
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         方言は二つのメソッドを話す。
++         一つの完全な応答のための `#exchange` と、イベントストリームのための `#stream` であり、どちらも純粋な `Exchange` から始まる。
++         `#name` はワイヤを名指しし、`#structured` は `Exchange#format` をネイティブに守るかどうかを示す。
++         ライブラリの四つの方言（Anthropic の Messages API、OpenAI の Chat Completions と Responses、Gemini）は非公開であり、各プロバイダーの `Sessional` が構築し、HTTP のケイパビリティと呼び出し側の戦術をキャプチャするので、セッションが HTTP に触れることはない。
++         このトレイトは、テストが偽装できるよう公開されている。
++         方言を取る `Session` のコンストラクターは公開されていないので、独自の方言をライブラリの外から `Session` を通して動かすことはできない。

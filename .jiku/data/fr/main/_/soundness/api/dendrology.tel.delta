@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Un style est un given, choisi en l'important par son nom — `import soundness.*` n'en apporte
++     aucun, puisque `import pkg.*` n'importe pas les givens — depuis l'un de trois packages de
++     choix : `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`, `asciiTreeStyle`) pour un
++     `TreeDiagram`, `dagStyles` (`boxDrawingDagStyle`, `asciiDagStyle`) pour un `DagDiagram`, et
++     `laneDagStyles` (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`) pour un `LaneDagDiagram` et
++     un `LayeredDagDiagram`. Les styles à voies mesurent les glyphes en cellules d'affichage, si
++     bien qu'ils nécessitent aussi un `Text is Measurable` dans la portée, comme
++     `textMetrics.uniformMetric`. Chaque style est paramétré par le type de ligne qu'il rend, si
++     bien qu'un diagramme se rend directement en texte de terminal stylé, avec le tracé dans une
++     couleur et les étiquettes dans une autre.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       Les lignes sont exposées — `nodes`, `tiles` et `map` — si bien qu'un consommateur peut
++       rendre lui-même les lignes : une étiquette colorée pour une sorte de nœud, une annotation
++       sur une autre, les caractères de dessin de boîtes restant l'affaire du style.
+
+@ 0 8 0 01d8ef765ceedfef0fec868222a28e3c
++     detail
++         `Style[line]` transforme une `List[Tile]` et l'étiquette d'un nœud, de type `line`, en une
++         seule ligne rendue, et c'est ce que `TreeDiagram#render` et `#flow` prennent dans la
++         portée. Il est paramétré par le type de ligne, si bien qu'un diagramme peut se rendre
++         aussi bien en `Text` qu'en sortie de terminal stylée. `TextualStyle` l'implémente pour
++         tout type de ligne `Textual` à partir de quatre courts morceaux de texte, ce qui suffit à
++         un nouveau style ; le package `treeStyles` en propose trois tout faits. Un style est
++         `Findable`, si bien que l'instance `Printable` d'un diagramme le trouve dans la portée.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       Le dessin ne peut pas échouer : un `Digraph` n'a pas de dessin tant que `acyclic` ne l'a pas
++       converti. Il se rend par le `Style` dans la portée, issu du package `laneDagStyles`, qui
++       nécessite aussi un `Text is Measurable` ; un diagramme est `Printable` avec un `Style[Text]`
++       dans la portée et un nœud `Showable`, chaque nœud étant étiqueté ` node`.
+
+@ 0 1 0 1fb6028f545965260afde7257c5931bd
++   entry .printable
++     info
++         écrit un diagramme vers un terminal, chaque nœud étant étiqueté ` node`
+
+@ 0 8 0 038a55846396bb931e2e1f4281aa98ab
++   detail
++       `LayeredDagDiagram(graph)` dispose tout graphe qui admet un ordre topologique — un `Dag`,
++       une `Topology[node]^{}` gelée ou un `Hasse` — selon l'arrangement `layered` du graphe :
++       chaque nœud dans un niveau, les dépendances au-dessus des dépendants, les nœuds d'un même
++       niveau ordonnés pour minimiser les croisements, et une arête qui couvre plusieurs niveaux
++       traversant tout droit les niveaux intermédiaires. Chaque niveau est une ligne de tuiles
++       `Node` placées dans leurs colonnes, et entre deux niveaux, une ligne de connexion infléchit
++       chaque arête de sa colonne supérieure vers sa colonne inférieure. Un nœud prend la colonne
++       médiane de ses voisins du niveau supérieur, si bien qu'une arête droite reste droite.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       Le `Ranking` dans la portée décide des niveaux : par défaut, un nœud se place un niveau
++       sous sa dépendance la plus profonde, si bien que tous les nœuds qui ne dépendent de rien
++       partagent la première ligne ; `import rankings.balancedRanking` fait descendre chaque nœud
++       doté de dépendants jusqu'au niveau situé au-dessus de son dépendant le moins profond, ce qui
++       raccourcit une longue arête issue d'une source qui n'alimente qu'un nœud profond. Les lignes
++       rendues d'un graphe donné dépendent donc du classement et de la minimisation des
++       croisements, si bien qu'un résultat attendu enregistré doit être régénéré lorsque l'un ou
++       l'autre change. Il se rend par le `LaneDagDiagram.Style` dans la portée, comme
++       `LaneDagDiagram`, et est `Printable` avec un `LaneDagDiagram.Style[Text]` et un nœud
++       `Showable`, chaque nœud s'affichant sous la forme `● node`.

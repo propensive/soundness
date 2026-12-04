@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
++       Palimpsest koduje `n` haszy po `H` bajtów w `H + k_i + k_r·(n − 2) + 1` bajtach (lub
++       `H + 1` dla jednego) zamiast `H·n`, nakładając XOR-em każdy hasz na wspólną treść z
++       przesunięciem wyznaczonym przez `Cadence`, tak że każdy nadpisuje część sąsiadów. Końcowy
++       bajt dobiera się tak, by XOR wszystkich bajtów palimpsestu dawał bajt kadencji, co czyni
++       kodowanie samoopisującym (odbiorca nie potrzebuje parametrów) i daje jednobajtową
++       kontrolę integralności.

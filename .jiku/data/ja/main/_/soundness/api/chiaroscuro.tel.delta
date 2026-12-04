@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     三つの型クラスが仕事をする。
++     `Decomposable` は値を `Decomposition`（`Primitive` の葉、名前付きフィールドの `Product`、要素の `Sequence`、またはバリアントを包む `Sum`）に変え、任意のケースクラス、列挙型、コレクション、オプショナルに対して導出される。残りのすべての葉は `Inspectable` を通じて描画されるので、失敗は `.inspect` が示すものをちょうどそのまま示す。
++     `Contrastable` は二つの値を `Juxtaposition`（`Same`、`Different`（`+2` のような任意の差を伴う）、またはラベル付きの子の `Collation`）に変え、同様に導出される。数（符号付きの差を報告する）、集合（それぞれの側だけが持つものを報告する）、例外、テキストには手書きの土台がある。
++     シーケンスは dissonance の差分によって揃えられるので、挿入は後続のすべての要素が異なるものとしてではなく挿入として示され、変わった要素は、変わったフィールドまで分解された一つの置換として示される。
++     `Similarity` は、その細分化のための「組にするほど十分に似ている」という差し替え可能な概念である。
+
+@ 0 8 0 1226e545a26d62cd1203f2ebcd43de44
++       `contrast` の背後にある型クラス。
++       その `.derived` の given は次の順に解決される。その型に対する `Contrastable.Foundation`（数、集合、例外、テキスト、そして `Decomposition` 自身に対する手書きのインスタンス）。フィールドごとに対置し、フィールド名でラベル付けした `Collation` にするケースクラスの導出。二つのバリアントの分解を対置する列挙型の導出。そしてそれ以外では、二つの値の `Decomposition` の対置であり、コレクション、オプショナル、入れ子の構造はこれを使う。
++       `Showable` しか持たない型は `Foundation.showable` に落ちる。等しければ `Same`、そうでなければ表示した二つのテキストの `Different` である。
+
+@ 0 20 0 1fbf602b4451c7c607d84d16fd3645e6
++         `Contrastable.Foundation` は `showable` をここから継承するので、すべての土台がそれより優先される。
++     entry #showable   任意の `Showable` な型：等しければ `Same`、そうでなければ表示した二つのテキストの `Different`
++   entry .nothing   すべての組を `Same` と報告し、左の値の分解を示す `Contrastable`
++       インラインであり、その型に対する `Decomposable` を必要とする。
++       `Contrastable` を要求するが比較するものが何もない位置のためのものである。
++   entry .juxtaposition   任意の形の二つの `Decomposition` を、結果の型名とともに対置する
++       等しい参照は `Same` である。二つの `Primitive` はそのテキストによって `Different` である。二つの `Sequence` は `.comparison` によって揃えられる。二つの `Product` はそのフィールド名の和集合の上の `Collation` であり、一方の側にないフィールドは空白と比較される。二つの `Sum` はそのバリアントを比較する（異なるときは両方の型を `Circle/Square` のように名指す）。そして形の異なる二つの分解は、種類によって `Different`（`<product>`/`<sequence>`）である。
++   entry .comparison   二つの分解の配列を差分によって揃え、ラベル付きの行の `Collation` にする
++       各行はそのインデックスでラベル付けされる。両側で同じインデックスにある要素は `3`、インデックスが異なるときは `³╱₂`（左が上付き添字、右が下付き添字）、挿入は ` ╱₂`、削除は `³╱ ` である。
++       置換された要素は再帰的に対置されるので、一つのフィールドが変わったレコードは、そのフィールドの差として示される。
++       差分は、ウィンドウを十とした dissonance の `rdiff` である。
++   entry #juxtaposition   その型の二つの値の対置
++   entry #contramap   別の型をこの型に写すことによる、その別の型に対する `Contrastable`
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition   二つの値を比較した結果：同じ、異なる、またはラベル付きの相違の照合
+
+@ 0 7 0 029bfbf7e442e8d0040664b58579ed9d
++       `Same(value)` は両側に共通の一つのテキストである。`Different(left, right, difference)` は期待されたテキスト、観測されたテキスト、そして差の任意の要約（`+2`、`-{1}╱+{4}`）を持つ。`Collation(typeName, comparison, left, right)` は子の対置のラベル付きリスト（直積ではフィールド名、シーケンスではインデックスのラベル、テキストでは文字ごとに一つ）であり、両側のテキスト全体を伴う。
++       子がすべて単一の文字である照合はテキストの比較であり、端末の描画器はそれを表ではなく帯の付いた二行として示す。
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette   描画された対置が使う色。sRGB による
+
+@ 0 6 0 1e751faa6216a8131348f57022f8c3fe
++   entry #Form   色の形式：`Srgb`
++   entry #unaccented   表の罫線、余白、境界線
++   entry #informative   両側で同じ値
++   entry #subdued   強調を弱めたテキスト
++   entry #positive   期待される側
++   entry #negative   観測された側

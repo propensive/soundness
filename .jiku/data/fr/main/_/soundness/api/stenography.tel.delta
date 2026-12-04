@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 32 0 1bd4735f6f0a7ab417f89e4a09925cdf
++       - `Simple(designator)`, un type nommé, écrit `designator.text`, et `Value(designator)`, un
++         type singleton d'un chemin stable, écrit avec `.type`.
++       - `Symbolic(text)` et `Primitive(text)`, du texte écrit tel quel : un paramètre de type,
++         une racine de capture, `?`, un type constant tel que `42L` ou `"hello"`.
++       - `Application(left, elements, infix)`, un type appliqué, `List[Int]` ; lorsque `infix`
++         est positionné (le constructeur de type est déclaré `infix`) et que son nom est
++         accessible sans qualification, il s'écrit plutôt `A op B`.
++       - `Infix(left, middle, right)`, un type opérateur binaire : `|`, `&`, `is`, `<:`, `>:`,
++         `=>` et `=>>` entre des paramètres de type et un corps, et tout alias infixe.
++       - `Prefix(middle, right)` et `Suffix(left, suffix)` : `into T`, les types par nom `=> T`
++         et `-> T`, `case P => R`, un `T *` répété, un `T?` flexible, une capacité d'atteinte
++         `c*` et un `c.rd` en lecture seule.
++       - `Projection(base, text)`, une projection de type `A#B`, qui met entre parenthèses une
++         base raffinée ou infixe ; et `Selection(left, right)`, une sélection de chemin `a.B`.
++       - `Structural(syntax, types, terms)`, un raffinement `Play { type A = X; def f: Y }`, dont
++         les membres alias peuvent plutôt s'écrire avec un alias infixe :
++         `Play { type Form = Json }` sous la forme `Play in Json`. Un membre qui ne fait que
++         borner son type, `type A <: X`, reste une `Declaration` et ne s'écrit jamais avec un
++         alias.
++       - `Named(isUsing, name, syntax)`, un paramètre nommé ou un élément de tuple nommé,
++         `x: Int`, ou `using x: Int`.
++       - `Sequence(style, syntaxes)`, une liste séparée par des virgules entre crochets `(`, `[`
++         ou `{` : un tuple, des paramètres de type, un ensemble de captures.
++       - `Declaration(method, syntaxes, result)`, la signature d'un membre, `(x: Int): String`,
++         telle que la produit `Syntax.signature`.
++       - `Compound(syntaxes)`, plusieurs arbres écrits l'un après l'autre.
++       - `Match(scrutinee, cases)`, un type match, écrit sur une ligne sous la forme
++         `T match { case A => B; case C => D }`.
++       - `Capturing(base, refs)`, un type avec un ensemble de captures : `T^{a, b}`, `T^{}` pour
++         des `refs` vides, et `T^` pour `Unset`, l'ensemble universel.
++       - `Function(parameters, contextual, impure, refs, result)`, un type fonction, dont la
++         flèche indique s'il s'agit d'une fonction contextuelle (`?=>`), s'il est impur (`=>`
++         plutôt que `->`), et son ensemble de captures (`->{a}`).
+
+@ 0 7 0 09c24a51df5381231818aad8b414ca73
++     detail
++         Prend un `quotes.reflect.TypeRepr`, avec un `Quotes` et un `Bindings` dans la portée (un
++         nouveau `Bindings()` par défaut), et renvoie son arbre. L'arbre ne dépend que du type, et
++         non de l'endroit où il sera écrit : aucun nom n'est abrégé, aucun alias infixe n'est
++         substitué et aucune flèche n'est choisie avant `#text`. Les résultats sont mis en cache
++         dans le `Bindings`, indexés par le type, de sorte qu'un arbre converti deux fois avec un
++         même `Bindings` n'est construit qu'une fois. Un type d'une forme que la méthode ne
++         reconnaît pas est réessayé sous forme de référence à son symbole de type, et devient sinon
++         `Primitive("<unknown>")`, de sorte que la conversion n'échoue jamais.
+
+@ 0 3 0 1523aca6e573f0480f01b6cd4953f04b
++   entry .symbolic
++     info
++         un nom sous forme de `Syntax.Symbolic`, sans le préfixe `_$` d'un nom synthétisé par le
++         compilateur
++     detail
++         Pour un paramètre de type ou un autre nom nu lu depuis le compilateur, dont la forme
++         synthétisée telle que `_$1` ne devrait pas parvenir telle quelle à l'utilisateur.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++         Des parenthèses ne sont ajoutées que là où la précédence l'exige, d'après `#precedence` :
++         `|` lie le plus faiblement, puis `&`, puis les flèches, et un type fonction à gauche d'une
++         flèche est mis entre parenthèses alors qu'un type fonction à droite ne l'est pas, puisque
++         les types fonction sont associatifs à droite. Les opérateurs infixes alphabétiques tels
++         que `is` et `by` ont le score le plus bas de tous, de sorte qu'un type fonction dont le
++         paramètre en est un s'écrit `(Addable by Int) => String`, avec des parenthèses dont Scala
++         n'aurait pas strictement besoin.
+
+@ 0 5 0 1eafa47b1841d2411d089da72d4a30ab
++     detail
++         Les types nommés, les applications, les séquences et les autres atomes valent 10 ; une
++         projection ou un type capturant 9 ; un type opérateur infixe est noté d'après le premier
++         caractère de son opérateur, comme le sont les opérateurs de Scala (`|` 1, `^` 2, `&` 3,
++         `=` et `!` 4, `<` et `>` 5, `:` 6, `+` et `-` 7, `*`, `/` et `%` 8, une lettre 0) ; un
++         type fonction 4 ; et un nœud de raffinement, préfixe, suffixe ou nommé 0, de sorte qu'il
++         est mis entre parenthèses partout où il est englobé.

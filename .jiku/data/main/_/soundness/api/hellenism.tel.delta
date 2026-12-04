@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 0 1 0 07e11d6d50aa49f71e4e02bbcb3cd5b6
++         shared libraries shadow the parent's. A `Preferential` loader still honors the
+
+@ 0 2 0 135d272ddf4d34380b97f0a710fdd7ad
++   entry #on   loads and initializes a class by its binary name, if this loader has it
++       `Class.forName(name, true, java)`: the class is initialized, and the result is `Unset`
+
 @ 2 0 0 0c1542b32cd584b902045fac70681cc3
 +       A second extension of the same name, on a `Map` from any `Path on Classpath` to `Data`,
 +       builds a classloader over classes and resources held in memory. The class

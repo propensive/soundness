@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0a6b20df9331c1740a2e480b2574da8a
++     reads back only its own characters, while a *tolerant* one also accepts recognized
+
+@ 0 1 0 16075aadb21ba65b0780c9120e331f60
++       hexadecimal are specialized, and all write ASCII bytes directly, so a serialized `Text`

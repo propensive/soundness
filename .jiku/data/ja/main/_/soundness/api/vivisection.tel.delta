@@ -1,0 +1,213 @@
+jiku 2 language
+
+@ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
++     その下のプロトコルは値としてモデル化されている。
++     VM が渡す識別子はすべて、種類によってタグ付けされた `Jdwp.Ref` である。`ThreadId`、`FrameId`、`MethodId`、`ObjectId` などがあり、ある識別子を別の識別子が求められる場所に渡すことは決してできないが、実行時のコストはどれもない。
++     停止は `Halt` である。これはブレークポイントやステップのハンドラにケイパビリティとして貸し出され、その期間はスレッドが中断されている間ちょうどであり、それは `Halt` が渡す識別子が有効な唯一の期間でもある。
++     セッション自体である `Debug` は、キャプチャ検査によってそのブロックに閉じ込められるので、デバッグ対象がいなくなった後に使うことはできない。
+
+@ 0 7 0 16fd11ff872f4f691b7c9f599ddb20cb
++       `port` はエージェントが待ち受ける TCP ポートで、デフォルトは `5005` である。
++       `port` が `0` なら、エージェントは自ら選んだ空きポートにバインドし、セッションはアタッチする前に、デバッグ対象の標準出力にあるエージェントの `Listening for transport dt_socket at address: N` という行からそのポートを読む。そのため、その間に他のプロセスがポートを奪うことはない。DAP アダプターの `launch` が使うのはこれである。
++       `suspended`（デフォルトは `true`）は、`main` を実行する前に VM を待たせる。初期化中のブレークポイント、あるいはプログラムが走る前に置くあらゆるブレークポイントには、これが必要である。ブレークポイントを設定してから `debug.resume()` を呼ぶ。
+
+@ 0 3 0 060a08e57ff5a9911e67d9ca1fa7e689
++       entry #number   JDWP エラーコード。`Disconnected` なら −1
++       entry .apply   `Reason(code)`：JDWP エラーコードに対する理由。認識できないものは `Other(code)`
++     entry .communicable   各理由を _the thread was not suspended_ のようなメッセージとして描画する
+
+@ 0 11 0 136fc4bab86af9c313e5d39aab8d7ea9
++         論理的なステップは、クラスの SMAP を通じて読んだ*ソース位置*が変わったときに完了する。
++         インライン呼び出しを含む行のステップオーバーは、バイトコードならインライン化された本体へ降りていくところを、本体ごと行全体を越える。そこへのステップインは、呼び出しであるかのように、インライン化された本体の最初の行で止まる。そして配管部分 — ブリッジ、ミックスインや静的なフォワーダー、フィールドや lazy val のアクセサー、ラムダ本体以外の合成メソッド、あるいは `java.*`、`javax.*`、`jdk.*`、`sun.*`、`com.sun.*`、`scala.runtime.*` の下のあらゆるクラス — への着地は決して表示されない。ステップは、プログラマーが書いたコードに落ち着くまで、`Into` なら内側へ、それ以外なら外側へ続く。
++         アクセサーとフォワーダーはフラグを持たないので、バイトコードの形で認識され、それには VM の `canGetBytecodes` と `canGetConstantPool` が必要である。
++         SMAP が読めない着地、あるいは 64 回の反復の安全上限に達した場合は、その停止をそのまま報告する。
+
+@ 0 11 0 0be8f2d19153ea95166f75d3692cac98
++         `Primitive(value)` は復号された `Jdwp.Value` を保持する。`Str(id, text)` は文字列で、先行して取得される。`Arr(id, component, length, prefix)` は配列の同一性、要素の `Jdwp.Tag`、長さ、最初の 10 要素で、先行して取得される。`Obj(id, cls)` はそれ以外の任意のオブジェクトを要約 — その同一性とデマングルされたクラス — として表し、`Halt#children` が展開する。そして `Null` は null 参照である。
++     entry .inspectable   スナップショットを描画する：リテラルはそのまま、配列は `⦋🅸₀1∣₁2∣…⦌＠id`、オブジェクトは `Cls＠id`
++         リモートの同一性は、クラス名（または配列の要素型の文字）に全角の `＠` と JDWP のオブジェクト識別子を続けて描画される。Java の `Play@1a2b` に十分近いので同一性として読め、しかもどのリテラルの描画とも区別できる。
++         `Inspectable` は不変なので、この given は列挙型のケースの型についてパラメーター化されている。
++   entry .Provenance   変数の格納場所が見つかった場所。書き込みに必要な同一性を何であれ持つ
+
+@ 0 15 0 07a52b862e14ff3f0c3a45196955828a
++         `VirtualMachine.IDSizes` であり、`field`、`method`、`objectId`（文字列、スレッド、スレッドグループ、クラスローダー、クラスオブジェクト、配列の大きさも決める）、`referenceType`、`frame` からなる。
++         `Reader` や `Writer` は、接続が取り決めたサイズ（`Connection#sizes`）を与えて構築する。`IdSizes.bootstrap` はすべて 8 であり、固定レイアウトの IDSizes リプライそのものの復号と、識別子を含まないパケットのフレーミングにだけ使う。
++     entry #field   フィールド識別子の幅
++     entry #method   メソッド識別子の幅
++     entry #objectId   オブジェクト識別子の幅。それに拡大されるすべての種類の幅でもある
++     entry #referenceType   参照型識別子の幅
++     entry #frame   フレーム識別子の幅
++     entry .bootstrap   すべて 8。取り決めの前に、IDSizes リプライとパケットヘッダーに使うサイズ
++   entry .TypeTag   参照型がクラス（1）、インターフェース（2）、配列（3）のどれか
++     entry .apply   `TypeTag(byte)`。ワイヤ上のバイトに対するタグ。認識できないバイトには `Class`
++     entry #id   ワイヤ上のバイト
++   entry .SuspendPolicy   イベントが発火したときに VM のどこまでを中断するか。`None`、`EventThread`、`All`
+
+@ 0 7 0 0a64db754c16c940108d8bfd7eefa2b2
++         `None`（0）は何も中断せず、`EventThread`（1）はイベントを発生させたスレッドだけを、`All`（2）はすべてのスレッドを中断する。
++         JDWP はコンポジットごとに一度中断し、ディスパッチャーはコンポジットのポリシーに従って再開する。ハンドラをもつブレークポイントは `All` を、ステップやクラス準備のリクエストは `EventThread` を使う。
++     entry .apply   `SuspendPolicy(byte)`。ワイヤ上のバイトに対するポリシー。認識できないバイトには `None`
++     entry #id   ワイヤ上のバイト
++   entry .EventKind   リクエストが求め、コンポジットが報告できるイベントの種類。JDWP の番号による
+
+@ 0 12 0 14cb6eee1e5dc20e0fb4b937dba50121
++         `SingleStep`（1）、`Breakpoint`（2）、`FramePop`（3）、`Exception`（4）、`UserDefined`（5）、`ThreadStart`（6）、`ThreadDeath`（7）、`ClassPrepare`（8）、`ClassUnload`（9）、`ClassLoad`（10）、`FieldAccess`（20）、`FieldModified`（21）、`MethodEntry`（40）、`MethodExit`（41）、`VmStart`（90）、`VmDeath`（99）、そしてここで名前の付いていない番号に対する `Other(id)` がある。
++         `Debug#clear` は、取り消すリクエストの種類を取る。
++     entry .apply   `EventKind(int)`。ワイヤ上の番号に対する種類。認識できない番号には `Other(id)`
++     entry #id   ワイヤ上の番号
++   entry .StepDepth   ステップの方向。`Into`（0）、`Over`（1）、`Out`（2）
++     entry #id   ワイヤ上の番号
++   entry .StepSize   ステップの粒度。バイトコード命令一つの `Min`（0）か、ソース一行の `Line`（1）
++     entry #id   ワイヤ上の番号
++   entry .Tag   ワイヤ上の値の実行時の型を識別するタグのバイト
+
+@ 0 15 0 12339a9a7d3c405606db87b2238f2c72
++         `ArrayTag`（`[`）、`ByteTag`（`B`）、`CharTag`（`C`）、`ObjectTag`（`L`）、`FloatTag`（`F`）、`DoubleTag`（`D`）、`IntTag`（`I`）、`LongTag`（`J`）、`ShortTag`（`S`）、`VoidTag`（`V`）、`BooleanTag`（`Z`）、`StringTag`（`s`）、`ThreadTag`（`t`）、`GroupTag`（`g`）、`LoaderTag`（`l`）、`ClassTag0`（`c`。`scala.reflect.ClassTag` を隠さないようにこう名付けられている）である。
++         値は、その宣言された型のタグ（JVM シグネチャの最初の文字）で要求し、リプライは正確なタグを運ぶ。
++     entry .apply   `Tag(char)`。シグネチャまたはワイヤ上の文字に対するタグ。認識できない文字には `ObjectTag`
++     entry .isObject   タグのワイヤ上のペイロードが、インラインのプリミティブではなくオブジェクト識別子かどうか
++     entry #id   ワイヤ上の文字
++   entry .Location   実行可能な位置。参照型、そのメソッドの一つ、その中のバイトコードインデックス
++     entry #tag   型がクラス、インターフェース、配列のどれか
++     entry #cls   参照型
++     entry #method   メソッド
++     entry #index   メソッドの中のバイトコードインデックス。行テーブルがこれをソースの行に対応付ける
++   entry .Value   スロット、フィールド、配列要素から読み、またはそこへ書く、タグ付きの値
+
+@ 0 34 0 059917bf3f3248b117d80bb747469e37
++         `Count(count)`（1）はリクエストをその回数だけ発火させてから失効させる。
++         `ThreadOnly`（3）、`ClassOnly`（4）、`ClassMatch(pattern)`（5）、`ClassExclude(pattern)`（6）はスレッドまたはクラスで制限し、パターンは正確な名前か、一つの `*` で端を区切った名前である。
++         `LocationOnly(location)`（7）はブレークポイントを置く。`ExceptionOnly(cls, caught, uncaught)`（8）は例外を選び、空の参照は任意のクラスを意味する。`FieldOnly(cls, field)`（9）は監視するフィールドを名指す。`Step(thread, size, depth)`（10）はステップを記述する。`SourceNameMatch(pattern)`（12）は、VM が対応していれば、クラス準備のイベントをソースファイルで制限する。
++         JDWP は `Count` を、それより前の修飾子を通過したイベントにだけ適用するので、`Count` は最後に置く。
++   entry .Version   VM のバージョンのリプライ。説明、JDWP のメジャーとマイナー、VM のバージョンと名前
++     entry #description   VM 自身の説明テキスト
++     entry #major   JDWP のメジャーバージョン
++     entry #minor   JDWP のマイナーバージョン
++     entry #vmVersion   VM のバージョン文字列
++     entry #vmName   VM の名前
++   entry .ClassInfo   ロードされた参照型。タグ、識別子、JNI シグネチャ、状態
++     entry #tag   クラス、インターフェース、配列のいずれか
++     entry #cls   参照型
++     entry #signature   JNI シグネチャ。`Lcom/example/Main;`
++     entry #status   クラスの状態ビット。検証済み、準備済み、初期化済み、エラー
++   entry .MethodInfo   参照型のメソッド。識別子、名前、JNI シグネチャ、修飾子
++     entry #method   メソッド
++     entry #name   メソッドの名前。コンストラクターでは `<init>`
++     entry #signature   JNI シグネチャ。`(I)Ljava/lang/String;`
++     entry #modifiers   アクセスフラグ。ビット 0x40 はブリッジを、0x1000 は合成メソッドを示す
++   entry .FieldInfo   参照型のフィールド。識別子、名前、JNI シグネチャ、修飾子
++     entry #field   フィールド
++     entry #name   フィールドの名前
++     entry #signature   JNI シグネチャ
++     entry #modifiers   アクセスフラグ。ビット 0x8 は static フィールドを示す
++   entry .LineEntry   行テーブルの一行。バイトコードインデックスと、そこから始まるソースの行
++     entry #index   バイトコードインデックス
++     entry #line   ソースの行
++   entry .LineTable   メソッドの行テーブル。最初と最後のバイトコードインデックスと、その行
+
+@ 0 14 0 125151eb908fb2a11be34627df90df44
++         `Connection#capabilitiesNew` が復号し、`Debug#capabilities` がメモ化する。古い VM からの短いリプライでは、欠けているフラグは偽のままになる。
++         コンストラクターの順序は `canWatchFieldModification`、`canWatchFieldAccess`、`canGetBytecodes`、`canGetSyntheticAttribute`、`canPopFrames`、`canGetSourceDebugExtension`、`canUseSourceNameFilters`、`canGetConstantPool` である。
++     entry #canWatchFieldModification   書き込みに対する `Debug#watch` が可能かどうか
++     entry #canWatchFieldAccess   読み取りに対する `Debug#watch` が可能かどうか
++     entry #canGetBytecodes   メソッドのバイトコードを読めるかどうか。ステップフィルターがフォワーダーを見分けるのに使う
++     entry #canGetSyntheticAttribute   VM が合成メンバーを報告するかどうか
++     entry #canPopFrames   `Halt#pop` が可能かどうか
++     entry #canGetSourceDebugExtension   SMAP を読めるかどうか。インラインを考慮した位置とステップに必要である
++     entry #canUseSourceNameFilters   クラス準備のリクエストをソースファイルで絞り込めるかどうか
++     entry #canGetConstantPool   クラスの定数プールを読めるかどうか。ステップフィルターに必要である
++   entry .Reader   パケットのペイロードを復号する。ビッグエンディアンで、識別子は取り決めた幅で読む
+
+@ 0 4 0 16f175bf89fd015901135406d0c560df
++         `Reader(data, sizes)` は、実体化された `Data` のペイロードを先頭からたどる。読み取るたびに位置が進むので、これは `Reader^` として保持する `caps.Mutable` のクラスであり、一度に一つのデコーダーが順に使う。
++         `Connection#request` はリプライのペイロードの上の `Reader` を返し、`Event.composite` はそこからコンポジットを復号する。
+
+@ 0 11 0 072bd1556d6d179505ca1f99d24b1782
++         `VmStart(request, thread)`、`VmDeath(request)`、`ThreadStart` と `ThreadDeath`（`request, thread`）、`Breakpoint`、`SingleStep`、`MethodEntry`、`MethodExit`（`request, thread, location`）、`Thrown(request, thread, location, exception, catchLocation)`、`FieldAccess(request, thread, location, tag, cls, field, obj)`、`FieldModified(…, obj, incoming)`、`ClassPrepared(request, thread, tag, cls, signature, status)`、`Unknown(kind, request)` がある。
++         完全にモデル化されているのは、このデバッガーが要求する種類だけである。認識できない種類は `Unknown` として復号され、コンポジットを終わらせる。そのペイロードの長さが分からず、パケットの中でストリームを再同期できないからである（次のパケットは長さでフレーミングされているので影響を受けない）。
++         `request` はイベントを引き起こしたイベントリクエストの id であり、`VmStart` のような自動のイベントでは `0` である。
++     entry .Composite   一つの Composite コマンド。中断のポリシーと、それが運ぶイベント
+
+@ 0 8 0 09875a7d934736441c110917d3792987
++         `Connection` は、セッションが必要とするポンプを所有する。
++         書き込みが交互に混ざらないよう、一つのライタータスクが送信パケットを排出する。リーダータスクは長さでフレーミングされたパケットを組み立て直し、各リプライが決着させるプロミスを果たすか、各コンポジットをキューに入れる。ディスパッチャータスクは登録されたハンドラを実行する。ハンドラを実行するのは決してリーダーではないので、ハンドラ自身のコマンドが、そのリプライを届けるべきタスクを待つことはない。
++         コマンドを発行するハンドラは、待つ間にコンポジットのキューを再入的に汲み出す。呼び出したメソッドがイベント（リンク中のクラス準備）を発生させ、まさにその呼び出しを実行しているスレッドを中断することがあり、それを決着させられるのはディスパッチャーだけだからである。
+
+@ 0 6 0 0ddd119c48ea39040506d16b1825d55f
++         これは `SharedCapability` であり、三つのタスクとセッションのスレッドから同時に駆動され、その状態はすべて同期されている。
++         `Debug` がこれを包む。セッションが公開しないコマンドのためには直接これに到達する。`Evaluator` が、デバッグ対象で配列をアロケートし、文字列をインターン化し、`defineClass` を呼び出すのにそうするとおりである。
++         コマンドのメソッドは仕様のものにちなんで名付けられ、コマンドセットごとにまとめられている。それぞれ `Tactic[Debugger.Error]` を取り、それを通してリプライのエラーコードが発生させられる。
+
+@ 0 78 0 1dbf90eb5aa0c7ed0665faa33dcf432d
++     entry #sizes   セッションの開始時に取り決めた識別子の幅
++     entry #request   コマンドをフレーミングして発行し、リプライのペイロードの上のリーダーを返す
++         `request(set, command)(write)` は `write` に `Writer` を貸し出し、パケットを送り、リプライを待って、そのペイロードに位置付けた `Reader^` を返す。
++         失敗したリプライは、VM の理由と詳細 `command (set, command)` をもつ `Debugger.Error` を発生させ、空のリーダーが返される。これにより復号はクラッシュせずに縮退する。
++     entry #version   `VirtualMachine.Version`（1, 1）。VM のバージョン
++     entry #allClasses   `VirtualMachine.AllClasses`（1, 3）。ロードされたすべての参照型
++         VM 全体を列挙するので、スレッドがクラスロードのロックを保持したまま中断している間（`ClassPrepare` イベントの時点）は呼び出してはならない。`Connection#classesBySignature` を使う。
++     entry #classesBySignature   `VirtualMachine.ClassesBySignature`（1, 2）。ちょうど一つの JNI シグネチャをもつ、ロードされたクラス
++         定義したローダーごとに一つある。`Connection#allClasses` とは異なり、`ClassPrepare` イベントの時点でも安全である。
++     entry #allThreads   `VirtualMachine.AllThreads`（1, 4）。すべてのスレッド
++     entry #suspendAll   `VirtualMachine.Suspend`（1, 8）。すべてのスレッドを中断する
++     entry #resumeAll   `VirtualMachine.Resume`（1, 9）。すべてのスレッドを再開する
++     entry #dispose   `VirtualMachine.Dispose`（1, 6）。デバッグセッションを終え、すべてのリクエストを消去する
++     entry #createString   `VirtualMachine.CreateString`（1, 11）。呼び出しのために、デバッグ対象で文字列をインターン化する
++     entry #capabilitiesNew   `VirtualMachine.CapabilitiesNew`（1, 17）。`Capabilities` で名付けられたフラグ
++     entry #signature   `ReferenceType.Signature`（2, 1）。型の JNI シグネチャ
++     entry #sourceFile   `ReferenceType.SourceFile`（2, 7）。型のコンパイル元のソースファイル。ベース名で
++     entry #classLoader   `ReferenceType.ClassLoader`（2, 2）。型を定義したローダー。ブートストラップクラスでは null 参照
++     entry #smap   クラスのパース済みの SMAP。セッションの間メモ化される。SMAP がなければ `Unset`
++         digression が `Connection#sourceDebugExtension` からパースする。存在しないこともメモ化されるので、デバッグ拡張のないクラス（または `canGetSourceDebugExtension` のない VM）にかかる往復は、後にも先にも一回だけである。
++         これが、位置とステップにインラインを考慮させるものである。
++     entry #sourceDebugExtension   `ReferenceType.SourceDebugExtension`（2, 12）。生の SMAP テキスト
++     entry #methods   `ReferenceType.Methods`（2, 5）。型のメソッド
++     entry #fields   `ReferenceType.Fields`（2, 4）。継承したものを除いた、型自身のフィールド
++     entry #constantPool   `ReferenceType.ConstantPool`（2, 18）。クラスのメソッド参照がもつ名前。メモ化される
++         ライブラリ独自のパース済みのプールを返す。ステップフィルターはこれを参照して、呼び出し先の名前でフォワーダーを見分ける。
++         これはパッケージプライベートなので、ライブラリの外の呼び出し側は、これを受け渡すことしかできない。
++         `canGetConstantPool` が必要であり、それがなければプールは空である。
++     entry #bytecodes   `Method.Bytecodes`（6, 3）。メソッドのバイトコードを、最初のオペコードに位置付けたリーダーとして返す
++         `canGetBytecodes` が必要である。
++     entry #superclass   `ClassType.Superclass`（3, 1）。直接のスーパークラス。`Object` では空の参照
++         これをたどると、`Connection#fields` が省く継承したフィールドに到達する。`Halt#exceptionInfo` は、`Throwable` の `detailMessage` を見つけるためにこれをたどる。
++     entry #invokeStatic   `ClassType.InvokeMethod`（3, 3）。中断しているスレッドで static メソッドを呼び出す
++         シングルスレッドである。呼び出しの間はほかのスレッドがすべて中断したままなので、別のスレッドを必要とするメソッドはデッドロックする。
++         結果と例外があればそれを伴う `Invocation` を返す。
++     entry #newInstance   `ClassType.NewInstance`（3, 4）。中断しているスレッドでオブジェクトを構築する
++     entry #newArray   `ArrayType.NewInstance`（4, 1）。デバッグ対象で、与えた長さの配列をアロケートする
++     entry #lineTable   `Method.LineTable`（6, 1）。メソッドのバイトコードから行への対応
++     entry #variableTable   `Method.VariableTable`（6, 2）。メソッドのローカル変数テーブル。デバッグ情報がなければ `Unset`
++         ローカル変数のデバッグ情報なしでコンパイルされたクラスでは、VM は `AbsentInformation`（101）と応答する。呼び出し側はキャプチャした状態とフィールドの状態に縮退するので、これは発生させずに `Unset` として復号される。
++     entry #referenceType   `ObjectReference.ReferenceType`（9, 1）。オブジェクトの実行時の型と、そのタグ
++     entry #fieldValues   `ObjectReference.GetValues`（9, 2）。オブジェクトのフィールドの値
++     entry #setFieldValues   `ObjectReference.SetValues`（9, 3）。オブジェクトのフィールドを、タグなしで書く
++     entry #invokeMethod   `ObjectReference.InvokeMethod`（9, 6）。中断しているスレッドでインスタンスメソッドを呼び出す
++         `Connection#invokeStatic` と同じく、シングルスレッドである。JDWP の呼び出しはアクセス制御を無視する。`Evaluator` がクラスローダーの protected な `defineClass` を呼べるのは、そのためである。
++     entry #reflectedType   `ClassObjectReference.ReflectedType`（17, 1）。`java.lang.Class` オブジェクトが表す参照型
++     entry #stringValue   `StringReference.Value`（10, 1）。文字列オブジェクトのテキスト
++     entry #threadName   `ThreadReference.Name`（11, 1）。スレッドの名前
++     entry #suspendThread   `ThreadReference.Suspend`（11, 2）。一つのスレッドを中断する
++     entry #resumeThread   `ThreadReference.Resume`（11, 3）。一つのスレッドを再開する
++     entry #threadStatus   `ThreadReference.Status`（11, 4）。スレッドの実行状態と中断状態
++     entry #frameCount   `ThreadReference.FrameCount`（11, 7）。中断しているスレッドのスタックの深さ
++     entry #frames   `ThreadReference.Frames`（11, 6）。中断しているスレッドのフレームの範囲と、それぞれの位置
++     entry #arrayLength   `ArrayReference.Length`（13, 1）。配列の長さ
++     entry #arrayValues   `ArrayReference.GetValues`（13, 2）。配列の要素の範囲
++     entry #setArrayValues   `ArrayReference.SetValues`（13, 3）。配列の要素の範囲を、タグなしで書く
++     entry #eventRequestSet   `EventRequest.Set`（15, 1）。イベントリクエストを設置し、その id を返す
++         `EventKind`、`SuspendPolicy`、`Modifier` を取る。`Connection#eventRequestClear` と `Debug#clear` が取るのは、この id である。
++     entry #eventRequestClear   `EventRequest.Clear`（15, 2）。種類と id でイベントリクエストを取り消す
++     entry #slotValues   `StackFrame.GetValues`（16, 1）。フレームのスロットの値。それぞれ型のタグで要求する
++     entry #setSlotValues   `StackFrame.SetValues`（16, 2）。フレームのスロットに書く
++     entry #thisObject   `StackFrame.ThisObject`（16, 3）。フレームの `this`。static または native のフレームでは null オブジェクト
++     entry #popFrames   `StackFrame.PopFrames`（16, 4）。あるフレームまでを、そのフレームも含めて破棄する。再開すると呼び出しが再実行される
++         `canPopFrames` と、イベントによって中断したスレッドが必要である。
++     entry .Reply   コマンドの結果。ペイロードを伴う `Ok(data)` か、VM のエラーコードを伴う `Failed(code)`
++         `Either` ではなく専用の型なので、リプライのチャンネルが `Nothing` 型のペイロードを運ぶことはない。
++         `Failed(-1)` は接続が失われたことを表す。
++     entry .Slot   ブレークポイントのハンドラを `Halt => Unit` として、接続のレジストリに保持する
+
+@ 0 4 0 1e00dca47e08b9180476ef309c64cd04
++       デバッガーは型を機会があれば読むものであり、決してフレームを失敗させてはならないので、どのメソッドも、あらゆる失敗（クラスパスにないクラス、コンパイラが読めない TASTy）に対して空の結果に縮退する。
++       `proscenium.Int` として表示される型は、合成の評価クラスがそのもとでコンパイルされる素の名前に正規化される。

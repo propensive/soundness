@@ -8,7 +8,7 @@ together with the compiler plugin that checks them:
 - [Rule reference](https://github.com/propensive/consequent/tree/main/doc/rules)
 
 Nothing about the conventions changed in the move; the document was
-generalised so that it governs any project that adopts it, rather than
+generalized so that it governs any project that adopts it, rather than
 Soundness specifically. A project fixes two parameters — the exact text of
 its licence header (and hence its length in lines) and, optionally, the name
 of its umbrella re-export package — and every other convention applies

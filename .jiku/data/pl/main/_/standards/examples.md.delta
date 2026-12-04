@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 9 0 0bc6de79c6defbd700aa7414f4a8d871
++ - nazwy, które są API lub protokołem: jednostki takie jak `Newton` i `Henry`; `Role` w
++   harlequin, sibylline, synesthesia i bitumen; `Bar` i słupki wykresów; `Worker` z parasite;
++   `Organization` z X.509; wątek boss reaktora;
++ - dane dołączone i przechwycone: rejestr IANA, specyfikacja CommonMark, zewnętrzne dokumenty
++   i schematy OpenAPI, próbki W3C, dane Unicode, *Wojna i pokój*;
++ - wektory testowe opublikowane przez standard, których bajty są ustalone (ich nazwy zmiennych
++   nie są);
++ - wydane noty migracyjne, które są zapisem tego, co napisano;
++ - ogólne neutralne dane, gdy nie sugerują żadnej osoby ani firmy: kształty, kolory, owoce,
++   „Hello world”, pangram oraz prawdziwe miasta, gdy tematem jest geografia lub czas.

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     算術は `Complex` 自身にではなく、symbolism の型クラスを通して定義されている。
++     `Complex` のコンパニオンは `Addable`、`Subtractable`、`Multiplicable`、`Divisible`、`Negatable` の given を持ち、これらは成分が対応する演算を持つときにちょうど存在し、その結果は成分の結果型の複素数である。
++     2 つの複素数の長さの積は複素数の面積であり、インチとフィートの和はメートル単位の複素数の長さである。
++     すべての given は暗黙のスコープにあるので、`soundness.*` 以外に何もインポートする必要はない。
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   複素数を `1+3i` として検査用に表示する。各部分はそれぞれの検査用表示のとおり
++       `Inspectable` である任意の成分に使える。
++       両部分は `+` で、あるいは虚部の検査用表示が `-` で始まるときは `-` で結ばれ、その後に `i` が続く：`1.0-3.0i`。
++   entry .addable   成分が加算できるとき、2 つの複素数を部分ごとに加える
++       インラインの given である。`a is Addable by b to r` であるときはいつでも `Complex[a] + Complex[b]` は `Complex[r]` なので、異なる単位の複素数の長さを足すと複素数の長さになる。
++       成分にマクロで生成された `AddOp` があれば（量にはある）、その `Addable` より優先される。
++   entry .subtractable   成分が減算できるとき、2 つの複素数を部分ごとに引く
++       インラインの given である。`a is Subtractable by b to r` であるときはいつでも `Complex[a] - Complex[b]` は `Complex[r]` である。
++   entry .multiplicable   2 つの複素数を掛ける。(a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       インラインの given である。
++       成分が積の型へ `Multiplicable` であり、その積がそれ自身と `Addable` かつ `Subtractable` であることを必要とする。結果は積の和と差の型の複素数なので、複素数のメートルに複素数の秒を掛けると、メートル秒の複素数になる。
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   除数の共役を掛けることで、2 つの複素数を割る
++       インラインの given である。
++       商は `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ` なので、両方の成分型が掛け算でき、被除数の成分が `Negatable` であり、積が足し算でき、被除数の和が除数の和で割れることを必要とする。
++       複素数のメートルを複素数のフィートで割ると、無次元の複素数になる。

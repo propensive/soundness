@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
++   criterion  doc/standards/capabilities.md istnieje, definiuje każdy tag rozpoznawany przez spis, a sekcje z przepisami w rep/DECISIONS.md do niego odsyłają

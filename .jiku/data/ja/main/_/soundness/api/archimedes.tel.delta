@@ -1,0 +1,230 @@
+jiku 2 language
+
+@ 0 25 0 1ea78b1594876fe9086b539bc4412c2d
++   entry .loadable   MathML テキストから、宣言されたエンコーディングとともに `Document[Math]` を読み込む
++       `.aggregable` と同じだが、xylophone の `Loadable` を通じ、XML ヘッダーを保持する。
++       結果は `Document[Math]` で、そのメタデータは宣言された `Encoding`（宣言がなければ UTF-8）である。
++       `XmlSchema` と同じ三つの戦術が必要である。
++   entry .loadableData   バイト列から `Document[Math]` を読み込む：`data.load[Math]`
++       `.loadable` のバイト版である。
++       XML は `Data` から直接パースされるので、宣言されたエンコーディングが尊重される。
++       `XmlSchema` と、`Parse.Error`、`Xml.Error`、`Mathml.Error` に対する戦術に加えて、スコープに `Buffering` が必要である。
++       ファイルの読み込みはこのインスタンスを通る。
++       `path.load[Math]` は `Document[Math]` を与え、その `root` が `Math` である。
++   entry .showable   `Document[Math]` を XML ヘッダー付きの MathML テキストとして直列化する
++       `Showable` なのは `Document[Math]` だけで、裸の `Math` ではない。
++       描画結果は完全な文書であり、文書のエンコーディングを示す `<?xml version="1.0" …?>` ヘッダーの後に `<math>` 要素が続く。
++       要素だけが欲しいときは `math.in[Xml].show` と書く。
++   entry .encodableInXml   xylophone の `Xml` としての `<math>` 要素：`math.in[Xml]`
++       `math` という名前の `Xml.Element` を作り、`xmlns` 属性、`#display` が設定されていれば `display` 属性、そして `#attributes` を付け、各内容ノード自身の `in[Xml]` を子とする。
++       `encodable` ではなく `encodableInXml` という名前なのは、`Math` が `.self` を通じて `Encodable in Math` でもあるからである。
++       `in[Xml]` はこちらを曖昧さなく選ぶ。
++   entry .renderable   honeycomb の HTML としての `Math`：`math.html`、`<math>` が許される場所で
++       `Form = "math"` の `Renderable` given である。
++       honeycomb の `html` 拡張は、`Math` を `.encodableInXml` が書くのと同じ属性を持つ WHATWG の `<math>` 要素として描画し、各ノードを `Mathml.renderable` を通じて外部コンテンツとして描画する。
++       結果は `Html of "math"` で、honeycomb が埋め込みコンテンツ、フレージングコンテンツ、フローコンテンツを許す場所ならどこでも受け入れられる。
++       `Mathml.Reader.read` はそれをページから再び取り出す。
+
+@ 0 69 0 1adf63f5d6f610ad04aa59c349bbb79f
++   entry .inspectable   ノードの木を括弧付きの前置形式で示すデバッグ用の描画
++       `Math(○ ⟨mn t"2"⟩)`：まず表示モード（未設定なら `○`、設定されていれば `｢block｣`）、次に各ノードを、要素名、属性、そしてテキストまたは子として、一行に示す。
++       パースやレイアウトのバグはこの形式から読み取る。
++       `show` は `Document[Math]` 専用である。
++   entry .int   `<mn>` の数値としての `Int`
++       `42.math` は `<math><mn>42</mn></math>` であり、`42.mathml` は裸の `<mn>` である。
++       `Long`、`Short`、`Byte` も `.long`、`.short`、`.byte` を通じて同じようにエンコードされる。
++   entry .long   `<mn>` の数値としての `Long`
++   entry .short   `<mn>` の数値としての `Short`
++   entry .byte   `<mn>` の数値としての `Byte`
++   entry .double   `toString` 形式による `<mn>` の数値としての `Double`
++       `3.14.mathml` は `<mn>3.14</mn>` である。
++       テキストは `Double` 自身の描画なので、`5.0` は `5.0` のままである。
++   entry .float   `toString` 形式による `<mn>` の数値としての `Float`
++   entry .bigInt   `<mn>` の数値としての `BigInt`
++   entry .bigDecimal   `<mn>` の数値としての `BigDecimal`
++   entry .text   `<mtext>` としての `Text`
++       `t"speed".mathml` は `<mtext>speed</mtext>` である。
++       これは式の中に置かれるリテラルのテキストであり、識別子ではない。
++       識別子には `Mathml.Mi` を直接作る。
++   entry .identical   任意の `Mathml` ノードを、そのノード一つを持つ `<math>` ルートとする
++       手元にあるノードを、`Encodable in Math` が求められる場所ならどこでも、特に `ergo"…"` の置換として使えるようにする：`ergo"(x↗$node)"`。
++   entry .self   `Math` をそれ自身とする：恒等エンコーダー
++       `Math` を別の `ergo"…"` リテラルに埋め込めるようにする。
++       そこでは `Mathml.atom` がそれを一つのノード（唯一の内容ノード、または複数あればその `<mrow>`）にまとめる。
++       このインスタンスがあるので、`Math` に対する `encode` は曖昧になる。
++       XML には `in[Xml]` を使う。
++   entry .q64   `Q64` 有理数を `<mfrac>`、整数なら `<mn>` とし、符号を前に出す
++       `Q64(-3, 4).math` は `<mrow><mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow>` である。
++       符号は符号なしの分数の前のマイナス演算子として書かれ、整数値は単なる `<mn>` にまとめられ、分母がゼロのものはテキスト `NaR` として描画される。
++       `.q32` は `Q32` に対して同じことをする。
++   entry .q32   `Q32` 有理数を `<mfrac>`、整数なら `<mn>` とし、符号を前に出す
++   entry .QuantityEncodable   `.quantity` の背後にあるクラス：一つの `Quantity[units]` に対するエンコーダー
++       公開クラスであるのは、インライン given の `.quantity` がこのクラスへの参照をインライン展開するからにすぎない。
++       `Quantity[units]` から `Math` への純粋な関数を `Encodable in Math` として包む。
++       直接作ることは意図されていない。
++   entry .quantity   次元付きの `Quantity` を、大きさとその後に続く単位として表す
++       `(5*Metre/Second).mathml` は、数値 `<mn>5.0</mn>` の後に `<mi>m</mi>` と `<msup><mi>s</mi><mn>-1</mn></msup>` が続き、不可視の乗算演算子でつながれたものである。
++       各単位は識別子であり、べきが 1 でなければそのべきに上げられ、記号のアルファベット順に並ぶ。
++       インライン given なので、具体的な `units` 型ごとに解決される。
++   entry .complex   `re + im i` としての `Complex` 数
++       `Complex(3, 4).mathml` は `<mrow><mn>3</mn><mo>+</mo><mn>4</mn><mi>i</mi></mrow>` である。
++       成分の型にはそれ自身の `Encodable in Math` が必要である。
++   entry .vector   括弧で囲んだ列としての mosquito の `Vector`
++       各要素は、伸縮する丸括弧の中の `<mtable>` の一行である。
++       `Vector(1, 2, 3).mathml` は、`<mtr><mtd><mn>…</mn></mtd></mtr>` の列を囲む `(` である。
++       要素の型にはそれ自身の `Encodable in Math` が必要である。
++   entry .matrix   括弧で囲んだ表としての mosquito の `Matrix`
++       行列の各行は、伸縮する角括弧の中の `<mtd>` セルからなる `<mtr>` である：`Matrix[2, 2]((1, 2), (3, 4)).mathml`。
++       要素の型にはそれ自身の `Encodable in Math` が必要である。
++   entry .interpolable   コードのコンパイル中に検査される `ergo"…"` 補間子
++       `ergo"…"` を `Math` にする `Interpolable` given である。
++       `Math` のコンパニオンにあるので、`import soundness.*` 以外のインポートは要らない。
++       それに名前を与えるのは `StringContext` に対する `ergo` 拡張である。
++       不正なリテラルは、パースが止まった文字の位置でコンパイルを失敗させ、`$` による置換は `Encodable in Math` でなければならない。
++   entry #contents   式のトップレベルのノード（順序どおり）
++   entry #display   `Display.Block`、`Display.Inline`、または属性を省くための `Unset`
++       ブラウザが式を独立した数式として組むか、本文中に組むかを決める。
++       `Mathml.Parser.decodeMath` によって `display` 属性から読み戻され、認識されない値は `Inline` になる。
++   entry #attributes   `<math>` 要素に書かれるその他の属性（名前と値の組）
++       `xmlns` と `display` 以外の任意の属性であり、この二つは構造として保持される。
++       パーサーはルートの他のすべての属性をここに置くので、往復でそれらが保たれる。
++   entry #attributePairs   `<math>` 要素に書かれるすべての属性
++       まず `xmlns`、設定されていれば次に `display`、そして `#attributes` である。
++       `in[Xml]` と `html` の両方が書くリストである。
+
+@ 0 6 0 049e34f18b1fd83b0604867d4d31e567
++         `Mi(t"x")`。
++         Ergo では連続した文字が一つの識別子なので、`sin` は `<mi>sin</mi>` であり、`x y` は二つである。
++         一文字の識別子は MathML 自身の規則でイタリックになる。
++         `mathvariant="normal"` 属性（Ergo の `⦱` ディレクティブ）は立体にする。
++     entry #value   識別子のテキスト
++     entry #attributes   要素の属性（名前と値の組）
++   entry .Mn   `<mn>`：数値リテラル
+
+@ 0 11 0 03aec0c25654891e04cd9a728cbad089
++         `Cell` はこれを、内容の高さまで伸ばした丸括弧で描く。
++         テキスト出力で背の高い式を括弧で囲むのはこの方法による。
++         MathML Core で同等なのは伸縮する `Mo` の括弧からなる `Mrow` であり、`Math.vector` と `Math.matrix` のエンコーダーが書くのはこちらである。
++     entry #contents   子
++     entry #attributes   要素の属性（名前と値の組）
++   entry .Script   添字と極限の構造：`Msub`、`Msup`、`Msubsup`、`Munder`、`Mover`、`Munderover`、`Mmultiscripts`、`Mprescripts`、`Mnone`
++       シールされたトレイトである。
++       隅の添字と中央の極限は位置で決まる。
++       `Mmultiscripts` はコンテナーであり、その子は底、後置添字、`Mprescripts` マーカー、前置添字を交互に並べ、`Mnone` を空の場所埋めとする。
++   entry .Msub   `<msub>`：下付き添字を持つ底
+
+@ 0 6 0 1f5511c92c4cbb621f7d46fdd4cc89a3
++         Ergo では `x↓n`。
++         下置き添字が単一の `Mo` のとき、Ergo のパーサーはそれに `accentunder="true"` を付け、横線や矢印を極限ではなく密着したアクセントとして扱う。
++     entry #base   添字が付くノード
++     entry #underscript   中央下に置かれる添字
++     entry #attributes   要素の属性（名前と値の組）
++   entry .Mover   `<mover>`：上置き添字または上限を持つ底
+
+@ 0 6 0 1b6a2ad42cde39230232f25ab6778721
++         Ergo では `x↑n`、ハットなら `x↑^` である。
++         後者では上置き添字が単独の演算子なので、パーサーはそれに `accent="true"` を付ける。
++     entry #base   添字が付くノード
++     entry #overscript   中央上に置かれる添字
++     entry #attributes   要素の属性（名前と値の組）
++   entry .Munderover   `<munderover>`：下と上の両方に極限を持つ底
+
+@ 0 7 0 19399e730123817611f71a56c9658c12
++         Ergo では `∑↓(i = 1)↑n`：大型演算子の極限の自然な形である。
++         `Cell` は極限を底の上下中央に描く。
++     entry #base   添字が付くノード
++     entry #underscript   下限
++     entry #overscript   上限
++     entry #attributes   要素の属性（名前と値の組）
++   entry .Mmultiscripts   `<mmultiscripts>`：任意の数の前置添字と後置添字を持つ底
+
+@ 0 11 0 1a7ae8201c2342111a859982d2abe84a
++         `strategies.throwUnsafely` のもとでは同じ読み取りが例外を投げ、エラーの `#reason` は `Mathml.Error.Reason.NotMathml(t"svg")` である。
++     entry .Reason   木が MathML でない理由：`NotMathml(label)` または `UnknownElement(label)`
++         `NotMathml(label)`（理由 1、_the root element was `<label>` instead of `<math>`_）：文書のルート、または HTML ページに `<math>` 要素がなかった。
++         断片やページにそれが一つもなかったとき、ラベルは `<missing>` である。
++         `UnknownElement(label)`（理由 2、_the element `<label>` is not a known MathML element_）：`<math>` の中の要素で、そのタグを `Mathml.Parser.decodeNode` が認識しないもの。
++     entry .communicable   各理由をそのメッセージとして描画する
++     entry #reason   見つかった誤り
++   entry .Parser   xylophone の `Xml` の木を `Math` と `Mathml` のノードにデコードする
+
+@ 0 12 0 13b124ebee391baa193fc83874895a99
++         レイアウトの規則は次のとおりである。
++         Unicode の上付きと下付きのグリフ（数字、符号、括弧、そしてラテン文字の多く。ただし上付きの `q` はない）で書ける上付き添字や下付き添字は、`x²` や `xᵢ` のように底と同じ行に置かれる。
++         それ以外のもの（ギリシャ文字、分数、入れ子の添字）は斜めに積まれる。
++         分数はその部分を `─` の横線の上下に中央揃えで置く。
++         平方根は `┌─` の括線を描き、被開平数が一行より高いときは `│` の幹と `╲` の足を付ける。
++         n 乗根は指数を記号の一行上に置く。
++         行の中では二項演算子の前後に空白が置かれ、括弧、積分、大型演算子 `∑` と `∏` は内容の高さまで伸びる。
++         括弧は罫線素片になり、積分は `╭`–`│`–`╯` の線（二重または三重になり、周回積分には `○` が付く）になり、`∑` と `∏` は被加数に合わせた大きさの線画になる。
++         コンパニオンのビルダー（`beside`、`fraction`、`radical`、`bracket`、…）は `of` が組み合わせるプリミティブであり、独自のレイアウトに直接使える。
+
+@ 0 64 0 105366ce18946f8d0d799e792194892d
++     entry .inspectable   デバッグ用の描画：寸法、ベースライン、各行のテキストリテラル
++         `Cell(2×1@0 t"xy")`：幅×高さ、`@` の後にベースラインの行、そしてすべての行を引用符で囲んだものなので、末尾のパディングが見える。
++         `#render` はブロックを実際に表示されるとおりに示すが、それは検査用の描画にはできないことである。
++     entry .empty   幅ゼロ列の、空の一行からなるセル
++     entry .line   与えられたテキストからなる一行のセルで、ベースラインは 0
++         幅は全角文字の計量によるテキストの書記素の幅なので、CJK の文字は二列と数えられる。
++     entry .blank   与えられた幅、高さ、ベースラインを持つ、空白からなるセル
++     entry .beside   ベースラインを揃えてセルを左から右へつなぐ
++         `<mrow>` の中心となる処理である。
++         各セルの上下に空白の行を加えてすべてのベースラインが同じ行に来るようにし、それから行を連結する。
++         結果のベースラインは入力のうち最大のものである。
++     entry .fraction   分子、`─` の横線、分母を上から積む
++         どちらの部分も、広い方の幅に両側一列ずつの余白を加えた中で中央に置かれる。
++         ベースラインは横線である。
++     entry .superscript   添字のセルを底のセルの右斜め上に置く
++         `Cell.of` が添字を Unicode のグリフで書けないときに使う、積み重ねの形である。
++         ベースラインは添字の高さの分だけ下がる。
++     entry .subscript   添字のセルを底のセルの右斜め下に置く
++     entry .subsup   下付き添字と上付き添字のセルを、底の右に上下に並べて置く
++         どちらの添字も広い方に合わせてパディングされる。
++         底のベースラインは、上付き添字の高さの分だけずらして保たれる。
++     entry .overscript   セルを底のセルの上に中央揃えで置く
++     entry .underscript   セルを底のセルの下に中央揃えで置く
++     entry .underover   底のセルの上に一つ、下に別のセルを中央揃えで置く
++         `Munderover` はこうして描かれる：総和の極限を `∑` の上下に置く。
++     entry .radical   セルを囲む平方根記号と括線を描く
++         一行の被開平数には `┌─…` の上線を伴う `√` グリフが付き、それより高いものには `╲` の足と角まで伸びる `│` の幹が付く。
++     entry .root   n 乗根を描く：指数を記号の一行上、その左に置く
++         指数が乗る行があるように、記号は常に背の高い形である。
++     entry .fence   セルを、その高さまで伸ばした開き文字と閉じ文字で囲む
++         `fence('(', ')', inner)`：`Mfenced` はこうして描かれる。
++     entry .bracket   ある高さまで伸ばした括弧の文字を、一列のセルとしたもの
++         高さが一行ならその文字そのものになる。
++         それより高ければ、`(`、`[`、`{` はそれぞれの罫線素片の上部、中部、下部になり（波括弧は `⎨` をベースラインの行に置く）、その他の文字は `│` の線になる。
++         `opening` は左側用と右側用のどちらの素片にするかを選ぶ。
++     entry .integral   ある高さまで伸ばした積分記号と、その後の一列のパディング
++         `∫`、`∬`、`∭` は一本、二本、三本の `╭`–`│`–`╯` の線である。
++         `∮`、`∯`、`∰` は最初の線の軸の行に `○` を重ねる。
++         高さが一行なら通常のグリフになる。
++     entry .bigOperator   与えられた高さの線画としての `∑` または `∏`
++         総和は、`▁` と `▔` の横線を、頂点に向かって段々に寄る `╲` と `╱` の斜線でつないだもので、四以上の偶数の高さを必要とする。
++         総乗は、二本の `│` の脚の上に `┬──┬` の横木を渡したもので、どの高さでもよい。
++         ベースラインは縦方向の中央である。
++     entry .row   ノードのリストを横に並べてレイアウトし、括弧、積分、大型演算子を伸ばす
++         まず伸縮しない内容の大きさを測り、次に各伸縮演算子をその高さで描き、すべてを `beside` でつなぐ。
++         一行の行では、すべての演算子が通常のグリフのままである。
++     entry .of   任意の `Mathml` ノードをセルとしてレイアウトする
++         再帰的なレイアウトである。
++         各要素の種類は対応するビルダーに対応し、トークンは `line` に（二項演算子には前後に空白を置き、不可視の演算子は捨てる）、特別なレイアウトを持たない要素はその子の行になる。
++     entry #lines   ブロックの行（上から下へ、それぞれちょうど `width` 列）
++     entry #width   列の数
++     entry #baseline   組版が揃える軸の行を、上から数えたもの
++     entry #height   行の数
++     entry #render   行を改行でつないだ、テキストとしてのブロック
++         出力するための形である：末尾の空白は保たれるので、すべての行は同じ幅である。
++     entry #hpad   各行の左右を空白でパディングし、ブロックを広げる
++     entry #hcenter   ブロックをより広い列数の中で中央に置く。狭めることはない
++     entry #framed   上下に空白の行を加えて、与えられたアセントとディセントにする
++         `Cell.beside` が、行ごとにつなぐ前にセルを共通の高さにするために使う。
+
+@ 0 5 0 1a0ebabc7fd0acf6074176a91d5d798a
++       オペランドが欠けた演算子のグリフはリテラルの演算子に格下げされるので、`(↗)` はエラーではなく `<mo>↗</mo>` になる。
++       MathML Core の表示属性はそれぞれ、左にあるアトムまたはグループに結び付く**後置ディレクティブ**のグリフを持つ。
++       真偽値や列挙の属性は値ごとに裸のグリフを持ち、値が自由な属性（長さ、色、整数）はグループ化の括弧の中に値を取り、それはそのまま読まれる：
+
+@ 0 2 0 0d4558b1a6b1677005e238a45b5c5a93
++       グループ化が適用範囲を決める。
++       `(x↗2)●(red)` はべき全体に色を付け、`x↗2●(red)` は `2` だけに色を付ける。

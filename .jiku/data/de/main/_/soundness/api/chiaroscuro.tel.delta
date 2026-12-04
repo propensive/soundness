@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     Drei Typklassen erledigen die Arbeit. `Decomposable` macht aus einem Wert eine
++     `Decomposition` — ein `Primitive`-Blatt, ein `Product` benannter Felder, eine `Sequence` von
++     Elementen oder eine `Sum`, die ihre Variante umschließt. Sie wird für jede Case-Klasse, jedes
++     Enum, jede Collection und jeden optionalen Wert abgeleitet; jedes verbleibende Blatt wird über
++     `Inspectable` dargestellt, sodass ein Fehlschlag genau das zeigt, was `.inspect` zeigt.
++     `Contrastable` macht aus zwei Werten eine `Juxtaposition` — `Same`, `Different` (mit einer
++     optionalen Differenz wie `+2`) oder eine `Collation` beschrifteter Kinder. Auch sie wird so
++     abgeleitet, mit handgeschriebenen Grundlagen für Zahlen (die die vorzeichenbehaftete
++     Differenz melden), Mengen (die melden, was jede Seite allein hat), Exceptions und Text.
++     Sequenzen werden über den Diff von dissonance ausgerichtet: Eine Einfügung erscheint als
++     Einfügung, nicht so, als wiche jedes spätere Element ab, und ein geändertes Element als eine
++     Ersetzung, aufgeschlüsselt bis zu dem Feld, das sich geändert hat. `Similarity` ist der
++     austauschbare Begriff von „ähnlich genug, um ein Paar zu bilden“ für diese Verfeinerung.
+
+@ 0 8 0 1226e545a26d62cd1203f2ebcd43de44
++       Die Typklasse hinter `contrast`. Ihr Given `.derived` wird in dieser Reihenfolge
++       aufgelöst: eine `Contrastable.Foundation` für den Typ (die handgeschriebenen Instanzen
++       für Zahlen, Mengen, Exceptions, Text und `Decomposition` selbst); eine Ableitung für
++       Case-Klassen, die Feld für Feld zu einer nach Feldnamen beschrifteten `Collation`
++       gegenüberstellt; eine Ableitung für Enums, die die Zerlegungen der beiden Varianten
++       gegenüberstellt; und sonst die Gegenüberstellung der `Decomposition`s der beiden Werte, die
++       Collections, optionale Werte und verschachtelte Strukturen verwenden. Ein Typ, der nur ein
++       `Showable` hat, fällt auf `Foundation.showable` zurück: `Same` bei Gleichheit, sonst
++       `Different` der beiden angezeigten Texte.
+
+@ 0 20 0 1fbf602b4451c7c607d84d16fd3645e6
++         `Contrastable.Foundation` erbt `showable` von hier, sodass jede Grundlage Vorrang davor hat.
++     entry #showable   jeder `Showable`-Typ: `Same` bei Gleichheit, `Different` der beiden angezeigten Texte
++   entry .nothing   ein `Contrastable`, das jedes Paar als `Same` meldet und die Zerlegung des linken Werts zeigt
++       Inline; benötigt ein `Decomposable` für den Typ. Für eine Stelle, die ein
++       `Contrastable` verlangt, aber nichts zu vergleichen hat.
++   entry .juxtaposition   stellt zwei `Decomposition`s beliebiger Gestalt gegenüber, mit einem Typnamen für das Ergebnis
++       Gleiche Referenzen sind `Same`; zwei `Primitive`s sind `Different` nach ihren Texten; zwei
++       `Sequence`s werden durch `.comparison` ausgerichtet; zwei `Product`s sind eine
++       `Collation` über die Vereinigung ihrer Feldnamen, wobei ein auf einer Seite fehlendes Feld
++       mit einem Leerwert verglichen wird; zwei `Sum`s vergleichen ihre Varianten (und nennen
++       beide Typen, `Circle/Square`, wenn sie sich unterscheiden); und zwei Zerlegungen
++       unterschiedlicher Gestalt sind `Different` nach ihrer Art, `<product>`/`<sequence>`.
++   entry .comparison   richtet zwei Arrays von Zerlegungen mit einem Diff aus, als `Collation` beschrifteter Zeilen
++       Jede Zeile wird mit ihren Indizes beschriftet: `3` für ein Element am selben Index auf
++       beiden Seiten, `³╱₂` (hochgestellt links, tiefgestellt rechts), wenn sich die Indizes
++       unterscheiden, ` ╱₂` für eine Einfügung, `³╱ ` für eine Löschung. Ein ersetztes Element
++       wird rekursiv gegenübergestellt, sodass ein Datensatz mit einem geänderten Feld als
++       Differenz dieses Felds erscheint. Der Diff ist `rdiff` von dissonance mit einem Fenster
++       von zehn.
++   entry #juxtaposition   die Gegenüberstellung zweier Werte des Typs
++   entry #contramap   ein `Contrastable` für einen anderen Typ, indem dieser auf diesen Typ abgebildet wird
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition   das Ergebnis des Vergleichs zweier Werte: gleich, verschieden oder eine Kollation beschrifteter Unterschiede
+
+@ 0 7 0 029bfbf7e442e8d0040664b58579ed9d
++       `Same(value)` ist ein Text für beide Seiten; `Different(left, right, difference)` hat den
++       erwarteten Text, den beobachteten Text und eine optionale Zusammenfassung der Differenz
++       (`+2`, `-{1}╱+{4}`); `Collation(typeName, comparison, left, right)` ist eine beschriftete
++       Liste von Kind-Gegenüberstellungen — Feldnamen für ein Produkt, Indexbeschriftungen für
++       eine Sequenz, eine pro Zeichen für Text — mit den vollständigen Texten beider Seiten. Eine
++       Kollation, deren Kinder alle einzelne Zeichen sind, ist ein Textvergleich, den der
++       Terminal-Renderer als zwei hervorgehobene Zeilen statt als Tabelle anzeigt.
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette   die Farben, die eine dargestellte Gegenüberstellung verwendet, in sRGB
+
+@ 0 6 0 1e751faa6216a8131348f57022f8c3fe
++   entry #Form   die Farbform: `Srgb`
++   entry #unaccented   Linien, Ränder und der Rahmen einer Tabelle
++   entry #informative   Werte, die auf beiden Seiten gleich sind
++   entry #subdued   zurückgenommener Text
++   entry #positive   die erwartete Seite
++   entry #negative   die beobachtete Seite

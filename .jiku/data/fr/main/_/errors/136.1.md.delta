@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 13 0 128f25195fe7260f0b7bc553296560e6
+@ 0 13 0 0c050f9b3491c7071bb6679d09f17907
 + column  Résolution
 + row  `↯/s.136.1.1`  `DuplicateEntry`  An entry being added has the same path as one already in the archive.  `↯/s.136.1.1 the ZIP operation failed because the path /hamlet/act1.txt is a duplicate entry`  Choose a different path, or remove the existing entry first.
 + row  `↯/s.136.1.2`  `NotFound`  An operation referenced an entry path that does not exist in the archive.  `↯/s.136.1.2 the ZIP operation failed because path /hamlet/act1.txt was not found in the ZIP file`  List entries before reading; check for typos in the path.

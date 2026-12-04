@@ -459,7 +459,7 @@ entry .Socket   the socket vocabulary: the platform backend, the options, the ev
         `listenTcp(port, interface, options)` raises `Bind.Error` — `PortInUse`,
         `PermissionDenied` or `AddressUnavailable`, classified from the platform's failure —
         and returns the `#ServerSocket` which `#accept` takes. The JVM and Native backends bind
-        a `java.net.ServerSocket` (which honours a `Timeout` option); WASI binds a
+        a `java.net.ServerSocket` (which honors a `Timeout` option); WASI binds a
         `wasi:sockets` TCP socket on the IPv4 wildcard address.
     entry #listenDomain   binds a Unix-domain socket at a path, with the given options
         Raises `Bind.Error(Unsupported)` on Scala Native and WASI, which have no Unix-domain
@@ -608,7 +608,7 @@ entry .Socket   the socket vocabulary: the platform backend, the options, the ev
     entry .Linger   `SO_LINGER`: how long `close` blocks to flush unsent data, in seconds, or `Unset` to disable; TCP and domain
       detail
           Made with `socketOptions.linger(seconds)`.
-      entry #seconds   the linger interval, or `Unset` for the default behaviour
+      entry #seconds   the linger interval, or `Unset` for the default behavior
     entry .TrafficClass   `IP_TOS`: the traffic class or DSCP value of outgoing packets; TCP and UDP
       detail
           Made with `socketOptions.trafficClass(value)`.
@@ -1275,10 +1275,10 @@ entry .socketBackends   the `Socket.Backend` of each platform, each a given to i
   refer coaxial.Socket.Backend
   entry .javaBaseSockets   the JVM backend, over `java.net` and `java.nio.channels`; in `coaxial.jvm`
       TCP, UDP, multicast and Unix-domain sockets. Each handle preserves the Java
-      representation its role needs — a TCP server is a `ServerSocket` (which honours a
+      representation its role needs — a TCP server is a `ServerSocket` (which honors a
       `Timeout`), a Unix-domain server a `ServerSocketChannel`, a request/response exchange a
       blocking `Socket` for TCP and a `SocketChannel` for a domain socket — so no per-role
-      behaviour is lost. Multicast sends go once through each joined interface. Bind and
+      behavior is lost. Multicast sends go once through each joined interface. Bind and
       connect failures are classified into `Bind.Error` and `Socket.Error` reasons from the
       JDK's exceptions and messages.
   entry .wasiSockets   the WASI backend, over `wasi:sockets`; in `coaxial.wasi`
@@ -1514,7 +1514,7 @@ entry .Trust   the certificate criteria of a `TlsAcceptance`, and process-wide u
   entry .Strict   the default criteria: not expired, not self-signed, hostname checked, platform anchors, nothing pinned
   entry .unlock   re-enables deprecated TLS versions process-wide; needs the `Tls10` and `Tls11` permits
       `Trust.unlock(versions)` removes the versions from the `jdk.tls.disabledAlgorithms`
-      security property. It must run before any JSSE machinery is initialised — later calls
+      security property. It must run before any JSSE machinery is initialized — later calls
       have no effect on contexts already created — and affects the whole process, which is
       why it is an explicit call under `import cryptoPermits.permitLegacyTls` rather than a
       per-connection setting.

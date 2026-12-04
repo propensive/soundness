@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 189961ca3c376b77069b301696c3c6c6
++ column  Parametr
++ column  Domyślnie
++ column  Działanie
++ row  `width`  brak  szerokość do wypełnienia
++ row  `gap`  `2`  komórki między sąsiednimi kolumnami
++ row  `uniform`  `false`  gdy `true`, rozważa tylko układy o równej szerokości kolumn
++ row  `downward`  `false`  gdy `true`, czyta elementy w dół każdej kolumny zamiast w poprzek każdego wiersza
++ row  `align`  `TextAlignment.Left`  jak każda komórka jest dopełniana w obrębie swojej kolumny

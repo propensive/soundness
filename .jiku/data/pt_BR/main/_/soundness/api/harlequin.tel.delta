@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     O resultado de `Scala.highlight` é um `SourceCode`: uma grade de linhas, cada uma uma
++     `List` de `SourceCode.Token`s, em que um token tem seu texto, um `Accent` (a categoria de
++     cor que uma paleta mapeia para uma cor), um `Token.Role` opcional (vinculação ou uso), sua
++     posição como um `Span` e, nas profundidades maiores, um `SourceCode.Token.Meta` que contém
++     seu tipo.
+
+@ 0 11 0 1f97910b8096df100cd54e6cf5931517
++       entry #elaboration   o que o typer acrescentou neste local de chamada, se algo
++           Presente em um token chamado cuja chamada o typer elaborou além do texto-fonte: uma
++           `prophesy.Elaboration` que lista os argumentos de tipo inferidos e os argumentos
++           `using` sintetizados, cada um nomeando o given resolvido. Os argumentos escritos
++           explicitamente nunca são registrados.
++     entry #text   o texto do token, que nunca contém uma quebra de linha
++     entry #accent   a categoria de cor: palavra-chave, termo, tipo, número, string, símbolo, …
++     entry #meta   o conhecimento do typer sobre o token, ou `Unset` na profundidade tokenizada
++     entry #span   onde o token está: um `Span` em modo de linha, com linha, coluna e comprimento a partir de 0
++         `Span.empty` para um token feito à mão; um token em um `SourceCode` tem sua linha e sua
++         coluna, lidas como `span.startLine`, `span.startColumn` e `span.endColumn`, cada uma um
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   a categoria de cor de um token, que uma paleta mapeia para uma cor
+
+@ 0 8 0 1f976325e0a195670902fab96bd4c231
++       Um acento é uma categoria de cor e nada mais. `Error` é um token que o scanner não
++       conseguiu ler (um literal não terminado, por exemplo); `Number` um literal numérico;
++       `String` um literal de string, de caractere ou de string interpolada; `Term` um
++       identificador de termo, incluindo operadores simbólicos como `+` e `::`, que o Scala trata
++       como identificadores; `Typal` um identificador de tipo; `Keyword` uma palavra-chave
++       reservada; `Modifier` uma palavra-chave modificadora (`private`, `lazy`, `override`, e um
++       modificador contextual como `inline` onde ele é um); `Symbol` um token de pontuação como
++       `=`, `=>`, `:` ou `,`; `Parens` um parêntese, colchete ou chave; e `Unparsed` os espaços em
++       branco, os comentários e qualquer outra coisa que o scanner pulou.
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       Se um token `Term` ou `Typal` define um nome ou o usa é uma anotação separada,
++       `Token.Role`, de modo que o nome de um `val` e um uso dele compartilham um acento, e uma
++       política de estilo pode acrescentar itálico ou negrito às vinculações por cima da cor. No
++       terminal, `ScalaSyntaxPalette` dá a cada acento sua cor; em HTML, `CommonFormattable` faz
++       de cada acento uma classe CSS de mesmo nome, em minúsculas.
+
+@ 0 3 0 10490a4e73710f900acdacccf3e01118
++ entry .ScalaSyntaxPalette   uma paleta com uma cor por acento, para renderizar código-fonte no terminal
++     O tipo que os renderizadores de `syntaxHighlighting` recebem como given: uma `Palette` do
++     iridescence com `Form = Srgb`, refinada com uma cor para cada `Accent` — `scalaError`,
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     Nenhuma biblioteca traz uma paleta padrão, já que uma paleta é uma escolha de cores; um
++     programa define uma como given, preenchendo os campos com cores do iridescence:
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++     Uma paleta mapeia cada acento para uma cor e nada mais: se um token é uma vinculação ou um
++     uso é o seu `Token.Role`, e qualquer estilo adicional das vinculações é uma política
++     aplicada por cima. A mesma paleta serve ao `scalaTeletypeFormattable` do punctuation e à
++     renderização `teletype` de mensagens do compilador do delicious. Em `harlequin.ansi`.
+
+@ 0 15 0 059d62ed1d2d2fdc0706d4e87653d35e
++   entry .tokenTeletypeable   renderiza um `Token` na cor da paleta correspondente ao seu acento
++       Cada acento é renderizado na cor da paleta de mesmo nome (`Error` em `scalaError`,
++       `Parens` em `scalaParenthesis`, e assim por diante), e um token `Unparsed` — espaços em
++       branco e comentários — em `scalaComment` e itálico. O papel do token não recebe estilo.
++       Precisa de uma `ScalaSyntaxPalette`.
++   entry .numberedTeletypeable   renderiza um `SourceCode` com uma margem de números de linha, marcando seu foco
++       Cada linha é precedida de seu número (a partir de `SourceCode#offset`), alinhado à direita
++       na largura do número da última linha, na cor `accented` da paleta sobre seu fundo
++       `margin`, seguido de um divisor `┋` em `subdued`. Um `SourceCode#focus` é marcado: um foco
++       de uma linha só e de largura zero recebe um circunflexo `╱╲` abaixo de sua coluna, e um de
++       alguma largura um sublinhado de `‾`, ambos em `scalaError`; um foco que se estende por
++       várias linhas marca as linhas que cobre com `║` na margem. Precisa de uma
++       `ScalaSyntaxPalette`.
++   entry .unnumberedTeletypeable   renderiza um `SourceCode` apenas como suas linhas, coloridas por acento
++       As linhas unidas por quebras de linha, cada token na cor de seu acento, sem margem e sem
++       marcação de foco. Precisa de uma `ScalaSyntaxPalette`.
+
+@ 0 7 0 1fb32f82c93530c61775d75efb80e583
++       O `Formattable` do punctuation por trás de `formattables.scalaFormattable` e
++       `formattables.javaFormattable`, em `harlequin.md`: um bloco cercado marcado com `scala` ou
++       `java` em um documento Markdown é realçado com `Scala.highlight` ou `Java.highlight` e
++       renderizado como `<div class="amok"><pre>…</pre></div>`, com cada linha um
++       `<span class="line">` e cada token um `<code>` cujas classes são seu acento e seu papel.
++       Uma folha de estilos é a política de estilo para este front-end: `.keyword` colore as
++       palavras-chave, e `.binding` pode pôr as vinculações em itálico por cima da cor de seu
++       acento.

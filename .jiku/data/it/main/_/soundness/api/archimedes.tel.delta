@@ -1,0 +1,201 @@
+jiku 2 language
+
+@ 0 25 0 1ea78b1594876fe9086b539bc4412c2d
++   entry .loadable   carica un `Document[Math]` da testo MathML, con la sua codifica dichiarata
++       Come `.aggregable`, ma tramite il `Loadable` di xylophone, conservando l'intestazione XML: il
++       risultato è un `Document[Math]` i cui metadati sono l'`Encoding` dichiarato (UTF-8 quando non
++       ne è dichiarato nessuno). Richiede uno `XmlSchema` e le stesse tre tattiche.
++   entry .loadableData   carica un `Document[Math]` da byte, come `data.load[Math]`
++       La forma in byte di `.loadable`: l'XML viene analizzato direttamente dai `Data`, quindi la
++       codifica dichiarata viene rispettata. Richiede un `Buffering` nell'ambito oltre a uno
++       `XmlSchema` e alle tattiche per `Parse.Error`, `Xml.Error` e `Mathml.Error`. È l'istanza da
++       cui passa la lettura di un file: `path.load[Math]` dà il `Document[Math]`, la cui `root` è il
++       `Math`.
++   entry .showable   serializza un `Document[Math]` come testo MathML con un'intestazione XML
++       Solo un `Document[Math]` è `Showable`, non un `Math` semplice: il rendering è un documento
++       completo, un'intestazione `<?xml version="1.0" …?>` che indica la codifica del documento
++       seguita dall'elemento `<math>`. Per il solo elemento si scrive `math.in[Xml].show`.
++   entry .encodableInXml   l'elemento `<math>` come `Xml` di xylophone, come `math.in[Xml]`
++       Costruisce l'`Xml.Element` di nome `math` con l'attributo `xmlns`, l'attributo `display`
++       quando `#display` è impostato, poi `#attributes`, sopra l'`in[Xml]` di ciascun nodo del
++       contenuto. Si chiama `encodableInXml` anziché `encodable` perché un `Math` è anche
++       `Encodable in Math` tramite `.self`; `in[Xml]` sceglie questa senza ambiguità.
++   entry .renderable   un `Math` come HTML di honeycomb, come `math.html`, dove `<math>` è ammesso
++       Il given `Renderable` con `Form = "math"`: l'estensione `html` di honeycomb rende il `Math`
++       come l'elemento WHATWG `<math>` con gli stessi attributi che scrive `.encodableInXml`, e ogni
++       nodo come contenuto estraneo tramite `Mathml.renderable`. Il risultato è un `Html of "math"`,
++       accettato ovunque honeycomb ammetta contenuto incorporato, contenuto di frase o contenuto di
++       flusso. `Mathml.Reader.read` lo estrae di nuovo dalla pagina.
+
+@ 0 16 0 0994733bdb807cb7011ca8ca5480958e
++   entry .interpolable   l'interpolatore `ergo"…"`, verificato mentre il codice compila
++       Il given `Interpolable` che rende `ergo"…"` un `Math`. Sta nel compagno di `Math`, quindi non
++       serve alcun import oltre a `import soundness.*`; è l'estensione `ergo` su `StringContext` a
++       dargli il nome. Un letterale malformato fa fallire la compilazione al carattere in cui il
++       parsing si è fermato, e una sostituzione `$` deve essere `Encodable in Math`.
++   entry #contents   i nodi di primo livello della formula, in ordine
++   entry #display   `Display.Block`, `Display.Inline`, o `Unset` per omettere l'attributo
++       Decide se il browser compone la formula come equazione a sé o all'interno del testo corrente.
++       Viene riletto dall'attributo `display` da `Mathml.Parser.decodeMath`, dove un valore non
++       riconosciuto diventa `Inline`.
++   entry #attributes   ulteriori attributi scritti sull'elemento `<math>`, come coppie nome–valore
++       Qualsiasi attributo diverso da `xmlns` e `display`, che sono conservati strutturalmente. Il
++       parser mette qui ogni altro attributo della radice, così un'andata e ritorno li conserva.
++   entry #attributePairs   ogni attributo con cui viene scritto l'elemento `<math>`
++       Prima `xmlns`, poi `display` se impostato, poi `#attributes`: la lista che scrivono sia
++       `in[Xml]` sia `html`.
+
+@ 0 6 0 049e34f18b1fd83b0604867d4d31e567
++         `Mi(t"x")`. In Ergo una sequenza di lettere è un solo identificatore, quindi `sin` è
++         `<mi>sin</mi>` e `x y` sono due. Un identificatore di una sola lettera è in corsivo per le
++         regole proprie di MathML; l'attributo `mathvariant="normal"` (la direttiva `⦱` di Ergo) lo
++         rende tondo.
++     entry #value   il testo dell'identificatore
++     entry #attributes   gli attributi dell'elemento, come coppie nome–valore
++   entry .Mn   `<mn>`: un letterale numerico
+
+@ 0 11 0 03aec0c25654891e04cd9a728cbad089
++         `Cell` lo disegna con parentesi estese fino all'altezza del contenuto, ed è così che
++         un'espressione alta viene messa tra parentesi nell'output testuale; in MathML Core
++         l'equivalente è un `Mrow` di parentesi `Mo` estensibili, che è ciò che scrivono i
++         codificatori `Math.vector` e `Math.matrix`.
++     entry #contents   i figli
++     entry #attributes   gli attributi dell'elemento, come coppie nome–valore
++   entry .Script   gli schemi di indici e limiti: `Msub`, `Msup`, `Msubsup`, `Munder`, `Mover`, `Munderover`, `Mmultiscripts`, `Mprescripts`, `Mnone`
++       Un trait sealed. Gli indici d'angolo e i limiti centrati sono posizionali; `Mmultiscripts` è
++       un contenitore i cui figli alternano la base, i suoi indici successivi, un marcatore
++       `Mprescripts` e i suoi indici precedenti, con `Mnone` come segnaposto vuoto.
++   entry .Msub   `<msub>`: una base con un pedice
+
+@ 0 6 0 1f5511c92c4cbb621f7d46fdd4cc89a3
++         In Ergo `x↓n`. Quando il sottoscritto è un solo `Mo`, il parser di Ergo lo marca
++         `accentunder="true"`, trattando una barra o una freccia come un accento stretto anziché come
++         un limite.
++     entry #base   il nodo a cui si attacca l'indice
++     entry #underscript   l'indice, centrato sotto
++     entry #attributes   gli attributi dell'elemento, come coppie nome–valore
++   entry .Mover   `<mover>`: una base con un soprascritto o un limite superiore
+
+@ 0 6 0 1b6a2ad42cde39230232f25ab6778721
++         In Ergo `x↑n`, oppure `x↑^` per un cappuccio, che il parser marca `accent="true"` perché il
++         soprascritto è un operatore isolato.
++     entry #base   il nodo a cui si attacca l'indice
++     entry #overscript   l'indice, centrato sopra
++     entry #attributes   gli attributi dell'elemento, come coppie nome–valore
++   entry .Munderover   `<munderover>`: una base con limiti sia sotto sia sopra
+
+@ 0 7 0 19399e730123817611f71a56c9658c12
++         In Ergo `∑↓(i = 1)↑n`: la forma naturale per i limiti di un grande operatore. `Cell` disegna
++         i limiti centrati sopra e sotto la base.
++     entry #base   il nodo a cui si attaccano gli indici
++     entry #underscript   il limite inferiore
++     entry #overscript   il limite superiore
++     entry #attributes   gli attributi dell'elemento, come coppie nome–valore
++   entry .Mmultiscripts   `<mmultiscripts>`: una base con un numero qualsiasi di indici precedenti e successivi
+
+@ 0 11 0 1a7ae8201c2342111a859982d2abe84a
++         Con `strategies.throwUnsafely` la stessa lettura lancia un'eccezione, e il `#reason`
++         dell'errore è `Mathml.Error.Reason.NotMathml(t"svg")`.
++     entry .Reason   perché l'albero non è MathML: `NotMathml(label)` o `UnknownElement(label)`
++         `NotMathml(label)` (motivo 1, _the root element was `<label>` instead of `<math>`_): la
++         radice del documento, o la pagina HTML, non aveva un elemento `<math>`; l'etichetta è
++         `<missing>` quando un frammento o una pagina non ne conteneva affatto. `UnknownElement(label)`
++         (motivo 2, _the element `<label>` is not a known MathML element_): un elemento dentro
++         `<math>` il cui tag `Mathml.Parser.decodeNode` non riconosce.
++     entry .communicable   rende ogni motivo come il suo messaggio
++     entry #reason   quale difetto è stato trovato
++   entry .Parser   decodifica un albero `Xml` di xylophone in nodi `Math` e `Mathml`
+
+@ 0 12 0 13b124ebee391baa193fc83874895a99
++         Le regole di layout: un apice o un pedice che si può scrivere con i glifi apice e pedice di
++         Unicode (cifre, segni, parentesi e gran parte dell'alfabeto latino, ma nessuna `q` in apice)
++         viene composto sulla riga stessa della base, come `x²` o `xᵢ`; tutto il resto — una lettera
++         greca, una frazione, un indice annidato — si impila in diagonale. Una frazione centra le sue
++         parti sopra una linea `─`; una radice quadrata disegna un vinculum `┌─`, con un gambo `│` e un
++         piede `╲` quando il radicando è più alto di una riga; una radice n-esima mette l'indice una
++         riga sopra il segno. In una riga gli operatori binari vengono spaziati, e le parentesi, gli
++         integrali e i grandi operatori `∑` e `∏` si estendono fino all'altezza del contenuto: una
++         parentesi diventa un insieme di pezzi di box-drawing, un integrale un tratto `╭`–`│`–`╯`
++         (doppio o triplo, con un `○` per un integrale di linea chiuso), e `∑` e `∏` un disegno a
++         linee dimensionato sull'addendo. I costruttori del compagno (`beside`, `fraction`, `radical`,
++         `bracket`, …) sono le primitive che `of` compone, utilizzabili direttamente per un layout
++         proprio.
+
+@ 0 64 0 105366ce18946f8d0d799e792194892d
++     entry .inspectable   un rendering di debug: le dimensioni, la linea di base e ogni riga come letterale di testo
++         `Cell(2×1@0 t"xy")`: larghezza per altezza, `@` la riga della linea di base, poi ogni riga
++         tra virgolette, così che il padding finale sia visibile. `#render` mostra il blocco come
++         apparirà, cosa che un'ispezione non può fare.
++     entry .empty   la cella di una riga vuota, larga zero colonne
++     entry .line   una cella di una riga con il testo dato, con linea di base 0
++         La larghezza è la larghezza in grafemi del testo secondo la metrica dei caratteri larghi,
++         quindi un carattere CJK conta due colonne.
++     entry .blank   una cella di spazi, della larghezza, altezza e linea di base date
++     entry .beside   unisce celle da sinistra a destra con le linee di base allineate
++         Il cavallo di battaglia di `<mrow>`: ogni cella viene incorniciata con righe vuote sopra e
++         sotto così che ogni linea di base cada sulla stessa riga, poi le righe vengono concatenate.
++         La linea di base del risultato è la maggiore tra quelle in ingresso.
++     entry .fraction   impila un numeratore sopra una linea `─` sopra un denominatore
++         Entrambe le parti sono centrate nella più larga più una colonna di margine per lato; la
++         linea di base è la linea di frazione.
++     entry .superscript   compone una cella indice in diagonale sopra e a destra di una cella base
++         La forma impilata, usata quando `Cell.of` non può scrivere l'indice in glifi Unicode. La linea
++         di base scende dell'altezza dell'indice.
++     entry .subscript   compone una cella indice in diagonale sotto e a destra di una cella base
++     entry .subsup   compone una cella pedice e una cella apice a destra di una base, una sopra l'altra
++         Entrambi gli indici sono portati alla larghezza del più largo; la linea di base della base
++         viene mantenuta, spostata dell'altezza dell'apice.
++     entry .overscript   centra una cella sopra una cella base
++     entry .underscript   centra una cella sotto una cella base
++     entry .underover   centra una cella sopra e un'altra sotto una cella base
++         Come disegna `Munderover`: i limiti di una sommatoria sopra e sotto la `∑`.
++     entry .radical   disegna un segno di radice quadrata e un vinculum attorno a una cella
++         Un radicando di una riga riceve il glifo `√` con una linea superiore `┌─…`; uno più alto
++         riceve un piede `╲` e un gambo `│` che sale fino all'angolo.
++     entry .root   disegna una radice n-esima: l'indice una riga sopra il segno, alla sua sinistra
++         Sempre la forma alta del segno, così che l'indice abbia una riga su cui poggiare.
++     entry .fence   racchiude una cella tra un carattere di apertura e uno di chiusura, estesi alla sua altezza
++         `fence('(', ')', inner)`: come disegna `Mfenced`.
++     entry .bracket   un carattere di parentesi esteso a un'altezza, come cella di una colonna
++         Un'altezza di una riga dà il carattere letterale; più in alto, `(`, `[` e `{` diventano i loro
++         pezzi di box-drawing superiore, centrale e inferiore (una graffa mette il suo `⎨` sulla riga
++         della linea di base), e qualsiasi altro carattere una linea `│`. `opening` sceglie i pezzi di
++         sinistra o di destra.
++     entry .integral   un segno di integrale esteso a un'altezza, con una colonna di padding dopo di esso
++         `∫`, `∬` e `∭` sono uno, due e tre tratti `╭`–`│`–`╯`; `∮`, `∯` e `∰` sovrappongono un `○`
++         sulla riga dell'asse del primo tratto. Un'altezza di una riga dà il glifo semplice.
++     entry .bigOperator   `∑` o `∏` come disegno a linee di un'altezza data
++         Una somma è fatta di barre `▁` e `▔` unite da diagonali `╲` e `╱` che rientrano fino a un
++         vertice, il che richiede un'altezza pari di almeno quattro; un prodotto è un architrave `┬──┬`
++         su due gambe `│`, di qualsiasi altezza. La linea di base è il centro verticale.
++     entry .row   dispone una lista di nodi uno accanto all'altro, estendendo parentesi, integrali e grandi operatori
++         Misura prima il contenuto non estensibile, poi disegna ogni operatore estensibile a
++         quell'altezza, e unisce tutto con `beside`. Una riga di una sola linea mantiene il glifo
++         semplice di ogni operatore.
++     entry .of   dispone qualsiasi nodo `Mathml` come cella
++         Il layout ricorsivo: ogni tipo di elemento corrisponde al costruttore relativo, un token a
++         `line` (con un operatore binario spaziato e un operatore invisibile scartato), e un elemento
++         senza layout speciale a una riga dei suoi figli.
++     entry #lines   le righe del blocco, dall'alto in basso, ciascuna di esattamente `width` colonne
++     entry #width   il numero di colonne
++     entry #baseline   la riga, contando dall'alto, dell'asse su cui si allinea la composizione
++     entry #height   il numero di righe
++     entry #render   il blocco come testo, con le righe unite da a capo
++         La forma da stampare: gli spazi finali vengono mantenuti, quindi ogni riga ha la stessa
++         larghezza.
++     entry #hpad   aggiunge spazi a sinistra e a destra di ogni riga, allargando il blocco
++     entry #hcenter   centra il blocco in un numero maggiore di colonne; non restringe mai
++     entry #framed   aggiunge righe vuote sopra e sotto per raggiungere un'ascendente e una discendente date
++         Usato da `Cell.beside` per portare le celle a un'altezza comune prima di unirle riga per riga.
+
+@ 0 5 0 1a0ebabc7fd0acf6074176a91d5d798a
++       Un glifo di operatore a cui manca un operando degrada a operatore letterale, quindi `(↗)` è
++       `<mo>↗</mo>` anziché un errore. Ogni attributo di presentazione di MathML Core ha un glifo di
++       **direttiva postfissa** che si lega all'atomo o al gruppo alla sua sinistra. Un attributo
++       booleano o enumerato ha un glifo semplice per ciascun valore, e uno a valore libero (una
++       lunghezza, un colore o un intero) prende il suo valore nella parentesi di raggruppamento, letto
++       alla lettera:
+
+@ 0 2 0 0d4558b1a6b1677005e238a45b5c5a93
++       Il raggruppamento decide l'ambito: `(x↗2)●(red)` colora l'intera potenza, `x↗2●(red)` solo il
++       `2`.

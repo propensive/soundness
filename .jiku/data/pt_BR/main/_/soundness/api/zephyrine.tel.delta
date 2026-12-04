@@ -1,6 +1,53 @@
 jiku 2 language
 
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         Um parser rápido não lê cada elemento por meio do cursor: ele mantém a sua própria
++         cópia da referência ao buffer (`cells`, um `byte[]` ou `char[]` de verdade), da posição
++         de leitura (`pos`) e do final de escrita (`bufEnd`) em campos simples que o JIT mantém
++         em registradores, e só se sincroniza com o cursor nos pontos de reabastecimento,
++         marca, slice e erro. `Snapshot[medium, operand]` é esse protocolo como inline trait: o
++         seu corpo é copiado para cada parser com `operand` substituído, de modo que
++         `Snapshot[Data, Byte]` dá um campo `byte[]` e `Snapshot[Text, Char]` um campo `char[]`
++         — uma especialização que um trait comum não consegue expressar. O parser é o receptor
++         (`this` é o parser), não precisa de nenhuma flag de linguagem, e o cursor é mantido como
++         um `AnyRef` neutro (`cursor0`) com um acessor de visão exclusiva, para que um parser
++         em pool possa reapontá-lo a cada reinicialização.
+
 @ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
 +   entry #rebuild   como `hold`, emprestando além disso dois holdings vazios, para o que um bloco guarda enquanto refaz os bytes do valor
 +       Ao lado de um arquivo, os dois são arquivos, apagados quando o bloco termina; para
 +       qualquer outra coisa, ficam no heap.
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         Um `Long` opaco que compacta dois `Int`s, de modo que um passo não aloca nada:
++         `Duct.Progress(consumed, produced)` constrói um, e `consumed` e `produced` o leem de
++         volta.
++     entry .apply   um progresso de `consumed` elementos de entrada e `produced` elementos de saída
++     entry .consumed   quantos elementos de entrada o passo consumiu
++     entry .produced   quantos elementos de saída o passo produziu
++   entry .feed   conduz um duct sobre um valor inteiro, como se fosse a única região de um stream
++       `Duct.feed(value, duct)` executa `step` sobre o armazenamento do valor (diretamente sobre
++       o armazenamento subjacente quando o meio o expõe, senão com uma cópia de entrada) até que
++       a entrada seja consumida, acumulando a saída no builder do meio, e então faz `flush` e
++       `close` — a contraparte de valor inteiro de `stream.viaDuct(duct)`, sem endpoint, sem
++       contabilidade de crédito e sem ciclo de reabastecimento. Requer um `Buffering`, para a janela de
++       saída. É assim que `compress[Gzip]` e `encode[Base64]` executam um kernel de streaming
++       sobre um valor em mãos.
++   entry #input   a instância de `Addressable` do meio de operando
++   entry #output   a instância de `Addressable` do meio de resultado
++   entry #Transport   o tipo de demanda downstream
++   entry #Upstream   o tipo de demanda apresentado ao upstream
++   entry #regulation   a `Regulation` do tipo de demanda downstream
++   entry #translate   converte a demanda downstream na demanda que este duct apresenta ao upstream
++   entry #quantum   o espaço de saída mínimo de que `step` precisa para garantir progresso; `1` por padrão
++       `2` para um duct cujo menor átomo de saída tem dois elementos (um codificador hex, um
++       decodificador UTF-8 que emite um par substituto).
++   entry #sizing   a janela de saída que um driver de streaming aloca para este duct; o bloco de staging por padrão
++       Um duct cujo kernel paga um custo fixo alto por chamada (uma travessia JNI) e expande sua
++       entrada (descompressão) sobrescreve isto com o bloco de transferência, de modo que o custo
++       fixo é amortizado sobre dezesseis vezes a saída.
++   entry #step   transforma o intervalo legível de uma região de origem no espaço gravável de uma slate de destino
++   entry #flush   emite o estado terminal depois que o upstream termina; chamado repetidamente até devolver `0`
++       O padrão devolve `0`. Um duct capaz de reter saída não entregue além de um passo (um
++       descompressor) deve sobrescrevê-lo: o primeiro `0` é tomado como o fim do stream.
++   entry #close   libera os recursos do duct, quando o pipeline termina de usá-lo

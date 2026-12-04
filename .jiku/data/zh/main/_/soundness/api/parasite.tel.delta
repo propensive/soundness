@@ -1,21 +1,26 @@
 jiku 2 language
 
+@ 0 5 0 1efbedd6b46ab01b1f7edf9a927f3563
++     _Parasite_ 让并发工作具有普通代码块的形状。
++     每个任务都在一个拥有它的**受监管作用域**内派生，而该作用域直到其任务全部了结才会完成：任务不能比启动它的代码活得更久，任务中的失败会到达汇合它的代码，取消一个作用域会取消其下的一切。
++     因此，并发程序的结构在其嵌套中一目了然。
+
 @ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
 +     有两项选择通过按名称导入 given 来做出，`import soundness.*` 不会代为做出其中任何一项，因为 `import pkg.*` 从不导入 given。
 +     **线程模型**是来自 `threads` 对象的一个 `Threading`：`virtualThreads` 在 JVM 虚拟线程上运行每个任务，`platformThreads` 在平台线程上运行，`adaptiveThreads` 在 JVM 拥有的任何一种线程上运行，`pooledThreads` 在可复用的载体线程上运行，用于细粒度的扇出，而 `javascriptThreads` 在单一线股上及早运行，用于事件循环。
 +     来自 `probates` 包的**遗嘱认证**决定父任务主体完成时仍在运行的子任务的命运：`awaitProbate` 等待它，`cancelProbate` 取消它，`panicProbate` 则引发 panic。
 +     每一次挂起还需要作用域中有一个 `Tactic[Async.Error]`，由 `strategies.throwUnsafely` 或 `safely` 代码块提供。
 
-@ 0 8 0 0f41ee03345c69c70040603dcff55199
+@ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     **取消**是协作式的。
 +     `task.cancel()` 在任务*暂停*之处中断它，如 `snooze`、`await`、`attend`，并在它*让出*之处停止它：即在本不会暂停的主体中调用 `relent()` 的地方。
 +     `sleep` 是不可中断的暂停，无论发生什么都会等满整个期限；被取消的任务随后在下一个 `snooze` 或 `relent()` 处停止。
 +     只有已知其主体会到达这样一个点的任务才有 `cancel`：当主体是 `Relenting[result]`（即以 `relent()`、`relent(value)` 或 `snooze` 结尾的主体）时，`async` 给出 `Task[result] & Cancellable`，否则给出普通的 `Task[result]`。
 
-@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
+@ 0 3 0 0afb9509c9fa845a1cdbd4408c9d08b4
 +       当代码块结束时，无论是返回还是抛出异常，作用域中的 `Probate` 都会了结直接在其下启动且仍在运行的每个任务，每个这样的守护进程都会被取消：没有任何任务会比该代码块活得更久。
 
-@ 2 4 0 1ef19550e4629a3e151566fd612d32d6
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
 +       它需要一个 `Threading`（按名称从 `threads` 导入）、一个 `Probate`（来自 `probates`）和一个 `Codepoint`，其结果是 `Tactic[Async.Error] ?=> result`，因此在调用它的地方作用域中必须有一个 `Tactic[Async.Error]`，由 `strategies.throwUnsafely` 或 `safely` 代码块提供。
 
 @ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
@@ -23,6 +28,12 @@ jiku 2 language
 +         主体若是 `Relenting[result]`（即其最后一个表达式是 `relent(value)`、`relent()` 或 `snooze`），就给出 `Task[result] & Cancellable`。
 +         其他任何主体给出的是以主体自身类型为结果的 `Task`，没有 `cancel`。
 +         这一选择由主体类型的 `Spawnable` 实例做出。
+
+@ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
++ entry .relent   在本不会暂停的主体中的一个取消点
++     任务正常运行时 `relent()` 什么都不做；如果任务已被取消，它会在那里抛出 `InterruptedException`，于是主体停止而不产生值，句柄的 `await` 抛出 `Async.Error(Cancelled)`。
++     从不暂停的工作（例如对数据的长循环）通过调用它主动提供取消点，通常每次迭代调用一次；既不让出也不暂停的主体无法被取消，会一直运行到完成。
++     它需要作用域中有一个 `Worker`，因此只能在任务主体内调用，并且它也计入 `Worker#relentlessness`。
 
 @ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
 +     它的结果是 `Relenting[Unit]`，同时也是 `Unit`。`relent(value)` 做同样的事，然后把 `value` 作为 `Relenting` 返回。
@@ -34,11 +45,41 @@ jiku 2 language
 
 % 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
+@ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
++ entry .snooze   暂停一段时长或直到某个时刻，若被取消则立即醒来
++     一个取消点：`snooze(2.0*Second)` 暂停两秒，`snooze(now() + 2.0*Second)` 暂停到从现在起两秒之后；被取消的任务会以 `InterruptedException` 立即从两者中醒来，这使其 `await` 抛出 `Async.Error(Cancelled)`。
++     参数可以是任何 `Schedulable`，如 `quantitative` 时间、`aviation.Timespan` 或 `aviation.Instant`，而时长或时刻的类型表明所指的是哪一种。
++     只有在按名称选定了一个单位之后（`abstractables.millisecondsAbstractable` 或 `epochMillisecondsAbstractable`），裸 `Long` 才会被接受；如果作用域中既有时长单位又有时刻解读，它会因歧义而被拒绝。
++     它需要作用域中有一个 `Monitor`。
+
+@ 0 6 0 164028142fb3795108e4e378c45d8588
++ entry .sleep   暂停一段时长或直到某个时刻，总是等满整个期限
++     它不是取消点：提前醒来（无论是虚假唤醒，还是取消所传递的中断）都会针对剩余的时间重新停驻，并消耗该中断，使下一次停驻不会被它打断。
++     任务的已取消状态会保留，因此它仍会在下一个 `snooze` 或 `relent()` 处停止。
++     参数可以是任何 `Schedulable`，与 `snooze` 相同，并且它需要作用域中有一个 `Monitor`。
+
 % 1 1 0 039c9989a016fb8415faf7cac209c85f
 
 % 2 1 0 12d843992f6abd4b1afd843863a49eee
 
-@ 2 9 0 18ed3dab7871a9eb0fda918324897dee
+@ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
++ entry .concurrent   在各自的任务中强制求值 `Chain` 的每个单元，使阻塞的源不会阻塞消费者
++     `Chain[result]` 上的扩展：`stream.concurrent` 是一个元素相同的链，其中“是否还有下一个单元？”这一问题在一个任务中提出并等待，从而强制求值一个因实时源而阻塞的单元发生在它自己的线股上。
++     链的其余部分以同样的方式惰性地包装。
++     它需要一个 `Monitor` 和一个 `Probate.Shared`，如果执行强制求值的任务被取消，则抛出 `Async.Error`。
+
+@ 0 7 0 09307368ca01a1011423ccc350f8980b
++       `retry(body)` 运行主体，并向其借出两个操作：`persevere()` 请求在 `Tenacity` 规定的延迟之后再尝试一次，`surrender()` 立即放弃。
++       返回一个值即为成功。
++       时间表，即每次尝试之前等待多久以及何时停止，是一个 `Tenacity` given，按名称从 `retryTenacities` 导入，或者用 `Tenacity.exponential` 或 `Tenacity.fixed` 以及 `limit` 构建；尝试次数用尽时抛出 `Tenacity.Error`，指明进行了多少次尝试。
++       它需要一个 `Monitor`，因为延迟是一次 `snooze`，因此被取消的任务会在下一次延迟时放弃。
+
+@ 0 6 0 0b100c33d6c731430373ecdb2dabc720
++ entry .intercept   为目标上的某个事件注册一个动作：`Vm.intercept[Shutdown](…)`
++     任何带有 `event is Interceptable onto target` given 的值上的扩展：每当事件发生时，动作就会运行，事件作为上下文值提供，直到返回的 `Hook` 被取消。
++     parasite 提供的目标和事件是 `Vm.intercept[Shutdown]`、`Vm.intercept[Fault]`、`Vm.intercept[GarbageCollection]`（在 `parasite.jvm` 中），以及适用于任何引用的 `value.intercept[Destruction]`。
+
+@ 0 9 0 162d1d79380239811239be9ebf9752e8
 + entry .Cancellable   可用来取消工作的句柄：`task.cancel()`
 +     `Task` 只有在其主体是 `Relenting` 时才是 `Cancellable`，因此 `async(relent(6*7))` 是 `Task[Int] & Cancellable`，而 `async(6*7)` 是 `Task[Int]`，对它调用 `cancel` 无法通过编译。
 +     `map`、`bind`、`sequence`、`Promise#task` 和 `Task.sleep` 给出可取消的任务，因为它们都在取消点上等待。
@@ -46,21 +87,93 @@ jiku 2 language
 +       已经结束的任务不受影响。
 +       该调用会等待任务的线股结束，因此返回时主体已没有任何部分在运行；随后其 `await` 抛出 `Async.Error(Cancelled)`。
 
-@ 12 6 0 0f89b537a792012d07618ed1fb218bb2
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
 + entry .Relenting   已经过一个取消点的值
 +     一个不透明类型，`Relenting[+result] <: result`。`parasite` 之外没有任何东西能从普通的值造出它：它的来源是给出 `Relenting[Unit]` 的 `relent()` 和 `snooze`，以及给出其参数的 `Relenting` 的 `relent(value)`。
 +     这种类型的任务主体产生 `Cancellable` 的任务，因此想要取消任务的人必须决定其主体会在哪里停止。
 
-@ 19 4 0 1014bb57e0bfc83508ffda107964b109
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
 +     它证明的并不多：循环一小时之后才让出一次的主体也是 `Relenting`。
 +     长时间运行的主体仍然需要在循环内部有一个 `relent()`。
 +     `Relenting[result]` 是一个 `result`，因此 `snooze` 和 `relent()` 仍可用在任何需要 `Unit` 的地方。
 
-@ 24 5 0 023e4d50de47c20e109dc40a8fbf52b8
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
 + entry .Spawnable   根据主体的类型决定任务句柄的类型：`body is Spawnable`
 +     `async`、`task` 和 `transfer` 为其主体的类型接收一个这样的实例。
 +     对于 `Relenting[result]`，它有 `Result = result` 和 `Mark = Cancellable`；对于其他任何类型，它以该类型为 `Result`，并有 `Mark = Any`。
 +     句柄是 `Task[Result] & Mark`。
+
+@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
++   entry #promise   作用域完成时以其结果了结的 promise
++   entry #name   作用域的名称（如果有）：`task` 的名称，或者对于根而言是监管器的名称
++   entry #chain   派生本作用域及其每个祖先时所在的代码点，最内层的在前
++       对于 `Root` 为空；工作者的链是它自己的 `Codepoint`，后接其父任务的链。
++   entry #stack   作用域经由其各祖先的完整路径，以文本表示
++       根渲染为 `virtual:`（其监管器的名称）；工作者渲染为 `virtual://parent-name@file:line//child-name@file:line`，每个任务的名称（未命名时只有其代码点）以 `//` 连接。
++       计算它要遍历整条父链，默认的监管器除非需要线程名称，否则从不对它求值。
++   entry #daemon   本作用域是否为发后即忘：对于 `Daemon` 和 `Root` 为 `true`
++       遗嘱认证的子任务命运方针适用于此值为 `false` 的子任务；守护进程子任务在其父任务完成时总是被取消。
++   entry #attend   等待作用域完成，没有结果也没有错误
++       在作用域中的 `Monitor` 下，把调用方线股停驻在 `#promise` 上，作用域完成、失败或被取消时返回。
++       如果调用方任务在此期间被取消，它会抛出 `InterruptedException`。
++   entry #ready   作用域是否已完成、失败或被取消
++   entry #cancel   取消作用域及其下的一切
++       对于 `Worker`，这会在其线股暂停之处中断它，将其标记为已取消，使下一次 `relent()` 停止它，并等待线股结束；对于 `Root`，它什么都不做。
++   entry #supervisor   本作用域的任务所运行的线股所属的 `Supervisor`
++       继承自根：`supervise` 代码块的每个任务都在其 `Threading` 所选择的监管器上运行。
++       类型为 `Supervisor^{this}`，因为监管器是监视器所保留的一种能力。
++   entry #snooze   让调用方线股暂停一段时长，时长可以是任何 `Abstractable across Durations` 类型
++       包级 `snooze` 背后的方法；`Worker` 覆盖了它，若任务被取消，则在暂停之前或之后立即抛出 `InterruptedException`。
+
+@ 0 45 0 0085f97e03c0f71313dfc97dbb13963a
++   entry #promise   工作者结束时以主体结果了结的 promise
++   entry #chain   本工作者的派生位置，后接其祖先的代码点
++   entry #evaluate   主体，在工作者的线股上以工作者为参数运行一次
++   entry #supervisor   父任务的监管器，类型为 `Supervisor^{this}`
++   entry #apply   结果，若工作者尚未完成则为 `Unset`
++       `worker()` 不等待地读取 `#promise`。
++   entry #relentlessness   自工作者启动以来经过的毫秒数，除以 `relent()` 调用的次数
++       一个粗略的仪表，衡量主体主动提供取消点的频率：长期运行而 relentlessness 很高的主体，是无法被及时取消的主体。
++   entry #delegate   对每个活跃的非守护进程子任务施行一个方针，并取消守护进程子任务
++       `worker.delegate(child => …)` 是 `Probate#cleanup` 访问已完成父任务遗留下来仍在运行的子任务的方式：每个守护进程子任务都被取消，而 lambda 决定其他每个子任务的命运（`probates.awaitProbate` 等待它，`probates.cancelProbate` 取消它）。
++   entry #stack   工作者经由其各父任务的路径，形如 `supervisor://name@site//name@site`
++   entry #relent   一个取消点：立即返回，若工作者已被取消则抛出 `InterruptedException`
++       计入 `#relentlessness`；如果在工作者完成或失败之后调用，则引发 panic，因为那时不应还有主体在运行。
++   entry #snooze   暂停一段时长，若工作者已被取消，则在暂停之前或之后抛出 `InterruptedException`
++   entry #map   一个对本工作者的结果应用函数的任务
++       `worker.map(f)` 就是 `async(f(worker.join()))`：一个新任务，是作用域中监视器的子任务，它汇合本工作者并变换其结果。
++       该函数只能捕获任务主体可以捕获的东西。
++       需要一个 `Monitor` 和一个 `Probate.Shared`。
++   entry #bind   一个在本工作者的结果上运行产生任务的函数并汇合其结果的任务
++       `worker.bind(f)` 就是 `async(f(worker.join()).join())`，即任务上的单子绑定；`Task.monad` 是由它构建的 `mercator.Monad[Task]`。
++   entry #cancel   取消工作者：中断其线股，将其标记为已取消，并等待线股结束
++       已经完成或失败的工作者不受影响，而取消一个已取消的工作者只是等待它。
++       取消的效果只触发一次，并且只在已取消状态可见之后触发，因此被取消唤醒的汇合者永远不会看到过时的状态。
++       在主体开始之前就被取消的工作者永远不会运行主体。
++   entry #result   若工作者已完成则返回结果，不等待
++       如果主体尚未结束，抛出 `Async.Error(Incomplete)`；如果它被取消，抛出 `Async.Error(Cancelled)`；如果它失败，则重新抛出原始异常。
++       需要一个 `Tactic[Async.Error]`。
++   entry #join   原始的、无类型的汇合：等待工作者并返回其结果，原样重新抛出失败
++       `join()` 无限期等待；`join(duration)` 若期限先到，则抛出 `Async.Error(Timeout)`。
++       失败主体的异常按原样重新抛出，因此静态错误只是 `Async.Error`；有类型的汇合是 `Task#await`，它经过 `#deliver`。
++       需要一个 `Monitor` 和一个 `Tactic[Async.Error]`。
++   entry #deliver   有类型的汇合：结果，或者通过调用者的战术交付主体抛出的错误
++       `deliver[error]()` 和 `deliver[error](duration)` 等待工作者，然后返回其结果；或者以主体抛出的错误（重建为 `error`，对于通过主体的 `AsyncTactic` 抛出的任何错误而言这是可靠的）通过作用域中的 `Tactic[error | Async.Error]` 中止；或者抛出 `Async.Error(Cancelled)` 或 `Async.Error(Timeout)`；或者重新抛出一个真正未受检的 throwable。
++       `Task#await` 就是以任务自己的 `Error` 类型调用它。
+
+@ 0 7 0 068ff565f41103e701f7decde1dbac51
++ entry .VirtualSupervisor   在虚拟线程（JVM）或平台线程（Native）上运行每个任务
++     在 JVM 上，`fork` 就是 `Thread.ofVirtual().start(…)`：一个 Loom 虚拟线程，代价低到可以大量派生，它需要 Java 21，在较旧的 JVM 上会在运行时以 `UnsupportedOperationException` 失败。
++     在没有 Loom 的 Scala Native 上，该对象以相同的名称存在，并派生平台线程，因此为 `threads.virtualThreads` 编写的代码在源代码层面是兼容的：请求的是廉价的并发，于是以可用的最廉价方式予以满足。
++     名为 `virtual`。
+
+@ 0 7 0 16c6af7c4ae9d13e0463387a3a423bb9
++   entry #active   当前正在运行任务的载体的数量
++       静止的池中没有这样的载体；不回到这一状态的池中有一个从未结束的任务。
++   entry #idling   停驻着等待任务的载体的数量
++   entry #fork   把代码块交给一个空闲载体，或者启动一个新的载体
++   entry #strand   若调用者是载体，则为调用方载体的线股，否则为当前线程的线股
++   entry #park   短暂自旋，然后停驻调用方载体，并遵从先前的 unpark 留下的许可
 
 @ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
 + entry .Task   已派生计算的句柄，可等待其结果
@@ -70,13 +183,32 @@ jiku 2 language
 +       它的 `Error` 类型成员承载主体可能抛出的错误的并集，由 `emits` 别名细化，因此 `async(abort(CueError(1)))` 是一个 `Task[Nothing] emits (CueError | Async.Error)`，而 `await` 通过调用者的 `Tactic[Error | Async.Error]` 交付抛出的错误，该错误仍保有类型。
 +       `Async.Error` 总是可能出现的——取消、超时——因此它在 `await` 处被加上。
 
-@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
+@ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
++       任务可以组合：`map` 和 `bind` 从一个任务派生出另一个，`List[Task[result]]` 的 `sequence` 是一个按顺序给出其全部结果的任务，集合的 `race()` 给出第一个结果并取消其余任务，而 `Task.monad` 使 `Task` 成为一个 `mercator.Monad`。
++       任务句柄是一种捕获其监视器的共享能力，因此它不能离开派生它的那个 `supervise` 代码块。
+
+@ 0 17 0 1472d40ffc85c1170295a74fc9592501
++         一个纯值，包装了派生者所消耗的独占资源，作为主体的第一个上下文参数接收：`producer.transfer: (producer, _, _) ?=> producer().put(…)`。
++         它只能由 `transfer` 构造。
++     entry #apply   该资源，每次访问时都是一个新的独占引用
++   entry .monad   `mercator.Monad[Task]`，使任务可以与通用的单子组合子组合
++       解析时需要作用域中有 `Monitor` 和 `Probate.Shared`：`point` 是 `async`，`bind` 是 `Task#bind`，`apply`（map）是 `Task#map`。
++       它产生的任务在同一个监视器作用域内绑定和等待。
++   entry .sleep   在一段时长之后或某个瞬时完成的任务：单子形式的 `snooze`
++       `Task.sleep(0.5*Second)` 即 `async(snooze(time))`，用于与 `bind`/`map` 组合而不挂起调用方线股；接受任何 `Schedulable`。
++       需要 `Monitor`、`Probate.Shared` 和 `Codepoint`。
++   entry .sequence   一个给出 `List[Task[result]]` 中每个结果的任务，按列表顺序排列
++       `List[Task[result]]` 上的扩展方法：`tasks.sequence` 是一个依次汇合每个任务并产生顺序相同的 `List[result]` 的任务，因此结果的顺序不说明完成的顺序；这些任务本来就在并行运行。
++       被取消或失败的成员会在该序列的 `await` 处抛出错误。
++       需要 `Monitor` 和 `Probate.Shared`。
+
+@ 0 6 0 03ab4e1f25e2ec2b1fa7c97460e87a98
 +   entry .race   一组任务中的第一个结果，并取消其他任务
 +       由任务组成的 `List`、`Sequence`、`Chain` 或 `Set`，以及 `Iterable[Task[result]]` 上的扩展方法：`tasks.race()` 等待一个 promise，每个任务都向它提供自己的结果，返回第一个提供的结果，并在 `finally` 中取消所有任务，因为其他结果已不再需要。
 +       已经完成的任务会立即胜出。
 +       需要 `Monitor`、`Probate.Shared` 和 `Tactic[Async.Error]`。
 
-@ 0 10 0 125e735c6f3ca51907cbc083bb1565a4
+@ 0 10 0 1ca34c6d69b82b881a9df3e482174109
 +   entry #Error   主体可能抛出的错误，在 `await` 处交付；最宽为 `Hazard`
 +   entry #ready   任务是否已完成、失败或被取消
 +   entry #attend   等待任务了结，不返回结果，也不抛出错误
@@ -85,17 +217,70 @@ jiku 2 language
 +       两者都需要 `Monitor` 和 `Tactic[Error | Async.Error]`：主体抛出的错误以主体的 `Error` 类型到达，取消以 `Async.Error(Cancelled)` 到达。
 +       任务可以被等待任意多次；之后的汇合直接返回已交付的值。
 
-@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
+@ 0 30 0 0b7c712e748cf5410af2379abada6286
++   entry .State   promise 的三种状态：未完成并带有其等待者、已完成并带有一个值，或已取消
++       `Incomplete(waiting)` 保存停驻在该 promise 上的线股；`Complete(value)` 和 `Cancelled` 是终止状态。
++   entry #cancelled   promise 是否已被取消
++   entry #apply   该值，若 promise 未完成则为 `Unset`，不会等待
++   entry #ready   promise 是否已了结，无论是因为值还是因为取消
++   entry #complete   promise 是否持有一个值
++   entry #task   以 `Task` 表示的 promise 完成：单子形式的 `await`
++       `promise.task` 即 `async(promise.await())`，用于与 `bind`/`map` 组合而不挂起调用方线股。
++       需要 `Monitor`、`Probate.Shared` 和 `Codepoint`。
++   entry #fulfill   以一个值了结 promise，若它已经了结则抛出 `Async.Error`
++       若它持有值则抛出 `Async.Error(AlreadyComplete)`，若它已被取消则抛出 `Async.Error(Cancelled)`，均通过作用域中的 `Tactic[Async.Error]`；否则写入该值并唤醒每个等待者。
++       传名参数恰好求值一次。
++   entry #offer   若 promise 仍未完成则以一个值将其了结，否则什么也不做
++       `#fulfill` 的宽容形式：多个并发提供中第一个胜出，其余被忽略，已取消的 promise 保持取消状态，且不抛出任何错误。
++       `race` 将它用于落败的任务。
++   entry #await   等待值，在取消或超时时抛出 `Async.Error`
++       `promise.await()` 将调用方线股停驻，直到 promise 了结，然后返回该值或抛出 `Async.Error(Cancelled)`；`promise.await(duration)` 在期限先到达时还会抛出 `Async.Error(Timeout)`。
++       已了结的 promise 会立即返回。
++       需要 `Monitor` 和 `Tactic[Async.Error]`，若调用任务在等待期间被取消则抛出 `InterruptedException`，因此等待 promise 的任务是可取消的。
++   entry #attend   等待 promise 了结，无论是因为值还是因为取消，不抛出错误
++       `promise.attend()` 在 promise 以任一方式了结后返回；`promise.attend(duration)` 在期限到达时静默返回，因此调用者需检查 `#ready`。
++       需要 `Monitor`。
++   entry #cancel   不带值地了结 promise，以 `Async.Error(Cancelled)` 唤醒每个等待者
++       已持有值的 promise 会保留该值；取消两次是无害的。
+
+@ 0 8 0 0e275c553b918a220e6b491a2b1e88c6
++   entry .Rules   任务名称的规则：一个字母，后接字母、数字、`-` 和 `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`：不含组合而成的 `Monitor#stack` 所依赖的分隔符（`:`、`/`、`@`、`.`），不含空白，且不为空，因此名称永远不会破坏该栈或由其派生的线程名称。
++       `Name[Async](t"bad/name")` 抛出 `Name.Error`，即 _the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*_，而 `n"bad/name"` 是编译错误。
++   entry .nominative   让 `Name[Async]` 遵守 `.Rules` 的 given；要使用 `n"…"` 需按名称导入它
++   entry .Error   在等待没有以值结束时抛出：已取消、未完成、已完成、超时
+
+@ 0 5 0 0214f7345ca0d9c71888ef20ae7251f4
 +         通过每个 `await`、`fulfill` 和 `supervise` 都需要的 `Tactic[Async.Error]` 抛出。
 +         它的 `#reason` 说明是哪一种：`Cancelled` 来自等待已取消的任务或 promise，或兑现已取消的 promise；`Incomplete` 来自主体结束之前的 `Worker#result`；`AlreadyComplete` 来自两次兑现同一个 promise；`Timeout` 来自期限已过时的 `await(duration)`。
 
 @ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
 +       选择哪一个取决于子任务做什么：修改状态的工作需要 `awaitProbate`，使每个子任务都运行到结束；纯工作可以采用 `cancelProbate`；而设计上会等待其派生的每个任务的代码需要 `panicProbate`，使遗忘的 `await` 成为错误，而不是一次静默的等待。
 
+@ 0 9 0 102e2ee3ea51184f117b676c012b4e95
++   entry #cleanup   父任务完成时未完成子任务的命运
++       在正在完成的 worker 自己的线股上、其 promise 了结之前调用，传入要整理其子任务的 worker；`worker.delegate(child => …)` 访问每个仍在运行的非守护子任务，守护进程则被无条件取消。
++   entry #trap   从发后即忘的 worker 中逃逸的错误的命运；默认为 `Remedy.Escalate(error)`
++       在 worker 的 promise 了结之前调用。
++       `Accept` 消费该错误，`Reject` 让原错误向外传播，`Escalate(other)` 传播一个替代错误；在链的末端，未被接受的错误会在 worker 的线股上重新抛出，到达未捕获异常处理函数。
+
 @ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
 +   entry .Shared   只捕获 `Durable` 能力的 `Probate`
 +       `Probate^{caps.any.only[anticipation.Durable]}`：由于 worker 是共享的 `Monitor`，`Worker` 所保留的东西必须是共享的，因此每个 `(using Monitor^, Shared)` 签名都接收这种类型的遗嘱认证。
 +       `probates` 中的纯遗嘱认证显然符合；闭包捕获了独占资源或 `Tactic` 的遗嘱认证不能交给任务。
+
+@ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
++ entry .Fulfillment   worker 的生命周期：初始化、活动、已完成、已交付、失败或已取消
++     `Initializing` 表示线股尚未开始执行主体；`Active(startTime)` 表示正在运行；`Completed(duration, value)` 表示已有结果但尚无人汇合；`Delivered(duration, value)` 表示第一次汇合之后，因此之后的汇合会跳过状态转换；`Failed(error)` 带有主体抛出的错误或异常；以及 `Cancelled`。
++     时长以毫秒计。
++     worker 将其状态保存在其中之一中；除此之外它不对外暴露。
+
+@ 0 1 0 1c18df8061d9242d19f99721d942dba4
++ entry .Hook   一个已注册的拦截，取消即可停止它
+
+@ 0 4 0 1a2da63c880ca68f1ce931052b2523c4
++       遗嘱认证决定父任务的主体完成时，父任务如何处理仍在运行的子任务，每个 `async`、`task` 和 `daemon` 都要求作用域中有一个遗嘱认证；`import soundness.*` 不会引入任何遗嘱认证。
++       守护子任务在每种方针下都会被取消；各方针的区别在于对普通子任务的处理。
 
 @ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
 +       修改状态的工作需要 `awaitProbate`，使每个子任务都运行到结束；纯工作可以采用 `cancelProbate`，在其恰好所在之处停止；而设计上会等待其派生的每个任务的代码需要 `panicProbate`，使遗忘的 `await` 成为错误，而不是一次静默的等待。

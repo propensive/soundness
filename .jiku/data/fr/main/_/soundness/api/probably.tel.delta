@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 4 0 1395302d98e7dc0208543e147afe25f0
++   detail
++       Les exécutions répétées d'une même cellule se rassemblent ici, ce qui généralise
++       l'accumulation de verdicts répétés à tous les types de tests. Protégé par un mutex, puisque
++       les workers d'un exécuteur à file d'attente enregistrent de façon concurrente.
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis
++   info
++       une variable d'entrée d'un test : un domaine de valeurs étiqueté, chacune étant une
++       coordonnée des cellules du test
+
+@ 0 3 0 001562decc0a19600df619ea7889ba20
++     detail
++         `Axis(label)(values*)` a besoin d'un `Axable` pour le type des valeurs ;
++         `Axis(label)(range)` est un `Axis[Int]` ; `Axis(companion)` prend le compagnon d'une
++         énumération (tout ce qui a un `valueOf`) avec un `Enumerable`, étiqueté par le nom simple
++         de l'énumération en minuscules.
+
+@ 0 5 0 14168e178ea0fa6e1312b864716f34df
++   detail
++       La classe de types derrière `Axis`. Le compagnon couvre `Int` et `Long` (entiers), `Double`
++       (décimal, étiqueté avec le `Decimalizer` dans la portée), `Text` (discret) et chaque
++       `reflect.Enum` doté d'un `Enumerable` (discret, étiqueté par le nom du cas). Un type propre
++       à l'appelant fournit `label`, et `domain`/`numeric` lorsqu'il est numérique.
+
+@ 0 2 0 1d8f9c72605f2bf603a99063ff2893f2
++   entry .text
++     info
++         `Text` sur un axe discret, étiqueté par lui-même
++   entry .enumerable
++     info
++         toute énumération dotée d'un `Enumerable`, sur un axe discret étiqueté par le nom du cas
+
+@ 0 1 0 063d0ea93cbe5a5f0e84ac7c8a712760
++   entry .Mode
++     info
++         la moyenne qui résume une comparaison : `Geometric` ou `Arithmetic`
+
+@ 0 5 0 13d08868feee91511006545ffe8d9f80
++   detail
++       Produit par le `Profile` de sedentary à partir d'échantillons d'exécution JFR : `#total`
++       échantillons ont été prélevés sur la fenêtre de profilage, et `#frames` sont les méthodes
++       les plus chaudes par ordre décroissant du nombre d'échantillons, en temps propre. Un hôte
++       les rend sous forme d'histogramme, coloré par package.
+
+@ 0 10 0 01ea3cc863f3061f0d496752c1d69cb3
++   detail
++       `Selection.parse(terms)` lit les termes qu'un hôte passe à `Suite#invoke`. Les termes
++       d'identité — hachages à six chiffres hexadécimaux, surnoms et motifs glob de noms —
++       s'unissent entre eux ; les termes `kind:test|bench|stress|profile`, les termes `tag:a,b`
++       (l'un quelconque des tags listés ; un second terme `tag:` fait une intersection) et
++       les contraintes d'axes (`parser=jacinta`, `N<32`, `N>=4`, `N=4..64`, `N=4..`, `N=..64`) font
++       une intersection avec cette union ; et les termes `not:<term>` sont soustraits en dernier,
++       chacun retirant ce que son terme admettrait. Un terme non reconnu est un motif glob de nom.
++       Les motifs glob suivent les règles de kaleidoscope : `*` correspond au sein d'un seul
++       maillon d'un chemin joint par `/`, si bien qu'enjamber une suite exige `**`, comme dans
++       `jacinta/**` ou `**/parseJson` ; l'id d'une suite (qui peut contenir un `-`) correspond
++       également. Une sélection vide admet tout.
+
+@ 0 12 0 1e1dd79243bdf65c1443802a841a9f72
++   detail
++       Le pendant de bas niveau de l'accumulateur `Report` : chaque donnée qu'enregistre une
++       exécution part aussi, par le puits qu'installe `Suite#invoke`, sous la forme de l'un de
++       ces événements, et un hôte (fume, ou `Suite.run`) les rend sous forme d'affichage en
++       terminal, de HTML ou de toute autre chose. Les événements sont riches mais **sûrs pour la
++       transmission** : chaque charge utile est une case class plate composée de scalaires,
++       d'`Optional`, de `List` et de `Map[Text, Text]`, si bien que l'énumération entière dérive un
++       schéma et un codec BinTEL sans instance écrite à la main, et que `Streamer` la transporte à
++       travers une frontière de chargeur de classes. Les structures récursives sont aplaties
++       structurellement : une trace de pile devient sa chaîne de causes dans l'ordre (`Trace`), une
++       `Juxtaposition` devient des lignes indexées par profondeur (`CompareRow`) à partir
++       desquelles un moteur de rendu reconstruit l'arbre, et un registre de métriques une liste de
++       valeurs étiquetées (`MetricValue`). Un `Message` est rendu en `Text` à cette frontière.

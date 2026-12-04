@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_ uogólnia etapowanie Scali tak, że kod w cytacie – `'{…}` – działa w innym
++     *środowisku*, a nie w następnej fazie tego samego programu. `Rig` określa, jak skompilowany
++     kod jest wdrażany i wywoływany; jego metoda `dispatch` przyjmuje blok w cytacie, wstawia do
++     niego wartości z otaczającego zasięgu, kompiluje blok w czasie wykonania (raz na miejsce
++     wywołania i drzewo), wysyła go, uruchamia i przenosi z powrotem jego wynik. Wartości
++     przekraczające granicę koduje `Stageable`: jako JSON dla środowiska `Jvm`, jako drzewa
++     `Pojo` dla `Isolation`.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     Wartość wstawioną przez `${…}` zamienia na `Expr` given `embeddings.automaticEmbedding`,
++     importowany z nazwy: `import soundness.*` nie importuje givenów. Wysłanie wymaga też w
++     zasięgu `System` i `TemporaryDirectory` oraz zgłasza `Compiler.Error` (kod etapowany się
++     nie skompilował) i `Rig.Error` (nie dało się go przekazać, przygotować ani wywołać).
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         Błąd `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Jest to
++         niepowodzenie przekazywania i wdrażania wokół kodu etapowanego, a nie samego kodu; blok
++         etapowany, który się nie kompiluje, zgłasza zamiast tego `Compiler.Error`. Przyczyna to
++         jeden z przypadków `Rig.Error.Reason`.
++     entry #reason   dlaczego zdalna operacja się nie powiodła
++     entry .Reason   dlaczego zdalna operacja się nie powiodła: serializacja, deserializacja, etapowanie lub wywołanie
++         Wyliczenie, w którym każdy przypadek ma numer dopełniający kod błędu:

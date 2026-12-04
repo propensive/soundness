@@ -12,9 +12,33 @@ jiku 2 language
 
 % 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
 
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         错误 `↯/s.137.2`：_the native tool `tool` is not available on the PATH_。
++         由探测性构造方法抛出——`WasiToolchain()` 探测 `wasm-tools` 和 `wit-bindgen`，`nativeEdges()` 探测 `clang` 和 `clang++`——这样，缺少工具支持的边就无法构建，缺失的工具会在组装工具链时被发现，而不是在链接失败时。
++         `nativeEdges()` 还会把无法识别的构建主机（它无法说出自己的三元组）报告为缺少 `clang`。
++     entry #tool   缺失工具的名称
++   entry .Setting   工具设置，指向其产生过程受配置的格式
+
 % 14 2 0 0380bb90ef40167f158502e1499f20a3
 
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   构建主机自身的三元组，取自 `os.name` 和 `os.arch`；无法识别时为 `Unset`
++         可识别 ARM64 或 x86-64 上的 macOS、Linux 和 Windows；任何其他平台都是 `Unset`，而不带显式三元组的 `nativeEdges()` 会将其报告为缺少 `clang`，因为这样的主机也没有 Scala Native 运行时。
++     entry #text   LLVM 目标三元组
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`。
++       入口点被传给 `Toolchain#produce`，并在整条路径上作为环境值存在，每个工具按其格式的要求应用或忽略它们：可执行的 `Artifact.Jar` 最多接受一个，作为其 `Main-Class`（没有入口点意味着没有主类的 JAR；两个则抛出原因为 `ManyEntryPoints` 的 `Link.Error`）；原生 `Artifact.Binary` 要求恰好一个（否则为 `NoEntryPoint`）；`Apk` 要求恰好一个，即它的启动器 activity；JavaScript 和 Wasm 链接将每个入口点初始化为模块初始化器；而 `Library` 或 `Dex` 完全忽略它们，因为两者都不记录入口点。
++   entry #mainClass   完全限定的类名
+
 % 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           一个 `Compiler.Process`，其结果在返回时就已完成，因为会话编译是同步运行的；`complete()` 仍然可用，并返回该结果。
++           `#classfiles` 保存编译所产出的内容，`#save` 将其物化。
++       entry #classfiles   编译所产出的每个制品，以其在类路径上的路径为键
++           classfile、TASTy、`.sjsir` 或 `.nir`，作为一个 `Map[Path on Classpath, Data]`，以各自在以输出为根的类路径上所处的位置为键（`/Alpha.class`、`/pkg/Name.tasty`）。
++           如果编译在后端运行之前就失败了，则为空。
 
 % 0 1 0 03b614ed5742b7ed0a62df489739acad
 
@@ -23,6 +47,12 @@ jiku 2 language
 % 13 1 0 0f4c34e3fad178a909678af63d45e937
 
 % 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)` 是一个只有一条边的列表，携带它所驱动的 `Kotlinc`。
++       只对 JVM 后端建模：Kotlin 的其他后端产出的是 klib，而不是 anthology 所知道的 universe。
++       这个名为 `kotlinc` 的工具将失败映射为原因为 `CompilationFailed(notices)` 的 `Link.Error`，将崩溃映射为 `CompilerCrash`，将无法配置的编译器映射为 `CompilerUnusable(t"kotlinc")`，与 `scalacEdges` 相同。
++   entry .apply   一个 `Kotlinc` 的边列表
 
 % 14 2 0 0a9042c27abc5261175fc10d57f34266
 
@@ -34,7 +64,18 @@ jiku 2 language
 
 % 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
 
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` 是默认值，链接最快；发布模式会进行优化，其中 `releaseFull` 最为激进。
++     entry .debug   调试构建（默认值）
++     entry .releaseFast   优化构建，侧重于链接时间
++     entry .releaseFull   完全优化的构建
++   entry .lto   链接时优化：`none`、`thin` 或 `full`
+
 % 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   探测 `clang` 和 `clang++`，然后为每个三元组（或主机的三元组）注册一条边
++       缺少编译器时抛出 `Toolchain.Error(t"clang")`；在没有指定三元组、而构建主机的三元组无法识别时，也抛出同样的错误。
 
 % 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
 

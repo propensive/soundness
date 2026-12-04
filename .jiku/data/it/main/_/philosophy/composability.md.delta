@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 03327d91e199b4c10b6c13e101d670ff
++ Niente in quella riga è trattato come caso speciale rispetto ai suoi vicini. La decompressione
++ non sa di leggere da un file; il decodificatore non sa che il suo input era compresso. Poiché ogni
++ stadio è un valore, la catena può essere assemblata a runtime, tenuta in una variabile, o
++ costruita da una funzione che decide di quali stadi ha bisogno un certo lavoro.

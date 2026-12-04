@@ -1,5 +1,36 @@
 jiku 2 language
 
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`, `uncheckedErrors` et `fatalErrors` sont des valeurs pures plutôt que des
++       capacités suivies : une levée hors portée (ou une terminaison sur place) ne conserve aucun
++       point de retour, et une tactique ambiante suivie échouerait à la vérification de niveau dans
++       le thunk synthétisé d'un codec dérivé, ou serait capturée par chaque lambda qui lève à
++       travers elle. `throwSafely` est celle qui est limitée à une portée, capturant la preuve
++       `CanThrow` sous laquelle elle lève.
+
+@ 0 3 0 0cc66d9e191bd399051b48b1f60ec501
++     detail
++         Une `FatalTactic[exception]^{}` pure pour tout type d'erreur muni d'un given `is Fatal`,
++         qui indique avec quel statut quitter. Convient aux échecs survenant pendant
++         l'initialisation, où il n'y a aucune manière sensée de continuer.
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++       Un `val` initialisé par un appel `raises` reçoit le type du résultat, et non le type de
++       fonction contextuelle : la tactique est résolue à l'appel. Une instance de classe de types
++       dont le résultat de méthode est `S raises E` ne peut pas être écrite sous contrôle des
++       captures (chaque `?=>` crée une nouvelle racine) ; une telle instance prend plutôt sa
++       `Tactic[E]` comme paramètre `using`.
+
+@ 0 6 0 18fe9a60e7d879ac0b661733369c4e48
++   detail
++       `raise(error)` appelle `record` sur l'`Emit[error]^` dans la portée et renvoie `Unit`. Sous
++       une tactique à échec immédiat (`throwUnsafely`, `safely`, `attempt`…), le contrôle ne
++       revient jamais ; sous une tactique cumulative (`accrue`, `track`, `validate`, `handle`), il
++       revient, le code poursuit donc, et le résultat de la portée englobante est finalement ignoré
++       au profit des erreurs accumulées. L'erreur est un thunk `Diagnostics ?=> error`, construit
++       avec le propre `Diagnostics` de la tactique ; une méthode qui lève n'a donc besoin d'aucun
++       `Diagnostics` à elle.
+
 @ 0 7 0 0b50b6af6f9b5643081f0f2222bd73e6
 +   detail
 +       `capture[error](block)` évalue le bloc avec une `EitherTactic` et renvoie l'`error` qu'il a
@@ -14,3 +45,35 @@ jiku 2 language
 @ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
 + entry .captured   ce en quoi `capture` se développe, une fois sa tactique trouvée
 +     Pas pour un usage direct : `capture` est inline, et invoque sa tactique avant d'appeler ceci.
+
+@ 0 4 0 1c97db83a84801b71a902a79a1b316aa
++   detail
++       `Venturer[error]` est `Tactic[error] & Guard` : la tactique délimitante de l'entreprise et
++       son propre témoin de portée de saut sont le même objet, passé une seule fois, puisque la
++       même capacité ne peut pas être passée deux fois sous contrôle de séparation. Un alias nommé,
++       car une intersection capturante entre parenthèses ne peut pas être analysée en position de
++       fonction contextuelle.
+
+@ 0 3 0 0b600249d6be6fc11e7aad75c605e72c
++     detail
++         Une valeur pure, comme l'est `unsafeExceptions.canThrowAny` : une levée hors portée ne
++         conserve aucun point de retour, et une tactique ambiante suivie ne pourrait satisfaire ni
++         le thunk synthétisé d'une dérivation ni une lambda qui lève à travers elle.
+
+@ 0 4 0 1db545d84a7415fe0f5854deae3a0cdd
++   detail
++       Une `Tactic[error]` sur un `boundary.Label[Optional[success]]` : `record` et `abort` sortent
++       tous deux du bloc avec `Unset`, et l'erreur n'est jamais matérialisée ; elle est donc
++       construite avec `Diagnostics.omit`.
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic
++   info
++       une tactique pour les macros : une erreur arrête la compilation avec son message étiqueté
+
+@ 0 4 0 0365af134759f43a11b6c371f5fa61de
++   detail
++       `error is Fatal` associe à une erreur le statut `Exit` avec lequel le processus doit se
++       terminer ; sous `strategies.fatalErrors`, lever une telle erreur met fin au processus. Cela
++       convient aux échecs survenant pendant l'initialisation, où il n'y a aucune manière sensée de
++       continuer.

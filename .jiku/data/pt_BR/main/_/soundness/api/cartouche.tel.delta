@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Uma case class com a geometria de um rótulo. `width` e `height` são seu tamanho medido; `x`
++       e `y`, o alvo que descreve. `attachments` lista os lados do alvo em que ele pode ficar, do
++       melhor para o pior (por padrão, `Caption.Attachment.compass`); uma legenda sem nenhum é
++       tratada como uma que pode ficar a leste. `standoff` é o espaço entre o alvo e a borda mais
++       próxima do rótulo, para um rótulo ao lado de um marcador em vez de sobre o seu centro.
++       `reach` é quanto a âncora do rótulo pode ser afastada do alvo quando todos os lados estão
++       bloqueados; o padrão, zero, a fixa. `padding` é a folga exigida em torno do rótulo. As
++       legendas com `priority` mais alta são posicionadas primeiro e, assim, mantêm seus alvos.
++       `fallback` diz o que acontece com um rótulo que colide onde quer que seja posto.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Um enum, num referencial com y para baixo, de modo que `North` fica acima do alvo. Seus
++         casos são `North`, `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`,
++         `Northwest` e `Center`. A âncora de um rótulo é sua borda mais próxima do alvo: para
++         `East`, o meio da borda esquerda; para `North`, o meio da borda inferior; para `Center`,
++         seu centro; assim, um renderizador deriva seu próprio alinhamento a partir do lado de
++         fixação (o `text-anchor` e o `dominant-baseline` de um elemento `text` de SVG).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   a área ocupada por um rótulo ancorado num ponto de um lado do alvo
++         `Obstacle.Box.around(x, y, width, height, attachment)`: para `East`, a âncora é o meio da
++         borda esquerda da caixa; para `North`, o centro da borda inferior; para `Center`, seu
++         centro.
++     entry #left   a borda esquerda da caixa
++     entry #top   a borda superior da caixa
++     entry #width   a largura da caixa
++     entry #height   a altura da caixa
++     entry #right   a borda direita da caixa
++     entry #bottom   a borda inferior da caixa
++     entry #area   a área da caixa
++     entry #centerX   a coordenada horizontal do centro da caixa
++     entry #centerY   a coordenada vertical do centro da caixa
++     entry #pad   a caixa aumentada de uma quantidade em cada lado
++     entry #excess   quanto da área desta caixa fica fora de outra caixa, como o canvas
++     entry #contains   se um ponto está na caixa, bordas incluídas
++     entry #nearest   o ponto do perímetro da caixa mais próximo de um dado ponto, onde uma linha de chamada a encontra
++   entry .Line   um segmento traçado: uma aresta de uma polilinha plotada, ou uma linha de chamada
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         Centrado em (`#x`, `#y`). Uma caixa está livre dele exatamente quando o ponto mais próximo
++         da caixa está a pelo menos `#radius` do centro; caso contrário, a sobreposição é estimada
++         como a sobreposição da caixa com o quadrado que delimita o disco, escalada por π/4.
++     entry #x   a coordenada horizontal do centro
++     entry #y   a coordenada vertical do centro
++     entry #radius   o raio do disco

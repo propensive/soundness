@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   eleva uma `Chain` finita a um `Expr` numa macro, forçando-a por inteiro
++       Uma árvore constante não pode ser preguiçosa, então a elevação força a cadeia inteira;
++       serve apenas para uma cadeia finita que a macro já materializou. Deliberadamente, não há
++       `FromExpr`.
++   entry .chainIsSpreadable   permite inserir uma cadeia em varargs: `f(chain*)`, forçando-a
++   entry .size   o comprimento, forçando a cadeia inteira: uma primitiva para o `size` restrito por `unboundedSize`
++       As operações primitivas do objeto companheiro são métodos simples para as instâncias
++       de classes de tipos acima; `size`, `last` e `lead` forçam a cadeia inteira e divergem
++       numa cadeia infinita, e é por isso que suas extensões são restritas.
++   entry .nil   se a cadeia está vazia, forçando apenas o primeiro nó: uma primitiva
++   entry .head   o primeiro elemento, parcial: uma primitiva para o `head` restrito por `Populated`
++   entry .tail   a cadeia depois do primeiro elemento, sem forçar o conteúdo da cauda: uma primitiva
++   entry .last   o último elemento, forçando a cadeia inteira: uma primitiva
++   entry .lead   tudo antes do último elemento, forçando a cadeia inteira: uma primitiva
++   entry .append   a cadeia com um elemento acrescentado ao final de forma preguiçosa: uma primitiva
++   entry .prepend   a cadeia com um elemento acrescentado à frente, de forma preguiçosa: uma primitiva
++   entry .concat   duas cadeias unidas de forma preguiçosa: uma primitiva
++   entry .map   a cadeia com uma função aplicada de forma preguiçosa a cada elemento: uma primitiva
++   entry .iterator   um iterador da stdlib sobre a cadeia: uma primitiva para `Traversable`
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`, reexportado: um bloco rotulado do qual sair com `break`
++ entry .break   `scala.util.boundary.break`, reexportado: sai do `boundary` envolvente com um valor

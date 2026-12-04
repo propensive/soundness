@@ -695,7 +695,7 @@ entry .OpenApi   an OpenAPI 3.x document as a value: info, servers, paths, compo
       Initiative's examples, Swagger's Petstore, Redocly's Museum, Twilio, Kubernetes,
       Discord, Box and Stripe (1,538 schemas) — and loads GitHub's, OpenAI's and
       Cloudflare's. `callbacks`, `links`, `webhooks` and references into other documents are
-      not modelled.
+      not modeled.
   refer apoplexy.Api
   refer apoplexy.OpenApi.Error
   refer jacinta.JsonSchema

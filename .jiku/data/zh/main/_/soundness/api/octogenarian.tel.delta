@@ -2,7 +2,7 @@ jiku 2 language
 
 % 0 1 0 022378a86b5b29cf01b32295fd1639c6
 
-@ 0 10 0 05fe1bed0fd54a730b1f731858c52236
+@ 0 10 0 08e4de721dec94481ac491fb14561c9d
 +     - `gitBackends.commandlineGit` 运行由 `gitCommands.searchpathGitCommand` 找到的 `git` 命令，在作用域内的 `WorkingDirectory` 和 `Environment` 中执行，并将每次调用记录为一个 `Commandline.Event`。当需要完整的 git 自身行为（钩子、过滤器、凭据助手、子模块）时，就选择它。
 +     - `gitBackends.soundnessGit` 是 `Native`，它是以 git 自己的格式亲自读写仓库文件的后端，因此仓库始终是 `git` 本身能理解的仓库，一方因冲突而停止的操作可以由另一方继续。它不需要 `git` 二进制文件，因此在 JVM 或 Scala Native 能运行的任何地方都能运行。对象（松散的和打包的）、ref、索引、配置、notes、链接工作树、合并、变基和 stash 全部由它自己实现。
 
@@ -12,12 +12,38 @@ jiku 2 language
 +     `gitBackends.soundnessGit` 会采用与它一同导入的那些传输层，并在每一种之上使用第 2 版传输协议；`Native(List(SmartHttp(), SshCommand()))` 则自行指明它们。
 +     命令行后端不需要这些：`git` 自带其传输层。
 
+@ 0 10 0 1b0bad11ac971e7e01458ab6063519c8
++   entry .Ref   一个完全限定的引用路径 `refs/heads/main`，作为 `Path on Git.Refs`
++       `Git.Ref` 是别名 `Path on Git.Refs`：诸如 `refs/heads/main`、`refs/tags/v1` 或 `refs/notes/commits` 的引用，建模为 `Git.Refs` 平面上的路径，因此它可以从 `Git.Refs` 用 `/` 构建，也可以用 `Git.Refs.heads`、`Git.Refs.tags`、`Git.Refs.notes` 和 `Git.Refs.remotes` 构建（它们都像 `git check-ref-format` 那样检查各段），或者用 `Git.Refs.parse` 从文本解析。
++       `Git.Branch` 和 `Git.Tag` 各自知道自己的 ref（`branch.ref`、`tag.ref`）。
++       在期望 `Git.Revision` 的地方，`Git.Ref` 会转换为 `Git.Revision`，因为经过校验的 ref 路径本身就已经是一个修订版本。
++   entry .Error   当 Git 操作无法完成时抛出，带有一个编号的原因
+
 @ 0 2 0 1d598aeadd0a2b4916d19e4e562fb5a5
 +         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
 +         row  `Unexpected`  30  _git reported an unexpected failure_  原因表中没有的失败；git 的消息保留为错误的 `detail`
 
 @ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
 +         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  本 JVM 中未带 `Git.OpenFlag.Await` 的第二次 `Exclusive` 打开
+
+@ 0 12 0 1dfdf6839445fef302e84cd084376479
++           `annotationAt(hash)` 读回的内容：被标记的对象、其种类、标签的名称、打标签的人和时间（在没有 tagger 行的标签中不存在）、消息，以及标签已签名时的 ASCII 铠装签名块。
++       entry #target   被标记对象的哈希
++       entry #kind   被标记对象的种类，通常为 `Commit`
++       entry #name   标签的名称
++       entry #tagger   创建标签的人和时间（如果有记录）
++       entry #message   标签的消息，不含 git 的结尾换行符
++       entry #signature   铠装签名块（如果标签已签名）
++     entry #text   标签的名称
++     entry #ref   标签的完整引用 `refs/tags/<name>`
++   entry .Branch   按名称表示的分支，在类型上区别于标签或哈希
+
+@ 0 8 0 1dc9df9f4ed7bacf0e50b1c49033c0e2
++         `Git.Signer` 对提交或标签的载荷生成一个 ASCII 铠装签名，句柄将其作为提交的 `gpgsig` 头部或标签的尾随块插入。
++         将它作为 `commit(…, signer = …)`、`amend(…, signer = …)` 或 `annotatedTag(…, signer = …)` 传入。
++         `SshKeygen.Signer(key)` 通过 `ssh-keygen -Y sign` 签名，`Gpg.Signer()` 通过 `gpg` 签名；签名从不离开进程，因为对象是在这里组装的，而不是由 `git commit` 组装。
++     entry #sign   对载荷的铠装签名，无法生成时抛出 `Git.Error(SigningFailed)`
++   entry .Verifier   检查提交或标签所携带的签名
 
 @ 0 90 0 18a345fae644908e1a348e6385279c9a
 +           `Unconditional` 覆盖 ref 所持有的任何内容；`Absent` 要求 ref 不存在（创建分支或标签就是这样）；`Exactly(hash)` 要求它持有该哈希。
@@ -105,7 +131,119 @@ jiku 2 language
 +       独占性只在本 JVM 内的句柄之间仲裁，所用的登记表与 galilei 的目录句柄相同；它从不等待其他进程。
 +   entry .Repo   路径作为仓库打开时的形式：其对象数据库和 ref，借出一个 `Handle`
 
-@ 0 6 0 04f4132ac27f2a7c1e9d7e7a0a9657c4
+@ 0 6 0 0b3c5ed619f51f30064eb31a6d8ab4a2
++           每个移动 ref 的写入都接受它所依赖的 `Stale` 读数，如果该 ref 不再持有它，就抛出 `Git.Error(Moved(ref, expected, actual))`：这是一次比较并交换，是防范另一个进程写入同一仓库的唯一手段。
++           创建分支或标签则依赖于其不存在，因此 `.makeBranch` 和 `.makeTag` 不接受读数，并在该名称已存在时抛出 `Moved(ref, Unset, actual)`。
+
+@ 0 68 0 05924d591e9577f21ea671dee2eb7d87
++       entry .revList   从某个修订版本可达的哈希，最新的在前，可选择在 `until` 处停止，作为 `Stale` 列表
++       entry .reflog   某个 ref 曾指向何处的本地历史，最新的在前，作为 `Stale[List[ReflogEntry]]`
++           除非给出 `ref`，否则是 `HEAD` 的历史：正是这份记录使错误的重置得以挽回。
++       entry .mergeBase   两个提交的最佳共同祖先；若二者没有共同祖先则为 `Unset`
++       entry .isAncestor   一个提交是否可从另一个提交到达
++       entry .exists   具有某个哈希的对象是否在数据库中
++       entry .show   按哈希取得的任意对象，作为 `Git.Object`；若不存在则抛出 `NoSuchObject`
++       entry .commitAt   具有某个哈希的提交，作为 `Commit`；对其他任何对象都抛出 `NoSuchObject`
++           命名为 `commitAt` 而不是 `commit`，因为 `commit` 是工作树的写操作动词，而受授权门控的句柄无法重载。
++       entry .treeAt   具有某个哈希的树的条目；对其他任何对象都抛出 `NoSuchObject`
++       entry .blobAt   具有某个哈希的 blob 的内容，作为 `Data`；对其他任何对象都抛出 `NoSuchObject`
++       entry .annotationAt   具有某个哈希的附注标签对象；对其他任何对象都抛出 `NoSuchObject`
++       entry .verifyCommit   用作用域中的 `Git.Verifier` 检查提交的签名
++           未签名的提交为 `Unknown("the commit is not signed")`；否则为 `Good(signer)` 或 `Bad(detail)`。
++           需要一个 `Git.Verifier` given，例如 `SshKeygen.Verifier(allowedSigners)` 或 `Gpg.Verifier()`。
++       entry .verifyTag   用作用域中的 `Git.Verifier` 检查标签的签名，作为 `Stale[Git.Verification]`
++           之所以是 `Stale`，是因为标签名是一个 ref。
++           轻量标签或未签名的附注标签为 `Unknown`。
++       entry .config   在一个代码块内只读地借出仓库自身的配置
++           `repo.config { config ?=> config.get[Text](key).value }`。
++           全局和系统配置则通过打开其文件来访问：设 `gitconfig: Path on Linux` 为用户自己的文件，则为 `gitconfig.open[Git.Config](Read) { config ?=> … }`。
++       entry .effectiveConfig   只读地借出 git 对该仓库会参考的每个作用域
++           系统、全局、本地和工作树配置合在一起，后出现的设置胜出，与 git 的读取方式相同。
++           不可写入。
++       entry .note   notes ref 中附加在某个提交上的 note，作为 `Stale[Optional[Text]]`
++           除非给出 `ref`，否则位于 `Git.Refs.defaultNotes`（`refs/notes/commits`）中；没有 note 时为 `Unset`。
++       entry .notes   notes ref 中的每个 note，作为从被注释提交到 note blob 的 `Stale` 映射
++       entry .remotes   每个远程仓库，从仓库配置中读取，作为 `Stale[List[Remote]]`
++       entry .remote   按名称取得的一个远程仓库，作为 `Stale[Optional[Remote]]`
++       entry .remoteRefs   远程仓库公布的每个 ref 及其哈希，作为 `Stale` 映射
++           需要一个 `Internet`。
++           这些读数正是 `Git.Push.Force.Lease` 所携带的内容。
++       entry .upstream   某个分支所跟踪的远程仓库和分支（若已配置），作为 `Stale` 二元组
++       entry .worktrees   每个链接工作树，作为 `Stale[List[Git.Worktree.Entry]]`
++           每个条目都是工作树写操作（`.removeWorktree`、`.lockWorktree`、`.unlockWorktree`、`.moveWorktree`）所接受的读数。
++       entry .operation   正在进行的合并、变基、拣选、还原或二分查找（若有），作为 `Stale`
++       entry .updateRef   移动或删除一个 ref，以对它的 `Stale` 读数为条件
++           `updateRef(ref, to, from, message)`：若 `ref` 仍持有 `from.value`，则将其设为 `to`（对 `Unset` 则删除它），否则抛出 `Moved`；`message` 是 reflog 中的那一行。
++           需要 `Grant.Write`。
++       entry .forceRef   无条件地移动或删除一个 ref，覆盖其所持有的任何内容
++       entry .updateSymbolicRef   将 `HEAD` 这类符号 ref 指向一个 `Git.Ref`
++       entry .writeObject   将原始内容按某种类别存储为对象，返回其哈希
++       entry .makeBranch   在某个提交处创建分支，不检出它；若分支已存在则抛出 `Moved`
++           创建以分支不存在为条件，因此不需要读数。
++           若要一步完成创建和检出，在工作树上使用 `switch(branch, head, create = true)`。
++       entry .deleteBranch   删除分支，以对其末端的读数为条件；除非强制，否则拒绝删除未合并的分支
++           若末端不是 HEAD 的祖先且 `force` 为 false，则抛出 `Unmerged(branch, tip)`；若分支不再持有 `at.value`，则抛出 `Moved`。
++       entry .renameBranch   重命名分支，以对其末端的读数为条件；若 HEAD 附着于该分支，则随之改变
++       entry .makeTag   在某个提交处创建轻量标签；若标签已存在则抛出 `Moved`
++       entry .annotatedTag   写入带消息的附注标签对象，可选择签名，并返回其哈希
++           `annotatedTag(tag, at, message, tagger, signer)`：除非给出，标注者为已配置的身份，并打上当前时间戳；`Git.Signer` 会追加一个铠装签名，`git tag -v` 接受该签名。
++           标签 ref 的创建以其不存在为条件。
++       entry .deleteTag   删除标签，以对其对象的读数为条件（无论是否为附注标签，与 `tags()` 的报告一致）
++       entry .configure   在一个代码块内借出仓库自身的配置，可读可写
++           `repo.configure { config ?=> config.set(key, value) }`。
++           需要 `Grant.Write`。
++       entry .addNote   给提交附加 note，以对 notes ref 的读数为条件；返回 notes 提交
++           `addNote(target, body, from, ref, force)`：`from` 是 `repo.ref(ref)`，即 notes ref 的读数（除非给出 `ref`，否则为 `Git.Refs.defaultNotes`）。
++           若已有 note 附加且 `force` 为 false，则抛出 `NoteExists`；若 notes ref 在读取 `from` 之后移动过，则抛出 `Moved`。
++           构建证明以及其他带外元数据正是这样随仓库一同传递，而不会有某个写入者覆盖另一个写入者的内容。
+
+@ 0 5 0 14e00d4b407b39b6064407d7c0e1ee83
++   entry .cloneCommit   只克隆恰好一个提交：将它浅获取到一个全新的仓库中并检出
++       `Git.cloneCommit(source, target, commit, activity)` 在 `target` 处初始化一个仓库，以深度 1 获取这一个提交，并以分离状态检出。
++       服务器必须允许按哈希获取（`uploadpack.allowReachableSHA1InWant`，或协议版本 2）。
++       需要一个 `Internet`、一个 `Git.Backend^` 和一个 `Tactic[Git.Error]`。
+
+@ 0 4 0 0aff700106d6d3dc0a9639a83fbbeb85
++       `log()` 所列出、`commitAt(hash)` 所读取的内容：提交自身的哈希，它所快照的树，它的父提交（根提交没有，合并提交有两个），谁编写了它、谁提交了它（各为一个带时间戳的 `Git.Signature`），若带有 `gpgsig` 头部则还有铠装签名块，以及去掉 git 所追加的末尾换行符的消息。
+
+@ 0 7 0 1b56f0b6f9e7a26d0e63b02cd17f34a0
++   entry #commit   提交自身的哈希
++   entry #tree   它所快照的树的哈希
++   entry #parents   它的父提交，较早的历史在前：根提交没有，合并提交有两个
++   entry #author   谁编写了它，何时编写
++   entry #committer   谁提交了它，何时提交
++   entry #signature   来自其 `gpgsig` 头部的铠装签名（若已签名）
++   entry #message   消息，不含 git 存储的末尾换行符
+
+@ 0 3 0 199d41dc8dc2e7520ef530ab7a998f89
++       当需要完整的 git 自身行为时——钩子（但 `commit` 上没有，它自己组装对象）、过滤器、凭据助手、子模块——应选择它；它还带有 git 自身的传输层，因此远程 URL 无需其他任何东西。
+
+@ 0 3 0 1225231739b61f7c0f179eff2d660e94
++       `.reason` 是将 git 的标准错误读取为 `Git.Error.Reason` 的表；无法识别的内容为 `Unexpected`，其消息作为错误的 `detail` 保留，因此不会丢弃任何信息。
++       根本无法运行 `git` 时为 `CannotExecuteGit`。
+
+@ 0 6 0 1382415b3d4e653219dde9df5d99d372
++       `Gpg.Signer()` 用默认密钥或用 `key`（密钥 ID、指纹或用户 ID）对提交或标签的载荷生成分离式铠装签名；`Gpg.Verifier()` 则对照密钥环检查签名，从 gpg 机器可读的状态行中读取 `GOODSIG`、`BADSIG` 等。
++       二者都在作用域中的 `WorkingDirectory` 和 `Environment` 中运行 `gpg`，以 `Exec.Event` 记录日志，并将无法运行它报告为 `Git.Error(SigningFailed)`。
+
+@ 0 4 0 18be6678475f564f05f458ddfced1eb1
++   entry .Signer   通过 `gpg -bsa`，用默认 OpenPGP 密钥或用 `key` 签名
++     entry #sign   对载荷的铠装签名；若 gpg 失败，则抛出 `Git.Error(SigningFailed)`
++   entry .Verifier   通过 `gpg --verify` 对照密钥环验证
++     entry #verify   `GOODSIG` 行为 `Good(userId)`，`BADSIG` 为 `Bad`，否则为 `Unknown`
+
+@ 0 6 0 08614cc8834e12ae1867dbe789774c39
++       原生后端的一个 `Transport`，它以与 git 自身相同的方式访问服务器：每个服务一个 `ssh` 进程，在服务器上运行 `git-upload-pack` 或 `git-receive-pack`，并通过 `GIT_PROTOCOL` 变量请求协议版本 2（用 `SendEnv` 发送，服务器在其 `AcceptEnv` 允许时予以遵从）。
++       `ssh://[user@]host[:port]/path` 和类似 `scp` 的 `[user@]host:path` 两种形式都可通过 `SshAddress.parse` 识别。
++       用户自己的 `ssh` 配置、密钥和代理都会生效，与在 shell 中一样。
+
+@ 0 4 0 1ba7c10479ee346f19ebc91a0bb8c86e
++   entry .Signer   通过 `ssh-keygen -Y sign -n git`，用某个路径上的私钥签名
++     entry #sign   对载荷的铠装签名；ssh-keygen 失败时抛出 `Git.Error(SigningFailed)`
++   entry .Verifier   依据允许签名者文件中的主体和密钥进行验证
++     entry #verify   密钥被允许且签名成立时为 `Good(principal)`；没有匹配的主体时为 `Unknown`；否则为 `Bad`
+
+@ 0 6 0 0c86f802f4207d611ac05f594768fdeb
 +       `commandlineGit` 运行 `git` 命令，因而具有 git 的一切行为、传输方式和凭据助手。
 +       `soundnessGit` 是 `Native`，它自己读写仓库的文件，不需要 `git`；此时远程仓库需要一个 `Transport`，而 `soundnessGit` 会采用在召唤它之处给出的每一个传输层。
 +       因此在原生后端下通过网络克隆、获取或推送的程序，会在它旁边从 `gitTransports` 导入所需的传输层。
@@ -146,7 +284,7 @@ jiku 2 language
 +       其他任何 URL 都需要一个接受它的 `Transport`，取自构造后端时所用的 `transports` 列表：`SmartHttp()`（`http` 组件）用于 `http://` 和 `https://`，`SshCommand()`（`ssh` 组件）或 `SshNative()`（`sshNative` 组件）用于 `ssh://` URL 和 `scp` 风格的 `host:path` 地址。
 +       `gitBackends.soundnessGit` 是带有作用域内给出的传输层的 `Native`，没有任何传输层时只能访问本地仓库；没有传输层接受的 URL 为 `Git.Error(Unsupported(the transport for <url>))`。
 
-@ 0 178 0 08339ed672e817c008b6bd0d23a51b8c
+@ 0 178 0 06559353cb7c238709b97f951a83eeb8
 +   entry #locate   找出某个路径所属的仓库：它的 git 目录、公共目录和工作树
 +       含有 `.git` 目录的目录是工作树；`.git` 是一个指明 `gitdir:` 的文件的目录是链接工作树，其自身的 git 目录在 `commondir` 中指明共享的 git 目录；含有 `HEAD`、`objects` 和 `refs` 的目录本身就是 git 目录（裸仓库，或其父目录为工作树的 `.git`）。
 +       其他任何情况，或不存在的路径，都为 `Unset`。

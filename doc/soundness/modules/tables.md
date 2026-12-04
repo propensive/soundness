@@ -328,7 +328,7 @@ column  Parameter
 column  Default
 column  Effect
 row  `width`  none  the width to fill
-row  `gap`  `2`  the cells between neighbouring columns
+row  `gap`  `2`  the cells between neighboring columns
 row  `uniform`  `false`  when `true`, considers only equal-width layouts
 row  `downward`  `false`  when `true`, reads the items down each column rather than across each row
 row  `align`  `TextAlignment.Left`  how each cell is padded within its column

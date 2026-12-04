@@ -14,3 +14,20 @@ jiku 2 language
 +       alcun albero. Per un bersaglio `NotGiven[X]` riesce banalmente, così che la negazione
 +       per candidato del compilatore lo trasformi in un fallimento e decidano le istanze
 +       proprie di `NotGiven`, e `NotGiven[X]` vale esattamente quando non c'è alcun `X`.
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   rende un albero diagnostico come testo colorato ANSI, sotto un titolo, fino a un limite di righe
++       La radice dovrebbe essere un nodo `Resolving`, che fornisce la riga _■ resolving T_;
++       qualunque altro nodo viene avvolto in uno. `headline` vale per impostazione predefinita
++       _contextual value not found_, e `limit` 100: si scrivono al massimo quelle righe
++       dell'albero, seguite da _… n more_ quando delle righe sono state omesse. Un sottoalbero
++       non foglia identico a uno già scritto viene scritto con la sola prima riga, etichettata
++       _as above_, poiché altrimenti una spiegazione in un ambito grande potrebbe arrivare a
++       migliaia di righe.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   rende un albero diagnostico come markup semantico: il testo che scrive `.render`, senza i colori, con la struttura marcata
++       Un marcatore `tree` racchiude l'albero, e un marcatore `node` la riga di ogni nodo e quelle
++       dei suoi figli, così come li legge `delicious.Markup`. Senza i marcatori è lo stesso testo,
++       quindi un lettore di testo semplice non perde nulla. La macro di spiegazione lo scrive quando
++       il compilatore è eseguito con `-Zsemantic-diagnostics`.

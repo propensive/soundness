@@ -7,7 +7,7 @@ info   OCI container images and Wasm artifacts as values, and a typed gRPC clien
 detail
     _Embarcadero_ covers the two halves of running software in containers. The first is the
     **image**: a stack of filesystem layers and a configuration, each piece addressed by the
-    digest of its bytes, in the format the Open Container Initiative (OCI) standardises and
+    digest of its bytes, in the format the Open Container Initiative (OCI) standardizes and
     Docker, containerd, podman and every registry understand. The second is the **daemon**:
     containerd, the runtime beneath Docker and Kubernetes, driven over gRPC on a local socket
     to register containers, run tasks inside them, and manage images and namespaces.
@@ -54,7 +54,7 @@ detail
     socket carrying cleartext HTTP/2) inside a `supervise` scope, bound to one containerd
     namespace, and each of its methods is one gRPC call exchanging typed records: a
     `Containerd.Container` is registered with `createContainer`, given a root filesystem of `Containerd.Mount`s and
-    a task with `createTask`, started, signalled, awaited and deleted with the `…Task`
+    a task with `createTask`, started, signaled, awaited and deleted with the `…Task`
     methods, and inspected as a `Workload` whose `state` is a `Containerd.ProcessStatus`. The
     `Workload` openable binds that whole lifecycle to a scope,
     `container.open[Workload](Read & Launch & Signalling)`, so a task is created, optionally
@@ -557,7 +557,7 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         its byte length, so a reader can fetch the blob and check both. `Layer#descriptor`
         makes one for a layer, and `Image#configDescriptor` and `Image#manifestDescriptor` for
         the documents. The spec's `platform` member for multi-architecture indexes is not yet
-        modelled. It is the OCI JSON descriptor; containerd's protobuf one is
+        modeled. It is the OCI JSON descriptor; containerd's protobuf one is
         `Containerd.ContentDescriptor`.
     refer embarcadero.Oci.Layer
     refer embarcadero.Containerd.ContentDescriptor
@@ -587,7 +587,7 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
   entry .ContainerConfig   the execution parameters of an image: user, environment, entrypoint, command, working directory, labels
     detail
         The `config` member of an `Image.Config`: what a runtime does with the image's
-        filesystem. The member names are capitalised to match the wire format inherited from
+        filesystem. The member names are capitalized to match the wire format inherited from
         the Docker image spec (`Cmd`, `Env`, `WorkingDir`), and every field is optional and
         omitted from the JSON when unset.
 
@@ -618,7 +618,7 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         are no layers to stack; `#layerDigests` names the single `application/wasm` blob
         directly, and `#component` states the interfaces it needs. `#architecture` is `wasm`
         and `#os` names the WASI generation (`wasip1`, `wasip2` or `wasip3`): a runtime
-        dispatches on those two fields to recognise a Wasm workload at all. `Image.wasm` builds
+        dispatches on those two fields to recognize a Wasm workload at all. `Image.wasm` builds
         one, `Image#wasmConfig` and `Image.Handle#wasmConfig` give it back, and it is one arm
         of `Oci.Config`. The JSON uses the spec's camelCase `layerDigests` key, and omits
         `created` and `author` when unset.
@@ -729,7 +729,7 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
       ```
 
       A container is a definition; a *task* is a running instance of one, created from the
-      container with the `Mount`s of its root filesystem, started, signalled, awaited and
+      container with the `Mount`s of its root filesystem, started, signaled, awaited and
       deleted in that order (containerd refuses to delete a task it has not reaped). The
       `Workload` openable does that sequence for a scope, with teardown on every exit path.
   refer embarcadero.Workload
@@ -910,7 +910,7 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
         The `containerd.types.Descriptor` message, as an `ImageRecord#target` points at its
         manifest. Named `ContentDescriptor` to keep clear of the OCI JSON `Oci.Descriptor`, which
         has the same meaning on the other side of the library. The `platform` member is not
-        modelled.
+        modeled.
     refer embarcadero.Oci.Descriptor
     entry #mediaType   the blob's media type, as text
     entry #digest   the `sha256:<hex>` digest of the blob
@@ -1165,11 +1165,11 @@ entry .Workload   a task's process state, and the openable which scopes a contai
       A given in the companion, so it resolves with no import. It needs a `Containerd^` given
       and a `Monitor^`, and tactics for `Grpc.Error`, `Http2.Error`, `Async.Error` and
       `Protobuf.Error`, all of which it captures.
-  entry .Grant   the grants particular to workloads: `Launch` (the task is started) and `Signal` (it may be signalled)
+  entry .Grant   the grants particular to workloads: `Launch` (the task is started) and `Signal` (it may be signaled)
     detail
         Two traits in aperture's open `Grant` hierarchy, selected by the modes `Launch` and
         `Signalling` and refining the `Workload.Handle` a block receives, so that `await` is
-        available only on a started task and `kill` only when signalling was asked for.
+        available only on a started task and `kill` only when signaling was asked for.
     entry .Launch   the grant that the task is started on open, conferring `await`
     entry .Signal   the grant conferring `kill`
         The grant keeps the name `Signal`; its mode is `Signalling`, since profanity's

@@ -168,7 +168,7 @@ merging them could close a cycle.
 
 A `Dag` stores only the forward direction. Finding the predecessors of a node means scanning
 every edge, which is a cost out of proportion to the question. The operations which need it are
-`predecessors`, `ancestors`, `lineage`, `bypass` and `-`. Without an acknowledgement of the
+`predecessors`, `ancestors`, `lineage`, `bypass` and `-`. Without an acknowledgment of the
 cost, they do not compile:
 
 ```scala fuel
@@ -178,7 +178,7 @@ errors show
 dag.predecessors(2)
 ```
 
-An import gives the acknowledgement:
+An import gives the acknowledgment:
 
 ```scala
 import dysasymptotics.linearScan
@@ -243,7 +243,7 @@ Out.println(frozen.reaches(2, 8).inspect)
 Out.println(frozen.predecessors(2).inspect)
 ```
 
-`predecessors` needs no acknowledgement here. `frozen.snapshot` gives a `Dag` back.
+`predecessors` needs no acknowledgment here. `frozen.snapshot` gives a `Dag` back.
 
 `closure`, `reduction` and `reaches` read the matrix. They are offered only on the frozen form,
 since an edit would make the matrix stale. To edit, take an editable copy with
@@ -257,7 +257,7 @@ it might:
 ```tabular
 column  Edit
 column  Returns
-column  Acknowledgement
+column  Acknowledgment
 row  `add(a, b)`  a `Dag`, or raises `Dag.Error`
 row  `remove(a, b)`  a `Dag`
 row  `- n`  a `Dag`  `linearScan`
@@ -439,7 +439,7 @@ Out.println(dag.map(_.show).acyclic.dot.serialize)
 
 - [Trees](trees.md) draws trees and graphs as text.
 - [Collections](collections.md) describes the vocabulary which a graph shares, and the
-  acknowledgements of cost in `dysasymptotics`.
+  acknowledgments of cost in `dysasymptotics`.
 - [Concurrency](concurrency.md) runs the tasks which a dependency graph orders.
 - [Impossible states](../../philosophy/impossible-states.md) explains why a `Dag` cannot hold a
   cycle.

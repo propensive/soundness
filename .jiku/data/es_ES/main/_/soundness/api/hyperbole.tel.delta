@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   el árbol tipado de una expresión, como `Tasty.Tree`, con o sin su expansión inline
++       `Introspect.syntax(inlining)(expression)` es una macro transparent inline: la expresión se
++       tipa, y su árbol se serializa en un `Tasty.Tree` cuyos nodos llevan la etiqueta, la clase
++       de nodo (`Apply`, `Ident`, `Literal`, …), su tipo, el código fuente del que procede y sus
++       hijos. Con `inlining = true` (el valor por defecto es `false`) el árbol es el posterior a
++       la expansión inline, de modo que en él aparecen los cuerpos de los métodos inline y de las
++       macros; con `false` se muestra el propio árbol de la expresión y las llamadas inline siguen
++       siendo llamadas.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   los colores con los que se representan los árboles y los símbolos de TASTy
++     Una `Palette` en sRGB con, además del `background` y el `foreground` que tiene toda paleta:
++     `typeDefinition` y `termDefinition` para los nodos que definen un tipo o un término,
++     `typeReference` y `termReference` para los nodos que se refieren a uno, `flagOn`/`flagOff`
++     y `propertyOn`/`propertyOff` para los indicadores y las propiedades de un símbolo, `outline`
++     para los tipos y los valores de detalle, y `accented` para los nombres de parámetro. Para
++     representar un `Tasty.Tree` o un `Tasty.Symbol` como `Teletype` debe haber una
++     `TastyPalette` en el ámbito; la biblioteca no proporciona ninguna.
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   representa un `Tasty.Symbol` como una tabla de dos columnas con sus propiedades
++     El given `Teletypeable` para `Tasty.Symbol`, que necesita una `TastyPalette`. La tabla tiene
++     una fila para el nombre (el prefijo atenuado, el nombre en negrita), una fila de indicadores
++     con los activados resaltados sobre el color `flagOn` de la paleta, una fila de propiedades
++     con las activadas en `propertyOn`, y una fila por cada detalle. Es un given de nivel
++     superior, así que se resuelve sin importación dentro de `hyperbole` y por nombre en otros
++     lugares: `import soundness.tastySymbolTeletypeable`.
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   representa un `Tasty.Tree` como un diagrama sangrado con columnas de tipo y de código fuente
++     El given `Teletypeable` para `Tasty.Tree`, que necesita una `TastyPalette`. Cada nodo es una
++     fila: las líneas del árbol, la etiqueta del nodo entre corchetes angulares (o `▪` para un
++     nodo sin etiqueta), su nombre coloreado como definición o referencia de término o de tipo,
++     y un nombre de parámetro con el color `accented`; después su tipo, desdecorado con
++     `StackTrace.rewrite`; y después el código fuente del que procede, con la sangría común
++     recortada. Un given de nivel superior, que fuera de `hyperbole` se importa por nombre:
++     `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         Lo que necesita de una definición la resolución de un marco de pila. `#name` es el
++         nombre en el código fuente (`<init>` para un constructor); `#owners` la cadena de
++         definiciones contenedoras, de la más interna a la más externa, incluido el paquete;
++         `#kind` un `StackTrace.Frame.Kind` (`Method`, `Lambda`, `Value`, `Class`,
++         `Constructor`, …); `#start` y `#end` los desplazamientos en caracteres de su extensión, y
++         `#firstLine` y `#lastLine` las líneas. Una definición que sintetizó el compilador (el
++         constructor de un `object`) tiene una extensión vacía en la posición que hubiera a mano.
++     entry #name   el nombre de la definición en el código fuente; `<init>` para un constructor
++     entry #owners   las definiciones contenedoras, de la más interna a la más externa, terminando en el paquete
++     entry #kind   lo que es la definición, como un `StackTrace.Frame.Kind`
++     entry #start   el desplazamiento en caracteres donde empieza la definición
++     entry #end   el desplazamiento en caracteres donde termina
++     entry #firstLine   la primera línea de código fuente que abarca
++     entry #lastLine   la última línea de código fuente que abarca
++     entry #span   la longitud de la extensión, `end - start`: `0` para una definición sintetizada
++     entry #covers   si una línea está entre `#firstLine` y `#lastLine`
++   entry .File   las definiciones de una clase de nivel superior, y la ruta del código fuente a partir de la cual se compilaron

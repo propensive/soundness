@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 6 0 01ed15579da58da005844d1dfb17009c
++   entry .parse   テキストまたはチャンクから、Markdown を `Markdown of Layout` へと解析する
++       オーバーロードは四つある。`parse(text: Text)`、`parse(chain: Chain[Text])`、`parse(iterator: Iterator[Text])`、そして `parse(stream: Stream[Text] over Credit)(using Buffering)` であり、最後のものはストリームを消費する。
++       テキストの形は JVM のベクトル化された行検索で走査し、すでにメモリ上にあるテキストに対して最も速い。他の形は逐次的に読む。
++       四つとも、同じ入力に対して同じ木を作る。
+
+@ 0 13 0 0f0e0fdc71930066127342f835cb96c2
++       `punctuation.ansi` にある端末描画器で、`terminal` 拡張と `markdownPrintable` given がこれを駆動する。
++       `Markdown of Layout` を、指定した桁幅の escapade の `Teletype` に変える。
++       見出しは太字で色が付き、レベル 1 の見出しの下には `━` の罫線が、レベル 2 の見出しの下には `─` の罫線が引かれ、それ以外には控えめな `###` の接頭辞が付く。
++       段落はその幅で折り返され、全角の文字は二セルとして測り、長い単語はスコープ内の `Hyphenation` によって行末でハイフネーションされる。
++       強調はイタリック、強い強調は太字になる。
++       コードスパンは背景付きで色が付く。
++       リンクは下線が引かれ、色が付き、宛先への OSC 8 ハイパーリンクで包まれる。画像も同様で、角括弧で囲んだ代替テキストとして示される。
++       引用ブロックは `▎` のバーの後ろにインデントされる。
++       リストの項目は `•` または番号からぶら下がる。
++       区切り線は全幅の `─` の罫線になる。
++       コードブロックは二桁インデントされ、その言語を受け入れるスコープ内の最初の `TeletypeFormattable` によって構文ハイライトされ、受け入れるものがなければ控えめに表示される。
++       ブロックは空行で区切られるが、詰まったリストの項目は区切られない。
+
+@ 0 6 0 16b2b61ffe58249905fe592c7fbd17f7
++       色はスコープ内の `MarkdownPalette` から来る。そのコンパニオンのデフォルトは、明るい背景にも暗い背景にも合う、トゥルーカラーの端末向けである。
++       `Hyphenation` は必須であり、コンパニオンのフォールバックは何もハイフネーションしないので、英語のテキストには `hyphenations.englishHyphenation` をインポートする。
++       `TeletypeFormattable` は呼び出し箇所から見えるものが使われ、`teletypeFormattables.scalaTeletypeFormattable` と `teletypeFormattables.javaTeletypeFormattable` の二つが標準のものである。
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   端末描画器が使う色。デフォルトを持つケースクラスとして
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       七つの 24 ビットの `Chroma` の色で、それぞれがフィールドであり、トゥルーカラーの端末で明るい背景にも暗い背景にも読めるように選んだデフォルトを持つ。
+
+@ 0 6 0 01ea089611d22af71d58c574ab7f12e4
++       `Formattable` の端末における対応物。
++       `Renderer` が `Layout.CodeBlock` に出会うと、呼び出し箇所から見えるすべての `TeletypeFormattable` given が `Every[TeletypeFormattable]` に集められ、それぞれに順にブロックの情報文字列と内容が差し出される。
++       `#format` は表示する `Teletype` か、断るための `Unset` を返し、どの formattable も受け入れないブロックはパレットの控えめな色で表示される。
++       `Self` は言語のラベルの型なので、given は `"scala" is TeletypeFormattable` と読める。
+
+@ 0 6 0 18b23fb3ba0e0e0a190e47aa99a69d70
++       `Renderer` と `terminal` のための `TeletypeFormattable` given の選択パッケージ。
++       それぞれがフェンスの情報文字列の最初の単語によって一つの言語を引き受け、ブロックを harlequin のトークナイザに通し、スコープ内の `ScalaSyntaxPalette` given によってトークンに色を付ける。これは各アクセント（`scalaKeyword`、`scalaString`、`scalaType`、…）に色を持つ iridescence の `Palette` であり、したがってインポートと並んでパレットを提供しなければならない。
++       インポートがなければ、コードブロックはハイライトされずに控えめな色で表示される。
+
+@ 0 6 0 0bed904994b66acb1d9df59cd0e20a71
++   entry .scalaTeletypeFormattable   `scala` のコードブロックを harlequin でハイライトし、スコープ内の `ScalaSyntaxPalette` で色を付ける
++       情報文字列が `scala` で始まるブロックを受け入れ、それ以外は断る。
++       `ScalaSyntaxPalette` given を必要とする。
++   entry .javaTeletypeFormattable   `java` のコードブロックを harlequin でハイライトし、スコープ内の `ScalaSyntaxPalette` で色を付ける
++       情報文字列が `java` で始まるブロックを受け入れ、それ以外は断る。
++       `ScalaSyntaxPalette` given を必要とする。
+
+@ 0 9 0 0a39b605648097250303923c70f26801
++       `Markdown of Layout` に対する `html` のための `Formattable` given の選択パッケージで、harlequin ライブラリの `harlequin.md` コンポーネントがこのパッケージに提供する。
++       それぞれがフェンスの情報文字列の最初の単語によって一つの言語を引き受け、ブロックを harlequin でトークン化し、クラス `amok` の `div` を出力する。その中の `pre` は一行ごとに一つの `span.line` を持ち、各トークンは `code` 要素で、そのクラスがアクセント（`keyword`、`string`、`type`、…）と、項や型の場合はその役割（`binding` または `usage`）を名指しするので、色はスタイルシートが決める。
++       どちらも、そのような HTML の formattable のための harlequin の基底である `CommonFormattable` である。
++       インポートがなければ、コードブロックは `language-scala` クラスを持つ単なる `pre` と `code` として描画される。
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   パーサー内部：行の中で認識された箇条書きリストのマーカー
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   パーサー内部：行の中で認識された番号付きリストのマーカー
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   パーサー内部：認識されたバッククォートのコードスパン
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   パーサー内部：認識された `<…>` の自動リンク

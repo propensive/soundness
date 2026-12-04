@@ -12,9 +12,34 @@ jiku 2 language
 
 % 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
 
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         エラー `↯/s.137.2`：_the native tool `tool` is not available on the PATH_。
++         ツールを探すコンストラクター（`wasm-tools` と `wit-bindgen` に対する `WasiToolchain()`、`clang` と `clang++` に対する `nativeEdges()`）が発生させるので、ツールが存在しないエッジは構築できず、ツールの欠如はリンクが失敗したときではなく、ツールチェーンを組み立てるときに見つかる。
++         `nativeEdges()` は、自身のトリプルを名指せない未知のビルドホストも、`clang` の欠如として報告する。
++     entry #tool   見つからないツールの名前
++   entry .Setting   ツールの設定。その生成を構成する形式に向けたもの
+
 % 14 2 0 0380bb90ef40167f158502e1499f20a3
 
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   `os.name` と `os.arch` から得たビルドホスト自身のトリプル。認識できなければ `Unset`
++         ARM64 または x86-64 上の macOS、Linux、Windows が認識される。それ以外のプラットフォームは `Unset` であり、明示的なトリプルなしの `nativeEdges()` はそれを `clang` の欠如として報告する。そのようなホストには Scala Native のランタイムもないからである。
++     entry #text   LLVM のターゲットトリプル
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`。
++       エントリーポイントは `Toolchain#produce` に渡され、経路全体を通じてアンビエントであり、各ツールは形式の求めに応じてそれを適用するか無視する。
++       実行可能な `Artifact.Jar` は高々一つを `Main-Class` として取る（なければメインクラスのない JAR となり、二つあれば理由 `ManyEntryPoints` の `Link.Error` を発生させる）。ネイティブの `Artifact.Binary` はちょうど一つを必要とする（そうでなければ `NoEntryPoint`）。`Apk` はちょうど一つを必要とし、それがランチャーのアクティビティとなる。JavaScript と Wasm のリンクはそれぞれをモジュール初期化子として初期化する。そして `Library` と `Dex` はそれらをまったく無視する。どちらもエントリーポイントを記録しないからである。
++   entry #mainClass   完全修飾クラス名
+
 % 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           セッションのコンパイルは同期的に実行されるので、返される時点で結果がすでに完了している `Compiler.Process` である。それでも `complete()` は動作し、結果を返す。
++           `#classfiles` はコンパイルが出力したものを保持し、`#save` はそれを実体化する。
++       entry #classfiles   コンパイルが出力したすべての成果物。クラスパス上のパスをキーとする
++           クラスファイル、TASTy、`.sjsir`、`.nir` を、出力を根とするクラスパス上で各成果物が占める位置（`/Alpha.class`、`/pkg/Name.tasty`）をキーとする `Map[Path on Classpath, Data]` として表す。
++           バックエンドが走る前にコンパイルが失敗した場合は空である。
 
 % 0 1 0 03b614ed5742b7ed0a62df489739acad
 
@@ -23,6 +48,12 @@ jiku 2 language
 % 13 1 0 0f4c34e3fad178a909678af63d45e937
 
 % 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)` は、それが駆動する `Kotlinc` を持つ一エッジのリストである。
++       モデル化されているのは JVM のバックエンドだけである。Kotlin の他のバックエンドは、anthology が知るユニバースではなく klib を出力する。
++       `kotlinc` という名前のツールは、`scalacEdges` と同様に、失敗を理由 `CompilationFailed(notices)` の `Link.Error` に、クラッシュを `CompilerCrash` に、構成できないコンパイラを `CompilerUnusable(t"kotlinc")` に対応づける。
++   entry .apply   `Kotlinc` に対するエッジのリスト
 
 % 14 2 0 0a9042c27abc5261175fc10d57f34266
 
@@ -34,7 +65,18 @@ jiku 2 language
 
 % 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
 
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` が既定であり、リンクが最も速い。リリースモードは最適化を行い、`releaseFull` が最も積極的である。
++     entry .debug   デバッグビルド（既定）
++     entry .releaseFast   リンク時間を重視した最適化ビルド
++     entry .releaseFull   完全に最適化されたビルド
++   entry .lto   リンク時最適化：`none`、`thin`、`full`
+
 % 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   `clang` と `clang++` を探査し、トリプルごと（またはホストのもの）に一つのエッジを作る
++       コンパイラがなければ `Toolchain.Error(t"clang")` を発生させ、トリプルが指定されずビルドホストのトリプルが認識できない場合も同じものを発生させる。
 
 % 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
 

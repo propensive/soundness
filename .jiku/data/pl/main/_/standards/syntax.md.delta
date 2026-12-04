@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 7 0 0eceea79050d6e4a0ab9b06b9978fe4e
++ Przy przeniesieniu konwencje w niczym się nie zmieniły; dokument uogólniono tak, by obowiązywał
++ każdy projekt, który go przyjmie, a nie konkretnie Soundness. Projekt ustala dwa parametry –
++ dokładny tekst nagłówka licencji (a więc jego długość w wierszach) oraz, opcjonalnie, nazwę
++ swojego zbiorczego pakietu reeksportów – a każda inna konwencja obowiązuje bez zmian. Oba są
++ przekazywane do narzędzia sprawdzającego jako opcje; zob.
++ [README Consequent](https://github.com/propensive/consequent#options).

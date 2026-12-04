@@ -1,5 +1,108 @@
 jiku 2 language
 
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **スコープ。** `path.open[File](Read & Write)` は、そのブロックの間だけ存在する `Handle` を伴ってブロックを実行する。`path.open[Directory](…)` は `Directory.Handle` を伴ってブロックを実行し、そのパスは新しいプレーン上にあるので、`..` はコンパイルされず、ハンドルから得たものは何も外へ逃げない。
++     `Mode` はハンドルの型に `Grant` として運ばれるので、読み取り専用のハンドルを通じた書き込みはコンパイルエラーになる。`Exclusive` と `Shared` はさらに OS の勧告ロックを取り、プロセス内の `AccessRegister` に登録される。
++     `create[File]()` と `create[Directory]()` は、まだ存在しないものに対する対応物である。
++     `Scratch` と `Scratch.File` は、エントリーを新たに作成し、スコープがどう終わろうとその終了時に削除する形式である。
++     `Ram`（JVM）はファイルをメモリマップし、`Slice` はその一つのバイト範囲を窓として切り出す。
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     単一のパスを超えるものもある。
++     `Cas` はディレクトリの下に置く、内容でアドレス付けされた blob のストアである。
++     `Searchpaths.Stems` は XDG のサーチパスのプレーン（`Xdg.Data`、`Xdg.Config`）を実際のディレクトリへ解決し、`discover`、`locations`、`listing`、`destination` を提供する。
++     `Umask` と `Fdtable` は、デーモンがクライアントの代わりに与えるコンテキスト値である（作成時に従うマスクと、`/dev/fd/N` のパスを開くときに通る記述子テーブル）。
+
 % 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
 
 % 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 10 0 1591af53f53dac4708c28ab6cc507829
++       - `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo`：`OverwritePreexisting` と `CreateParents`（コピーと移動ではさらに `DereferenceSymlinks`、移動では `MoveAtomically`）。
++       - `copyInto`、`moveInto`、`symlinkInto`：`OverwritePreexisting` と `DereferenceSymlinks`（と `MoveAtomically`）。行き先のディレクトリが指定されているので、親は作成される。
++       - `delete`、`wipe`：`DeleteRecursively`。
++       - `entry()`、`descendants`、`glob`、`hardLinks()`、`checksum`：`DereferenceSymlinks`。
++       - `create[…]`：必要なものはない。`CreateFlag.Parents` と `CreateFlag.Replace` が呼び出し位置で意図を示す。`create` を呼ぶ位置のスコープに `CreateParents` ポリシーがあれば、それにも従う。
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   最後の構成要素であるシンボリックリンクをたどり、それが指すものを操作する
++       寛容な `DereferenceSymlinks` である。
++       `entry()` はリンク先の種類を報告し、`copyTo` はリンク先の内容をコピーし、`descendants` と `checksum` はリンクされたディレクトリの中へたどり、`hardLinks()` はリンク先のリンク数を数える。
++   entry .preserveSymlinks   シンボリックリンクをたどらず、リンクそのものを操作する
++       厳格な `DereferenceSymlinks` である。
++       `entry()` は `Symlink` を報告し、`copyTo` はリンクをコピーし、走査はリンクされたディレクトリの中へ降りない。
++       `filesize()` は常にこれを使うので、リンクのサイズはリンク自身のものである。
++   entry .moveAtomically   `moveTo` はアトミックでなければならず、それができない場合は `Unsupported` になる
++       バックエンドにアトミックな改名（JVM では `ATOMIC_MOVE`）を求める `MoveAtomically` である。
++       読み手が移動途中のエントリーを見ることはない。アトミックにできないボリュームをまたぐ移動は、コピーに切り替えるのではなく、`Unsupported` を伴う `Io.Error` を発生させる。
++   entry .moveNonAtomically   `moveTo` はコピーの後に削除を行うものであってもよい
++       アトミックでない移動を許す `MoveAtomically` である。そのためボリュームをまたぐ移動は成功するが、途中で失敗すると、移動元と不完全な移動先の両方が残りうる。
++   entry .copyAttributes   コピーは移動元の属性（タイムスタンプ、パーミッション）を伴う
++       寛容な `CopyAttributes` である。
++       現在これを参照する操作はない。このポリシーは、バックエンドが従うようになったときにコピーでの属性の扱いが明示されるように存在する。
++   entry .discardAttributes   コピーは内容だけを取り、コピーの属性は新しいものになる
++       厳格な `CopyAttributes` である。現在の位置付けについては `.copyAttributes` を参照。
++   entry .deleteRecursively   ディレクトリに対する `delete` と `wipe` は、まずその下のすべてを削除する
++       寛容な `DeleteRecursively on <plane>` で、`Explorable` とバックエンドを持つ任意のプレーンに使える。
++       守る操作の前に子を深さ優先で削除するので、`wipe()` は木全体を取り除く。
++       これは `overwritePreexisting` が必要とするものでもあり、ディレクトリを置き換えるときにそれを空にできるようにする。
++   entry .deleteOnlyEmpty   `delete` と `wipe` は子を持つディレクトリを拒否する
++       厳格な `DeleteRecursively` である。子を一つでも持つディレクトリは、何かに触れる前に `Operation.Delete` と `Reason.DirectoryNotEmpty` を伴う `Io.Error` を発生させる。
++       一度に二つ以上のエントリーを決して取り除いてはならないプログラムはこれをインポートする。
++   entry .overwritePreexisting   すでに存在する行き先は先に取り除かれる
++       寛容な `OverwritePreexisting on <plane>` で、スコープ内に `DeleteRecursively on <plane>` を必要とする（置き換えるディレクトリを空にするため）。
++       これにより `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo`、`Device.create` は `AlreadyExists` を発生させなくなる。
++   entry .failOnPreexisting   すでに存在する行き先は `Io.Error` になる
++       厳格な `OverwritePreexisting` である。操作は何にも手を付けずに進み、既存のエントリーと衝突したときにバックエンドが `Reason.AlreadyExists` を伴う `Io.Error` を発生させるので、呼び出し側がそれを処理しなければならない。
++   entry .createParents   行き先の存在しない祖先ディレクトリが作成される
++       寛容な `CreateParents on <plane>` で、バックエンドを必要とする。
++       操作の前に、行き先の存在しない祖先が、最も近いものからさかのぼって一つずつ作成される。
++       ディレクトリはプロセス自身のマスクで作成される。
++       `copyInto`、`moveInto`、`symlinkInto` は、行き先のディレクトリが指定されているので、暗黙のうちにこれを使う。
++       これがスコープにあると、`create[…]` も、`CreateFlag.Parents` が与えられたかのように、存在しない祖先を作成する。
++   entry .requireParents   親が存在しない行き先は `Io.Error` になる
++       厳格な `CreateParents` である。何も作成されず、バックエンドは存在しない親に対して `Reason.Nonexistent` を伴う `Io.Error` を発生させる。
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       プレーンごとのポリシー（`CreateParents on Linux`）であり、その `#apply` が操作を包む。
++       `filesystemOptions.createParents` は存在しない祖先をそれぞれ作り、`filesystemOptions.requireParents` はバックエンドが `Nonexistent` を発生させるに任せる。
++       `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo`、`Device.create` が必要とする。
++       `create[…]` の操作はこれを必要としないが、呼び出される場所のスコープにあればそれに従う。
++       `createParents` のもとでは、`CreateFlag.Parents` なしでも存在しない祖先を作る。
++   entry #apply   `path` で操作を実行する。その前に存在しない祖先を作るかどうかはポリシーによる
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         `create[Directory]` のためのインスタンスである。
++         その権限は `Read & Write` であり、結果は `Directory.Handle { type Under = filesystem }` である。
++         新しく生まれたディレクトリは呼び出し側が選んだ見える名前を持つので、`Scratch` のスコープと違い、開いている他のディレクトリと同じく `AccessRegister` に参加し、競合するオープンは `Busy` を発生させる。
++         ブロックから抜け出す throwable は、伝播する前にディレクトリを消去する。
++     entry #make   `Parents`、`Replace`、`Umask` に従ってディレクトリを作る
++     entry #create   ディレクトリを作り、その上のハンドルでブロックを実行する。失敗すると消去する
++   entry .FileCreatable   空のファイルを作るか、一時的な兄弟ファイルに中身を書き、成功するとそれを所定の位置に移す
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         `create[File]` のためのインスタンスである。
++         スコープを持つ形式は、内容を一時的な兄弟ファイル（先頭に `.` を付け、接尾辞 `part` を付けたターゲットの名前）に書き、ブロックが完了するとそれをアトミックにターゲットへ移す：作成は、まだ何もそのパスを保持できないので、アトミックな置き換えがただで得られる唯一の瞬間である。
++         ブロックから抜け出す throwable は兄弟ファイルを削除するので、ターゲットが書きかけの状態で存在することは決してない。
++         `Replace` がなければ、既存のターゲットは、書き込みの前に `AlreadyExists` になる。
++     entry #make   `Parents`、`Replace`、`Umask` に従って空のファイルを作る
++     entry #create   ブロックの書き込みを兄弟ファイルに溜め、成功するとそれをターゲットへ移す
++   entry .FifoCreatable   名前付きパイプを作る。スコープを持つ形式は拒否される
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         `create[Fifo]` のためのインスタンスである。
++         何かをするのは `#make` だけである：`#create` は `Unsupported` を伴う `Io.Error` を発生させる。FIFO のどちらの端を開いても相手が現れるまでブロックするので、スコープを持つハンドルを安全に与えることは決してできないからである。
++     entry #make   `Parents`、`Replace`、`Umask` に従って FIFO を作る
++     entry #create   `Unsupported` を伴う `Io.Error` を発生させる
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         名前の付いたファイルを作り、その大きさまで拡張し、スコープの間読み書き可能としてマップし、スコープが失敗すれば削除する。
++         `CreateFlag.Parents` と `CreateFlag.Replace` に従う。`Size` がない、正でない、あるいは `Int.MaxValue` を超える場合は `Unsupported` であり、`Replace` なしの既存のファイルは `AlreadyExists` である。
++     entry #create   ファイルを作り、大きさを決めてマップし、`RamHandle` でブロックを実行する
++   entry .creatable   任意のプラットフォームのパスに対する `path.create[Ram](…)`。バックエンドと `Tactic[Io.Error]` を必要とする
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`：ブロックのスコープの間、POSIX のパスに Unix ドメインソケットをバインドする
++     `galilei.jvm` にある `Sock` 形式のための `Creatable` given であり、バックエンドと `Tactic[Io.Error]` を必要とする。
++     ブロックは、バインドされた `ServerSocketChannel` を保持する `Sock` を受け取り、それはブロックが終わると閉じられる。`CreateFlag.Parents` と `CreateFlag.Replace` に従う。
++     例外がスコープから抜け出さない限り、ソケットファイルはその後も残る。

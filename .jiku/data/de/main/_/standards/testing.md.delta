@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 1114ef713182a9fc0e5d1d8dee7c4528
++ Dieses Dokument legt fest, wie Tests in den Soundness-Bibliotheken geschrieben und organisiert
++ werden. Tests verwenden [Probably](https://github.com/propensive/probably/). Es ergänzt
++ `syntax.md` (Leerraum und Formatierung) und `benchmarking.md` (Leistungsmessung). Die Beispiele
++ stammen aus `lib/*/src/test/*.scala`.
+
+@ 0 4 0 04e272d9f4edb4871f9c3d06f10068c9
++ Testen Sie das Verhalten, auf das sich ein Benutzer verlässt: das Ergebnis jeder öffentlichen
++ Operation, die Grenzfälle (leer, fehlend, maximal) und die Fehler, die ausgelöst werden sollen.
++ Testen Sie, dass ungültige Konstruktionen nicht kompilieren. Testen Sie private Interna nicht
++ direkt; erreichen Sie sie über die öffentliche Oberfläche.

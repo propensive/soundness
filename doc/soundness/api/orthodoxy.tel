@@ -295,7 +295,7 @@ entry .Credential   a credential for a named security scheme, as `("name" is Cre
       ```
 
       Name these givens: two anonymous givens of different credential types in one scope
-      are synthesised with the same name and clash. A credential is keyed by the scheme's
+      are synthesized with the same name and clash. A credential is keyed by the scheme's
       name alone, so two specifications which use the same name for different schemes must
       be given their credentials in separate scopes.
   refer orthodoxy.Authorization

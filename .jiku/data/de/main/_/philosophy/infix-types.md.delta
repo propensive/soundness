@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
++ Soundness verwendet überall Infix-Typen, sodass sich ein Typ wie eine Phrase liest statt wie ein
++ Gewirr von Klammern. Als Präpositionen und Verben geschrieben — `Path on Linux`, `Html of
++ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, eine Methode,
++ die `raises HttpError` oder `logs ExecEvent` —, lassen sie eine Signatur in einfachen Worten
++ sagen, was ein Wert ist und was eine Operation braucht, und das gehört dazu, Code wie
++ [elegante Prosa](elegant-prose.md) lesbar zu machen. Ihre wirkliche Stärke ist, dass sie sich
++ [komponieren](composability.md) lassen: Jeder fügt einem Typ eine weitere Klausel hinzu, ohne zu
++ verschachteln, sodass sich `Html.Element of "ul" over "li" in Whatwg` genau so aufbaut, wie es
++ eine englische Beschreibung täte, und dasselbe `of`, `in`, `by` oder `over` trägt dieselbe
++ Bedeutung, wo immer es vorkommt. Wer einen solchen Typ verstanden hat, kann den nächsten durch
++ Analogie lesen, und wer schreibt, kann einen präzisen Typ beschreiben, indem er nacheinander seine
++ Teile benennt, statt einen tief parametrisierten zusammenzusetzen.

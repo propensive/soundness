@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Pokazuj, nie zapowiadaj.** Należy przedstawić samą myśl, a nie zamiar jej
++   przedstawienia. Należy unikać odchrząkiwania („W tej sekcji…”, „Warto zauważyć, że…”) i
++   drogowskazów („Po pierwsze…”, „Podsumowując…”).
++ - **Pozostań niewidoczny.** Należy unikać zaimków pierwszej osoby i metadyskusji o tekście,
++   dokumencie lub jego strukturze. Nie należy odwoływać się do dokumentu przez jego gatunek:
++   nigdy nie uzasadniać wyboru tym, że „pasuje do samouczka” albo jest dokonany „na potrzeby
++   tego przewodnika”. Zamiast tego należy podać wybór wprost – pisać „strategia
++   `throwUnsafely` przy niepowodzeniu zgłasza wyjątek”, a nie „zgłaszanie wyjątku pasuje do
++   samouczka”.
++ - **Pisz prosto i bezpośrednio.** Należy preferować proste sformułowania zamiast
++   ozdobnych, napuszonych lub niepotrzebnie technicznych. Należy wycinać zbędne słowa,
++   asekurację i niepotrzebne zastrzeżenia.
++ - **Okazuj pewność.** Należy stwierdzać rzeczy wprost, zamiast się asekurować lub
++   przepraszać; należy unikać akademickiego nadmiaru zastrzeżeń.
++ - **Osadzaj abstrakcję.** Należy sięgać po konkretne obrazy i przykłady, by zakotwiczyć
++   abstrakcyjne idee.
++ - **Prowadź wzrok czytelnika.** Każde zdanie należy budować tak, by uwaga naturalnie padała
++   na to, co najważniejsze.
++ - **Brzmij jak ktoś, kto zna temat.** Głos jest spokojny, kompetentny i niewymuszony; proza
++   sprawia wrażenie lekkiej, nawet gdy była wielokrotnie poprawiana.
++ - **Unikaj środków, które zależą od wspólnego kontekstu.** Należy wyrażać myśl wprost, a nie
++   przez pytania retoryczne lub aluzje. Należy unikać prozy urzędniczej, nadmiaru strony
++   biernej i pretensjonalnego słownictwa.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Należy dawać pierwszeństwo podstawowym szczegółom i najczęściej używanym funkcjom, a
++ odsuwać na dalszy plan szczegóły implementacyjne i funkcje ezoteryczne.

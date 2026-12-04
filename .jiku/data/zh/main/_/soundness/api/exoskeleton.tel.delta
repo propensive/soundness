@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   入口点主体返回的类型：`Exit` 或 `Execution`
++   entry #Interface   该执行器交给主体的 `Cli` 种类
++   entry #Permit   主体接收的擦除能力：`Effectful` 或 `Speculative`
++       在 `Effectful` 下，`Flag#apply` 解析为值，要求 `Effectful` 的方法可以在主体中任何位置调用；在 `Speculative` 下，它们只能在 `execute` 内部使用。
++   entry #invocation   根据参数、环境、目录、流、入口点和登录用户为一次运行构建 `Cli`
++       需要一个 `Interpreter`。
++       补全执行器在这里检查参数，以识别 `{completions}` 或 `{admin}` 请求。
++   entry #process   针对一个 `Cli` 运行主体，并将其结果转换为 `Exit`
++       从主体中逃逸的异常在这里遇到 `Backstop`。
++   entry #help   通过重新运行前导部分从主体构建 `Help` 树，若该执行器无法做到则为 `Unset`
++       只有补全执行器可以，因为它的 `Interface` 是 `Cli`，而 `Completion` 是一个有效的接口；默认返回 `Unset`。
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   识别 `{completions}` 和 `{admin}` 请求，否则构建一个 `Invocation`
++     entry #process   打印 `Completion` 的建议，或运行 `Invocation` 并取其退出状态
++     entry #help   主体的 `Help` 树，用 `helpTree` 构建

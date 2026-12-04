@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 041357adc9ce06910eb2b54437ef843f
++ Ten sam wzorzec wprowadza zasób, handler błędów, kontekst współbieżności i pożyczony sekret. Kto
++ rozpozna go raz, rozpozna je wszystkie:

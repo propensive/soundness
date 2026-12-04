@@ -1,3 +1,9 @@
 jiku 2 language
 
+@ 0 5 0 066a45536ca421a713061ec17293049a
++ Nomenclature definisce tipi simili a `Name` parametrizzati da un sistema `Nominative` le cui regole
++ vincolano i valori validi. Quando un candidato viola una regola, viene lanciato questo errore, che
++ porta il `name`, la `Rule` violata e un `parameter` che descrive l'obiezione specifica della
++ regola.
+
 % 0 1 0 1ec1279b769169380d1aa8dd7ec58f8b

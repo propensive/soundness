@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 8 0 10a37fa7b6f2df8f1ea33a641972d401
++     Le vocabulaire du protocole est modélisé par des case classes et des énumérations
++     ordinaires dans `object Lsp` — `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`,
++     `Lsp.Hover`, `Lsp.CompletionList`, `Lsp.ServerCapabilities` et les autres — chacune avec
++     un codec JSON dérivé ; un gestionnaire prend donc des valeurs typées et renvoie des valeurs
++     typées, et n'assemble jamais de JSON à la main. La surface de transmission elle-même se
++     compose de sept traits `@rpc` (`LspLifecycle`, `LspLanguage`, `LspNavigation`,
++     `LspEditing`, `LspAdvanced`, `LspWorkspace`, `LspResolve`), réunis dans le trait `Lsp` ;
++     `Lsp.Dispatch` transforme toute implémentation de celui-ci en répartiteur JSON-RPC, et
++     `Lsp.Connection` contient le proxy client généré pour chacun.
+
+@ 0 5 0 0ea1195fa92d1c4a1b0259f5a362d14b
++     detail
++         Un événement doté d'un `range` insère le texte aux décalages UTF-16 de l'intervalle ; un
++         événement qui n'en a pas remplace le document entier, ce qui est la façon dont un éditeur
++         utilisant la synchronisation complète signale chaque changement. `Connection#edit` envoie
++         une liste de ces événements, et `Connection#replace` envoie la forme sans intervalle.
+
+@ 0 1 0 18355f0dbb5d364a1625f14fc53f6810
++     entry #colorProvider
++       info
++           les couleurs du document et les présentations de couleurs
+
+@ 0 5 0 0790f689315eee030dc1af9e7b789663
++     detail
++         Ce que renvoie `rename`, et ce que les gestionnaires `creatingFiles`, `renamingFiles` et
++         `deletingFiles` peuvent renvoyer pour modifier une opération sur fichier avant qu'elle ait
++         lieu. Seule la forme `changes` de la modification du protocole est modélisée, pas les
++         changements de document avec versions.
+
+@ 0 1 0 1f21f41326cdd3bc0e2847e5d267fe6b
++   entry .Color
++     info
++         une couleur sous forme de rouge, vert, bleu et alpha, chacun de 0 à 1
+
+@ 0 1 0 1b97f97d40a89ba309dc528aaab24438
++   entry .ColorInformation
++     info
++         un littéral de couleur dans un document : son intervalle et sa valeur
+
+@ 0 3 0 0293b6d3bd949a360547c73bcd65fcef
++     entry #range
++       info
++           là où se trouve le littéral de couleur
++     entry #color
++       info
++           la couleur qu'il désigne
++   entry .ColorPresentation
++     info
++         une façon d'écrire une couleur, sous forme de modification étiquetée
+
+@ 0 3 0 03af08f0dc91e39a166947b615fb05e7
++     detail
++         Ce dont un gestionnaire `colorPresentations` renvoie une liste : chacune est une graphie
++         de la couleur que l'utilisateur a choisie (`#ff0000`, `rgb(255, 0, 0)`, …) avec la
++         modification qui l'écrit.
+
+@ 0 3 0 0f97edfbfc36488600ca6a3602e02e79
++     detail
++         Ce dont un gestionnaire `inlineValues` renvoie une liste. Seule la forme en texte littéral
++         de la valeur inline du protocole est modélisée.
+
+@ 0 4 0 070eea71f2df9a520d1a6e34ccc36cea
++     detail
++         Ce que renvoie un gestionnaire `diagnostics`, et ce que demande `Connection#diagnostics`.
++         Seul le genre `full` est modélisé : `kind` vaut cela par défaut, et un rapport inchangé
++         s'exprime en renvoyant le même `resultId`.
+
+@ 0 2 0 1ed03d5d27007ecc165859d9506c2713
++       detail
++           Non modélisées, puisque l'enregistrement des capacités du client est volumineux et qu'un
++           serveur n'en lit que les recoins qui l'intéressent ; un import de
++           `dynamicAccess.dynamicJson` permet d'y accéder.
+
+@ 0 1 0 066fc2224d0c63a7115335729898a240
++   entry .color
++     info
++         la `Color` que concerne une requête de présentation de couleur
+
+@ 0 2 0 16c8c53cd93c55ba1809e98b9c7eedf7
++   entry .documentColors
++     info
++         enregistre le gestionnaire des couleurs du document, et annonce `colorProvider`
++   entry .colorPresentations
++     info
++         enregistre le gestionnaire des présentations de couleurs
+
+@ 0 1 0 096311ebbb7bfdbf0fd30602e4602d86
++     entry #cancel
++       info
++           un `$/cancelRequest`, avec l'id que le serveur veut voir annulé
+
+@ 0 5 0 16b47eff20545ec407dd417eeeaba5b0
++         Les proxys générés derrière les méthodes sont les `vals` publics `#lifecycle`,
++         `#language`, `#navigation`, `#editing`, `#advanced`, `#workspace` et `#resolve`, un par
++         trait de transmission, pour une requête que les méthodes nommées ne couvrent pas
++         (intervalles de sélection, couleurs, hiérarchies, résolutions, opérations sur fichiers) :
++         chaque méthode de transmission prend les paramètres propres au protocole et convoque le
++         décodeur de son résultat sous la tactique de l'appel.
+
+@ 0 1 0 1ad52bac65f776520454dd756c824ddc
++     entry #navigation
++       info
++           le client généré pour `LspNavigation` : déclaration, repli, liens, couleurs
+
+@ 0 1 0 18e9ae6a159328a01e881b1f7161b83c
++     entry #shutdown
++       info
++           demande au serveur de s'arrêter, et attend son accusé de réception
+
+@ 0 1 0 0efb3fde513d3c871d565bc184e92c85
++ entry .LspNavigation
++   info
++       le trait de transmission pour la navigation, le repli, les liens, les code lenses et les
++       couleurs

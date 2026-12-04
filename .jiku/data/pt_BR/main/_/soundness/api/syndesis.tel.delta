@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 7 0 179c73aa4c75ee580953a5360c572b82
++         A costura por trás de `advertise`, `browse` e `resolve`: cada empréstimo chama um
++         início e, num `finally`, a parada correspondente. Cada início recebe o `Monitor^` sob o
++         qual o backend roda as suas tarefas em segundo plano (de modo que cancelar o monitor as
++         encerra), um `Probate.Shared`, um `Tactic[Discovery.Error]` e o `Loggable` para o qual
++         vai a `Activity` do empréstimo. Um backend não tem capabilities próprias, o que permite
++         que os empréstimos se aninhem — uma procura dentro de um anúncio. `Mdns.Responder` é a
++         implementação fornecida; o given `discoveryBackends.mdnsSockets` constrói uma sobre o
++         `Socket.Backend` em escopo.
+
+@ 0 5 0 00ac9d045603938e06d755f343a294f7
++       Uma extensão em `Discovery.Service`. A instância é sondada, reivindicada — renomeada
++       `Elsinore (2)` se outro host detém o nome, ou se este responder já a anuncia — e
++       anunciada; ela continua anunciada durante o bloco, e uma despedida é enviada quando o
++       bloco termina, normalmente ou por uma exceção, ou quando o `Monitor` é cancelado. O
++       bloco recebe um `Discovery.Advertisement`, do qual se lê o nome realmente reivindicado.
+
+@ 0 8 0 170c32c8b6629c5b057916e86f86611f
++       entry #join   acrescenta um membro com um nome de host e endereços, como um `Transport & Transport.Inlet`
++     entry #host   o nome deste host, como os seus registros de endereço o publicam
++     entry #addresses   os endereços deste host, que os seus registros A e AAAA carregam
++     entry #send   envia uma mensagem multicast ao grupo; lança `Socket.Error`
++     entry #reply   envia uma resposta unicast a um endereço e porta; lança `Socket.Error`
++     entry #inlets   as entradas de onde receber, uma por socket que entrou num grupo
++     entry #close   fecha o transporte, fazendo falhar qualquer receive pendente
++   entry .Cache   os registros ouvidos no enlace, por nome, tipo e dados, respeitando os seus TTLs
+
+@ 0 6 0 07b84c8cf0feb98318a3f32333ea557d
++         `Mdns.Responder(open)` recebe uma função que abre um `Mdns.Transport`; o transporte é
++         aberto no primeiro empréstimo e fechado quando o último termina, e os seus laços de
++         recepção e o varredor do cache rodam como tarefas sob o `Monitor` que o empréstimo
++         fornece, de modo que cancelar esse monitor também os encerra. Ele é um
++         `Discovery.Backend`, então é o que `advertise`, `browse` e `resolve` chamam;
++         `discoveryBackends.mdnsSockets` é um sobre os sockets, e um sobre um
++         `Mdns.Transport.Bus` é como um programa é testado.
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         Da RFC 6762, ele faz: sondagem três vezes a 250 ms, com renomeação em caso de conflito
++         e desempate entre sondagens simultâneas; anúncio duas vezes, com um segundo de
++         intervalo; defesa de um nome estabelecido, e nova sondagem dele (renomeando se a
++         sondagem for respondida) quando uma resposta posterior entra em conflito com ele;
++         resposta a consultas, com supressão de respostas conhecidas, um atraso aleatório de 20 a
++         120 ms para registros compartilhados, respostas com vencimento simultâneo agregadas
++         numa única mensagem, e respostas unicast legadas para quem consulta fora da porta 5353;
++         despedidas; procura que respeita o TTL, com nova consulta exponencial; e resolução. Os
++         seus próprios ecos são reconhecidos pelo ID da mensagem.

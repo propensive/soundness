@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   interpolator `txt"…"`: `Text`, w którym zawinięte wiersze źródła są złożone w jeden
++     Jak `t"…"`, ale z normalizacją białych znaków literału zapisanego w kilku wierszach
++     źródła: każdy ciąg białych znaków (w tym pojedynczy znak nowego wiersza i wcięcie po
++     nim) staje się jedną spacją, a pusty wiersz – dwa znaki nowego wiersza – staje się
++     pojedynczym `\n`, więc akapit zawinięty dla czytelnika źródła jest rozwijany dla
++     czytelnika wyniku, a pusty wiersz oddziela akapity.
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     Podstawienia są przedstawiane przez `Showable`, jak w `t"…"`, i normalizowane razem z
++     resztą tekstu.
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   dekoduje `Data` jako tekst UTF-16, z uwzględnieniem znacznika kolejności bajtów
++     `bytes.utf16`: bez znacznika bajty są odczytywane w kolejności big-endian.
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   słowa połączone w notacji Pascal: każde wielką literą, bez separatora
++     Rozszerzenie dla dowolnego `Traversable` typu tekstowego z elementami `Char`:
++     `List(t"one", t"two").pascal` to `t"OneTwo"`. Każde słowo jest zamieniane na małe litery,
++     a następnie jego pierwsza litera na wielką, więc `List(t"ONE", t"two").pascal` to także
++     `t"OneTwo"`.
+
+@ 0 2 0 1dbfa2c0f3f6c16018eda046c6c63d56
++ entry .punycode   umiędzynarodowiona nazwa domeny w postaci ASCII (Punycode)
++     `t"www.äpfel.com".punycode` to `t"www.xn--pfel-koa.com"`, przez `java.net.IDN`.
+
+@ 0 6 0 1e70b99a2d1ef4cf0fa7c48cdbd51675
++ entry .proximity   odległość między dwoma `Text` według miary `Proximity` w zasięgu
++     `t"Hello world".proximity(t"Hello orld")` wynosi `1` przy `proximities.levenshteinProximity`
++     (i `caseSensitivity.caseSensitive`): typem wyniku jest `Operand` miary – `Int` dla miar
++     Levenshteina i prefiksowej, `Double` dla miar Jaro, Jaro–Winklera i znormalizowanej miary
++     Levenshteina. Zarówno `Proximity`, jak i `CaseSensitivity` trzeba zaimportować po nazwie.
+
+@ 0 5 0 1cdce734ddd4e7bf172cdec9597dee3e
++       `Proximity by operand` ma jedną metodę, `#distance(left, right)`, której typem wyniku jest
++       `#Operand`: `Int` dla liczby edycji lub pasujących znaków, `Double` dla znormalizowanego
++       wyniku. Nie ma wartości domyślnej: miarę importuje się po nazwie z pakietu `proximities`,
++       a każda z nich korzysta z `CaseSensitivity` w zasięgu, aby rozstrzygnąć, czy dwa znaki są
++       takie same, więc i ją się importuje.
+
+@ 0 23 0 0f658887098539e00508808fb6b39924
++       Odległości Levenshteina i prefiksowa to `Int`, a zero oznacza identyczność; miary Jaro,
++       Jaro–Winklera i znormalizowana miara Levenshteina to `Double`. Jaro i Jaro–Winkler są
++       *podobieństwami* (jeden oznacza identyczność), podczas gdy znormalizowany Levenshtein jest
++       *odległością* (zero oznacza identyczność); `fuzzy`, który wybiera przypadek o najmniejszej
++       wartości, oczekuje odległości.
++   entry .levenshteinProximity   odległość edycyjna Levenshteina: wstawienia, usunięcia i podstawienia pojedynczych znaków
++       `t"kitten".proximity(t"sitting")` wynosi `3`. Odległość między tekstem a tekstem pustym
++       to długość tekstu. Prawdziwa metryka (`Triangulable = true`), więc to na niej buduje się
++       `Lexicon`. Obliczana w dwóch wierszach liczb całkowitych, więc pamięć jest liniowa
++       względem krótszego tekstu.
++   entry .normalizedLevenshteinProximity   odległość Levenshteina podzielona przez długość dłuższego tekstu, w przedziale od `0.0` do `1.0`
++       `0.0` dla identycznych tekstów, `1.0` dla tekstów bez nic wspólnego i `0.0` dla dwóch
++       pustych tekstów. Miara, z którą zwykle używa się `fuzzy`, ponieważ próg na niej nie
++       zależy od długości tekstów.
++   entry .jaroProximity   podobieństwo Jaro: pasujące znaki w obrębie okna, pomniejszone o transpozycje
++       `1.0` dla identycznych tekstów, `0.0` dla tekstów, które nie dzielą żadnych znaków w
++       odległości połowy dłuższej długości od siebie. Podobieństwo, nie odległość.
++   entry .jaroWinklerProximity   podobieństwo Jaro wzmocnione dla wspólnego prefiksu długości do czterech znaków
++       Jaro plus jedna dziesiąta długości wspólnego prefiksu (ograniczonej do czterech) razy to,
++       czego Jaro brakuje do `1.0`; faworyzuje teksty, które zaczynają się podobnie, jak często
++       bywa z literówkami.
++   entry .prefixProximity   długość wspólnego prefiksu dwóch tekstów
++       `t"interview".proximity(t"internal")` wynosi `5`. Większa liczba oznacza *większe*
++       podobieństwo; jest to element składowy `jaroWinklerProximity`, a nie odległość dla
++       `fuzzy`.
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++     Doprecyzowanie musi być ujęte w nawiasy, jak pokazano, inaczej nawiasy klamrowe zostaną
++     sparsowane jako ciało givena. Odwrócenie buduje wynik element po elemencie przez `Builder`
++     typu, więc tekst ze stylami pozostaje ze stylami.
+
+@ 0 3 0 121340b2cc18548c0c13880318cdb123
++       Dekodowanie traktuje `_` jako granicę słowa, tak jak given dla snake case, przed ponownym
++       nadaniem wielkich liter.
++   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`: nazwa przypadku tak, jak ją zadeklarowano

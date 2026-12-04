@@ -1,0 +1,114 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       フォントのテーブルは `#tables` を通じて読む。これは `Sfnt.Table.Tag` からテーブルの `TableOffset` への `Map` で、ライブラリが名前を持たないタグはそこから除かれる。
++       `Sfnt.assemble` はその逆で、テーブルの集合をフォントファイルとして直列化する。`Truetype#subset` はこうして結果を書く。
+
+@ 0 15 0 181369c0b9b97e9909517f5d96d85910
++           `Base`、`Cbdt`、`Cblc`、`Cff`、`Cff2`、`Colr`、`Cpal`、`Dsig`、`Ebdt`、`Eblc`、`Ebsc`、`Gdef`、`Gpos`、`Gsub`、`Hvar`、`Jstf`、`Ltsh`、`Math`、`Merg`、`Mvar`、`Os2`、`Pclt`、`Stat`、`Svg`、`Vdmx`、`Vorg`、`Vvar`。
++           コンパニオンはテキストから case を抽出し（`Sfnt.Table.Otf(t"OS/2")`）、`OS/2` と `CFF ` はファイルでの綴りのままにする。
++       entry .extract   4 文字のテキストに対する `Otf` のタグ、または `Unset`
++   entry .assemble   タグ付きのテーブルを、チェックサム付きの完全な sfnt ファイルとして直列化する
++       `Sfnt.assemble(version, tables)` は 4 バイトのバージョン（フォントの最初の 4 バイトで、TrueType では `0x00010000`）と `(tag, bytes)` の組のリストを受け取り、ヘッダー、フォーマットが要求する探索用フィールドを持つタグ順に並んだディレクトリ、そして 4 バイト境界に揃えゼロでパディングしたテーブルを書く。
++       各ディレクトリ項目はそのテーブルのチェックサムを持ち、`head` テーブルが含まれていれば、ファイル全体の合計がフォーマットの定数になるようにそのチェックサム調整値が設定される。
++       `head` テーブルは調整値をゼロにして渡さなければならない。
++       `Truetype#subset` はこうして結果を構築する。
++   entry #data   フォントファイルのバイト列
++   entry #TableOffset   ディレクトリの項目：テーブルのタグ、チェックサム、オフセット、長さ
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   フォントのデザイン単位での、文字の左サイドベアリング
++       `hmtx` から得る文字のグリフのベアリングで、メトリクス数を超えるグリフについては専用の配列に続く。
++       必要なテーブルがなければ `Font.Error` を発生させる。
++   entry #head   `head` テーブル：em あたりのユニット数、バウンディングボックス、作成日時、`loca` のフォーマット
++       `HeadTable` として展開される。存在しなければ `MissingTable` を、テーブルの検査定数がフォーマットの `0x5f0f3cf5` でなければ `MagicNumber` を伴う `Font.Error` を発生させる。
++   entry #cmap   `cmap` テーブル：文字からグリフへの対応
++       `CmapTable` として得られる。その `best` サブテーブルは Unicode の優先順位で選ばれ、その `glyph` が文字を解決する。
++       存在しなければ `MissingTable` を伴う `Font.Error` を発生させる。
++   entry #hhea   `hhea` テーブル：アセンダー、ディセンダー、行間、メトリクス数
++       `HheaTable` として展開される。存在しなければ `MissingTable` を伴う `Font.Error` を発生させる。
++   entry #hmtx   `hmtx` テーブル：グリフごとの送り幅と左サイドベアリング
++       `hhea.numberOfHMetrics` で大きさが決まる `HmtxTable` として得られる。どちらかのテーブルがなければ `Font.Error` を発生させる。
++   entry #maxp   `maxp` テーブル：グリフ数
++       `MaxpTable` として得られる。存在しなければ `MissingTable` を伴う `Font.Error` を発生させる。
++   entry #post   `post` テーブル：イタリックの角度、下線のメトリクス、フォントが等幅かどうか
++       `PostTable` として得られる。存在しなければ `MissingTable` を伴う `Font.Error` を発生させる。
++   entry #os2   `OS/2` テーブル：太さと字幅のクラス、組版用メトリクス、埋め込みの権利
++       `Os2Table` として得られる。存在しなければ `MissingTable` を伴う `Font.Error` を発生させる。
++   entry #name   `name` テーブル：`Sfnt.NameId` ごとの、フォントのローカライズされた名前
++       `NameTable` として得られる。存在しなければ `MissingTable` を伴う `Font.Error` を発生させる。
++   entry #fontName   フォントの PostScript 名、または `Unset`
++       `name(Sfnt.NameId.PostScriptName)` で、`Font.Error` はすべて吸収される。PDF や PostScript の文書がフォントを参照するときの名前である。
++       それを記録していないフォントや `name` テーブルのないフォントでは `Unset` である。
++   entry #familyName   フォントのファミリー名、または `Unset`
++       `name(Sfnt.NameId.Family)` で、`Font.Error` はすべて吸収される。
++   entry #fvar   可変フォントの `fvar` テーブル。静的なフォントでは `Unset`
++       可変フォントのアウトラインが動く軸で、それぞれ範囲を持つ。
++       テーブルがあれば、`Font.Coverage.of` は太さと字幅の範囲をここから読む。
++   entry #features   `GSUB` と `GPOS` から得る、フォントが実装するタグごとのレイアウトのフィーチャー
++       二つのレイアウトテーブルのフィーチャーのリストを、重複を除いて `Face.Feature` としたものである。
++       どちらのテーブルもないフォントは何も実装しない。
++       これは `Font.Coverage.of` が記録するものなので、フォントにないフィーチャーを有効にするフェイスは拒否される。
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   ファイル内でのテーブルのオフセット
++     entry #version   テーブルのバージョンで、後のどのフィールドが存在するかを決める
++     entry #weightClass   1–1000 の尺度での太さ。`Weight(weightClass)` がその `Weight` である
++     entry #widthClass   1 から 9 の字幅のクラス。`Stretch.widthClass` が名前を付ける
++     entry #fsType   埋め込みの権利のビット
++     entry #familyClass   IBM のフォントクラスとサブクラス
++     entry #selection   `fsSelection` のビット：イタリック、下線、反転、袋文字、取り消し線、ボールド、…
++     entry #typoAscender   組版用のアセンダー
++     entry #typoDescender   組版用のディセンダー
++     entry #typoLineGap   組版用の行間
++     entry #winAscent   Windows のアセント：クリッピング領域の上端
++     entry #winDescent   Windows のディセント：クリッピング領域の下端
++     entry #xHeight   テーブルのバージョン 2 からの x ハイト。それより前は `Unset`
++     entry #capHeight   テーブルのバージョン 2 からのキャップハイト。それより前は `Unset`
++     entry #embeddable   フォントを文書に埋め込んでよいかどうか
++         インストール可能な埋め込みは 0 であり、制限ビットのうち埋め込みを全面的に禁じるのは `0x0002` だけなので、プレビューと印刷のみのフォントや編集可能なフォントは埋め込み可能とみなされる。
++     entry #italic   選択ビットがフェイスをイタリックまたは斜体としているかどうか
++         `fsSelection` のビット 0 はイタリックのフェイスを、ビット 9 は斜体のフェイスを示す。どちらも傾いている。
++   entry #NameTable   命名テーブル：ファミリー名や PostScript 名などの、ローカライズされたプラットフォームごとの文字列
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           サブテーブルの `format` は最初の使用時に一度だけパースされ、`glyph` が検索を行う `Format` になる。パースはミューテックスの下でメモ化されるので、並行する読み取りはそれを共有する。
++       entry #platformId   サブテーブルのプラットフォーム
++       entry #encodingId   サブテーブルのエンコーディング
++       entry #offset   ファイル内でのサブテーブルのオフセット
++       entry #formatId   先行して読まれる、サブテーブルのフォーマット番号
++       entry #format   パースされたサブテーブル。読まないフォーマットに対しては `UnknownFormat` を伴う `Font.Error` を発生させる
++       entry #Segment   フォーマット 4 のセグメント：差分と範囲オフセットを持つ文字の範囲
++         entry #start   セグメントの最初の文字
++         entry #end   セグメントの最後の文字
++         entry #delta   範囲オフセットがゼロのとき、文字に足すとそのグリフになる値
++         entry #rangeOffset   セグメントがグリフ id の配列を介して間接参照するときにゼロでない値
++       entry #Format   パースされたすべてのサブテーブルができること：文字をこのフォントのグリフに対応づける
++         entry #glyph   文字のグリフ。対応づけられていなければグリフ 0
++       entry #Format0   最初の 256 個の文字コードだけを対象とする、バイトで添字づけられたグリフ id の配列
++         entry #start   配列のオフセット
++         entry #glyph   256 未満の文字のグリフ。それ以外はグリフ 0
++       entry #Format4   基本多言語面に対する区分された範囲で、差分または間接参照による
++         entry #idRangeOffsetsStart   範囲オフセットの配列のオフセットで、間接参照はこれに対する相対位置である
++         entry #segments   終わりの文字の順に並んだセグメント
++         entry #glyph   文字のグリフ：セグメントで見つけ、差分によって、あるいはグリフ id の配列を通じて得る
++       entry #Format6   連続した文字コードの範囲に対するグリフ id の密な連続
++         entry #first   連続の最初の文字コード
++         entry #count   連続の中のコードの数
++         entry #start   グリフ id の配列のオフセット
++         entry #glyph   連続の範囲内にある文字のグリフ。それ以外はグリフ 0
++       entry #Format12   Unicode 全体を覆う連続した対応のグループで、二分探索される
++         entry #groupCount   グループの数
++         entry #start   グループの配列のオフセット
++         entry #glyph   グループに対する二分探索による、文字のグリフ
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       各レンダラーは自身のメディアをコンパニオン付きのトレイトとして宣言し、そのメディアが常に応えられるプロビジョンはそのコンパニオン、すなわち暗黙のスコープに置かれる。
++       cataclysm の `object Web` は CSS の総称ファミリーを持ち、facsimile の `object Print` は PDF の標準 14 フォントを持つ。
++       テストや独自のレンダラーは、一行でメディアを宣言する。
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       プロビジョンは `Locative` である。
++       クラスパスのリソースから作られたもの（`Typesettable.embedded (cp"/fonts/Inter.ttf")`）はそのパスを自身の `Locus` として保持し、そこから作られた `Font` はコードのコンパイル時にファイルと照合される。
++       このとき、名前付きの given では型全体を括弧で囲む。
++       そうしなければ、リテラル型を含む中置の連鎖は given の型に認められないからである。

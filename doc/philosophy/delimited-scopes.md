@@ -11,7 +11,7 @@ where the block says it does, and not beyond. This structural confinement is wha
 ## One shape, everywhere
 
 The same pattern introduces a resource, an error handler, a concurrency context and a
-lent secret. Recognising it once means recognising all of them:
+lent secret. Recognizing it once means recognizing all of them:
 
 ```scala fuel
 parse

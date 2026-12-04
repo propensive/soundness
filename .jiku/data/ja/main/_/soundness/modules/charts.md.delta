@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 20 0 166b67a09d71893c108ed632c11ff9cd
++ column  フック
++ column  描くもの
++ column  定義されている場所
++ row  `fontStyle`、`lettering`  テキストの大きさと色。テキストのあらゆる連なり  `Chart.Style`
++ row  `backdrop`  チャートの背後のキャンバス  `Chart.Style`
++ row  `swatch`、`legendLabel`  凡例のエントリー  `Chart.Style`
++ row  `leader`  移動したラベルからその点へ戻る線  `Chart.Style`
++ row  `axisLine`  各軸の線  `Chart.Cartesian`
++ row  `axisBreak`  線形の軸がゼロから離れて始まる場所の切れ目の印  `Chart.Cartesian`
++ row  `arrowhead`  軸の端  `Chart.Cartesian`
++ row  `tick`、`gridLine`  刻みとそのグリッド線  `Chart.Cartesian`
++ row  `tickLabel`  目盛りのラベル、その位置、回転するかどうか  `Chart.Cartesian`
++ row  `axisTitle`  軸のタイトル  `Chart.Cartesian`
++ row  `marker`、`errorBar`  点とその区間  `Chart.Cartesian`
++ row  `pointLabel`  `Noted` な点の注記  `Chart.Cartesian`
++ row  `bar`  棒  `Bars.Style`
++ row  `line`、`band`  系列の線と推定値の帯  `Lines.Style`
++ row  `box`、`whisker`、`median`  箱ひげ図の部品  `Boxes.Style`
++ row  `wedge`、`wedgeLabel`  扇形とその百分率  `Pie.Style`
++ row  `shade`、`sector`、`remainder`  扇形区画の色とその二つの部分  `Annulus.Style`
+
+@ 0 10 0 13e49b3a0aaf297e11f89f753ab77166
++ column  識別子
++ column  持つもの
++ column  対象
++ row  `backdrop`  パレットの背景色によるキャンバス  すべてのチャート
++ row  `grid`  グリッド線  直交座標のチャート
++ row  `abscissa`、`ordinate`  各軸、その刻み、そのタイトル  直交座標のチャート
++ row  `legend`  凡例  凡例を持つチャート
++ row  `series-0`、`series-1`、…  各系列  直交座標のチャート
++ row  `wedges`  すべての扇形とそのラベル  `Pie`
++ row  `rank-0`、`rank-1`、…  各帯  `Annulus`

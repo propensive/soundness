@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 27 0 0cbcdb6f03000e1e0789fb6e4b47d642
++   entry .streamable   作为 `Stream[Text] over Credit` 的文档，在被拉取时渲染
++       建立在 `.emit` 之上，因此流的数据块就是发射器的块；需要 `Yaml.Formatting` 和 `Buffering`。
++       正是它让 `Yaml` 能被写入任何接受流的文本数据汇。
++   entry .Formatting   渲染文档所依据的选项：目前只有块样式
++       `show`、`in[Text over Yaml]`、`.emit`、`.streamable`、`.abstractable` 以及 HTTP 的 given 都要求作用域内有 `Yaml.Formatting`（一个 `zephyrine.Formatting`）。
++       YAML 的块样式是固定的，并受往返转换的约束，因此这个特质目前不带任何选项；`formatting.blockYamlFormatting` 是唯一的实例，按名称导入。
++   entry .decodable   `Yaml is Decodable in Text`：`text.as[Yaml]` 把整个文本解析为一个文档
++       作为 `Yaml is Decodable in Text`，它就是 `text.as[Yaml]`：它在作用域内的 `PositionTracking` 下用 `Yaml.Parser` 解析整个文本（只有导入了 `parsing.trackPositions` 才会记录位置），对格式错误的输入抛出 `Parse.Error`。
++   entry .aggregable   在文本流到达时把它解析为一个文档
++       `text.read[Yaml]` 和 `stream.read[Yaml]` 背后的 `Yaml is Aggregable by Text`：`Chain[Text]` 会被拼接后整体解析，而 `Stream[Text] over Credit` 会被转码为 UTF-8，并在被拉取时送入解析器的游标，因此大文档从不整体保存，跨两个数据块的 `---` 标记仍然是一个边界。
++       需要 `Tactic[Parse.Error]`，并遵从作用域内的 `PositionTracking`。
++   entry .aggregableData   把字节流解析为一个文档，不经转码
++       `data.read[Yaml]` 以及读取文件或 HTTP 正文背后的 `Yaml is Aggregable by Data`：解析器基于 UTF-8 字节，因此字节按交付的样子读取，开头的字节顺序标记会被吸收。
++       需要 `Tactic[Parse.Error]`。
++   entry .aggregableAll   把以 `---` 分隔的流读取为 `List[Yaml]`，每个文档一项
++       `text.read[List[Yaml]]`：YAML 流中的每个文档，按顺序排列。
++       如规范所述，指令（`%YAML`、`%TAG`）只作用于紧随其后的文档，空文本得到空列表。
++       像 `.aggregable` 一样遵从 `PositionTracking`。
+
+@ 0 7 0 1fb10af00148cf3c16a152a7e7432c56
++         `case class Config(…) derives Yaml.Direct` 把 `Config` 的 `Yaml.Parsable` 和 `Yaml.Printable` 一次性派生到它的伴生对象中，在那里它们服务于每一次 `read[Config in Yaml]` 和 `in[Text over Yaml]`，无论有没有 `import codecs.direct`（否则它会在每次使用时重新派生），并且优先于它，因为伴生对象中的实例优先于导入。
++         以 `Self` 为类型的类型类本身不能出现在 `derives` 子句中，这就是这个参数化载体存在的原因；`Parsable` 和 `Printable` 中的 `.declared` 会把它拆开。
+
+@ 0 10 0 133feb59f548887202a66d992b465427
++         直接读取的选择启用接口：具有 `Yaml.Parsable` 的类型由 `read[T in Yaml]` 通过 `.aggregableParsed` 读取，而不是通过 `Decodable in Yaml`。
++         实例来自 `derives Yaml.Direct`，来自绑定为 given 的 `Parsable.derived[T]`，来自 `import codecs.direct`（每个积类型，在使用处派生），或来自桥接 `fromField` 和 `fromDecodable`。
++         `Parsable` 也是 `Yaml.Field`，因此记录的解析器也可以作为另一个记录内部的字段解析器。
++         直接解析器给出与树路径相同的结果和相同的聚焦错误，并遵从 `@name`、默认值和 `optionalityOptions` 方针。
++         `generated` given 继承自优先级层 `Parsable2`，并在那里有文档说明。
+
+@ 0 7 0 1119325f46ff118a120c946cf785d45f
++       不供直接使用：该对象的存在是为了让宏有一个稳定的归属。
++       `y"…"` 用一个哨兵标记连接字面量的各部分，用真正的解析器解析结果，并把树中的哨兵识别为占位；解析错误的偏移量会通过各部分映射回模板的源跨度。
++   entry .interpolator   作为表达式的 `y"…"` 背后的宏
++   entry .extractor   作为模式的 `y"…"` 背后的宏
++   entry .yamlPath   `yp"…"` 背后的宏：在编译时解码字面量，并报告错误所在的字符

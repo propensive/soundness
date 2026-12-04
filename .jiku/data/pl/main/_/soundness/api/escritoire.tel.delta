@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     Typem komórki jest dowolny `Textual`, którego elementami są `Char`: `Text` albo
++     `Teletype` z biblioteki escapade, dla koloru i stylu – wtedy szerokością komórki jest jej
++     widoczna szerokość, a nie długość jej kodów sterujących. Tabela jest `Printable`, więc
++     `Out.println(table)` układa ją w szerokości samego terminala.
+
+@ 0 12 0 0bc4ad6531ba57d71065344cda7f5809
++   entry .layout   elementy w tylu kolumnach, ile mieści się w szerokości, jeden wiersz tekstu na wiersz
++       `Columnation.layout(items, width, gap, uniform, downward, align)` wybiera największą
++       liczbę kolumn, przy której treść każdej kolumny mieści się obok pozostałych, z `gap`
++       komórkami (domyślnie dwiema) między sąsiadami. Preferowane są kolumny równej szerokości
++       – każda tak szeroka jak najszerszy element – ale układ z jedną kolumną więcej jest
++       dopuszczany, gdy elementy, które trafiają do którejś kolumny, okazują się węższe; wolna
++       szerokość jest wtedy rozdzielana z powrotem w stronę równości, przy czym żadna kolumna
++       nie rośnie ponad najszerszy element. `uniform = true` uwzględnia tylko układy o równej
++       szerokości; `downward = true` czyta elementy w dół każdej kolumny, a nie wzdłuż każdego
++       wiersza; `align` dopełnia każdą komórkę w obrębie jej kolumny, a wiersz wyrównany do
++       lewej nie ma dopełnienia za ostatnim elementem. Element szerszy niż szerokość nadal
++       zajmuje jedną kolumnę, a brak elementów nie daje żadnych wierszy. Wymaga
++       `Text is Measurable`.
+
+@ 0 8 0 119df01b853089d81e7dd29c2be2fd2f
++       `row is Tabulable[text]` to funkcja `#table()` zwracająca `Scaffold[row, text]` dla
++       typu; `#tabulate` stosuje ją do listy. Jej obiekt towarzyszący derywuje instancję dla
++       dowolnej klasy case – kolumnę dla każdego pola, każdą z tytułem z nazwy pola rozdzielonej
++       na słowa i zapisanej wielkimi literami (`linesOfCode` staje się `Lines Of Code`), chyba że
++       `Table.Relabelling` dla tego typu w zasięgu stanowi inaczej – i dostarcza instancje dla
++       `Int`, `Double` i `Text`, każdą będącą jedną kolumną bez tytułu. Kolumną pola jest
++       własne rusztowanie `Tabulable` typu pola, dostosowane do rekordu przez
++       `Column#contramap`, więc pole typu klasy case wnosi z kolei kolumny tego typu.
+
+@ 0 18 0 1391ec2024291f61066b81e5f2e7456f
++         Klasa, którą buduje derywacja: `Tabulable[Text]`, którego rusztowaniem są podane
++         kolumny. Użytkownik zwykle jej nie nazywa; tworzy ją `conjunction`.
++     entry #table   rusztowanie złączonych kolumn
++   entry .conjunction   derywuje instancję dla klasy case, jedna kolumna na pole
++       `Tabulable` każdego pola daje jego kolumny, które są dostosowywane do rekordu i
++       otrzymują tytuł z etykiety pola – przez `Table.Relabelling[derivation]`, jeśli jest w
++       zasięgu, a w przeciwnym razie przez rozdzielenie na słowa i zapisanie wielkimi literami.
++       To właśnie wywołuje given `derived` odziedziczony po `ProductDerivation` z biblioteki
++       wisteria, więc klasa case nie potrzebuje adnotacji, aby dało się ją stabularyzować.
++   entry .int   `Int` jako jedna kolumna bez tytułu, wyrównana do prawej, zwijalna
++       Kolumna zwija się przy progu `0.3`, więc samotna liczba jest pierwszym, co znika, gdy
++       rekord o kilku polach zostaje ściśnięty.
++   entry .double   `Double` jako jedna kolumna bez tytułu, wyrównana do prawej, zwijalna
++       Wymaga w zasięgu `Decimalizer`, który decyduje, ile miejsc dziesiętnych jest pokazywanych.
++   entry .text   `Text` jako jedna kolumna akapitowa bez tytułu, wyrównana do lewej
++   entry #table   rusztowanie dla typu
++   entry #tabulate   rusztowanie zastosowane do listy wartości typu: `Tabulation`
++       Rusztowanie jest budowane raz, leniwie, i ponownie używane przy każdym wywołaniu.
+
+@ 0 5 0 131f2d81332665ae1dcdeecc926de71c
++         `Relabelling[target]` to funkcja `#relabelling()` z nazw pól w tytuły, których chce się
++         zamiast nich, sprawdzana przez derywowany `Tabulable` dla `target`: pole wymienione w
++         mapie otrzymuje przypisany tytuł, a każde inne swoją nazwę rozdzieloną na słowa i
++         zapisaną wielkimi literami. Wystarczy given w zasięgu w miejscu derywacji; trait jest
++         kowariantny względem swojego celu, więc zmiana etykiet dla nadtypu obowiązuje jego
++         podtypy.
+
+@ 0 7 0 103b66d6b4da2aa31ad57c744aaa45dc
++       `Attenuation` jest wywoływany przez `Layout.solve` z minimalną szerokością, której
++       tabela potrzebowała, i szerokością, którą miała, gdy pierwsza przekracza drugą nawet po
++       odrzuceniu każdej zwijalnej kolumny. To polityka, a nie zachowanie ustalone przez
++       bibliotekę: raport zapisywany do pliku, gdzie nikt nie zobaczy, że kolumny zostały
++       zniekształcone, wymaga niepowodzenia; interaktywny widok, w którym użytkownik może
++       poszerzyć okno, wymaga wyrenderowania. Dwie polityki to givens pakietu
++       `columnAttenuation`, importowane po nazwie; każde `grid`, `layout`, `extend` i `resize`
++       wymaga jednej z nich w zasięgu.

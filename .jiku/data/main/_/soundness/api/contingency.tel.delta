@@ -1,5 +1,17 @@
 jiku 2 release
 
+@ 0 1 0 090ce985fc27f2450cd2139ba1c76ba6
++       synthesized thunk or be captured by every lambda raising through it. `throwSafely` is
+
+@ 0 1 0 17dcfaf922c8866d19894dcffa2ebb1d
++       says what status to exit with. Suits failures during initialization, where there is no
+
+@ 0 1 0 028e7089439c17dd14603bee6b69d5c3
++     A `val` initialized by a `raises` call gets the result type, not the context function
+
+@ 0 1 0 028a0fe941032eae17adf1494e65df0f
++     and the result of the enclosing scope is eventually discarded in favor of the
+
 @ 2 0 0 16e978e46c20a43c0c8084b3dc287e40
 + entry .harmlessly   runs a best-effort block: the value, or `Unset` on any failure it can survive
 +     `harmlessly(block)` is `safely` widened to the throwables a process can survive: an error
@@ -56,3 +68,18 @@ jiku 2 release
 + entry .captured   what `capture` expands to, once it has found its tactic
 +     Not for direct use: `capture` is inline, and summons its tactic before calling this.
 +
+
+@ 0 1 0 1cf66db4d47cfc7313bfada043fb4457
++     passed twice under separation checking. A named alias because a parenthesized capturing
+
+@ 0 1 0 0286f2349c0295191595164b3e769422
++       point, and a tracked ambient tactic could satisfy neither a derivation's synthesized
+
+@ 0 1 0 0c7d645002680f57088cf5ab1006f3bb
++       break out of the block with `Unset`, and the error is never materialized, so it is built
+
+@ 0 1 0 1e0da7b742c05c6d1f05f8bef5e77551
++ entry .HaltTactic   a tactic for macros: an error halts the compilation with its labeled message
+
+@ 0 1 0 017c36e85e44232f18e0d99fd2645ece
++       failures during initialization, where there is no meaningful way to continue.

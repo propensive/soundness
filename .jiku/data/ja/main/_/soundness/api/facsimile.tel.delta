@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  ケース
++       column  PDF オブジェクト
++       column  注記
++       row  `Nil`  `null` オブジェクト  値が `Nil` である辞書のエントリーはキーがないことと等価であり、`apply` はそれに従う
++       row  `Truth(value)`  真偽値
++       row  `Integral(value)`  整数  `Long` として
++       row  `Real(value)`  実数  `Double` として。`double` はどちらの数値型も読み、その区別は書き出しのために保たれる
++       row  `Name(text)`  `/Type` などの名前  スラッシュを除いたもの
++       row  `Chars(bytes)`  文字列  生のバイトとして。その解釈（PDFDocEncoding、UTF-16、日付）は `text` と型付きの層に委ねられる
++       row  `Sequence(elements)`  配列
++       row  `Dictionary(entries)`  辞書
++       row  `Body(entries, start)`  ストリーム  *ロケーター*。その辞書と、生のペイロードのファイル内オフセットであり、ペイロードは `Pdf#payload` か `Pdf#spring` を通してのみ読まれる。`newStream` で作ったストリームの `start` は負で、書き込みのオーバーレイ内のバイトのキーとなる
++       row  `Ref(number, generation)`  間接参照  `Pdf#apply` か `Pdf#resolved` で解決される

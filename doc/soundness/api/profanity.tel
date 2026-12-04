@@ -6,7 +6,7 @@ import soundness
 info   raw-mode terminal sessions: keypresses and terminal reports as typed events, line editing and menus
 detail
     _Profanity_ is the input side of an interactive terminal program. A terminal reports
-    everything — a keypress, a resize, a change of focus, a paste, its background colour — as
+    everything — a keypress, a resize, a change of focus, a paste, its background color — as
     escape sequences on standard input, and only in raw mode, which must be turned off again
     however the program exits. Profanity scopes the raw-mode session to a block, decodes the
     input into typed `Terminal.Event`s, and builds line editing and menus over the event
@@ -14,7 +14,7 @@ detail
 
     The session is `interactive`. Within it a `Terminal` is a contextual capability: its
     `Terminal#eventIterator` yields the events, its `Terminal#stdio` writes to the screen with
-    the terminal's real width and colour depth, and capture checking confines it to the block,
+    the terminal's real width and color depth, and capture checking confines it to the block,
     since raw mode and standard input are torn down when the block ends.
 
     ```scala fuel
@@ -33,7 +33,7 @@ detail
     `Meta`), a `Terminal.Info` report from the terminal, an `Interrupt` (a POSIX signal such as
     `WINCH`) and a `WindowsSignal`. `Keyboard.Standard` does the decoding, covering legacy and
     VT key sequences, modifier parameters, the kitty keyboard protocol's CSI-u form, bracketed
-    paste, focus reports, cursor-position and size reports, and the background-colour reply.
+    paste, focus reports, cursor-position and size reports, and the background-color reply.
 
     Optional terminal modes — bracketed paste, focus reporting, mouse tracking, the alternate
     screen, the kitty keyboard protocol — are `Terminal.Feature`s in the `terminalFeatures`
@@ -128,7 +128,7 @@ entry .interactive   runs a block as a raw-mode terminal session, with a `Termin
 entry .terminalStdio   the standard streams a `Terminal` in scope supplies, as a `Stdio`
     A top-level given which makes `Terminal#stdio` the `Stdio` wherever a `Terminal` is in
     context, so `Out.println` inside an `interactive` block writes through the session's
-    streams, with a termcap reporting ANSI support, true colour and the terminal's live width.
+    streams, with a termcap reporting ANSI support, true color and the terminal's live width.
     It is one canonical instance rather than a choice, so it is a named given at the package's
     top level. It is exported by the umbrella, and since `import soundness.*` does not import
     givens, it is imported by name where it is wanted: `import soundness.terminalStdio`.
@@ -194,7 +194,7 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
         standard ones are givens in the `terminalFeatures` package, and `interactive` summons
         every one in scope as an `Every[Terminal.Feature]`, turning each on for the session
         and off at its end, nested so that the last turned on is the first turned off. A
-        one-shot query, such as for the background colour or the size, has an empty
+        one-shot query, such as for the background color or the size, has an empty
         `#disable`.
 
         ```scala
@@ -229,7 +229,7 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
         column  Sent
         row  `WindowSize(rows, columns)`  the terminal's size; the `Terminal` records it before passing it on  in reply to `Terminal.reportSize`: at session start, after a resize, or for `terminalFeatures.terminalSizeFeature`
         row  `CursorPosition(row, column)`  where the cursor is, in one-based screen coordinates  in reply to `Terminal.anchorQuery`, or as a `?`-prefixed DECXCPR report
-        row  `BgColor(red, green, blue)`  the background colour, with sixteen-bit components; the `Terminal` updates its `#mode` from it  in reply to the query of `terminalFeatures.backgroundColorFeature`
+        row  `BgColor(red, green, blue)`  the background color, with sixteen-bit components; the `Terminal` updates its `#mode` from it  in reply to the query of `terminalFeatures.backgroundColorFeature`
         row  `LoseFocus`, `GainFocus`  a change of focus  with `terminalFeatures.focusReportingFeature`
         row  `Paste(text)`  the whole of a bracketed paste, rather than one keypress per character  with `terminalFeatures.bracketedPasteFeature`
         row  `Redraw`  a request to repaint  never by the terminal: an application puts it on the event stream to wake its event loop after a background task changes what is shown
@@ -272,7 +272,7 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
       The conservative fallback is deliberate: drawing for a narrower terminal than the real
       one is benign, while assuming a wider one scatters absolutely-addressed output.
   entry #knownRows   the terminal's height, or 24 while it is unknown
-  entry #cap   the session's termcap: ANSI, true colour, and the terminal's live width
+  entry #cap   the session's termcap: ANSI, true color, and the terminal's live width
   entry #stdio   the session's standard streams, carrying `#cap` as their termcap
       The `Stdio` through which to write to the terminal, with the `Console`'s streams and a
       termcap whose width follows the terminal's. `terminalStdio` makes it the `Stdio` in
@@ -287,7 +287,7 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
       session's input ends.
   entry #pumpInput   the daemon task which reads standard input and decodes it into events
       Started with the session, it reads characters from the `Console`'s input, decodes them
-      with `#keyboard`, records any size or background-colour report, and puts each event on
+      with `#keyboard`, records any size or background-color report, and puts each event on
       `#events`. However it ends — the session closing standard input, end of input, or a
       decoding failure — it stops the event stream, so a loop over the events sees the end
       rather than blocking for ever. `interactive` waits for it on teardown.
@@ -415,7 +415,7 @@ entry .Keyboard   a decoder from the characters a terminal sends to the keypress
           `Terminal` reclassifies when it is answering `Terminal.anchorQuery`) or
           `Terminal.Info.CursorPosition` (the `?`-prefixed form);
         - focus reports, as `Terminal.Info.LoseFocus` and `Terminal.Info.GainFocus`;
-        - the reply to an OSC 11 background-colour query, as `Terminal.Info.BgColor`;
+        - the reply to an OSC 11 background-color query, as `Terminal.Info.BgColor`;
         - any other CSI sequence as an `EscapeSeq`, and every other character as a `CharKey`.
 
         A malformed report is dropped, and decoding continues after it.
@@ -525,9 +525,9 @@ entry .terminalFeatures   the standard terminal modes, each a given to import by
       `Shift`+`Enter`, `Ctrl`+`I` and `Tab`, or `Escape` and `Alt` combinations are reported
       distinctly, decoded by `Keyboard.csiu`. A terminal which does not implement the protocol
       ignores both sequences.
-  entry .backgroundColorFeature   a one-shot query for the background colour, answered as `Terminal.Info.BgColor`
+  entry .backgroundColorFeature   a one-shot query for the background color, answered as `Terminal.Info.BgColor`
       Sends `\e]11;?\e\` when the session starts and nothing at its end. The reply updates
-      `Terminal#mode`, so a program can choose light or dark colours.
+      `Terminal#mode`, so a program can choose light or dark colors.
   entry .terminalSizeFeature   a one-shot query for the size, answered as `Terminal.Info.WindowSize`
       Sends `Terminal.reportSize` when the session starts and nothing at its end.
       `interactive` already sends it once on a real terminal, so this matters mainly for a

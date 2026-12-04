@@ -7,3 +7,13 @@ jiku 2 language
 +       如果搜索失败时带有另一个标有 `@scala.annotation.internal.diagnostic` 的 given 给出的说明
 +       （例如 case class 没有某个字段时透镜的 given 所给出的），兜底 given 就以该说明中止，而不绘制树。
 +       对于目标 `NotGiven[X]`，它平凡地成功，这样编译器对每个候选项的否定会把它变成失败，由 `NotGiven` 自己的实例来决定，从而 `NotGiven[X]` 恰好在不存在 `X` 时成立。
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   在标题行之下，将诊断树渲染为 ANSI 着色的文本，最多到限定行数
++       根节点应是 `Resolving` 节点，它提供 _■ resolving T_ 这一行；其他任何节点都会被包裹在一个 `Resolving` 节点中。
++       `headline` 默认为 _contextual value not found_，`limit` 默认为 100：最多写出树的这么多行，若有行被省略，则在后面写出 _… n more_。
++       与已写出的子树完全相同的非叶子树只写出其第一行，并标注为 _as above_，因为在大的作用域中，解释否则可能长达数千行。
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   把诊断树渲染为语义标注：即 `.render` 所写的文本，去掉颜色，并标出其结构
++       树的外面是一个 `tree` 标记，每个节点所在的行及其子节点的行外面是一个 `node` 标记，`delicious.Markup` 按此读取它们。去掉标记后就是同样的文本，因此纯文本的读者不会损失任何内容。当编译器以 `-Zsemantic-diagnostics` 运行时，解释用的宏会写出它。

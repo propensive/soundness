@@ -1,3 +1,10 @@
 jiku 2 language
 
+@ 0 2 0 1be4e1561cc5832615b51a6187ee820a
++ 当提取器模式的结构与识别器不匹配时，由 Contingency 的模式分析宏抛出。
+
+@ 0 3 0 0332f254dc189eb01547cae2a46f60d4
++ 该宏把模式分解为它预期看到的 case class 字段。
++ 某些提取器形状（自定义的 `unapply`、复杂的投影）无法识别。
+
 % 0 1 0 0167846ac0abc99b19f82ff35cadfa58

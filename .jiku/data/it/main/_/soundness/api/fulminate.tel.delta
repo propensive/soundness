@@ -16,7 +16,7 @@ jiku 2 language
 +       si possa cercare anziché indovinare. Un errore scritto `Error(message)` ha `module = 0`:
 +       nessun codice, e `getMessage` è il solo messaggio. Il codice è il `↯/s.25.1.2` con cui cominciano `#labelled`, `getMessage` e il messaggio di un `halt` a tempo di compilazione.
 
-@ 0 26 0 0cc79e353559c51203d21c4b19d74730
+@ 0 26 0 13e4e5c917863fe01be8bfb508bfd298
 +   entry .apply   qualsiasi `Throwable` come `Error`: se stesso se lo è, altrimenti incapsulato come `Error.Unchecked`
 +       `Error(throwable)` lascia passare invariato un `Error` e incapsula qualsiasi altro
 +       `Throwable` in un `Error.Unchecked`, che ne conserva il messaggio e lo stack trace. È così
@@ -43,7 +43,7 @@ jiku 2 language
 +       Il solo messaggio quando l'errore non ha numero. È ciò che `HaltTactic` riporta quando un
 +       errore diventa un errore di compilazione.
 
-@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
+@ 0 18 0 0d50cb3388f0a9f21040f3eb3453c797
 +   entry .Soundness   la lettera con cui i codici bolt nominano Soundness, `s`
 +   entry .Uncoded   il codice di una diagnostica che non ne ha
 +   entry .prefix   il codice con cui inizia un testo, tra parentesi o no, e quanti caratteri occupa
@@ -63,6 +63,41 @@ jiku 2 language
 +   entry #label   il codice come si scrive prima di un messaggio: `#text`, senza parentesi
 +   entry #colorLabel   il codice con colori ANSI
 
+@ 0 25 0 0caa393d471c2358092a80d3848f8a7a
++   entry .apply   un messaggio di un solo testo letterale
++       `Message(text)` è un messaggio senza parti incorporate. L'overload `Message[tuple]
++       (messages, done)` è l'helper inline che la macro `m"…"` usa per convertire una tupla di
++       sostituzioni tramite le loro istanze di `Communicable`; non è per uso diretto.
++   entry .communicable   un `Message` si interpola in un altro come se stesso
++       Nell'oggetto compagno di `Message` stesso così che sia nell'ambito implicito per `Message is
++       Transcribable to Message`, ed è così che un logger può registrare un messaggio nudo.
++   entry #texts   i pezzi letterali, uno in più delle parti incorporate; testo vuoto dove le parti si toccano
++   entry #messages   le parti incorporate, in ordine
++   entry #+   `left + right`: concatenazione, con i testi al punto di unione fusi in un solo pezzo
++   entry #segments   il messaggio come un'unica lista piatta dei suoi testi e delle sue parti, alternati
++   entry #fold   rende il messaggio in profondità, con la funzione che riceve ogni testo con il suo livello di annidamento
++       `message.fold(initial)((accumulator, text, level) => …)`: ogni pezzo letterale del
++       messaggio e delle sue parti, in ordine di lettura, con la profondità a cui è incorporato (0
++       per il livello superiore). `#text` e `#colorText` sono dei fold.
++   entry #text   il messaggio appiattito in testo semplice, con i letterali su più righe ricomposti
++       Le righe di un `m"""…"""` tra virgolette triple sono ripulite e unite con spazi singoli, e
++       una riga vuota diventa un a capo, così un messaggio può essere disposto su più righe nel
++       sorgente senza che la disposizione arrivi al lettore.
++   entry #colorText   il messaggio come testo da terminale, con le parti incorporate in corsivo e quelle più profonde in grassetto corsivo
++       Solo stile ANSI — nessun colore, nonostante il nome — con la profondità 1 in corsivo e la
++       profondità 2 o superiore in grassetto corsivo. Lo usa l'`halt` di una macro quando
++       l'impostazione dei colori del compilatore è attiva.
++   entry #unwrap   compatta una stringa su più righe: righe ripulite e unite con spazi, righe vuote come a capo
++       La normalizzazione che applica `#text`; pubblica così che un renderer possa applicare la
++       stessa regola a un letterale.
+
+@ 0 5 0 0d905f6bb5b4ee8c18079002b725cb78
++ entry .halt   riporta un errore di compilazione da una macro e interrompe l'espansione
++     Per le implementazioni di macro, con `Quotes` nell'ambito. `halt(message)` riporta il testo
++     del `Message` (colorato, tramite `Message#colorText`, quando l'impostazione `-color` del
++     compilatore è attiva) con `report.errorAndAbort`; `halt(message, position)` associa una
++     posizione. Gli overload numerati antepongono alla diagnostica il codice dell'errore come
+
 @ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
 +     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
 +     position)` — o il numero del suo motivo come `↯/s.25.1.2 `: `halt(module, number,
@@ -70,3 +105,23 @@ jiku 2 language
 +     `Clarification`. Il parametro di posizione delle forme numerate è `Matchable`, e un valore
 +     che non è una `quotes.reflect.Position` (o `null`) riporta senza posizione. Ogni codice
 +     sollevato da una macro ha una pagina in `doc/work/errors`, come quello di un errore a runtime.
+
+@ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
++       Le regole di escape che `m"…"` e gli altri interpolatori condividono, come funzioni a
++       runtime per un parser che incontra sequenze di escape nel suo input. `escape(text)`
++       decodifica ogni sequenza di escape in un testo; `standardEscape` è un passo di quel ciclo.
++       Le sequenze riconosciute sono `\\`, `\n`, `\r`, `\f`, `\b`, `\t`, `\e`, `\"`, `\'` e
++       `\uXXXX`. Queste funzioni lanciano `TextEscapes.Error` come eccezione controllata
++       (`throws`, non `raises`), quindi un chiamante ha bisogno di un
++       `CanThrow[TextEscapes.Error]` o di `unsafeExceptions.canThrowAny` nell'ambito.
+
+@ 0 8 0 1d1e41982ca43d1b142913421323e9d3
++   entry .standardEscape   decodifica un carattere in una posizione: il carattere (o -1), la posizione successiva, e se una sequenza di escape è aperta
++       `standardEscape(text, cursor, escaping)` legge il carattere in `cursor` nello stato indicato
++       da `escaping`, e restituisce il carattere decodificato (`-1` quando il carattere ha aperto
++       una sequenza di escape e non ha prodotto nulla), la posizione da cui proseguire e il nuovo
++       stato.
++   entry .escape   decodifica ogni sequenza di escape in un testo
++       Lancia `TextEscapes.Error` per una sequenza di escape non riconosciuta, una sequenza `\u`
++       incompleta, o un testo che termina con una barra rovesciata isolata.
++   entry .Error   sollevato quando una sequenza di escape non è valida

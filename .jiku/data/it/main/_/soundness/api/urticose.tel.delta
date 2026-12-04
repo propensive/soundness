@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Port` con `Tcp`, `Udp` e `Quic`, `Endpoint` e l'estensione
++       `on`, `NetworkInterface`, `Internet`/`Online` e il package `internetAccess`, e gli
++       interpolatori `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` e `udp"…"`.
++     - `urticose.url` — `Url` con `HttpUrl`, `Scheme`, `Authority`, `Origin`, il piano `Www` su
++       cui vive il path di un URL, e gli interpolatori `url"…"`, `host"…"` ed `email"…"`.
++     - `urticose.ansi` — il given `teletypeables.urlTeletype`, che rende un URL sottolineato e
++       colorato in un terminale, con `UrlPalette` per il suo colore; tenuto a parte affinché
++       l'analisi degli URL non trascini con sé lo stack ANSI.
++     - `urticose.dns` — `Dns`: il vocabolario RFC 1035 di nomi, domande, record e messaggi, il
++       loro codec di trasmissione, `Dns.resolve` tramite il resolver della piattaforma,
++       l'interpolatore `dns"…"` e le estensioni `dnsName` e `reverseName`.
+
 @ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
 + entry .host   l'interpolatore `host"…"`: un hostname, controllato mentre il codice compila
 +     `host"www.example.com"` è un `Hostname`, e un testo che non è un hostname valido è un errore
@@ -34,3 +47,50 @@ jiku 2 language
 + entry .udp   l'interpolatore `udp"…"`: una porta UDP per numero o per nome di servizio IANA, controllata mentre il codice compila
 +     Come `tcp"…"`, per il trasporto UDP: `udp"53"` e `udp"domain"` sono ciascuno una `Port over Udp
 +     of 53`, e un nome registrato solo su TCP non compila (`↯/s.100.11 docker is not a
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   i colori di cui ha bisogno un URL con stile: una `Palette` in sRGB con un colore `link`
++     Un raffinamento della `Palette` di `escapade`, `Palette { type Form = Srgb; def link: Color
++     in Srgb }`, che `teletypeables.urlTeletype` accetta come valore contestuale per colorare un
++     URL. Dichiarato in `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Senza l'import un URL viene comunque reso in una stringa `e"…"`, tramite il ripiego di
++       escapade per qualunque tipo `Showable`, ma senza stile: un import perso degrada in
++       silenzio anziché impedire la compilazione. Dichiarato in `urticose.ansi`.
++   entry .urlTeletype   rende un `Url` sottolineato, nel colore `link` della tavolozza
++       Richiede un given `UrlPalette` nell'ambito per il colore. Il testo semplice della resa è
++       la forma mostrata dell'URL.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` avvolge qualunque numero; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`,
++         `Txt`, `Aaaa`, `Srv`, `Opt`, `Nsec` e `Any` sono quelli riconosciuti. Un tipo si mostra
++         come il suo mnemonico, oppure come `TYPE99` (RFC 3597) per un numero sconosciuto.
++     entry .A   tipo 1: un indirizzo IPv4
++     entry .Ns   tipo 2: un nameserver
++     entry .Cname   tipo 5: un nome canonico
++     entry .Soa   tipo 6: l'inizio dell'autorità
++     entry .Ptr   tipo 12: un puntatore
++     entry .Mx   tipo 15: uno scambiatore di posta
++     entry .Txt   tipo 16: stringhe di testo
++     entry .Aaaa   tipo 28: un indirizzo IPv6
++     entry .Srv   tipo 33: una posizione di servizio
++     entry .Opt   tipo 41: lo pseudo-record EDNS(0)
++     entry .Nsec   tipo 47: next secure, come lo usa mDNS
++     entry .Any   tipo 255: qualunque tipo, in una domanda
++     entry .showable   rende un tipo come il suo mnemonico, oppure `TYPE1234` per un numero sconosciuto
++     entry .inspectable   una resa di debug, uguale alla forma mostrata
++     entry #number   il numero del tipo sulla connessione
++   entry .NetClass   la classe di un record: `Internet`, `Any` o qualunque numero
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Il campo
++         `unicast` è il bit «QU» di mDNS (RFC 6762 §5.4), impostato quando chi interroga accetta
++         una risposta unicast; viene scritto come bit più alto della classe sulla connessione ed è
++         spento per il DNS ordinario.
++     entry .showable   rende una domanda come `name class type`
++     entry #name   il nome su cui si chiede
++     entry #rtype   il tipo di record richiesto
++     entry #netClass   la classe, `Internet` se non impostata diversamente
++     entry #unicast   se una risposta unicast è accettata (mDNS)
++   entry .Rdata   i dati tipizzati di un record: un caso per ogni tipo riconosciuto, oppure `Unknown`

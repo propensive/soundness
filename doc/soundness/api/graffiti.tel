@@ -149,7 +149,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
   refer graffiti.StandardMetadata
   entry .media   every page's media type: `text/html; charset=UTF-8`
       The `Media` given for any `page <: Archetype`, in implicit scope, from which a
-      `Servable` is synthesised wherever an HTTP handler returns a page.
+      `Servable` is synthesized wherever an HTTP handler returns a page.
   entry .renderable   renders any page as its complete `<html>` element
       The `Renderable in "html"` given for any `page <: Archetype`, in implicit scope: it is
       what honeycomb's `page.html` extension calls, giving the `<html>` element with its
@@ -410,7 +410,7 @@ entry .Mainstay   wraps the content so far in a `<main>` landmark
 entry .Hero   a prominent banner introducing the page, headed by the trait parameter
   detail
       `Hero(headline)` prepends a `<section class="graffiti-hero">` holding an `<h1>` of the
-      headline and whatever the `#hero` slot supplies beneath it, centred with generous
+      headline and whatever the `#hero` slot supplies beneath it, centered with generous
       vertical padding.
 
       ```scala
@@ -424,7 +424,7 @@ entry .Hero   a prominent banner introducing the page, headed by the trait param
   entry .heroClass   the CSS class of the banner: `graffiti-hero`
   entry #hero   further banner material beneath the headline; empty until overridden
   entry #heroBanner   the rendered banner, a `<section>`; protected, override to restructure it
-  entry #heroStyles   this feature's rules, padding and centred text; protected, override to restyle it
+  entry #heroStyles   this feature's rules, padding and centered text; protected, override to restyle it
 
 entry .Description   adds a `<meta name="description">` to the head
     `Description(text)` contributes the description element and nothing to the body.
@@ -443,7 +443,7 @@ entry .Author   adds a `<meta name="author">` to the head
     `Author(name)` contributes the author element and nothing to the body.
 
 entry .ThemeColor   adds a `<meta name="theme-color">` to the head
-    `ThemeColor(color)` takes the colour as CSS colour text, such as `t"#336699"`.
+    `ThemeColor(color)` takes the color as CSS color text, such as `t"#336699"`.
 
 entry .Favicon   adds a `<link rel="icon">` to the head
     `Favicon(href)` takes the icon's address as `Text` — a path such as `t"/icon.png"` as

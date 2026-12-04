@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     L'émulateur implémente le vocabulaire qu'utilisent les vrais programmes et shells :
++     adressage et déplacement du curseur, effacement, insertion et suppression de caractères et
++     de lignes, régions de défilement, style `SGR` avec la palette de seize couleurs, le cube de
++     256 couleurs et la couleur 24 bits, l'écran alternatif, la visibilité du curseur, les
++     modes de focus et de collage délimité, les titres de fenêtre et les hyperliens `OSC 8`, et
++     les rapports de périphérique qu'un programme peut demander. L'Unicode est traité par
++     grappe de graphèmes : un caractère large occupe deux cellules, et une marque combinante
++     rejoint la cellule à sa gauche. Les séquences qui n'affectent rien de ce que montre un
++     écran — modes du pavé numérique, désignations de jeux de caractères, négociation du
++     protocole clavier, notifications du shell — sont acceptées et ignorées ; une séquence à
++     laquelle l'émulateur ne peut donner de sens lève une `Pty.Error`.
+
+@ 0 8 0 18c379506bd686920226eca42ac89663
++     detail
++         Erreur `↯/s.132.1` : _an ANSI escape code could not be handled because `reason`_, où la
++         raison est une `Pty.Error.Reason`. Levée par `Pty#consume` (et `Pty.stream`) pour une
++         séquence d'échappement qu'il ne reconnaît pas ou dont les paramètres sont invalides ; un
++         test découvre ainsi qu'un programme émet des séquences défectueuses, plutôt qu'un vrai
++         terminal ne les déforme en silence. La plupart des défauts sont levés et le parcours
++         continue ; sous une stratégie qui accumule les erreurs, le reste de l'entrée est donc tout
++         de même interprété ; un paramètre `SGR` invalide, un paramètre non numérique ou un numéro
++         de couleur hors limites interrompt le parcours.
+
+@ 0 12 0 009f5f4b2f358a540ba355312e207a37
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `BadSgrParameters(n)`  1  _`n` is not a valid SGR parameter sequence_  un paramètre que l'émulateur ne connaît pas ; `n` est la séquence entière séparée par des `;`
++           row  `BadCsiParameter(n, command)`  2  _`n` is not a valid CSI parameter for the `command` command_  hors limites pour une commande telle que `ED` ou `EL`
++           row  `NonintegerSgrParameter(text)`  3  _`text` is not a numerical SGR parameter_
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  un indice de couleur 256 hors de l'intervalle 0 à 255
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  ni un titre, ni un hyperlien, ni l'une des notifications du shell ignorées
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  un caractère final que l'émulateur n'implémente pas
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  un octet qui ne peut pas apparaître dans une séquence de contrôle
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  un `ESC` suivi d'un caractère qui ne commence aucune séquence connue
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style
++   info
++       l'apparence d'une cellule : huit indicateurs d'attributs, deux couleurs, et si chaque
++       couleur est celle par défaut
+
+@ 0 6 0 099a0e4940cdb6c818859aede31d7b9e
++   detail
++       `Style` est un type opaque sur un `Long`, déclaré dans `yossarian.internal` et exporté
++       ici, qui se lit avec des méthodes d'extension : `bold`, `faint`, `italic`, `underline`,
++       `blink`, `reverse`, `conceal` et `strike` sont les indicateurs, `foreground` et
++       `background` les couleurs sous forme de `Chroma`, et `defaultForeground` et
++       `defaultBackground` indiquent si chaque couleur est celle par défaut du terminal plutôt
++       qu'une couleur choisie par la sortie.
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       La distinction importe à un moteur de rendu. Une cellule neuve, et une cellule écrite après
++       `SGR 0`, `SGR 39` ou `SGR 49`, a les couleurs par défaut : la `Chroma` n'est que ce que cet
++       émulateur affiche pour elles (blanc sur noir), et un moteur de rendu qui dessine l'écran
++       dans son propre thème peut utiliser les siennes. Toute couleur que la sortie définit
++       explicitement efface l'indicateur, même une couleur égale à la chroma par défaut.
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` et `40`–`47` choisissent dans la palette de seize couleurs, `90`–`97` et
++       `100`–`107` dans sa moitié claire, `38;5;n` et `48;5;n` dans la palette de 256 couleurs
++       (les seize, un cube 6×6×6 et une rampe de gris en 24 paliers), et `38;2;r;g;b` et
++       `48;2;r;g;b` toute couleur 24 bits. Un changement de style affecte les cellules écrites
++       ensuite, pas celles déjà présentes à l'écran, comme sur un terminal.
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       Un style s'inspecte de façon compacte sous forme de ses indicateurs (chaque nom précédé de
++       `!` lorsqu'il est désactivé) et de ses deux couleurs, comme `[Bo !F !I … DF DB … …]`.
+
+@ 0 2 0 19ae38d745b66ccc054ba40e459c5a2f
++     entry .apply
++       info
++           le style par défaut : blanc sur noir, les deux couleurs étant marquées comme celles par
++           défaut
++     entry .Bits
++       info
++           lit et écrit un champ de couleur 24 bits d'un style
+
+@ 0 3 0 07e4867169c2dcb405c668c4a3bb05a6
++       detail
++           Une couleur occupe 24 bits du `Long` à un certain décalage ; `Foreground` et
++           `Background` sont les deux instances.
+
+@ 0 4 0 196d7a48037a5de011b6397c9f96cd58
++       entry #apply
++         info
++             la couleur stockée dans le champ d'un style, sous forme de `Chroma`
++       entry #update
++         info
++             une copie d'un style dont le champ est réglé sur une couleur :
++             `Style.Foreground(style) = chroma`
++     entry .Foreground
++       info
++           le champ de couleur de premier plan d'un style
++     entry .Background
++       info
++           le champ de couleur d'arrière-plan d'un style
+
+@ 0 2 0 0c162ad2723b263f094ed61a10d26a54
++     entry .inspectable
++       info
++           rend un style sous forme de ses indicateurs et couleurs : `[Bo !F … DF DB fg bg]`
++     entry .Bit
++       info
++           un indicateur d'un style : un attribut, ou si une couleur est celle par défaut du
++           terminal
+
+@ 0 6 0 06ca0bb25f9473c01550fd89f6ff6ad7
++       detail
++           Les indicateurs d'attributs `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`,
++           `Conceal` et `Reverse`, ainsi que `DefaultForeground` et `DefaultBackground`, qui sont
++           activés tant qu'une couleur est celle par défaut du terminal (lors d'une
++           réinitialisation, et après `SGR 39` ou `49`) et désactivés par toute couleur que définit
++           la sortie. Un indicateur se lit sur un style avec `Bit.Bold(style)` et s'écrit avec
++           `Bit.Bold(style) = true`.
+
+@ 0 4 0 1c0523bb7cb254e6070d8262d361362e
++   entry .reverse
++     info
++         si un style échange ses couleurs, activé par `SGR 7` et désactivé par `SGR 27`
++   entry .foreground
++     info
++         la couleur de premier plan d'un style, sous forme de `Chroma`
++     detail
++         Lorsque `defaultForeground` est vrai, il ne s'agit que de la couleur que cet émulateur
++         affiche pour la couleur par défaut du terminal (blanc), et un moteur de rendu peut y
++         substituer la sienne.
+
+@ 0 3 0 1d62672f98d34fb906b5096405ef3632
++   entry .background
++     info
++         la couleur d'arrière-plan d'un style, sous forme de `Chroma`
++     detail
++         Lorsque `defaultBackground` est vrai, il ne s'agit que de la couleur que cet émulateur
++         affiche pour la couleur par défaut du terminal (noir), et un moteur de rendu peut y
++         substituer la sienne.
+
+@ 0 3 0 0fdd76de0b71620718c21ed7fce12d44
++   entry .defaultForeground
++     info
++         si le premier plan d'un style est celui par défaut du terminal plutôt qu'une couleur
++         définie par la sortie
++     detail
++         Vrai pour une cellule neuve et après `SGR 0` ou `SGR 39` ; faux dès qu'une couleur de
++         premier plan est définie, même égale à la chroma par défaut.
+
+@ 0 3 0 1df6d05241cdd15b1ce742906cbe82cf
++   entry .defaultBackground
++     info
++         si l'arrière-plan d'un style est celui par défaut du terminal plutôt qu'une couleur
++         définie par la sortie
++     detail
++         Vrai pour une cellule neuve et après `SGR 0` ou `SGR 49` ; faux dès qu'une couleur
++         d'arrière-plan est définie, même égale à la chroma par défaut.

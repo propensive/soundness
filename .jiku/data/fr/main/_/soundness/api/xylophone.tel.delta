@@ -18,6 +18,109 @@ jiku 2 language
 +     d'arbre dérivé, ou le codec généré avec une erreur de compilation là où aucun ne peut
 +     être généré.
 
+@ 0 7 0 1aaa28809f2aa1fa1a8f853b3b311788
++     detail
++         Navigation dynamique, conditionnée par un `Xml is Dynamical` effacé —
++         `import dynamicAccess.dynamicXml`, ou un bloc `dynamically[Xml]:` — et par le
++         `Xml.Scope` dans la portée. `xml.book` sélectionne chaque élément enfant étiqueté
++         `book` de chaque nœud élément du fragment, dans l'ordre du document ; les balises
++         XML ne sont pas uniques, si bien que le résultat est un `Fragment` de zéro élément
++         ou plus. Un nom préfixé (`` xml.`a:x` ``) dont le préfixe est lié, par le given
++         `Scope` ou par les propres liaisons de l'élément parent, sélectionne selon le nom
++         résolu, quel que soit le préfixe qu'utilise l'enfant ; un préfixe non lié correspond
++         à l'étiquette brute.
+
+@ 0 3 0 1d2325a33cc7baa40d3ca6493b7698e6
++     detail
++         `xml.book()` est le premier élément enfant étiqueté `book` et `xml.book(Sec)` le
++         deuxième, chacun sous forme de `Fragment` d'un seul nœud, ou d'un `Fragment` vide
++         lorsqu'un tel enfant n'existe pas. Conditionné comme l'est `#selectDynamic`, si bien que
++         les étapes s'enchaînent : `data.b().c().as[Int]`.
+
+@ 0 6 0 04dd92019bf957361cd6720624fa6619
++     detail
++         `Xml.Text(t"hello")` est un nœud texte ; son `Topic` est `"#text"`. Les entités sont
++         résolues à l'entrée (`&amp;` est le caractère `&` dans `text`) et ré-échappées à la
++         sortie ; un retour chariot s'écrit `&#xD;` pour que la normalisation des fins de
++         ligne ne puisse pas le réécrire. Les valeurs Text et `String` se convertissent
++         implicitement en `Xml.Text` parmi les enfants d'une balise typée (`.text`,
++         `.string`).
+
+@ 0 1 0 03edfbb089d876a816d2836fa8d09aed
++   entry .Doctype
++     info
++         une déclaration `<!DOCTYPE …>`, qui se resérialise telle quelle
+
+@ 0 1 0 05ee3350d49c74921fb1ed2904153c56
++   entry .streamable
++     info
++         un `Document[Xml]` se diffuse en flux sous forme de `Text`, sérialisé sur une fibre
+
+@ 0 1 0 15e83d10bd648d2c1b413db8c3ced97a
++   entry .Formatting
++     info
++         la manière dont un arbre est sérialisé : l'unité d'indentation, s'il y en a une, et si un
++         saut de ligne le termine
+
+@ 0 11 0 08c7be88091171251d02b37eb7647712
++   entry .emit
++     info
++         sérialise un `Document[Xml]` par blocs : tirés au travers d'un itérateur, ou poussés vers
++         une fonction
++     detail
++         Deux formes. `Xml.emit(document)` sérialise sur une fibre et fournit le texte au travers
++         d'un `Iterator[Text]`, si bien qu'un document volumineux est écrit sur un socket ou dans
++         un fichier avant d'être entièrement rendu ; elle requiert un `Xml.Formatting`, un
++         `Monitor` et un `Probate`, si bien qu'elle s'exécute sous `supervise`.
++         `Xml.emit[medium](document, deliver)` est la forme push : elle sérialise sur le thread de
++         l'appelant et remet chaque bloc à `deliver` dès qu'il est plein, sans fibre ni passage de
++         relais entre threads à chaque bloc — la forme qui convient pour écrire dans un fichier, un
++         socket ou un `OutputStream`. Le support est choisi par l'argument de type au travers d'un
++         `Xml.Emitter` : `emit[Text]` livre des blocs de texte, et `emit[Data]` livre des octets
++         UTF-8 échappés et encodés directement par le sérialiseur, sans `Text` intermédiaire. Les
++         deux prennent un `Xml.Formatting`, et la forme push un `Buffering` pour la taille des
++         blocs.
+
+@ 0 1 0 07ac655215f6a0bf1ef77adfe5367302
++   entry .lend
++     info
++         sérialise un document en UTF-8 et prête chaque bloc rempli, sans rien copier
+
+@ 0 5 0 0fc5794261ad53d801be0bdc420547df
++     detail
++         La forme par emprunt de l'`emit` push : le consommateur voit le tampon même de
++         l'écrivain sous forme de `Region[Data]`, avec un intervalle marqué prouvant que chaque
++         indice est dans les bornes, valide uniquement pendant la durée de l'appel — la discipline
++         de `Stream.lend`. Un consommateur qui doit conserver les octets les matérialise lui-même ;
++         `emit[Data]` est ce consommateur pour le cas courant. Requiert un `Xml.Formatting` et un
++         `Buffering`.
+
+@ 0 5 0 1aefcb8d877c42c20736cf01ade2d3b8
++     detail
++         Une classe de types sur le support : `Emitter[Text]` écrit au travers d'un
++         `Producer[Text]`, et `Emitter[Data]` au travers de l'écrivain UTF-8 au niveau des octets
++         qui se trouve derrière `lend`, en matérialisant chaque bloc. Les deux givens se trouvent
++         dans le compagnon, si bien que `emit[Text]` et `emit[Data]` ne requièrent aucun import.
+
+@ 0 1 0 05b7107fbbd966320b49976e5b967f48
++     entry .data
++       info
++           le support binaire : des blocs de `Data` UTF-8, encodés directement par le sérialiseur
+
+@ 0 6 0 1171fe6cf2d1c41a10bdfcaddf31e321
++     detail
++         Une capacité exclusive et à état au travers de laquelle écrivent le sérialiseur et les
++         afficheurs générés, si bien qu'un même parcours sert aussi bien la sortie textuelle
++         (`show`, l'`emit` pull) que la sortie binaire (`lend`, `emit[Data]`). Ses implémentations
++         sont internes ; un `Xml.Printable` écrit à la main appelle ces méthodes, ou les fonctions
++         utilitaires de `Xml.Printable` telles que `writeLeaf`.
+
+@ 0 3 0 01a18ad2daeb7cb900f94d27ca3c1e57
++     detail
++         `object Xml` est lui-même un `Tag.Container` étiqueté `xml` qui admet `head` et `body`,
++         c'est ainsi que la mécanique des balises typées atteint une racine ; ce n'est pas le
++         `Topic` d'une valeur `Xml`, qui est le membre d'instance.
+
 @ 0 7 0 0a25e47460e48b07097c82d19f243416
 +   entry .lens   une lentille d'un élément vers son premier élément enfant d'un nom donné, qui le remplace à la mise à jour
 +       L'un des givens qui permettent de mettre à jour une valeur `Xml` par une lentille, dans le
@@ -58,3 +161,121 @@ jiku 2 language
 +         La coercition derrière `document.lens(_.Person = Person(t"Percy", 30))` : le membre droit
 +         d'une affectation par lentille, ou tout paramètre `Xml`, accepte une case class, un `Int`
 +         ou un `Text` et l'encode. Elle réside dans le compagnon, et ne demande donc aucun import.
+
+@ 0 6 0 09b2ff0009dc57830e057a451f30df13
++     detail
++         `case class Play(title: Text, @attribute year: Int)` s'encode en
++         `<Play year="1603"><title>Hamlet</title></Play>` et relit l'attribut au décodage. Un champ
++         attribut `Optional` est simplement absent lorsqu'il vaut `Unset`. On atteint l'annotation
++         sous la forme `@attribute` au travers de l'alias de type du package parapluie
++         `soundness.attribute` (un terme nommé `attribute` entrerait en conflit avec ceux de
++         galilei et de tarantula), sous la forme `@Xml.attribute`, ou sous la forme
++         `@xylophone.attribute`. Les analyseurs directs et mis en étapes la respectent aussi.
+
+@ 0 7 0 037a2b7a615914bf1326eb37f8d141a2
++     detail
++         Un mixin sur un `Decodable in Xml` ou un `Encodable in Xml` : un champ répétable — une
++         collection, une `Map`, ou un `Optional` du côté de l'encodage — s'écrit sous la forme de
++         tous les éléments enfants partageant le nom du champ, un par élément de la collection, et
++         se lit depuis tous ces éléments dans l'ordre du document (ils n'ont pas besoin d'être
++         contigus). La dérivation de produit reconnaît le mixin et remet au décodeur un `Fragment`
++         synthétique des enfants correspondants. Un codec sans ce mixin ne lit que le premier
++         enfant correspondant.
+
+@ 0 3 0 0dba00f7f29e867f19ef95e07d46f5bb
++     detail
++         `Unset` s'encode en un `Fragment` vide, que l'encodeur de produit attentif aux champs
++         répétables aplatit en aucun élément enfant (ou aucun attribut) ; une valeur présente
++         s'encode en l'unique enfant réétiqueté que produirait un champ obligatoire.
+
+@ 0 2 0 1c94ae4093b01a611d62c859e08db28a
++     detail
++         Les clés et les valeurs sont de n'importe quel type encodable en XML, si bien qu'une clé
++         n'a pas besoin d'être un nom d'élément valide. Chaque élément d'entrée est réétiqueté avec
++         le nom du champ par l'encodeur de produit.
+
+@ 0 6 0 060b33ef442bdd560c627df1eac217fd
++     detail
++         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")` fait
++         écrire au codec dérivé un attribut `kind="Circle"` sur l'élément et lire la variante
++         depuis celui-ci, à la place du schéma par défaut où l'étiquette est la variante
++         (`.xmlDiscriminable`). L'analyseur mis en étapes le reconnaît aussi, au travers du
++         compilateur de mise en étapes de `xylophone.staged`.
+
+@ 0 9 0 04b60393c633683a000c32cac9807178
++     detail
++         Le miroir de `.DecodableDerivation`. Un produit s'encode en un élément étiqueté avec le
++         nom court du type, chaque champ en un élément enfant étiqueté avec le nom sérialisé du
++         champ (en réétiquetant ce que produisait son propre encodeur), un champ `@attribute` en
++         attribut, un champ répétable aplati en enfants répétés, et les éléments d'un type `@xmlns`
++         ou `Xml.Namespaced` placés dans son espace de noms avec la déclaration sur la racine. Une
++         somme encode sa variante et réétiquette l'élément avec le nom de la variante, si bien
++         qu'elle fait l'aller-retour au travers de `.xmlDiscriminable`. Pas d'appel direct :
++         `.encodable` y parvient.
+
+@ 0 7 0 1a303c446b9e82e6030fe7447f99378d
++     detail
++         Un `Xml.Parsing` nominal. Dès qu'un type a un `Xml.Parsable` dans la portée,
++         `source.read[T in Xml]` (au travers de `Xml1#aggregableParsed`) le pilote sur l'entrée au
++         travers d'un `Xml.Reader` et ne matérialise jamais d'arbre `Xml` pour les valeurs qu'il
++         lit directement ; les types de champ n'ayant qu'un `Decodable in Xml` passent par le pont
++         `fromDecodable`, qui matérialise un élément. Il n'y a pas de given général, si bien
++         qu'aucune lecture ne change de comportement tant qu'un type n'y a pas adhéré :
+
+@ 0 1 0 1e86a610d05bd66907487ac69e96774e
++     entry .fromDecodable
++       info
++           le pont depuis le monde des arbres : matérialise un élément et le décode
+
+@ 0 5 0 0798687b79a8c7741fea229405e8a78a
++       detail
++           L'échappatoire en une ligne lorsqu'un décodeur personnalisé doit l'emporter sur un
++           analyseur direct dérivé. Un décodeur répétable (une collection personnalisée)
++           conserve sa sémantique de regroupement : chaque occurrence est matérialisée
++           séparément et décodée avec les autres sous forme de `Fragment` synthétique. Les
++           lectures d'absence et d'attribut délèguent au décodeur sur les mêmes entrées
++           sentinelles que lui remettrait la dérivation par arbre.
+
+@ 0 6 0 01f5fcf9205cee5e1637ee2e78313a02
++     detail
++         L'une des primitives directes (`.intParsable`, `.longParsable`, `.shortParsable`,
++         `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), qui reflètent
++         exactement les primitives par arbre : un élément manquant ou de forme incorrecte et une
++         valeur impossible à analyser lèvent `Xml.Error` (sans interrompre) et poursuivent avec une
++         sentinelle nulle, si bien que l'accumulation sous `validate[Xml.Focus]` se comporte de
++         manière identique sur les deux chemins. `Int`, `Long`, `Double` et `Boolean` sont
++         analysés depuis les octets sans matérialiser de `Text`.
+
+@ 0 7 0 1b1bcc29d2760a0e014fe6f7db490551
++     detail
++         La contrepartie à affichage direct de `Encodable in Xml`. `write(value, out)` écrit la
++         valeur comme son propre élément et `write(value, label, out)` comme l'élément étiqueté
++         d'un champ, dans un `Xml.Out`. On y parvient au travers de `in[Text over Xml]` et de
++         `in[Data over Xml]` (`Xml1#encodableOverPrinted`) partout où le formatage est compact ;
++         le formatage indenté passe toujours par l'arbre pour le rendu. Son interface se compose
++         d'instances explicites, de `Inlinable.printable[T]`, de `derives Xml.Direct` et de
++         `import codecs.direct`.
+
+@ 0 1 0 07941ae52f671af00864e4e705ffe128
++       entry #write
++         info
++             écrit au travers de `writeCarrier`, comme l'élément propre de la valeur ou comme un
++             champ étiqueté
+
+@ 0 1 0 07bc3607fd5d23250e31caf463f12293
++     entry .nodes
++       info
++           les nœuds qu'apporte un champ encodé au travers de son `Encodable`, réétiquetés et
++           aplatis
+
+@ 0 1 0 11ce68a80f110f99156abbdbba6691dc
++     entry #element
++       info
++           matérialise l'élément sous forme d'arbre `Xml`, pour un type n'ayant qu'un
++           `Decodable in Xml`
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2
++   info
++       la couche du compagnon de `Xml` qui contient le chemin de lecture qui matérialise
++       l'arbre, et `in[Text over Xml]`

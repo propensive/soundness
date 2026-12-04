@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 03327d91e199b4c10b6c13e101d670ff
++ Nichts in dieser Zeile ist für seine Nachbarn als Sonderfall behandelt. Die Dekompression weiß
++ nicht, dass sie aus einer Datei liest; der Decoder weiß nicht, dass seine Eingabe komprimiert war.
++ Weil jede Stufe ein Wert ist, lässt sich die Kette zur Laufzeit zusammensetzen, in einer Variablen
++ halten oder von einer Funktion bauen, die entscheidet, welche Stufen eine bestimmte Aufgabe
++ braucht.

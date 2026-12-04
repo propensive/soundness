@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     Der Zelltyp ist ein beliebiges `Textual`, dessen Elemente `Char` sind: `Text` oder
++     `Teletype` von escapade für Farbe und Stil; in diesem Fall ist die Breite einer Zelle ihre
++     sichtbare Breite, nicht die Länge ihrer Escape-Codes. Eine Tabelle ist `Printable`, sodass
++     `Out.println(table)` sie in der eigenen Breite des Terminals anordnet.
+
+@ 0 12 0 0bc4ad6531ba57d71065344cda7f5809
++   entry .layout   die Einträge in so vielen Spalten, wie in eine Breite passen, eine Textzeile pro Zeile
++       `Columnation.layout(items, width, gap, uniform, downward, align)` wählt die größte
++       Spaltenanzahl, bei der der Inhalt jeder Spalte neben den anderen passt, mit `gap` Zellen
++       (standardmäßig zwei) zwischen Nachbarn. Spalten gleicher Breite – jede so breit wie der
++       breiteste Eintrag – werden bevorzugt, aber ein Layout mit einer Spalte mehr wird
++       zugelassen, wenn die Einträge, die in eine Spalte fallen, zufällig schmaler sind; freie
++       Breite wird dann wieder in Richtung Gleichheit verteilt, wobei keine Spalte über den
++       breitesten Eintrag hinauswächst. `uniform = true` berücksichtigt nur Layouts gleicher
++       Breite; `downward = true` liest die Einträge jede Spalte hinab statt jede Zeile entlang;
++       `align` füllt jede Zelle innerhalb ihrer Spalte auf, und eine linksbündige Zeile trägt
++       nach ihrem letzten Eintrag keine abschließende Auffüllung. Ein Eintrag, der breiter als
++       die Breite ist, belegt trotzdem eine einzige Spalte, und keine Einträge ergeben keine
++       Zeilen. Braucht ein `Text is Measurable`.
+
+@ 0 8 0 119df01b853089d81e7dd29c2be2fd2f
++       `row is Tabulable[text]` ist eine Funktion `#table()`, die das `Scaffold[row, text]` für den
++       Typ zurückgibt; `#tabulate` wendet es auf eine Liste an. Ihr Begleitobjekt leitet eine
++       Instanz für jede Case-Klasse ab – eine Spalte pro Feld, jede nach ihrem Feldnamen
++       betitelt, aus camelCase aufgelöst und großgeschrieben (`linesOfCode` wird zu
++       `Lines Of Code`), sofern nicht ein `Table.Relabelling` für den Typ im Geltungsbereich
++       etwas anderes sagt – und stellt Instanzen für `Int`, `Double` und `Text` bereit, jede eine
++       einzelne Spalte ohne Titel. Die Spalte eines Felds ist das eigene `Tabulable`-Scaffold des
++       Feldtyps, mit `Column#contramap` an den Datensatz angepasst, sodass ein Feld eines
++       Case-Klassen-Typs seinerseits die Spalten dieses Typs beisteuert.
+
+@ 0 18 0 1391ec2024291f61066b81e5f2e7456f
++         Die Klasse, die die Ableitung baut: ein `Tabulable[Text]`, dessen Scaffold die
++         angegebenen Spalten sind. Normalerweise nicht von Benutzern benannt; `conjunction`
++         erzeugt eine.
++     entry #table   das Scaffold der verbundenen Spalten
++   entry .conjunction   leitet die Instanz für eine Case-Klasse ab, eine Spalte pro Feld
++       Das `Tabulable` jedes Felds liefert seine Spalten, die an den Datensatz angepasst und nach
++       der Beschriftung des Felds neu betitelt werden – über ein `Table.Relabelling[derivation]`,
++       falls eines im Geltungsbereich ist, andernfalls aus camelCase aufgelöst und
++       großgeschrieben. Dies ruft das von `ProductDerivation` aus wisteria geerbte given
++       `derived` auf, sodass eine Case-Klasse keine Annotation braucht, um tabelliert zu werden.
++   entry .int   `Int` als eine einzelne rechtsbündige, wegfallfähige Spalte ohne Titel
++       Die Spalte fällt beim Schwellwert `0.3` weg, sodass eine einzelne Zahl das Erste ist, was
++       verschwindet, wenn ein Datensatz mit mehreren Feldern zusammengedrückt wird.
++   entry .double   `Double` als eine einzelne rechtsbündige, wegfallfähige Spalte ohne Titel
++       Braucht einen `Decimalizer` im Geltungsbereich, der entscheidet, wie viele
++       Nachkommastellen angezeigt werden.
++   entry .text   `Text` als eine einzelne linksbündige Absatzspalte ohne Titel
++   entry #table   das Scaffold für den Typ
++   entry #tabulate   das auf eine Liste des Typs angewandte Scaffold: eine `Tabulation`
++       Das Scaffold wird einmal, verzögert, gebaut und für jeden Aufruf wiederverwendet.
+
+@ 0 5 0 131f2d81332665ae1dcdeecc926de71c
++         Ein `Relabelling[target]` ist eine Funktion `#relabelling()` von Feldnamen zu den
++         stattdessen gewünschten Titeln, die das abgeleitete `Tabulable` für `target` heranzieht:
++         ein in der Map genanntes Feld erhält den zugeordneten Titel, jedes andere seinen aus
++         camelCase aufgelösten, großgeschriebenen Namen. Ein given im Geltungsbereich an der
++         Stelle der Ableitung genügt; der Trait ist in seinem Ziel kovariant, sodass ein
++         Relabelling für einen Obertyp auf seine Untertypen angewandt wird.
+
+@ 0 7 0 103b66d6b4da2aa31ad57c744aaa45dc
++       Eine `Attenuation` wird von `Layout.solve` mit der Mindestbreite, die die Tabelle
++       brauchte, und der Breite, die sie hatte, aufgerufen, wenn die erste die zweite selbst
++       nach dem Entfernen jeder wegfallfähigen Spalte übersteigt. Sie ist eine Richtlinie, kein
++       Verhalten, das die Bibliothek festlegt: ein in eine Datei geschriebener Bericht, bei dem
++       niemand sehen wird, dass die Spalten verstümmelt wurden, will einen Fehlschlag; eine
++       interaktive Anzeige, bei der der Benutzer das Fenster verbreitern kann, will die
++       Darstellung. Die beiden Richtlinien sind die givens des Pakets `columnAttenuation`, per
++       Name importiert; jedes `grid`, `layout`, `extend` und `resize` braucht eine im
++       Geltungsbereich.

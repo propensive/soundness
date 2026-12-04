@@ -27,7 +27,7 @@ row  synesthesia  the MCP server  this repository  working
 ```
 
 fume is a front-end and runner over the probably framework, which remains the library. TEL —
-the configuration language the whole toolchain standardises on — is specified and implemented,
+the configuration language the whole toolchain standardizes on — is specified and implemented,
 with stratiform as its reference implementation. The bootstrap test for the entire track is
 Soundness being buildable by fury, attestation-equal to the Mill build.
 

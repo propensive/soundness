@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   o tipo de mídia de toda página: `text/html; charset=UTF-8`
++       O given `Media` para qualquer `page <: Archetype`, no escopo implícito, a partir do qual um
++       `Servable` é sintetizado onde quer que um handler HTTP devolva uma página.
++   entry .renderable   renderiza qualquer página como seu elemento `<html>` completo
++       O given `Renderable in "html"` para qualquer `page <: Archetype`, no escopo implícito: é o que
++       a extensão `page.html` do honeycomb chama, dando o elemento `<html>` com seu `<head>`
++       (título, folha de estilo, metadados) e `<body dir="…">`. Uma página que define seu próprio
++       membro `html` sombreia a extensão em vez de deixar de compilar.
++   entry .streamable   envia como stream o documento renderizado de qualquer página, como texto
++       O given `Streamable by Text` para qualquer `page <: Archetype`, que precisa de um `Monitor` e
++       de uma `Probate` no escopo: o `document` da página é renderizado à medida que é enviado,
++       dentro do escopo supervisor sob o qual um servidor roda, sem nada em buffer. `page.read[Text]`
++       sob `supervise` é o documento inteiro, começando pelo doctype.
++   entry #content   a matéria central da página; o único membro que uma página concreta precisa definir
++       Conteúdo de fluxo: um `P`, um `Div`, um fragmento de vários. O `frame` de cada recurso
++       envolve ou ladeia isto.
++   entry #pageTitle   o `<title>` do documento; vazio, a menos que sobrescrito ou definido por `Headline` ou `Dashboard`
++   entry #direction   a direção da escrita, `HDir.Ltr` por padrão
++       Definida como `dir` no `<body>`, já que `<html>` não admite atributos globais aqui. Todo
++       layout usa apenas propriedades lógicas (`inline-size`, `inline-start`), então `HDir.Rtl`
++       troca verso e recto no navegador, e o CSS emitido é idêntico byte a byte.
++   entry #frame   a pipeline de envolvimento: o conteúdo tal como emoldurado por todos os recursos até aqui; protegido
++       `content` na base. Uma trait de layout o sobrescreve como uma decoração de `super.frame`,
++       de modo que os recursos se aninham na ordem de linearização; o autor de uma página usa, em
++       vez disso, os ganchos dos recursos.
++   entry #styles   o acumulador da folha de estilo: as regras de todos os recursos até aqui; protegido
++       Vazio na base; cada recurso o sobrescreve como `super.styles + ownRules`. `css` é seu valor
++       final.
++   entry #head   o acumulador dos metadados do `<head>`: os elementos de todos os recursos até aqui; protegido
++       Um fragmento vazio na base; uma trait de metadados o sobrescreve como um fragmento do seu
++       próprio `<meta>` ou `<link>` e de `super.head`.
++   entry #stylesheetUrl   onde a folha de estilo é servida, se a página a vincula em vez de incorporá-la
++       `Unset` por padrão, de modo que a folha de estilo é incorporada num elemento `<style>` e a
++       página é autocontida. Quando definido, o head passa a referenciá-la com
++       `<link rel="stylesheet">`, e a aplicação serve `css` nesse endereço, de modo que um site com
++       muitas páginas serve uma única folha de estilo.
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)` insere no início uma `<section class="graffiti-hero">` contendo um `<h1>`
++       com o título e o que quer que o slot `#hero` forneça abaixo dele, centralizado e com amplo
++       preenchimento vertical.
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   a classe CSS do banner: `graffiti-hero`
++   entry #hero   mais material do banner abaixo do título; vazio até ser sobrescrito
++   entry #heroBanner   o banner renderizado, uma `<section>`; protegido, sobrescreva para reestruturá-lo
++   entry #heroStyles   as regras deste recurso, preenchimento e texto centralizado; protegido, sobrescreva para mudar seu estilo
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   acrescenta um `<meta name="theme-color">` ao head
++     `ThemeColor(color)` recebe a cor como texto de cor CSS, como `t"#336699"`.

@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   表达式的有类型树，作为 `Tasty.Tree`，可以包含或不包含其内联
++       `Introspect.syntax(inlining)(expression)` 是一个透明内联宏：表达式经过类型检查，其树被序列化为 `Tasty.Tree`，其节点携带标签、节点种类（`Apply`、`Ident`、`Literal`、…）、类型、来源的源码及其子节点。
++       当 `inlining = true`（默认为 `false`）时，树是内联展开之后的树，因此内联方法和宏的方法体会出现在其中；为 `false` 时显示表达式自身的树，内联调用保持为调用。
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   渲染 TASTy 树和符号所用的颜色
++     一个 sRGB 中的 `Palette`，除了每个调色板都有的 `background` 和 `foreground` 之外，还有：用于定义类型或项的节点的 `typeDefinition` 和 `termDefinition`，用于引用类型或项的节点的 `typeReference` 和 `termReference`，用于符号标志和属性的 `flagOn`/`flagOff` 和 `propertyOn`/`propertyOff`，用于类型和细节值的 `outline`，以及用于参数名的 `accented`。
++     要把 `Tasty.Tree` 或 `Tasty.Symbol` 渲染为 `Teletype`，作用域内必须有 `TastyPalette`；该库不提供任何调色板。
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   把 `Tasty.Symbol` 渲染为由其属性组成的两列表格
++     `Tasty.Symbol` 的 `Teletypeable` given，需要一个 `TastyPalette`。
++     表格有一行名称（前缀暗淡，名称粗体）、一行标志（已设置的标志在调色板的 `flagOn` 颜色上高亮）、一行属性（已设置的属性使用 `propertyOn`），以及每个细节一行。
++     它是顶层 given，因此在 `hyperbole` 内部无需导入即可解析，在其他地方则按名称导入：`import soundness.tastySymbolTeletypeable`。
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   把 `Tasty.Tree` 渲染为带有类型列和源码列的缩进图
++     `Tasty.Tree` 的 `Teletypeable` given，需要一个 `TastyPalette`。
++     每个节点是一行：树线、尖括号中的节点标签（无标签的节点为 `▪`）、按项或类型的定义或引用着色的名称，以及以 `accented` 颜色显示的参数名；然后是其类型，用 `StackTrace.rewrite` 进行名称还原；然后是它来源的源码，去除了公共缩进。
++     一个顶层 given，在 `hyperbole` 之外按名称导入：`import soundness.tastyTreeTeletypeable`。
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         解析栈帧需要从定义中获得的信息。
++         `#name` 是源码名称（构造器为 `<init>`）；`#owners` 是外围定义链，由内向外，包括包；`#kind` 是一个 `StackTrace.Frame.Kind`（`Method`、`Lambda`、`Value`、`Class`、`Constructor`、…）；`#start` 和 `#end` 是其范围的字符偏移量，`#firstLine` 和 `#lastLine` 是其行。
++         编译器合成的定义（例如 `object` 的构造器）在当时手边的任意位置具有空范围。
++     entry #name   定义的源码名称；构造器为 `<init>`
++     entry #owners   外围定义，由内向外，以包结尾
++     entry #kind   定义是什么，作为 `StackTrace.Frame.Kind`
++     entry #start   定义开始处的字符偏移量
++     entry #end   定义结束处的字符偏移量
++     entry #firstLine   它覆盖的第一行源码
++     entry #lastLine   它覆盖的最后一行源码
++     entry #span   范围的长度 `end - start`：合成的定义为 `0`
++     entry #covers   某一行是否落在 `#firstLine` 到 `#lastLine` 之内
++   entry .File   一个顶层类的定义，以及编译它们所用的源路径

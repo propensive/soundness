@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0dd558bc4f039564052b907bf033f6e8
++ as `case … => …` clauses, so that the macro can analyze each branch

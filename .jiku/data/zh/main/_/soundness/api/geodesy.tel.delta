@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 10 0 07b6cb0e9b88ff010b7a107d47a3bd3a
++     _Geodesy_ 为地理代码中原本以裸 double 保存的东西提供类型。
++     `Angle` 是真正的角度量：以度、弧度或圈构造，按模进行加法和缩放，并可规范化为主值或标准值，因此没有任何 `Double` 会代表一个单位要靠记忆的角度。
++     `Location` 是打包进一个机器字的纬度和经度，由它可以计算到另一个位置的初始方位角、两者之间的大圆距离，以及该位置的 geohash。
++     方位角可以解析为 4 点、8 点或 16 点罗盘方位图上的一个方位，由类型参数选择，也可以保持为从北或从东量起的 `Angle`；而 `Geolocation` 是带有海拔、不确定度和参数的位置，从 RFC 5870 `geo:` URI 读取，也写为这种 URI。
+
+@ 0 6 0 1c34f8af0c3dc5f91785f1c83a934a4d
++     - `geodesy.angle`：`Angle`、它的算术、`Degree`、`ArcMinute`、`ArcSecond`，以及 `deg` 和 `rad` 扩展方法。它只依赖 hypotenuse 和 symbolism，因此文本栈之下的库（颜色的色相、旋转）可以使用角度而无需其余部分。
++     - `geodesy.core`：`Location`、`Compass` 和各个方位、`Directional`、`Locatable`、`Geolocation`、`angleShowable` 以及 `compassBearings` 包。
+
+@ 0 37 0 11533cf789e46065013f31f3585457db
++       不供直接使用：`Angle` 从这里导出到 `geodesy` 包，下面的扩展方法通过该不透明类型的隐式作用域找到。
++       它在 `geodesy` 包下的页面有完整说明。
++   entry .Angle   不透明的角度类型；参见 `geodesy.Angle`
++     entry .apply   给定弧度的角度
++         `Angle(math.Pi)` 是半圈；`Double` 上的 `.rad` 与之相同。
++     entry .degrees   给定度数的角度，如 `Angle.degrees(45)`
++         伴生对象的构造方法；角度上的扩展方法 `degrees` 将其读回。
++         `45.deg` 和 `45.0*Degree` 是同一个角度。
++     entry .turns   给定整圈比例的角度，如 `Angle.turns(0.5)`
++     entry .addable   `angle + angle`，对一整圈取模
++         `350.deg + 20.deg` 是 10°。
++         伴生对象中的 `Addable` given。
++     entry .subtractable   `angle - angle`，对一整圈取模得到非负结果
++         `10.deg - 20.deg` 是 350°：结果是主值。
++     entry .multiplicable   `angle * double`，对一整圈取模
++         `Angle.degrees(100)*4.0` 是 40°。
++         `ArcMinute*60.0` 是一度。
++     entry .divisible   `angle / double`，对一整圈取模
++         `Angle.degrees(90)/2.0` 是 45°；`Degree/60.0` 是 `ArcMinute`。
++     entry .multiplicable2   `double * angle`：标量从左侧乘以角度
++         `2.0*Angle.degrees(90)` 是 180°，与 `Angle.degrees(90)*2.0` 一样。
++     entry .inspectable   以完整精度用度数进行的调试渲染：`7.25°`
++         与为显示而舍入到一位小数的 `angleShowable` 不同，检视写出的是度数的 `Double` 自身的渲染，因为舍入的渲染会隐藏它本应展示的状态。
++         它位于伴生对象中，因此无需导入。
++   entry .degrees   以度表示的角度，作为 `Double`
++       `45.deg.degrees` 是 `45.0`。
++       不做约简：以 `Angle.degrees(375)` 构建的角度读回时是 375，直到取 `principal` 或 `canonical`。
++   entry .radians   以弧度表示的角度，作为 `Double`
++       即表示形式本身：`90.deg.radians` 是 π/2。
++       `Location#surfaceDistance` 给出的大圆距离是一个角度，其弧度乘以球体半径即为沿其表面的长度。
++   entry .turns   以整圈比例表示的角度
++       `Angle.degrees(90).turns` 是 `0.25`。
++   entry .principal   位于 `[0, 2π)` 的等价角度：375° 变为 15°，−30° 变为 330°
++       罗盘方位角在到达 `Directional` 之前被规范化成的形式。
++   entry .canonical   位于 `[−π, π)` 的等价角度：355° 变为 −5°，190° 变为 −170°
++       经度存储所用的形式，使西经保持其符号。
+
+@ 0 4 0 0de2d245ccf44a321ad5b9e096721711
++       定点形式能把坐标保持到地球表面约一厘米的精度，因此读回的坐标与给定值相差约千万分之一度以内，而非完全相同：比较读回的角度时要带容差。
++       经度存储在其标准范围 `[−180°, 180°)` 内，因此西经读回为负数。
+
+@ 0 4 0 1ef27ae84b7669ff05d52910493a5666
++       `Compass[n](angle)` 把一个从北顺时针量起的角度解析为方位图上最近的方位；每个方位覆盖以它为中心的扇区，因此在八点方位图上，`Northeast` 覆盖 22.5° 到 67.5°。
++       角度会先被规范化，因此负角按逆时针量取，超过一整圈的角度会回绕。
+
+@ 0 12 0 0761c38893b866a219144994297d81e0
++   entry .apply   4 点、8 点或 16 点方位图上最接近某个从北顺时针量起的角度的方位
++       `Compass[8](Angle.degrees(315))` 是 `Northwest`。
++       这是一个内联方法：点数是字面量类型参数 `4`、`8` 或 `16`，结果的类型为 `Compass[n]`。
++   entry .points4   四个基本方位，从北开始顺时针排列
++       由 `North`、`East`、`South`、`West` 组成的不可变数组：第 *i* 个方位以 *i* × 90° 为中心。
++   entry .points8   八个方位，从北开始顺时针排列
++       基本方位，每两个之间插入一个中间方位：`North`、`Northeast`、`East`、…… `Northwest`。
++       第 *i* 个方位以 *i* × 45° 为中心。
++   entry .points16   十六个方位，从北开始顺时针排列
++       八个方位，每两个之间插入一个次中间方位：`North`、`NorthNortheast`、`Northeast`、…… `NorthNorthwest`。
++       每第四个方位是一个基本方位，第 *i* 个方位以 *i* × 22.5° 为中心。
+
+@ 0 4 0 160c0dbdf51b8e401517fee8f13c2e4c
++       `Geolocation` 是以 case class 表示的 RFC 5870 `geo:` URI 的内容：一个 `Location`、以米为单位的可选海拔、可选的坐标参考系（`crs`）、以米为单位的可选不确定度（`u`），以及任何其他参数。
++       它从 `geo:` 文本解码，也编码回这种文本：
+
+@ 0 6 0 1169717c7d9745ee17478d7fe047d365
++       解码需要一个 `Tactic[Geolocation.Error]`，并抛出一个其 `Reason` 指明错误的错误；在可恢复的战术下，会返回一个部分的 `Geolocation`，包含已成功解析的部分。
++       坐标和海拔是 `-?[0-9]+(.[0-9]+)?` 形式的数字（没有指数，没有前导 `+`）。
++       按照 RFC 规定的顺序，`crs` 只有作为第一个参数时才被识别，`u` 只有作为其后的第一个参数时才被识别；任何其他参数，包括位置不对的 `crs` 或 `u`，都保留在 `#parameters` 中。
+
+@ 0 8 0 1c3762ab81c309fa0734b9d762b0e251
++       entry #number   原因的子代码，1 到 7
++     entry .communicable   把每个 `Geolocation.Error.Reason` 渲染为其消息
++     entry #reason   URI 解码失败的原因，一个 `Geolocation.Error.Reason`
++   entry #location   纬度和经度，作为 `Location`
++   entry #altitude   以米为单位的海拔，或 `Unset`
++   entry #crs   由 `crs` 参数指定的坐标参考系，或 `Unset`（表示 WGS-84）
++   entry #uncertainty   来自 `u` 参数、以米为单位的不确定度，或 `Unset`
++   entry #parameters   `crs` 和 `u` 之后的每个参数，按名称组织为 `Map[Text, Text]`
+
+@ 0 30 0 1f469e17a649a12813b1dc8c49d7b6e7
++     entry .encodable   把位置写为以度表示、保留六位小数的 `latitude,longitude`
++         `Location(51.5.deg, 0.25.deg).encode` 是 `t"51.500000,0.250000"`：即 `geo:` URI 的坐标对，`Geolocation` 的编码器会复用它。
++         位于伴生对象中，因此无需导入。
++     entry .inspectable   以完整精度进行的调试渲染，标记为一个位置：`⌖51.5°,0.126°`
++         每个坐标都以存储值的完整精度，通过 `Angle` 自身的检视来渲染，前面加一个 `⌖`，标明这一对坐标是一个位置，而不是两个零散的角度。
++         位于伴生对象中，因此无需导入。
++   entry .latitude   纬度，作为位于 `[−90°, 90°]` 的 `Angle`
++       从定点形式读回，因此与构建该位置时所用的角度相差约千万分之一度以内。
++   entry .longitude   经度，作为位于 `[−180°, 180°)` 的 `Angle`
++       西经为负：`Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` 约为 `-74.006`。
++   entry .pair   纬度和经度，作为由角度组成的元组
++   entry .geohash   该位置的 base-32 geohash，由给定数量的字符组成
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` 是 `t"u4pruydqqvj"`，即那个经典示例。
++       较短的哈希是较长哈希的前缀，邻近的位置通常共享一个前缀，但分处单元边界两侧的两个位置可能毫无共同前缀，因此前缀匹配只是对邻近性的初步筛选，而不是答案。
++   entry .surfaceDistance   两个位置之间的大圆间隔，作为 `Angle`
++       按半正矢公式计算。
++       该角度的弧度乘以球体半径即为沿其表面的距离：在地球上，`london.surfaceDistance(paris).radians*6371` 约为 344 km。
++       它是对称的，从一个位置到其自身为零；两极相隔半圈。
++   entry .bearing   朝向另一个位置的初始方位角，由一个 `Directional` given 解析
++       `here.bearing[Compass[8]](there)` 取 `here` 处的大圆方位角，从北顺时针量起并规范化到 `[0°, 360°)`，然后把它传给作用域中的 `T is Directional`：即从 `compassBearings` 按名称导入的罗盘方位图或角度约定。
++       沿大圆行进时方位角会变化，因此这是出发时的方位角。

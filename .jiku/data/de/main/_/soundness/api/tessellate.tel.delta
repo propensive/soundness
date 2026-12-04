@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   horizontale Platzierung einer Zeile in einer breiteren Ausdehnung: links, rechts, zentriert oder im Blocksatz
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   füllt Inhalt rechts auf
++   entry .Right   füllt Inhalt links auf
++   entry .Center   zentriert Inhalt und setzt eine ungerade überzählige Zelle nach rechts
++       Anders als gossamers `center`, das die ungerade Zelle nach links setzt.
++   entry .Justify   dehnt die Lücken zwischen Wörtern, um die Breite zu füllen, außer in der letzten Zeile eines Absatzes
++       Ist `last` wahr, wird die Zeile rechts aufgefüllt, wie `Left` sie auffüllt: Die letzte
++       Zeile eines Absatzes wird nicht gedehnt. Andernfalls wird der überzählige Platz auf die
++       Wortlücken verteilt, wobei ein etwaiger Rest den späteren Lücken zufällt.
++   entry .Vertical   vertikale Platzierung von Inhalt in einer höheren Ausdehnung: `Top`, `Middle` oder `Bottom`
++       Eine Aufzählung mit drei Fällen, verwendet, wo eine Zelle niedriger ist als die Zeile, in
++       der sie sitzt — wenn eine andere Zelle der Zeile auf mehr Zeilen umbricht.
++   entry #pad   füllt Inhalt auf genau eine Breite auf, je nachdem, ob es die letzte Zeile eines Absatzes ist
++       `pad(content, width, last)`, mit `last` standardmäßig wahr; nur `Justify` beachtet es.
++       Benötigt ein `Text is Measurable` im Geltungsbereich.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   eine Spur, die entlang einer Achse um Platz konkurriert: ihre Metriken, ihr Gewicht, ihre Schranke und ihr Wegfallverhalten

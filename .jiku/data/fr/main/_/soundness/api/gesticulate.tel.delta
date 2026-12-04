@@ -1,5 +1,20 @@
 jiku 2 language
 
+@ 0 2 0 1ef5483480346e381ec8b83ae5cadbd6
++     detail
++         Dans la portée implicite, de sorte qu'un texte brut servi ou joint est étiqueté
++         `text/plain` sans import.
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       Le corps d'une partie est **prêté** par l'entrée, sans copie, tant que cette partie est la
++       partie courante : lisez-le (`part.read[Data]`, ou `part.body()` pour le flux) avant de
++       passer à la partie suivante, car forcer la partie suivante saute ce qui restait de
++       celle-ci, qui se lit ensuite comme vide. Une `Chain` mémoïse, de sorte que `parts.size`
++       suivi de `parts.head.let(_.read[Data])` ne lit rien. Les corps sont trouvés par une
++       recherche en bloc du délimiteur, de sorte qu'un corps binaire de 100 Ko arrive sous forme de
++       quelques grandes régions quel que soit le découpage de l'entrée, et un corps peut être lu
++       en plusieurs fois, chaque `body()` reprenant là où le précédent s'est arrêté.
+
 @ 0 11 0 024ce5a08a35845f0a35ed3555389b23
 +     detail
 +         `Multipart.parse(input)` prend toute valeur qui `is Streamable by Data over Credit` —
@@ -30,3 +45,10 @@ jiku 2 language
 +       entry #number
 +         info
 +             le numéro de la raison, de `1` à `7`, qui est le sous-numéro de l'erreur
+
+@ 0 3 0 0d1e8ed00cfc36fd1ef5000cb10d65c1
++     detail
++         Chaque partie est analysée au moment où la chaîne est forcée, et forcer la partie suivante
++         saute et ferme le corps de la partie. La chaîne mémoïse, de sorte qu'elle peut être
++         parcourue plus d'une fois, mais un corps ne peut être lu que tant que sa partie est la
++         dernière forcée.

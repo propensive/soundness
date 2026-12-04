@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   convierte una colección a una forma pedida: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]` pasa por una instancia `Convertible` del receptor a la forma, que puede ser un
++     tipo propio o un constructor sin aplicar; cualquier `Traversable` tiene instancias para las
++     colecciones, y un `Text` se convierte en una colección de `Char`. Una segunda sobrecarga
++     convierte una tupla en una case class: `(t"Hamlet", 30).to[Person]`, a través de
++     `Mirror.ProductOf`. Transparente, así que el resultado queda completamente aplicado en el
++     punto de llamada; cuando ningún tipo esperado lo fija, el constructor desnudo puede quedar
++     sin aplicar, y allí la forma de fábrica entre paréntesis `xs.to(List)` es la alternativa.
+
+@ 0 3 0 0a257113605d4d23186effe38b07891e
++ entry .establish   el valor en una clave de un mapa mutable, que se calcula y se almacena si está ausente
++     `map.establish(key)(compute)` sobre un `scala.collection.mutable.Map` es `getOrElseUpdate`:
++     el modismo de memoización, con un nombre que dice que la entrada se establece una vez.
+
+@ 0 6 0 047d032087df0f8713a48b82d95c172e
++         `Atomic.Int(initial)` (o `Atomic.Int()`, que empieza en cero) crea uno. Las lecturas son
++         `count()` y las escrituras `count() = n`. Las transiciones `ere` y `since` reconocen la
++         forma de la lambda en tiempo de compilación: `_ + 1` se convierte en
++         `getAndIncrement`/`incrementAndGet`, `_ + n` en `getAndAdd`/`addAndGet`, `_ - 1` y
++         `_ - n` en sus gemelas decrementales, una constante en `getAndSet`, y cualquier otra
++         forma en un bucle de reintento compare-and-set con el cuerpo de la transición insertado
++         en línea. En ningún caso se reserva memoria.
+
+@ 0 7 0 0f208376b254f4851b5997aab5dafd84
++       No son para uso directo. Cada una de `int`, `long`, `bool` y `ref` inspecciona el árbol de
++       la lambda de transición y emite el intrínseco del JDK para una forma reconocida (`_ + 1`,
++       `_ + n`, `_ - n`, una constante) o, si no, un bucle compare-and-set.
++   entry .int   la macro de transición de `Atomic.Int`
++   entry .long   la macro de transición de `Atomic.Long`
++   entry .bool   la macro de transición de `Atomic.Bool`
++   entry .ref   la macro de transición de `Atomic.Ref`
+
+@ 0 6 0 1b52d572e6ffbc6f151cb9242dc91199
++ entry .confine   `xs.confine(index)`: comprueba un índice contra un valor y lo devuelve marcado para ese valor
++     Produce `Optional[Operand in xs.type]`: `Unset` si el índice no está definido y, en otro
++     caso, el propio índice con la prueba de que está dentro del rango de `xs`, de modo que un
++     `xs(i)` posterior es directo y no hace una segunda comprobación. Generaliza el `within` de
++     denominative (para ordinales) a cualquier tipo de índice, incluidas las claves de un mapa.
++     Es correcto para receptores inmutables sobre rutas estables. Se distribuye en la
++     biblioteca `concordance`.
+
+@ 0 9 0 089e6915eef6704e0d30a95499514d7c
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: un array con exactamente lo que añade un bloque
++     Una extensión sobre el objeto compañero de `Array`, que se distribuye en la biblioteca
++     `concordance`: el prestamista que crece, para un resultado cuya longitud no se conoce de
++     antemano; aquello para lo que se recurría en todas partes a `java.io.ByteArrayOutputStream`,
++     sin su sincronización, su imposible `IOException` ni la copia que hace `toByteArray` en cada
++     llamada. El scribe empieza con `hint` elementos (al menos 16), duplica su tamaño según lo
++     exija `append`, y el resultado se congela sin copia cuando el búfer se ha llenado
++     exactamente. La lambda no recibe ninguna extensión con marca, ya que no hay una extensión
++     fija a la que poner la marca: un scribe sin tamaño se escribe mediante `append` y `place`. No
++     se exporta al paraguas: `import rudiments.collect`.
+
+@ 0 7 0 14f499e40b66f7cd0418a31f9fdd6d33
++       No es para uso directo. `read` lo expande el `apply` sobre un `Array[element] & Sized[n]`:
++       reconoce un ordinal literal —un literal `Int` mediante `z`, o uno de los ordinales con
++       nombre de `Prim` a `Sept`— en el árbol expandido en línea, lo compara con `n` y emite una
++       lectura desnuda o el error de compilación _the ordinal i is beyond the array's proven
++       length of n_; un ordinal variable se emite como una lectura `Optional` comprobada. Se
++       distribuye en la biblioteca `concordance`.
++   entry .read   la macro: un ordinal literal comprobado contra la longitud probada mientras se compila el código

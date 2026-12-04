@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
++ El compilador comprueba un manejador que hace coincidir la estructura —un motivo renombrado rompe
++ la coincidencia, no el comportamiento en producción— y puede discriminar exactamente tanto como
++ requiera la situación, mientras que comparar cadenas de mensajes es frágil en todos los sentidos.
++ El mensaje que lee una persona y la estructura con la que coincide un programa son dos
++ representaciones de un mismo valor, así que nunca pueden contradecirse.
+
+@ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
++ La defensa es que la ceremonia es proporcional a la importancia del error y se paga una vez por
++ cada tipo de error, mientras que el beneficio se cobra en cada manejador, y que la alternativa se
++ degrada de forma previsible: se hacen coincidir los mensajes de texto, después se mejoran los
++ mensajes, y la coincidencia se rompe sin avisar.

@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 15a08fe2fc4cffa90c26a1667fe72105
++ Content often arrives without a trustworthy label, and has to be recognized from its bytes. A
+
 @ 2 0 0 1e87b1f903b048e7018c24868060f922
 + The boundary is read from the body's first line. Where a `Content-Type` header has declared
 + one, pass it as a second argument, `Multipart.parse(body, t"xyz")`: any preamble before the

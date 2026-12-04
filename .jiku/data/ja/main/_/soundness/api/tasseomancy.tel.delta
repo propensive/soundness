@@ -1,0 +1,317 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - 形は型の中にある。
++       `Series[x, y]` は名前の付いた点の並びであり、その横軸の型が軸を決める：`Text`、列挙型、`Chart.Category` は `Categorical` であり、数値、`Duration`、`Instant`、任意の `Quantity` は `Continuous` である。
++       `Samples[y]` は生の測定値、`Chart.Estimate` は区間を伴う値、`Noted` は注記を伴う値であり、`Weighted` かつ `Progressive` なノードの `Dag` は依存グラフである。
++     - 種類は値である（`Bars()`、`StackedBars()`、`Lines()`、`Scatter()`、`Pie()`、`Histogram()`、`Boxes()`、`Annulus()`）。`data.chart(kind)` は、その種類がデータの形を描けると `Plottable` インスタンスが言う場合にのみコンパイルされる：三つの系列の円グラフや、カテゴリーのラベルを通る折れ線はコンパイルエラーである。
++     - 適合（各軸の範囲、変換、刻み）は軸の値の型をキーとする `Calibration` が選び、スコープにある given、`calibrations` からのインポート、あるいは種類への引数によって上書きされる。
++       結果は `Scale` か `Bands` であり、ただのデータである。これがあるので、チャートは新しいデータがまだ軸に収まるかどうかを判断できる。
++     - スタイルは `Chart.Style` 値（デフォルトは `Chart.Standard`）であり、描かれる構成要素ごとのメソッド、役割で名付けた色の `ChartPalette`、そしてレイアウトのためにテキストを測る `FontMetric` を持つ。
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         ラベルのアンカーとなる `#point` と、テキストをその正しい側に置く `Lettering.Anchor` と `Lettering.Baseline` である。
++         `Chart.Cartesian#tickLabel`、`#pointLabel`、`Pie.Style#wedgeLabel` はこれを受け取る：位置を選ぶのは cartouche である。ラベルは衝突を避けるために、点の別の側に移されたり、引き出し線を伴って点から離されたりしていることがあるからである。スタイルはテキストを `at.point` に `at.anchor` と `at.baseline` で描き、点には自身の変換を適用する。
++     entry .of   配置された cartouche の `Caption.Position` に対するアンカー
++         点の東にあるテキストはそこから始まり、縦方向にはそこを中心とする。西にあるテキストはそこで終わる。北にあるテキストはその上に乗り（アルファベットのベースライン）、南にあるテキストはそこから吊り下がる。斜めの配置は二つを組み合わせ、`Center` は縦横とも中央である。
++     entry #point   アンカーとなる点。描画の座標で表す
++     entry #anchor   `text-anchor`：点がテキストの始まり、中央、終わりのいずれであるか
++     entry #baseline   `dominant-baseline`：グリフのどの線が点の上にあるか
++   entry .Style   すべてのチャートの種類が共有するもの：キャンバス、フォント、凡例、共通の構成要素の描き方
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   インポート不要のデフォルトのスタイル：`Chart.Standard()`
++         コンパニオンの given なので、レキシカルスコープにある任意の `Chart.Standard`（あるいは他のスタイル）の given がそれより優先される。
++     entry #width   描画の幅。ピクセルで表す
++     entry #height   描画の高さ。ピクセルで表す
++     entry #inset   描画の端と描かれるものとの間の余白。ピクセルで表す
++     entry #font   テキストのすべての並びを組むフォント。`Font in Web` である
++     entry #fontSize   文字の大きさ。ピクセルで表し、構成要素の間隔はこれから導かれる
++     entry #legend   凡例を置く場所。`Chart.Legend` である
++     entry #gap   構成要素の間の間隔の単位：フォントサイズの 10 分の 4
++     entry #fontStyle   ある色のテキストの並びの CSS：`font-size` と `fill`
++         フェイスそのものはここにはない。それはレタリングの `font` である。
++         オーバーライドでは、文字間隔や太さのようなプロパティを加えてよい。
++     entry #lettering   テキストの並びを点に組む：すべてのラベル、タイトル、凡例の項目はここを通る
++         その位置に、アンカー、ベースライン、色の `#fontStyle`、スタイルの `#font`、任意の変換を伴う savagery の `Lettering` を作る。
++         これをオーバーライドすると、チャートのテキストすべてのスタイルが一度に変わる。より具体的なフック（`tickLabel`、`legendLabel`、…）はこれを呼ぶ。
++     entry #backdrop   すべての背後にある図形：パレットの背景色の矩形
++         `backdrop` の部分として最初に描かれるので、暗いパレットのレタリングがページの白の上に組まれることはない。
++         透明なチャートにするには、`Nil` を返すようにオーバーライドする。
++     entry #legendLineHeight   凡例の項目一つの高さ：フォントサイズの 1.6 倍
++     entry #swatchSize   凡例の色見本の一辺：フォントサイズ
++     entry #swatch   凡例の項目の名前の横にある色の見本：デフォルトでは塗りつぶした正方形
++         色見本の左上の角、系列の色、そのインデックスを受け取るので、スタイルはある系列には線の見本を、別の系列には箱を描ける。
++     entry #legendLabel   凡例の項目の名前。色見本の右に組まれる
++     entry #leader   点から離れなければならなかったラベルからその点へ戻る線
++         デフォルトでは 1 ピクセルで線を引いた折れ線である。
++         点の注記や円グラフの扇形の百分率は、点のどの側も埋まっているときに引き出し線を伴って移される。線のスタイルを変えたり、線を消したりするには、これをオーバーライドする。
++   entry .Cartesian   横軸と縦軸を持つすべてのチャートが共有するもの：軸、グリッド、タイトル、マーカー
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   一つの刻みが軸に沿って必要とする場所。ピクセルで表し、軸が得る目盛りの数を決める
++         長さ `L` の軸には `L / pitch` 個の刻みの予算が与えられる。ルーラーはその中で切りのよい間隔を選び、それでもラベルが重なる横軸にはより少ない数が与えられる。
++     entry #tickLength   目盛りが軸の線を越えて伸びる長さ。ピクセルで表す
++     entry #grid   主要な刻みにグリッド線を描くかどうか
++     entry #abscissaTitle   横軸のタイトル。型が与えるものを使うなら `Unset`
++         量の軸には、型から次元と単位によるタイトル `distance / m` が付く。ここで与えたタイトルは名前を置き換えるが、単位は保つ：`tide height / m`。
++     entry #ordinateTitle   縦軸のタイトル。型が与えるものを使うなら `Unset`
++     entry #strokeWidth   系列の線と箱ひげ図の中央値の幅。ピクセルで表す
++     entry #markerRadius   点のマーカーの半径。ピクセルで表す
++     entry #axisLine   軸の線。一端から他端まで
++     entry #arrowhead   軸の遠い端の印。デフォルトでは何もない
++     entry #axisBreak   範囲が零を含まない線形の軸の、原点側の端の印。デフォルトでは何もない
++         零より上で始まるか、零より下で終わる線形のスケールについてのみ呼ばれる。そこでは、読み手が軸は零から始まると思い込むかもしれないからである。
++     entry #gridLine   主要な刻みでプロットを横切るグリッド線。`#grid` が設定されている場合に描かれる
++     entry #tick   刻みの目盛り：横軸からは下向き、縦軸からは左向き
++         `major` は、対数軸での `2`–`9` の倍数のような、ラベルのない副次的な刻みでは偽である。
++     entry #tickLabel   刻みのラベル。配置が選んだアンカーに置かれる
++         目盛りから `tickLength + gap` だけ離れて組まれる：横軸では目盛りの下に、縦軸では目盛りの横に。
++         隣と重なるラベルは描かれずに隠される。
++         ラベルを回転させたり移動させたりするオーバーライドは、レイアウトが正しい場所を確保するように、`#labelRoom` もオーバーライドしなければならない。
++     entry #labelRoom   軸の目盛りとラベルが線の外側に取る場所。レイアウトがこれを確保する
++         横軸では、目盛り、間隔、テキスト一行である。縦軸では、目盛り、間隔、そしてスコープにある `FontMetric` が測った最も幅の広いラベルである。
++     entry #titleRoom   軸のタイトルが取る場所：フォントサイズの 1.6 倍
++     entry #axisTitle   軸のタイトル：横軸の中央の下、あるいは縦軸の横に縦向きで
++         縦軸のタイトルは描画の左端に組まれ、アンカーを中心に反時計回りに九十度回転される。
++     entry #marker   点の印：`#markerRadius` の塗りつぶした円
++         系列のインデックスを受け取るので、マーカーは系列ごとに変えられる。
++     entry #errorBar   値の下限から上限までの棒。両端に横線が付く
++         `Estimate` に対して描かれる：`top` と `bottom` の間の縦線と、両端の半幅 `cap` の横線であり、パレットの軸の色で描かれる。
++     entry #pointLabel   `Noted` 値が持つ注記。マーカーの横に組まれる
++         デフォルトでは右に、あるいは配置が他のラベル、マーカー、線と重ならないと見つけた側に、与えられた `Chart.Anchoring` で組まれる。
++   entry .Standard   すべてのチャートの種類のデフォルトのスタイル。名前付きパラメーターのケースクラスである
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         `Series#categorical` が数値の横軸から作るもの、あるいは手で包んだ任意のものである：`Category(42)` のラベルは `t"42"` である。
++         `Category` は、その `#label` によって `Categorical` である。
++     entry .apply   `Category(value)`：表示可能な任意の値でラベルを付けたカテゴリー
++     entry #label   ラベル。テキストで表す
++   entry .Estimate   値があると考えられる区間を伴う値。誤差棒か帯で描かれる
++       `Estimate(value, lower, upper)`：信頼区間を伴う平均や、四分位数を伴う中央値である。
++       その `value` によって `Continuous` であり、`bounds` は `(lower, upper)` なので、散布図や棒グラフではそれぞれに誤差棒が描かれ（`Chart.Cartesian#errorBar`）、折れ線グラフでは境界の間に半透明の帯が塗られる（`Lines.Style#band`）。境界も軸の範囲に算入されるので、区間全体が軸に収まる。
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       `Series[x, y]` は、名前と `(x, y)` の組の `Sequence` である。
++       横軸の型が軸を決める：`Text`、列挙型、`Chart.Category` は `Categorical` であり、`Bars`、`StackedBars`、`Pie` に合う。数値、`Duration`、`Instant`、`Quantity` は `Continuous` であり、`Lines` と `Scatter` に合う。
++       縦軸は常に `Continuous` であり、`Chart.Estimate`（誤差棒か帯で描かれる）や `Noted` 値（マーカーの横にラベルが付く）であってもよい。
++       複数の系列は、それらの任意のコレクション（`List`、`Set`、`Sequence`）である。各種類の `traversable` インスタンスが、系列で走査できるものすべてを扱うからである。
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   `Int` をその値で
++   entry .long   `Long` をその値で
++   entry .double   `Double` をそれ自身で
++   entry .float   `Float` をその値で
++   entry .f64   hypotenuse の `F64` をその値で
++   entry .quantity   任意の `Quantity` を、それ自身の単位での大きさで。単位が軸の名前とタイトルになる
++       インライン given である：単位と量の次元は、チャートを作る場所で型から読み取られるので、`Quantity[Metres[1]]` の軸のタイトルは `distance / m` に、`Metre/Second` の値の軸のタイトルは `velocity / m·s¯¹` になり、単位は Soundness のどこでも書かれるとおりに書かれる。
++       スタイルの `abscissaTitle` や `ordinateTitle` は名前を置き換え、単位は保つ。
++       秒については、より具体的な `.duration` が優先される。
++   entry .QuantityContinuous   `.quantity` の背後にあるクラス：一つの `Quantity` 型とその表記のための `Continuous`
++       無名ではなく名前付きである。そうしないと、インライン given が展開される場所ごとにクラスを複製してしまうからである。
++       通常、ユーザーが書くものではない。
++   entry .duration   aviation の `Duration` をその秒数で。時計の刻みの軸で、タイトルは `time`
++       その表記は `Spacing.Sexagesimal` と `Labelling.Interval` である：刻みは秒、半分、分、時に置かれ、`250ms`、`1m30s` のように自身の単位を伴う。
++   entry .instant   aviation の `Instant` をエポックからの秒数で。一日の時刻としてラベルが付く
++       その時刻系の分解能にかかわらない。
++       表記は `Labelling.Clock` を伴う六十進法なので、刻みは UTC で `01:01:01` のように読める。
++   entry .estimate   `Estimate` をその値で。区間を境界とする
++   entry .noted   `Noted` 値をその値で。注記を注釈とする
++   entry #position   値が軸上のどこにあるか。数値で表す
++   entry #bounds   値の周りの区間、または `Unset`
++       誤差棒か帯として描かれ、軸の範囲に含まれる。
++   entry #annotation   値のマーカーの横に組む注記、または `Unset`
++   entry #notation   この型の軸の間隔、ラベル、名前、単位の付け方：`Scale.Notation`
++       オーバーライドされない限り、十進の間隔で、数値のみであり、名前も単位もない。
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         `Chart.Cartesian` を拡張する。
++         `StackedBars.Style` と `Histogram.Style` がさらにこれを拡張するので、`bar` のオーバーライドは三つの種類すべてに適用される。
++     entry #barGap   カテゴリーの帯のうち、棒のまとまりの周りに空けておく割合
++         `Chart.Standard` では `0.25` であり、まとまりは帯の 4 分の 3 を占める。
++     entry #bar   一本の棒。左上の角と幅と高さで表し、系列の色で描く
++         デフォルトでは塗りつぶした `Rectangle` である。
++         角は、正の棒では上端、負の棒では零の線なので、矩形は常に下へ伸びる。
++   entry .series   一つのカテゴリーの系列は棒として描ける
++       `x is Categorical`、`y is Continuous`、`y is Calibration` が必要である。
++   entry .traversable   カテゴリーの系列で走査できる任意のコレクションは棒として描ける
++       走査の証拠が先に解決される。それが `x` と `y` を決めるからである。
++   entry #ordinate   縦軸の較正、または値の型に対して与えられたものを使うなら `Unset`
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         `Chart.Cartesian` を、パラメーターとしての `#markers` と `#smoothing`、そして三つのフックで拡張する。
++         それぞれには系列の色とインデックスが渡されるので、線は系列ごとに変えられる。
++     entry #markers   各点にマーカーを描くかどうか
++     entry #smoothing   線をどれだけ平滑化するか：カルマンの測定ノイズとプロセスノイズの比
++         零なら線は点を通って描かれる。比が大きいほど各測定値を信頼せず、より平滑化する。
++         `Kalman.smooth` を参照。
++     entry #line   系列の点を通る線：`strokeWidth` で線を引いた折れ線
++     entry #band   系列の上限と下限の間の領域：不透明度 20% で塗りつぶした閉じた折れ線
++         点は上限に沿って進み、下限に沿って戻る。
++     entry #lineMarker   `#markers` が設定されている場合の、点のマーカー：デフォルトでは `marker`
++   entry .series   連続的な軸を持つ一つの系列は折れ線として描ける
++   entry .traversable   そうした系列で走査できる任意のコレクションは折れ線として描ける
++   entry #abscissa   横軸の較正、またはその型に対して与えられたものを使うなら `Unset`
++   entry #ordinate   縦軸の較正、またはその型に対して与えられたものを使うなら `Unset`
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         `Chart.Cartesian` を拡張する。
++         ひげ、端の横線、中央値はパレットの軸の色で、箱は系列の色で描かれる。
++     entry #boxGap   集合の帯のうち、箱の周りに空けておく割合：既定では `0.25`
++     entry #box   四分位数の間の箱：塗りつぶした長方形
++     entry #whisker   四分位数から極値までの線
++     entry #whiskerCap   極値にある短い横線
++     entry #median   中央値で箱を横切る線。`strokeWidth` で引かれる
++   entry .samples   一つの標本の集合は、箱ひげ図として描ける
++   entry .traversable   標本の集合でたどれる任意のコレクションは、箱ひげ図として描ける
++   entry #ordinate   縦軸の較正。値の型に与えられたものを使うなら `Unset`
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       ちょうど一つの `Series[x, y]` のためのチャートの種類であり、`x` は `Categorical`、`y` は `Continuous` である。系列のコレクションは円グラフとして描けない。
++       扇形は上から時計回りに並び、それぞれが非負の値の合計に対する自身の割合だけの角度を占める。割合がスタイルの `labelThreshold` 以上であれば、その百分率が内側に組まれる（隣のラベルが邪魔になる場所では、引き出し線を付けて外側へ移される）。
++       円グラフには軸がなく、`Calibration` を必要としない。
+
+@ 0 5 0 0a6e681e4dd06bcd06d57b8089d71d55
++       `Chart.Standard(hole = 0.3)` は、中心を半径の 10 分の 3 までくり抜く。
++       描画の部分は `backdrop`、`wedges`、`legend` である。
++       円グラフには動かさずにおく軸がないので、改訂はカテゴリーが同じである間は適合を保って `wedges` だけを置き換え、そうでなければ描き直す。
++   refer tasseomancy.Annulus
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         `Chart.Style` を拡張する（`Chart.Cartesian` ではない）。
++         `Chart.Standard` が `hole` を与える。
++     entry #hole   中心からくり抜く半径の割合：完全な円グラフなら `0.0`
++         `[0, 0.95]` に切り詰められる。
++         くり抜いた円グラフの扇形は、偶奇規則で切り取った環である。
++     entry #labelThreshold   扇形の百分率が組まれるために必要な、全体に占める最小の割合：`0.04`
++     entry #wedge   一つの扇形。その輪郭のパス操作から、系列の色で描く
++         `fill-rule: evenodd` で塗りつぶした `Outline` なので、くり抜いた扇形は穴を保つ。
++         操作は、`Outline` が保持するとおりに最後から最初へと並ぶ。
++     entry #wedgeLabel   扇形の百分率。配置が選んだアンカーに置かれる
++         他のラベルと重ならなければ扇形の中央に置かれ、重なれば引き出し線を伴って外側へ移される。
++   entry .series   一つのカテゴリーの系列は円グラフとして描ける
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       acyclicity の `Dag[node]` のためのチャートの種類であり、そのノードは `Weighted` かつ `Progressive` で、スコープに `Ranking` が必要である（acyclicity のコンパニオンのデフォルトがある。`import rankings.balancedRanking` は、各ノードをその依存元にできるだけ近く描く）。
++       何にも依存しないノードが最も内側の帯をなし、その先の帯はそれぞれ一段外側のノードをなすので、ビルドは中心から外側へと塗られていく。
++       ノードの扇形区画は、段の中でその重みに比例した角度を掃き、引き寄せられた依存先の上に来るように並べられる。帯の厚さは、その段が重みの合計に占める割合に従う。
++       扇形区画はノードが完了した分だけ時計回りに塗られ、残りは控えめな色合いになる。色はパレットの最初の色に、扇形区画のある位置による陰影を付けたものである。
++       環状グラフには、ラベルも軸も凡例もない。
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         角度はラジアンで表し、北から時計回りに測る。
++     entry #node   ノード
++     entry #start   扇形区画が始まる角度
++     entry #end   扇形区画が終わる角度
++     entry #size   扇形区画を配置した重み
++   entry .Band   段の帯。中心から外側へ数え、端と扇形区画を伴う
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` と `#outer` は、穴と外周の間の距離に対する割合である。
++     entry #rank   段。中心の `0` から数える
++     entry #inner   内側の端。使える半径に対する割合で表す
++     entry #outer   外側の端。使える半径に対する割合で表す
++     entry #sectors   段の扇形区画。描画順に並ぶ
++   entry .Fit   改訂を通して動かないものすべて：`#bands`
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         `Chart.Style` を拡張する。
++         `Chart.Standard` が `hole`、`sectorGap`、`bandGap` を与える。
++     entry #hole   中心からくり抜く半径の割合。`Pie.Style` と共有する
++     entry #sectorGap   隣り合う扇形区画の間の目地の幅。ピクセルで表す
++     entry #bandGap   隣り合う帯の間の目地の幅。ピクセルで表す
++     entry #shade   位置から決まる扇形区画の色。パレットの最初の色から作る
++         `x` と `y` は、環状グラフの左端または下端の -1 から、右端または上端の 1 までをとる：色相は左から右へ三十度回り、下から上へは、色は 5 分の 1 暗い色から純色を経て 5 分の 1 明るい色へと移る。
++     entry #sector   ノードの扇形区画の完了した部分。そのパス操作から作る：`sector-N`
++     entry #remainder   未完了の部分。控えめな色合いで描く：`sector-N-rest`
++   entry .dag   重み付きで進捗を持つノードの `Dag` は、`Ranking` があれば環状グラフとして描ける
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`。
++       副刻み（対数軸の十倍ごとの区切りの間にある `2`–`9` の倍数）はラベルが空であり、ラベルなしの目盛りとして描かれ、グリッド線を持たない。
++   entry #position   軸の始まりの `0.0` から終わりの `1.0` までの、刻みの位置
++   entry #label   ラベルのテキスト。副刻みでは空
++   entry #major   刻みにラベルとグリッド線が付くかどうか
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   最初に現れた順に並んだカテゴリーのラベル
++   entry #count   帯の数
++   entry #width   一つの帯が軸に占める割合：`1.0/count`、帯がなければ `1.0`
++   entry #centre   インデックスから求めた、帯の中央の位置
++   entry #index   ラベルの帯。ラベルがカテゴリーでなければ `Unset`
++   entry #gradations   カテゴリーごとに一つ、その中央に置かれ、そのラベルが付く主刻み
++       予算は無視される：すべてのカテゴリーに刻みが付く。
++       隣と重なるラベルは、レイアウトが隠す。
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   適合済みの数値の軸：その範囲、変換、刻みとラベルの付け方
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   値から位置がどう決まるか：`Linear`、`Logarithmic`、`Exponential(curvature)`
++       線形は値に比例し、対数はその対数に比例する。対数では零以下の値は位置を持たず、軸の始まりに切り詰められる。指数はその指数関数に比例し、範囲の上端を広げるので、大きな値の間の小さな差が見える。
++       指数の軸でも、刻みは線形の軸と同じく値の一定の間隔に来る。広がるのはその間隔のほうである。
++       `curvature` は軸にわたる指数の範囲である：上端は下端の `e^curvature` 倍引き伸ばされる。
++   entry .Spacing   線形スケール上での刻みの間隔：`Decimal` または `Sexagesimal`
++       十進の刻み幅は、数を読むとおり、十の累乗の 1、2、5 倍である。六十進の刻み幅は時計の時刻のもので、一ミリ秒から一日まであり、それを超えると日の十進の倍数になる。
++   entry .Labelling   刻みの値をどう書くか：`Number(suffix)`、`Interval`、`Clock` の時刻
++       `Number(t"")` は `250` と書き、`Interval` は秒を `250ms`、`2m30s`、`1h05m` と書き、`Clock` はエポックからの秒を UTC の `HH:MM:SS` として書く。
++   entry .Notation   ある型の軸をどう読むか：間隔、ラベルの付け方、名前、単位
+
+@ 0 44 0 106a7a4bf4a0cc6a0e331696b8c5ec87
++         `Notation(spacing = Decimal, labelling = Number(t""), name = Unset, unit = Unset)` は、`Continuous` のインスタンスから `Calibration#scale` を通じて `Scale` に渡る。
++         名前と単位は軸のタイトル（`distance / m`）になる。ただしスタイルがタイトルを与える場合は、単位はそのタイトルの後に付け加えられる。
++     entry #spacing   十進または六十進の刻み幅
++     entry #labelling   各刻みをどう書くか
++     entry #name   量の呼び名（`distance`、`time`）、または `Unset`
++     entry #unit   値の単位（`m`、`kg·s¯²`）、または `Unset`
++     entry #title   軸のタイトル：与えられたタイトルか名前に、単位があれば ` / unit` を付け加えたもの
++         数そのもののように、タイトルも名前も単位もなければ `Unset` である。
++   entry .step   生の刻み幅以上の、十の累乗の 1、2、5 倍のうち最小のもの
++       `Scale.step(1.9)` は `2.0`、`Scale.step(0.3)` は `0.5` である。零以下の生の刻み幅は `1.0` を与える。
++   entry .sexagesimalStep   生の刻み幅以上の、秒単位の時計の刻み幅のうち最小のもの
++       一ミリ秒から、秒、十五秒と三十秒、分、時間、半日を経て一日まで。一日を超えると、日の十進の倍数である。
++       一ミリ秒未満では `.step` である。
++   entry .decimals   刻み幅の倍数を正確に書くのに必要な小数桁数
++       `1.0` 以上の刻み幅では `0`、`0.5` では `1`、`0.05` では `2` である。
++   entry .format   数を固定の小数桁数で書く：`format(2.5, 1)` は `2.5`
++       整数には小数点がなく（`format(1000.0, 0)` は `1000`）、小さな負の数は先頭の零を保ち（`-0.05`）、零は `0` である。
++   entry .interval   秒を短い間隔として書く：`250ms`、`1.5µs`、`41s`、`1m30s`、`1h01m`、`3d02h`
++       一秒未満では、単位は数を短く保つように選ばれ、末尾の零は削られる。一分以上では、大きいほうから二つの単位を組にし、小さいほうは零で埋め、丸めて無になるときは省く（`2m00s` ではなく `2m`）。
++   entry .clock   エポックからの秒を、UTC の時刻 `HH:MM:SS` として書く
++   entry #lower   軸の始まりの値
++   entry #upper   軸の終わりの値
++   entry #transform   線形、対数、指数のいずれかの位置
++   entry #notation   軸の刻みとタイトルに使う `Scale.Notation`
++   entry #spacing   表記の間隔
++   entry #labelling   表記のラベルの付け方
++   entry #unit   値が軸上のどこにあるかを、軸の長さに対する割合で表したもの
++       範囲が空ならどこでも `0.5` である。対数スケールでは、零以下の値に対して `0.0` である。
++   entry #accommodates   値が `[lower, upper]` の中にあるかどうか
++   entry #label   与えられた刻み幅に対する値のラベル。スケールのラベルの付け方による
++   entry #gradations   予算に応じた切りのよい刻み：およそその数になる最大の刻み幅
++       線形または指数のスケールは、`lower` 以上の最初の倍数から、その間隔に従って十進または六十進で刻む。対数スケールは十の累乗に刻みを付け（予算より桁が多いときは `stride` 桁ごと）、予算が一桁に二つの刻みを許すときは、`2`–`9` の倍数を副刻みとする。
++       `lower` が正でない対数スケールは、線形に刻まれる。
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   チャートが描画に使う色。色相ではなく、それぞれが果たす役割によって名付けられる
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       系列の色の並び（色より系列が多ければ循環する）、軸とその刻み、グリッド、文字、そして `Palette` としての背景色と前景色。
++       一つのスタイルはどのパレットのもとでも描画される。
++       インポートなしの既定は `.slate` で、区別しやすい八つの色相を持つ明るいパレットである。`palettes.solarizedDarkChartPalette` と `palettes.solarizedLightChartPalette` はインポートで選ばれ、`.of` は iridescence の `Theme` からパレットを作る。
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   インポートなしの既定：八つの色相からなるカテゴリーの色の並びを持つ明るいパレット
++       コンパニオンの given であり、どの `import palettes.…` もこれに優先する。
++   entry .of   `Srgb` の `Theme` から作るパレット：その色を系列に、その前景色を軸とテキストに使う
++       軸の色は前景色を背景色の方へ十分の三混ぜたもので、グリッドの色は 85% 混ぜたものである。
++   entry #series   系列の色を順に並べたもの
++   entry #axis   軸線、目盛り、ひげ、誤差棒の色
++   entry #grid   グリッド線の色
++   entry #text   すべての文字の色
++   entry #color   インデックスによる系列の色。`#series` を循環し、それがなければ前景色
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   明るいパレット：白の背景、濃い灰色のテキストと軸、八つの異なる色相
++   entry .solarizedDarkChartPalette   Solarized のダークテーマ：深い青黒の背景、Solarized の八つのアクセント色
++   entry .solarizedLightChartPalette   Solarized のライトテーマ：クリーム色の背景、同じ八つのアクセント色

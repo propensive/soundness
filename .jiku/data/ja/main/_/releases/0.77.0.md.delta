@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - 一時ファイルと一時ディレクトリは `Scratch` の貸し出しとして作られ、スコープが終わると作ったものを削除する。JDK 自身の一時ファイルは Soundness 全体で禁止される。([#2524](https://github.com/propensive/soundness/pull/2524))
++ - ホスト自身の[ファイルシステム](../soundness/modules/filesystem.md)上のパスは `Path on Linux` ではなく `Path on Local` と型付けされるので、ドライブをルートとするパスをビルド、ステージング、デーモン、git の各ライブラリに渡せる。([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` は、JVM と同じように Scala Native でも、ファイルをその場で変更するためにマップする。([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` はスコープ内にある `createParents` に従い、`Home.Config` と他の四つのレイアウトは[環境](../soundness/modules/environment.md)の XDG 変数に従う。([#2520](https://github.com/propensive/soundness/pull/2520))

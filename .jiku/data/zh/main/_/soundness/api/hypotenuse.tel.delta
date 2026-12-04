@@ -1,0 +1,106 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`、`S64` 和 `U64` 没有拓宽，因为转换会不精确；这些类型的值要显式转换。
++       `F64` 上的扩展方法有 `double`、`**`（幂，可用任何可拓宽的操作数）、`mantissa`（作为 `B64` 的低 52 位）、`exponent`（作为 `B16`）、`abs`、`sqrt`、`cbrt`、`ceiling`、`floor`、`increment` 和 `successor`（向上的下一个可表示值）、`decrement` 和 `predecessor`、`round`（得到 `Long`）、`scalb`、`signum`、`ulp`、`bits` 和 `rawBits`（IEEE 位模式，分别对 `NaN` 规范化和不规范化），以及测试 `finite`、`infinite` 和 `nan`。
++       三角函数和对数函数 `sin`、`cos`、`exp`、`ln` 等是作用于 `F64` 的普通函数。
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         不透明类型 `Decimal` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Zero   零的唯一表示
++     entry .Rounding   商如何舍入到其标度：`Up`、`Down`、`Ceiling`、`Floor`、`HalfUp`、`HalfDown` 或 `HalfEven`
++         `Up` 远离零舍入，`Down` 向零舍入；`Ceiling` 向正无穷舍入，`Floor` 向负无穷舍入；三种 `Half` 模式舍入到最近值，平局时分别远离零、向零或向偶数邻值舍入。
++         每一种都与同名的 `java.math.RoundingMode` 一致。
++     entry .apply   由 `Int`、`Long`、未标度的 `Long` 加标度，或 `Double` 构造 `Decimal`
++         `Decimal(unscaled, scale)` 是 `unscaled × 10⁻ˢᶜᵃˡᵉ`，因此 `Decimal(-1234567, 4)` 是 `-123.4567`，`Decimal(42, -3)` 是 `42000`。
++         `Decimal(double)` 通过有限 `Double` 的最短往返十进制表示来转换它，因此 `Decimal(0.1)` 恰好是 `0.1`，而不是 `java.math.BigDecimal` 的 `Double` 构造函数给出的 55 位二进制展开；对 `NaN` 或无穷大，它抛出 `Decimal.Error`。
++     entry .parse   由 `-12.34e+2` 这样的文本得到 `Decimal`，或者 `Decimal.Error`
++         语法是：可选的符号，带可选小数点的数字（小数点至少一侧有数字），以及带自身符号的可选指数。
++         其他任何内容，如 `1.2.3`、空字符串、单独的指数，都抛出 `Decimal.Error`。
++     entry .comparison   带符号的三路比较：`-1`、`0` 或 `1`
++         先按符号判定，再按小数点前的位数判定，只有两者一致时才对齐数值大小，因此病态的标度差异永远不会被展开。
++     entry .orderable   十进制数上的 `<`、`<=`、`>`、`>=`、`min` 和 `max`，依据 `Decimal.comparison`
++     entry .fromDigits   在 `genericNumberLiterals` 下由数值字面量构造 `Decimal`
++         `val price: Decimal = 12.99`。
++         字面量数字经编译器验证，因此对它们的解析不会失败。
++     entry .negation   符号翻转后的值；零保持不变
++     entry .sum   两个十进制数的精确和，对齐到较大的标度
++     entry .product   两个十进制数的精确积，标度相加
++     entry .addable   `Decimal + Decimal`，精确
++     entry .subtractable   `Decimal - Decimal`，精确
++     entry .multiplicable   `Decimal * Decimal`，精确
++     entry .negatable   `Decimal` 上的前缀 `-`
++     entry .textualizable   以普通记数法呈现十进制数，与 `.text` 相同
++     entry .signum   `Decimal` 上的扩展：`-1`、`0` 或 `1`
++     entry .scale   `Decimal` 上的扩展：数值大小所除以的十的幂次
++         对带尾随零的值为负，因为规范形式会吸收它们：`Decimal(42000).scale` 是 `-3`。
++     entry .abs   `Decimal` 上的扩展：绝对值
++     entry .divide   `Decimal` 上的扩展：按指定标度和舍入得到的商
++         `left.divide(right, scale, rounding)` 用以 10⁹ 为基的 Knuth 算法 D 计算到 `scale` 位小数的商，并按 `Rounding` 的规定舍入余数。
++         除数为零时，它通过 `Tactic[Arithmetic.Error]` 抛出 `Arithmetic.Error`（原因为 `DivisionByZero`）。
++         结果是规范的，因此所需位数少于 `scale` 的商，其位数也更少。
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       `Q64` 是打包进单个机器字的有理数，因此它们的集合是原始的 `long[]`，其算术运算不分配任何内存。
++       数值大小是该值的连分数，经 Elias-gamma 编码，这使每个有理数恰好只有一种编码，并且已经是最简形式：位相等即值相等，任何地方都不存在 gcd 规范化。
++       符号位于最高位，数值大小全为零而符号位置位的值是 `NaR`，即“非有理数”，是除以零的结果，它在算术运算中传播，比较时视为无序，就像 `Double.NaN` 一样。
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   `Q64` 底层是 `Long` 的证据
++     entry .canEqual   `Q64` 只能用 `==` 与另一个 `Q64` 比较
++     entry .classTag   使 `Array[Q64]` 成为原始 `long[]` 的 `ClassTag`
++     entry .apply   由 `Int` 或 `Long`、由分子和分母，或由 `Double` 构成的 `Q64`
++         `Q64(numerator, denominator)` 约分为最简形式，并把负号移到分子上；分母为零时得到 `Nar`，超出容量的值舍入为其最佳逼近。
++         `Q64(double)` 是有限 `Double` 的最佳可表示逼近（`Q64(0.375)` 恰好是 `3/8`），对 `NaN` 或无穷大则为 `Nar`。
++     entry .parse   由 `7`、`-5/3` 或 `NaR` 得到的 `Q64`，或 `Rational.Error`
++     entry .comparison   有符号的三路比较，`NaR` 排在一切之下
++         关系运算符本身把 `NaR` 视为无序；这是排序所需要的全序。
++     entry .orderable   有理数上的 `<`、`<=`、`>`、`>=`、`min` 和 `max`；与 `NaR` 的任何比较都为 false
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数或小数字面量得到的 `Q64`
++         `val ratio: Q64 = 0.35` 恰好是 `7/20`；只要分数能放进载荷，小数字面量就能精确转换。
++     entry .textualizable   把有理数渲染为 `7`、`-5/3` 或 `NaR`
++     entry .addable   `Q64 + Q64`，精确计算，或得到能够容纳的最佳逼近
++         它是 inline 的，带有 inline 的 `add`，因此在该类型本身上使用时，执行的是 `Long` 算术，没有实例调用，也没有装箱；其类型为 `[self <: Q64]`，因此像统计归约所产生的那种斯科伦化的元素类型仍能找到它。
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   把新构建的 `Array[Double]` 包装为 `Bcd`，一次性解除该数组的能力
++   entry .NibblesPerDouble   十六：一个数据字容纳的半字节数
++   entry .MaxBcdLongNibbles   十四：单 `Long` 打包最多容纳的半字节数
++   entry .packBcdLong   把累积的 `content`、其半字节数和符号打包成单 `Long` 形式
++       第 63 位是符号，第 56–62 位是计数，第 0–55 位是半字节，最新的位于最低的四位。
++       调用者负责检查计数不超过 `MaxBcdLongNibbles`；`0L` 保留给未初始化的槽位，因为有效的值至少有一个半字节。
++   entry .bcdLongNibbleCount   单 `Long` 值的半字节数
++   entry .bcdLongNegative   单 `Long` 值的符号
++   entry .bcdLongText   单 `Long` 值的规范 JSON 数字文本
++   entry .bcdLongToDouble   经由文本，把单 `Long` 值转为 `Double`
++   entry .MaxBcdIntNibbles   七：单 `Int` 打包最多容纳的半字节数
++   entry .packBcdInt   把累积的 `content`、其半字节数和符号打包成单 `Int` 形式
++       第 31 位是符号，第 28–30 位是计数，第 0–27 位是半字节。
++   entry .bcdIntNibbleCount   单 `Int` 值的半字节数
++   entry .bcdIntNegative   单 `Int` 值的符号
++   entry .bcdIntText   单 `Int` 值的规范 JSON 数字文本
++   entry .bcdIntToDouble   经由文本，把单 `Int` 值转为 `Double`
++   entry .repackBcdIntAsLong   把单 `Int` 形式重新编码为单 `Long` 形式
++   entry .packBcdIntFromLong   把单 `Long` 形式重新编码为单 `Int` 形式，适用于最多七个半字节的值
++   entry .fromContent15   直接从解析器的 `Long` 累加器得到的、恰好十五个半字节的 `Bcd`
++   entry .apply   `Bcd(bigDecimal)`：`BigDecimal` 的普通字符串的各位数字
++   entry .fromString   由正数值的数字字符串和一个符号标志构成的 `Bcd`
++       文本可以包含数字、一个 `.`，以及带可选符号的 `e`/`E` 指数；调用者去掉任何前导 `-`，并把它作为 `negative` 传入。
++       前导的 `0.` 在存储时去掉零，与解析器的做法相同。
++   entry .Builder   像解析器读取那样，逐个半字节地组装 `Bcd`
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   原始值的位模式，作为与其宽度对应的 `B8`、`B16`、`B32` 或 `B64`
++     `(0xf0: Byte).bits` 是 `B8`，`0xf0.bits` 是 `B32`，`0xf0L.bits` 是 `B64`，没有开销；反向转换是 `Short(bits)`、`Int(bits)` 和 `Long(bits)`。
++     对于 `Float` 和 `Double`，它是 IEEE 位模式（`floatToIntBits`、`doubleToLongBits`，`NaN` 被规范化），`Double` 的位模式为 `B64`。
++     `U*` 和 `S*` 类型各有一个给出其位模式的 `bits`，`F64` 和 `F32` 的 `bits` 给出 IEEE 位模式。
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   `Float` 或 `Double` 的 IEEE 位模式，保留 `NaN` 的载荷
++     即作为扩展方法的 `floatToRawIntBits` 和 `doubleToRawLongBits`；`bits` 把每个 `NaN` 规范化为同一个位模式。
++     `F32` 和 `F64` 上也有。
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   范围的中心
++   entry #tolerance   范围的半宽
++   entry #covers   某个值是否位于范围内，包括边界

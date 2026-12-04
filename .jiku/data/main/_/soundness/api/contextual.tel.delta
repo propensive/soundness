@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 151384f315c5dbdb00be9ee3882df490
++   entry .embeddable   a `Substitution` for any `Embeddable` type, labeled `"x"`, in implicit scope

@@ -1,0 +1,132 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     中心となる型は `Css` である。
++     これはスタイルシートを `Css.Node`（ルール、宣言、アットルール）のリストとして表したもので、`read[Css]` でテキストから読み、`css"…"` 補間子で書き、`+` で結合し、`formatting` パッケージから名前で選んだ `Css.Formatting` のもとで `show` によって描画する。
++     ルールのセレクターは `Selector` の `SelectorList` であり、各 `Selector` は `Selector.Simple` の部品を `Selector.Combinator` でつないだ `Selector.Compound` からなり、Selectors Level 4 の全体を扱う。
++     プロパティの値には型がある。
++     長さ、角度、時間、グリッドのフレックスは CSS 自身の単位での量であり（`4.0*Px`、`90.0*Deg`、`200.0*Ms`、`2.0*Fr`）、色は 16 進数の三つ組として描画され、`Css.Convertible` 型クラスは、どの値定義型に対してどのネイティブ型を受け付けるかを述べる。
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       コンパニオンは、置換のための型のついた値として、CSS 全体のキーワード（`.inherit`、`.initial`、`.unset`、`.revert`、`.revertLayer`）と色のキーワード（`.transparent`、`.currentColor`）も持つ。
++       さらに、インラインスタイルのための `.Style` コンストラクター、`.Convertible` 型クラス、`.Syntax` 文法型、`.Error` も持つ。
+
+@ 0 5 0 065e24c7fe3a75430a410039a920b63d
++         `Css.Style` はセレクターを持たないプロパティと値の組のリストであり、要素の `style` 属性のためのものである。
++         名前つき引数で作る。
++         各名前はキャメルケースのプロパティ名であり（ケバブケースに変換される。`borderWidth` は `border-width` である）、各値は、プロパティが受け付ける値定義型を持つ `Css.Convertible` がある任意の型である。
++         長さには `4.0*Px`、色には色、そしてどこにでも `Css.inherit` を使える。
+
+@ 0 6 0 11fb3d9ef5545f490f060c3a6650ec03
++         `Css.Value` は CSS のためにすでに描画されたテキストであり、その `Topic` 型メンバーは、それが満たす値定義型を名指す。
++         `"length"`、`"color"`、`"time"`、`"angle"`、`"percentage"`、`"number"`、`"integer"`、`"flex"`、または CSS 全体のキーワードには `"*"` である。
++         このトレイトは `into` なので、`Css.Convertible` を持つネイティブな値（量、色、`Int`）は、そのトピックの `Css.Value of` が期待されるところならどこでも受け付けられ、`.converter` によって持ち上げられる。
++         `Css.Value(text)` はトピックなしにテキストを包む。
+
+@ 0 24 0 1ea14f949f41f15218ebef830ad71863
++     entry .apply   すでに描画されたテキストを、トピックのない値として包む
++     entry .converter   任意の `Css.Convertible` な型を、そのトピックの `Css.Value of` に持ち上げる `Conversion`
++         ジェネリックな given が一つだけなので、新しい変換可能な型に必要なのは `Css.Convertible` のインスタンス一つであり、独自の変換は要らない。
++     entry #text   CSS のテキストとしての値
++   entry .Keyword   CSS 全体のキーワード `inherit`、`initial`、`unset`、`revert`、`revert-layer`
++       ケース `Inherit`、`Initial`、`Unset`、`Revert`、`RevertLayer` を持つ列挙型であり、これらはすべてのプロパティの唯一の値として正しい。
++       小文字の値 `Css.inherit`、`Css.initial`、`Css.unset`、`Css.revert`、`Css.revertLayer` を通じて参照する。
++       これにより、裸の `Unset` が vacuous の `Unset` と衝突するのを避ける。
++       その `Css.Convertible` のトピックは `"*"` なので、`Css.Style(…)` や `css"…"` の中で、既知のどのプロパティに対しても受け付けられる。
++   entry .ColorKeyword   色のキーワード `transparent` と `currentcolor`
++       ケース `Transparent` と `CurrentColor` を持つ列挙型であり、`Css.transparent` と `Css.currentColor` として参照し、トピック `"color"` の `Css.Convertible` を持つ。
++   entry .inherit   `inherit` キーワード。任意のプロパティの値として
++   entry .initial   `initial` キーワード。任意のプロパティの値として
++   entry .unset   `unset` キーワード。任意のプロパティの値として
++       vacuous の `Unset` を覆い隠さないように、小文字で名づけられている。
++   entry .revert   `revert` キーワード。任意のプロパティの値として
++   entry .revertLayer   `revert-layer` キーワード。任意のプロパティの値として
++   entry .transparent   `transparent` 色キーワード
++   entry .currentColor   `currentcolor` 色キーワード
++   entry .Error   CSS のテキスト中の一つの誤り。行、列、理由を持つ
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         コンパニオン内のインスタンスは、CSS の単位（`Pixels`、`Rems`、`Exs`、`Chs`、ビューポート、パーセントの単位のすべての `Quantity`、そして quantitative 自身の `Ems`、`Metres`、`Inches`、`Points`、`Picas`、`Seconds`）、角度とフレックスの単位、`Int` と `Double`、キーワード、そして `Chromatic` インスタンスを持つ任意の色を扱う。
++         数値は余分な `.0` なしで描画され（`12.0px` ではなく `12px`）、小数点以下六桁に丸められるので、変換された物理的な長さに浮動小数点の誤差が漏れ出ることはない。
+
+@ 0 38 0 020c63d52bbf21351d4f860eede4a6d3
++     entry .pixels   `Pixels` の量を `<length>` として：`4px`
++     entry .ems   `Ems` の量（quantitative のもの）を `<length>` として：`2em`
++     entry .rems   `Rems` の量を `<length>` として：`2rem`
++     entry .exs   `Exs` の量を `<length>` として：`1ex`
++     entry .chs   `Chs` の量を `<length>` として：`40ch`
++     entry .vws   `ViewportWidths` の量を `<length>` として：`100vw`
++     entry .vhs   `ViewportHeights` の量を `<length>` として：`100vh`
++     entry .vmins   `ViewportMins` の量を `<length>` として：`50vmin`
++     entry .vmaxes   `ViewportMaxes` の量を `<length>` として：`50vmax`
++     entry .metres   任意の物理的な長さ（`Metres` の量）を `<length>` として、`mm` で
++         `3.0*Cm`、`10.0*Mm`、`1.0*Metre`、あるいは quantitative の任意の長さとして書かれた `Distance` の量は、ミリメートルで描画される。
++         CSS は `cm`、`mm`、`m` を同じように読むからである。
++         `3.0*Cm` は `30mm` になる。
++         インチ、ポイント、パイカは自身の単位を保つ。
++     entry .inches   `Inches` の量を `<length>` として：`1in`
++     entry .points   `Points` の量を `<length>` として：`12pt`
++     entry .picas   `Picas` の量を `<length>` として：`1pc`
++     entry .percents   `Percents` の量を `<percentage>` として：`50%`
++     entry .chromatic   `Chromatic` インスタンスを持つ任意の色を `<color>` として、16 進数で描画する
++         anticipation の `Chroma` と、iridescence のすべての色の形式（`Srgb`、`Hsl`、`Cielab`、…、そして `rgb"#3344ff"` リテラル）を、それらの `Color.chromatic` インスタンスを通じて扱う。
++         それぞれ、赤、緑、青のチャンネルから 0–255 に切り詰めて、六桁の 16 進数の三つ組として描画する。
++         インスタンスは色の任意のスーパータイプについて探されるので、`Chromatic` を自身の形式から得る色のクラスも、`Css.Style(…)` が値の正確な型を求めるときに見つかる。
++     entry .seconds   任意の時間（`Seconds` の量）を `<time>` として、`ms` で
++         `200.0*Ms` は `200ms`、`1.5*S` は `1500ms` である。
++     entry .degrees   `Degrees` の量を `<angle>` として：`90deg`
++     entry .radians   `Radians` の量を `<angle>` として：`1rad`
++     entry .turns   `Turns` の量を `<angle>` として：`0.5turn`
++     entry .flexes   `Flexes` の量を `<flex>` として：`2fr`
++     entry .integer   `Int` を `<integer>` として
++     entry .decimal   `Double` を `<number>` として。余分な `.0` はつかない
++     entry .keyword   `Css.Keyword` を、その CSS での綴りとして。すべてのプロパティに対して正しい
++         トピックは `"*"` であり、プロパティの検査は既知のどのプロパティに対してもこれを受け付ける。
++     entry .colorKeyword   `Css.ColorKeyword` を `transparent` または `currentcolor` として
++     entry #value   ネイティブな値を CSS のテキストとして描画する
++   entry #rules   スタイルシートのノード。順序どおり
++   entry .Syntax   CSS の値定義構文で書かれた、プロパティの値の文法を木として表したもの
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++     置換には型がある。
++     **値** の位置では、`$value` は宣言の値全体でなければならず、その型は、プロパティが受け付けるトピックを持つ `Css.Convertible` を持たなければならない。
++     `color` には色、`width` には長さ、`transition-duration` には時間、そして何に対しても CSS 全体のキーワードである。
++     **セレクター** の位置では、`$name` は `Name[CssClass]` か `Name[DomId]` でなければならず、これはクラスセレクター（ドットと名前）または id セレクター（ハッシュと名前）として描画され、リテラルのテキストと複合させてもよい（`div$button`）。
++     それ以外の場所、つまりプロパティ名、アットルールの前置部、あるいは値の中でリテラルのテキストと混ぜた場合（`margin: $width 0`）はコンパイルエラーである。
+
+@ 0 26 0 081040a659812f0e0d165134b5bce0d6
++ entry .Rem   ルート要素のフォントサイズ一つ分。`Quantity[Rems[1]]`：`2.0*Rem` は `2rem` と描画される
++ entry .Ex   要素のフォントの x ハイト一つ分。`Quantity[Exs[1]]`：`ex` と描画される
++ entry .Ch   要素のフォントの `0` の送り幅一つ分。`Quantity[Chs[1]]`：`ch` と描画される
++ entry .Vw   ビューポートの幅の 1 パーセント。`Quantity[ViewportWidths[1]]`：`vw` と描画される
++ entry .Vh   ビューポートの高さの 1 パーセント。`Quantity[ViewportHeights[1]]`：`vh` と描画される
++ entry .Vmin   ビューポートの短い辺の 1 パーセント。`Quantity[ViewportMins[1]]`：`vmin` と描画される
++ entry .Vmax   ビューポートの長い辺の 1 パーセント。`Quantity[ViewportMaxes[1]]`：`vmax` と描画される
++ entry .Cm   一センチメートル。quantitative の `Metres` として：`3.0*Cm` は `30mm` と描画される
++     新しい型ではなく、`Metres` の便利な大きさである。
++     `3.0*Cm == 0.03*Metre` であり、すべての物理的な長さは `Css.Convertible.metres` を通じてミリメートルで描画される。
++ entry .Mm   一ミリメートル。quantitative の `Metres` として：`10.0*Mm` は `10mm` と描画される
++ entry .Pt   一タイポグラフィックポイント。`Quantity[Points[1]]`：`pt` と描画される
++     quantitative の `Points` なので、インチ、パイカ、メートルと相互に変換できる。
++ entry .Pc   一パイカ。`Quantity[Picas[1]]`：`pc` と描画される
++ entry .Pct   1 パーセント。`Quantity[Percents[1]]`：`50.0*Pct` は `50%` と描画される
++     数値ではなく新しい次元である。
++     パーセントは長さや `Double` に足せず、`Css.Convertible.percents` はこれをトピック `"percentage"` で描画する。
++ entry .S   一秒。quantitative の `Seconds` として：`1.5*S` は `1500ms` と描画される
++     時間は、どの大きさで書かれていてもミリ秒で描画される。
++ entry .Ms   一ミリ秒。quantitative の `Seconds` として：`200.0*Ms` は `200ms` と描画される
++ entry .Deg   一度。`Quantity[Degrees[1]]`：`90.0*Deg` は `90deg` と描画される
++     角度は新しい、互いに変換できない次元である。
++     `1.0*Deg + 1.0*Rad` はコンパイルされない。
++ entry .Rad   一ラジアン。`Quantity[Radians[1]]`：`rad` と描画される
++ entry .Turn   一回転。`Quantity[Turns[1]]`：`0.5*Turn` は `0.5turn` と描画される
++ entry .Fr   グリッドトラックの空き領域の一単位分。`Quantity[Flexes[1]]`：`2.0*Fr` は `2fr` と描画される
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       名前付きの given の型は制限された given の型の文法でパースされ、そこでは中置のオペランドをリテラル型にできないので、書体は括弧で囲む：`given inter: (Typeface of "Inter") is Typesettable in Web = …`。
++       ブラウザ以外のレンダラー（SVG の `<style>`、PDF）も使えるプロビジョンは `Typesettable in (? >: Web)` を求め、`Web` のプロビジョンも埋め込みの `Medium` のプロビジョンもそれを満たす。
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       リソースはマクロの展開中に（パスごとに一度）読まれてパースされるので、スタイルシートはコンパイラのクラスパスになければならず、名前付きの given の型は、リテラルを含む given の型がそうでなければならないように括弧で囲む。
++       読めないかパースできないスタイルシートは、パスを名指すコンパイルエラーになる。
++       これを持つのは `cataclysm.html` だけであり、それは hellenism と honeycomb に依存する。

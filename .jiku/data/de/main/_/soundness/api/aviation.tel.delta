@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     Jedes Datum ist in jedem Kalender im Grunde dasselbe: eine julianische Tageszahl. Ein
++     `Calendar` ist nur eine Art, sie mit einem Jahr, einem Monat und einem Tag zu beschriften,
++     und so bietet das Paket `calendars` den gregorianischen, julianischen, koptischen,
++     äthiopischen, islamischen, persischen, indischen Nationalkalender, den hebräischen und den
++     französischen Revolutionskalender, die buddhistische und die Minguo-Jahresverschiebung, den
++     Ordinalkalender (Tag des Jahres) sowie den päpstlichen und den britischen Übergang vom
++     julianischen zum gregorianischen Kalender, alle über einem einzigen `Date`. Der Monatstyp
++     jedes Kalenders ist eine eigene `MonthRadix`, sodass `3*IslamicMonth` nur zu einem Datum
++     addiert werden kann, das im islamischen Kalender gelesen wird.
+
 @ 0 9 0 044f46af0182219f034f2eda1478dce4
 +   entry .pushBackwardGapPolicy   eine Zeit in der Lücke wird kurz davor verankert
 +       Nimmt den Kandidaten `backward`: den Zeitpunkt unter dem Offset nach dem Übergang, der
@@ -10,6 +21,24 @@ jiku 2 language
 +       Es ist ein `inline given`, das die Taktik dort anfordert, wo es verwendet wird; ist diese
 +       Richtlinie importiert und keine Taktik im Geltungsbereich, kompiliert die Verankerung
 +       also nicht; es fällt nicht auf `GapPolicy.pushForward` zurück.
+
+@ 0 6 0 19efa790c216d9e2019f249b2004fef6
++       Ein `Weekdays` ordnet jedem `Weekday` seinen Namen zu und ist das, was `weekday.show` und
++       die lokalisierte Beschreibung einer `Rrule` brauchen. Eines wird namentlich importiert;
++       `weekdays.englishWeekdays.name(Mon)` liest einen Namen direkt.
++   entry .englishWeekdays   `Monday` bis `Sunday`
++   entry .englishShortWeekdays   `Mon` bis `Sun`
++   entry .oneLetterAmbiguousWeekdays   `M`, `T`, `W`, `T`, `F`, `S`, `S`: die Spaltenköpfe eines Kalenders
+
+@ 0 7 0 06a6d8bde44501840707740eab23fa68
++       Ein `Months` ordnet jedem `Month` seinen Namen zu und ist das, was `month.show`,
++       `Anniversary.showable`, `Timestamp.monthShowable` und die lokalisierte Beschreibung einer
++       `Rrule` brauchen. Eines wird namentlich importiert;
++       `monthFormats.englishMonths.name(Jan)` liest einen Namen direkt.
++   entry .englishMonths   `January` bis `December`
++   entry .englishShortMonths   `Jan` bis `Dec`
++   entry .numericMonths   die Nummer des Monats, `1` bis `12`
++   entry .twoDigitMonths   die Nummer des Monats, auf zwei Stellen aufgefüllt, `01` bis `12`
 
 @ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
 +   entry #milliseconds   die Ablesung der Uhr in Millisekunden, was eine `Clock` zu einem `Timekeeper` macht
@@ -37,6 +66,26 @@ jiku 2 language
 +   entry #toTai   die Tick-Anzahl einer Zeitskala als TAI-Millisekunden
 +   entry #fromTai   TAI-Millisekunden als Tick-Anzahl der Zeitskala
 
+@ 0 16 0 0adcaebc7169f7d00b7b0b336ec0e5d0
++   entry .addLeapSecond   erfasst eine neu angekündigte Schaltsekunde, Ende Juni oder Dezember eines Jahres
++       Setzt das Bit für das Jahr (`midYear` für Juni, sonst Dezember). Nur Einfügungen können
++       erfasst werden: Eine negative Schaltsekunde ist nie vorgekommen und hat keine Kodierung.
++   entry .during   der in der ersten oder zweiten Hälfte eines Jahres geltende Offset TAI−UTC in Sekunden
++       `during(year, false)` ist der Offset zu Beginn des Jahres und `during(year, true)` der
++       nach der möglichen Schaltsekunde im Juni.
++   entry .tai   POSIX-Millisekunden als TAI-Millisekunden: die bisherigen Schaltsekunden, addiert
++   entry .untai   TAI-Millisekunden als POSIX-Millisekunden: die Umkehrung von `.tai`
++       Ein TAI-Wert innerhalb einer eingefügten Schaltsekunde hat keine POSIX-Entsprechung und
++       wird per Konvention auf die folgende Sekunde abgebildet; andernfalls gilt
++       `untai(tai(t)) == t`.
++   entry .smearTai   POSIX-Millisekunden als verschmiertes TAI: jede Schaltsekunde über den Tag um sie herum verteilt
++       Googles „Smear“: Statt eines diskreten Sprungs wächst der Offset linear über die
++       vierundzwanzig Stunden, die um den Zeitpunkt der Schaltsekunde zentriert sind, sodass es
++       kein `23:59:60` gibt und die Uhr höchstens um ein 86400stel langsamer läuft. Außerhalb
++       eines Smear-Fensters stimmt es mit `.tai` überein.
++   entry .unsmearTai   verschmierte TAI-Millisekunden als POSIX-Millisekunden: die Umkehrung von `.smearTai`
++       Exakt: `unsmearTai(smearTai(t)) == t`.
+
 @ 0 3 0 052a645c79acf522002ffc8592ba9c66
 +   entry .unchosen   wird nie gefunden: bricht ab und nennt die Richtlinien von `monthEnds`
 +       Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`, und
@@ -56,6 +105,49 @@ jiku 2 language
 +   entry .refuse   bricht mit der Erklärung ab, die es erhält
 +   entry .unsubtracted   bricht ab und sagt, warum ein Zeitpunkt nicht von einem anderen subtrahiert wird
 
+@ 0 40 0 0d670dc1422611130617e2777d7b19ed
++           Eine Richtlinie mit einer Methode, `#round(year)`, dem Datum, das verwendet wird, wenn
++           `(Feb - 29)(year)` nicht existiert. Die drei Standardrichtlinien liegen in
++           `nonexistentLeapDays`, und es gibt keinen Standard.
++       entry #round   das Datum, das in einem Jahr ohne 29. Februar für diesen steht
++     entry .apply   `Anniversary(month, day)`: ein Jahrestag aus seinen Teilen
++     entry .inspectable   das jahreslose Datum nach ISO 8601, `--03-14`, ohne Kontext
++     entry .showable   `14 March` oder `March 14`, aus `Endianness`, `Months` und `Date.Separation` im Geltungsbereich
++   entry .day   der Tag eines `Anniversary`
++   entry .month   der Monat eines `Anniversary`
++   entry .apply   `year()`, `day()` und `days()` lesen die Zahl; `anniversary(year)` ist das Datum in diesem Jahr
++       Vier Erweiterungen gleichen Namens: auf `Year` und `Day` (mit den Zielnamen `yearValue`
++       und `dayValue`) der zugrunde liegende `Int`; auf `WorkingDays` die Anzahl; und auf
++       `Anniversary` das Datum im gegebenen Jahr, über den `RomanCalendar` und das
++       `Anniversary.NonexistentLeapDay` im Geltungsbereich.
++   entry .tzInterpolator   das Makro hinter `tz"…"`: eine `Timezone`, deren Namen `java.time` kennt
++       Weist ein Literal mit Substitutionen zurück sowie einen Namen, den `ZoneId.of`
++       zurückweist, als _`name` is not a valid timezone identifier_.
++   entry .tsInterpolator   das Makro hinter `ts"…"`: ein Jahr, ein Monat, ein Datum, ein Timestamp oder ein Moment, je nach Genauigkeit des Literals
++       Parst kanonisches ISO 8601 (ein vierstelliges Jahr, dann optional Monat, Tag, Uhrzeit,
++       Bruchteil und Zone) oder RFC 1123, prüft das Datum gegen den gregorianischen Kalender und
++       die Uhrzeit gegen die Uhr und fügt den Wert ein, dessen Typ zur Genauigkeit passt; eine
++       Schaltsekunde `:60` wird als `Moment` bei `:59` mit `leap = Leap.Inserted` eingefügt.
++   entry .durInterpolator   das Makro hinter `dur"…"`: eine Dauer nach ISO 8601 als `Timespan`
++   entry .recInterpolator   das Makro hinter `rec"…"`: ein sich wiederholendes Intervall nach ISO 8601 als `Recurrence`
++       Teilt das Literal bei `/` in die Wiederholungsanzahl, den Start (geparst wie `ts"…"`) und
++       die Periode (geparst wie `dur"…"`), unterstreicht das fehlerhafte Segment und fügt eine
++       `Recurrence` ein, deren Starttyp der Genauigkeit des Literals folgt.
++   entry .parseDuration   der Parser für Dauern nach ISO 8601, den `dur"…"` und der Dekodierer von `Timespan` teilen
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, mit mindestens einer Komponente, als Tupel aus Jahren,
++       Monaten, Wochen, Tagen, Stunden, Minuten und (gebrochenen) Sekunden, oder eine Meldung.
++   entry .monthstampMinus   das Makro hinter `2024-Jan-15`: ein Datum, das beim Kompilieren des Codes geprüft wird
++       Verfolgt die geinlinten Operanden bis zu ihren Literalen, identifiziert den
++       `RomanCalendar` im Geltungsbereich als einen der Standardkalender (bei Bedarf über einen
++       lokalen Alias), prüft das Datum und fügt `Date.julianDay(n)` ein. Ein nicht literales
++       Jahr, ein nicht literaler Monat oder Tag oder ein nicht erkannter Kalender bricht mit einer
++       Meldung ab, die das sagt und auf `jdn` des Kalenders verweist.
++   entry .validTime   das Makro hinter `7.25.am` und `7.25.pm`: ein `Clockface` aus einem Literal
++       Verlangt genau zwei Ziffern für die Minuten, Minuten unter 60 und eine Stunde von höchstens
++       12, jeweils mit eigenem Fehler, und addiert zwölf Stunden für `pm` (und für `12.xx.am`,
++       keine für `12.xx.pm`, damit Mittag und Mitternacht richtig herauskommen).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: das Suffix, das die englische `Vernacular` verwendet
+
 @ 0 7 0 124944fc123852370138e5bcf499da0e
 +     entry .unsubtracted   wird nie gefunden: bricht ab und sagt, dass sich Zeitpunkte auf zwei Zeitskalen nicht subtrahieren lassen
 +         Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`, dessen
@@ -64,3 +156,203 @@ jiku 2 language
 +         Die `Transferable`-Instanz, über die das `over` von perihelion, das unter
 +         `import soundness.*` im Geltungsbereich ist, einen Zeitpunkt auf eine andere Zeitskala
 +         umrechnet. Braucht für beide eine `Chronometry`.
+
+@ 0 7 0 047251d122e2960317a7baffc2c8955e
++         Der Alias `Duration = Quantity[Seconds[1]]`, mit `Duration(millis)`, um eine aus
++         Millisekunden zu erzeugen, und `Duration.Error` für Text, der sich nicht als eine lesen
++         lässt.
++     entry .apply   `Duration(1000L)`: eine Dauer aus Millisekunden
++     entry .generic   jede Menge von Zeit als Nanosekunden, über die Domäne `Durations`
++         Das `Abstractable` und `Instantiable` für jede `Quantity[units]`, die sich auf Sekunden
++         normalisieren lässt, die eine Dauer zu und von den Dauertypen anderer Bibliotheken
++         wechseln lassen.
++     entry .Error   ausgelöst von `durationDecodables.compactDurationDecodable` für Text, der keine Dauer ist
+
+@ 0 36 0 06567b621d0a00e401cae3a20804653f
++           `#separatorChar()` ist das Trennzeichen und `#separator` dasselbe als Wert; das Paket
++           `dateSeparators` hat `/`, `-`, `.` und ein Leerzeichen.
++       entry #separatorChar   das Trennzeichen, als Text
++       entry #separator   das Trennzeichen, als Text: `#separatorChar()`
++   entry .Difference   der Typ von `timestamp - timestamp`: eine `Timespan` aus Tagen, Stunden, Minuten und Sekunden
++   entry .Monthstamp   der Alias `Timestamp in Month`: ein monatsgenauer Timestamp; siehe `aviation.Monthstamp`
++       Nur der Typ lebt hier, neben `Date`, damit seine Givens (`Timestamp.monthShowable`,
++       `monthstampSubtractable`, `monthstampSubtraction`, `monthstampAddable` und
++       `monthstampTimespanSubtractable`) im impliziten Geltungsbereich des zugrunde liegenden
++       `Timestamp` sind; das Objekt `Monthstamp` im Paket `aviation` hält die Fabrik und den
++       `-`-Operator zur Kompilierzeit.
++   entry .date   das Datum eines Timestamps, ohne seine Tageszeit
++   entry .time   die Tageszeit eines Timestamps, als `Clockface`
++   entry .jdn   die julianische Tageszahl des Datums eines Timestamps
++   entry .year   das Jahr eines Timestamps im `Calendar` im Geltungsbereich; eines `Monthstamp` im gregorianischen Kalender ohne einen solchen
++       Zwei Erweiterungen dieses Namens: auf `Timestamp` (und damit auf `Date`)
++       `calendar.annual(date)` für den `Calendar` im Geltungsbereich; auf `Monthstamp` das
++       gregorianische Jahr, ohne Kalender, da ein Monthstamp mit dem gregorianischen `Month`
++       getaggt ist.
++   entry .month   der Monat eines Timestamps im `Calendar` im Geltungsbereich; eines `Monthstamp` der gregorianische `Month`
++       Wie `.year`: `calendar.mensual(date)` auf einem `Timestamp` und der gregorianische Monat
++       auf einem `Monthstamp`, ohne dass ein Kalender nötig ist.
++   entry .day   der Tag des Monats eines Timestamps, im `Calendar` im Geltungsbereich
++   entry .weekday   der Wochentag des Datums eines Timestamps, aus seiner julianischen Tageszahl
++   entry .weekend   ob das Datum eines Timestamps ein Wochenendtag ist, nach dem `Hebdomad` im Geltungsbereich
++   entry .anniversary   der gregorianische Monat und Tag eines Timestamps, als `Anniversary`
++   entry .monthstamp   der Monat eines Timestamps, als `Monthstamp`, im `RomanCalendar` im Geltungsbereich
++   entry .yearDay   der Tag des Jahres, ab 1, im `Calendar` im Geltungsbereich
++   entry .hour   die Stunde der Uhrzeit eines Timestamps
++   entry .minute   die Minute der Uhrzeit eines Timestamps
++   entry .second   die Sekunde der Uhrzeit eines Timestamps
++   entry .in   `timestamp.in(timezone)`: der Timestamp als `Moment` in einer Zone
++   entry .stdlib   der Timestamp als `java.time.LocalDateTime`, im `RomanCalendar` im Geltungsbereich
++   entry .instant   `timestamp.instant`: in der `Timezone` im Geltungsbereich verankert, über einen `Moment`
++       Braucht eine `Timezone`, einen `RomanCalendar` und eine `GapPolicy`, damit ein bloßer
++       Timestamp dieselbe Lückenrichtlinie befolgt wie ein Moment; ohne Überlappungsauswahl wird
++       er am früheren Offset verankert, `Occurrence.First`.
+
+@ 0 20 0 10dbd27e9234ca8c1ffda49ac8fd916f
++   entry .generic   ein Moment als die Epochen-Millisekunden seines Zeitpunkts, über `Instants`
++       Das Given `Abstractable across Instants to Long`, mit dem sich ein Moment jeder API
++       übergeben lässt, die einen generischen Zeitpunkt nimmt. Es verankert den Moment mit
++       `#instant`, braucht also einen `RomanCalendar` im Geltungsbereich (und verwendet die
++       Standard-`GapPolicy`).
++   entry .orderable   Momente werden nach ihrem verankerten Zeitpunkt geordnet
++       Braucht einen `RomanCalendar` und eine `GapPolicy` im Geltungsbereich, da der Vergleich
++       beide Seiten verankert. Die `Second`-Occurrence einer wiederholten Stunde ist später als
++       die `First`, und zwei Momente in verschiedenen Zonen werden nach absoluter Zeit verglichen,
++       nicht nach ihren Wanduhrfeldern.
++   entry .comparable   das `Comparable` zur Laufzeit für Momente, nach verankertem Zeitpunkt
++       Das Laufzeit-Gegenstück zu `.orderable`, verwendet beim Sortieren und von
++       `Period[Moment]`; braucht einen `RomanCalendar` und eine `GapPolicy` im Geltungsbereich.
++   entry .subtractable   `later - earlier`: die physikalische `Duration` zwischen zwei Momenten
++       Die Differenz der beiden verankerten Zeitpunkte, in Sekunden, sodass sie die Sommerzeit
++       berücksichtigt (eine Stunde, die die Uhren übersprungen haben, wird nicht gezählt) und,
++       unter der zählenden Interpretation der Zeitskala `Unix`, Schaltsekunden. Braucht einen
++       `RomanCalendar` und eine `GapPolicy`.
++   entry .showable   gibt einen Moment als zonierte Datum-Uhrzeit nach ISO 8601 aus, `2024-01-01T01:00:00Z`
++       Die Form ist `yyyy-MM-ddTHH:mm:ss`, gefolgt vom Offset der Zone zu diesem Zeitpunkt
++       (`Z`, `+01:00`, …); eine eingefügte Schaltsekunde wird als einundsechzigste Sekunde, `:60`,
++       ausgegeben. Braucht einen `RomanCalendar` und eine `GapPolicy` im Geltungsbereich, um den
++       Offset zu finden.
++   entry .Error   ausgelöst, wenn ein Datum, eine Uhrzeit oder ein Moment nicht gültig ist
+
+@ 0 31 0 169764b2c9e6712717aadafc0caa0698
++   entry .all   die zwölf Monate der Reihe nach, als `Array`
++   entry .apply   der Monat an einem einsbasierten Index oder nach seinem dreibuchstabigen Namen
++       `Month(3)` ist `Mar`; `Month(t"Mar")` ist derselbe, nach dem Fallnamen des Enums. Ein Index
++       außerhalb von 1 bis 12 oder ein Name, der kein Fall ist, löst `Moment.Error` mit dem Grund
++       `Unknown` aus.
++   entry .unapply   Extraktoren für einen einsbasierten Index und für einen Namen ohne Beachtung der Groß- und Kleinschreibung
++       `case Month(month)` passt auf einen `Int` von 1 bis 12 oder einen `Text` wie `t"mar"` oder
++       `t"MAR"` (der Name wird vor dem Nachschlagen kleingeschrieben und dann großgeschrieben).
++   entry .multiplicable   `n*Month`: eine Zeitspanne von `n` Kalendermonaten
++       Das Given `Int is Multiplicable by Month.type` im impliziten Geltungsbereich, das `3*Month`
++       zu einer `Timespan of Month.type` macht.
++   entry .monthOfYear   `year - month`: ein `Monthstamp`, wie `2024 - Jan`
++       Das Given `Int is Subtractable by Month to Monthstamp`, das das `-` zwischen einem Jahr und
++       einem Monat typisiert. Der Operator selbst expandiert über `.monthOfYearOp`, damit
++       `2024 - Jan - 15` das literale Jahr und den literalen Monat noch sehen kann.
++   entry .MonthOfYear   die Inline-Form von `year - month`, die die Literale für `Monthstamp - day` sichtbar hält
++       Gewöhnlich nicht benannt: `.monthOfYearOp` liefert sie. Nach dem Inlining ist
++       `2024 - Jan` die literale Konstruktion `Monthstamp(Year(2024), Jan)`, und das lässt den
++       Operator `Monthstamp - day` `2024-Feb-30` prüfen, während der Code kompiliert.
++   entry .monthOfYearOp   das Inline-Given von `.MonthOfYear`
++   entry .showable   gibt einen Monat nach dem `Months` im Geltungsbereich aus
++       Braucht ein `Months`, namentlich aus `monthFormats` importiert; es gibt keinen Standard,
++       daher kann ein `Month` nicht angezeigt werden, ohne eines zu wählen.
++   entry .subtractable   `month - day`: ein `Anniversary`, wie `Mar - 14`
++       Das Given `Month is Subtractable` mit `Operand = Int` und `Result = Anniversary`, über das
++       sich der Tag von `2024-Mar-14` an seinen Monat anfügt. Der Tag wird hier nicht geprüft:
++       `Anniversary` wird auf ein Jahr angewandt, bevor ein Datum existiert.
++   entry #numerical   die einsbasierte Nummer des Monats, wobei `Jan` 1 ist
++   entry #offset   die Tage des Jahres vor Beginn dieses Monats, in einem Gemein- oder einem Schaltjahr
++       `Feb.offset(false)` ist 31; `Mar.offset(true)` ist 60. Die Kalender verwenden es, um aus
++       Jahr, Monat und Tag eine julianische Tageszahl zu berechnen.
+
+@ 0 11 0 1c3611d653f4084d15ae3b6df2dd73cb
++   entry .apply   `Monthstamp(year, month)`: der erste Tag des Monats, als monatsgenauer Stempel
++       Berechnet die gregorianische julianische Tageszahl des Monatsersten; der Operator
++       `2024 - Jan` erreicht dies über `Month.monthOfYear`.
++   entry .MonthstampSubtraction   das Inline-`-`, das `monthstamp - day` zu einem `Date` macht, zur Kompilierzeit geprüft
++       Gewöhnlich nicht benannt: Das Given `monthstampSubtraction` liefert es. Sein `op` ist ein
++       Makro, das, wenn Jahr, Monat und Tag Literale sind und der `RomanCalendar` im
++       Geltungsbereich ein bekannter ist, das Datum beim Kompilieren des Codes prüft und bei einem
++       ungültigen wie `2012-Feb-30` abbricht; ein nicht literaler Operand oder ein nicht erkannter
++       Kalender ist ein Kompilierfehler, der ihn nennt. `Monthstamp.monthstampSubtractable`, der
++       einfache `Subtractable`-Nachweis, löst eine Panic aus, statt einen Fehler auszulösen, wenn
++       sein `subtract` direkt mit einem Tag aufgerufen wird, den der Monat nicht hat.
+
+@ 0 6 0 0b4c1154e7328b8c0e8d70423d72d22f
++       Eine `Recurrence` ist ein Ereignis, das sich ab einem Anfang in festem Takt wiederholt:
++       `start`, `start + period`, `start + 2·period`, … für `repetitions` Vorkommen, oder ewig, wenn
++       `repetitions` `Unset` ist (ISOs bloßes `R/`). Die Periode behält ihren Typ, sodass die
++       Vorkommen korrekt addiert werden — `1*Month` beachtet Kalendermonate (und braucht daher zum
++       Erzeugen einen `Calendar` und eine `Disambiguation` im Geltungsbereich), `8*Hour` ist eine
++       feste physikalische Spanne —; deshalb ist eine Wiederholung nach beidem typisiert:
++       `Recurrence of Date by (Timespan of Month.type)`.
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       Sie ist `Recurrent` (`.recurrent`), daher gelten `occurrences`, `until`, `within` und
++       `following` für sie. Zu beachten ist das Verhalten am Monatsende: Eine monatliche Wiederholung
++       ab dem 31. driftet unter `monthEnds.clampMonthEnd` (Jan 31, Feb 29, Mar 29, …), weil jedes
++       Vorkommen zum vorigen addiert wird, während eine `Rrule` sich wieder am Tag des Anfangs
++       verankert und die Monate überspringt, denen er fehlt. Textformen: `#encode` und `.decodable`
++       sind die ISO-Übertragungsform, der Interpolator `rec"…"` prüft ein Literal, während der Code
++       kompiliert wird, und `show` beschreibt die Wiederholung in einer Sprache, die die `Locale` im
++       Geltungsbereich wählt.
+
+@ 0 29 0 11ad1e15bf98dc6d03ab98f0c32f1a3b
++         Fehler `↯/s.73.4`: _`text` is not a recognized duration_, ausgelöst von `.decodable`. Eine
++         Dauer ist kein Moment, daher hat sie einen eigenen Fehler statt eines Grundes von
++         `Moment.Error`.
++     entry #text   der Text, der sich nicht parsen ließ
++   entry .addable   `span + span`: addiert jede Komponente, mit geschnittenen Basismengen im Typ
++   entry .subtractable   `span - span`: subtrahiert jede Komponente, mit geschnittenen Basismengen im Typ
++   entry .multiplicable   `span*n`: jede Komponente mit einem `Int` skaliert
++   entry .quantityAddable   `span + quantity`: faltet eine physikalische Sekundenmenge in die Spanne ein
++       Nimmt jede auf Sekunden normalisierbare `Quantity` (`3*Second`, `500*Milli(Second)`) und
++       fügt `Seconds[1]` zur Basismenge der Spanne hinzu.
++   entry .quantitySubtractable   `span - quantity`: entfernt eine physikalische Sekundenmenge aus der Spanne
++   entry .generic   eine reguläre Spanne als Nanosekunden über `Durations`, in beide Richtungen
++       Das Given `Abstractable & Instantiable across Durations` für Spannen ohne Monats- oder
++       Jahresbasis: Wochen und Tage zählen als 7 bzw. 1 Tag zu 86 400 Sekunden. Eine aus Nanosekunden
++       gebaute Spanne kommt als reine Sekunden zurück.
++   entry .dateRegular   `date + span` für eine Spanne ohne Monat oder Jahr: eine feste Anzahl ganzer Tage
++       Wochen zählen sieben Tage; Stunden, Minuten und Sekunden verschieben kein Datum. Benötigt
++       weder Kalender noch Richtlinie.
++   entry .dateYear   `date + span` für eine Spanne aus Jahren, aber ohne Monate, unter jedem `Calendar` und einer `Disambiguation`
++       Rückt um ganze Jahre vor, behält den Monat bei und löst einen Tag, der dem Zieljahr fehlt
++       (29. Februar), über die `Disambiguation` im Geltungsbereich auf; dann addiert es die Tage und
++       Wochen.
++   entry .dateMonths   `date + span` für eine Spanne aus Monaten, unter dem `Calendar`, dessen `MonthUnit` diese Basis ist
++       Benötigt einen `Calendar` im Geltungsbereich, dessen `MonthUnit` die Monatsbasis der Spanne
++       ist — gregorianische Monate lassen sich also nur zu einem gregorianischen Datum addieren,
++       persische zu einem persischen —, und eine `Disambiguation`. Zuerst werden die Jahre addiert,
++       dann die Monate einzeln, wobei an der eigenen Monatszahl jedes Jahres umgebrochen wird (so
++       funktioniert das variable Jahr des hebräischen Kalenders), dann wird der Monatstag geprüft:
++       Ein Tag, der dem Zielmonat fehlt oder in der Übergangslücke eines Regimes liegt, wird durch
++       die Richtlinie aufgelöst — unter `monthEnds.clampMonthEnd` auf das Monatsende begrenzt, unter
++       `overflowMonthEnd` in den nächsten Monat übertragen oder unter `raiseMonthEnd` als
++       `Moment.Error` ausgelöst. Zuletzt werden die Tage und Wochen addiert.
+
+@ 0 6 0 1271d6dd565c75d310d1c69f21baaf39
++       ISO 8601 bezeichnet ein Datum nicht nach Monat, sondern nach `(week-year, week, weekday)`:
++       Wochen laufen von Montag bis Sonntag, Woche 1 ist die Woche, die den 4. Januar enthält
++       (den ersten Donnerstag des Jahres), und ein Datum nahe der Jahresgrenze kann zum vorigen
++       oder zum nächsten Wochenjahr gehören — der 1. Januar 2000, ein Samstag, liegt in Woche 52
++       von 1999. Dies ist kein `Calendar` (es hat keine Monate), sondern eine Bezeichnung eines
++       gregorianischen Datums, also ist der `RomanCalendar` ein Kontextwert.
+
+@ 0 4 0 1c0e971cb3e515d61e176c6e7cfa9678
++ entry .WasiClockApi   der Typ der WASI-Uhrenschnittstelle: `Interface in Wit at "/aviation/clocks.wit"`
++     Die WIT-Definitionen, gegen die die Wasm-Uhr-Givens typgeprüft werden und die der
++     Materialisierer von `call` für die Modul-ID jeder Funktion heranzieht.
++     `wasiApis.wasiClockApi` ist sein einziger Wert. Teil von `aviation.wasi`.
+
+@ 0 8 0 1107625ceef45c1f00a80327de407592
++       In `aviation.wasi`. Auf der JVM sind die Vorgaben `Clock.current` und
++       `MonotonicClock.current` im impliziten Geltungsbereich, und nichts muss importiert
++       werden; eine Wasm-Komponente hat kein `System.currentTimeMillis`, also importiert sie
++       eines dieser Givens namentlich, zusammen mit `wasiApis.wasiClockApi`, und `now()`,
++       `today()` und `monotonic()` lesen dann die Uhren des WASI-Hosts. Beide Givens sind
++       `inline`, sodass der Import der Wasm-Komponente an der importierenden Stelle
++       materialisiert wird, die selbst für ein Wasm-Ziel kompiliert werden muss; der Hinweis des
++       Compilers, dass die anonyme Klasse an jeder Inline-Stelle dupliziert wird, ist zu
++       erwarten, und eine mit WASI gelinkte Anwendung ruft jedes einmal herbei.

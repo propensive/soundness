@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 12b8ce3d3f765bac00ba36e1ea7464b5
++ Dieses Dokument legt fest, wie Benchmarks in den Soundness-Bibliotheken geschrieben und
++ organisiert werden. Benchmarks bauen auf [Probably](https://github.com/propensive/probably/)
++ auf und, für gestagte Arbeit zur Kompilierzeit, auf
++ [Sedentary](https://github.com/propensive/sedentary/). Es ergänzt `testing.md`. Die Beispiele
++ stammen aus `lib/*/src/bench/*.scala`.

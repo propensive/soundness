@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 19c93621c342f8301043036652a73120
++         runs its background tasks (so canceling the monitor ends them), a `Probate.Shared`, a
+
+@ 0 1 0 10880754126c76f417d3f75b00c6ca95
++       ends, normally or by an exception, or when the `Monitor` is canceled. The block
+
+@ 0 1 0 0e29e2a26b9032f90f5ae04489019cf5
++   entry .Cache   the records heard on the link, by name, type and data, honoring their TTLs
+
+@ 0 1 0 08ab1f3771a61724144f85ff7f7bdde5
++         cache sweeper run as tasks under the `Monitor` the loan supplies, so canceling that
+
+@ 0 2 0 035c3893f20cb51214ee34ed58124659
++         TTL-honoring browsing with exponential re-query; and resolving. Its own echoes are
++         recognized by message ID.

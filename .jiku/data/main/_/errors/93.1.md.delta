@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 12f07a2a7c7051e0005e2c3de8680624
++ row  `↯/s.93.1.4`  `UnknownTypeFlag`  the entry type flag <code> is not recognized
+
 @ 1 0 0 08bc7fd78a23c8e61146a3aae910694a
 + row  `↯/s.93.1.14`  `BadCompression`  the compressed archive could not be decompressed
 

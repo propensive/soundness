@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 11d3a506df59e74815430f822edcd165
++ Le celle condivise sono uno strumento di basso livello, e la collezione le usa dove l'argomento è la
++ concorrenza: la supervisione dei task, l'accumulo di errori attraverso un ambito, e gli anelli di
++ passaggio sotto il nucleo di streaming. Non sono il modo in cui si modella un valore.

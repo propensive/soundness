@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 2 0 04afff79a44c680413f67b7975ccdbde
++     detail
++         Le given `Media` pour toute `page <: Archetype`, dans la portée implicite, à partir duquel
++         un `Servable` est synthétisé partout où un gestionnaire HTTP renvoie une page.
+
+@ 0 4 0 1b684e3a318110720f8914181bdc2da8
++   detail
++       `Hero(headline)` ajoute en tête une `<section class="graffiti-hero">` contenant un `<h1>`
++       du titre et ce que fournit l'emplacement `#hero` en dessous, centrée avec un généreux
++       remplissage vertical.
+
+@ 0 1 0 1bdb699f5f0fc74502958e44688f8b67
++   entry #heroStyles
++     info
++         les règles de cette fonctionnalité, remplissage et texte centré ; protégé, à redéfinir
++         pour en changer le style
+
+@ 0 1 0 0069d6120ea3027d14c0c97b33da5458
++   detail
++       `ThemeColor(color)` prend la couleur sous forme de texte de couleur CSS, comme
++       `t"#336699"`.

@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Ein Stil ist ein Given, das gewählt wird, indem man es namentlich importiert —
++     `import soundness.*` bringt keines mit, da `import pkg.*` keine Givens importiert —, aus
++     einem von drei Auswahlpaketen: `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`,
++     `asciiTreeStyle`) für ein `TreeDiagram`, `dagStyles` (`boxDrawingDagStyle`,
++     `asciiDagStyle`) für ein `DagDiagram` und `laneDagStyles` (`boxDrawingLaneDagStyle`,
++     `asciiLaneDagStyle`) für ein `LaneDagDiagram` und ein `LayeredDagDiagram`. Die Bahnstile
++     messen Glyphen in Anzeigezellen, daher brauchen sie zusätzlich ein `Text is Measurable` im
++     Geltungsbereich, etwa `textMetrics.uniformMetric`. Jeder Stil ist mit dem
++     Zeilentyp parametrisiert, den er darstellt, sodass ein Diagramm direkt in gestalteten
++     Terminaltext dargestellt wird, mit dem Zeichengerüst in einer Farbe und den Beschriftungen
++     in einer anderen.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       Die Zeilen sind offengelegt — `nodes`, `tiles` und `map` —, sodass ein Verwender Zeilen
++       selbst darstellen kann: eine farbige Beschriftung für eine Art von Knoten, eine Anmerkung an
++       einer anderen, während die Rahmenzeichen weiterhin Sache des Stils bleiben.
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` macht aus einer `List[Tile]` und der Beschriftung eines Knotens vom Typ
++         `line` eine dargestellte Zeile und ist das, was `TreeDiagram#render` und `#flow` aus dem
++         Geltungsbereich nehmen. Sie ist mit dem Zeilentyp parametrisiert, sodass ein Diagramm
++         gleichermaßen in `Text` oder in gestaltete Terminalausgabe dargestellt werden kann.
++         `TextualStyle` implementiert sie für jeden `Textual`-Zeilentyp aus vier kurzen
++         Textstücken, was alles ist, was ein neuer Stil braucht; das Paket `treeStyles` hat drei
++         fertige. Ein Stil ist `Findable`, sodass die `Printable`-Instanz eines Diagramms ihn im
++         Geltungsbereich findet.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       Die Zeichnung kann nicht fehlschlagen: Ein `Digraph` hat keine Zeichnung, bis `acyclic`
++       ihn umgewandelt hat. Sie wird über den `Style` im Geltungsbereich aus dem Paket
++       `laneDagStyles` dargestellt, der zusätzlich ein `Text is Measurable` braucht; ein Diagramm
++       ist `Printable` mit einem `Style[Text]` im Geltungsbereich und einem `Showable`-Knoten,
++       wobei jeder Knoten mit ` node` beschriftet wird.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   das Bahn-Layout jedes `Nodal`- und `Topological`-Graphen
++       Nimmt die `Nodal`- und `Topological`-Instanzen des Graphen aus dem Geltungsbereich; ein
++       `Dag`, eine eingefrorene `Topology` und ein `Hasse` liefern sie ohne Import. Ein leerer
++       Graph hat keine Zeilen.
++   entry .printable   schreibt ein Diagramm in ein Terminal, wobei jeder Knoten mit ` node` beschriftet wird
++       Braucht einen `Style[Text]` (einen aus `laneDagStyles`, mit einem `Text is Measurable`)
++       und einen `Showable`-Knotentyp.
++   entry #lines   die Kacheln jeder Zeile und, für eine Knotenzeile, ihr Knoten; `Unset` für eine Verbindungszeile
++   entry #size   wie viele Zeilen es gibt, Knoten- und Verbindungszeilen zusammen
++   entry #render   die Zeilen als dargestellter Text, mit einer Beschriftung nach jedem Knoten oder zusätzlich mit einer Glyphe pro Knoten
++       `render(label)` zeichnet jeden Knoten mit der `node`-Glyphe des Stils (`● ` im
++       Rahmenzeichen-Stil) und hängt `label(node)` an seine Zeile an. `render(glyph, label)`
++       zeichnet stattdessen jeden Knoten mit `glyph(node)` und verbreitert die Spalte des Knotens
++       auf die breiteste Glyphe darin, gemessen in Anzeigezellen durch das `width` des Stils,
++       sodass die Verbindungszeilen ausgerichtet bleiben.
++   entry #compact   das Diagramm ohne seine reinen Durchgangs-Verbindungszeilen
++       Eine Verbindungszeile aus nichts als `Vertical`-Bahnen (mehr als einer) und Leerräumen sagt
++       nichts, was die umgebenden Zeilen nicht sagen, daher entfernt `compact` sie; eine Zeile mit
++       genau einer Bahn — einer direkten Kante zum nächsten Knoten — bleibt, ebenso jede Zeile,
++       die abbiegt.
++   entry #nodes   der Knoten jeder Knotenzeile, in Zeichenreihenfolge
++   entry #tiles   die Kacheln jeder Zeile, Verbindungszeilen eingeschlossen
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` ordnet jeden Graphen an, der eine topologische Ordnung zulässt
++       — einen `Dag`, eine eingefrorene `Topology[node]^{}` oder ein `Hasse` —, nach der
++       `layered`-Anordnung des Graphen: jeder Knoten in einer Ebene, Abhängigkeiten über den von
++       ihnen Abhängigen, die Knoten innerhalb einer Ebene so sortiert, dass Kreuzungen minimiert
++       werden, und eine Kante, die mehrere Ebenen überspannt, führt gerade durch die Ebenen
++       dazwischen. Jede Ebene ist eine Zeile von `Node`-Kacheln an ihren Spalten, und zwischen den
++       Ebenen biegt eine Verbindungszeile jede Kante von ihrer oberen Spalte zu ihrer unteren ab.
++       Ein Knoten nimmt die Median-Spalte seiner Nachbarn in der Ebene darüber ein, sodass eine
++       gerade Kante gerade bleibt.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       Das `Ranking` im Geltungsbereich bestimmt die Ebenen: Standardmäßig sitzt ein Knoten eine
++       Ebene unter seiner tiefsten Abhängigkeit, sodass sich alle Knoten, die von nichts abhängen,
++       die erste Zeile teilen; `import rankings.balancedRanking` zieht jeden Knoten mit Abhängigen
++       hinunter auf die Ebene über seinem flachsten Abhängigen, was eine lange Kante von einer
++       Quelle verkürzt, die nur etwas Tiefes speist. Die dargestellten Zeilen eines gegebenen
++       Graphen hängen daher von der Rangordnung und von der Kreuzungsminimierung ab, sodass eine
++       gespeicherte Erwartung neu erzeugt werden muss, wenn sich eines davon ändert. Es wird über
++       den `LaneDagDiagram.Style` im Geltungsbereich dargestellt, wie `LaneDagDiagram` auch, und
++       ist `Printable` mit einem `LaneDagDiagram.Style[Text]` und einem `Showable`-Knoten, wobei
++       jeder Knoten als `● node` gezeigt wird.

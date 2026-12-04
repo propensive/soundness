@@ -1,8 +1,143 @@
 jiku 2 language
 
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info   цвета во всех моделях — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — с преобразованием, смешиванием, коррекцией и упаковкой
+
+@ 0 6 0 14996bf8010acdd104eab89b2ad61e90
++     _Iridescence_ представляет цвет в той модели, которая подходит для задачи, — `Srgb` для
++     экрана, `Cielab` для перцептивного расстояния, `Hsl` или `Hsv` для интуитивной коррекции,
++     `Cmy` и `Cmyk` для печати, `Xyz` как аппаратно-независимый центр — и преобразует между
++     ними одним методом, `to[Model]`. Каждая модель — отдельный тип, поэтому компилятор знает,
++     в какой модели находится значение, а преобразование, зависящее от условий наблюдения,
++     невозможно записать без `Colorimetry` в области видимости, указывающей источник освещения.
+
+@ 0 7 0 1149cd0e913493ba174e1dafa9e3328e
++     Вокруг этого: 141 именованный цвет `WebColors`; `rgb"#abcdef"` — шестнадцатеричный
++     литерал, проверяемый при компиляции кода, который даёт целочисленный `Chroma`, ожидаемый
++     терминалом, и преобразуется в `Color in Srgb` через `color`; смешивание — попарное через
++     `mix` или по частям через арифметику `Daub` (`5*Red + 3*Yellow`) с режимом наложения,
++     импортированным из `mixing`; `Theme` и `Palette` для согласованных наборов цветов, со
++     встроенной Solarized, выбираемой через `luminosity`; и `Pixel[layout]` — цвет, упакованный
++     в целое число с любой раскладкой каналов, с `Rgb12` и `Rgb32` для двух фиксированных
++     упаковок.
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color   цвет в некоторой модели, преобразуемый в другую через `to[Model]`
+
+@ 0 5 0 0657368ab4c6e5fb1271eafc2c329d90
++       Трейт, который расширяет каждая цветовая модель. Член-тип `Form` у `Color` — его
++       собственная модель, а `to[Model]` преобразует цвет через экземпляр `Perceptual` из
++       `Form` в `Model`, находящийся в компаньонах двух моделей. Предложная запись
++       `Color in Srgb` обозначает цвет, чей `Form` — `Srgb`; этот тип имеют элементы
++       `WebColors` и роли `Palette`; конкретный `Srgb` также является таким цветом.
+
+@ 0 3 0 07cff04bc9efdd1103195184bd98191b
++       Цвет является `Pure`: он не содержит возможностей, поэтому его можно свободно хранить и
++       разделять. Каждый цвет является `Chromatic` (`.chromatic`), поэтому он принимается
++       везде, где терминал или изображение ожидает `Chroma`, а `n*color` поднимает его до
++       `Daub` из `n` частей для смешивания.
+
+@ 0 18 0 095e78863339f17d022d9ebe5c5b0d2d
++   entry .chromatic   любой цвет с преобразованием в `Srgb` является `Chromatic`: 24-битный `Chroma` для терминалов и изображений
++       Преобразует цвет в `Srgb` и масштабирует каждый канал до `0`–`255` с отбрасыванием
++       дробной части (`0.5` даёт `127`). Именно это позволяет `e"${WebColors.Red}(text)"`
++       окрашивать текст терминала, а `Fg(WebColors.Red)` — принимать цвет напрямую.
++       `Pixel#chroma` вместо этого округляет, поэтому упакованный и распакованный цвет может
++       отличаться от этого результата на единицу в канале.
++   entry .multiplicable   `parts*color` для `Double`: `Daub` из такого числа частей цвета
++       Экземпляр `Multiplicable` находится здесь, а не в компаньоне `Daub`, потому что `Daub`
++       встречается только в результате: неявная область видимости `0.5*WebColors.Red`
++       строится из `Double` и типа цвета. И `Color in Srgb`, и простой `Srgb` поднимаются до
++       одного и того же `Daub[Srgb]`, поэтому их можно складывать друг с другом.
++   entry .wholeMultiplicable   `parts*color` для `Int`: `Daub` из такого числа частей цвета
++       `5*WebColors.Red` — пять частей красного. Части имеют значение только при сложении мазков.
++   entry #Form   собственная модель цвета: `Srgb` для `Srgb` и так далее
++   entry #to   цвет, преобразованный в другую модель: `color.to[Cielab]`
++       Требует экземпляра `Form is Perceptual in Model`, который компаньоны предоставляют для
++       каждой пары, а для `Srgb`, `Xyz` или `Cielab` в качестве источника или цели (кроме
++       `Xyz` в `Srgb`) — `Colorimetry` в области видимости. Преобразование цвета в его
++       собственную модель — тождественное. Результат имеет конкретный тип цели, поэтому
++       `to[Hsl].rotate(…)` выстраивается в цепочку.
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb   цвет как доли полной интенсивности красного, зелёного и синего: модель экрана
+
+@ 0 4 0 15be838fce13c0811aa7ca0d4bedd58f
++       `Srgb(red, green, blue)`, каждый в `0`–`1`. Модель, через которую преобразуется всё
++       остальное: экземпляр `Chromatic` отображает цвет, преобразуя его сюда, `Palette` и
++       `Spectrum` сравнивают цвета здесь, и `WebColors` определены здесь. На пути к `Xyz`
++       применяется стандартная гамма sRGB с основными цветами D65.
+
 % 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
 
-@ 0 7 0 195dbd45b08c36b71507a5df2359f03b
+@ 0 14 0 1285e6e2de2996c90f1a32852574e74d
++   entry .xyz   `Srgb` в `Xyz`: линеаризует каждый канал и применяет матрицу sRGB; требует `Colorimetry`
++   entry .cielab   `Srgb` в `Cielab` через `Xyz`; требует `Colorimetry`
++   entry .cmy   `Srgb` в `Cmy`: дополнение каждого канала
++   entry .cmyk   `Srgb` в `Cmyk` через `Cmy`
++   entry .hsl   `Srgb` в `Hsl`: тон как `Angle` на цветовом круге, насыщенность и светлота
++       Серый цвет (все каналы равны) имеет тон `0` и насыщенность `0`.
++   entry .hsv   `Srgb` в `Hsv`: тон как `Angle`, насыщенность и значение (самый яркий канал)
++   entry #red   красный канал, `0`–`1`
++   entry #green   зелёный канал, `0`–`1`
++   entry #blue   синий канал, `0`–`1`
++   entry #mix   этот цвет и другой, смешанные поканально в заданном соотношении
++       `mix(that, ratio)` — это `(1 - ratio)` этого цвета и `ratio` цвета `that` в каждом
++       канале, поэтому `mix(that)` (соотношение `0.5`) — среднее, `mix(that, 0)` — этот цвет, а
++       `mix(that, 1)` — другой. Это смешивание экранных значений; `Cielab#mix` смешивает то,
++       что воспринимает глаз.
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl   цвет как тон, насыщенность и светлота: модель для коррекции цвета
+
+@ 0 5 0 1ece9779724b739c0cf4f70d7da9b432
++       `Hsl(hue, saturation, lightness)`, где тон — `Angle`, точка на цветовом круге, поэтому
++       единица измерения записывается явно (`208.8.deg`, `π.rad`), а не подразумевается, а
++       две другие величины лежат в `0`–`1`. Его методы — это те коррекции, к которым обычно
++       прибегают: повернуть тон (`rotate`), увеличить или уменьшить насыщенность (`saturate`,
++       `desaturate`), осветлить или затемнить (`lighten`, `darken`), взять дополнительный цвет
++       (`complement`). Преобразуйте в `Hsl`, скорректируйте, преобразуйте обратно.
+
+@ 0 15 0 0bf73bbc5ad20f271e9faeba0f2f3344
++   entry .perceptual   `Hsl` в `Srgb`
++   entry #hue   тон как `Angle` на цветовом круге
++   entry #saturation   насыщенность, от `0` (серый) до `1` (чистый)
++   entry #lightness   светлота, от `0` (чёрный) до `1` (белый)
++   entry #saturate   тот же тон и светлота при полной насыщенности
++   entry #desaturate   та же светлота без насыщенности: серый
++   entry #rotate   тон, повёрнутый на угол и приведённый к главному значению
++       `rotate(360.deg)` оставляет тон неизменным, а поворот назад через ноль переходит к
++       верху круга; поворот, попадающий ровно в ноль, даёт `0`, а не полный оборот.
++   entry #complement   тон, повёрнутый на половину круга: `rotate(180.deg)`
++   entry #pure   тон при полной насыщенности и средней светлоте: самый чистый цвет этого тона
++   entry #lighten   светлота, сдвинутая на долю пути к `1`
++       `lighten(0.5)` при светлоте `0.4` даёт `0.7`; `lighten(1)` — белый.
++   entry #darken   светлота, сдвинутая на долю пути к `0`
++       `darken(0.5)` при светлоте `0.4` даёт `0.2`; `darken(1)` — чёрный.
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv   цвет как тон, насыщенность и значение, с высветлениями, затемнениями и приглушениями
+
+@ 0 14 0 18dd052dd283bc0604ffa4c7070af825
++   entry .perceptual   `Hsv` в `Srgb`
++   entry #hue   тон как `Angle`
++   entry #saturation   насыщенность, `0`–`1`
++   entry #value   значение: интенсивность самого сильного канала, `0`–`1`
++   entry #saturate   тот же тон и значение при полной насыщенности
++   entry #desaturate   то же значение без насыщенности
++   entry #rotate   тон, повёрнутый на угол и приведённый к главному значению
++   entry #complement   тон, повёрнутый на половину круга
++   entry #pure   тон при полной насыщенности и полном значении
++   entry #shade   затемнённый цвет: значение, умноженное на `1 - black`
++       `shade(0)` — неизменный цвет; у `shade(1)` значение `0`.
++   entry #tint   высветленный цвет: насыщенность, умноженная на `1 - white`
++       `tint(0)` — неизменный цвет; у `tint(1)` насыщенность `0`.
++   entry #tone   `shade(black)`, затем `tint(white)`
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab   CIE L*a*b*: модель, в которой расстояние между цветами соответствует тому, насколько различно они выглядят
+
+@ 0 7 0 1d326111cff3ef550eb3ac3314774b88
 +       `Cielab(lightness, greenRed, blueYellow)`: L* от `0` (чёрный) до `100` (белый) и две
 +       оппонентные оси, a* (`greenRed`, отрицательная в сторону зелёного) и b* (`blueYellow`,
 +       отрицательная в сторону синего), каждая примерно в `-128`–`127`. Пространство построено
@@ -12,7 +147,7 @@ jiku 2 language
 +       заблуждение, а `#mix` здесь даёт более естественную середину, чем смешивание экранных
 +       значений.
 
-@ 0 8 0 1aef1505cfc639df1d292ea0cdddd4ad
+@ 0 8 0 0097a1f38d14aa291b72ac14c3f31283
 +   entry .xyz   `Cielab` в `Xyz` относительно опорного белого `Colorimetry` для 2°
 +   entry .srgb   `Cielab` в `Srgb` через `Xyz`; требует `Colorimetry`
 +   entry #lightness   L*: от `0` — чёрный до `100` — белый
@@ -22,7 +157,25 @@ jiku 2 language
 +   entry #mix   этот цвет и другой, смешанные по всем трём осям в заданном соотношении
 +       `mix(that)` — середина; `mix(that, ratio)` — доля `ratio` пути к `that`.
 
-@ 0 10 0 19a43446efa8914c190fe826f28ae648
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy   цвет как голубой, пурпурный и жёлтый: субтрактивное дополнение sRGB
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk   цвет как голубой, пурпурный, жёлтый и ключевой (чёрный): модель принтера
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual   класс типов преобразований между цветовыми моделями: `Form is Perceptual in Model`
+
+@ 0 7 0 056b2d93667e88eb0fd209d04154ed9e
++       `color.to[Model]` призывает `color.Form is Perceptual in Model` и вызывает его
++       `#convert`. Экземпляры объявлены в компаньонах моделей, из которых они преобразуют
++       (`Srgb.hsl`, `Cielab.xyz`, …), поэтому они разрешаются без импорта; новая модель
++       присоединяется к библиотеке, расширяя `Color` с `type Form = NewModel` и объявляя в своём
++       компаньоне `Perceptual` в `Srgb` и обратно. Экземпляр `identity` в компаньоне делает
++       преобразование цвета в его собственную модель бесплатным, а `Daub.perceptual` позволяет
++       мазку преобразовываться как содержащийся в нём цвет.
+
+@ 0 10 0 0549d96cc1dd06d512af7293d0210f96
 +   entry .identity   любой цвет преобразуется в свою собственную модель без изменений
 +   entry .unconverted   никогда не находится: прерывает компиляцию, объясняя, почему одна модель не преобразуется в другую
 +       `transparent inline given`, помеченный `@scala.annotation.internal.diagnostic`, — кандидат
@@ -35,6 +188,27 @@ jiku 2 language
 +   entry #Form   модель, в которую преобразуется цвет
 +   entry #convert   преобразование цвета из `Self` в цвет из `Form`
 
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable   класс типов моделей, цвета которых объединяются покоординатно
+
+@ 0 7 0 12581a1d68fd61310d225e485a05561b
++       Наложение работает по одной координате за раз, поэтому модели нужно лишь указать, как
++       поточечная операция над её координатами восстанавливает цвет:
++       `#zip(left, right, operation)`. Он нужен для сложения `Daub` вместе с режимом `Mixing`.
++       У `Srgb`, `Cmy`, `Cmyk`, `Cielab` и `Xyz` есть экземпляры в компаньоне; у `Hsl` и `Hsv`
++       их намеренно нет, поскольку их тон — угол на круге, и покоординатное усреднение двух
++       тонов шло бы по длинной дуге всякий раз, когда пара лежит по разные стороны от нуля, —
++       два красных дали бы голубой.
+
+@ 0 7 0 1a8ecc60ecb3d5f31a8760ccd0309b0d
++   entry .srgb   `Srgb` смешивается по красному, зелёному и синему
++   entry .cmy   `Cmy` смешивается по голубому, пурпурному и жёлтому
++   entry .cmyk   `Cmyk` смешивается по голубому, пурпурному, жёлтому и ключевому
++   entry .cielab   `Cielab` смешивается по L*, a* и b*
++   entry .xyz   `Xyz` смешивается по X, Y и Z
++   entry #Self   модель, цвета которой смешиваются
++   entry #zip   два цвета, объединённые функцией, применённой к каждой паре координат
+
 @ 0 1 0 1f556b1173e185e812ecdfdd884c9964
 +       Единственный given компаньона, `unmixed`, — не экземпляр: он никогда не находится.
 
@@ -45,6 +219,338 @@ jiku 2 language
 +       наложения — `mixing.proportionalMixing`; для модели, которая ею является, — что режим
 +       следует импортировать из `mixing`.
 
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub   количество краски: цвет с числом его частей, входящих в смесь
+
+@ 0 5 0 147f3a5b8496e19c0ae7401e9fce043d
++       `5*WebColors.Red` — `Daub[Srgb]` из пяти частей красного (через
++       `Color.wholeMultiplicable` или `Color.multiplicable` для `Double`). Мазок сам является
++       `Color` — пять частей красного остаются красным, — поэтому выражение вроде
++       `5*Red + 3*Yellow` преобразуется, отображается и измеряется как любой цвет, а `#parts`
++       имеет значение, только когда к нему добавляется другой мазок. Для сложения модель должна
++       быть `Blendable`, и нужен режим `Mixing`, импортированный из `mixing`.
+
+@ 0 6 0 073133f870bd6cc81d9c24603df32e20
++       Части — это пропорции, поэтому `5*Red + 3*Yellow` и `50*Red + 30*Yellow` — один и тот же
++       цвет, а третий мазок взвешивается относительно всей суммы на данный момент, а не
++       относительно соседа: `1*Red + 1*Lime + 1*Blue` — ровно по трети каждого. Мазок из нуля
++       частей вообще не участвует — `0*Red + 1*Blue` в режиме `multiply` даёт синий, не
++       затемнённый красным. `Color in Srgb` и простой `Srgb` поднимаются до одного и того же
++       `Daub[Srgb]`, поэтому элементы `WebColors` и литералы смешиваются вместе.
+
+@ 0 8 0 0b558878745352e018e2718b52ceacee
++   entry .addable   `left + right`: правый мазок, наложенный на левый в своей доле частей, в режиме `Mixing` из области видимости
++       Требует `topic is Blendable` и `topic is Mixing`. Результат имеет сумму частей и,
++       покоординатно, `backdrop + (mode(backdrop, layer) - backdrop)*share`, где `share` — доля
++       правого мазка в новой сумме. Мазок без частей с любой стороны возвращает другой без
++       изменений.
++   entry .perceptual   мазок преобразуется в любую модель, в которую преобразуется его цвет
++   entry #parts   сколько частей цвета: вес, который он несёт при добавлении другого мазка
++   entry #color   сам цвет в его модели
+
+@ 0 7 0 1a5607ff895df7311bb626a8fbae957e
++       `Colorimetry(x2, y2, z2, x10, y10, z10)` содержит координаты цвета XYZ опорного белого
++       для 2°-наблюдателя CIE 1931 и 10°-наблюдателя CIE 1964. Преобразования между `Xyz` и
++       `Cielab` (а значит, между `Srgb` и `Cielab`) делят на него, поэтому одни и те же
++       координаты означают разные цвета при дневном свете и при лампе накаливания;
++       преобразования используют значения для 2°. Опорный белый выбирается импортом given из
++       пакета `colorimetry` или локальной привязкой; значения по умолчанию нет, поскольку
++       предполагать источник освещения означало бы предполагать условия наблюдения.
+
+@ 0 6 0 1e40f3ee755313ea0e7d44e2a5f85d5b
++       `proportionalMixing` усредняет цвета по их частям — это то же, что делает попарный
++       `mix`, и единственный режим, имеющий смысл в модели, координаты которой не ограничены
++       `0`–`1`. Остальные — режимы наложения Photoshop и GIMP, определённые так, как их
++       определяет спецификация композитинга W3C, и предлагаются только для моделей `Tonal`
++       (`Srgb`, `Cmy`, `Cmyk`): запрос такого режима в `Cielab` не компилируется. Там, где
++       складываются мазки, импортируется ровно один режим; по умолчанию ни один не находится в
++       области видимости.
+
+@ 0 3 0 1abdbd42ecdad1af1fd28273ad548c5f
++       Доля мазка в общем числе частей действует как его непрозрачность: режим применяется в
++       полную силу, а результат подмешивается обратно в этой пропорции, поэтому
++       `3*White + 1*Black` в режиме `multiply` даёт `Srgb(0.75, 0.75, 0.75)`, а
++       `9*White + 1*Black` — серый `0.9`.
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme   согласованный набор цветов: фон, передний план, акценты и то, тёмная тема или светлая
+
+@ 0 6 0 18c859e368a585cc09478275324ed072
++       У `Theme` есть модель (`#Form`, преобразуемая в `Srgb`), `#background` и `#foreground` в
++       ней, список акцентных цветов `#colors` и её `#luminosity`. Её `#spectrum` назначает
++       акценты восьми основным ролям — красный, жёлтый, зелёный, синий, голубой, пурпурный,
++       чёрный, белый — по ближайшему цвету, так что программа, которой нужен «красный темы»,
++       спрашивает спектр. `Solarized` — встроенная тема, а `themes.solarizedTheme` — given,
++       который выбирает её в варианте `Brightness` из области видимости.
+
+@ 0 7 0 0fdfa2cd2801c73c1aa955f86b6622f4
++   entry #Form   модель, в которой находятся цвета темы
++   entry #luminosity   тёмная тема или светлая
++   entry #background   цвет фона
++   entry #foreground   цвет переднего плана
++   entry #colors   акцентные цвета темы, из которых назначается спектр
++   entry #spectrum   акценты, однократно назначенные восьми основным ролям по ближайшему цвету
++       `lazy val`, вычисляемый при первом использовании из `#colors` через `Spectrum.apply`.
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized   шестнадцать цветов темы Solarized как `Theme` в `Srgb`
+
+@ 0 3 0 17935f6bdbcfc811115ec848382af271
++   entry .solarizedTheme   Solarized в тёмном или светлом варианте, который выбирает `Brightness` из области видимости
++       Требует given `Brightness` — `luminosity.darkBrightness` или
++       `luminosity.lightBrightness` — и является `Solarized`, поэтому его шестнадцать цветов
++       доступны по имени.
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum   акценты темы, назначенные восьми основным цветовым ролям
+
+@ 0 6 0 1bd82e0191b1b38818595921382ea5a7
++       `Spectrum(colors)` принимает список цветов в любой модели, преобразуемой в `Srgb`, и
++       назначает по одному каждой из ролей `black`, `white`, `red`, `green`, `blue`, `yellow`,
++       `cyan` и `magenta` в этом порядке — каждый раз цвет, ближайший (по расстоянию в sRGB) к
++       чистому основному цвету среди ещё не назначенных; когда список заканчивается, он
++       заполняется заново, так что короткий список обслуживает все роли. `Theme#spectrum` —
++       один из таких спектров, вычисленный по акцентам темы.
+
+@ 0 11 0 036cde28a102833d1e3f2b782d56751d
++   entry .apply   `Spectrum(colors)`: роли, назначенные по ближайшему цвету, без повторов, пока список не исчерпан
++       Паникует, только если список пуст.
++   entry #Form   модель, в которой находятся цвета
++   entry #red   цвет, ближайший к чистому красному
++   entry #yellow   цвет, ближайший к чистому жёлтому
++   entry #green   цвет, ближайший к чистому зелёному
++   entry #blue   цвет, ближайший к чистому синему
++   entry #cyan   цвет, ближайший к чистому голубому
++   entry #magenta   цвет, ближайший к чистому пурпурному
++   entry #black   цвет, ближайший к чёрному
++   entry #white   цвет, ближайший к белому
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette   набор цветов по ролям, с `subdue` и `accent`, приближающими цвет к фону или удаляющими от него
+
+@ 0 7 0 0064c05ed02a8e4417125f6157e5459e
++       У `Palette` есть модель (`#Form`), `#background` и `#foreground`, а также любые роли,
++       которые объявляет расширяющий её трейт (`palettes.Reporting` добавляет `success`,
++       `error`, `warning`; собственный трейт палитры библиотеки добавляет свои). `#subdue(color)`
++       смешивает цвет наполовину с фоном, а `#accent(color)` — с передним планом, и `#mix`
++       смешивает любые две роли, так что палитра из нескольких ролей даёт множество цветов.
++       Трейт является `into`, поэтому значение адаптируется к нему там, где ожидается
++       `Palette`, и `Selectable`, поэтому роль можно прочитать по имени через `selectDynamic` на
++       JVM.
+
+@ 0 11 0 0bebd43196016f261a2024057f52e26a
++   entry #Form   модель, в которой находятся роли, преобразуемая в `Srgb`
++   entry #background   цвет фона
++   entry #foreground   цвет переднего плана
++   entry #black   чистый чёрный, `Srgb(0, 0, 0)`
++   entry #white   чистый белый, `Srgb(1, 1, 1)`
++   entry #subdue   цвет, смешанный с фоном, по умолчанию наполовину
++   entry #accent   цвет, смешанный с передним планом, по умолчанию наполовину
++   entry #mix   два цвета, смешанные поканально в sRGB, по умолчанию наполовину
++   entry #selectDynamic   роль, прочитанная по имени через рефлексию: `palette.selectDynamic("error")`
++       Только JVM: метод с этим именем вызывается рефлексивно, поэтому он недоступен в
++       Scala Native, где именованные роли остаются обычными вызовами.
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes   наборы ролей, которые может объявлять `Palette`: результаты отчёта, шестнадцать цветов терминала, синтаксис
+
+@ 0 5 0 102cb9806640defb1cb063daae69326e
++         Примесь с self-типом для `Palette`.
++     entry #success   цвет успеха
++     entry #error   цвет ошибки
++     entry #warning   цвет предупреждения
++   entry .Terminal   шестнадцать цветов ANSI как роли: от `black` до `white` и от `brightBlack` до `brightWhite`
+
+@ 0 19 0 009954f5cc8010eb1e917d8147bfeca1
++         Примесь с self-типом для `Palette`, для палитры, которая воспроизводит или заменяет
++         собственную шестнадцатицветную палитру терминала.
++     entry #black   цвет ANSI 0
++     entry #red   цвет ANSI 1
++     entry #green   цвет ANSI 2
++     entry #yellow   цвет ANSI 3
++     entry #blue   цвет ANSI 4
++     entry #magenta   цвет ANSI 5
++     entry #cyan   цвет ANSI 6
++     entry #white   цвет ANSI 7
++     entry #brightBlack   цвет ANSI 8
++     entry #brightRed   цвет ANSI 9
++     entry #brightGreen   цвет ANSI 10
++     entry #brightYellow   цвет ANSI 11
++     entry #brightBlue   цвет ANSI 12
++     entry #brightMagenta   цвет ANSI 13
++     entry #brightCyan   цвет ANSI 14
++     entry #brightWhite   цвет ANSI 15
++   entry .Syntax   роли палитры подсветки синтаксиса
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors   141 именованный цвет CSS, каждый — `Color in Srgb`
+
+@ 0 4 0 17aa76cd4187bff901ebee871e807c98
++       Цвета, которые может называть веб-страница, от `AliceBlue` до `YellowGreen`, как значения
++       типа `Color in Srgb`, поэтому каждый преобразуется, смешивается и отображается как любой
++       другой цвет, и каждый является `Chromatic`, поэтому он напрямую оформляет текст в
++       терминале. `.colors` перечисляет их все примерно в алфавитном порядке.
+
+@ 0 4 0 053327a5d4ce9cf807052d86f047f01c
++       Значения — определения CSS, округлённые до трёх знаков после запятой, поэтому
++       `WebColors.Tomato` — это `Srgb(1, 0.388, 0.278)`, а его `Chroma` — `Chroma(255, 98, 70)`,
++       что отличается от CSS `rgb(255, 99, 71)` не более чем на единицу в канале, поскольку
++       преобразование `Chromatic` отбрасывает дробную часть. `Gray` и другие названия серого
++       используют только американское написание.
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors   все именованные цвета списком примерно в алфавитном порядке
++   entry .AliceBlue   цвет CSS `aliceblue`: `Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   цвет CSS `antiquewhite`: `Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   цвет CSS `aquamarine`: `Srgb(0.498, 1, 0.831)`
++   entry .Aqua   цвет CSS `aqua`: `Srgb(0, 1, 1)`
++   entry .Azure   цвет CSS `azure`: `Srgb(0.941, 1, 1)`
++   entry .Beige   цвет CSS `beige`: `Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   цвет CSS `bisque`: `Srgb(1, 0.894, 0.769)`
++   entry .Black   цвет CSS `black`: `Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   цвет CSS `blanchedalmond`: `Srgb(1, 0.922, 0.804)`
++   entry .Blue   цвет CSS `blue`: `Srgb(0, 0, 1)`
++   entry .BlueViolet   цвет CSS `blueviolet`: `Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   цвет CSS `brown`: `Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   цвет CSS `burlywood`: `Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   цвет CSS `cadetblue`: `Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   цвет CSS `chartreuse`: `Srgb(0.498, 1, 0)`
++   entry .Chocolate   цвет CSS `chocolate`: `Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   цвет CSS `coral`: `Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   цвет CSS `cornflowerblue`: `Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   цвет CSS `cornsilk`: `Srgb(1, 0.973, 0.863)`
++   entry .Crimson   цвет CSS `crimson`: `Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   цвет CSS `cyan`: `Srgb(0, 1, 1)`
++   entry .DarkBlue   цвет CSS `darkblue`: `Srgb(0, 0, 0.545)`
++   entry .DarkCyan   цвет CSS `darkcyan`: `Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   цвет CSS `darkgoldenrod`: `Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   цвет CSS `darkgray`: `Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   цвет CSS `darkgreen`: `Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   цвет CSS `darkkhaki`: `Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   цвет CSS `darkmagenta`: `Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   цвет CSS `darkolivegreen`: `Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   цвет CSS `darkorange`: `Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   цвет CSS `darkorchid`: `Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   цвет CSS `darkred`: `Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   цвет CSS `darksalmon`: `Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   цвет CSS `darkseagreen`: `Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   цвет CSS `darkslateblue`: `Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   цвет CSS `darkslategray`: `Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   цвет CSS `darkturquoise`: `Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   цвет CSS `darkviolet`: `Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   цвет CSS `deeppink`: `Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   цвет CSS `deepskyblue`: `Srgb(0, 0.749, 1)`
++   entry .DimGray   цвет CSS `dimgray`: `Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   цвет CSS `dodgerblue`: `Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   цвет CSS `firebrick`: `Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   цвет CSS `floralwhite`: `Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   цвет CSS `forestgreen`: `Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   цвет CSS `fuchsia`: `Srgb(1, 0, 1)`
++   entry .Gainsboro   цвет CSS `gainsboro`: `Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   цвет CSS `ghostwhite`: `Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   цвет CSS `goldenrod`: `Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   цвет CSS `gold`: `Srgb(1, 0.843, 0)`
++   entry .Gray   цвет CSS `gray`: `Srgb(0.502, 0.502, 0.502)`
++   entry .Green   цвет CSS `green`: `Srgb(0, 0.502, 0)`
++   entry .GreenYellow   цвет CSS `greenyellow`: `Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   цвет CSS `honeydew`: `Srgb(0.941, 1, 0.941)`
++   entry .HotPink   цвет CSS `hotpink`: `Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   цвет CSS `indianred`: `Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   цвет CSS `indigo`: `Srgb(0.294, 0, 0.51)`
++   entry .Ivory   цвет CSS `ivory`: `Srgb(1, 1, 0.941)`
++   entry .Khaki   цвет CSS `khaki`: `Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   цвет CSS `lavenderblush`: `Srgb(1, 0.941, 0.961)`
++   entry .Lavender   цвет CSS `lavender`: `Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   цвет CSS `lawngreen`: `Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   цвет CSS `lemonchiffon`: `Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   цвет CSS `lightblue`: `Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   цвет CSS `lightcoral`: `Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   цвет CSS `lightcyan`: `Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   цвет CSS `lightgoldenrodyellow`: `Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   цвет CSS `lightgray`: `Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   цвет CSS `lightgreen`: `Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   цвет CSS `lightpink`: `Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   цвет CSS `lightsalmon`: `Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   цвет CSS `lightseagreen`: `Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   цвет CSS `lightskyblue`: `Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   цвет CSS `lightslategray`: `Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   цвет CSS `lightsteelblue`: `Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   цвет CSS `lightyellow`: `Srgb(1, 1, 0.878)`
++   entry .LimeGreen   цвет CSS `limegreen`: `Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   цвет CSS `lime`: `Srgb(0, 1, 0)`
++   entry .Linen   цвет CSS `linen`: `Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   цвет CSS `magenta`: `Srgb(1, 0, 1)`
++   entry .Maroon   цвет CSS `maroon`: `Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   цвет CSS `mediumaquamarine`: `Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   цвет CSS `mediumblue`: `Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   цвет CSS `mediumorchid`: `Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   цвет CSS `mediumpurple`: `Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   цвет CSS `mediumseagreen`: `Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   цвет CSS `mediumslateblue`: `Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   цвет CSS `mediumspringgreen`: `Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   цвет CSS `mediumturquoise`: `Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   цвет CSS `mediumvioletred`: `Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   цвет CSS `midnightblue`: `Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   цвет CSS `mintcream`: `Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   цвет CSS `mistyrose`: `Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   цвет CSS `moccasin`: `Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   цвет CSS `navajowhite`: `Srgb(1, 0.871, 0.678)`
++   entry .Navy   цвет CSS `navy`: `Srgb(0, 0, 0.502)`
++   entry .OldLace   цвет CSS `oldlace`: `Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   цвет CSS `olivedrab`: `Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   цвет CSS `olive`: `Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   цвет CSS `orangered`: `Srgb(1, 0.271, 0)`
++   entry .Orange   цвет CSS `orange`: `Srgb(1, 0.647, 0)`
++   entry .Orchid   цвет CSS `orchid`: `Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   цвет CSS `palegoldenrod`: `Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   цвет CSS `palegreen`: `Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   цвет CSS `paleturquoise`: `Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   цвет CSS `palevioletred`: `Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   цвет CSS `papayawhip`: `Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   цвет CSS `peachpuff`: `Srgb(1, 0.855, 0.725)`
++   entry .Peru   цвет CSS `peru`: `Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   цвет CSS `pink`: `Srgb(1, 0.753, 0.796)`
++   entry .Plum   цвет CSS `plum`: `Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   цвет CSS `powderblue`: `Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   цвет CSS `purple`: `Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   цвет CSS `rebeccapurple`: `Srgb(0.4, 0.2, 0.6)`
++   entry .Red   цвет CSS `red`: `Srgb(1, 0, 0)`
++   entry .RosyBrown   цвет CSS `rosybrown`: `Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   цвет CSS `royalblue`: `Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   цвет CSS `saddlebrown`: `Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   цвет CSS `salmon`: `Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   цвет CSS `sandybrown`: `Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   цвет CSS `seagreen`: `Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   цвет CSS `seashell`: `Srgb(1, 0.961, 0.933)`
++   entry .Sienna   цвет CSS `sienna`: `Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   цвет CSS `silver`: `Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   цвет CSS `skyblue`: `Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   цвет CSS `slateblue`: `Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   цвет CSS `slategray`: `Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   цвет CSS `snow`: `Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   цвет CSS `springgreen`: `Srgb(0, 1, 0.498)`
++   entry .SteelBlue   цвет CSS `steelblue`: `Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   цвет CSS `tan`: `Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   цвет CSS `teal`: `Srgb(0, 0.502, 0.502)`
++   entry .Thistle   цвет CSS `thistle`: `Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   цвет CSS `tomato`: `Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   цвет CSS `turquoise`: `Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   цвет CSS `violet`: `Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   цвет CSS `wheat`: `Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   цвет CSS `whitesmoke`: `Srgb(0.961, 0.961, 0.961)`
++   entry .White   цвет CSS `white`: `Srgb(1, 1, 1)`
++   entry .YellowGreen   цвет CSS `yellowgreen`: `Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   цвет CSS `yellow`: `Srgb(1, 1, 0)`
+
+@ 0 7 0 04fb490bcd922786036f612c182a0045
++ entry .rgb   интерполятор `rgb"…"`: шестнадцатеричный цвет как `Chroma`, проверяемый во время компиляции кода
++     `rgb"#rrggbb"` или `rgb"rrggbb"` читает шесть шестнадцатеричных цифр в любом регистре как
++     красный, зелёный и синий каналы `Chroma` — целочисленного 24-битного цвета, который
++     принимают терминалы и изображения. Макрос разбирает литерал во время компиляции кода и
++     вставляет `Chroma(r, g, b)`, так что некорректный литерал — ошибка компиляции: _the color
++     must be in the form `rgb"#rrggbb"` or `rgb"rrggbb"` where rr, gg and bb are 2-digit hex
++     values_. Интерполятор не принимает подстановок, _an rgb literal cannot have substitutions_.
+
 % 0 1 0 10b9b7257a8131270b42ecd47e412943
 
 @ 0 5 0 036562bc0fdf26560737456b58d272b8
@@ -54,7 +560,27 @@ jiku 2 language
 +     теряет; это единственный шаг от литерала `rgb"…"` или любого другого `Chroma` к остальной
 +     библиотеке.
 
-@ 0 8 0 1b8042b34049a07311d39c61acf3fba3
+@ 0 2 0 05c7b3944f5d58470f5b1e98684daafb
++     Обратный путь — given `Color.chromatic`, который отбрасывает дробную часть каждого канала,
++     так что цвет, каналы которого не кратны `1/255`, может вернуться на единицу ниже.
+
+@ 0 3 0 04e2d89a57daf6d713fcf5f28fa1cb93
++ entry .Rgb   раскладка пикселей 24-битного цвета: по восемь битов красного, зелёного и синего
++     `(Red[8], Green[8], Blue[8])` — раскладка `Chroma` и `chroma.packed`. Её хранилище,
++     `anticipation.Channel.Storage[Rgb]`, — это `Int`.
+
+@ 0 3 0 14b4d360bc6cca6409c47d036d673395
++ entry .Rgba   раскладка пикселей 32-битного цвета с альфа-каналом: по восемь битов красного, зелёного, синего и альфы
++     `(Red[8], Green[8], Blue[8], Alpha[8])`. `Pixel[Rgba](color)` делает альфа-канал
++     полностью непрозрачным, поскольку у `Color` нет прозрачности.
+
+@ 0 4 0 10e5ed7c159249970d4568e6d14fa23f
++ entry .Cmyk8   раскладка пикселей 32-битного CMYK: по восемь битов голубого, пурпурного, жёлтого и ключевого
++     `(Cyan[8], Magenta[8], Yellow[8], Key[8])`. Называется `Cmyk8`, потому что `Cmyk` — это
++     цветовая модель на основе `Double`. `Pixel[Cmyk8](color)` разделяет цвет на краски так же,
++     как `to[Cmyk]`, а `color` пикселя — это `Cmyk`.
+
+@ 0 8 0 106d51d37ff8ab76160747e07ececff4
 + entry .Pixel   один цвет, упакованный в целое число в раскладке каналов: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
 +     `Pixel[layout]` — это непрозрачный тип `iridescence.PixelOpaque.Pixel`, экспортированный
 +     сюда: `Long`, содержащий в младших битах каналы `layout` — кортежа типов каналов из
@@ -65,7 +591,64 @@ jiku 2 language
 +     `alpha`, а запрос этого канала — ошибка компиляции _this pixel's layout has no alpha
 +     channel_.
 
-@ 0 6 0 0cb8ce7e155bad911b4ff68c70b80420
+@ 0 5 0 1006941a94fc663615843760cf36f335
++     `Pixel[layout](color)` упаковывает любой `Color in Srgb` в те каналы, которые есть в
++     раскладке: красный, зелёный и синий (с полностью непрозрачным альфа-каналом, если он
++     есть), голубой, пурпурный, жёлтый и ключевой или единственный серый канал по яркости
++     Rec. 601. Каждая доля масштабируется до глубины канала и округляется. `Pixel.make`
++     оборачивает сырой `Long`, уже находящийся в раскладке, а `Pixel.value` разворачивает его.
+
+@ 0 6 0 0dbaffeaf6f454da05d5f215a191ae0a
++     Функции доступа к каналам — `red`, `green`, `blue`, `alpha`, `cyan`, `magenta`, `yellow`,
++     `key`, `grey`, а также `channel["label"]` и `proportion["label"]` для любой метки —
++     возвращают сырое значение канала или его долю от полной глубины. `color` — это пиксель в
++     естественной модели его раскладки (`Srgb` для раскладок RGB и серых, `Cmyk` для CMYK),
++     `srgb` — всегда `Srgb`, а `chroma` — 24-битный `Chroma` с округлением, как у `chroma` в
++     `Rgb32`. Пиксель является `Chromatic`, поэтому он напрямую стилизует текст терминала.
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel   цвет, упакованный в `Long` в раскладке каналов; см. `iridescence.Pixel`
+
+@ 0 35 0 1a0f8635e1316e19061de95d95fed3c8
++         Непрозрачный тип `Pixel[layout <: Tuple] = Long` и его объект-компаньон.
++     entry .underlying   given `Underlying`, показывающий, что в основе `Pixel` лежит `Long`
++     entry .chromatic   `Pixel` является `Chromatic` через свой `chroma`, поэтому напрямую стилизует текст терминала
++     entry .make   `Pixel.make[layout](value)`: сырой `Long`, уже упакованный в раскладке, как `Pixel`
++         `Pixel.make[(Red[10], Green[12], Blue[10])](1023L << 22 | 2048L << 10 | 512L).red` —
++         это `1023`. Биты не проверяются и не маскируются.
++     entry .value   сырой `Long` пикселя `Pixel`
++     entry .apply   `Pixel[layout](color)`: `Color in Srgb`, масштабированный в каналы раскладки и упакованный
++         Преобразует цвет в `Srgb` и упаковывает его в раскладку RGB (альфа-канал, если есть,
++         полностью непрозрачен), в раскладку CMYK (ключевой — дополнение самого яркого канала,
++         краски — остальное) или в единственный серый канал (яркость Rec. 601, `0.299·red +
++         0.587·green + 0.114·blue`), причём каждая доля масштабируется до глубины канала и
++         округляется.
++   entry .channel   `pixel.channel["label"]`: сырое значение канала с меткой, для конкретной раскладки
++       Компилируется в один сдвиг и одну маску с константными операндами. Метка, которой нет в
++       раскладке, не компилируется, поскольку сдвиг нельзя вычислить.
++   entry .red   сырое значение красного канала, в раскладке, где он есть
++   entry .green   сырое значение зелёного канала, в раскладке, где он есть
++   entry .blue   сырое значение синего канала, в раскладке, где он есть
++   entry .alpha   сырое значение альфа-канала, в раскладке, где он есть
++   entry .cyan   сырое значение голубого канала, в раскладке, где он есть
++   entry .magenta   сырое значение пурпурного канала, в раскладке, где он есть
++   entry .yellow   сырое значение жёлтого канала, в раскладке, где он есть
++   entry .key   сырое значение ключевого (чёрного) канала, в раскладке, где он есть
++   entry .grey   сырое значение серого канала, в раскладке, где он есть
++   entry .proportion   `pixel.proportion["label"]`: канал как доля его полной глубины, `0`–`1`
++       `Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]` — это `1.0`.
++   entry .color   пиксель в естественной модели его раскладки: `Srgb` для RGB и серого, `Cmyk` для CMYK
++       Прозрачный встраиваемый метод, поэтому статический тип результата — сама модель. Точен
++       при любой глубине канала.
++   entry .srgb   пиксель как `Srgb`, какова бы ни была модель его раскладки
++       Пиксель CMYK преобразуется через `Cmyk`; у серого все каналы равны.
++   entry .chroma   пиксель, перемасштабированный в 24-битный `Chroma`, с округлением до ближайшего шага
++       Раскладка RGB перемасштабируется канал за каналом, с округлением, как у `chroma` в
++       `Rgb32`; любая другая раскладка проходит через `srgb`. Там, где преобразование
++       `Color.chromatic` отбрасывает дробную часть, это округляет, так что они могут
++       различаться на единицу в канале.
+
+@ 0 6 0 1639b49f56abc738134ce2292455a799
 + entry .Rgb12   цвет в двенадцати битах, по четыре на канал: `#rgb` сокращённой записи CSS
 +     `Rgb12` — это непрозрачный тип `iridescence.Rgb12Opaque.Rgb12`, экспортированный сюда:
 +     `Int`, содержащий красный, зелёный и синий по четыре бита каждый. `Rgb12(red, green,
@@ -74,7 +657,10 @@ jiku 2 language
 +     (каждый канал делится на `15`), а `chroma` — 24-битный `Chroma`, где каждый канал
 +     умножается на `17`, так что `f` становится `ff`.
 
-@ 0 10 0 1c0b4f85d5f075bd04385da6906970f6
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12   двенадцатибитный цвет в `Int`; см. `iridescence.Rgb12`
+
+@ 0 10 0 1c87d83a6c05895715b87583a6c9e7e2
 +         Непрозрачный тип `Rgb12 = Int` и его объект-компаньон.
 +     entry .underlying   given `Underlying`, показывающий, что в основе `Rgb12` лежит `Int`
 +     entry .inspectable   `Rgb12` при инспекции даёт своё трёхзначное шестнадцатеричное представление, `#f0f`
@@ -86,7 +672,7 @@ jiku 2 language
 +   entry .color   цвет как `Srgb`, каждый канал делится на `15`
 +   entry .chroma   цвет как 24-битный `Chroma`, каждый канал умножается на `17`
 
-@ 0 7 0 05d2cffc5006e76300cca0400c7c6dec
+@ 0 7 0 0e3a6897afe0c1991bb0a0bc159d0b7e
 + entry .Rgb32   цвет в тридцати двух битах: десять красного, двенадцать зелёного, десять синего
 +     `Rgb32` — это непрозрачный тип `iridescence.Rgb32Opaque.Rgb32`, экспортированный сюда:
 +     `Int`, содержащий красный в `0`–`1023`, зелёный в `0`–`4095` и синий в `0`–`1023`; лишние
@@ -95,7 +681,10 @@ jiku 2 language
 +     обратно, `color` даёт `Srgb`, а `chroma` — 24-битный `Chroma` с округлением до
 +     ближайшего шага.
 
-@ 0 10 0 19b7b8a5d584033a033833cbc0b23dd7
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32   цвет 10/12/10 бит в `Int`; см. `iridescence.Rgb32`
+
+@ 0 10 0 1bef92de82caf1b6192b9af4f20cfb61
 +         Непрозрачный тип `Rgb32 = Int` и его объект-компаньон.
 +     entry .underlying   given `Underlying`, показывающий, что в основе `Rgb32` лежит `Int`
 +     entry .chromatic   `Rgb32` является `Chromatic` через свой `chroma`

@@ -19,6 +19,14 @@ jiku 2 language
 
 % 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
 
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     Aktualizacje o wspólnym prefiksie makro `lens` scala, więc wspólna struktura jest
++     odbudowywana raz; ścieżka, której makro nie potrafi przeanalizować (przejście `Filter`,
++     którego operand nie jest singletonem), przechodzi na stosowanie aktualizacji jedna po
++     drugiej, z tym samym wynikiem. Późniejsze aktualizacje w wywołaniu widzą wyniki
++     wcześniejszych: z dwóch zapisów do jednego pola wygrywa późniejszy, a zapis wewnątrz pola
++     po zapisie całego pola go precyzuje.
+
 @ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
 +   entry .deref   soczewka na pole klasy case, generowana po nazwie: `"name" is Lens from Type`
 +       Given typu transparent inline, więc `summon["name" is Lens from Person]` jest soczewką,

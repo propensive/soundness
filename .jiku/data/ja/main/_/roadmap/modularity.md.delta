@@ -1,5 +1,49 @@
 jiku 2 language
 
+@ 0 5 0 13d3fd838dd4853e0f18cf264efd653f
++ 全体を通じた制約は、**意味論と動作を変えない**ことである。
++ コードは書き直し、移動し、分割し、結合してよいが、どの工程も観測可能な動作を同一に保ち、単独で `make attest` を通り、ベンチマークをコンパイル可能に保たなければならない（`make build`）。
++ この文書はコードベース全体の監査（2026-08）から作られた。ファイルと行への参照はその監査時点のスナップショットであり、実装時に改めて確かめなければならない。
+
+@ 0 26 0 1e40d118e338f303030417b4d9b3c54b
++ - 新しいコンポーネントには、`build.mill` のオブジェクト、`lib/<name>/src/<sub>/` ディレクトリ、`soundness_<lib>_<sub>.scala` エクスポートファイル、そして**ちょうど一つ**のバンドルへの所属が必要である。`./mill groupCheck.validate` がこれを強制する。新しいライブラリにはさらに `allLibraries` の項目が必要である。#1744 以降、バンドルが公開の単位となり、各バンドルは閉包から POM の依存を導くので、どのバンドルにも属さないコンポーネントはまったく公開されず、二つに属するコンポーネントは二度パッケージされる。`groupCheck.excluded` はもうインターフェースモジュールを列挙せず、単独のコンパイラプラグイン三つだけを持つ。コンポーネントの兄弟をすでに持っているバンドルを優先し（`anticipation.*` はすべて `base` にある）、新しいバンドル間のエッジがグラフにすでにあるものかどうかを確かめる。
++ - 定義がコンポーネント間を移動するときは、古い `soundness_*.scala` エクスポートファイルのその行を**同じコミットで**削除しなければならない。トップレベルのエクスポートが重複すると、クラスパスの順序によって黙って解決されてしまう。
++ - `scalaJs`/`scalaNative` フラグは新しい依存の閉包と一致しなければならない。モジュールから JVM 専用の末尾を切り離すと、残りが対応プラットフォームを*増やせる*ことがある（たとえば facsimile.core は、ファイルシステム層が分離されれば `scalaJs = false` を外せる）。そうした増加は `soundness.js`/`soundness.native` の集約を変えるので、意図して行う。
++ - `*.wasi` コンポーネント（turbulence.wasi、capricious.wasi など）は代替のバックエンドを提供する。Stdio やエントロピーを再構成するときは、それらの向き先を変え、`soundness.wasi` を通る状態に保たなければならない。
++ - `bench.model` は六つの `*.staged` モジュールすべてに依存し、ベンチマークは `soundness.all` からは見えない。工程ごとに `make build` を実行する。
++ - コンパニオンオブジェクトから移された given は暗黙のスコープを離れるので、下流で import を一掃する必要がある。主題となる型のコンパニオン*へ*移された given は暗黙のスコープに戻る（エッジの反転にはこちらが望ましく、一掃は要らない）。
++ - 工程ごとの検証は `make attest` と `make build` である。ステージングされた導出やフォーマットのパーサーに触れる工程は、該当するフォーマットについて `make bench` も実行する。性能が同等であることも動作の保存の一部である。
+
+@ 0 42 0 026e8d0efad26e991d3597f449977630
++ - **urticose.ansi**：`Url is Teletypeable` の given（urticose.Url.scala:61）と `UrlPalette` は、新しい `urticose.ansi`（依存先：urticose.url、escapade.core）に移る。これにより、URL、JSON、YAML を使うすべての利用者の閉包から escapade と iridescence が外れる。罠：汎用の代替 `given showable: [value: Showable] => value is Teletypeable`（escapade.Teletypeable.scala:68）があるので、新しい import を忘れた呼び出し箇所もコンパイルが通り、黙ってスタイルなしで描画される。given を `soundness` のトップレベルからエクスポートし、URL の内部の `e"…"` 補間を一掃し、スタイルを検査するテストを追加する。
++ - **honeycomb → anticipation.url**：特定の `HttpUrl is Attributive to Whatwg.Url` の given（honeycomb.Attributive.scala:67）は、:64 にある汎用の given（`Url` の `abstractable = _.show` を経由する）と動作が同一である。出力が同一であることを示す描画テストを追加し、:67 を削除し、honeycomb.core の依存を urticose.url から anticipation.url に替える。
++ - **anticipation.check**（`Commensurable` の境界のためにどのみち hypotenuse に依存することになったので、その後 `hypotenuse.check`、パッケージ `hypotenuse` に移った）：probably の `Checkable` 型クラスを持つ新しい anticipation のサブモジュール（兄弟とともに `base` バンドルに属する）。probably.core はこれを再エクスポートし、quantitative.core は probably.core への依存を anticipation.check に替える（マクロの箇所は quantitative.internal.scala:208 と protointernal.scala:790）。これにより、abacist、aviation とその上にあるすべてを含む約 40 のモジュールがテストフレームワークの閉包から解放される。
++ - **chiaroscuro の分割**：`chiaroscuro.core` は Contrastable/Decomposable/Similarity を残す。新しい `chiaroscuro.render` が Juxtaposition.scala を引き取り、それとともに escapade、escritoire、dendrology の依存も引き取る。probably.core は両方に依存するので動作は変わらないが、構造的な対比だけを必要とするものはすべて描画のスタックから逃れる。
++ - **escapade の分解**：新しい `digression.ansi` が、StackTrace/フレーム/メソッドの Teletypeable の given、スタックトレースのパレット、`graphical` の given（escapade.Teletypeable.scala:75–213）を引き取り、escapade.core から escritoire、digression、anticipation.gfx、そして（要確認）iridescence を切り離す。Stdio に書き込める given（escapade.Teletype.scala:71–79、134。escapade が turbulence を使う唯一の箇所）は `escapade.io` に移る。escapade.core は最終的に csi + gossamer + anticipation.url となり、真に ANSI の形をしたものになる。urticose.ansi と同じ、黙って代替に落ちる罠がここにも当てはまる。
++ - **fulminate.print**：`Message is Printable`（fulminate.Message.scala:46。termcap を無視する）は Message のコンパニオンから `fulminate.print` に移り、fulminate.core から anticipation.print を切り離す。Message に対する Printable を召喚する箇所を一掃し、escapade のオプトインの競合相手 `displayableTypes.messagePrintable` との相互作用を確かめる。
++ - **tarantula.image**：訂正 4 のとおり。tarantula.core は、ブラウザ自動化から hallucination（およびその gesticulate/pneumatic.flate/iridescence の閉包）を外す。
++ - **spectacular の反転**（escapade の工程の後）：`Uuid is Showable` は inimitable の Uuid のコンパニオンに、`StackTrace is Showable` は digression の StackTrace のコンパニオンに移る。それぞれの移動は同じコミットでビルドのエッジを反転させる（spectacular は依存を失い、末端が spectacular.core を得る。非循環であることは確認済み）。コンパニオンからコンパニオンへの移動は暗黙のスコープを保つので、import の一掃は要らない。`typeRepr`/`meta` の given は移さ**ない**。コンパイラが所有する型にはそれを受け入れるコンパニオンがなく、暗黙のスコープを失うと spectacular.Inspectable.scala:241 の `summonFrom` のフォールスルーが黙って変わってしまう。
+
+@ 0 8 0 0e561ad88151c6ba093987091362deeb
++   以前の試みが失敗したのは、`Bcd` のコンストラクターが `object internal` の中で持つと*推論されていた*キャプチャの振る舞いを保とうとしたからである。そこではすべての結果が新しい `any.rd` ケイパビリティを持ち、jacinta のパーサーがそれを `unsafeAssumePure` で洗い流していた。
++   それを明示的に宣言すると jacinta が直って ypsiloid が壊れ、逆もまた同じだった。
++   解決は、`Bcd` が単に純粋な値であるということだった。`Bcd` は不変の `IArray[Double]` の不透明な別名なので、コンストラクターはそれを純粋なまま返し、その周りの `unsafeAssumePure` はすべて消え、唯一の本当に不純な段階である、新しく作った可変配列の採用は、各呼び出し箇所ではなくコンパニオンの `Bcd.adopt` で一度だけ処理される。
+
+@ 0 18 0 0d601c139ba6f61e02a3c14198d57ccf
++   この工程の YamlPath の半分は `Bcd` とは独立しており、ethereal.dist を行き詰まらせたのと同じ理由で、**これも行き詰まっている**。
++   YamlPath はたしかに ypsiloid の中で serpentine、urticose、beneficence、symbolism を import する唯一のものだが、`ypsiloid.core` はそれをあらゆる所で使っている。`Yaml.Focus` は `pointer: YamlPath` を持ち、`Yaml is Positionable by YamlPath` の given があり、`yp"…"` 補間子とそのマクロは core にある。したがって core より上のコンポーネントには移せず、core より下に移しても core の依存の閉包は変わらない。
++   この四つの依存を切るには、Yaml の AST をそのポインター型から分離する必要があり、それはこの工程が述べていたよりずっと大きな変更である。
++ - **jacinta.optics と JsonPointer からの URL の除去**（ypsiloid の工程の後。公開 API なので最大の注意を要する）：panopticon のレンズの given は jacinta.Json.scala を離れて `jacinta.optics` に移る。JsonPointer の文書レジストリのキーは `HttpUrl` から Text または `Abstractable across Urls` に変わり、具体的な HttpUrl の便宜機能は `jacinta.url` に置かれ、jacinta.schema はそれを通じて URL 風の検索を保つ。RFC 6901 のポインターのコア（ypsiloid.YamlPath と apoplexy.internal でも手書きされている）は、この工程の一部として共有される。
++ - **stratiform の分割**（PR 二つ）：(a) `stratiform.base256` は汎用のバイナリからテキストへのコーデックなので、**monotonous** に移る（`Serializable` を非 ASCII のアルファベットに拡張する）。stratiform.binary と revolution は向き先を変え、bitumen の手書きの `decodeOctal` は monotonous.Octal を採用し、turbulence に面した given は `stratiform.io` に移る。
+
+@ 0 26 0 1c0c6ea8a9b20de516cbee8dc2fbe389
++   `stratiform.editing` は**一部分析したが、試みていない**。
++   有用な発見がある。`Tel.scala` の `import aperture.*` は使われていない（このファイルはそこから何も参照しない）ので、aperture のエッジは `TelHandle.scala` と二つの `Openable` の given だけに依っている。
++   この二つが障害である。`Tel` の `telOpenable`（Tel.scala:83）は `Tel2` の `telViewOpenable`（Tel2.scala:100）より意図的に優先される。オブジェクトにある given はトレイトから継承された given に勝つからであり、それによって書き込み可能なソースが書き戻しのインスタンスに解決される。
++   両方を新しいコンポーネントのトップレベルの given に平らにすると、この順序が壊れ、`Readable` でも `Writable` でもあるソースに対して曖昧になる。
++   この工程を行うには、オブジェクトがトレイトを継承する層構造を `stratiform.editing` の中に意図して作り直し、読み書き可能なソースがどのインスタンスを選ぶかを固定するテストを付ける必要がある。
++ - **turbulence.stdio**：「turbulence にはもっと明確な目的が要る」への具体的な答えである。*ストリーム*と*標準ストリーム*は別のモジュールである。確認済みのことだが、Stdio、In、Out、Err はストリーミングの代数にまったく触れない（import するのは java.io、anticipation.print、rudiments、beneficence だけである）。これらは turbulence の**下**のモジュール（`Component(anticipation.print, rudiments.core, beneficence.core)`、`stdios` の given を含めて約 290 行）に移る。turbulence.wasi は新しいモジュールに向き先を変える。これはまさに turbulence.wasi が置き換えるために存在するものである。`Stdio` と `stdios` のトップレベルのエクスポートは同じコミットで移る。**完了**したが、訂正がある。予測していた stdio だけの利用者六つは誤りだった。camouflage は stdio の型をまったく名指ししておらず、dendrology と escritoire のクラスパスにはそもそも turbulence がなく、burdock、probably、ultimatum はそれぞれ zeppelin、eucalyptus、profanity を通じて実際にストリーミングの代数に到達している。それらの向き先を変えても何も変わらない。turbulence.core を*宣言*していてストリーミングの名前を何も使わないコンポーネントをすべて数え上げると、ちょうど二つ、`pneumatic.core` と `dendrology.demo` になる。pneumatic.core の向き先を変えると（turbulence を通じて得ていた contingency と zephyrine も宣言する必要があった）、そのコンパイルクラスパスは 42 モジュールから 23 になり、turbulence.core、parasite、capricious、hieroglyph が外れる。
+
 @ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
 + column  工程
 + column  状態
@@ -17,8 +61,53 @@ jiku 2 language
 + row  stratiform.editing  未導入
 + row  stratiform.base256 の monotonous への移動  未導入
 
+@ 0 6 0 068cff1113c8e5bc04b3f17ffa94c574
++   コアの大きさの見積もりは正しい。残るファイルは約 880 行になる。
++   aperture のコンポーネントは**完了**したが、名前は `hallucination.canvas` になった。`object hallucination` の中に入れ子にした `aperture` という名前のコンポーネントは、それが依存する `aperture` ライブラリを覆い隠し、mill のビルドファイルは内側の名前を先に解決するからである。
++   `Canvas` の `openable` の given は `CanvasHandle` と `RasterOpenable` と一緒に移り、それで `Canvas` のコンパニオンが空になったので、コンパニオンはなくなり、`Canvas` は今では形式を表す幻の型にすぎない。
+
+@ 0 4 0 084aff54c745825c0ada96660fbaa661
++   上位ビットを捨てるのは非正準なエンコーディングに対する protobuf の規則なので、二つを統一すると、不正な入力に対するどちらかの動作が変わる。共有のデコーダーは、protobuf のホットループでアロケーションするか、どの提供元も今は持たないカーソル式の API を必要とする。そして位置は protobuf の診断の一部である。
+
+@ 0 10 0 003ec8079b98ac82070abebfc616eb0a
++   *エンコーダー*のほうが近く、`size`/`write` はなお共有する価値があるかもしれない。
++   本当に重複しているのは **locomotion の内部**である。`ProtobufParser` には同じデコードのループが二つあり、`data.length` と `boundary` のどちらに対して境界を取るかだけが違う。
++   これは境界をパラメーター化する局所的なリファクタリングであり、行う価値はあるが、ホットループなので、見つけてすぐ行うのではなく、変更の前後で protobuf について `make bench` を実行するべきである。
++ - **チェックサムを ~~gastronomy~~ `corpuscular` へ**：`Digestion` ではない高速な CRC-32/CRC-64/Adler-32 の API。**完了**（2026-10-21）。`corpuscular_core.scala` が `lib/` の中で唯一の `Crc32`、`Crc64`、`Adler32` の表の生成を持ち、以前の提供元はすべてそこから読む。下で決めたとおり、zeppelin は `java.util.zip.CRC32` を保つ。ハフマンのビルダーと varint のループはまだすべて提供元にあり、corpuscular はどちらも持たない。
+
+@ 0 8 0 17fbb8e0bcf6095b1af66e0d18c72ac2
++   文字列のエスケープ処理はそのままの複製では*ない*。
++   jacinta は七つのエスケープ（引用符、バックスラッシュ、バックスペース、フォームフィード、改行、復帰、タブ）を名指しする。ypsiloid は五つを名指しし、バックスペースとフォームフィードを省く。その `c < ' '` の分岐は、それらを代わりに六文字の unicode 参照として出力する。YAML としては正しいが、バイトは違う。
++   ypsiloid はまた、処理全体を `if plainSafe(string)` で包む。YAML は引用符なしのプレーンスカラーを出力してよいが、JSON はそうできないからである。
++   本当に共有されているのは、十二行ほどのスライディングウィンドウのループと `escape` ヘルパーであり、違いはまさに重要な部分である。
++   それを共有するには、二つのホットなシリアライザーで、十二行のためにエスケープの表をパラメーター化することになる。
++   （ypsiloid の省略が意図的なものかどうかは、尋ねてみる価値がある。）
+
 @ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
 + 2026-12-02 に決定（#2612）：`Uuid()` は `capricious.Random` を受け取り、
 + そこから 122 ビットを引く。
 + ライブラリ自身の呼び出しは `Random.secure` を名指す。これは `randomization.secureUnseededRandomization` に対する共有の生成器であり、
 + JS、Native、WASI でのそのエントロピーは、`capricious.wasi` がしているように、その `Randomization` が供給すべきものである。
+
+@ 0 7 0 15057a063de83ff5112da73705ef1496
++ 新しい `prescience.staged`（兄弟とともにバンドルされる）がそのカーネルを一度だけ提供し、フォーマットのトレイトの `Class` でパラメーター化される（静的な `TypeRepr.of` の代わりに `TypeRepr.typeConstructorOf` を使う）。
++ フォーマット固有の生成器、`fieldSeam` のインラインメソッド、`Inlinable` トレイト、六つの `XxxReader` クラスは**それぞれのフォーマットのパッケージに残る**。生成器は `private[jacinta]` 風の `rawParser`/`rawTactic` のメンバーをクォートの中で使い、パッケージの外で書かれたクォートはそれを名指しできない。そしてこのケイパビリティの封は欠かせないものである。
++ 見込まれる重複排除は約 1,600〜1,800 行である。
+
+@ 0 8 0 173c08af421cb00c180bf6674661ee78
++ フェーズごとに一つ、計五つの PR とする。
++ mod-1 と mod-2 はまとめて一つ、mod-3、mod-4、mod-5、mod-6 はそれぞれ単独である。
++ フェーズ内の工程は個別に検証可能なままであり、どれもツリーをコンパイル可能に保ち、動作を変えてはならないが、工程ごとに一つの PR にするのではなく、レビュー可能な一つの変更にまとめる。
++ PR の中では、独立したトラックはどの順序で行ってもよい。
++ すなわち、escapade の連鎖（urticose.ansi → escapade の分解 → spectacular の反転）、anticipation.check と chiaroscuro、legerdemain.query、ethereal.dist、ypsiloid → jacinta の連鎖、stratiform の分割、turbulence.stdio → rudiments、pneumatic → hallucination → facsimile → 重複除去の連鎖、そしてステージングのカーネルである。
++ mod-7 は別途承認されるまで対象外とする。
+
+@ 0 34 0 02ecbccdf81108a106c0a176ebb60d4a
++ - **gossamer.core → distillate.core** は一つのファイルにある五つの given に依っている。`textDecodable`（gossamer_core.scala:124）と、ケーススタイルの `Identifiable` である四つの `enumIdentification` given（gossamer_core.scala:614–625）である。後者はすでに明示的なインポートを要するオプトインなので、移動しても利用者には何のコストもない。それらを `gossamer.codec` 型のサブモジュールに移す。この一つのエッジを切ることには、クリティカルパス三段分の価値がある（ファンイン 44 のノードの下から distillate → digression → iridescence → geodesy.angle を取り除く）。
++ - **distillate.core → digression.core** は二行の given 一つである（`fqcn` の Decodable、distillate.Decodable.scala:62）。これを反転させる。`Fqcn` は digression の型なので、その given は distillate に依存する digression 側のコンポーネントに置くべきである。
++ - **distillate.core → inimitable.core** はまったく同じ形であり（`uuid` の Decodable、distillate.Decodable.scala:64）、まったく同じ反転を行う。
++ - **distillate.core → wisteria.core** が使っているのは、`enumeration` given のエラー型としての `VariantError` だけである（distillate.Decodable.scala:108–114）。エラークラス（wisteria.VariantError.scala にある素の fulminate の `Error`）を双方から見えるコンポーネントに移す。`enumeration` given 自体はコンパニオンのスコープに残る。なお、wisteria はいずれにせよ spectacular.core を通じて閉包に残る。この切断は distillate 自身の依存元のためのものである。
++ - **digression.core → iridescence.core** は `StackTrace.Palette`、`hex`、`defaultPalette` であり（digression.StackTrace.scala:135–163）、純粋に色を扱う約 30 行である。これらは **digression.ansi** に移り、digression.ansi が iridescence.core を得る。既存の二つの利用者（digression_ansi.scala、probably.AnsiRenderer.scala:137, 355）はどちらもすでにその下流にある。この一手で iridescence → geodesy.angle が背骨から切り離される。
++ - **digression.core → spectacular.core** は一つの given（`showable`、digression.StackTrace.scala:111–133）と、`Int` に対する一つの `.show`（128 行目。`int.toString.tt` で簡単に置き換えられる）である。`digression.show` へ移動可能だが、優先度は他より下にする。その given は `StackTrace` のコンパニオンにあるので、移動すると下流のすべての `stackTrace.show` で暗黙のスコープによる解決が失われる。また spectacular 自身の閉包（stenography、wisteria）は、背骨がいずれにせよ保持するモジュールである。
++ - **parasite.core → mercator.core** は一つの given、`Monad[Task]` である（parasite.Task.scala:90–99）。`parasite.monad` コンポーネントでこれを切り離せる。注意点はいつもと同じである（`Task` に対する for 内包表記は現在、コンパニオンからインポートなしで解決される）。
++ - **turbulence.core → capricious.core** は、先送りされた `shred` の項目（turbulence_core.scala:319–324）そのものであり、それ以外には何もないことが確認された。`shred` の置き場所に関する mod-3 の未決の判断は変わらず、ただ今ではそれがエッジのすべてになっている。

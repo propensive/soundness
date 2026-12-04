@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **キャッシュ。
++     **
++     依存関係の JAR は、ハッシュごとに `~/.cache/soundness/jars/<sha256>.jar` として保持される。
++     `externalize` マクロと再パッケージ器はユーザーのホームのもとにあるそのディレクトリを使う。
++     ブートストラップは `XDG_CACHE_HOME` に従い、それが設定されていて空でなければ `$XDG_CACHE_HOME/soundness/jars` を使う。
++     以前のリリースは `~/.cache/burdock` を使っていた。
++     それを移行するものはないので、アップグレード後の最初の起動ではすべての要件が再びダウンロードされ、古いディレクトリは削除してよい。
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   再パッケージ器の進捗バー：残り火の色の四十セルのゲージ

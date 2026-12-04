@@ -1,0 +1,153 @@
+jiku 2 language
+
+@ 0 7 0 156d20e75e8e7cc6089f97432367616b
++     _Hallucination_ はラスター画像（PNG、JPEG、WebP、GIF、BMP）を `Raster` の値として読み書きする。
++     `Raster` はピクセルの不変なグリッドであり、自身の幅と高さを知り、各ピクセルを型付きの色として読み、その**形式**を型に持つ。そのため `Raster in Png` と `Raster in Jpeg` は異なる型であり、両者の変換はメソッド一つ `to[Jpeg]` である。
++     JVM の `BufferedImage` は可変で、元の形式を忘れ、エンコードの判断をすべてフラグで動く呼び出しに委ねる。`Raster` は値であり、指定された形式でないバイト列を読むと、null ではなく型付きの `Raster.Error` になる。
+
+@ 0 4 0 1ec6401426790b801efc32b59a09082d
++     読み込みは、他のすべてのソースが提供するのと同じ `read[…]` であり、ラスターの形式として形式名を指定する。書き込みは、`Raster` のコンパニオンにある `Streamable` の given を通して、ラスターを `Data` として読むことである。
++     形式が不明なラスターは、スコープにある `Raster.Formats` が挙げる形式の中から、`Raster(data)` によって先頭のバイト列で認識される。
+
+@ 0 15 0 02503a5d5abeda5f1a900d70dadc6230
++     - `hallucination.core` — `Raster`、`Raster.Error`、`Raster.Formats`、`Rasterizable`、`Descriptor`、`Canvas`、そして `pixel` と `repack` の拡張メソッド。JVM では、形式のバックエンドが使う `javax.imageio` へのブリッジも持つ。
++     - `hallucination.bmp`、`hallucination.gif`、`hallucination.jpeg`、`hallucination.png` — それぞれ一つのコーデックで、すべてのプラットフォームでコンパイルされる純粋な Scala の実装を持つ。JVM ではデコードとエンコードは、ネイティブのコーデックがより速い `javax.imageio` を通す。Scala.js と WASI では純粋なコーデックを使う。それぞれ、形式のメディアタイプを `Raster in Png` に結び付ける `construables` の given（`pngConstruable` など）を加える。
++     - `hallucination.webp` — WebP のコーデック。非可逆の VP8 と可逆の VP8L であり、標準の JRE には WebP のリーダーがないので、すべてのプラットフォームで純粋な Scala である。
++     - `hallucination.formats` — given `allRasterFormats`。五つすべての `Raster.Formats` であり、`Raster(data)` がライブラリの実装するどの形式も認識できるようにする。すべてのコーデックをリンクする。
++     - `hallucination.canvas` — `CanvasHandle`、`RasterOpenable`、`canvasOpenable` の given。aperture の `Openable` の上に作られている。
+
+@ 0 4 0 1121d9001c9cd5c80082088fbd009d46
++       ラスターは、`.apply` でピクセルの関数から構築するか、`data.read[Raster in Png]` で（`.aggregable` を通して）バイト列からデコードするか、`Raster(data)` で先頭のバイト列から認識する。書き出しは `raster.to[Png].read[Data]` で（`.streamable` を通して）行う。
+
+@ 0 9 0 10aaece98cd5fcb70b32734c86e1a4b6
++       `Raster(input)` は、`Streamable by Data` である任意の `input`（バイト列、ファイル、レスポンスの本文）について、入力全体を読み、スコープにある `Raster.Formats` が挙げる形式のうち先頭のバイト列を認識したものでデコードする。形式は挙げられた順に試される。
++       `Tactic[Raster.Error]` が必要であり、どの候補もデータを認識しないときは形式のない（`rasterizable` が `Unset` の）`Raster.Error` を、認識された形式のコーデックがデータを拒否したときはその形式自身のエラーを発生させる。
++       認識できるのは、リンクされ名指しされた形式だけである。`import soundness.allRasterFormats`（`hallucination.formats` から）は五つすべてを挙げ、`Raster.Formats(Png(), Jpeg())` の given は候補をプログラムがコンパイルするものに絞る。
+
+@ 0 11 0 038f7991c877e27d1e03f243888a406a
++       認識を行うオーバーロードの結果は、形式の幻の型を持たない素の `Raster` である。形式は実行時の事実なので、書き出す前に `to[Png]` で形式を与えなければならない。
++   entry .streamable   `Raster in <format>` を形式のバイト列として書く：`raster.read[Data]`
++       形式の幻の型を持つラスターを `Streamable by Data` にする given である。`Raster in Png` を `Data` として読むと `Png` のコーデックを通してエンコードされ、同じラスターを `to[Jpeg]` を通して読むと JPEG としてエンコードされる。
++       スコープに `<format> is Rasterizable` が必要であり、これは各形式のコンパニオンが提供するので、インポートは不要である。形式の幻の型を持たないラスターは、`to[Format]` が形式を与えるまで書き出せない。
++       エンコードされる形は 8 ビットのトゥルーカラーであり、ラスターのレイアウトと形式（`Rasterizable#alpha`）の両方がアルファを持つ場合はアルファを伴う。JPEG と BMP はアルファを捨て、GIF は 256 色のパレットに量子化する。
+
+@ 0 8 0 043917d5003344d70f5775541ba3309a
++       それぞれが `Streamable by Data` なので、同じ given でファイル、クラスパスのリソース、HTTP レスポンスの本文をラスターとして読める。
++   entry .aggregable2   バイト列を素の `Raster` としてデコードし、先頭のバイト列から形式を認識する
++       `Raster` 自身を `Aggregable by Data` にする given であり、`data.read[Raster]` は形式を指定せずに動く。
++       これは given としての `Raster(data)` である。スコープに `Raster.Formats`（`allRasterFormats` など）と `Tactic[Raster.Error]` が必要であり、どの候補もバイト列を認識しないときは形式のない `Raster.Error` を発生させる。
++   entry .Error   バイト列をラスター画像として読めないときに発生する
+
+@ 0 7 0 1ad65ceb06aaf59a13403d0230ba8426
++         _unable to read the raster image in `format` format_。形式は失敗したコーデックの `Rasterizable#name`（`PNG`、`JPEG`、`WEBP`、`GIF`、`BMP`）であり、`Raster(data)` がバイト列を認識する形式を見つけられなかったときは `unspecified` である。
++         `Aggregable` の given、`Rasterizable#read` と `Rasterizable#decode`、そして `Raster(data)` によって発生する。
++         ケースクラスなので、同じ形式と理由についての二つのエラーは等しい。テストはこれを使って、どのコーデックが入力を拒否したかを検査する：`capture[Raster.Error](data.read[Raster in Jpeg]) == Raster.Error(Jpeg())`。
+
+@ 0 3 0 18068310f7f415861eb7e42a3cddeead
++     entry #rasterizable   コーデックが失敗した形式。どの形式も認識されなかったときは `Unset`
++     entry #reason   純粋なコーデックからの `Raster.Error.Reason`。`javax.imageio` のバックエンドからは `Unset`
++   entry .Formats   形式が指定されなかったときに `Raster(data)` が順に試す形式
+
+@ 0 5 0 0c1808e2d9e615ea1ebad1e4368e3bff
++         形式を指定せずにデコードされる `Raster` は、データの先頭のバイト列から形式を認識しなければならず、認識できるのはコーデックがリンクされた形式だけである。各コーデックは独自のコンポーネントだからである。
++         そこで候補はコンテキスト値 `Raster.Formats` であり、試す `Rasterizable` を順に並べる。`#recognise` は、`sniff` がデータを受け入れる最初のものを返す。
+
+@ 0 32 0 058435afb4537a44060f7893e30c28c3
++         `hallucination.formats` は、すべてのコーデックをリンクしてよいプログラムのために、五つすべての given である `allRasterFormats` を提供する。より少なくリンクするプログラムは独自のものを与える。
++     entry .apply   与えたコーデックの `Raster.Formats`。試す順に並べる
++         `Raster.Formats(Png(), Jpeg(), Gif())`。各引数は `Rasterizable` であり、各形式のコンパニオンの `apply` がこれを返す。
++     entry #candidates   試すコーデック。順に並ぶ
++     entry #recognise   `sniff` がデータを受け入れる最初の候補。なければ `Unset`
++         先頭のバイト列だけを読む。PNG は 8 バイトのシグネチャで、JPEG は SOI マーカーで、GIF は `GIF` で、BMP は `BM` で、WebP は `RIFF`/`WEBP` ヘッダーで認識する。
++         空のデータと、どの指定された形式でもないデータは `Unset` を返す。
++         認識は、データの残りがデコードできるかどうかについては何も示さない。
++   entry #width   画像の幅。ピクセル単位
++   entry #height   画像の高さ。ピクセル単位
++   entry #descriptor   ピクセルのレイアウトの実行時の記述：各チャンネルのラベルと深度
++       `Descriptor`（アンブレラにエクスポートされないので、`hallucination.Descriptor` として到達する）であり、ラスターが静的なレイアウトから構築されたときに固定される。
++       レイアウトに依存しない操作が使うのはこれである：`descriptor.hasAlpha`、`descriptor.alpha(word)`、`descriptor.chroma(word)`。
++       デコードされた画像の記述子は 8 ビットのチャンネルを持ち、`Rgb` または `Rgba` である。
++   entry #Operand   ラスターの型がピクセルのレイアウトを示すとき、そのレイアウト。チャンネル型のタプル
++       `Raster by Rgba` の背後にある型メンバーであり、`Channel.Red[8]` のような iridescence のチャンネル型の `Tuple` である。
++       これは幻の型である。レイアウトはラスターの構築時に固定され、細別は `pixel` とキャンバスのためにそれを記録する。
++       バイト列から読んだラスターは型にレイアウトを持たない。`repack[Rgba]` がそれを与える。
++   entry #apply   `(x, y)` のピクセルを `Chroma` として返す。レイアウトは問わない
++       `raster(x, y)` はピクセルのワードを読み、記述子を通してそのチャンネルを 24 ビットの RGB に縮尺し直す。RGB のレイアウトのチャンネルは 8 ビットに縮尺し直され、CMYK やグレースケールのレイアウトはその色モデルを通して変換され、アルファは無視される。
++       座標は左上から始まり、`x` は横方向、`y` は下方向である。
++       結果は iridescence の `Chroma` であり、`red`、`green`、`blue` をバイトとして持つ。
++       レイアウトで型付けされたラスターでは、`pixel` 拡張メソッドが変換なしに型付きの `Pixel` を読む。
+
+@ 0 8 0 01720ea67753f6cc0e77f4c5a4b09f0d
++       `Descriptor` は、チャンネルごとに一つの `Descriptor.Entry` を最上位から順に並べたリストであり、`Rgba` なら `red` 8、`green` 8、`blue` 8、`alpha` 8 のようになる。
++       すべての `Raster` は、静的なレイアウトから構築されたときに固定された記述子を `descriptor` として持つ。これは、レイアウトについて汎用的であるために `Pixel` のインラインのアクセサーを使えない操作、すなわち `Raster#apply`、`repack`、`Graphical` の given、コーデックを支える。
++       任意のピクセルのワードを色として読み（`#chroma`、`#srgb`、`#alpha`）、色をワードに詰め込む（`#pack`）。その際、レイアウトがどのチャンネルのグループを完全に持つかに応じて、RGB、次に CMYK、次にグレーを試す。
+
+@ 0 36 0 023f69c6d6882f5b0e21df8536877622
++         `Descriptor.Entry(label, depth)`。ラベルは iridescence の `Channel.Label` が与えるチャンネルの名前（`red`、`green`、`blue`、`alpha`、`cyan`、`magenta`、`yellow`、`key`、`grey`）であり、深度はそれが占めるビット数である。
++     entry #label   `red` や `alpha` のような、チャンネルの名前
++     entry #depth   ビット単位のチャンネルの幅
++   entry .rgb   8 ビットの `Rgb` レイアウトの記述子
++   entry .rgba   8 ビットの `Rgba` レイアウトの記述子
++   entry .of   静的なレイアウトの記述子：`Descriptor.of[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])]`
++       コンパイル時にレイアウトのタプルを辿り、iridescence の `Channel` の型関数から各チャンネルのラベルと深度を読み、エントリーを値として構築するインラインメソッドである。
++   entry #entries   チャンネル。最上位が先頭
++   entry #totalBits   一つのピクセルが占めるビット数：チャンネルの深度の合計
++   entry #storageBits   ピクセルを格納するプリミティブの幅：8、16、32、64
++       byte、short、int、long のうち `#totalBits` を収められる最小のものである。このレイアウトのラスターは、そのプリミティブの平らな配列である。
++   entry #locate   ラベル付きのチャンネルのシフトと深度。レイアウトがそれを持たなければ `Unset`
++       `Rgba` における `locate(t"green")` は `(16, 8)` である。チャンネルは最下位ビットから 16 ビット上で始まり、幅は 8 ビットなので、`(word >>> 16) & 0xff` がその値である。
++   entry #has   レイアウトが与えたラベルのチャンネルを持つかどうか
++   entry #hasAlpha   レイアウトが `alpha` チャンネルを持つかどうか
++       エンコーダーがアルファを書くかどうかを決めるときに参照するもの。
++   entry #alpha   ピクセルのワードの不透明度。単位区間の値で、アルファチャンネルがなければ `1.0`
++   entry #srgb   ピクセルのワードの色を `Srgb` として返す。レイアウトが持つモデルを通す
++       まず RGB のチャンネル、次に CMYK、次にグレーを試す。不完全なグループ（`red` はあるが `green` がない）を持つレイアウトは次へ進み、どれも持たないものは黒を返す。
++       結果はどのチャンネルの深度でも正確である。
++   entry #chroma   ピクセルのワードの色を 24 ビットの RGB に縮尺し直し、`Chroma` として返す
++       `Raster#apply` が返すものである。RGB のチャンネルは丸めを伴って 8 ビットに縮尺し直され、それ以外のモデルは `#srgb` を通して変換される。
++   entry #pack   このレイアウトで、色と不透明度を持つピクセルのワード
++       `pack(srgb, alpha)` は各成分をそのチャンネルの深度に合わせて縮尺し、所定の位置へシフトする。RGB のチャンネルへ（レイアウトが持てばアルファも）、あるいは（色から変換して）CMYK のチャンネルへ、あるいは Rec. 601 の輝度によってグレーのチャンネルへである。
++       不透明度のデフォルトは `1.0` である。
++       これは `Pixel[layout](color)` の実行時の対応物であり、`repack` がレイアウト間の変換に使うものである。
+
+@ 0 7 0 08647fe410caac5310a8060287dacb0b
++ entry .repack   ラスターを別のピクセルのレイアウトにしたコピー：`raster.repack[Rgba]`
++     任意の `Raster` に対するインラインの拡張メソッドであり、`Raster by layout` を返す。
++     各ピクセルはラスターの記述子を通して色と不透明度として読まれ、新しいレイアウトに詰め込まれる。深度が異なればチャンネルは縮尺し直され、モデル（RGB、CMYK、グレー）が異なれば色は変換され、アルファは両方のレイアウトが持てば引き継がれ、対象だけが持つなら完全な不透明に設定される。
++     ラスターがすでに持っているレイアウトへの詰め直しは同じラスターを返すので、画像がすでにアルファを持っていれば `decoded.repack[Rgba]` にコストはかからない。
+
+@ 0 9 0 12a35dea78b1654111fea1b99a10b9b0
++       JVM では、`hallucination.png` は `javax.imageio` を通してデコードとエンコードを行う。
++       Scala.js と WASI では、pneumatic の `Zlib` の上に作られた純粋な Scala のコーデックを使う。デコードは、すべての必須チャンクとカラータイプ（グレースケール、トゥルーカラー、パレット、それぞれアルファの有無）、1 から 16 のビット深度（16 ビットのサンプルは上位バイトに縮められる）、五つすべてのフィルター、`tRNS` による透過、Adam7 のインターレースを扱い、各チャンクの CRC を検証して、一致しなければ理由 `BadCrc` の `Raster.Error` を発生させる。エンコードは 8 ビットのトゥルーカラーを書き、ラスターのレイアウトがアルファを持てばアルファも書き、各走査線のフィルターを絶対差の和が最小になるように選ぶ。
++       二つの実装はピクセル単位で一致する。
+
+@ 0 1 0 144777b1bb121ae805ca32e4f0e5d059
++ entry .Gif   GIF 形式：256 色のパレットで、透過のエントリーを一つ持つ。`Raster in Gif`
+
+@ 0 7 0 039d35c46b49b9001ab1142d014daa8f
++       GIF 画像のための形式の幻の型であり、そのコーデックを持つコンパニオンである。
++       GIF は `data.read[Raster in Gif]` で読み、`raster.to[Gif].read[Data]` で書き、`Gif()` で認識のために名指しする。
++       メディアタイプは `image/gif` である。
++       どの GIF も透過色を宣言しうるので、デコードされた GIF は常に `Rgba` のレイアウトを持つ。エンコードされた GIF は高々 256 色しか持たないので、それより多い色を持つラスターはメディアンカットで量子化され、アルファを持つラスターではパレットのエントリーが一つ透過のために予約され、不透明度が半分未満のピクセルは透過になる。
+
+@ 0 6 0 1d2244968e3b4f6e152addbaea34f72f
++       JVM では、`hallucination.gif` は `javax.imageio` を通してデコードとエンコードを行う。
++       Scala.js と WASI では純粋な Scala のコーデックを使う。デコードは GIF87a と GIF89a を、グローバルとローカルのカラーテーブル、インターレース、透過とともに読み、最初のフレームを論理画面に合成し（アニメーションの以降のフレームは無視される）、未知のブロックに対しては理由 `UnsupportedVariant` の `Raster.Error` を発生させる。エンコードは、GIF 版の LZW で単一の GIF89a のフレームを書く。
+
+@ 0 7 0 1e0cea007f89c752060aa2ac1e45aaaf
++ entry .allRasterFormats   ライブラリが実装するすべての形式の `Raster.Formats`。given として提供される
++     `hallucination.formats` にあるトップレベルの given であり、`import soundness.allRasterFormats` として名前でインポートする。
++     これはこの順の `Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp())` であり、`Raster(data)` と `data.read[Raster]` が、データの先頭のバイト列から五つの形式のいずれをも認識できるようにする。
++     `hallucination.formats` に依存すると五つのコーデックすべてがリンクされる。より少なくてよいプログラムは、それらの形式のコンポーネントに依存し、独自の `Raster.Formats` を与えるべきである。
+
+@ 0 9 0 1bc34ecb8ef6cffe01aa7891826dd07f
++       純粋なデコーダーは、サンプルあたり 8 ビットで、成分が一つ、三つ、または四つのベースラインとプログレッシブのハフマン符号化された画像を読む。グレースケール、YCbCr、RGB（Adobe マーカーによる）、CMYK、YCCK であり、任意のクロマサブサンプリング、リスタート間隔、JFIF と Adobe のアプリケーションセグメントを扱う。
++       算術符号化、可逆モードと階層モード、12 ビットのサンプル、DNL で定義された高さは `UnsupportedVariant` である。
++       純粋なエンコーダーは、画像ごとに最適化したハフマンテーブルと完全な 4:4:4 のクロマで、品質 90 のベースラインのシーケンシャル JPEG を書く。品質は公開 API のパラメーターではないので、別の品質が必要なプログラムは独自の `Jpeg is Rasterizable` を与えなければならない。
++       JVM のバックエンドは `javax.imageio` のデフォルトで書く。
+
+@ 0 12 0 19d3a15d4cc83a7a083084bb7bc363ec
++       デコーダーは、RIFF ヘッダーの後の最初のチャンクによって三種類のコンテナを読む。
++       可逆の `VP8L` 画像は、予測、色、緑の減算、色のインデックス化の変換、メタハフマンのグループ、後方参照、カラーキャッシュを持ち、RGBA のラスターになる。非可逆の `VP8` のキーフレームは、イントラ予測、逆量子化、ループフィルターを持ち、不透明な RGB のラスターになる。拡張の `VP8X` コンテナでは、非可逆の画像が `ALPH` チャンク（生のもの、または VP8L で圧縮され、四つのフィルターのいずれかを持つもの）を持てるので RGBA にデコードされ、アニメーションはキャンバスに合成された最初のフレームだけにデコードされる。
++       エンコーダーは、緑の減算と予測の変換、ランレングス符号化を伴う可逆の VP8L を書くので、ラスターはアルファも含めて `to[Webp]` をピクセル単位で往復する。WebP では `alpha` は `true` である。
++       非可逆の VP8 のエンコーダーはコンポーネントの中に存在するが公開 API からは到達できないので、プログラムが書く WebP はすべて可逆である。非可逆の出力が必要なプログラムは独自の `Webp is Rasterizable` を与える。

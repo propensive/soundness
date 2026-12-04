@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 1636d71880c014b719d82f50e696f722
++         and `Cancelled` that the client canceled the turn with `Connection#cancel`, which the
+
+@ 0 1 0 1e0b8d0176d42d3705dc4be2b0ff27d4
++         every permission request pending when its turn is canceled, and the connection
+
+@ 0 1 0 0daaf030760da555083182e6253de1ea
++   entry .Cancelled   the permission answer which chooses nothing, required for a canceled turn
+
+@ 0 1 0 0849264b040c4a450d81c73192194cfa
++       `StopReason.Cancelled`, which is how a canceled turn ends.
+
+@ 0 1 0 1c8f8eaee094930307b8e37c164e7531
++       request is answered `Cancelled`. A request in a canceled turn is answered `Cancelled`
+
+@ 0 1 0 0d5369314d80db52055f0ffc5a860b55
++         an unmodeled notification is ignored.
+
+@ 0 1 0 0785449bc717a3b50b1e977e37589a45
++         prompt again after canceling.

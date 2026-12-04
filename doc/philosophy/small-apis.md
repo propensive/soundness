@@ -61,7 +61,7 @@ payload.digest[Sha2[256]].serialize[Hex]
 
 Three things, and none of them is naming discipline alone.
 
-**Typeclasses supply the meaning.** `read` is one method whose behaviour comes from a
+**Typeclasses supply the meaning.** `read` is one method whose behavior comes from a
 `Readable` instance; `as` from a `Decodable`; `show` from a `Showable`. The method is a
 name for a *relationship*, not for an implementation.
 

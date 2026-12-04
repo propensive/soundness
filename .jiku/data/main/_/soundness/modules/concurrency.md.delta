@@ -53,3 +53,6 @@ jiku 2 release
 +
 
 @ 0 2 0 0bf854f53e901dd205d8031f4be63bc0
+
+@ 0 1 0 1cd45c86b5106d2504722fc69febaea0
++ block's result, so it is awaited, canceled and supervised like any other, whichever task

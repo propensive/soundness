@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  Cas
++       column  Objet PDF
++       column  Remarques
++       row  `Nil`  l'objet `null`  une entrée de dictionnaire dont la valeur est `Nil` équivaut à une clé absente, ce que respecte `apply`
++       row  `Truth(value)`  un booléen
++       row  `Integral(value)`  un entier  sous forme de `Long`
++       row  `Real(value)`  un nombre réel  sous forme de `Double` ; `double` lit l'un ou l'autre type numérique, et la distinction est conservée pour l'écriture
++       row  `Name(text)`  un nom, comme `/Type`  sans sa barre oblique
++       row  `Chars(bytes)`  une chaîne  sous forme de ses octets bruts ; leur interprétation (PDFDocEncoding, UTF-16, dates) est reportée à `text` et à la couche typée
++       row  `Sequence(elements)`  un tableau
++       row  `Dictionary(entries)`  un dictionnaire
++       row  `Body(entries, start)`  un flux  un *localisateur* : son dictionnaire et le décalage dans le fichier de sa charge utile brute, qui n'est lue que par `Pdf#payload` ou `Pdf#spring` ; un flux créé par `newStream` a un `start` négatif, qui indexe ses octets dans la surcouche d'écriture
++       row  `Ref(number, generation)`  une référence indirecte  résolue par `Pdf#apply` ou `Pdf#resolved`

@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   l'interpolatore `sh"…"`: un `Command` analizzato mentre il codice compila, con sostituzioni sottoposte a escape
++     `sh"ls -la $directory"` è un `Command` i cui argomenti sono le parole del letterale,
++     separate sugli spazi bianchi, con virgolette singole, virgolette doppie ed escape con
++     backslash rispettati come li rispetta una shell POSIX. Non gira alcuna shell: gli argomenti
++     vanno direttamente al programma, quindi un metacarattere in un valore sostituito non viene
++     mai interpretato. L'analisi avviene mentre il codice compila, attraverso il parser
++     `Sh.Runtime`, e un errore viene segnalato sul carattere che l'ha causato: _this single
++     quote is never closed_ e _this double quote is never closed_ sulla virgoletta aperta, _a
++     command cannot end with an escape character_ sul backslash finale, e _an escape character
++     cannot appear immediately before a substitution_ su un backslash scritto prima di un `$`.
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias` (elenca o definisce gli alias della shell) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #ar   `ar` (gestisce librerie di archivi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #at   `at` (accoda un comando da eseguire più tardi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #awk   `awk` (il linguaggio di scansione di pattern) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #basename   `basename` (riduce un percorso al suo ultimo segmento) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #batch   `batch` (accoda un comando da eseguire quando il carico lo consente) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #bc   `bc` (la calcolatrice a precisione arbitraria) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #cat   `cat` (concatena file) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #chgrp   `chgrp` (cambia il gruppo di un file) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #chmod   `chmod` (cambia la modalità di un file) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #chown   `chown` (cambia il proprietario di un file) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #cksum   `cksum` (il checksum CRC e la dimensione di un file) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #cmp   `cmp` (confronta due file byte per byte) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #comm   `comm` (le righe che due file ordinati condividono o meno) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #command   `command` (esegue un comando aggirando le funzioni della shell) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #cp   `cp` (copia file) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #crontab   `crontab` (modifica la tabella di cron) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #csplit   `csplit` (divide un file in base al contesto) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #cut   `cut` (seleziona colonne di ogni riga) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #date   `date` (stampa o imposta la data) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #dd   `dd` (copia e converte blocchi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #df   `df` (lo spazio libero su disco) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #diff   `diff` (le differenze tra due file) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #dirname   `dirname` (riduce un percorso alla sua directory) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #du   `du` (l'uso del disco) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #echo   `echo` (scrive i suoi argomenti) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #ed   `ed` (l'editor di righe) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #env   `env` (stampa o modifica l'ambiente) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #expand   `expand` (trasforma le tabulazioni in spazi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #expr   `expr` (valuta un'espressione) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #file   `file` (deduce il tipo di un file) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #find   `find` (percorre un albero di directory) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #fold   `fold` (manda a capo le righe lunghe) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #gencat   `gencat` (costruisce un catalogo di messaggi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #getconf   `getconf` (valori di configurazione) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #getopts   `getopts` (analizza gli argomenti delle opzioni) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #grep   `grep` (le righe che corrispondono a un pattern) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #hash   `hash` (la tabella hash dei comandi della shell) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #head   `head` (le prime righe di un file) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #iconv   `iconv` (converte tra codifiche di caratteri) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #id   `id` (le identità dell'utente e dei gruppi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #join   `join` (unisce due file su un campo comune) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #kill   `kill` (invia un segnale) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #ln   `ln` (crea un link) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #locale   `locale` (informazioni sul locale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #localedef   `localedef` (compila una definizione di locale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #logger   `logger` (scrive nel log di sistema) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #logname   `logname` (il nome di login) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #lp   `lp` (invia un file a una stampante) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #ls   `ls` (elenca una directory) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #m4   `m4` (il processore di macro) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #mailx   `mailx` (invia e legge la posta) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #man   `man` (una pagina di manuale) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #mesg   `mesg` (consente o nega i messaggi al terminale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #mkdir   `mkdir` (crea una directory) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #mkfifo   `mkfifo` (crea una pipe con nome) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #mknod   `mknod` (crea un file speciale) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #mv   `mv` (sposta file) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #newgrp   `newgrp` (cambia il gruppo corrente) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #od   `od` (scarica un file in ottale o in un'altra base) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #paste   `paste` (unisce file riga per riga) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #patch   `patch` (applica un diff) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #patchchk   `patchchk` (verifica una patch) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #pax   `pax` (l'archiviatore portabile) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #pr   `pr` (impagina un file per la stampa) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #printf   `printf` (output formattato) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #ps   `ps` (i processi in esecuzione) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #pwd   `pwd` (la directory di lavoro) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #read   `read` (legge una riga in variabili) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #renice   `renice` (modifica la priorità di un processo) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #rm   `rm` (rimuove file) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #rmdir   `rmdir` (rimuove una directory vuota) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #sed   `sed` (l'editor di stream) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #sleep   `sleep` (si ferma per un certo tempo) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #sort   `sort` (ordina righe) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #split   `split` (divide un file in pezzi) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #strings   `strings` (le stringhe stampabili in un binario) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #stty   `stty` (legge o imposta la disciplina di linea del terminale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #tabs   `tabs` (imposta le tabulazioni del terminale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #tail   `tail` (le ultime righe di un file) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #tee   `tee` (copia l'input su file e sull'output) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #test   `test` (valuta una condizione) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #touch   `touch` (aggiorna i timestamp di un file, creandolo se necessario) si esegue come `Exit`: il suo stato è il suo risultato
++   entry #tput   `tput` (le capacità del terminale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #tr   `tr` (traduce caratteri) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #tsort   `tsort` (un ordinamento topologico) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #tty   `tty` (il nome del dispositivo del terminale) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #umask   `umask` (la maschera di creazione dei file) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #unalias   `unalias` (rimuove un alias) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #uname   `uname` (il nome del sistema) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #unexpand   `unexpand` (trasforma gli spazi in tabulazioni) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #uniq   `uniq` (elimina o conta le righe ripetute) si esegue come `Chain[Text]`: le sue righe, in modo pigro
++   entry #uudecode   `uudecode` (decodifica un file uuencoded) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #uuencode   `uuencode` (codifica un file per la posta) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #waitCommand   `wait` (attende un job in background) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #wc   `wc` (conta righe, parole e byte) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #who   `who` (chi ha effettuato l'accesso) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #write   `write` (scrive sul terminale di un altro utente) si esegue come `Text`: tutto il suo output, una volta terminato
++   entry #which   `which` (trova un programma nel `PATH`) si esegue come il tipo di percorso chiesto dal chiamante
++       Un given inline, per qualsiasi tipo `Instantiable across Paths from Text`: `val git: Path on
++       Linux = sh"which git"()` legge l'output ripulito come percorso, tramite l'istanza
++       `Computable` per i tipi di percorso. Il tipo deve essere fissato dal tipo atteso, poiché il
++       comando da solo non può sceglierlo.

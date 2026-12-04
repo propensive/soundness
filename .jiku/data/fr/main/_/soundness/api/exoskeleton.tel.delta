@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 159ba11f773580fb1be473ad12336719
++     detail
++         Nécessite un `Interpreter`. L'exécutif de complétions inspecte ici les arguments pour
++         reconnaître une requête `{completions}` ou `{admin}`.
+
+@ 0 1 0 0652a8b371a539ff05a291af52524a3b
++     entry #invocation
++       info
++           reconnaît les requêtes `{completions}` et `{admin}`, et construit une `Invocation` sinon

@@ -1,5 +1,11 @@
 jiku 2 language
 
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     大部分交流由两个类型类承担，每个都以一个**领域**为参数，领域是一个密封的标记类型，用以命名所交换的概念（`Paths`、`Urls`、`Instants`、`Durations`、`Uuids`、`Hostnames`、`EmailAddresses`、`IpAddresses`、`HttpStreams`，……）：
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     模块的其余部分是将同一思路应用于其他概念：`Text` 本身（所有库共享的不透明字符串）、表示字节的 `Data`、用于编码为具名格式的 `Encodable`、无需日志运行时即可记录日志的 `Loggable`/`LogSink`/`Transcribable`、用于终端渲染的 `Printable` 和 `Termcap`、表示颜色的 `Chromatic`、`Chroma` 和像素 `Channel`、表示图像的 `Graphical`、用于浏览器定位器的 `Focusable`、表示名称的 `Nominable`、用于文本转换的 `Textualizable`，以及表示可在线程间安全共享的能力的 `Durable`。
+
 @ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
 + entry .Timekeeper   任何能报时的东西，以自 Unix 纪元起的毫秒数表示
 
@@ -14,3 +20,96 @@ jiku 2 language
 +       因此 `given Clock = Clock.fixed(instant)` 会同时为两者固定时间。
 +   entry .system   系统时钟，即 `System.currentTimeMillis`；默认值
 +   entry #milliseconds   当前时间，以自 Unix 纪元起的毫秒数表示
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       数据汇是一种 `Durable` 能力：它是共享且同步的，因为每个任务都会向它写入；它也是环境性的，通常是一个导入的包级 given。
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` 在给定 `Termcap` 的情况下将值渲染为 `Text`，使可能带有颜色或样式的值（escapade 的 `Teletype`、`Message`）在不支持 ANSI 的终端上退化为纯文本。
++       turbulence 的 `Out.println` 和 `Err.println` 接受任何 `Printable` 值，作用域中需有 `Termcap`。
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   终端的能力：ANSI 支持、色深和尺寸
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       作用域中的 `Termcap` 告诉 `Printable` 如何渲染：是否理解 ANSI 转义序列、有多少种颜色可用，以及终端的宽度和高度，后两者默认为无界（`Int.MaxValue`），因此不会发生换行。
++       固定的 `Termcap` 从 `termcapDefinitions` 中按名称导入；ambience 的 `termcaps.environmentTermcap` 从环境中读取终端的能力，而守护进程的调用会携带其客户端的能力。
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    终端是否理解 ANSI 转义序列
++   entry #color   终端能显示多少种颜色
++   entry #width   终端的宽度，以列计；除非已知，否则无界
++   entry #height   终端的高度，以行计；除非已知，否则无界
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   终端能显示多少种颜色，从无颜色到 24 位真彩色
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       一个枚举，按能力从低到高排列：`NoColor`；`Indexed8` 和 `Indexed16`，即基本的 ANSI 调色板；`Cube4` 和 `Cube6`，即带颜色立方体的 88 色和 256 色调色板；以及 `TrueColor`，即 24 位颜色。
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   与终端颜色数量（如 `tput colors` 所报告）对应的色深
++       8 为 `Indexed8`；15 或 16 为 `Indexed16`；52、64 或 88 为 `Cube4`；256 为 `Cube6`；65536 或 16777216 为 `TrueColor`；其余为 `NoColor`。
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   不支持 ANSI、没有颜色的终端：纯文本
++   entry .xterm256Termcap   使用 256 色调色板的 ANSI 终端
++   entry .xtermTrueColorTermcap   支持 24 位真彩色的 ANSI 终端
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   将任意表示的颜色归约为打包的 24 位 RGB `Chroma` 的类型类
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` 让绘图或设置样式的 API 能够接受来自任何库的颜色：cataclysm 的 CSS、savagery 的 SVG 和 escapade 的终端样式都接受 `Chromatic` 值，而 iridescence 的颜色空间和像素提供实例。
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   作为 `Chroma` 的颜色
++   entry #chroma   作为 `Chroma` 的颜色：`color.chroma`
++   entry #red     颜色的红色分量，0 到 255
++   entry #green   颜色的绿色分量，0 到 255
++   entry #blue    颜色的蓝色分量，0 到 255
++   entry #contramap   另一类型的实例，先将其映射为本类型的颜色
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   打包进 `Int` 的 24 位 RGB 颜色，是 `Chromatic` 的通用货币
++     `Chroma` 是不透明类型 `anticipation.internal2.Chroma`，从此处导出：一个 `Int`，其低 24 位存放红、绿、蓝，各八位，最高有效位在前。
++     它是每个 `Chromatic` 实例转换成的类型，其本身也是 `Chromatic`。
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     `red`、`green` 和 `blue` 扩展方法会屏蔽出相应分量，因此 `Int` 的最高八位永远不属于颜色；`underlying` 给出打包的 `Int`。
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       不供直接使用：`Chroma` 从这里导出到 `anticipation` 包，它在那里的页面有完整说明。
++   entry .Chroma   打包的 24 位 RGB 颜色；参见 `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       通道是一个带位深的颜色分量，从不被实例化：`Red[10]` 是十位红色。
++       像素**布局**是由通道组成的元组，最高有效位在前，例如 `(Red[10], Green[12], Blue[10])`，iridescence 的像素类型以布局为参数。
++       每个通道族都带有一个字面量标注（`"red"`、`"cyan"`，……），伴生对象中的匹配类型借此在布局中找到它；该层次结构是开放的，因此库可以添加带有自己标注的通道。
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   通道的字面量标注：`Label[Red[8]]` 是 `"red"`
++   entry .Bits   通道的位深：`Bits[Red[8]]` 是 `8`
++   entry .TotalBits   布局的总位宽
++   entry .Has   布局是否有带某个标注的通道，作为字面量 `Boolean`
++   entry .Shift   带标注的通道在布局中的位偏移
++       即打包在它下方的各通道的总宽度。
++       对于没有该通道的布局，它不会归约，从而在静态上将 `.red` 或 `.cyan` 等访问器限制在具有该通道的布局上。
++   entry .Depth   带标注的通道在布局中的位深
++   entry .Storage   能容纳布局中一个像素的最窄原始类型：`Byte`、`Short`、`Int` 或 `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   红色像素通道，具有给定位深，标注为 `"red"`
++   entry .Green   绿色像素通道，具有给定位深，标注为 `"green"`
++   entry .Blue   蓝色像素通道，具有给定位深，标注为 `"blue"`
++   entry .Alpha   不透明度像素通道，具有给定位深，标注为 `"alpha"`
++   entry .Cyan   青色像素通道，用于 CMYK 布局，标注为 `"cyan"`
++   entry .Magenta   品红色像素通道，用于 CMYK 布局，标注为 `"magenta"`
++   entry .Yellow   黄色像素通道，用于 CMYK 布局，标注为 `"yellow"`
++   entry .Key   黑色（CMYK 中的 K）像素通道，标注为 `"key"`
++   entry .Grey   灰度强度像素通道，用于单色布局，标注为 `"grey"`
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    图像的宽度，以像素计
++   entry #height   图像的高度，以像素计
++   entry #pixel    位于某列某行的像素的颜色

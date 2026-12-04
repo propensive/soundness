@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ Un `Dag` solo almacena la dirección hacia delante. Encontrar los predecesores de un nodo supone
++ recorrer todas las aristas, un coste desproporcionado respecto a la pregunta. Las operaciones que
++ lo necesitan son `predecessors`, `ancestors`, `lineage`, `bypass` y `-`. Sin un reconocimiento del
++ coste, no compilan:
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ Una importación da el reconocimiento:
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` no necesita aquí ningún reconocimiento. `frozen.snapshot` devuelve un `Dag`.
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  Edición
++ column  Devuelve
++ column  Reconocimiento
++ row  `add(a, b)`  un `Dag`, o lanza `Dag.Error`
++ row  `remove(a, b)`  un `Dag`
++ row  `- n`  un `Dag`  `linearScan`
++ row  `bypass(n)`  un `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  un `Dag`  `linearScan`
++ row  `subgraph(nodes)`  un `Dag`  `linearSize`
++ row  `+ (a -> b)`  un `Digraph`
++ row  `++ other`  un `Digraph`
++ row  `map(f)`  un `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [Árboles](trees.md) dibuja árboles y grafos como texto.
++ - [Colecciones](collections.md) describe el vocabulario que comparte un grafo, y los
++   reconocimientos de coste de `dysasymptotics`.
++ - [Concurrencia](concurrency.md) ejecuta las tareas que ordena un grafo de dependencias.
++ - [Estados imposibles](../../philosophy/impossible-states.md) explica por qué un `Dag` no puede
++   contener un ciclo.
++ - [Gráficos](charts.md) dibuja un grafo como un gráfico de anillo, y [compilador](compiler.md)
++   construye una cadena de herramientas como uno.

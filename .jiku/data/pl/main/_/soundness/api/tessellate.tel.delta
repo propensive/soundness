@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   poziome położenie wiersza w szerszym obszarze: do lewej, do prawej, do środka lub wyjustowane
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   dopełnia treść z prawej strony
++   entry .Right   dopełnia treść z lewej strony
++   entry .Center   wyśrodkowuje treść, umieszczając nieparzystą komórkę wolnego miejsca z prawej
++       W przeciwieństwie do `center` z gossamer, które umieszcza nieparzystą komórkę z lewej.
++   entry .Justify   rozciąga odstępy między wyrazami, aby wypełnić szerokość, z wyjątkiem ostatniego wiersza akapitu
++       Gdy `last` jest prawdą, wiersz jest dopełniany z prawej, tak jak dopełnia go `Left`:
++       ostatni wiersz akapitu nie jest rozciągany. W przeciwnym razie wolne miejsce dzieli się
++       między odstępy między wyrazami, a ewentualna reszta trafia do późniejszych odstępów.
++   entry .Vertical   pionowe położenie treści w wyższym obszarze: `Top`, `Middle` lub `Bottom`
++       Wyliczenie trzech przypadków, używane tam, gdzie komórka jest niższa niż wiersz, w którym
++       się znajduje – gdy inna komórka wiersza zawija się na więcej linii.
++   entry #pad   dopełnia treść do dokładnie danej szerokości, zależnie od tego, czy jest to ostatni wiersz akapitu
++       `pad(content, width, last)`, przy czym `last` jest domyślnie prawdą; uwzględnia je tylko
++       `Justify`. Wymaga `Text is Measurable` w zasięgu.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   ścieżka konkurująca o miejsce wzdłuż osi: jej metryki, waga, ograniczenie i zachowanie przy zwijaniu

@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       算术通过类型类实例实现，每个实例都是 `inline` 的并以大小为键，因此不匹配的情况无法编译：同样大小的两个向量之间的 `+` 和 `-`（`.addable`、`.subtractable`），一元 `-`（`.negatable`），与标量的 `*` 和 `/`（`.scalarMultiplicable`、`.scalarDivisible`），或与另一个同样大小的向量逐元素的 `*` 和 `/`（`.vectorMultiplicable`、`.vectorDivisible`）。
++       两个向量的标量积是 `dot`，而不是 `*`；标量写在右边（`v*2`，而不是 `2*v`）；结果由元素决定，因此英尺向量加米向量得到米，两个米向量的逐元素乘积是平方米向量。
++       不属于实例的操作——`element`、`apply`、`list`、`iarray`、`size`、`norm`、`map`、`unitary`、`dot` 和 `cross`——是声明在 `mosquito.internal` 中的扩展方法，通过 `import soundness.*` 即可使用，每个在那里都有自己的页面。
+
+@ 0 19 0 051f4a986e9269f30432c9e429db3606
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`：由六个项构造变换
++       固定的最后一行需要元素的 `Zeroic` 和 `Unital`，另外还需要一个 `ClassTag`。
++       与 `Matrix` 的构造器不同，它不是内联的，这样它的结果在调用处被视为 `Affine`。
++   entry .identity   `Affine.identity[Double]`：恒等变换
++   entry .a   第一项：x 方向缩放
++   entry .b   第二项：y 方向错切
++   entry .c   第三项：x 方向错切
++   entry .d   第四项：y 方向缩放
++   entry .e   第五项：x 方向平移
++   entry .f   第六项：y 方向平移
++   entry .transform   `affine.transform(x, y)`：点 `(a·x + c·y + e, b·x + d·y + f)`
++       内联，需要元素自身类型上的 `Multiplicable` 和 `Addable`；`Affine[Double]` 用六条 `dmul` 和四条 `dadd` 变换一个点。
++       按名称导入：`import mosquito.Affine.transform`。
++   entry .andThen   `first.andThen(next)`：先应用 `first` 再应用 `next` 的变换
++       列向量乘积 `next*first`，即 PDF 行向量约定下的 `first*next`，专门化为六个有效项。
++       需要元素的 `Multiplicable`、`Addable`、`Zeroic`、`Unital` 以及一个 `ClassTag`。
++       按名称导入：`import mosquito.Affine.andThen`。
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   同样大小的两个向量之间的 `v + w`：元素逐对相加
++         一个内联实例，需要两个元素类型的 `value is Addable by value2 to result` 和一个 `ClassTag[result]`；结果是 `Vector[result, size]`。
++         元素加法在展开处解析，因此两个 `Vector[Double, n]` 在由 `dadd` 组成的循环中相加，两个量的向量则通过 quantitative 检查单位的求和相加：`Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` 以米为单位。
++         大小不同则无法编译。
++     entry .subtractable   同样大小的两个向量之间的 `v - w`：元素逐对相减
++         与 `.addable` 相同，需要 `value is Subtractable by value2 to result`。
++     entry .negatable   `-v`：每个元素取负
++         需要 `value is Negatable to result`；`-Vector(1, -2, 3)` 是 `Vector(-1, 2, -3)`。
++     entry .scalarMultiplicable   `v*scalar`：每个元素乘以标量
++         需要 `value is Multiplicable by scalar to result`：`Vector(1, 2, 3)*2` 是 `Vector(2, 4, 6)`，`Vector(1.0*Metre, 2.0*Metre)*2.0` 是米向量。
++         标量只能在右边；`2*v` 没有定义。
++         `Vector` 操作数会改为匹配 `.vectorMultiplicable`，因为没有哪个元素能乘以向量。
++     entry .scalarDivisible   `v/scalar`：每个元素除以标量
++         需要 `value is Divisible by scalar to result`：`Vector(2.0, 4.0)/2.0` 是 `Vector(1.0, 2.0)`，`Vector(7, 8, 9)/2` 是 `Vector(3, 4, 4)`，即按元素的除法进行整数除法。
++     entry .vectorMultiplicable   同样大小的两个向量之间的 `v*w`：元素逐对相乘
++         哈达玛积，需要 `value is Multiplicable by value2 to result`：`Vector(1, 2, 3)*Vector(4, 5, 6)` 是 `Vector(4, 10, 18)`，两个米向量相乘得到平方米向量。
++         标量积是 `dot`。
++         大小不同则无法编译。
++     entry .vectorDivisible   同样大小的两个向量之间的 `v/w`：元素逐对相除
++         `Vector(8, 9)/Vector(2, 3)` 是 `Vector(4, 3)`。
++     entry .inspectable   单行的调试渲染：`⟨1 ∣ 2 ∣ 3⟩`
++         凡是元素为 `Inspectable` 的向量都可使用；分隔符 `∣` 与 `Matrix` 在一行元素之间使用的相同。
++     entry .showable   把向量渲染为高括号之间的一列
++         `Vector(1, 3, 6).show` 是三行：`⎛ 1 ⎞`、`⎜ 3 ⎟`、`⎝ 6 ⎠`，元素按最宽者右对齐；二维向量没有中间行，一维向量是 `( 42 )`。
++         它需要元素是 `Showable`、大小是 `ValueOf`，并且作用域中要有一个 `Text is Measurable`（`import textMetrics.uniformMetric`）来测量元素的宽度。
++     entry #data   各分量，作为元素自身类的冻结 `Array[element]^{}`
++   entry .element   `v.element(i)`：一个分量，从零开始编号
++       内联，因此从 `Vector[Double, n]` 读取就是一条 `daload`；不要求边界证明，下标越界时会抛出异常。
++   entry .apply   `v(i)`：一个分量，从零开始编号；与 `element` 相同
++   entry .list   作为 `List[element]` 的各分量
++   entry .iarray   各分量，即存储它们的那个冻结 `Array[element]^{}`
++   entry .size   分量的数目，作为值，取自类型中的大小
++   entry .norm   欧几里得长度：各分量平方和的平方根
++       内联，需要元素的 `Multiplicable`、`Addable` 和回到元素类型的 `Rootable[2]`：`Vector(3.0, 4.0).norm` 是 5.0，米向量的范数以米为单位。
++   entry .map   `v.map(f)`：同样大小的向量，对每个分量应用 `f`
++       函数是内联的，在循环体中应用，而不是通过 `Function1`，因此基本类型的元素在途中不会装箱；它可以改变元素类型（`Vector(1, 2, 3).map(_.toString)`），只要有结果类型的 `ClassTag`。
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` 是平方米向量。
++   entry .unitary   同方向的单位向量，即 `Vector[Double, size]`
++       每个分量除以 `norm`：`Vector(3.0, 4.0).unitary` 是 `Vector(0.6, 0.8)`。
++   entry .dot   `v.dot(w)`：同样大小的两个向量的标量积
++       逐对乘积之和，其类型由元素的 `Multiplicable` 给出：`Vector(1, 2, 3).dot(Vector(4, 3, 7))` 是 31，`Vector(5*Inch, 2*Inch, Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` 是 22 平方英寸。
++       内联，元素算术在调用处解析。
++       大小不同则无法编译。
++   entry .cross   `v.cross(w)`：向量积，三维或七维
++       两个重载，分别在 `Vector[left, 3]` 和 `Vector[left, 7]` 上——只有这两个维度存在向量积——每个都需要元素的 `Multiplicable`、`Addable` 和 `Subtractable`：`Vector(1, 2, 3).cross(Vector(4, 3, 7))` 是 `Vector(5, 5, -5)`，它反交换，并与两个操作数都正交。
++       七维乘积遵循法诺平面的下标三元组。
++       其他任何大小都无法编译。

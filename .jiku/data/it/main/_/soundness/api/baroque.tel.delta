@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     L'aritmetica non è definita su `Complex` stesso, ma tramite le typeclass di symbolism:
++     l'oggetto compagno di `Complex` contiene given `Addable`, `Subtractable`, `Multiplicable`,
++     `Divisible` e `Negatable` che esistono esattamente quando le componenti possiedono le
++     operazioni corrispondenti, e i cui risultati sono numeri complessi dei tipi risultato delle
++     componenti. Il prodotto di due lunghezze complesse è un'area complessa; la somma di pollici e
++     piedi è una lunghezza complessa in metri. Ogni given si trova nell'ambito implicito, quindi non
++     serve importare nulla oltre a `soundness.*`.
+
+@ 0 5 0 13ec7f159db4f2da17da7e763e9ab2d0
++   entry .multiplicable   moltiplica due numeri complessi, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Un given inline. Richiede che le componenti siano `Multiplicable` verso un tipo prodotto, e
++       che quel prodotto sia `Addable` e `Subtractable` con sé stesso; il risultato è un complesso
++       dei tipi somma e differenza del prodotto, quindi metri complessi per secondi complessi danno
++       un complesso di metri-secondi.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   divide due numeri complessi, moltiplicando per il coniugato del divisore
++       Un given inline. Il quoziente è `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, quindi
++       richiede che entrambi i tipi di componente si possano moltiplicare, che la componente del
++       dividendo sia `Negatable`, che i prodotti si possano sommare e che la somma del dividendo si
++       possa dividere per quella del divisore. Dividere metri complessi per piedi complessi dà un
++       complesso adimensionale.

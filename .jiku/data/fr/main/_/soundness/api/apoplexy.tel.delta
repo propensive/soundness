@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       Le modèle est éprouvé sur un corpus de descriptions publiées — les exemples de l'OpenAPI
++       Initiative, le Petstore de Swagger, le Museum de Redocly, Twilio, Kubernetes, Discord, Box
++       et Stripe (1 538 schémas) — et charge celles de GitHub, d'OpenAI et de Cloudflare.
++       `callbacks`, `links`, `webhooks` et les références vers d'autres documents ne sont pas
++       modélisés.

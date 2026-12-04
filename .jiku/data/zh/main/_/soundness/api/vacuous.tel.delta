@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   唯一的缺失值；它的类型是不透明的 `Unset`
++       `Unset` 既是不透明类型 `Unset <: Matchable & caps.Pure`，也是该类型唯一的值。
++       其底层表示是 `null`，因此存在的值从不装箱，缺失也没有任何代价，但这个类型是不透明的：`Unset` 不是 `Null` 的子类型，因此 `nn` 不会去掉它，而 `Unset | value` 在 given 解析中的规范化是可预测的。
++       它是纯的，因此只要 `value` 是纯的，`Optional[value]` 就是纯的。
++       这个名称也在包级别导出，因此只用 `import soundness.*` 就能访问 `Unset`。
++   entry .unsetEquality   `CanEqual[value, Unset]`：任何值都可以与 `Unset` 比较
++       在严格相等下，对于自身没有 `CanEqual` 的 `value`，`optional == Unset` 本来会被拒绝；这个 given 和 `.equalityUnset` 允许以任一顺序进行这种比较，`absent` 和 `present` 正是编译成这种比较。
++   entry .equalityUnset   `CanEqual[Unset, value]`：`Unset` 可以与任何值比较
++   entry .apply   把可为 null 的值转换为 `Optional`：`Optional(javaResult)`
++       当 `value` 为 `null` 时，`Optional(value)` 是 `Unset`，否则是 `value`。
++       它是处理 Java API 可为 null 的结果的入口：
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` 是协变且纯的（直接是 `scala.caps.Pure`，因为它是参数化的，而不是通过 `Self` 成员选择的），并且是 `Findable`，即 beneficence 用来标记其值由上下文提供的类型的标记。
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   证明和经过优化的 `or` 背后的宏实现

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 1c2a64484f90f66a0d483a7ac6dbb349
++       インスタンス化は `Paths.get` であり、冗長な区切りを正規化するので、`/tmp//example` は抽象化すると `/tmp/example` に戻る。
++       抽象化は常に絶対パスを与える。
++       `java.nio.file.Path` は `javaNioPathRepresentative` を通じて `Representative of Paths` でもある。
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        パスのテキストに対する `java.nio.file.Path`。`Paths.get` による
++   entry .genericize   パスの絶対形式（テキスト）
++       `toAbsolutePath`。相対パスは作業ディレクトリを基準に解決される。パスは `Paths.get` が行った以上には正規化されず、シンボリックリンクはたどらない。

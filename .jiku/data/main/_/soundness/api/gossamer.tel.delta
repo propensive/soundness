@@ -1,0 +1,38 @@
+jiku 2 release
+
+@ 0 1 0 1540816ab204785406a52744f1bc8619
++     normalized: every run of whitespace (including a single newline and the indentation after
+
+@ 0 1 0 14573db284b30e7b1213a25f1938b318
++     Substitutions are rendered through `Showable`, as in `t"…"`, and are normalized with the
+
+@ 0 1 0 08203fd42f79451005f04f492c4c4364
++ entry .utf16   decodes a `Data` as UTF-16 text, honoring a byte-order mark
+
+@ 0 1 0 1fe2bf28ad11efac1dc8d7dea723f431
++ entry .pascal   words joined in Pascal case: each capitalized, no separator
+
+@ 0 1 0 04ffca119dd0ca270167f30ec358e95a
++     capitalized, so `List(t"ONE", t"two").pascal` is also `t"OneTwo"`.
+
+@ 0 1 0 179f74ffc75e84b300b524ced3e6a3ed
++ entry .punycode   an internationalized domain name in its ASCII (Punycode) form
+
+@ 0 1 0 192f790565255cbe1e1f89810cf99d43
++     normalized Levenshtein. Both a `Proximity` and a `CaseSensitivity` must be imported by
+
+@ 0 1 0 1cffd0ee9c6aeddf07a12d9376ebe454
++       normalized score. There is no default: a measure is imported by name from the
+
+@ 0 2 0 10b87e0185a5c0430a47bd4a0ca66e74
++       Jaro–Winkler and normalized Levenshtein measures are `Double`s. Jaro and Jaro–Winkler
++       are *similarities* (one means identical), where normalized Levenshtein is a *distance*
+
+@ 0 1 0 06a09531356a165d1fc11f6768ce1f83
++       leaves short of `1.0`; it favors texts which begin alike, as misspellings often do.
+
+@ 0 1 0 0ef34e66f8a319c017893759bfe88ed6
++     The refinement must be parenthesized as shown, or the braces parse as the given's body.
+
+@ 0 1 0 197ab1a8a47ac21711271b196e78e8fa
++       recapitalizing.

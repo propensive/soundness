@@ -2,7 +2,7 @@ jiku 2 language
 
 % 0 1 0 022378a86b5b29cf01b32295fd1639c6
 
-@ 0 10 0 05fe1bed0fd54a730b1f731858c52236
+@ 0 10 0 08e4de721dec94481ac491fb14561c9d
 +     - `gitBackends.commandlineGit` は、`gitCommands.searchpathGitCommand` が見つけた `git` コマンドを、スコープにある `WorkingDirectory` と `Environment` で実行し、呼び出しのたびに `Commandline.Event` としてログに記録する。フック、フィルター、クレデンシャルヘルパー、サブモジュールなど、git 自身の振る舞いをすべて求めるときに選ぶ。
 +     - `gitBackends.soundnessGit` は `Native` で、リポジトリのファイルを git 自身の形式で自ら読み書きするバックエンドである。そのため、リポジトリは常に `git` 自身が理解できるものであり、一方が競合で止まった操作をもう一方が続けられる。`git` バイナリを必要としないので、JVM や Scala Native が動く場所ならどこでも動く。オブジェクト（loose と packed）、ref、インデックス、設定、notes、リンクされたワークツリー、マージ、リベース、stash はすべて独自に実装している。
 
@@ -15,12 +15,43 @@ jiku 2 language
 +     コマンドラインバックエンドにはこのいずれも必要ない。
 +     `git` が自身のトランスポートを持っているからである。
 
+@ 0 10 0 1b0bad11ac971e7e01458ab6063519c8
++   entry .Ref   `Path on Git.Refs` として表した、`refs/heads/main` のような完全修飾の参照パス
++       `Git.Ref` は `Path on Git.Refs` の別名である。
++       `refs/heads/main`、`refs/tags/v1`、`refs/notes/commits` のような参照を `Git.Refs` 平面上のパスとしてモデル化したもので、`Git.Refs` から `/` で組み立てるか、`Git.Refs.heads`、`Git.Refs.tags`、`Git.Refs.notes`、`Git.Refs.remotes` で組み立てるか、`Git.Refs.parse` でテキストから解析する。
++       後の四つは、それぞれ `git check-ref-format` と同じように各セグメントを検査する。
++       `Git.Branch` と `Git.Tag` は、それぞれ自分の ref を知っている（`branch.ref`、`tag.ref`）。
++       検証済みの ref パスはすでにリビジョンなので、`Git.Ref` は `Git.Revision` が期待される場所でそれに変換される。
++   entry .Error   Git の操作を完了できないときに、番号付きの理由とともに発生する
+
 @ 0 2 0 1d598aeadd0a2b4916d19e4e562fb5a5
 +         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
 +         row  `Unexpected`  30  _git reported an unexpected failure_  理由の表が知らない失敗。git のメッセージはエラーの `detail` として保持される
 
 @ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
 +         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  `Git.OpenFlag.Await` なしでの、この JVM 内における二つ目の `Exclusive` オープン
+
+@ 0 12 0 1dfdf6839445fef302e84cd084376479
++           `annotationAt(hash)` が読み戻すものである。
++           タグ付けされたオブジェクト、その種類、タグの名前、誰がいつタグを付けたか（tagger 行なしで書かれたタグにはない）、メッセージ、そしてタグが署名されていれば ASCII アーマー形式の署名ブロックである。
++       entry #target   タグ付けされたオブジェクトのハッシュ
++       entry #kind   タグ付けされたオブジェクトの種類。通常は `Commit`
++       entry #name   タグの名前
++       entry #tagger   タグを作った人と日時。記録されていれば
++       entry #message   タグのメッセージ。git の末尾の改行は含まない
++       entry #signature   アーマー形式の署名ブロック。タグが署名されていれば
++     entry #text   タグの名前
++     entry #ref   タグの完全な参照。`refs/tags/<name>`
++   entry .Branch   名前によるブランチ。型の上でタグやハッシュとは区別される
+
+@ 0 8 0 1dc9df9f4ed7bacf0e50b1c49033c0e2
++         `Git.Signer` は、コミットやタグのペイロードに対する ASCII アーマー形式の署名を作る。
++         ハンドルはそれを、コミットでは `gpgsig` ヘッダーとして、タグでは末尾のブロックとして挿入する。
++         `commit(…, signer = …)`、`amend(…, signer = …)`、`annotatedTag(…, signer = …)` として渡す。
++         `SshKeygen.Signer(key)` は `ssh-keygen -Y sign` で、`Gpg.Signer()` は `gpg` で署名する。
++         オブジェクトは `git commit` ではなくここで組み立てられるので、署名がプロセスの外に出ることはない。
++     entry #sign   ペイロードに対するアーマー形式の署名。作れなければ `Git.Error(SigningFailed)` を発生させる
++   entry .Verifier   コミットやタグが持つ署名を検証する
 
 @ 0 90 0 18a345fae644908e1a348e6385279c9a
 +           `Unconditional` は ref が何を保持していても上書きする。
@@ -115,7 +146,131 @@ jiku 2 language
 +       ほかのプロセスを待つことは決してない。
 +   entry .Repo   パスをリポジトリとして開く形式。オブジェクトデータベースと ref で、`Handle` を貸し出す
 
-@ 0 6 0 04f4132ac27f2a7c1e9d7e7a0a9657c4
+@ 0 6 0 0b3c5ed619f51f30064eb31a6d8ab4a2
++           ref を動かすすべての書き込みは、その前提となる `Stale` の読み取り結果を受け取り、ref がもはやそれを保持していなければ `Git.Error(Moved(ref, expected, actual))` を発生させる。
++           これは compare-and-swap であり、同じリポジトリに書き込むほかのプロセスに対する唯一の防御である。
++           ブランチやタグの作成は、代わりにそれが存在しないことを前提とする。
++           そのため、`.makeBranch` と `.makeTag` は読み取り結果を受け取らず、名前が存在すれば `Moved(ref, Unset, actual)` を発生させる。
+
+@ 0 68 0 05924d591e9577f21ea671dee2eb7d87
++       entry .revList   リビジョンから到達できるハッシュを新しい順に返し、`until` で止めることもでき、`Stale` なリストとして返す
++       entry .reflog   ref が指してきた先のローカルな履歴を新しい順に `Stale[List[ReflogEntry]]` として返す
++           `ref` が与えられなければ `HEAD` のものである。
++           誤った reset を取り戻せるのはこの記録のおかげである。
++       entry .mergeBase   二つのコミットの最良の共通祖先を返し、共通のものがなければ `Unset` を返す
++       entry .isAncestor   一方のコミットが他方から到達できるかどうか
++       entry .exists   あるハッシュのオブジェクトがデータベースにあるかどうか
++       entry .show   任意のオブジェクトをハッシュから `Git.Object` として返す。存在しなければ `NoSuchObject` を発生させる
++       entry .commitAt   あるハッシュのコミットを `Commit` として返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++           名前が `commit` ではなく `commitAt` なのは、`commit` がワークツリーの書き込み動詞であり、権限で制御されるハンドルはオーバーロードできないからである。
++       entry .treeAt   あるハッシュのツリーのエントリーを返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++       entry .blobAt   あるハッシュの blob の内容を `Data` として返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++       entry .annotationAt   あるハッシュの注釈付きタグオブジェクトを返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++       entry .verifyCommit   スコープ内の `Git.Verifier` でコミットの署名を検証する
++           署名のないコミットは `Unknown("the commit is not signed")` になり、そうでなければ `Good(signer)` か `Bad(detail)` になる。
++           `SshKeygen.Verifier(allowedSigners)` や `Gpg.Verifier()` のような `Git.Verifier` の given が必要である。
++       entry .verifyTag   スコープ内の `Git.Verifier` でタグの署名を検証し、`Stale[Git.Verification]` として返す
++           タグ名は ref なので `Stale` である。
++           軽量タグや署名のない注釈では `Unknown` になる。
++       entry .config   リポジトリ自身の設定をブロックに読み取り専用で貸し出す
++           `repo.config { config ?=> config.get[Text](key).value }`。
++           グローバルとシステムの設定は、代わりにそのファイルの上で開く。
++           `gitconfig: Path on Linux` がユーザー自身のファイルなら、`gitconfig.open[Git.Config](Read) { config ?=> … }` である。
++       entry .effectiveConfig   このリポジトリについて git が参照するすべてのスコープを読み取り専用で貸し出す
++           システム、グローバル、ローカル、ワークツリーの設定をまとめたもので、git が読むのと同じく最後の設定が優先される。
++           書き込むことはできない。
++       entry .note   ノートの ref でコミットに付けられたノートを `Stale[Optional[Text]]` として返す
++           `ref` が与えられなければ `Git.Refs.defaultNotes`（`refs/notes/commits`）の中を探す。
++           ノートがなければ `Unset` になる。
++       entry .notes   ノートの ref にあるすべてのノートを、注釈されたコミットからノートの blob への `Stale` なマップとして返す
++       entry .remotes   リポジトリの設定から読んだすべてのリモートを `Stale[List[Remote]]` として返す
++       entry .remote   名前で指定した一つのリモートを `Stale[Optional[Remote]]` として返す
++       entry .remoteRefs   リモートが公開するすべての ref を、そのハッシュとともに `Stale` なマップとして返す
++           `Internet` が必要である。
++           この読み取り結果が、`Git.Push.Force.Lease` が運ぶものである。
++       entry .upstream   ブランチが追跡するリモートとブランチを、設定されていれば `Stale` な組として返す
++       entry .worktrees   すべてのリンクされたワークツリーを `Stale[List[Git.Worktree.Entry]]` として返す
++           各エントリーは、ワークツリーへの書き込み（`.removeWorktree`、`.lockWorktree`、`.unlockWorktree`、`.moveWorktree`）が受け取る読み取り結果である。
++       entry .operation   進行中のマージ、リベース、チェリーピック、リバート、二分探索があれば、それを `Stale` として返す
++       entry .updateRef   ref の `Stale` な読み取り結果を条件として、その ref を動かすか削除する
++           `updateRef(ref, to, from, message)` は、`ref` がまだ `from.value` を保持していれば `ref` を `to` に設定し（`Unset` なら削除し）、そうでなければ `Moved` を発生させる。
++           `message` は reflog の行である。
++           `Grant.Write` が必要である。
++       entry .forceRef   ref を無条件に動かすか削除し、保持していたものを上書きする
++       entry .updateSymbolicRef   `HEAD` のようなシンボリック ref を `Git.Ref` に向ける
++       entry .writeObject   生の内容をある種類のオブジェクトとして格納し、そのハッシュを返す
++       entry .makeBranch   チェックアウトせずにコミットにブランチを作る。すでにあれば `Moved` を発生させる
++           作成はブランチが存在しないことを条件とするので、読み取り結果は取らない。
++           作成とチェックアウトを一度に行うには、ワークツリー上で `switch(branch, head, create = true)` を使う。
++       entry .deleteBranch   先端の読み取り結果を条件としてブランチを削除する。強制しない限り、マージされていないものは拒否する
++           先端が HEAD の祖先でなく `force` が false なら `Unmerged(branch, tip)` を発生させ、ブランチがもう `at.value` を保持していなければ `Moved` を発生させる。
++       entry .renameBranch   先端の読み取り結果を条件としてブランチの名前を変える。HEAD が付いていれば HEAD も追従する
++       entry .makeTag   コミットに軽量タグを作る。すでにあれば `Moved` を発生させる
++       entry .annotatedTag   メッセージ付きの注釈付きタグオブジェクトを、必要なら署名して書き込み、そのハッシュを返す
++           `annotatedTag(tag, at, message, tagger, signer)` では、与えられなければタグ付けした者は設定された身元となり、現在時刻が刻まれる。
++           `Git.Signer` はアーマー形式の署名を付け加え、`git tag -v` はそれを受け入れる。
++           タグの ref は、それが存在しないことを条件として作られる。
++       entry .deleteTag   オブジェクト（`tags()` が報告するとおり、注釈付きかどうかを問わない）の読み取り結果を条件としてタグを削除する
++       entry .configure   リポジトリ自身の設定をブロックに読み書き用に貸し出す
++           `repo.configure { config ?=> config.set(key, value) }`。
++           `Grant.Write` が必要である。
++       entry .addNote   ノートの ref の読み取り結果を条件としてコミットにノートを付け、ノートのコミットを返す
++           `addNote(target, body, from, ref, force)` の `from` は `repo.ref(ref)`、つまりノートの ref（`ref` が与えられなければ `Git.Refs.defaultNotes`）の読み取り結果である。
++           すでにノートが付いていて `force` が false なら `NoteExists` を発生させ、`from` を読んだ後にノートの ref が動いていれば `Moved` を発生させる。
++           ビルドの証明書などの帯域外のメタデータが、ある書き手が別の書き手の内容を潰すことなくリポジトリとともに伝わるのは、このしくみによる。
+
+@ 0 5 0 14e00d4b407b39b6064407d7c0e1ee83
++   entry .cloneCommit   ちょうど一つのコミットをクローンする。新しいリポジトリにそれを浅くフェッチし、チェックアウトする
++       `Git.cloneCommit(source, target, commit, activity)` は `target` にリポジトリを初期化し、その一つのコミットを深さ 1 でフェッチして、切り離された状態でチェックアウトする。
++       サーバーはハッシュによるフェッチを許していなければならない（`uploadpack.allowReachableSHA1InWant`、またはプロトコルバージョン 2）。
++       `Internet`、`Git.Backend^`、`Tactic[Git.Error]` が必要である。
+
+@ 0 4 0 0aff700106d6d3dc0a9639a83fbbeb85
++       `log()` が一覧し、`commitAt(hash)` が読むもの。
++       コミット自身のハッシュ、それがスナップショットするツリー、親（ルートコミットではなし、マージでは二つ）、それを書いた者とコミットした者（それぞれタイムスタンプ付きの `Git.Signature`）、`gpgsig` ヘッダーがあればアーマー形式の署名ブロック、そして git が付け加える末尾の改行を除いたメッセージである。
+
+@ 0 7 0 1b56f0b6f9e7a26d0e63b02cd17f34a0
++   entry #commit   コミット自身のハッシュ
++   entry #tree   それがスナップショットするツリーのハッシュ
++   entry #parents   親。古い履歴が先で、ルートコミットではなし、マージでは二つ
++   entry #author   誰がいつ書いたか
++   entry #committer   誰がいつコミットしたか
++   entry #signature   署名されていれば、`gpgsig` ヘッダーにあるアーマー形式の署名
++   entry #message   git が格納する末尾の改行を除いたメッセージ
+
+@ 0 3 0 199d41dc8dc2e7520ef530ab7a998f89
++       git 自身の振る舞いを完全に使いたいとき、つまりフック（ただしオブジェクトを自分で組み立てる `commit` では使われない）、フィルター、認証情報ヘルパー、サブモジュールを使いたいときに選ぶものである。
++       git 自身のトランスポートも持ち込むので、リモートの URL にはそれ以上何も要らない。
+
+@ 0 3 0 1225231739b61f7c0f179eff2d660e94
++       `.reason` は、git の標準エラーを `Git.Error.Reason` として読む表である。
++       認識できないものは `Unexpected` になり、メッセージはエラーの `detail` として保たれるので、何も捨てられない。
++       `git` をそもそも実行できない失敗は `CannotExecuteGit` である。
+
+@ 0 6 0 1382415b3d4e653219dde9df5d99d372
++       `Gpg.Signer()` は、既定の鍵、または `key`（鍵 ID、フィンガープリント、ユーザー ID）で、コミットやタグのペイロードに対する分離されたアーマー形式の署名を作る。
++       `Gpg.Verifier()` は、gpg の機械可読なステータス行から `GOODSIG`、`BADSIG` などを読み、キーリングに照らしてそれを検証する。
++       どちらもスコープ内の `WorkingDirectory` と `Environment` で `gpg` を実行し、`Exec.Event` として記録し、実行できない失敗を `Git.Error(SigningFailed)` として報告する。
+
+@ 0 4 0 18be6678475f564f05f458ddfced1eb1
++   entry .Signer   既定の OpenPGP 鍵、または `key` で、`gpg -bsa` を通して署名する
++     entry #sign   ペイロードに対するアーマー形式の署名。gpg が失敗すれば `Git.Error(SigningFailed)` を発生させる
++   entry .Verifier   `gpg --verify` を通してキーリングに照らして検証する
++     entry #verify   `GOODSIG` 行なら `Good(userId)`、`BADSIG` なら `Bad`、それ以外は `Unknown`
+
+@ 0 6 0 08614cc8834e12ae1867dbe789774c39
++       git 自身と同じようにサーバーに到達する、ネイティブのバックエンドのための `Transport` である。
++       サービスごとに一つの `ssh` プロセスを使い、サーバー上で `git-upload-pack` か `git-receive-pack` を実行し、`GIT_PROTOCOL` 変数を通してプロトコルバージョン 2 を要求する（`SendEnv` で送られ、サーバーの `AcceptEnv` が許す場合にサーバーはそれに従う）。
++       `ssh://[user@]host[:port]/path` と、`scp` 風の `[user@]host:path` の両方の形式を、`SshAddress.parse` を通して理解する。
++       シェルでと同じく、ユーザー自身の `ssh` の設定、鍵、エージェントが適用される。
+
+@ 0 4 0 1ba7c10479ee346f19ebc91a0bb8c86e
++   entry .Signer   `ssh-keygen -Y sign -n git` を通して、パスにある秘密鍵で署名する
++     entry #sign   ペイロードに対するアーマー形式の署名。ssh-keygen が失敗すると `Git.Error(SigningFailed)` を発生させる
++   entry .Verifier   allowed-signers ファイルにあるプリンシパルと鍵に対して検証する
++     entry #verify   鍵が許可されていて署名が正しければ `Good(principal)`、一致するプリンシパルがなければ `Unknown`、それ以外は `Bad`
+
+@ 0 6 0 0c86f802f4207d611ac05f594768fdeb
 +       `commandlineGit` は `git` コマンドを実行するので、git のあらゆる動作、トランスポート、資格情報ヘルパーを備える。
 +       `soundnessGit` は `Native` であり、リポジトリのファイルを自ら読み書きし、`git` を必要としない。その場合、リモートリポジトリには `Transport` が必要であり、`soundnessGit` は、summon された場所で given として与えられているものをすべて受け取る。したがって、ネイティブのバックエンドのもとでネットワーク越しにクローン、フェッチ、プッシュを行うプログラムは、使いたいトランスポートを `gitTransports` から並べてインポートする。
 
@@ -154,7 +309,7 @@ jiku 2 language
 +       それ以外の URL には、バックエンドを構築するときの `transports` のリストから、それを受け入れる `Transport` が必要である。`http://` と `https://` には `SmartHttp()`（`http` コンポーネント）、`ssh://` の URL と `scp` 形式の `host:path` のアドレスには `SshCommand()`（`ssh` コンポーネント）または `SshNative()`（`sshNative` コンポーネント）を使う。
 +       `gitBackends.soundnessGit` は、スコープで given として与えられているトランスポートを持つ `Native` であり、一つもなければローカルのリポジトリにしか到達しない。どのトランスポートも受け入れない URL は `Git.Error(Unsupported(the transport for <url>))` となる。
 
-@ 0 178 0 08339ed672e817c008b6bd0d23a51b8c
+@ 0 178 0 06559353cb7c238709b97f951a83eeb8
 +   entry #locate   パスが属するリポジトリを見つける：その git ディレクトリ、共通ディレクトリ、ワークツリー
 +       `.git` ディレクトリを持つディレクトリはワークツリーである。`.git` が `gitdir:` を指すファイルであるディレクトリはリンクされたワークツリーであり、その git ディレクトリ自体が `commondir` で共有のものを指す。`HEAD`、`objects`、`refs` を持つディレクトリはそれ自体が git ディレクトリである（ベアリポジトリ、または親がワークツリーである `.git`）。
 +       それ以外のもの、あるいは存在しないパスは `Unset` である。

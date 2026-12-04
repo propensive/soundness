@@ -9,5 +9,9 @@ jiku 2 language
 @ 0 1 0 140fa3d40095cbdd0db3ff78bb8b34b0
 + **Exemple.** `↯/s.112.2.3 could not deframe the message because the content-length header value could not be parsed`
 
+@ 0 3 0 17865cfa67e63e6002b670cbecdd36e5
++ Un en-tête que l'analyseur de tramage ne reconnaît pas a été rencontré (seuls `Content-Type` et
++ `Content-Length` sont autorisés).
+
 @ 0 1 0 103f68107cb4a02e1981b8809f88e308
 + **Exemple.** `↯/s.112.2.4 could not deframe the message because an unrecognized header was encountered`

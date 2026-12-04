@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 1e2b2d8ae1b571e80851686dac0b0cee
++       Needs a `Tactic[Parse.Error]` and honors the `PositionTracking` in scope.
+
+@ 0 1 0 1cbb1e0808766594055fa9c1d7c03700
++       an empty text gives an empty list. Honors `PositionTracking` as `.aggregable` does.
+
+@ 0 1 0 0c1148567a2b88f10dbb2158d34e2992
++         itself, which is why this parameterized carrier exists; `.declared` in `Parsable`
+
+@ 0 1 0 02e86e4c24fca3210a061feddebb034d
++         honors `@name`, defaults and the `optionalityOptions` policies.
+
+@ 0 1 0 0ee698a7ddbc0232001d675bc3645449
++       parser, and recognizes the sentinel in the tree as a hole; a parse error's offset is

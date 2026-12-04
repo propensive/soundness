@@ -62,8 +62,111 @@ jiku 2 language
 +   entry .filterOptical   l'optique `Filter[Json](predicate)` : applique une transformation aux éléments qui lui correspondent
 +   entry .coercible   permet d'affecter toute valeur `Encodable in Json` par une lentille : `json.lens(_.age = 30)`
 
+@ 0 5 0 0aca948d17f7ee7016877422af46cf41
++     detail
++         `case class Play(…) derives Json.Direct` génère une seule fois le `Json.Parsable` et le
++         `Json.Printable` de `Play`, dans son compagnon, où `Json.Parsable.declared` et
++         `Json.Printable.declared` les trouvent sans import. Une classe de types typée par `Self`
++         ne peut pas figurer dans une clause `derives`, c'est pourquoi ce porteur paramétré existe.
+
+@ 0 3 0 16c05c86bacf414c1d1ac00e9f75d181
++       detail
++           `Json.Provider.Reader[label, result]` est une lecture d'un `Json` étiquetée par le nom
++           de type ou de format du schéma, via la `Tactic[Json.Provider.Error]` du code qui lit le
++           champ. Chaque lecteur ci-dessous en est un.
+
+@ 0 12 0 133e0965e12970cf131889b62c54baa3
++   detail
++       Un champ `Optional` (ou `Option`) répond à trois questions, chacune un given distinct avec
++       un défaut : une clé absente se lit comme `Unset` (`lenientJsonAbsence`, le défaut ;
++       `strictJsonAbsence` lève `Json.Error(Absent)`) ; un `null` explicite se lit comme `Unset`
++       (`lenientJsonNulls`, le défaut ; `strictJsonNulls` le remet au décodeur intérieur, qui le
++       rejette comme il le ferait pour tout autre champ) ; et une valeur que le décodeur
++       intérieur rejette est une erreur (`strictJsonFaults`, le défaut ; `lenientJsonFaults` la
++       lit comme `Unset`, sous le `tolerate` de la tactique ambiante, de sorte que rien ne
++       s'accumule). Chacune peut varier seule. Les analyseurs directs et mis en étapes respectent
++       les mêmes politiques, avec une limite : une faute tolérée en mode tolérant ne l'est que si
++       la valeur reçue est du mauvais genre, que l'analyseur peut sauter entièrement ; une valeur
++       du bon genre qui échoue en son sein lève toujours une erreur. Une valeur par défaut
++       déclarée à `Unset` ne se distingue pas de l'absence de valeur par défaut ; elle ne
++       satisfait donc pas une absence stricte.
+
 @ 0 4 0 1aa0a0b3fa2cb28e17617280ae48ac90
 +   detail
 +       Avec `conversions.encodableToJson` importé, une valeur dotée d'un encodeur peut être
 +       fournie partout où un `Json` est attendu, comme dans `Json.make(a = 1)`, sans écrire
 +       `.in[Json]`. Une affectation de lentille, `json.lens(_.name = t"x")`, n'en a pas besoin.
+
+@ 0 7 0 1aa700faa02cf95503521ecb7a5b6670
++     detail
++         Une classe de types typée par `Self` n'a pas de paramètres de type, et `Inlinable` ne
++         peut donc pas figurer dans une clause `derives`. `case class Play(…) derives
++         Inlinable.ForJson` synthétise un `ForJson[Play]` — qui *est* un `Play is Inlinable`,
++         déléguant chaque méthode à `Inlinable.derived[Play]` — dans le compagnon de `Play`, où la
++         convocation au moment de l'expansion le trouve. L'échelle de résolution déballe le
++         délégué, de sorte qu'une instance structurelle garde son identité de générateur.
+
+@ 0 6 0 17603822ea0ae6480d18b13a37a2b61e
++   detail
++       Pas destiné à un usage direct : l'objet contient les implémentations de macros vers
++       lesquelles s'étendent `Inlinable.parsable`, `Inlinable.printable` et
++       `Inlinable.Generates`, l'échelle de résolution (intégré, convocation mise en étapes,
++       produit ou collection structurels, jonction à l'exécution), le cache par expansion qui
++       mémoïse les convocations de mise en étapes et détecte la récursion, et les générateurs de
++       produit et de collection.
+
+@ 0 1 0 08b0884ae94b3eb01b8bcd0db030d069
++   entry .pointerEncodable
++     info
++         `JsonPointer` s'encode en son texte, de sorte qu'une `Ref` se sérialise en chaîne
+
+@ 0 6 0 1098bb3ad4b2df76164032ca624e7bf4
++         Ce qu'il accepte : un schéma booléen (`true` est `Object(additionalProperties = true)`,
++         `false` n'admet rien) ; un `"null"` parmi les `type` ou le `nullable: true` d'OpenAPI
++         3.0, enregistré comme `optional` ; l'`exclusiveMinimum: true` du draft 4 qualifiant
++         `minimum`, aussi bien que la forme numérique ultérieure, les deux se lisant vers le même
++         modèle ; `additionalProperties` comme booléen ou comme schéma ; un `format` de n'importe
++         quel nom, les noms inconnus étant conservés comme `JsonSchema.Format.Other` ; et un nœud
++         sans `type` reconnu lu comme un `Object`.
+
+@ 0 3 0 1f1607787b3978711062775a5564cc42
++     detail
++         L'instance `Discriminable` qu'utilise l'encodeur dérivé : le discriminant est le mot-clé
++         `type` en minuscules (`"object"`, `"integer"`, …), relu avec une majuscule pour donner le
++         nom du cas. C'est ce qui permet à `{"type": "integer"}` de s'encoder sans enveloppe
++         `kind`.
+
+@ 0 10 0 1cac90a044ec1dcf04774c4f52a711ff
++       Les nombres qui tiennent exactement dans un `Long` ou un `Double` sont décodés sur un
++       chemin rapide ; les plus longs ou plus précis sont conservés sous forme de chiffres `Bcd`
++       afin que rien ne soit perdu, sauf si `numberModes.doubleNumberMode` ou
++       `numberModes.bcdNumberMode` est importé pour échanger cette précision contre du débit. Une
++       marque d'ordre des octets UTF-8 en tête est sautée. Les chaînes sont décodées depuis
++       l'UTF-8, chaque échappement étant respecté, et une entrée qui n'est pas du JSON valide
++       interrompt l'analyse avec une `Parse.Error` dont le `Json.Ast.Issue` nomme la faute —
++       `EmptyInput`, `SpuriousContent` après la valeur, `ExpectedColon`,
++       `NumberHasLeadingZero`, `IncorrectEscape`, `PrematureEnd`, etc. — à sa position en
++       octets. Sous `parsing.trackPositions`, la même analyse construit aussi un
++       `Json.PositionIndex`, de sorte que `locate` peut ramener un nœud à sa ligne et sa
++       colonne.
+
+@ 0 5 0 1749256c703780c514dde18c998acebd
++     detail
++         Le saut de la frontière directe : un parcours validé d'une valeur — scalaire, tableau ou
++         objet, à n'importe quelle profondeur — qui applique la même grammaire et lève les mêmes
++         `Json.Ast.Issue` que `#parse`, mais n'alloue aucun nœud, aucun tampon et aucune chaîne de
++         clé. Un analyseur généré l'utilise pour chaque clé qu'il ne reconnaît pas, de sorte qu'un
++         champ inconnu ne coûte que les octets qu'il occupe.
+
+@ 0 10 0 0e12ec6d97e8ff590e1af88d1b0554da
++     detail
++         Pour les analyseurs générés qui savent statiquement qu'ils lisent la première clé d'un
++         objet : n'attend pas de virgule de séparation. Une clé d'un à seize octets ASCII
++         imprimables sans échappement est renvoyée compactée, ses huit premiers octets dans le
++         résultat et le reste dans `#directKeyWordHigh`, de sorte qu'un analyseur généré peut
++         répartir par comparaison avec des constantes littérales sans matérialiser la clé. Deux
++         valeurs sont impossibles comme clés compactées et servent de sentinelles : `-1` après
++         consommation du `}` fermant (`Json.Reader.KeyEnd`), et `-2` (`Json.Reader.KeyOpaque`)
++         quand le chemin rapide ne peut pas trancher ici — la clé est échappée, plus longue que
++         seize octets, vide, au bord de la fenêtre ou malformée — auquel cas l'appelant la résout
++         par l'étape générale à nom interné (`Json.Reader.keyNameOf`).

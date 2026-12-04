@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 9 0 160ce960bbab9e6a1fb9337f8a8a8b0a
++     - ein `Bench` misst die **Geschwindigkeit**: wie lange eine Operation dauert, wenn sie
++       seriell wiederholt wird, mit ihrer Streuung, ihrem Konfidenzintervall, ihrer Allokation
++       pro Operation und, bei gegebener `OperationSize`, ihrem Durchsatz in Bytes oder Zeichen
++       pro Sekunde;
++     - ein `Stress` misst das **Verhalten unter Last**: die Operation läuft nebenläufig auf
++       vielen Workern über ein Zeitfenster der Wanduhr und berichtet Allokation, Spitzen-Heap,
++       die gehaltene Live-Menge, Garbage Collection und Latenzperzentile als `Strain`, und
++       durchläuft oder durchsucht optional die Anzahl der Worker nach dem besten dauerhaften
++       Durchsatz (`StressSearch`);
++     - ein `Profile` misst, **wohin die Zeit geht**: die Operation läuft unter einer
++       prozessinternen JFR-Aufzeichnung, und ihre heißesten Methoden werden als `Hotspots`
++       berichtet.
+
+@ 0 7 0 199bc89f55dfc73708b0bb62d64249e9
++       Wo ein `Bench` misst, wie schnell eine Operation läuft, und ein `Stress`, wie sie
++       skaliert, misst ein `Profile`, wohin ihre Zeit geht. Der Rumpf läuft für die angestrebte
++       Dauer wiederholt auf einem Thread, während eine prozessinterne JFR-Aufzeichnung die
++       Ausführung jede Millisekunde abtastet und dabei auch Samples nativer Methoden
++       aufzeichnet, sodass eine durch nativen Code (etwa zlib) begrenzte Pipeline nicht
++       unsichtbar bleibt. Der oberste Frame jedes Samples — die tatsächlich ausgeführte Methode,
++       ihre **Eigenzeit** — wird gezählt, und die heißesten Methoden werden als `Hotspots` von
++       probably berichtet, dargestellt als Histogramm mit nach Paket eingefärbten Methoden.

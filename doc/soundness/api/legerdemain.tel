@@ -6,7 +6,7 @@ import soundness
 info   HTML forms derived from data types, and the form-encoded `Query` their submissions decode from
 detail
     _Legerdemain_ treats an HTML form as a user interface to a data type. A case class gives a
-    form — a labelled widget per field, chosen by the field's type, with nested case classes as
+    form — a labeled widget per field, chosen by the field's type, with nested case classes as
     nested fieldsets — and a submission, a `Query` of key–value pairs, decodes back into the
     case class, with any failure pointing at the field which caused it. The type is the single
     source of truth for both halves, so the form cannot drift from the data it collects.
@@ -66,7 +66,7 @@ entry .elicit   renders the form for a type, optionally filled from a submitted 
     val again = elicit[Person](submitted, Validation(), t"Register")
     ```
 
-    Each field is labelled from its name, split at its capitals and capitalised (`firstName`
+    Each field is labeled from its name, split at its capitals and capitalized (`firstName`
     becomes _First name_), and a nested case class becomes a `<fieldset>` with the field's
     label as its legend. A field's widget is named by its dotted path, `speaker.name`, which is
     the key it is submitted under.
@@ -98,13 +98,13 @@ entry .formulations   the standard ways to frame a form in HTML, each a given to
       ```
   entry .postFormulation   a plain, unstyled form which posts back to its own URL
       The form is a `<form action="." method="post">` holding the rows and a submit button
-      labelled with the `submit` text, or _Submit_ if it is `Unset`. Each row is a `<div>`
+      labeled with the `submit` text, or _Submit_ if it is `Unset`. Each row is a `<div>`
       holding a `<p class="alert">` with the field's validation message, if any, a `<label>`
       around the legend and the widget, and a `<span class="required">*</span>`, so a
       stylesheet can style the alert and the marker. The marker is currently shown on every
       row, whether or not the field is required.
 
-entry .Formulation   how a form, and each labelled row of it, is framed in HTML
+entry .Formulation   how a form, and each labeled row of it, is framed in HTML
   detail
       A `Formulation` is the presentation of a form, separate from how its fields are derived:
       `#form` wraps the rows and the submit button, and `#element` frames one widget with its
@@ -128,7 +128,7 @@ entry .Formulation   how a form, and each labelled row of it, is framed in HTML
 
       A `Formulation` is capture-tracked (`Findable`), so one may close over a capability.
   refer legerdemain.formulations
-  entry #form      wraps a form's rows and its submit button, labelled with the text or a default
+  entry #form      wraps a form's rows and its submit button, labeled with the text or a default
   entry #element   frames one widget with its legend, its validation message, and whether it is required
 
 entry .Formulaic   a type which can be presented as form rows: derived for case classes, field by field
@@ -149,7 +149,7 @@ entry .Formulaic   a type which can be presented as form rows: derived for case 
       renders it, and frames it with the formulation's `element`.
   entry .conjunction   derives the rows of a case class: a fieldset of each field's rows
       The derivation `Formulaic` uses for products. Each field's legend is its name split at
-      the capitals and capitalised, and its pointer extends the parent's with the field's
+      the capitals and capitalized, and its pointer extends the parent's with the field's
       name.
   entry #fields   the form rows for a value, given its pointer, legend, submitted query, validation and formulation
 
@@ -176,7 +176,7 @@ entry .Elicitable   which widget edits a type, and how a value of it is entered 
   entry .reference    edits a `Reference` to a stored entity with a `Dropdown` of all such entities
       Needs the entity to be `Listable`, `Showable` and `Referenceable`, and its reference's
       operand to be `Encodable in Text`: every stored entity is enumerated, each option keyed
-      by its encoded reference and labelled with the entity's `show`.
+      by its encoded reference and labeled with the entity's `show`.
   entry #input    the text a value of this type is entered or submitted as
   entry #widget   the widget for a field, from its name, its legend and its current text
 
@@ -225,7 +225,7 @@ entry .Combobox   a text input with a list of suggestions, the widget for an enu
   entry #options   the suggested values
   entry #value     the text in the input
 
-entry .Dropdown   a selection from a fixed list of labelled options, the widget for a stored reference
+entry .Dropdown   a selection from a fixed list of labeled options, the widget for a stored reference
   detail
       Renders as a `<select>` of `<option>`s, each submitting its `key` and showing its `value`.
   entry .renderable   renders a dropdown as a `<select>` of its options
@@ -238,7 +238,7 @@ entry .RadioGroup   a set of radio buttons sharing one name, one of which is cho
       Renders as a `<label>` per option around an `<input type="radio">`. No standard
       `Elicitable` produces one; a type which should be chosen by radio buttons needs an
       `Elicitable` given whose `Operand` is `RadioGroup`.
-  entry .renderable   renders a radio group as a labelled radio button per option
+  entry .renderable   renders a radio group as a labeled radio button per option
   entry #name      the name every button in the group is submitted under
   entry #options   the options, each with a key, a submitted value and a label
   entry #value     the value currently chosen
@@ -443,7 +443,7 @@ entry .Parametric   the type a named query parameter takes, for `query.name` and
       `"name" is Parametric to Result` declares that the query parameter `name` holds values of
       type `Result`. It is the evidence the dynamic accessors of `Query` need — `query.name`,
       `query.name = value` and `Query.make(name = value)` — so a parameter is read and written
-      at a fixed type, checked as the code compiles. It carries no behaviour, so a given is
+      at a fixed type, checked as the code compiles. It carries no behavior, so a given is
       written as an erased placeholder:
 
       ```scala

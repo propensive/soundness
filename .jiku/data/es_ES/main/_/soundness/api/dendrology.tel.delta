@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Un estilo es un given, que se elige importándolo por nombre —`import soundness.*` no trae
++     ninguno, ya que `import pkg.*` no importa givens— de uno de tres paquetes de elección:
++     `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`, `asciiTreeStyle`) para un
++     `TreeDiagram`, `dagStyles` (`boxDrawingDagStyle`, `asciiDagStyle`) para un `DagDiagram`, y
++     `laneDagStyles` (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`) para un `LaneDagDiagram` y
++     un `LayeredDagDiagram`. Los estilos de carriles miden los glifos en celdas de
++     visualización, así que también necesitan en el ámbito un `Text is Measurable`, como
++     `textMetrics.uniformMetric`. Cada estilo está parametrizado por el tipo de línea que
++     representa, de modo que un diagrama se representa directamente como texto de terminal con
++     estilo, con el mobiliario en un color y los rótulos en otro.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       Las filas están expuestas —`nodes`, `tiles` y `map`— para que un consumidor pueda
++       representar las líneas él mismo: un rótulo en color para una clase de nodo, una anotación
++       en otra, mientras los caracteres de dibujo de cajas siguen siendo cosa del estilo.
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` convierte una `List[Tile]` y el rótulo de un nodo, de tipo `line`, en una
++         línea representada, y es lo que `TreeDiagram#render` y `#flow` toman del ámbito. Está
++         parametrizado por el tipo de línea, de modo que un diagrama puede representarse tanto
++         en `Text` como en salida de terminal con estilo. `TextualStyle` lo implementa para
++         cualquier tipo de línea `Textual` a partir de cuatro textos cortos, que es todo lo que
++         necesita un estilo nuevo; el paquete `treeStyles` tiene tres ya hechos. Un estilo es
++         `Findable`, de modo que la instancia de `Printable` de un diagrama lo encuentra en el
++         ámbito.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       El dibujo no puede fallar: un `Digraph` no tiene dibujo hasta que `acyclic` lo ha
++       convertido. Se representa mediante el `Style` del ámbito, del paquete `laneDagStyles`,
++       que necesita además un `Text is Measurable`; un diagrama es `Printable` con un
++       `Style[Text]` en el ámbito y un nodo `Showable`, y cada nodo lleva el rótulo ` node`.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   la disposición en carriles de cualquier grafo `Nodal` y `Topological`
++       Toma del ámbito las instancias de `Nodal` y `Topological` del grafo; un `Dag`, una
++       `Topology` congelada y un `Hasse` las proporcionan sin ninguna importación. Un grafo
++       vacío no tiene líneas.
++   entry .printable   escribe un diagrama en un terminal, con cada nodo rotulado ` node`
++       Necesita un `Style[Text]` (uno de `laneDagStyles`, con un `Text is Measurable`) y un
++       tipo de nodo `Showable`.
++   entry #lines   las teselas de cada fila y, para una fila de nodo, su nodo; `Unset` para una fila de conexión
++   entry #size   cuántas filas hay, contando juntas las filas de nodos y las de conexión
++   entry #render   las filas como texto representado, con un rótulo tras cada nodo, o también con un glifo por nodo
++       `render(label)` dibuja cada nodo con el glifo `node` del estilo (`● ` en el estilo de
++       dibujo de cajas) y añade `label(node)` a su fila. `render(glyph, label)` dibuja en cambio
++       cada nodo con `glyph(node)`, ensanchando la columna del nodo hasta el glifo más ancho que
++       contiene, medido en celdas de visualización por el `width` del estilo, de modo que las
++       filas de conexión siguen alineadas.
++   entry #compact   el diagrama sin sus filas de conexión de mero paso
++       Una fila de conexión formada solo por carriles `Vertical` (más de uno) y espacios no dice
++       nada que no digan las filas que la rodean, así que `compact` la elimina; una fila con
++       exactamente un carril —una arista directa al nodo siguiente— se mantiene, igual que
++       cualquier fila que se doble.
++   entry #nodes   el nodo de cada fila de nodo, en el orden de dibujo
++   entry #tiles   las teselas de cada fila, incluidas las filas de conexión
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` dispone cualquier grafo que admita un orden topológico —un
++       `Dag`, una `Topology[node]^{}` congelada o un `Hasse`— según la organización `layered`
++       del grafo: cada nodo en un nivel, las dependencias encima de los dependientes, los nodos
++       de un nivel ordenados para minimizar los cruces, y una arista que abarca varios niveles
++       atravesando en línea recta los niveles intermedios. Cada nivel es una fila de teselas
++       `Node` en sus columnas, y entre niveles una fila de conexión dobla cada arista desde su
++       columna superior hasta la inferior. Un nodo toma la columna mediana de sus vecinos del
++       nivel superior, de modo que una arista recta sigue siendo recta.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       El `Ranking` del ámbito decide los niveles: por defecto, un nodo se sitúa un nivel por
++       debajo de su dependencia más profunda, de modo que todos los nodos que no dependen de nada
++       comparten la primera fila; `import rankings.balancedRanking` baja cada nodo con
++       dependientes hasta el nivel situado encima de su dependiente menos profundo, lo que acorta
++       una arista larga desde una fuente que solo alimenta algo profundo. Por tanto, las filas
++       representadas de un grafo dado dependen de la clasificación y de la minimización de
++       cruces, así que una expectativa almacenada debe regenerarse cuando cambie cualquiera de
++       las dos. Se representa mediante el `LaneDagDiagram.Style` del ámbito, como hace
++       `LaneDagDiagram`, y es `Printable` con un `LaneDagDiagram.Style[Text]` y un nodo
++       `Showable`, mostrando cada nodo como `● node`.

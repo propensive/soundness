@@ -1,0 +1,389 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - La forma sta nei tipi. Una `Series[x, y]` è una sequenza di punti con un nome; il tipo
++       della sua ascissa decide l'asse: un `Text`, un enum o una `Chart.Category` è
++       `Categorical`, un numero, una `Duration`, un `Instant` o qualsiasi `Quantity` è
++       `Continuous`. `Samples[y]` sono misurazioni grezze, `Chart.Estimate` un valore con il suo
++       intervallo, `Noted` un valore con una nota, e un `Dag` di nodi `Weighted` e `Progressive`
++       è un grafo delle dipendenze.
++     - Un tipo di grafico è un valore — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`,
++       `Pie()`, `Histogram()`, `Boxes()` o `Annulus()` — e `data.chart(kind)` compila solo dove
++       un'istanza `Plottable` dice che il tipo di grafico sa disegnare la forma dei dati: una
++       torta di tre serie o una linea attraverso etichette di categoria è un errore di
++       compilazione.
++     - L'adattamento — l'intervallo, la trasformazione e le graduazioni di ogni asse — è scelto
++       da una `Calibration` associata al tipo di valore dell'asse, e lo sostituiscono un given
++       nell'ambito, un import da `calibrations` o un argomento del tipo di grafico. Il
++       risultato è una `Scale` o delle `Bands`: dati semplici, ed è questo che permette a un
++       grafico di capire se i nuovi dati stanno ancora nei suoi assi.
++     - Lo stile è un valore `Chart.Style` — `Chart.Standard` per impostazione predefinita — con
++       un metodo per ogni componente disegnato, una `ChartPalette` di colori nominati per ruolo
++       e un `FontMetric` che misura il testo per il layout.
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         Il `#point` di ancoraggio di un'etichetta, con il `Lettering.Anchor` e il
++         `Lettering.Baseline` che mettono il testo dal lato giusto del punto.
++         `Chart.Cartesian#tickLabel`, `#pointLabel` e `Pie.Style#wedgeLabel` ne ricevono uno: la
++         posizione la sceglie cartouche, perché un'etichetta può essere stata spostata su un
++         altro lato del suo punto, o lontano da esso con una linea di richiamo, per evitare una
++         collisione; uno stile disegna il testo in `at.point` con `at.anchor` e `at.baseline`,
++         applicando al punto un'eventuale trasformazione propria.
++     entry .of   l'ancoraggio per una `Caption.Position` di cartouche già collocata
++         Il testo a est del suo punto comincia lì ed è centrato su di esso in verticale; il
++         testo a ovest finisce lì; il testo a nord vi poggia sopra (linea di base alfabetica) e
++         il testo a sud vi pende sotto; gli agganci diagonali combinano i due, e `Center` è al
++         centro in entrambe le direzioni.
++     entry #point   il punto di ancoraggio, nelle coordinate del disegno
++     entry #anchor   il `text-anchor`: se il punto è l'inizio, il centro o la fine del testo
++     entry #baseline   la `dominant-baseline`: quale linea dei glifi giace sul punto
++   entry .Style   ciò che tutti i tipi di grafico condividono: area di disegno, font, legenda e come si disegnano i componenti comuni
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   lo stile predefinito senza import: `Chart.Standard()`
++         Un given del compagno, così qualsiasi `Chart.Standard` (o altro stile) dato come given
++         nell'ambito lessicale ha la precedenza su di esso.
++     entry #width   la larghezza del disegno, in pixel
++     entry #height   l'altezza del disegno, in pixel
++     entry #inset   il margine tra il bordo del disegno e qualsiasi cosa disegnata, in pixel
++     entry #font   il font in cui è composto ogni frammento di testo, un `Font in Web`
++     entry #fontSize   il corpo del carattere, in pixel, da cui deriva la spaziatura dei componenti
++     entry #legend   dove va la legenda, un `Chart.Legend`
++     entry #gap   l'unità di spaziatura tra i componenti: quattro decimi del corpo del carattere
++     entry #fontStyle   il CSS per un frammento di testo in un colore: `font-size` e `fill`
++         Lo stile tipografico non è qui; è il `font` della scritta. Un override può aggiungere
++         proprietà, come una spaziatura tra le lettere o un peso.
++     entry #lettering   compone un frammento di testo in un punto: ogni etichetta, titolo e voce di legenda passa di qui
++         Crea un `Lettering` di savagery nella posizione, con l'ancoraggio, la linea di base, il
++         `#fontStyle` del colore, il `#font` dello stile ed eventuali trasformazioni. Ridefinirlo
++         cambia lo stile di tutto il testo di un grafico in una volta; gli hook più specifici
++         (`tickLabel`, `legendLabel`, …) lo chiamano.
++     entry #backdrop   le figure dietro a tutto: un rettangolo nel colore di sfondo della tavolozza
++         Disegnato per primo, come parte `backdrop`, così che le scritte di una tavolozza scura
++         non siano composte sul bianco della pagina. Ridefinirlo restituendo `Nil` dà un
++         grafico trasparente.
++     entry #legendLineHeight   l'altezza di una voce di legenda: 1,6 volte il corpo del carattere
++     entry #swatchSize   il lato di un campione di colore della legenda: il corpo del carattere
++     entry #swatch   il campione di colore accanto al nome di una voce di legenda: per impostazione predefinita un quadrato pieno
++         Riceve l'angolo in alto a sinistra del campione, il colore della serie e il suo indice,
++         così uno stile può disegnare un campione a linea per una serie e un riquadro per
++         un'altra.
++     entry #legendLabel   il nome di una voce di legenda, composto a destra del suo campione di colore
++     entry #leader   la linea che riporta al suo punto un'etichetta che ha dovuto allontanarsene
++         Per impostazione predefinita una polilinea tracciata di un pixel. La nota di un punto, o
++         la percentuale di uno spicchio di torta, viene spostata via con una linea di richiamo
++         quando ogni lato del suo punto è occupato; ridefinirlo permette di cambiare lo stile
++         della linea o di sopprimerla.
++   entry .Cartesian   ciò che condivide ogni grafico con un'ascissa e un'ordinata: assi, griglia, titoli, marcatori
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   lo spazio che una graduazione richiede lungo un asse, in pixel: quante tacche riceve l'asse
++         A un asse di lunghezza `L` si assegna un budget di `L / pitch` graduazioni; il righello
++         sceglie passi tondi entro quel budget, e un'ascissa le cui etichette si sovrapporrebbero
++         comunque ne riceve meno.
++     entry #tickLength   di quanto una tacca si estende oltre la linea dell'asse, in pixel
++     entry #grid   se si disegnano le linee della griglia in corrispondenza delle graduazioni principali
++     entry #abscissaTitle   un titolo per l'ascissa, o `Unset` per quello fornito dal suo tipo
++         Un asse di grandezza ha per titolo la sua dimensione e la sua unità, `distance / m`,
++         prese dal tipo; un titolo dato qui sostituisce il nome ma mantiene l'unità:
++         `tide height / m`.
++     entry #ordinateTitle   un titolo per l'ordinata, o `Unset` per quello fornito dal suo tipo
++     entry #strokeWidth   lo spessore della linea di una serie e della mediana di un box plot, in pixel
++     entry #markerRadius   il raggio del marcatore di un punto, in pixel
++     entry #axisLine   la linea di un asse, da un'estremità all'altra
++     entry #arrowhead   un segno all'estremità lontana di un asse; nessuno per impostazione predefinita
++     entry #axisBreak   un segno all'estremità dell'origine di un asse lineare il cui intervallo esclude lo zero; nessuno per impostazione predefinita
++         Chiamato solo per una scala lineare che comincia sopra lo zero o finisce sotto, che è
++         dove un lettore potrebbe altrimenti supporre che l'asse cominci da zero.
++     entry #gridLine   una linea della griglia attraverso il grafico in corrispondenza di una graduazione principale, se `#grid` è impostato
++     entry #tick   una tacca in corrispondenza di una graduazione: verso il basso da un'ascissa, verso sinistra da un'ordinata
++         `major` è false per una graduazione secondaria senza etichetta, come i multipli da `2` a
++         `9` su un asse logaritmico.
++     entry #tickLabel   l'etichetta di una graduazione, con l'ancoraggio scelto dalla disposizione
++         Composta oltre la sua tacca di `tickLength + gap`: sotto quella di un'ascissa, accanto a
++         quella di un'ordinata. Un'etichetta che si sovrapporrebbe alla vicina viene nascosta
++         anziché disegnata. Un override che ruota o sposta le etichette deve ridefinire anche
++         `#labelRoom`, così che il layout riservi lo spazio giusto.
++     entry #labelRoom   lo spazio che le tacche e le etichette di un asse occupano oltre la sua linea, che il layout riserva
++         Per l'ascissa, la tacca, lo spazio e una riga di testo; per l'ordinata, la tacca, lo
++         spazio e l'etichetta più larga come la misura il `FontMetric` nell'ambito.
++     entry #titleRoom   lo spazio che occupa il titolo di un asse: 1,6 volte il corpo del carattere
++     entry #axisTitle   il titolo di un asse: sotto il centro dell'ascissa, o in verticale accanto all'ordinata
++         Il titolo dell'ordinata è composto sul bordo sinistro del disegno, ruotato di novanta
++         gradi in senso antiorario attorno al suo ancoraggio.
++     entry #marker   il segno in un punto: un cerchio pieno di raggio `#markerRadius`
++         Riceve l'indice della serie, così i marcatori possono differire da serie a serie.
++     entry #errorBar   la barra dal limite inferiore di un valore a quello superiore, con le estremità
++         Disegnata per un `Estimate`: una linea verticale tra `top` e `bottom` e un'estremità
++         orizzontale di semilarghezza `cap` a ciascun capo, nel colore degli assi della
++         tavolozza.
++     entry #pointLabel   la nota che un valore `Noted` porta, composta accanto al suo marcatore
++         A destra per impostazione predefinita, o su qualunque lato la disposizione abbia trovato
++         libero da altre etichette, marcatori e linee, con il `Chart.Anchoring` dato.
++   entry .Standard   lo stile predefinito di ogni tipo di grafico, come case class di parametri con nome
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         Ciò che `Series#categorical` crea da un'ascissa numerica, o qualsiasi cosa avvolta a
++         mano: `Category(42)` ha l'etichetta `t"42"`. Una `Category` è `Categorical` in virtù della
++         sua `#label`.
++     entry .apply   `Category(value)`: una categoria etichettata da un qualsiasi valore mostrabile
++     entry #label   l'etichetta, come testo
++   entry .Estimate   un valore con l'intervallo in cui si ritiene che cada, disegnato con barre d'errore o una banda
++       `Estimate(value, lower, upper)`: una media con il suo intervallo di confidenza, una
++       mediana con i suoi quartili. È `Continuous` in virtù del suo `value`, con `bounds` pari a
++       `(lower, upper)`, così un grafico a dispersione o a barre disegna una barra d'errore
++       attraverso ciascuno (`Chart.Cartesian#errorBar`) e un grafico a linee riempie una banda
++       traslucida tra i limiti (`Lines.Style#band`); i limiti contano anche per l'estensione
++       dell'asse, così l'intero intervallo sta sull'asse.
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       Una `Series[x, y]` è un nome e una `Sequence` di coppie `(x, y)`. Il tipo dell'ascissa
++       decide l'asse: un `Text`, un enum o una `Chart.Category` è `Categorical` e si adatta a
++       `Bars`, `StackedBars` e `Pie`; un numero, una `Duration`, un `Instant` o una `Quantity` è
++       `Continuous` e si adatta a `Lines` e `Scatter`. L'ordinata è sempre `Continuous`, e può
++       essere un `Chart.Estimate` (disegnato con barre d'errore o una banda) o un valore `Noted`
++       (etichettato accanto al suo marcatore). Più serie sono una qualsiasi collezione di serie —
++       una `List`, un `Set` o una `Sequence` — perché le istanze `traversable` dei tipi di
++       grafico coprono qualsiasi cosa attraversabile per serie.
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   un `Int` in virtù del suo valore
++   entry .long   un `Long` in virtù del suo valore
++   entry .double   un `Double` in virtù di sé stesso
++   entry .float   un `Float` in virtù del suo valore
++   entry .f64   un `F64` di hypotenuse in virtù del suo valore
++   entry .quantity   qualsiasi `Quantity`, in virtù della sua grandezza nelle sue unità, che danno nome e titolo all'asse
++       Un given inline: le unità e la dimensione della grandezza si leggono dal tipo nel punto in
++       cui si crea il grafico, così un asse di `Quantity[Metres[1]]` ha il titolo `distance / m`
++       e uno di valori `Metre/Second` `velocity / m·s¯¹`, con le unità scritte come ovunque in
++       Soundness. L'`abscissaTitle` o l'`ordinateTitle` di uno stile sostituisce il nome e
++       mantiene l'unità. Il più specifico `.duration` ha la precedenza per i secondi.
++   entry .QuantityContinuous   la classe dietro `.quantity`: un `Continuous` per un tipo `Quantity` con la sua notazione
++       Con un nome anziché anonima, perché altrimenti un given inline duplicherebbe la classe in
++       ogni punto di espansione. Di norma non la scrive un utente.
++   entry .duration   una `Duration` di aviation, in virtù dei suoi secondi, su un asse a passi d'orologio intitolato `time`
++       La sua notazione è `Spacing.Sexagesimal` e `Labelling.Interval`: le graduazioni cadono su
++       secondi, mezzi minuti, minuti, ore, e portano le proprie unità, `250ms`, `1m30s`.
++   entry .instant   un `Instant` di aviation, in virtù dei suoi secondi dall'epoch, etichettato come ora del giorno
++       Qualunque sia la risoluzione della sua scala temporale. La notazione è sessagesimale con
++       `Labelling.Clock`, così le graduazioni si leggono `01:01:01`, in UTC.
++   entry .estimate   un `Estimate` in virtù del suo valore, con il suo intervallo come limiti
++   entry .noted   un valore `Noted` in virtù del suo valore, con la sua nota come annotazione
++   entry #position   dove si trova il valore sull'asse, come numero
++   entry #bounds   l'intervallo attorno al valore, o `Unset`
++       Disegnato come barra d'errore o banda, e incluso nell'estensione dell'asse.
++   entry #annotation   una nota da comporre accanto al marcatore del valore, o `Unset`
++   entry #notation   come un asse di questo tipo è spaziato, etichettato, nominato e dotato di unità: una `Scale.Notation`
++       Spaziatura decimale con numeri semplici e nessun nome né unità, se non sovrascritta.
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         Estende `Chart.Cartesian`. `StackedBars.Style` e `Histogram.Style` estendono a loro
++         volta questo, così un override di `bar` vale per tutti e tre i tipi di grafico.
++     entry #barGap   la frazione della banda di una categoria lasciata vuota attorno al suo gruppo di barre
++         `0.25` in `Chart.Standard`: il gruppo occupa tre quarti della banda.
++     entry #bar   una barra, dal suo angolo in alto a sinistra con larghezza e altezza, nel colore della serie
++         Per impostazione predefinita un `Rectangle` pieno. L'angolo è la cima di una barra
++         positiva, o la linea dello zero di una negativa, così il rettangolo si estende sempre
++         verso il basso.
++   entry .series   una serie categoriale si può tracciare come barre
++       Richiede `x is Categorical`, `y is Continuous` e `y is Calibration`.
++   entry .traversable   qualsiasi collezione attraversabile per serie categoriali si può tracciare come barre
++       La prova di attraversamento viene risolta per prima, perché è essa a determinare `x` e
++       `y`.
++   entry #ordinate   una calibrazione per l'ordinata, o `Unset` per quella data per il tipo di valore
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         Estende `Chart.Cartesian` con `#markers` e `#smoothing` come parametri e tre hook. A
++         ciascuno si passano il colore e l'indice della serie, così le linee possono differire da
++         serie a serie.
++     entry #markers   se si disegna un marcatore su ogni punto
++     entry #smoothing   quanto viene levigata la linea: il rapporto di Kalman tra rumore di misura e rumore di processo
++         Zero disegna la linea attraverso i punti; un rapporto più grande si fida meno di ogni
++         misura e leviga di più. Vedi `Kalman.smooth`.
++     entry #line   la linea attraverso i punti di una serie: una polilinea tracciata con spessore `strokeWidth`
++     entry #band   l'area tra i limiti superiore e inferiore di una serie: una polilinea chiusa riempita con opacità al 20%
++         I punti corrono lungo i limiti superiori e tornano lungo quelli inferiori.
++     entry #lineMarker   il marcatore su un punto, se `#markers` è impostato: per impostazione predefinita `marker`
++   entry .series   una serie con assi continui si può tracciare come linee
++   entry .traversable   qualsiasi collezione attraversabile per tali serie si può tracciare come linee
++   entry #abscissa   una calibrazione per l'ascissa, o `Unset` per quella data per il suo tipo
++   entry #ordinate   una calibrazione per l'ordinata, o `Unset` per quella data per il suo tipo
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         Estende `Chart.Cartesian`. Baffi, terminazioni e mediane si disegnano nel colore degli
++         assi della tavolozza; la scatola nel colore della serie.
++     entry #boxGap   la frazione della banda di un insieme lasciata vuota attorno alla sua scatola: `0.25` per impostazione predefinita
++     entry #box   la scatola tra i quartili: un rettangolo pieno
++     entry #whisker   la linea da un quartile a un estremo
++     entry #whiskerCap   il breve tratto trasversale a un estremo
++     entry #median   la linea che attraversa la scatola alla mediana, tracciata con spessore `strokeWidth`
++   entry .samples   un insieme di campioni si può tracciare come box plot
++   entry .traversable   qualsiasi collezione attraversabile per insiemi di campioni si può tracciare come box plot
++   entry #ordinate   una calibrazione per l'ordinata, o `Unset` per quella data per il tipo dei valori
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       Un tipo di grafico per esattamente una `Series[x, y]`, dove `x` è `Categorical` e `y` è
++       `Continuous`; una collezione di serie non si può tracciare come torta. Gli spicchi procedono
++       in senso orario dall'alto, ciascuno con un'ampiezza pari alla sua quota del totale dei
++       valori non negativi, con la sua percentuale composta all'interno (o spostata verso l'esterno
++       con una linea di richiamo dove l'etichetta di uno spicchio vicino è d'intralcio) quando la
++       quota è almeno il `labelThreshold` dello stile. Una torta non ha assi e non richiede alcuna
++       `Calibration`.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` svuota il centro fino a tre decimi del raggio. Le parti del
++       disegno sono `backdrop`, `wedges` e `legend`. Una torta non ha assi da tenere fermi, così
++       una revisione mantiene l'adattamento — e sostituisce solo `wedges` — finché le categorie
++       sono le stesse, e altrimenti ridisegna.
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         Estende `Chart.Style` (non `Chart.Cartesian`). `Chart.Standard` fornisce `hole`.
++     entry #hole   la frazione del raggio svuotata a partire dal centro: `0.0` per una torta piena
++         Limitata a `[0, 0.95]`. Gli spicchi di una torta cava sono anelli tagliati con la regola
++         pari-dispari.
++     entry #labelThreshold   la quota minima del totale di cui uno spicchio ha bisogno perché la sua percentuale venga composta: `0.04`
++     entry #wedge   uno spicchio, dalle operazioni di tracciato del suo contorno, nel colore della serie
++         Un `Outline` riempito con `fill-rule: evenodd`, così che uno spicchio cavo conservi il
++         suo buco. Le operazioni sono elencate dall'ultima alla prima, come le contiene un
++         `Outline`.
++     entry #wedgeLabel   la percentuale di uno spicchio, con l'ancoraggio scelto dalla disposizione
++         Centrata nello spicchio quando lì non intralcia altre etichette, o spostata verso
++         l'esterno con una linea di richiamo quando invece le intralcia.
++   entry .series   una serie categoriale si può tracciare come torta
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       Un tipo di grafico per un `Dag[node]` di acyclicity i cui nodi sono `Weighted` e
++       `Progressive`, con un `Ranking` nell'ambito (il default del compagno di acyclicity;
++       `import rankings.balancedRanking` disegna ogni nodo il più vicino possibile ai suoi
++       dipendenti). I nodi che non dipendono da nulla formano la banda più interna, e ogni banda
++       successiva i nodi di un rango più all'esterno, così una build si riempie dal centro verso
++       l'esterno. Il settore di un nodo copre un angolo proporzionale al suo peso entro il suo
++       rango, ordinato in modo da stare sopra le dipendenze verso cui è stato attratto, e una
++       banda è spessa quanto la quota del suo rango sul peso totale. Il settore si riempie in
++       senso orario quanto il nodo è completo, con il resto in una tinta attenuata; il colore è
++       il primo colore della tavolozza, sfumato secondo la posizione del settore. Un anello non
++       ha etichette, né assi, né legenda.
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         Gli angoli sono in radianti, in senso orario a partire dal nord.
++     entry #node   il nodo
++     entry #start   l'angolo a cui il settore inizia
++     entry #end   l'angolo a cui il settore finisce
++     entry #size   il peso con cui il settore è stato disposto
++   entry .Band   la banda di un rango, contata dal centro verso l'esterno, con i suoi bordi e i suoi settori
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` e `#outer` sono frazioni della distanza tra il buco e l'orlo.
++     entry #rank   il rango, da `0` al centro
++     entry #inner   il bordo interno, come frazione del raggio utilizzabile
++     entry #outer   il bordo esterno, come frazione del raggio utilizzabile
++     entry #sectors   i settori del rango, in ordine di disegno
++   entry .Fit   tutto ciò che resta fermo tra una revisione e l'altra: le `#bands`
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         Estende `Chart.Style`. `Chart.Standard` fornisce `hole`, `sectorGap` e `bandGap`.
++     entry #hole   la frazione del raggio svuotata a partire dal centro, condivisa con `Pie.Style`
++     entry #sectorGap   la larghezza in pixel della fuga tra settori vicini
++     entry #bandGap   la larghezza in pixel della fuga tra bande vicine
++     entry #shade   il colore di un settore in base alla sua posizione, a partire dal primo colore della tavolozza
++         `x` e `y` vanno da -1 a sinistra o in basso dell'anello a 1 a destra o in alto: la
++         tinta ruota di trenta gradi da sinistra a destra, e dal basso verso l'alto il colore
++         passa da un quinto più scuro, attraverso la tinta pura, a un quinto più chiaro.
++     entry #sector   la parte completata del settore di un nodo, dalle sue operazioni di tracciato: `sector-N`
++     entry #remainder   la parte non finita, in una tinta attenuata: `sector-N-rest`
++   entry .dag   un `Dag` di nodi pesati e progressivi si può tracciare come anello, dato un `Ranking`
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`. Una graduazione minore — i multipli da `2` a
++       `9` tra le decadi di un asse logaritmico — ha un'etichetta vuota, si disegna come una tacca
++       senza etichetta e non riceve alcuna linea della griglia.
++   entry #position   la posizione del segno, da `0.0` all'inizio dell'asse a `1.0` alla fine
++   entry #label   il testo dell'etichetta, vuoto per una graduazione minore
++   entry #major   se il segno ha un'etichetta e una linea della griglia
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   le etichette di categoria, in ordine di prima comparsa
++   entry #count   il numero di bande
++   entry #width   la quota dell'asse di una banda: `1.0/count`, o `1.0` se non ci sono bande
++   entry #centre   la posizione del centro di una banda, dal suo indice
++   entry #index   la banda di un'etichetta, o `Unset` se l'etichetta non è una categoria
++   entry #gradations   una graduazione maggiore per categoria, al suo centro, etichettata con essa
++       Il budget è ignorato: ogni categoria riceve un segno. Il layout nasconde un'etichetta che
++       si sovrapporrebbe a quella vicina.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   un asse numerico adattato: il suo intervallo, la sua trasformazione, e come è graduato ed etichettato
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   come una posizione deriva da un valore: `Linear`, `Logarithmic` o `Exponential(curvature)`
++       Lineare è in proporzione al valore; logaritmica al suo logaritmo, dove un valore pari o
++       inferiore a zero non ha posizione e viene limitato all'inizio dell'asse; esponenziale a un
++       suo esponenziale, che dilata la parte alta dell'intervallo così che si vedano le piccole
++       differenze tra valori grandi. Su un asse esponenziale le graduazioni cadono comunque a
++       intervalli regolari di valore, come su uno lineare; è la loro spaziatura a crescere. La
++       `curvature` è l'escursione dell'esponente lungo l'asse: la parte alta è dilatata
++       `e^curvature` volte più di quella bassa.
++   entry .Spacing   come sono spaziate le graduazioni su una scala lineare: `Decimal` o `Sexagesimal`
++       I passi decimali sono 1, 2 e 5 volte una potenza di dieci, come si leggono i numeri; i passi
++       sessagesimali sono quelli dell'ora, da un millisecondo a un giorno, e giorni decimali oltre.
++   entry .Labelling   come si scrive il valore di una graduazione: un `Number(suffix)`, un `Interval` o un'ora `Clock`
++       `Number(t"")` scrive `250`; `Interval` scrive i secondi come `250ms`, `2m30s`, `1h05m`;
++       `Clock` scrive i secondi dall'epoch come `HH:MM:SS` in UTC.
++   entry .Notation   come si legge un asse di un certo tipo: spaziatura, etichettatura, nome e unità
+
+@ 0 27 0 0f356f1d5e10d2fb1ff24f0eda581f86
++   entry .decimals   le cifre decimali necessarie per scrivere esattamente i multipli di un passo
++       `0` per un passo di `1.0` o più, `1` per `0.5`, `2` per `0.05`.
++   entry .format   un numero con un numero fisso di cifre decimali: `format(2.5, 1)` è `2.5`
++       Un numero intero non ha punto (`format(1000.0, 0)` è `1000`), un piccolo negativo mantiene
++       lo zero iniziale (`-0.05`), e zero è `0`.
++   entry .interval   secondi come intervallo breve: `250ms`, `1.5µs`, `41s`, `1m30s`, `1h01m`, `3d02h`
++       Sotto il secondo l'unità mantiene breve il numero e gli zeri finali si eliminano; dal
++       minuto in su, le due unità più grandi si accoppiano, la minore riempita con zeri, ed
++       eliminata quando si arrotonda a niente (`2m`, non `2m00s`).
++   entry .clock   secondi dall'epoch come ora del giorno, `HH:MM:SS`, in UTC
++   entry #lower   il valore all'inizio dell'asse
++   entry #upper   il valore alla fine dell'asse
++   entry #transform   posizioni lineari, logaritmiche o esponenziali
++   entry #notation   la `Scale.Notation` con cui l'asse è graduato e intitolato
++   entry #spacing   la spaziatura della notazione
++   entry #labelling   l'etichettatura della notazione
++   entry #unit   dove si trova un valore lungo l'asse, come frazione della sua lunghezza
++       `0.5` ovunque su un intervallo vuoto; su una scala logaritmica, `0.0` per un valore pari o
++       inferiore a zero.
++   entry #accommodates   se un valore si trova entro `[lower, upper]`
++   entry #label   l'etichetta di un valore per un passo dato, nell'etichettatura della scala
++   entry #gradations   segni a passi tondi per un budget: il passo più grande che ne dia circa tanti
++       Una scala lineare o esponenziale procede a passi decimali o sessagesimali, secondo la sua
++       spaziatura, a partire dal primo multiplo pari o superiore a `lower`; una scala logaritmica
++       segna le potenze di dieci (una decade ogni `stride` quando ci sono più decadi che budget)
++       e, quando il budget consente due segni per decade, i multipli da `2` a `9` come graduazioni
++       minori. Una scala logaritmica con un `lower` non positivo viene graduata linearmente.
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   i colori con cui disegna un grafico, nominati per il ruolo che ciascuno svolge anziché per la tinta
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       La rampa delle serie (ripetuta ciclicamente quando ci sono più serie che colori), gli assi e
++       le loro graduazioni, la griglia, le scritte e — come `Palette` — lo sfondo e il primo
++       piano. Uno stesso stile si rende con qualsiasi tavolozza. Il predefinito senza import è
++       `.slate`, una tavolozza chiara con otto tinte distinguibili;
++       `palettes.solarizedDarkChartPalette` e `palettes.solarizedLightChartPalette` si scelgono
++       tramite import, e `.of` ne crea una da un `Theme` di iridescence.
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   il predefinito senza import: una tavolozza chiara con una rampa categoriale di otto tinte
++       Un given nel compagno, scavalcato da qualsiasi `import palettes.…`.
++   entry .of   una tavolozza da un `Theme` `Srgb`: i suoi colori per le serie, il suo primo piano per assi e testo
++       Il colore degli assi è il primo piano mescolato per tre decimi verso lo sfondo; la griglia,
++       per l'85%.
++   entry #series   i colori delle serie, in ordine
++   entry #axis   il colore delle linee degli assi, delle tacche, dei baffi e delle barre d'errore
++   entry #grid   il colore delle linee della griglia
++   entry #text   il colore di tutte le scritte
++   entry #color   il colore di una serie per indice, ciclando su `#series`; il primo piano se non ce ne sono
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   una tavolozza chiara: sfondo bianco, testo e assi grigio scuro, otto tinte distinte
++   entry .solarizedDarkChartPalette   il tema scuro Solarized: sfondo nero-blu profondo, otto accenti Solarized
++   entry .solarizedLightChartPalette   il tema chiaro Solarized: sfondo crema, gli stessi otto accenti

@@ -525,7 +525,7 @@ Out.println(deep.show)
 Some foreign state may be touched from one thread only: a compiler and its context are the
 usual example. A `Lane` is one thread to which work is handed, and which does that work one
 block at a time, in the order it was submitted. `submit` gives an ordinary `Task` of the
-block's result, so it is awaited, cancelled and supervised like any other, whichever task
+block's result, so it is awaited, canceled and supervised like any other, whichever task
 submitted it:
 
 ```scala fuel

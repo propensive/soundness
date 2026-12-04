@@ -1,0 +1,104 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     Le résultat de `Scala.highlight` est un `SourceCode` : une grille de lignes, chacune une
++     `List` de `SourceCode.Token`, où un jeton a son texte, un `Accent` (la catégorie de couleur
++     qu'une palette associe à une couleur), un `Token.Role` optionnel (liaison ou utilisation), sa
++     position sous forme de `Span`, et, aux niveaux plus profonds, un `SourceCode.Token.Meta`
++     contenant son type.
+
+@ 0 1 0 0b6a4e0af2afdc420a2e6396bc0fa151
++     entry #accent
++       info
++           la catégorie de couleur : mot-clé, terme, type, nombre, chaîne, symbole, …
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent
++   info
++       la catégorie de couleur d'un jeton, qu'une palette associe à une couleur
+
+@ 0 9 0 00d8bb32a727093919c61bdb9873cccb
++   detail
++       Un accent est une catégorie de couleur et rien de plus. `Error` est un jeton que le scanner
++       n'a pas pu lire (un littéral non terminé, par exemple) ; `Number` un littéral numérique ;
++       `String` un littéral de chaîne, de caractère ou de chaîne interpolée ; `Term` un
++       identifiant de terme, y compris les opérateurs symboliques comme `+` et `::`, que Scala
++       traite comme des identifiants ; `Typal` un identifiant de type ; `Keyword` un mot-clé
++       réservé ; `Modifier` un mot-clé modificateur (`private`, `lazy`, `override`, et un
++       modificateur souple comme `inline` là où il en est un) ; `Symbol` un jeton de ponctuation
++       comme `=`, `=>`, `:` ou `,` ; `Parens` une parenthèse ou un crochet ; et `Unparsed` les
++       espaces, les commentaires et tout ce que le scanner a sauté.
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       Qu'un jeton `Term` ou `Typal` définisse un nom ou en utilise un est une annotation
++       distincte, `Token.Role`, si bien que le nom d'un `val` et une utilisation de celui-ci
++       partagent un même accent, et qu'une politique de style peut ajouter l'italique ou le gras
++       aux liaisons en plus de la couleur. Dans le terminal, `ScalaSyntaxPalette` donne à chaque
++       accent sa couleur ; en HTML, `CommonFormattable` fait de chaque accent une classe CSS du
++       même nom en minuscules.
+
+@ 0 1 0 0203f1770d282055072c8e8066fc3e47
++ entry .ScalaSyntaxPalette
++   info
++       une palette avec une couleur par accent, pour le rendu du code source dans le terminal
+
+@ 0 7 0 121296b810027cf80519c3d33049c5b9
++   detail
++       Le type que les moteurs de rendu `syntaxHighlighting` prennent comme given : une `Palette`
++       d'iridescence avec `Form = Srgb`, raffinée par une couleur pour chaque `Accent` —
++       `scalaError`, `scalaNumber`, `scalaString`, `scalaTerm`, `scalaType`, `scalaKeyword`,
++       `scalaSymbol`, `scalaParenthesis`, `scalaModifier` et `scalaComment` (pour les jetons
++       `Unparsed`, rendus en italique) — et trois pour la marge du moteur de rendu numéroté :
++       `margin` pour son arrière-plan, `accented` pour les numéros de ligne et `subdued` pour le
++       séparateur et le marqueur d'erreur. `Palette` elle-même exige `background` et `foreground`.
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++       Aucune bibliothèque ne fournit de palette par défaut, puisqu'une palette est un choix de
++       couleurs ; un programme en définit une comme given, en renseignant les champs avec des
++       couleurs d'iridescence :
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++       Une palette associe chaque accent à une couleur et rien de plus : qu'un jeton soit une
++       liaison ou une utilisation relève de son `Token.Role`, et tout style supplémentaire des
++       liaisons est une politique appliquée par-dessus. La même palette sert le
++       `scalaTeletypeFormattable` de punctuation et le rendu `teletype` des messages du compilateur
++       par delicious. Dans `harlequin.ansi`.
+
+@ 0 5 0 073e498b793a44701b2f4a350bb76fa3
++   entry .tokenTeletypeable
++     info
++         rend un `Token` dans la couleur de palette de son accent
++     detail
++         Chaque accent est rendu dans la couleur de palette du même nom (`Error` en `scalaError`,
++         `Parens` en `scalaParenthesis`, et ainsi de suite), et un jeton `Unparsed` — espaces et
++         commentaires — en `scalaComment` et en italique. Le rôle du jeton n'est pas stylé.
++         Nécessite une `ScalaSyntaxPalette`.
+
+@ 0 6 0 1bbf8906323da00e1fce2cbd8c05a381
++     detail
++         Chaque ligne est précédée de son numéro (à partir de `SourceCode#offset`), aligné à droite
++         sur la largeur du numéro de la dernière ligne, dans la couleur `accented` de la palette
++         sur son arrière-plan `margin`, suivi d'un séparateur `┋` en `subdued`. Un
++         `SourceCode#focus` est marqué : un focus d'une seule ligne de largeur nulle reçoit un
++         chevron `╱╲` sous sa colonne, un focus d'une certaine largeur un soulignement de `‾`, tous
++         deux en `scalaError` ; un focus s'étendant sur plusieurs lignes marque les lignes qu'il
++         couvre avec `║` dans la marge. Nécessite une `ScalaSyntaxPalette`.
+
+@ 0 3 0 06855711899c191c13f75e82756f8b1e
++   entry .unnumberedTeletypeable
++     info
++         rend un `SourceCode` sous la forme de ses seules lignes, colorées par accent
++     detail
++         Les lignes jointes par des sauts de ligne, chaque jeton dans la couleur de son accent,
++         sans marge ni marquage de focus. Nécessite une `ScalaSyntaxPalette`.
+
+@ 0 8 0 043380dfec6bc52f07f4aba69370596d
++   detail
++       Le `Formattable` de punctuation derrière `formattables.scalaFormattable` et
++       `formattables.javaFormattable`, dans `harlequin.md` : un bloc délimité tagué `scala` ou
++       `java` dans un document Markdown est coloré avec `Scala.highlight` ou `Java.highlight` et
++       rendu sous la forme `<div class="amok"><pre>…</pre></div>`, chaque ligne étant un
++       `<span class="line">` et chaque jeton un `<code>` dont les classes sont son accent et son
++       rôle. Une feuille de style est la politique de style de ce frontal : `.keyword` colore les
++       mots-clés, et `.binding` peut mettre les liaisons en italique en plus de la couleur de leur
++       accent.

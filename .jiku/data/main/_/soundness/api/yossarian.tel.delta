@@ -1,0 +1,73 @@
+jiku 2 release
+
+@ 0 1 0 15226f14668ebcca034a09fac54b7b8d
++     styling with the sixteen-color palette, the 256-color cube and 24-bit color, the
+
+@ 0 1 0 1ce860cb5b58885c0d240ddad89ab111
++         escape sequence it does not recognize or whose parameters are invalid, so a test
+
+@ 0 1 0 0bf15c259cecf48004852551702e6fab
++         non-numeric parameter or a color number out of range aborts.
+
+@ 0 1 0 1dea215ccfc18655017c4a1b8645fbcf
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  a 256-color index outside 0 to 255
+
+@ 0 1 0 109e5eb2d3eb3d0718073f37bf283a59
++ entry .Style   a cell's appearance: eight attribute flags, two colors, and whether each color is the default
+
+@ 0 2 0 077d61f63282455d1957e3f3eb17960c
++       colors as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
++       color is the terminal's own default rather than one the output chose.
+
+@ 0 1 0 09162b35375c0f991779f48298aad671
++       `SGR 39` or `SGR 49`, has the default colors: the `Chroma` is only what this emulator
+
+@ 0 1 0 084c4f7c013a61af15c978d174e0f3a4
++       use its own. Any color the output sets explicitly clears the flag, even one equal to
+
+@ 0 4 0 0333a4f9c9387ef00b265b9a4b4aabd1
++       `SGR 30`–`37` and `40`–`47` choose from the sixteen-color palette, `90`–`97` and
++       `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-color palette (the sixteen,
++       a 6×6×6 cube and a 24-step gray ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
++       color. A style change affects the cells written afterwards, not those already on the
+
+@ 0 1 0 006d0c2421d37db90a1f60d58525a084
++       colors, as `[Bo !F !I … DF DB … …]`.
+
+@ 0 2 0 09cd1b62d9f9f16b00e8161a311b2c53
++     entry .apply   the default style: white on black, with both colors marked as the defaults
++     entry .Bits   reads and writes one 24-bit color field of a style
+
+@ 0 1 0 132c0aa6e911a5461c34726e55e9a1b3
++           A color occupies 24 bits of the `Long` at an offset; `Foreground` and `Background`
+
+@ 0 4 0 1e70ec27b99d740208b6a9b88db9d547
++       entry #apply    the color stored in a style's field, as a `Chroma`
++       entry #update   a copy of a style with the field set to a color: `Style.Foreground(style) = chroma`
++     entry .Foreground   the foreground color's field of a style
++     entry .Background   the background color's field of a style
+
+@ 0 2 0 1fa71320f340fb050c88c38f57906ba3
++     entry .inspectable   renders a style as its flags and colors: `[Bo !F … DF DB fg bg]`
++     entry .Bit   one flag of a style: an attribute, or whether a color is the terminal's default
+
+@ 0 2 0 0f9c295d5feed532009a5e331e15141f
++           while a color is the terminal's default (at a reset, and after `SGR 39` or `49`) and
++           cleared by any color the output sets. A flag reads a style with `Bit.Bold(style)` and
+
+@ 0 3 0 02f5ba878ae0190f10451cae9d2cb4a9
++   entry .reverse             whether a style swaps its colors, set by `SGR 7` and cleared by `SGR 27`
++   entry .foreground          a style's foreground color, as a `Chroma`
++       When `defaultForeground` is true, this is only the color this emulator shows for the
+
+@ 0 2 0 01e4a5ce1ccf08db106fa3342e0ca7a2
++   entry .background          a style's background color, as a `Chroma`
++       When `defaultBackground` is true, this is only the color this emulator shows for the
+
+@ 0 2 0 1bad9d9351cc94941a282dfc45aa96d2
++   entry .defaultForeground   whether a style's foreground is the terminal's default rather than a color the output set
++       True for a fresh cell and after `SGR 0` or `SGR 39`; false after any foreground color is
+
+@ 0 2 0 1f0f8f92201c5eb7105df0bc3193b4e1
++   entry .defaultBackground   whether a style's background is the terminal's default rather than a color the output set
++       True for a fresh cell and after `SGR 0` or `SGR 49`; false after any background color is

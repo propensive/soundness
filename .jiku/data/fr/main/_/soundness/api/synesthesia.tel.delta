@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 5 0 1a353bc8d836a7f30b456bc4eeb0a28b
++     detail
++         Ce que chaque côté envoie à son propre sujet lorsque la session est initialisée : un
++         client dans `initialize`, et un serveur dans sa réponse `Initialize`, où `Mcp.Interface`
++         le construit à partir du `name` et de la `version` du serveur. Le compagnon contient des
++         codecs JSON dérivés ancrés ; le décodage nécessite une `Tactic[Json.Error]`.
+
+@ 0 1 0 079a79d1600413181e9cd1aeae3bf301
++   entry .Tasks
++     info
++         la capacité des tâches : liste, annulation et quelles requêtes peuvent être des tâches
+
+@ 0 1 0 025df5853b36b11a1c86f74af37440bd
++     entry #cancel
++       info
++           si les tâches peuvent être annulées, si c'est indiqué
+
+@ 0 1 0 0e1e122bd7a919851b897a133eb914f2
++   entry .TaskStatus
++     info
++         l'état d'une tâche : en cours, en attente de saisie, terminée, échouée ou annulée
+
+@ 0 1 0 0c9cbb8eb71904ec17b42814b9d13d8a
++     entry #annotations
++       info
++           des indications de comportement, en `ToolAnnotations`, si elles sont données
+
+@ 0 1 0 139c887497c44a511ee10fce35ede8ee
++   entry .ToolAnnotations
++     info
++         des indications sur le comportement d'un outil : lecture seule, destructif, idempotent,
++         monde ouvert
+
+@ 0 1 0 01475e315450300a0359d8dc921e2c17
++   entry .ElicitAction
++     info
++         ce que l'utilisateur a fait d'une élicitation : acceptée, refusée ou annulée

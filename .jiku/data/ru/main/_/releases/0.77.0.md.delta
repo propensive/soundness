@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - Временные файлы и каталоги создаются как займы `Scratch`, которые удаляют созданное, когда заканчивается их область видимости, а собственные временные файлы JDK запрещены во всём Soundness. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Пути в собственной [файловой системе](../soundness/modules/filesystem.md) хоста типизированы как `Path on Local`, а не `Path on Linux`, так что путь, начинающийся с диска, можно передать библиотекам сборки, стадирования, демонов и git. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` отображает файл в память для изменения на месте на Scala Native, как и на JVM. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` учитывает `createParents`, когда тот находится в области видимости, а `Home.Config` и четыре другие раскладки следуют переменным XDG [окружения](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))

@@ -282,7 +282,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
   detail
       A palimpsest encodes `n` hashes of `H` bytes each in `H + k_i + k_r·(n − 2) + 1` bytes
       (or `H + 1` for one), rather than `H·n`, by XORing each hash into a common body at the
-      offset its `Cadence` gives, so that each overwrites part of its neighbours. A trailing
+      offset its `Cadence` gives, so that each overwrites part of its neighbors. A trailing
       byte is chosen so that every byte of the palimpsest XORs to the cadence byte, which makes
       the encoding self-describing (the receiver needs no parameters) and gives a one-byte
       integrity check.

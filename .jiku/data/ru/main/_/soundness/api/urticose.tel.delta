@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Port` с `Tcp`, `Udp` и `Quic`, `Endpoint` и расширение
++       `on`, `NetworkInterface`, `Internet`/`Online` и пакет `internetAccess`, а также
++       интерполяторы `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` и `udp"…"`.
++     - `urticose.url` — `Url` с `HttpUrl`, `Scheme`, `Authority`, `Origin`, плоскость `Www`, на
++       которой находится путь URL, и интерполяторы `url"…"`, `host"…"` и `email"…"`.
++     - `urticose.ansi` — given `teletypeables.urlTeletype`, который отображает URL в терминале
++       подчёркнутым и окрашенным, с `UrlPalette` для его цвета; вынесен отдельно, чтобы разбор
++       URL не тянул за собой стек ANSI.
++     - `urticose.dns` — `Dns`: словарь RFC 1035 из имён, вопросов, записей и сообщений, их кодек
++       передачи, `Dns.resolve` через резолвер платформы, интерполятор `dns"…"` и расширения
++       `dnsName` и `reverseName`.
+
 @ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
 + entry .host   интерполятор `host"…"`: имя хоста, проверяемое при компиляции кода
 +     `host"www.example.com"` — это `Hostname`, а текст, не являющийся корректным именем хоста, —
@@ -29,3 +42,51 @@ jiku 2 language
 + entry .udp   интерполятор `udp"…"`: порт UDP по номеру или имени службы IANA, проверяемый при компиляции кода
 +     Как `tcp"…"`, для транспорта UDP: `udp"53"` и `udp"domain"` — каждый `Port over Udp
 +     of 53`, а имя, зарегистрированное только для TCP, не компилируется (`↯/s.100.11 docker is not a
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   цвета, нужные стилизованному URL: `Palette` в sRGB с цветом `link`
++     Уточнение `Palette` из `escapade`,
++     `Palette { type Form = Srgb; def link: Color in Srgb }`, которое
++     `teletypeables.urlTeletype` принимает контекстно, чтобы раскрасить URL. Объявлено в
++     `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Без импорта URL всё равно отображается в строке `e"…"` через запасной вариант escapade
++       для любого типа `Showable`, но без стиля: потерянный импорт тихо ухудшает результат, а не
++       приводит к ошибке компиляции. Объявлен в `urticose.ansi`.
++   entry .urlTeletype   отображает `Url` подчёркнутым, цветом `link` палитры
++       Для цвета нужен given `UrlPalette` в области видимости. Простой текст отображения — это
++       показываемая форма URL.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` оборачивает любой номер; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`,
++         `Txt`, `Aaaa`, `Srv`, `Opt`, `Nsec` и `Any` — распознаваемые. Тип показывается как его
++         мнемоника или как `TYPE99` (RFC 3597) для неизвестного номера.
++     entry .A   тип 1: адрес IPv4
++     entry .Ns   тип 2: сервер имён
++     entry .Cname   тип 5: каноническое имя
++     entry .Soa   тип 6: начало зоны полномочий
++     entry .Ptr   тип 12: указатель
++     entry .Mx   тип 15: почтовый обменник
++     entry .Txt   тип 16: текстовые строки
++     entry .Aaaa   тип 28: адрес IPv6
++     entry .Srv   тип 33: расположение службы
++     entry .Opt   тип 41: псевдозапись EDNS(0)
++     entry .Nsec   тип 47: next secure, в том виде, в каком его использует mDNS
++     entry .Any   тип 255: любой тип, в вопросе
++     entry .showable   отображает тип как его мнемонику или `TYPE1234` для неизвестного номера
++     entry .inspectable   отладочное отображение, совпадающее с показываемой формой
++     entry #number   номер типа в передаваемых данных
++   entry .NetClass   класс записи: `Internet`, `Any` или любой номер
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Поле
++         `unicast` — это бит «QU» mDNS (RFC 6762 §5.4), устанавливаемый, когда запрашивающий
++         принимает одноадресный ответ; в передаваемых данных он записывается как старший бит
++         класса и для обычного DNS выключен.
++     entry .showable   отображает вопрос как `name class type`
++     entry #name   имя, о котором спрашивают
++     entry #rtype   запрашиваемый тип записи
++     entry #netClass   класс, `Internet`, если не задано иное
++     entry #unicast   принимается ли одноадресный ответ (mDNS)
++   entry .Rdata   типизированные данные записи: по кейсу на каждый распознаваемый тип или `Unknown`

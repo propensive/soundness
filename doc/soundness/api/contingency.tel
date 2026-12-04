@@ -227,7 +227,7 @@ entry .strategies   the broad, importable tactics: throw, throw under `CanThrow`
       `throwUnsafely`, `uncheckedErrors` and `fatalErrors` are pure values rather than tracked
       capabilities: an unscoped throw (or a termination in place) retains no return point, and
       a tracked ambient tactic would either fail the level check inside a derived codec's
-      synthesised thunk or be captured by every lambda raising through it. `throwSafely` is
+      synthesized thunk or be captured by every lambda raising through it. `throwSafely` is
       the scoped one, capturing the `CanThrow` evidence it throws under.
   refer contingency.ThrowTactic
   refer contingency.Unchecked
@@ -265,7 +265,7 @@ entry .strategies   the broad, importable tactics: throw, throw under `CanThrow`
       ```
   entry .fatalErrors   terminates the process with the error's `Exit` status, for errors marked `Fatal`
       A pure `FatalTactic[exception]^{}` for any error type with an `is Fatal` given, which
-      says what status to exit with. Suits failures during initialisation, where there is no
+      says what status to exit with. Suits failures during initialization, where there is no
       meaningful way to continue.
   entry .uncheckedErrors   throws, unhandled, any error which is marked `Unchecked`
       A pure `UncheckedTactic[error]^{}` for any error with an erased `error is Unchecked`
@@ -300,7 +300,7 @@ entry .raises   `success raises error`: the return type of a method which may ra
     safely(half(t"x"))    // Unset
     ```
 
-    A `val` initialised by a `raises` call gets the result type, not the context function
+    A `val` initialized by a `raises` call gets the result type, not the context function
     type: the tactic is resolved at the call. A typeclass instance whose method result is `S
     raises E` cannot be written under capture checking (each `?=>` mints a fresh root); such
     an instance takes its `Tactic[E]` as a `using` parameter instead.
@@ -328,7 +328,7 @@ entry .raise   reports an error and continues: the value-preserving report
     `raise(error)` calls `record` on the `Emit[error]^` in scope and returns `Unit`. Under a
     fail-fast tactic (`throwUnsafely`, `safely`, `attempt`…) control never comes back; under an
     accruing tactic (`accrue`, `track`, `validate`, `handle`) it does, so the code carries on,
-    and the result of the enclosing scope is eventually discarded in favour of the
+    and the result of the enclosing scope is eventually discarded in favor of the
     accumulated errors. The error is a `Diagnostics ?=> error` thunk, built with the tactic's
     own `Diagnostics`, so a raising method needs no `Diagnostics` of its own.
 
@@ -1051,7 +1051,7 @@ entry .Guard   the witness of an enclosing skip-scope, which a failed `Venture` 
 entry .Venturer   the one capability a `venture` block receives: its tactic, which is also its `Guard`
     `Venturer[error]` is `Tactic[error] & Guard`: the venture's delimiting tactic and its own
     skip-scope witness are the same object, passed once, since the same capability cannot be
-    passed twice under separation checking. A named alias because a parenthesised capturing
+    passed twice under separation checking. A named alias because a parenthesized capturing
     intersection cannot be parsed in context-function position.
 
 entry .Venture   the outcome of a `venture`: the value, or the marker that errors were recorded
@@ -1120,7 +1120,7 @@ entry .ThrowTactic   the tactic which throws: behind `throwUnsafely`, `throwSafe
   refer contingency.strategies
   entry .ambient   the pure `ThrowTactic[Hazard]^{}` behind `strategies.throwUnsafely`
       A pure value, as `unsafeExceptions.canThrowAny` is: an unscoped throw retains no return
-      point, and a tracked ambient tactic could satisfy neither a derivation's synthesised
+      point, and a tracked ambient tactic could satisfy neither a derivation's synthesized
       thunk nor a lambda which raises through it.
   entry #diagnostics   `Diagnostics.capture`: a thrown error carries its stack trace
   entry #record   throws the error
@@ -1130,7 +1130,7 @@ entry .ThrowTactic   the tactic which throws: behind `throwUnsafely`, `throwSafe
 entry .OptionalTactic   the tactic `safely` and `dare` install: breaks out with `Unset`
   detail
       A `Tactic[error]` over a `boundary.Label[Optional[success]]`: `record` and `abort` both
-      break out of the block with `Unset`, and the error is never materialised, so it is built
+      break out of the block with `Unset`, and the error is never materialized, so it is built
       with `Diagnostics.omit`.
   refer contingency.safely
   entry #Result   `Optional[success]`
@@ -1178,7 +1178,7 @@ entry .AmalgamateTactic   the tactic `amalgamate` installs: breaks out with the 
   entry #abort   breaks out with the error
   entry #certify   a no-op
 
-entry .HaltTactic   a tactic for macros: an error halts the compilation with its labelled message
+entry .HaltTactic   a tactic for macros: an error halts the compilation with its labeled message
   detail
       An `open class` taking `Quotes`, for `error <: Error`: `record` and `abort` both call
       `halt` with the error's `labelled` message (its bolt code and text), so a parse which
@@ -1227,7 +1227,7 @@ entry .Fatal   the typeclass for an error which ends the process, saying with wh
   detail
       `error is Fatal` maps an error to the `Exit` status the process should end with; under
       `strategies.fatalErrors`, raising such an error terminates the process. It suits
-      failures during initialisation, where there is no meaningful way to continue.
+      failures during initialization, where there is no meaningful way to continue.
 
       ```scala
       import soundness.*

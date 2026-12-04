@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 062d823bed5fa05b108f2b1805af125e
++ This is a failure of *marshaling*, not of the staged code itself: the
+
+@ 0 1 0 1d2eaefb4768ffb107ae1d16466a05f4
++ back. Any failure in serializing the call, deserializing the result,
+
+@ 0 1 0 0599e2715345309f003f383c034a198b
++ The output (the call or its arguments) could not be serialized for
+
+@ 0 1 0 089ef0968e514ac8152902ce82a0fd4b
++ The response from the remote could not be deserialized.

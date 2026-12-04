@@ -1,0 +1,101 @@
+jiku 2 language
+
+@ 0 7 0 0bf88053cf5c117f17c7d068f79a6274
++ detail
++     _Profanity_ est le côté entrée d'un programme de terminal interactif. Un terminal signale
++     tout — une frappe de touche, un redimensionnement, un changement de focus, un collage, sa
++     couleur d'arrière-plan — sous forme de séquences d'échappement sur l'entrée standard, et
++     seulement en mode brut, qu'il faut désactiver quelle que soit la manière dont le
++     programme se termine. Profanity limite la session en mode brut à un bloc, décode l'entrée
++     en `Terminal.Event` typés, et construit l'édition de ligne et les menus sur le flux
++     d'événements.
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     La session est `interactive`. À l'intérieur, un `Terminal` est une capacité
++     contextuelle : son `Terminal#eventIterator` produit les événements, son
++     `Terminal#stdio` écrit à l'écran avec la largeur et la profondeur de couleur réelles du
++     terminal, et le contrôle des captures le confine au bloc, puisque le mode brut et
++     l'entrée standard sont démontés à la fin du bloc.
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     Un `Terminal.Event` est l'union de quatre vocabulaires : un `Keypress` de clavichord (un
++     caractère, une touche d'édition nommée, une touche de fonction, ou l'une d'elles
++     maintenue avec `Shift`, `Alt`, `Ctrl` ou `Meta`), un rapport `Terminal.Info` du
++     terminal, un `Interrupt` (un signal POSIX tel que `WINCH`) et un `WindowsSignal`.
++     `Keyboard.Standard` effectue le décodage, en couvrant les séquences de touches
++     historiques et VT, les paramètres de modificateurs, la forme CSI-u du protocole clavier
++     de kitty, le collage encadré (bracketed paste), les rapports de focus, les rapports de
++     position du curseur et de taille, et la réponse sur la couleur d'arrière-plan.
+
+@ 0 6 0 0c41ff09045c0e4b0774421722e0148b
++   detail
++       Un given de niveau supérieur qui fait de `Terminal#stdio` le `Stdio` partout où un
++       `Terminal` est dans le contexte ; `Out.println` à l'intérieur d'un bloc `interactive`
++       écrit donc via les flux de la session, avec un termcap qui signale la prise en charge de
++       l'ANSI, les couleurs vraies et la largeur réelle du terminal. C'est une instance canonique
++       unique plutôt qu'un choix ; c'est donc un given nommé au niveau supérieur du package. Il
++       est exporté par le package parapluie, et comme `import soundness.*` n'importe pas les
++       givens, on l'importe par son nom là où on en a besoin : `import soundness.terminalStdio`.
+
+@ 0 8 0 0ad886910cfa6e1c04508e0e39384c1c
++     detail
++         Une `Feature` est une séquence `#enable` et une séquence `#disable` : collage encadré,
++         rapports de focus, suivi de la souris, écran alternatif, protocole clavier de kitty. Les
++         fonctionnalités standard sont des givens du package `terminalFeatures`, et
++         `interactive` invoque chacune de celles qui sont dans la portée sous forme
++         d'`Every[Terminal.Feature]`, en activant chacune pour la session et en la désactivant à
++         sa fin, de manière imbriquée, si bien que la dernière activée est la première
++         désactivée. Une requête ponctuelle, comme celle de la couleur d'arrière-plan ou de la
++         taille, a un `#disable` vide.
+
+@ 0 9 0 1d7354ed3cec169a07681f849a25572d
++         column  Cas
++         column  Rapport
++         column  Envoi
++         row  `WindowSize(rows, columns)`  la taille du terminal ; le `Terminal` l'enregistre avant de la transmettre  en réponse à `Terminal.reportSize` : au démarrage de la session, après un redimensionnement, ou pour `terminalFeatures.terminalSizeFeature`
++         row  `CursorPosition(row, column)`  la position du curseur, en coordonnées d'écran à partir de un  en réponse à `Terminal.anchorQuery`, ou sous forme de rapport DECXCPR préfixé par `?`
++         row  `BgColor(red, green, blue)`  la couleur d'arrière-plan, avec des composantes sur seize bits ; le `Terminal` met à jour son `#mode` à partir d'elle  en réponse à la requête de `terminalFeatures.backgroundColorFeature`
++         row  `LoseFocus`, `GainFocus`  un changement de focus  avec `terminalFeatures.focusReportingFeature`
++         row  `Paste(text)`  l'intégralité d'un collage encadré, plutôt qu'une frappe par caractère  avec `terminalFeatures.bracketedPasteFeature`
++         row  `Redraw`  une demande de rafraîchissement  jamais par le terminal : une application le place sur le flux d'événements pour réveiller sa boucle d'événements après qu'une tâche d'arrière-plan a modifié ce qui est affiché
+
+@ 0 1 0 1c1dbe06bf78a2be09478230e7c6b82b
++   entry #cap
++     info
++         le termcap de la session : ANSI, couleurs vraies et largeur réelle du terminal
+
+@ 0 5 0 1f3e201bf0214c7e181302fc5e0baba5
++     detail
++         Démarrée avec la session, elle lit les caractères de l'entrée de la `Console`, les
++         décode avec `#keyboard`, enregistre tout rapport de taille ou de couleur d'arrière-plan,
++         et place chaque événement sur `#events`. Quelle que soit la manière dont elle se termine
++         — fermeture de l'entrée standard par la session, fin de l'entrée ou échec de décodage —
++         elle arrête le flux d'événements, si bien qu'une boucle sur les événements voit la fin
++         au lieu de bloquer indéfiniment. `interactive` l'attend lors du démontage.
+
+@ 0 13 0 10e6c889b9b4e32b10d9ee4941bb785e
++         - les caractères de contrôle : retour arrière (`\b` ou DEL), tabulation, saut de ligne
++           ou retour chariot comme `Enter`, et les autres codes C0 comme `Ctrl` de leur lettre ;
++         - `\eO` suivi d'une lettre comme `FunctionKey` ;
++         - les séquences de curseur et d'édition VT (`\e[A`, `\e[3~`), avec les chiffres de
++           modificateurs historiques (`\e[1;5A`, `\e[3;2~`) ;
++         - les séquences du protocole clavier de kitty, `\e[…u`, via `Keyboard.csiu` ;
++         - un collage encadré, `\e[200~…\e[201~`, comme un seul `Terminal.Info.Paste` ;
++         - les rapports de position du curseur, comme `Terminal.Info.WindowSize` (la forme
++           simple, qu'un `Terminal` reclasse lorsqu'il répond à `Terminal.anchorQuery`) ou
++           `Terminal.Info.CursorPosition` (la forme préfixée par `?`) ;
++         - les rapports de focus, comme `Terminal.Info.LoseFocus` et `Terminal.Info.GainFocus` ;
++         - la réponse à une requête de couleur d'arrière-plan OSC 11, comme
++           `Terminal.Info.BgColor` ;
++         - toute autre séquence CSI comme `EscapeSeq`, et tout autre caractère comme `CharKey`.
+
+@ 0 1 0 03720a52b591ea5d03d7f96b17973813
++   entry .backgroundColorFeature
++     info
++         une requête ponctuelle de la couleur d'arrière-plan, dont la réponse est un
++         `Terminal.Info.BgColor`
+
+@ 0 2 0 0941f5ff7c74bd251432925c5488fcdc
++     detail
++         Envoie `\e]11;?\e\` au démarrage de la session et rien à sa fin. La réponse met à jour
++         `Terminal#mode`, afin qu'un programme puisse choisir des couleurs claires ou sombres.

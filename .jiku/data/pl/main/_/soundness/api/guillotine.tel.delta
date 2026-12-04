@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   interpolator `sh"…"`: `Command` parsowane podczas kompilacji kodu, z escapowanymi podstawieniami
++     `sh"ls -la $directory"` to `Command`, którego argumentami są słowa literału, podzielone na
++     białych znakach, z uwzględnieniem apostrofów, cudzysłowów i znaków ucieczki z ukośnikiem
++     wstecznym tak, jak uwzględnia je powłoka POSIX. Żadna powłoka nie działa: argumenty trafiają
++     prosto do programu, więc metaznak w podstawionej wartości nigdy nie jest interpretowany.
++     Parsowanie odbywa się podczas kompilacji kodu, przez parser `Sh.Runtime`, a błąd jest
++     zgłaszany przy znaku, który go spowodował: _this single quote is never closed_ i _this
++     double quote is never closed_ przy otwartym cudzysłowie, _a command cannot end with an
++     escape character_ przy końcowym ukośniku wstecznym i _an escape character cannot appear
++     immediately before a substitution_ przy ukośniku wstecznym zapisanym przed `$`.
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias` (wypisuje lub definiuje aliasy powłoki) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #ar   `ar` (utrzymuje biblioteki archiwów) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #at   `at` (kolejkuje polecenie do późniejszego uruchomienia) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #awk   `awk` (język skanowania wzorców) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #basename   `basename` (obcina ścieżkę do jej ostatniego segmentu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #batch   `batch` (kolejkuje polecenie do uruchomienia, gdy pozwoli na to obciążenie) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #bc   `bc` (kalkulator dowolnej precyzji) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #cat   `cat` (łączy pliki) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #chgrp   `chgrp` (zmienia grupę pliku) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #chmod   `chmod` (zmienia tryb pliku) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #chown   `chown` (zmienia właściciela pliku) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #cksum   `cksum` (suma kontrolna CRC i rozmiar pliku) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #cmp   `cmp` (porównuje dwa pliki bajt po bajcie) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #comm   `comm` (wiersze, które dwa posortowane pliki mają wspólne lub nie) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #command   `command` (uruchamia polecenie z pominięciem funkcji powłoki) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #cp   `cp` (kopiuje pliki) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #crontab   `crontab` (edytuje tabelę crona) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #csplit   `csplit` (dzieli plik według kontekstu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #cut   `cut` (wybiera kolumny każdego wiersza) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #date   `date` (wypisuje lub ustawia datę) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #dd   `dd` (kopiuje i konwertuje bloki) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #df   `df` (wolne miejsce na dysku) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #diff   `diff` (różnice między dwoma plikami) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #dirname   `dirname` (obcina ścieżkę do jej katalogu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #du   `du` (użycie dysku) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #echo   `echo` (wypisuje swoje argumenty) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #ed   `ed` (edytor wierszowy) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #env   `env` (wypisuje lub modyfikuje środowisko) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #expand   `expand` (zamienia tabulatory na spacje) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #expr   `expr` (oblicza wyrażenie) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #file   `file` (zgaduje typ pliku) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #find   `find` (przechodzi drzewo katalogów) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #fold   `fold` (zawija długie wiersze) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #gencat   `gencat` (buduje katalog komunikatów) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #getconf   `getconf` (wartości konfiguracyjne) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #getopts   `getopts` (parsuje argumenty opcji) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #grep   `grep` (wiersze pasujące do wzorca) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #hash   `hash` (tablica haszująca poleceń powłoki) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #head   `head` (pierwsze wiersze pliku) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #iconv   `iconv` (konwertuje między kodowaniami znaków) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #id   `id` (tożsamości użytkownika i grup) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #join   `join` (łączy dwa pliki po wspólnym polu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #kill   `kill` (wysyła sygnał) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #ln   `ln` (tworzy dowiązanie) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #locale   `locale` (informacje o ustawieniach regionalnych) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #localedef   `localedef` (kompiluje definicję ustawień regionalnych) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #logger   `logger` (zapisuje do dziennika systemowego) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #logname   `logname` (nazwa logowania) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #lp   `lp` (wysyła plik do drukarki) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #ls   `ls` (wypisuje zawartość katalogu) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #m4   `m4` (procesor makr) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #mailx   `mailx` (wysyła i czyta pocztę) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #man   `man` (strona podręcznika) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #mesg   `mesg` (zezwala na komunikaty do terminala lub ich zabrania) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #mkdir   `mkdir` (tworzy katalog) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #mkfifo   `mkfifo` (tworzy potok nazwany) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #mknod   `mknod` (tworzy plik specjalny) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #mv   `mv` (przenosi pliki) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #newgrp   `newgrp` (zmienia bieżącą grupę) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #od   `od` (zrzuca plik ósemkowo lub w innej podstawie) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #paste   `paste` (łączy pliki wiersz po wierszu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #patch   `patch` (nakłada diff) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #patchchk   `patchchk` (sprawdza łatkę) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #pax   `pax` (przenośny archiwizator) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #pr   `pr` (dzieli plik na strony do druku) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #printf   `printf` (sformatowane wyjście) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #ps   `ps` (działające procesy) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #pwd   `pwd` (katalog roboczy) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #read   `read` (wczytuje wiersz do zmiennych) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #renice   `renice` (zmienia priorytet procesu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #rm   `rm` (usuwa pliki) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #rmdir   `rmdir` (usuwa pusty katalog) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #sed   `sed` (edytor strumieniowy) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #sleep   `sleep` (wstrzymuje działanie na pewien czas) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #sort   `sort` (sortuje wiersze) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #split   `split` (dzieli plik na części) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #strings   `strings` (drukowalne napisy w pliku binarnym) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #stty   `stty` (odczytuje lub ustawia dyscyplinę linii terminala) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #tabs   `tabs` (ustawia pozycje tabulacji terminala) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #tail   `tail` (ostatnie wiersze pliku) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #tee   `tee` (kopiuje wejście do plików i na wyjście) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #test   `test` (oblicza warunek) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #touch   `touch` (aktualizuje znaczniki czasu pliku, w razie potrzeby go tworząc) uruchamia się jako `Exit`: jego wynikiem jest jego status
++   entry #tput   `tput` (możliwości terminala) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #tr   `tr` (zamienia znaki) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #tsort   `tsort` (sortowanie topologiczne) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #tty   `tty` (nazwa urządzenia terminala) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #umask   `umask` (maska tworzenia plików) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #unalias   `unalias` (usuwa alias) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #uname   `uname` (nazwa systemu) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #unexpand   `unexpand` (zamienia spacje na tabulatory) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #uniq   `uniq` (pomija lub zlicza powtórzone wiersze) uruchamia się jako `Chain[Text]`: swoje wiersze, leniwie
++   entry #uudecode   `uudecode` (dekoduje plik zakodowany uuencode) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #uuencode   `uuencode` (koduje plik do wysłania pocztą) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #waitCommand   `wait` (czeka na zadanie w tle) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #wc   `wc` (zlicza wiersze, słowa i bajty) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #who   `who` (kto jest zalogowany) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #write   `write` (pisze na terminal innego użytkownika) uruchamia się jako `Text`: całe swoje wyjście, gdy się zakończy
++   entry #which   `which` (znajduje program w `PATH`) uruchamia się jako typ ścieżki, o który prosi wywołujący
++       Given inline dla dowolnego typu `Instantiable across Paths from Text`: `val git: Path on
++       Linux = sh"which git"()` odczytuje przycięte wyjście jako ścieżkę, przez instancję
++       `Computable` dla typów ścieżek. Typ musi być ustalony przez oczekiwany typ, ponieważ
++       samo polecenie nie może go wybrać.

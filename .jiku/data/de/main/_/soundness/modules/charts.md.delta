@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 19 0 1893272b162883e005ff84384125cd1e
++ column  Zeichnet
++ column  Definiert in
++ row  `fontStyle`, `lettering`  Größe und Farbe des Texts; jede Textfolge  `Chart.Style`
++ row  `backdrop`  die Zeichenfläche hinter dem Diagramm  `Chart.Style`
++ row  `swatch`, `legendLabel`  einen Legendeneintrag  `Chart.Style`
++ row  `leader`  die Linie von einer verschobenen Beschriftung zurück zu ihrem Punkt  `Chart.Style`
++ row  `axisLine`  den Strich jeder Achse  `Chart.Cartesian`
++ row  `axisBreak`  eine Bruchmarke, wo eine lineare Achse nicht bei null beginnt  `Chart.Cartesian`
++ row  `arrowhead`  das Ende einer Achse  `Chart.Cartesian`
++ row  `tick`, `gridLine`  eine Abstufung und ihre Gitterlinie  `Chart.Cartesian`
++ row  `tickLabel`  die Beschriftung eines Teilstrichs, wo sie sitzt und ob sie gedreht ist  `Chart.Cartesian`
++ row  `axisTitle`  den Titel einer Achse  `Chart.Cartesian`
++ row  `marker`, `errorBar`  einen Punkt und sein Intervall  `Chart.Cartesian`
++ row  `pointLabel`  die Notiz eines `Noted`-Punkts  `Chart.Cartesian`
++ row  `bar`  einen Balken  `Bars.Style`
++ row  `line`, `band`  die Linie einer Datenreihe und das Band einer Schätzung  `Lines.Style`
++ row  `box`, `whisker`, `median`  die Teile eines Boxplots  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  ein Segment und seinen Prozentwert  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  die Farbe eines Sektors und seine zwei Teile  `Annulus.Style`
+
+@ 0 7 0 1362cab9570e671902ecd53fca95c90f
++ row  `backdrop`  die Zeichenfläche in der Hintergrundfarbe der Palette  jedem Diagramm
++ row  `grid`  die Gitterlinien  kartesischen Diagrammen
++ row  `abscissa`, `ordinate`  jede Achse, ihre Abstufungen und ihren Titel  kartesischen Diagrammen
++ row  `legend`  die Legende  Diagrammen mit Legende
++ row  `series-0`, `series-1`, …  jede Datenreihe  kartesischen Diagrammen
++ row  `wedges`  jedes Segment und seine Beschriftung  `Pie`
++ row  `rank-0`, `rank-1`, …  jedes Band  `Annulus`

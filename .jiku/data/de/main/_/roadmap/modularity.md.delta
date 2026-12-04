@@ -1,5 +1,159 @@
 jiku 2 language
 
+@ 0 5 0 13d3fd838dd4853e0f18cf264efd653f
++ Die durchgängige Bedingung lautet: **Semantik und Verhalten ändern sich nicht.** Code darf
++ umgeschrieben, verschoben, aufgeteilt und zusammengeführt werden, aber jeder Abschnitt muss das
++ beobachtbare Verhalten unverändert lassen, für sich `make attest` bestehen und die Benchmarks
++ kompilierbar halten (`make build`). Dieses Dokument entstand aus einer vollständigen Prüfung der
++ Codebasis (2026-08); Datei- und Zeilenangaben sind Momentaufnahmen aus dieser Prüfung und
++ müssen bei der Umsetzung erneut überprüft werden.
+
+@ 0 26 0 1e40d118e338f303030417b4d9b3c54b
++ - Eine neue Komponente bedeutet: ein Objekt in `build.mill`, ein Verzeichnis
++   `lib/<name>/src/<sub>/`, eine Exportdatei `soundness_<lib>_<sub>.scala` und die
++   Mitgliedschaft in **genau einem** Bündel; `./mill groupCheck.validate` erzwingt das. Eine neue
++   Bibliothek braucht zusätzlich einen Eintrag in `allLibraries`. Seit #1744 ist das Bündel die
++   Einheit der Veröffentlichung, und jedes Bündel leitet seine POM-Abhängigkeiten aus seinem
++   Abschluss ab; eine Komponente in keinem Bündel wird also gar nicht veröffentlicht, und eine
++   in zweien wird zweimal paketiert; `groupCheck.excluded` führt keine Schnittstellenmodule mehr,
++   sondern nur noch die drei eigenständigen Compiler-Plugins. Bevorzugen Sie das Bündel, dem die
++   Geschwister der Komponente bereits gehören (alle `anticipation.*` liegen in `base`), und
++   prüfen Sie, dass eine neue bündelübergreifende Kante eine ist, die der Graph schon hat.
++ - Wenn eine Definition zwischen Komponenten wandert, muss ihre Zeile in der alten Exportdatei
++   `soundness_*.scala` **im selben Commit** gelöscht werden — doppelte Toplevel-Exporte werden
++   stillschweigend nach der Reihenfolge im Klassenpfad aufgelöst.
++ - Die Flags `scalaJs`/`scalaNative` müssen zum neuen Abhängigkeitsabschluss passen. Das
++   Abspalten eines reinen JVM-Endstücks von einem Modul kann den Rest Plattformen *gewinnen*
++   lassen (z. B. kann facsimile.core `scalaJs = false` fallen lassen, sobald seine
++   Dateisystemschicht abgespalten ist); solche Gewinne ändern die Aggregate
++   `soundness.js`/`soundness.native` und werden bewusst vorgenommen.
++ - Die Komponenten `*.wasi` (turbulence.wasi, capricious.wasi, …) liefern alternative Backends;
++   jede Umstrukturierung von Stdio oder Entropie muss sie neu ausrichten und `soundness.wasi`
++   grün halten.
++ - `bench.model` hängt von allen sechs `*.staged`-Modulen ab, und Benchmarks sind für
++   `soundness.all` unsichtbar; führen Sie nach jedem Abschnitt `make build` aus.
++ - Ein Given, das aus einem Begleitobjekt herausbewegt wird, verlässt den impliziten
++   Geltungsbereich und erfordert eine nachgelagerte Import-Überarbeitung; ein Given, das *in*
++   das Begleitobjekt des Subjekttyps bewegt wird, tritt wieder in den impliziten
++   Geltungsbereich ein (bevorzugt für das Umkehren von Kanten — keine Überarbeitung nötig).
++ - Prüfung je Abschnitt: `make attest` und `make build`; Abschnitte, die gestufte Ableitung
++   oder Format-Parser berühren, führen außerdem `make bench` für das betroffene Format aus —
++   gleiche Performance gehört zur Erhaltung des Verhaltens.
+
+@ 0 42 0 026e8d0efad26e991d3597f449977630
++ - **urticose.ansi**: das Given `Url is Teletypeable` (urticose.Url.scala:61) und `UrlPalette`
++   wandern in ein neues `urticose.ansi` (Abhängigkeiten: urticose.url, escapade.core). Das
++   schneidet escapade und iridescence aus dem Abschluss jedes Verwenders von URL, JSON und YAML.
++   Falle: Das generische Rückfall-Given `given showable: [value: Showable] => value is Teletypeable`
++   (escapade.Teletypeable.scala:68) bedeutet, dass eine Aufrufstelle, der der neue Import fehlt,
++   weiterhin kompiliert und stillschweigend ohne Stil darstellt — exportieren Sie das Given aus
++   dem `soundness`-Toplevel, überarbeiten Sie interne `e"…"`-Interpolationen von URLs, und fügen
++   Sie einen Test hinzu, der den Stil zusichert.
++ - **honeycomb → anticipation.url**: das spezifische Given `HttpUrl is Attributive to Whatwg.Url`
++   (honeycomb.Attributive.scala:67) verhält sich identisch zum generischen Given in :64 (das über
++   `abstractable = _.show` von `Url` läuft). Fügen Sie einen Darstellungstest hinzu, der die
++   identische Ausgabe beweist, löschen Sie :67, und tauschen Sie die Abhängigkeit von
++   honeycomb.core von urticose.url auf anticipation.url.
++ - **anticipation.check** (inzwischen nach `hypotenuse.check`, Paket `hypotenuse`, verschoben,
++   weil seine Schranke `Commensurable` es ohnehin von hypotenuse abhängig machte): ein neues
++   Submodul von anticipation (im Bündel `base` mit seinen Geschwistern), das die Typklasse
++   `Checkable` von probably enthält; probably.core exportiert sie weiter, und
++   quantitative.core tauscht seine Abhängigkeit von probably.core gegen anticipation.check (die
++   Makrostellen sind quantitative.internal.scala:208 und protointernal.scala:790). Das befreit
++   ~40 Module — abacist, aviation und alles darüber — vom Abschluss des Test-Frameworks.
++ - **Aufteilung von chiaroscuro**: `chiaroscuro.core` behält Contrastable/Decomposable/Similarity;
++   ein neues `chiaroscuro.render` übernimmt Juxtaposition.scala und mit ihr die Abhängigkeiten
++   von escapade, escritoire und dendrology. probably.core hängt von beiden ab, sein Verhalten
++   bleibt also unverändert, aber alles, was nur strukturellen Kontrast braucht, entkommt dem
++   Darstellungsstapel.
++ - **Zerlegung von escapade**: ein neues `digression.ansi` übernimmt die
++   Teletypeable-Givens für StackTrace/Frame/Methode, die Palette für Stacktraces und das Given
++   `graphical` (escapade.Teletypeable.scala:75–213) und schneidet escritoire, digression,
++   anticipation.gfx und (zu prüfen) iridescence aus escapade.core heraus; die Stdio-schreibbaren
++   Givens (escapade.Teletype.scala:71–79, 134 — die einzige Verwendung von turbulence in
++   escapade) wandern nach `escapade.io`. escapade.core endet als csi + gossamer +
++   anticipation.url: tatsächlich ANSI-förmig. Es gilt dieselbe Falle des stillen Rückfalls wie
++   bei urticose.ansi.
++ - **fulminate.print**: `Message is Printable` (fulminate.Message.scala:46, das seine Termcap
++   ignoriert) wandert aus dem Begleitobjekt von Message nach `fulminate.print` und schneidet
++   anticipation.print aus fulminate.core heraus. Überarbeiten Sie die Stellen, an denen
++   Printable über Message herbeigerufen wird, und prüfen Sie das Zusammenspiel mit dem
++   optionalen Konkurrenten `displayableTypes.messagePrintable` von escapade.
++ - **tarantula.image**: gemäß Korrektur 4; tarantula.core entfernt hallucination (und dessen
++   Abschluss aus gesticulate/pneumatic.flate/iridescence) aus der Browser-Automatisierung.
++ - **Umkehrungen in spectacular** (nach dem Abschnitt zu escapade): `Uuid is Showable` wandert in
++   das Begleitobjekt von Uuid in inimitable; `StackTrace is Showable` in das Begleitobjekt von
++   StackTrace in digression; jede Verschiebung kehrt die Build-Kante im selben Commit um
++   (spectacular verliert die Abhängigkeit; das Blatt gewinnt spectacular.core — als azyklisch
++   bestätigt). Verschiebungen von Begleitobjekt zu Begleitobjekt erhalten den impliziten
++   Geltungsbereich, also keine Import-Überarbeitung. Die Givens `typeRepr`/`meta` wandern
++   **nicht**: Typen, die dem Compiler gehören, haben kein Begleitobjekt, das sie aufnehmen
++   könnte, und der Verlust des impliziten Geltungsbereichs würde das Durchfallen von
++   `summonFrom` in spectacular.Inspectable.scala:241 stillschweigend ändern.
+
+@ 0 8 0 0e561ad88151c6ba093987091362deeb
++   Der frühere Versuch scheiterte, weil er das Capture-Verhalten erhalten wollte, das für die
++   Konstruktoren von `Bcd` innerhalb von `object internal` *inferiert* worden war, wo jedes
++   Ergebnis eine frische `any.rd`-Capability trug, die der Parser von jacinta mit
++   `unsafeAssumePure` wegwusch. Dies explizit zu deklarieren reparierte jacinta und brach
++   ypsiloid, und umgekehrt. Die Lösung ist, dass `Bcd` schlicht ein reiner Wert ist — ein
++   opaker Alias für ein unveränderliches `IArray[Double]` —, sodass die Konstruktoren ihn rein
++   zurückgeben, jedes `unsafeAssumePure` um sie herum verschwindet und der eine tatsächlich
++   unreine Schritt, das Übernehmen eines frisch gebauten veränderlichen Arrays, einmal durch
++   `Bcd.adopt` im Begleitobjekt erledigt wird statt an jeder Aufrufstelle.
+
+@ 0 18 0 0d601c139ba6f61e02a3c14198d57ccf
++   Die YamlPath-Hälfte dieses Abschnitts ist von `Bcd` unabhängig und **ebenfalls blockiert**,
++   aus dem Grund, der ethereal.dist blockierte: YamlPath ist zwar der einzige Importeur von
++   serpentine, urticose, beneficence und symbolism in ypsiloid, aber `ypsiloid.core` verwendet es
++   durchgängig — `Yaml.Focus` trägt einen `pointer: YamlPath`, es gibt ein Given
++   `Yaml is Positionable by YamlPath`, und der Interpolator `yp"…"` und sein Makro liegen im
++   Kern —, sodass es nicht in eine Komponente oberhalb des Kerns wandern kann, und eine
++   Verschiebung unter den Kern ließe den Abhängigkeitsabschluss des Kerns unverändert. Diese
++   vier Abhängigkeiten zu kappen hieße, den Yaml-AST von seinem Pointer-Typ zu trennen, was eine
++   viel größere Änderung ist, als dieser Abschnitt beschrieb.
++ - **jacinta.optics und JsonPointer ohne URL** (nach dem Abschnitt zu ypsiloid; öffentliche API,
++   also mit größter Sorgfalt): Die Linsen-Givens von panopticon verlassen jacinta.Json.scala
++   zugunsten von `jacinta.optics`; der Schlüssel der Dokument-Registry von JsonPointer ändert
++   sich von `HttpUrl` zu Text oder `Abstractable across Urls`, mit den konkreten
++   HttpUrl-Bequemlichkeiten in `jacinta.url`, und jacinta.schema behält darüber eine Suche im
++   Stil von URLs. Der Pointer-Kern nach RFC 6901 (auch von Hand geschrieben in ypsiloid.YamlPath
++   und apoplexy.internal) wird als Teil dieses Abschnitts geteilt.
++ - **Aufteilungen von stratiform** (zwei PRs): (a) `stratiform.base256` ist ein allgemeiner
++   Codec von Binärdaten zu Text und wandert nach **monotonous** (wobei `Serializable` auf
++   Nicht-ASCII-Alphabete erweitert wird); stratiform.binary und revolution richten sich neu
++   aus; das von Hand geschriebene `decodeOctal` von bitumen übernimmt monotonous.Octal; die
++   turbulence-seitigen Givens wandern nach `stratiform.io`.
+
+@ 0 26 0 1c0c6ea8a9b20de516cbee8dc2fbe389
++   `stratiform.editing` ist **teilweise analysiert und nicht versucht**. Ein nützlicher Befund:
++   Das `import aperture.*` in `Tel.scala` ist tot — die Datei verweist auf nichts daraus —,
++   sodass die Kante zu aperture ganz auf `TelHandle.scala` und zwei `Openable`-Givens beruht.
++   Diese beiden sind das Hindernis: `telOpenable` von `Tel` (Tel.scala:83) hat bewusst Vorrang
++   vor `telViewOpenable` von `Tel2` (Tel2.scala:100), weil ein Given im Objekt eines schlägt, das
++   vom Trait geerbt wird, und genau das lässt eine schreibbare Quelle zur Instanz mit
++   Zurückschreiben auflösen. Beide in Toplevel-Givens einer neuen Komponente zu verflachen,
++   zerstört die Reihenfolge und macht sie mehrdeutig für eine Quelle, die sowohl `Readable` als
++   auch `Writable` ist. Dieser Abschnitt bedeutet, die Schichtung Objekt-erweitert-Trait
++   innerhalb von `stratiform.editing` bewusst nachzubauen, mit einem Test, der festhält, welche
++   Instanz eine Lese-Schreib-Quelle auswählt.
++ - **turbulence.stdio** — die konkrete Antwort auf „turbulence braucht einen klareren Zweck“:
++   *Streams* und *die Standard-Streams* sind verschiedene Module. Bestätigt: Stdio, In, Out und
++   Err berühren die Stream-Algebra nie (sie importieren nur java.io, anticipation.print,
++   rudiments und beneficence). Sie wandern in ein Modul **unterhalb** von turbulence
++   (`Component(anticipation.print, rudiments.core, beneficence.core)`, ~290 Zeilen einschließlich
++   der `stdios`-Givens); turbulence.wasi richtet sich auf das neue Modul aus, das zu ersetzen es
++   genau da ist. Die Toplevel-Exporte `Stdio` und `stdios` wandern im selben Commit.
++   **Erledigt**, mit Korrekturen. Die vorhergesagten sechs Verwender nur von stdio waren falsch:
++   camouflage nennt überhaupt keinen stdio-Typ, dendrology und escritoire hatten turbulence nie
++   auf ihrem Klassenpfad, und burdock, probably und ultimatum erreichen die Stream-Algebra
++   tatsächlich, über zeppelin, eucalyptus beziehungsweise profanity — sie neu auszurichten ändert
++   nichts. Die Aufzählung jeder Komponente, die turbulence.core *deklariert* und keinen
++   Stream-Namen verwendet, ergibt genau zwei: `pneumatic.core` und `dendrology.demo`. Die
++   Neuausrichtung von pneumatic.core (das auch die contingency und zephyrine deklarieren musste,
++   die es über turbulence bekam) senkt seinen Klassenpfad zum Kompilieren von 42 Modulen auf 23
++   und lässt turbulence.core, parasite, capricious und hieroglyph fallen.
+
 @ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
 + column  Abschnitt
 + column  Stand
@@ -17,8 +171,109 @@ jiku 2 language
 + row  stratiform.editing  nicht gelandet
 + row  die Verschiebung von stratiform.base256 nach monotonous  nicht gelandet
 
+@ 0 6 0 068cff1113c8e5bc04b3f17ffa94c574
++   Die Schätzung der Kerngröße stimmt: Die verbleibenden Dateien kommen auf ~880 Zeilen. Die
++   aperture-Komponente ist **erledigt**, allerdings unter dem Namen `hallucination.canvas` — eine
++   Komponente namens `aperture`, verschachtelt in `object hallucination`, verschattet die
++   Bibliothek `aperture`, von der sie abhängt, und die Build-Datei von mill löst den inneren
++   Namen zuerst auf. Das Given `openable` von `Canvas` reiste mit `CanvasHandle` und
++   `RasterOpenable`, was das Begleitobjekt von `Canvas` leerte; das Begleitobjekt ist also weg,
++   und `Canvas` ist nun nur noch das Phantom der Form.
+
+@ 0 4 0 084aff54c745825c0ada96660fbaa661
++   Das Verwerfen der hohen Bits ist die Regel von protobuf für nicht kanonische Kodierungen;
++   die beiden zu vereinheitlichen ändert also das Verhalten des einen oder des anderen bei
++   fehlerhafter Eingabe; ein gemeinsamer Dekodierer allokiert entweder in der heißen Schleife von
++   protobuf oder braucht eine Cursor-artige API, die derzeit kein Spender hat; und die
++   Positionen sind Teil der Diagnosen von protobuf.
+
+@ 0 10 0 003ec8079b98ac82070abebfc616eb0a
++   Die *Encoder* liegen näher beieinander, und `size`/`write` könnte sich weiterhin zu teilen
++   lohnen. Was tatsächlich dupliziert ist, liegt **innerhalb von locomotion**: `ProtobufParser`
++   hat dieselbe Dekodierschleife zweimal, die sich nur darin unterscheiden, ob sie gegen
++   `data.length` oder `boundary` begrenzt. Das ist ein lokales Refactoring, das die Grenze
++   parametrisiert — lohnend, aber es ist eine heiße Schleife, also will es `make bench` für
++   protobuf vor und nach der Änderung, statt auf der Stelle erledigt zu werden.
++ - **Prüfsummen nach ~~gastronomy~~ `corpuscular`**: eine schnelle API für
++   CRC-32/CRC-64/Adler-32 ohne `Digestion`. **Erledigt** (2026-10-21): `corpuscular_core.scala`
++   enthält die einzige Tabellenerzeugung für `Crc32`, `Crc64` und `Adler32` in `lib/`, und jeder
++   frühere Spender liest sie von dort; zeppelin behält `java.util.zip.CRC32`, wie unten
++   entschieden. Die Huffman-Builder und die Varint-Schleifen liegen alle noch bei ihren Spendern,
++   und corpuscular hat keines von beiden:
+
+@ 0 8 0 17fbb8e0bcf6095b1af66e0d18c72ac2
++   Der String-Escaper ist *nicht* wörtlich kopiert. jacinta benennt sieben Escapes
++   (Anführungszeichen, Backslash, Backspace, Formfeed, Newline, Return, Tab); ypsiloid benennt
++   fünf und lässt Backspace und Formfeed aus, die sein Zweig `c < ' '` dann stattdessen als
++   sechs Zeichen lange Unicode-Referenzen ausgibt — gültiges YAML, andere Bytes. ypsiloid
++   umschließt außerdem die ganze Routine mit `if plainSafe(string)`, weil YAML einen unquotierten
++   Skalar ausgeben darf und JSON nicht. Was tatsächlich geteilt wird, sind etwa zwölf Zeilen
++   Schleife mit gleitendem Fenster und ein Hilfsmittel `escape`; die Unterschiede sind genau die
++   Teile, auf die es ankommt. Es zu teilen hieße, in zwei heißen Serialisierern über die
++   Escape-Tabelle zu parametrisieren, für zwölf Zeilen. (Ob die Auslassung in ypsiloid Absicht
++   ist, sollte man fragen.)
+
 @ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
 + Entschieden am 2026-12-02 (#2612): `Uuid()` nimmt ein `capricious.Random` und zieht seine 122 Bits
 + daraus. Die eigenen Aufrufe der Bibliotheken nennen `Random.secure`, einen gemeinsamen Generator
 + über `randomization.secureUnseededRandomization`, dessen Entropie auf JS, Native und WASI diese
 + `Randomization` zu liefern hat, wie es `capricious.wasi` tut.
+
+@ 0 7 0 15057a063de83ff5112da73705ef1496
++ Ein neues `prescience.staged` (neben seinen Geschwistern gebündelt) stellt diesen Kern einmal
++ bereit, parametrisiert durch die `Class` des Format-Traits (`TypeRepr.typeConstructorOf` statt
++ eines statischen `TypeRepr.of`). Die formatspezifischen Generatoren, die Inline-Methoden
++ `fieldSeam`, die `Inlinable`-Traits und die sechs Klassen `XxxReader` **bleiben in ihren
++ Formatpaketen**: Die Generatoren quotieren Member wie `rawParser`/`rawTactic` im Stil von
++ `private[jacinta]`, die ein außerhalb des Pakets geschriebenes Quote nicht benennen kann, und
++ dieses Capability-Siegel ist tragend. Erwartete Deduplizierung: ~1.600–1.800 Zeilen.
+
+@ 0 8 0 173c08af421cb00c180bf6674661ee78
++ Fünf PRs, einer pro Phase: mod-1 und mod-2 zusammen, dann mod-3, mod-4, mod-5 und mod-6 jeweils
++ für sich. Die Abschnitte innerhalb einer Phase bleiben einzeln überprüfbar — jeder muss den Baum
++ kompilierbar und das Verhalten unverändert lassen —, werden aber zu einer prüfbaren Änderung
++ gebündelt statt zu je einem PR. Innerhalb eines PRs können die unabhängigen Spuren in beliebiger
++ Reihenfolge erledigt werden: die escapade-Kette (urticose.ansi → Zerlegung von escapade →
++ Umkehrungen in spectacular); anticipation.check + chiaroscuro; legerdemain.query; ethereal.dist;
++ die Kette ypsiloid → jacinta; die Aufteilungen von stratiform; turbulence.stdio → rudiments; die
++ Kette pneumatic → hallucination → facsimile → Deduplizierung; und der gestagte Kern. mod-7 bleibt
++ außen vor, bis es separat genehmigt ist.
+
+@ 0 34 0 02ecbccdf81108a106c0a176ebb60d4a
++ - **gossamer.core → distillate.core** beruht auf fünf Givens in einer Datei: `textDecodable`
++   (gossamer_core.scala:124) und den vier `enumIdentification`-Givens für Schreibweisen vom Typ
++   `Identifiable` (gossamer_core.scala:614–625) — Letztere sind bereits hinter einem expliziten
++   Import optional, sodass die Verlegung ihre Benutzer nichts kostet. Sie in ein Submodul im Stil
++   von `gossamer.codec` verschieben. Das Kappen dieser einen Kante bringt drei Ebenen des
++   kritischen Pfads (es entfernt distillate → digression → iridescence → geodesy.angle unter dem
++   Knoten mit Fan-in 44).
++ - **distillate.core → digression.core** ist ein zweizeiliges Given (`fqcn`-Decodable,
++   distillate.Decodable.scala:62). Es umkehren: `Fqcn` ist der Typ von digression, daher gehört
++   das Given in eine Komponente auf digression-Seite, die von distillate abhängt.
++ - **distillate.core → inimitable.core** hat genau dieselbe Gestalt (`uuid`-Decodable,
++   distillate.Decodable.scala:64) und erfährt genau dieselbe Umkehrung.
++ - **distillate.core → wisteria.core** verwendet nur `VariantError` als Fehlertyp des Givens
++   `enumeration` (distillate.Decodable.scala:108–114). Die Fehlerklasse (ein schlichter
++   fulminate-`Error` in wisteria.VariantError.scala) in eine Komponente verlegen, die beide sehen
++   können; das Given `enumeration` selbst bleibt im Geltungsbereich des Begleitobjekts. Zu
++   beachten: wisteria bleibt über spectacular.core ohnehin im Abschluss — dieser Schnitt dient den
++   eigenen Abhängigen von distillate.
++ - **digression.core → iridescence.core** sind `StackTrace.Palette`, `hex` und
++   `defaultPalette` (digression.StackTrace.scala:135–163), ~30 Zeilen reiner Farbe. Sie wandern
++   nach **digression.ansi**, das iridescence.core hinzugewinnt; beide bestehenden Verwender
++   (digression_ansi.scala, probably.AnsiRenderer.scala:137, 355) liegen bereits stromabwärts
++   davon. Das trennt iridescence → geodesy.angle mit einem Schritt vom Rückgrat.
++ - **digression.core → spectacular.core** ist ein Given (`showable`,
++   digression.StackTrace.scala:111–133) plus ein `.show` auf einem `Int` (Zeile 128, trivial
++   `int.toString.tt`). In ein `digression.show` verschiebbar, aber hinter den anderen einreihen:
++   Das Given sitzt im Begleitobjekt von `StackTrace`, daher kostet seine Verschiebung die
++   Auflösung über den impliziten Geltungsbereich für jedes `stackTrace.show` stromabwärts, und der
++   eigene Abschluss von spectacular (stenography, wisteria) besteht aus Modulen, die das Rückgrat
++   ohnehin behält.
++ - **parasite.core → mercator.core** ist ein Given, `Monad[Task]`
++   (parasite.Task.scala:90–99). Eine Komponente `parasite.monad` trennt es ab; der Vorbehalt ist
++   der übliche (For-Comprehensions über `Task` werden derzeit ohne Import aus dem Begleitobjekt
++   aufgelöst).
++ - **turbulence.core → capricious.core** ist bestätigt genau der zurückgestellte Punkt `shred`
++   (turbulence_core.scala:319–324) und nichts sonst; die offene Entscheidung von mod-3 über den
++   Ort von `shred` ist unverändert, nur macht sie jetzt die ganze Kante aus.

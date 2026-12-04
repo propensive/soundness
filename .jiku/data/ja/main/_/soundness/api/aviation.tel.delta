@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     どの暦のどの日付も、内部では同じもの、すなわちユリウス通日である。
++     `Calendar` はそれに年・月・日のラベルを付ける方法にすぎないので、`calendars` パッケージは、グレゴリオ暦、ユリウス暦、コプト暦、エチオピア暦、イスラム暦、ペルシア暦、インド国定暦、ヘブライ暦、フランス革命暦、仏暦と民国紀元の年のずらし、年間通日の暦、そしてユリウス暦からグレゴリオ暦への教皇庁とイギリスの切り替えを、すべてひとつの `Date` の上に提供する。
++     各暦の月の型はそれぞれ別の `MonthRadix` なので、`3*IslamicMonth` はイスラム暦で読まれた日付にしか加えられない。
+
 @ 0 9 0 044f46af0182219f034f2eda1478dce4
 +   entry .pushBackwardGapPolicy   空白の中の時刻を、その直前に結び付ける
 +       `backward` の候補を取る。遷移後のオフセットのもとでの時点であり、空白が開く直前に当たる。
@@ -7,6 +12,32 @@ jiku 2 language
 +       その下で `Moment` を時点に結び付ける場所で `Tactic[Moment.Error]` が必要であり、それを通じて `Moment.Error(_.Gap)`（_the wall-clock time does not exist in its timezone_）を発生させる。
 +       これは使われる場所で戦術を求める `inline given` なので、このポリシーをインポートしてスコープに戦術がなければ、その結び付けはコンパイルできない。
 +       `GapPolicy.pushForward` にフォールバックすることはない。
+
+@ 0 11 0 18aeeaeb1010ef2e12f3fdcddd66c2a3
++       `Weekdays` はそれぞれの `Weekday` をその名前に対応づけるもので、`weekday.show` と、`Rrule` のローカライズされた記述が必要とする。
++       一つを名前でインポートする。
++       `weekdays.englishWeekdays.name(Mon)` は名前を直接読む。
++   entry .englishWeekdays   `Monday` から `Sunday` まで
++   entry .englishShortWeekdays   `Mon` から `Sun` まで
++   entry .oneLetterAmbiguousWeekdays   `M`、`T`、`W`、`T`、`F`、`S`、`S`：カレンダーの列見出し
++   entry .shortestUnambiguousWeekdays   `M`、`Tu`、`W`、`Th`、`F`、`Sa`、`Su`
++   entry .twoLetterWeekdays   `Mo` から `Su` まで
++   entry .frenchWeekdays   `lundi` から `dimanche` まで
++   entry .germanWeekdays   `Montag` から `Sonntag` まで
++   entry .spanishWeekdays   `lunes` から `domingo` まで
+
+@ 0 11 0 13c7f10a444354c9195955619a37b625
++       `Months` はそれぞれの `Month` をその名前に対応づけるもので、`month.show`、`Anniversary.showable`、`Timestamp.monthShowable`、そして `Rrule` のローカライズされた記述が必要とする。
++       一つを名前でインポートする。
++       `monthFormats.englishMonths.name(Jan)` は名前を直接読む。
++   entry .englishMonths   `January` から `December` まで
++   entry .englishShortMonths   `Jan` から `Dec` まで
++   entry .numericMonths   月の番号、`1` から `12` まで
++   entry .twoDigitMonths   二桁に埋めた月の番号、`01` から `12` まで
++   entry .oneLetterAmbiguousMonths   `J`、`F`、`M`、`A`、`M`、`J`、`J`、`A`、`S`、`O`、`N`、`D`
++   entry .frenchMonths   `janvier` から `décembre` まで
++   entry .germanMonths   `Januar` から `Dezember` まで
++   entry .spanishMonths   `enero` から `diciembre` まで
 
 @ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
 +   entry #milliseconds   ミリ秒での時計の読み。これにより `Clock` は `Timekeeper` になる
@@ -30,6 +61,22 @@ jiku 2 language
 +   entry #toTai   時刻系の刻みの数を TAI のミリ秒として
 +   entry #fromTai   TAI のミリ秒を時刻系の刻みの数として
 
+@ 0 16 0 0adcaebc7169f7d00b7b0b336ec0e5d0
++   entry .addLeapSecond   新たに発表されたうるう秒を、ある年の 6 月末か 12 月末に記録する
++       その年のビットを立てる（`midYear` なら 6 月、そうでなければ 12 月）。
++       記録できるのは挿入だけである。負のうるう秒は一度も起きたことがなく、表現もない。
++   entry .during   ある年の前半または後半に有効な TAI−UTC のオフセット（秒）
++       `during(year, false)` は年の初めのオフセットであり、`during(year, true)` は 6 月にありうるうるう秒の後のものである。
++   entry .tai   POSIX のミリ秒を TAI のミリ秒として：それまでのうるう秒を加える
++   entry .untai   TAI のミリ秒を POSIX のミリ秒として：`.tai` の逆
++       挿入されたうるう秒の内側にある TAI の値には POSIX での対応がなく、慣例により次の秒に対応づけられる。
++       それ以外では `untai(tai(t)) == t` である。
++   entry .smearTai   POSIX のミリ秒をスミアした TAI として：各うるう秒をその前後の一日に広げる
++       Google の「スミア」である。不連続な段差の代わりに、オフセットはうるう秒の時点を中心とする二十四時間にわたって線形に増えるので、`23:59:60` はなく、時計の遅れは最大でも 86400 分の 1 である。
++       スミアの区間の外では `.tai` と一致する。
++   entry .unsmearTai   スミアした TAI のミリ秒を POSIX のミリ秒として：`.smearTai` の逆
++       正確である：`unsmearTai(smearTai(t)) == t`。
+
 @ 0 3 0 052a645c79acf522002ffc8592ba9c66
 +   entry .unchosen   決して見つからない：`monthEnds` のポリシーを挙げて中断する
 +       `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` であり、既定のものではない。
@@ -49,6 +96,38 @@ jiku 2 language
 +   entry .refuse   与えられた説明とともに中断する
 +   entry .unsubtracted   あるインスタントが別のインスタントから引けない理由を述べて中断する
 
+@ 0 40 0 0d670dc1422611130617e2777d7b19ed
++           メソッドを一つ持つポリシーであり、`#round(year)` は `(Feb - 29)(year)` が存在しないときに使う日付である。
++           三つの標準のポリシーは `nonexistentLeapDays` にあり、既定のものはない。
++       entry #round   2 月 29 日がない年において、2 月 29 日の代わりとなる日付
++     entry .apply   `Anniversary(month, day)`：部分からの記念日
++     entry .inspectable   ISO 8601 の年のない日付 `--03-14`。コンテキストを必要としない
++     entry .showable   スコープ内の `Endianness`、`Months`、`Date.Separation` に従った `14 March` または `March 14`
++   entry .day   `Anniversary` の日
++   entry .month   `Anniversary` の月
++   entry .apply   `year()`、`day()`、`days()` は数値を読み、`anniversary(year)` はその年の日付である
++       同じ名前の拡張が四つある。
++       `Year` と `Day` に対するもの（ターゲット名は `yearValue` と `dayValue`）は基になる `Int` を、`WorkingDays` に対するものは数を、`Anniversary` に対するものは、スコープ内の `RomanCalendar` と `Anniversary.NonexistentLeapDay` を通して、与えられた年の日付を返す。
++   entry .tzInterpolator   `tz"…"` の背後にあるマクロ：`java.time` が名前を知っている `Timezone`
++       置換を含むリテラルと、`ZoneId.of` が拒否する名前を、_`name` is not a valid timezone identifier_ として拒否する。
++   entry .tsInterpolator   `ts"…"` の背後にあるマクロ：リテラルの精度に応じた年、月、日付、タイムスタンプ、またはモーメント
++       正準な ISO 8601（4 桁の年、続いて任意の月、日、時刻、小数部、タイムゾーン）または RFC 1123 をパースし、日付をグレゴリオ暦に照らして、時刻を時計に照らして検証し、精度に合った型の値をスプライスする。
++       うるう秒 `:60` は、`leap = Leap.Inserted` を持つ `:59` の `Moment` としてスプライスされる。
++   entry .durInterpolator   `dur"…"` の背後にあるマクロ：`Timespan` としての ISO 8601 の継続時間
++   entry .recInterpolator   `rec"…"` の背後にあるマクロ：`Recurrence` としての ISO 8601 の繰り返し区間
++       リテラルを `/` で繰り返し回数、開始（`ts"…"` としてパースする）、周期（`dur"…"` としてパースする）に分割し、失敗したセグメントに下線を引き、開始の型がリテラルの精度に従う `Recurrence` をスプライスする。
++   entry .parseDuration   `dur"…"` と `Timespan` のデコーダーが共有する、ISO 8601 の継続時間のパーサー
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]` で、少なくとも一つの成分を持つ。
++       結果は年、月、週、日、時、分、（小数の）秒の組、またはメッセージである。
++   entry .monthstampMinus   `2024-Jan-15` の背後にあるマクロ：コンパイル時に検証される日付
++       インライン化されたオペランドをそのリテラルまでたどり、スコープ内の `RomanCalendar` を（必要ならローカルな別名を通して）標準のもののいずれかとして識別し、日付を検証して `Date.julianDay(n)` をスプライスする。
++       リテラルでない年、月、日、または認識できない暦は、その旨を述べ、暦の `jdn` を示すメッセージとともに停止する。
++   entry .validTime   `7.25.am` と `7.25.pm` の背後にあるマクロ：リテラルからの `Clockface`
++       分がちょうど 2 桁であること、分が 60 未満であること、時が 12 以下であることを要求し、それぞれ独自のエラーを持つ。
++       `pm` には 12 時間を加える（`12.xx.am` にも加え、`12.xx.pm` には加えない。
++       こうして正午と真夜中が正しくなる）。
++   entry .englishOrdinal   `1st`、`2nd`、`3rd`、`4th`、`11th`、`21st`：英語の `Vernacular` が使う接尾辞
+
 @ 0 7 0 124944fc123852370138e5bcf499da0e
 +     entry .unsubtracted   決して見つからない：二つの時刻系上のインスタントは引き算できないと述べて中断する
 +         `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` であり、
@@ -57,3 +136,150 @@ jiku 2 language
 +         perihelion の `over`（`import soundness.*` のもとでスコープにあるもの）が、
 +         インスタントを別の時刻系へ変換するときに通る `Transferable` のインスタンスである。
 +         両方の時刻系に `Chronometry` が必要である。
+
+@ 0 7 0 047251d122e2960317a7baffc2c8955e
++         別名 `Duration = Quantity[Seconds[1]]` であり、`Duration(millis)` でミリ秒から作る。
++         `Duration.Error` は、継続時間として読めないテキストに対するものである。
++     entry .apply   `Duration(1000L)`：ミリ秒からの継続時間
++     entry .generic   時間の任意の量を、`Durations` の領域を横断するナノ秒として
++         秒に正規化できるすべての `Quantity[units]` に対する `Abstractable` と `Instantiable` であり、継続時間がほかのライブラリの継続時間の型との間を行き来できるようにする。
++     entry .Error   継続時間でないテキストに対して `durationDecodables.compactDurationDecodable` が発生させる
+
+@ 0 36 0 06567b621d0a00e401cae3a20804653f
++           `#separatorChar()` が区切りであり、`#separator` は値としての同じものである。
++           `dateSeparators` パッケージには `/`、`-`、`.`、空白がある。
++       entry #separatorChar   テキストとしての区切り
++       entry #separator   テキストとしての区切り：`#separatorChar()`
++   entry .Difference   `timestamp - timestamp` の型：日、時、分、秒の `Timespan`
++   entry .Monthstamp   別名 `Timestamp in Month`：月の精度のタイムスタンプ。`aviation.Monthstamp` を参照
++       型だけが `Date` と並んでここにあり、その given（`Timestamp.monthShowable`、`monthstampSubtractable`、`monthstampSubtraction`、`monthstampAddable`、`monthstampTimespanSubtractable`）が基になる `Timestamp` の暗黙のスコープに入るようになっている。
++       `aviation` パッケージの `Monthstamp` オブジェクトが、ファクトリーとコンパイル時の `-` 演算子を保持する。
++   entry .date   時刻を落とした、タイムスタンプの日付
++   entry .time   `Clockface` としての、タイムスタンプの時刻
++   entry .jdn   タイムスタンプの日付のユリウス通日
++   entry .year   スコープ内の `Calendar` でのタイムスタンプの年。`Monthstamp` については、暦なしでグレゴリオ暦の年
++       この名前の拡張は二つある。
++       `Timestamp`（したがって `Date`）に対しては、スコープ内の `Calendar` での `calendar.annual(date)` である。
++       `Monthstamp` に対しては、マンスタンプはグレゴリオ暦の `Month` でタグ付けされているので、暦を必要とせずにグレゴリオ暦の年を返す。
++   entry .month   スコープ内の `Calendar` でのタイムスタンプの月。`Monthstamp` については、グレゴリオ暦の `Month`
++       `.year` と同じく、`Timestamp` に対しては `calendar.mensual(date)`、`Monthstamp` に対しては暦を必要とせずにグレゴリオ暦の月である。
++   entry .day   スコープ内の `Calendar` での、タイムスタンプの月の日
++   entry .weekday   ユリウス通日から求めた、タイムスタンプの日付の曜日
++   entry .weekend   スコープ内の `Hebdomad` によって、タイムスタンプの日付が週末の日であるかどうか
++   entry .anniversary   `Anniversary` としての、タイムスタンプのグレゴリオ暦の月と日
++   entry .monthstamp   スコープ内の `RomanCalendar` での、`Monthstamp` としてのタイムスタンプの月
++   entry .yearDay   スコープ内の `Calendar` での、1 から数えた年の日
++   entry .hour   タイムスタンプの時刻の時
++   entry .minute   タイムスタンプの時刻の分
++   entry .second   タイムスタンプの時刻の秒
++   entry .in   `timestamp.in(timezone)`：タイムゾーンにおける `Moment` としてのタイムスタンプ
++   entry .stdlib   スコープ内の `RomanCalendar` での、`java.time.LocalDateTime` としてのタイムスタンプ
++   entry .instant   `timestamp.instant`：`Moment` を通して、スコープ内の `Timezone` で確定させたもの
++       裸のタイムスタンプがモーメントと同じギャップのポリシーに従うように、`Timezone`、`RomanCalendar`、`GapPolicy` を必要とする。
++       重なりの選択子がないので、早い方のオフセット `Occurrence.First` で確定する。
+
+@ 0 20 0 10dbd27e9234ca8c1ffda49ac8fd916f
++   entry .generic   モーメントを、`Instants` を横断する、そのインスタントのエポックミリ秒として
++       `Abstractable across Instants to Long` の given であり、総称的なインスタントを受け取る任意の API にモーメントを渡せるようにする。
++       `#instant` でモーメントを確定させるので、スコープ内に `RomanCalendar` を必要とする（そして既定の `GapPolicy` を使う）。
++   entry .orderable   モーメントは確定させたインスタントによって順序付けられる
++       比較は両辺を確定させるので、スコープ内に `RomanCalendar` と `GapPolicy` を必要とする。
++       繰り返された時間の `Second` の出現は `First` より後であり、異なるタイムゾーンにある二つのモーメントは、壁時計のフィールドではなく絶対時刻で比較される。
++   entry .comparable   確定させたインスタントによる、モーメントに対する実行時の `Comparable`
++       `.orderable` の実行時の対応物であり、ソートと `Period[Moment]` が使う。
++       スコープ内に `RomanCalendar` と `GapPolicy` を必要とする。
++   entry .subtractable   `later - earlier`：二つのモーメントの間の物理的な `Duration`
++       確定させた二つのインスタントの差を秒で表したものなので、夏時間に従い（時計が飛ばした時間は数えない）、`Unix` の時刻系の数える解釈のもとではうるう秒にも従う。
++       `RomanCalendar` と `GapPolicy` を必要とする。
++   entry .showable   モーメントを、タイムゾーン付きの ISO 8601 の日時 `2024-01-01T01:00:00Z` として描画する
++       形は `yyyy-MM-ddTHH:mm:ss` に、そのインスタントでのタイムゾーンのオフセット（`Z`、`+01:00`、…）が続くものである。
++       挿入されたうるう秒は 61 番目の秒 `:60` として描画される。
++       オフセットを求めるために、スコープ内に `RomanCalendar` と `GapPolicy` を必要とする。
++   entry .Error   日付、時刻、またはモーメントが妥当でないときに発生する
+
+@ 0 31 0 169764b2c9e6712717aadafc0caa0698
++   entry .all   順に並んだ 12 の月。`Array` として
++   entry .apply   1 から数えたインデックス、または 3 文字の名前による月
++       `Month(3)` は `Mar` であり、`Month(t"Mar")` も列挙型の場合の名前によって同じものになる。
++       1 から 12 の範囲外のインデックスや、場合の名前でない名前は、理由 `Unknown` の `Moment.Error` を発生させる。
++   entry .unapply   1 から数えたインデックスと、大文字小文字を区別しない名前に対する抽出子
++       `case Month(month)` は、1 から 12 の `Int`、または `t"mar"` や `t"MAR"` のような `Text` に一致する（名前は検索の前に小文字にしてから先頭を大文字にする）。
++   entry .multiplicable   `n*Month`：`n` 個の暦の月の期間
++       暗黙のスコープにある `Int is Multiplicable by Month.type` の given であり、`3*Month` を `Timespan of Month.type` にする。
++   entry .monthOfYear   `year - month`：`2024 - Jan` のような `Monthstamp`
++       年と月の間の `-` を型付けする `Int is Subtractable by Month to Monthstamp` の given である。
++       演算子自体は `.monthOfYearOp` を通して展開されるので、`2024 - Jan - 15` はリテラルの年と月を引き続き見ることができる。
++   entry .MonthOfYear   `year - month` のインラインの形。リテラルを `Monthstamp - day` から見えるように保つ
++       通常は名前で指定しない。
++       `.monthOfYearOp` がこれを提供する。
++       インライン化のあと、`2024 - Jan` はリテラルによる構築 `Monthstamp(Year(2024), Jan)` になり、これによって `Monthstamp - day` 演算子はコンパイル時に `2024-Feb-30` を検査できる。
++   entry .monthOfYearOp   `.MonthOfYear` のインラインの given
++   entry .showable   スコープ内の `Months` によって月を描画する
++       `monthFormats` から名前でインポートした `Months` を必要とする。
++       既定のものはないので、どれかを選ばなければ `Month` は表示できない。
++   entry .subtractable   `month - day`：`Mar - 14` のような `Anniversary`
++       `Operand = Int` と `Result = Anniversary` を持つ `Month is Subtractable` の given であり、`2024-Mar-14` の日はこうして月に付く。
++       日はここでは検査されない。
++       `Anniversary` は、日付が存在する前に年に適用される。
++   entry #numerical   1 から数えた月の番号。`Jan` が 1
++   entry #offset   平年またはうるう年で、この月が始まる前の年の日数
++       `Feb.offset(false)` は 31、`Mar.offset(true)` は 60 である。
++       暦はこれを使って、年、月、日からユリウス通日を計算する。
+
+@ 0 11 0 1c3611d653f4084d15ae3b6df2dd73cb
++   entry .apply   `Monthstamp(year, month)`：月の最初の日を、月の精度のスタンプとして
++       その月の 1 日のグレゴリオ暦のユリウス通日を計算する。
++       `2024 - Jan` 演算子は `Month.monthOfYear` を通してここに到達する。
++   entry .MonthstampSubtraction   `monthstamp - day` を `Date` にするインラインの `-`。コンパイル時に検査される
++       通常は名前で指定しない。
++       `monthstampSubtraction` の given がこれを提供する。
++       その `op` はマクロであり、年、月、日がリテラルで、スコープ内の `RomanCalendar` が既知のものであれば、コンパイル時に日付を検証し、`2012-Feb-30` のような不正な日付で停止する。
++       リテラルでないオペランドや、認識できない暦は、それを示すコンパイルエラーになる。
++       単純な `Subtractable` の証人である `Monthstamp.monthstampSubtractable` は、その月にない日でその `subtract` が直接呼び出されると、エラーを発生させるのではなくパニックする。
+
+@ 0 6 0 0b4c1154e7328b8c0e8d70423d72d22f
++       `Recurrence` は、開始から一定の間隔で繰り返す出来事である。`repetitions` 回の発生にわたって `start`、`start + period`、`start + 2·period`、… となり、`repetitions` が `Unset`（ISO の裸の `R/`）なら永遠に続く。
++       周期はその型を保つので、発生は正しく加算される。`1*Month` は暦の上の月に従い（そのため生成するにはスコープ内に `Calendar` と `Disambiguation` が必要である）、`8*Hour` は固定の物理的な時間幅である。このため、繰り返しは両方によって型付けされる：`Recurrence of Date by (Timespan of Month.type)`。
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       これは `Recurrent`（`.recurrent`）なので、`occurrences`、`until`、`within`、`following` が適用できる。
++       月末の振る舞いに注意すること。各発生は直前の発生に加算されるので、31 日から始まる毎月の繰り返しは `monthEnds.clampMonthEnd` のもとでずれていく（1 月 31 日、2 月 29 日、3 月 29 日、…）。これに対して `Rrule` は開始の日に合わせ直し、その日がない月を飛ばす。
++       テキストの形式は次のとおりである。`#encode` と `.decodable` は ISO のワイヤ形式であり、`rec"…"` 補間子はコードのコンパイル中にリテラルを検査し、`show` はスコープ内の `Locale` が選ぶ言語で繰り返しを説明する。
+
+@ 0 29 0 11ad1e15bf98dc6d03ab98f0c32f1a3b
++         エラー `↯/s.73.4`：_`text` is not a recognized duration_ であり、`.decodable` が発生させる。
++         継続時間はモーメントではないので、`Moment.Error` の理由ではなく、独自のエラーを持つ。
++     entry #text   パースできなかったテキスト
++   entry .addable   `span + span`：各成分を加算し、型の上では基数の集合の共通部分をとる
++   entry .subtractable   `span - span`：各成分を減算し、型の上では基数の集合の共通部分をとる
++   entry .multiplicable   `span*n`：すべての成分を `Int` 倍する
++   entry .quantityAddable   `span + quantity`：物理的な秒の量を期間に組み込む
++       秒に正規化できる任意の `Quantity`（`3*Second`、`500*Milli(Second)`）を取り、期間の基数の集合に `Seconds[1]` を加える。
++   entry .quantitySubtractable   `span - quantity`：物理的な秒の量を期間から取り除く
++   entry .generic   規則的な期間を、`Durations` をまたいでナノ秒として、双方向に扱う
++       月や年の基数を持たない期間に対する `Abstractable & Instantiable across Durations` の given である。週と日は、86 400 秒の日の 7 日と 1 日として数える。
++       ナノ秒から構築された期間は、秒だけとして戻ってくる。
++   entry .dateRegular   月や年を含まない期間に対する `date + span`：固定の日数
++       週は七日と数える。時、分、秒は日付を動かさない。
++       暦もポリシーも必要としない。
++   entry .dateYear   年を含み月を含まない期間に対する `date + span`。任意の `Calendar` と `Disambiguation` のもとで
++       月を保ったまま年単位で進め、対象の年にない日（2 月 29 日）はスコープ内の `Disambiguation` によって解決し、それから日と週を加算する。
++   entry .dateMonths   月を含む期間に対する `date + span`。`MonthUnit` がその基数である `Calendar` のもとで
++       `MonthUnit` が期間の月の基数である `Calendar` をスコープ内に必要とする。そのため、グレゴリオ暦の月はグレゴリオ暦の日付にだけ、ペルシア暦の月はペルシア暦の日付にだけ加算できる。`Disambiguation` も必要である。
++       まず年が加算され、次に月が一つずつ、各年自身の月数で折り返しながら加算され（そのためヘブライ暦の可変の年も扱える）、それから月内の日が検査される。対象の月にない日や、レジームの切り替えの空白期間にある日は、ポリシーによって解決される。`monthEnds.clampMonthEnd` のもとでは月末に切り詰められ、`overflowMonthEnd` のもとでは翌月に繰り越され、`raiseMonthEnd` のもとでは `Moment.Error` として発生する。
++       最後に日と週が加算される。
+
+@ 0 6 0 1271d6dd565c75d310d1c69f21baaf39
++       ISO 8601 は日付を月ではなく `(week-year, week, weekday)` で表す。週は月曜日から日曜日までであり、第 1 週は 1 月 4 日を含む週（その年の最初の木曜日）である。年の境目に近い日付は前年または翌年の週年に属することがあり、土曜日である 2000 年 1 月 1 日は 1999 年の第 52 週である。
++       これは `Calendar` ではなく（月を持たない）グレゴリオ暦の日付のラベル付けなので、`RomanCalendar` はコンテキストから与えられる。
+
+@ 0 4 0 1c0e971cb3e515d61e176c6e7cfa9678
++ entry .WasiClockApi   WASI の時計インターフェースの型：`Interface in Wit at "/aviation/clocks.wit"`
++     Wasm の時計の given が型検査の対象とする WIT 定義であり、`call` マテリアライザーが各関数のモジュール ID を得るために参照するものである。
++     `wasiApis.wasiClockApi` がその唯一の値である。
++     `aviation.wasi` の一部である。
+
+@ 0 8 0 1107625ceef45c1f00a80327de407592
++       `aviation.wasi` にある。
++       JVM ではデフォルトの `Clock.current` と `MonotonicClock.current` が暗黙のスコープにあり、何もインポートする必要はない。Wasm コンポーネントには `System.currentTimeMillis` がないので、これらの given のひとつを `wasiApis.wasiClockApi` とともに名前でインポートし、そうすると `now()`、`today()`、`monotonic()` は WASI ホストの時計を読む。
++       どちらの given も `inline` なので、Wasm コンポーネントのインポートはインポートする場所で実体化し、その場所自体が Wasm ターゲット向けにコンパイルされなければならない。匿名クラスが inline の各展開箇所で複製されるというコンパイラの通知は想定どおりであり、WASI にリンクされたアプリケーションはそれぞれを一度だけ召喚する。

@@ -3,7 +3,7 @@ tel 1.0
 base hieroglyph
 import soundness
 
-info   character encodings, sanitisers, display widths, Unicode properties, grapheme breaks and collation
+info   character encodings, sanitizers, display widths, Unicode properties, grapheme breaks and collation
 detail
     _Hieroglyph_ is where text meets bytes and where a `Char` meets Unicode. The boundary
     between `Text` and `Data` is a character encoding, and the library makes that choice
@@ -45,7 +45,7 @@ detail
       tables of names and east-Asian widths;
     - **grapheme clusters** — `GraphemeBreak.boundaries` finds where one user-perceived
       character ends and the next begins, by the rules of UAX #29;
-    - **normalisation and collation** — `Normalization.decompose` gives a text's canonical
+    - **normalization and collation** — `Normalization.decompose` gives a text's canonical
       decomposition (NFD), and `CollationTable` orders text by the Unicode Collation Algorithm
       (UTS #10), with `tailor` for the common European tailorings. These are what
       gossamer's `collations.unicodeCollation` and `Writing` are built on. The collation types
@@ -62,7 +62,7 @@ detail
     Everything is exported to the `soundness` umbrella except the collation types, and the
     five choice packages — `charsets`, `codepages`, `textSanitizers`, `textMetrics` and
     `communication` — merge with the umbrella's own packages of those names. Since
-    `import soundness.*` imports no givens, a program names the encoding, sanitiser and metric
+    `import soundness.*` imports no givens, a program names the encoding, sanitizer and metric
     it wants: `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
     `import textMetrics.uniformMetric`.
 
@@ -139,7 +139,7 @@ entry .Encoding   a named character encoding the platform supports, from which a
       `Codepage#encoded` passes this to `getBytes` rather than the name, since a lookup by name
       on every call is measurable in a byte-heavy pipeline.
 
-entry .Charset   decodes bytes as text in one encoding, treating bad input as its sanitiser says
+entry .Charset   decodes bytes as text in one encoding, treating bad input as its sanitizer says
   detail
       A `Charset` is the decoding direction of an `Encoding`: `#decoded` turns `Data` into
       `Text`, either all at once or as a stream of chunks. It is made from an encoding with
@@ -178,7 +178,7 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
       Decoding a stream of chunks (`decoded(stream: Chain[Data])`) is incremental: a
       multi-byte character split across two chunks is carried over the boundary and decoded
       whole, and a sequence still incomplete when the input ends is a fault at the final
-      position, so a truncated `café` under the strict sanitiser is `Charset.Error(4, …)`.
+      position, so a truncated `café` under the strict sanitizer is `Charset.Error(4, …)`.
 
       A `Charset` is `Findable` with `Self = Text` and `Form = Data`, which is how it serves as
       the decoding duct in turbulence's stream stages.
@@ -186,7 +186,7 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
   refer hieroglyph.TextSanitizer
   refer hieroglyph.charsets
   refer hieroglyph.textSanitizers
-  entry .system   the platform's default charset, with the sanitiser in scope
+  entry .system   the platform's default charset, with the sanitizer in scope
       `Charset.defaultCharset` wrapped as a `Charset`, which depends on the locale and the
       JVM's `file.encoding`, so it is not a given and is never resolved implicitly: a program
       which wants the platform default asks for it by this name. Needs a `TextSanitizer`.
@@ -196,7 +196,7 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
       name or alias, case insensitively), `None` otherwise. Usable as an extractor in a match.
       This is how the `charsets` givens are built, and how a charset named in a `Content-Type`
       header is resolved.
-  entry .Focus   the position being decoded, for an accruing sanitiser's `validate` block
+  entry .Focus   the position being decoded, for an accruing sanitizer's `validate` block
     detail
         A `Charset.Focus(position)` is what `textSanitizers.accrueSanitizer` puts in focus
         around each fault it reports, so that a `validate[Charset.Focus]` block, which
@@ -222,22 +222,22 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
             charsets.utf8Charset.decoded(badUtf8)   // t"-?10", with one issue at position 1
         ```
     entry #position   the byte offset at which the fault occurred
-  entry .Error   raised when a byte sequence cannot be decoded and the sanitiser is strict
+  entry .Error   raised when a byte sequence cannot be decoded and the sanitizer is strict
     detail
         _The byte sequence at position `position` could not be decoded with the encoding
         `encoding`_. Raised through a `Tactic[Charset.Error]` by `textSanitizers.strictSanitizer`
         at the first undecodable sequence, and by `textSanitizers.accrueSanitizer` at every one
         (which carries on decoding). The position is the byte offset into the input, counted
         across chunks when a stream is decoded, and a sequence left incomplete at the end of
-        the input is reported at the input's length. The skipping and substituting sanitisers
+        the input is reported at the input's length. The skipping and substituting sanitizers
         never raise it.
     entry #position   the byte offset of the undecodable sequence
     entry #encoding   the encoding which could not decode it
   entry #encoding   the encoding this charset decodes
-  entry #sanitizer   the sanitiser consulted at each undecodable byte sequence
+  entry #sanitizer   the sanitizer consulted at each undecodable byte sequence
       The `TextSanitizer` which was in scope when the charset was made. A `charsets` given
       takes it from the use site, so the same `charsets.utf8Charset` is strict in one block and
-      tolerant in another according to which sanitiser is imported there.
+      tolerant in another according to which sanitizer is imported there.
   entry #Self   what this charset produces: `Text`
   entry #Form   what this charset consumes: `Data`
   entry #decoded   the text of some bytes, or a stream of text from a stream of bytes
@@ -527,16 +527,16 @@ entry .Unicode   Unicode's tables: character names, east-Asian widths, and a few
       is `.unicodeData`, so the first call loads the table.
   entry .name   the Unicode name of a character, in title case, or `Unset`
       `Unicode.name('é')` is `t"Latin Small Letter E With Acute"`: the table's name with each
-      word capitalised. `Unset` for a character the table does not name, such as a control
+      word capitalized. `Unset` for a character the table does not name, such as a control
       character or an unassigned code point. Also reached as `char.description` and
       `char.designation`.
   entry .unicodeData   every named character, by its name as `UnicodeData.txt` spells it
-      A lazily built `Map[Text, Char | Text]` from the capitalised name to the character — a
+      A lazily built `Map[Text, Char | Text]` from the capitalized name to the character — a
       `Char`, or a `Text` of two surrogates for a character beyond the Basic Multilingual
       Plane. Range entries such as `<CJK Ideograph, First>` are omitted.
   entry .unicodeNames   every named character's name, in title case, by the character
       The inverse of `.unicodeData`, as a `Map[Char | Text, Text]`, with each word of the name
-      capitalised: `Unicode.name` reads it.
+      capitalized: `Unicode.name` reads it.
   entry .eastAsianWidths   the east-Asian width table, as ranges of code points to `EaWidth`
       A lazily loaded `TreeMap` from `hieroglyph.internal.CharRange` to `EaWidth`, with
       adjacent ranges of the same category merged. `.eastAsianWidth` searches it; it is public
@@ -797,7 +797,7 @@ entry .GraphemeBreak   where one user-perceived character ends and the next begi
 
 entry .Normalization   canonical decomposition (NFD) and combining classes, from `UnicodeData.txt`
   detail
-      The normalisation `CollationTable` needs: a text's canonical decomposition, with Hangul
+      The normalization `CollationTable` needs: a text's canonical decomposition, with Hangul
       syllables decomposed arithmetically into their jamo and combining marks reordered by
       combining class, as Unicode Normalization Form D prescribes. Composition (NFC) is not
       provided.
@@ -912,14 +912,14 @@ entry .charsets   the standard decoders, each a `Charset` given to import by nam
       bound as a local `given Charset`.
   refer hieroglyph.Charset
   refer hieroglyph.textSanitizers
-  entry .utf8Charset   UTF-8, with the sanitiser in scope
-  entry .utf16Charset   UTF-16, reading a byte-order mark and defaulting to big-endian, with the sanitiser in scope
-  entry .utf16LeCharset   UTF-16 little-endian, with the sanitiser in scope
-  entry .utf16BeCharset   UTF-16 big-endian, with the sanitiser in scope
-  entry .asciiCharset   US-ASCII, with the sanitiser in scope
-      Any byte above `0x7f` is a fault, handled as the sanitiser says.
-  entry .iso88591Charset   ISO-8859-1 (Latin-1), with the sanitiser in scope
-      Every byte is a valid Latin-1 character, so the sanitiser is never consulted, but one
+  entry .utf8Charset   UTF-8, with the sanitizer in scope
+  entry .utf16Charset   UTF-16, reading a byte-order mark and defaulting to big-endian, with the sanitizer in scope
+  entry .utf16LeCharset   UTF-16 little-endian, with the sanitizer in scope
+  entry .utf16BeCharset   UTF-16 big-endian, with the sanitizer in scope
+  entry .asciiCharset   US-ASCII, with the sanitizer in scope
+      Any byte above `0x7f` is a fault, handled as the sanitizer says.
+  entry .iso88591Charset   ISO-8859-1 (Latin-1), with the sanitizer in scope
+      Every byte is a valid Latin-1 character, so the sanitizer is never consulted, but one
       must be in scope, as for the other charsets.
 
 entry .codepages   the standard encoders, each a `Codepage` given to import by name
@@ -1019,7 +1019,7 @@ entry .textSanitizers   the policies for undecodable bytes, each a `TextSanitize
   entry .strictSanitizer   aborts with `Charset.Error` at the first undecodable sequence
       Needs a `Tactic[Charset.Error]` in scope where it is resolved — `strategies.throwUnsafely`,
       a `safely`, `capture` or `recover` block — and the error names the byte offset of the
-      fault and the encoding. The sanitiser retains the tactic, so it lives as long as the
+      fault and the encoding. The sanitizer retains the tactic, so it lives as long as the
       scope which resolved it.
   entry .accrueSanitizer   records every undecodable sequence, writes `?` and carries on
       Raises a `Charset.Error` at each fault, in focus of a `Charset.Focus(position)`, and

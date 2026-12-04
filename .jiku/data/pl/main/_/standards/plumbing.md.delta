@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ Znajduje je `flare assess plumbing`. Reguła `plumbing` w `.pyrocosm/flare/config.tel` wskazuje
++ model, poniższe kryteria z ich wagami oraz ten plik jako rubrykę; flare zbiera kandydujące
++ definicje z drzewa składniowego, zleca modelowi odpowiedzi na kryteria partiami i zapisuje
++ każdy werdykt jako BinTEL w notatkach git pod `refs/notes/flare-assess/plumbing`. Definicję
++ identyfikuje jej *locus* – ścieżka, otaczające definicje i sygnatura, nigdy wiersz – a jej
++ werdykt ma klucz w postaci skrótu jej znormalizowanego tekstu, więc definicja jest oceniana
++ raz, dopóki nie zmienią się jej tekst, ta rubryka, kryteria i model. Uruchamia go
++ `make plumbing`; `flare assess plumbing --show HEAD` wypisuje ranking zapisany dla commitu.
