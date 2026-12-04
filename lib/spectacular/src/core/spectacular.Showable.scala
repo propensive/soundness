@@ -32,12 +32,13 @@
                                                                                                   */
 package spectacular
 
-import scala.quoted.*
+import scala.quoted.Quotes
 import scala.reflect
 
 import anticipation.*
 import denominative.*
 import fulminate.*
+import gigantism.*
 import rudiments.*
 
 object Showable:
@@ -93,7 +94,10 @@ object Showable:
   given typeRepr: (quotes: Quotes) => quotes.reflect.TypeRepr is Showable = repr =>
     stenography.internal.name(using repr.asType)
 
-  given meta: [meta] => (quotes: Quotes) => Type[meta] is Showable =
+  // The short name of a type a macro holds: of one which is `Lucid`, by its evidence, which is
+  // what `Type[topic].quoted` is; and of the stock API's own. There is deliberately none for
+  // `gigantism.Type`, whose own `show` is the type in full, and is used as a key.
+  given meta: [meta] => (quotes: Quotes) => Lucid[meta] is Showable =
     stenography.internal.name[meta](using _)
 
 trait Showable extends Communicable:
