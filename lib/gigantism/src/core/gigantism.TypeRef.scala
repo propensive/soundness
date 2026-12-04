@@ -38,12 +38,13 @@ import scala.reflect.TypeTest
 import dotty.tools.dotc.core.Types
 
 import anticipation.*
+import prepositional.*
 
 object TypeRef:
-  given test: [scrutinee <: Type] => TypeTest[scrutinee, TypeShaped[TypeRef]] =
+  given test: TypeTest[Type, Type in TypeRef] =
     typeShapeTest(_.isInstanceOf[Types.TypeRef])
 
-  def unapply(tpe: TypeShaped[TypeRef])(using Quotes): Some[Text] = Some(tpe.name)
+  def unapply(tpe: Type in TypeRef)(using Quotes): Some[Text] = Some(tpe.name)
 
   extension (tpe: Type { type Form <: TypeRef })
     def name(using Quotes): Text =

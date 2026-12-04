@@ -34,7 +34,7 @@ package soundness
 
 export gigantism.
   { AppliedType, Apply, Every, every, Ident, Lifts, Literal, Macro, Metaprogramming,
-    metaprogramming, Quoted, Select, Shaped, TypeRef, TypeShaped, uninferred }
+    metaprogramming, Select, TypeRef, uninferred }
 
 // Written by hand: through the alias which `export gigantism.Term` synthesizes, the capture
 // checker does not equate a `soundness.Term of topic` with the `gigantism.Term of topic` which a

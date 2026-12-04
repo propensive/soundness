@@ -37,12 +37,13 @@ import scala.reflect.TypeTest
 import dotty.tools.dotc.core.Types
 
 import murmuration.*
+import prepositional.*
 
 object AppliedType:
-  given test: [scrutinee <: Type] => TypeTest[scrutinee, TypeShaped[AppliedType]] =
+  given test: TypeTest[Type, Type in AppliedType] =
     typeShapeTest(_.isInstanceOf[Types.AppliedType])
 
-  def unapply(tpe: TypeShaped[AppliedType]): (Type, List[Type]) = (tpe.constructor, tpe.args)
+  def unapply(tpe: Type in AppliedType): (Type, List[Type]) = (tpe.constructor, tpe.args)
 
   extension (tpe: Type { type Form <: AppliedType })
     def constructor: Type = wrapType(tpe.rawType.asInstanceOf[Types.AppliedType].tycon)

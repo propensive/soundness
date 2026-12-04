@@ -56,11 +56,6 @@ import prepositional.*
 into opaque type Term <: scala.caps.Pure & { type Topic; type Form } =
   tpd.Tree & scala.caps.Pure & { type Topic; type Form }
 
-// The parameter type of a shape's extractor. The compiler consults a `TypeTest` only for a
-// reference to an abstract or opaque type, never for a refinement such as `Term in Apply`, so an
-// extractor which took the refinement would match every term unchecked.
-opaque type Shaped[form] <: Term in form = Term in form
-
 object Term extends scala.caps.Pure:
   given termIsExpr: [topic] => Quotes => Conversion[Term of topic, Expr[topic]] = _.expr
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
@@ -92,12 +87,14 @@ private[gigantism] def context(using quotes: Quotes): Contexts.Context =
 private[gigantism] def wrapTerm(tree: tpd.Tree): Term = tree.asInstanceOf[Term]
 extension (term: Term) private[gigantism] def tree: tpd.Tree = term
 
-private[gigantism] def shapeTest[scrutinee <: Term, form](predicate: tpd.Tree -> Boolean)
-:   TypeTest[scrutinee, Shaped[form]] =
+// The test which guards a shape's extractor: a `Term in form` is erased to the same class as
+// any other term, so that it has the shape is checked by a predicate on the tree.
+private[gigantism] def shapeTest[form](predicate: tpd.Tree -> Boolean)
+:   TypeTest[Term, Term in form] =
 
-  new TypeTest[scrutinee, Shaped[form]]:
-    def unapply(term: scrutinee): Option[term.type & Shaped[form]] =
-      if predicate(term) then Some(term.asInstanceOf[term.type & Shaped[form]]) else None
+  new TypeTest[Term, Term in form]:
+    def unapply(term: Term): Option[term.type & (Term in form)] =
+      if predicate(term) then Some(term.asInstanceOf[term.type & (Term in form)]) else None
 
 extension [topic](expr: Expr[topic])
   def term: Term of topic = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term of topic]
