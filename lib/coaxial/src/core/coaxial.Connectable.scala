@@ -67,14 +67,17 @@ object Connectable:
 
   // Honestly tracked: the instance is resolvable only with `Online` permission, so it is a
   // capability carrying that evidence in its capture set.
-  given tcpEndpoint: (online: Online)
+  // Over every endpoint whose port is a TCP port, since `Self` is invariant and a port
+  // literal is refined further: `ip"10.0.16.4" on tcp"8080"` is an `Endpoint` of a
+  // `Port over Tcp of 8080`.
+  given tcpEndpoint: [endpoint <: Endpoint[Tcp.Port]] => (online: Online)
   =>  ( backend: Socket.Backend, options: Every[Socket.Option.Tcp] )
-  =>  ( (Endpoint[Tcp.Port] is Connectable)^{online, caps.any} ) =
+  =>  ( (endpoint is Connectable)^{online, caps.any} ) =
 
     new Connectable:
-      type Self = Endpoint[Tcp.Port]
+      type Self = endpoint
 
-      def connect(endpoint: Endpoint[Tcp.Port], interface: Optional[MacAddress])
+      def connect(endpoint: endpoint, interface: Optional[MacAddress])
       :   Duplex raises Socket.Error =
 
         backend.duplexTcp(endpoint, interface, options.values.to(List))

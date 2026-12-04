@@ -828,6 +828,10 @@ object Tests extends Suite("internet", m"Urticose tests"):
         tcp"smtp".inspect
       . assert(_ == t"⌗25")
 
+      test(m"Show a named port"):
+        tcp"docker".show
+      . assert(_ == t"2375")
+
       test(m"Check Docker over TCP port"):
         tcp"docker"
       . assert(_ == Port[Udp](2375))
