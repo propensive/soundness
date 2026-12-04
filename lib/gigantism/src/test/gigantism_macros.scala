@@ -32,12 +32,12 @@
                                                                                                   */
 package gigantism
 
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import soundness.*
 
 object Macros:
-  private def lift(text: Text)(using Quotes): Term of Text = '{${Expr(text.s)}.tt}
+  private def lift(text: Text)(using Quotes): Term of Text = '{${Term(text.s)}.tt}
 
   // Describes the shape of an expression, matching on the tree alone.
   def shape(term: Term of Int)(using Quotes): Term of Text =
@@ -63,11 +63,11 @@ object Macros:
   // Describes a type by its shape.
   def typeShape[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =
     val description: Text = tpe match
-      case tpe@AppliedType(TypeRef(name), arguments) =>
-        val applied: Type in AppliedType = tpe
+      case tpe@Type.Applied(Type.Ref(name), arguments) =>
+        val applied: Type in Type.Applied = tpe
         t"applied $name ${List.size(applied.args)}"
 
-      case TypeRef(name) => t"ref $name"
+      case Type.Ref(name) => t"ref $name"
       case _             => t"other"
 
     lift(description)
