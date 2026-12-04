@@ -65,7 +65,17 @@ into opaque type Term <: Statement & { type Topic } = Statement & { type Topic }
 object Term extends scala.caps.Pure:
   given test: TypeTest[Statement, Term] = shapeTest(_.isTerm)
 
-  given termIsExpr: [topic] => Quotes => Conversion[Term of topic, Expr[topic]] = _.expr
+
+  // A term is an `Expr` of its static type, or, where that is known only by a bound — a
+  // `Term of (? <: topic)` — of the bound: a term of a narrower type may stand wherever one of
+  // a wider type is wanted, and needs no conversion to be passed, collected or returned as
+  // one. The topic is found through the evidence, and not from the type of the conversion's
+  // parameter, so that it is the term's own type, or its bound, and never a type member of
+  // the term, which no quote could name.
+  given termIsExpr: [topic, term <: Term]
+  =>  (Quotes, Bounded[term, Term { type Topic <: topic }])
+  =>  Conversion[term, Expr[topic]] =
+    _.asInstanceOf[Term of topic].expr
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
 
   // A term's static type is a refinement, so a `Term of Int` is not a `Term of Any` as an
