@@ -35,7 +35,6 @@ package typonym
 import scala.quoted.Quotes
 
 import gigantism.*
-import gigantism.quotedTypeWitness
 import murmuration.*
 import prepositional.*
 
