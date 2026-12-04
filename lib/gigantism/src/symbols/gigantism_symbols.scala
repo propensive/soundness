@@ -85,16 +85,16 @@ extension (symbol: Symbol.Class)
     given Contexts.Context = context
     optional(symbol.raw.companionModule).let(_.asInstanceOf[Symbol.Module])
 
-// The method of a given name which a class or an object declares, if it declares one.
+// The method of a given name which a class or an object declares itself, if it declares one.
 extension (symbol: Symbol.Class)
   @targetName("classMethod")
   def method(name: Text)(using Quotes): Optional[Symbol.Method] =
-    List.iterator(symbol.methods).find(_.name == name).optional
+    List.iterator(symbol.ownMethods).find(_.name == name).optional
 
 extension (symbol: Symbol.Module)
   @targetName("moduleMethod")
   def method(name: Text)(using Quotes): Optional[Symbol.Method] =
-    List.iterator(symbol.methods).find(_.name == name).optional
+    List.iterator(symbol.ownMethods).find(_.name == name).optional
 
 // The type of a given name which a definition has as a member, if it has one.
 extension (symbol: Symbol)
