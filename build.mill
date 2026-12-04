@@ -3210,7 +3210,7 @@ object punctuation extends Library:
 
 object quantitative extends Library:
   object core extends Component(hypotenuse.core, gossamer.core, anticipation.opaque,
-      anticipation.time, hypotenuse.check):
+      anticipation.time, hypotenuse.check, gigantism.symbols):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   object units extends Component(core):
