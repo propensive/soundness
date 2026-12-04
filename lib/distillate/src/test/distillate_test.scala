@@ -201,6 +201,15 @@ object Tests extends Suite("decode", m"Distillate Tests"):
         capture[Number.Error](t"3000000000".as[Byte]).reason
       . assert(_ == Number.Error.Reason.OutOfRange)
 
+    suite(m"Memory decoding"):
+      test(m"A plain number of bytes is decoded as Memory"):
+        t"1024".as[Memory].long
+      . assert(_ == 1024L)
+
+      test(m"Text which is not a number is not a quantity of Memory"):
+        capture[Number.Error](t"1024 bytes".as[Memory]).reason
+      . assert(_ == Number.Error.Reason.Unparseable)
+
     suite(m"Character decoding"):
       test(m"A single character decodes as a Char"):
         t"x".as[Char]

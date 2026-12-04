@@ -57,6 +57,11 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       . assert()
 
+      test(m"Read the content length of a response by name"):
+        val response = Http.Response(Http.Ok, contentLength = Memory(5))(t"hello")
+        response.headers.contentLength.map(_.long)
+      . assert(_ == List(5L))
+
       test(m"Create HTTP response with status only"):
         Http.Response(Http.Found)
 
