@@ -1,36 +1,64 @@
 orthant 2 language
 
-@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
-+ entry .host   l'interpolatore `host"…"`: un hostname, controllato mentre il codice compila
-+     `host"www.example.com"` è un `Hostname`, e un testo che non è un hostname valido è un errore
-+     di compilazione che porta il messaggio di `Hostname.Error` (`↯/s.100.10.4 the hostname is not
-+     valid because a DNS label cannot be empty` per `host"www..com"`). L'interpolatore non
-+     accetta sostituzioni. Dichiarato in `urticose.url`.
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           L'oggetto compagno del tipo opaco `Port`, esportato con esso nel package `urticose`.
++       entry .underlying   dichiara la rappresentazione del tipo opaco, `Int`, per il meccanismo generico
++       entry .showable   rende una porta di qualunque raffinamento come il suo numero, così `tcp"docker".show` è `t"2375"`
++       entry .encodable   codifica una porta come il testo del suo numero
++       entry .inspectable   una resa di debug, `⌗8080`, per una porta di qualunque raffinamento
++           Parametrizzato su ogni sottotipo di `Port`, poiché una porta viene abitualmente
++           raffinata più di una volta (`Port over Tcp of 25`) e il `Self` di una typeclass è
++           invariante.
++       entry .decodable   legge una porta dal testo del suo numero, sollevando `Number.Error` o `Port.Error`
++           Richiede una `Tactic[Number.Error]` per un testo che non è un numero e una
++           `Tactic[Port.Error]` per uno fuori da 1–65535. Il risultato è una `Port` non raffinata.
++       entry .unsafe   converte un numero in una `Port over transport` senza verifica dell'intervallo
++           Per le macro degli interpolatori, che hanno già verificato il numero; `.apply` è la
++           forma verificata.
++       entry .apply   `Port[Tcp](8080)`, un numero di porta verificato; `Port[Tcp]()`, una porta che il sistema riferisce come inutilizzata
++           `Port[transport](number)` solleva `Port.Error` a meno che il numero non sia in 1–65535;
++           il trasporto è dato esplicitamente o inferito dal tipo atteso (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` richiede un `transport is Allocatable` —
++           `Tcp.allocatable` o `Udp.allocatable`; non ne esiste ancora uno per `Quic` — e fa il
++           bind e poi rilascia un socket di sonda di quel tipo per trovare una porta effimera, per
++           cui il risultato era libero un istante prima ma non è riservato.
++       entry .Error   sollevato quando un numero di porta è fuori da 1–65535
 
-@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
-+ entry .subnet   l'interpolatore `subnet"…"`: una sottorete IPv4 o IPv6, controllata mentre il codice compila
-+     `subnet"192.168.0.0/24"` è un `Ipv4Subnet` e `subnet"2001:db8::/32"` un `Ipv6Subnet`:
-+     l'interpolatore è transparent e ricava la famiglia dalla presenza di un punto
-+     nell'indirizzo. Il prefisso viene confrontato con l'intervallo della famiglia (0–32 o
-+     0–128), perciò una maschera impossibile è un errore di compilazione (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
-+     e i bit dell'host sotto il prefisso vengono mascherati. Non accetta sostituzioni.
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         La case class `Ipv4Subnet` e il suo oggetto compagno, esportati nel package `urticose`.
++     entry .showable   rende una sottorete come `address/prefix`
++     entry .inspectable   una resa di debug, uguale alla forma mostrata
++     entry .encodable   codifica una sottorete come testo `address/prefix`
++     entry .decodable   legge una sottorete da un testo `address/prefix`, sollevando `IpAddress.Error`
++         Richiede una `Tactic[IpAddress.Error]`: `SubnetWrongFormat` senza esattamente una `/`,
++         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` oltre 32, e i motivi propri
++         dell'indirizzo.
++     entry .parse   legge una sottorete da un testo, come fa `.decodable`
++     entry #ipv4   l'indirizzo di rete, con i bit di host mascherati a zero
++     entry #size   la lunghezza del prefisso, 0–32
++     entry #has   se un indirizzo rientra nella sottorete, come `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   un indirizzo IPv6; vedi `urticose.Ipv6`
 
-@ 0 5 0 0ec5184b37b702b211871fe5b5951ca8
-+ entry .mac   l'interpolatore `mac"…"`: un indirizzo MAC, controllato mentre il codice compila
-+     `mac"01-23-45-ab-cd-ef"` è un `MacAddress`; un testo che non è formato da sei coppie di
-+     cifre esadecimali separate da trattini è un errore di compilazione che porta il messaggio di
-+     `MacAddress.Error` (`↯/s.100.7.2 the MAC address is not valid because group 5 should be two hex digits, but
-+     its length is 1`). Non accetta sostituzioni.
-
-@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
-+ entry .tcp   l'interpolatore `tcp"…"`: una porta TCP per numero o per nome di servizio IANA, controllata mentre il codice compila
-+     `tcp"443"` è una `Port over Tcp of 443` e `tcp"smtp"` una `Port over Tcp of 25`: un nome
-+     viene cercato nel registro IANA dei nomi di servizio incluso nella libreria, specificamente
-+     per il trasporto TCP, perciò un servizio registrato solo su UDP, o un nome sconosciuto, è un
-+     errore di compilazione (`↯/s.100.11 abcdef is not a valid TCP port`), come lo è un numero
-+     fuori da 1–65535 (`↯/s.100.5`). Non accetta sostituzioni.
-
-@ 0 3 0 073ad090b319d65916d515f6f03841f9
-+ entry .udp   l'interpolatore `udp"…"`: una porta UDP per numero o per nome di servizio IANA, controllata mentre il codice compila
-+     Come `tcp"…"`, per il trasporto UDP: `udp"53"` e `udp"domain"` sono ciascuno una `Port over Udp
-+     of 53`, e un nome registrato solo su TCP non compila (`↯/s.100.11 docker is not a
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         La case class `Ipv6Subnet` e il suo oggetto compagno, esportati nel package `urticose`.
++     entry .showable   rende una sottorete come `address/prefix`, con l'indirizzo nella sua forma più breve
++     entry .inspectable   una resa di debug, uguale alla forma mostrata
++     entry .encodable   codifica una sottorete come testo `address/prefix`
++     entry .decodable   legge una sottorete da un testo `address/prefix`, sollevando `IpAddress.Error`
++         Richiede una `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` oltre 128, e i motivi propri dell'indirizzo.
++     entry .parse   legge una sottorete da un testo, come fa `.decodable`
++     entry #ipv6   l'indirizzo di rete, con i bit di host mascherati a zero
++     entry #size   la lunghezza del prefisso, 0–128
++     entry #has   se un indirizzo rientra nella sottorete, come `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   gli ottetti di un `Ipv4 | Ipv6` nell'ordine di rete, quattro o sedici, come `Data`
++       Un'unica estensione sull'unione, poiché un given non può avere come bersaglio un'unione;
++       si risolve quindi per ciascuno dei due indirizzi da solo e per un'unione simile a `Host`.
++   entry .subnet   `ipv6.subnet(size)`: la `Ipv6Subnet` di una lunghezza di prefisso; e la macro dietro `subnet"…"`
++   entry .emailAddress   la macro dietro `email"…"`
++   entry .hostname   la macro dietro `host"…"`
++   entry .portService   la macro dietro `tcp"…"` e `udp"…"`: da un numero o un nome di servizio IANA a una porta
++       Cerca un nome nella tabella dei nomi di servizio inclusa come risorsa del classpath (o
++       scaricata da IANA se la risorsa manca), per il trasporto richiesto.
++   entry .ip   la macro dietro `ip"…"`
++   entry .mac   la macro dietro `mac"…"`

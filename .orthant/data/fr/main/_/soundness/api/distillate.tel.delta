@@ -1,5 +1,11 @@
 orthant 2 language
 
+@ 0 4 0 0012fdd27014fe7d14f04cde2ef9b11f
++   entry .memory   décode une `Memory` à partir d'un simple nombre décimal d'octets, tel qu'on écrit un `Content-Length` HTTP
++       Requiert une `Tactic[Number.Error]` et lit le nombre comme le fait `.long` ; ainsi
++       `1024 bytes`, le texte sous lequel une `Memory` s'affiche, n'est pas analysable. Ici plutôt
++       que dans le compagnon de `Memory`, qui est dans rudiments, sous distillate.
+
 @ 0 4 0 1bc052658450f3471db2c4e10df310ab
 +   entry .char
 +     info

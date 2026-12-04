@@ -1,4 +1,18 @@
 orthant 2 language
 
+@ 0 6 0 0bc93eab1d439e991fab341ac9da8cd6
++       `object Typeclass extends SumDerivation[Typeclass]` は型クラスに、列挙型とシールされたトレイトに対する導出を与え、直積に対する導出は与えない。バリアントのインスタンスは他の所から、通常は手書きの given から来なければならない。
++       オブジェクトは `disjunction` だけを実装し、`derived` を継承する。
++       直和の規則を書くためのコンビネーター（`variant`、`delegate`、`delegateAt`、`choices`、`singleton`、`complement`、`variantLabels`、`choice`）は `SumDerivation.Methods` のメンバーである。
+
+@ 0 19 0 122c7c1653978d4a19fc1e01f3f57439
++         - `variant(sum)(lambda)` は値の実際のケースで振り分ける。ラムダのパラメーターはそのバリアントに絞り込まれた値なので、本体は直和ではなくケースで型付けされる。これは**消費者**のコンビネーターである。
++         - `delegate(label)(lambda)` は、どのバリアントを生産するかをラベルで告げられ、ラムダにそのバリアントのインスタンスを与える。これは**生産者**のコンビネーターであり、入力が判別子を持つデコーダーのためのものである。どのバリアントも名指ししないラベルは `Variant.Error` を発生させるので、規則が展開される所に `Tactic[Variant.Error]` がなければならない。通常は `provide[Tactic[Variant.Error]]` でインスタンスの中に封じ込める。
++         - `delegateAt(index)(lambda)` は、ラベルではなくバリアントの位置による `delegate` であり、乱数生成器のように自らバリアントを選ぶ生産者のためのものである。範囲内のインデックスでは失敗しえないので、`Tactic` を必要としない。
++         - `singleton(label)` は、すべてのバリアントがシングルトンである直和について、ラベルをそれが名指しする値に戻す。未知のラベルは同じく `Variant.Error` を発生させる。
++         - `choices(lambda)` は、振り分けるための値なしにすべてのバリアントを畳み込み、ラムダに各バリアントのインスタンス、ラベル、位置を与え、凍結済みの `Array[result]` を返す。インスタンスではなくスキーマを生産する導出が必要とするのはこれである。
++         - `complement(sum)` は、二つの値を取る型クラスのもう一方の値を現在のバリアントに絞り込んで、`Optional` として読む。二つが同じバリアントとは限らないからである。
++         - `variantLabels` はバリアントのラベルを宣言順に並べる。
+
 @ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
 +       一つのフィールドパスに対する上書きは vicarious を通じて来る。`specifically { case root.opponent.name() => shout }` として組み立てた `Duel is Specific over Display` がスコープにあると、導出されたインスタンスはまさにそのパスで `shout` を使い、他の所では既定のものを使う。その given がローカルであっても、オブジェクトやパッケージのメンバーであっても同じである。

@@ -1,0 +1,13 @@
+orthant 2 release
+
+@ 0 1 0 06da76bddc4ba4ae0624460303793143
++ routing decision needs. It is a value, not a pair of strings to compare by hand:
+
+@ 2 0 0 1b7bf9335fd0f0c710be48f0e4df966c
++ ```scala fuel
++ run
++ ##
++ Out.println(subnet"10.0.16.0/20".has(ip"10.0.31.255"))
++ Out.println(subnet"10.0.16.0/20".has(ip"10.0.32.0"))
++ ```
++

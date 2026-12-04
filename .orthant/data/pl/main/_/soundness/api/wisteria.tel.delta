@@ -1,5 +1,37 @@
 orthant 2 language
 
+@ 0 6 0 0bc93eab1d439e991fab341ac9da8cd6
++       `object Typeclass extends SumDerivation[Typeclass]` daje klasie typów derywację dla wyliczeń i
++       zapieczętowanych traitów, a żadnej dla produktów: instancje wariantów muszą pochodzić
++       skądinąd, z reguły z ręcznie napisanych givenów. Obiekt implementuje tylko `disjunction` i
++       dziedziczy `derived`. Kombinatory, którymi zapisuje się regułę sumy – `variant`, `delegate`,
++       `delegateAt`, `choices`, `singleton`, `complement`, `variantLabels` i `choice` – są składowymi
++       `SumDerivation.Methods`.
+
+@ 0 19 0 122c7c1653978d4a19fc1e01f3f57439
++         - `variant(sum)(lambda)` rozdziela według faktycznego przypadku wartości: parametrem
++           lambdy jest wartość zawężona do jej wariantu, więc ciało jest typowane na poziomie
++           przypadku, a nie sumy. To kombinator **konsumenta**.
++         - `delegate(label)(lambda)` otrzymuje informację, który wariant ma wytworzyć, przez
++           jego etykietę, i przekazuje lambdzie instancję tego wariantu; to kombinator
++           **producenta**, dla dekodera, którego dane wejściowe niosą dyskryminator. Etykieta,
++           która nie wskazuje żadnego wariantu, zgłasza `Variant.Error`, więc
++           `Tactic[Variant.Error]` musi być w zasięgu tam, gdzie rozwija się reguła – z reguły
++           zamknięta wewnątrz instancji przez `provide[Tactic[Variant.Error]]`.
++         - `delegateAt(index)(lambda)` to `delegate` według pozycji wariantu zamiast jego etykiety,
++           dla **producenta**, który sam wybiera wariant, jak robi to generator losowy. Dla indeksu w
++           zakresie nie może się nie powieść, więc nie potrzebuje żadnej `Tactic`.
++         - `singleton(label)` zamienia etykietę z powrotem na wartość, którą wskazuje, dla
++           sumy, której wszystkie warianty są singletonami; nieznana etykieta również zgłasza
++           `Variant.Error`.
++         - `choices(lambda)` składa wszystkie warianty bez wartości, według której można by
++           rozdzielać, przekazując lambdzie instancję, etykietę i indeks każdego wariantu, i
++           zwraca zamrożoną `Array[result]`: to, czego potrzebuje derywacja wytwarzająca schemat
++           zamiast instancji.
++         - `complement(sum)` odczytuje drugą wartość dwuwartościowej klasy typów zawężoną do
++           bieżącego wariantu, jako `Optional`, ponieważ obie nie muszą być tym samym wariantem.
++         - `variantLabels` wylicza etykiety wariantów w kolejności deklaracji.
+
 @ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
 +       Nadpisania dla jednej ścieżki pola przychodzą przez vicarious: z `Duel is Specific over
 +       Display` w zasięgu, zbudowanym jako `specifically { case root.opponent.name() => shout }`,

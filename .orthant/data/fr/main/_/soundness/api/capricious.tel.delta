@@ -32,3 +32,7 @@ orthant 2 language
 +         `Random(seed)` initialise un générateur à partir de la `Randomization` contextuelle, qui
 +         est résolue avec `seed` dans la portée : avec `seededRandomization`, le générateur part de
 +         `seed`, comme dans `Seed#stochastic`, et une randomisation sans graine l'ignore.
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       La variante est choisie par son indice, ce qui ne peut échouer ; une énumération dérive donc
++       une instance sans aucune stratégie d'erreur dans la portée.

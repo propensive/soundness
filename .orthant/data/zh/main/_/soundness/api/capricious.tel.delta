@@ -14,3 +14,6 @@ orthant 2 language
 +   entry .apply   根据作用域中的 `Randomization` 创建的新 `Random`，以给定的 `Seed` 为种子
 +       `Random(seed)` 根据上下文 `Randomization` 初始化一个生成器，解析该 `Randomization` 时 `seed` 位于作用域中：在 `seededRandomization` 下，生成器从 `seed` 开始，与在 `Seed#stochastic` 中一样，而无种子的随机化方式会忽略它。
 +   entry .Size   随机集合有多少个元素，作为上下文值
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       变体按其索引选取，这不会失败，因此枚举无需作用域中的错误策略即可派生出实例。

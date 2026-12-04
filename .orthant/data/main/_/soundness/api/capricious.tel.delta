@@ -13,3 +13,7 @@ orthant 2 release
 +       As `global`, over `randomization.secureUnseededRandomization`: the source for a value
 +       which is to be hard to guess, such as a session's identifier, where no `Random` is
 +       passed in.
+
+@ 1 0 0 126c7047d5f0251a03917b2031909d85
++       The variant is chosen by its index, which cannot fail, so an enumeration derives an
++       instance with no error strategy in scope.

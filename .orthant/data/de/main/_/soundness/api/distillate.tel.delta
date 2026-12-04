@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
+@ 0 35 0 03261e84c62179100fb9660ef066d070
 +   entry .int   dekodiert einen `Int` aus Dezimaltext und unterscheidet nicht parsbar von außerhalb des Bereichs
 +       Benötigt einen `Tactic[Number.Error]`. Parst mit `Numerals.int`, daher muss der Text eine
 +       optional vorzeichenbehaftete ganze Zahl aus ASCII-Dezimalziffern ohne umgebende Leerzeichen
@@ -18,6 +18,10 @@ orthant 2 language
 +       Benötigt einen `Tactic[Number.Error]`; parst mit `Numerals.long`. Text, der keine ganze
 +       Zahl ist, löst `Number.Error` mit `Reason.Unparseable` aus; eine ganze Zahl außerhalb des
 +       Bereichs eines `Long` löst ihn mit `Reason.OutOfRange` aus.
++   entry .memory   dekodiert ein `Memory` aus einer schlichten Dezimalzahl von Bytes, wie ein HTTP-`Content-Length` geschrieben wird
++       Braucht eine `Tactic[Number.Error]` und liest die Zahl wie `.long`, sodass `1024 bytes`, der
++       Text, als den ein `Memory` dargestellt wird, nicht parsebar ist. Hier statt im Begleitobjekt
++       von `Memory`, das in rudiments liegt, unterhalb von distillate.
 +   entry .double   dekodiert einen `Double` aus Text und löst `Number.Error` aus, wenn er nicht parsbar ist
 +       Benötigt einen `Tactic[Number.Error]`; parst mit `Numerals.double`, sodass Exponenten,
 +       `NaN` und `Infinity` so akzeptiert werden, wie Java sie akzeptiert.

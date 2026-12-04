@@ -1,0 +1,7 @@
+orthant 2 release
+
+@ 0 4 0 1b56d4f67cfbdb820e7d50ca19054ff4
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  a digit
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_

@@ -1,0 +1,36 @@
+orthant 2 language
+
+@ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
++   entry .uds   Unix ドメインソケットを提供する：`Uds is Bindable`、ハンドラは `Duplex => Data`
++       `Socket.Backend#listenDomain` を通じてバインドするので、ソケットファイルはそのパスに作られ、すでに存在していてはならない。
++       ドメインソケットにはネットワークインターフェースがないので、`listenOn` のインターフェースは無視される。
++       Scala Native と WASI では使えない（`Bind.Error(Unsupported)`）。
++   entry .tcpPort   TCP ポートを提供する：`Tcp.Port is Bindable`、ハンドラは `Duplex => Data`
++       受け入れた各接続は `Duplex` である。ハンドラはその `source` からリクエストを読み、返したレスポンスは全体が書き戻され、その後接続は閉じられる。
++       返信ではなく会話を必要とするハンドラは、自ら `Duplex` を読み書きし、空の `Data` を返す。
++       ポートのリテラル `tcp"8080"` も同様に提供される。
++   entry .udpPort   UDP ポートを提供する：`Udp.Port is Bindable`、ハンドラは `Packet => UdpResponse`
++       各データグラムは、送信者のアドレスとポートを伴う `Packet` である。`UdpResponse.Reply(data)` はその送信者にデータグラムを返し、`UdpResponse.Ignore` は何も送らない。
++       `Socket.Backend#listenUdp` は `Bind.Error` を宣言しないので、UDP のバインドの失敗は例外として投げられる。
++   entry #Binding   バインドされたソケットに対するバックエンドのハンドル
++   entry #Input   ハンドラが到着ごとに受け取るもの：`Duplex` または `Packet`
++   entry #Output   ハンドラが答えるもの：`Data`、`UdpResponse`、`Multicast.Reply` のいずれか
++   entry #bind   一つのインターフェースまたはすべてのインターフェースでソケットをバインドする。`Bind.Error` を発生させる
++   entry #connect   バインディング上の次の到着をブロックして待つ。`Socket.Error` を発生させる
++   entry #transmit   到着に対するハンドラの答えを実行する
++   entry #close   答えが送られた後、一つの到着の接続を閉じる
++   entry #stop   バインディングを閉じ、保留中の `#connect` のブロックを解く
+
+@ 0 16 0 1550f31f52374f9a0b9afe7fdc583af9
++   entry .apply   失敗しえない関数 `(endpoint, interface) -> Duplex` から作るインスタンス
++       duplex がすでに手元にあるエンドポイント — たとえばテストでのプロセス内の `Duplex.pair()` — のためのものである。
++       トレイトの `connect` は `raises Socket.Error` を宣言しているので、ラムダを直接インスタンスにすることはできない。
++   entry .uds   Unix ドメインソケットに `Duplex` として接続する：`Uds is Connectable`
++       スコープ内の `Every[Socket.Option.Domain]` とともに、`Socket.Backend#duplexDomain` を通じて接続する。ドメインソケットにはインターフェースがないので、インターフェースの引数は無視される。
++       Scala Native と WASI では `Socket.Error(Unsupported)` を発生させる。
++   entry .tcpEndpoint   リモートの TCP エンドポイントに `Duplex` として接続する：`Endpoint[Tcp.Port] is Connectable`
++       スコープ内の `Every[Socket.Option.Tcp]` とともに、`Socket.Backend#duplexTcp` を通じて接続する。
++       このインスタンスは `Online` の許可（`import internetAccess.online`）がある場合にだけ解決され、その証拠を運ぶケイパビリティなので、ネットワークに到達するという選択が使用箇所で見える。
++       接続の失敗は、`Dns`、`Refused`、`Timeout`、`Connect` を伴う `Socket.Error` を発生させる。
++       ポートのどの細分化にも与えられるので、ポートのリテラル上のエンドポイント `ip"10.0.16.4" on tcp"8080"` にも接続できる。
++   entry #connect   接続を開く。インターフェースが与えられれば、ローカル側をそれにバインドする

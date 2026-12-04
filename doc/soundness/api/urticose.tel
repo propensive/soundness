@@ -1488,15 +1488,11 @@ entry .internal   the opaque types' home and the macro implementations behind th
       detail
           The companion of the opaque type `Port`, exported with it to the `urticose` package.
       entry .underlying   declares the opaque type's representation, `Int`, for the generic machinery
-      entry .showable   renders a port as its number
+      entry .showable   renders a port of any refinement as its number, so `tcp"docker".show` is `t"2375"`
       entry .encodable   encodes a port as its number's text
       entry .inspectable   a debug rendering, `⌗8080`, for a port of any refinement
           Parameterised over every subtype of `Port`, since a port is routinely refined more than
           once (`Port over Tcp of 25`) and a typeclass's `Self` is invariant.
-      entry .showableOver   renders a transport-refined `Port over transport` as its number
-          Needed beside `.showable` because `Self` is invariant: the bare instance does not cover
-          `Port over Tcp`. A port refined further still, `Port over Tcp of 25`, is not covered
-          by either and falls back to its `toString` when shown; `number.show` is the sure form.
       entry .decodable   reads a port from its number's text, raising `Number.Error` or `Port.Error`
           Needs a `Tactic[Number.Error]` for text which is not a number and a
           `Tactic[Port.Error]` for one outside 1–65535. The result is an unrefined `Port`.
@@ -1547,6 +1543,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
     entry .parse   reads a subnet from text, as `.decodable` does
     entry #ipv4   the network address, with its host bits masked to zero
     entry #size   the prefix length, 0–32
+    entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
     detail
         The case class `Ipv6` and its companion, exported to the `urticose` package.
@@ -1593,6 +1590,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
     entry .parse   reads a subnet from text, as `.decodable` does
     entry #ipv6   the network address, with its host bits masked to zero
     entry #size   the prefix length, 0–128
+    entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
       One extension over the union, since a given cannot target a union, so it resolves for
       either address alone and for a `Host`-like union.

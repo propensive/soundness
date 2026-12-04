@@ -1,5 +1,39 @@
 orthant 2 language
 
+@ 0 6 0 0bc93eab1d439e991fab341ac9da8cd6
++       `object Typeclass extends SumDerivation[Typeclass]` da a la clase de tipos una derivación para
++       enumeraciones y traits sellados, y ninguna para productos: las instancias de las variantes
++       deben venir de otro lugar, por lo general de givens escritos a mano. El objeto implementa solo
++       `disjunction`, y hereda `derived`. Los combinadores con los que se escribe una regla de sumas
++       —`variant`, `delegate`, `delegateAt`, `choices`, `singleton`, `complement`, `variantLabels` y
++       `choice`— son los miembros de `SumDerivation.Methods`.
+
+@ 0 19 0 122c7c1653978d4a19fc1e01f3f57439
++         - `variant(sum)(lambda)` despacha según el caso real de un valor: el parámetro de la
++           lambda es el valor estrechado a su variante, así que el cuerpo se tipa en el caso y no
++           en la suma. Es el combinador del **consumidor**.
++         - A `delegate(label)(lambda)` se le dice qué variante producir, por su nombre, y da a la
++           lambda la instancia de esa variante; es el combinador del **productor**, para un
++           decodificador cuya entrada lleva un discriminador. Un nombre que no nombra ninguna
++           variante lanza `Variant.Error`, así que debe haber una `Tactic[Variant.Error]` en el
++           ámbito allí donde se expande la regla, por lo general sellada dentro de la instancia
++           con `provide[Tactic[Variant.Error]]`.
++         - `delegateAt(index)(lambda)` es `delegate` por la posición de la variante en lugar de por
++           su nombre, para un **productor** que elige la variante por sí mismo, como hace un
++           generador aleatorio. No puede fallar para un índice dentro del rango, así que no necesita
++           ninguna `Tactic`.
++         - `singleton(label)` convierte un nombre de nuevo en el valor que nombra, para una suma
++           cuyas variantes son todas singletons; un nombre desconocido lanza igualmente
++           `Variant.Error`.
++         - `choices(lambda)` pliega todas las variantes sin ningún valor según el que despachar,
++           dando a la lambda la instancia, el nombre y el índice de cada variante, y devuelve un
++           `Array[result]` congelado: lo que necesita una derivación que produce un esquema en
++           lugar de una instancia.
++         - `complement(sum)` lee el otro valor de una clase de tipos de dos valores estrechado a
++           la variante actual, como un `Optional`, ya que los dos no tienen por qué ser de la
++           misma variante.
++         - `variantLabels` enumera los nombres de las variantes, en orden de declaración.
+
 @ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
 +       Las sustituciones para una ruta de campos vienen a través de vicarious: con un
 +       `Duel is Specific over Display` en el ámbito, construido como

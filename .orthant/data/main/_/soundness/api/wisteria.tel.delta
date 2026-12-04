@@ -1,5 +1,14 @@
 orthant 2 release
 
+@ 0 2 0 1ec41da21c5f2e9b1e4e9a27a2233a4e
++       `delegate`, `delegateAt`, `choices`, `singleton`, `complement`, `variantLabels` and
++       `choice` — are the members of `SumDerivation.Methods`.
+
+@ 1 0 0 0694eb5ffbe3b56b0750c04bb4633c7d
++         - `delegateAt(index)(lambda)` is `delegate` by the variant's position rather than its
++           label, for a producer which chooses the variant itself, as a random generator does. It
++           cannot fail for an index in range, so it needs no `Tactic`.
+
 @ 0 1 0 1b2f3d676823a51d1d9f9d0d0e411b01
 +       derived instance uses `shout` at exactly that path and the defaults elsewhere, whether
 +       that given is local or a member of an object or a package.

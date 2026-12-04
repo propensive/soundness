@@ -1,28 +1,23 @@
 orthant 2 language
 
-@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
-+     entry .verify   `Name.verify[literal, plane]`: um literal verificado contra um único plano enquanto o código compila
-+         Um método `inline` que recebe o nome como um tipo literal de string e o plano como um tipo,
-+         e ou se expande no literal convertido para `Name[plane]` ou faz a compilação falhar com as
-+         palavras da própria regra, _the name 0day is not valid because it must not start with 0_. O
-+         interpolador `n"…"` é a forma usual de escrever um literal verificado; `verify` é a forma
-+         para código que já tem o plano em mãos e não quer a inferência sobre todos os planos no
-+         escopo que `n"…"` realiza.
-+     entry .encodable   um nome é codificado como o texto que ele é
-+         O given `Encodable in Text` para qualquer `Name[plane]`: a identidade, então um nome é
-+         serializado exatamente como seu texto.
-+     entry .inspectable   um nome é inspecionado como `n"…"`, distinguível do texto que ele é
-+         O given `Inspectable` para qualquer subtipo de `Name[Any]`. Um `Name` é um `Text`, então,
-+         sem uma instância própria, chegaria à instância de `Text` e seria renderizado como
-+         `t"…"`, e um nome validado seria indistinguível de um texto não verificado; esta o
-+         renderiza como `n"puck"`, com os caracteres escapados como os de um literal de texto. Ela
-+         é escrita para todo subtipo de `Name[Any]`, e não para um único plano, já que o `Self` de
-+         uma classe de tipos é invariante e uma instância para `Name[Linux]` não cobriria
-+         `Name[Linux & Posix]`.
-+     entry .decodable   `text.as[Name[plane]]`: decodificação validada, por meio da classe de tipos `Decodable`
-+         Um given `inline`, disponível para qualquer `plane` com um given `Nominative` no escopo,
-+         que decodifica texto por `Name[plane](text)`. Requer uma `Tactic[Name.Error]` no escopo,
-+         lançado com a primeira regra em que o texto falha, então qualquer formato que decodifique
-+         seus campos por meio de `Decodable` — um documento JSON, um argumento de linha de comando,
-+         um elemento de caminho — pode ler um `Name[plane]` diretamente e rejeitar um inválido na
-+         fronteira.
+@ 0 12 0 0af72faed4537820181d28f4d2f27d3e
++     Um `Name` é um subtipo de `Text`, então é passado onde quer que texto seja aceito e é igual ao
++     texto que embrulha; é covariante em seu plano, então um `Name[A & B]` serve onde se exige um
++     `Name[A]` ou um `Name[B]`, e é assim que um único literal `n"…"` assume o tipo de todo plano no
++     escopo cujas regras ele satisfaz. As regras são objetos `Rule` pareados com tipos `Check` —
++     `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`, `MustNotContain`,
++     `MustNotEqual`, `MustNotBeReserved`, `MustMatch` e `MustNotMatch`, cada um parametrizado por um
++     literal — e três regras de predicado parametrizadas, em vez disso, por sua própria descrição:
++     `JavaIdentifier`, `CssIdentifier` e `DomIdentifier`. Uma regra sabe se descrever, então o erro
++     de compilação de um literal inválido e o erro em tempo de execução de uma entrada inválida dizem
++     a mesma coisa, com as mesmas palavras. Os planos `DomId`, `CssClass` e `Required` são embutidos;
++     os planos de sistema de arquivos de galilei (`Linux`, `Windows`, `MacOs`, …), o plano
++     `Classpath` de hellenism e o plano `Probing` dos ids de teste de probably são definidos da mesma
++     forma.
+
+@ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
++ entry .MustNotBeReserved   a regra de que um nome não é um nome reservado, em qualquer caixa e com ou sem uma extensão: `MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_. Ela recusa `AUX`,
++     `aux` e `Aux.txt`, e aceita `AUX.tar.gz` e `AUXILIARY`. O plano `Windows` do galilei a usa para
++     cada um dos nomes de dispositivo, de modo que um erro nomeia o dispositivo em vez de mostrar uma
++     expressão regular.

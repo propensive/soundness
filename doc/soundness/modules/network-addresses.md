@@ -120,7 +120,14 @@ Out.println(subnet"2001:db8::/32".show)
 ```
 
 A subnet answers whether an address falls within it, which is what an access rule or a
-routing decision needs. It is a value, not a pair of strings to compare by hand.
+routing decision needs. It is a value, not a pair of strings to compare by hand:
+
+```scala fuel
+run
+##
+Out.println(subnet"10.0.16.0/20".has(ip"10.0.31.255"))
+Out.println(subnet"10.0.16.0/20".has(ip"10.0.32.0"))
+```
 
 ### Email addresses
 

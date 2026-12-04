@@ -1,5 +1,11 @@
 orthant 2 release
 
+@ 1 0 0 151cf22e31f969a91485c440f4f84531
++   entry .memory   decodes a `Memory` from a plain decimal number of bytes, as an HTTP `Content-Length` is written
++       Needs a `Tactic[Number.Error]`, and reads the number as `.long` does, so `1024 bytes`, the
++       text a `Memory` is shown as, is unparseable. Here rather than in `Memory`'s companion, which
++       is in rudiments, below distillate.
+
 @ 0 3 0 1d2ac803b75007250b83692188810a35
 +   entry .char   decodes a `Char` from text of exactly one character, raising `Character.Error`
 +       Needs a `Tactic[Character.Error]`. Empty text, and text of more than one character, raise
