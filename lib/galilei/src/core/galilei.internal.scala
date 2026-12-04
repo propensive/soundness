@@ -50,7 +50,7 @@ object internal:
   // `serpentine.internal`.
   def path(context: Term of StringContext)(using Quotes): Term of Path =
     val name: String =
-      context.constant.or(halt(m"the path is not a literal")).parts.head
+      context.value.or(halt(m"the path is not a literal")).parts.head
 
     // Lifted as `String`s, reconstructing the `Text`s at runtime (`.tt`): `ToExpr[Text]` would
     // lift a reach capability into the generated code.

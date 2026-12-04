@@ -94,7 +94,7 @@ trait protointernal extends caps.Pure:
 
       units.absolve match
         case '[type units <: Units[?, ?]; units] =>
-          Term.instance[Amount[units, ?]].let: amount =>
+          Term.summon[Amount[units, ?]].let: amount =>
             amount.tpe.widen.absolve match
               case '[Amount[?, name]] => Type[name].absolve match
                 case Type.Constant(name: String) => name.tt
@@ -155,7 +155,7 @@ trait protointernal extends caps.Pure:
     def designation(using Quotes): Term of Text =
       power(1).absolve match
         case '[unit] =>
-          Term.instance[Designation[unit]].lay[Term of Text]('{${Term(name)}.tt}): designation =>
+          Term.summon[Designation[unit]].lay[Term of Text]('{${Term(name)}.tt}): designation =>
             '{$designation.text}
 
     def dimensionRef(using Quotes): DimensionRef = ref.absolve match
@@ -179,7 +179,7 @@ trait protointernal extends caps.Pure:
 
     def principal(using Quotes): UnitRef = ref.absolve match
       case '[type dimension <: Dimension; dimension] =>
-        val principal = Term.instance[Principal[dimension, ?]].or:
+        val principal = Term.summon[Principal[dimension, ?]].or:
           val dimensionName =
             dimensionality.quantityName.lay(t"the same quantity"): name =>
               t"the physical quantity $name"
@@ -231,7 +231,7 @@ trait protointernal extends caps.Pure:
     if from == to then Term(1.0)
     else (from.power(-1), to.power(1)).absolve match
       case ('[type from <: Measure; from], '[type to <: Measure; to]) =>
-        Term.instance[Ratio[from & to, ?]].let: instance =>
+        Term.summon[Ratio[from & to, ?]].let: instance =>
           instance.tpe.widen.absolve match
             case '[Ratio[?, double]] => Type[double].absolve match
               case Type.Constant(double: Double) => Term(double**power): Term of Double
@@ -295,7 +295,7 @@ trait protointernal extends caps.Pure:
         case UnitPower(unit, power) :: todo2 =>
           unit.power(1).absolve match
             case '[ref] =>
-              val designation = Term.instance[Designation[ref]].or:
+              val designation = Term.summon[Designation[ref]].or:
                 halt(m"the unit ${unit.name} has no designation")
 
               // `Map.from` inside the quote, not a conversion: a `Factory` conversion in
@@ -308,7 +308,7 @@ trait protointernal extends caps.Pure:
         case _ =>
           term
 
-    Term.instance[Redesignation[units]].lay[Term of proscenium.Map[Text, Int]]
+    Term.summon[Redesignation[units]].lay[Term of proscenium.Map[Text, Int]]
       ( recur('{proscenium.Map[Text, Int]()}, UnitsMap(Type[units]).map.values) ):
       redesignation => '{proscenium.Map[Text, Int](($redesignation.name -> 1))}
 
@@ -366,7 +366,7 @@ trait protointernal extends caps.Pure:
 
   // The value of a term which a macro's caller must write as a literal.
   private def literal(term: Term of Boolean)(using Quotes): Boolean =
-    term.constant.or(halt(m"expected a literal `true` or `false`"))
+    term.value.or(halt(m"expected a literal `true` or `false`"))
 
 
   def mulTypeclass

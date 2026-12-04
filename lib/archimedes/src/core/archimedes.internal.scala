@@ -77,7 +77,7 @@ object internal:
     val atoms: List[Term of Mathml] = insertionTerms.map: insertion =>
       insertion.absolve match
         case '{$value: valueType} =>
-          val instance = Term.instance[(? >: valueType) is Encodable in Math].or:
+          val instance = Term.summon[(? >: valueType) is Encodable in Math].or:
             val kind = Type[valueType].widen.show
             val position = insertion.uninlined.position
             halt(m"a $kind cannot be embedded in ergo: it is not Encodable in Math", position)

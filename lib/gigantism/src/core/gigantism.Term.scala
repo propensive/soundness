@@ -80,7 +80,7 @@ object Term extends scala.caps.Pure:
 
   // The given instance of a type which is in scope where the macro is expanded, if there is
   // one.
-  def instance[topic: Lucid](using Quotes): Optional[Term of topic] =
+  def summon[topic: Lucid](using Quotes): Optional[Term of topic] =
     Expr.summon[topic] match
       case Some(expr) => expr.term
       case None       => Unset
@@ -124,7 +124,7 @@ object Term extends scala.caps.Pure:
 
     // The value of a term which is a constant, or is built only of constants; a macro which
     // needs one says what is wrong where there is none, with `.or(halt(..))`.
-    def constant(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
+    def value(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
       extract.unapply(term.expr) match
         case Some(value) => value
         case None        => Unset
