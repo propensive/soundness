@@ -1,5 +1,66 @@
 jiku 2 language
 
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Port` con `Tcp`, `Udp` y `Quic`, `Endpoint` y la extensión
++       `on`, `NetworkInterface`, `Internet`/`Online` y el paquete `internetAccess`, y los
++       interpoladores `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` y `udp"…"`.
++     - `urticose.url` — `Url` con `HttpUrl`, `Scheme`, `Authority`, `Origin`, el plano `Www` en el
++       que vive la ruta de una URL, y los interpoladores `url"…"`, `host"…"` y `email"…"`.
++     - `urticose.ansi` — el given `teletypeables.urlTeletype`, que representa una URL subrayada y
++       en color en un terminal, con `UrlPalette` para su color; se mantiene aparte para que
++       analizar URL no arrastre la pila ANSI.
++     - `urticose.dns` — `Dns`: el vocabulario de RFC 1035 de nombres, preguntas, registros y
++       mensajes, su códec de transmisión, `Dns.resolve` a través del resolvedor de la plataforma,
++       el interpolador `dns"…"` y las extensiones `dnsName` y `reverseName`.
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   los colores que necesita una URL con estilo: una `Palette` en sRGB con un color `link`
++     Un refinamiento de la `Palette` de `escapade`, `Palette { type Form = Srgb; def link: Color
++     in Srgb }`, que `teletypeables.urlTeletype` toma de forma contextual para colorear una URL.
++     Declarado en `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Sin la importación, una URL sigue representándose en una cadena `e"…"`, mediante la
++       alternativa de escapade para cualquier tipo `Showable`, pero sin estilo: una importación
++       perdida se degrada en silencio en lugar de impedir la compilación. Declarado en
++       `urticose.ansi`.
++   entry .urlTeletype   representa una `Url` subrayada, en el color `link` de la paleta
++       Necesita un given `UrlPalette` en el ámbito para el color. El texto plano de la
++       representación es la forma mostrada de la URL.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` envuelve cualquier número; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`,
++         `Txt`, `Aaaa`, `Srv`, `Opt`, `Nsec` y `Any` son los reconocidos. Un tipo se muestra como
++         su mnemónico, o como `TYPE99` (RFC 3597) para un número desconocido.
++     entry .A   tipo 1: una dirección IPv4
++     entry .Ns   tipo 2: un servidor de nombres
++     entry .Cname   tipo 5: un nombre canónico
++     entry .Soa   tipo 6: el inicio de autoridad
++     entry .Ptr   tipo 12: un puntero
++     entry .Mx   tipo 15: un intercambiador de correo
++     entry .Txt   tipo 16: cadenas de texto
++     entry .Aaaa   tipo 28: una dirección IPv6
++     entry .Srv   tipo 33: una ubicación de servicio
++     entry .Opt   tipo 41: el pseudorregistro EDNS(0)
++     entry .Nsec   tipo 47: next secure, tal como lo usa mDNS
++     entry .Any   tipo 255: cualquier tipo, en una pregunta
++     entry .showable   representa un tipo como su mnemónico, o `TYPE1234` para un número desconocido
++     entry .inspectable   una representación de depuración, igual que la forma mostrada
++     entry #number   el número del tipo en la transmisión
++   entry .NetClass   la clase de un registro: `Internet`, `Any` o cualquier número
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. El campo
++         `unicast` es el bit «QU» de mDNS (RFC 6762 §5.4), activado cuando quien consulta acepta
++         una respuesta unidifusión; se escribe como el bit superior de la clase en la transmisión
++         y está desactivado en el DNS ordinario.
++     entry .showable   representa una pregunta como `name class type`
++     entry #name   el nombre por el que se pregunta
++     entry #rtype   el tipo de registro que se pide
++     entry #netClass   la clase, `Internet` salvo que se indique otra
++     entry #unicast   si se acepta una respuesta unidifusión (mDNS)
++   entry .Rdata   los datos tipados de un registro: un caso por cada tipo reconocido, o `Unknown`
+
 @ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
 +           El objeto compañero del tipo opaco `Port`, exportado con él al paquete `urticose`.
 +       entry .underlying   declara la representación del tipo opaco, `Int`, para la maquinaria genérica

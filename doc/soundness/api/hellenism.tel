@@ -124,7 +124,7 @@ entry .Classloader   a Java `ClassLoader` as a value: resolves names, reads reso
         `URLClassLoader` does, so a class the parent can load is shared with the code being
         loaded. `Preferential` is child-first: the loader looks in its own entries first and
         defers to its parent only for a name it cannot find, so the classpath's versions of
-        shared libraries shadow the parent's. A `Preferential` loader still honours the
+        shared libraries shadow the parent's. A `Preferential` loader still honors the
         `ClassLoader` contract: it consults `findLoadedClass` under the per-name loading lock
         before defining a class, so a second request for the same name, or two threads
         racing on it, never reaches `defineClass` twice.
@@ -147,8 +147,8 @@ entry .Classloader   a Java `ClassLoader` as a value: resolves names, reads reso
       classloaders.systemClassloader.use:
         Classloader[Option[Int]]
       ```
-  entry #on   loads and initialises a class by its binary name, if this loader has it
-      `Class.forName(name, true, java)`: the class is initialised, and the result is `Unset`
+  entry #on   loads and initializes a class by its binary name, if this loader has it
+      `Class.forName(name, true, java)`: the class is initialized, and the result is `Unset`
       rather than a thrown `ClassNotFoundException` when the loader cannot find it. The name
       is the JVM binary name, with `$` between a nested class and its owner.
   entry #resource   the bytes of a resource, or `Unset` if this loader does not have it

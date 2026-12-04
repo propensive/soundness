@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 34 0 1c16e465cb562ae8072e284457ae1994
++ - **Segurança.** É difícil ou impossível escrever código Soundness que falhe de forma
++   surpreendente em tempo de execução. Toda API é total, ou
++   [declara os erros que lança](../philosophy/error-handling.md). A mutabilidade só é permitida
++   onde a verificação de separação prova que ela é segura; a verificação de capturas garante o que
++   as assinaturas prometem. Parcialidade em qualquer lugar — inclusive nas bibliotecas padrão de
++   Java e Scala abaixo de nós — mina tudo, então APIs parciais são substituídas, não toleradas.
++ - **Coerência.** As APIs são previsíveis, claras e generalizadas. Coisas semelhantes
++   compartilham uma única API; a variação é um parâmetro, não um nome. Se duas coisas
++   compartilham um nome, elas são a mesma coisa; se têm nomes diferentes, não são.
++ - **Baterias incluídas.** Uma única plataforma para aplicações de linha de comando, aplicações
++   web (servidor e front-end), testes, trabalho científico e ferramentas de desenvolvimento —
++   construída sobre padrões abertos, não sobre invenções proprietárias, e modular o
++   bastante para que baterias não usadas não custem nada.
++ - **Paridade de alvos.** JVM, Android, JavaScript e WASM/WASI são todos alvos viáveis, não mais
++   difíceis de usar como alvo de build do que a JVM.
++ - **Um mundo com cara de nativo.** Desenvolver, depurar e executar código Soundness nunca dá a
++   sensação de operar um sistema avançado dentro de um ambiente que não foi projetado para ele.
++   As codificações Java dos valores nunca ficam visíveis.
++ - **Aprendível, documentado, especificado.** Toda API é documentada; toda mensagem de erro é
++   informativa e tem uma página documentada; toda ideia nova tem uma especificação. A
++   documentação é escrita para que tanto pessoas quanto agentes de IA possam agir com base nela
++   de forma confiável.
++ - **Estabilidade que prioriza a migração.** As APIs mudam sempre que existe um design melhor ou
++   mais seguro. A estabilidade não vem de congelar APIs, mas de tornar a migração barata: toda
++   mudança incompatível é publicada com instruções precisas o bastante para que um agente as
++   execute.
++ - **Uma toolchain confiável.** Construir, testar, depurar, explorar e distribuir código
++   Soundness acontece por meio de suas próprias ferramentas — `fury`, `fume`, `flame`, `fluence`,
++   o servidor LSP `exegesis`, o depurador `vivisection` e o servidor MCP `synesthesia` —, com
++   releases atestadas, previsíveis e verificáveis, e bibliotecas distribuídas como arquivos LIRA
++   cuja composição segura é garantida. TEL é a linguagem de configuração onde quer que seja
++   necessária configuração. As ferramentas que não são módulos deste repositório — fury, fume,
++   flame, fluence — são desenvolvidas em seus próprios repositórios; este roadmap acompanha
++   apenas o que o Soundness precisa fornecer a elas. O Soundness é construído com o compilador
++   Proscala, que pode ser modificado sempre que a segurança o exigir, sob uma restrição: os
++   artefatos publicados continuam legíveis pelo compilador Scala oficial.

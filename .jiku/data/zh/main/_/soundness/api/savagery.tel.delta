@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 8 0 0d6b7c2c25c20f1809e27255fa79724d
++     _Savagery_ 从值而不是字符串构建 SVG。
++     SVG 文档是充满小语言的 XML——路径的 `d` 属性是一段坐标程序，`transform` 是一条函数管道，颜色和长度各有自己的语法——而拼接它们的程序必须同时把每一种都写对。
++     在这里，`Point` 是位置，`Delta` 是位移，它们是不同的类型，二者之间有向量运算；路径是通过具名步骤逐步构建的 `Svg.Outline`；变换是记录在图形上的 `Transform` 值，而不是施加到其坐标上；每种小语言都由理解它的类型渲染，如 `in[Xml]` 或 `encode`。
+
+@ 0 7 0 1e25638d20165bda1bc4a8cd19fdb8ff
++     解析则反方向进行：`text.read[Svg]` 和 `text.load[Svg]`（或 `data.load[Svg]`）把 SVG 文本读回带类型的图形，当根元素不是 `<svg>`、路径数据格式错误、颜色、长度或 viewBox 格式错误，或者宽度和高度的单位不同时，抛出 `Svg.Error`。
++     不需要 `XmlSchema`：底层的 XML 按自由格式的 schema 解析，因为 SVG 的词汇由图形类型来验证。
++     `construables` 包中的 `svgConstruable` 是一个按名称导入的 given，它使 `Svg` 可以从 `image/svg+xml` 媒体类型构造。
+
+@ 0 8 0 0253550059559bd01f5b3a1343ffcb6a
++         column  分支
++         column  代码
++         column  消息
++         column  说明
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  片段的节点中没有 `<svg>` 时也会出现
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  `d` 属性中有未知命令，或应为数字之处不是数字
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  `stop-color` 不是 `#rgb`、`#rrggbb`、`rgb(r, g, b)`，也不是具名颜色 red、green、blue、black、white、yellow、cyan 和 magenta 之一
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  根元素的 `width` 或 `height`；单位是可选的
+
+@ 0 18 0 18422450dceae443168b90fe82eeca40
++         通常不直接调用；`read[Svg]` 和 `load[Svg]` 都经由它。
++         它的公共方法接受已解析的 `Xml` 值，当 SVG 是更大文档中的一个元素时，这很有用。
++         路径数据支持大小写两种形式的 `M`、`L`、`H`、`V`、`C`、`Q` 和 `Z` 命令，移动之后隐含一条直线；任一种大小写的 `H` 和 `V` 都会变成相对的 `Stroke.Draw`，因为不存在绝对的仅水平或仅垂直笔画，这对绝对形式而言是有损的。
++         变换列表识别 `translate`、`scale`、`rotate`、`skewX`、`skewY` 和 `matrix`，并跳过未知的函数；内联的 `style` 被拆分为 `name: value` 声明；`points` 属性接受以空白或逗号分隔的数对。
++     entry .labelOf   元素的标注，对任何其他节点则为 `<unknown>`
++     entry .findSvg   节点列表中的 `<svg>` 元素，没有时为 `Svg.Error(NotAnSvg)`
++         需要一个 `Tactic[Svg.Error]`。
++     entry .rootElement   `Xml` 值的 `<svg>` 元素：它本身，或片段的节点中的那一个
++         对任何其他标注的元素抛出 `Svg.Error(NotAnSvg(label))`。
++     entry .decodeSvg   把 `<svg>` 元素解码为 `Svg`，并解码其定义和图形
++         对格式错误的长度、不匹配的单位、格式错误的 viewBox、格式错误的路径数据或格式错误的渐变颜色抛出 `Svg.Error`。
++   entry .Id   元素标识符，作为与文本不同的类型
+
+@ 0 2 0 0e85a796eff4118b0da08c3e1793579e
++         `Svg.LinearGradient(id, stops*)`，其中每个 `Stop` 是 `[0, 1]` 中的一个偏移量和任意 `Chromatic` 类型的一种颜色。
++         解析得到的渐变具有 `Color in Srgb` 色标。
+
+@ 0 12 0 02873bfa371bfb9d17dcf4069cd79ad8
++     entry #id   渐变的标识符，图形的 `fill` 引用它
++     entry #stops   色标，按顺序排列
++   entry #width   视口的宽度，以 `#unit` 或用户单位计
++   entry #height   视口的高度
++   entry #defs   定义，写在 `<defs>` 中，位于任何 `@font-face` 样式之后
++   entry #figures   图形，按绘制顺序排列
++   entry #transforms   施加于整个绘图的变换：图形被包装在携带这些变换的 `<g>` 中
++       通过 `translate`、`rotate`、`scale`、`skew` 和 `transform` 扩展方法添加，与任何 `Transformable` 一样。
++   entry #unit   `#width` 和 `#height` 所用的单位，用户单位时为 `Unset`
++   entry #viewBox   所显示的用户空间矩形，为 `Unset` 时是从原点开始、与视口尺寸相同的矩形
++   entry #Metadata   `Document[Svg]` 除绘图之外携带的内容：它的 `Encoding`
+
+@ 0 5 0 1d2ddda6f36a2e90055fba6ab12e2b4a
++         每个图形都通过伴生对象的 `.encodable` 以 `figure.in[Xml]` 渲染为其 SVG 元素，以分支名称和带标注的字段检视，并可以携带一个 `id`、一个内联 `style` 和一个 `transforms` 列表，它们仅在存在时按此顺序写为 `id`、`style` 和 `transform` 属性。
++         `Figure.fonts` 收集一组图形排版文本所用的字体，以便 `Svg` 携带它们的 `@font-face` 规则。
+
+@ 0 9 0 0ad80893fe54c9d617c772e6b076da8f
++     entry .encodable   对每个子类型，图形的 SVG 元素，形如 `figure.in[Xml]`
++         以 `Figure` 为界，因此它既适用于 `Figure`，也同样适用于 `Rectangle` 或 `Outline`。
++     entry .inspectable   把图形渲染为其分支名称，每个字段都带标注，笔画和变换清晰可读
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`：与 XML 不同，路径操作不会被压缩到一个 `d` 属性中。
++     entry .fonts   一组图形排版文本所用的字体，包括组中的
++     entry #fonts   此图形排版文本所用的字体：`Lettering` 的字体，`Group` 中各文字的字体，否则为空
++   entry .Rectangle   `<rect>`：一个位置、一个宽度和一个高度
+
+@ 0 9 0 12564c5556cc261a1a75af54c68bd4ad
++     entry #center   中心
++     entry #xRadius   水平半径
++     entry #yRadius   垂直半径
++     entry #angle   坐标轴的旋转角，一个 `Angle`；不写入元素
++     entry #transforms   变换，写为 `transform` 属性
++     entry #style   内联 CSS，或 `Unset`
++     entry #id   标识符，或 `Unset`
++     entry #circle   两个半径是否相等，从而元素为 `<circle>`
++   entry .Group   `<g>`：一同移动、设置样式和标识的图形
+
+@ 0 3 0 1619dc2d969ca1e80a3ac0545df6dfd1
++   entry .apply   由两个 `Float` 得到 `Delta(dx, dy)`
++   entry .showable   以空格分隔的两个分量，与路径数据写相对步骤的方式一致
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`，带有标注以便与 `Point` 区分
+
+@ 0 1 0 067c3f297fc288141218a9dd4d0948c8
++ entry .Stop   渐变的色标：`[0, 1]` 中的偏移量和任意 `Chromatic` 类型的颜色
+
+@ 0 4 0 13d0e7151ba90b9b15d4aa106442a8e3
++       `Stop(offset, color)`，其中偏移量是 cardinality 的 `0.0 ~ 1.0`——一个有界数，因此超出范围的偏移量无法编译——颜色可以是任何具有 `Chromatic` 实例的类型，例如 `WebColors` 值或 `Srgb`。
++       以 `stop.in[Xml]` 渲染时，颜色为六位十六进制数字。
+
+@ 0 6 0 1d62040803a4178d098bd21b0bfef745
++   entry .encodable   颜色为 `#rrggbb` 的 `<stop>` 元素，形如 `stop.in[Xml]`
++       以 `stop <: Stop[color]` 为界，而不是作用于一个裸类型参数，因此它比 xylophone 的兜底 XML 编码器更具体。
++   entry #offset   色标在渐变上的位置，从 `0.0` 到 `1.0`
++   entry #color   颜色
++   entry #chromatic   颜色类型的 `Chromatic` 实例，在构造时捕获

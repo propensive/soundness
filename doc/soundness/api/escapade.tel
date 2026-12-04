@@ -6,10 +6,10 @@ import soundness
 info   styled terminal text as a value: the `e"…"` interpolator, `Teletype`, and ANSI rendering by capability
 detail
     _Escapade_ makes styled terminal output a **value** rather than a stream of escape codes.
-    A `Teletype` is text which carries a style — colour, weight, underline, hyperlink — for
+    A `Teletype` is text which carries a style — color, weight, underline, hyperlink — for
     every character, built with the `e"…"` interpolator and rendered only at the moment of
-    output, to whatever the receiving terminal can show: 24-bit colour on a capable terminal,
-    the nearest of 256 colours on an older one, and plain text when the output is not a
+    output, to whatever the receiving terminal can show: 24-bit color on a capable terminal,
+    the nearest of 256 colors on an older one, and plain text when the output is not a
     terminal at all, so a log file never fills with escape sequences.
 
     ```scala
@@ -24,10 +24,10 @@ detail
 
     Inside `e"…"`, a substituted `Bold`, `Italic`, `Underline`, `Strike`, `Reverse`, `Conceal`,
     `Faint`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast` or `Overline` marker, an `Fg` or `Bg`
-    colour, any `Chromatic` colour, an `Escape` pair or a `Hyperlink`, followed by a bracketed
+    color, any `Chromatic` color, an `Escape` pair or a `Hyperlink`, followed by a bracketed
     span — `(…)`, `[…]`, `{…}`, `<…>` or `«…»` — styles that span, and spans nest: each
     substitution is a *transformation* of the prevailing `TextStyle` (a `Stylize` instance),
-    pushed on a stack and popped at the closing bracket, so an inner colour gives way to the
+    pushed on a stack and popped at the closing bracket, so an inner color gives way to the
     outer one again where it ends, which raw ANSI cannot express. Any other value is
     substituted as text, through its `Teletypeable` or `Showable` instance, keeping its own
     styling if it is already a `Teletype`. An unclosed bracket is a compile error.
@@ -75,8 +75,8 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       terminal will show and its length is the width it occupies.
 
       Nothing is rendered until `#render` is called with a `Termcap`: a terminal without ANSI
-      support gets the plain text, one with 256 colours gets the nearest colour of the cube,
-      and a true-colour terminal gets 24-bit colour. The `Printable` given does this for
+      support gets the plain text, one with 256 colors gets the nearest color of the cube,
+      and a true-color terminal gets 24-bit color. The `Printable` given does this for
       `Out.println`, through the `Termcap` the `Stdio` in scope reports.
 
       ```scala fuel
@@ -239,9 +239,9 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
   entry #asSparseArrays   the styles as runs: the `(styles, boundaries)` pair of the sparse form
       Constant time for an already-sparse teletype, and a scan of the characters for a dense
       one. `#append` uses it to merge two teletypes of different forms.
-  entry #explicit   the true-colour rendering with every escape character written as `\e`, for inspection
+  entry #explicit   the true-color rendering with every escape character written as `\e`, for inspection
       `e"$Bold(x)".explicit` is `t"\e[1mx\e[22m"` as visible text: the rendering for a
-      true-colour xterm, with the control character replaced by the two characters `\` and
+      true-color xterm, with the control character replaced by the two characters `\` and
       `e`, for tests and debugging output.
   entry #append   this teletype followed by another, or by unstyled text
       `append(that: Teletype)` concatenates both, shifting the second's hyperlinks and
@@ -259,8 +259,8 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
   entry #render   the text with ANSI escape sequences for a terminal, as a `Termcap` describes it
       With `termcap.ansi` false, the result is `#plain`. Otherwise the style words are
       walked run by run and only the *differences* between consecutive styles are emitted,
-      as one SGR sequence each (`\e[1;38;2;255;0;0m`), with colours as 24-bit `38;2;r;g;b`
-      when `termcap.color` is `ColorDepth.TrueColor` and as the nearest of the 256-colour
+      as one SGR sequence each (`\e[1;38;2;255;0;0m`), with colors as 24-bit `38;2;r;g;b`
+      when `termcap.color` is `ColorDepth.TrueColor` and as the nearest of the 256-color
       cube (`38;5;n`) otherwise; hyperlinks become OSC 8 sequences and insertions are
       emitted verbatim at their positions. The trailing style is emitted at the end, so a
       teletype which ends inside a span still resets.
@@ -278,7 +278,7 @@ entry .e   the `e"…"` interpolator: styled text as a `Teletype`, with its brac
     one of two kinds, decided by the `Insertion[Ansi.Input, T]` given found for its type:
 
     - a **markup** value — anything with a `Stylize` instance (`Bold`, `Italic`, `Fg(…)`,
-      `Bg(…)`, a `Chromatic` colour such as `WebColors.Red`, an `Escape`) or a `Hyperlink` —
+      `Bg(…)`, a `Chromatic` color such as `WebColors.Red`, an `Escape`) or a `Hyperlink` —
       which, when followed immediately by `(`, `[`, `{`, `<` or `«`, styles the span up to
       the matching closing bracket, and otherwise applies to the rest of the enclosing span;
     - a **text** value — a `Teletype`, which keeps its own styling, or any `Teletypeable` or
@@ -314,7 +314,7 @@ entry .Bold   the marker which emboldens a span: `e"$Bold(text)"` (SGR 1)
     A case object whose `Stylize[Bold.type]` instance (`Ansi.bold`) sets `bold` in the
     prevailing `TextStyle`. On a plain `Termcap` it renders as nothing.
 
-entry .Italic   the marker which italicises a span: `e"$Italic(text)"` (SGR 3)
+entry .Italic   the marker which italicizes a span: `e"$Italic(text)"` (SGR 3)
 
 entry .Underline   the marker which underlines a span: `e"$Underline(text)"` (SGR 4)
 
@@ -324,7 +324,7 @@ entry .Reverse   the marker which swaps a span's foreground and background: `e"$
 
 entry .Conceal   the marker which hides a span's characters: `e"$Conceal(text)"` (SGR 8)
     The characters are still in `Teletype#plain` and still occupy their cells; a terminal
-    which honours SGR 8 draws them invisibly.
+    which honors SGR 8 draws them invisibly.
 
 entry .Faint   the marker which dims a span: `e"$Faint(text)"` (SGR 2)
     Reached as `escapade.Faint`: it is not among the umbrella's exports.
@@ -341,9 +341,9 @@ entry .BlinkFast   the marker which makes a span blink rapidly: `e"$BlinkFast(te
 entry .Overline   the marker which overlines a span: `e"$Overline(text)"` (SGR 53)
     Reached as `escapade.Overline`: it is not among the umbrella's exports.
 
-entry .Fg   a foreground colour, for `e"${Fg(color)}(text)"` and `Colorable`
+entry .Fg   a foreground color, for `e"${Fg(color)}(text)"` and `Colorable`
   detail
-      `Fg(color)` wraps a `Chroma` — a 24-bit colour — as a foreground. `Fg.apply` takes any
+      `Fg(color)` wraps a `Chroma` — a 24-bit color — as a foreground. `Fg.apply` takes any
       `Chromatic` value (an iridescence `Color in Srgb`, a `WebColors` entry, an `rgb"…"`
       literal, a `Chroma`), so `Fg(WebColors.Red)` and `Fg(Chroma(255, 0, 0))` are the same.
       Its `Stylize` instance (`Ansi.fg`) sets the foreground of the prevailing style for a
@@ -358,20 +358,20 @@ entry .Fg   a foreground colour, for `e"${Fg(color)}(text)"` and `Colorable`
       ```
   refer escapade.Bg
   refer escapade.Colorable
-  entry .apply   `Fg(color)` for any `Chromatic` colour
-  entry #color   the colour, as a `Chroma`
-  entry #bg   the same colour as a background
-  entry #ansi   the SGR sequence which sets this foreground, for a colour depth
+  entry .apply   `Fg(color)` for any `Chromatic` color
+  entry #color   the color, as a `Chroma`
+  entry #bg   the same color as a background
+  entry #ansi   the SGR sequence which sets this foreground, for a color depth
       `\e[38;2;r;g;bm` for `ColorDepth.TrueColor`, and `\e[38;5;nm` with the nearest entry
-      of the 256-colour cube (greys on the 24-step ramp, pure black `16` and white `231`)
+      of the 256-color cube (grays on the 24-step ramp, pure black `16` and white `231`)
       for any other depth. `Teletype#render` emits the same codes.
 
-entry .Bg   a background colour, for `e"${Bg(color)}(text)"`
+entry .Bg   a background color, for `e"${Bg(color)}(text)"`
   detail
       `Bg(color)` wraps a `Chroma` as a background; `Bg.apply` takes any `Chromatic` value.
       Its `Stylize` instance (`Ansi.bg`) sets the background of the prevailing style for a
       span, and `#highContrast` picks the foreground — black or white — which reads best on
-      it, which is how `Ribbon` colours its labels.
+      it, which is how `Ribbon` colors its labels.
 
       ```scala
       import soundness.*
@@ -381,21 +381,21 @@ entry .Bg   a background colour, for `e"${Bg(color)}(text)"`
       ```
   refer escapade.Fg
   refer escapade.Ribbon
-  entry .apply   `Bg(color)` for any `Chromatic` colour
-  entry #color   the colour, as a `Chroma`
-  entry #fg   the same colour as a foreground
+  entry .apply   `Bg(color)` for any `Chromatic` color
+  entry #color   the color, as a `Chroma`
+  entry #fg   the same color as a foreground
   entry #highContrast   black or white as a foreground, whichever contrasts more with this background
       White (`Chroma(0xffffff)`) when the background's luma — `0.21·red + 0.72·green +
       0.07·blue` — is at most 128, and black otherwise. `Bg(Chroma(0, 0, 0)).highContrast` is
       white; `Bg(Chroma(255, 255, 255)).highContrast` is black.
-  entry #ansi   the SGR sequence which sets this background, for a colour depth
-      `\e[48;2;r;g;bm` in true colour, and `\e[48;5;nm` with the nearest 256-colour cube entry
+  entry #ansi   the SGR sequence which sets this background, for a color depth
+      `\e[48;2;r;g;bm` in true color, and `\e[48;5;nm` with the nearest 256-color cube entry
       otherwise.
 
-entry .TextStyle   the style of one character: its colours and eleven attribute flags, as a record
+entry .TextStyle   the style of one character: its colors and eleven attribute flags, as a record
   detail
       The record a `Stylize` transformation edits. Every field has a default — `Unset`
-      colours and `false` flags — so a transformation is written with `copy`:
+      colors and `false` flags — so a transformation is written with `copy`:
       `Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`. The `e"…"` interpolator keeps a
       stack of these as it parses, one pushed per opened span, and packs each into a
       `StyleWord` (`#styleWord`) for the characters it covers.
@@ -409,8 +409,8 @@ entry .TextStyle   the style of one character: its colours and eleven attribute 
   refer escapade.Stylize
   refer escapade.StyleWord
   entry .esc   the escape character, `'\u001b'`
-  entry #fg   the foreground colour, or `Unset` for the terminal's default
-  entry #bg   the background colour, or `Unset` for the terminal's default
+  entry #fg   the foreground color, or `Unset` for the terminal's default
+  entry #bg   the background color, or `Unset` for the terminal's default
   entry #italic   whether the text is italic
   entry #bold   whether the text is bold
   entry #reverse   whether foreground and background are swapped
@@ -449,8 +449,8 @@ entry .Stylize   the typeclass which makes a type usable as markup in `e"…"`: 
       ```
 
       The given is written as a function from the value to the markup (`_ => Stylize(…)`), so a
-      value's fields can inform the style, as `Ansi.fg` reads the colour out of an `Fg`. The
-      instances for the eleven markers, `Fg`, `Bg`, every `Chromatic` colour and `Escape` live
+      value's fields can inform the style, as `Ansi.fg` reads the color out of an `Fg`. The
+      instances for the eleven markers, `Fg`, `Bg`, every `Chromatic` color and `Escape` live
       in `Ansi`'s companion, and a `Hyperlink` is a substitution of the same label which opens
       an OSC 8 link rather than a style.
 
@@ -507,7 +507,7 @@ entry .Hyperlink   a URL to attach to a span, as an OSC 8 terminal hyperlink: `e
 entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser state and its runtime
   detail
       `Ansi` holds everything the `e"…"` interpolator is built from. Its companion carries the
-      `Stylize` givens for the markers and colours (so they resolve with no import), the
+      `Stylize` givens for the markers and colors (so they resolve with no import), the
       `Input` a substitution becomes, the `State` the parser accumulates and the `Runtime`
       which drives it, and `Ansi.Error`, the exception a malformed interpolation raises. A
       program styling text through `e"…"` need not touch any of it; code which generates
@@ -534,8 +534,8 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
       match, leaving the characters that would have been printed. The `unstyled` extension
       is usually preferable: it matches only complete CSI sequences (`csi.pattern`).
   entry .escape   the `Stylize` instance for `Escape`: the raw pair is inserted around the span
-  entry .chromatic   the `Stylize` instance for any `Chromatic` colour: the span's foreground
-      `e"${WebColors.Red}(text)"` colours the text red with no `Fg` wrapper; an `rgb"…"` literal
+  entry .chromatic   the `Stylize` instance for any `Chromatic` color: the span's foreground
+      `e"${WebColors.Red}(text)"` colors the text red with no `Fg` wrapper; an `rgb"…"` literal
       or a `Chroma` works the same way.
   entry .bg   the `Stylize` instance for `Bg`: the span's background
   entry .fg   the `Stylize` instance for `Fg`: the span's foreground
@@ -588,7 +588,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
     entry #appendChar   adds one character in the current style
     entry #appendChars   adds text, every character in the current style
     entry #appendTeletype   adds a teletype, each character's own style combined under the current one
-        An inner style wins where it sets a colour, and attribute flags from both are kept,
+        An inner style wins where it sets a color, and attribute flags from both are kept,
         as `StyleWord.combine` defines; the teletype's hyperlinks and insertions are shifted
         to their new positions.
     entry #addInsertion   records a raw escape sequence to emit before the character at a position
@@ -623,7 +623,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
         A `TextInput` is appended at once; `Markup`, `Escape` and `Hyperlink` become the
         pending substitution which the next `parse` resolves.
     entry .skip   feeds an empty text input, which resolves nothing and appends nothing
-        What the macro emits for a substitution whose markup was cancelled by a preceding
+        What the macro emits for a substitution whose markup was canceled by a preceding
         `\\`.
     entry .complete   the finished `Teletype`, or `Ansi.Error` if a span is still open
         Raises `Ansi.Error`: _the closing brace does not match an opening brace_ when the
@@ -649,8 +649,8 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
     entry #reverse   the sequence which switches reverse video on or off
     entry #conceal   the sequence which switches concealment on or off
     entry #strike   the sequence which switches strikethrough on or off
-    entry #foreground   the sequence which sets a 24-bit foreground colour
-    entry #background   the sequence which sets a 24-bit background colour
+    entry #foreground   the sequence which sets a 24-bit foreground color
+    entry #background   the sequence which sets a 24-bit background color
 
 entry .Ansi2   the lower-priority parent of `Ansi`, holding the text-substitution given
   hidden
@@ -672,7 +672,7 @@ entry .Teletypeable   the typeclass of values which render as a `Teletype`: styl
       nested quotations in yellow italics), an `Option`, a `Double` (in yellow, through the
       `Decimalizer` in scope), an `Error` (its message) and a `Throwable` (its simple class
       name in red), and every `Showable` value falls back to its plain rendering; a type with
-      a `Colorable` instance renders in that colour.
+      a `Colorable` instance renders in that color.
 
       A `Teletypeable` is what the `e"…"` interpolator and the `Teletype.textual` instance
       use to show a substituted value, so giving a type an instance styles it wherever it
@@ -702,8 +702,8 @@ entry .Teletypeable   the typeclass of values which render as a `Teletype`: styl
       (`m"the file $path"`'s `$path`) in italic `Chroma(0xefe68b)`, and deeper nesting in
       bold italic `Chroma(0xffd600)`.
   entry .option   an `Option` renders its value, or the text `empty`
-  entry .colorable   a value with both `Showable` and `Colorable` instances renders in its colour
-      One prioritised given rather than two peers: as two, a type with both upstream
+  entry .colorable   a value with both `Showable` and `Colorable` instances renders in its color
+      One prioritized given rather than two peers: as two, a type with both upstream
       instances matched both, ambiguously. This one prefers `Colorable`,
       and `Teletypeable2#showable` (a lower-priority owner) is the plain fallback.
   entry .error   an `Error` renders as its `Message`
@@ -726,13 +726,13 @@ entry .Teletypeable2   the lower-priority owner of the plain `Showable` fallback
 entry .teletype   `value.teletype`: a value rendered as a `Teletype` through its `Teletypeable` instance
     An extension on any value with a `Teletypeable` instance. `42.teletype` renders through
     the `Showable` fallback, `m"…".teletype` in the message style, and a value with a
-    `Colorable` instance in its colour.
+    `Colorable` instance in its color.
 
-entry .Colorable   the typeclass which assigns a value a foreground colour, so it renders in it
+entry .Colorable   the typeclass which assigns a value a foreground color, so it renders in it
   detail
       A type with a `Colorable` instance renders through `Teletypeable.colorable` as its
-      `show` text in the colour `#color` gives, with no `Teletypeable` of its own. The
-      colour may be fixed for the type or chosen per value:
+      `show` text in the color `#color` gives, with no `Teletypeable` of its own. The
+      color may be fixed for the type or chosen per value:
 
       ```scala
       import soundness.*
@@ -753,11 +753,11 @@ entry .Colorable   the typeclass which assigns a value a foreground colour, so i
       ```
   refer escapade.Teletypeable
   refer escapade.Fg
-  entry .apply   an instance from a fixed `Chromatic` colour, or from a function choosing one per value
-      `Colorable[T](color)` colours every `T` the same; `Colorable[T](chooseColor)` takes a
-      `T -> color` for any `Chromatic` colour type. The type parameter is given explicitly in
+  entry .apply   an instance from a fixed `Chromatic` color, or from a function choosing one per value
+      `Colorable[T](color)` colors every `T` the same; `Colorable[T](chooseColor)` takes a
+      `T -> color` for any `Chromatic` color type. The type parameter is given explicitly in
       the second form, since the function's parameter type does not infer from the result.
-  entry #color   the value's colour, as an `Fg`
+  entry #color   the value's color, as an `Fg`
 
 entry .Imprintable   the typeclass of content which decomposes into grapheme cells, each with a `StyleWord`
   detail
@@ -765,7 +765,7 @@ entry .Imprintable   the typeclass of content which decomposes into grapheme cel
       wide CJK glyph or a ZWJ emoji is one cell, a combining mark adds none — not a `Char`.
       `cells(content)(lambda)` calls `lambda` once per grapheme with the style word that
       styles it: the default style for `Text`, `Ascii` and `Writing`, and for a `Teletype`
-      the style of the grapheme's first character, so colour survives decomposition. The
+      the style of the grapheme's first character, so color survives decomposition. The
       instances are in the companion, so any of these types imprints without an import.
 
       ```scala
@@ -785,13 +785,13 @@ entry .Imprintable   the typeclass of content which decomposes into grapheme cel
   entry .teletype   a `Teletype` imprints each grapheme with the style of its first character
   entry #cells   calls a function for each grapheme cell of the content, with its style word
 
-entry .Ribbon   a row of coloured labels with arrow-shaped joins, as a status line or breadcrumb
+entry .Ribbon   a row of colored labels with arrow-shaped joins, as a status line or breadcrumb
   detail
-      `Ribbon(colors*)` takes background colours, and `#fill(parts*)` lays each part on the
+      `Ribbon(colors*)` takes background colors, and `#fill(parts*)` lays each part on the
       corresponding background — in `Bg#highContrast` black or white — followed by the powerline arrow glyph (U+E0B0)
-      in that background's colour, so each segment appears to point into the next, in the
+      in that background's color, so each segment appears to point into the next, in the
       manner of a powerline prompt. The glyph needs a font with the powerline symbols. With
-      no colours, the parts are joined with a space.
+      no colors, the parts are joined with a space.
 
       ```scala
       import soundness.*
@@ -800,18 +800,18 @@ entry .Ribbon   a row of coloured labels with arrow-shaped joins, as a status li
       ribbon.fill(e"main", e"lib/escapade", e"3 changed")
       ```
   refer escapade.Bg
-  entry .apply   `Ribbon(colors*)` from any `Chromatic` colours, each wrapped as a `Bg`
+  entry .apply   `Ribbon(colors*)` from any `Chromatic` colors, each wrapped as a `Bg`
   entry #colors   the backgrounds, one per segment
   entry #fill   the parts laid on the backgrounds in order, joined with arrow glyphs
-      Parts beyond the colours are dropped (the pairs are zipped), and the last segment's
+      Parts beyond the colors are dropped (the pairs are zipped), and the last segment's
       arrow points into the terminal's default background.
 
-entry .escapes   the raw SGR sequences of the sixteen-colour terminal, as `Escape` pairs
+entry .escapes   the raw SGR sequences of the sixteen-color terminal, as `Escape` pairs
   detail
-      The classic terminal's colours and attributes, each an `Escape(on, off)` pair for a
+      The classic terminal's colors and attributes, each an `Escape(on, off)` pair for a
       span in `e"…"`, for a program which wants the terminal's *own* palette (`escapes.foreground.Red`
       is whatever the user's theme makes red) rather than a `Chroma` it chooses itself. A
-      `Fg` or `Bg` with a 24-bit colour is the usual choice; these are for matching the
+      `Fg` or `Bg` with a 24-bit color is the usual choice; these are for matching the
       palette of the surrounding shell.
 
       ```scala
@@ -820,7 +820,7 @@ entry .escapes   the raw SGR sequences of the sixteen-colour terminal, as `Escap
       e"${escapes.foreground.Red}(error) ${escapes.styles.Bold}(bold) ${escapes.background.Blue}(on blue)"
       ```
   refer escapade.Escape
-  entry .foreground   the sixteen foreground colours, SGR 30–37 and 90–97, each reset by SGR 39
+  entry .foreground   the sixteen foreground colors, SGR 30–37 and 90–97, each reset by SGR 39
     detail
         `Black`, `Red`, `Green`, `Yellow`, `Blue`, `Magenta`, `Cyan` and `White` are SGR 30
         to 37; the `Bright…` eight are SGR 90 to 97. Each closes with `[39m`, the default
@@ -841,7 +841,7 @@ entry .escapes   the raw SGR sequences of the sixteen-colour terminal, as `Escap
     entry .BrightMagenta   SGR 95
     entry .BrightCyan   SGR 96
     entry .BrightWhite   SGR 97
-  entry .background   the sixteen background colours, SGR 40–47 and 100–107, each reset by SGR 49
+  entry .background   the sixteen background colors, SGR 40–47 and 100–107, each reset by SGR 49
     detail
         `Black` to `White` are SGR 40 to 47; the `Bright…` eight are SGR 100 to 107. Each
         closes with `[49m`, the default background.
@@ -878,7 +878,7 @@ entry .escapes   the raw SGR sequences of the sixteen-colour terminal, as `Escap
     entry .Reverse   SGR 7, reset by 27
     entry .Conceal   SGR 8, reset by 28
     entry .Strike   SGR 9, reset by 29
-  entry .Reset   SGR 0: every attribute and colour back to the default
+  entry .Reset   SGR 0: every attribute and color back to the default
   entry .EraseLine   `[0K`: clears from the cursor to the end of the line
       The `off` sequence is `[0m`, so used as a span it also resets styling where it closes.
   entry .title   the OSC 0 sequence which sets the terminal window's title
@@ -937,7 +937,7 @@ entry .csi   the ANSI control sequences — cursor movement, erasure, scrolling,
 
 entry .unstyled   `text.unstyled`: the text with every ANSI control sequence removed
     An extension on `Text`, in `escapade.csi`, which deletes every match of `csi.pattern`,
-    leaving the characters that would have been printed had the escapes been honoured — all
+    leaving the characters that would have been printed had the escapes been honored — all
     CSI sequences, not just the SGR ones, so a cursor movement or an erase-line emitted into
     a captured stream vanishes with the styling. It is the inverse direction to `Teletype`:
     `Teletype#plain` reads the content of a teletype built structurally, where `unstyled`
@@ -1012,7 +1012,7 @@ entry .teletypeables   `Teletypeable` instances for types from other libraries, 
       def show[image: Graphical](image: image): Unit = Out.println(image.teletype)
       ```
 
-entry .StyleWord   the style of one character packed into a `Long`: two 24-bit colours and twelve flag bits
+entry .StyleWord   the style of one character packed into a `Long`: two 24-bit colors and twelve flag bits
     `StyleWord` is the opaque type `escapade.internal.StyleWord`, exported here. The low 24
     bits hold the foreground's RGB and bits 24 to 47 the background's; bit 48 (`FgSet`) and
     bit 49 (`BgSet`) say whether each is set, and bits 50 to 61 are `Bold`, `Faint`,
@@ -1028,7 +1028,7 @@ entry .StyleWord   the style of one character packed into a `Long`: two 24-bit c
     `isOverline` and `hasHyperlinkChange`; and edit it: `withFg(rgb)`, `withBg(rgb)`,
     `clearFg`, `clearBg`, `withBit(bit)`, `withoutBit(bit)` and `applyTransform(mask, bits)`.
     `StyleWord.combine(outer, inner)` is how a nested teletype's style merges under the
-    enclosing one — the inner colour wins where set, and the flags of both are kept — and
+    enclosing one — the inner color wins where set, and the flags of both are kept — and
     `StyleWord.emitDiff(buffer, prev, next, depth)` writes the SGR sequence which turns one
     style into another, which is what `Teletype#render` emits between runs.
 
@@ -1074,15 +1074,15 @@ entry .internal   the `e"…"` macro and the packed representations behind `Tele
   entry .trimLeft   a `CharSpan` with `n` positions removed from the front of its frame
   entry .takeLeft   a `CharSpan` cut to the first `n` positions of its frame
   entry .shift   a `CharSpan` moved `n` positions to the right
-  entry .AnsiStyle   a style as a 64-bit set: for each attribute a *set* bit and a *value* bit, plus two 24-bit colours
+  entry .AnsiStyle   a style as a 64-bit set: for each attribute a *set* bit and a *value* bit, plus two 24-bit colors
       The representation `Teletype2` uses, as a hypotenuse `B64`. Each of bold, italic,
       underline, strike and concealed has a bit saying whether this style sets it and a bit
       saying to what, so that `update(changes)` can apply only the attributes a change
       mentions; `indexes` names the bit positions.
-  entry .indexes   the bit positions of an `AnsiStyle`'s flags and colour fields, as `Interval`s and masks
+  entry .indexes   the bit positions of an `AnsiStyle`'s flags and color fields, as `Interval`s and masks
     detail
         Each attribute has a `Set…` position, saying whether a style mentions it, and the
-        position after it for its value; the colours are 24-bit `Interval`s, each preceded by
+        position after it for its value; the colors are 24-bit `Interval`s, each preceded by
         its `Set…` bit. The masks select groups of bits for `update`.
     entry .SetBold   the bit which says a style sets bold
     entry .Bold   the bit holding the bold value
@@ -1095,14 +1095,14 @@ entry .internal   the `e"…"` macro and the packed representations behind `Tele
     entry .SetConcealed   the bit which says a style sets concealment
     entry .Concealed   the bit holding the concealment value
     entry .SetForeground   the bit which says a style sets the foreground
-    entry .Foreground   the 24 bits of the foreground colour
+    entry .Foreground   the 24 bits of the foreground color
     entry .SetBackground   the bit which says a style sets the background
-    entry .Background   the 24 bits of the background colour
+    entry .Background   the 24 bits of the background color
     entry .Changes   every bit which says a style sets something
     entry .FlagChanges   the `Set…` bits of the five attribute flags
     entry .Mask   the value bits of the five attribute flags
-    entry .FgMask   the foreground colour's bits
-    entry .BgMask   the background colour's bits
+    entry .FgMask   the foreground color's bits
+    entry .BgMask   the background color's bits
   entry .setBold   whether an `AnsiStyle` sets bold
   entry .bold   the bold value an `AnsiStyle` sets
   entry .setItalic   whether an `AnsiStyle` sets italic
@@ -1140,12 +1140,12 @@ entry .internal   the `e"…"` macro and the packed representations behind `Tele
     entry .Overline   bit 60
     entry .HyperlinkChange   bit 61: a hyperlink opens or closes at this character
     entry .FlagsMask   every flag bit, from `FgSet` to `HyperlinkChange`
-    entry .Default   `0L`: no colours, no attributes
+    entry .Default   `0L`: no colors, no attributes
     entry .classTag   the `ClassTag` which lets an `Array[StyleWord]` be allocated unboxed, as a `long[]`
     entry .apply   `StyleWord(raw)`: a `Long` as a style word
-    entry .combine   an inner style merged under an outer one: the inner colour where set, else the outer; flags of both
-    entry .emitDiff   appends to a buffer the one SGR sequence which turns a style into another, at a colour depth
-        Emits `39`/`49` for a colour that was cleared, `38;2;r;g;b` or `38;5;n` (and `48…`)
+    entry .combine   an inner style merged under an outer one: the inner color where set, else the outer; flags of both
+    entry .emitDiff   appends to a buffer the one SGR sequence which turns a style into another, at a color depth
+        Emits `39`/`49` for a color that was cleared, `38;2;r;g;b` or `38;5;n` (and `48…`)
         for one that changed, and the on/off code of each flag that flipped, joined with `;`
         in one `\e[…m`. Nothing is written when the two are equal.
     entry .raw   the word as a `Long`

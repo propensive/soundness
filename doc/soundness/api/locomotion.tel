@@ -30,7 +30,7 @@ detail
     length-delimited `Wire`, and `Encodable in Protobuf` and `Decodable in Protobuf`
     instances — the scalar ones in `Protobuf`'s companion, the message ones derived through
     wisteria from the case class's shape — turn values into wire values and back. The sized
-    numeric types of hypotenuse select the proto3 integer flavours by type alone: `U32` and
+    numeric types of hypotenuse select the proto3 integer flavors by type alone: `U32` and
     `U64` are `uint` varints, `S32` and `S64` zig-zag `sint`s, `B32` and `B64` `fixed32` and
     `fixed64`. `Optional` is explicit presence, a `List`, `Set` or `Sequence` is a repeated
     field (packed when its element is `Packable`), a frozen `Array[Long]^{}` is the same
@@ -131,7 +131,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
       (`intEncodable`, `textDecodable`, `u32Encodable`, …), as are the packed collection
       and frozen-array instances, `optionalEncodable`, `mapEncodable` and the mode
       selectors. The lower-priority layers `Protobuf2` (the derived codecs, the unpacked
-      collection instances and the tree-materialising `read` path) and `Protobuf1` (the
+      collection instances and the tree-materializing `read` path) and `Protobuf1` (the
       direct path, chosen whenever a `Protobuf.Parsable` or `Protobuf.Printable` is in scope)
       are traits the object extends, so their givens are members of `Protobuf` too and
       resolve from implicit scope with no import.
@@ -265,7 +265,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
   entry .textDecodable   a length-delimited payload as `Text`, decoded as UTF-8
   entry .dataDecodable   a length-delimited payload as `Data`, the bytes as they are
   entry .u32Encodable   a hypotenuse `U32` as a `uint32` varint
-      The sized integer types choose the proto3 integer flavour by type, with no annotation:
+      The sized integer types choose the proto3 integer flavor by type, with no annotation:
       `U32`/`U64` are plain `uint` varints, `S32`/`S64` zig-zag `sint` varints, and
       `B32`/`B64` little-endian `fixed32`/`fixed64`.
   entry .u64Encodable   a `U64` as a `uint64` varint
@@ -427,7 +427,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         `Protobuf.Parsable[Point](reader => …)`: the instance captures the function. Inside,
         the reader's `tag`, `enterField`, `varint`, `text` and `leaveField` walk the window;
         see `ProtobufReader`.
-    entry .fromDecodable   a `Parsable` which materialises the window as a message and decodes it
+    entry .fromDecodable   a `Parsable` which materializes the window as a message and decodes it
         The bridge from the tree world: `reader.message()` copies the remaining window out as
         a `Wire(Len, bytes)` and the `Decodable` decodes it. This is what a type with only a
         `Decodable in Protobuf` reads through when a generated parser meets it as a whole
@@ -631,7 +631,7 @@ entry .Protobuf2   the lowest codec layer: derived codecs, unpacked collections 
       selectors) — so that its blanket instances are chosen only when nothing more specific
       applies: the derived message codecs yield to a hand-written one, the unpacked
       collection instances to the packed ones for `Packable` elements, and the
-      tree-materialising read to a direct parser. Exported to the umbrella because a
+      tree-materializing read to a direct parser. Exported to the umbrella because a
       derivation names it.
   entry #encodable   derives `Encodable in Protobuf` for any type with a wisteria `Reflection`
       An inline given which expands `Protobuf.EncodableDerivation` for a case class or a
@@ -842,7 +842,7 @@ entry .Inlinable   the compile-time code generator behind direct parsers and pri
   entry .ForProtobuf   the `derives Inlinable.ForProtobuf` carrier: a message's structural instance in its companion
     detail
         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
-        derives Inlinable.ForProtobuf` synthesises this parameterised subclass — which *is*
+        derives Inlinable.ForProtobuf` synthesizes this parameterized subclass — which *is*
         a `Play is Inlinable` — into `Play`'s companion, where the expansion-time summon of
         another message's generator finds it. It delegates every method to the structural
         instance `Inlinable.derived` builds, and the resolution ladder unwraps it so the
@@ -957,7 +957,7 @@ entry .ProtobufParser   the streaming wire parser: reads fields straight off a `
       the input ends, which a stream reveals only by ending — and cells are pulled as the
       parser needs them. The stream overload takes its argument as `consume`: the stream is
       used exactly once, by the parser.
-  entry .of   reasserts a parser that travelled as a neutral `AnyRef` carrier, as `ProtobufParser^`
+  entry .of   reasserts a parser that traveled as a neutral `AnyRef` carrier, as `ProtobufParser^`
       For generated parsers, which receive the reader's parser as a carrier and need the
       exclusive capability for every `update` call; inline, so the cast expression itself
       lands in the user module. Hand-written code has no carrier to reassert.
@@ -1010,7 +1010,7 @@ entry .ProtobufParser   the streaming wire parser: reads fields straight off a `
       For code 2 the length prefix, bounds check and UTF-8 decode are one step; any other
       code takes the window path.
   entry #directData   a length-delimited field's content copied out as `Data`
-  entry #directWire   one field's value materialised as a `Protobuf.Wire`
+  entry #directWire   one field's value materialized as a `Protobuf.Wire`
       The runtime seam for a field type without an `Inlinable`: each occurrence is gathered
       this way and the field decoded once through its `Decodable in Protobuf`, exactly as
       the tree path decodes `Repeated(values)`.
@@ -1078,7 +1078,7 @@ entry .ProtobufReader   the restricted rim a `Protobuf.Parsable` reads through: 
       `ProtobufParser`'s direct rim.
   refer locomotion.ProtobufParser
   refer locomotion.Protobuf
-  entry .of   reasserts a reader that travelled as a neutral `AnyRef` carrier, as `ProtobufReader^`
+  entry .of   reasserts a reader that traveled as a neutral `AnyRef` carrier, as `ProtobufReader^`
       The entry of a generated parser's `parseCarrier(reader: AnyRef)`, spliced into the
       user's module; inline so the cast lands there, where a method's `^` result would be
       read-only in a module that is capture-checked but not separation-checked.
@@ -1092,7 +1092,7 @@ entry .ProtobufReader   the restricted rim a `Protobuf.Parsable` reads through: 
   entry #fixed64   eight little-endian bytes as a `Long`
   entry #text   the whole window as UTF-8 `Text`
   entry #data   the whole window copied out as `Data`
-  entry #wire   one field's value materialised as a `Protobuf`, for decoding through a `Decodable in Protobuf`
+  entry #wire   one field's value materialized as a `Protobuf`, for decoding through a `Decodable in Protobuf`
   entry #message   the remaining window as a `Protobuf` message, for `Protobuf.Parsable.fromDecodable`
 
 entry .ProtobufPrinter   writes wire bytes into a buffer it owns: exact-size, growable or block by block
@@ -1130,7 +1130,7 @@ entry .ProtobufPrinter   writes wire bytes into a buffer it owns: exact-size, gr
       `deliver` is taken as `consume`: it is owned by the printer. Blocks are at least 16
       bytes. `#flush` delivers the final partial block; `Protobuf.Printable.emit` is the
       usual caller.
-  entry .of   reasserts a printer that travelled as a neutral `AnyRef` carrier, as `ProtobufPrinter^`
+  entry .of   reasserts a printer that traveled as a neutral `AnyRef` carrier, as `ProtobufPrinter^`
       For generated printers, whose `writeCarrier` receives the printer as an `AnyRef`;
       inline, as `ProtobufParser.of` is.
   entry .varintSize   the LEB128 length of a value read as unsigned 64-bit: 1 to 10 bytes
@@ -1183,7 +1183,7 @@ entry .ProtobufSizes   the size table between a direct printer's measuring and w
       pass it on to the field codecs they compose.
   refer locomotion.ProtobufPrinter
   refer locomotion.Protobuf
-  entry .of   reasserts a table that travelled as a neutral `AnyRef` carrier, as `ProtobufSizes^`
+  entry .of   reasserts a table that traveled as a neutral `AnyRef` carrier, as `ProtobufSizes^`
       For generated printers; inline, as `ProtobufParser.of` is.
   entry #reserve   a slot for a size known only after its children are measured; returns its index
   entry #set   fills a reserved slot

@@ -1,6 +1,325 @@
 jiku 2 language
 
-@ 0 45 0 18d7d4bb14cf2348081edefacb4060db
+@ 0 9 0 036e669f10f280d305b19aa8ce0ed883
++     _Quantitative_ は、距離、質量、速さ、エネルギーといった物理量を、**単位が型の一部となる** `Quantity` として表す。
++     `Quantity[Metres[1]]` は長さであり、`Quantity[Metres[1] & Seconds[-1]]` は速度である。
++     次元解析はコンパイラが行う。
++     長さに時間を足すとコンパイルエラーになり、そのメッセージは食い違いを言葉で示す。
++     力に長さを掛けるとエネルギーになり、その型は自動的に求められる。
++     同じ次元の異なる単位の量（フィートとメートル）は、出会ったときに自動的に変換される。
++     そのどれも実行時には残らない。
++     `Quantity` は不透明な `Double` であり、すべての演算は `inline` であり、テストスイートは算術のバイトコードを調べて、それが素の `Double` が生成するのと同じ `dadd`/`dmul` であることを確かめている。
+
+@ 0 6 0 00514f2299f9a7d202abcf2e5da9fd1a
++       すべての単位は、その冪である `Nat`（`Int & Singleton`）を引数とする型コンストラクターである。
++       `Metres` は `Distance` の SI 単位であり、`Metres[2]` は平方メートル、`Metres[-1]` はメートル毎である。
++       `Measure` はこれらの一つ、またはいくつかの交差である。
++       SI 基本単位はここでシールされたトレイトとして宣言されている（`Metres`、`Kilograms`、`Seconds`、`Amperes`、`Kelvins`、`Candelas`、`Moles`）。
++       `quantitative.units` は、ヤード・ポンド法、時間、組版の単位（`Feet`、`Pounds`、`Hours`、`Points`、…）を加える。
+
+@ 0 23 0 05d6552dfb3619bc1a73ca4248ff986b
++ entry .Metres   メートル。`Distance` の SI 単位であり主たる単位。`Metres[power]`
++     記号は `m`（`Designation.metres`）。単位の混ざった距離はこの単位に変換される。
++ entry .Kilograms   キログラム。`Mass` の SI 単位であり主たる単位。`Kilograms[power]`
++     記号は `kg`。その `Designation` は `Kilo` 接頭辞を伴う `g` であり、そのため単位の*値*は `Gram`（キログラムの千分の一）で、1 キログラムは `Kilo(Gram)` と書く。
++     質量は常にキログラムに正規化され、キログラムで表示される。
++ entry .Seconds   秒。`Time` の SI 単位であり主たる単位。`Seconds[power]`
++     記号は `s`。
++     `Seconds[1]` は `Radix.Regular` でもあるので、SI の秒は普通の単位のままで aviation の期間やタイムスタンプの一段になれる。
++ entry .Amperes   アンペア。`Current` の SI 単位であり主たる単位。`Amperes[power]`
++     記号は `A`。
++ entry .Kelvins   ケルビン。`Heat` の SI 単位であり主たる単位。`Kelvins[power]`
++     記号は `K`。
++     `Quantity[Kelvins[1]]` は温度の*差*であり、絶対温度は `Temperature` である。
++ entry .Candelas   カンデラ。`Luminosity` の SI 単位であり主たる単位。`Candelas[power]`
++     記号は `cd`。
++ entry .Moles   モル。`AmountOfSubstance` の SI 単位であり主たる単位。`Moles[power]`
++     記号は `mol`。
++ entry .Bytes   バイト。`Information` の主たる単位。`Bytes[power]`
++     記号は `B`。
++     バイト数は `512.0*Byte` や `14.2*Mebi(Byte)` として作られる `Quantity[Bytes[1]]` であり、レートは `Quantity[Bytes[1] & Seconds[-1]]` である。
++     rudiments の `Memory` はバイトの正確な整数の個数であり、こちらは測られた量である。
++ entry .Rankines   ランキン度。`Heat` の単位。`Rankines[power]`
+
+@ 0 17 0 1747787157f3d5e9121a6231b15a4453
++       `Principal[dimension, unit]` は、二つの単位が出会ったときにその次元の量が正規化される単位を指定する。
++       `Principal.distance` が `Metres` を指定するので、`2*Metre + 2*Foot` も `2*Foot + 2*Metre` もメートルで表され、`(2*Metre)*(3*Foot)` は平方メートルで表される。
++       これは変換の仲立ちもする。
++       それぞれを主たる単位を通じて変換できるので、主たる単位でない二つの単位の間に `Ratio` が存在する必要はない。
++       七つの given は SI 基本単位である。
++       複数の単位を持つ独自の次元には、スコープに given `Principal[MyDimension, MyUnits]()` が必要であり、それがなければその単位間の算術は _the operands both represent the physical quantity …, but there is no principal unit specified for this dimension_ で失敗する。
++   entry .distance   `Distance` の主たる単位は `Metres`
++   entry .mass   `Mass` の主たる単位は `Kilograms`
++   entry .time   `Time` の主たる単位は `Seconds`
++   entry .current   `Current` の主たる単位は `Amperes`
++   entry .luminosity   `Luminosity` の主たる単位は `Candelas`
++   entry .heat   `Heat` の主たる単位は `Kelvins`
++   entry .amountOfSubstance   `AmountOfSubstance` の主たる単位は `Moles`
++   entry .information   `Information` の主たる単位は `Bytes`
+
+@ 0 12 0 0a8639b334a2a8971f10af9f651b40af
++ entry .Ratio   一つの次元の二つの単位の間の換算率。シングルトンの `Double` 型として表す
++     `Ratio[From[1] & To[-1], rate]` は、1 `To` が `rate` `From` であることを表す。
++     `Ratio[Metres[1] & Feet[-1], 0.3048]`（交差の順序は関係ないので、`Ratio[Feet[-1] & Metres[1], 0.3048]` でも同じ）は、1 フィートが 0.3048 メートルであることを表す。
++     率は*型*、すなわち `Double & Singleton` のリテラルなので、given は消去され、変換はそれが表す一回の掛け算に畳み込まれる。
++     `quantitative.units` のすべての `ratio` の given は `erased` と宣言されている。
++     算術のマクロは暗黙のスコープで率を探し、二つの順序の両方を試し、なければその次元の `Principal` 単位を経由し、どれも存在しなければコンパイルエラー _both operands represent the physical quantity distance, but the conversion ratio between them is not known. To provide the conversion ratio, please provide a contextual instance in scope, with the type `Ratio[Feet[1] & Metres[-1]]` or `Ratio[Metres[1] & Feet[-1]]`._ を発生させる。
+
+@ 0 22 0 19f6eb729a128b3a1174fb19b9c05c32
++ entry .Metre   メートル、1 `Metres[1]`。距離の SI 単位であり、`MetricUnit`
++     `5*Metre` は 5 メートル、`Kilo(Metre)` は 1 キロメートル、`Metre*Metre` は 1 平方メートルである。
++     記号は `m`。
++ entry .Gram   グラム、`Kilograms[1]` の千分の一。質量の単位の値であり、`MetricUnit`
++     質量の SI 基本単位はキログラムであり、それ自体が接頭辞付きの単位なので、ほかのすべての単位との一貫性のために値はグラムとし、1 キログラムは `Kilo(Gram)` とする。
++     質量は常に `kg` で表示される。`(10.4*Kilo(Gram)/Second).show` は `10.4 kg·s¯¹` である。
++ entry .Second   秒、1 `Seconds[1]`。時間の SI 単位であり、`MetricUnit`
++     `2*Second`、速度 `Metre/Second`、ミリ秒 `Milli(Second)`。
++     記号は `s`。
++     `Hour` と `Minute` という名前は aviation の基数なので、量としての時と分は `Quantity[Hours[1]](1.0)` と `Quantity[Minutes[1]](1.0)` である。
++ entry .Byte   バイト、1 `Bytes[1]`。情報の単位であり、`MetricUnit`
++     `512.0*Byte`、二進接頭辞を伴う `4.0*Mebi(Byte)`。
++     記号は `B`。
++ entry .Ampere   アンペア、1 `Amperes[1]`。電流の SI 単位であり、`MetricUnit`
++ entry .Kelvin   ケルビン、1 `Kelvins[1]`。温度差の SI 単位であり、`MetricUnit`
++     `300*Kelvin` は `Quantity[Kelvins[1]]`、すなわち `Temperature` に足し引きする*差*である。
++     `Kelvin(303.15)`（`import quantitative.*` が必要）は絶対温度の `Temperature` である。
++ entry .Candela   カンデラ、1 `Candelas[1]`。光度の SI 単位であり、`MetricUnit`
++ entry .Mole   モル、1 `Moles[1]`。物質量の SI 単位であり、`MetricUnit`
++ entry .Em   組版の em、1 `Ems[1]`。どの物理単位とも比を持たない相対的な長さ
++     CSS とフォントのメトリクスが共有する、`Typometry` 次元の `Quantity[Ems[1]]` である。
++     設計上、メートルやポイントには変換できない。
+
+@ 0 21 0 044c5e569cc54ad9146f7219032fbdcb
++ entry .Hertz   ヘルツ、毎秒 1。周波数の SI 単位であり、`MetricUnit`
++ entry .Newton   ニュートン、kg·m·s⁻²。力の SI 単位であり、`MetricUnit`。`N` と表示される
++ entry .Pascal   パスカル、1 平方メートルあたり 1 ニュートン。圧力の SI 単位であり、`MetricUnit`
++ entry .Joule   ジュール、1 ニュートンメートル。エネルギーの SI 単位であり、`MetricUnit`。`J` と表示される
++ entry .Calorie   カロリー、4.184 ジュール。`MetricUnit`
++ entry .Watt   ワット、毎秒 1 ジュール。仕事率の SI 単位であり、`MetricUnit`
++ entry .Coulomb   クーロン、1 アンペア秒。電荷の SI 単位であり、`MetricUnit`
++ entry .Volt   ボルト、1 アンペアあたり 1 ワット。電位の SI 単位であり、`MetricUnit`
++ entry .Farad   ファラド、1 ボルトあたり 1 クーロン。静電容量の SI 単位であり、`MetricUnit`
++ entry .Ohm   オーム、1 アンペアあたり 1 ボルト。電気抵抗の SI 単位であり、`MetricUnit`
++ entry .Siemens   ジーメンス、1 ボルトあたり 1 アンペア。コンダクタンスの SI 単位であり、`MetricUnit`
++ entry .Weber   ウェーバー、1 ボルト秒。磁束の SI 単位であり、`MetricUnit`
++ entry .Tesla   テスラ、1 平方メートルあたり 1 ウェーバー。磁束密度の SI 単位であり、`MetricUnit`
++ entry .Henry   ヘンリー、1 アンペアあたり 1 ウェーバー。インダクタンスの SI 単位であり、`MetricUnit`
++ entry .Lux   ルクス、1 平方メートルあたり 1 カンデラ。照度の SI 単位であり、`MetricUnit`
++ entry .Becquerel   ベクレル、毎秒 1。放射能の SI 単位であり、`MetricUnit`
++     次元としては周波数なので、`Hertz` と同じ型である。
++ entry .Gray   グレイ、1 キログラムあたり 1 ジュール。吸収線量の SI 単位であり、`MetricUnit`
++ entry .Sievert   シーベルト、1 キログラムあたり 1 ジュール。等価線量の SI 単位であり、`MetricUnit`
++     `Gray` と同じ型である。違いは次元によるものではない。
++ entry .Katal   カタール、毎秒 1 モル。触媒活性の SI 単位であり、`MetricUnit`
+
+@ 0 19 0 0d5a7cf2c1bb268e11e5130bf5b530ef
++ entry .Dyne   ダイン。力の CGS 単位であり、`MetricUnit`
++ entry .Erg   エルグ。エネルギーの CGS 単位であり、`MetricUnit`
++ entry .Barye   バリー、パスカルの十分の一。圧力の CGS 単位であり、`MetricUnit`
++ entry .Poise   ポアズ、パスカル秒の十分の一。粘度の CGS 単位であり、`MetricUnit`
++ entry .Galileo   ガル、1 センチメートル毎秒毎秒。加速度の CGS 単位であり、`MetricUnit`
++ entry .Stokes   ストークス。動粘度の CGS 単位であり、`MetricUnit`
++ entry .Gauss   ガウス。磁束密度の CGS 単位であり、`MetricUnit`
++ entry .Maxwell   マクスウェル。磁束の CGS 単位であり、`MetricUnit`
++ entry .Oersted   エルステッド、1 メートルあたり 1000/4π アンペア。磁場の強さの CGS 単位であり、`MetricUnit`
++ entry .Gilbert   ギルバート、10/4π アンペア。起磁力の CGS 単位であり、`MetricUnit`
++ entry .Biot   ビオ、10 アンペア。電流の CGS 単位であり、`MetricUnit`
++ entry .Emu   磁気モーメントの電磁単位、10⁻³ アンペア平方メートル。`MetricUnit`
++ entry .Franklin   フランクリン、3.33564×10⁻¹⁰ クーロン。電荷の CGS 単位であり、`MetricUnit`
++ entry .Debye   デバイ、3.33564×10⁻³⁰ クーロンメートル。電気双極子モーメントの単位であり、`MetricUnit`
++ entry .Lambert   ランバート。輝度の CGS 単位であり、`MetricUnit`
++ entry .Phot   フォト。照度の CGS 単位であり、`MetricUnit`
++ entry .Langley   ラングレー、1 平方メートルあたり 41840 ジュール。`MetricUnit`
++ entry .Kayser   カイザー、毎センチメートル 1 の波数。`MetricUnit`
++ entry .Darcy   ダルシー、9.869233×10⁻¹³ 平方メートル。透水率の単位であり、`MetricUnit`
+
+@ 0 24 0 17a8d482831ba62d195f8ada705fb974
++ entry .Inch   インチ、`Inches[1]` の 1 単位
++ entry .Foot   フィート、`Feet[1]` の 1 単位
++     `3*Foot` はメートルと出会うとメートルに変換される。`2*Metre + 2*Foot` は 2.61 m である。
++ entry .Yard   ヤード、`Yards[1]` の 1 単位
++ entry .Mile   マイル、`Miles[1]` の 1 単位
++     `Mile === 1760*Yard` は真である。
++ entry .Furlong   ハロン、`Furlongs[1]` の 1 単位
++ entry .NauticalMile   海里、`NauticalMiles[1]` の 1 単位
++ entry .Lightyear   光年、`Lightyears[1]` の 1 単位
++ entry .Grain   グレーン、`Grains[1]` の 1 単位
++ entry .Ounce   オンス、`Ounces[1]` の 1 単位
++ entry .Pound   ポンド、`Pounds[1]` の 1 単位
++ entry .Stone   ストーン、`Stones[1]` の 1 単位
++ entry .Hundredweight   ハンドレッドウェイト、`Hundredweights[1]` の 1 単位
++ entry .Ton   英トン（ロングトン）、`Tons[1]` の 1 単位
++ entry .SolarDay   太陽日、`Days[1]` の 1 単位
++ entry .Are   アール、100 平方メートル。`MetricUnit[Metres[2]]`
++ entry .Acre   エーカー、平方ハロンの十分の一。`Quantity[Furlongs[2]]`
++ entry .Litre   リットル、立方メートルの千分の一。`MetricUnit[Metres[3]]`
++     `Milli(Litre)` はミリリットルであり、ヤード・ポンド法の体積はこれをもとに定義される。
++ entry .FluidOunce   英液量オンス、28.41 ミリリットル。`Quantity[Metres[3]]`
++ entry .Pint   英パイント、568.26 ミリリットル。`Quantity[Metres[3]]`
++ entry .Quart   英クォート、1136.52 ミリリットル。`Quantity[Metres[3]]`
++ entry .Gallon   英ガロン、4546.09 ミリリットル。`Quantity[Metres[3]]`
+
+@ 0 4 0 11ec22c8c62dafbf189774340f69da5c
++       記号は `in` で、1 インチは 0.0254 メートルである。
++       単位値は `Inch` である。
++   entry .designation   記号 `in`
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`。1 インチは 0.0254 メートルである
++ entry .Feet   フィート。`Distance` のヤード・ポンド法の単位であり、`Feet[power]` と書く
+
+@ 0 5 0 1ae97188e04e17b60bdfd2c6ef274914
++       記号は `ft` で、1 フィートは 0.3048 メートルである。
++       単位値は `Foot` であり、`(3*Metre).convert[Feet]` は 9.84 ft である。
++   entry .designation   記号 `ft`
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`。1 フィートは 0.3048 メートルである
++ entry .Yards   ヤード。`Distance` のヤード・ポンド法の単位であり、`Yards[power]` と書く
+
+@ 0 4 0 07670de69f1263d71ce5796d585070ec
++       記号は `yd` で、1 ヤードは 0.9144 メートルである。
++       単位値は `Yard` である。
++   entry .designation   記号 `yd`
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`。1 ヤードは 0.9144 メートルである
++ entry .Miles   マイル。`Distance` のヤード・ポンド法の単位であり、`Miles[power]` と書く
+
+@ 0 4 0 05f99adb1a5b58a30d9bde44dcde008c
++       記号は `mi` で、1 マイルは 1609.344 メートルである。
++       単位値は `Mile` である。
++   entry .designation   記号 `mi`
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`。1 マイルは 1609.344 メートルである
++ entry .Furlongs   ハロン。`Distance` のヤード・ポンド法の単位であり、`Furlongs[power]` と書く
+
+@ 0 4 0 0aeb0cdc46c7ad330ef22d75b207263a
++       記号は `fur` で、1 ハロンは 201.168 メートルである。
++       単位値は `Furlong` である。
++   entry .designation   記号 `fur`
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`。1 ハロンは 201.168 メートルである
++ entry .NauticalMiles   海里。`Distance` の単位であり、`NauticalMiles[power]` と書く
+
+@ 0 4 0 0c074fb594e87ed31d0f05145ee68084
++       記号は `NM` で、1 海里は 1852 メートルである。
++       単位値は `NauticalMile` である。
++   entry .designation   記号 `NM`
++   entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`。1 メートルはこの値の海里である
++ entry .Lightyears   光年。`Distance` の単位であり、`Lightyears[power]` と書く
+
+@ 0 4 0 187fc3a321fb51b810f16480f41ff509
++       記号は `ly` である。
++       単位値は `Lightyear` である。
++   entry .designation   記号 `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`。1 メートルは 1.057×10⁻¹⁶ 光年である
++ entry .Points   活字のポイント。`Distance` の単位であり、`Points[power]` と書く
+
+@ 0 5 0 1276620b1e4c7f3d0c824cda70687f96
++       記号は `pt` で、1 ポイントは 1 インチの 72 分の 1、0.3528 ミリメートルである。
++       相対的な `Ems` とは違って実際の長さであり、インチやメートルに変換できる。
++   entry .designation   記号 `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`。1 ポイントはこの値のメートルである
++ entry .Picas   活字のパイカ。`Distance` の単位であり、`Picas[power]` と書く
+
+@ 0 3 0 0bd65ac019010d33125fe068851bdc2c
++       記号は `pc` で、1 パイカは 12 ポイント、1 インチの 6 分の 1 である。
++   entry .designation   記号 `pc`
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`。1 パイカはこの値のメートルである
+
+@ 0 106 0 18fcadb05c7e47c1170bdcd6074675f5
++         不透明型 `Quantity` のコンパニオンであり、型とともに `quantitative` パッケージへエクスポートされる。
++     entry .apply   `Quantity[units](value)`。`Double` から指定した単位の量を作る
++         `Double` は暗黙に変換されないので、裸の数から量を作る唯一の方法である。
++         `Quantity[Metres[1]](5.0)` は 5 メートルであり、`Quantity(1)/(2*Metre/Second)` は無次元の量を速さで割る。
++         インラインなので、コストはかからない。
++     entry .units   測度の単位記号をテキストとして返す。`Quantity.units[units]` と書く
++         `Quantity.units[Metres[1] & Seconds[-2]]` はテキスト `m·s¯²` である。
++         記号はそれぞれの単位の `Designation` の given（あるいは測度全体に対する `Redesignation`。そのため `Kilograms[1] & Metres[2] & Seconds[-2]` は `J` になる）から得られる。
++         マクロであり、コードのコンパイル時に解決される。
++         インスタンスに対する `quantity.units`、つまり記号から冪への写像は、拡張メソッド `internal2.Protoquantity#units` である。
++     entry .unitsMap   測度の記号から冪への写像。`Quantity.unitsMap[units]` と書く
++         測度の単位記号とその冪からなる `Map[Text, Int]` であり、`Designation` の given からコンパイル時に計算される。
++         `expressUnits` はこれをテキストとして描画する。
++     entry .expressUnits   記号から冪への写像を `m·s¯²` のように描画する
++         記号を `·` でつなぎ、`1` 以外の冪は上付きの数字で書き、負号には `¯` を使う。
++     entry .dimension   測度の物理的な名前。`velocity`、`area`、`chemical potential` など
++         `Quantity.dimension[units]` は `Optional[Text]` であり、次元の組み合わせを名付ける `Amount` の given がなければ `Unset` である。
++         測度の次元構成を `Amount` の given の中から探すマクロなので、独自の次元は given を一つ宣言すれば名前が付く。
++         インスタンスに対する `quantity.dimension` は拡張メソッド `internal2.Protoquantity#dimension` である。
++     entry .zeroic   `zero[Quantity[units]]`。任意の単位のゼロの量
++     entry .underlying   量を `Double` の代わりに使えるようにする `Underlying` の given
++         その表現を持つものなら何でも受け付ける API のために、`Quantity[units]` の中身が `Double` であることを示す。
++     entry .canEqual   厳密な等価性のもとで、同じ単位型の二つの量の間に `==` を許す
++         `==` で比較できるのは単位型が一致する量だけである。
++         同じ次元で単位が異なる二つの量には `==` がなく（`import language.strictEquality` のもとではコンパイルできない）、その隙間を `===` が埋める。
++     entry .numeric   標準ライブラリの `Numeric[Quantity[units]]`。それを前提に書かれたコードのためのもの
++     entry .addable   同じ次元の量どうしの `+`。主たる単位に変換する
++         transparent inline の given であり、次元を検査して結果の型を計算するマクロによって展開される。
++         `2*Metre + 2*Foot` と `2*Foot + 2*Metre` はどちらも 2.61 m であり、フィートは SI 単位に変換される。
++         二つの異なる次元はコンパイルエラーになり、エラーは両方を言葉で名指しする。
++         `quantityAddOp` は同じ演算を `AddOp` として表したもので、symbolism の `+` はこの形式で一つの `dadd` にインライン化される。
++     entry .subtractable   同じ次元の量どうしの `-`。主たる単位に変換する
++         減算について `.addable` と同じである。
++         `2*Metre - 2*Foot` は 1.39 m である。
++         `quantitySubOp` はその `SubOp` 形式である。
++     entry .multiplicable   二つの量の間の `*`。単位は掛け合わされるか、打ち消し合って `Double` になる
++         transparent inline の given である。
++         `2*Second*3*Metre` は `Quantity[Metres[1] & Seconds[1]]` であり、両辺が異なる単位で測っている次元はまず主たる単位に変換されるので、`2*Metre*3*Foot` は 1.83 m² である。
++         すべての冪が打ち消し合うと、結果はただの `Double` になる。
++         `multiplicable2` から `multiplicable5` は `quantity*Double`、`Double*quantity`、`Int*quantity`、`quantity*Int` であり、いずれも同じ単位の `Quantity` になる。
++         `quantityMulOp` は `MulOp` 形式である。
++     entry .multiplicable2   `quantity*Double`。同じ単位の量になる
++     entry .multiplicable3   `Double*quantity`。同じ単位の量になる
++     entry .multiplicable4   `Int*quantity`。同じ単位の量になる
++     entry .multiplicable5   `quantity*Int`。同じ単位の量になる
++     entry .divisible   二つの量の間の `/`。単位は割られるか、打ち消し合って `Double` になる
++         `.multiplicable` と同じで、冪を引き算する。
++         `(2*Metre*Metre)/(3*Foot)` は 2.19 m であり、`(20*Metre*Second)/(Metre*Second)` は `Double` の 20.0 である。
++         `divisible2` と `divisible3` は `Double` または `Int` を量で割り、その単位を反転する。
++         `divisibleDouble` と `divisibleInt` は量をただの数で割る。
++         `quantityDivOp` は `DivOp` 形式である。
++     entry .divisible2   `Double/quantity`。量の単位は反転する
++     entry .divisible3   `Int/quantity`。量の単位は反転する
++     entry .divisibleDouble   `quantity/Double`。同じ単位の量になる
++     entry .divisibleInt   `quantity/Int`。同じ単位の量になる
++     entry .negatable   量に対する単項の `-`。同じ単位の量になる
++         一つの `dneg` にインライン化される。
++     entry .squareRoot   `Rootable[2]`。量の平方根で、すべての冪を半分にする
++         `sqrt` の背後にある transparent inline の given である。
++         冪が奇数のときはコンパイルエラー _only quantities with units in even powers can have square roots calculated_ になる。
++     entry .cubeRoot   `Rootable[3]`。量の立方根で、すべての冪を 3 で割る
++     entry .commensurable   同じ次元の量どうしの `<`、`>`、`<=`、`>=`。算術と同じように変換する
++         `6*Foot < 2*Metre` と `9*Foot*Foot < Metre*Metre` はどちらも真である。
++         二つの異なる次元、または一つの次元の二つの冪を比べると、両方を名指しするコンパイルエラーになる。
++         _the left operand represents distance, but the right operand represents area; these are incompatible physical quantities_
++     entry .checkable   同じ次元の量どうしの `===`。同じ量を測っているかを調べる
++         `Mile === 1760*Yard` は真で、`Mile === Inch` は偽である。
++         `Mile === Joule` はコンパイルできない。
++         比較は変換を行い、厳密なので、丸めの差が生じる変換をすると、計算上は等しい二つの量が等しくなくなる。
++     entry .quantityAddOp   `.addable` の `AddOp` 形式。symbolism の `+` はこれを `dadd` にインライン化する
++         展開すると `QuantityAddOp` のインスタンスになる transparent inline の given である。
++         次元が両立しないと探索は `.addable` へと抜け、そこでエラーが一度だけ報告される。
++     entry .quantitySubOp   `.subtractable` の `SubOp` 形式
++     entry .quantityMulOp   `.multiplicable` の `MulOp` 形式。`QuantityMulOp` か、単位が打ち消し合うなら `QuantityMulOpDouble`
++     entry .quantityDivOp   `.divisible` の `DivOp` 形式。`QuantityDivOp` か、単位が打ち消し合うなら `QuantityDivOpDouble`
++     entry .QuantityAddOp   `+` の背後にある `AddOp` クラス。インラインの `op` は一つの `dadd` である
++         transparent な `quantityAddOp` の given が展開されるクラスであり、呼び出し箇所の静的型がインラインの `op` を運べるように名前が付いている。
++         手で構築するものではない。
++     entry .QuantitySubOp   `-` の背後にある `SubOp` クラス
++     entry .QuantityMulOp   積が単位を持つときの `*` の背後にある `MulOp` クラス
++     entry .QuantityMulOpDouble   単位が打ち消し合って `Double` になるときの `*` の背後にある `MulOp` クラス
++     entry .QuantityDivOp   商が単位を持つときの `/` の背後にある `DivOp` クラス
++     entry .QuantityDivOpDouble   単位が打ち消し合って `Double` になるときの `/` の背後にある `DivOp` クラス
++     entry .showable   量を `value units` として描画する。`Decimalizer` が必要
++         `Decimalizer(3)` のもとで、`(7.567*Metre).show` は `7.57 m`、`(1.4*Metre*Metre).show` は `1.40 m²`、`(45*Joule).show` は `45.0 J` である。
++         `Prefixes` の given がスコープ内にあると接頭辞に合わせて桁を調整する。
++         `express` を参照。
++     entry .inspectable   量のデバッグ用の描画。`show` と同じ
++     entry .ShowableQuantity   `showable` の given がインスタンス化する `Showable` クラス
++     entry .InspectableQuantity   `inspectable` の given がインスタンス化する `Inspectable` クラス
++     entry .genericDuration   時間の量をナノ秒単位の継続時間として扱う。継続時間を取る API のためのもの
++         単位が `Normalizable to Seconds[1]` である `Quantity`（秒、分、時間、ミリ秒）はすべて `Abstractable across Durations to Long` なので、スリープやタイムアウトのように汎用の継続時間を受け付ける場所ならどこにでも渡せる。
++     entry .specificDuration   ナノ秒単位の継続時間から作る時間の量
++         `.genericDuration` の逆である。
++         `Instantiable across Durations from Long` であり、求められた時間の単位の `Quantity` を与える。
++   entry .MetricUnit   不透明型 `MetricUnit[units] <: Quantity[units]`。`quantitative.MetricUnit` を参照
++   entry .Temperature   ケルビンで表す不透明型 `Temperature = Double`。`quantitative.Temperature` を参照
+
+@ 0 45 0 00699e0b1559742e122786fa34e0de05
 +       直接使うものではない。
 +       `Protoquantity` は量に対するインスタンス側の操作（`convert`、`invert`、`normalize`、`sqrt`、`cbrt`、`units`、`express`、`dimension`）を拡張メソッドとして持つ。
 +       `quantitative.internal.Quantity` がこれを継承するので、これらはコンパニオンから解決される。

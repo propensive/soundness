@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       算術は型クラスのインスタンスによる。それぞれ `inline` で大きさをキーとするので、不一致はコンパイルされない。
++       同じ大きさの二つのベクトルの間の `+` と `-`（`.addable`、`.subtractable`）、単項の `-`（`.negatable`）、スカラーによる `*` と `/`（`.scalarMultiplicable`、`.scalarDivisible`）、または同じ大きさの別のベクトルによる要素ごとの `*` と `/`（`.vectorMultiplicable`、`.vectorDivisible`）である。
++       二つのベクトルのスカラー積は `*` ではなく `dot` である。スカラーは右に置く（`2*v` ではなく `v*2`）。そして要素が結果を決めるので、フィートのベクトルにメートルのベクトルを足すとメートルになり、メートルの二つのベクトルの要素ごとの積は平方メートルのベクトルになる。
++       インスタンスでない演算、すなわち `element`、`apply`、`list`、`iarray`、`size`、`norm`、`map`、`unitary`、`dot`、`cross` は `mosquito.internal` で宣言された拡張メソッドであり、`import soundness.*` で使え、それぞれそこにページがある。
+
+@ 0 19 0 051f4a986e9269f30432c9e429db3606
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`：六つの成分から作る変換
++       固定された最下行のために要素の `Zeroic` と `Unital` を、そして `ClassTag` を必要とする。
++       `Matrix` のコンストラクターと違ってインラインではない。これは結果が呼び出し位置で `Affine` として見えるようにするためである。
++   entry .identity   `Affine.identity[Double]`：恒等変換
++   entry .a   第一の成分：x の拡大率
++   entry .b   第二の成分：y のせん断
++   entry .c   第三の成分：x のせん断
++   entry .d   第四の成分：y の拡大率
++   entry .e   第五の成分：x の平行移動
++   entry .f   第六の成分：y の平行移動
++   entry .transform   `affine.transform(x, y)`：点 `(a·x + c·y + e, b·x + d·y + f)`
++       インラインであり、要素自身の型での `Multiplicable` と `Addable` を必要とする。`Affine[Double]` は六回の `dmul` と四回の `dadd` で点を変換する。
++       名前でインポートする：`import mosquito.Affine.transform`。
++   entry .andThen   `first.andThen(next)`：`first` を適用してから `next` を適用する変換
++       列ベクトルでの積 `next*first` であり、これは PDF の行ベクトルでの `first*next` にあたる。六つの可変な成分に特化している。
++       要素の `Multiplicable`、`Addable`、`Zeroic`、`Unital` と `ClassTag` を必要とする。
++       名前でインポートする：`import mosquito.Affine.andThen`。
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   同じ大きさの二つのベクトルの間の `v + w`：要素どうしを足す
++         二つの要素型に対する `value is Addable by value2 to result` と `ClassTag[result]` を必要とするインラインのインスタンスであり、結果は `Vector[result, size]` である。
++         要素の加算は展開位置で解決されるので、二つの `Vector[Double, n]` は `dadd` のループで足され、量の二つのベクトルは quantitative の単位を検査する和で足される。`Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` はメートルになる。
++         大きさが異なればコンパイルされない。
++     entry .subtractable   同じ大きさの二つのベクトルの間の `v - w`：要素どうしを引く
++         `.addable` と同様であり、`value is Subtractable by value2 to result` を必要とする。
++     entry .negatable   `-v`：すべての要素の符号を反転する
++         `value is Negatable to result` を必要とする。`-Vector(1, -2, 3)` は `Vector(-1, 2, -3)` である。
++     entry .scalarMultiplicable   `v*scalar`：すべての要素にスカラーを掛ける
++         `value is Multiplicable by scalar to result` を必要とする。`Vector(1, 2, 3)*2` は `Vector(2, 4, 6)` であり、`Vector(1.0*Metre, 2.0*Metre)*2.0` はメートルのベクトルである。
++         スカラーは右にのみ置ける。`2*v` は定義されていない。
++         `Vector` のオペランドは代わりに `.vectorMultiplicable` に至る。ベクトルを掛けられる要素はないからである。
++     entry .scalarDivisible   `v/scalar`：すべての要素をスカラーで割る
++         `value is Divisible by scalar to result` を必要とする。`Vector(2.0, 4.0)/2.0` は `Vector(1.0, 2.0)` であり、`Vector(7, 8, 9)/2` は `Vector(3, 4, 4)` である。要素の割り方どおりの整数除算である。
++     entry .vectorMultiplicable   同じ大きさの二つのベクトルの間の `v*w`：要素どうしを掛ける
++         アダマール積であり、`value is Multiplicable by value2 to result` を必要とする。
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` は `Vector(4, 10, 18)` であり、メートルの二つのベクトルを掛けると平方メートルのベクトルになる。
++         スカラー積は `dot` である。
++         大きさが異なればコンパイルされない。
++     entry .vectorDivisible   同じ大きさの二つのベクトルの間の `v/w`：要素どうしを割る
++         `Vector(8, 9)/Vector(2, 3)` は `Vector(4, 3)` である。
++     entry .inspectable   デバッグ用の一行の表示：`⟨1 ∣ 2 ∣ 3⟩`
++         要素が `Inspectable` である任意のベクトルで使える。区切りの `∣` は、`Matrix` が行の中の要素の間に使うものと同じである。
++     entry .showable   ベクトルを背の高い括弧で囲んだ列として描画する
++         `Vector(1, 3, 6).show` は `⎛ 1 ⎞`、`⎜ 3 ⎟`、`⎝ 6 ⎠` の三行であり、要素は最も幅の広いものに合わせて右揃えになる。二成分のベクトルには中間の行がなく、一成分のベクトルは `( 42 )` である。
++         要素が `Showable` であること、大きさが `ValueOf` であること、そして要素の幅を測るためにスコープ内に `Text is Measurable` があること（`import textMetrics.uniformMetric`）を必要とする。
++     entry #data   成分。要素自身のクラスの凍結済みの `Array[element]^{}` として
++   entry .element   `v.element(i)`：一つの成分。添字は零から始まる
++       インラインなので、`Vector[Double, n]` からの読み出しは `daload` になる。範囲の証明は要らず、範囲外の添字は例外を投げる。
++   entry .apply   `v(i)`：一つの成分。添字は零から始まる。`element` と同じ
++   entry .list   成分を `List[element]` として
++   entry .iarray   成分を、それが格納されている凍結済みの `Array[element]^{}` として
++   entry .size   成分の数。型の中の大きさから得た値として
++   entry .norm   ユークリッド長：成分の二乗の和の平方根
++       インラインであり、要素に戻る `Multiplicable`、`Addable`、`Rootable[2]` を必要とする。`Vector(3.0, 4.0).norm` は 5.0 であり、メートルのベクトルのノルムはメートルである。
++   entry .map   `v.map(f)`：各成分に `f` を適用した同じ大きさのベクトル
++       関数はインラインであり、`Function1` を通さずにループ本体の中で適用されるので、プリミティブの要素は途中でボックス化されない。結果の `ClassTag` があれば、要素型を変えてもよい（`Vector(1, 2, 3).map(_.toString)`）。
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` は平方メートルのベクトルである。
++   entry .unitary   同じ向きの単位ベクトル。`Vector[Double, size]`
++       各成分を `norm` で割る。`Vector(3.0, 4.0).unitary` は `Vector(0.6, 0.8)` である。
++   entry .dot   `v.dot(w)`：同じ大きさの二つのベクトルのスカラー積
++       要素どうしの積の和であり、型は要素の `Multiplicable` が与えるものになる。`Vector(1, 2, 3).dot(Vector(4, 3, 7))` は 31 であり、`Vector(5*Inch, 2*Inch, Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` は 22 平方インチである。
++       インラインであり、要素の算術は呼び出し位置で解決される。
++       大きさが異なればコンパイルされない。
++   entry .cross   `v.cross(w)`：ベクトル積。三次元または七次元
++       `Vector[left, 3]` と `Vector[left, 7]` に対する二つのオーバーロードがあり（ベクトル積が存在するのはこの次元だけである）、それぞれ要素の `Multiplicable`、`Addable`、`Subtractable` を必要とする。`Vector(1, 2, 3).cross(Vector(4, 3, 7))` は `Vector(5, 5, -5)` であり、反可換で、両方のオペランドに直交する。
++       七次元の積はファノ平面の添字の三つ組に従う。
++       それ以外の大きさはコンパイルされない。

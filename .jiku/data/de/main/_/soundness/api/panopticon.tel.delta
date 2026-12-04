@@ -19,6 +19,15 @@ jiku 2 language
 
 % 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
 
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     Aktualisierungen mit gemeinsamem Präfix werden vom Makro `lens` verschmolzen, sodass die
++     gemeinsame Struktur einmal neu aufgebaut wird; ein Pfad, den das Makro nicht analysieren
++     kann (eine `Filter`-Traversierung, deren Operand kein Singleton ist), fällt darauf zurück,
++     die Aktualisierungen nacheinander anzuwenden, mit demselben Ergebnis. Spätere
++     Aktualisierungen in einem Aufruf sehen die Ergebnisse früherer: Von zwei Schreibvorgängen
++     in ein Feld gewinnt der spätere, und ein Schreibvorgang innerhalb eines Felds nach einem
++     Schreibvorgang des ganzen Felds verfeinert diesen.
+
 @ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
 +   entry .deref   die Linse auf ein Feld einer Case-Klasse, nach Namen erzeugt: `"name" is Lens from Type`
 +       Ein Transparent-Inline-Given, sodass `summon["name" is Lens from Person]` eine Linse ist,

@@ -1,3 +1,7 @@
 jiku 2 language
 
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ Profanity lancia questo errore quando l'utente preme un tasto che annulla l'interazione (per esempio
++ `Esc`) su un prompt che richiede una selezione.
+
 % 0 1 0 050bba268cfdde001796fb2051e9cab2

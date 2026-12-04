@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 12 0 0af72faed4537820181d28f4d2f27d3e
+@ 0 12 0 10ca590af1c6f32116cc230058719290
 +     `Name` jest podtypem `Text`, więc przekazuje się go wszędzie tam, gdzie tekst, i jest równy
 +     tekstowi, który opakowuje; jest kowariantny względem swojej płaszczyzny, więc `Name[A & B]`
 +     nadaje się tam, gdzie wymagany jest `Name[A]` lub `Name[B]` – w ten sposób jeden literał `n"…"`
@@ -15,9 +15,77 @@ jiku 2 language
 +     `Classpath` z hellenism i płaszczyzna `Probing` identyfikatorów testów z probably są
 +     zdefiniowane w ten sam sposób.
 
+@ 0 6 0 1742caf5ff2a0c341fff318da6bfd1fb
++ entry .Check   typ reguły zastosowanej do jej parametru: `MustStart["x-"]` jest `Check["x-"]`
++     Trait, który rozszerza zapieczętowany trait reguły, sparametryzowany literałowym
++     parametrem reguły. Reguły płaszczyzny to przecięcie typów `Check`, a makra rozkładają to
++     przecięcie na jego składowe `Check`, odczytują parametr każdej jako stałą napisową i
++     znajdują obiekt `Rule` o tej samej nazwie. `Check` nigdy nie jest instancjonowany: jest
++     wyłącznie opisem na poziomie typów.
+
 @ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
 + entry .MustNotBeReserved   reguła, że nazwa nie jest nazwą zarezerwowaną, bez względu na wielkość liter i z jednym rozszerzeniem lub bez: `MustNotBeReserved["AUX"]`
 +     _must not be AUX, with or without an extension, since that name is reserved_. Odrzuca `AUX`,
 +     `aux` i `Aux.txt`, a przyjmuje `AUX.tar.gz` i `AUXILIARY`. Płaszczyzna `Windows` z galilei używa
 +     jej dla każdej z nazw urządzeń, więc błąd wskazuje urządzenie, zamiast pokazywać wyrażenie
 +     regularne.
+
+@ 0 8 0 0061ccbc2875d44b089bbea15e9895cd
++ entry .JavaIdentifier   reguła, że nazwa jest identyfikatorem Javy, sparametryzowana swoim opisem
++     _must be a valid Java identifier_, dla `JavaIdentifier["a valid Java identifier"]`.
++     Sprawdzenie odpowiada definicji z `java.lang.Character`: niepusta nazwa, znak mogący
++     rozpoczynać identyfikator, a po nim znaki mogące być częścią identyfikatora; słowa
++     kluczowe nie są wykluczane. W przeciwieństwie do reguł `Must…` parametr nie jest czymś, z
++     czym się porównuje, lecz frazą, której powinien użyć błąd – taką postać przyjmuje reguła,
++     której sprawdzenie jest własnym predykatem, a nie porównaniem z literałem. To reguła
++     płaszczyzny `Probing` z probably, płaszczyzny identyfikatorów testów.
+
+@ 0 7 0 0d89d18e708d8eeb0a46d59570db1bb1
++ entry .CssIdentifier   reguła, że nazwa jest identyfikatorem CSS, sparametryzowana swoim opisem
++     _must be a valid CSS identifier_, dla `CssIdentifier["a valid CSS identifier"]`.
++     Sprawdzenie to gramatyka `<ident-token>` z CSS Syntax Module Level 3 bez sekwencji
++     ucieczki: opcjonalny początkowy `-` lub `--`, znak rozpoczynający identyfikator (litera,
++     `_` lub dowolny znak spoza ASCII), a potem znaki identyfikatora, które dopuszczają też
++     cyfry i `-`. Samotny `-`, cyfra na początku i sekwencja ucieczki są odrzucane. To reguła
++     płaszczyzny `CssClass`.
+
+@ 0 4 0 0adb34d2d666cbee0567089bedc4124f
++ entry .DomIdentifier   reguła, że nazwa jest id elementu HTML, sparametryzowana swoim opisem
++     _must be a valid DOM id_, dla `DomIdentifier["a valid DOM id"]`. Sprawdzenie pochodzi z
++     HTML Living Standard: co najmniej jeden znak i brak białych znaków ASCII (tabulacji, nowego
++     wiersza, wysunięcia strony, powrotu karetki ani spacji). To reguła płaszczyzny `DomId`.
+
+@ 0 23 0 058507c1570f496e184b3e5745fbb804
++     entry .verify   `Name.verify[literal, plane]`: literał sprawdzany względem jednej płaszczyzny podczas kompilacji kodu
++         Metoda `inline`, która przyjmuje nazwę jako typ literału napisowego, a płaszczyznę jako typ,
++         i albo rozwija się do literału rzutowanego na `Name[plane]`, albo przerywa kompilację
++         słowami samej reguły, _the name 0day is not valid because it must not start with 0_.
++         Interpolator `n"…"` to zwykły sposób zapisania sprawdzanego literału; `verify` to postać dla
++         kodu, który ma płaszczyznę pod ręką i nie chce wnioskowania po wszystkich płaszczyznach w
++         zasięgu, jakie wykonuje `n"…"`.
++     entry .encodable   nazwa koduje się jako tekst, którym jest
++         Given `Encodable in Text` dla dowolnego `Name[plane]`: tożsamość, więc nazwa
++         serializuje się dokładnie tak jak jej tekst.
++     entry .inspectable   nazwa jest inspekcjonowana jako `n"…"`, odróżnialna od tekstu, którym jest
++         Given `Inspectable` dla dowolnego podtypu `Name[Any]`. `Name` jest `Text`, więc bez
++         własnej instancji trafiłby do instancji `Text` i byłby przedstawiany jako `t"…"`, a
++         zwalidowana nazwa byłaby nieodróżnialna od niesprawdzonego tekstu; ta instancja
++         przedstawia `n"puck"`, ze znakami poprzedzonymi sekwencjami ucieczki tak jak w literale
++         tekstowym. Jest napisana dla każdego podtypu `Name[Any]`, a nie dla jednej płaszczyzny,
++         ponieważ `Self` klasy typów jest inwariantny, a instancja dla `Name[Linux]` nie
++         obejmowałaby `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: dekodowanie z walidacją, przez klasę typów `Decodable`
++         Given `inline`, dostępny dla dowolnej `plane` z givenem `Nominative` w zasięgu, który
++         dekoduje tekst za pomocą `Name[plane](text)`. Wymaga `Tactic[Name.Error]` w zasięgu,
++         przez którą zgłaszana jest pierwsza reguła, której tekst nie spełnia, więc dowolny
++         format dekodujący swoje pola przez `Decodable` – dokument JSON, argument wiersza
++         poleceń, element ścieżki – może bezpośrednio odczytać `Name[plane]` i odrzucić
++         niepoprawną nazwę na granicy.
+
+@ 0 6 0 14802cd909618fe30e0334c84d33a2b3
++       entry #name   tekst, który został odrzucony
++       entry #rule   `Rule`, która go odrzuciła, na przykład `MustNotStart` lub `CssIdentifier`
++       entry #parameter   parametr reguły: literał, do którego zastosowano jej typ `Check`
++           Dla `MustNotStart["0"]` jest to `0`; dla reguły sparametryzowanej opisem, takiej jak
++           `CssIdentifier["a valid CSS identifier"]`, jest to opis.
++     entry .Extractor   obiekt, do którego rozwija się literał `n"…"`: nazwa z wnioskowania lub wzorzec

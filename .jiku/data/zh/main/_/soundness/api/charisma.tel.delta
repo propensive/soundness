@@ -1,0 +1,133 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->` 以 `-` 开头，因此它的结合紧密程度与 `+` 完全相同，并且左结合：其右侧的和必须加括号，否则 `+` 会作用于方程式，这一行将无法编译。
++       其他箭头的结合比 `+` 松。
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   具有某原子序数或符号的元素，不存在时为 `Unset`
++       `PeriodicTable(26)` 和 `PeriodicTable(t"Fe")` 都是铁；1 到 118 之外的数或未知符号为 `Unset`。
++       符号查找区分大小写。
++   entry .elements   每种元素，按原子序数排序
++   entry .symbols   每种元素，以其符号为键
++   entry .element   具有某原子序数的元素，带有其 IUPAC 系统名称和符号
++       根据数字的各位构造占位名称——`nil`、`un`、`bi`、`tri`、`quad`、`pent`、`hex`、`sept`、`oct`、`enn`——再加上 `ium`，重复的 `i` 省略一个：119 是 `Ununennium`（`Uue`），120 是 `Unbinilium`（`Ubn`），122 是 `Unbibium`（`Ubb`）。
++       它为每个数都给出系统命名的元素，包括在表中有正式名称的元素。
++   entry .H   氢，第 1 号元素
++   entry .He   氦，第 2 号元素
++   entry .Li   锂，第 3 号元素
++   entry .Be   铍，第 4 号元素
++   entry .B   硼，第 5 号元素
++   entry .C   碳，第 6 号元素
++   entry .N   氮，第 7 号元素
++   entry .O   氧，第 8 号元素
++   entry .F   氟，第 9 号元素
++   entry .Ne   氖，第 10 号元素
++   entry .Na   钠，第 11 号元素
++   entry .Mg   镁，第 12 号元素
++   entry .Al   铝，第 13 号元素
++   entry .Si   硅，第 14 号元素
++   entry .P   磷，第 15 号元素
++   entry .S   硫，第 16 号元素
++   entry .Cl   氯，第 17 号元素
++   entry .Ar   氩，第 18 号元素
++   entry .K   钾，第 19 号元素
++   entry .Ca   钙，第 20 号元素
++   entry .Sc   钪，第 21 号元素
++   entry .Ti   钛，第 22 号元素
++   entry .V   钒，第 23 号元素
++   entry .Cr   铬，第 24 号元素
++   entry .Mn   锰，第 25 号元素
++   entry .Fe   铁，第 26 号元素
++   entry .Co   钴，第 27 号元素
++   entry .Ni   镍，第 28 号元素
++   entry .Cu   铜，第 29 号元素
++   entry .Zn   锌，第 30 号元素
++   entry .Ga   镓，第 31 号元素
++   entry .Ge   锗，第 32 号元素
++   entry .As   砷，第 33 号元素
++   entry .Se   硒，第 34 号元素
++   entry .Br   溴，第 35 号元素
++   entry .Kr   氪，第 36 号元素
++   entry .Rb   铷，第 37 号元素
++   entry .Sr   锶，第 38 号元素
++   entry .Y   钇，第 39 号元素
++   entry .Zr   锆，第 40 号元素
++   entry .Nb   铌，第 41 号元素
++   entry .Mo   钼，第 42 号元素
++   entry .Tc   锝，第 43 号元素
++   entry .Ru   钌，第 44 号元素
++   entry .Rh   铑，第 45 号元素
++   entry .Pd   钯，第 46 号元素
++   entry .Ag   银，第 47 号元素
++   entry .Cd   镉，第 48 号元素
++   entry .In   铟，第 49 号元素
++   entry .Sn   锡，第 50 号元素
++   entry .Sb   锑，第 51 号元素
++   entry .Te   碲，第 52 号元素
++   entry .I   碘，第 53 号元素
++   entry .Xe   氙，第 54 号元素
++   entry .Cs   铯，第 55 号元素
++   entry .Ba   钡，第 56 号元素
++   entry .La   镧，第 57 号元素
++   entry .Ce   铈，第 58 号元素
++   entry .Pr   镨，第 59 号元素
++   entry .Nd   钕，第 60 号元素
++   entry .Pm   钷，第 61 号元素
++   entry .Sm   钐，第 62 号元素
++   entry .Eu   铕，第 63 号元素
++   entry .Gd   钆，第 64 号元素
++   entry .Tb   铽，第 65 号元素
++   entry .Dy   镝，第 66 号元素
++   entry .Ho   钬，第 67 号元素
++   entry .Er   铒，第 68 号元素
++   entry .Tm   铥，第 69 号元素
++   entry .Yb   镱，第 70 号元素
++   entry .Lu   镥，第 71 号元素
++   entry .Hf   铪，第 72 号元素
++   entry .Ta   钽，第 73 号元素
++   entry .W   钨，第 74 号元素
++   entry .Re   铼，第 75 号元素
++   entry .Os   锇，第 76 号元素
++   entry .Ir   铱，第 77 号元素
++   entry .Pt   铂，第 78 号元素
++   entry .Au   金，第 79 号元素
++   entry .Hg   汞，第 80 号元素
++   entry .Tl   铊，第 81 号元素
++   entry .Pb   铅，第 82 号元素
++   entry .Bi   铋，第 83 号元素
++   entry .Po   钋，第 84 号元素
++   entry .At   砹，第 85 号元素
++   entry .Rn   氡，第 86 号元素
++   entry .Fr   钫，第 87 号元素
++   entry .Ra   镭，第 88 号元素
++   entry .Ac   锕，第 89 号元素
++   entry .Th   钍，第 90 号元素
++   entry .Pa   镤，第 91 号元素
++   entry .U   铀，第 92 号元素
++   entry .Np   镎，第 93 号元素
++   entry .Pu   钚，第 94 号元素
++   entry .Am   镅，第 95 号元素
++   entry .Cm   锔，第 96 号元素
++   entry .Bk   锫，第 97 号元素
++   entry .Cf   锎，第 98 号元素
++   entry .Es   锿，第 99 号元素
++   entry .Fm   镄，第 100 号元素
++   entry .Md   钔，第 101 号元素
++   entry .No   锘，第 102 号元素
++   entry .Lr   铹，第 103 号元素
++   entry .Rf   𬬻，第 104 号元素
++   entry .Db   𬭊，第 105 号元素
++   entry .Sg   𬭳，第 106 号元素
++   entry .Bh   𬭛，第 107 号元素
++   entry .Hs   𬭶，第 108 号元素
++   entry .Mt   鿏，第 109 号元素
++   entry .Ds   𫟼，第 110 号元素
++   entry .Rg   𬬭，第 111 号元素
++   entry .Cn   鿔，第 112 号元素
++   entry .Nh   鿭，第 113 号元素
++   entry .Fl   𫓧，第 114 号元素
++   entry .Mc   镆，第 115 号元素
++   entry .Lv   𫟷，第 116 号元素
++   entry .Ts   鿬，第 117 号元素
++   entry .Og   鿫，第 118 号元素

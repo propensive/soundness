@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   将 `os.arch` 文本读取为 `Architecture`
++       解码从不失败；无法识别的名称保留为 `Other(name)`：
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       XDG 基础目录规范规定了程序的数据、配置、缓存和状态应放在哪里：在用户环境（`XDG_DATA_HOME`、`XDG_CONFIG_DIRS`……）已设置时遵从它，未设置时回退到规范给出的、位于主目录（来自 `user.home` 属性）之下的默认值。
++       每个方法都以要返回的路径类型作为类型参数，并需要作用域中有一个 `Environment` 和一个 `System`。
++       `Directories` 是同一组目录，只是在 Windows 上替换为 Windows 的位置。
+
+@ 0 27 0 0310c934d37696b51676f2a12d066e91
++       `javaBaseEnvironment` 适用于普通程序。
++       `emptyEnvironment` 用于测试和沙箱。
++       由其他库提供的两个守护进程环境，将调用的环境与守护进程启动时的环境区分开来。
++       `Environment` 是从名称到 `Optional[Text]` 的单个函数，因此自定义的环境就是绑定为局部 given 的 lambda。
++   entry .javaBaseEnvironment   JVM 启动时的环境，来自 `java.lang.System.getenv`
++       可枚举：`entries` 是整个环境。
++       在守护进程中，这不是任何调用的环境：启动器以一个经过清理的环境启动守护进程，而每次调用自己的环境随调用一起到达，即 `daemonClientEnvironment`。
++   entry .emptyEnvironment   不定义任何变量的环境；`entries` 是空映射
++       用于测试或沙箱：每次读取都是 `Unset`，因此每次带类型的读取都会抛出 `Environment.Error`。
++   entry .wasiEnvironment   Wasm 组件的环境，来自 `wasi:cli/environment` 的 `get-environment`
++       位于 `ambience.wasi` 源集中。
++       这是一个 `inline` given，使得 Wasm 组件导入在召唤它的位置、在为 Wasm 目标编译的代码中物化；链接 WASI 的应用程序只召唤它一次。
++       它不能枚举：`entries` 为 `Unset`。
++   entry .daemonEnvironment   启动守护进程的那次调用的环境；由 `ethereal` 提供
++       启动器以自己的一个经过清理的环境启动守护进程，使守护进程的状态不取决于碰巧是谁启动了它，并通过守护进程的标准输入发送启动器自身启动时的环境。
++       这个 given 就是该环境，保存在内存中。
++       需要它而不是当前调用环境（即 `daemonClientEnvironment`）的场合很少；没有启动器时（直接运行 JVM），它就是 JVM 自己的环境。
++   entry .daemonClientEnvironment   守护进程当前调用的环境；由 `exoskeleton` 提供
++       需要作用域中有一个 `Cli`，即该调用，它就是该调用的环境：运行命令的 shell 的变量，而不是启动守护进程的 shell 的变量。
++       守护进程的命令处理函数应当读取的就是这个环境。
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       在守护进程中，每次调用发起时所在的目录是 `daemonClientWorkingDirectory`，而不是 JVM 的目录。
++   entry .javaBaseWorkingDirectory   JVM 的 `user.dir` 属性
++       即特化到 `systems.javaBaseSystem` 的 `systemWorkingDirectory`。
++   entry .systemWorkingDirectory   从作用域中的 `System` 读取的 `user.dir`
++       需要一个 `System`，这样测试可以通过固定系统来固定工作目录；若属性未设置则 panic。
++   entry .wasiWorkingDirectory   Wasm 组件的初始目录，来自 `wasi:cli/environment` 的 `initial-cwd`
++       位于 `ambience.wasi` 源集中；这是一个 `inline` given，在召唤它的位置物化。
++       没有初始目录的组件回退为 `/`。
++   entry .daemonClientWorkingDirectory   守护进程当前调用发起时所在的目录；由 `ethereal` 提供
++       需要作用域中有一个 `Cli`，即该调用，它就是该调用的工作目录。
++       守护进程的每个客户端都有自己的工作目录，而 JVM 的 `user.dir`——守护进程启动时所在的目录——对此毫无体现。
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       `Termcap` 说明终端能做什么——是否接受 ANSI 转义序列、颜色深度、宽度和高度——带样式的输出会按它进行渲染。
++       固定的终端能力（`basicTermcap`、`xterm256Termcap`、`xtermTrueColorTermcap`）位于 `anticipation` 库的 `termcapDefinitions` 包中；本包的 `environmentTermcap` 则从环境推断终端能力。
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   由 `COLUMNS` 和 `COLORTERM`，或由 `tput colors` 描述的终端
++       需要一个 `Environment`。
++       假定支持 ANSI 转义序列。
++       宽度在调用上下文设置了 `COLUMNS` 时取其值；在它缺失或格式错误时——例如输出被重定向到文件或管道——宽度不受限制，任何内容都不换行。
++       颜色深度在 `COLORTERM` 为 `truecolor` 时为 `TrueColor`，否则通过运行 `tput colors` 读取，失败时回退为 `NoColor`。
++       两者都在首次被请求时惰性地计算一次。
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       WASI 导入的 `call` 物化器会查询作用域中的接口，以取得函数的模块 id。
++       仅存在于 `ambience.wasi` 源集中。
++   entry .wasiEnvironmentApi   `wasi:cli/environment` 接口，来自捆绑的 `/ambience/environment.wit`
++       一个 `WasiEnvironmentApi`，从类路径资源读取。
++       在使用 `environments.wasiEnvironment` 或 `workingDirectories.wasiWorkingDirectory` 的地方按名称导入它。

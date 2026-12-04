@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 1 0 00f11d7cea85a13712a814f463a384a7
++           row  `UnknownCommand`  7  _the WebDriver does not recognise the command_  `unknown command`
+
+@ 0 2 0 1140fe626badada311ea985208055956
++       entry .apply   把 W3C 错误代码（例如 `no such element`）解码为它的 `Reason`
++           全函数：无法识别的代码为 `Other(code)`。
+
+@ 0 8 0 1499ece3e2e90ee10dbba25d4134850f
++       entry #x   左边缘，从视口或屏幕的原点算起
++       entry #y   上边缘，从视口或屏幕的原点算起
++       entry #width   宽度，以 CSS 像素为单位
++       entry #height   高度，以 CSS 像素为单位
++     entry .cm   以厘米表示的长度，即打印页面和页边距所接受的 `Quantity[Metres[1]]`
++         `WebDriver.Session.cm(1.5)` 是十五毫米。
++         在 `Page` 或 `Margin` 中，任何长度数量都可以（`21.0*Centi(Metre)`、`8.5*Inch`），因此这只是一种便利。
++     entry .Page   打印所用的纸张尺寸；默认为 US Letter
+
+@ 0 3 0 134592f498efdbde021b25424d880a4c
++           长度是 `Quantity[Metres[1]]`，因此可以用任何单位书写，并以协议要求的厘米发送给驱动程序。
++           默认值就是规范自己的默认值：21.59cm × 27.94cm。
+
+@ 0 3 0 0260b2fa9c42d6e3123bff1ac48f0c05
++       entry #width   页面的宽度，作为长度
++       entry #height   页面的高度，作为长度
++     entry .Margin   打印页面的四个页边距；默认各为一厘米
+
+@ 0 3 0 09dfb0ad1a19e0911a60e2cdfe981bd6
++           长度是 `Quantity[Metres[1]]`，以厘米发送给驱动程序。
++           `.uniform` 生成四个相等的页边距。
++       entry .uniform   四个给定长度的相等页边距
+
+@ 0 4 0 167c5a1f0b31e4de1997703be1579bc5
++           每个字段都有规范的默认值：`Portrait`、缩放 `1.0`、不打印背景图形、US Letter `Page`、一厘米的 `Margin`、缩小以适应页面，以及所有页面。
++           `pageRanges` 是协议自己的文本形式，例如 `List(t"1-3", t"5")`，因为那里的范围可以是开放的。
+
+@ 0 8 0 1621f1d53a22e20d002b00d6c8c2573e
++       entry #orientation   `Portrait` 或 `Landscape`
++       entry #scale   缩放因子，从 0.1 到 2.0；默认为 `1.0`
++       entry #background   是否打印背景颜色和图像；默认为 `false`
++       entry #page   纸张尺寸，以 `WebDriver.Session.Page` 表示
++       entry #margin   页边距，以 `WebDriver.Session.Margin` 表示
++       entry #shrinkToFit   是否缩小内容以适应页面宽度；默认为 `true`
++       entry #pageRanges   要打印的页面，以 `1-3` 或 `5` 这样的文本表示；为空时打印所有页面
++     entry .Timeouts   会话保持的三个超时，以毫秒为单位
+
+@ 0 34 0 1ca14ddfb081e19e1ecafc70f0a6f038
++       entry .encodable   把动作编码为规范的 JSON，例如 `{"type":"keyDown","value":"a"}`
++           手工编写，因为判别字段是一个值为驼峰式的 `type` 字段，而每个变体都携带自己的键；没有原点的 `PointerMove` 相对于 `viewport`。
++       entry .KeyDown   按下一个键，由它键入的字符或码位指定
++         entry #value   该键，以字符或来自 `WebDriver.Session.Action.codepoint` 的私用码位表示
++       entry .KeyUp   松开一个键，由它键入的字符或码位指定
++         entry #value   该键，以字符或来自 `WebDriver.Session.Action.codepoint` 的私用码位表示
++       entry .Pause   在下一步之前等待若干毫秒
++         entry #duration   暂停时长，以毫秒为单位
++       entry .PointerDown   按下一个指针按钮；默认为左键
++         entry #button   按钮，按 DOM 的方式编号：`0` 左键，`1` 中键，`2` 右键
++       entry .PointerUp   松开一个指针按钮；默认为左键
++         entry #button   按钮，按 DOM 的方式编号：`0` 左键，`1` 中键，`2` 右键
++       entry .PointerMove   移动指针，相对于视口或某个元素的中心
++         entry #x   水平偏移，以 CSS 像素为单位
++         entry #y   垂直偏移，以 CSS 像素为单位
++         entry #duration   移动所需的时长，以毫秒为单位；默认为 `100`
++         entry #origin   偏移量所相对的中心所在的元素，或用 `Unset` 表示视口
++     entry #sessionId   驱动程序在创建这个会话时为它分配的 id
++     entry #capabilities   驱动程序同意的能力，可能与所请求的不同
++         来自驱动程序对 `POST /session` 的回复中协商后的能力对象：它指明了作出回答的浏览器及其版本，并说明可选行为（例如 `setWindowRect` 或 `acceptInsecureCerts`）是否可用。
++         厂商键（`moz:*`、`goog:*`）保留为 `Json`；`#browserName`、`#browserVersion` 和 `#platformName` 读取通用的键。
++     entry #browserName   作出回答的浏览器的名称，来自协商后的能力
++     entry #browserVersion   作出回答的浏览器的版本，如果驱动程序没有说明则为 `Unset`
++     entry #platformName   浏览器运行所在的操作系统，如果驱动程序没有说明则为 `Unset`
++     entry #navigateTo   在当前窗口中加载一个 URL，并等待它加载完成
++         接受一个 `HttpUrl`，例如 `url"https://…"` 的结果，或任何 `Abstractable across Urls to Text` 的 URL 类型。
++         `HttpUrl` 的重载之所以存在，是因为插值器的结果具有单例类型 `Url["https"]`，而为 `Url["http" | "https"]` 声明的泛型形式会拒绝它。
+
+@ 0 21 0 06523951e7356d0a1a19054d2e2bd61a
++     entry #url   当前窗口的 URL，以调用者选择的 URL 类型表示
++         `browser.url[HttpUrl]()`，或任何 `Instantiable across Urls from Text` 的类型。
++     entry #back   在当前窗口的历史中后退一页
++     entry #forward   在当前窗口的历史中前进一页
++     entry #refresh   重新加载当前页面
++     entry #title   当前页面的标题
++     entry #source   当前页面的标记，按浏览器对其 DOM 的序列化
++         是序列化后的当前 DOM，而不是服务器发送的字节：页面脚本所做的任何更改都包含在内。
++     entry #screenshotData   当前视口或某个元素的 PNG，以原始字节表示
++         `screenshotData()` 捕获视口，`screenshotData(element)` 捕获一个元素。
++         这些字节就是驱动程序发送的、从 Base64 解码后的字节。
++         `tarantula.image` 组件中的 `screenshot` 扩展会把它们进一步解码为 `Raster in Png`。
++     entry #window   当前窗口或标签页的句柄
++     entry #windows   每个打开的窗口和标签页的句柄，无特定顺序
++     entry #closeWindow   关闭当前窗口，返回其余窗口的句柄
++         在 `#switchTo` 选择另一个窗口之前，命令不发往任何窗口；就驱动程序而言，关闭最后一个窗口会结束浏览器的会话。
++     entry #switchTo   按句柄让另一个窗口或标签页成为每个命令的目标
++         只有当前窗口响应命令，因此来自 `#newWindow` 或 `#windows` 的句柄要先传到这里，窗口才能使用。
+
+@ 0 15 0 1f8baeed0726c23a1fbda2702d19b014
++     entry #newWindow   打开一个新标签页或窗口，返回它的句柄，但不切换到它
++         `newWindow()` 打开一个标签页，`newWindow(tab = false)` 打开一个窗口。
++         按照规范，当前窗口保持不变：把句柄传给 `#switchTo` 才能使用它。
++     entry #windowRect   当前窗口的位置和大小，或者移动窗口并调整其大小
++         `windowRect()` 读取窗口的 `WebDriver.Session.Rect`；`windowRect(rect)` 请求一个新的矩形，窗口管理器可能不会完全满足，无头浏览器可能会忽略它。
++     entry #maximize   最大化当前窗口，返回它实际采用的几何尺寸
++     entry #minimize   最小化当前窗口，返回它实际采用的几何尺寸
++     entry #fullscreen   让当前窗口全屏，返回它实际采用的几何尺寸
++     entry #frame   按元素或索引进入一个框架，使其成为每个命令的目标
++         命令针对当前的浏览上下文，因此进入框架是一种模式的改变，而不是每个命令的一个参数。
++         `#parentFrame` 向外退出一层，`#topFrame` 从任意深度返回顶层文档。
++         不存在的框架会以原因 `NoSuchFrame` 抛出 `WebDriver.Error`。
+
+@ 0 29 0 1dc7a62c129e75570cf4f96e1f54a4fe
++     entry #shadowRoot   元素承载的开放 shadow root
++         通常通过元素上的 `shadowRoot` 扩展书写。
++         封闭的或不存在的 shadow root 会以原因 `NoSuchShadowRoot` 抛出 `WebDriver.Error`。
++     entry #click   在元素中心点击它，先把它滚动到视图中
++         通常通过 `click` 扩展书写：`button.click()`。
++         被另一个元素覆盖的元素会以原因 `ElementClickIntercepted` 抛出 `WebDriver.Error`，无法点击的元素则以 `ElementNotInteractable` 抛出。
++     entry #clear   清空一个可编辑的元素，例如输入框或文本区域
++     entry #value   像键盘那样向元素中键入文本
++         通常通过 `value` 扩展书写：`field.value(t"search terms")`。
++         文本会追加到已有内容之后；要替换它，先用 `#clear` 清空。
++     entry #innerText   元素渲染出的文本，按 `innerText` 算法
++         是读者所看到的内容，省略隐藏的文本，并在布局安排的位置换行，而不是 DOM 的 `textContent`。
++         命名为 `innerText` 而不是 `text`，因为后者已经是 `soundness` 总括包中的一个扩展。
++     entry #tagName   元素的标签名，例如 `h1`
++     entry #role   元素计算出的 ARIA 角色，例如 `button` 或 `heading`
++     entry #label   元素计算出的无障碍名称，即屏幕阅读器会读出的名称
++     entry #enabled   表单控件是否可用
++     entry #selected   复选框、单选按钮或选项是否被选中
++     entry #attribute   标记中的属性，如果元素没有该属性则为 `Unset`
++         一旦脚本触及该节点，它就与 `#property` 不同：输入框的 `value` 属性是页面送达时的值，而它的特性则是字段当前持有的值。
++     entry #property   元素的一个活动 DOM 特性，如果没有则为 `Unset`
++     entry #css   元素上某个 CSS 属性的计算值，例如 `color`
++     entry #rect   元素的边界框，以 CSS 像素为单位的 `WebDriver.Session.Rect`
++     entry #displayed   元素是否显示，按规范的可显示性检查
++         W3C 规范删除了 JSON Wire Protocol 的 `displayed` 命令，因此这个方法像每个符合规范的客户端一样，把元素的 `getClientRects().length > 0` 作为脚本运行。
+
+@ 0 3 0 162be19f0493f12110fa158b6ae9bccc
++ entry .click   通过作用域内的 `WebDriver.Session`，在元素中心点击它
++     `WebDriver.Element` 上的扩展，委托给 `WebDriver.Session#click`。
++     被另一个元素覆盖的元素会以原因 `ElementClickIntercepted` 抛出 `WebDriver.Error`。

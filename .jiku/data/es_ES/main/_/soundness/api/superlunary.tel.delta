@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_ generaliza la ejecución por etapas de Scala de modo que el código
++     citado —`'{…}`— se ejecute en un *entorno* distinto, en lugar de en la siguiente fase del
++     mismo programa. Un `Rig` dice cómo se despliega e invoca el código compilado; su método
++     `dispatch` recibe un bloque citado, inserta valores del ámbito circundante, compila el bloque
++     en tiempo de ejecución (una vez por punto de llamada y por árbol), lo envía, lo ejecuta y trae
++     de vuelta su respuesta. Los valores que cruzan la frontera los codifica un `Stageable`: como
++     JSON para el montaje `Jvm`, como árboles `Pojo` para `Isolation`.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     Un valor insertado con `${…}` se convierte en un `Expr` mediante
++     `embeddings.automaticEmbedding`, que se importa por nombre: `import soundness.*` no importa
++     givens. Un despacho también necesita un `System` y un `TemporaryDirectory` en el ámbito, y
++     lanza `Compiler.Error` (el código preparado no compiló) y `Rig.Error` (no pudo
++     serializarse, prepararse o invocarse).
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         Error `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Es un fallo de
++         la serialización y el despliegue en torno al código preparado, no del propio código; un
++         bloque preparado que no compila lanza en su lugar `Compiler.Error`. El motivo es uno de
++         los casos de `Rig.Error.Reason`.
++     entry #reason   por qué falló la operación remota
++     entry .Reason   por qué falló una operación remota: serialización, deserialización, preparación o invocación
++         Un enum, cada uno de cuyos casos tiene un número que completa el código de error:

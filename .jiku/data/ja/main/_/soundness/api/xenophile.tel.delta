@@ -1,0 +1,190 @@
+jiku 2 language
+
+@ 0 26 0 0a2821c4afddfb980332c08133babd42
++     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Materializer`、`call`。プラットフォーム中立であり、JVM、Scala.js、Scala Native 向けにコンパイルでき、どのエコシステムにもどのバックエンドにも依存しない（どちらも、`Ecosystem` が記録する名前によって、コンパイル時にリフレクションで到達される）。
++     - `xenophile.cffi`：C のフロントエンド。`Interoperable` のマーカーを持つ `Native` エコシステム、`CHeader` のパーサーと方言、そして不透明な生のポインターである `Address`。プラットフォーム中立である。
++     - `xenophile.native`：C のための JVM バックエンド。`PanamaInvoke` と、Panama に裏付けられた `ForeignLibrary`（ライブラリの読み込みとシンボルの解決）と `ForeignBuffer`（手動で管理する外部のメモリー）。
++     - `xenophile.scalanative`：C のための Scala Native バックエンドである `NativeInvoke` と、`dlopen`/`dlsym` と `malloc` の上に同じ表面を提示する `ForeignLibrary` と `ForeignBuffer` の Scala Native 版。ビルドは `xenophile.native` *または* `xenophile.scalanative` に依存し、両方に依存することはない。C のエコシステムは両方を指し、`call` は見つかった方を使う。
++     - `xenophile.wit` と `xenophile.wasm`：`Wit` エコシステムと `WitDialect`、そして Wasm バックエンド。`WasmInvoke`、コーデックを持つ `Wasm` のマーシャリング形式、そして WIT のリソース、バリアント、結果のための `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant`、`Wasm.Error` である。
++     - `xenophile.typescript`、`xenophile.webidl`、`xenophile.js`：方言を持つ `Typescript` と `WebIdl` のエコシステム、そして両者が共有する Scala.js バックエンドである、`Js` 形式を伴う `JsInvoke`。
++     - `xenophile.kotlin`：`Kotlin` エコシステム。その `KotlinDialect` はファイルからではなくコンパイルのクラスパス上のクラスファイルから宣言を読む。そして `KotlinInvoke` と、生きた Kotlin や Java の値を包む `Facade`。これによって `make[kotlin.text.Regex](t"[0-9]+")` は静的に型付けされた JVM の直接の呼び出しでナビゲートされる。`companion`、`singleton`、`enumEntry` は Kotlin の他の種類の宣言に到達する。
+
+@ 0 6 0 18ec9f22656f5d5700ebaed98cd686dd
++       `Int is Interoperable in Native of "int"` は、C の宣言が `int` を期待する場所に `Int` を渡してよいことを述べる。
++       これは純粋に型の水準のマーカーである。ナビゲーションのマクロはこれを使って引数を型検査し、`Foreign.converter` はこれを使って変換された Scala の値に `Foreign of Topic from Form` の型を与える。
++       実行時の表現は何も持たない。値を境界を越えてマーシャリングするのはバックエンドの仕事であり、JVM では `ForeignLibrary`、Scala Native の呼び出し、あるいは `Encodable in Wasm`/`Decodable in Js` のコーデックを通じて行われる。
+
+@ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
++       プログラムが引数として表現できる C の型は、スカラーの `int`、`long`、`short`、`char`（`Byte`）、`double`、`float`、`bool`、C の文字列、そしてポインターである。
++       値渡しの構造体はマーシャリングの語彙の外にある。構造体の*フィールド*はナビゲートでき型付けもされるが、構造体を値で取ったり返したりする関数は `call` できず、Scala Native では _xenophile: library.f uses a struct type, unsupported on native_ となる。
+
+@ 0 18 0 146e3c42ff66818916333869890d16d4
++   entry .int   `Int` は C の `int` を表す
++       `unsigned int`、`int32_t`、`uint32_t`、そしてすべての `enum` も、正規化するとこれになる。
++   entry .long   `Long` は C の `long` を表す
++       `long long`、符号なしの long、`int64_t`、`uint64_t`、`intptr_t`、`uintptr_t`、`size_t`、`ssize_t` もこれである。`CHeader.Dialect` はこれらを `long` にまとめるので、レイアウトは 8 バイト幅のままである。
++   entry .short   `Short` は、符号付きか符号なしかにかかわらず C の `short` を表す
++   entry .char   `Byte` はスカラーとしての C の `char` を表す。`char*` ではない。それは `string` である
++   entry .double   `Double` は C の `double` を表す
++   entry .float   `Float` は C の `float` を表す
++   entry .boolean   `Boolean` は C の `bool` を表す
++   entry .string   `Text` は C の文字列を表す：素の `char*` または `const char*`
++       文字列型であるのは*素の* `char*` だけである。`unsigned char*` と `signed char*` は慣習的にバイトのバッファーを意味し、ポインターのままである。
++       `Text` の引数は呼び出しごとのネイティブのメモリーにコピーされ、`char*` の結果は NUL 終端のテキストとして読み戻される。
++   entry .pointer   `Address` はそれ以外の C のポインターを表す：`T*`、`void*`、不透明なハンドル、出力パラメーター
++       ナビゲーションのマクロはすべての `ptr<T>` のパラメーターに対して `pointer` のトピックを受け付けるので、一つの `Address` 型がどの指す先にも使える。
+
+@ 0 8 0 13b73ec815a03add07680e30df5c0551
++         `CHeader.Parser.parse(source)` はヘッダーを（コメントとプリプロセッサーの行を読み飛ばして）トークンに分け、各宣言を読む。
++         `extern` と `static` は落とされ、パラメーターの名前は無視され（C の呼び出しは位置による）、`(void)` は空のパラメーターリストであり、値渡しの型の `const` は消えるがポインターを通じた `const` は保たれ、`volatile` は無視される。
++         構文エラーや未対応の構文に対しては `CHeader.Error` を発生させる。
++     entry .parse   ヘッダーの宣言を順に。`CHeader.Error` を発生させる
++   entry .Dialect   C のための `Dialect`：ダウンコールがマーシャリングできるものへ射影したヘッダー
+
+@ 0 9 0 184c8925dd71cdc81b043abe0c2464be
++   entry .apply   `ForeignBuffer(size)`：初期化されていないブロック。`ForeignBuffer(data)`：バイトのコピーを保持するブロック
++       JVM ではブロックは新しい共有の `Arena` から、Scala Native では `malloc` から得られる。
++   entry #size   ブロックのバイト単位の長さ
++   entry #pointer   C のパラメーターがポインターである場所に渡す、ブロックのアドレス
++   entry #data   ブロックの最初の `length` バイトを `Data` としてコピーしたもの
++       出力バッファーの場合は、それに書き込んだ呼び出しの後に `output.data(outputLength.int)` とする。
++   entry #int   `int*` の出力パラメーターのための、ブロックの先頭にある 32 ビット整数
++       `ForeignBuffer(4)` を割り当て、その `#pointer` を渡し、呼び出し先が書き込んだ値を読む。
++   entry #free   メモリーを解放する：アリーナを閉じるか、割り当てを `free` する
+
+@ 0 37 0 056c6c8e5b345872180183cc698f82c3
++   entry .register   複数の候補となるライブラリパスのうち最初のものを、プロセスの存続期間中読み込む
++       各パスを順に試し（JVM ではグローバルアリーナに束縛された `SymbolLookup.libraryLookup`、Scala Native では `RTLD_NOW` 付きの `dlopen`）、最初に読み込めたものを残して、`call` がシンボルを解決する検索パスに加える。
++       どれも読み込めなければ、パスを示して `IllegalArgumentException` を投げる（JVM）か、パニックする（Scala Native）。
++       登録されたライブラリが読み込み解除されることはない。
++       最初の呼び出しの前に、プロバイダーのオブジェクトの初期化子から登録する。そうすれば並行する呼び出しが登録と競合することはない。
++   entry .downcall   シンボルに対するキャッシュされた Panama の `MethodHandle`。シンボルがどこにあっても見つける
++       JVM 専用。`PanamaInvoke` が生成する呼び出しは、これで束縛する。
++       シンボルはデフォルトの検索と登録されたすべてのライブラリの中で探され、与えられた `FunctionDescriptor` に束縛され、名前でキャッシュされる。
++       どこにもないシンボルは _no such foreign symbol: name (is its library `ForeignLibrary.register`ed?)_ でパニックする。
++   entry .apply   `paths` のうち最初のものを、`header` からパースしたプロトタイプの上の `ForeignLibrary` に読み込む
++       JVM 専用。
++       検索はスコープ内の `Arena` に束縛される。ヘッダーのトップレベルの関数が、`#handle` が記述子を構築する元のシグネチャになる。
++       どのパスも読み込めなければ `IllegalArgumentException` を投げる。
++   entry .system   プロセス全体のデフォルトの検索の上の `ForeignLibrary`。libc のシンボルのため
++       JVM 専用。`Linker.nativeLinker.defaultLookup` をヘッダーのプロトタイプと組み合わせたもので、ライブラリファイルを指定せずに C 標準ライブラリを呼び出すためのものである。
++   entry .layout   C の型の Panama `MemoryLayout`。`CHeader.Dialect` が正規化したとおりの
++       JVM 専用。
++       `int`、`long`、`short`、`char`、`double`、`float`、`bool` は同じ幅の `ValueLayout` に対応し、それ以外のすべて（`string`、すべてのポインター、あらゆる不透明な名前）は `ADDRESS` である。
++   entry .descriptor   プロトタイプの `FunctionDescriptor`：その結果とパラメーターのレイアウト
++       JVM 専用。`void` の結果は `FunctionDescriptor.ofVoid` である。
++   entry .segment   バイトを、スコープ内の `Arena` に新たに確保したネイティブメモリにコピーする
++       JVM 専用。
++   entry .bytes   `MemorySegment` から `length` バイトを `Data` として読み戻す
++       JVM 専用。
++   entry .text   ダウンコールの `ADDRESS` の結果から NUL 終端の C 文字列を `Text` として読む
++       JVM 専用。
++       ダウンコールのアドレスの結果は長さ 0 のセグメントなので、文字列を読む前に無制限のセグメントとして再解釈される。
++   entry #handle   このライブラリの名前付きの関数に束縛された `MethodHandle`。パースしたプロトタイプから
++       JVM 専用。
++       `invokeWithArguments` で呼び出し、ポインターと文字列のパラメーターには `MemorySegment` を、それ以外にはボックス化されたプリミティブを渡す。
++       ヘッダーが宣言していない関数は _no such foreign function: name_ でパニックし、ライブラリがエクスポートしていない関数はシンボルの検索から例外を投げる。
+
+@ 0 7 0 01bd7e5431f8deed0ccc032987cc7771
++       `Js` は、JavaScript の呼び出しを越える際のキャリア型にマーシャリングされた値を包む。`Text` には `String`、`Boolean`、そしてサイズ付きの整数には `Byte`/`Short`/`Int` であり、これらはすべて Scala.js が JavaScript の値として表現するものである。
++       単一の形式があるので、`JsInvoke` は JavaScript のキャリアを前もって知らなくても、任意の Scala の型に対するコーデックを召喚できる。
++       コンパニオンには `Encodable in Js` と `Decodable in Js` の given があり、その `Carrier` 型メンバーがキャリアを示す。コーデックのない値は越えることができず、それはコードのコンパイル時に報告される：_xenophile: no way to read a T from a JavaScript boundary_。
+
+@ 0 4 0 1c1aacf4f65de2ce1b085137635c3dfc
++       コーデックは `Text`、`Boolean`、そして 32 ビットまでの `hypotenuse` の整数（`S8`、`S16`、`S32`、`U8`、`U16`、`U32`）を扱い、これらは `Byte`、`Short`、`Int` に正規化される。
++       JavaScript の唯一の数値型は IEEE-754 の倍精度浮動小数点数なので、`S64` と `U64` には `BigInt` なしでは忠実なキャリアがなく、提供されていない。浮動小数点型もまだ提供されていない。
+
+@ 0 3 0 1f29b6bcf5df5cad06c1747520370f4e
++       このバックエンドが実体化するのは引数のない呼び出し `receiver.method()` である。`Encodable in Js` を通した引数のマーシャリングはまだ提供されていない。
++       直接使うためのものではない。`call` が名前でこれに到達する。
+
+@ 0 8 0 00d5a4ed1bd63fc41c312aafd51aa04b
++       `Wasm` は、WIT の関数を越える際のキャリア型にマーシャリングされた値を包む。`Text` には `String`、`U64` には `Long`、`Data` には `Array[Byte]`、といった具合である。
++       単一の形式があるので、`WasmInvoke` はキャリアを前もって知らなくても、任意の Scala の型に対するコーデックを召喚できる。
++       コンパニオンには `Encodable in Wasm` と `Decodable in Wasm` の given があり、その `Carrier` 型メンバーは、scala-wasm コンパイラが WIT のシグネチャで受け付ける型を示す。コーデックのない値は越えることができず、それはコードのコンパイル時に報告される：_xenophile: no way to pass a T across a WIT boundary_、または _no way to read a T from a WIT boundary_。
+
+@ 0 57 0 1a64e559fc63bef5079ed8d90a8bd15f
++   entry .apply   JVM の値を `Facade over T` として包む
++       `Facade[T](value)` は唯一のコンストラクターであり、`T` をファサードの `Transport` として記録し、値をそのまま保持する。
++       `make`、`companion`、`singleton`、`enumEntry` がファサードを構築し、たどられた結果はすべて包まれて届くので、ユーザーのコードがこれを必要とすることはまれである。
++       これはラムダのファサードのパラメーターが作られる方法であり、素の Java との相互運用で得た値をファサードのナビゲーションに持ち込む方法である。
++   entry .completions   ファサードのメンバーをタブ補完の候補として、Kotlin の構文で描画して
++       補完エンジンがリフレクションで呼び出す `Completable` のフックである。基になるクラスのメンバーを、それぞれ Kotlin 自身の綴りで `fun name(Type): Result` または `val name: Type` として、null 許容性は `?` として示す。
++       直接使うためのものではない。
++   entry #raw   基になる値を、消去された実行時の型 `Any` で
++       生成されたコードが読むアクセサーである。ユーザーのコードは、正確な静的な型を復元する `#k` を使うほうがよい。
++   entry #k   基になる値を、記録された完全な Scala の型で
++       素の Java レベルの相互運用へ戻る逃げ道である（`k` は Kotlin の k）。
++       `pair.k` はキャストなしで `kotlin.Pair[Text, Text]` であり、それを受け取る Java の API のため、あるいはファサードのラッパーが横取りできない `toString`、`equals`、`hashCode` のために使う。
++   entry #selectDynamic   プロパティ、`const`/`@JvmField` のフィールド、または Java ビーンのゲッターを読む
++       `facade.name` は、Kotlin のプロパティをそのゲッターを通して、`const` または `@JvmField` のプロパティをそのフィールドとして、あるいは Kotlin のメタデータを持たないクラスでは、ビーンのゲッター `getName()` または `isName()` を読む。
++       `String` の結果は `Text` として、null 許容のものは `Optional` として、Kotlin で型付けされたものはさらなるファサードとして読まれる。
++       未知のメンバーはコンパイルエラーであり、Kotlin の構文で近い候補を示す。
++   entry #applyDynamic   関数またはメソッドを、宣言されたパラメーターに合わせて適合させた引数で呼び出す
++       `facade.name(arguments)` は、Kotlin のメタデータとクラスの Scala でのビューに照らしてメンバーを解決し、すべての引数が満たすオーバーロードを選び（正確な適合は適合化に優先するので、`Text` が二つの `String` 系のオーバーロードを曖昧にすることはない）、引数を適合させ（`String` に対する `Text`、アンラップされるファサード、関数型と関数型インターフェースへのラムダ、橋渡しされるコレクションと配列、拡大される数値）、直接の呼び出しを生成する。
++       Kotlin のデフォルト値を持つ末尾のパラメーターは省略できる。引数リストが続くプロパティは、そのプロパティの値の Kotlin の `operator fun get` に到達する。
++       存在しないメンバー、満たせない引数リスト、または曖昧なオーバーロードはコンパイルエラーであり、Kotlin が宣言するとおりにメンバーを引用する。
++   entry #applyDynamicNamed   名前付きの（あるいは混在した）引数で関数を呼び出す
++       `regex.find(startIndex = 2, input = t"1a2b")`：名前付きの各値は宣言されたパラメーターの位置に割り当てられ、位置による値はまだ割り当てられていない最も前の位置を埋める。埋められずに残った位置は、Kotlin のデフォルト値を宣言していなければならない。
++       未知のパラメーター名は宣言された名前を列挙するコンパイルエラーであり、デフォルト値のない欠けたパラメーターはその名前を示すコンパイルエラーである。
++   entry #updateDynamic   `var` プロパティまたは Java ビーンのセッターに代入する
++       `facade.name = value` は Kotlin のセッターを、メタデータを持たないクラスでは `setName(value)` を生成する。
++       セッターがオーバーロードされている場合（`setColor(int)` と `setColor(long)`）、値が正確に合うオーバーロードが、変換によって到達するものに優先する。
++       `val` への代入や、セッターのない名前への代入はコンパイルエラーである。
++   entry #tuple   データクラスの構成要素を Scala のタプルとして
++       `make[kotlin.Pair[Text, Text]](t"a", t"b").tuple` は `(t"a", t"b")` である。`componentN` 関数を順に、それぞれファサードで細分化された型で並べたものである。
++       構成要素を宣言していないクラスではコンパイルエラーになる。
++   entry #scala   Kotlin または Java のコレクションを Soundness の同等物へ明示的にコピーする
++       `java.util.List` は `List` に、`java.util.Set` は `Set` に、`java.util.Map` は `Map` にコピーされ、`String` の要素は `Text` として読まれる（`regex.split(t"a1b2").scala` は `List[Text]` である）。
++       コピーが明示的であるのは、それ以外の場合ファサードはゼロコストのビューだからである。その他の型に対するファサードではコンパイルエラーになる。
++   entry #apply   `facade(key)`：Kotlin の `operator fun get`
++       Kotlin のインデックス構文と同じように、与えられた引数でクラスの `get` メソッドに到達するので、`MatchResult` のファサードに対する `groups(0)` は `groups.get(0)` である。
++   entry #update   `facade(key) = value`：Kotlin の `operator fun set`
++       クラスの `set` メソッドに到達し、その結果を捨てる。
+
+@ 0 11 0 023fdd0598c3d1bf1bfd93b51acfbb8e
++       `KotlinDialect` は、`Kotlin` エコシステムに定義を与える `Dialect` である。
++       これは自己解決型である（`#resolves` が真である）。テキストのリソースをパースする代わりに、`#resolve` は名前付きのクラスをマクロのクラスローダーを通して（その静的初期化子を実行せずに）読み込み、その `kotlin.Metadata` アノテーションを kotlin-metadata-jvm で読み、メンバーをエコシステムに中立な `Prototype` として返す。関数、`val` と `var` のプロパティ（ゲッターを通して、あるいは `const` と `@JvmField` では素のフィールドとして）、そしてコンストラクター（`<init>` という名前で）である。
++       マルチファイルのファサードのメンバーはその部分クラスから集められる。入れ子のクラスはドットで名指すことができ（`Regex.Companion`）、`$` で区切られたバイナリ名が導出される。
++       サスペンド関数は除外される。その JVM 上の形は隠れた継続のパラメーターを取るからであり、そのためサスペンド関数に対する診断は `no member` となる。
++       解決の結果は、コンパイルの存続期間中、型の名前ごとにキャッシュされる。
+
+@ 0 17 0 0760e6a470911e2d16414782a8fb2179
++         マテリアライザーが生成の元にする補助テーブルのエントリーである。
++         宣言しているクラス（`#owner`。マルチファイルのファサードでは部分クラス）、JVM の `#jvmName` と `#descriptor`、メンバーが `#static` か、`#property` か、`#field` として直接到達されるか、その `#arity`、どのパラメーターが `#defaults` を宣言しているか、パラメーター名（`#parameters`。名前付き引数のため）、そして `#vararg` かどうかを記録する。
++         値クラスのメンバーは `-` を含むマングルされた名前を持ち、ファサードはそれによってそれらを認識して拒否する。
++     entry #owner   宣言しているクラスの名前
++     entry #jvmName   クラスファイルにおけるメンバーの名前
++     entry #descriptor   メンバーの JVM 記述子、`(Ljava/lang/String;)Z`
++     entry #static   メンバーが静的（トップレベルまたは `@JvmStatic` の関数）かどうか
++     entry #property   メンバーが関数ではなくプロパティかどうか
++     entry #field   プロパティがフィールドとして直接読まれるか（`const`、`@JvmField`）どうか
++     entry #arity   宣言されたパラメーターの数
++     entry #defaults   各パラメーターについて、デフォルト値を宣言しているかどうか
++     entry #parameters   宣言されたパラメーター名。順に
++     entry #vararg   最後のパラメーターが `vararg` かどうか
+
+@ 0 9 0 0d4ea33f8f0661301345720c244f0f63
++         `#name`、外部の型 `#typed`、そして `#optional` か、`#variadic`（`T... args`）か、`#default` 値を持つかを記録する。
++         値そのものは契約ではなく振る舞いなので、その有無だけを保持する。
++     entry #name   引数の名前
++     entry #typed   引数の型。方言が正規化するとおりに正規化したもの
++     entry #optional   引数が `optional` かどうか
++     entry #variadic   引数が可変長かどうか
++     entry #default   引数がデフォルト値を宣言しているかどうか
++   entry .Member   インターフェース、ミックスイン、名前空間のメンバー一つ。属性、操作、定数、コンストラクターのいずれか
+
+@ 0 11 0 05bf470daadf4039169dbe40805fdc9f
++         仕様と webref が公開しているとおりの断片を `WebIdl.Definition` 群に読み込む。インターフェース、ミックスイン、partial、コールバックインターフェース、辞書、名前空間、列挙型、typedef、コールバック関数、`includes` 文を、その属性、定数、操作（特殊な `getter`/`setter`/`deleter` 操作と `static` メンバーを含む）、コンストラクター、組み込み宣言、`[Exposed]` のスコープとともに読む。
++         それ以外の拡張属性は、構造として認識したうえで捨てる。
++         型は `WebIdlDialect` が正規化するのとまったく同じように正規化される。数値は幅を明示した名前に、文字列型は `string` に、`T?` は `null` とのユニオンに、`void` は `undefined` になるので、一つのファイルを読む二つの読み手は型の名前について一致する。
++         語彙の外にある構文は、読み飛ばされるのではなく `WebIdl.Error` を発生させる。定義は `};` で終わらなければならない。
+
+@ 0 5 0 16ace14a2fa38353000449cf0a0995be
++         パーサーにはスコープ内の `Tactic[Wit.Error]` が必要である。`strategies.throwUnsafely`、または読めないソースを `Unset` として読むための `safely` を使う。
++     entry .parse   WIT のソースのドキュメント。`package` セクションごとに一つ。読めなければ `Wit.Error` を発生させる
++   entry #Grammar   `WitDialect`。宣言をマーシャリングの語彙に射影する文法
++   entry #Emission   マテリアライザーの名前 `xenophile.WasmInvoke`
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect   外部ナビゲーションのための WIT の文法。宣言をマーシャリングの語彙に射影し、ワールドを読む

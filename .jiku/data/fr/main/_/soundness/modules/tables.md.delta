@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 189961ca3c376b77069b301696c3c6c6
++ column  Paramètre
++ column  Défaut
++ column  Effet
++ row  `width`  aucun  la largeur à remplir
++ row  `gap`  `2`  les cellules entre colonnes voisines
++ row  `uniform`  `false`  si `true`, ne considère que les dispositions à largeurs égales
++ row  `downward`  `false`  si `true`, lit par colonne plutôt que par rangée
++ row  `align`  `TextAlignment.Left`  la manière dont chaque cellule est complétée dans sa colonne

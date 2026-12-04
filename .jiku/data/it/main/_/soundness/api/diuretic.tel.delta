@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 115e45ef0afa2f070676e43b7c7d4a56
++       L'istanziazione è `Paths.get`, che normalizza i separatori ridondanti, così
++       `/tmp//example` torna astratto come `/tmp/example`. L'astrazione dà sempre il percorso
++       assoluto. Un `java.nio.file.Path` è anche un `Representative of Paths` tramite
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        un `java.nio.file.Path` per il testo del percorso, tramite `Paths.get`
++   entry .genericize   la forma assoluta del percorso, come testo
++       `toAbsolutePath`: un percorso relativo viene risolto rispetto alla directory di lavoro;
++       il percorso non viene normalizzato oltre quanto ha fatto `Paths.get`, e non si seguono
++       link simbolici.

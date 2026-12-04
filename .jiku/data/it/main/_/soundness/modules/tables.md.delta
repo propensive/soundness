@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 189961ca3c376b77069b301696c3c6c6
++ column  Parametro
++ column  Predefinito
++ column  Effetto
++ row  `width`  nessuno  la larghezza da riempire
++ row  `gap`  `2`  le celle tra colonne vicine
++ row  `uniform`  `false`  se `true`, considera solo layout a larghezza uguale
++ row  `downward`  `false`  se `true`, legge gli elementi lungo ogni colonna anziché lungo ogni riga
++ row  `align`  `TextAlignment.Left`  come ogni cella viene riempita all'interno della sua colonna

@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   posicionamento horizontal de uma linha dentro de uma extensão mais larga: à esquerda, à direita, centralizada ou justificada
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   preenche o conteúdo à direita
++   entry .Right   preenche o conteúdo à esquerda
++   entry .Center   centraliza o conteúdo, pondo à direita uma célula ímpar de espaço sobrando
++       Ao contrário do `center` do gossamer, que põe a célula ímpar à esquerda.
++   entry .Justify   estica os espaços entre as palavras para preencher a largura, exceto na última linha de um parágrafo
++       Quando `last` é verdadeiro, a linha é preenchida à direita, como `Left` a preenche: a linha
++       final de um parágrafo não é esticada. Caso contrário, o espaço sobrando é repartido entre
++       os espaços entre as palavras, e o que restar vai para os espaços mais adiante.
++   entry .Vertical   posicionamento vertical do conteúdo dentro de uma extensão mais alta: `Top`, `Middle` ou `Bottom`
++       Uma enumeração de três casos, usada onde uma célula é mais baixa que a linha em que está
++       — quando outra célula da linha é quebrada em mais linhas.
++   entry #pad   preenche o conteúdo até exatamente uma largura, dado se ele é a última linha de um parágrafo
++       `pad(content, width, last)`, com `last` verdadeiro por padrão; só `Justify` o leva em
++       conta. Precisa de um `Text is Measurable` no escopo.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   uma trilha que disputa espaço ao longo de um eixo: suas métricas, seu peso, seu limite e seu comportamento ao recolher

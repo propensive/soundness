@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 132deba24d3de8281f93318b87b6a306
++       Si dia un nome a questi given: due given anonimi di tipi di credenziale diversi nello
++       stesso ambito vengono sintetizzati con lo stesso nome ed entrano in conflitto. Una
++       credenziale è indicizzata solo dal nome dello schema, quindi a due specifiche che usano
++       lo stesso nome per schemi diversi vanno date le credenziali in ambiti separati.

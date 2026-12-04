@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  接收者
++ column  可排空
++ column  原因
++ row  冻结的 `Array[element]^{}`、`Data`  是
++ row  `Sequence`、`Text`、`IndexedSeq`、`Map`、`Set`  是
++ row  `List`、`Chain`  需要渐近复杂度确认
++ row  可变的 `scala.Array`  否  没有 `Countable` 或 `Applicable` 实例
++ row  可变参数 `Seq`（类参数；方法的重复参数是 `List`）  否  没有 `Countable` 或 `Applicable` 实例
++ row  元素携带能力的 `IndexedSeq`  否  `Countable` 实例不含捕获，能力无法流入其中
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ 实现提供快速核心，即 `update def advance(): Boolean`（移动并把元素物化到一个 `var` 中）和 `def current: element`（普通读取），其余一切都通过继承获得。
++ 惰性组合子（`map`、`filter`、`sweep`、`keep`、`skip`、`zip`、`indexed`、`trace`、`excerpt`、`batched`、`distinct`、`concat`、`flatMap`）消耗其接收者，返回一个捕获集指明了 lambda 的新迭代器，因此捕获了独占值的 lambda 也会使结果成为独占的；`flatMap` 接受一个返回*集合*（`Traversable`）的 lambda，从不返回迭代器。

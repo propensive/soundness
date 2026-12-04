@@ -3,7 +3,7 @@
 Concurrency in Soundness is structured: tasks are spawned within a scope that owns
 them, and that scope does not complete until its tasks have. A failure in one task
 reaches the code that awaits it rather than vanishing unnoticed, and
-cancelling a scope cancels everything beneath it. Concurrent lifetimes nest like the
+canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
 blocks of ordinary code, so parallel work has the same clear beginning and end as
 sequential work, and no task outlives the scope that launched it.
 
@@ -50,7 +50,7 @@ finishes, and that decision is explicit rather than assumed. The *probate* names
 column  Import
 column  A child still running when the body finishes
 row  `probates.awaitProbate`  is waited for
-row  `probates.cancelProbate`  is cancelled
+row  `probates.cancelProbate`  is canceled
 row  `probates.panicProbate`  is a panic
 ```
 

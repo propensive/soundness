@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 8 0 06ad9067b89deb641b1df041c3fba837
++   entry #invocation   buduje `Cli` dla uruchomienia z argumentów, środowiska, katalogu, strumieni, punktu wejścia i loginu
++       Wymaga `Interpreter`. Wykonawca uzupełnień sprawdza tu argumenty, by rozpoznać żądanie
++       `{completions}` lub `{admin}`.
++   entry #process   uruchamia ciało na `Cli` i zamienia jego wynik w `Exit`
++       Tu wyjątki uciekające z ciała spotykają `Backstop`.
++   entry #help   buduje drzewo `Help` z ciała, uruchamiając ponownie jego prolog, albo `Unset`, jeśli ten wykonawca nie potrafi
++       Potrafi to tylko wykonawca uzupełnień, ponieważ jego `Interface` to `Cli`, a
++       `Completion` jest poprawnym interfejsem; domyślnie zwracane jest `Unset`.
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   rozpoznaje żądania `{completions}` i `{admin}`, a w przeciwnym razie buduje `Invocation`
++     entry #process   wypisuje sugestie `Completion` albo uruchamia `Invocation` i przejmuje jego status wyjścia
++     entry #help   drzewo `Help` ciała, zbudowane przez `helpTree`

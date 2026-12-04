@@ -19,7 +19,7 @@ detail
     the `formatting` package. A rule's selector is a `SelectorList` of `Selector`s, each a
     `Selector.Compound` of `Selector.Simple` parts joined by `Selector.Combinator`s, covering the whole of Selectors
     Level 4. Property values are typed: lengths, angles, times and grid flex are quantities
-    in CSS's own units (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), a colour renders as a
+    in CSS's own units (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), a color renders as a
     hex triplet, and the `Css.Convertible` typeclass says which native type is acceptable
     for which value-definition type.
 
@@ -105,7 +105,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       follows each declaration, including the last.
 
       The companion also holds the CSS-wide keywords (`.inherit`, `.initial`, `.unset`,
-      `.revert`, `.revertLayer`) and the colour keywords (`.transparent`, `.currentColor`)
+      `.revert`, `.revertLayer`) and the color keywords (`.transparent`, `.currentColor`)
       as typed values for substitution, the `.Style` constructor for inline styles, the
       `.Convertible` typeclass, the `.Syntax` grammar type and the `.Error`s.
   refer cataclysm.css
@@ -210,7 +210,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         `style` attribute. It is built with named arguments, where each name is a camelCase
         property name (converted to kebab-case: `borderWidth` is `border-width`) and each
         value is any type with a `Css.Convertible` whose value-definition type the property
-        accepts — a `4.0*Px` for a length, a colour for a colour, `Css.inherit` anywhere:
+        accepts — a `4.0*Px` for a length, a color for a color, `Css.inherit` anywhere:
 
         ```scala
         import soundness.*
@@ -254,7 +254,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         value-definition type it satisfies: `"length"`, `"color"`, `"time"`, `"angle"`,
         `"percentage"`, `"number"`, `"integer"`, `"flex"`, or `"*"` for the CSS-wide
         keywords. The trait is `into`, so a native value with a `Css.Convertible` — a
-        quantity, a colour, an `Int` — is accepted wherever a `Css.Value of` its topic is
+        quantity, a color, an `Int` — is accepted wherever a `Css.Value of` its topic is
         expected, lifted by `.converter`. `Css.Value(text)` wraps text with no topic.
     refer cataclysm.Css.Convertible
     entry .apply   wraps already-rendered text as a value with no topic
@@ -269,7 +269,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       `Css.revertLayer`, which avoid the clash a bare `Unset` would have with vacuous's
       `Unset`, and their `Css.Convertible` has the topic `"*"`, so one is accepted for any
       known property in `Css.Style(…)` or `css"…"`.
-  entry .ColorKeyword   the colour keywords `transparent` and `currentcolor`
+  entry .ColorKeyword   the color keywords `transparent` and `currentcolor`
       An enum with the cases `Transparent` and `CurrentColor`, reached as `Css.transparent`
       and `Css.currentColor`, with a `Css.Convertible` of topic `"color"`.
   entry .inherit   the `inherit` keyword, as a value for any property
@@ -278,8 +278,8 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       Named in lowercase so that it does not shadow vacuous's `Unset`.
   entry .revert   the `revert` keyword, as a value for any property
   entry .revertLayer   the `revert-layer` keyword, as a value for any property
-  entry .transparent   the `transparent` colour keyword
-  entry .currentColor   the `currentcolor` colour keyword
+  entry .transparent   the `transparent` color keyword
+  entry .currentColor   the `currentcolor` color keyword
   entry .Error   one fault in CSS text, with its line, column and reason
     detail
         Error `↯/s.90.1`: _invalid CSS at line `n` column `n`: `reason`_, with the reason's own
@@ -353,7 +353,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         The instances in the companion cover the CSS units — every `Quantity` in the
         `Pixels`, `Rems`, `Exs`, `Chs`, viewport and percentage units, and quantitative's
         own `Ems`, `Metres`, `Inches`, `Points`, `Picas` and `Seconds` — the angle and flex
-        units, `Int` and `Double`, the keywords, and any colour with a `Chromatic` instance.
+        units, `Int` and `Double`, the keywords, and any color with a `Chromatic` instance.
         A number renders without a redundant `.0` (`12px`, not `12.0px`), rounded to six
         decimal places so a converted physical length does not leak floating-point noise.
 
@@ -385,17 +385,17 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
     entry .vmaxes   a `ViewportMaxes` quantity as `<length>`: `50vmax`
     entry .metres   any physical length (a `Metres` quantity) as `<length>`, in `mm`
         A `Distance` quantity — written as `3.0*Cm`, `10.0*Mm`, `1.0*Metre` or any
-        quantitative length — renders in millimetres, since CSS reads `cm`, `mm` and `m`
+        quantitative length — renders in millimeters, since CSS reads `cm`, `mm` and `m`
         alike: `3.0*Cm` is `30mm`. Inches, points and picas keep their own units.
     entry .inches   an `Inches` quantity as `<length>`: `1in`
     entry .points   a `Points` quantity as `<length>`: `12pt`
     entry .picas   a `Picas` quantity as `<length>`: `1pc`
     entry .percents   a `Percents` quantity as `<percentage>`: `50%`
-    entry .chromatic   any colour with a `Chromatic` instance as `<color>`, rendered as hex
-        Covers anticipation's `Chroma` and every iridescence colour form (`Srgb`, `Hsl`,
+    entry .chromatic   any color with a `Chromatic` instance as `<color>`, rendered as hex
+        Covers anticipation's `Chroma` and every iridescence color form (`Srgb`, `Hsl`,
         `Cielab`, …, and the `rgb"#3344ff"` literal) through their `Color.chromatic`
         instance, each rendered as a six-digit hex triplet from its red, green and blue channels, clamped
-        to 0–255. The instance is sought for any supertype of the colour, so a colour
+        to 0–255. The instance is sought for any supertype of the color, so a color
         class which gets its `Chromatic` from its form is found when `Css.Style(…)` asks
         for the value's exact type.
     entry .seconds   any time (a `Seconds` quantity) as `<time>`, in `ms`
@@ -497,7 +497,7 @@ entry .css   the `css"…"` interpolator: a stylesheet or inline style, checked 
 
     Substitutions are typed. In a **value** position, `$value` must be the whole value of a
     declaration, and its type must have a `Css.Convertible` whose topic the property
-    accepts: a colour for `color`, a length for `width`, a time for `transition-duration`,
+    accepts: a color for `color`, a length for `width`, a time for `transition-duration`,
     or a CSS-wide keyword for anything. In a **selector** position, `$name` must be a
     `Name[CssClass]` or a `Name[DomId]`, which render as a class selector (dot and name) or an id selector (hash and name) and may be
     compounded with literal text (`div$button`). Anywhere else — a property name, an
@@ -823,12 +823,12 @@ entry .Vw   one per cent of the viewport's width, `Quantity[ViewportWidths[1]]`:
 entry .Vh   one per cent of the viewport's height, `Quantity[ViewportHeights[1]]`: renders as `vh`
 entry .Vmin   one per cent of the viewport's smaller side, `Quantity[ViewportMins[1]]`: renders as `vmin`
 entry .Vmax   one per cent of the viewport's larger side, `Quantity[ViewportMaxes[1]]`: renders as `vmax`
-entry .Cm   one centimetre, as quantitative `Metres`: `3.0*Cm` renders as `30mm`
+entry .Cm   one centimeter, as quantitative `Metres`: `3.0*Cm` renders as `30mm`
     A convenient magnitude of `Metres`, not a new type: `3.0*Cm == 0.03*Metre`, and every
-    physical length renders in millimetres through `Css.Convertible.metres`.
-entry .Mm   one millimetre, as quantitative `Metres`: `10.0*Mm` renders as `10mm`
+    physical length renders in millimeters through `Css.Convertible.metres`.
+entry .Mm   one millimeter, as quantitative `Metres`: `10.0*Mm` renders as `10mm`
 entry .Pt   one typographic point, `Quantity[Points[1]]`: renders as `pt`
-    Quantitative's `Points`, so it interconverts with inches, picas and metres.
+    Quantitative's `Points`, so it interconverts with inches, picas and meters.
 entry .Pc   one pica, `Quantity[Picas[1]]`: renders as `pc`
 entry .Pct   one per cent, `Quantity[Percents[1]]`: `50.0*Pct` renders as `50%`
     A fresh dimension, not a number: a percentage cannot be added to a length or a
@@ -972,7 +972,7 @@ entry .Web   the web as a typesetting medium: how a browser obtains a typeface, 
       ```
 
       A named given's type is parsed with the restricted given-type grammar, in which an
-      infix operand cannot be a literal type, so the typeface is parenthesised:
+      infix operand cannot be a literal type, so the typeface is parenthesized:
       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. A provision which
       renderers other than the browser can also use — an SVG's `<style>`, a PDF — asks
       for `Typesettable in (? >: Web)`, which a `Web` provision and an embedded `Medium`
@@ -1148,7 +1148,7 @@ entry .Styles   a stylesheet on the classpath, bound so that HTML class and id n
 
       The resource is read and parsed during macro expansion (once per path), so the
       stylesheet must be on the compiler's classpath, and the named given's type is
-      parenthesised, as a given type with a literal must be. A stylesheet which cannot be
+      parenthesized, as a given type with a literal must be. A stylesheet which cannot be
       read or parsed is a compile error naming the path. Only `cataclysm.html` has this;
       it depends on hellenism and honeycomb.
   refer cataclysm.cssBindings

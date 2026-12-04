@@ -23,6 +23,11 @@ jiku 2 language
 +       DEFLATE の一族はそのストリームの終わりで止まり、gzip のトレーラーを検証せずに消費する。`Xz` はすべてのブロックの CRC-32、CRC-64、SHA-256 の検査を検証し、途中で切れたストリームはエラーとなる。
 +       また `Tactic[Compression.Error]` も受け取り、ダクトはそれを保持して、それを通じてエラーを発生させる。途中で終わる gzip、zlib、deflate のストリームもエラーである。
 
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   すべての圧縮フォーマットが継承するマーカーの型
++     `Deflate`、`Gzip`、`Zlib`、`Brotli`、`Xz`、`Lzma2`、`Lzw` はそれぞれインスタンスを持たない `sealed trait extends Compressor` である。フォーマットは `compress[Gzip]` のように型引数としてのみ名指しされ、動詞にある上限 `format <: Compressor` が、無関係な型がその位置に来るのを防ぐ。
++     フォーマットの動作は、すべてその `Compression` の given の中にある。
+
 @ 0 6 0 1bb955c7b37df5050d5c513d78a35350
 +       形どうしは相互運用できる。`compress` が値全体として生み出したものはストリームを通して展開でき、その逆もできる。
 +       指定したフォーマットでない入力、壊れた入力、途中で切れた入力は、スコープの `Tactic` を通じて `Compression.Error` を発生させ、その理由がどれであるかを示す。`Data` の形では戻るときに、チェーンやストリームでは強制されたときに発生する。

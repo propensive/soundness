@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 1 0 1d95a1353dc370d00fe3503f865e5443
++       (the IEEE pattern, with and without `NaN` canonicalized), and the tests `finite`,
+
+@ 0 1 0 0a7ed687405bfcb31df087949d8afb74
++         tie away from zero, towards zero, or to the even neighbor. Each agrees with the
+
+@ 0 1 0 18f56b907ccbd14a1eeceecebfd96e50
++       normalization exists anywhere. The sign is the top bit, and the all-zero magnitude
+
+@ 0 1 0 1758956f04bd289008c603c19e3e0379
++         skolemized element type, as the statistical reductions make, still finds it.
+
+@ 0 1 0 0d417670b07b1c0f18ef50e3fe72c809
++       reserved for an uninitialized slot, since a valid value has at least one nibble.
+
+@ 0 1 0 134dd6d37746b1e71ac5b3b2806a532e
++     is the IEEE pattern (`floatToIntBits`, `doubleToLongBits`, with `NaN` canonicalized),
+
+@ 0 1 0 19c0bd96ed4d7bbb10f45a2979f00b68
++     `floatToRawIntBits` and `doubleToRawLongBits`, as extensions; `bits` canonicalizes
+
+@ 0 1 0 1b1f18c42539868918978fd7138a73a6
++   entry #base   the center of the range

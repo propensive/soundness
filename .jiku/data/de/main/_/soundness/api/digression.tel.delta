@@ -1,7 +1,72 @@
 jiku 2 language
 
+@ 0 6 0 1a339021d37ce1d31587c64334dafb93
++       und `idempotent`, mit Darstellungen als reiner Text (`Showable` und `Communicable`). Es
++       liest keine Dateien und kompiliert daher für jede Plattform; der vorgegebene
++       `StackTrace.Resolver` tut nichts, und der Resolver, der TASTy liest, um die Quelle jedes
++       Frames zu finden, ist `stackResolutions.tastyStackResolution` in hyperbole.
++     - `digression.ansi` — `StackTracePalette` und das Paket `teletypeables`: farbige,
++       tabellarische Terminaldarstellungen eines Traces, eines Frames, einer Methode und einer
++       Exception.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       Ein `Codepoint` ist eine Case-Klasse, daher sind zwei gleich, wenn sie dieselbe Datei und
++       Zeile benennen; daran erkennt `idempotent` eine Stelle. Er ist `Findable` und kann daher
++       als Kontextwert herbeigerufen werden.
++   entry .default   die Position der Aufrufstelle, wie das Makro sie dort vorfindet, wo das Given herbeigerufen wird
++   entry #source   der vollständige Pfad der Quelldatei, wie der Compiler ihn sah
++   entry #line   die Zeilennummer, ab 1 gezählt
++   entry #text   das letzte Pfadsegment der Datei und die Zeile, als `app.scala:42`
+
 @ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
 +           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
 +           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  eine Ziffer
 +           row  `EmptyName`  3  _a segment of the name cannot be empty_
 +           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Ein Trace wird mit `show` (`.showable`) als ausgerichteter reiner Text dargestellt, als
++       Meldung (`.communicable`) und, mit der Komponente `digression.ansi`, farbig mit `teletype`
++       über `teletypeables.stackTraceTeletype`. Ob die eigenen Fehler von Soundness überhaupt
++       einen Trace erfassen, bestimmt das `Diagnostics`-Given im Geltungsbereich.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   die Farben, in denen ein Stacktrace im Terminal gezeichnet wird: Nachricht, Datei, Methode, Zeile und Akzente
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       Eine `iridescence.Palette` aus sRGB-Farben für die `teletypeables`-Darstellungen, in der
++       Komponente `digression.ansi`: die Farben `#message`, `#file`, `#method` und `#line`, ein
++       `#separator` und fünf Akzente, die die Pakete der Frames der Reihe nach einfärben, sodass
++       Frames aus einem Paket eine Farbe teilen. Das `.default` des Begleitobjekts ist im
++       impliziten Geltungsbereich; ein eigenes Given überschreibt es.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   weißer Text auf Schwarz, mit petrolfarbenen Dateien und Zeilen und warmen Akzenten
++   entry #Form   der Farbraum der Palette, `Srgb`
++   entry #message   die Farbe der Exception-Zeile und von `caused by:`
++   entry #file   die Farbe der Dateinamen
++   entry #method   die Farbe der Methodennamen
++   entry #line   die Farbe der Zeilennummern
++   entry #separator   die Farbe der Trenner: `at`, `.`, `:`
++   entry #accent1   der erste Paketakzent
++   entry #accent2   der zweite Paketakzent
++   entry #accent3   der dritte Paketakzent
++   entry #accent4   der vierte Paketakzent
++   entry #accent5   der fünfte Paketakzent; ein sechstes Paket erhält wieder den ersten
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   die farbigen Terminaldarstellungen von Traces, Frames, Methoden und Exceptions, beim Namen importiert
+
+@ 0 11 0 14abd1ab8d4037900dda5e3e0dee3c7d
++   entry .stackTraceTeletype   ein Trace als rahmenlose Tabelle: eine Zeile pro Frame, ausgerichtet, nach Paket eingefärbt
++       Die Exception-Zeile, dann eine Zeile pro Frame — `at`, Klasse und Methode als eine
++       ausgerichtete Spalte, Datei und Zeile als eine weitere und die zitierte Quelle eines
++       aufgelösten Frames, die als erste Spalte entfällt, wenn das Terminal schmal ist —, mit
++       einer `↳`-Zeile darunter für jede Inlining-Ebene. Ein Frame derselben Klasse wie der
++       darüber wird abgeschwächt, ebenso Compiler-Infrastruktur; Ursachen folgen nach
++       `caused by:`.
++   entry .exceptionTeletype   eine `Exception`, dargestellt als ihr Stacktrace, erfasst mit dem Resolver im Geltungsbereich
++       Benötigt ein `Text is Measurable` und einen `StackTrace.Resolver` und stellt über
++       `.stackTraceTeletype` dar.
++   entry .frameTeletype   ein Frame auf einer Zeile: Klasse und Methode auf vierzig Spalten eingepasst, dann Datei und Zeile
++   entry .methodTeletype   eine `StackTrace.Method` als ihre Klasse und Methode, getrennt durch `⌗`

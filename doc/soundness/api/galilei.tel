@@ -71,7 +71,7 @@ detail
     fresh plane, so `..` does not compile and nothing derived from the handle escapes. The
     `Mode` is carried in the handle's type as `Grant`s, so writing through a read-only handle
     is a compile error; `Exclusive` and `Shared` additionally take OS advisory locks and
-    enrol in the in-process `AccessRegister`. `create[File]()` and `create[Directory]()` are
+    enroll in the in-process `AccessRegister`. `create[File]()` and `create[Directory]()` are
     the counterparts for something which does not yet exist. `Scratch` and `Scratch.File` are
     forms whose entry is created fresh and removed when the scope ends, however it ends. `Ram`
     (JVM) memory-maps a file, and `Slice` windows one byte range of it.
@@ -94,7 +94,7 @@ detail
     `Searchpaths.Stems` resolves an XDG searchpath plane (`Xdg.Data`, `Xdg.Config`) onto real
     directories with `discover`, `locations`, `listing` and `destination`; `Umask` and `Fdtable`
     are contextual values a daemon supplies on behalf of a client (the mask its creations
-    honour, and the descriptor table its `/dev/fd/N` paths open through).
+    honor, and the descriptor table its `/dev/fd/N` paths open through).
 
     The library is split by what each platform can do:
 
@@ -735,7 +735,7 @@ entry .filesystemOptions   the policies for the awkward cases, each a given to i
       - `entry()`, `descendants`, `glob`, `hardLinks()`, `checksum`: `DereferenceSymlinks`.
       - `create[…]`: none is required. `CreateFlag.Parents` and `CreateFlag.Replace` state the
         intent at the call site; a `CreateParents` policy, if one is in scope where
-        `create` is called, is honoured too.
+        `create` is called, is honored too.
 
       The same file, written, read, moved and deleted, as the imports accumulate:
 
@@ -821,7 +821,7 @@ entry .filesystemOptions   the policies for the awkward cases, each a given to i
       destination.
   entry .copyAttributes   a copy carries the source's attributes (timestamps, permissions) with it
       The permissive `CopyAttributes`. No operation currently consults it: the policy exists
-      so that a copy's treatment of attributes is stated once backends honour it.
+      so that a copy's treatment of attributes is stated once backends honor it.
   entry .discardAttributes   a copy takes only the content; the copy's attributes are fresh
       The strict `CopyAttributes`; see `.copyAttributes` for its current standing.
   entry .deleteRecursively   `delete` and `wipe` on a directory first delete everything beneath it
@@ -900,7 +900,7 @@ entry .CreateParents   the policy for a destination whose parent is missing: cre
       operation. `filesystemOptions.createParents` makes each missing ancestor;
       `filesystemOptions.requireParents` leaves the backend to raise `Nonexistent`. Needed
       by `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` and `Device.create`. The `create[…]`
-      operations do not need one, but honour one which is in scope where they are called:
+      operations do not need one, but honor one which is in scope where they are called:
       under `createParents` they make missing ancestors without
       `CreateFlag.Parents`.
   entry #apply   runs an operation at `path`, after creating its missing ancestors or not
@@ -1915,7 +1915,7 @@ entry .Creation   the `Creatable` instances behind `path.create[Directory]`, `cr
         caller-chosen, visible name, so unlike a `Scratch` scope it participates in the
         `AccessRegister` like any open directory, and a conflicting open raises `Busy`. A
         throwable escaping the block wipes the directory before propagating.
-    entry #make   creates the directory, honouring `Parents` and `Replace` and the `Umask`
+    entry #make   creates the directory, honoring `Parents` and `Replace` and the `Umask`
     entry #create   creates the directory and runs the block with a handle over it, wiping it on failure
   entry .FileCreatable   creates an empty file, or authors one into a temporary sibling moved into place on success
     detail
@@ -1926,14 +1926,14 @@ entry .Creation   the `Creatable` instances behind `path.create[Directory]`, `cr
         throwable escaping the block deletes the sibling, so the target never exists
         half-written. Without `Replace`, an existing target is `AlreadyExists` before any
         write.
-    entry #make   creates an empty file, honouring `Parents` and `Replace` and the `Umask`
+    entry #make   creates an empty file, honoring `Parents` and `Replace` and the `Umask`
     entry #create   stages the block's writes in a sibling and moves it onto the target on success
   entry .FifoCreatable   creates a named pipe; the scoped form is refused
     detail
         The instance for `create[Fifo]`. Only `#make` does anything: `#create` raises
         `Io.Error` with `Unsupported`, since opening either end of a FIFO blocks until a
         peer appears, so a scoped handle could never be provided safely.
-    entry #make   creates the FIFO, honouring `Parents` and `Replace` and the `Umask`
+    entry #make   creates the FIFO, honoring `Parents` and `Replace` and the `Umask`
     entry #create   raises `Io.Error` with `Unsupported`
 
 entry .Scratch   the forms for transient working directories and files, created fresh and removed when the scope ends
@@ -2496,7 +2496,7 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
     detail
         Creates the named file, extends it to the size, maps it read-write for the scope,
         and deletes it if the scope fails. `CreateFlag.Parents` and `CreateFlag.Replace`
-        are honoured; a missing `Size`, a non-positive one or one beyond `Int.MaxValue` is
+        are honored; a missing `Size`, a non-positive one or one beyond `Int.MaxValue` is
         `Unsupported`, and an existing file without `Replace` is `AlreadyExists`.
     entry #create   creates, sizes and maps the file, and runs the block with a `RamHandle`
   entry .creatable   `path.create[Ram](…)` for any platform path, needing a backend and a `Tactic[Io.Error]`
@@ -2548,7 +2548,7 @@ entry .socketCreatable   `path.create[Sock]()`: binds a Unix-domain socket at a 
     The `Creatable` given for the `Sock` form, in `galilei.jvm`, needing a backend and a
     `Tactic[Io.Error]`. The block receives a `Sock` holding the bound
     `ServerSocketChannel`, closed when the block ends; `CreateFlag.Parents` and
-    `CreateFlag.Replace` are honoured. The socket file remains afterwards, unless an
+    `CreateFlag.Replace` are honored. The socket file remains afterwards, unless an
     exception escaped the scope.
 
     ```scala fuel

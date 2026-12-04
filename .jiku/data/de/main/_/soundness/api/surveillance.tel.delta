@@ -1,3 +1,36 @@
 jiku 2 language
 
+@ 0 9 0 1cbc54560ba1f9da0f16355dd3401738
++     entry #stream   jedes Ereignis, eines nach dem anderen, sobald es eintrifft
++         Eine lazy `Chain` von `Watch.Event`s, die auf das nächste Ereignis blockiert und endet,
++         wenn die Registrierung aufgehoben wird. Sie leert die Ereigniswarteschlange mit einem
++         einzigen Eigentümer: Zwei Durchläufe konkurrieren um dieselben Ereignisse.
++     entry #batches   Ereignisse, zu einem `Watch.Batch` zusammengefasst, wann immer im Baum eine Weile Ruhe herrscht
++         `batches(quiet)` nimmt einen beliebigen Dauerwert (`0.2*Second`) und liefert jedes Mal
++         ein `Watch.Batch`, wenn so lange kein Ereignis eingetroffen ist, sodass eine Folge von
++         Speichervorgängen aus einem Editor einmal gemeldet wird, nachdem sie abgeklungen ist.
++   entry .Event   eine Änderung an einem beobachteten Verzeichnis: eine Datei angelegt, geändert oder gelöscht, oder ein Verzeichnis angelegt
+
 % 0 1 0 1999729673b0e7521af8e64c8dda96e0
+
+@ 0 8 0 1c9373b54519320a00b9e961cdf089e6
++         Was `Watcher#watch` zurückgibt: Sie aufzuheben stoppt die Lieferung weiterer Ereignisse
++         für die in diesem Aufruf registrierten Verzeichnisse. `Watch#unregister` hebt sie auf.
++     entry #cancel   stoppt die Lieferung von Ereignissen für die registrierten Verzeichnisse
++   entry #watch   registriert Verzeichnisse, jedes mit einem Filter auf Eintragsnamen, und liefert Ereignisse an ein Relay
++       `watch(directories, spool)`: Jedes Verzeichnis wird mit einem reinen Prädikat auf den
++       Namen seiner Einträge gepaart, und Ereignisse für passende Namen werden in das `Relay`
++       gelegt. Löst `Watch.Error` aus, wenn ein Verzeichnis nicht registriert werden kann.
++       `Watch(paths)` baut die Filter und ruft es auf; ein Benutzer ruft es selten direkt auf.
+
+@ 0 9 0 02300b4f400a12e614ebbc808adc1276
++ entry .PollingWatcher   ein `Watcher`, der in festem Intervall Momentaufnahmen jedes Verzeichnisses vergleicht
++     `PollingWatcher(interval)`, meist über `watchers.polling(interval)` erzeugt, mit einem
++     beliebigen Dauerwert. In jedem Intervall listet er jedes beobachtete Verzeichnis auf,
++     hält Art, Änderungszeit und Größe jedes Eintrags fest und vergleicht mit dem vorigen
++     Durchlauf, um Anlegen, Ändern und Löschen zu melden. Er braucht keine Unterstützung durch
++     das Betriebssystem, um den Preis einer durch das Intervall begrenzten Latenz und der
++     Blindheit für eine Änderung, die Größe und Änderungszeit unverändert lässt. Jede
++     Registrierung hat ihre eigene Hintergrundaufgabe, die unterbrochen wird, wenn die
++     Registrierung aufgehoben wird; die Registrierung löst `Watch.Error` mit `Nonexistent` oder
++     `NotDirectory` aus, wenn ein Pfad fehlt oder kein Verzeichnis ist.

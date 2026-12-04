@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 1114ef713182a9fc0e5d1d8dee7c4528
++ Este documento define cómo se escriben y organizan las pruebas en las bibliotecas de Soundness.
++ Las pruebas usan [Probably](https://github.com/propensive/probably/). Complementa `syntax.md`
++ (espacios en blanco y formato) y `benchmarking.md` (medición del rendimiento). Los ejemplos
++ proceden de `lib/*/src/test/*.scala`.
+
+@ 0 4 0 04e272d9f4edb4871f9c3d06f10068c9
++ Prueba el comportamiento del que depende un usuario: el resultado de cada operación pública, los
++ casos límite (vacío, ausente, máximo) y los fallos que deben lanzarse. Prueba que las
++ construcciones no válidas no compilan. No pruebes directamente los detalles internos privados;
++ llega a ellos a través de la superficie pública.

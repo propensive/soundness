@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 1c2a64484f90f66a0d483a7ac6dbb349
++       Die Instanziierung ist `Paths.get`, das überflüssige Trennzeichen normalisiert, sodass
++       `/tmp//example` als `/tmp/example` zurück abstrahiert wird. Die Abstraktion liefert immer
++       den absoluten Pfad. Ein `java.nio.file.Path` ist außerdem über
++       `javaNioPathRepresentative` ein `Representative of Paths`.
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        ein `java.nio.file.Path` für den Pfadtext, über `Paths.get`
++   entry .genericize   die absolute Form des Pfades, als Text
++       `toAbsolutePath`: Ein relativer Pfad wird gegen das Arbeitsverzeichnis aufgelöst; der
++       Pfad wird nicht über das hinaus normalisiert, was `Paths.get` getan hat, und symbolischen
++       Links wird nicht gefolgt.

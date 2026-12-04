@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 12 0 0a33949d2c52966c1ed1ec4f19815f42
+@ 0 12 0 1e80f21dd8d1d4b2069dee4dfe640c96
 + column  Résolution
 + row  `↯/s.89.1.1`  `MissingTable`  A required table identified by `tag` was not found in the font file.  `↯/s.89.1.1 the font could not be used because the table cmap was not found`  Use a font that contains the required tables; many font subsetting tools can strip mandatory tables.
 + row  `↯/s.89.1.2`  `UnknownFormat`  A table was located but its content does not match any version of the format Phoenicia knows how to read.  `↯/s.89.1.2 the font could not be used because the table contains data in an unknown format`  Use a font that conforms to a supported version of the OpenType/TrueType specification.

@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 5 0 0d606f679e64564304757007715b3883
++     Biblioteka definiuje też `@name`, adnotację respektowaną przez każdy format serializacji
++     Soundness do zmiany nazwy pola lub wariantu w postaci przesyłanej, wraz z `relabelling` i
++     `variantRelabelling`, które odczytują derywacje formatów; oraz `Dereferenceable`, który
++     sięga do pól rekordu po nazwie w czasie wykonania przez tablicę akcesorów generowaną
++     podczas kompilacji kodu, z których każdy jest `Lens` z panopticon.
+
 @ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
 +         To, co daje `summon[T is Annotated]` lub `summon[T is Annotated by A]`, gdy odpowiedzią nie
 +         jest pojedyncze pole. `#fields` odwzorowuje każde pole niosące adnotację żądanego typu na te

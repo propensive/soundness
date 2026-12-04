@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 7 0 0eceea79050d6e4a0ab9b06b9978fe4e
++ Con el traslado no cambió nada de las convenciones; el documento se generalizó para que rija
++ cualquier proyecto que lo adopte, y no Soundness en particular. Un proyecto fija dos parámetros
++ —el texto exacto de su cabecera de licencia (y, por tanto, su longitud en líneas) y, de forma
++ opcional, el nombre de su paquete paraguas de reexportación— y todas las demás convenciones se
++ aplican sin cambios. Ambos se pasan al comprobador como opciones; véase el
++ [README de Consequent](https://github.com/propensive/consequent#options).

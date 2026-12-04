@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 11b4c0e138257ef61811064e268e12ba
++   entry #colourCode   the code as `↯/s.25.1.2`, with ANSI colors; empty for an unnumbered error
+
+@ 0 1 0 1f73bd58919c66b517d49a25e1a8a352
++   entry #colorLabel   the code with ANSI colors
+
+@ 0 2 0 00a3b72caa1918be06e2d05b611aa080
++       ANSI styling only — no color, despite the name — with depth 1 in italics and depth 2 or
++       more in bold italics. A macro's `halt` uses it when the compiler's color setting is on.
+
+@ 0 1 0 181a4dd70f02b5391393482aee780e04
++       The normalization `#text` applies; public so that a renderer can apply the same rule
+
+@ 0 1 0 116b3d6fe709ed181af0bfb818057488
++     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
+
+@ 0 1 0 068b5683631a7b940cf1b1d5dc4e448e
++       `standardEscape` is one step of that loop. The recognized escapes are `\\`, `\n`, `\r`,
+
+@ 0 1 0 1f245f654bbfb34d046eeab66c7690c0
++       Throws `TextEscapes.Error` for an unrecognized escape, an incomplete `\u` sequence, or

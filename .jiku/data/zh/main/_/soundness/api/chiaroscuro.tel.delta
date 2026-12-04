@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     三个类型类完成这项工作。
++     `Decomposable` 把一个值变为 `Decomposition`——`Primitive` 叶节点、具名字段组成的 `Product`、元素组成的 `Sequence`，或包装其变体的 `Sum`——它为任何 case class、枚举、集合或可选值派生，其余每个叶节点都通过 `Inspectable` 渲染，因此失败显示的正是 `.inspect` 所显示的内容。
++     `Contrastable` 把两个值变为 `Juxtaposition`——`Same`、`Different`（带有可选的差值，如 `+2`）或由带标注的子节点组成的 `Collation`——它同样是派生的，并为数字（报告带符号的差值）、集合（报告每一方独有的元素）、异常和文本提供了手写的基础实例。
++     序列通过 dissonance 的 diff 对齐，因此插入显示为一次插入，而不是其后每个元素都不同；改动的元素显示为一次替换，并细分到发生改动的字段。
++     `Similarity` 是这种细化中可插拔的“足够相似，可以配对”的概念。
+
+@ 0 8 0 1226e545a26d62cd1203f2ebcd43de44
++       `contrast` 背后的类型类。
++       它的 `.derived` given 按以下顺序解析：该类型的 `Contrastable.Foundation`（为数字、集合、异常、文本以及 `Decomposition` 本身手写的实例）；case class 派生，逐字段并置为以字段名标注的 `Collation`；枚举派生，并置两个变体的分解结果；否则并置两个值的 `Decomposition`，集合、可选值和嵌套结构用的就是这种方式。
++       只有 `Showable` 的类型会落到 `Foundation.showable`：相等时为 `Same`，否则为两个显示文本组成的 `Different`。
+
+@ 0 20 0 1fbf602b4451c7c607d84d16fd3645e6
++         `Contrastable.Foundation` 从这里继承 `showable`，因此每个基础实例的优先级都高于它。
++     entry #showable   任何 `Showable` 类型：相等时为 `Same`，否则为两个显示文本组成的 `Different`
++   entry .nothing   将每一对都报告为 `Same` 的 `Contrastable`，显示左侧值的分解结果
++       内联；需要该类型的 `Decomposable`。
++       用于需要 `Contrastable` 但没有可比较内容的位置。
++   entry .juxtaposition   并置任意形状的两个 `Decomposition`，并为结果给出类型名
++       相等的引用为 `Same`；两个 `Primitive` 按其文本为 `Different`；两个 `Sequence` 通过 `.comparison` 对齐；两个 `Product` 是基于其字段名并集的 `Collation`，一侧缺失的字段与空白比较；两个 `Sum` 比较其变体（不同时同时给出两个类型名，`Circle/Square`）；形状不同的两个分解结果按种类为 `Different`，`<product>`/`<sequence>`。
++   entry .comparison   用 diff 对齐两个分解结果数组，得到由带标注的行组成的 `Collation`
++       每一行以其索引标注：两侧索引相同的元素为 `3`，索引不同时为 `³╱₂`（上标为左，下标为右），插入为 ` ╱₂`，删除为 `³╱ `。
++       被替换的元素会递归并置，因此一个字段改动的记录显示为该字段的差异。
++       diff 是窗口为十的 dissonance `rdiff`。
++   entry #juxtaposition   该类型两个值的并置
++   entry #contramap   通过映射到本类型，为另一种类型构造 `Contrastable`
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition   比较两个值的结果：相同、不同，或由带标注的差异组成的整理结果
+
+@ 0 7 0 029bfbf7e442e8d0040664b58579ed9d
++       `Same(value)` 是两侧共用的一个文本；`Different(left, right, difference)` 包含期望文本、观测文本以及可选的差异摘要（`+2`、`-{1}╱+{4}`）；`Collation(typeName, comparison, left, right)` 是带标注的子并置列表——积为字段名，序列为索引标注，文本为每个字符一个——并带有两侧的完整文本。
++       子节点全为单个字符的整理结果是文本比较，终端渲染器将其显示为两行条带，而不是表格。
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette   渲染并置结果所用的颜色，位于 sRGB 中
+
+@ 0 6 0 1e751faa6216a8131348f57022f8c3fe
++   entry #Form   颜色形式：`Srgb`
++   entry #unaccented   线条、边距和表格边框
++   entry #informative   两侧相同的值
++   entry #subdued   弱化的文本
++   entry #positive   期望一侧
++   entry #negative   观测一侧

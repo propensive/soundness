@@ -1,3 +1,11 @@
 jiku 2 language
 
+@ 0 2 0 1be4e1561cc5832615b51a6187ee820a
++ Levée par la macro d'analyse de motifs de Contingency lorsque la structure d'un motif extracteur
++ ne correspond pas à ce que reconnaît l'analyse.
+
+@ 0 3 0 0332f254dc189eb01547cae2a46f60d4
++ La macro décompose les motifs en champs de case class qu'elle s'attend à voir. Certaines formes
++ d'extracteurs (des `unapply`s personnalisés, des projections complexes) ne sont pas reconnues.
+
 % 0 1 0 0167846ac0abc99b19f82ff35cadfa58

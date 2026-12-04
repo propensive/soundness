@@ -1,3 +1,20 @@
 jiku 2 language
 
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   構築時に与えたポート：バインドするポート、または任意の空きポートを表す `0`
++       `#handle` が返す `Service` は、提供されるすべての `Http.Connection` と同様に、実際にバインドされたポートを報告する。
++       そのため `0` で作ったサーバーにも接続できる。
++   entry #local   `localhost` だけをバインドする（`true`、デフォルト）か、すべてのインターフェースをバインドするか
++   entry #ssl   TLS の提供に使う `SSLContext`、または平文を表す `Unset`
++       TLS のサーバーは ALPN で `h2` と `http/1.1` を提示し、`h2` をネゴシエートした接続は、同じハンドラのまま HTTP/2 のエンジンが駆動する。
++       `SSLSocket` はセレクターに乗れないので、TLS の経路は、スコープにどの `Frontend` があっても、常に接続ごとに一つの仮想スレッドを使う。
++   entry #handle   選んだ `Frontend` の上で、すべてのリクエストをハンドラで提供する
++       ポートをバインドし、キャンセルされるとサーバーを停止する `Service^` を返す。
++       ハンドラは `Http.Connection` から `Http.Response^{connection}` へのコンテキスト関数である。
++       ストリーミングされる本文の中で接続を保持してよいが、それ以外は何も保持できない。
++       `Monitor` と `Probate`（サーバーの受け付けループと各接続は、その下でデーモンとして動く）、`Httpd.Event is Loggable`、`Tactic[Httpd.Error]`（ポートをバインドできないときに発生する）、そして `Frontend` を必要とする。
++       `Frontend` はコンパニオンがデフォルトで `Frontend.ThreadPerConnection` とし、平文のサーバーでは `import frontends.reactiveFrontend` がそれを上書きする。
++       その場合はセレクターループの `Reactor` が提供し、ハンドラはループ上でインラインに実行される。
++       TLS のサーバーはフロントエンドを無視し、接続ごとのデーモンの経路をとる。
+
 % 0 2 0 12a057ec165d82cc1ae32769efa4a20a

@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     单元格类型是元素为 `Char` 的任意 `Textual`：`Text`，或用于颜色和样式的 escapade `Teletype`，此时单元格的宽度是其可见宽度，而不是转义码的长度。
++     表格是 `Printable` 的，因此 `Out.println(table)` 会按终端自身的宽度为其布局。
+
+@ 0 12 0 0bc4ad6531ba57d71065344cda7f5809
++   entry .layout   在某一宽度下排成尽可能多列的条目，每行一个文本行
++       `Columnation.layout(items, width, gap, uniform, downward, align)` 选择最大的列数，使每一列的内容都能与其他列并排放下，相邻列之间隔 `gap` 个单元格（默认为两个）。
++       优先采用等宽列——每列与最宽条目等宽——但当落在某些列中的条目恰好较窄时，也接受多一列的布局；此时剩余宽度会朝着均等的方向重新分配，任何列都不会超过最宽条目的宽度。
++       `uniform = true` 只考虑等宽布局；`downward = true` 沿每一列向下而不是沿每一行横向读取条目；`align` 在列内填充每个单元格，左对齐的行在其最后一个条目之后不带尾随填充。
++       比宽度更宽的条目仍占据单独一列，没有条目则不产生任何行。
++       需要一个 `Text is Measurable`。
+
+@ 0 8 0 119df01b853089d81e7dd29c2be2fd2f
++       `row is Tabulable[text]` 是一个返回该类型 `Scaffold[row, text]` 的函数 `#table()`；`#tabulate` 把它应用到列表上。
++       它的伴生对象为任何 case class 派生实例——每个字段一列，每列的标题是把字段名拆开驼峰并首字母大写的结果（`linesOfCode` 变为 `Lines Of Code`），除非作用域中针对该类型的 `Table.Relabelling` 另有规定——并为 `Int`、`Double` 和 `Text` 提供实例，每个都是单独一列无标题的列。
++       字段的列就是字段类型自身的 `Tabulable` 脚手架，用 `Column#contramap` 适配到记录上，因此 case class 类型的字段会依次贡献该类型的各列。
+
+@ 0 18 0 1391ec2024291f61066b81e5f2e7456f
++         派生过程所构建的类：一个 `Tabulable[Text]`，其脚手架就是给定的各列。
++         用户通常不会直接指明它；由 `conjunction` 创建。
++     entry #table   合并后各列的脚手架
++   entry .conjunction   为 case class 派生实例，每个字段一列
++       每个字段的 `Tabulable` 给出其各列，这些列被适配到记录上，并根据字段的标注重新加标题——若作用域中有 `Table.Relabelling[derivation]` 则通过它，否则拆开驼峰并首字母大写。
++       继承自 wisteria `ProductDerivation` 的 `derived` given 调用的正是它，因此 case class 无需任何注解即可制表。
++   entry .int   将 `Int` 表示为一列无标题、右对齐、可折叠的列
++       该列在阈值 `0.3` 处折叠，因此在压缩一个含多个字段的记录时，单独的数字最先被舍弃。
++   entry .double   将 `Double` 表示为一列无标题、右对齐、可折叠的列
++       需要作用域中有一个 `Decimalizer`，由它决定显示几位小数。
++   entry .text   将 `Text` 表示为一列无标题、左对齐的段落列
++   entry #table   该类型的脚手架
++   entry #tabulate   应用于该类型列表的脚手架：一个 `Tabulation`
++       脚手架只惰性构建一次，并在每次调用中复用。
+
+@ 0 5 0 131f2d81332665ae1dcdeecc926de71c
++         `Relabelling[target]` 是一个从字段名到所需标题的函数 `#relabelling()`，供为 `target` 派生的 `Tabulable` 查询：映射中指明的字段采用映射后的标题，其他字段则采用拆开驼峰并首字母大写的名称。
++         在派生之处的作用域中有一个 given 就足够了；该 trait 在其目标上是协变的，因此针对超类型的重新标注适用于其子类型。
+
+@ 0 7 0 103b66d6b4da2aa31ad57c744aaa45dc
++       当即使丢弃了所有可折叠列，表格所需的最小宽度仍超过实际宽度时，`Layout.solve` 会以这两个宽度调用 `Attenuation`。
++       这是一种方针，而不是由库固定下来的行为：写入文件的报表没人会看到列被弄乱，因此需要失败；交互式显示中用户可以加宽窗口，因此需要照样渲染。
++       这两种方针就是 `columnAttenuation` 包中的 given，需按名称导入；每次 `grid`、`layout`、`extend` 和 `resize` 都需要作用域中有其中之一。

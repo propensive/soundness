@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     该模拟器实现了真实程序和 shell 所用的词汇：光标定位与移动、擦除、字符和行的插入与删除、滚动区域、使用十六色调色板、256 色立方和 24 位颜色的 `SGR` 样式、备用屏幕、光标可见性、焦点模式和括号粘贴模式、窗口标题和 `OSC 8` 超链接，以及程序可能请求的设备报告。
++     Unicode 按字素簇处理：宽字符占两个单元格，组合标记并入其左侧的单元格。
++     不影响屏幕显示内容的序列（小键盘模式、字符集指定、键盘协议协商、shell 通知）会被接受并忽略；模拟器无法理解的序列会抛出 `Pty.Error`。
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         错误 `↯/s.132.1`：_an ANSI escape code could not be handled because `reason`_，其中 reason 是一个 `Pty.Error.Reason`。
++         由 `Pty#consume`（以及 `Pty.stream`）针对它不认识或参数无效的转义序列抛出，使测试能发现程序发出了损坏的序列，而不是让真实终端悄悄地把它们弄乱。
++         大多数故障在抛出后继续遍历，因此在累积式策略下，输入的其余部分仍会被解释；无效的 `SGR` 参数、非数值参数或超出范围的颜色编号则会中止。
++     entry .Reason   `Pty` 无法解释的转义序列中的故障
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  超出 0 到 255 的 256 色索引
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  既不是标题、超链接，也不是被忽略的 shell 通知之一
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  模拟器未实现的终止字符
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  不能出现在控制序列中的字节
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  `ESC` 后跟一个不开始任何已知序列的字符
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   单元格的外观：八个属性标志、两种颜色，以及每种颜色是否为默认值
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style` 是基于 `Long` 的不透明类型，在 `yossarian.internal` 中声明并在这里导出，通过扩展方法读取：`bold`、`faint`、`italic`、`underline`、`blink`、`reverse`、`conceal` 和 `strike` 是标志，`foreground` 和 `background` 是以 `Chroma` 表示的颜色，`defaultForeground` 和 `defaultBackground` 表明每种颜色是终端自身的默认值，还是输出所选的颜色。
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       这一区别对渲染器很重要。
++       新单元格，以及在 `SGR 0`、`SGR 39` 或 `SGR 49` 之后写入的单元格，具有默认颜色：其 `Chroma` 只是本模拟器为它们显示的颜色（黑底白字），以自己的主题绘制屏幕的渲染器可以使用自己的颜色。
++       输出显式设置的任何颜色都会清除该标志，即使它与默认色度相同。
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` 和 `40`–`47` 从十六色调色板中选择，`90`–`97` 和 `100`–`107` 选择其亮色的一半，`38;5;n` 和 `48;5;n` 选择 256 色调色板（十六色、一个 6×6×6 立方和一个 24 级灰阶），`38;2;r;g;b` 和 `48;2;r;g;b` 选择任意 24 位颜色。
++       与终端上一样，样式变化影响之后写入的单元格，而不影响已在屏幕上的单元格。
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       样式检视时紧凑地显示为其标志（关闭的标志名称前加 `!`）和两种颜色，如 `[Bo !F !I … DF DB … …]`。
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         不透明类型 `Style = Long`。
++         它在 `yossarian` 包下的页面有完整说明；对位进行编码和解码的成员在这里。
++     entry .apply   默认样式：黑底白字，两种颜色都标记为默认值
++     entry .Bits   读写样式中一个 24 位颜色字段
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           一种颜色在 `Long` 中某个偏移处占 24 位；`Foreground` 和 `Background` 是两个实例。
++       entry #apply    样式字段中存储的颜色，作为 `Chroma`
++       entry #update   把该字段设为某颜色的样式副本：`Style.Foreground(style) = chroma`
++     entry .Foreground   样式的前景色字段
++     entry .Background   样式的背景色字段
++     entry .chromaInspectable   以打包整数渲染 `Chroma`，用于样式的检视
++     entry .inspectable   把样式渲染为其标志和颜色：`[Bo !F … DF DB fg bg]`
++     entry .Bit   样式的一个标志：一个属性，或某种颜色是否为终端的默认值
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           属性标志 `Bold`、`Faint`、`Italic`、`Strike`、`Blink`、`Underline`、`Conceal` 和 `Reverse`，以及 `DefaultForeground` 和 `DefaultBackground`；后两者在颜色为终端默认值时设置（在重置时，以及 `SGR 39` 或 `49` 之后），并被输出设置的任何颜色清除。
++           标志用 `Bit.Bold(style)` 读取样式，用 `Bit.Bold(style) = true` 写入样式。
++       entry #bit      该标志在样式 `Long` 中的位位置
++       entry #apply    该标志在样式中是否已设置
++       entry #update   设置或清除了该标志的样式副本
++   entry .Screen   带样式单元格的网格；参见 `yossarian.Screen`
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    每个单元格样式的冻结副本，逐行读取
++     entry #scroll    把屏幕或某个区域的行上移若干行，为负数时下移
++         `scroll(n)` 滚动整个屏幕，`scroll(n, top, bottom)` 滚动从 `top` 到 `bottom`（含）的行；露出的行以空白单元格填充。
++         它原地改变屏幕。
++         滚出的行被丢弃：没有回滚缓冲区。
++     entry #set       原地把字素、样式和超链接写入单元格
++         按列和行定位，或按单元格索引定位；屏幕被原地改变。
++     entry #copy      屏幕的独立副本，之后对任一方的写入都不影响另一方
++   entry .bold                样式是否为粗体，由 `SGR 1` 设置，由 `SGR 21` 或 `22` 清除
++   entry .italic              样式是否为斜体，由 `SGR 3` 设置，由 `SGR 23` 清除
++   entry .blink               样式是否闪烁，由 `SGR 5` 设置，由 `SGR 25` 清除
++   entry .faint               样式是否为暗淡，由 `SGR 2` 设置，由 `SGR 22` 清除
++   entry .conceal             样式是否隐藏，由 `SGR 8` 设置，由 `SGR 28` 清除
++   entry .strike              样式是否带删除线，由 `SGR 9` 设置，由 `SGR 29` 清除
++   entry .underline           样式是否带下划线，由 `SGR 4` 设置，由 `SGR 24` 清除
++   entry .reverse             样式是否交换其颜色，由 `SGR 7` 设置，由 `SGR 27` 清除
++   entry .foreground          样式的前景色，作为 `Chroma`
++       当 `defaultForeground` 为 true 时，这只是本模拟器为终端默认值显示的颜色（白色），渲染器可以换成自己的颜色。
++   entry .background          样式的背景色，作为 `Chroma`
++       当 `defaultBackground` 为 true 时，这只是本模拟器为终端默认值显示的颜色（黑色），渲染器可以换成自己的颜色。
++   entry .defaultForeground   样式的前景色是否为终端的默认值，而不是输出设置的颜色
++       对新单元格以及在 `SGR 0` 或 `SGR 39` 之后为 true；设置任何前景色之后为 false，即使它与默认色度相同。
++   entry .defaultBackground   样式的背景色是否为终端的默认值，而不是输出设置的颜色
++       对新单元格以及在 `SGR 0` 或 `SGR 49` 之后为 true；设置任何背景色之后为 false，即使它与默认色度相同。

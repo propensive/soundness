@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 1 0 10c28b96a7f52eb5074e3a68a7991a95
++   entry .embeddable
++     info
++         une `Substitution` pour tout type `Embeddable`, étiquetée `"x"`, dans la portée implicite

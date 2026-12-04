@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Klasa case z geometrią jednej etykiety. `width` i `height` to jej zmierzony rozmiar; `x` i
++       `y` – opisywany przez nią cel. `attachments` wymienia strony celu, po których może leżeć,
++       od najlepszej (domyślnie `Caption.Attachment.compass`); etykieta bez żadnej jest
++       traktowana jak taka, która może leżeć na wschód. `standoff` to odstęp między celem a
++       bliższą krawędzią etykiety, dla etykiety obok znacznika, a nie na jego środku. `reach`
++       mówi, jak daleko punkt zaczepienia etykiety może zostać przesunięty od celu, gdy każda
++       strona jest zablokowana; wartość domyślna, zero, przypina go. `padding` to wymagany wolny
++       margines wokół etykiety. Etykiety o wyższym `priority` umieszcza się najpierw, więc
++       zachowują swoje cele. `fallback` mówi, co dzieje się z etykietą, która koliduje,
++       gdziekolwiek zostanie umieszczona.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Wyliczenie w układzie z osią y skierowaną w dół, więc `North` jest nad celem. Jego
++         przypadki to `North`, `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`,
++         `Northwest` i `Center`. Punktem zaczepienia etykiety jest jej krawędź najbliższa celu:
++         dla `East` środek lewej krawędzi, dla `North` środek dolnej krawędzi, dla `Center` jej
++         środek, więc renderer wyprowadza własne wyrównanie ze strony (`text-anchor` i
++         `dominant-baseline` elementu SVG `text`).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   obrys etykiety zaczepionej w punkcie po jednej stronie celu
++         `Obstacle.Box.around(x, y, width, height, attachment)`: dla `East` punktem zaczepienia
++         jest środek lewej krawędzi prostokąta, dla `North` środek dolnej krawędzi, dla `Center`
++         jego środek.
++     entry #left   lewa krawędź prostokąta
++     entry #top   górna krawędź prostokąta
++     entry #width   szerokość prostokąta
++     entry #height   wysokość prostokąta
++     entry #right   prawa krawędź prostokąta
++     entry #bottom   dolna krawędź prostokąta
++     entry #area   pole prostokąta
++     entry #centerX   współrzędna pozioma środka prostokąta
++     entry #centerY   współrzędna pionowa środka prostokąta
++     entry #pad   prostokąt powiększony o daną wartość z każdej strony
++     entry #excess   jaka część pola tego prostokąta leży poza innym prostokątem, na przykład płótnem
++     entry #contains   czy punkt leży w prostokącie, łącznie z krawędziami
++     entry #nearest   punkt na obwodzie prostokąta najbliższy danemu punktowi, w którym styka się z nim linia odniesienia
++   entry .Line   odcinek z obrysem: jedna krawędź rysowanej łamanej albo linia odniesienia
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         O środku w (`#x`, `#y`). Prostokąt jest z nim rozłączny dokładnie wtedy, gdy jego
++         najbliższy punkt leży co najmniej `#radius` od środka; w przeciwnym razie nachodzenie
++         szacuje się jako nachodzenie prostokąta na kwadrat opisany na kole, przeskalowane przez
++         π/4.
++     entry #x   współrzędna pozioma środka
++     entry #y   współrzędna pionowa środka
++     entry #radius   promień koła

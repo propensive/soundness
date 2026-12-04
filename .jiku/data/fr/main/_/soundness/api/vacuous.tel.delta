@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 7 0 13522233ebdafd601915ae18a16be849
++     detail
++         `Unset` est à la fois le type opaque `Unset <: Matchable & caps.Pure` et son unique
++         valeur. La représentation sous-jacente est `null` ; une valeur présente n'est donc jamais
++         boxée et une absence ne coûte rien, mais le type est opaque : `Unset` n'est pas un
++         sous-type de `Null` ; `nn` ne le retire donc pas et `Unset | value` se normalise de façon
++         prévisible lors de la résolution des givens. Il est pur ; `Optional[value]` est donc pur
++         dès que `value` l'est. Le nom est aussi exporté au niveau du package ; `Unset` s'atteint
++         donc avec `import soundness.*` seul.
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` est covariant et pur (directement `scala.caps.Pure`, puisqu'il est paramétré
++       plutôt que sélectionné au moyen d'un membre `Self`), et `Findable`, le marqueur de
++       beneficence pour un type dont les valeurs sont fournies par le contexte.
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal
++   info
++       les implémentations macro derrière les preuves et le `or` optimisé

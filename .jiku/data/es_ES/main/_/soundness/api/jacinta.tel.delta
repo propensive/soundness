@@ -62,8 +62,269 @@ jiku 2 language
 +   entry .filterOptical   la óptica `Filter[Json](predicate)`: aplica una transformación a los elementos que casan con él
 +   entry .coercible   permite asignar cualquier valor `Encodable in Json` a través de una lente: `json.lens(_.age = 30)`
 
+@ 0 4 0 11ef373b7ab88c171ae6a7bc7058c568
++         `case class Play(…) derives Json.Direct` genera el `Json.Parsable` y el `Json.Printable` de
++         `Play` una sola vez, en su objeto compañero, donde `Json.Parsable.declared` y
++         `Json.Printable.declared` los encuentran sin ninguna importación. Una clase de tipos tipada
++         con `Self` no puede aparecer en una cláusula `derives`, y por eso existe este portador
++         parametrizado.
+
+@ 0 38 0 1482b459a7937fd711d57b18e156b75c
++     entry .Reader   el tipo de los lectores falibles de un proveedor: una `Intensional.Reading` que lanza `Json.Provider.Error`
++         `Json.Provider.Reader[label, result]` es una lectura de un `Json` rotulada con el nombre
++         del tipo o del formato del esquema, mediante la `Tactic[Json.Provider.Error]` del código
++         que lee el campo. Todos los lectores que siguen lo son.
++     entry .boolean   lee una propiedad `boolean` como `Boolean`
++     entry .string   lee una propiedad `string` como `Text`
++     entry .integer   lee una propiedad `integer` como `Int`
++     entry .long   lee un `integer` de formato `int64` como `Long`
++     entry .number   lee una propiedad `number` como `Double`
++     entry .json   lee una propiedad que el esquema no restringe a un solo tipo, como el `Json` en bruto
++     entry .dateTime   lee una cadena `date-time` mediante el `Instantiable across Instants` del ámbito
++     entry .date   lee una cadena `date` mediante el `Instantiable across Dates` del ámbito
++     entry .time   lee una cadena `time` mediante el `Instantiable across Times` del ámbito
++     entry .duration   lee una cadena `duration` mediante el `Instantiable across Durations` del ámbito
++     entry .uriReference   lee una cadena `uri-reference` como `Text`
++     entry .email   lee una cadena `email` mediante el `Instantiable across EmailAddresses` del ámbito
++     entry .idnEmail   lee una cadena `idn-email` mediante el `Instantiable across EmailAddresses` del ámbito
++     entry .hostname   lee una cadena `hostname` mediante el `Instantiable across Hostnames` del ámbito
++     entry .ipv4   lee una cadena `ipv4` mediante el `Instantiable across IpAddresses` del ámbito
++     entry .ipv6   lee una cadena `ipv6` mediante el `Instantiable across IpAddresses` del ámbito
++     entry .uri   lee una cadena `uri` mediante el `Instantiable across Urls` del ámbito
++     entry .iri   lee una cadena `iri` mediante el `Instantiable across Urls` del ámbito
++     entry .iriReference   lee una cadena `iri-reference` como `Text`
++     entry .uuid   lee una cadena `uuid` mediante el `Instantiable across Uuids` del ámbito
++     entry .uriTemplate   lee una cadena `uri-template` como `Text`
++     entry .jsonPointer   lee una cadena `json-pointer` como `JsonPointer`, y lanza `Unparsable` si no se puede analizar
++     entry .regex   lee una cadena `regex` como `Regex`, y lanza `Unparsable` si no compila
++     entry .BoundedInteger   el lector de un `integer` con límites `minimum`/`maximum`, que lanza `IntOutOfRange`
++     entry .boundedInteger   el given `BoundedInteger`
++     entry .BoundedNumber   el lector de un `number` con límites, exclusivos o inclusivos, que lanza `NumberOutOfRange`
++     entry .boundedNumber   el given `BoundedNumber`
++     entry .BoundedString   el lector de un `string` con `minLength`/`maxLength`, que lanza `LengthOutOfRange`
++     entry .boundedString   el given `BoundedString`
++     entry .Pattern   el lector de un `string` con un `pattern`, que lanza `PatternMismatch`
++     entry .pattern   el given `Pattern`
++     entry .Enumeration   el lector de un `string` con `enum` o `const`, que lanza `NotPermitted`
++     entry .enumeration   el given `Enumeration`
++     entry .Primitives   las primitivas de lectura del formato sin esquema: aquello a lo que un proveedor añade sus campos
+
+@ 0 11 0 1832bddf37083e121e68cebba8a40fa1
++       Un campo `Optional` (u `Option`) responde a tres preguntas, cada una un given distinto con
++       un valor por defecto: una clave ausente se lee como `Unset` (`lenientJsonAbsence`, el
++       valor por defecto; `strictJsonAbsence` lanza `Json.Error(Absent)`); un `null` explícito
++       se lee como `Unset` (`lenientJsonNulls`, el valor por defecto; `strictJsonNulls` lo
++       entrega al decodificador interno, que lo rechaza como haría con cualquier otro campo); y
++       un valor que el decodificador interno rechaza es un error (`strictJsonFaults`, el valor
++       por defecto; `lenientJsonFaults` lo lee como `Unset`, bajo el `tolerate` de la táctica
++       del entorno, así que no se acumula nada). Cada una puede variarse por separado. Los
++       analizadores directo y por etapas respetan las mismas políticas, con un límite: un fallo
++       permisivo solo se tolera cuando el valor de la transmisión es de una clase equivocada, que
++       el analizador puede saltar entero; un valor de la clase correcta que falla dentro de ella
++       sigue lanzando un error. Un valor por defecto declarado de `Unset` no se distingue de la
++       ausencia de valor por defecto, así que no satisface una ausencia estricta.
+
 @ 0 4 0 151b0524a17b604911187d0b7f21b154
 +       Con `conversions.encodableToJson` importado, un valor con codificador puede
 +       proporcionarse allí donde se espera un `Json`, como en `Json.make(a = 1)`, sin escribir
 +       `.in[Json]`. Una asignación mediante lente, `json.lens(_.name = t"x")`, no lo necesita.
 +   entry .encodableToJson   `Conversion[T, Json]` para cualquier `T` que sea `Encodable in Json`
+
+@ 0 12 0 0204f45810cc0fb6121bfc37c441711f
++         Una clase de tipos con tipo `Self` no tiene parámetros de tipo, así que `Inlinable` no
++         puede aparecer en una cláusula `derives`. `case class Play(…) derives Inlinable.ForJson`
++         sintetiza un `ForJson[Play]` —que *es* un `Play is Inlinable`, y delega todos los
++         métodos en `Inlinable.derived[Play]`— en el objeto compañero de `Play`, donde lo
++         encuentra la convocatoria en el momento de la expansión. La escalera de resolución
++         desenvuelve el delegado, así que una instancia estructural conserva su identidad de
++         generador.
++     entry .derived   `ForJson.derived[T]`: envuelve `Inlinable.derived[T]`, para la cláusula `derives`
++     entry #parse   el parse generado del delegado
++     entry #absent   el código del delegado para una clave que falta
++     entry #prints   si el delegado imprime
++     entry #write   el write generado del delegado
++   entry .Generates   evidencia de que el códec de un tipo se genera estructuralmente, como registro
+
+@ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
++       No es para uso directo: el objeto alberga las implementaciones de macro a las que se
++       expanden `Inlinable.parsable`, `Inlinable.printable` e `Inlinable.Generates`, la escala
++       de resolución (integrado, convocatoria por etapas, producto o colección estructural,
++       costura en tiempo de ejecución), la caché por expansión que memoiza las convocatorias de
++       la ejecución por etapas y detecta la recursión, y los generadores de productos y de
++       colecciones.
++   entry .fieldSeam   la costura en tiempo de ejecución: analiza un campo mediante su `Json.Parsable` nominal o su `Json.Field`
++       Un método inline (un `summonFrom` solo puede vivir en uno) que un analizador generado
++       inserta para un tipo de campo sin `Inlinable`: se llama directamente a un
++       `Json.Parsable` nominal y, si no lo hay, al `Json.Field` del campo.
++   entry .generates   la macro tras `Inlinable.Generates.generates`
++   entry .inlinablePrintable   la macro tras `Inlinable.printable[T]`
++   entry .inlinableParsable   la macro tras `Inlinable.parsable[T]`
+
+@ 0 39 0 0110e114bba8838c1ec8664cd0fdea1b
++   entry .byteSchematic   `Byte` se deriva como `Integer()`
++   entry .shortSchematic   `Short` se deriva como `Integer()`
++   entry .intSchematic   `Int` se deriva como `Integer()`
++   entry .longSchematic   `Long` se deriva como `Integer()`
++   entry .floatSchematic   `Float` se deriva como `Number()`
++   entry .doubleSchematic   `Double` se deriva como `Number()`
++   entry .textSchematic   `Text` se deriva como `String()`
++   entry .emailSchematic   `EmailAddress` se deriva como `String()`
++       El esquema no registra ningún `format`: las instancias fusionadas de `jsonSchematics` y
++       `Json.Provider` son donde se interpreta `format: "email"`.
++   entry .booleanSchematic   `Boolean` se deriva como `Boolean()`
++   entry .optionalSchematic   un `Optional[T]` (o cualquier envoltorio `Mandatable`) se deriva como el esquema de `T` marcado como opcional
++       Toma el esquema del tipo interior y activa su indicador `optional` mediante `.optional`,
++       de modo que un `Object` derivado omite el campo de `required`.
++   entry .listSchematic   un `List[T]` se deriva como `Array(items = T's schema)`
++   entry .setSchematic   un `Set[T]` se deriva como `Array(items = T's schema)`
++   entry .mapSchematic   un `Map[K, V]` con una clave codificable como texto se deriva como `Object(additionalProperties = true)`
++       El esquema del valor no se registra: la palabra clave `additionalProperties` de JSON
++       Schema podría llevarlo, y lo lleva cuando se lee un esquema de un documento
++       (`additionalSchema`), pero la derivación todavía no lo escribe.
++   entry .schematic   el given inline que deriva un esquema para cualquier tipo reflejable
++       `[value: Reflection] => value is Schematic over JsonSchema`, que se expande a `derived`:
++       una case class se convierte en un `Object` con una propiedad por campo y los campos no
++       opcionales en `required`; una jerarquía sellada se convierte en un `Object` con un
++       `oneOf` por variante. Las anotaciones `@memo` de cada campo y de cada variante se
++       convierten en su `description`, unidas con saltos de línea cuando hay varias.
++   entry .jsonSchemaSchematic   el propio `JsonSchema` se deriva como un `Object()` permisivo
++       Una instancia manual, preferida frente a `.schematic`, para que derivar un esquema para
++       un tipo que tiene un campo `JsonSchema` termine en lugar de recurrir indefinidamente por
++       el esquema de los esquemas.
++   entry .pointerEncodable   `JsonPointer` se codifica como su texto, así que un `Ref` se serializa como una cadena
++       Se proporciona explícitamente como `Json.Encodable` para que la derivación genérica trate
++       un puntero como una hoja en lugar de derivar la estructura de su ruta.
++   entry .encodable   escribe un `JsonSchema` como un documento JSON Schema
++       El `Json.Encodable` de `JsonSchema`: cada caso se convierte en un objeto con su `type`
++       (`"object"`, `"array"`, `"string"`, …) y sus palabras clave, mediante la derivación
++       discriminada por `type`; un `Ref` se convierte en un `{"$ref": "…"}` a secas. Ser un
++       `Json.Encodable` y no un códec simple es lo que permite que los códecs de colecciones y
++       de mapas resuelvan un `JsonSchema` anidado a esta instancia en lugar de derivar un
++       esquema de esquemas divergente.
+
+@ 0 6 0 1098bb3ad4b2df76164032ca624e7bf4
++       Lo que acepta: un esquema booleano (`true` es `Object(additionalProperties = true)`,
++       `false` no admite nada); un `"null"` entre los `type` o el `nullable: true` de OpenAPI
++       3.0, registrados como `optional`; el `exclusiveMinimum: true` del draft 4, que califica a
++       `minimum`, así como la forma numérica posterior, ambos leídos al mismo modelo;
++       `additionalProperties` como booleano o como esquema; un `format` de cualquier nombre,
++       conservando los desconocidos como `JsonSchema.Format.Other`; y un nodo sin `type`
++       reconocido, leído como un `Object`.
+
+@ 0 6 0 190b142590bec6a41f138f8a5cb21dab
++   entry .discriminatedUnion   cómo indica un documento `JsonSchema` qué caso es: mediante su campo `type`
++       La instancia de `Discriminable` que usa el codificador derivado: el discriminador es la
++       palabra clave `type` en minúsculas (`"object"`, `"integer"`, …), que al leerse se
++       convierte de nuevo en el nombre del caso con mayúscula inicial. Es lo que hace que
++       `{"type": "integer"}` se codifique sin un envoltorio `kind`.
++   entry .reify   una `Morphology` neutral respecto al formato como `JsonSchema`
++       El puente entre la forma declarada de un códec y un esquema:
+
+@ 0 10 0 1cac90a044ec1dcf04774c4f52a711ff
++       Los números que caben exactamente en un `Long` o un `Double` se decodifican por una vía
++       rápida; los más largos o más precisos se conservan como dígitos `Bcd` para no perder
++       nada, a menos que se importe `numberModes.doubleNumberMode` o `numberModes.bcdNumberMode`
++       para cambiar esa precisión por rendimiento. Se omite una marca de orden de bytes UTF-8
++       inicial. Las cadenas se decodifican desde UTF-8, respetando todos los escapes, y una
++       entrada que no es JSON válido aborta con un `Parse.Error` cuyo `Json.Ast.Issue` nombra
++       el fallo —`EmptyInput`, `SpuriousContent` tras el valor, `ExpectedColon`,
++       `NumberHasLeadingZero`, `IncorrectEscape`, `PrematureEnd`, etcétera— en su posición de
++       byte. Con `parsing.trackPositions`, el mismo análisis construye también un
++       `Json.PositionIndex`, para que `locate` pueda remitir un nodo a su línea y su columna.
+
+@ 0 87 0 1053569ec2ea98351f57bf2786ed3309
++   entry #Region   una posición marcada en la entrada, `Cursor.Mark`, como alias propio del analizador
++       Una `Region` es una posición absoluta en la entrada, tomada cuando empieza un token y
++       usada para recortar los bytes del token cuando termina o para indicar el rango de un
++       error. Es el `Cursor.Mark` de zephyrine, y solo tiene sentido dentro de la retención que
++       la produjo.
++   entry #resetData   dirige el analizador a un documento entero guardado en memoria
++       Reconstruye el cursor sobre `input: Data` y borra todo el estado propio de cada análisis:
++       el búfer de cadenas, los arrays temporales y el índice de posiciones. Los puntos de
++       entrada del pool llaman a esto antes de cada `#parse`; un analizador manejado a mano debe
++       hacer lo mismo.
++   entry #resetIterator   dirige el analizador a un documento que llega en bloques de bytes
++       Como `#resetData`, sobre un `Iterator[Data]` que el analizador consume (el parámetro es
++       `consume`d, así que quien llama renuncia al iterador). Los bloques se recargan a medida
++       que avanza el análisis, y el cursor hace contiguo un token que se extiende a lo largo de
++       dos bloques —un número, una cadena, una palabra clave—, de modo que el resultado es
++       idéntico al de analizar los bytes unidos.
++   entry #resetStream   dirige el analizador a un `Stream[Data] over Credit`
++       Como `#resetIterator`, sobre un `Stream[Data]` medido por créditos: así es como
++       `read[Json]` desde un socket o un fichero analiza a medida que llegan los bytes, en
++       memoria acotada, en lugar de hacerlo tras unir toda la entrada.
++   entry #parse   analiza un documento JSON completo y devuelve su `Json.Ast`
++       Omite una marca de orden de bytes y los espacios en blanco iniciales, analiza
++       exactamente un valor y después exige solo espacios en blanco hasta el final de la
++       entrada: cualquier otra cosa aborta con `Json.Ast.Issue.SpuriousContent`, y una entrada
++       vacía, con `Json.Ast.Issue.EmptyInput`. Necesita una `Tactic[Parse.Error]`, mediante la
++       cual se lanza cada fallo de entrada mal formada con su posición de byte. Cuando el
++       analizador registra posiciones, el `Json.PositionIndex` raíz se construye junto al árbol.
++   entry #directSkipValue   consume un valor entero sin construir nada
++       El salto del borde directo: una exploración validada de un valor —escalar, array u
++       objeto, a cualquier profundidad— que impone la misma gramática y lanza los mismos
++       `Json.Ast.Issue` que `#parse`, pero no reserva ningún nodo, ningún búfer ni ninguna
++       cadena de clave. Un analizador generado lo usa para cada clave que no reconoce, de modo
++       que un campo desconocido solo cuesta los bytes que ocupa.
++   entry #directString   consume un token de cadena JSON y lo devuelve como un `String`
++       Omite los espacios en blanco y después exige un `"`; cualquier otra cosa aborta con
++       `Json.Ast.Issue.ExpectedString`. Una cadena de ASCII puro que se cierra dentro del búfer
++       actual se copia directamente; una con escapes o bytes no ASCII, o una que cruza el
++       límite de un bloque, la decodifica la vía general, con el mismo resultado.
++   entry #directBoolean   consume `true` o `false`
++       Omite los espacios en blanco y después lee la palabra clave, abortando con
++       `Json.Ast.Issue.ExpectedTrue` o `ExpectedFalse` si los bytes no son exactamente la
++       palabra clave.
++   entry #directLong   consume un token entero como un `Long`
++       Omite los espacios en blanco y después lee hasta dieciocho dígitos con un signo menos
++       opcional por una vía rápida que nunca recarga el búfer. Una fracción, un exponente, un
++       decimonoveno dígito, un cero inicial (que debe rechazarse, como `NumberHasLeadingZero`)
++       o un número que toca el final de la ventana recurre al analizador general de números,
++       de modo que el valor es el mismo sea cual sea la vía que se haya seguido.
++       `Json.Reader#long` y `Json.Reader#int` son esta llamada.
++   entry #directDouble   consume un token numérico como un `Double`
++       Omite los espacios en blanco y después lee un número con hasta quince dígitos
++       significativos y un exponente dentro del rango en que tanto la mantisa como la potencia
++       de diez son exactas, de modo que la vía rápida es idéntica bit a bit a la vía general;
++       cualquier otra cosa —un decimosexto dígito, un cero inicial antes de un dígito, un
++       exponente grande, el final de la ventana— toma la vía general. `Json.Reader#double` es
++       esta llamada.
++   entry #directOpenObject   consume `{` y entra en un objeto
++       Omite los espacios en blanco y después exige `{` (si no, `Json.Ast.Issue.ExpectedObject`)
++       y apila un nivel de anidamiento, cuyo estado de separadores mantienen los métodos que
++       avanzan por las claves, para que una coma ausente o duplicada se rechace exactamente como
++       la rechazaría `#parse`.
++   entry #directKeyWordFirst   la primera clave de un objeto, empaquetada en un `Long`, o un centinela
++       Para analizadores generados que saben estáticamente que están leyendo la primera clave
++       de un objeto: no espera ninguna coma de separación. Una clave de uno a dieciséis bytes
++       ASCII imprimibles sin escapes se devuelve empaquetada, con sus primeros ocho bytes en el
++       resultado y el resto en `#directKeyWordHigh`, de modo que un analizador generado puede
++       despachar comparando con constantes literales sin materializar la clave. Dos valores son
++       imposibles como claves empaquetadas y sirven de centinelas: `-1` tras consumir la `}` de
++       cierre (`Json.Reader.KeyEnd`), y `-2` (`Json.Reader.KeyOpaque`) cuando la vía rápida no
++       puede decidir aquí —la clave tiene escapes, supera los dieciséis bytes, está vacía, está
++       en el borde de la ventana o está mal formada—, en cuyo caso quien llama la resuelve
++       mediante el paso general, con nombres pasados por interning (`Json.Reader.keyNameOf`).
++   entry #directKeyWordNext   una clave posterior de un objeto, empaquetada en un `Long`, o un centinela
++       Como `#directKeyWordFirst`, para cada clave tras la primera: espera una `,` antes de la
++       clave (o la `}` de cierre), y no consulta ningún estado por clave. Se aplican los mismos
++       centinelas.
++   entry #directKeyWordHigh   los bytes noveno a decimosexto de la clave empaquetada más reciente
++       La palabra alta de la clave que `#directKeyWordFirst` o `#directKeyWordNext` acaba de
++       explorar, cero para una clave de ocho bytes o menos. Léela inmediatamente después de la
++       palabra baja, antes de que se explore la siguiente clave.
++   entry #directOpenArray   consume `[` y entra en un array
++       Omite los espacios en blanco y después exige `[` (si no, `Json.Ast.Issue.ExpectedArray`)
++       y apila un nivel de anidamiento para los métodos que avanzan por los elementos.
++   entry #directElement   avanza al siguiente elemento del array abierto, o lo cierra
++       Devuelve `true` situado en el siguiente elemento, con la coma de separación ya
++       consumida, y `false` tras consumir el `]` de cierre. Registra si el nivel actual ya ha
++       producido algún elemento, de modo que una coma ausente entre elementos, o una coma antes
++       del primero, se rechaza como la rechazaría `#parse`.
++   entry #directElementFirst   el primer paso de un bucle sobre un array: un elemento o el `]` de cierre
++       Como `#directElement`, para un bucle que sabe estáticamente que este es su primer paso:
++       espera un valor o `]`, nunca una coma, y marca el nivel como iniciado. Un analizador de
++       colecciones generado lo combina con `#directElementNext`.
++   entry #directElementNext   un paso posterior de un bucle sobre un array: `,` y después un elemento, o el `]` de cierre
++       Como `#directElement`, tras el primer elemento: espera `,` o `]`, y no consulta ningún
++       estado por elemento. Una `,` seguida de `]` aborta con

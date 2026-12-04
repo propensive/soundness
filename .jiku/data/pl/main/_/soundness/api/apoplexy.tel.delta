@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       Model jest sprawdzany na korpusie opublikowanych opisów – przykładach OpenAPI
++       Initiative, Petstore ze Swaggera, Museum z Redocly, Twilio, Kubernetes, Discord, Box i
++       Stripe (1538 schematów) – i ładuje opisy GitHuba, OpenAI i Cloudflare. `callbacks`,
++       `links`, `webhooks` i odwołania do innych dokumentów nie są modelowane.

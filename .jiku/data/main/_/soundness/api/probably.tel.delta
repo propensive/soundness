@@ -1,0 +1,30 @@
+jiku 2 release
+
+@ 0 1 0 162c9a120ab27e701358ded50e21fe5d
++       Repeated executions of the same cell gather here, which generalizes repeated-verdict
+
+@ 0 1 0 186cdffb7cccb8be00c4393961f36083
++ entry .Axis   one input variable of a test: a labeled domain of values, each a coordinate of the test's cells
+
+@ 0 1 0 1c23da1de1fd250c1c98ca08be9a1b96
++       with an `Enumerable`, labeled with the enum's simple name in lower case.
+
+@ 0 2 0 1870198d003b4732008b31c1f2adce8b
++       `Double` (decimal, labeled with the `Decimalizer` in scope), `Text` (discrete) and
++       every `reflect.Enum` with an `Enumerable` (discrete, labeled by case name). A type of
+
+@ 0 2 0 077a7f0a761f769e0d02a4c0e634f903
++   entry .text   `Text` on a discrete axis, labeled by itself
++   entry .enumerable   any enum with an `Enumerable`, on a discrete axis labeled by case name
+
+@ 0 1 0 118e20b5535e1236023732bb93dd2944
++   entry .Mode   which mean summarizes a comparison: `Geometric` or `Arithmetic`
+
+@ 0 1 0 125392ac79758c971b54f15a89897128
++       order of sample count, by self time. A host renders them as a histogram, colored by
+
+@ 0 1 0 0673d336ff96f6e11c2998f410eb8e9e
++       subtracted last, each removing whatever its term would admit. An unrecognized term is a
+
+@ 0 1 0 1ea7f2cc7b13cafe0c13ef16334afd7c
++       list of labeled values (`MetricValue`). A `Message` is rendered to `Text` at this

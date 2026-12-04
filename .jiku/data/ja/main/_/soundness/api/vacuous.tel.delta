@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   唯一の存在しない値。その型は不透明な `Unset` である
++       `Unset` は、不透明型 `Unset <: Matchable & caps.Pure` でもあり、その唯一の値でもある。
++       元になる表現は `null` なので、存在する値は決してボックス化されず、存在しないことにはコストがかからないが、型は不透明である。`Unset` は `Null` の部分型ではないので、`nn` はそれを取り除かず、`Unset | value` は given の解決において予測どおりに正規化される。
++       これは純粋なので、`value` が純粋であれば `Optional[value]` も純粋である。
++       名前はパッケージレベルにもエクスポートされているので、`import soundness.*` だけで `Unset` に到達できる。
++   entry .unsetEquality   `CanEqual[value, Unset]`：任意の値を `Unset` と比較できる
++       厳格な等価性のもとでは、独自の `CanEqual` を持たない `value` に対して、そうでなければ `optional == Unset` は拒否される。この given と `.equalityUnset` は、どちらの順序でもその比較を認める。`absent` と `present` はそれにコンパイルされる。
++   entry .equalityUnset   `CanEqual[Unset, value]`：`Unset` を任意の値と比較できる
++   entry .apply   null 許容の値を `Optional` に変える：`Optional(javaResult)`
++       `Optional(value)` は、`value` が `null` のときは `Unset`、そうでなければ `value` である。
++       これは Java の API の null 許容の結果への入口である。
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` は共変で純粋であり（`Self` メンバーを通じて選択されるのではなくパラメーター化されているので、直接 `scala.caps.Pure` である）、`Findable` でもある。これは、値がコンテキストによって供給される型に対する beneficence のマーカーである。
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   証明と最適化された `or` の背後にあるマクロの実装

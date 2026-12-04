@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 10 0 084889c96f4521c80ddd88ba89f3a1d4
++     Le type central est `Protobuf`, une unique valeur de transmission :
++     `Wire(wireType, bytes)`, `Absent`, ou `Repeated` de toutes les occurrences d'un
++     numéro de champ. Un message entier est un unique `Wire` délimité par sa longueur, et
++     les instances `Encodable in Protobuf` et `Decodable in Protobuf` — les instances
++     scalaires dans le compagnon de `Protobuf`, les instances de messages dérivées par
++     wisteria à partir de la forme de la case class — transforment les valeurs en valeurs
++     de transmission et inversement. Les types numériques dimensionnés de hypotenuse
++     sélectionnent les variantes d'entiers proto3 par leur seul type : `U32` et `U64`
++     sont des varints `uint`, `S32` et `S64` des `sint` zig-zag, `B32` et `B64` des
++     `fixed32` et `fixed64`. `Optional` exprime la présence explicite, une `List`, un
++     `Set` ou une `Sequence` est un champ répété (compacté lorsque son élément est
++     `Packable`), un `Array[Long]^{}` gelé est le même champ non boxé, et une `Map`
++     est le message d'entrée répété standard.
+
+@ 0 8 0 0c4938ea9c5e3d72128154bb11fb373f
++       Le compagnon contient les codecs. Les instances scalaires sont des givens de l'objet
++       lui-même (`intEncodable`, `textDecodable`, `u32Encodable`, …), de même que les instances
++       de collections compactées et de tableaux gelés, `optionalEncodable`, `mapEncodable` et
++       les sélecteurs de mode. Les couches de priorité inférieure `Protobuf2` (les codecs
++       dérivés, les instances de collections non compactées et le chemin `read` qui matérialise
++       l'arbre) et `Protobuf1` (le chemin direct, choisi dès qu'un `Protobuf.Parsable` ou un
++       `Protobuf.Printable` est dans la portée) sont des traits que l'objet étend, si bien que
++       leurs givens sont aussi des membres de `Protobuf` et se résolvent depuis la portée
++       implicite sans aucun import.
+
+@ 0 3 0 004a46a14853509a01c33c72981f80d8
++     detail
++         Les types entiers dimensionnés choisissent la variante d'entier proto3 par leur type,
++         sans annotation : `U32`/`U64` sont de simples varints `uint`, `S32`/`S64` des varints
++         `sint` zig-zag, et `B32`/`B64` des `fixed32`/`fixed64` en petit-boutiste.
+
+@ 0 1 0 081575e702603efc06eb5a3abd15e9f8
++     entry .fromDecodable
++       info
++           un `Parsable` qui matérialise la fenêtre sous forme de message et la décode
+
+@ 0 9 0 12e785daa09f768d1e5d68d1dcf105fe
++   detail
++       Un trait qu'étend l'objet `Protobuf`, si bien que chacun de ses givens est un membre de
++       `Protobuf` et se résout depuis la portée implicite. C'est la plus basse des trois
++       couches — sous `Protobuf1` (le chemin direct) et sous l'objet lui-même (scalaires,
++       collections compactées et sélecteurs de mode) — afin que ses instances générales ne
++       soient choisies que lorsque rien de plus spécifique ne s'applique : les codecs de
++       messages dérivés cèdent la place à un codec écrit à la main, les instances de
++       collections non compactées aux instances compactées pour les éléments `Packable`, et la
++       lecture qui matérialise l'arbre à un analyseur direct. Exporté vers le package
++       parapluie parce qu'une dérivation le nomme.
+
+@ 0 7 0 0aa35c2c246dd78f0d816b4177585123
++     detail
++         Une classe de types typée par `Self` ne peut pas figurer dans une clause `derives`, si
++         bien que `case class Play(…)
++         derives Inlinable.ForProtobuf` synthétise cette sous-classe paramétrée — qui *est* un
++         `Play is Inlinable` — dans le compagnon de `Play`, où l'invocation du générateur d'un
++         autre message, au moment de l'expansion, la trouve. Elle délègue chaque méthode à
++         l'instance structurelle que construit `Inlinable.derived`, et l'échelle de résolution
++         la déballe afin que l'instance conserve l'identité de son générateur.
+
+@ 0 1 0 08179d808708256c0971c6f141825af8
++   entry .of
++     info
++         réaffirme sous la forme `ProtobufParser^` un analyseur qui a circulé en tant que support
++         `AnyRef` neutre
+
+@ 0 1 0 172348ae93754fb307b1e1a21f86525a
++   entry #directWire
++     info
++         la valeur d'un champ matérialisée sous forme de `Protobuf.Wire`
+
+@ 0 1 0 0666193804739e431af364f55202d149
++   entry .of
++     info
++         réaffirme sous la forme `ProtobufReader^` un lecteur qui a circulé en tant que support
++         `AnyRef` neutre
+
+@ 0 1 0 101507e340667d1708a48eb32fabca48
++   entry #wire
++     info
++         la valeur d'un champ matérialisée sous forme de `Protobuf`, pour la décoder au travers
++         d'un `Decodable in Protobuf`
+
+@ 0 1 0 0ea43b7ffad486d8009b99f248c33956
++   entry .of
++     info
++         réaffirme sous la forme `ProtobufPrinter^` un afficheur qui a circulé en tant que
++         support `AnyRef` neutre
+
+@ 0 1 0 04220e292d9795811fd83d4461354429
++   entry .of
++     info
++         réaffirme sous la forme `ProtobufSizes^` une table qui a circulé en tant que support
++         `AnyRef` neutre

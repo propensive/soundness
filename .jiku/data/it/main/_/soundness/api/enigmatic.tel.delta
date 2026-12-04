@@ -1,0 +1,181 @@
+jiku 2 language
+
+@ 0 11 0 1b786c4d6028adc4105515eee91921f5
++         Il contratto che `#aes` e i cifrari a blocchi legacy soddisfano. `transformation` è la
++         specifica JCE completa che un `BlockCipher` costruisce, come `AES/CBC/PKCS5Padding`;
++         `encrypt` e `decrypt` inquadrano l'IV come blocco iniziale del testo cifrato quando ne
++         viene fornito uno; `stream` e `decryptStream` aprono una `Cipher.Session` per
++         l'elaborazione a chunk.
++     entry #encrypt   cifra `data` sotto `key`, anteponendo `iv` al testo cifrato quando ne viene dato uno
++     entry #decrypt   decifra `data`, leggendo i primi `ivSize` byte come IV quando viene data una dimensione
++     entry #blockSize   la dimensione del blocco in byte di una trasformazione: 16 per AES, 8 per DES, Triple-DES, Blowfish e RC2
++     entry #generateKey   nuovo materiale di chiave casuale di `bits` bit
++     entry #stream   una `Cipher.Session` che cifra sotto `key` con `iv` già applicato
++     entry #decryptStream   una `Cipher.Session` che decifra sotto `key`, con l'IV già separato dal testo cifrato
++   entry .PublicKeyCipher   un cifrario asimmetrico: cifra verso una chiave pubblica, decifra con quella privata
+
+@ 0 8 0 098951aeac8c96a1102ad539c359d488
++         Il contratto che `#rsa` soddisfa. Le chiavi sono PKCS#8 (privata) e
++         `SubjectPublicKeyInfo` (pubblica); `generateKeyPair` restituisce la chiave privata, da
++         cui `privateToPublic` ricava quella pubblica.
++     entry #encrypt   cifra `input` sotto una chiave pubblica `SubjectPublicKeyInfo`
++     entry #decrypt   decifra `input` con una chiave privata PKCS#8
++     entry #generateKeyPair   una nuova chiave privata PKCS#8 di `bits` bit
++     entry #privateToPublic   il `SubjectPublicKeyInfo` di una chiave privata PKCS#8
++   entry .SignatureScheme   uno schema di firma: firma con la chiave privata, verifica con quella pubblica
+
+@ 0 11 0 00db0693acd7b72502f8ec318417a5e5
++         Il contratto che `#rsaSignature`, e i membri strutturali `dsa`, `ecdsa`, `ed25519` e
++         `mlDsa`, soddisfano. `verify` risponde `false` anziché lanciare un'eccezione quando una
++         firma non è decodificabile (l'ML-DSA del JDK lancia un'eccezione su un byte finale
++         corrotto, che un provider deve intercettare).
++     entry #sign   la firma su `data` con una chiave privata PKCS#8
++     entry #verify   se `signature` è una firma valida su `data` sotto una chiave `SubjectPublicKeyInfo`
++     entry #generateKeyPair   una nuova chiave privata PKCS#8, che porta con sé la sua metà pubblica dove lo schema non può derivarla
++     entry #privateToPublic   il `SubjectPublicKeyInfo` di una chiave privata PKCS#8
++   entry .Mac   un codice di autenticazione dei messaggi con chiave
++     entry #mac   il codice di autenticazione su `data` sotto `key`
++   entry .KeyAgreement   un accordo in stile Diffie–Hellman: due coppie di chiavi, un segreto condiviso
+
+@ 0 8 0 0d107aa0cff750be16255f094cd48ea9
++         Il contratto che i membri strutturali `x25519` ed `ecdh` soddisfano. `generateKeyPair`
++         restituisce una chiave privata PKCS#8 che porta con sé la sua metà pubblica,
++         `privateToPublic` ricava quella metà come `SubjectPublicKeyInfo`, e `agree` è il segreto
++         condiviso grezzo, che un protocollo passa a una funzione di derivazione delle chiavi
++         anziché usarlo direttamente.
++     entry #generateKeyPair   una nuova chiave privata PKCS#8 che porta con sé la sua metà pubblica
++     entry #privateToPublic   il `SubjectPublicKeyInfo` di una chiave privata PKCS#8
++     entry #agree   il segreto condiviso grezzo di una chiave privata e della chiave pubblica di un interlocutore
++   entry .StreamCipher   un cifrario a flusso come keystream, applicato da `xor`
+
+@ 0 6 0 0368f83c126f75081a945c5e3e0f4b66
++         Il contratto che il membro strutturale `chaCha20` soddisfa: `xor` applica ai dati il
++         keystream per la chiave, il nonce e il contatore di blocco iniziale, il che sia cifra
++         sia decifra.
++     entry #generateKey   nuovo materiale di chiave casuale di `bits` bit
++     entry #xor   `data` combinato con il keystream di `key`, `nonce` e del `counter` di blocco
++   entry .Aead   cifratura autenticata con dati associati: sigilla sotto un nonce, apri o rifiuta
+
+@ 0 9 0 05ddc42fec6ff8ff0ecc55bcf3c0e010
++         Il contratto che i membri strutturali `aesGcm` e `chaCha20Poly1305` soddisfano. `seal`
++         restituisce il testo cifrato con il tag in coda; `unseal` è `Unset` quando il tag non
++         risulta valido.
++     entry #generateKey   nuovo materiale di chiave casuale di `bits` bit
++     entry #seal   il testo cifrato di `plaintext` sotto `key` e `nonce`, autenticando anche `associated`, con il tag in coda
++     entry #unseal   il testo in chiaro di `ciphertext`, oppure `Unset` se il tag non risulta valido
++   entry .Random   una sorgente di byte casuali crittograficamente robusti
++     entry #bytes   `size` byte casuali
++   entry .Error   sollevato quando la decifratura o l'apertura falliscono: una chiave sbagliata, dati corrotti, un tag non valido
+
+@ 0 7 0 1c49c373c07266c11d024d526f236c7a
++       Non per uso diretto: il codice utente raggiunge i segreti solo tramite `Password`,
++       `PrivateKey` e `SymmetricKey` e i loro metodi `uncloak`. Un `Secret` non è esso stesso
++       una capability; il suo essere tracciato deriva dal `Cloak` che lo ha creato — uno creato
++       da un cloak fuori dallo heap o cifrante cattura quel cloak, uno creato dal cloak nello
++       heap è puro.
++   entry #uncloak   presta il segreto a un blocco come array di byte mutabile, azzerato quando il blocco termina
++       L'array viene materializzato da dovunque il cloak lo conservi e azzerato in un `finally`
++       sia che il blocco termini normalmente sia che termini bruscamente, quindi non deve
++       sfuggire al blocco.
+
+@ 0 5 0 1ba99dce0b1a1b7e07c4c2440c1c94ef
++       Una `PrivateKey[cipher]` è tenuta in modo opaco dal `Cloak` che era nell'ambito quando è
++       stata creata — generata con `.generate`, o letta da un documento di chiave con
++       `.pemDecodable` e `.derDecodable` — e cattura quel cloak. Le operazioni che hanno bisogno
++       del materiale (`#public`, `#sign`, `uncloak`, `agree`) lo materializzano
++       temporaneamente tramite il cloak e azzerano la copia appena terminano; solo `#pem`,
++       subordinato a `Divulgence`, lo lascia sfuggire.
+
+@ 0 9 0 0d793704c71d4d4e1f3a664f61c4a7f0
++       Un `PrivateKeyInfo` PKCS#8 e un `SubjectPublicKeyInfo` X.509 portano entrambi un
++       `AlgorithmIdentifier` — un identificatore di oggetto con parametri opzionali, come la
++       curva di una chiave EC — e un materiale di chiave la cui dimensione, per RSA e DSA, è
++       l'unica traccia della forza della chiave. Leggere un file in una `PrivateKey[Rsa[2048]]`
++       deve verificare entrambi, perché il JDK firmerebbe tranquillamente con una chiave a 4096
++       bit consegnatagli sotto quel tipo, e il tipo sarebbe allora una menzogna.
++       `cipher is KeyAlgorithm` è quella verifica, con un given nell'oggetto compagno di ogni
++       cifrario che ha documenti di chiave: `Rsa`, `Dsa`, `Ecdsa`, `Ecdh`, `Ed25519`, `X25519` e
++       `MlDsa`. L'oggetto compagno contiene gli archi di identificatori di oggetto che la
++       libreria conosce, per riconoscere un identificatore e per nominare ciò che è stato
++       trovato.
+
+@ 0 6 0 0b1959930d1eadec17c210912cdd8f6a
++       Lo schema di firma su reticoli a moduli standardizzato a partire da CRYSTALS-Dilithium,
++       come `MlDsa[44]`, `MlDsa[65]` o `MlDsa[87]` (le dimensioni della matrice, 6×5 per
++       ML-DSA-65): un `Cipher & Signing` che firma direttamente il messaggio, quindi nessun
++       `Signature.Digest` vi partecipa. Si raggiunge attraverso il membro strutturale
++       `mlDsa(level)` del provider, che possiede solo quello del JDK, e solo da JDK 24 in poi (un
++       JDK precedente va in panico al primo uso). Non serve alcuna autorizzazione.
+
+@ 0 4 0 03a52b0cc9d307e311a17ac95beb04c1
++       `Hmac in algorithm` è il risultato dell'estensione `hmac`: i byte del codice di
++       autenticazione, con l'algoritmo di hash come membro di tipo fantasma `#Form`. È
++       `Showable` come base64 (con un `Alphabet[Base64]` nell'ambito), `Inspectable` come
++       esadecimale ed `Encodable in Data`, quindi si serializza attraverso qualsiasi codifica di
++       base.
+
+@ 0 10 0 0fb8949244e9d0ce07a6f7c4bb88f403
++       Tre estensioni: `publicKey.uncloak(block)` presta un `Encryptor[cipher]`,
++       `privateKey.uncloak(block)` un `Decryptor[cipher]`, e `symmetricKey.uncloak(block)`
++       entrambi insieme. Ciascuna è un ambito delimitato: il blocco è una funzione di contesto
++       sulle capability, che le estensioni `encrypt` e `decrypt` raccolgono, e il capture
++       checking le confina — restituire una capability, o una closure che cifrerebbe o
++       decifrerebbe in seguito, o metterne una da parte in una variabile esterna, è un errore di
++       compilazione (_leaks into outer capture set_, _outlives its scope_). Il materiale di
++       chiave viene materializzato attraverso il cloak della chiave per la durata del blocco e
++       azzerato quando esso termina; le capability prestate guardano quell'array transitorio,
++       quindi la loro vista muore con esso, ed è per questo che uno stream cifrato in modo lazy
++       deve essere svuotato dentro il blocco.
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       La decodifica è **totale**: un tag non modellato qui (`T61String`, `BMPString`,
++       `ENUMERATED`, un tag di applicazione o privato) si decodifica in `Unknown`, e un tag di
++       contesto costruito si decodifica in `Tagged(_, true, _)` solo quando il suo contenuto è
++       esattamente un valore ben formato, e in `Unknown` altrimenti. Un tag *implicito* è quindi
++       in sola scrittura: `[0] IMPLICIT INTEGER` e `[0] IMPLICIT OCTET STRING` sono identici byte
++       per byte, e distinguerli richiede lo schema del modulo, per cui il decodificatore produce
++       `Unknown(Asn1.Context, 0, false, bytes)` per un tag implicito primitivo. È per questo che
++       un identificatore di chiave dell'autorità scritto da `Certificate.issued` viene riletto
++       come `Unknown`. Poiché nulla viene scartato, decodificare e ricodificare riproduce
++       esattamente i byte originali, ed è da questo che dipende la verifica di una firma sul
++       `TBSCertificate` di un certificato.
+
+@ 0 27 0 137ed2a87a54c39914ba02cd434ffa16
++   entry .Universal   la classe di tag universale, `0`
++       I due bit più alti di un ottetto identificatore nominano la classe di tag; `Universal` è
++       la classe di ogni tipo modellato, e il `tagClass` di un `Asn1.Unknown` che contiene un tipo
++       universale non modellato.
++   entry .Application   la classe di tag di applicazione, `1`
++       I tag di classe applicazione non sono modellati, quindi un valore che ne ha uno si
++       decodifica in `Asn1.Unknown` con questa come `tagClass`.
++   entry .Context   la classe di tag specifica del contesto, `2`
++       La classe di ogni valore `Asn1.Tagged`, e il `tagClass` di un `Asn1.Unknown` letto da un
++       tag di contesto implicito, come in `Asn1.Unknown(Asn1.Context, 1, false, bytes)`.
++   entry .Private   la classe di tag privata, `3`
++       I tag di classe privata non sono modellati, quindi un valore che ne ha uno si decodifica
++       in `Asn1.Unknown` con questa come `tagClass`.
++   entry .encodable   codifica un valore in DER, come `value.in[Der]`
++       Il given `Asn1 is Encodable in Der`, nell'ambito implicito. Ogni nodo rende prima il
++       proprio contenuto, poiché una lunghezza definita deve precedere il contenuto che misura e
++       un `SET` è ordinato secondo le codifiche dei suoi membri, al costo di una copia per livello
++       di annidamento: irrilevante per le strutture dell'ordine dei kilobyte a cui serve. La
++       codifica non fallisce mai: un `ObjectId` con meno di due archi viene scritto con i suoi
++       archi così come sono.
++   entry .decodable   decodifica un documento DER, come `der.as[Asn1]`
++       Il given `Asn1 is Decodable in Der`, nell'ambito implicito, che richiede una
++       `Tactic[Asn1.Error]` e la cattura. Analizza l'intero documento e solleva `Asn1.Error` per
++       tutto ciò che non è DER rigoroso, compresi i byte dopo il valore (`Reason.Trailing`).
++   entry .aggregable   legge un valore da una sorgente di byte, come `bytes.read[Asn1 in Der]`
++       Il given `(Asn1 in Der) is Aggregable by Data`, che richiede una `Tactic[Asn1.Error]`.
++       L'intera sorgente viene letta prima del parsing; il risultato è il valore `Asn1`.
+
+@ 0 9 0 1b23a2fabf9ebf691f5c3c919123e79e
++       `cipher is SignatureAlgorithm` dà, per un `Signature.Digest`, l'`AlgorithmIdentifier`
++       ASN.1 che nomina lo schema di firma con cui un certificato è stato firmato, o `Unset`
++       quando la coppia non ha un identificatore. È una proprietà della *coppia*, non del solo
++       cifrario — `sha256WithRSAEncryption` e `sha384WithRSAEncryption` sono identificatori di
++       oggetto diversi sullo stesso tipo di chiave — tranne per uno schema come Ed25519 o ML-DSA
++       che non prende un digest, il cui identificatore nomina il solo cifrario. `Certificate` lo
++       evoca per il cifrario della chiave di firma, e trasforma `Unset` in
++       `Certificate.Error(UnknownAlgorithm)` invece di scrivere un identificatore che nessun
++       verificatore riconoscerebbe.

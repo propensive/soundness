@@ -165,7 +165,7 @@ entry .Framing   the act of delimiting messages in a stream, and the error when 
         truncated header or body); `MissingLineFeed` when `CrLf` met a carriage return not
         followed by a line feed; `MalformedLength` when a `Content-Length` header's value was
         absent or not a number; and `UnknownHeader`, reserved for a header the protocol
-        rejects (`ContentLength` currently skips unrecognised headers rather than raising it).
+        rejects (`ContentLength` currently skips unrecognized headers rather than raising it).
     entry .Reason   why a frame could not be read
         The number is the error's detail number:
 
@@ -552,45 +552,45 @@ entry .JsonRpc   JSON-RPC 2.0: a dispatcher and client stub derived from an `@rp
   entry .call   sends a request on a `JsonRpc` channel and returns the `Pending` call to await
       `JsonRpc.call(target, method, payload)` mints a UUID id, registers a promise under it,
       puts the `Request` on the target's outgoing channel, and returns the `.Pending` pair of
-      id and promise. `.outcome` awaits it; `.answer` fulfils or cancels it when the response
-      arrives. The id is retained because an error response cannot fulfil the promise and
+      id and promise. `.outcome` awaits it; `.answer` fulfills or cancels it when the response
+      arrives. The id is retained because an error response cannot fulfill the promise and
       must be matched back to the caller by id.
   entry .request   sends a request, on a `JsonRpc` channel or by POST to an HTTP URL, as a promise of the result
       Two overloads. `JsonRpc.request(target: JsonRpc, method, payload)` is `.call` without
-      the id: the `Promise[Json]` of the result, which `.answer` fulfils when the response
+      the id: the `Promise[Json]` of the result, which `.answer` fulfills when the response
       arrives on the connection's reader, or cancels if the peer answered with an error (the
       fault is then only recoverable through `.outcome` on the `.Pending`).
       `JsonRpc.request(url: HttpUrl, method, payload)` POSTs the `Request` to the URL in a task
-      and fulfils the promise with the response document; it needs a `Monitor`, a `Probate` and
+      and fulfills the promise with the response document; it needs a `Monitor`, a `Probate` and
       an `Online` in scope, and a connection, HTTP, media-type or parse failure cancels the
       promise, so the awaiting caller sees an `Async.Error`.
   entry .outcome   awaits a `Pending` call's response, raising the peer's fault as a `JsonRpc.Error`
       `JsonRpc.outcome(pending)` awaits the promise, needing a `Monitor` and a
       `Tactic[JsonRpc.Error]`. A response with a `result` is returned as `Json`; one with an
       `error` arrives as `JsonRpc.Error(Failed, code, message)`, with the peer's code and
-      message for the caller to map onto its own vocabulary; and a promise cancelled with no
+      message for the caller to map onto its own vocabulary; and a promise canceled with no
       fault recorded — the connection ended first — is `JsonRpc.Error(Abandoned)`. The
       generated `#proxy` methods call this.
   entry .answer   routes an incoming response to the `.call` awaiting it, by id
       `JsonRpc.answer(json)` reads the response's `id` and exactly one of `result` and
-      `error`: a `result` fulfils the pending promise with `.receive`, and an `error` records
+      `error`: a `result` fulfills the pending promise with `.receive`, and an `error` records
       the `.Failure` and cancels it with `.receiveFailure`. A document with no readable `id`,
       or an id nothing is waiting on, is ignored. A `.serve` dispatcher calls this for any
       document without a `method` member, so a connection's reader can feed every incoming
       document to one dispatcher.
-  entry .receive   fulfils the pending call of the given id with its result
+  entry .receive   fulfills the pending call of the given id with its result
       `JsonRpc.receive(id, result)` completes and forgets the promise registered under `id`;
       an unknown id is ignored. `.answer` is the usual caller.
   entry .receiveFailure   records a fault for the pending call of the given id and cancels it
       `JsonRpc.receiveFailure(id, failure)` stores the `.Failure` for `.outcome` to find and
       cancels the promise registered under `id`, since an error response carries no result to
-      fulfil it with. `.answer` is the usual caller.
+      fulfill it with. `.answer` is the usual caller.
   entry .Pending   a request in flight: its correlation id and the promise of its response
     detail
         Returned by `JsonRpc.call` and consumed by `JsonRpc.outcome`. The id is kept beside the promise
-        because an error response cannot fulfil the promise and is matched back by id.
+        because an error response cannot fulfill the promise and is matched back by id.
     entry #id   the UUID the request was sent under
-    entry #promise   the promise `JsonRpc.answer` fulfils with the result, or cancels on a fault
+    entry #promise   the promise `JsonRpc.answer` fulfills with the result, or cancels on a fault
   entry .Error   raised when a JSON-RPC operation fails: error `↯/s.112.7`
     detail
         Error `↯/s.112.7`: _the JSON-RPC operation failed because `reason`_. Thrown by a `JsonRpc.serve`
@@ -598,10 +598,10 @@ entry .JsonRpc   JSON-RPC 2.0: a dispatcher and client stub derived from an `@rp
         by `JsonRpc.outcome` — and so by every generated `#proxy` method — when the peer answered
         with an error (`Failed`, with `#code` and `#detail` carrying the peer's `error.code`
         and `error.message`) or when the request was never answered because its promise was
-        cancelled (`Abandoned`). A protocol client recovers its own error vocabulary from the
+        canceled (`Abandoned`). A protocol client recovers its own error vocabulary from the
         code: an LSP client maps `code` onto an `Lsp.Error.Reason`.
     entry .Reason   why the operation failed
-        `UnknownMethod` (1), _the method name was not recognised by the dispatcher_; `Failed`
+        `UnknownMethod` (1), _the method name was not recognized by the dispatcher_; `Failed`
         (2), _the peer answered the request with an error_; `Abandoned` (3), _the request was
         never answered_. The number is the error's detail number.
     entry .communicable   renders each `JsonRpc.Error.Reason` as its message
@@ -769,7 +769,7 @@ entry .Sse   one server-sent event: its event name, data lines, id and retry int
         `Sse.Source(capacity)` holds the last `capacity` events in a ring and feeds a live
         stream of them. `#put` stamps each event with its sequence number as its `id`, and
         `#stream(start)` is the chain of events after the id `start` — replayed from the ring,
-        then live as they are put — which is the reconnection behaviour the protocol calls
+        then live as they are put — which is the reconnection behavior the protocol calls
         for: a client sends the `Last-Event-ID` it saw, and the source resumes from it.
 
         ```scala
@@ -783,7 +783,7 @@ entry .Sse   one server-sent event: its event name, data lines, id and retry int
         source.stream(start = 0)       // the events with ids 1 and 2, then those put later
         ```
 
-        The source is synchronised, so events may be put from any thread; but each
+        The source is synchronized, so events may be put from any thread; but each
         `#stream(start)` call with a start replaces the live spool, ending the stream of any
         earlier consumer, so a source feeds one consumer at a time.
     entry #put   stores and publishes an event, stamping it with its sequence number as its id
@@ -866,9 +866,9 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         `Unauthenticated` (16). A `Grpc.Error` carries the status the server returned, so a
         caller matches on it: `case Grpc.Error(Grpc.Status.NotFound, _) => …`. A
         transport-level failure the channel detects itself is reported as `Internal`.
-    entry .of   the status of a numeric code, or `Unset` for an unrecognised one
+    entry .of   the status of a numeric code, or `Unset` for an unrecognized one
         `Grpc.Status.of(5)` is `Grpc.Status.NotFound`. A channel reads the `grpc-status`
-        trailer with this, treating a missing or unrecognised code as `Unknown`.
+        trailer with this, treating a missing or unrecognized code as `Unknown`.
     entry .communicable   renders a status as its name, for `Grpc.Error`'s message
     entry #code   the numeric code, `0` to `16`
   entry .Method   a fully-qualified gRPC method: a service name and an rpc name
@@ -884,7 +884,7 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
   entry .Metadata   custom call metadata: key/value pairs sent as HTTP/2 headers with the call
     detail
         `Grpc.Metadata(entries)` is a list of header name and value pairs sent alongside the
-        gRPC pseudo-headers — containerd's `containerd-namespace`, an authorisation token. A
+        gRPC pseudo-headers — containerd's `containerd-namespace`, an authorization token. A
         channel's `defaults` are sent with every call, and a call's own metadata is appended
         after them.
     entry #entries   the header name and value pairs, in order

@@ -12,9 +12,50 @@ jiku 2 language
 
 % 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
 
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         Error `↯/s.137.2`: _the native tool `tool` is not available on the PATH_. Lo lanzan
++         los constructores que sondean —`WasiToolchain()` para `wasm-tools` y `wit-bindgen`,
++         `nativeEdges()` para `clang` y `clang++`—, de modo que una arista cuyas herramientas
++         faltan no se puede construir, y una herramienta que falta se detecta al ensamblar la
++         cadena de herramientas, no cuando falla un enlazado. `nativeEdges()` también notifica
++         un anfitrión de compilación no reconocido, que no puede nombrar su propia tripleta,
++         como la ausencia de `clang`.
++     entry #tool   el nombre de la herramienta que falta
++   entry .Setting   un ajuste de una herramienta, dirigido a los formatos cuya producción configura
+
 % 14 2 0 0380bb90ef40167f158502e1499f20a3
 
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   la tripleta propia del anfitrión de compilación, a partir de `os.name` y `os.arch`, o `Unset` si no se reconoce
++         Se reconocen macOS, Linux y Windows sobre ARM64 o x86-64; cualquier otra plataforma es
++         `Unset`, y `nativeEdges()` sin tripletas explícitas lo notifica como la ausencia de
++         `clang`, ya que un anfitrión así tampoco tiene runtime de Scala Native.
++     entry #text   la tripleta de destino de LLVM
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Los puntos de entrada se pasan a
++       `Toolchain#produce` y son ambientales a lo largo de todo el camino, y cada herramienta los
++       aplica o los ignora según exija su formato: un `Artifact.Jar` ejecutable admite como mucho
++       uno, como su `Main-Class` (ninguno significa un JAR sin clase principal; dos lanzan
++       `Link.Error` con el motivo `ManyEntryPoints`); un `Artifact.Binary` nativo requiere
++       exactamente uno (`NoEntryPoint` en caso contrario); un `Apk` requiere exactamente uno, que
++       es su actividad de lanzamiento; los enlaces de JavaScript y Wasm inicializan cada uno como
++       un inicializador de módulo; y una `Library` o un `Dex` los ignoran por completo, puesto
++       que ninguno de los dos registra un punto de entrada.
++   entry #mainClass   el nombre de clase completamente cualificado
+
 % 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           Un `Compiler.Process` cuyo resultado ya está completo cuando se devuelve, puesto que
++           las compilaciones de sesión se ejecutan de forma síncrona; `complete()` sigue
++           funcionando y lo devuelve. `#classfiles` contiene lo que emitió la compilación y
++           `#save` lo materializa.
++       entry #classfiles   cada artefacto que emitió la compilación, indexado por su ruta en el classpath
++           Classfiles, TASTy, `.sjsir` o `.nir`, como un `Map[Path on Classpath, Data]` indexado
++           por la ubicación que tendría cada uno en un classpath con raíz en la salida
++           (`/Alpha.class`, `/pkg/Name.tasty`). Vacío si la compilación falló antes de que se
++           ejecutara el back end.
 
 % 0 1 0 03b614ed5742b7ed0a62df489739acad
 
@@ -23,6 +64,15 @@ jiku 2 language
 % 13 1 0 0f4c34e3fad178a909678af63d45e937
 
 % 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)` es una lista de una sola arista que lleva el `Kotlinc` que maneja.
++       Solo se modela el backend de la JVM: los demás backends de Kotlin emiten klib y no un
++       universo que conozca anthology. La herramienta, llamada `kotlinc`, traduce un fallo a
++       `Link.Error` con el motivo `CompilationFailed(notices)`, un fallo grave a
++       `CompilerCrash` y un compilador que no puede configurarse a
++       `CompilerUnusable(t"kotlinc")`, como hace `scalacEdges`.
++   entry .apply   la lista de aristas para un `Kotlinc`
 
 % 14 2 0 0a9042c27abc5261175fc10d57f34266
 
@@ -34,7 +84,20 @@ jiku 2 language
 
 % 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
 
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` es el valor por defecto y el más rápido de enlazar; los modos de release
++         optimizan, `releaseFull` de la forma más agresiva.
++     entry .debug   una compilación de depuración (el valor por defecto)
++     entry .releaseFast   una compilación optimizada, que favorece el tiempo de enlazado
++     entry .releaseFull   una compilación totalmente optimizada
++   entry .lto   optimización en tiempo de enlazado: `none`, `thin` o `full`
+
 % 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   sondea si hay `clang` y `clang++`, y después una arista por tripleta (o la del anfitrión)
++       Lanza `Toolchain.Error(t"clang")` si falta un compilador, y lo mismo para un anfitrión de
++       compilación cuya tripleta no se reconoce cuando no se nombra ninguna tripleta.
 
 % 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
 

@@ -44,7 +44,7 @@ column  Drainable
 column  Why not
 row  frozen `Array[element]^{}`, `Data`  yes
 row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  yes
-row  `List`, `Chain`  behind a dysasymptotic acknowledgement
+row  `List`, `Chain`  behind a dysasymptotic acknowledgment
 row  mutable `scala.Array`  no  no `Countable` or `Applicable` instance
 row  varargs `Seq` (a class parameter; a method's repeated parameter is a `List`)  no  no `Countable` or `Applicable` instance
 row  `IndexedSeq` whose elements carry capabilities  no  the `Countable` instance is capture-free, and a capability cannot flow into it
@@ -144,7 +144,7 @@ read one are
    or reading a value with no cursor, does not compile.
 
 Implementations provide the fast core — `update def advance(): Boolean`, which moves and
-materialises the element into a `var`, and `def current: element`, a plain read — and
+materializes the element into a `var`, and `def current: element`, a plain read — and
 inherit everything else. Lazy combinators (`map`, `filter`, `sweep`, `keep`, `skip`,
 `zip`, `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) consume
 their receiver and return a fresh iterator whose capture set names the lambda, so a lambda

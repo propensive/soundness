@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 0997e154073eeea301d0dafce275faee
+@ 0 9 0 0b49e9bfd3745e0500672551a6e471ab
 + column  Résolution
 + row  `↯/s.132.1.1`  `BadSgrParameters`  Une séquence de paramètres SGR (Select Graphic Rendition) n'est pas valide.  `↯/s.132.1.1 an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  Vérifiez ce qui produit la séquence d'échappement : les paramètres SGR sont des entiers séparés par des points-virgules, dans les intervalles documentés.
 + row  `↯/s.132.1.2`  `BadCsiParameter`  Une commande CSI a reçu un paramètre hors des valeurs qu'elle accepte.  `↯/s.132.1.2 an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  Limitez le paramètre à l'intervalle autorisé pour cette commande.

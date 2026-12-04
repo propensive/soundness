@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 27 0 0cbcdb6f03000e1e0789fb6e4b47d642
++   entry .streamable   ドキュメントを `Stream[Text] over Credit` として、引き出されるたびに描画する
++       `.emit` の上に構築されているので、ストリームのチャンクはエミッターのブロックである。
++       `Yaml.Formatting` と `Buffering` が必要である。
++       これにより、`Yaml` はストリームを受け取る任意のテキストのシンクに書き込める。
++   entry .Formatting   ドキュメントを描画するときのオプション。現在はブロックスタイルのみ
++       `show`、`in[Text over Yaml]`、`.emit`、`.streamable`、`.abstractable`、そして HTTP の given には、スコープ内に `Yaml.Formatting`（`zephyrine.Formatting`）がなければならない。
++       YAML のブロックスタイルは固定されており、往復可能性によって制約されているので、このトレイトはまだオプションを持たない。
++       `formatting.blockYamlFormatting` が唯一のインスタンスであり、名前でインポートする。
++   entry .decodable   `Yaml is Decodable in Text`：`text.as[Yaml]` はテキスト全体をドキュメントとしてパースする
++       `Yaml is Decodable in Text` として、これは `text.as[Yaml]` である。
++       スコープ内の `PositionTracking` のもとで（位置は `parsing.trackPositions` をインポートしたときにだけ記録される）、`Yaml.Parser` でテキスト全体をパースし、不正な入力には `Parse.Error` を発生させる。
++   entry .aggregable   テキストのストリームを、届くそばから一つのドキュメントとしてパースする
++       `text.read[Yaml]` と `stream.read[Yaml]` の背後にある `Yaml is Aggregable by Text` である。
++       `Chain[Text]` は連結されて全体がパースされるが、`Stream[Text] over Credit` は引き出されるたびに UTF-8 にトランスコードされてパーサーのカーソルに渡されるので、大きなドキュメントが全体として保持されることはなく、二つのチャンクにまたがる `---` マーカーも境界として扱われる。
++       `Tactic[Parse.Error]` が必要であり、スコープ内の `PositionTracking` に従う。
++   entry .aggregableData   バイトのストリームを、トランスコードせずに一つのドキュメントとしてパースする
++       `data.read[Yaml]` や、ファイルや HTTP の本文の読み込みの背後にある `Yaml is Aggregable by Data` である。
++       パーサーは UTF-8 のバイトに基づいているので、バイトは届いたとおりに読まれ、先頭のバイト順マークは吸収される。
++       `Tactic[Parse.Error]` が必要である。
++   entry .aggregableAll   `---` で区切られたストリームを、ドキュメントごとに一つの `List[Yaml]` として読む
++       `text.read[List[Yaml]]`：YAML ストリームのすべてのドキュメントを順に返す。
++       ディレクティブ（`%YAML`、`%TAG`）は、仕様のとおり、その後に続くドキュメントにだけ適用され、空のテキストは空のリストとなる。
++       `.aggregable` と同じく `PositionTracking` に従う。
+
+@ 0 7 0 1fb10af00148cf3c16a152a7e7432c56
++         `case class Config(…) derives Yaml.Direct` は、`Config` の `Yaml.Parsable` と `Yaml.Printable` を一度だけそのコンパニオンに導出する。
++         それらはそこで、すべての `read[Config in Yaml]` と `in[Text over Yaml]` に使われる。
++         `import codecs.direct` があってもなくても同じであり、そのインポートがあれば使用箇所ごとに改めて導出されるところを、コンパニオンのインスタンスがインポートより優先されるので、こちらが先に使われる。
++         `Self` 型を持つ型クラスはそれ自体を `derives` 節に書けないので、このパラメーター化されたキャリアが存在する。
++         `Parsable` と `Printable` の `.declared` がそれを取り出す。
+
+@ 0 10 0 133feb59f548887202a66d992b465427
++         直接の読み込みのための、明示的に選ぶ入り口である。
++         `Yaml.Parsable` を持つ型は、`read[T in Yaml]` によって、`Decodable in Yaml` ではなく `.aggregableParsed` を通じて読まれる。
++         インスタンスは、`derives Yaml.Direct`、given として束縛した `Parsable.derived[T]`、`import codecs.direct`（すべての積について使用箇所で導出する）、あるいは橋渡しの `fromField` と `fromDecodable` から得られる。
++         `Parsable` は `Yaml.Field` なので、レコードのパーサーは別のレコードの中でフィールドのパーサーとしても使える。
++         直接のパーサーは木の経路と同じ結果と同じフォーカス付きのエラーを返し、`@name`、既定値、`optionalityOptions` のポリシーに従う。
++         `generated` の given は優先度の層 `Parsable2` から継承され、そこでドキュメント化されている。
+
+@ 0 7 0 1119325f46ff118a120c946cf785d45f
++       直接使うためのものではない：このオブジェクトは、マクロが安定した置き場所を持つために存在する。
++       `y"…"` はリテラルの部分を番兵のマーカーで連結し、その結果を本物のパーサーでパースして、木の中の番兵を穴として認識する。パースエラーのオフセットは、部分を通じてテンプレートのソース上の範囲へと写し戻される。
++   entry .interpolator   式としての `y"…"` の背後にあるマクロ
++   entry .extractor   パターンとしての `y"…"` の背後にあるマクロ
++   entry .yamlPath   `yp"…"` の背後にあるマクロ：コンパイル中にリテラルをデコードし、誤りの文字を報告する

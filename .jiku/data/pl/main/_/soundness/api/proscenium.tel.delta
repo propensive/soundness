@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   podnosi skończony `Chain` do `Expr` w makrze, wymuszając go w całości
++       Stałe drzewo nie może być leniwe, więc podniesienie wymusza cały łańcuch; służy tylko
++       skończonemu łańcuchowi, który makro już zmaterializowało. Celowo nie ma `FromExpr`.
++   entry .chainIsSpreadable   pozwala rozwinąć łańcuch w varargs: `f(chain*)`, wymuszając go
++   entry .size   długość, z wymuszeniem całego łańcucha: prymityw dla bramkowanego przez `unboundedSize` `size`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami dla instancji klas
++       typów wyżej; `size`, `last` i `lead` wymuszają cały łańcuch i nie kończą się na
++       nieskończonym, dlatego ich rozszerzenia są bramkowane.
++   entry .nil   czy łańcuch jest pusty, z wymuszeniem tylko pierwszego węzła: prymityw
++   entry .head   pierwszy element, częściowo: prymityw dla bramkowanego przez `Populated` `head`
++   entry .tail   łańcuch po pierwszym elemencie, bez wymuszania zawartości ogona: prymityw
++   entry .last   ostatni element, z wymuszeniem całego łańcucha: prymityw
++   entry .lead   wszystko przed ostatnim elementem, z wymuszeniem całego łańcucha: prymityw
++   entry .append   łańcuch z leniwie dołączonym elementem na końcu: prymityw
++   entry .prepend   łańcuch z elementem dodanym na początek, leniwie: prymityw
++   entry .concat   dwa łańcuchy połączone leniwie: prymityw
++   entry .map   łańcuch z funkcją stosowaną leniwie do każdego elementu: prymityw
++   entry .iterator   iterator stdlib po łańcuchu: prymityw dla `Traversable`
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`, reeksportowany: blok z etykietą, z którego można wyjść przez `break`
++ entry .break   `scala.util.boundary.break`, reeksportowany: opuszcza otaczający `boundary` z wartością

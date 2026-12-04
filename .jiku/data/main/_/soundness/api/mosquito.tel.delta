@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 3 0 044757a7e29c42061652d399cb39004a
++       elements decide the result, so adding a vector of feet to a vector of meters gives
++       meters, and the element-wise product of two vectors of meters is a vector of square
++       meters. The operations which are not instances — `element`, `apply`, `list`, `iarray`,
+
+@ 0 1 0 19a00742becdb0070116f30e3fb011c7
++       specialized to the six live entries. Needs the element's `Multiplicable`, `Addable`,
+
+@ 0 1 0 0cc7da1a570bb1661c9dce2659e4c848
++         sum: `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` is in meters.
+
+@ 0 1 0 1b884bcd784403a81ceb54037ef3a447
++         6)`, and `Vector(1.0*Metre, 2.0*Metre)*2.0` a vector of meters. The scalar is on the
+
+@ 0 2 0 113367927620f0f71511f754f9344e21
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` is `Vector(4, 10, 18)`, and two vectors of meters
++         multiply to a vector of square meters. The scalar product is `dot`. Different sizes do
+
+@ 0 1 0 1a92232244de45b20ca6978ba002058b
++       element: `Vector(3.0, 4.0).norm` is 5.0, and a vector of meters has a norm in meters.
+
+@ 0 1 0 027ca5a110cc1271067a5c5421bea974
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` is a vector of square meters.

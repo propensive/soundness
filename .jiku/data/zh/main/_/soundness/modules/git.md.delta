@@ -2,6 +2,14 @@ jiku 2 language
 
 % 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
 
+@ 0 6 0 1b54a63f091d06f306b6be1010f4d443
++ column  后端
++ column  工作方式
++ column  访问远程仓库
++ column  适用于
++ row  `gitBackends.commandlineGit`  运行 `git` 命令  与 `git` 相同  完整的 git 自身行为：钩子、过滤器、凭据助手、子模块
++ row  `gitBackends.soundnessGit`  直接读写 git 的格式  通过传输层：`SmartHttp`、`SshCommand`  不依赖 `git`
+
 @ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
 + `gitBackends.soundnessGit` 是原生后端。
 + 对象（松散的和打包的）、引用、索引、配置、注释、链接工作树、合并、变基和 stash 都以 Git 自己的格式直接读写。

@@ -1,0 +1,156 @@
+jiku 2 language
+
+@ 0 10 0 0b8da8d11482a64100fd984e0e980450
++     - `Classfile` é a visão do **bytecode**: os métodos de uma classe, cada um com seu
++       `Bytecode`, uma lista de `Bytecode.Instruction`s decodificadas em um `Bytecode.Opcode`
++       tipado, que levam a linha do código-fonte de onde vieram e uma simulação da pilha de
++       operandos depois de sua execução. Ela se renderiza como uma tabela colorida em um
++       terminal, e `disassemble` compila um bloco citado e lê seu bytecode de volta na hora.
++     - `ClassSurface` é a visão da **declaração**: os nomes, descritores, flags de acesso,
++       supertipos e assinaturas genéricas com que um consumidor compilado se linka, e nada que
++       possa legitimamente diferir entre dois builds do mesmo código-fonte.
++     - `ClasspathIndex` resolve nomes internos de classes da JVM em seus `ClassSurface`s sobre
++       um conjunto de classes mantidas em memória mais um classpath, e percorre o fecho de
++       supertipos de uma classe.
+
+@ 0 3 0 0ee08a845154d0ae0844b790cdac80c4
++     Renderizar `Bytecode` em um terminal exige um `BytecodePalette` no escopo, uma `Palette`
++     que nomeia as cores das referências ao código-fonte, das linhas do código-fonte e do
++     contorno da pilha; nenhuma paleta padrão é fornecida, então cada programa define a sua.
+
+@ 0 5 0 07ddced7231d40600949fa9125ffe28a
++       A renderização exige um `BytecodePalette` no escopo: `bytecode.teletype` é uma tabela de
++       quatro colunas com posição no código-fonte, deslocamento, opcode (colorido por
++       `Opcode#cost`) e pilha, e `bytecode.printable` a imprime. `#linearize` segue as chamadas
++       estáticas e efetivamente estáticas que um método faz para dentro do bytecode dos métodos
++       chamados, até uma profundidade limitada, que é como a sequência completa de instruções de
++       um caminho crítico é vista em uma única listagem.
+
+@ 0 8 0 1c266c1fe96aa2910b09b52277cca809
++   entry .teletypeable   renderiza bytecode como uma tabela colorida: linha do código-fonte, deslocamento, opcode e pilha
++       O given `Teletypeable`, que precisa de um `BytecodePalette`. Uma linha por instrução: o
++       arquivo e a linha do código-fonte (nas cores `bytecode` e `sourceCode` da paleta) onde a
++       instrução inicia uma linha, o deslocamento em bytes como subscritos, o opcode colorido
++       por seu `Opcode#cost`, e a pilha simulada, contornada na cor `outline` da paleta. A
++       tabela é diagramada para 160 colunas.
++   entry .printable   imprime uma listagem de bytecode, como `Printable`
++       Renderiza a tabela de `.teletypeable` para o terminal em que é impressa; precisa de um
+
+@ 0 4 0 0b7cbc5f2bf21aab0358bada66ed39c8
++   entry .stack   renderiza uma pilha de operandos simulada, uma `List[Bytecode.Frame]`, em uma linha
++       O given `Teletypeable` para uma pilha, que precisa de um `BytecodePalette`: os elementos
++       são mostrados de baixo para cima, separados por `┊` e contornados com `┃` na cor
++       `outline` da paleta.
++   entry .Frame   um slot da pilha de operandos ou um tipo de verificação: um primitivo, uma referência ou um array
+
+@ 0 13 0 1cc34da723a254610d5bb2b33448ad80
++         O elemento da lista que `Bytecode#linearize` devolve. `#depth` é `0` para as próprias
++         instruções do método e uma unidade a mais para cada chamada seguida para dentro de um
++         método chamado; `#source` nomeia o método chamado como `owner.method`, e é vazio na
++         profundidade `0`; `#instruction` é a própria instrução. Uma `List[Linearized]` se
++         renderiza, com um `BytecodePalette`, como uma listagem indentada.
++     entry .teletypeable   renderiza uma listagem linearizada, indentada dois espaços por nível de profundidade
++         O given `Teletypeable` para `List[Bytecode.Linearized]`, que precisa de um
++         `BytecodePalette`: cada linha é indentada conforme sua profundidade, prefixada com seu
++         método de origem na cor `bytecode` da paleta e seguida do opcode.
++     entry #depth   a quantas chamadas de profundidade está a instrução: `0` no próprio método listado
++     entry #source   o `owner.method` de onde a instrução foi expandida, ou vazio na profundidade `0`
++     entry #instruction   a instrução
++   entry .Opcode   toda instrução da JVM como um caso de enum, com seus operandos decodificados
+
+@ 0 29 0 18f2f9ecf9c755680d3f13141754a3ad
++         Um opcode é `Showable` como seu mnemônico, escrito com `·` entre as partes de um nome
++         composto e subscritos para constantes e slots (`a·load₀`, `i·const₋₁`, `dup²∕₁`),
++         seguido de seus operandos; e `Teletypeable`, que colore o mnemônico conforme `#cost` e
++         põe os operandos em itálico. Os dois givens são anônimos, no objeto companheiro, de modo
++         que estão sempre no escopo. Um `Opcode` é lido a partir do modelo de instruções do JDK
++         com `.apply`.
++     entry .apply   decodifica uma `java.lang.classfile.Instruction` em um `Opcode`
++         `Opcode(instruction, labels)` mapeia o objeto de instrução do JDK no caso de enum de seu
++         opcode, decodificando seus operandos. `labels` mapeia os `Label`s do código em
++         deslocamentos de bytes, para que o `target` de um desvio seja um deslocamento; uma
++         instrução cujo rótulo não está no mapa recebe `0`. Um opcode que o decodificador não
++         reconhece provoca pânico.
++     entry #cost   um custo relativo aproximado da instrução, de `0` a `3`
++         Uma classificação grosseira usada para colorir uma listagem: `0` para constantes, loads,
++         stores, rearranjos da pilha e conversões de alargamento; `1` para aritmética,
++         comparações, desvios condicionais e chamadas estáticas ou especiais; `2` para acessos a
++         arrays, acessos a campos, casts, saltos incondicionais, retornos e chamadas virtuais;
++         `3` para switches, alocações, monitores, `athrow`, chamadas de interface e dinâmicas.
++     entry #describe   uma descrição de uma linha do que a instrução faz, para os opcodes que conhece
++         Descreve em palavras as instruções de constante e de empilhamento e os opcodes
++         reservados — `push the int constant 1` — e dá `unrecognized` para o resto.
++     entry #highlight   a cor para o `#cost` da instrução, de verde-azulado (`0`) a carmesim (`3`)
++     entry #transform   a pilha de operandos depois desta instrução, dada a pilha antes dela
++         A simulação da pilha: desempilha o que a instrução consome e empilha o que ela produz,
++         com `Frame.I` para um resultado `int`, `Frame.L(name)` para um objeto `new` ou um campo
++         carregado de tipo classe, `Frame.L(t"?")` para uma referência que a instrução não sabe
++         nomear, e o elemento de retorno de um método para uma invocação (analisado a partir de
++         seu descritor). A pilha tem o topo primeiro. Um `Dup` em uma pilha vazia falha; um
++         rearranjo em uma pilha mais curta do que precisa deixa a pilha como estava.
++   entry .Error   lançado por `disassemble` quando o arquivo de classe compilado não pode ser aberto ou lido
+
+@ 0 52 0 0b0368f959f131e6119b2e76bb61a65d
++     entry #kind   `Kind.Method` ou `Kind.Field`
++     entry #name   o nome do membro, tal como compilado
++     entry #descriptor   o descritor da JVM: o `(params)result` de um método ou o tipo de um campo
++     entry #flags   a máscara de bits `access_flags`
++     entry #signature   o atributo genérico `Signature`, mantido porque o apagamento perde aquilo de que um consumidor que recompila precisa
++     entry #exceptions   os nomes internos do atributo `Exceptions`, ordenados; `Nil` para um campo
++     entry #constant   o `ConstantValue` de um campo `static final`, como `class:value`, por exemplo `java.lang.Integer:1`
++         A classe da constante é incorporada junto com seu valor, já que `1` como `Integer` e
++         `"1"` como `String` são contratos diferentes cujos `toString`s coincidem.
++     entry #selector   a chave do membro dentro de sua classe: o nome e o descritor, prefixados com `#` para um método ou `.` para um campo
++         O sigilo mantém separados um método e um campo de mesmo nome, e o descritor mantém
++         separadas as sobrecargas, de modo que um seletor identifica um único membro de uma
++         classe.
++     entry #public   se `ACC_PUBLIC` está definido
++     entry #protect   se `ACC_PROTECTED` está definido
++     entry #priv   se `ACC_PRIVATE` está definido
++     entry #static   se `ACC_STATIC` está definido
++     entry #finl   se `ACC_FINAL` está definido
++     entry #abstrakt   se `ACC_ABSTRACT` está definido
++     entry #bridge   se `ACC_BRIDGE` está definido: um método ponte gerado pelo compilador
++     entry #synthetic   se `ACC_SYNTHETIC` está definido
++     entry #visible   se o membro é `public` ou `protected`: linkável de fora de seu pacote
++     entry #inlinable   se o compilador de um consumidor pode já ter copiado o valor deste campo para seu próprio pool de constantes
++         Verdadeiro para um campo `static final` de tipo primitivo ou `String` que tenha uma
++         `#constant`: pelas regras da JLS, um compilador expande inline tal constante em cada
++         uso, de modo que mudar seu valor não quebra a linkagem, mas muda o comportamento dos
++         consumidores até que sejam recompilados. Um `ConstantValue` em qualquer outro campo não
++         é expandido inline, então o atributo sozinho não é o critério.
++   entry .apply   analisa os bytes de um arquivo de classe em seu `ClassSurface`
++       `ClassSurface(data)` lê o arquivo de classe por meio de `java.lang.classfile` e mantém
++       apenas a superfície de linkagem. Os campos são lidos com sua assinatura e sua constante,
++       os métodos com sua assinatura e suas exceções; os membros são ordenados por
++       `Member#selector` e as interfaces pelo nome. Os bytes não são retidos.
++   entry #name   o nome interno da classe, `scala/Option`
++   entry #flags   a máscara de bits `access_flags` da classe, tal como o arquivo de classe a registra
++   entry #superclass   o nome interno da superclasse, ou `Unset` para o próprio `java/lang/Object`
++   entry #interfaces   os nomes internos das interfaces implementadas diretamente, ordenados
++   entry #signature   o atributo genérico `Signature` da classe, se houver
++   entry #members   os campos e métodos, ordenados por `Member#selector`
++   entry #innerFlags   as flags que o atributo `InnerClasses` registra para esta classe, se ela for aninhada
++       As próprias `access_flags` de uma classe aninhada mostram a visão externa, em que uma
++       classe membro `protected` não é nem pública nem protegida; sua acessibilidade real está
++       na entrada `InnerClasses` da classe envolvente para ela, que isto lê de volta. `Unset`
++       para uma classe de nível superior.
++   entry #interface   se a classe é uma interface (`ACC_INTERFACE`)
++   entry #isFinal   se a classe é final (`ACC_FINAL`)
++   entry #synthetic   se a classe é gerada pelo compilador (`ACC_SYNTHETIC`)
++   entry #access   as flags que decidem a acessibilidade: `#innerFlags` quando presentes, senão `#flags`
++   entry #visible   se a classe é `public` ou `protected` segundo suas flags `#access`
++   entry #supertypes   os supertipos nomeados diretamente, a superclasse primeiro, depois as interfaces
++       A ordem que a própria resolução da JVM percorre, e a ordem em que os membros herdados são
++       indexados por `ClasspathIndex#closure`.
++   entry #member   o membro com um dado `Member#selector`, ou `Unset`
+
+@ 0 7 0 0f223e2abf2e13d417d5e733343937c7
++ entry .BytecodePalette   as cores com que uma listagem de bytecode é renderizada
++     Uma `Palette` em sRGB com, além do `background` e do `foreground` que toda paleta tem, três
++     cores: `bytecode`, para a referência ao arquivo de código-fonte e para o método de onde veio
++     uma instrução linearizada; `sourceCode`, para os números de linha; e `outline`, para a
++     moldura da coluna da pilha. Um `BytecodePalette` precisa estar no escopo para renderizar um
++     `Bytecode`, uma `List[Bytecode.Frame]` ou uma `List[Bytecode.Linearized]` como
++     `Teletype`; a biblioteca não fornece um padrão, então cada programa define o seu. As cores
++     dos opcodes não estão na paleta: vêm de `Bytecode.Opcode#highlight`, conforme o custo.

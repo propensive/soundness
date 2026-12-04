@@ -108,7 +108,7 @@ entry .Math   the `<math>` root element: a list of MathML nodes with a display m
       is declared). It needs an `XmlSchema` and the same three tactics.
   entry .loadableData   loads a `Document[Math]` from bytes, as `data.load[Math]`
       The byte form of `.loadable`: the XML is parsed from the `Data` directly, so the
-      declared encoding is honoured. It needs a `Buffering` in scope as well as an `XmlSchema`
+      declared encoding is honored. It needs a `Buffering` in scope as well as an `XmlSchema`
       and the tactics for `Parse.Error`, `Xml.Error` and `Mathml.Error`. This is the instance
       a file read goes through: `path.load[Math]` gives the `Document[Math]`, whose `root` is
       the `Math`.
@@ -196,7 +196,7 @@ entry .Math   the `<math>` root element: a list of MathML nodes with a display m
   entry #display   `Display.Block`, `Display.Inline`, or `Unset` to leave the attribute off
       Decides whether the browser sets the formula as a displayed equation or within running
       text. Read back from the `display` attribute by `Mathml.Parser.decodeMath`, where an
-      unrecognised value becomes `Inline`.
+      unrecognized value becomes `Inline`.
   entry #attributes   further attributes written on the `<math>` element, as name–value pairs
       Any attribute other than `xmlns` and `display`, which are held structurally. The
       parser puts every other attribute of the root here, so a round trip keeps them.
@@ -269,7 +269,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
   entry .Mi   `<mi>`: an identifier, such as a variable or a function name
     detail
         `Mi(t"x")`. In Ergo a run of letters is one identifier, so `sin` is `<mi>sin</mi>` and
-        `x y` is two. A single-letter identifier is italicised by MathML's own rules; the
+        `x y` is two. A single-letter identifier is italicized by MathML's own rules; the
         `mathvariant="normal"` attribute (Ergo's `⦱` directive) makes it upright.
     entry #value   the identifier's text
     entry #attributes   the element's attributes, as name–value pairs
@@ -359,7 +359,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
     entry #contents   the children
     entry #attributes   the element's attributes, as name–value pairs
   entry .Script   the script and limit schemata: `Msub`, `Msup`, `Msubsup`, `Munder`, `Mover`, `Munderover`, `Mmultiscripts`, `Mprescripts`, `Mnone`
-      A sealed trait. The corner scripts and the centred limits are positional; `Mmultiscripts`
+      A sealed trait. The corner scripts and the centered limits are positional; `Mmultiscripts`
       is a container whose children interleave the base, its postscripts, an `Mprescripts`
       marker and its prescripts, with `Mnone` as an empty placeholder.
   entry .Msub   `<msub>`: a base with a subscript
@@ -389,19 +389,19 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         Ergo's `x↓n`. When the underscript is a single `Mo`, the Ergo parser marks it
         `accentunder="true"`, treating a bar or arrow as a tight accent rather than a limit.
     entry #base   the node the script attaches to
-    entry #underscript   the script, centred below
+    entry #underscript   the script, centered below
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mover   `<mover>`: a base with an overscript or upper limit
     detail
         Ergo's `x↑n`, or `x↑^` for a hat, which the parser marks `accent="true"` because the
         overscript is a lone operator.
     entry #base   the node the script attaches to
-    entry #overscript   the script, centred above
+    entry #overscript   the script, centered above
     entry #attributes   the element's attributes, as name–value pairs
   entry .Munderover   `<munderover>`: a base with limits both below and above
     detail
         Ergo's `∑↓(i = 1)↑n`: the natural form for a large operator's limits. `Cell` draws
-        the limits centred above and below the base.
+        the limits centered above and below the base.
     entry #base   the node the scripts attach to
     entry #underscript   the lower limit
     entry #overscript   the upper limit
@@ -503,7 +503,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         the document's root, or the HTML page, had no `<math>` element; the label is
         `<missing>` when a fragment or a page held none at all. `UnknownElement(label)`
         (reason 2, _the element `<label>` is not a known MathML element_): an element inside
-        `<math>` whose tag `Mathml.Parser.decodeNode` does not recognise.
+        `<math>` whose tag `Mathml.Parser.decodeNode` does not recognize.
     entry .communicable   renders each reason as its message
     entry #reason   which fault was found
   entry .Parser   decodes a xylophone `Xml` tree into `Math` and `Mathml` nodes
@@ -606,7 +606,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         superscript and subscript glyphs (digits, signs, brackets and much of the Latin
         alphabet, though no superscript `q`) is set on the base's own line, as `x²` or `xᵢ`;
         anything else — a Greek letter, a fraction, a nested script — stacks diagonally. A
-        fraction centres its parts over a `─` rule; a square root draws a `┌─` vinculum, with
+        fraction centers its parts over a `─` rule; a square root draws a `┌─` vinculum, with
         a `│` stem and `╲` foot when the radicand is taller than a line; an nth root puts the
         index a line above the sign. In a row, binary operators are spaced, and brackets,
         integrals and the big operators `∑` and `∏` stretch to the height of the content: a
@@ -633,7 +633,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         every baseline falls on the same row, then the rows are concatenated. The result's
         baseline is the greatest of the inputs'.
     entry .fraction   stacks a numerator over a `─` rule over a denominator
-        Both parts are centred within the wider plus a column of margin each side; the
+        Both parts are centered within the wider plus a column of margin each side; the
         baseline is the rule.
     entry .superscript   sets a script cell diagonally above and to the right of a base cell
         The stacked form, used when `Cell.of` cannot spell the script in Unicode glyphs. The
@@ -642,9 +642,9 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
     entry .subsup   sets a subscript and a superscript cell to the right of a base, one above the other
         Both scripts are padded to the wider; the base's baseline is kept, shifted by the
         superscript's height.
-    entry .overscript   centres a cell above a base cell
-    entry .underscript   centres a cell below a base cell
-    entry .underover   centres one cell above and another below a base cell
+    entry .overscript   centers a cell above a base cell
+    entry .underscript   centers a cell below a base cell
+    entry .underover   centers one cell above and another below a base cell
         How `Munderover` draws: a summation's limits above and below the `∑`.
     entry .radical   draws a square-root sign and vinculum around a cell
         A one-line radicand gets the `√` glyph with a `┌─…` overline; a taller one gets a
@@ -680,7 +680,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
     entry #render   the block as text, its lines joined with newlines
         The form to print: trailing spaces are kept, so every line is the same width.
     entry #hpad   pads each line with spaces on the left and right, widening the block
-    entry #hcenter   centres the block within a wider number of columns; never narrows
+    entry #hcenter   centers the block within a wider number of columns; never narrows
     entry #framed   adds blank rows above and below to reach a given ascent and descent
         Used by `Cell.beside` to bring cells to a common height before joining them row-wise.
 
@@ -721,7 +721,7 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
       `<mo>↗</mo>` rather than an error. Each MathML Core presentation attribute has a
       **postfix directive** glyph which binds to the atom or group to its left. A boolean or
       enumerated attribute has a bare glyph for each value, and an open-valued one (a length,
-      colour or integer) takes its value in the grouping bracket, read verbatim:
+      color or integer) takes its value in the grouping bracket, read verbatim:
 
       ```tabular
       column  Glyphs
@@ -756,7 +756,7 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
       row  `⚙(…)`  `actiontype`  the bracketed value
       ```
 
-      Grouping decides the scope: `(x↗2)●(red)` colours the whole power, `x↗2●(red)` only
+      Grouping decides the scope: `(x↗2)●(red)` colors the whole power, `x↗2●(red)` only
       the `2`.
 
       ```scala fuel

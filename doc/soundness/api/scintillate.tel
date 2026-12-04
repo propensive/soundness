@@ -140,7 +140,7 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
       virtual thread per connection, whatever `Frontend` is in scope, since an `SSLSocket`
       cannot ride a selector.
   entry #handle   serves every request with a handler, on a chosen `Frontend`
-      Binds the port and returns a `Service^` which stops the server when cancelled. The
+      Binds the port and returns a `Service^` which stops the server when canceled. The
       handler is a context function from the `Http.Connection` to an
       `Http.Response^{connection}`: it may retain the connection in a streamed body, and
       nothing else. It needs a `Monitor` and `Probate` (the server's accept loop and each

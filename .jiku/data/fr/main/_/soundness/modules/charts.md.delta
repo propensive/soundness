@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 20 0 166b67a09d71893c108ed632c11ff9cd
++ column  Point d'accroche
++ column  Dessine
++ column  Défini dans
++ row  `fontStyle`, `lettering`  la taille et la couleur du texte ; chaque segment de texte  `Chart.Style`
++ row  `backdrop`  le canevas derrière le graphique  `Chart.Style`
++ row  `swatch`, `legendLabel`  une entrée de légende  `Chart.Style`
++ row  `leader`  la ligne qui relie une étiquette déplacée à son point  `Chart.Style`
++ row  `axisLine`  le trait de chaque axe  `Chart.Cartesian`
++ row  `axisBreak`  une marque de rupture là où un axe linéaire ne commence pas à zéro  `Chart.Cartesian`
++ row  `arrowhead`  l'extrémité d'un axe  `Chart.Cartesian`
++ row  `tick`, `gridLine`  une graduation et sa ligne de grille  `Chart.Cartesian`
++ row  `tickLabel`  l'étiquette d'une graduation, son emplacement et sa rotation éventuelle  `Chart.Cartesian`
++ row  `axisTitle`  le titre d'un axe  `Chart.Cartesian`
++ row  `marker`, `errorBar`  un point et son intervalle  `Chart.Cartesian`
++ row  `pointLabel`  la note d'un point `Noted`  `Chart.Cartesian`
++ row  `bar`  une barre  `Bars.Style`
++ row  `line`, `band`  la ligne d'une série et la bande d'une estimation  `Lines.Style`
++ row  `box`, `whisker`, `median`  les parties d'une boîte à moustaches  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  un secteur et son pourcentage  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  la couleur d'un secteur et ses deux parties  `Annulus.Style`
+
+@ 0 10 0 13e49b3a0aaf297e11f89f753ab77166
++ column  Identifiant
++ column  Contient
++ column  Dans
++ row  `backdrop`  le canevas, dans la couleur de fond de la palette  tout graphique
++ row  `grid`  les lignes de la grille  les graphiques cartésiens
++ row  `abscissa`, `ordinate`  chaque axe, ses graduations et son titre  les graphiques cartésiens
++ row  `legend`  la légende  les graphiques dotés d'une légende
++ row  `series-0`, `series-1`, …  chaque série  les graphiques cartésiens
++ row  `wedges`  chaque secteur et son étiquette  `Pie`
++ row  `rank-0`, `rank-1`, …  chaque bande  `Annulus`

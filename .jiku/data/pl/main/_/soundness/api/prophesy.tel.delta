@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name` to kwalifikowana nazwa symbolu głowy givena – dla instancji derywowanej nazwa
++         metody derywacji – a `#tpe` to poszerzony typ argumentu, jako `Syntax` ze
++         stenography.
++     entry #name   kwalifikowana nazwa dostarczonego givena lub metody, która go derywowała
++     entry #tpe   poszerzony typ syntetyzowanego argumentu, jako `Syntax`
++   entry .scan   każde elaborowane miejsce wywołania w typowanym drzewie, uporządkowane według pozycji
++       Przyjmuje `Quotes` i typowane `Tree`, a zwraca `List[Elaboration]` posortowaną według
++       `#start`, scalając argumenty typów i argumenty given z kilku klauzul jednego wywołania.
++       Skanowanie działa tak samo na bieżącym przebiegu typera, jak na drzewach
++       zdeserializowanych z TASTy: wywnioskowany argument typu rozpoznaje się po tym, że
++       obejmuje całe drzewo funkcji, wokół którego został owinięty, a syntetyzowany argument
++       `using` po tym, że ma zerową rozciągłość na końcu swojej klauzuli.
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         Element, który gałąź `KeywordPattern` dopasowuje do pojedynczego leksemu odwróconego
++         kontekstu. `Exact(lexeme)` pasuje do jednego leksemu; elementy klas są mechanizmem
++         wieloznaczności, który pozwala opracowanemu drzewu uogólniać bez wyliczania każdego
++         dosłownego kontekstu: `AnyKeyword` pasuje do dowolnego `Lexeme.Keyword`; `AnySymbol`
++         do dowolnego `Lexeme.Symbol`, otwartej klasy operatorów takich jak `+`, `::` i `++`;
++         `ValueEnd` do dowolnego tokenu kończącego wyrażenie (nawiasu zamykającego,
++         identyfikatora termu lub literału); `TypeEnd` do dowolnego tokenu kończącego typ
++         (identyfikatora typu lub zamykającego `]`); `AnyOf(lexemes)` do dowolnego leksemu ze
++         zbioru; a `Any` do każdego leksemu.
++     entry #matches   czy ten element przyjmuje dany leksem
++   entry .Expectation   jakiej treści niebędącej słowem kluczowym oczekuje gramatyka w miejscu karetki
++       Typ wyliczeniowy: `TermBinding`, gdy zapisywana jest nowa nazwa termu (po `val`, `def`
++       lub na początku parametru), więc uzupełnienia składowych należy wstrzymać;
++       `TypeBinding`, gdy zapisywana jest nowa nazwa typu (po `class`, `trait`, `type`);
++       `TypeIdentifier`, gdy może nastąpić wyłącznie typ (po `new`, `extends`, dwukropku `:`
++       przypisania typu), więc propozycje zawęża się do typów; oraz `Nothing`, gdy żadne
++       słowo kluczowe nie jest możliwe, ale uzupełnienia składowych pozostają prawidłowe, jak
++       po `.`.
++   entry #result   słowa kluczowe określone przez dotychczas dopasowany kontekst albo `Unset`, aby odziedziczyć wynik węzła nadrzędnego
++   entry #branches   uszczegółowienia tego węzła, każde jako `Element` i poddrzewo, do którego się schodzi, gdy pasuje
++   entry #apply   wyszukuje słowa kluczowe dla odwróconego kontekstu leksemów, czytanego od karetki na zewnątrz
++       Zwraca najgłębsze `Keywords` znalezione na pierwszej pasującej ścieżce albo
++       `Keywords.empty`, jeśli żaden węzeł na niej nie ma wyniku. Kontekst jest przetwarzany
++       tylko tak głęboko, jak sięga drzewo, więc przekazanie całego długiego wiersza nie
++       kosztuje więcej niż przekazanie jego ostatnich tokenów.

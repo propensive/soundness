@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 1a442e0c82791d8017e94764fc0d1e93
++     detail
++         Prend un `Quotes` et un `Tree` typé, et renvoie une `List[Elaboration]` triée selon
++         `#start`, en fusionnant les arguments de type et les arguments given des différentes
++         clauses d'un même appel. Le parcours fonctionne aussi bien sur une exécution active du
++         typer que sur des arbres désérialisés depuis TASTy : un argument de type inféré se
++         reconnaît à ce qu'il couvre tout l'arbre de fonction autour duquel il a été enveloppé, et
++         un argument `using` synthétisé à ce qu'il est d'étendue nulle à la fin de sa clause.
+
+@ 0 9 0 144bf3cfab078efb036c368ddf3c37e4
++     detail
++         L'élément qu'une branche d'un `KeywordPattern` compare à un lexème unique du contexte
++         inversé. `Exact(lexeme)` correspond à un seul lexème ; les éléments de classe constituent
++         le mécanisme joker, qui permet à un arbre élaboré à la main de généraliser sans énumérer
++         chaque contexte littéral : `AnyKeyword` correspond à tout `Lexeme.Keyword` ; `AnySymbol` à
++         tout `Lexeme.Symbol`, la classe ouverte des opérateurs comme `+`, `::` et `++` ;
++         `ValueEnd` à tout jeton qui termine une expression (un délimiteur fermant, un identifiant
++         de terme ou un littéral) ; `TypeEnd` à tout jeton qui termine un type (un identifiant de
++         type ou un `]` fermant) ; `AnyOf(lexemes)` à n'importe lequel d'un ensemble ; et `Any` à
++         tous les lexèmes.

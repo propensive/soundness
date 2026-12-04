@@ -14,7 +14,7 @@ detail
     expressions evaluated in the stopped program. The VM's own notifications arrive as typed
     `Jdwp.Event`s on a stream rather than as callbacks.
 
-    The protocol underneath is modelled as values. Every identifier the VM hands out is a
+    The protocol underneath is modeled as values. Every identifier the VM hands out is a
     `Jdwp.Ref` tagged by its kind — `ThreadId`, `FrameId`, `MethodId`, `ObjectId` and the rest —
     so one can never be passed where another is wanted, yet all cost nothing at runtime. A stop
     is a `Halt`: a capability lent to a breakpoint or step handler for exactly as long as the
@@ -130,7 +130,7 @@ entry .Debuggee   a JVM to launch under the JDWP agent and debug: a command, a p
       `Listening for transport dt_socket at address: N` line on the debuggee's standard output
       before attaching, so no other process can take the port in between; this is what the DAP
       adapter's `launch` uses. `suspended` (`true` by default) makes the VM wait before running
-      `main`, which is what a breakpoint in initialisation — or any breakpoint placed before the
+      `main`, which is what a breakpoint in initialization — or any breakpoint placed before the
       program runs — needs: set the breakpoints, then `debug.resume()`.
 
       The launch degrades to a `Debugger.Error` with reason `Disconnected` and a detail of
@@ -259,7 +259,7 @@ entry .Debugger   an attach target: a JVM already listening for a JDWP connectio
           row  `Other(code)`  `code`  _the VM reported error code `code`_  any number the VM sent which is not named here, so decoding never loses it
           ```
       entry #number   the JDWP error code, or −1 for `Disconnected`
-      entry .apply   `Reason(code)`: the reason for a JDWP error code, `Other(code)` for an unrecognised one
+      entry .apply   `Reason(code)`: the reason for a JDWP error code, `Other(code)` for an unrecognized one
     entry .communicable   renders each reason as a message, _the thread was not suspended_ and the like
 
 entry .Debug   a live debug session: the capability lent inside `target.session { … }`
@@ -497,7 +497,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
         synthetic method other than a lambda body, or any class under `java.*`, `javax.*`,
         `jdk.*`, `sun.*`, `com.sun.*` or `scala.runtime.*` — is never shown: the step continues
         inward for `Into` and out otherwise, until it rests in code the programmer wrote.
-        Accessors and forwarders carry no flag, so they are recognised by their bytecode shape,
+        Accessors and forwarders carry no flag, so they are recognized by their bytecode shape,
         which needs the VM's `canGetBytecodes` and `canGetConstantPool`. A landing the SMAP
         cannot read, or the 64-iteration safety cap, reports the stop as it is.
 
@@ -781,7 +781,7 @@ entry .Variable   a logical variable at a suspended frame, in the form the progr
         A remote identity renders as the class name (or the array's component letter) followed
         by a fullwidth `＠` and the JDWP object identifier — close enough to Java's `Play@1a2b`
         to read as an identity, and distinct from any literal rendering. The given is
-        parameterised over the enumeration's case types, since `Inspectable` is invariant.
+        parameterized over the enumeration's case types, since `Inspectable` is invariant.
   entry .Provenance   where a variable's storage was found, carrying whatever identity a write needs
     detail
         `Local(slot)` is a frame slot; `Captured(fieldPath, holder, field)` a capture field on
@@ -879,7 +879,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
     entry #frame   the width of a frame identifier
     entry .bootstrap   all-eights: the sizes used before negotiation, for the IDSizes reply and packet headers
   entry .TypeTag   whether a reference type is a class (1), an interface (2) or an array (3)
-    entry .apply   `TypeTag(byte)`: the tag for a wire byte, `Class` for an unrecognised one
+    entry .apply   `TypeTag(byte)`: the tag for a wire byte, `Class` for an unrecognized one
     entry #id   the wire byte
   entry .SuspendPolicy   how much of the VM to suspend when an event fires: `None`, `EventThread` or `All`
     detail
@@ -887,7 +887,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         `All` (2) every thread. JDWP suspends once per composite, and the dispatcher resumes by
         the composite's policy; a handler-bearing breakpoint uses `All`, a step or class-prepare
         request `EventThread`.
-    entry .apply   `SuspendPolicy(byte)`: the policy for a wire byte, `None` for an unrecognised one
+    entry .apply   `SuspendPolicy(byte)`: the policy for a wire byte, `None` for an unrecognized one
     entry #id   the wire byte
   entry .EventKind   the kinds of event a request may ask for and a composite may report, by their JDWP numbers
     detail
@@ -896,7 +896,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         `ClassLoad` (10), `FieldAccess` (20), `FieldModified` (21), `MethodEntry` (40),
         `MethodExit` (41), `VmStart` (90), `VmDeath` (99), and `Other(id)` for any number not
         named here. `Debug#clear` takes the kind of the request to cancel.
-    entry .apply   `EventKind(int)`: the kind for a wire number, `Other(id)` for an unrecognised one
+    entry .apply   `EventKind(int)`: the kind for a wire number, `Other(id)` for an unrecognized one
     entry #id   the wire number
   entry .StepDepth   the direction of a step: `Into` (0), `Over` (1) or `Out` (2)
     entry #id   the wire number
@@ -910,7 +910,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         `LoaderTag` (`l`) and `ClassTag0` (`c`, named so as not to shadow `scala.reflect.ClassTag`).
         A value is requested with the tag of its declared type — the first character of a JVM
         signature — and the reply carries the precise tag.
-    entry .apply   `Tag(char)`: the tag for a signature or wire character, `ObjectTag` for an unrecognised one
+    entry .apply   `Tag(char)`: the tag for a signature or wire character, `ObjectTag` for an unrecognized one
     entry .isObject   whether a tag's wire payload is an object identifier rather than an inline primitive
     entry #id   the wire character
   entry .Location   an executable location: a reference type, one of its methods, and a bytecode index within it
@@ -948,7 +948,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
     entry #tag   class, interface or array
     entry #cls   the reference type
     entry #signature   the JNI signature, `Lcom/example/Main;`
-    entry #status   the class's status bits: verified, prepared, initialised, error
+    entry #status   the class's status bits: verified, prepared, initialized, error
   entry .MethodInfo   a method of a reference type: its identifier, name, JNI signature and modifiers
     entry #method   the method
     entry #name   the method's name, `<init>` for a constructor
@@ -996,7 +996,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         `canUseSourceNameFilters`, `canGetConstantPool`.
     entry #canWatchFieldModification   whether `Debug#watch` on a write is possible
     entry #canWatchFieldAccess   whether `Debug#watch` on a read is possible
-    entry #canGetBytecodes   whether a method's bytecode can be read, which the step filter uses to recognise forwarders
+    entry #canGetBytecodes   whether a method's bytecode can be read, which the step filter uses to recognize forwarders
     entry #canGetSyntheticAttribute   whether the VM reports synthetic members
     entry #canPopFrames   whether `Halt#pop` is possible
     entry #canGetSourceDebugExtension   whether SMAPs can be read, which inline-aware positions and steps need
@@ -1004,7 +1004,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
     entry #canGetConstantPool   whether a class's constant pool can be read, which the step filter needs
   entry .Reader   decodes a packet payload: big-endian, with identifier reads at the negotiated widths
     detail
-        A `Reader(data, sizes)` walks a materialised `Data` payload from the start; every read
+        A `Reader(data, sizes)` walks a materialized `Data` payload from the start; every read
         advances its position, so it is a `caps.Mutable` class held as `Reader^` and used by
         one decoder at a time, in order. `Connection#request` returns one over a reply's
         payload, and `Event.composite` decodes a composite from one.
@@ -1094,7 +1094,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         catchLocation)`, `FieldAccess(request, thread, location, tag, cls, field, obj)`,
         `FieldModified(…, obj, incoming)`, `ClassPrepared(request, thread, tag, cls, signature,
         status)` and `Unknown(kind, request)`. Only the kinds this debugger requests are
-        modelled in full: an unrecognised kind decodes as `Unknown` and ends the composite,
+        modeled in full: an unrecognized kind decodes as `Unknown` and ends the composite,
         since its payload length is unknown and the stream cannot be resynced within the
         packet (the next packet is unaffected, being length-framed). `request` is the id of the
         event request which caused the event, `0` for an automatic one such as `VmStart`.
@@ -1126,7 +1126,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
     detail
         A `Connection` owns the pumps a session needs: a single writer task drains outgoing
         packets so writes never interleave, a reader task reassembles length-framed packets and
-        fulfils the promise each reply settles or enqueues each composite, and a dispatcher task
+        fulfills the promise each reply settles or enqueues each composite, and a dispatcher task
         runs the registered handlers — never the reader, so a handler's own command cannot wait
         on the task which must deliver its reply. A handler which issues a command pumps the
         composite queue re-entrantly while it waits, since an invoked method can raise an
@@ -1134,7 +1134,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         invoke, and only the dispatcher can settle it.
 
         It is a `SharedCapability`, driven by its three tasks and the session's thread at once,
-        with every piece of its state synchronised. `Debug` wraps one; it is reached directly
+        with every piece of its state synchronized. `Debug` wraps one; it is reached directly
         for the commands the session does not expose, as the `Evaluator` does to allocate an
         array, intern a string and invoke `defineClass` in the debuggee. The command methods
         are named for the specification's, grouped by command set, and each takes a
@@ -1169,7 +1169,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
     entry #methods   `ReferenceType.Methods` (2, 5): a type's methods
     entry #fields   `ReferenceType.Fields` (2, 4): a type's own fields, inherited ones excluded
     entry #constantPool   `ReferenceType.ConstantPool` (2, 18): the names a class's method references carry, memoized
-        Returns the library's own parsed pool, which the step filter consults to recognise a
+        Returns the library's own parsed pool, which the step filter consults to recognize a
         forwarder by its callee's name; it is package-private, so a caller outside the library
         can only pass it along. Needs `canGetConstantPool`; without it the pool is empty.
     entry #bytecodes   `Method.Bytecodes` (6, 3): a method's bytecode, as a reader at its first opcode
@@ -1352,7 +1352,7 @@ entry .Purview   recovers the declared Scala types of a frame's bindings from th
 
       Every method degrades to an empty result on any failure — a class not on the classpath,
       TASTy the compiler cannot read — since a debugger reads types opportunistically and must
-      never fail the frame. Types printed as `proscenium.Int` are normalised to the plain names
+      never fail the frame. Types printed as `proscenium.Int` are normalized to the plain names
       the synthetic evaluation class compiles under.
   refer vivisection.Evaluator
   entry #parameters   the compile-usable source type of each binding of a method, keyed by name

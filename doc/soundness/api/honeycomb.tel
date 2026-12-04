@@ -1089,7 +1089,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .Autocapitalization   the value marker of `autocapitalize`: `off`, `none`, `on`, `sentences`, `words` or `characters`
   entry .ButtonType   the value marker of a `<button>`'s `type`: `submit`, `reset` or `button`
   entry .Closedby   the value marker of a `<dialog>`'s `closedby`: `any`, `closerequest` or `none`
-  entry .Color   the value marker of a CSS colour, as `<link color>` takes
+  entry .Color   the value marker of a CSS color, as `<link color>` takes
   entry .Colorspace   the value marker of an `<input type="color">`'s `colorspace`
   entry .Command   the value marker of a `<button>`'s `command`: a built-in command name or a custom `--name`
   entry .ContentEditable   the value marker of `contenteditable`: `true`, `false`, `plaintext-only` or empty
@@ -1211,7 +1211,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .action   `action` on `<form>`: the URL the form submits to, as `Url`
   entry .allow   `allow` on `<iframe>`: the frame's permissions policy, as `PermissionsPolicy`
   entry .allowfullscreen   `allowfullscreen` on `<iframe>`: a `Presence`
-  entry .alpha   `alpha` on `<input>`: whether a colour input has an alpha channel, as `Presence`
+  entry .alpha   `alpha` on `<input>`: whether a color input has an alpha channel, as `Presence`
   entry .alt   `alt` on `<area>`, `<img>` and `<input>`: replacement text, as `Textual`
   entry .as   `as` on `<link>`: the destination type of a preload, as `Textual`
   entry .async   `async` on `<script>`: a `Presence`
@@ -1229,7 +1229,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       Written as `` `class` = … `` since `class` is a keyword; the usual way is the
       `Tag.name(children)` form (`Div.panel(…)`), which an `Attribution` in scope permits.
   entry .closedby   `closedby` on `<dialog>`, as `Closedby`
-  entry .color   `color` on `<link>`: a mask icon's colour, as `Color`
+  entry .color   `color` on `<link>`: a mask icon's color, as `Color`
   entry .colorspace   `colorspace` on `<input>`, as `Colorspace`
   entry .cols   `cols` on `<textarea>`: the visible width in characters, as `PositiveInt`
   entry .colspan   `colspan` on `<td>` and `<th>`, as `PositiveInt`
@@ -1257,7 +1257,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .enctype   `enctype` on `<form>`, as `Enctype`
   entry .enterkeyhint   `enterkeyhint` on every element, as `EnterKeyHint`
   entry .fetchpriority   `fetchpriority` on `<img>`, `<link>` and `<script>`, as `FetchPriority`
-  entry .for   `for` on `<label>`: the id of the labelled control, as `Id`
+  entry .for   `for` on `<label>`: the id of the labeled control, as `Id`
       Written as `` `for` = … `` since `for` is a keyword.
   entry .for2   `for` on `<output>`: the ids of the contributing controls, as `Ids`
   entry .form   `form` on a form control: the id of the form it belongs to, as `Id`
@@ -1468,7 +1468,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         the `shape` attribute, so `Area.Rect` serializes as `<area shape="rect">`.
     entry .Default   a `shape="default"` area: the whole image
     entry .Rect   a `shape="rect"` area, with `coords` as left, top, right, bottom
-    entry .Circle   a `shape="circle"` area, with `coords` as centre x, centre y, radius
+    entry .Circle   a `shape="circle"` area, with `coords` as center x, center y, radius
     entry .Poly   a `shape="poly"` area, with `coords` as a list of vertex pairs
     entry .Topic   `"area"`
     entry .Transport   `""`: no children
@@ -1702,7 +1702,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Samp   `<samp>`: sample output, over phrasing content
   entry #Script   `<script>`: a script, over raw text
       `Html.Mode.Raw`: the content is read to the first `</script>` without decoding
-      entities or recognising tags, and written as it is. Takes `src`, `type`, `async`,
+      entities or recognizing tags, and written as it is. Takes `src`, `type`, `async`,
       `defer`, `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` and
       `fetchpriority`.
   entry #Search   `<search>`: a search form or control group, over flow content
@@ -1710,7 +1710,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Select   `<select>`: a drop-down control, over `<option>`, `<optgroup>`, `<hr>`, `<button>` and `<noscript>`
       Whitespace only between children. Takes `name`, `multiple`, `size`, `disabled`,
       `required`, `form` and `autocomplete`.
-  entry #Selectedcontent   `<selectedcontent>`: the mirrored content of a customisable `<select>`'s chosen option; void
+  entry #Selectedcontent   `<selectedcontent>`: the mirrored content of a customizable `<select>`'s chosen option; void
   entry #Slot   `<slot>`: a shadow-tree insertion point; transparent, with `name`
   entry #Small   `<small>`: side comments and fine print, over phrasing content
   entry #Source   `<source>`: a media or image source; void
@@ -1750,7 +1750,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       `<source>`, and so on. Serialized as `<template></template>` when empty; parsed up to
       a required `</template>`. Takes `shadowrootmode` and its `shadowroot…` siblings.
   entry #Textarea   `<textarea>`: a multi-line text control, over text
-      `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognised, so
+      `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognized, so
       `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
       `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
       `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
@@ -1813,7 +1813,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
 
       An attribute of this dialect is an `Attribute in Html4Transitional`, distinct from
       the WHATWG one, so a tag of one vocabulary never takes the other's attributes. The
-      parser recognises the HTML 4 doctype, and `Html.Provenance(htmlDoms.html4Transitional)`
+      parser recognizes the HTML 4 doctype, and `Html.Provenance(htmlDoms.html4Transitional)`
       is the metadata of a document loaded under it. Tags are `Tag.Container of "font" over
       Inline in Html4Transitional` and the like.
   refer honeycomb.Whatwg
@@ -1825,7 +1825,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
       `attribute["bgcolor", "body" | "table", Color]()`.
   entry .globalAttribute   makes the given for an attribute valid on every element of this dialect
       As `Whatwg.globalAttribute`, but typed `in Html4Transitional`.
-  entry .Color   `Whatwg.Color`: a colour value, as `bgcolor`, `text`, `link` and `color` take
+  entry .Color   `Whatwg.Color`: a color value, as `bgcolor`, `text`, `link` and `color` take
   entry .Coords   `Whatwg.Coords`
   entry .Css   `Whatwg.Css`
   entry .CssClassList   `Whatwg.CssClassList`
@@ -1920,7 +1920,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
   entry .rows   `rows` on `<textarea>`, as `PositiveInt`
   entry .cols   `cols` on `<textarea>`, as `PositiveInt`
   entry .wrap   `wrap` on `<textarea>`, as `Wrap`
-  entry .for   `for` on `<label>`: the id of the labelled control, as `Id`
+  entry .for   `for` on `<label>`: the id of the labeled control, as `Id`
       Written as `` `for` = … `` since `for` is a keyword.
   entry .usemap   `usemap` on `<img>`, `<input>` and `<object>`: the image map, as `Url`
   entry .ismap   `ismap` on `<img>` and `<input>`: a `Presence`
@@ -1986,10 +1986,10 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
       `<td>`, `<tfoot>`, `<th>`, `<thead>` and `<tr>`.
   entry .bgcolor   `bgcolor` on `<body>`, `<table>`, `<td>`, `<th>` and `<tr>`, as `Color`
   entry .background   `background` on `<body>`: a background image, as `Url`
-  entry .text   `text` on `<body>`: the text colour, as `Color`
-  entry .link   `link` on `<body>`: the unvisited link colour, as `Color`
-  entry .vlink   `vlink` on `<body>`: the visited link colour, as `Color`
-  entry .alink   `alink` on `<body>`: the active link colour, as `Color`
+  entry .text   `text` on `<body>`: the text color, as `Color`
+  entry .link   `link` on `<body>`: the unvisited link color, as `Color`
+  entry .vlink   `vlink` on `<body>`: the visited link color, as `Color`
+  entry .alink   `alink` on `<body>`: the active link color, as `Color`
   entry .color   `color` on `<basefont>` and `<font>`, as `Color`
   entry .face   `face` on `<basefont>` and `<font>`: a font family list, as `Textual`
   entry .noshade   `noshade` on `<hr>`: a `Presence`
@@ -2041,7 +2041,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
   entry #Area   `<area>`: a region of an image map; void
   entry #B   `<b>`: bold text, over inline content
   entry #Base   `<base>`: the document base URL; void
-  entry #Basefont   `<basefont>`: the base font size, colour and face; void, deprecated in HTML 4
+  entry #Basefont   `<basefont>`: the base font size, color and face; void, deprecated in HTML 4
   entry #Bdo   `<bdo>`: text with an explicit direction, over inline content
   entry #Big   `<big>`: larger text, over inline content; not in the Living Standard
   entry #Blockquote   `<blockquote>`: a long quotation, over flow content
@@ -2051,7 +2051,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
   entry #Br   `<br>`: a line break; void; `clear` moves past floats
   entry #Button   `<button>`: a button, over flow content; a boundary for formatting elements
   entry #Caption   `<caption>`: a table's caption, over inline content; a boundary
-  entry #Center   `<center>`: centred flow content; deprecated in HTML 4, absent from the Living Standard
+  entry #Center   `<center>`: centered flow content; deprecated in HTML 4, absent from the Living Standard
   entry #Cite   `<cite>`: a citation, over inline content
   entry #Code   `<code>`: computer code, over inline content
   entry #Col   `<col>`: a table column; void

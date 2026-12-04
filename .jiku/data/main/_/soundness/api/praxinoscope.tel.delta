@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 13f4dafb842a2fb5192bb19263f53b27
++       program is by-name and is materialized only on the first call for a pattern, then
+
+@ 0 1 0 02b6c3f8d268c4281e118acd711f79da
++         classes build normalized sets, and `#union`, `#negate`, `#intersect` and `#folded`
+
+@ 0 1 0 1c508440927646761263f2f3cdcbe959
++         the predicate. One pass per distinct class, which `.unicode` memoizes.
+
+@ 0 1 0 079d92fcccb2766605060f165375bc00
++         memoized, since each class costs one pass over the domain. An unknown name is
+
+@ 0 1 0 1e0ca4d7d897e90b0b5db666e30b7e5c
++       also matches (worst-case exponential: the covering program is determinized on the fly,
+
+@ 0 1 0 03e76c9898d5750f0daa9ac604b59255
++       determinized, and containment fails at a reachable state which every candidate accepts
+
+@ 0 1 0 0a65332cddfa187c1bf05a17f5a515b2
++       `String.indexOf`, which the JVM intrinsifies into a vectorized scan.

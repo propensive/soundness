@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fe142b3e5a4ac0c053bddbf76b40ad0
++ Pozycja zwornikowa: `etc/migration.md` definiuje format instrukcji migracji wykonywalnych przez
++ agenta – co się zmieniło, jak wykryć kod, którego to dotyczy, dokładne przepisanie i jak je
++ zweryfikować – a CI egzekwuje, by pull requesty oznaczone jako niekompatybilne niosły
++ instrukcje w tym formacie. Kilka nurtów kończy się tutaj: to przez tę konwencję przepływa
++ `api-6` i to ją `tool-5` udostępnia agentom.

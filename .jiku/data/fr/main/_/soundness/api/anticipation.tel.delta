@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     Deux classes de types portent l'essentiel du trafic, chacune paramétrée par un
++     **domaine**, un type marqueur scellé qui nomme le concept échangé (`Paths`, `Urls`,
++     `Instants`, `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`,
++     `HttpStreams`, …) :
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     Le reste du module applique la même idée à d'autres concepts : `Text` lui-même (la chaîne
++     opaque que partagent toutes les bibliothèques), `Data` pour les octets, `Encodable` pour
++     encoder dans un format nommé, `Loggable`/`LogSink`/`Transcribable` pour journaliser sans
++     environnement d'exécution de journalisation, `Printable` et `Termcap` pour le rendu dans
++     le terminal, `Chromatic`, `Chroma` et les `Channel` de pixels pour la couleur,
++     `Graphical` pour les images, `Focusable` pour les localisateurs du navigateur,
++     `Nominable` pour les noms, `Textualizable` pour la conversion en texte, et `Durable` pour
++     les capacités qu'on peut partager entre threads sans risque.
+
 @ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
 + entry .Timekeeper   ce qui donne l'heure, en millisecondes depuis l'époque Unix
 
@@ -14,3 +30,167 @@ jiku 2 language
 +       `Timekeeper` : `given Clock = Clock.fixed(instant)` fixe donc l'heure pour les deux.
 +   entry .system   l'horloge du système, `System.currentTimeMillis` ; la valeur par défaut
 +   entry #milliseconds   l'heure actuelle, en millisecondes depuis l'époque Unix
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Un puits est une capacité `Durable` : il est partagé et synchronisé, puisque toutes les
++       tâches y écrivent, et ambiant, généralement un given de package importé.
+
+@ 0 5 0 0727b46b5605d5f91d4e91def574e2d8
++   detail
++       `value is Printable` rend une valeur en `Text` étant donné un `Termcap`, de sorte qu'une
++       valeur qui peut porter de la couleur ou un style (un `Teletype` d'escapade, un
++       `Message`) se dégrade en texte brut sur un terminal sans prise en charge d'ANSI.
++       `Out.println` et `Err.println` de turbulence acceptent toute valeur `Printable`, avec un
++       `Termcap` dans la portée.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap
++   info
++       les capacités d'un terminal : prise en charge d'ANSI, profondeur de couleur et taille
+
+@ 0 7 0 1ea2e936b99231c710561509505f334b
++   detail
++       Un `Termcap` dans la portée indique à un `Printable` comment produire son rendu : si les
++       séquences d'échappement ANSI sont comprises, combien de couleurs sont disponibles, et la
++       largeur et la hauteur du terminal, qui sont par défaut illimitées (`Int.MaxValue`), si
++       bien que rien n'est renvoyé à la ligne. Une définition fixe s'importe par son nom depuis
++       `termcapDefinitions` ; `termcaps.environmentTermcap` d'ambience lit les capacités du
++       terminal depuis l'environnement, et l'invocation d'un démon porte celles de son client.
+
+@ 0 1 0 05c94399ca52fec007260e4a98752987
++   entry #color
++     info
++         le nombre de couleurs que le terminal peut afficher
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth
++   info
++       le nombre de couleurs qu'un terminal peut afficher, d'aucune à la vraie couleur sur 24 bits
+
+@ 0 4 0 0212b8f3fd7c0be1167842b2cf5d82db
++   detail
++       Une énumération, de la moins capable à la plus capable : `NoColor` ; `Indexed8` et
++       `Indexed16`, les palettes ANSI de base ; `Cube4` et `Cube6`, les palettes de 88 et 256
++       couleurs avec un cube de couleurs ; et `TrueColor`, la couleur sur 24 bits.
+
+@ 0 1 0 14305a53d81e32c1092c5be6d6f036ec
++   entry .apply
++     info
++         la profondeur de couleur correspondant au nombre de couleurs d'un terminal, tel que le
++         signale `tput colors`
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap
++     info
++         un terminal sans prise en charge d'ANSI ni couleur : du texte brut
++   entry .xterm256Termcap
++     info
++         un terminal ANSI avec la palette de 256 couleurs
++   entry .xtermTrueColorTermcap
++     info
++         un terminal ANSI avec la vraie couleur sur 24 bits
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic
++   info
++       une classe de types qui réduit une couleur de n'importe quelle représentation à un `Chroma`
++       RGB 24 bits compacté
+
+@ 0 4 0 1c55439cb4ef818a140f307e39ad6360
++   detail
++       `color is Chromatic` permet à une API qui dessine ou applique des styles d'accepter une
++       couleur provenant de n'importe quelle bibliothèque : le CSS de cataclysm, le SVG de
++       savagery et le style de terminal d'escapade acceptent chacun une valeur `Chromatic`, et
++       les espaces de couleurs et les pixels d'iridescence fournissent des instances.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert
++     info
++         la couleur sous forme de `Chroma`
++   entry #chroma
++     info
++         la couleur sous forme de `Chroma` : `color.chroma`
++   entry #red
++     info
++         la composante rouge de la couleur, de 0 à 255
++   entry #green
++     info
++         la composante verte de la couleur, de 0 à 255
++   entry #blue
++     info
++         la composante bleue de la couleur, de 0 à 255
++   entry #contramap
++     info
++         une instance pour un autre type, obtenue en le transformant d'abord en une couleur de
++         celui-ci
+
+@ 0 1 0 019f2ddbead180c00b9c52ec18472aa5
++ entry .Chroma
++   info
++       une couleur RGB 24 bits compactée dans un `Int`, la monnaie commune de `Chromatic`
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++       Les extensions `red`, `green` et `blue` masquent la composante ; les huit bits de poids
++       fort de l'`Int` ne font donc jamais partie de la couleur ; `underlying` donne l'`Int`
++       compacté.
+
+@ 0 1 0 0e42398a207fb490155d921dac4eed3d
++   entry .Chroma
++     info
++         une couleur RGB 24 bits compactée ; voir `anticipation.Chroma`
+
+@ 0 7 0 1ffa0523a6727b831740898f447e6a2a
++   detail
++       Un canal est une composante de couleur dotée d'une profondeur en bits, jamais
++       instanciée : `Red[10]` représente dix bits de rouge. Une **disposition** de pixels est
++       un tuple de canaux, le poids le plus fort en premier, comme
++       `(Red[10], Green[12], Blue[10])`, et les types de pixels d'iridescence sont paramétrés
++       par une disposition. Chaque famille de canaux porte une étiquette littérale (`"red"`,
++       `"cyan"`, …) grâce à laquelle les match types du compagnon la retrouvent dans une
++       disposition ; la hiérarchie est ouverte, si bien qu'une bibliothèque peut ajouter des
++       canaux avec ses propres étiquettes.
+
+@ 0 1 0 1087015807def15b045d70380baed45a
++   entry .Shift
++     info
++         le décalage en bits d'un canal étiqueté dans une disposition
+
+@ 0 1 0 1995287f71ef66511fe75b60fc173dc0
++   entry .Depth
++     info
++         la profondeur en bits d'un canal étiqueté dans une disposition
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red
++     info
++         un canal de pixel rouge, d'une profondeur en bits donnée, étiqueté `"red"`
++   entry .Green
++     info
++         un canal de pixel vert, d'une profondeur en bits donnée, étiqueté `"green"`
++   entry .Blue
++     info
++         un canal de pixel bleu, d'une profondeur en bits donnée, étiqueté `"blue"`
++   entry .Alpha
++     info
++         un canal de pixel d'opacité, d'une profondeur en bits donnée, étiqueté `"alpha"`
++   entry .Cyan
++     info
++         un canal de pixel cyan, pour les dispositions CMJN, étiqueté `"cyan"`
++   entry .Magenta
++     info
++         un canal de pixel magenta, pour les dispositions CMJN, étiqueté `"magenta"`
++   entry .Yellow
++     info
++         un canal de pixel jaune, pour les dispositions CMJN, étiqueté `"yellow"`
++   entry .Key
++     info
++         un canal de pixel noir (le K de CMYK), étiqueté `"key"`
++   entry .Grey
++     info
++         un canal de pixel d'intensité de gris, pour les dispositions monochromes, étiqueté
++         `"grey"`
+
+@ 0 1 0 1de319dbcb28adbf106a4225b91584f9
++   entry #pixel
++     info
++         la couleur du pixel situé à une colonne et une ligne données

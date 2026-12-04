@@ -58,7 +58,7 @@ detail
     A **product** is a case class, a tuple, an enumeration case or a singleton (a case object,
     or a parameterless enumeration case, which is a product with no fields); its values are
     **fields**, with fixed types, a canonical order and labels. A **sum** is an enumeration or
-    a sealed trait; its alternatives are **variants**. The engine recognises each through
+    a sealed trait; its alternatives are **variants**. The engine recognizes each through
     `scala.deriving.Mirror`, aliased here as `Reflection`, `ProductReflection` and
     `SumReflection`, so a type with no mirror — a plain trait, a class which is not a case
     class — fails at the point of derivation.
@@ -271,7 +271,7 @@ entry .ProductDerivation   the base of a typeclass companion which derives for p
         the type or a variant.
     entry #tuple   whether the product is a tuple, decided as the code compiles
         `inline if tuple[derivation] then … else …` lets a rendering drop the type name for a
-        tuple, whose fields are labelled `_1`, `_2`, ….
+        tuple, whose fields are labeled `_1`, `_2`, ….
     entry #singleton   whether the product is a singleton — a case object or a parameterless case
         `inline if singleton[derivation] then typeName[derivation] else …`: a singleton has no
         fields, so a rendering shows only its name, and a parser has nothing to parse.
@@ -497,7 +497,7 @@ entry .label   the name of the current field or variant, as `Text`, inside a com
 entry .index   the position of the current field or variant, inside a combinator's lambda
     For a field, an `Int & FieldIndex[field]`; for a variant, an `Int & Variant.Index[variant]`.
     The brand ties the number to the element's type, so `complement(product)` can read the
-    same field out of another value and type it correctly. It compares and arithmetises as an
+    same field out of another value and type it correctly. It compares and arithmetizes as an
     `Int`, but indexing a native `List` with it is written `columns(Ordinal.zerary(index))`,
     which yields an `Optional`, under an imported complexity gate such as
     `dysasymptotics.linearAccess`.

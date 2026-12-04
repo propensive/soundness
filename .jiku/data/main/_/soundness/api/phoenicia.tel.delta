@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 04e470595e1162111ecc24efa9eded47
++       inverse: it serializes a set of tables as a font file, which is how `Truetype#subset`
+
+@ 0 1 0 059c37e8ae114efb0d332a519262d5cf
++   entry .assemble   serializes tagged tables as a complete sfnt file, with checksums
+
+@ 0 1 0 1cf58e41ba83bded0d52b977251aada2
++   entry #name   the `name` table: the font's localized names, by `Sfnt.NameId`
+
+@ 0 1 0 01eee777643e41be0813a2d310823ffa
++   entry #NameTable   the naming table: localized, per-platform strings such as the family and PostScript names
+
+@ 0 1 0 1af4e73cd0c8922f00358b555cec4882
++           does the lookup; the parse is memoized under a mutex so concurrent reads share it.
+
+@ 0 1 0 1085942f922fb2fe06222b69441ccc00
++       where the provisions that medium can always honor live, in implicit scope: cataclysm's
+
+@ 0 1 0 09b14a40cbaf806a0f2f1ddf23046d9d
++       checked against the file as the code compiles. The whole type is then parenthesized in

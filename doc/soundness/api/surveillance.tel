@@ -132,7 +132,7 @@ entry .Watch   a registration of watched paths, its events, and the `open[Watch]
         ```
     entry #stream   every event, one at a time, as it arrives
         A lazy `Chain` of `Watch.Event`s which blocks for the next event and ends when the
-        registration is cancelled. It is a single-owner drain of the event queue: two
+        registration is canceled. It is a single-owner drain of the event queue: two
         traversals compete for the same events.
     entry #batches   events coalesced into one `Watch.Batch` whenever the tree has been quiet for a while
         `batches(quiet)` takes any duration value (`0.2*Second`) and yields a `Watch.Batch`
@@ -264,7 +264,7 @@ entry .Watcher   the backend which detects filesystem changes: the operating sys
       `watchers.javaBaseWatcher` takes precedence over it.
   entry .Registration   one backend registration, which `#cancel` ends
     detail
-        What `Watcher#watch` returns: cancelling it stops delivery of further events for the
+        What `Watcher#watch` returns: canceling it stops delivery of further events for the
         directories registered in that call. `Watch#unregister` cancels it.
     entry #cancel   stops delivering events for the registered directories
   entry #watch   registers directories, each with a filter on entry names, delivering events to a relay
@@ -289,7 +289,7 @@ entry .PollingWatcher   a `Watcher` which diffs snapshots of each directory at a
     modifications and deletions. It needs no operating-system support, at the cost of latency
     bounded by the interval and blindness to a change which leaves size and modification time
     as they were. Each registration has its own background task, interrupted when it is
-    cancelled; registration raises `Watch.Error` with `Nonexistent` or `NotDirectory` when a
+    canceled; registration raises `Watch.Error` with `Nonexistent` or `NotDirectory` when a
     path is missing or is not a directory.
 
 entry .watch   the `Watch.Handle` in scope, inside an `open[Watch]` block

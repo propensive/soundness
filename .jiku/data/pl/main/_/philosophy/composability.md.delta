@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 03327d91e199b4c10b6c13e101d670ff
++ Nic w tym wierszu nie jest przypadkiem szczególnym dla swoich sąsiadów. Dekompresja nie wie,
++ że czyta z pliku; dekoder nie wie, że jego wejście było skompresowane. Ponieważ każdy etap
++ jest wartością, łańcuch można złożyć w czasie wykonania, przechować w zmiennej albo zbudować
++ funkcją, która decyduje, jakich etapów potrzebuje konkretne zadanie.

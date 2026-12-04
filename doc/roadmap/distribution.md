@@ -64,7 +64,7 @@ Horizon: near
 
 The keystone item: `etc/migration.md` defines the agent-executable
 migration-instruction format — what changed, how to detect affected code, the exact rewrite,
-and how to verify it — and CI enforces that breaking-labelled pull requests carry instructions
+and how to verify it — and CI enforces that breaking-labeled pull requests carry instructions
 in that format. Several tracks terminate here: it is what `api-6` flows through and what
 `tool-5` serves to agents.
 

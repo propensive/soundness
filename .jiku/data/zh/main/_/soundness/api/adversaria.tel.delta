@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 5 0 0d606f679e64564304757007715b3883
++     本库还定义了 `@name`，即每种 Soundness 序列化格式都遵从的注解，用于在线上重命名字段或变体，并配有供格式派生读取的 `relabelling` 和 `variantRelabelling`；以及 `Dereferenceable`，它通过代码编译时生成的访问器表在运行时按名称访问记录的字段，每个访问器都是一个 panopticon `Lens`。
+
 @ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
 +         当答案不是单个字段时，`summon[T is Annotated]` 或 `summon[T is Annotated by A]` 所给出的结果。
 +         `#fields` 把每个带有请求类型注解的字段映射到这些注解，因此只带其他注解的字段不在其中。

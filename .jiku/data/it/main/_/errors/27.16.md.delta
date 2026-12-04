@@ -1,3 +1,7 @@
 jiku 2 language
 
+@ 0 3 0 0afaf95b85157dfe0991332fd72ac158
++ Sollevato in fase di compilazione dalla macro `bounded` di Hypotenuse
++ quando l'espressione del limite non usa uno degli operatori di confronto riconosciuti.
+
 % 0 1 0 07b7cb72f018f7ab08e81b40f78039fa

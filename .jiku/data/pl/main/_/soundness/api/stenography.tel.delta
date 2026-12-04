@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 26 0 1ca24b6647d9a0a312197780ebc78b60
++       - `Simple(designator)`, typ nazwany, zapisywany jako `designator.text`, oraz
++         `Value(designator)`, typ singletonowy stabilnej ścieżki, zapisywany z `.type`.
++       - `Symbolic(text)` i `Primitive(text)`, tekst zapisywany dosłownie: parametr typu,
++         korzeń przechwytywania, `?`, typ stały, taki jak `42L` lub `"hello"`.
++       - `Application(left, elements, infix)`, typ aplikowany, `List[Int]`; gdy `infix` jest
++         ustawione (konstruktor typu jest zadeklarowany jako `infix`), a jego nazwa jest
++         osiągalna bez kwalifikacji, zapisuje się go zamiast tego jako `A op B`.
++       - `Infix(left, middle, right)`, typ operatora binarnego: `|`, `&`, `is`, `<:`, `>:`, `=>`
++         i `=>>` między parametrami typu a ciałem, oraz dowolny alias infiksowy.
++       - `Prefix(middle, right)` i `Suffix(left, suffix)`: `into T`, typy by-name `=> T` i
++         `-> T`, `case P => R`, powtórzony `T *`, elastyczny `T?`, zdolność reach `c*` i
++         `c.rd` tylko do odczytu.
++       - `Projection(base, text)`, projekcja typu `A#B`, z nawiasami wokół bazy rafinowanej lub
++         infiksowej; oraz `Selection(left, right)`, selekcja ścieżki `a.B`.
++       - `Structural(syntax, types, terms)`, rafinacja `Play { type A = X; def f: Y }`, której
++         składowe będące aliasami można zamiast tego zapisać aliasem infiksowym:
++         `Play { type Form = Json }` jako `Play in Json`. Składowa, która jedynie ogranicza swój
++         typ, `type A <: X`, pozostaje `Declaration` i nigdy nie jest zapisywana aliasem.
++       - `Named(isUsing, name, syntax)`, parametr nazwany lub element nazwanej krotki, `x: Int`,
++         albo `using x: Int`.
++       - `Sequence(style, syntaxes)`, lista rozdzielona przecinkami w nawiasach `(`, `[` lub
++         `{`: krotka, parametry typu, zbiór przechwytywania.
++       - `Declaration(method, syntaxes, result)`, sygnatura składowej, `(x: Int): String`, w
++         postaci, jaką tworzy `Syntax.signature`.
++       - `Compound(syntaxes)`, kilka drzew zapisanych jedno po drugim.
++       - `Match(scrutinee, cases)`, typ dopasowania, zapisywany w jednym wierszu jako
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       Wynikiem jest literał `Text`, obliczany podczas kompilacji kodu. W obrębie jednego
++       przebiegu kompilacji drzewa już przedstawionych typów i podsumowania przeszukanych
++       zasięgów są buforowane, więc koszt przedstawienia wielu typów względem dużego zasięgu
++       ponosi się raz.
++   entry .apply   `Syntax(repr)`: typ kompilatora przekształcony w drzewo `Syntax`, wewnątrz makra
++       Przyjmuje `quotes.reflect.TypeRepr`, z `Quotes` i `Bindings` w zasięgu (domyślnie świeży
++       `Bindings()`), i zwraca jego drzewo. Drzewo zależy tylko od typu, a nie od tego, gdzie
++       zostanie zapisane: żadna nazwa nie jest skracana, żaden alias infiksowy nie jest
++       podstawiany i żadna strzałka nie jest wybierana aż do `#text`. Wyniki są buforowane w
++       `Bindings`, kluczowane typem, więc drzewo przekształcone dwukrotnie z jednym `Bindings`
++       jest budowane raz. Typ o kształcie, którego metoda nie rozpoznaje, jest ponawiany jako
++       referencja do symbolu jego typu, a w przeciwnym razie staje się
++       `Primitive("<unknown>")`, więc przekształcenie nigdy nie zawodzi.
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       Skolem, czyli kompilatorowy `?1` dla niestabilnego argumentu metody zależnej, jest
++       zapisywany jako typ, który reprezentuje, a składowa typu wybrana z niego – jako alias
++       składowej, gdy ten typ go aliasuje, albo jako projekcja na typie, gdy jedynie go
++       ogranicza.
++   entry .term   `Designator` referencji do termu, wewnątrz makra
++       Przekształca `quotes.reflect.TermRef` przez `Syntax(…)` i zwraca designator `Value`,
++       którym się staje, na przykład designator pakietu lub obiektu wskazanego w imporcie.
++       Panikuje, jeśli referencja nie przekształca się w `Value`.
++   entry .signature   zadeklarowany typ składowej jako `Syntax.Declaration`, do zapisania sygnatury składowej
++       Przyjmuje nazwę składowej i jej informację jako `TypeRepr`, z `Quotes` i `Bindings` w
++       zasięgu. Typ metody staje się jej listą parametrów i wynikiem, `(x: Int): String`;
++       składowa bezparametrowa lub by-name – samym wynikiem, `: Int`; ograniczona składowa
++       typu – swoimi ograniczeniami, `? <: Int`; a lambda typowa – swoimi parametrami typu i
++       ciałem. Flaga `method` wyniku mówi, czy jest to składowa termowa (`def`), czy składowa
++       typu (`type`).
++   entry .clause   klauzula parametrów jako tekst źródłowy: `(x: Int, y: Text)`, `(using Play)` lub `[T <: U: Bound]`
++       Przedstawia jedną `quotes.reflect.ParamClause`. W klauzuli termowej każdy parametr jest
++       zapisywany ze swoją nazwą i typem, z `inline` tam, gdzie jest tak zadeklarowany, i z
++       `using` przed parametrem kontekstowym, gdy ustawione jest `showUsing`; anonimowy
++       parametr kontekstowy jest zapisywany jako sam typ, a pojedynczy nienazwany – bez
++       nawiasów. Parametry o nazwach `evidence$…`, będące wynikiem desugaringu ograniczeń
++       kontekstowych, są pomijane, ponieważ zamiast tego zapisuje się je jako ograniczenia
++       parametrów typu. W klauzuli typowej każdy parametr jest zapisywany ze swoimi
++       ograniczeniami i z ograniczeniem kontekstowym podanym dla jego nazwy w `context`,
++       mapie tworzonej przez `.contextBounds`.
++   entry .contextBounds   ograniczenia kontekstowe metody, odtworzone z jej parametrów `evidence$`
++       Przyjmuje klauzule parametrów metody i zwraca mapę z nazwy każdego parametru typu na
++       ograniczenie, z którym został zadeklarowany: `T is Showable` lub `Showable[T]` staje się
++       ograniczeniem `Showable` na `T`, a kilka ograniczeń jednego parametru staje się
++       sekwencją `{A, B}`. Tego właśnie potrzebuje `.clause`, by zapisać `[T: Showable]`
++       zamiast parametru `evidence$1`.
++   entry .typeBounds   typ wraz z ograniczeniami, `T <: U`, `T >: L` lub oboma, z pominięciem trywialnych
++       Przyjmuje `Syntax` ograniczanej nazwy oraz jej dolne i górne ograniczenie. Dolne
++       ograniczenie `Nothing` i górne ograniczenie `Any` są pomijane, równe ograniczenia są
++       zapisywane jako typ, który ustalają, a parametr zbioru przechwytywania, który kompilator
++       koduje jako ograniczenia `>: CapSet <: CapSet^`, jest zapisywany tak, jak go
++       zadeklarowano, `cap^`, wyłącznie z nietrywialnymi ograniczeniami: `cap^ >: {alpha}`.
++   entry .symbolic   nazwa jako `Syntax.Symbolic`, bez prefiksu `_$` nazwy syntetyzowanej przez kompilator
++       Dla parametru typu lub innej gołej nazwy odczytanej z kompilatora, której syntetyzowana
++       postać, taka jak `_$1`, nie powinna dotrzeć do użytkownika w tej postaci.
++   entry .Space   `Syntax.Symbolic` dla pojedynczej spacji, do składania sekwencji tokenów
++   entry .Colon   `Syntax.Symbolic` dla `: `, między nazwą a jej typem
++   entry .Comma   `Syntax.Symbolic` dla `, `, między elementami listy
++   entry .Open   `Syntax.Symbolic` dla `(`, otwierający listę parametrów lub krotkę
++   entry .Close   `Syntax.Symbolic` dla `)`, zamykający listę parametrów lub krotkę
++   entry .OpenType   `Syntax.Symbolic` dla `[`, otwierający listę parametrów lub argumentów typu
++   entry .CloseType   `Syntax.Symbolic` dla `]`, zamykający listę parametrów lub argumentów typu
++   entry .Plus   `Syntax.Symbolic` dla `+`, znacznik kowariancji
++   entry .Minus   `Syntax.Symbolic` dla `-`, znacznik kontrawariancji
++   entry #text   drzewo zapisane jako tekst źródłowy, kwalifikowane i skracane według wskazań `Imports`
++       Wymaga `Imports` w zasięgu. Każdy `Designator` jest zapisywany tak, jak zapisuje go
++       `Designator#text`, bez kwalifikacji tam, gdzie on sam lub jego właściciel jest
++       zaimportowany; infiksowy konstruktor typu jest zapisywany jako `A op B` tam, gdzie jego
++       nazwa jest osiągalna bez kwalifikacji; składowa rafinacji, którą rafinuje alias
++       infiksowy z `Imports#aliases`, jest zapisywana tym aliasem; a typ funkcji bez zbioru
++       przechwytywania jest zapisywany jako `->` tam, gdzie ustawione jest `Imports#pureFuns`,
++       a jako `=>` tam, gdzie nie jest, podobnie jak czysty typ by-name.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       Nawiasy są dodawane tylko tam, gdzie wymaga tego priorytet, według `#precedence`: `|`
++       wiąże najsłabiej, potem `&`, potem strzałki, a typ funkcji na lewo od strzałki jest
++       ujmowany w nawiasy, podczas gdy ten na prawo nie, ponieważ typy funkcji łączą się w
++       prawo. Alfabetyczne operatory infiksowe, takie jak `is` i `by`, mają najniższy wynik ze
++       wszystkich, więc typ funkcji, którego parametr jest takim typem, zapisuje się jako
++       `(Addable by Int) => String`, z nawiasami, których Scala ściśle by nie potrzebowała.
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   drzewo zapisane z pełną kwalifikacją: `#text` względem `Imports.empty`
++       Każda nazwa z pełną ścieżką, bez aliasów infiksowych i przy założeniu funkcji czystych,
++       więc `->` i `=>` pozostają rozróżnione. Postać do logu, klucza bufora lub porównania,
++       gdy importy czytelnika są nieznane.
++   entry #precedence   jak mocno wiąże węzeł, od 0 (najsłabiej) do 10, co decyduje, gdzie `#text` stawia nawiasy
++       Typy nazwane, aplikacje, sekwencje i inne atomy mają 10; projekcja lub typ z
++       przechwytywaniem – 9; typ operatora infiksowego otrzymuje wynik według pierwszego znaku
++       operatora, tak jak operatory Scali (`|` 1, `^` 2, `&` 3, `=` i `!` 4, `<` i `>` 5,
++       `:` 6, `+` i `-` 7, `*`, `/` i `%` 8, litera 0); typ funkcji – 4; a rafinacja, prefiks,
++       sufiks lub węzeł nazwany – 0, więc jest ujmowany w nawiasy wszędzie tam, gdzie jest
++       otoczony.

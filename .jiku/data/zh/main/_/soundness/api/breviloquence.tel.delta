@@ -1,0 +1,143 @@
+jiku 2 language
+
+@ 0 13 0 05247a5bdac48f9f162570cee0d7048f
++   entry .abstractable   作为 HTTP 正文的 `Cbor`：`application/cbor` 和编码后的字节
++       telekinesis 据以派生请求体或响应体的 `Abstractable across HttpStreams` given：`cbor.generic` 是媒体类型与字节组成的对。
++       `breviloquence.http` 组件的 `postables.cborPostable` 和 `servables.cborServable` 是供客户端的 `post` 和服务器的响应使用的具名形式，正文则通过 `.aggregable` 解析回来。
++   entry .discriminatedUnion   按指定的映射键为密封层次结构提供的 `Discriminable in Cbor`
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")` 一次性地声明：`Status` 编码为其变体的映射，外加一个持有变体名称的 `kind` 条目（可用分支上的 `@name[Cbor]` 重命名），并通过读回同一条目来解码。
++       结果是一个 `.DiscriminantKey`，这是直接编解码器生成器唯一能识别的形状，因此当 `breviloquence.staged` 在编译类路径上时，带有这个实例的和类型也可以由 `Inlinable.parsable` 生成。
+
+@ 0 1 0 105bdfd5c5c6b97b06bff210efe3d9a6
++   entry .DiscriminantKey   以映射键判别的 `Discriminable in Cbor`，作为生成器能识别的类
+
+@ 0 54 0 04b38332761c3bf002a5f61eca1c7d02
++     entry .KeyOpaque   `#keyWord` 对无法打包的键返回的值：`-2L`
++         它不可能是打包后的键，因为打包后的键的字节都是 7 位 ASCII。
++         看到它的调用方改走 `#keyName` 这一步。
++     entry .of   为生成的解析器重新断言一个以 `AnyRef` 载体形式传递的读取器
++         `Cbor.Reader.of(carrier)` 把一个中性引用转换回 `Cbor.Reader^`。
++         它是 `Inlinable.parsable` 拼接进用户模块的解析器的入口，在那里生成的主体接收到的读取器已被擦除捕获；手写代码用不到它。
++     entry #long   把整数数据项作为 `Long` 消费，或把浮点数截断为 `Long`
++     entry #int   把整数数据项作为 `Int` 消费
++     entry #double   把浮点数数据项作为 `Double` 消费，或把整数拓宽为 `Double`
++     entry #boolean   消费一个 `true` 或 `false` 数据项
++     entry #text   把文本串数据项作为 `Text` 消费
++     entry #string   把文本串数据项作为 `String` 消费
++     entry #byteString   把字节串数据项作为冻结的 `Array[Byte]` 消费
++     entry #hasUndefined   下一个数据项是否为 `undefined`，不消费它
++         可选包装器为把线上的 `undefined`（0xF7）映射为缺失值而进行的预读，与树路径的 `Cbor.optional` 所做的完全相同。
++     entry #undefined   消费一个 `undefined` 数据项
++     entry #openMap   开启一个映射：它的条目数，对于不定长映射则为 `-1`
++         不定长映射以中断停止码结束，由 `#breakEnd` 消费。
++         其他任何数据项都会被整个消费，并读作空映射（每个字段都缺失），这正是树路径的记录解码器对非映射所做的。
++     entry #openArray   开启一个数组：它的元素数，对于不定长数组则为 `-1`
++         非数组数据项以 `Cbor.Error(NotType(found, Array))` 失败，与树访问器 `array` 相同。
++     entry #breakEnd   如果下一个是中断停止码，就消费它：不定长数据项的结尾
++         中断码在那里并被消费时为 `true`；下一个数据项是另一个元素或条目时为 `false`（不消费任何东西）。
++     entry #keyWord   打包进 `Long` 的下一个映射键，用于与字面量比较
++         生成的解析器把字段名编译为立即数：一个定长的、1 到 16 字节的、7 位纯净的文本键打包成两个字，返回低位字，把高位字留在 `#keyHigh` 中，并消费该键。
++         无法打包的键得到 `.KeyOpaque`，不消费任何东西，于是调用方改走 `#keyName`。
++         跨数据块边界的键会先被完整缓冲，因此它的打包结果与整体到达的键相同。
++     entry #keyHigh   `#keyWord` 最近一次打包的键的高位字
++     entry #keyName   消费下一个映射键：文本键的内容，对于非文本键则为 `null`
++         记录解码器会忽略非文本键的条目，因此看到 `null` 的调用方用 `#skipValue` 跳过该条目的值，然后继续。
++     entry #value   把一个完整的数据项作为 `Cbor` 文档消费
++         回到树世界的接缝：类型只有 `Decodable in Cbor` 的字段通过它读取并解码，只具体化该字段的子树。
++     entry #skipValue   消费一个完整的数据项，不构建任何东西
++         用于未知的键：字符串的内容被跳过而不被缓冲，因此无论数据项多大，跳过所用的内存都是有界的，而格式错误的数据项会像被解析时那样失败。
++     entry #discriminant   即将到来的映射中某个键下的文本值，读取器保持在原处
++         密封层次结构的分派原语：判别条目可能出现在映射中的任何位置，因此映射会被预先扫描，并在所选变体解析它之前把读取器倒回映射的开头。
++         当数据项不是映射、没有这个键，或键的值不是文本时为 `Unset`。
++         扫描期间映射保存在缓冲区中，这是直接读取持有多于单个数据项的唯一地方。
++   entry .Parsable   直接解析的类型类：从 `Cbor.Reader` 上消费 CBOR 数据项的类型
+
+@ 0 10 0 1fc716c5e5f29ec117b109b6cf6e5be5
++         `Cbor.Parsable` 是 `Decodable in Cbor` 的直接解析对应物：解码器遍历已具体化的树，而实例的 `parse(reader)` 通过 `Cbor.Reader` 直接从输入中消费数据项，因此 `read[T in Cbor]` 不构建树就能实例化值，并且只持有正在读取的数据项。
++         它是直接路径的选择启用接口：显式实例（`Cbor.Parsable(reader => …)`），由 `Inlinable.parsable[T]` 在编译时生成的实例，由 `derives Cbor.Direct` 生成到伴生对象中的实例，或为作用域内每个记录提供的 `import codecs.direct`。
++         没有这些时，任何读取的行为都不会改变。
++         没有实例的字段类型通过 `.fromDecodable` 桥接，它解析该字段的子树并对其解码。
+
+@ 0 16 0 014690c50b89fe19160b9552b63867ff
++         一个 `Derivable[Decodable in Cbor]`：`.conjunction` 从映射解码 case class，`.disjunction` 通过其 `Discriminable in Cbor` 解码密封层次结构。
++         通过 `Cbor.decodable` 使用，也可以直接指名以显式派生实例（`given (Person is Decodable in Cbor) = Cbor.DecodableDerivation.derived`）。
++     entry .conjunction   解码积类型：每个字段取自以其（重命名后的）名称为键的映射条目
++         字段名通过 `@name[Cbor]`（或不带参数的 `@name`）重新标注映射到键；缺失的键在字段有默认值时取默认值，否则解码 `undefined`（`Optional` 读作 `Unset`，必需类型抛出 `Cbor.Error(Absent)`）。
++         在累积式的 `Validate` 作用域下，每个出错的字段都会以 `Pointer` 登记自己的错误，只有所有字段都无误时才运行构造器。
++         非映射的数据项按没有条目的映射解码。
++     entry .disjunction   解码和类型：由判别值选出变体，再由该变体解码同一映射
++         需要该类型的 `Discriminable in Cbor`，例如 `Cbor.discriminatedUnion(t"kind")`；缺少判别值时抛出 `Cbor.Error(Absent)`。
++         分支上的 `@name[Cbor]` 重命名其判别值。
++   entry #EncodableDerivation   `Cbor.encodable` 背后的 wisteria 派生
+
+@ 0 8 0 0d3e5f8a5ae022c41f634ea6e3105581
++         一个 `Derivable[Encodable in Cbor]`：`.conjunction` 将 case class 编码为映射，`.disjunction` 将密封层次结构编码为带有判别条目的变体映射。
++     entry .conjunction   将积类型编码为其字段的映射，省略编码为 `undefined` 的字段
++         键是字段名，由 `@name[Cbor]` 重新标注；编码为 `undefined` 的字段——未设置的 `Optional`、`None`——会从映射中省略。
++     entry .disjunction   将和类型编码为添加了判别条目的变体映射
++         通过该类型的 `Discriminable in Cbor`，变体名由分支上的 `@name[Cbor]` 重新标注。
+
+@ 0 48 0 03066df40f4dde320f41f76713b7a2ba
++   entry .of   为生成的解析器重新断言以 `AnyRef` 载体传递的解析器
++       `CborParser.of(carrier)` 将中性引用强制转换回 `CborParser^`：这是 `Inlinable.parsable` 拼接到用户模块中的解析器的重新断言点。
++       手写代码用不到它。
++   entry #directKeyHigh   `#directKeyWord` 上次打包的键的高位字
++   entry #value   将一个完整的数据项解析为 `Cbor.Ast`
++       树路径：对头部内的小整数、短文本字符串和字节串有快速路径，然后按主类型进行一般解码。
++       容器的元素递归解析；标签将其解析后的内容包装在 `Cbor.Tag` 中。
++       需要 `Tactic[Cbor.Error]`，并带着错误所在的偏移量抛出 `Truncated`、`Reserved`、`BadSimpleValue`、`InvalidUtf8`、`Overflow` 或 `UnexpectedBreak`。
++   entry #directLong   将整数数据项消费为 `Long`，或将浮点数截断为 `Long`
++   entry #directDouble   将浮点数据项消费为 `Double`，或将整数拓宽为 `Double`
++   entry #directBoolean   消费一个 `true` 或 `false` 数据项
++   entry #directString   将文本字符串数据项消费为 `String`，就地读取
++       定长字符串直接从缓冲区解码；不定长字符串的各块会被拼接。
++       无效的 UTF-8 抛出 `InvalidUtf8(offset)`。
++   entry #directBytes   将字节串数据项消费为冻结的 `Array[Byte]`
++   entry #directIsUndefined   下一个数据项是否为 `undefined`（0xF7），不消费它
++   entry #directUndefined   消费一个 `undefined` 数据项
++   entry #directOpenMap   打开一个映射：返回其条目数，不定长时为 `-1`
++       其他任何数据项都会被整个消费并读作空映射，正如树路径的记录解码器对待非映射数据项那样。
++   entry #directOpenArray   打开一个数组：返回其元素数，不定长时为 `-1`
++       其他任何数据项都以 `Cbor.Error(NotType(found, Array))` 失败，与树访问器 `array` 一样。
++   entry #directBreak   若下一个是中断停止码（0xFF），则消费它
++       消费时为 `true`：不定长映射或数组的结束步骤。
++   entry #directKeyWord   打包进 `Long` 的下一个映射键，或 `Cbor.Reader.KeyOpaque`
++       定长、一到十六字节、纯 7 位的文本键打包成两个字——返回低位字，高位字留在 `#directKeyHigh` 中——并被消费；其他任何情况都产生 `KeyOpaque` 且不消费任何内容，调用者随后改用 `#directKeyName`。
++       跨越块边界的键会先被完整缓冲；此处只有被截断的键才是不透明的，随后由一般步骤报告截断。
++   entry #directKeyName   消费下一个映射键：文本键的内容，非文本键则为 `null`
++       记录解码器会忽略非文本键下的条目，因此调用者用 `#directSkipValue` 跳过其值并继续。
++   entry #directSkipValue   消费一个完整的数据项，不构建任何东西
++       用于未知的键和不具映射形状的记录：恰好拒绝 `#value` 所拒绝的头部形状，因此被跳过的畸形数据项会像在树路径上一样失败；字符串的内容被跳过而不是缓冲，因此无论数据项多大，跳过都只占用有界内存。
++   entry #directDiscriminant   即将到来的映射中某个键下的文本，解析器位置保持不变
++       密封层次结构判别条目的分派原语，该条目可能出现在映射中的任何位置：扫描映射，回退位置，结果是该键的文本值；当数据项不是映射、没有该键或值不是文本时为 `null`。
++       扫描期间映射保存在缓冲区中——这是缓冲区增长到超过单个数据项的唯一情形——并在变体自身的解析开始之前释放。
+
+@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
++         `Self` 类型的类型类不能出现在 `derives` 子句中，因此 `case class Play(…) derives Inlinable.ForCbor` 将这个参数化的子特质——它*就是*一个 `Play is Inlinable`——合成到 `Play` 的伴生对象中；当 `Play` 是在之后某次编译运行中被生成的类型的字段时，分阶段执行召唤会在那里找到它。
++         它将每个操作委托给所包装的结构化实例。
++     entry .derived   `derives` 钩子：包装 `Inlinable.derived[T]`
++     entry #parse   委托给所包装实例的生成器
++     entry #absent   委托给所包装实例的缺失字段生成器
++     entry #prints   所包装的实例是否生成打印器
++     entry #write   委托给所包装实例的写入器生成器
++   entry #parse   生成从读取器表达式解析一个 `Self` 数据项的代码
++       接收 `Expr[Cbor.Reader]`、`Quotes` 和 `Type[Self]`，返回生成宏所拼接的 `Expr[Self]`。
++       手写实例的主体是基于读取器方法的普通引用代码（`'{$reader.int()}`），只有在 `breviloquence.staged` 位于编译类路径上时才会在展开时被查询。
++   entry #prints   此实例是否也生成打印器：除非被覆盖，否则为 `false`
++       仅用于解析的实例保持诚实：其类型的字段通过其 `Encodable in Cbor` 接缝写出，而不是失败。
++   entry #write   生成将 `Self` 的值写入生产者表达式的代码
++       生产者以 `Expr[AnyRef]` 传递，因为生成的代码已擦除捕获；`Cbor.Printable` 的 `write…` 方法会重新断言它。
++       默认实现报告编译错误 _breviloquence: the Inlinable for `T` generates no printer_；覆盖它的实例也要覆盖 `#prints`。
++   entry #absent   生成 `Self` 类型字段的键在映射中缺失时所产生的东西
++       除非被覆盖，否则通过 `Cbor.Parsable.missing` 以 `Cbor.Error(Absent)` 中止，与运行时实例一致。
++   entry .int   `Int` 的叶子生成器：`reader.int()`
++   entry .long   `Long` 的叶子生成器：`reader.long()`
++   entry .double   `Double` 的叶子生成器：`reader.double()`
++   entry .float   `Float` 的叶子生成器：`reader.double().toFloat`
++   entry .boolean   `Boolean` 的叶子生成器：`reader.boolean()`
++   entry .text   `Text` 的叶子生成器：`reader.text()`
++   entry .string   `String` 的叶子生成器：`reader.string()`
++   entry .byteString   `Data` 的叶子生成器：`reader.byteString()`
++   entry .cbor   `Cbor` 字段的叶子生成器：将一个完整的数据项保留为文档
++   entry .iterable   元素可内联的任何 `Iterable` 集合的生成器
++       通过元素的实例和集合的 `Factory`，组合出一个遍历定长或不定长数组的循环；Soundness 自己的 `List`、`Set` 和 `Sequence` 按符号识别，并以其底层类型构建。

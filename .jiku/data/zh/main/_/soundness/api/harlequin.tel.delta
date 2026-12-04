@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     `Scala.highlight` 的结果是一个 `SourceCode`：一个由行组成的网格，每行是 `SourceCode.Token` 的 `List`，其中每个词法单元有它的文本、一个 `Accent`（调色板映射到某种颜色的颜色类别）、一个可选的 `Token.Role`（绑定或使用）、以 `Span` 表示的位置，以及在更深的层级上，一个保存其类型的 `SourceCode.Token.Meta`。
+
+@ 0 24 0 0d4028a11809fe5f050a63c97db9eb47
++       entry #tpe   词法单元的类型，以 stenography `Syntax` 表示
++           用 `Syntax#text`（根据作用域中的 `Imports` 缩写）或 `Syntax#qualified` 渲染。
++       entry #elaboration   类型检查器在这个调用处添加的内容（如果有）
++           出现在被调用者词法单元上，前提是类型检查器对其调用做了超出源代码文本的展开：一个 `prophesy.Elaboration`，列出推断出的类型参数和合成的 `using` 参数，每个参数都指明所解析的 given。
++           显式写出的参数从不记录。
++     entry #text   词法单元的文本，从不包含换行符
++     entry #accent   颜色类别：关键字、项、类型、数字、字符串、符号……
++     entry #meta   类型检查器对该词法单元所知的内容，在词法分析深度下为 `Unset`
++     entry #span   词法单元所在的位置：由从 0 开始的行、列和长度组成的行模式 `Span`
++         手工创建的词法单元为 `Span.empty`；`SourceCode` 中的词法单元带有行和列，通过 `span.startLine`、`span.startColumn` 和 `span.endColumn` 读取，每个都是一个 `Ordinal`。
++     entry #role   对于项或类型标识符为 `Role.Binding` 或 `Role.Usage`，否则为 `Unset`
++         由解析树决定，因此在每种深度下都存在：`val`、`def`、参数、模式或类型定义的名称是绑定，引用它的标识符是使用。
++         关键字、字面量和标点没有角色。
++     entry #length   词法单元文本的长度
++     entry #snip   在某个字符偏移处一分为二的词法单元
++         `token.snip(point)` 是一对词法单元，分别带有 `point` 之前和从 `point` 开始的文本，二者都保留原词法单元的着色类别、元信息、跨度和角色。
++     entry .Role   项或类型词法单元是绑定一个名称还是引用一个名称
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   词法单元的颜色类别，调色板把它映射为一种颜色
+
+@ 0 8 0 1f976325e0a195670902fab96bd4c231
++       着色类别只是一个颜色类别，别无他意。
++       `Error` 是扫描器无法读取的词法单元（例如未终止的字面量）；`Number` 是数字字面量；`String` 是字符串、字符或插值字符串字面量；`Term` 是项标识符，包括 `+` 和 `::` 之类的符号运算符，Scala 把它们当作标识符；`Typal` 是类型标识符；`Keyword` 是硬关键字；`Modifier` 是修饰符关键字（`private`、`lazy`、`override`，以及在充当修饰符时的软修饰符，例如 `inline`）；`Symbol` 是 `=`、`=>`、`:` 或 `,` 之类的标点词法单元；`Parens` 是括号；`Unparsed` 是空白、注释以及扫描器跳过的其他任何内容。
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       一个 `Term` 或 `Typal` 词法单元是定义名称还是使用名称，是另一项单独的附加信息 `Token.Role`，因此 `val` 的名称和对它的使用共享同一个着色类别，而样式方针可以在颜色之上为绑定添加斜体或粗体。
++       在终端中，`ScalaSyntaxPalette` 为每个着色类别赋予颜色；在 HTML 中，`CommonFormattable` 把每个着色类别变成一个同名小写的 CSS 类。
+
+@ 0 8 0 0e653dc14cca7f2d0651a512decb389d
++ entry .ScalaSyntaxPalette   每个着色类别对应一种颜色的调色板，用于在终端中渲染源代码
++     `syntaxHighlighting` 渲染器作为 given 接受的类型：一个 `Form = Srgb` 的 iridescence `Palette`，经过细化，为每个 `Accent` 提供一种颜色——`scalaError`、`scalaNumber`、`scalaString`、`scalaTerm`、`scalaType`、`scalaKeyword`、`scalaSymbol`、`scalaParenthesis`、`scalaModifier` 和 `scalaComment`（用于 `Unparsed` 词法单元，以斜体渲染）——另外还有三种用于带行号渲染器的边栏：`margin` 作为其背景，`accented` 用于行号，`subdued` 用于分隔线和错误标记。
++     `Palette` 本身要求 `background` 和 `foreground`。
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     没有任何库提供默认值，因为调色板是对颜色的一种选择；程序把它定义为一个 given，用 iridescence 颜色填充各字段：
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++     调色板只把每个着色类别映射为一种颜色，别无他用：词法单元是绑定还是使用，是它的 `Token.Role`，对绑定的任何进一步样式都是在其上施加的方针。
++     同一个调色板也服务于 punctuation 的 `scalaTeletypeFormattable` 以及 delicious 对编译器消息的 `teletype` 渲染。
++     位于 `harlequin.ansi` 中。
+
+@ 0 15 0 059d62ed1d2d2fdc0706d4e87653d35e
++   entry .tokenTeletypeable   以其着色类别在调色板中的颜色渲染一个 `Token`
++       每个着色类别都以调色板中同名的颜色渲染（`Error` 用 `scalaError`，`Parens` 用 `scalaParenthesis`，依此类推），而 `Unparsed` 词法单元——空白和注释——以 `scalaComment` 和斜体渲染。
++       词法单元的角色不加样式。
++       需要一个 `ScalaSyntaxPalette`。
++   entry .numberedTeletypeable   渲染带行号边栏的 `SourceCode`，并标出其焦点
++       每行前面加上它的行号（从 `SourceCode#offset` 开始），按最后一行行号的宽度右对齐，以调色板的 `accented` 颜色显示在其 `margin` 背景上，后跟一个 `subdued` 颜色的 `┋` 分隔线。
++       `SourceCode#focus` 会被标出：宽度为零的单行焦点在其所在列下方得到一个 `╱╲` 插入符，有宽度的单行焦点得到一条 `‾` 下划线，二者都使用 `scalaError`；跨越多行的焦点则在边栏中用 `║` 标出它覆盖的各行。
++       需要一个 `ScalaSyntaxPalette`。
++   entry .unnumberedTeletypeable   只把 `SourceCode` 渲染为各行，按着色类别上色
++       各行以换行符连接，每个词法单元使用其着色类别的颜色，没有边栏，也不标出焦点。
++       需要一个 `ScalaSyntaxPalette`。
+
+@ 0 7 0 1fb32f82c93530c61775d75efb80e583
++       位于 `harlequin.md` 中、`formattables.scalaFormattable` 和 `formattables.javaFormattable` 背后的 punctuation `Formattable`：Markdown 文档中标记为 `scala` 或 `java` 的围栏代码块用 `Scala.highlight` 或 `Java.highlight` 高亮，并渲染为 `<div class="amok"><pre>…</pre></div>`，每行是一个 `<span class="line">`，每个词法单元是一个 `<code>`，其 class 为它的着色类别和角色。
++       样式表就是这个前端的样式方针：`.keyword` 为关键字上色，而 `.binding` 可以在绑定的着色类别颜色之上把它们设为斜体。

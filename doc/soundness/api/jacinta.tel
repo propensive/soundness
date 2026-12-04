@@ -721,7 +721,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         `case class Play(…) derives Json.Direct` generates `Play`'s `Json.Parsable` and
         `Json.Printable` once, into its companion, where `Json.Parsable.declared` and
         `Json.Printable.declared` find them with no import. A `Self`-typed typeclass cannot
-        appear in a `derives` clause, which is why this parameterised carrier exists.
+        appear in a `derives` clause, which is why this parameterized carrier exists.
 
         ```scala
         import soundness.*
@@ -1318,7 +1318,7 @@ entry .Json4   the mixin holding `Json.Provider`
     refer jacinta.Json.Provider.Error
     refer jacinta.JsonSchema
     entry .Reader   the type of a provider's fallible readers: an `Intensional.Reading` raising `Json.Provider.Error`
-        `Json.Provider.Reader[label, result]` is a reading of a `Json` labelled by the
+        `Json.Provider.Reader[label, result]` is a reading of a `Json` labeled by the
         schema's type or format name, through the `Tactic[Json.Provider.Error]` of the code
         reading the field. Every reader below is one.
     entry .boolean   reads a `boolean` property as `Boolean`
@@ -1591,7 +1591,7 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads an absent 
       any other field); and a value the inner decoder rejects is an error (`strictJsonFaults`,
       the default; `lenientJsonFaults` reads it as `Unset`, under the ambient tactic's
       `tolerate`, so nothing accrues). Each can be varied alone. The direct and staged parsers
-      honour the same policies, with one limit: a lenient fault is tolerated only when the
+      honor the same policies, with one limit: a lenient fault is tolerated only when the
       value on the wire is of the wrong kind, which the parser can skip whole; a value of the
       right kind that fails within it still raises. A declared default of `Unset` is
       indistinguishable from no default, so it does not satisfy a strict absence.
@@ -1886,7 +1886,7 @@ entry .Inlinable   a compile-time code generator for one type's JSON parser and 
   entry .ForJson   the carrier which lets a case class say `derives Inlinable.ForJson`
     detail
         A `Self`-typed typeclass has no type parameters, so `Inlinable` cannot appear in a
-        `derives` clause. `case class Play(…) derives Inlinable.ForJson` synthesises a
+        `derives` clause. `case class Play(…) derives Inlinable.ForJson` synthesizes a
         `ForJson[Play]` — which *is* a `Play is Inlinable`, delegating every method to
         `Inlinable.derived[Play]` — into `Play`'s companion, where the expansion-time summon
         finds it. The resolution ladder unwraps the delegate, so a structural instance keeps
@@ -1952,7 +1952,7 @@ entry .inlining   the machinery behind `Inlinable`: expansion-time resolution, s
       Not for direct use: the object holds the macro implementations `Inlinable.parsable`,
       `Inlinable.printable` and `Inlinable.Generates` expand to, the resolution ladder
       (builtin, staged summon, structural product or collection, runtime seam), the
-      per-expansion cache which memoises staging summons and detects recursion, and the
+      per-expansion cache which memoizes staging summons and detects recursion, and the
       product and collection generators.
   entry .fieldSeam   the runtime seam: parses a field through its nominal `Json.Parsable` or `Json.Field`
       An inline method (a `summonFrom` may live only in one) which a generated parser
@@ -2125,7 +2125,7 @@ entry .JsonSchema   a JSON Schema as a value: derived from a Scala type, read fr
       A manual instance, found in preference to `.schematic`, so that deriving a schema for a
       type which has a `JsonSchema` field terminates instead of recursing through the schema
       of schemas forever.
-  entry .pointerEncodable   `JsonPointer` encodes as its text, so a `Ref` serialises as a string
+  entry .pointerEncodable   `JsonPointer` encodes as its text, so a `Ref` serializes as a string
       Provided explicitly as a `Json.Encodable` so generic derivation treats a pointer as a
       leaf rather than deriving its path structure.
   entry .encodable   writes a `JsonSchema` as a JSON Schema document
@@ -2154,7 +2154,7 @@ entry .JsonSchema   a JSON Schema as a value: derived from a Scala type, read fr
       recorded as `optional`; draft 4's `exclusiveMinimum: true` qualifying `minimum` as well
       as the later numeric form, both reading to the same model; `additionalProperties` as a
       boolean or as a schema; a `format` of any name, unknown ones kept as
-      `JsonSchema.Format.Other`; and a node with no recognised `type` read as an `Object`.
+      `JsonSchema.Format.Other`; and a node with no recognized `type` read as an `Object`.
 
       ```scala
       import soundness.*
@@ -2166,7 +2166,7 @@ entry .JsonSchema   a JSON Schema as a value: derived from a Scala type, read fr
       ```
   entry .discriminatedUnion   how a `JsonSchema` document says which case it is: by its `type` field
       The `Discriminable` instance the derived encoder uses: the discriminator is the
-      lowercased `type` keyword (`"object"`, `"integer"`, …), read back capitalised to the
+      lowercased `type` keyword (`"object"`, `"integer"`, …), read back capitalized to the
       case name. It is what makes `{"type": "integer"}` encode without a `kind` wrapper.
   entry .reify   a format-neutral `Morphology` as a `JsonSchema`
       The bridge from a codec's declared shape to a schema:
@@ -2359,7 +2359,7 @@ entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one excl
       more precise ones are kept as `Bcd` digits so nothing is lost, unless
       `numberModes.doubleNumberMode` or `numberModes.bcdNumberMode` is imported to trade that
       precision for throughput. A leading UTF-8 byte order mark is skipped. Strings are decoded
-      from UTF-8, with every escape honoured, and an input which is not valid JSON aborts with
+      from UTF-8, with every escape honored, and an input which is not valid JSON aborts with
       a `Parse.Error` whose `Json.Ast.Issue` names the fault — `EmptyInput`,
       `SpuriousContent` after the value, `ExpectedColon`, `NumberHasLeadingZero`,
       `IncorrectEscape`, `PrematureEnd`, and so on — at its byte position. Under
@@ -2400,7 +2400,7 @@ entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one excl
       The direct rim's skip: a validated scan over one value — scalar, array or object, to any
       depth — which enforces the same grammar and raises the same `Json.Ast.Issue`s as
       `#parse`, but allocates no node, no buffer and no key string. A generated parser uses
-      it for every key it does not recognise, so an unknown field costs only the bytes it
+      it for every key it does not recognize, so an unknown field costs only the bytes it
       occupies.
   entry #directString   consumes one JSON string token and returns it as a `String`
       Skips whitespace, then requires a `"`; anything else aborts with
@@ -2431,7 +2431,7 @@ entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one excl
       object: expects no separating comma. A key of one to sixteen printable ASCII bytes with
       no escapes is returned packed, its first eight bytes in the result and the rest in
       `#directKeyWordHigh`, so a generated parser can dispatch by comparing against literal
-      constants without materialising the key. Two values are impossible as packed keys and
+      constants without materializing the key. Two values are impossible as packed keys and
       serve as sentinels: `-1` after consuming the closing `}` (`Json.Reader.KeyEnd`), and
       `-2` (`Json.Reader.KeyOpaque`) when the fast path cannot decide here — the key is
       escaped, longer than sixteen bytes, empty, at the window's edge or malformed — in which

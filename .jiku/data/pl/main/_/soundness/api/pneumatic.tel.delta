@@ -33,6 +33,14 @@ jiku 2 language
 +       zachowuje i przez którą zgłasza; strumień gzip, zlib lub deflate, który kończy się
 +       przedwcześnie, również jest błędem.
 
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   typ znacznikowy, który rozszerza każdy format kompresji
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` i `Lzw` to każdy `sealed trait
++     extends Compressor`, bez instancji: format nazywa się wyłącznie jako argument typowy, jak
++     w `compress[Gzip]`, a ograniczenie `format <: Compressor` w czasownikach nie dopuszcza w
++     tym miejscu niezwiązanego typu. Zachowanie formatu mieści się w całości w jego givenie
++     `Compression`.
+
 @ 0 6 0 1bb955c7b37df5050d5c513d78a35350
 +       Postacie współpracują ze sobą: to, co `compress` wytworzył w całości, dekompresuje się przez
 +       strumień, i na odwrót. Dane wejściowe, które nie są w nazwanym formacie, są uszkodzone lub

@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         Was jede Seite über sich sendet, wenn die Sitzung initialisiert wird: ein Client in
++         `initialize` und ein Server in seiner `Initialize`-Antwort, wo `Mcp.Interface` es aus `name`
++         und `version` des Servers baut. Das Begleitobjekt hält verankerte abgeleitete JSON-Codecs;
++         das Dekodieren braucht eine `Tactic[Json.Error]`.
++     entry #name   der Name des Programms
++     entry #title   ein menschenlesbarer Titel, falls angegeben
++     entry #icons   Icons, die das Programm darstellen, falls angegeben
++     entry #version   die Version des Programms, als Text
++     entry #description   eine Beschreibung des Programms, falls angegeben
++     entry #websiteUrl   die Website des Programms, falls angegeben
++   entry .ClientInfo   Name, Titel, Version, Beschreibung und Icons eines Clients
++     entry #name   der Name des Clients
++     entry #title   der Titel des Clients
++     entry #version   die Version des Clients
++     entry #description   eine Beschreibung des Clients
++     entry #icons   Icons, die den Client darstellen, falls angegeben
++   entry .ServerInfo   Name, Titel, Version, Beschreibung, Icons und Website eines Servers
++     entry #name   der Name des Servers
++     entry #title   der Titel des Servers
++     entry #version   die Version des Servers
++     entry #description   eine Beschreibung des Servers
++     entry #icons   Icons, die den Server darstellen, falls angegeben
++     entry #websiteUrl   die Website des Servers, als `HttpUrl`
++   entry .Initialize   die Antwort des Servers auf `initialize`: Version, Capabilities, Identität und Anweisungen
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize` antwortet mit `Mcp.version`, einem Standard-`ServerCapabilities()`
++         (Tools, Prompts und Ressourcen, jeweils mit Benachrichtigungen über Listenänderungen), einer
++         `Implementation` aus Name und Version des Servers und der `description` des Servers als
++         Anweisungen.
++     entry #protocolVersion   die Protokollversion, die der Server spricht
++     entry #capabilities   was der Server kann, als `ServerCapabilities`
++     entry #serverInfo   die Identität des Servers, als `Implementation`
++     entry #instructions   Text für das Modell darüber, wie der Server zu verwenden ist, falls angegeben
++   entry .ListChanged   ein Capability-Flag: ob eine Benachrichtigung über Listenänderungen gesendet wird
++     entry #listChanged   ob der Server benachrichtigt, wenn sich die Liste ändert, falls angegeben
++   entry .Resources   die Ressourcen-Capability: Unterstützung für Abonnements und Listenänderungen
++     entry #subscribe   ob ein Client eine Ressource abonnieren darf, standardmäßig `true`
++     entry #listChanged   ob der Server benachrichtigt, wenn sich die Ressourcenliste ändert, standardmäßig `true`
++   entry .Sampling   die Sampling-Capability eines Clients: Einbeziehen von Kontext und Tool-Verwendung
++     entry #context   die Unterstützung des Clients für das Einbeziehen von Kontext, falls angegeben
++     entry #tools   die Unterstützung des Clients für Tools während des Samplings, falls angegeben
++   entry .Elicitation   die Elicitation-Capability eines Clients: Formular- und URL-Modus
++     entry #form   ob der Client ein Formular anzeigen kann, falls angegeben
++     entry #url   ob der Client eine URL öffnen kann, falls angegeben
++   entry .RequestsElicitation   die Elicitation-Requests, die eine Aufgabe stellen darf
++     entry #create   ob `elicitation/create` als Aufgabe laufen darf, falls angegeben
++   entry .Call   ob `tools/call` als Aufgabe laufen darf
++     entry #call   der Wert der Capability, falls angegeben
++   entry .RequestsSampling   die Sampling-Requests, die eine Aufgabe stellen darf
++     entry #createMessage   ob `sampling/createMessage` als Aufgabe laufen darf, falls angegeben
++   entry .Tasks   die Aufgaben-Capability: Auflisten, Abbrechen und welche Requests Aufgaben sein dürfen
++     entry #list   ob Aufgaben aufgelistet werden dürfen, falls angegeben
++     entry #cancel   ob Aufgaben abgebrochen werden dürfen, falls angegeben
++     entry #requests   welche Requests als Aufgaben laufen dürfen, als `Requests`, falls angegeben
++   entry .ListTasks   die Antwort auf `tasks/list`: Aufgaben und ein Fortsetzungs-Cursor
++     entry #nextCursor   der Cursor für die nächste Seite, falls es eine gibt
++     entry #tasks   die Aufgaben, als Liste von `Task`
++   entry .Requests   welche Requests als Aufgaben laufen dürfen: Sampling, Elicitation und Tool-Aufrufe
++     entry #sampling   Sampling-Requests, als `RequestsSampling`, falls angegeben
++     entry #elicitation   Elicitation-Requests, als `RequestsElicitation`, falls angegeben
++     entry #tools   Tool-Aufrufe, als `Call`, falls angegeben
++   entry .ServerCapabilities   was ein Server anbietet: Tools, Prompts, Ressourcen, Logging, Vervollständigungen, Aufgaben
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert` und `Emergency`, kodiert als
++         ihre kleingeschriebenen Namen. `Mcp.Client#log` sendet mit `Info`, und `logging/setLevel`
++         setzt die Stufe, die ein `Mcp.Interface` hält.
++     entry .encodable   schreibt den Fall als seinen kleingeschriebenen Namen
++     entry .decodable   liest einen kleingeschriebenen Stufennamen und löst für alles andere `Json.Error` aus
++   entry .LoggingMessage   eine Log-Benachrichtigung: Stufe, Name des Loggers und Daten
++     entry #level   der Schweregrad, als `LoggingLevel`
++     entry #logger   der Name des Loggers, falls angegeben
++     entry #data   die Nachricht, als JSON
++   entry .TaskStatus   der Zustand einer Aufgabe: in Arbeit, wartet auf Eingabe, abgeschlossen, fehlgeschlagen oder abgebrochen
+
+@ 0 28 0 05b09084782f224e05935e971cfc13aa
++         Das Makro `Mcp.Specification` baut eines für jede `@tool`-Methode. `name` ist der Name der
++         Methode; `inputSchema` ist ein `JsonSchema.Object` mit einer Property pro Parameter (jedes
++         Schema aus dem Typ des Parameters abgeleitet, seine `description` aus dem `@about` des
++         Parameters), dessen `required`-Liste jeden Parameter auslässt, der als `Optional` typisiert
++         ist oder ein Standardargument trägt; `outputSchema` ist ein Objekt mit der einen
++         erforderlichen Property `result`, dem Schema des Ergebnistyps; `title` und `description`
++         stammen aus `@title` und `@about`; und `_meta` benennt die Ressource, auf die eine
++         `@ui`-Annotation verweist, als `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}`.
++     entry #name   der Name des Tools
++     entry #inputSchema   das JSON-Schema der Argumente des Tools
++     entry #outputSchema   das JSON-Schema des strukturierten Ergebnisses des Tools, falls angegeben
++     entry #title   ein menschenlesbarer Titel, falls angegeben
++     entry #icons   Icons, falls angegeben
++     entry #description   eine Beschreibung, anhand derer das Modell entscheidet, wann es das Tool aufruft, falls angegeben
++     entry #execution   ob das Tool als Aufgabe laufen darf, falls angegeben
++     entry #annotations   Verhaltenshinweise, als `ToolAnnotations`, falls angegeben
++     entry #_meta   Protokollmetadaten, falls vorhanden; die Benutzeroberflächen-Ressource eines `@ui`-Tools wird hier benannt
++   entry .ToolExecution   wie ein Tool ausgeführt wird: seine Unterstützung für Aufgaben
++     entry #taskSupport   ob das Tool als Aufgabe laufen darf, falls angegeben
++   entry .ToolAnnotations   Hinweise zum Verhalten eines Tools: nur lesend, destruktiv, idempotent, offene Welt
++     entry #title   ein menschenlesbarer Titel, falls angegeben
++     entry #readOnlyHint   ob das Tool nichts ändert, falls angegeben
++     entry #destructiveHint   ob das Tool destruktive Änderungen vornehmen kann, falls angegeben
++     entry #idempotentHint   ob die Wiederholung eines Aufrufs mit denselben Argumenten keine weitere Wirkung hat, falls angegeben
++     entry #openWorldHint   ob das Tool über seine eigene geschlossene Welt hinausgreift, falls angegeben
++   entry .ToolChoice   wie ein Sampling-Request das Modell Tools wählen lässt
++     entry #mode   der Modus, als `Mode`, falls angegeben
++   entry .Mode   ob ein Sampling-Modell Tools verwenden darf, muss oder nicht darf
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         Das Begleitobjekt verankert auch die JSON-Codecs von `SamplingMessageContentBlock`, der
++         Union, deren Member dies ist, da ein Typalias kein eigenes Begleitobjekt hat.
++     entry .encodable   schreibt jeden `SamplingMessageContentBlock` mit seinem `type`-Diskriminator
++     entry .decodable   liest einen `SamplingMessageContentBlock` anhand seines `type` und löst für einen unbekannten `Json.Error` aus
++     entry #id   die ID, über die das Ergebnis zugeordnet wird
++     entry #name   das aufzurufende Tool
++     entry #input   die Argumente, als JSON
++   entry .ToolResultContent   das Ergebnis eines Tool-Aufrufs, in einer Sampling-Nachricht
++     entry #toolUseId   die ID des `ToolUseContent`, auf den dies antwortet
++     entry #content   das Ergebnis als Inhaltsblöcke
++     entry #structuredContent   das Ergebnis als JSON, falls angegeben
++     entry #isError   ob das Tool fehlschlug, falls angegeben
++   entry .ModelPreferences   die Präferenzen eines Servers, welches Modell sampelt: Hinweise und Prioritäten
++     entry #hints   zu bevorzugende Modellnamen, in Reihenfolge, falls angegeben
++     entry #costPriority   wie stark die Kosten zu gewichten sind, von 0 bis 1, falls angegeben
++     entry #speedPriority   wie stark die Geschwindigkeit zu gewichten ist, von 0 bis 1, falls angegeben
++     entry #intelligencePriority   wie stark die Leistungsfähigkeit zu gewichten ist, von 0 bis 1, falls angegeben
++   entry .ModelHint   ein Hinweis, der ein zu bevorzugendes Modell oder eine Modellfamilie benennt
++     entry #name   der Name des Modells oder ein Teilstring davon, falls angegeben
++   entry .CreateMessage   die Antwort auf `sampling/createMessage`: die Nachricht des Modells
++     entry #role   wer spricht, als `Role`
++     entry #content   die Blöcke der Nachricht, jeder ein `SamplingMessageContentBlock`
++     entry #model   der Name des Modells, das antwortete
++     entry #stopReason   warum die Generierung anhielt, falls angegeben
++   entry .Task   ein lang laufender Request: seine ID, sein Status, seine Zeitstempel und sein Abfrageintervall
++     entry #taskId   die ID der Aufgabe
++     entry #status   der Zustand der Aufgabe, als `TaskStatus`
++     entry #statusMessage   eine menschenlesbare Darstellung des Zustands, falls angegeben
++     entry #createdAt   wann die Aufgabe erzeugt wurde, als ISO-8601-Zeitstempel
++     entry #lastUpdatedAt   wann sich die Aufgabe zuletzt änderte, als ISO-8601-Zeitstempel
++     entry #ttl   wie lange das Ergebnis aufbewahrt wird, in Millisekunden, falls angegeben
++     entry #pollInterval   wie oft abzufragen ist, in Millisekunden, falls vorgeschlagen
++   entry .CreateTaskResult   die Antwort auf einen Request, der zu einer Aufgabe wurde
++     entry #task   die erzeugte Aufgabe, als `Task`
++   entry .ElicitAction   was der Benutzer mit einer Elicitation tat: angenommen, abgelehnt oder abgebrochen

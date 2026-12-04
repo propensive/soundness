@@ -1,5 +1,53 @@
 jiku 2 language
 
+@ 0 12 0 0191fb7b9024941b1fb8ed62cdda6f12
++     - `urticose.core`——`Hostname`、`DnsLabel`、`Ipv4`、`Ipv6`、`Ipv4Subnet`、`Ipv6Subnet`、`MacAddress`、`EmailAddress`、带有 `Tcp`、`Udp` 和 `Quic` 的 `Port`、`Endpoint` 和 `on` 扩展方法、`NetworkInterface`、`Internet`/`Online` 和 `internetAccess` 包，以及 `ip"…"`、`subnet"…"`、`mac"…"`、`tcp"…"` 和 `udp"…"` 插值器。
++     - `urticose.url`——带有 `HttpUrl` 的 `Url`、`Scheme`、`Authority`、`Origin`、URL 路径所在的 `Www` 平面，以及 `url"…"`、`host"…"` 和 `email"…"` 插值器。
++     - `urticose.ansi`——given `teletypeables.urlTeletype`，它在终端中把 URL 渲染为带下划线和颜色的形式，并用 `UrlPalette` 提供颜色；单独分开是为了让解析 URL 时不会引入 ANSI 栈。
++     - `urticose.dns`——`Dns`：RFC 1035 中关于名称、查询、记录和消息的词汇、它们的线上编解码器、通过平台解析器进行的 `Dns.resolve`、`dns"…"` 插值器，以及 `dnsName` 和 `reverseName` 扩展方法。
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   带样式的 URL 所需的颜色：sRGB 中带有 `link` 颜色的 `Palette`
++     `escapade` 的 `Palette` 的一个细化 `Palette { type Form = Srgb; def link: Color in Srgb }`，`teletypeables.urlTeletype` 以上下文方式接受它来为 URL 着色。
++     声明于 `urticose.ansi`。
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       没有这个导入时，URL 在 `e"…"` 字符串中仍会渲染，经由 escapade 为任何 `Showable` 类型提供的回退，但不带样式：遗漏导入只会悄无声息地降级，而不会编译失败。
++       声明于 `urticose.ansi`。
++   entry .urlTeletype   把 `Url` 渲染为带下划线、使用调色板 `link` 颜色的形式
++       需要作用域中有一个 `UrlPalette` given 来提供颜色。
++       渲染的纯文本就是 URL 的显示形式。
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` 可包装任何编号；`A`、`Ns`、`Cname`、`Soa`、`Ptr`、`Mx`、`Txt`、`Aaaa`、`Srv`、`Opt`、`Nsec` 和 `Any` 是可识别的类型。
++         类型显示为其助记符，未知编号则显示为 `TYPE99`（RFC 3597）。
++     entry .A   类型 1：IPv4 地址
++     entry .Ns   类型 2：名称服务器
++     entry .Cname   类型 5：规范名称
++     entry .Soa   类型 6：授权起始
++     entry .Ptr   类型 12：指针
++     entry .Mx   类型 15：邮件交换
++     entry .Txt   类型 16：文本字符串
++     entry .Aaaa   类型 28：IPv6 地址
++     entry .Srv   类型 33：服务位置
++     entry .Opt   类型 41：EDNS(0) 伪记录
++     entry .Nsec   类型 47：下一个安全记录，按 mDNS 的用法
++     entry .Any   类型 255：任意类型，用于查询中
++     entry .showable   把类型渲染为其助记符，未知编号则为 `TYPE1234`
++     entry .inspectable   调试渲染，与显示形式相同
++     entry #number   类型在线上的编号
++   entry .NetClass   记录的类：`Internet`、`Any` 或任意编号
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`。
++         `unicast` 字段是 mDNS 的“QU”位（RFC 6762 §5.4），在查询方接受单播响应时设置；它在线上写作类的最高位，对普通 DNS 为关闭状态。
++     entry .showable   把查询渲染为 `name class type`
++     entry #name   所询问的名称
++     entry #rtype   所询问的记录类型
++     entry #netClass   类，除非另行设置，否则为 `Internet`
++     entry #unicast   是否接受单播响应（mDNS）
++   entry .Rdata   记录的带类型数据：每种可识别类型一个分支，或 `Unknown`
+
 @ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
 +           不透明类型 `Port` 的伴生对象，与它一起导出到 `urticose` 包。
 +       entry .underlying   为泛型机制声明该不透明类型的表示 `Int`

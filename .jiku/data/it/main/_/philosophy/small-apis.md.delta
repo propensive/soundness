@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **Le typeclass forniscono il significato.** `read` è un unico metodo il cui comportamento viene da
++ un'istanza di `Readable`; `as` da un `Decodable`; `show` da uno `Showable`. Il metodo è il nome di
++ una *relazione*, non di un'implementazione.

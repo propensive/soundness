@@ -1,5 +1,99 @@
 jiku 2 language
 
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   das Handle eines gebundenen, lauschenden Stream-Sockets (TCP oder Unix-Domain)
++     entry #DatagramSocket   das Handle eines gebundenen Datagramm-Sockets
++     entry #MulticastSocket   das Handle eines Sockets, der auf jeder seiner Schnittstellen einer Multicast-Gruppe beigetreten ist
++     entry #Exchange   das Handle einer Request/Response-Client-Verbindung
++     entry #Courier   das Handle eines Fire-and-Forget-Datagrammziels
++     entry #listenTcp   bindet einen TCP-Port, auf einer Schnittstelle oder allen, mit den gegebenen Optionen
++         `listenTcp(port, interface, options)` löst `Bind.Error` aus — `PortInUse`,
++         `PermissionDenied` oder `AddressUnavailable`, nach dem Fehlschlag der Plattform
++         eingeordnet — und gibt den `#ServerSocket` zurück, den `#accept` nimmt. Die Backends für
++         JVM und Native binden einen `java.net.ServerSocket` (der eine `Timeout`-Option
++         berücksichtigt); WASI bindet einen TCP-Socket von `wasi:sockets` an die
++         IPv4-Wildcard-Adresse.
++     entry #listenDomain   bindet einen Unix-Domain-Socket an einem Pfad, mit den gegebenen Optionen
++         Löst auf Scala Native und WASI, die keine Unix-Domain-Sockets haben,
++         `Bind.Error(Unsupported)` aus. Auf der JVM wird die Socket-Datei am Pfad des `Uds`
++         angelegt und darf noch nicht existieren.
++     entry #accept   blockiert bis zur nächsten eingehenden Verbindung, als `Duplex`
++         Der Handler liest die Anfrage aus der `source` des Duplex, und die Accept-Schleife
++         schreibt die Antwort mit `send`. Löst `Socket.Error(Accept)` aus, wenn das Annehmen
++         scheitert, und das meldet ein unterbrochenes Annehmen, wenn der Server gestoppt wird.
++     entry #shutdown   schließt einen lauschenden Stream-Socket und gibt ein wartendes `#accept` frei
++     entry #listenUdp   bindet einen UDP-Port, mit den gegebenen Optionen, zum Empfangen von Datagrammen
++         Optionen werden vor dem Binden angewandt, damit `ReuseAddress` und `ReusePort` wirken.
++         Die Schnittstelle wird, wenn angegeben, zur ausgehenden Multicast-Schnittstelle des
++         Sockets. Die Option `DatagramSize` legt den Puffer fest, in den jedes Datagramm empfangen
++         wird (1472 Bytes, sofern nicht gesetzt). Gibt auf WASI, wo jede Datagrammoperation einen
++         Fehler auslöst, ein Unit-Handle zurück.
++     entry #receive   blockiert bis zum nächsten Datagramm auf einem gebundenen UDP-Socket, als `Packet`
++         Löst `Socket.Error(Timeout)` aus, wenn eine `Timeout`-Option abläuft, und `Accept` für
++         jeden anderen Fehlschlag. Ein Datagramm, das länger als die `DatagramSize` ist, wird auf
++         diese gekürzt.
++     entry #reply   sendet ein Datagramm an den Absender und Port eines empfangenen Pakets zurück
++         Löst `Socket.Error(Transmit)` aus, wenn das Senden scheitert.
++     entry #unbind   schließt einen gebundenen UDP-Socket und gibt ein wartendes `#receive` frei
++     entry #exchangeUdp   sendet ein Datagramm von einem ephemeren Port und blockiert bis zu einer Antwort
++         `exchangeUdp(endpoint, interface, options, data)` ist die Gestalt einer DNS-, NTP- oder
++         STUN-Abfrage: ein frischer Socket, ein Datagramm hinaus, ein `Packet` herein, der Socket
++         geschlossen. Eine `Socket.Option.Timeout` in `options` begrenzt das Warten und zeigt sich
++         als `Socket.Error(Timeout)`; die Antwort trägt ihren Absender, sodass ein Aufrufer prüfen
++         kann, dass sie von der richtigen Stelle kam. `ask` in `coaxial.dns` baut darauf auf.
++         Löst auf WASI, das kein UDP hat, `Transmit` aus.
++     entry #joinMulticast   bindet den Port einer Gruppe mit Adress- und Port-Wiederverwendung und tritt der Gruppe auf jeder Schnittstelle bei
++         `joinMulticast(multicast, interfaces, options)` bindet den Port mit `SO_REUSEADDR` und
++         `SO_REUSEPORT` (so entworfen, keine Option: mehrere Abonnenten auf einem Host teilen den
++         Port), tritt dann der Gruppe auf jeder Schnittstelle bei, die eine Adresse der Familie
++         der Gruppe hat — eine, die das Betriebssystem verweigert, wird ausgelassen —, und hält
++         die Mitgliedschaften bis `#leaveMulticast`. Der Wildcard-Beitritt wird vermieden, weil er
++         willkürlich eine Schnittstelle wählt, und auf macOS unzuverlässig.
++     entry #receiveMulticast   blockiert bis zum nächsten Datagramm, das die Gruppe zustellt, als `Packet`
++     entry #sendGroup   sendet ein Datagramm an die Gruppe selbst
++         Auf der JVM einmal über jede beigetretene Schnittstelle (eine IPv6-Link-Local-Gruppe
++         braucht die Schnittstelle als ihren Scope); auf Scala Native einmal über die
++         Standard-Multicast-Route des Kernels. Löst bei einem Fehlschlag
++         `Socket.Error(Transmit)` aus.
++     entry #sendTo   sendet ein Datagramm vom Socket der Gruppe an ein einzelnes Unicast-Ziel und einen Port
++         Die Antwort an einen Absender, der um eine gebeten hat. Löst bei einem Fehlschlag
++         `Socket.Error(Transmit)` aus.
++     entry #leaveMulticast   schließt den Socket der Gruppe, gibt seine Mitgliedschaften auf und gibt ein wartendes Empfangen frei
++     entry #dialTcp   verbindet sich für einen Request/Response-Austausch mit einem entfernten TCP-Endpunkt
++         Löst `Socket.Error` mit `Dns` für einen nicht auflösbaren Host, `Refused`, `Timeout` oder
++         `Connect` aus. Auf WASI muss der Host ein IPv4-Literal sein (es gibt keinen Resolver),
++         sonst `Dns`.
++     entry #dialTcpPort   verbindet sich für einen Request/Response-Austausch mit einem TCP-Port auf dem lokalen Host
++     entry #dialDomain   verbindet sich für einen Request/Response-Austausch mit einem Unix-Domain-Socket
++         Löst auf Scala Native und WASI `Socket.Error(Unsupported)` aus.
++     entry #request   streamt die Anfrage hinaus und schließt die Ausgabeseite halb
++         Nimmt den Anfrage-Stream als `consume`-Parameter: Er wird hier geleert und geschlossen
++         und darf danach nicht verwendet werden.
++     entry #response   die Antwort, als frischer einmal verwendbarer Pull-Stream, der beim halben Schließen der Gegenstelle endet
++         `response(exchange)` braucht ein `Buffering` (das Nachfüllfenster) und eine
++         `Tactic[Truncation.Error]`, ausgelöst mit der Anzahl der bisher gelesenen Bytes, wenn
++         der Lesevorgang mittendrin scheitert. Der Stream fängt die Taktik ein, daher wird er
++         dort gelesen, wo er erzeugt wurde.
++     entry #hangUp   schließt eine Request/Response-Verbindung
++     entry #duplexTcp   verbindet sich mit einem entfernten TCP-Endpunkt als dauerhafter `Duplex`
++         Der Kanal ist blockierend, sodass eine Leseschleife in `read` parkt, statt aktiv
++         abzufragen, und Optionen (sowie, wenn eine Schnittstelle angegeben ist, ein lokales
++         Binden) werden vor dem Verbinden angewandt. Löst `Socket.Error` aus wie `#dialTcp`.
++     entry #duplexDomain   verbindet sich mit einem Unix-Domain-Socket als dauerhafter `Duplex`
++         Löst auf Scala Native und WASI `Socket.Error(Unsupported)` aus.
++     entry #routeUdp   ein Kurier zu einem entfernten UDP-Endpunkt, von einem ephemeren Port
++         Löst den Host des Endpunkts auf, wenn der Kurier erzeugt wird; die Schnittstelle wird,
++         wenn angegeben, zur ausgehenden Multicast-Schnittstelle des Sockets.
++     entry #routeUdpPort   ein Kurier zu einem UDP-Port auf dem lokalen Host
++     entry #dispatch   sendet einen ganzen Stream als einzelnes Datagramm an das Ziel des Kuriers
++         Der Stream wird zu einem Datagramm memoisiert, daher muss er in eines passen.
++   entry .Event   was ein Socket protokolliert: Lauschen, Verbunden und Geschlossen, jeweils mit `Log.Network` getaggt
+
+@ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
++           Erzeugt mit `socketOptions.linger(seconds)`.
++       entry #seconds   das Linger-Intervall, oder `Unset` für das Standardverhalten
++     entry .TrafficClass   `IP_TOS`: die Verkehrsklasse oder der DSCP-Wert ausgehender Pakete; TCP und UDP
+
 @ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
 +   entry .uds   bedient einen Unix-Domain-Socket: `Uds is Bindable`, Handler `Duplex => Data`
 +       Bindet über `Socket.Backend#listenDomain`, daher wird die Socket-Datei am Pfad angelegt
@@ -45,3 +139,46 @@ jiku 2 language
 +       Verfeinerung des Ports, sodass man sich mit einem Endpunkt auf einem Port-Literal,
 +       `ip"10.0.16.4" on tcp"8080"`, verbinden kann.
 +   entry #connect   öffnet die Verbindung und bindet die lokale Seite an eine Schnittstelle, wenn eine angegeben ist
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   das JVM-Backend, über `java.net` und `java.nio.channels`; in `coaxial.jvm`
++       TCP-, UDP-, Multicast- und Unix-Domain-Sockets. Jedes Handle bewahrt die
++       Java-Repräsentation, die seine Rolle braucht — ein TCP-Server ist ein `ServerSocket` (der
++       ein `Timeout` beachtet), ein Unix-Domain-Server ein `ServerSocketChannel`, ein
++       Request/Response-Austausch ein blockierender `Socket` für TCP und ein `SocketChannel` für
++       einen Domain-Socket —, sodass kein rollenspezifisches Verhalten verloren geht.
++       Multicast-Sendungen gehen einmal über jede beigetretene Schnittstelle. Fehler beim Binden
++       und beim Verbindungsaufbau werden anhand der Exceptions und Meldungen des JDK in Gründe
++       von `Bind.Error` und `Socket.Error` eingeordnet.
++   entry .wasiSockets   das WASI-Backend, über `wasi:sockets`; in `coaxial.wasi`
++       Nur TCP, und nur zu IPv4-Literalen (WASI bietet hier keinen Resolver, daher löst ein
++       Hostname `Socket.Error(Dns)` aus). Ein Listener bindet die IPv4-Wildcard;
++       `start-connect`/`accept` werden durch Blockieren auf dem Pollable des Sockets zu Ende
++       geführt; das Netzwerk muss vom Host gewährt werden (`wasmtime run -S inherit-network`).
++       Unix-Domain-Sockets lösen `Unsupported` aus; UDP, Multicast und TLS lösen `Socket.Error`
++       aus. Das Given ist `inline`, daher expandieren die WIT-Aufrufe dort, wo es
++       herbeigerufen wird, was die Schnittstelle `wasiApis.wasiSocketsApi` und die
++       WASI-Fassaden auf dem Klassenpfad erfordert.
+
+@ 0 19 0 0c67417b2d8a763b19a5397f175443e3
++         `TlsAcceptance#versions` listet die zuzulassenden Versionen. `Tls10` oder `Tls11`
++         zuzulassen genügt allein nicht: JSSE deaktiviert sie prozessweit, daher muss zuerst
++         `.unlock` laufen.
++     entry #id   der JSSE-Name: `TLSv1`, `TLSv1.1`, `TLSv1.2` oder `TLSv1.3`
++   entry .Revocation   wie der Widerruf geprüft wird: `Required`, `SoftFail` oder `Unchecked`
++       `Required` lässt eine Verbindung scheitern, deren Status nicht ermittelt werden kann;
++       `SoftFail`, der Standard, toleriert einen unbestimmten Status, lehnt aber ein
++       widerrufenes Zertifikat ab; `Unchecked` akzeptiert sogar ein widerrufenes und benötigt
++       `Permit[Concession.UncheckedRevocation]`.
++   entry .Strict   die Standardkriterien: nicht abgelaufen, nicht selbstsigniert, Hostname geprüft, Anker der Plattform, nichts gepinnt
++   entry .unlock   schaltet veraltete TLS-Versionen prozessweit wieder frei; benötigt die Erlaubnisse für `Tls10` und `Tls11`
++       `Trust.unlock(versions)` entfernt die Versionen aus der Sicherheitseigenschaft
++       `jdk.tls.disabledAlgorithms`. Es muss laufen, bevor irgendeine JSSE-Maschinerie
++       initialisiert wird — spätere Aufrufe wirken sich nicht auf bereits erzeugte Kontexte aus
++       — und betrifft den ganzen Prozess, weshalb es ein expliziter Aufruf unter
++       `import cryptoPermits.permitLegacyTls` ist statt einer Einstellung pro Verbindung.
++   entry #expired   ob eine abgelaufene Kette akzeptiert wird
++   entry #selfSigned   ob eine Kette ohne Pfad zu einem Anker akzeptiert wird
++   entry #hostname   ob das Zertifikat gegen den Hostnamen geprüft wird
++   entry #anchors   die als Anker vertrauten X.509-Zertifikate oder `Nil` für die der Plattform
++   entry #pinned   der SHA-256-Fingerabdruck des einen akzeptierten Zertifikats oder `Unset`

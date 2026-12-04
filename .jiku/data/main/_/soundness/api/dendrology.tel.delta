@@ -1,0 +1,26 @@
+jiku 2 release
+
+@ 0 2 0 1b1a7cd4b0b985921870a2f51b52e759
++     parameterized by the line type it renders, so a diagram renders directly into styled
++     terminal text with the furniture in one color and the labels in another.
+
+@ 0 1 0 19a958020962bb7f0a598856ec9254da
++       itself: a colored label for one kind of node, an annotation on another, with the
+
+@ 0 1 0 0c4c81fa295577820c54ea04919075a6
++         parameterized by the line type, so a diagram can render into `Text` or into styled
+
+@ 0 1 0 16b2d66de49975260a0ae2d8ef432ee1
++       scope and a `Showable` node, each node labeled ` node`.
+
+@ 0 1 0 1bf62863b4ec36b617a9ac090b749e71
++   entry .printable   writes a diagram to a terminal, each node labeled ` node`
+
+@ 0 1 0 0e63c8bbab65f28611a81c39c7f249f3
++       minimize crossings, and an edge spanning several levels passing straight through the
+
+@ 0 1 0 054d91730f3fd191163576aed08d79d4
++       median column of its neighbors in the level above, so a straight edge stays straight.
+
+@ 0 1 0 0dc72a4e7413ab8707a4c4b8af20a9d4
++       the crossing minimization, so a stored expectation must be regenerated when either

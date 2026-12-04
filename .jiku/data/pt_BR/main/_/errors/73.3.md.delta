@@ -6,6 +6,10 @@ jiku 2 language
 @ 0 1 0 1ec60560df27ba070f503bccacdccb78
 + **Exemplo.** `↯/s.73.3.2 the date was not valid because 2026-2-30 does not exist in the calendar Gregorian`
 
+@ 0 2 0 133d68000a803c7f0a4034a6beb53957
++ Um valor textual não nomeava uma categoria de data reconhecida (por exemplo, o nome de um dia ou
++ o nome de um mês).
+
 @ 0 1 0 1c0eff1c401a36bb1246a062df15865d
 + **Exemplo.** `↯/s.73.3.3 the date was not valid because Ides is not a recognized weekday`
 

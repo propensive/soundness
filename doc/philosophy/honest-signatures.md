@@ -50,7 +50,7 @@ when given a fallible one, and its own signature — honestly — claims neither
 
 ## What a dishonest signature looks like
 
-The failure mode is easy to recognise once named. An interface is widened so that the
+The failure mode is easy to recognize once named. An interface is widened so that the
 most demanding implementation fits:
 
 ```scala fuel

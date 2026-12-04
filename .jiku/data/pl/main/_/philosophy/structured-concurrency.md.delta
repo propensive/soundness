@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
+@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
 + Współbieżność w Soundness jest strukturalna: zadania uruchamia się w zasięgu, który jest ich
 + właścicielem, a ten zasięg nie kończy się, dopóki nie zakończą się jego zadania. Niepowodzenie
 + jednego zadania dociera do kodu, który na nie czeka, zamiast zniknąć niezauważone, a
@@ -15,7 +15,7 @@ jiku 2 language
 + na nie czeka. Jeśli kończy to ciało zasięgu, zasięg rozstrzyga los wciąż działających zadań,
 + zanim wróci, więc nic nie pracuje dalej na rzecz obliczenia, które już zawiodło.
 
-@ 0 4 0 1168c050af2901431705f1e342f7ebd7
+@ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Dziecko wciąż działające, gdy ciało się kończy
 + row  `probates.awaitProbate`  jest oczekiwane
 + row  `probates.cancelProbate`  jest anulowane

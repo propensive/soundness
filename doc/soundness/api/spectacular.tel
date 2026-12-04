@@ -157,7 +157,7 @@ entry .Showable   the typeclass of values which may be displayed to a person, as
   entry .memory   shows a `Memory` count through its own `text` rendering
   entry .enumeration   shows a case of any Scala `enum` by its name
       Every `reflect.Enum` shows as its `toString`, the case's name, so an enum needs no
-      instance of its own unless a different form is wanted; a parameterised case shows with
+      instance of its own unless a different form is wanted; a parameterized case shows with
       its arguments but without labels.
   entry .set   shows a `Set` as `{a, b}`, each element shown
   entry .list   shows a `List` as `[a, b]`, each element shown
@@ -206,7 +206,7 @@ entry .Inspectable   the typeclass of debug renderings, which every value has, a
       library's tests assert on to prevent that. An instance should be written over the
       subtypes of its subject (`[self <: Port] => self is Inspectable`), because `Self` is
       invariant and an instance for `Port` does not cover `Port over Tcp`; for a
-      parameterised subject, bind the parameter with a wildcard (`[self <: Cookie[?]]`)
+      parameterized subject, bind the parameter with a wildcard (`[self <: Cookie[?]]`)
       rather than a second type parameter, which may silently fail to resolve. The opaque
       collections `List`, `Set`, `Map` and `Chain` are the exceptions, and keep an exact
       `Self`. An instance belongs in the subject's companion, not at top level, so that it
@@ -254,7 +254,7 @@ entry .Inspectable   the typeclass of debug renderings, which every value has, a
         fields as its bare name; a tuple omits the name and labels. A sum renders the variant
         the value is. `derived` reaches it for any type with a `Reflection`, and `Inspectable.enumeration`
         for every Scala `enum`.
-    entry .conjunction   the rendering of a product: its name and labelled fields
+    entry .conjunction   the rendering of a product: its name and labeled fields
     entry .disjunction   the rendering of a sum: the rendering of its variant
   entry .char   renders a `Char` as a quoted, escaped literal, `'x'`
   entry .int   renders an `Int` in decimal

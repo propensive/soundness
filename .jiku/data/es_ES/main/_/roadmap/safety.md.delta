@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 8 0 118e71a9cb717e591a17b7ae9c830681
++ `contingency.Emit` —y por tanto `Tactic`, la capacidad que hay detrás de `raises`— es una
++ `caps.ExclusiveCapability`, elegida en julio como «la clasificación conservadora». Es la mayor
++ causa raíz individual del residuo. Un códec convocado para `Json#as` captura la táctica
++ ambiental, y `as` toma la misma táctica como parámetro using: dos usos de una misma capacidad
++ *exclusiva* en una llamada, que la comprobación de separación rechaza
++ (`rep/sepcheck-probes/p15`). Cada `unsafeAssumeSeparate(json.as[…])` es ese error, y las anclas
++ de derivación de los bindings de JSON-RPC abandonaron la forma honesta parametrizada por la
++ táctica por el mismo motivo dentro de la derivación.
+
+@ 0 7 0 1d5f311e436650250b99fd539ab58488
++ Más de la mitad de todos los puntos `unsafeAssumeSeparate` están en suites de pruebas, casi
++ ninguno comentado, con un puñado de formas: los controladores de compleción de tmux
++ (`Bash.tmux()(Tmux.completions(…))`), `async(…).await()`, `recur()` y `gather.data`. Las pruebas
++ pasan la comprobación de capturas igual que las bibliotecas, así que esto es residuo real, y es
++ el lote más mecánico: un auxiliar con forma de préstamo por arnés (la costura de coaxial —un
++ trait de arranque y parada y un préstamo `transparent inline`— probada en syndesis), un
++ `Task#await` que no hace alias del `Monitor` con el descriptor, tras una sonda por forma que
++ caracterice aquello a lo que objeta el comprobador.
+
+@ 0 8 0 063a22bcc101f3791b48b2520cbd4910
++ Un parámetro by-name (`inner: => (X is Codec)^`) no es una referencia estable, así que un given
++ cuya instancia lo retiene no puede declarar `^{inner}` y se sella, en su lugar, a un thunk puro
++ `() -> …`: la forma de la fase 6, comentada con veracidad, pero un sello de todos modos. La forma
++ es estructural: la resolución de givens sintetiza el thunk, y la derivación recursiva depende de
++ su aplazamiento, así que ninguna forma en el código fuente conserva ambas cosas. Es una laguna
++ del compilador («upstream candidate #5» en `rep/DECISIONS.md`): un parámetro by-name debería
++ poder nombrarse como el conjunto de captura de su thunk sintetizado. Primero, un caso
++ autocontenido `rep/byname-capture`; después, el cambio en el fork; y un informe upstream con el
++ caso.
+
+@ 0 2 0 17fd9edc7ee62ebb1393e2935ab867db
++ Terminado cuando: `doc/standards/capabilities.md` existe, define cada etiqueta que reconoce el
++ censo, y las secciones de recetas de `rep/DECISIONS.md` enlazan con él en lugar de repetirlo.

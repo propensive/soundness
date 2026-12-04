@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 2 0 035548dbc5c3f6d90c0675593e1cdcf5
++     Większość ruchu przenoszą dwie klasy typów, każda sparametryzowana **domeną**, zapieczętowanym
++     typem znacznikowym, który nazywa wymieniane pojęcie (`Paths`, `Urls`, `Instants`,
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     Reszta modułu to ta sama idea zastosowana do innych pojęć: sam `Text` (nieprzezroczysty
++     napis wspólny dla wszystkich bibliotek), `Data` dla bajtów, `Encodable` dla kodowania do
++     nazwanego formatu, `Loggable`/`LogSink`/`Transcribable` dla logowania bez środowiska
++     logowania, `Printable` i `Termcap` dla renderowania w terminalu, `Chromatic`, `Chroma` i
++     kanały pikseli `Channel` dla koloru, `Graphical` dla obrazów, `Focusable` dla lokatorów
++     przeglądarki, `Nominable` dla nazw, `Textualizable` dla konwersji na tekst oraz `Durable`
++     dla zdolności, które można bezpiecznie współdzielić między wątkami.
+
 @ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
 + entry .Timekeeper   cokolwiek, co podaje czas, w milisekundach od początku epoki Unix
 
@@ -14,3 +27,117 @@ jiku 2 language
 +       `given Clock = Clock.fixed(instant)` ustala czas dla obu.
 +   entry .system   zegar systemowy, `System.currentTimeMillis`; wartość domyślna
 +   entry #milliseconds   bieżący czas, w milisekundach od początku epoki Unix
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Ujście jest zdolnością `Durable`: jest współdzielone i synchronizowane, ponieważ zapisuje
++       do niego każde zadanie, oraz otaczające, zwykle w postaci zaimportowanego givena
++       pakietowego.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` przedstawia wartość jako `Text` przy danym `Termcap`, aby wartość,
++       która może nieść kolor lub styl (`Teletype` z escapade, `Message`), degradowała się do
++       zwykłego tekstu na terminalu bez obsługi ANSI. `Out.println` i `Err.println` z turbulence
++       przyjmują każdą wartość `Printable`, gdy w zasięgu jest `Termcap`.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   możliwości terminala: obsługa ANSI, głębia kolorów i rozmiar
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       `Termcap` w zasięgu mówi `Printable`, jak przedstawiać: czy sekwencje sterujące ANSI są
++       rozumiane, ile kolorów jest dostępnych oraz jaka jest szerokość i wysokość terminala,
++       które domyślnie są nieograniczone (`Int.MaxValue`), więc nic się nie zawija. Stały
++       `Termcap` importuje się po nazwie z `termcapDefinitions`; `termcaps.environmentTermcap`
++       z ambience odczytuje możliwości terminala ze środowiska, a wywołanie demona
++       niesie możliwości swojego klienta.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    czy terminal rozumie sekwencje sterujące ANSI
++   entry #color   ile kolorów terminal potrafi wyświetlić
++   entry #width   szerokość terminala w kolumnach; nieograniczona, o ile nie jest znana
++   entry #height   wysokość terminala w wierszach; nieograniczona, o ile nie jest znana
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   ile kolorów terminal potrafi wyświetlić, od żadnego do 24-bitowego koloru rzeczywistego
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       Wyliczenie, od najmniej do najbardziej zdolnego: `NoColor`; `Indexed8` i `Indexed16`,
++       podstawowe palety ANSI; `Cube4` i `Cube6`, palety 88- i 256-kolorowe z sześcianem
++       kolorów; oraz `TrueColor`, kolor 24-bitowy.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   głębia kolorów dla liczby kolorów terminala, takiej jak zwraca `tput colors`
++       8 to `Indexed8`; 15 lub 16 to `Indexed16`; 52, 64 lub 88 to `Cube4`; 256 to `Cube6`;
++       65536 lub 16777216 to `TrueColor`; cokolwiek innego to `NoColor`.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   terminal bez obsługi ANSI i bez kolorów: zwykły tekst
++   entry .xterm256Termcap   terminal ANSI z paletą 256 kolorów
++   entry .xtermTrueColorTermcap   terminal ANSI z 24-bitowym kolorem rzeczywistym
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   klasa typów sprowadzająca kolor w dowolnej reprezentacji do spakowanego 24-bitowego `Chroma` RGB
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` pozwala API, które rysuje lub nadaje styl, przyjąć kolor z dowolnej
++       biblioteki: CSS z cataclysm, SVG z savagery i stylizacja terminala z escapade przyjmują
++       wartość `Chromatic`, a przestrzenie barw i piksele z iridescence dostarczają instancji.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   kolor jako `Chroma`
++   entry #chroma   kolor jako `Chroma`: `color.chroma`
++   entry #red     składowa czerwona koloru, od 0 do 255
++   entry #green   składowa zielona koloru, od 0 do 255
++   entry #blue    składowa niebieska koloru, od 0 do 255
++   entry #contramap   instancja dla innego typu, przez uprzednie odwzorowanie go na kolor tego typu
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   kolor jako 24-bitowe RGB spakowane w `Int`, wspólna waluta `Chromatic`
++     `Chroma` to typ nieprzezroczysty `anticipation.internal2.Chroma`, eksportowany tutaj:
++     `Int`, którego dolne 24 bity przechowują czerwień, zieleń i błękit, po osiem bitów każda,
++     od najbardziej znaczącej. Jest to typ, na który przekształca się każda instancja
++     `Chromatic`, i sam jest `Chromatic`.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     Rozszerzenia `red`, `green` i `blue` maskują składową, więc górne osiem bitów `Int` nigdy
++     nie należy do koloru; `underlying` daje spakowany `Int`.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       Nie do bezpośredniego użytku: `Chroma` jest stąd eksportowany do pakietu
++       `anticipation`, a jego strona tam zawiera pełny opis.
++   entry .Chroma   spakowany 24-bitowy kolor RGB; zobacz `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       Kanał to składowa koloru o określonej głębi bitowej, nigdy nie instancjonowana: `Red[10]`
++       to dziesięć bitów czerwieni. **Układ** pikseli to krotka kanałów, od najbardziej
++       znaczącego, taka jak `(Red[10], Green[12], Blue[10])`, a typy pikseli z iridescence są
++       nim parametryzowane. Każda rodzina kanałów niesie literalną etykietę (`"red"`, `"cyan"`,
++       …), po której typy dopasowania w obiekcie towarzyszącym znajdują ją w układzie;
++       hierarchia jest otwarta, więc biblioteka może dodawać kanały z własnymi etykietami.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   literalna etykieta kanału: `Label[Red[8]]` to `"red"`
++   entry .Bits   głębia bitowa kanału: `Bits[Red[8]]` to `8`
++   entry .TotalBits   całkowita szerokość bitowa układu
++   entry .Has   czy układ ma kanał o danej etykiecie, jako literalny `Boolean`
++   entry .Shift   przesunięcie bitowe kanału o danej etykiecie w układzie
++       Całkowita szerokość kanałów spakowanych poniżej niego. Nie redukuje się dla układu bez
++       tego kanału, co statycznie ogranicza akcesory takie jak `.red` czy `.cyan` do układów,
++       które go mają.
++   entry .Depth   głębia bitowa kanału o danej etykiecie w układzie
++   entry .Storage   najwęższy typ prymitywny mieszczący jeden piksel układu: `Byte`, `Short`, `Int` lub `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   kanał pikseli czerwieni o danej głębi bitowej, z etykietą `"red"`
++   entry .Green   kanał pikseli zieleni o danej głębi bitowej, z etykietą `"green"`
++   entry .Blue   kanał pikseli błękitu o danej głębi bitowej, z etykietą `"blue"`
++   entry .Alpha   kanał pikseli nieprzezroczystości o danej głębi bitowej, z etykietą `"alpha"`
++   entry .Cyan   kanał pikseli cyjanu, dla układów CMYK, z etykietą `"cyan"`
++   entry .Magenta   kanał pikseli magenty, dla układów CMYK, z etykietą `"magenta"`
++   entry .Yellow   kanał pikseli żółci, dla układów CMYK, z etykietą `"yellow"`
++   entry .Key   kanał pikseli czerni (K w CMYK), z etykietą `"key"`
++   entry .Grey   kanał pikseli intensywności szarości, dla układów monochromatycznych, z etykietą `"grey"`
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    szerokość obrazu w pikselach
++   entry #height   wysokość obrazu w pikselach
++   entry #pixel    kolor piksela w danej kolumnie i wierszu

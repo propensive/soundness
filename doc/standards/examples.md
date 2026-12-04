@@ -101,7 +101,7 @@ The check counts examples, not vocabulary. These stay as they are:
   OpenAPI documents and schemas, W3C samples, Unicode data, *War and Peace*;
 - test vectors published by a standard, whose bytes are fixed (their variable names are not);
 - released migration notes, which are a record of what was written;
-- generic neutral data where no person or company is implied: shapes, colours, fruit, "Hello
+- generic neutral data where no person or company is implied: shapes, colors, fruit, "Hello
   world", a pangram, and real cities where geography or time is the subject.
 
 When the check counts one of these, name the file in the script's `GENUINE` table instead of

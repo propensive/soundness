@@ -1,5 +1,139 @@
 jiku 2 language
 
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **Ámbitos.** `path.open[File](Read & Write)` ejecuta un bloque con un `Handle` que solo
++     existe durante el bloque, y `path.open[Directory](…)`, uno con un `Directory.Handle` cuyas
++     rutas viven en un plano nuevo, de modo que `..` no compila y nada derivado del descriptor
++     escapa. El `Mode` va en el tipo del descriptor como `Grant`s, así que escribir a través de
++     un descriptor de solo lectura es un error de compilación; `Exclusive` y `Shared` además
++     toman bloqueos consultivos del sistema operativo y se inscriben en el `AccessRegister` del
++     proceso. `create[File]()` y `create[Directory]()` son las contrapartidas para algo que aún
++     no existe. `Scratch` y `Scratch.File` son formas cuya entrada se crea nueva y se elimina
++     cuando termina el ámbito, termine como termine. `Ram` (JVM) mapea un fichero en memoria, y
++     `Slice` abre una ventana sobre un rango de bytes de él.
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     Más allá de las rutas sueltas: `Cas` es un almacén de blobs direccionado por contenido
++     bajo un directorio; `Searchpaths.Stems` resuelve un plano de rutas de búsqueda XDG
++     (`Xdg.Data`, `Xdg.Config`) sobre directorios reales con `discover`, `locations`, `listing` y
++     `destination`; `Umask` y `Fdtable` son valores contextuales que un demonio proporciona en
++     nombre de un cliente (la máscara que respetan sus creaciones, y la tabla de descriptores a
++     través de la cual se abren sus rutas `/dev/fd/N`).
+
 % 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
 
 % 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
++       - `create[…]`: no se requiere ninguna. `CreateFlag.Parents` y `CreateFlag.Replace`
++         expresan la intención en el punto de llamada; una política `CreateParents`, si hay una
++         en el ámbito donde se llama a `create`, también se respeta.
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   seguir un enlace simbólico en el último componente: operar sobre aquello a lo que apunta
++       El `DereferenceSymlinks` permisivo: `entry()` notifica el tipo del destino, `copyTo`
++       copia el contenido del destino, `descendants` y `checksum` recorren los directorios
++       enlazados, y `hardLinks()` cuenta los enlaces del destino.
++   entry .preserveSymlinks   no seguir un enlace simbólico: operar sobre el propio enlace
++       El `DereferenceSymlinks` estricto: `entry()` notifica `Symlink`, `copyTo` copia el
++       enlace, y un recorrido no desciende a través de un directorio enlazado. `filesize()`
++       siempre usa este, así que el tamaño de un enlace es el del enlace.
++   entry .moveAtomically   `moveTo` debe ser atómico, y es `Unsupported` donde no puede serlo
++       El `MoveAtomically` que pide al backend un renombrado atómico (`ATOMIC_MOVE` en la
++       JVM). Un lector nunca ve una entrada a medio mover; un movimiento entre volúmenes, que
++       no puede ser atómico, lanza `Io.Error` con `Unsupported` en lugar de recurrir a una
++       copia.
++   entry .moveNonAtomically   `moveTo` puede ser una copia seguida de un borrado
++       El `MoveAtomically` que permite un movimiento no atómico, de modo que un movimiento
++       entre volúmenes tiene éxito, a costa de que un fallo a mitad de camino puede dejar tanto
++       el origen como un destino parcial.
++   entry .copyAttributes   una copia lleva consigo los atributos del origen (marcas de tiempo, permisos)
++       El `CopyAttributes` permisivo. Ninguna operación lo consulta actualmente: la política
++       existe para que el tratamiento de los atributos en una copia quede expresado cuando los
++       backends lo respeten.
++   entry .discardAttributes   una copia toma solo el contenido; los atributos de la copia son nuevos
++       El `CopyAttributes` estricto; véase `.copyAttributes` para su situación actual.
++   entry .deleteRecursively   `delete` y `wipe` sobre un directorio borran primero todo lo que hay bajo él
++       El `DeleteRecursively on <plane>` permisivo, para cualquier plano con un `Explorable` y
++       un backend. Borra los hijos en profundidad antes de la operación que protege, de modo
++       que `wipe()` elimina un árbol entero. También es lo que necesita
++       `overwritePreexisting`, para que sustituir un directorio pueda vaciarlo.
++   entry .deleteOnlyEmpty   `delete` y `wipe` rechazan un directorio que tiene hijos
++       El `DeleteRecursively` estricto: un directorio con algún hijo lanza `Io.Error` con
++       `Operation.Delete` y `Reason.DirectoryNotEmpty` antes de tocar nada. Un programa que
++       nunca debe eliminar más de una entrada a la vez importa este.
++   entry .overwritePreexisting   un destino que ya existe se elimina primero
++       El `OverwritePreexisting on <plane>` permisivo, que necesita un `DeleteRecursively on
++       <plane>` en el ámbito (para vaciar un directorio que se sustituye). Así, `copyTo`,
++       `moveTo`, `hardLinkTo`, `symlinkTo` y `Device.create` no pueden lanzar `AlreadyExists`.
++   entry .failOnPreexisting   un destino que ya existe es un `Io.Error`
++       El `OverwritePreexisting` estricto: la operación sigue sin tocar nada, y el backend
++       lanza `Io.Error` con `Reason.AlreadyExists` cuando choca con una entrada existente, que
++       quien llama debe gestionar entonces.
++   entry .createParents   se crean los directorios antecesores que le faltan a un destino
++       El `CreateParents on <plane>` permisivo, que necesita un backend. Antes de la
++       operación se crea cada antecesor ausente del destino, subiendo desde el más cercano.
++       Los directorios se crean con la máscara del propio proceso. `copyInto`, `moveInto` y
++       `symlinkInto` lo usan implícitamente, ya que se nombra su directorio de destino. Con él
++       en el ámbito, `create[…]` también crea los antecesores que faltan, como si se hubiera
++       dado `CreateFlag.Parents`.
++   entry .requireParents   un destino cuyo padre falta es un `Io.Error`
++       El `CreateParents` estricto: no se crea nada, y el backend lanza `Io.Error`
++       con `Reason.Nonexistent` para el padre que falta.
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       Una política planar (`CreateParents on Linux`) cuyo `#apply` envuelve la operación.
++       `filesystemOptions.createParents` crea cada ancestro que falta;
++       `filesystemOptions.requireParents` deja que el backend lance `Nonexistent`. La necesitan
++       `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo` y `Device.create`. Las operaciones
++       `create[…]` no la necesitan, pero respetan la que haya en el ámbito donde se las llama:
++       con `createParents` crean los ancestros que faltan sin `CreateFlag.Parents`.
++   entry #apply   ejecuta una operación en `path`, tras crear o no los ancestros que le faltan
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         La instancia para `create[Directory]`. Sus concesiones son `Read & Write`, y su
++         resultado, un `Directory.Handle { type Under = filesystem }`. El directorio recién
++         nacido tiene un nombre visible elegido por el llamante, así que, a diferencia de un
++         ámbito `Scratch`, participa en el `AccessRegister` como cualquier directorio abierto,
++         y una apertura en conflicto lanza `Busy`. Un throwable que escapa del bloque borra el
++         directorio antes de propagarse.
++     entry #make   crea el directorio, respetando `Parents`, `Replace` y el `Umask`
++     entry #create   crea el directorio y ejecuta el bloque con un descriptor sobre él, y lo borra si falla
++   entry .FileCreatable   crea un fichero vacío, o escribe uno en un hermano temporal que se mueve a su sitio si tiene éxito
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         La instancia para `create[File]`. La forma con ámbito escribe el contenido en un
++         hermano temporal (el nombre del destino con un `.` delante y un sufijo `part`) y lo
++         mueve sobre el destino de forma atómica cuando el bloque termina: la creación es el
++         único momento en que la sustitución atómica sale gratis, ya que nada puede tener aún
++         la ruta. Un throwable que escapa del bloque borra el hermano, así que el destino nunca
++         existe a medio escribir. Sin `Replace`, un destino existente es `AlreadyExists` antes
++         de cualquier escritura.
++     entry #make   crea un fichero vacío, respetando `Parents`, `Replace` y el `Umask`
++     entry #create   prepara las escrituras del bloque en un hermano y lo mueve sobre el destino si tiene éxito
++   entry .FifoCreatable   crea una tubería con nombre; la forma con ámbito se rechaza
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         La instancia para `create[Fifo]`. Solo `#make` hace algo: `#create` lanza `Io.Error`
++         con `Unsupported`, ya que abrir cualquiera de los extremos de una FIFO se bloquea
++         hasta que aparece un par, así que nunca se podría proporcionar con seguridad un
++         descriptor con ámbito.
++     entry #make   crea la FIFO, respetando `Parents`, `Replace` y el `Umask`
++     entry #create   lanza `Io.Error` con `Unsupported`
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         Crea el fichero nombrado, lo amplía hasta el tamaño, lo proyecta para lectura y
++         escritura durante el ámbito, y lo borra si el ámbito falla. Se respetan
++         `CreateFlag.Parents` y `CreateFlag.Replace`; un `Size` que falta, no positivo o mayor
++         que `Int.MaxValue` es `Unsupported`, y un fichero existente sin `Replace` es
++         `AlreadyExists`.
++     entry #create   crea el fichero, le da tamaño, lo proyecta y ejecuta el bloque con un `RamHandle`
++   entry .creatable   `path.create[Ram](…)` para cualquier ruta de una plataforma; necesita un backend y una `Tactic[Io.Error]`
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`: vincula un socket de dominio Unix en una ruta POSIX, durante el ámbito de un bloque
++     El given `Creatable` para la forma `Sock`, en `galilei.jvm`, que necesita un backend y
++     una `Tactic[Io.Error]`. El bloque recibe un `Sock` que contiene el `ServerSocketChannel`
++     vinculado, que se cierra cuando termina el bloque; se respetan `CreateFlag.Parents` y
++     `CreateFlag.Replace`. Después, el fichero del socket permanece, salvo que una excepción
++     haya escapado del ámbito.

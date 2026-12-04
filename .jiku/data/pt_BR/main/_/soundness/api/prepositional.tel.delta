@@ -1,5 +1,11 @@
 jiku 2 language
 
+@ 0 4 0 15641f29390de9c5120182a0dcb08b6d
++       `Typeclass` estende `Findable`, o trait marcador de beneficence para um tipo cujos valores
++       são fornecidos como valores contextuais (`System`, `Environment` e `Calendar` também o
++       levam), de modo que uma instância de classe de tipos é reconhecida como algo a ser
++       encontrado, e não construído.
+
 @ 0 1 0 08ffb47967e846f200f45e928e7169cf
 + entry .Transferable   como um valor sobre um transporte é levado para outro, quando isso muda mais do que o seu tipo
 

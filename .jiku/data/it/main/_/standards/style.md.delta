@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Mostrare, non annunciare.** Si presenta l'idea stessa, non l'intenzione di presentarla. Si
++   evitano i preamboli («In questa sezione…», «È importante notare che…») e i segnali di percorso
++   («Innanzitutto…», «In conclusione…»).
++ - **Restare fuori dalla scena.** Si evitano i pronomi di prima persona e i commenti sulla
++   scrittura, sul documento o sulla sua struttura. Non ci si riferisce al documento con il suo
++   genere: mai giustificare una scelta come adatta «a un tutorial» o fatta «per questa guida». Si
++   enuncia invece la scelta direttamente: si scrive «la strategia `throwUnsafely` solleva
++   un'eccezione in caso di errore», non «sollevare un'eccezione si addice a un tutorial».
++ - **Essere semplici e diretti.** Si preferisce una formulazione lineare a una ornata, gonfia o
++   inutilmente tecnica. Si tagliano il superfluo, le cautele e le precisazioni non necessarie.
++ - **Trasmettere sicurezza.** Si affermano le cose con semplicità, senza cautele né scuse; si evita
++   l'eccesso di precisazioni accademiche.
++ - **Ancorare l'astratto.** Si ricorre a immagini ed esempi concreti per ancorare le idee astratte.
++ - **Guidare lo sguardo del lettore.** Si costruisce ogni frase in modo che l'attenzione cada con
++   naturalezza su ciò che conta di più.
++ - **Sembrare qualcuno che conosce l'argomento.** La voce è calma, competente e distesa; la prosa
++   sembra spontanea anche quando è stata rivista molte volte.
++ - **Evitare gli espedienti che dipendono da un contesto condiviso.** Si enuncia il punto
++   direttamente, invece che con domande retoriche o allusioni. Si evitano la prosa burocratica,
++   l'eccesso di forma passiva e la dizione pretenziosa.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Si dà priorità ai dettagli fondamentali e alle funzionalità più usate; si relegano in secondo piano
++ i dettagli di implementazione e le funzionalità esoteriche.

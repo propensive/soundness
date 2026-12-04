@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     Der Emulator implementiert das Vokabular, das echte Programme und Shells verwenden:
++     Cursoradressierung und -bewegung, Löschen, Einfügen und Entfernen von Zeichen und Zeilen,
++     Scrollbereiche, `SGR`-Gestaltung mit der Sechzehn-Farben-Palette, dem 256-Farben-Würfel und
++     24-Bit-Farbe, den alternativen Bildschirm, die Sichtbarkeit des Cursors, Fokus- und
++     Bracketed-Paste-Modus, Fenstertitel und `OSC 8`-Hyperlinks sowie die Geräteberichte, die ein
++     Programm anfordern kann. Unicode wird nach Graphem-Cluster behandelt: Ein breites Zeichen
++     belegt zwei Zellen, und ein kombinierendes Zeichen schließt sich der Zelle links von ihm an.
++     Sequenzen, die nichts beeinflussen, was ein Bildschirm zeigt — Keypad-Modi,
++     Zeichensatzbezeichnungen, Aushandlung des Tastaturprotokolls, Shell-Benachrichtigungen —,
++     werden angenommen und ignoriert; eine Sequenz, aus der der Emulator keinen Sinn machen kann,
++     löst einen `Pty.Error` aus.
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         Fehler `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_, wobei
++         der Grund ein `Pty.Error.Reason` ist. Ausgelöst von `Pty#consume` (und `Pty.stream`) für
++         eine Escape-Sequenz, die es nicht erkennt oder deren Parameter ungültig sind, sodass ein
++         Test entdeckt, dass ein Programm fehlerhafte Sequenzen ausgibt, statt dass ein echtes
++         Terminal sie stillschweigend verstümmelt. Die meisten Mängel werden ausgelöst, und die
++         Verarbeitung läuft weiter, sodass unter einer sammelnden Strategie der Rest
++         der Eingabe dennoch interpretiert wird; ein ungültiger `SGR`-Parameter, ein
++         nichtnumerischer Parameter oder eine Farbnummer außerhalb des Bereichs bricht ab.
++     entry .Reason   der Mangel in einer Escape-Sequenz, die ein `Pty` nicht interpretieren konnte
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  ein 256-Farben-Index außerhalb von 0 bis 255
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  weder ein Titel noch ein Hyperlink noch eine der ignorierten Shell-Benachrichtigungen
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  ein Abschlusszeichen, das der Emulator nicht implementiert
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  ein Byte, das innerhalb einer Steuersequenz nicht vorkommen darf
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  ein `ESC`, gefolgt von einem Zeichen, das keine bekannte Sequenz beginnt
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   das Aussehen einer Zelle: acht Attribut-Flags, zwei Farben und ob jede Farbe die Standardfarbe ist
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style` ist ein opaker Typ über einem `Long`, deklariert in `yossarian.internal` und
++       hierher exportiert, gelesen mit Erweiterungsmethoden: `bold`, `faint`, `italic`,
++       `underline`, `blink`, `reverse`, `conceal` und `strike` sind die Flags, `foreground` und
++       `background` die Farben als `Chroma`s, und `defaultForeground` und `defaultBackground`
++       sagen, ob die jeweilige Farbe die eigene Standardfarbe des Terminals ist statt einer, die
++       die Ausgabe gewählt hat.
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       Die Unterscheidung ist für einen Renderer wichtig. Eine frische Zelle und eine, die nach
++       `SGR 0`, `SGR 39` oder `SGR 49` geschrieben wurde, hat die Standardfarben: Die `Chroma`
++       ist nur das, was dieser Emulator für sie zeigt (Weiß auf Schwarz), und ein Renderer, der
++       den Bildschirm in seinem eigenen Theme zeichnet, kann seine eigenen verwenden. Jede Farbe,
++       die die Ausgabe ausdrücklich setzt, löscht das Flag, selbst eine, die der
++       Standard-Chroma gleicht.
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` und `40`–`47` wählen aus der Sechzehn-Farben-Palette, `90`–`97` und
++       `100`–`107` aus ihrer hellen Hälfte, `38;5;n` und `48;5;n` aus der 256-Farben-Palette (die
++       sechzehn, ein 6×6×6-Würfel und eine 24-stufige Graurampe), und `38;2;r;g;b` und
++       `48;2;r;g;b` wählen eine beliebige 24-Bit-Farbe. Eine Stiländerung betrifft die danach
++       geschriebenen Zellen, nicht die bereits auf dem Bildschirm, wie bei einem Terminal.
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       Ein Stil wird kompakt als seine Flags (jeder Name mit `!` davor, wenn aus) und seine
++       beiden Farben inspiziert, etwa `[Bo !F !I … DF DB … …]`.
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         Der opake Typ `Style = Long`. Seine Seite unter dem Paket `yossarian` gibt die
++         vollständige Darstellung; seine Member, die die Bits kodieren und dekodieren, stehen
++         hier.
++     entry .apply   der Standardstil: Weiß auf Schwarz, beide Farben als Standardfarben markiert
++     entry .Bits   liest und schreibt ein 24-Bit-Farbfeld eines Stils
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           Eine Farbe belegt 24 Bits des `Long` an einem Offset; `Foreground` und `Background`
++           sind die beiden Instanzen.
++       entry #apply    die im Feld eines Stils gespeicherte Farbe, als `Chroma`
++       entry #update   eine Kopie eines Stils, deren Feld auf eine Farbe gesetzt ist: `Style.Foreground(style) = chroma`
++     entry .Foreground   das Feld der Vordergrundfarbe eines Stils
++     entry .Background   das Feld der Hintergrundfarbe eines Stils
++     entry .chromaInspectable   stellt eine `Chroma` durch ihre gepackte Ganzzahl dar, für die Inspektion eines Stils
++     entry .inspectable   stellt einen Stil als seine Flags und Farben dar: `[Bo !F … DF DB fg bg]`
++     entry .Bit   ein Flag eines Stils: ein Attribut, oder ob eine Farbe die Standardfarbe des Terminals ist
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           Die Attribut-Flags `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`,
++           `Conceal` und `Reverse` sowie `DefaultForeground` und `DefaultBackground`, die gesetzt
++           sind, solange eine Farbe die Standardfarbe des Terminals ist (bei einem Reset und nach
++           `SGR 39` oder `49`), und von jeder Farbe gelöscht werden, die die Ausgabe setzt. Ein
++           Flag liest einen Stil mit `Bit.Bold(style)` und schreibt einen mit
++           `Bit.Bold(style) = true`.
++       entry #bit      die Bitposition des Flags im `Long` des Stils
++       entry #apply    ob das Flag in einem Stil gesetzt ist
++       entry #update   eine Kopie eines Stils mit gesetztem oder gelöschtem Flag
++   entry .Screen   ein Raster gestalteter Zellen; siehe `yossarian.Screen`
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    eine eingefrorene Kopie des Stils jeder Zelle, zeilenweise gelesen
++     entry #scroll    verschiebt die Zeilen des Bildschirms oder eines Bereichs um eine Anzahl Zeilen nach oben, oder nach unten, wenn negativ
++         `scroll(n)` scrollt den ganzen Bildschirm und `scroll(n, top, bottom)` die Zeilen von
++         `top` bis einschließlich `bottom`; die frei gewordenen Zeilen werden mit leeren Zellen
++         gefüllt. Es ändert den Bildschirm an Ort und Stelle. Hinausgescrollte Zeilen werden
++         verworfen: Es gibt keinen Scrollback.
++     entry #set       schreibt ein Graphem, einen Stil und einen Hyperlink an Ort und Stelle in eine Zelle
++         Adressiert nach Spalte und Zeile oder nach einem Zellindex; der Bildschirm wird an Ort
++         und Stelle geändert.
++     entry #copy      eine unabhängige Kopie des Bildschirms, die spätere Schreibvorgänge in den einen oder anderen nicht berühren
++   entry .bold                ob ein Stil fett ist, gesetzt durch `SGR 1` und gelöscht durch `SGR 21` oder `22`
++   entry .italic              ob ein Stil kursiv ist, gesetzt durch `SGR 3` und gelöscht durch `SGR 23`
++   entry .blink               ob ein Stil blinkt, gesetzt durch `SGR 5` und gelöscht durch `SGR 25`
++   entry .faint               ob ein Stil blass ist, gesetzt durch `SGR 2` und gelöscht durch `SGR 22`
++   entry .conceal             ob ein Stil verborgen ist, gesetzt durch `SGR 8` und gelöscht durch `SGR 28`
++   entry .strike              ob ein Stil durchgestrichen ist, gesetzt durch `SGR 9` und gelöscht durch `SGR 29`
++   entry .underline           ob ein Stil unterstrichen ist, gesetzt durch `SGR 4` und gelöscht durch `SGR 24`
++   entry .reverse             ob ein Stil seine Farben vertauscht, gesetzt durch `SGR 7` und gelöscht durch `SGR 27`
++   entry .foreground          die Vordergrundfarbe eines Stils, als `Chroma`
++       Wenn `defaultForeground` true ist, ist dies nur die Farbe, die dieser Emulator für die
++       Standardfarbe des Terminals zeigt (Weiß), und ein Renderer kann seine eigene einsetzen.
++   entry .background          die Hintergrundfarbe eines Stils, als `Chroma`
++       Wenn `defaultBackground` true ist, ist dies nur die Farbe, die dieser Emulator für die
++       Standardfarbe des Terminals zeigt (Schwarz), und ein Renderer kann seine eigene einsetzen.
++   entry .defaultForeground   ob der Vordergrund eines Stils die Standardfarbe des Terminals ist statt einer von der Ausgabe gesetzten Farbe
++       True für eine frische Zelle und nach `SGR 0` oder `SGR 39`; false, nachdem irgendeine
++       Vordergrundfarbe gesetzt wurde, selbst eine, die der Chroma der Standardfarbe gleicht.
++   entry .defaultBackground   ob der Hintergrund eines Stils die Standardfarbe des Terminals ist statt einer von der Ausgabe gesetzten Farbe
++       True für eine frische Zelle und nach `SGR 0` oder `SGR 49`; false, nachdem irgendeine
++       Hintergrundfarbe gesetzt wurde, selbst eine, die der Chroma der Standardfarbe gleicht.

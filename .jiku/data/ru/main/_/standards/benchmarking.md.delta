@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12b8ce3d3f765bac00ba36e1ea7464b5
++ Этот документ определяет, как пишутся и организуются бенчмарки в библиотеках Soundness.
++ Бенчмарки строятся на [Probably](https://github.com/propensive/probably/), а для
++ стадированной работы во время компиляции — на [Sedentary](https://github.com/propensive/sedentary/).
++ Он дополняет `testing.md`. Примеры взяты из `lib/*/src/bench/*.scala`.

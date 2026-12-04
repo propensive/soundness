@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ obejmuje obie połowy uruchamiania oprogramowania w kontenerach. Pierwszą
++     jest **obraz**: stos warstw systemu plików i konfiguracja, a każdy element jest
++     adresowany skrótem swoich bajtów, w formacie standaryzowanym przez Open Container
++     Initiative (OCI), który rozumieją Docker, containerd, podman i każdy rejestr. Drugą jest
++     **demon**: containerd, środowisko uruchomieniowe pod Dockerem i Kubernetesem, sterowane
++     przez gRPC na lokalnym gniazdzie, aby rejestrować kontenery, uruchamiać w nich zadania
++     oraz zarządzać obrazami i przestrzeniami nazw.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Klient `Containerd` łączy się z demonem przez `Http2.Endpoint` (zwykle gniazdo Uniksa
++     przenoszące nieszyfrowane HTTP/2) wewnątrz zasięgu `supervise`, powiązany z jedną
++     przestrzenią nazw containerd, a każda z jego metod to jedno wywołanie gRPC wymieniające
++     typowane rekordy: `Containerd.Container` rejestruje się przez `createContainer`, nadaje mu
++     się główny system plików złożony z `Containerd.Mount` i zadanie przez `createTask`, które
++     następnie uruchamia się, sygnalizuje, na które się czeka i które się usuwa metodami
++     `…Task`, a sprawdza jako `Workload`, którego `state` to `Containerd.ProcessStatus`. Given
++     `Openable` dla `Workload` wiąże cały ten cykl życia z zasięgiem,
++     `container.open[Workload](Read & Launch & Signalling)`, więc zadanie jest tworzone,
++     opcjonalnie uruchamiane i zawsze zabijane, zbierane i usuwane, gdy blok się kończy.
++     Komunikaty przesyłane – każdy `…Request` i `…Response`, `Containerd.AnyMessage`,
++     `Containerd.Timestamp`, `Containerd.Empty` – to zwykłe klasy case z numerami pól
++     protobuf, więc przechodzą w obie strony z demonem i można je kodować i dekodować
++     bezpośrednio przez `Protobuf` z locomotion.
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         Typowany, adresowany skrótem wskaźnik, którego każdy dokument OCI używa do wskazania
++         bloba: `config` i `layers` manifestu, `manifests` indeksu. `#digest` to
++         `sha256:<lowercase hex>` bloba w postaci przechowywanej (dla warstwy: skompresowanej),
++         a `#size` jego długość w bajtach, więc czytelnik może pobrać blob i sprawdzić oba.
++         `Layer#descriptor` tworzy go dla warstwy, a `Image#configDescriptor` i
++         `Image#manifestDescriptor` dla dokumentów. Element `platform` ze specyfikacji, służący
++         indeksom wieloarchitekturowym, nie jest jeszcze modelowany. To deskryptor JSON OCI;
++         odpowiednikiem protobuf w containerd jest `Containerd.ContentDescriptor`.
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         Element `config` w `Image.Config`: co środowisko uruchomieniowe robi z systemem plików
++         obrazu. Nazwy elementów zaczynają się wielką literą, aby odpowiadać formatowi
++         przesyłowemu odziedziczonemu ze specyfikacji obrazu Dockera (`Cmd`, `Env`,
++         `WorkingDir`), a każde pole jest opcjonalne i pomijane w JSON, gdy nie jest ustawione.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Blob konfiguracji Wasm OCI Artifact (typ mediów
++         `application/vnd.wasm.config.v0+json`). Stoi tam, gdzie stałby `Image.Config`, ale
++         opisuje komponent, a nie system plików: nie ma `rootfs`, ponieważ nie ma warstw do
++         nakładania; `#layerDigests` wskazuje bezpośrednio jedyny blob `application/wasm`, a
++         `#component` określa interfejsy, których on potrzebuje. `#architecture` to `wasm`, a
++         `#os` wskazuje generację WASI (`wasip1`, `wasip2` lub `wasip3`): środowisko
++         uruchomieniowe w ogóle rozpoznaje obciążenie Wasm właśnie po tych dwóch polach.
++         `Image.wasm` go buduje, `Image#wasmConfig` i `Image.Handle#wasmConfig` go zwracają, a
++         jest on jedną z gałęzi `Oci.Config`. JSON używa klucza `layerDigests` w stylu
++         camelCase ze specyfikacji i pomija `created` oraz `author`, gdy nie są ustawione.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Kontener to definicja; *zadanie* to jego działająca instancja, tworzona z kontenera z
++       `Mount` jego głównego systemu plików, a następnie uruchamiana, sygnalizowana,
++       oczekiwana i usuwana w tej kolejności (containerd odmawia usunięcia zadania, którego
++       nie zebrał). Given `Openable` dla `Workload` wykonuje tę sekwencję dla zasięgu, ze
++       sprzątaniem na każdej ścieżce wyjścia.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         Komunikat `containerd.types.Descriptor`, przez który `ImageRecord#target` wskazuje
++         swój manifest. Nazwany `ContentDescriptor`, aby nie kolidował z `Oci.Descriptor`
++         JSON OCI, który ma to samo znaczenie po drugiej stronie biblioteki. Element
++         `platform` nie jest modelowany.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   given stojący za `container.open[Workload](…)`: `Workload.Openable` nad `Containerd^` w zasięgu
++       Given w obiekcie towarzyszącym, więc rozwiązuje się bez importu. Potrzebuje givena
++       `Containerd^` i `Monitor^` oraz taktyk dla `Grpc.Error`, `Http2.Error`, `Async.Error` i
++       `Protobuf.Error`, które wszystkie przechwytuje.
++   entry .Grant   uprawnienia właściwe obciążeniom: `Launch` (zadanie jest uruchomione) i `Signal` (można do niego wysyłać sygnały)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         Dwa traity w otwartej hierarchii `Grant` z aperture, wybierane przez tryby `Launch` i
++         `Signalling` i rafinujące `Workload.Handle` otrzymywany przez blok, tak by `await` był
++         dostępny tylko dla uruchomionego zadania, a `kill` tylko wtedy, gdy poproszono o
++         sygnalizowanie.
++     entry .Launch   uprawnienie, zgodnie z którym zadanie jest uruchamiane przy otwarciu, dające `await`
++     entry .Signal   uprawnienie dające `kill`
++         Uprawnienie zachowuje nazwę `Signal`; jego tryb to `Signalling`, ponieważ w module
++         zbiorczym `soundness` nazwę `Signal` zajmuje przerwanie z profanity.
++   entry .Handle   uchwyt o określonym zasięgu do uruchomionego lub utworzonego zadania: jego pid, stan, wyjście i sygnały

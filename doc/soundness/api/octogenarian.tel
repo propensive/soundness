@@ -66,7 +66,7 @@ detail
     - `gitBackends.commandlineGit` runs the `git` command found by
       `gitCommands.searchpathGitCommand`, in the `WorkingDirectory` and `Environment` in scope,
       logging each invocation as a `Commandline.Event`. It is the choice when git's own
-      behaviour is wanted in full: hooks, filters, credential helpers, submodules.
+      behavior is wanted in full: hooks, filters, credential helpers, submodules.
     - `gitBackends.soundnessGit` is `Native`, the backend which reads and writes the
       repository's files itself, in git's own formats, so a repository is always one `git`
       itself understands and an operation one side stops on a conflict the other can continue.
@@ -197,7 +197,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
   refer octogenarian.Commit
   entry .Ref   a fully-qualified reference path, `refs/heads/main`, as a `Path on Git.Refs`
       `Git.Ref` is the alias `Path on Git.Refs`: a reference such as `refs/heads/main`,
-      `refs/tags/v1` or `refs/notes/commits`, modelled as a path on the `Git.Refs` plane, so it
+      `refs/tags/v1` or `refs/notes/commits`, modeled as a path on the `Git.Refs` plane, so it
       is built with `/` from `Git.Refs`, or with `Git.Refs.heads`, `Git.Refs.tags`,
       `Git.Refs.notes` and `Git.Refs.remotes`, each of which checks its segments as
       `git check-ref-format` would, or parsed from text with `Git.Refs.parse`. A `Git.Branch`
@@ -463,13 +463,13 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       detail
           What `annotationAt(hash)` reads back: the object tagged, its kind, the tag's name, who
           tagged it and when (absent in a tag written without a tagger line), the message, and
-          the ASCII-armoured signature block if the tag was signed.
+          the ASCII-armored signature block if the tag was signed.
       entry #target   the hash of the object tagged
       entry #kind   the kind of the object tagged, usually `Commit`
       entry #name   the tag's name
       entry #tagger   who made the tag and when, if recorded
       entry #message   the tag's message, without git's trailing newline
-      entry #signature   the armoured signature block, if the tag is signed
+      entry #signature   the armored signature block, if the tag is signed
     entry #text   the tag's name
     entry #ref   the tag's full reference, `refs/tags/<name>`
   entry .Branch   a branch by its name, distinct in type from a tag or a hash
@@ -900,13 +900,13 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       entry #message   the entry's message
   entry .Signer   makes the signature a commit or a tag carries
     detail
-        A `Git.Signer` produces an ASCII-armoured signature over a commit's or tag's payload,
+        A `Git.Signer` produces an ASCII-armored signature over a commit's or tag's payload,
         which the handle inserts as the `gpgsig` header of a commit or the trailing block of a
         tag. Pass one as `commit(…, signer = …)`, `amend(…, signer = …)` or `annotatedTag(…,
         signer = …)`. `SshKeygen.Signer(key)` signs through `ssh-keygen -Y sign`, and
         `Gpg.Signer()` through `gpg`; signing never leaves the process, since the object is
         assembled here rather than by `git commit`.
-    entry #sign   the armoured signature over a payload, raising `Git.Error(SigningFailed)` if it cannot be made
+    entry #sign   the armored signature over a payload, raising `Git.Error(SigningFailed)` if it cannot be made
   entry .Verifier   checks the signature a commit or a tag carries
     detail
         A `Git.Verifier` in scope is what `verifyCommit` and `verifyTag` use.
@@ -1091,7 +1091,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
 
           Every write which moves a ref takes the `Stale` reading it is conditional on and
           raises `Git.Error(Moved(ref, expected, actual))` if the ref no longer holds it: a
-          compare-and-swap, the only defence against another process writing the same
+          compare-and-swap, the only defense against another process writing the same
           repository. Creating a branch or a tag is conditional on its absence instead, so
           `.makeBranch` and `.makeTag` take no reading and raise `Moved(ref, Unset, actual)` if
           the name exists.
@@ -1228,7 +1228,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       entry .makeTag   creates a lightweight tag at a commit; raises `Moved` if it exists
       entry .annotatedTag   writes an annotated tag object with a message, optionally signed, and returns its hash
           `annotatedTag(tag, at, message, tagger, signer)`: the tagger is the configured
-          identity unless given, stamped now; a `Git.Signer` appends an armoured signature,
+          identity unless given, stamped now; a `Git.Signer` appends an armored signature,
           which `git tag -v` accepts. The tag ref is created conditional on its absence.
       entry .deleteTag   deletes a tag, conditional on a reading of its object (annotated or not, as `tags()` reports it)
       entry .configure   lends the repository's own configuration for a block, for reading and writing
@@ -1497,7 +1497,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         cloned.remotes().value.map(_.name)   // List(t"origin")
       ```
   entry .cloneCommit   clones exactly one commit: a shallow fetch of it into a fresh repository, checked out
-      `Git.cloneCommit(source, target, commit, activity)` initialises a repository at `target`,
+      `Git.cloneCommit(source, target, commit, activity)` initializes a repository at `target`,
       fetches the one commit at depth 1 and checks it out, detached. The server must allow
       fetching by hash (`uploadpack.allowReachableSHA1InWant`, or protocol version 2). Needs an
       `Internet`, a `Git.Backend^` and a `Tactic[Git.Error]`.
@@ -1587,7 +1587,7 @@ entry .Commit   a commit as stored: its hash, tree, parents, author, committer, 
   detail
       What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
       snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
-      committed it (each a `Git.Signature`, with a timestamp), the armoured signature block if
+      committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
       it carries a `gpgsig` header, and its message without the trailing newline git appends.
 
       ```scala
@@ -1611,7 +1611,7 @@ entry .Commit   a commit as stored: its hash, tree, parents, author, committer, 
   entry #parents   its parents, oldest history first: none for a root commit, two for a merge
   entry #author   who wrote it and when
   entry #committer   who committed it and when
-  entry #signature   the armoured signature from its `gpgsig` header, if it is signed
+  entry #signature   the armored signature from its `gpgsig` header, if it is signed
   entry #message   the message, without the trailing newline git stores
 
 entry .FastForward   whether a merge may, must or must not fast-forward: `Auto`, `Only` or `Never`
@@ -1732,7 +1732,7 @@ entry .Commandline   the backend which runs the `git` command, as `gitBackends.c
       `Commandline.Event`, so a `Commandline.Event is Loggable` must be in scope
       (`logging.silentLogging` discards them).
 
-      It is the choice when git's own behaviour is wanted in full — hooks (though not on
+      It is the choice when git's own behavior is wanted in full — hooks (though not on
       `commit`, which assembles the object itself), filters, credential helpers, submodules —
       and it brings git's own transports, so a remote URL needs nothing more.
 
@@ -1747,7 +1747,7 @@ entry .Commandline   the backend which runs the `git` command, as `gitBackends.c
       ```
 
       `.reason` is the table which reads git's standard error as a `Git.Error.Reason`;
-      anything unrecognised is `Unexpected`, with the message kept as the error's `detail`,
+      anything unrecognized is `Unexpected`, with the message kept as the error's `detail`,
       so nothing is discarded. A failure to run `git` at all is `CannotExecuteGit`.
   refer octogenarian.gitBackends
   refer octogenarian.gitCommands
@@ -1780,7 +1780,7 @@ entry .Commandline   the backend which runs the `git` command, as `gitBackends.c
 
 entry .Gpg   signing and verifying with OpenPGP keys through `gpg`, as git does
   detail
-      `Gpg.Signer()` makes a detached, armoured signature over a commit's or tag's payload
+      `Gpg.Signer()` makes a detached, armored signature over a commit's or tag's payload
       with the default key, or with `key` (a key id, fingerprint or user id);
       `Gpg.Verifier()` checks one against the keyring, reading `GOODSIG`, `BADSIG` and the
       rest from gpg's machine-readable status lines. Both run `gpg` in the `WorkingDirectory`
@@ -1808,7 +1808,7 @@ entry .Gpg   signing and verifying with OpenPGP keys through `gpg`, as git does
   refer octogenarian.Git.Signer
   refer octogenarian.SshKeygen
   entry .Signer   signs with the default OpenPGP key, or with `key`, through `gpg -bsa`
-    entry #sign   the armoured signature over a payload; raises `Git.Error(SigningFailed)` if gpg fails
+    entry #sign   the armored signature over a payload; raises `Git.Error(SigningFailed)` if gpg fails
   entry .Verifier   verifies against the keyring through `gpg --verify`
     entry #verify   `Good(userId)` for a `GOODSIG` line, `Bad` for `BADSIG`, otherwise `Unknown`
 
@@ -1857,7 +1857,7 @@ entry .SshCommand   remote repositories through a spawned `ssh`, as `gitTranspor
       A `Transport` for the native backend which reaches a server as git itself does: one `ssh`
       process per service, running `git-upload-pack` or `git-receive-pack` on the server with
       protocol version 2 requested through the `GIT_PROTOCOL` variable (sent with `SendEnv`,
-      which the server honours where its `AcceptEnv` allows). Both `ssh://[user@]host[:port]/path`
+      which the server honors where its `AcceptEnv` allows). Both `ssh://[user@]host[:port]/path`
       and the `scp`-like `[user@]host:path` forms are understood, through `SshAddress.parse`.
       The user's own `ssh` configuration, keys and agent apply, as they would at a shell.
 
@@ -1933,7 +1933,7 @@ entry .SshKeygen   signing and verifying with OpenSSH keys through `ssh-keygen -
   refer octogenarian.Git.Verifier
   refer octogenarian.Gpg
   entry .Signer   signs with the private key at a path, through `ssh-keygen -Y sign -n git`
-    entry #sign   the armoured signature over a payload; raises `Git.Error(SigningFailed)` if ssh-keygen fails
+    entry #sign   the armored signature over a payload; raises `Git.Error(SigningFailed)` if ssh-keygen fails
   entry .Verifier   verifies against the principals and keys in an allowed-signers file
     entry #verify   `Good(principal)` if the key is allowed and the signature holds; `Unknown` if no principal matches; `Bad` otherwise
 
@@ -2013,7 +2013,7 @@ entry .gitBackends   the two implementations of `Git.Backend`, each a given to i
       import logging.silentLogging
       ```
 
-      `commandlineGit` runs the `git` command and so has git's every behaviour, transport and
+      `commandlineGit` runs the `git` command and so has git's every behavior, transport and
       credential helper. `soundnessGit` is `Native`, which reads and writes the repository's
       files itself and needs no `git`; a remote repository then needs a `Transport`, and
       `soundnessGit` takes every one given where it is summoned. So a program which clones,
@@ -2205,14 +2205,14 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       the filesystem: `core.filemode` is false where an executable bit does not stay as it was
       set, and `core.symlinks = false` is added where a symbolic link cannot be made. A bare repository is
       made at the target itself, otherwise in its `.git`. Files already present are kept, so
-      re-initialising is harmless. `Git.init` is the front door.
+      re-initializing is harmless. `Git.init` is the front door.
   entry #clone   fetches a repository into a fresh one and checks out its default branch
       Connects to the source (a local path, or a URL some transport accepts), asks for its
-      symbolic `HEAD` to choose the branch when none is named, initialises the target, writes
+      symbolic `HEAD` to choose the branch when none is named, initializes the target, writes
       the `origin` remote with the usual fetch refspec (`+refs/heads/*:refs/remotes/origin/*`,
       or `+refs/heads/*:refs/heads/*` for a bare clone), fetches, and for a non-bare clone
       creates the local branch with its upstream configured, checks the tree out and writes
-      the index. A `depth` makes a shallow clone whose `shallow` file git honours. It needs
+      the index. A `depth` makes a shallow clone whose `shallow` file git honors. It needs
       `Internet` evidence, and cloning submodules recursively is
       `Git.Error(Unsupported(cloning submodules recursively))`. The `Git.Activity` it is given
       reports the `Receiving` and `Checkout` phases.
@@ -2252,12 +2252,12 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       already present is not rewritten.
   entry #diffTree   the file differences between two trees, as `Delta`s with hunks
   entry #status   the index and working-tree state of every path, as `git status --porcelain` reports it
-      Compares `HEAD`'s tree, the index and the working files, honouring `.gitignore` and
+      Compares `HEAD`'s tree, the index and the working files, honoring `.gitignore` and
       `info/exclude`; `ignored` and `untracked` say whether those files are listed. Index
       entries whose stat data still matches the file are trusted without hashing it, as git's
       racy-git rules allow.
   entry #add   stages paths, or with `all` every change under the worktree
-      Writes blobs for the files and updates the index, honouring `.gitignore` for files not
+      Writes blobs for the files and updates the index, honoring `.gitignore` for files not
       already staged; a path which matches no file and is not staged is
       `Git.Error(Untracked(path))`.
   entry #remove   removes paths from the index and, unless `cached`, from the working tree
@@ -2286,7 +2286,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       current commit by a compare-and-swap expecting it absent, so a branch which already
       exists is `Git.Error(Moved)`, and `HEAD` is pointed at it without touching the files.
   entry #merge   merges a revision into `HEAD`: fast-forward, a merge commit, or a stop on conflicts
-      Honours the `FastForward` policy, writes conflict markers from a diff3 merge of the two
+      Honors the `FastForward` policy, writes conflict markers from a diff3 merge of the two
       sides against their merge base, and on conflicts leaves `MERGE_HEAD` and `MERGE_MSG`
       for `sequence` to continue or abort. Signing a merge commit natively is
       `Git.Error(Unsupported)`.
@@ -2298,7 +2298,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
   entry #revert   applies the inverse of commits onto `HEAD`, as `cherryPick` does in reverse
   entry #rebase   replays the commits since `upstream` onto `onto`, stopping on a conflict
       Keeps its state in `rebase-merge/`, with a stopped pick already in `done`, as git
-      arranges it. `Git.Rebase.Option`s for sign-off and the like are honoured;
+      arranges it. `Git.Rebase.Option`s for sign-off and the like are honored;
       `--autosquash` is `Git.Error(Unsupported)`.
   entry #sequence   continues, skips or aborts the merge, cherry-pick, revert or rebase in progress
       Reads whichever state files are present to tell which operation it is;

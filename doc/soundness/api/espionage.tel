@@ -317,7 +317,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         What `Connection#prompt` returns, once the agent has finished everything it did in the
         turn. `EndTurn` means the agent finished; `MaxTokens` and `MaxTurnRequests` that it ran
         out of budget, in tokens or in model requests; `Refusal` that it declined to go on;
-        and `Cancelled` that the client cancelled the turn with `Connection#cancel`, which the
+        and `Cancelled` that the client canceled the turn with `Connection#cancel`, which the
         agent is obliged to answer this way. On the wire the cases are `end_turn`,
         `max_tokens`, `max_turn_requests`, `refusal` and `cancelled`.
 
@@ -606,7 +606,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
     detail
         A permission handler's result. `Selected` names one of the options offered;
         `Cancelled` declines to choose. `Cancelled` is also the answer the protocol requires to
-        every permission request pending when its turn is cancelled, and the connection
+        every permission request pending when its turn is canceled, and the connection
         supplies it itself: a request which arrives after `Connection#cancel` is answered
         `Cancelled` without calling the handler, and one already in the handler when the
         cancellation arrives is answered `Cancelled` when the handler returns, its selection
@@ -617,10 +617,10 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
   entry .Selected   the permission answer which chooses one of the offered options
     entry #optionId   the chosen option's id, from `PermissionOption#optionId`
 
-  entry .Cancelled   the permission answer which chooses nothing, required for a cancelled turn
+  entry .Cancelled   the permission answer which chooses nothing, required for a canceled turn
       A `RequestPermissionOutcome`. A handler returns it to decline, and it is the answer to
       a request for which no handler was registered. It is distinct from
-      `StopReason.Cancelled`, which is how a cancelled turn ends.
+      `StopReason.Cancelled`, which is how a canceled turn ends.
 
   entry .RequestPermissionResult   the client's response to `session/request_permission`, wrapping the outcome
     entry #outcome   the handler's answer, or `Cancelled`
@@ -745,7 +745,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
   entry .permission   registers the handler for `session/request_permission`
       A `PermissionHandler`, lent `Acp.sessionId`, `Acp.toolCall` and `Acp.options`, and
       returning `Acp.Selected(optionId)` or `Acp.Cancelled`. With no handler registered, every
-      request is answered `Cancelled`. A request in a cancelled turn is answered `Cancelled`
+      request is answered `Cancelled`. A request in a canceled turn is answered `Cancelled`
       whatever the handler says.
   entry .readFile   registers the handler for `fs/read_text_file`, and advertises the capability
       A `ReadFileHandler`, lent `Acp.path`, `Acp.line` and `Acp.limit`, returning the text.
@@ -823,7 +823,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         permissions, file operations, terminals — are each dispatched on a spawned task, so a
         permission handler waiting on the user stalls neither the updates nor the responses.
         A request for a method this library does not model is answered `Method not found`, and
-        an unmodelled notification is ignored.
+        an unmodeled notification is ignored.
 
         `observer`, if given, sees every message in both directions as it crosses the
         transport; the default is `Acp.Observer.Silent`.
@@ -1033,7 +1033,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         text)` a single `TextContent`. It returns the `StopReason` once the agent has finished
         everything it did in the turn, while the turn's updates stream concurrently to the
         update handler. Opening a turn clears the session's cancellation, so a client may
-        prompt again after cancelling.
+        prompt again after canceling.
     entry #cancel   cancels the session's current turn
         A notification, not a request: the turn's outcome is the in-flight `#prompt`, which the
         agent must complete with `StopReason.Cancelled`. Permission requests pending when this

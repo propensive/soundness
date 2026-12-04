@@ -1,7 +1,23 @@
 jiku 2 language
 
+@ 0 4 0 1677c4ffdacbc78416a4b4e6ad854330
++ これはステージングされたコードそのものの失敗ではなく、*マーシャリング*の失敗である。
++ 値をリグの `Transport`（`Json` または `Pojo`）に書き込めなかったか、そこから読み戻せなかったのである。
++ ステージングされたツリーのコンパイルの失敗は `Compiler.Error` であり、`Rig.dispatch` はこのエラーと並べてそれを宣言している。
+
+@ 0 4 0 0f1764f4e65ad6da15730d30a165019b
++ Superlunary は、リモートのプロセスへの呼び出しをマーシャリングし、結果を読み戻す。
++ 呼び出しの直列化、結果の逆直列化、その他の受け渡しのいずれかに失敗すると、このエラーが生じる。
++ メッセージは `failed to perform a remote operation because $reason` である。
+
+@ 0 2 0 1686a628a7a95d78171d5f77ec88fe55
++ 出力（呼び出しまたはその引数）を送信のために直列化できなかった。
+
 @ 0 1 0 03e8c2a9b98f8c501ba6c3b51744b960
 + **例。** `↯/s.121.1.1 failed to perform a remote operation because the output could not be serialized`
+
+@ 0 1 0 1a252f8ef1fe326617c3b977abde9da5
++ リモートからの応答を逆直列化できなかった。
 
 @ 0 1 0 013063456a27e6600cdcdbecd4a0875a
 + **例。** `↯/s.121.1.2 failed to perform a remote operation because the input could not be deserialized`

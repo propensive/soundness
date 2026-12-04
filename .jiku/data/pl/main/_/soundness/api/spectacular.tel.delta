@@ -1,6 +1,37 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   pokazuje `Option` Scali: jego wartość albo `none`
++   entry .memory   pokazuje liczbę `Memory` przez jej własne przedstawienie `text`
++   entry .enumeration   pokazuje przypadek dowolnego `enum` Scali po jego nazwie
++       Każde `reflect.Enum` pokazuje się jako jego `toString`, czyli nazwa przypadku, więc
++       wyliczenie nie potrzebuje własnej instancji, chyba że pożądana jest inna postać;
++       sparametryzowany przypadek pokazuje się z argumentami, ale bez etykiet.
++   entry .set   pokazuje `Set` jako `{a, b}`, każdy element pokazany
++   entry .list   pokazuje `List` jako `[a, b]`, każdy element pokazany
++       Zapisana nad podtypami `List[element]`, więc lista z marką (`List`, o której wiadomo, że
++       jest niepusta) też jest pokazywana.
++   entry .sequence   pokazuje `Sequence` jako `[ a b ]`, każdy element pokazany
++   entry .none   pokazuje `None` jako `none`
++   entry .specializable   pokazuje znacznik `Specializable` jego nazwą pisaną małymi literami
++   entry .zerary   pokazuje `Ordinal` w postaci liczonej od zera, `3.₀`
++   entry .typeRepr   pokazuje `TypeRepr` makra jako jego nazwę w kodzie źródłowym, wewnątrz makra
++       Wymaga `Quotes`; nazwa jest przedstawiana tak, jak stenography przedstawia typ.
++   entry .meta   pokazuje `Type[T]` makra jako jego nazwę w kodzie źródłowym, wewnątrz makra
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Ponieważ brak instancji nigdy nie jest błędem kompilacji, pokrycie może się cicho pogorszyć:
++       typ zyskuje rafinację, a jego przedstawienie spada do `toString`. `.fallbacks` to coś, na
++       czym testy biblioteki opierają asercje, aby temu zapobiec. Instancję należy zapisać nad
++       podtypami jej podmiotu (`[self <: Port] => self is Inspectable`), ponieważ `Self` jest
++       inwariantny, a instancja dla `Port` nie obejmuje `Port over Tcp`; dla sparametryzowanego
++       podmiotu parametr należy związać symbolem wieloznacznym (`[self <: Cookie[?]]`), a nie
++       drugim parametrem typu, który może się po cichu nie rozwiązać. Nieprzezroczyste kolekcje
++       `List`, `Set`, `Map` i `Chain` są wyjątkami i zachowują dokładny `Self`. Instancja należy
++       do obiektu towarzyszącego podmiotu, a nie do najwyższego poziomu, aby nie potrzebowała
++       importu, żeby ją znaleźć.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         `Derivable[Inspectable]` z wisterii. Produkt przedstawia się jako
 +         `Name(field:value ╱ …)`, przy czym każde pole jest przedstawiane przez instancję dla
 +         jego typu statycznego, a obiekt case bez pól – jako sama nazwa; krotka pomija nazwę i

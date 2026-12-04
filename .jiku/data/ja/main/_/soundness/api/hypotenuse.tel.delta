@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`、`S64`、`U64` は、変換が不正確になるので拡大を持たない。
++       これらの値は明示的に変換する。
++       `F64` の拡張メソッドは、`double`、`**`（累乗。拡大できる任意のオペランドを取る）、`mantissa`（`B64` としての下位 52 ビット）、`exponent`（`B16` として）、`abs`、`sqrt`、`cbrt`、`ceiling`、`floor`、`increment` と `successor`（次に大きい表現可能な値）、`decrement` と `predecessor`、`round`（`Long` へ）、`scalb`、`signum`、`ulp`、`bits` と `rawBits`（IEEE のパターン。`NaN` を正規化したものとしないもの）、そして判定の `finite`、`infinite`、`nan` である。
++       三角関数と対数関数 `sin`、`cos`、`exp`、`ln` などは `F64` 上の普通の関数である。
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         不透明型 `Decimal` のコンパニオンであり、型とともに `hypotenuse` パッケージにエクスポートされる。
++     entry .Zero   ゼロの唯一の表現
++     entry .Rounding   商をそのスケールにどう丸めるか：`Up`、`Down`、`Ceiling`、`Floor`、`HalfUp`、`HalfDown`、`HalfEven`
++         `Up` はゼロから遠ざかる方向に、`Down` はゼロに向かって丸める。
++         `Ceiling` は正の無限大に向かって、`Floor` は負の無限大に向かって丸める。
++         三つの `Half` モードは最も近い値に丸め、ちょうど中間の場合はそれぞれゼロから遠ざかる方向、ゼロに向かう方向、偶数の隣の値に決める。
++         いずれも同名の `java.math.RoundingMode` と一致する。
++     entry .apply   `Int`、`Long`、スケールなしの `Long` とスケール、あるいは `Double` からの `Decimal`
++         `Decimal(unscaled, scale)` は `unscaled × 10⁻ˢᶜᵃˡᵉ` なので、`Decimal(-1234567, 4)` は `-123.4567`、`Decimal(42, -3)` は `42000` である。
++         `Decimal(double)` は有限の `Double` を、往復可能な最短の十進表現を通じて変換する。
++         そのため `Decimal(0.1)` は、`java.math.BigDecimal` の `Double` コンストラクターが与える 55 桁の二進展開ではなく、正確に `0.1` となる。
++         `NaN` や無限大に対しては `Decimal.Error` を発生させる。
++     entry .parse   `-12.34e+2` のようなテキストからの `Decimal`、または `Decimal.Error`
++         文法は、省略可能な符号、省略可能な小数点を伴う数字（小数点の少なくとも一方の側に数字がある）、そして独自の符号を持つ省略可能な指数である。
++         それ以外のもの、すなわち `1.2.3`、空文字列、指数だけのものなどは `Decimal.Error` を発生させる。
++     entry .comparison   符号付きの三方向比較：`-1`、`0`、`1`
++         まず符号で判定し、次に小数点より前の桁数で判定し、それらが一致するときだけ絶対値の桁をそろえる。
++         そのため、極端なスケールの違いが展開されることはない。
++     entry .orderable   十進数に対する `<`、`<=`、`>`、`>=`、`min`、`max`。`Decimal.comparison` による
++     entry .fromDigits   `genericNumberLiterals` のもとで、数値リテラルからの `Decimal`
++         `val price: Decimal = 12.99` のように使う。
++         リテラルの数字はコンパイラが検証するので、それらのパースは失敗しない。
++     entry .negation   符号を反転した値。ゼロは変わらない
++     entry .sum   二つの十進数の正確な和。大きいほうのスケールにそろえる
++     entry .product   二つの十進数の正確な積。スケールは足し合わされる
++     entry .addable   `Decimal + Decimal`。正確
++     entry .subtractable   `Decimal - Decimal`。正確
++     entry .multiplicable   `Decimal * Decimal`。正確
++     entry .negatable   `Decimal` に対する前置の `-`
++     entry .textualizable   `.text` と同じように、十進数を通常の表記で描画する
++     entry .signum   `Decimal` の拡張：`-1`、`0`、`1`
++     entry .scale   `Decimal` の拡張：絶対値を割る 10 の冪
++         正規形が末尾のゼロを吸収するので、末尾にゼロを持つ値では負になる。
++         `Decimal(42000).scale` は `-3` である。
++     entry .abs   `Decimal` の拡張：絶対値
++     entry .divide   `Decimal` の拡張：指定したスケールと丸めでの商
++         `left.divide(right, scale, rounding)` は、10⁹ 進での Knuth のアルゴリズム D によって商を小数点以下 `scale` 桁まで計算し、余りを `Rounding` の指定どおりに丸める。
++         除数がゼロのときは `Tactic[Arithmetic.Error]` を通じて `Arithmetic.Error`（理由は `DivisionByZero`）を発生させる。
++         結果は正規形なので、`scale` より少ない桁で足りる商はその少ない桁数になる。
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       `Q64` は一つのマシンワードに詰め込まれた有理数なので、そのコレクションはプリミティブの `long[]` となり、その算術はアロケーションを一切行わない。
++       絶対値部は値の連分数を Elias ガンマ符号で表したもので、これにより各有理数はちょうど一つの符号化を持ち、それはすでに既約である。
++       ビットの等価性が値の等価性であり、gcd による正規化はどこにも存在しない。
++       符号は最上位ビットであり、絶対値部がすべてゼロで符号ビットが立ったものが `NaR`（「not a rational」）である。
++       これはゼロ除算の結果であり、`Double.NaN` と同じく算術を通じて伝播し、比較では順序付けられないものとして扱われる。
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   `Q64` の実体が `Long` であるという証拠
++     entry .canEqual   `Q64` は `==` で別の `Q64` とのみ比較できる
++     entry .classTag   `Array[Q64]` をプリミティブの `long[]` にする `ClassTag`
++     entry .apply   `Int` または `Long` から、分子と分母から、あるいは `Double` から作る `Q64`
++         `Q64(numerator, denominator)` は既約分数に約分し、負の符号を分子に移す。
++         分母がゼロなら `Nar` となり、表現範囲を超える値は最良近似に丸められる。
++         `Q64(double)` は有限の `Double` を表現可能な範囲で最もよく近似したもの（`Q64(0.375)` はちょうど `3/8`）であり、`NaN` や無限大に対しては `Nar` となる。
++     entry .parse   `7`、`-5/3`、`NaR` から読み取る `Q64`、または `Rational.Error`
++     entry .comparison   符号付きの三方比較で、`NaR` は何よりも小さい
++         関係演算子そのものは `NaR` を順序付けられないものとして扱う。
++         こちらはソートに必要な全順序である。
++     entry .orderable   有理数に対する `<`、`<=`、`>`、`>=`、`min`、`max`。`NaR` との比較はすべて偽となる
++     entry .fromDigits   `genericNumberLiterals` のもとで、整数リテラルまたは小数リテラルから作る `Q64`
++         `val ratio: Q64 = 0.35` はちょうど `7/20` である。
++         小数リテラルは、その分数がペイロードに収まる限り正確に変換される。
++     entry .textualizable   有理数を `7`、`-5/3`、`NaR` の形で描画する
++     entry .addable   `Q64 + Q64`。正確に、あるいは収まる範囲での最良近似で計算する
++         インラインで、`add` もインラインなので、型そのものでの使用はインスタンス呼び出しもボックス化もなしに `Long` の算術を行う。
++         型は `[self <: Q64]` とされており、統計的な集約が作るようなスコーレム化された要素型でもこれを見つけられる。
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   新たに構築した `Array[Double]` を `Bcd` として包み、配列のケイパビリティを一度だけ解放する
++   entry .NibblesPerDouble   16：一つのデータワードが保持するニブル数
++   entry .MaxBcdLongNibbles   14：単一 `Long` のパッキングが保持できる最大のニブル数
++   entry .packBcdLong   蓄積した `content`、そのニブル数、符号を、単一 `Long` の形式に詰め込む
++       ビット 63 が符号、ビット 56–62 がニブル数、ビット 0–55 がニブルで、最新のものが下位 4 ビットに入る。
++       ニブル数が `MaxBcdLongNibbles` 以下であることは呼び出し側が確認する。
++       有効な値には少なくとも一つのニブルがあるので、`0L` は未初期化のスロットのために予約されている。
++   entry .bcdLongNibbleCount   単一 `Long` の値のニブル数
++   entry .bcdLongNegative   単一 `Long` の値の符号
++   entry .bcdLongText   単一 `Long` の値の、正規の JSON 数値テキスト
++   entry .bcdLongToDouble   単一 `Long` の値を、そのテキストを経由して `Double` にしたもの
++   entry .MaxBcdIntNibbles   7：単一 `Int` のパッキングが保持できる最大のニブル数
++   entry .packBcdInt   蓄積した `content`、そのニブル数、符号を、単一 `Int` の形式に詰め込む
++       ビット 31 が符号、ビット 28–30 がニブル数、ビット 0–27 がニブルである。
++   entry .bcdIntNibbleCount   単一 `Int` の値のニブル数
++   entry .bcdIntNegative   単一 `Int` の値の符号
++   entry .bcdIntText   単一 `Int` の値の、正規の JSON 数値テキスト
++   entry .bcdIntToDouble   単一 `Int` の値を、そのテキストを経由して `Double` にしたもの
++   entry .repackBcdIntAsLong   単一 `Int` の形式を単一 `Long` の形式に符号化し直したもの
++   entry .packBcdIntFromLong   単一 `Long` の形式を単一 `Int` の形式に符号化し直したもの。ニブルが 7 個以下の値に用いる
++   entry .fromContent15   パーサーの `Long` アキュムレーターから直接作る、ちょうど 15 ニブルの `Bcd`
++   entry .apply   `Bcd(bigDecimal)`：`BigDecimal` のプレーンな文字列の数字
++   entry .fromString   正の絶対値を表す数値文字列と符号フラグから作る `Bcd`
++       テキストには数字、一つの `.`、そして省略可能な符号付きの `e`/`E` の指数を含められる。
++       先頭の `-` は呼び出し側が取り除き、`negative` として渡す。
++       先頭の `0.` は、パーサーと同じくゼロを除いて格納される。
++   entry .Builder   パーサーが読むのに合わせて、`Bcd` を一ニブルずつ組み立てる
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   プリミティブのビットパターンを、その幅の `B8`、`B16`、`B32`、`B64` として返す
++     `(0xf0: Byte).bits` は `B8`、`0xf0.bits` は `B32`、`0xf0L.bits` は `B64` であり、コストはかからない。
++     逆変換は `Short(bits)`、`Int(bits)`、`Long(bits)` である。
++     `Float` と `Double` については IEEE のパターン（`floatToIntBits`、`doubleToLongBits` で、`NaN` は正規化される）であり、`Double` のものは `B64` となる。
++     `U*` 型と `S*` 型はそれぞれパターンを返す `bits` を持ち、`F64` と `F32` のものは IEEE のパターンを返す。
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   `Float` または `Double` の IEEE パターン。`NaN` のペイロードを保持する
++     拡張としての `floatToRawIntBits` と `doubleToRawLongBits` である。
++     `bits` はすべての `NaN` を一つのパターンに正規化する。
++     `F32` と `F64` にもある。
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   範囲の中心
++   entry #tolerance   範囲の半分の幅
++   entry #covers   値が境界を含めて範囲内にあるかどうか

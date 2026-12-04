@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     Tu znajdują się klasy typów, które czynią wartość policzalną i indeksowalną:
++     `Countable` (jej `size` i wyprowadzone z niego liczby porządkowe: `gamut`, `extent`, `limit`,
++     `ult`, `pen`, `ant`), `Vacuiscible` (sama pustość, `nil`, wszędzie O(1)), `Applicable`
++     (`contains` i `access` po indeksie lub kluczu, stojące za `apply`, `at`, `defines`,
++     `confine` i `pick` z rudiments), `Definable` i `Omissible` (kopiujące przy zapisie
++     `define` i `omit`) oraz `Terminable` i `Truncable` (`last` i `lead`). Ich instancje
++     obejmują zamrożoną `Array[e]^{}` i `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`,
++     `IndexedSeq` z biblioteki standardowej i kilka mutowalnych buforów – a także, za
++     potwierdzeniem, `List` i `Chain`.
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     To potwierdzenie jest trzecią ideą. Operacja jest *dysasymptotyczna*, gdy jej koszt
++     rośnie z danymi spoza jej podmiotu: `size` jest darmowe na `Sequence`, ale na `List` to
++     przejście, `last` na `List` idzie do jej końca, `at` na `List` idzie od jej początku, a
++     `size` na `Chain` wymusza cały strumień i może nigdy nie wrócić. Takie instancje
++     przyjmują zwykły typ znacznikowy na pozycji `using` – `Dysasymptotic.LinearSize`,
++     `LinearAccess`, `UnboundedSize`, `LinearScan` – a plik wyraża zgodę, importując
++     odpowiedni given z pakietu `dysasymptotics` *po nazwie* (`import
++     dysasymptotics.linearSize`; import wieloznaczny nie wprowadza givenów do zasięgu),
++     najlepiej w bloku, który akceptuje koszt, z komentarzem mówiącym, dlaczego jest on
++     dopuszczalny. Każde potwierdzenie da się znaleźć grepem, a `nil` nigdy nie jest
++     bramkowane. `.stdlib.length`, które omija bramkę, ukrywa koszt; zamiast tego należy
++     otworzyć bramkę.
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`: czy wartość jest pusta, w O(1) dla każdego kształtu
++     Na `Vacuiscible`, które rozszerza każde `Countable`: `List`, `Chain`, `Set`, `Map`,
++     `Text`, zamrożona tablica, `Option`, `StringBuilder`, … Nigdy nie jest bramkowane:
++     pustość `List` to jeden test wskaźnika, więc `list.nil` nie wymaga potwierdzenia tam,
++     gdzie wymaga go `list.size`, a `!xs.nil` to idiom, którym staje się `nonEmpty` z
++     biblioteki standardowej.
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`: najdłuższy początkowy ciąg indeksów spełniających predykat, jako przedział ograniczony
++     `limit` wyniku to indeks zatrzymania, więc `xs.prefix(p)` zastępuje pętle `while i < size
++     && p(i) do i += 1`, których wywołujący następnie wycinają fragment lub wznawiają od `i`.
++     Postać dwuargumentowa `xs.prefix(after)(p)` *rozszerza* `after` o następny ciąg –
++     kumulatywnie, aby pusty ciąg nie mógł utracić swojej kotwicy (każdy pusty `Interval`
++     normalizuje się do pozycji zero), a granica była zawsze punktem wznowienia.
++     Wieloetapowe skanowanie czyta się jak kolejne etapy:
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   ciągły zakres liczb porządkowych, od początkowej liczby porządkowej przez pewną liczbę pozycji
++     `Interval` to typ nieprzezroczysty `denominative.internal.Interval`, tu eksportowany:
++     początkowy `Ordinal` i rozmiar upakowane w jednym `Long`, więc przedział nie kosztuje
++     żadnej alokacji. Zapisuje się go jako `Ter thru Sen` (koniec włącznie), `Ter till Sen`
++     (koniec wyłącznie) lub `Ter span 3` (początek i rozmiar) albo buduje z liczb
++     całkowitych przez `Interval.zerary(start, end)`, `Interval.sized(start, count)` i
++     `Interval.initial(size)`. Pusty przedział normalizuje się do pozycji zero z rozmiarem
++     zero, niezależnie od tego, o jaki początek poproszono.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Dlatego instancja klasy typów takiej operacji przyjmuje jeden z tych typów
++       znacznikowych jako parametr `using`, a program wyraża zgodę, importując odpowiedni
++       given z pakietu `dysasymptotics` po nazwie. Są to zwykłe znaczniki, a nie zdolności: nie
++       niosą żadnych uprawnień i nie ograniczają niczego poza rozwiązywaniem, więc każde
++       potwierdzenie ukrytego kosztu to import, który da się znaleźć grepem, najlepiej o
++       zasięgu bloku i z komentarzem.
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   cztery potwierdzenia ukrytego kosztu, każde jako given do zaimportowania po nazwie
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       Instancje: `Sequence` (zamortyzowane O(1)), `Text` i `IndexedSeq` z biblioteki
++       standardowej, bez bramkowania; `List` i zamrożona tablica za
++       `dysasymptotics.linearSize`, ponieważ każda kopiuje całą swoją strukturę; oraz `Chain`
++       za `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   wartość bez ostatniego elementu
++   entry .sequence   `Sequence` bez ostatniego elementu, w zamortyzowanym O(1)
++   entry .text   `Text` bez ostatniego `Char`
++   entry .indexedSeq   `IndexedSeq` z biblioteki standardowej bez ostatniego elementu
++   entry .list   `List` bez ostatniego elementu, z kopiowaniem jej szkieletu; wymaga `dysasymptotics.linearSize`
++   entry .frozenArray   świeża zamrożona tablica krótsza o jedno miejsce; wymaga `dysasymptotics.linearSize` i `ClassTag`
++       Pusta tablica obcina się do pustej tablicy.
++   entry .chain   `Chain` bez ostatniego elementu; wymaga `dysasymptotics.unboundedSize`

@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ `Dag` 只存储正向。
++ 查找一个节点的前驱意味着扫描每一条边，这一代价与问题本身不成比例。
++ 需要它的操作有 `predecessors`、`ancestors`、`lineage`、`bypass` 和 `-`。
++ 没有对这一代价的确认，它们就无法编译：
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ 一个导入提供这项确认：
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` 在这里无需确认。
++ `frozen.snapshot` 返回一个 `Dag`。
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  编辑
++ column  返回
++ column  确认
++ row  `add(a, b)`  一个 `Dag`，或抛出 `Dag.Error`
++ row  `remove(a, b)`  一个 `Dag`
++ row  `- n`  一个 `Dag`  `linearScan`
++ row  `bypass(n)`  一个 `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  一个 `Dag`  `linearScan`
++ row  `subgraph(nodes)`  一个 `Dag`  `linearSize`
++ row  `+ (a -> b)`  一个 `Digraph`
++ row  `++ other`  一个 `Digraph`
++ row  `map(f)`  一个 `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [树](trees.md)把树和图绘制为文本。
++ - [集合](collections.md)介绍图所共享的词汇，以及 `dysasymptotics` 中的代价确认。
++ - [并发](concurrency.md)运行依赖图所排序的任务。
++ - [不可能状态](../../philosophy/impossible-states.md)解释为什么 `Dag` 不能含有环。
++ - [图表](charts.md)把图绘制为环形图，而[编译器](compiler.md)把工具链构建为一个图。

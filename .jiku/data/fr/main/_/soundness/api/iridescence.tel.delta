@@ -1,8 +1,196 @@
 jiku 2 language
 
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info
++     les couleurs dans tous les modèles — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — converties,
++     mélangées, ajustées et compactées
+
+@ 0 7 0 1e29e2baf001c9dc0c180c32bc1e57f1
++ detail
++     _Iridescence_ représente une couleur dans le modèle qui convient à la tâche — `Srgb` pour
++     un écran, `Cielab` pour la distance perceptuelle, `Hsl` ou `Hsv` pour un ajustement
++     intuitif, `Cmy` et `Cmyk` pour l'impression, `Xyz` comme pivot indépendant des
++     périphériques — et convertit de l'un à l'autre avec une seule méthode, `to[Model]`. Chaque
++     modèle est son propre type, de sorte que le compilateur sait dans lequel se trouve une
++     valeur, et une conversion qui dépend des conditions d'observation ne peut pas s'écrire sans
++     une `Colorimetry` dans la portée pour indiquer quel est l'illuminant.
+
+@ 0 7 0 1149cd0e913493ba174e1dafa9e3328e
++     Autour de cela : les 141 `WebColors` nommées ; `rgb"#abcdef"`, un littéral hexadécimal
++     vérifié à la compilation, qui donne le `Chroma` à composantes entières qu'attend un
++     terminal et se convertit en `Color in Srgb` avec `color` ; le mélange, deux à deux avec
++     `mix` ou par parts avec l'arithmétique de `Daub` (`5*Red + 3*Yellow`) sous un mode de
++     fusion importé de `mixing` ; `Theme` et `Palette` pour des ensembles coordonnés de
++     couleurs, avec Solarized intégré et choisi par `luminosity` ; et `Pixel[layout]`, une
++     couleur compactée dans un entier selon n'importe quelle disposition de canaux, avec `Rgb12`
++     et `Rgb32` pour deux compactages fixes.
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color
++   info
++       une couleur dans un certain modèle, convertie vers un autre avec `to[Model]`
+
+@ 0 6 0 10c4c7176b6a8aa81e9c410fdcb936b9
++   detail
++       Le trait qu'étend chaque modèle de couleur. Le membre de type `Form` d'une `Color` est son
++       propre modèle, et `to[Model]` la convertit au moyen de l'instance `Perceptual` de `Form`
++       vers `Model`, trouvée dans les objets compagnons des deux modèles. L'écriture
++       prépositionnelle `Color in Srgb` désigne une couleur dont la `Form` est `Srgb` ; c'est le
++       type des entrées de `WebColors` et des rôles de `Palette` ; un `Srgb` concret en est une.
+
+@ 0 3 0 07cff04bc9efdd1103195184bd98191b
++       Une couleur est `Pure` : elle ne détient aucune capacité, et peut donc être stockée et
++       partagée librement. Chaque couleur est `Chromatic` (`.chromatic`), de sorte qu'elle est
++       acceptée partout où un terminal ou une image attend un `Chroma`, et `n*color` l'élève en un
++       `Daub` de `n` parts pour le mélange.
+
+@ 0 1 0 09063e0d633b089c0663f412ce826440
++   entry .chromatic
++     info
++         toute couleur convertible en `Srgb` est `Chromatic` : un `Chroma` 24 bits pour les
++         terminaux et les images
+
+@ 0 4 0 0e4d9e5dc58cfbef1d19e323bfae72b3
++     detail
++         Convertit en `Srgb` et met chaque canal à l'échelle `0`–`255`, en tronquant (`0.5` donne
++         `127`). C'est ce qui permet à `e"${WebColors.Red}(text)"` de colorer du texte de terminal,
++         et à `Fg(WebColors.Red)` de prendre directement une couleur. `Pixel#chroma` arrondit à la
++         place, de sorte qu'une couleur compactée puis décompactée peut en différer d'une unité
++         dans un canal.
+
+@ 0 1 0 126a7fa45bffa2600fe1e4dbb0f4d6bb
++   entry .multiplicable
++     info
++         `parts*color` pour un `Double` : un `Daub` de ce nombre de parts de la couleur
+
+@ 0 4 0 12f13072418727d5152fee9d311c4df3
++     detail
++         L'instance `Multiplicable` réside ici plutôt que dans l'objet compagnon de `Daub` parce
++         que `Daub` n'apparaît que dans le résultat : la portée implicite de `0.5*WebColors.Red`
++         est construite à partir de `Double` et du type de la couleur. Une `Color in Srgb` et un
++         `Srgb` simple s'élèvent tous deux au même `Daub[Srgb]`, de sorte qu'on peut les
++         additionner.
+
+@ 0 1 0 1fbb9f629e9b3d7c1748e663462a40ac
++   entry .wholeMultiplicable
++     info
++         `parts*color` pour un `Int` : un `Daub` de ce nombre de parts de la couleur
+
+@ 0 2 0 0d0987da7f10ec95036d5a48770af706
++   entry #Form
++     info
++         le propre modèle de la couleur : `Srgb` pour un `Srgb`, et ainsi de suite
++   entry #to
++     info
++         la couleur convertie vers un autre modèle : `color.to[Cielab]`
+
+@ 0 4 0 0ecf7cc4b3bcb41303c3185f4e011e37
++     detail
++         Nécessite une instance `Form is Perceptual in Model`, que les objets compagnons
++         fournissent pour chaque paire, et, pour `Srgb`, `Xyz` ou `Cielab` en source ou en cible
++         (sauf de `Xyz` vers `Srgb`), une `Colorimetry` dans la portée. Convertir une couleur vers
++         son propre modèle est l'identité. Le résultat est le type concret de la cible, de sorte
++         que `to[Hsl].rotate(…)` s'enchaîne.
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb
++   info
++       une couleur sous forme de fractions de rouge, de vert et de bleu de l'intensité maximale, le
++       modèle de l'écran
+
+@ 0 5 0 197c838cd301932b185b48776f36e214
++   detail
++       `Srgb(red, green, blue)`, chacun dans `0`–`1`. Le modèle par lequel passent toutes les
++       autres conversions : l'instance `Chromatic` rend une couleur en la convertissant ici,
++       `Palette` et `Spectrum` comparent les couleurs ici, et les `WebColors` sont définies ici. Le
++       gamma sRGB standard est appliqué en chemin vers `Xyz`, avec les primaires D65.
+
 % 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
 
-@ 0 8 0 1dde0ea2d3c2cb1f05867a26bb496425
+@ 0 1 0 15c0fca0d032a7f71bcf75d066dc44d3
++   entry .xyz
++     info
++         `Srgb` vers `Xyz` : linéarise chaque canal et applique la matrice sRGB ; nécessite une
++         `Colorimetry`
+
+@ 0 2 0 043bddd592af93eb0b5335f0143d4590
++   entry .hsl
++     info
++         `Srgb` vers `Hsl` : la teinte comme `Angle` sur le cercle chromatique, la saturation et la
++         luminosité
++     detail
++         Un gris (tous les canaux égaux) a une teinte `0` et une saturation `0`.
+
+@ 0 1 0 1eb204856a92d8930edcf180ed75750a
++   entry #mix
++     info
++         cette couleur et une autre, mélangées canal par canal selon une proportion
+
+@ 0 3 0 1c9127a88263efb10b153e9b26744b60
++     detail
++         `mix(that, ratio)` vaut `(1 - ratio)` de celle-ci et `ratio` de `that` dans chaque canal ;
++         ainsi `mix(that)` (proportion `0.5`) est la moyenne, `mix(that, 0)` cette couleur et
++         `mix(that, 1)` l'autre. C'est un mélange des valeurs d'écran ; `Cielab#mix` mélange ce que
++         l'œil perçoit.
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl
++   info
++       une couleur sous forme de teinte, saturation et luminosité : le modèle pour ajuster une
++       couleur
+
+@ 0 6 0 093c280628ef184a191f4d212e304d5b
++   detail
++       `Hsl(hue, saturation, lightness)`, avec la teinte comme `Angle` — un point sur le cercle
++       chromatique, de sorte que l'unité est écrite (`208.8.deg`, `π.rad`) plutôt que supposée —
++       et les deux autres dans `0`–`1`. Ses méthodes sont les ajustements auxquels on pense
++       naturellement : faire tourner (`rotate`) la teinte, saturer (`saturate`) ou désaturer
++       (`desaturate`), éclaircir (`lighten`) ou assombrir (`darken`), prendre le complément
++       (`complement`). On convertit en `Hsl`, on ajuste, on reconvertit.
+
+@ 0 2 0 0d9f5a535ef198c914b77cd79ffede7a
++   entry #hue
++     info
++         la teinte, comme `Angle` autour du cercle chromatique
++   entry #saturation
++     info
++         la saturation, de `0` (gris) à `1` (pure)
+
+@ 0 1 0 01ac889044d3362304fd7b3f8d8071bb
++   entry #desaturate
++     info
++         la même luminosité sans saturation : un gris
+
+@ 0 1 0 0b7c3ab0c9e16bf60b6e07bc2c52bfeb
++   entry #pure
++     info
++         la teinte à saturation maximale et luminosité moyenne : la couleur la plus pure de cette
++         teinte
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv
++   info
++       une couleur sous forme de teinte, saturation et valeur, avec teintes claires, ombres et tons
+
+@ 0 4 0 0b103207252f2f2f1e88ef9eefa013ef
++   entry #shade
++     info
++         la couleur assombrie : la valeur multipliée par `1 - black`
++     detail
++         `shade(0)` laisse la couleur inchangée ; `shade(1)` a une valeur `0`.
++   entry #tint
++     info
++         la couleur blanchie : la saturation multipliée par `1 - white`
++     detail
++         `tint(0)` laisse la couleur inchangée ; `tint(1)` a une saturation `0`.
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab
++   info
++       CIE L*a*b* : le modèle où la distance entre couleurs correspond à leur différence
++       d'apparence
+
+@ 0 8 0 01b2b26ef32a83be1f32807aac66bf71
 +   detail
 +       `Cielab(lightness, greenRed, blueYellow)` : L* de `0` (noir) à `100` (blanc), et les deux
 +       axes opposés, a* (`greenRed`, négatif vers le vert) et b* (`blueYellow`, négatif vers le
@@ -16,6 +204,45 @@ jiku 2 language
 @ 0 1 0 13500bac25af14aa027aa85aa1504337
 +   entry #blueYellow   b* : négatif vers le bleu, positif vers le jaune
 
+@ 0 2 0 1bc197560850489e04f959ec2fcca5da
++   entry #delta
++     info
++         la distance euclidienne à une autre couleur sur les trois axes : ΔE*ab
++   entry #mix
++     info
++         cette couleur et une autre, mélangées sur les trois axes selon une proportion
+
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy
++   info
++       une couleur sous forme de cyan, magenta et jaune : le complément soustractif de sRGB
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk
++   info
++       une couleur sous forme de cyan, magenta, jaune et clé (noir) : le modèle de l'imprimeur
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual
++   info
++       la classe de types des conversions entre modèles de couleur : `Form is Perceptual in Model`
+
+@ 0 8 0 09eb7ef089b51d530050de17d9446188
++   detail
++       `color.to[Model]` invoque un `color.Form is Perceptual in Model` et appelle son
++       `#convert`. Les instances sont déclarées dans les objets compagnons des modèles depuis
++       lesquels elles convertissent (`Srgb.hsl`, `Cielab.xyz`, …), de sorte qu'elles sont
++       résolues sans import ; un nouveau modèle rejoint la bibliothèque en étendant `Color` avec
++       `type Form = NewModel` et en déclarant un `Perceptual` vers et depuis `Srgb` dans son objet
++       compagnon. L'instance `identity` de l'objet compagnon rend gratuite la conversion d'une
++       couleur vers son propre modèle, et `Daub.perceptual` permet à un daub de se convertir comme
++       la couleur qu'il contient.
+
+@ 0 1 0 1abdb9987bfeb7bc18a0aabb1d174275
++   entry .identity
++     info
++         toute couleur se convertit vers son propre modèle sans changement
+
 @ 0 6 0 022501406525ba870533c0a25b781c44
 +   entry .unconverted   jamais trouvé : abandonne, en disant pourquoi un modèle n'est pas converti en un autre
 +       Un `transparent inline given` marqué `@scala.annotation.internal.diagnostic`, candidat pour
@@ -23,6 +250,34 @@ jiku 2 language
 +       `Colorimetry`, lorsque la conversion part de `Cielab` ou `Xyz` ou y aboutit et qu'aucune
 +       n'est dans la portée, et sinon avec _there is no conversion from a `Hsl` to a `Cmyk`_. Avec
 +       l'option du compilateur `-Zdiagnostic-givens`, c'est ce que rapporte le compilateur.
+
+@ 0 1 0 196193d7cbfe40ba1857ccbd79ec5087
++   entry #convert
++     info
++         la conversion, d'une couleur de `Self` vers une couleur de `Form`
+
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable
++   info
++       la classe de types des modèles dont les couleurs se combinent coordonnée par coordonnée
+
+@ 0 8 0 16d86b7a8c33f5991da1328ff1f4ca04
++   detail
++       Le mélange opère une coordonnée à la fois ; un modèle n'a donc besoin que de dire comment
++       une opération ponctuelle sur ses coordonnées reconstruit une couleur :
++       `#zip(left, right, operation)`. L'addition de `Daub` en a besoin, avec un mode `Mixing`.
++       `Srgb`, `Cmy`, `Cmyk`, `Cielab` et `Xyz` ont des instances dans l'objet compagnon ; `Hsl`
++       et `Hsv` n'en ont délibérément aucune, puisque leur teinte est un angle sur un cercle et que
++       faire la moyenne de deux teintes coordonnée par coordonnée ferait le grand tour chaque fois
++       que la paire chevauche zéro — deux rouges donneraient du cyan.
+
+@ 0 2 0 18b216cf41ebafed13196c8997ac1b70
++   entry #Self
++     info
++         le modèle dont les couleurs se mélangent
++   entry #zip
++     info
++         deux couleurs combinées par une fonction appliquée à chaque paire de coordonnées
 
 @ 0 1 0 1f556b1173e185e812ecdfdd884c9964
 +       L'unique given de l'objet compagnon, `unmixed`, n'est pas une instance : il n'est jamais trouvé.
@@ -34,6 +289,732 @@ jiku 2 language
 +       est `mixing.proportionalMixing` ; pour un modèle qui l'est, qu'un mode doit être importé
 +       depuis `mixing`.
 
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub
++   info
++       une quantité de peinture : une couleur avec le nombre de parts qui entrent dans un mélange
+
+@ 0 6 0 1eeccae83b3a86491711963250549d66
++   detail
++       `5*WebColors.Red` est un `Daub[Srgb]` de cinq parts de rouge (par
++       `Color.wholeMultiplicable`, ou `Color.multiplicable` pour un `Double`). Un daub est
++       lui-même une `Color` — cinq parts de rouge restent du rouge — de sorte qu'une expression
++       telle que `5*Red + 3*Yellow` se convertit, se rend et se mesure comme n'importe quelle
++       couleur, et `#parts` n'importe que lorsqu'on lui ajoute un autre daub. L'addition nécessite
++       que le modèle soit `Blendable` et un mode `Mixing` importé de `mixing`.
+
+@ 0 6 0 073133f870bd6cc81d9c24603df32e20
++       Les parts sont des proportions ; `5*Red + 3*Yellow` et `50*Red + 30*Yellow` sont donc la
++       même couleur, et un troisième daub est pondéré par rapport au total cumulé plutôt que par
++       rapport à son voisin : `1*Red + 1*Lime + 1*Blue` est un tiers égal de chacun. Un daub de
++       zéro part ne prend aucune part — `0*Red + 1*Blue` sous `multiply` est bleu, non assombri
++       par le rouge. Une `Color in Srgb` et un `Srgb` simple s'élèvent au même `Daub[Srgb]`, de
++       sorte que les entrées de `WebColors` et les littéraux se mélangent entre eux.
+
+@ 0 3 0 0b4657bc9050cdd800b678beb8385c71
++   entry .perceptual
++     info
++         un daub se convertit vers tout modèle vers lequel sa couleur se convertit
++   entry #parts
++     info
++         combien de parts de la couleur : le poids qu'elle porte lorsqu'un autre daub est ajouté
++   entry #color
++     info
++         la couleur elle-même, dans son modèle
+
+@ 0 8 0 1ed6595cac948b990c34faf0939e0968
++   detail
++       `Colorimetry(x2, y2, z2, x10, y10, z10)` contient les valeurs tristimulus XYZ du blanc de
++       référence pour l'observateur CIE 1931 2° et l'observateur CIE 1964 10°. Les conversions
++       entre `Xyz` et `Cielab` (et donc entre `Srgb` et `Cielab`) divisent par celui-ci, de sorte
++       que les mêmes coordonnées désignent une couleur différente à la lumière du jour et sous une
++       ampoule au tungstène ; les conversions utilisent les valeurs 2°. On en choisit une en
++       important un given du package `colorimetry`, ou en la liant localement ; il n'y a pas de
++       valeur par défaut, puisque présumer l'illuminant reviendrait à présumer les conditions
++       d'observation.
+
+@ 0 7 0 0dbe64624698e70d0028ee16e8f3c3fb
++   detail
++       `proportionalMixing` fait la moyenne des couleurs selon leurs parts, ce que fait `mix` deux
++       à deux, et c'est le seul mode qui ait un sens dans un modèle dont les coordonnées ne sont
++       pas confinées à `0`–`1`. Les autres sont les modes de fusion de Photoshop et GIMP, définis
++       comme les définit la spécification de composition du W3C, et ne sont proposés que pour les
++       modèles `Tonal` (`Srgb`, `Cmy`, `Cmyk`) : en demander un en `Cielab` ne compile pas. On en
++       importe exactement un là où l'on additionne des daubs ; aucun n'est dans la portée par
++       défaut.
+
+@ 0 3 0 1abdbd42ecdad1af1fd28273ad548c5f
++       La part d'un daub dans le total des parts agit comme son opacité : le mode est appliqué à
++       pleine intensité et le résultat remélangé dans cette proportion ; ainsi `3*White + 1*Black`
++       sous `multiply` donne `Srgb(0.75, 0.75, 0.75)` et `9*White + 1*Black` un gris à `0.9`.
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme
++   info
++       un ensemble coordonné de couleurs : un arrière-plan, un premier plan, des accents, et s'il
++       est sombre ou clair
+
+@ 0 7 0 0845ca5739eb58ef1af32ba9754a3711
++   detail
++       Un `Theme` a un modèle (`#Form`, convertible en `Srgb`), un `#background` et un
++       `#foreground` dans ce modèle, une liste de `#colors` d'accent, et sa `#luminosity`. Son
++       `#spectrum` attribue les accents aux huit rôles primaires — rouge, jaune, vert, bleu, cyan,
++       magenta, noir, blanc — par couleur la plus proche, de sorte qu'un programme qui veut « le
++       rouge du thème » le demande au spectre. `Solarized` est le thème intégré, et
++       `themes.solarizedTheme` le given qui le sélectionne dans le `Brightness` dans la portée.
+
+@ 0 1 0 0c89107e09e3afeb176cb9e95f37bd48
++   entry #Form
++     info
++         le modèle dans lequel sont les couleurs du thème
+
+@ 0 4 0 17bcd45335864e8a1fed8a299facd78b
++   entry #background
++     info
++         la couleur d'arrière-plan
++   entry #foreground
++     info
++         la couleur de premier plan
++   entry #colors
++     info
++         les couleurs d'accent du thème, à partir desquelles le spectre est attribué
++   entry #spectrum
++     info
++         les accents attribués aux huit rôles primaires par couleur la plus proche, une seule fois
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized
++   info
++       les seize couleurs du thème Solarized, sous forme de `Theme` en `Srgb`
+
+@ 0 2 0 119138d77d36570f092c08ab7348e29b
++     detail
++         Nécessite un given `Brightness` — `luminosity.darkBrightness` ou
++         `luminosity.lightBrightness` — et est un `Solarized`, de sorte que ses seize couleurs sont
++         accessibles par leur nom.
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum
++   info
++       les accents d'un thème attribués aux huit rôles de couleurs primaires
+
+@ 0 7 0 0b559e7562f786ab0a0502557b2a0c47
++   detail
++       `Spectrum(colors)` prend une liste de couleurs dans tout modèle convertible en `Srgb` et en
++       attribue une à chacun de `black`, `white`, `red`, `green`, `blue`, `yellow`, `cyan` et
++       `magenta`, dans cet ordre, chacune étant, parmi celles qui ne sont pas encore attribuées, la
++       plus proche (en distance sRGB) de la primaire pure ; quand la liste est épuisée, elle est
++       remplie à nouveau, de sorte qu'une liste courte sert tous les rôles. `Theme#spectrum` en est
++       un, calculé à partir des accents du thème.
+
+@ 0 1 0 0e5dbc764499427a10db1e002f183510
++   entry .apply
++     info
++         `Spectrum(colors)` : les rôles attribués par couleur la plus proche, sans répétition
++         jusqu'à épuisement de la liste
+
+@ 0 9 0 1acd5e398584074c1835069bfcd0fd8d
++   entry #Form
++     info
++         le modèle dans lequel sont les couleurs
++   entry #red
++     info
++         la couleur la plus proche du rouge pur
++   entry #yellow
++     info
++         la couleur la plus proche du jaune pur
++   entry #green
++     info
++         la couleur la plus proche du vert pur
++   entry #blue
++     info
++         la couleur la plus proche du bleu pur
++   entry #cyan
++     info
++         la couleur la plus proche du cyan pur
++   entry #magenta
++     info
++         la couleur la plus proche du magenta pur
++   entry #black
++     info
++         la couleur la plus proche du noir
++   entry #white
++     info
++         la couleur la plus proche du blanc
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette
++   info
++       un ensemble de couleurs par rôle, avec `subdue` et `accent` pour en rapprocher une de
++       l'arrière-plan ou l'en éloigner
+
+@ 0 8 0 04e511bbf36122ac079133a8efd4b988
++   detail
++       Une `Palette` a un modèle (`#Form`), un `#background` et un `#foreground`, et les rôles
++       que déclare le trait qui l'étend (`palettes.Reporting` ajoute `success`, `error`,
++       `warning` ; le trait de palette propre à une bibliothèque ajoute les siens).
++       `#subdue(color)` mélange une couleur à mi-chemin vers l'arrière-plan et `#accent(color)`
++       vers le premier plan, et `#mix` mélange deux rôles quelconques, de sorte qu'une palette de
++       quelques rôles en donne beaucoup. Le trait est `into`, de sorte qu'une valeur y est adaptée
++       là où une `Palette` est attendue, et `Selectable`, de sorte qu'un rôle peut être lu par son
++       nom avec `selectDynamic` sur la JVM.
+
+@ 1 2 0 1af6b65d0e67234807ed35b82e251822
++   entry #background
++     info
++         la couleur d'arrière-plan
++   entry #foreground
++     info
++         la couleur de premier plan
+
+@ 0 3 0 0f8f1b2bc8de6f481c863944d614c6bb
++   entry #subdue
++     info
++         une couleur mélangée vers l'arrière-plan, à mi-chemin par défaut
++   entry #accent
++     info
++         une couleur mélangée vers le premier plan, à mi-chemin par défaut
++   entry #mix
++     info
++         deux couleurs mélangées canal par canal en sRGB, à mi-chemin par défaut
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes
++   info
++       ensembles de rôles qu'une `Palette` peut déclarer : issues d'un rapport, les seize couleurs
++       du terminal, syntaxe
+
+@ 0 4 0 0737101f5cd745f50dfb24aab31de7fc
++     entry #success
++       info
++           la couleur d'un succès
++     entry #error
++       info
++           la couleur d'une erreur
++     entry #warning
++       info
++           la couleur d'un avertissement
++   entry .Terminal
++     info
++         les seize couleurs ANSI comme rôles : de `black` à `white` et de `brightBlack` à
++         `brightWhite`
+
+@ 0 19 0 01a09dba38db73c50f85df91d172e377
++     detail
++         Un mixin pour `Palette`, avec self-type, pour une palette qui reproduit ou remplace la
++         palette de seize couleurs propre au terminal.
++     entry #black
++       info
++           couleur ANSI 0
++     entry #red
++       info
++           couleur ANSI 1
++     entry #green
++       info
++           couleur ANSI 2
++     entry #yellow
++       info
++           couleur ANSI 3
++     entry #blue
++       info
++           couleur ANSI 4
++     entry #magenta
++       info
++           couleur ANSI 5
++     entry #cyan
++       info
++           couleur ANSI 6
++     entry #white
++       info
++           couleur ANSI 7
++     entry #brightBlack
++       info
++           couleur ANSI 8
++     entry #brightRed
++       info
++           couleur ANSI 9
++     entry #brightGreen
++       info
++           couleur ANSI 10
++     entry #brightYellow
++       info
++           couleur ANSI 11
++     entry #brightBlue
++       info
++           couleur ANSI 12
++     entry #brightMagenta
++       info
++           couleur ANSI 13
++     entry #brightCyan
++       info
++           couleur ANSI 14
++     entry #brightWhite
++       info
++           couleur ANSI 15
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors
++   info
++       les 141 couleurs nommées de CSS, chacune une `Color in Srgb`
+
+@ 0 5 0 1b6876ca467592a31f9f6cf141c9891c
++   detail
++       Les couleurs qu'une page web peut nommer, de `AliceBlue` à `YellowGreen`, sous forme de
++       valeurs de type `Color in Srgb`, de sorte que chacune se convertit, se mélange et se rend
++       comme n'importe quelle autre couleur, et chacune est `Chromatic`, de sorte qu'elle met
++       directement en forme du texte de terminal. `.colors` les énumère toutes, dans un ordre
++       grosso modo alphabétique.
+
+@ 0 4 0 053327a5d4ce9cf807052d86f047f01c
++       Les valeurs sont les définitions CSS arrondies à trois décimales ; ainsi `WebColors.Tomato`
++       vaut `Srgb(1, 0.388, 0.278)` et son `Chroma` vaut `Chroma(255, 98, 70)`, à une unité près
++       par canal du `rgb(255, 99, 71)` de CSS, puisque la conversion `Chromatic` tronque. `Gray`
++       et les autres noms de gris n'utilisent que l'orthographe américaine.
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors
++     info
++         toutes les couleurs nommées, sous forme de liste dans un ordre grosso modo alphabétique
++   entry .AliceBlue
++     info
++         la couleur CSS `aliceblue` : `Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite
++     info
++         la couleur CSS `antiquewhite` : `Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine
++     info
++         la couleur CSS `aquamarine` : `Srgb(0.498, 1, 0.831)`
++   entry .Aqua
++     info
++         la couleur CSS `aqua` : `Srgb(0, 1, 1)`
++   entry .Azure
++     info
++         la couleur CSS `azure` : `Srgb(0.941, 1, 1)`
++   entry .Beige
++     info
++         la couleur CSS `beige` : `Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque
++     info
++         la couleur CSS `bisque` : `Srgb(1, 0.894, 0.769)`
++   entry .Black
++     info
++         la couleur CSS `black` : `Srgb(0, 0, 0)`
++   entry .BlanchedAlmond
++     info
++         la couleur CSS `blanchedalmond` : `Srgb(1, 0.922, 0.804)`
++   entry .Blue
++     info
++         la couleur CSS `blue` : `Srgb(0, 0, 1)`
++   entry .BlueViolet
++     info
++         la couleur CSS `blueviolet` : `Srgb(0.541, 0.169, 0.886)`
++   entry .Brown
++     info
++         la couleur CSS `brown` : `Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood
++     info
++         la couleur CSS `burlywood` : `Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue
++     info
++         la couleur CSS `cadetblue` : `Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse
++     info
++         la couleur CSS `chartreuse` : `Srgb(0.498, 1, 0)`
++   entry .Chocolate
++     info
++         la couleur CSS `chocolate` : `Srgb(0.824, 0.412, 0.118)`
++   entry .Coral
++     info
++         la couleur CSS `coral` : `Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue
++     info
++         la couleur CSS `cornflowerblue` : `Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk
++     info
++         la couleur CSS `cornsilk` : `Srgb(1, 0.973, 0.863)`
++   entry .Crimson
++     info
++         la couleur CSS `crimson` : `Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan
++     info
++         la couleur CSS `cyan` : `Srgb(0, 1, 1)`
++   entry .DarkBlue
++     info
++         la couleur CSS `darkblue` : `Srgb(0, 0, 0.545)`
++   entry .DarkCyan
++     info
++         la couleur CSS `darkcyan` : `Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod
++     info
++         la couleur CSS `darkgoldenrod` : `Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray
++     info
++         la couleur CSS `darkgray` : `Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen
++     info
++         la couleur CSS `darkgreen` : `Srgb(0, 0.392, 0)`
++   entry .DarkKhaki
++     info
++         la couleur CSS `darkkhaki` : `Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta
++     info
++         la couleur CSS `darkmagenta` : `Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen
++     info
++         la couleur CSS `darkolivegreen` : `Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange
++     info
++         la couleur CSS `darkorange` : `Srgb(1, 0.549, 0)`
++   entry .DarkOrchid
++     info
++         la couleur CSS `darkorchid` : `Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed
++     info
++         la couleur CSS `darkred` : `Srgb(0.545, 0, 0)`
++   entry .DarkSalmon
++     info
++         la couleur CSS `darksalmon` : `Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen
++     info
++         la couleur CSS `darkseagreen` : `Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue
++     info
++         la couleur CSS `darkslateblue` : `Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray
++     info
++         la couleur CSS `darkslategray` : `Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise
++     info
++         la couleur CSS `darkturquoise` : `Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet
++     info
++         la couleur CSS `darkviolet` : `Srgb(0.58, 0, 0.827)`
++   entry .DeepPink
++     info
++         la couleur CSS `deeppink` : `Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue
++     info
++         la couleur CSS `deepskyblue` : `Srgb(0, 0.749, 1)`
++   entry .DimGray
++     info
++         la couleur CSS `dimgray` : `Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue
++     info
++         la couleur CSS `dodgerblue` : `Srgb(0.118, 0.565, 1)`
++   entry .FireBrick
++     info
++         la couleur CSS `firebrick` : `Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite
++     info
++         la couleur CSS `floralwhite` : `Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen
++     info
++         la couleur CSS `forestgreen` : `Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia
++     info
++         la couleur CSS `fuchsia` : `Srgb(1, 0, 1)`
++   entry .Gainsboro
++     info
++         la couleur CSS `gainsboro` : `Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite
++     info
++         la couleur CSS `ghostwhite` : `Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod
++     info
++         la couleur CSS `goldenrod` : `Srgb(0.855, 0.647, 0.125)`
++   entry .Gold
++     info
++         la couleur CSS `gold` : `Srgb(1, 0.843, 0)`
++   entry .Gray
++     info
++         la couleur CSS `gray` : `Srgb(0.502, 0.502, 0.502)`
++   entry .Green
++     info
++         la couleur CSS `green` : `Srgb(0, 0.502, 0)`
++   entry .GreenYellow
++     info
++         la couleur CSS `greenyellow` : `Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew
++     info
++         la couleur CSS `honeydew` : `Srgb(0.941, 1, 0.941)`
++   entry .HotPink
++     info
++         la couleur CSS `hotpink` : `Srgb(1, 0.412, 0.706)`
++   entry .IndianRed
++     info
++         la couleur CSS `indianred` : `Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo
++     info
++         la couleur CSS `indigo` : `Srgb(0.294, 0, 0.51)`
++   entry .Ivory
++     info
++         la couleur CSS `ivory` : `Srgb(1, 1, 0.941)`
++   entry .Khaki
++     info
++         la couleur CSS `khaki` : `Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush
++     info
++         la couleur CSS `lavenderblush` : `Srgb(1, 0.941, 0.961)`
++   entry .Lavender
++     info
++         la couleur CSS `lavender` : `Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen
++     info
++         la couleur CSS `lawngreen` : `Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon
++     info
++         la couleur CSS `lemonchiffon` : `Srgb(1, 0.98, 0.804)`
++   entry .LightBlue
++     info
++         la couleur CSS `lightblue` : `Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral
++     info
++         la couleur CSS `lightcoral` : `Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan
++     info
++         la couleur CSS `lightcyan` : `Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow
++     info
++         la couleur CSS `lightgoldenrodyellow` : `Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray
++     info
++         la couleur CSS `lightgray` : `Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen
++     info
++         la couleur CSS `lightgreen` : `Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink
++     info
++         la couleur CSS `lightpink` : `Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon
++     info
++         la couleur CSS `lightsalmon` : `Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen
++     info
++         la couleur CSS `lightseagreen` : `Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue
++     info
++         la couleur CSS `lightskyblue` : `Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray
++     info
++         la couleur CSS `lightslategray` : `Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue
++     info
++         la couleur CSS `lightsteelblue` : `Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow
++     info
++         la couleur CSS `lightyellow` : `Srgb(1, 1, 0.878)`
++   entry .LimeGreen
++     info
++         la couleur CSS `limegreen` : `Srgb(0.196, 0.804, 0.196)`
++   entry .Lime
++     info
++         la couleur CSS `lime` : `Srgb(0, 1, 0)`
++   entry .Linen
++     info
++         la couleur CSS `linen` : `Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta
++     info
++         la couleur CSS `magenta` : `Srgb(1, 0, 1)`
++   entry .Maroon
++     info
++         la couleur CSS `maroon` : `Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine
++     info
++         la couleur CSS `mediumaquamarine` : `Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue
++     info
++         la couleur CSS `mediumblue` : `Srgb(0, 0, 0.804)`
++   entry .MediumOrchid
++     info
++         la couleur CSS `mediumorchid` : `Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple
++     info
++         la couleur CSS `mediumpurple` : `Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen
++     info
++         la couleur CSS `mediumseagreen` : `Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue
++     info
++         la couleur CSS `mediumslateblue` : `Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen
++     info
++         la couleur CSS `mediumspringgreen` : `Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise
++     info
++         la couleur CSS `mediumturquoise` : `Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed
++     info
++         la couleur CSS `mediumvioletred` : `Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue
++     info
++         la couleur CSS `midnightblue` : `Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream
++     info
++         la couleur CSS `mintcream` : `Srgb(0.961, 1, 0.98)`
++   entry .MistyRose
++     info
++         la couleur CSS `mistyrose` : `Srgb(1, 0.894, 0.882)`
++   entry .Moccasin
++     info
++         la couleur CSS `moccasin` : `Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite
++     info
++         la couleur CSS `navajowhite` : `Srgb(1, 0.871, 0.678)`
++   entry .Navy
++     info
++         la couleur CSS `navy` : `Srgb(0, 0, 0.502)`
++   entry .OldLace
++     info
++         la couleur CSS `oldlace` : `Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab
++     info
++         la couleur CSS `olivedrab` : `Srgb(0.42, 0.557, 0.137)`
++   entry .Olive
++     info
++         la couleur CSS `olive` : `Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed
++     info
++         la couleur CSS `orangered` : `Srgb(1, 0.271, 0)`
++   entry .Orange
++     info
++         la couleur CSS `orange` : `Srgb(1, 0.647, 0)`
++   entry .Orchid
++     info
++         la couleur CSS `orchid` : `Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod
++     info
++         la couleur CSS `palegoldenrod` : `Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen
++     info
++         la couleur CSS `palegreen` : `Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise
++     info
++         la couleur CSS `paleturquoise` : `Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed
++     info
++         la couleur CSS `palevioletred` : `Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip
++     info
++         la couleur CSS `papayawhip` : `Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff
++     info
++         la couleur CSS `peachpuff` : `Srgb(1, 0.855, 0.725)`
++   entry .Peru
++     info
++         la couleur CSS `peru` : `Srgb(0.804, 0.522, 0.247)`
++   entry .Pink
++     info
++         la couleur CSS `pink` : `Srgb(1, 0.753, 0.796)`
++   entry .Plum
++     info
++         la couleur CSS `plum` : `Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue
++     info
++         la couleur CSS `powderblue` : `Srgb(0.69, 0.878, 0.902)`
++   entry .Purple
++     info
++         la couleur CSS `purple` : `Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple
++     info
++         la couleur CSS `rebeccapurple` : `Srgb(0.4, 0.2, 0.6)`
++   entry .Red
++     info
++         la couleur CSS `red` : `Srgb(1, 0, 0)`
++   entry .RosyBrown
++     info
++         la couleur CSS `rosybrown` : `Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue
++     info
++         la couleur CSS `royalblue` : `Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown
++     info
++         la couleur CSS `saddlebrown` : `Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon
++     info
++         la couleur CSS `salmon` : `Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown
++     info
++         la couleur CSS `sandybrown` : `Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen
++     info
++         la couleur CSS `seagreen` : `Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell
++     info
++         la couleur CSS `seashell` : `Srgb(1, 0.961, 0.933)`
++   entry .Sienna
++     info
++         la couleur CSS `sienna` : `Srgb(0.627, 0.322, 0.176)`
++   entry .Silver
++     info
++         la couleur CSS `silver` : `Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue
++     info
++         la couleur CSS `skyblue` : `Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue
++     info
++         la couleur CSS `slateblue` : `Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray
++     info
++         la couleur CSS `slategray` : `Srgb(0.439, 0.502, 0.565)`
++   entry .Snow
++     info
++         la couleur CSS `snow` : `Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen
++     info
++         la couleur CSS `springgreen` : `Srgb(0, 1, 0.498)`
++   entry .SteelBlue
++     info
++         la couleur CSS `steelblue` : `Srgb(0.275, 0.51, 0.706)`
++   entry .Tan
++     info
++         la couleur CSS `tan` : `Srgb(0.824, 0.706, 0.549)`
++   entry .Teal
++     info
++         la couleur CSS `teal` : `Srgb(0, 0.502, 0.502)`
++   entry .Thistle
++     info
++         la couleur CSS `thistle` : `Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato
++     info
++         la couleur CSS `tomato` : `Srgb(1, 0.388, 0.278)`
++   entry .Turquoise
++     info
++         la couleur CSS `turquoise` : `Srgb(0.251, 0.878, 0.816)`
++   entry .Violet
++     info
++         la couleur CSS `violet` : `Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat
++     info
++         la couleur CSS `wheat` : `Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke
++     info
++         la couleur CSS `whitesmoke` : `Srgb(0.961, 0.961, 0.961)`
++   entry .White
++     info
++         la couleur CSS `white` : `Srgb(1, 1, 1)`
++   entry .YellowGreen
++     info
++         la couleur CSS `yellowgreen` : `Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow
++     info
++         la couleur CSS `yellow` : `Srgb(1, 1, 0)`
+
+@ 0 1 0 06735d549f1687d507df4057c0301ef6
++ entry .rgb
++   info
++       l'interpolateur `rgb"…"` : une couleur hexadécimale sous forme de `Chroma`, vérifiée à la
++       compilation
+
+@ 0 6 0 05156026c7eba4871c42f653d242cac9
++   detail
++       `rgb"#rrggbb"` ou `rgb"rrggbb"` lit six chiffres hexadécimaux, en majuscules ou en
++       minuscules, comme les canaux rouge, vert et bleu d'un `Chroma`, la couleur 24 bits à
++       composantes entières que prennent les terminaux et les images. La macro analyse le littéral
++       pendant la compilation du code et insère par splice `Chroma(r, g, b)`, de sorte qu'un
++       littéral mal formé est une erreur de compilation : _the color must be in the form
++       `rgb"#rrggbb"` or `rgb"rrggbb"` where rr, gg and bb are 2-digit hex values_.
++       L'interpolateur n'accepte aucune substitution, _an rgb literal cannot have substitutions_.
+
 @ 0 1 0 10b9b7257a8131270b42ecd47e412943
 +       rgb"#abcdef".color     // Srgb(0.671, 0.804, 0.937)
 
@@ -41,6 +1022,35 @@ jiku 2 language
 + entry .color
 +   info
 +       `chroma.color` : un `Chroma` sous forme de `Srgb`, chaque canal divisé par `255`
+
+@ 0 2 0 05c7b3944f5d58470f5b1e98684daafb
++       Le chemin inverse est le given `Color.chromatic`, qui tronque chaque canal, de sorte
++       qu'une couleur dont les canaux ne sont pas des multiples de `1/255` peut revenir avec une
++       unité de moins.
+
+@ 0 1 0 1f6beef6dafc12100cbc6e79fb9cae18
++ entry .Rgb
++   info
++       la disposition de pixel de la couleur 24 bits : huit bits chacun pour le rouge, le vert et
++       le bleu
+
+@ 0 1 0 052b7853afbecaf71d317b1eeaeb4ad2
++ entry .Rgba
++   info
++       la disposition de pixel de la couleur 32 bits avec alpha : huit bits chacun pour le rouge,
++       le vert, le bleu et l'alpha
+
+@ 0 3 0 0bf582a5411af82e076220f6f8bafc3d
++   detail
++       `(Cyan[8], Magenta[8], Yellow[8], Key[8])`. Nommé `Cmyk8` parce que `Cmyk` est le modèle
++       de couleur à base de `Double`. `Pixel[Cmyk8](color)` sépare la couleur en encres comme le
++       fait `to[Cmyk]`, et la `color` du pixel est un `Cmyk`.
+
+@ 0 1 0 18d9f1e01ca5f875044195196ff80edf
++ entry .Pixel
++   info
++       une couleur compactée dans un entier selon une disposition de canaux : `Pixel[Rgb]`,
++       `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
 
 @ 0 7 0 07fab875743d35300abb51bc821a7f7b
 +   detail
@@ -53,6 +1063,62 @@ jiku 2 language
 +       la lecture : `Pixel[Rgb]` n'a pas d'`alpha`, et le demander est l'erreur de compilation
 +       _this pixel's layout has no alpha channel_.
 
+@ 0 5 0 1006941a94fc663615843760cf36f335
++       `Pixel[layout](color)` compacte toute `Color in Srgb` dans les canaux qu'a la
++       disposition : rouge, vert et bleu (avec un éventuel canal alpha entièrement opaque), cyan,
++       magenta, jaune et clé, ou un unique canal de gris selon la luma Rec. 601. Chaque
++       proportion est mise à l'échelle de la profondeur du canal et arrondie. `Pixel.make`
++       enveloppe un `Long` brut déjà selon la disposition, et `Pixel.value` en extrait un.
+
+@ 0 6 0 0dbaffeaf6f454da05d5f215a191ae0a
++       Les accesseurs de canaux — `red`, `green`, `blue`, `alpha`, `cyan`, `magenta`, `yellow`,
++       `key`, `grey`, et `channel["label"]` et `proportion["label"]` pour toute étiquette —
++       renvoient la valeur brute du canal ou sa fraction de la profondeur maximale. `color` est le
++       pixel dans le modèle naturel de sa disposition (un `Srgb` pour les dispositions RGB et
++       grises, un `Cmyk` pour les CMYK), `srgb` est toujours un `Srgb`, et `chroma` est le
++       `Chroma` 24 bits, arrondi comme le fait le `chroma` d'un `Rgb32`. Un pixel est
++       `Chromatic`, de sorte qu'il met directement en forme du texte de terminal.
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel
++     info
++         une couleur compactée dans un `Long` selon une disposition de canaux ; voir
++         `iridescence.Pixel`
+
+@ 0 4 0 038c68f1b159dc200afa2fa4e30b9e9e
++       detail
++           Convertit la couleur en `Srgb` et la compacte dans une disposition RGB (avec un éventuel
++           canal alpha à opacité maximale), une disposition CMYK (la clé étant le complément du
++           canal le plus brillant, les encres le reste), ou un unique canal de gris (luma Rec. 601,
++           `0.299·red + 0.587·green + 0.114·blue`), chaque proportion étant mise à l'échelle de la
++           profondeur du canal et arrondie.
+
+@ 0 1 0 1fe5ba9f90f32ee108732f6b1c3558f7
++   entry .channel
++     info
++         `pixel.channel["label"]` : la valeur brute d'un canal étiqueté, pour une disposition
++         concrète
+
+@ 0 1 0 04cea3e520356b8e0d2749b122d0d7c9
++   entry .grey
++     info
++         la valeur brute du canal gris, dans une disposition qui en a un
+
+@ 0 1 0 0d656de1747ea7ac0a34a0eadca2233f
++   entry .color
++     info
++         le pixel dans le modèle naturel de sa disposition : `Srgb` pour RGB et gris, `Cmyk` pour
++         CMYK
+
+@ 0 1 0 049661ac1137475c07d22971eeca94e2
++     detail
++         Un pixel CMYK est converti en passant par `Cmyk` ; un pixel gris a des canaux égaux.
+
+@ 0 1 0 07beb8630c2afbc903f2b461aa4820fb
++ entry .Rgb12
++   info
++       une couleur sur douze bits, quatre par canal : le `#rgb` de la notation abrégée CSS
+
 @ 0 5 0 0a2a625d6178b59405b8a7e4a564e753
 +   detail
 +       `Rgb12` est le type opaque `iridescence.Rgb12Opaque.Rgb12`, exporté ici : un `Int`
@@ -62,10 +1128,23 @@ jiku 2 language
 +       (chaque canal divisé par `15`), et `chroma` le `Chroma` 24 bits, chaque canal multiplié
 +       par `17`, de sorte que `f` devient `ff`.
 
-@ 0 1 0 1ad72c568d48c0400aa568b8170ada4f
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12
++     info
++         une couleur sur douze bits dans un `Int` ; voir `iridescence.Rgb12`
+
+@ 0 2 0 195c7ab9dd0003721cbcef0ffdbbe720
 +   entry .color
 +     info
 +         la couleur sous forme de `Srgb`, chaque canal divisé par `15`
++   entry .chroma
++     info
++         la couleur sous forme de `Chroma` 24 bits, chaque canal multiplié par `17`
+
+@ 0 1 0 01a9273c31820b75075c9398dedc913b
++ entry .Rgb32
++   info
++       une couleur sur trente-deux bits : dix de rouge, douze de vert, dix de bleu
 
 @ 0 6 0 1017f390100ac20b13baa16ecb0bda65
 +   detail
@@ -76,10 +1155,19 @@ jiku 2 language
 +       `red`, `green` et `blue` les relisent, `color` donne le `Srgb`, et `chroma` le
 +       `Chroma` 24 bits, arrondi au pas le plus proche.
 
-@ 0 1 0 1c1f50e32398a85915d636e1ef706edb
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32
++     info
++         une couleur 10/12/10 bits dans un `Int` ; voir `iridescence.Rgb32`
+
+@ 0 2 0 08fbb81a3df321381e6606a85ced83be
 +   entry .color
 +     info
 +         la couleur sous forme de `Srgb`, chaque canal divisé par son maximum
++   entry .chroma
++     info
++         la couleur sous forme de `Chroma` 24 bits, chaque canal remis à l'échelle `0`–`255` et
++         arrondi
 
 @ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
 + entry .internal

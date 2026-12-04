@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **Le cache.** Les JAR de dépendances sont conservés, par hachage, sous
++     `~/.cache/soundness/jars/<sha256>.jar`. La macro `externalize` et le reconditionneur
++     utilisent ce répertoire sous le répertoire personnel de l'utilisateur ; l'amorçage respecte
++     `XDG_CACHE_HOME`, en utilisant `$XDG_CACHE_HOME/soundness/jars` lorsque cette variable est
++     définie et non vide. Les versions précédentes utilisaient `~/.cache/burdock` ; rien ne le
++     migre, de sorte que le premier lancement après la mise à jour télécharge de nouveau toutes
++     les dépendances requises, et l'ancien répertoire peut être supprimé.
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar
++   info
++       la barre de progression du reconditionneur : une jauge de quarante cellules aux couleurs de
++       braise

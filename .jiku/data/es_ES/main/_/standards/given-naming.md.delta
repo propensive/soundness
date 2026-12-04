@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 18d26adc5144c07d17ed9124a7fa56c7
++ El corolario es que no hay miembros conmutadores. Un interruptor se nombra según el comportamiento
++ que selecciona, en ambos lados:
+
 @ 0 2 0 104d47488194876904455c1027da83db
 + row  El propio código en Scala puro de Soundness  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
 + row  Un tercero  su propio nombre  `opensslProvider`, `re2`

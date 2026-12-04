@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - 临时文件和目录以 `Scratch` 借出的形式创建，它们在作用域结束时删除自己所创建的内容，并且整个 Soundness 中禁止使用 JDK 自身的临时文件。([#2524](https://github.com/propensive/soundness/pull/2524))
++ - 主机自身[文件系统](../soundness/modules/filesystem.md)上的路径类型为 `Path on Local`，而不是 `Path on Linux`，因此以驱动器为根的路径可以传给构建、暂存、守护进程和 git 库。([#2527](https://github.com/propensive/soundness/pull/2527))
++ - 在 Scala Native 上，`path.hold` 与在 JVM 上一样映射文件以便原地修改。([#2523](https://github.com/propensive/soundness/pull/2523))
++ - 当 `createParents` 位于作用域内时，`create` 会遵循它，`Home.Config` 以及另外四种布局遵循[环境](../soundness/modules/environment.md)中的 XDG 变量。([#2520](https://github.com/propensive/soundness/pull/2520))

@@ -39,7 +39,7 @@ detail
     `Date`, `Timestamp` or `Moment` according to its precision.
 
     Every date, in every calendar, is the same thing underneath: a Julian day number. A
-    `Calendar` is only a way of labelling it with a year, a month and a day, so the
+    `Calendar` is only a way of labeling it with a year, a month and a day, so the
     `calendars` package offers the Gregorian, Julian, Coptic, Ethiopian, Islamic, Persian,
     Indian national, Hebrew and French Republican calendars, the Buddhist and Minguo year
     offsets, the ordinal (day-of-year) calendar and the Papal and British Julian-to-Gregorian
@@ -900,7 +900,7 @@ entry .yearFormats   whether a shown date's year has four digits or two, a given
 entry .weekdays   the names of the weekdays, in a language and a length, a given to import by name
   detail
       A `Weekdays` maps each `Weekday` to its name, and is what `weekday.show` and the
-      localised description of an `Rrule` need. One is imported by name;
+      localized description of an `Rrule` need. One is imported by name;
       `weekdays.englishWeekdays.name(Mon)` reads a name directly.
   entry .englishWeekdays   `Monday` to `Sunday`
   entry .englishShortWeekdays   `Mon` to `Sun`
@@ -914,7 +914,7 @@ entry .weekdays   the names of the weekdays, in a language and a length, a given
 entry .monthFormats   the names of the months, in a language and a length, a given to import by name
   detail
       A `Months` maps each `Month` to its name, and is what `month.show`, `Anniversary.showable`,
-      `Timestamp.monthShowable` and the localised description of an `Rrule` need. One is
+      `Timestamp.monthShowable` and the localized description of an `Rrule` need. One is
       imported by name; `monthFormats.englishMonths.name(Jan)` reads a name directly.
   entry .englishMonths   `January` to `December`
   entry .englishShortMonths   `Jan` to `Dec`
@@ -1505,7 +1505,7 @@ entry .LeapSeconds   the table of leap seconds since 1972, and the arithmetic be
       following second by convention; otherwise `untai(tai(t)) == t`.
   entry .smearTai   POSIX milliseconds as smeared TAI: each leap second spread over the day around it
       Google's "smear": rather than a discrete step, the offset grows linearly over the
-      twenty-four hours centred on the leap instant, so there is no `23:59:60` and the clock
+      twenty-four hours centered on the leap instant, so there is no `23:59:60` and the clock
       runs at most a part in 86400 slow. Outside a smear window it agrees with `.tai`.
   entry .unsmearTai   smeared TAI milliseconds as POSIX milliseconds: the inverse of `.smearTai`
       Exact: `unsmearTai(smearTai(t)) == t`.
@@ -1776,7 +1776,7 @@ entry .internal   the home of `Year`, `Day`, `Anniversary` and `WorkingDays`, an
   entry .monthstampMinus   the macro behind `2024-Jan-15`: a date validated as the code compiles
       Follows the inlined operands to their literals, identifies the `RomanCalendar` in scope
       as one of the standard ones (through a local alias if need be), validates the date and
-      splices `Date.julianDay(n)`. A non-literal year, month or day, or an unrecognised
+      splices `Date.julianDay(n)`. A non-literal year, month or day, or an unrecognized
       calendar, halts with a message saying so and pointing to the calendar's `jdn`.
   entry .validTime   the macro behind `7.25.am` and `7.25.pm`: a `Clockface` from a literal
       Requires exactly two digits of minutes, minutes below 60 and an hour of at most 12, each
@@ -1829,7 +1829,7 @@ entry .protointernal   the home of `Instant` and `Duration`
         milliseconds and `Duration.Error` for text which does not read as one.
     entry .apply   `Duration(1000L)`: a duration from milliseconds
     entry .generic   any quantity of time as nanoseconds, across the `Durations` domain
-        The `Abstractable` and `Instantiable` for every `Quantity[units]` normalisable to
+        The `Abstractable` and `Instantiable` for every `Quantity[units]` normalizable to
         seconds, which let a duration cross to and from other libraries' duration types.
     entry .Error   raised by `durationDecodables.compactDurationDecodable` for text which is not a duration
       detail
@@ -1971,7 +1971,7 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
   entry .stdlib   the timestamp as a `java.time.LocalDateTime`, in the `RomanCalendar` in scope
   entry .instant   `timestamp.instant`: grounded in the `Timezone` in scope, through a `Moment`
       Needs a `Timezone`, a `RomanCalendar` and a `GapPolicy`, so that a bare timestamp
-      honours the same gap policy as a moment; with no overlap selector it grounds at the
+      honors the same gap policy as a moment; with no overlap selector it grounds at the
       earlier offset, `Occurrence.First`.
   entry .>   `timestamp > timestamp`
   entry .<   `timestamp < timestamp`
@@ -2062,7 +2062,7 @@ entry .Moment   a wall-clock reading in a timezone: a date, a time, a zone and h
       The runtime counterpart of `.orderable`, used by sorting and by `Period[Moment]`; needs
       a `RomanCalendar` and a `GapPolicy` in scope.
   entry .subtractable   `later - earlier`: the physical `Duration` between two moments
-      The difference of the two grounded instants, in seconds, so it honours DST (an hour
+      The difference of the two grounded instants, in seconds, so it honors DST (an hour
       which the clocks skipped is not counted) and, under the counting interpretation of the
       `Unix` timeline, leap seconds. Needs a `RomanCalendar` and a `GapPolicy`.
   entry .showable   renders a moment as a zoned ISO 8601 date-time, `2024-01-01T01:00:00Z`
@@ -2218,7 +2218,7 @@ entry .Month   the twelve months of the Roman calendars, `Jan` to `Dec`, which a
       `Unknown`.
   entry .unapply   extractors for a one-based index and for a case-insensitive name
       `case Month(month)` matches an `Int` from 1 to 12 or a `Text` such as `t"mar"` or
-      `t"MAR"` (the name is lower-cased and capitalised before lookup).
+      `t"MAR"` (the name is lower-cased and capitalized before lookup).
   entry .multiplicable   `n*Month`: a timespan of `n` calendar months
       The `Int is Multiplicable by Month.type` given, in implicit scope, which makes `3*Month`
       a `Timespan of Month.type`.
@@ -2303,7 +2303,7 @@ entry .Monthstamp   a year and a month, `2024 - Jan`: a month-precise timestamp
       Not usually named: the `monthstampSubtraction` given supplies it. Its `op` is a macro
       which, when the year, month and day are literals and the `RomanCalendar` in scope is a
       known one, validates the date as the code compiles and halts on an invalid one such as
-      `2012-Feb-30`; a non-literal operand, or an unrecognised calendar, is a compile error
+      `2012-Feb-30`; a non-literal operand, or an unrecognized calendar, is a compile error
       naming it. `Monthstamp.monthstampSubtractable`, the plain `Subtractable` witness,
       panics rather than raises if its `subtract` is called directly with a day the month
       does not have.
@@ -2487,7 +2487,7 @@ entry .Recurrence   an ISO 8601 repeating interval, `R5/2024-01-01/P1D`: a start
       A `Recurrence` is an event which repeats at a fixed cadence from a start: `start`,
       `start + period`, `start + 2·period`, … for `repetitions` occurrences, or forever when
       `repetitions` is `Unset` (ISO's bare `R/`). The period keeps its type, so the occurrences
-      add correctly — `1*Month` honours calendar months (and so needs a `Calendar` and a
+      add correctly — `1*Month` honors calendar months (and so needs a `Calendar` and a
       `Disambiguation` in scope to generate), `8*Hour` is a fixed physical span — which is why
       a recurrence is typed by both: `Recurrence of Date by (Timespan of Month.type)`.
 
@@ -2501,7 +2501,7 @@ entry .Recurrence   an ISO 8601 repeating interval, `R5/2024-01-01/P1D`: a start
       ```
 
       It is `Recurrent` (`.recurrent`), so `occurrences`, `until`, `within` and `following`
-      apply to it. Note the month-end behaviour: a monthly recurrence from the 31st drifts
+      apply to it. Note the month-end behavior: a monthly recurrence from the 31st drifts
       under `monthEnds.clampMonthEnd` (Jan 31, Feb 29, Mar 29, …) because each occurrence is
       added to the previous one, where an `Rrule` re-anchors to the start's day and skips the
       months which lack it. Text forms: `#encode` and `.decodable` are the ISO wire form, the
@@ -3029,7 +3029,7 @@ entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours
   entry .subtractable   `span - span`: subtracts each component, with the radix sets intersected in the type
   entry .multiplicable   `span*n`: every component scaled by an `Int`
   entry .quantityAddable   `span + quantity`: folds a physical quantity of seconds into the span
-      Takes any `Quantity` normalisable to seconds (`3*Second`, `500*Milli(Second)`), and
+      Takes any `Quantity` normalizable to seconds (`3*Second`, `500*Milli(Second)`), and
       adds `Seconds[1]` to the span's radix set.
   entry .quantitySubtractable   `span - quantity`: removes a physical quantity of seconds from the span
   entry .generic   a regular span as nanoseconds across `Durations`, in both directions
@@ -3370,7 +3370,7 @@ entry .WeekDate   ISO 8601 week dates: a date as a week-year, a week number and 
       Monday to Sunday, week 1 is the week containing 4 January (the first Thursday of the
       year), and a date near the year boundary may belong to the previous or the next
       week-year — 1 January 2000, a Saturday, is week 52 of 1999. This is not a `Calendar`
-      (it has no months) but a labelling of a Gregorian date, so the `RomanCalendar` is
+      (it has no months) but a labeling of a Gregorian date, so the `RomanCalendar` is
       contextual.
 
       ```scala
@@ -3459,7 +3459,7 @@ entry .Years   how a year is written in a date: two digits or four
 
 entry .WasiClockApi   the type of the WASI clocks interface: `Interface in Wit at "/aviation/clocks.wit"`
     The WIT definitions the Wasm clock givens are typechecked against, and which the `call`
-    materialiser consults for each function's module id. `wasiApis.wasiClockApi` is its one
+    materializer consults for each function's module id. `wasiApis.wasiClockApi` is its one
     value. Part of `aviation.wasi`.
 
 entry .wasiApis   the WASI interface definition the Wasm clocks are compiled against
@@ -3478,7 +3478,7 @@ entry .clocks   clocks backed by `wasi:clocks`, for a program compiled to a Wasm
       `MonotonicClock.current` are in implicit scope and nothing need be imported; a Wasm
       component has no `System.currentTimeMillis`, so it imports one of these givens by name,
       with `wasiApis.wasiClockApi`, and `now()`, `today()` and `monotonic()` then read the
-      WASI host's clocks. Both givens are `inline`, so the Wasm component import materialises
+      WASI host's clocks. Both givens are `inline`, so the Wasm component import materializes
       at the importing site, which must itself be compiled for a Wasm target; the compiler's
       note that the anonymous class is duplicated at each inline site is expected, and a
       WASI-linked application summons each once.

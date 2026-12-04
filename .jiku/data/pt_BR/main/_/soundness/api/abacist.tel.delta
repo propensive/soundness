@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 00e85b9a54242a2816a5c09f1e88c0da
++ entry .UnitsNames   como os componentes de um tipo `Quanta` são rotulados quando exibidos, no lugar dos símbolos das unidades
+
 @ 0 4 0 16f37026cb55f1f20dc093849446ab6f
 +       Cada componente exibido é seu número seguido de seu nome, e os componentes são unidos por
 +       `#separator`, depois de `#prefix`. Componentes nulos são omitidos, como na renderização

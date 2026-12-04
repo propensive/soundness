@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 00e85b9a54242a2816a5c09f1e88c0da
++ entry .UnitsNames   wie die Komponenten eines `Quanta`-Typs bei der Anzeige beschriftet werden, anstelle der Symbole der Einheiten
+
 @ 0 4 0 16f37026cb55f1f20dc093849446ab6f
 +       Jede angezeigte Komponente ist ihre Zahl gefolgt von ihrem Namen, und die Komponenten werden
 +       nach `#prefix` mit `#separator` verbunden. Null-Komponenten werden weggelassen, wie bei der

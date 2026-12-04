@@ -1,0 +1,288 @@
+jiku 2 language
+
+@ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
++     Protokół pod spodem jest modelowany jako wartości. Każdy identyfikator, który wydaje VM,
++     to `Jdwp.Ref` oznaczony swoim rodzajem – `ThreadId`, `FrameId`, `MethodId`, `ObjectId` i
++     pozostałe – więc nigdy nie można przekazać jednego tam, gdzie oczekiwany jest inny, a
++     mimo to żaden nic nie kosztuje w czasie wykonania. Zatrzymanie to `Halt`: zdolność
++     pożyczana handlerowi punktu przerwania lub kroku dokładnie na tak długo, jak wątek
++     pozostaje wstrzymany, co jest jedynym czasem, gdy wydawane przez nią identyfikatory są
++     ważne. Sama sesja, `Debug`, jest ograniczona do swojego bloku przez sprawdzanie
++     przechwytywania, więc nie można jej użyć po odejściu programu debugowanego.
+
+@ 0 7 0 16fd11ff872f4f691b7c9f599ddb20cb
++       `port` to port TCP, na którym nasłuchuje agent, domyślnie `5005`. `port` równy `0`
++       pozwala agentowi związać się z wolnym portem według własnego wyboru, który sesja
++       odczytuje z wiersza agenta `Listening for transport dt_socket at address: N` na
++       standardowym wyjściu programu debugowanego przed dołączeniem, więc żaden inny proces
++       nie może w międzyczasie zająć portu; tego używa `launch` adaptera DAP. `suspended`
++       (domyślnie `true`) sprawia, że VM czeka przed uruchomieniem `main`, czego potrzebuje
++       punkt przerwania w inicjalizacji – lub dowolny punkt przerwania ustawiony, zanim program
++       ruszy: należy ustawić punkty przerwania, a potem wywołać `debug.resume()`.
+
+@ 0 3 0 060a08e57ff5a9911e67d9ca1fa7e689
++       entry #number   kod błędu JDWP lub −1 dla `Disconnected`
++       entry .apply   `Reason(code)`: przyczyna dla kodu błędu JDWP, `Other(code)` dla nierozpoznanego
++     entry .communicable   przedstawia każdą przyczynę jako komunikat, na przykład _the thread was not suspended_
+
+@ 0 11 0 136fc4bab86af9c313e5d39aab8d7ea9
++         Krok logiczny kończy się, gdy zmieni się *pozycja w źródle*, odczytywana przez SMAP
++         klasy: krok nad wierszem zawierającym wywołanie inline przechodzi nad całym wierszem,
++         łącznie z treścią, tam gdzie kod bajtowy zszedłby do treści inline; krok w głąb
++         zatrzymuje się na pierwszym wierszu treści inline, tak jakby było to wywołanie; a
++         lądowanie w instalacji – mostku, metodzie przekazującej mixinu lub statycznej,
++         akcesorze pola lub leniwej wartości, metodzie syntetycznej innej niż treść lambdy lub
++         dowolnej klasie pod `java.*`, `javax.*`, `jdk.*`, `sun.*`, `com.sun.*` lub
++         `scala.runtime.*` – nigdy nie jest pokazywane: krok kontynuuje w głąb dla `Into`, a w
++         pozostałych przypadkach na zewnątrz, dopóki nie zatrzyma się w kodzie napisanym przez
++         programistę. Akcesory i metody przekazujące nie niosą żadnej flagi, więc rozpoznaje
++         się je po kształcie kodu bajtowego, co wymaga `canGetBytecodes` i
++         `canGetConstantPool` VM. Lądowanie, którego SMAP nie potrafi odczytać, lub
++         bezpiecznikowy limit 64 iteracji zgłasza zatrzymanie takim, jakie jest.
+
+@ 0 11 0 0be8f2d19153ea95166f75d3692cac98
++         `Primitive(value)` przechowuje zdekodowaną `Jdwp.Value`; `Str(id, text)` – napis,
++         pobierany zachłannie; `Arr(id, component, length, prefix)` – tożsamość tablicy,
++         `Jdwp.Tag` komponentu, długość i pierwsze dziesięć elementów, pobierane zachłannie;
++         `Obj(id, cls)` – każdy inny obiekt jako podsumowanie – jego tożsamość i demanglowaną
++         klasę – do rozwinięcia przez `Halt#children`; a `Null` – referencję null.
++     entry .inspectable   przedstawia migawkę: literały jako one same, tablice jako `⦋🅸₀1∣₁2∣…⦌＠id`, obiekty jako `Cls＠id`
++         Zdalna tożsamość jest przedstawiana jako nazwa klasy (lub litera komponentu tablicy), po
++         której następuje pełnoszerokościowe `＠` i identyfikator obiektu JDWP – dość bliskie
++         `Play@1a2b` z Javy, by odczytać je jako tożsamość, i odróżnialne od przedstawienia
++         dowolnego literału. Given jest sparametryzowany typami przypadków wyliczenia, ponieważ
++         `Inspectable` jest inwariantne.
++   entry .Provenance   miejsce, w którym znaleziono pamięć zmiennej, niosące tożsamość potrzebną do zapisu
+
+@ 0 15 0 07a52b862e14ff3f0c3a45196955828a
++         `VirtualMachine.IDSizes`: `field`, `method`, `objectId` (który określa też rozmiar
++         napisów, wątków, grup wątków, classloaderów, obiektów klas i tablic), `referenceType` i
++         `frame`. `Reader` lub `Writer` jest budowany z rozmiarami wynegocjowanymi przez
++         połączenie (`Connection#sizes`); `IdSizes.bootstrap` to same ósemki, używane tylko do
++         zdekodowania samej odpowiedzi IDSizes o stałym układzie oraz do ramkowania pakietów,
++         które nie niosą identyfikatorów.
++     entry #field   szerokość identyfikatora pola
++     entry #method   szerokość identyfikatora metody
++     entry #objectId   szerokość identyfikatora obiektu i każdego rodzaju, który się do niego poszerza
++     entry #referenceType   szerokość identyfikatora typu referencyjnego
++     entry #frame   szerokość identyfikatora ramki
++     entry .bootstrap   same ósemki: rozmiary używane przed negocjacją, dla odpowiedzi IDSizes i nagłówków pakietów
++   entry .TypeTag   czy typ referencyjny jest klasą (1), interfejsem (2) czy tablicą (3)
++     entry .apply   `TypeTag(byte)`: tag dla bajtu z łącza, `Class` dla nierozpoznanego
++     entry #id   bajt w postaci przesyłanej
++   entry .SuspendPolicy   jaką część maszyny wirtualnej wstrzymać, gdy zajdzie zdarzenie: `None`, `EventThread` lub `All`
+
+@ 0 7 0 0a64db754c16c940108d8bfd7eefa2b2
++         `None` (0) niczego nie wstrzymuje, `EventThread` (1) tylko wątek, który wywołał
++         zdarzenie, `All` (2) każdy wątek. JDWP wstrzymuje raz na kompozyt, a dyspozytor wznawia
++         zgodnie z polityką kompozytu; punkt przerwania z handlerem używa `All`, żądanie kroku lub
++         przygotowania klasy `EventThread`.
++     entry .apply   `SuspendPolicy(byte)`: polityka dla bajtu z łącza, `None` dla nierozpoznanego
++     entry #id   bajt w postaci przesyłanej
++   entry .EventKind   rodzaje zdarzeń, o które może prosić żądanie i które może zgłosić kompozyt, według ich numerów JDWP
+
+@ 0 9 0 062f39ba17c34632134ffb125d3fa76f
++         `MethodExit` (41), `VmStart` (90), `VmDeath` (99) oraz `Other(id)` dla każdego numeru
++         niewymienionego tutaj. `Debug#clear` przyjmuje rodzaj żądania do anulowania.
++     entry .apply   `EventKind(int)`: rodzaj dla numeru z łącza, `Other(id)` dla nierozpoznanego
++     entry #id   numer w postaci przesyłanej
++   entry .StepDepth   kierunek kroku: `Into` (0), `Over` (1) lub `Out` (2)
++     entry #id   numer w postaci przesyłanej
++   entry .StepSize   ziarnistość kroku: `Min` (0), jedna instrukcja kodu bajtowego, lub `Line` (1), jeden wiersz źródła
++     entry #id   numer w postaci przesyłanej
++   entry .Tag   bajt tagu identyfikujący typ wartości w postaci przesyłanej w czasie wykonania
+
+@ 0 12 0 14c50cee66f6443118b77be2221f7032
++         `LoaderTag` (`l`) i `ClassTag0` (`c`, nazwany tak, aby nie przesłaniać
++         `scala.reflect.ClassTag`). O wartość prosi się z tagiem jej zadeklarowanego typu –
++         pierwszym znakiem sygnatury JVM – a odpowiedź niesie dokładny tag.
++     entry .apply   `Tag(char)`: tag dla znaku sygnatury lub znaku z łącza, `ObjectTag` dla nierozpoznanego
++     entry .isObject   czy ładunek tagu w postaci przesyłanej jest identyfikatorem obiektu, a nie wbudowaną wartością prymitywną
++     entry #id   znak w postaci przesyłanej
++   entry .Location   wykonywalna lokalizacja: typ referencyjny, jedna z jego metod i indeks kodu bajtowego w niej
++     entry #tag   czy typ jest klasą, interfejsem czy tablicą
++     entry #cls   typ referencyjny
++     entry #method   metoda
++     entry #index   indeks kodu bajtowego w metodzie; tablica wierszy odwzorowuje go na wiersz źródła
++   entry .Value   tagowana wartość odczytana ze slotu, pola lub elementu tablicy albo do nich zapisana
+
+@ 0 34 0 059917bf3f3248b117d80bb747469e37
++         `Count(count)` (1) wyzwala żądanie tyle razy, po czym je wygasza; `ThreadOnly` (3),
++         `ClassOnly` (4), `ClassMatch(pattern)` (5) i `ClassExclude(pattern)` (6) ograniczają
++         według wątku lub klasy, przy czym wzorce to dokładna nazwa albo nazwa ograniczona
++         pojedynczym `*`; `LocationOnly(location)` (7) umieszcza punkt przerwania;
++         `ExceptionOnly(cls, caught, uncaught)` (8) wybiera wyjątki, przy czym pusta referencja
++         oznacza dowolną klasę; `FieldOnly(cls, field)` (9) wskazuje obserwowane pole;
++         `Step(thread, size, depth)` (10) opisuje krok; a `SourceNameMatch(pattern)` (12)
++         ogranicza zdarzenia przygotowania klasy według pliku źródłowego, tam gdzie maszyna
++         wirtualna to obsługuje. JDWP stosuje `Count` tylko do zdarzeń, które przejdą
++         modyfikatory przed nim, więc umieszcza się go na końcu.
++   entry .Version   odpowiedź z wersją maszyny wirtualnej: opis, wersja główna i poboczna JDWP oraz wersja i nazwa maszyny wirtualnej
++     entry #description   własny tekst opisu maszyny wirtualnej
++     entry #major   wersja główna JDWP
++     entry #minor   wersja poboczna JDWP
++     entry #vmVersion   napis z wersją maszyny wirtualnej
++     entry #vmName   nazwa maszyny wirtualnej
++   entry .ClassInfo   załadowany typ referencyjny: jego tag, identyfikator, sygnatura JNI i status
++     entry #tag   klasa, interfejs lub tablica
++     entry #cls   typ referencyjny
++     entry #signature   sygnatura JNI, `Lcom/example/Main;`
++     entry #status   bity statusu klasy: zweryfikowana, przygotowana, zainicjalizowana, błąd
++   entry .MethodInfo   metoda typu referencyjnego: jej identyfikator, nazwa, sygnatura JNI i modyfikatory
++     entry #method   metoda
++     entry #name   nazwa metody, `<init>` dla konstruktora
++     entry #signature   sygnatura JNI, `(I)Ljava/lang/String;`
++     entry #modifiers   flagi dostępu; bit 0x40 oznacza metodę mostkową, 0x1000 metodę syntetyczną
++   entry .FieldInfo   pole typu referencyjnego: jego identyfikator, nazwa, sygnatura JNI i modyfikatory
++     entry #field   pole
++     entry #name   nazwa pola
++     entry #signature   sygnatura JNI
++     entry #modifiers   flagi dostępu; bit 0x8 oznacza pole statyczne
++   entry .LineEntry   jeden wiersz tablicy wierszy: indeks kodu bajtowego i wiersz źródła, który się tam zaczyna
++     entry #index   indeks kodu bajtowego
++     entry #line   wiersz źródła
++   entry .LineTable   tablica wierszy metody: jej pierwszy i ostatni indeks kodu bajtowego oraz jej wiersze
+
+@ 0 14 0 125151eb908fb2a11be34627df90df44
++         Dekodowane przez `Connection#capabilitiesNew` i zapamiętywane przez
++         `Debug#capabilities`; krótka odpowiedź od starej maszyny wirtualnej pozostawia brakujące
++         flagi jako fałsz. Kolejność w konstruktorze to `canWatchFieldModification`,
++         `canWatchFieldAccess`, `canGetBytecodes`, `canGetSyntheticAttribute`, `canPopFrames`,
++         `canGetSourceDebugExtension`, `canUseSourceNameFilters`, `canGetConstantPool`.
++     entry #canWatchFieldModification   czy możliwe jest `Debug#watch` przy zapisie
++     entry #canWatchFieldAccess   czy możliwe jest `Debug#watch` przy odczycie
++     entry #canGetBytecodes   czy można odczytać kod bajtowy metody, czego filtr kroków używa do rozpoznawania metod przekazujących
++     entry #canGetSyntheticAttribute   czy maszyna wirtualna zgłasza składowe syntetyczne
++     entry #canPopFrames   czy możliwe jest `Halt#pop`
++     entry #canGetSourceDebugExtension   czy można odczytać SMAP-y, których potrzebują pozycje i kroki świadome inline
++     entry #canUseSourceNameFilters   czy żądanie przygotowania klasy można zawęzić według pliku źródłowego
++     entry #canGetConstantPool   czy można odczytać pulę stałych klasy, której potrzebuje filtr kroków
++   entry .Reader   dekoduje ładunek pakietu: big-endian, z odczytami identyfikatorów w wynegocjowanych szerokościach
+
+@ 0 4 0 16f175bf89fd015901135406d0c560df
++         `Reader(data, sizes)` przechodzi zmaterializowany ładunek `Data` od początku; każdy odczyt
++         przesuwa jego pozycję, więc jest to klasa `caps.Mutable` przechowywana jako `Reader^` i
++         używana przez jeden dekoder naraz, po kolei. `Connection#request` zwraca go nad ładunkiem
++         odpowiedzi, a `Event.composite` dekoduje z niego kompozyt.
+
+@ 0 6 0 087371173748ecd709433b8b7a4b7e2b
++         status)` oraz `Unknown(kind, request)`. W pełni modelowane są tylko rodzaje, o które
++         prosi ten debugger: nierozpoznany rodzaj dekoduje się jako `Unknown` i kończy kompozyt,
++         ponieważ długość jego ładunku jest nieznana i strumienia nie da się ponownie
++         zsynchronizować w obrębie pakietu (następny pakiet pozostaje nienaruszony, bo jest
++         ramkowany długością). `request` to identyfikator żądania zdarzenia, które spowodowało
++         zdarzenie, `0` dla automatycznego, takiego jak `VmStart`.
++     entry .Composite   jedna komenda Composite: polityka wstrzymania i zdarzenia, które niesie
+
+@ 0 8 0 09875a7d934736441c110917d3792987
++         `Connection` posiada pompy potrzebne sesji: pojedyncze zadanie piszące opróżnia
++         wychodzące pakiety, więc zapisy nigdy się nie przeplatają, zadanie czytające składa
++         pakiety ramkowane długością i spełnia obietnicę, którą rozstrzyga każda odpowiedź, lub
++         kolejkuje każdy kompozyt, a zadanie dyspozytora uruchamia zarejestrowane handlery –
++         nigdy czytający, aby własna komenda handlera nie mogła czekać na zadanie, które musi
++         dostarczyć jej odpowiedź. Handler, który wydaje komendę, pompuje kolejkę kompozytów
++         wielobieżnie, gdy czeka, ponieważ wywołana metoda może wywołać zdarzenie
++         (przygotowanie klasy podczas konsolidacji), które wstrzymuje ten sam wątek wykonujący
++         wywołanie, a tylko dyspozytor może je rozstrzygnąć.
+
+@ 0 6 0 0ddd119c48ea39040506d16b1825d55f
++         Jest `SharedCapability`, napędzaną jednocześnie przez swoje trzy zadania i wątek sesji, z
++         całym stanem zsynchronizowanym. `Debug` opakowuje jedno połączenie; sięga się po nie
++         bezpośrednio dla komend, których sesja nie udostępnia, tak jak robi `Evaluator`, aby
++         zaalokować tablicę, internować napis i wywołać `defineClass` w programie debugowanym.
++         Metody komend są nazwane tak jak w specyfikacji, pogrupowane według zestawu komend, i
++         każda przyjmuje `Tactic[Debugger.Error]`, przez który zgłaszany jest kod błędu
++         odpowiedzi.
+
+@ 0 78 0 1dbf90eb5aa0c7ed0665faa33dcf432d
++     entry #sizes   szerokości identyfikatorów wynegocjowane na początku sesji
++     entry #request   ramkuje i wydaje komendę, oddając czytnik nad ładunkiem odpowiedzi
++         `request(set, command)(write)` użycza `Writer` funkcji `write`, wysyła pakiet, czeka na
++         odpowiedź i zwraca `Reader^` ustawiony na jej ładunku. Nieudana odpowiedź zgłasza
++         `Debugger.Error` z przyczyną podaną przez maszynę wirtualną i szczegółem
++         `command (set, command)`, a zwracany jest pusty czytnik, aby dekodowanie degradowało się,
++         zamiast się wywracać.
++     entry #version   `VirtualMachine.Version` (1, 1): wersja maszyny wirtualnej
++     entry #allClasses   `VirtualMachine.AllClasses` (1, 3): każdy załadowany typ referencyjny
++         Wylicza całą maszynę wirtualną, więc nie wolno jej wywoływać, gdy jakiś wątek stoi
++         wstrzymany, trzymając blokadę ładowania klas (przy zdarzeniu `ClassPrepare`): należy
++         użyć `Connection#classesBySignature`.
++     entry #classesBySignature   `VirtualMachine.ClassesBySignature` (1, 2): załadowane klasy o dokładnie jednej sygnaturze JNI
++         Jedna na każdy definiujący classloader. Bezpieczna przy zdarzeniu `ClassPrepare`, w
++         przeciwieństwie do `Connection#allClasses`.
++     entry #allThreads   `VirtualMachine.AllThreads` (1, 4): każdy wątek
++     entry #suspendAll   `VirtualMachine.Suspend` (1, 8): wstrzymuje każdy wątek
++     entry #resumeAll   `VirtualMachine.Resume` (1, 9): wznawia każdy wątek
++     entry #dispose   `VirtualMachine.Dispose` (1, 6): kończy sesję debugowania, usuwając każde żądanie
++     entry #createString   `VirtualMachine.CreateString` (1, 11): internuje napis w programie debugowanym, na potrzeby wywołania
++     entry #capabilitiesNew   `VirtualMachine.CapabilitiesNew` (1, 17): flagi wymienione w `Capabilities`
++     entry #signature   `ReferenceType.Signature` (2, 1): sygnatura JNI typu
++     entry #sourceFile   `ReferenceType.SourceFile` (2, 7): plik źródłowy, z którego skompilowano typ, według nazwy bazowej
++     entry #classLoader   `ReferenceType.ClassLoader` (2, 2): classloader, który zdefiniował typ, albo referencja null dla klasy bootstrap
++     entry #smap   sparsowany SMAP klasy, zapamiętany na czas sesji, albo `Unset`, jeśli klasa go nie ma
++         Parsowany przez digression z `Connection#sourceDebugExtension`; brak również jest
++         zapamiętywany, więc klasa bez rozszerzenia debugowania (lub maszyna wirtualna bez
++         `canGetSourceDebugExtension`) kosztuje jedną wymianę komunikatów, raz na zawsze. To
++         dzięki temu pozycje i kroki są świadome inline.
++     entry #sourceDebugExtension   `ReferenceType.SourceDebugExtension` (2, 12): surowy tekst SMAP
++     entry #methods   `ReferenceType.Methods` (2, 5): metody typu
++     entry #fields   `ReferenceType.Fields` (2, 4): własne pola typu, bez odziedziczonych
++     entry #constantPool   `ReferenceType.ConstantPool` (2, 18): nazwy niesione przez odwołania do metod w klasie, zapamiętane
++         Zwraca własną sparsowaną pulę biblioteki, z której korzysta filtr kroków, aby rozpoznać
++         metodę przekazującą po nazwie wywoływanej metody; jest prywatna dla pakietu, więc
++         wywołujący spoza biblioteki może ją jedynie przekazać dalej. Potrzebuje
++         `canGetConstantPool`; bez niego pula jest pusta.
++     entry #bytecodes   `Method.Bytecodes` (6, 3): kod bajtowy metody, jako czytnik ustawiony na jej pierwszym kodzie operacji
++         Potrzebuje `canGetBytecodes`.
++     entry #superclass   `ClassType.Superclass` (3, 1): bezpośrednia nadklasa albo pusta referencja dla `Object`
++         Przechodząc po kolejnych nadklasach, dociera się do odziedziczonych pól, które
++         `Connection#fields` pomija; `Halt#exceptionInfo` przechodzi po nich, aby znaleźć
++         `detailMessage` w `Throwable`.
++     entry #invokeStatic   `ClassType.InvokeMethod` (3, 3): wywołuje metodę statyczną we wstrzymanym wątku
++         Jednowątkowo: każdy inny wątek pozostaje wstrzymany przez cały czas, więc metoda, która
++         potrzebuje innego wątku, doprowadziłaby do zakleszczenia. Zwraca `Invocation` z wynikiem
++         i ewentualnym wyjątkiem.
++     entry #newInstance   `ClassType.NewInstance` (3, 4): konstruuje obiekt we wstrzymanym wątku
++     entry #newArray   `ArrayType.NewInstance` (4, 1): alokuje w programie debugowanym tablicę o podanej długości
++     entry #lineTable   `Method.LineTable` (6, 1): odwzorowanie kodu bajtowego metody na wiersze
++     entry #variableTable   `Method.VariableTable` (6, 2): tablica zmiennych lokalnych metody albo `Unset` bez informacji debugowania
++         Klasa skompilowana bez informacji debugowania o zmiennych lokalnych sprawia, że maszyna
++         wirtualna odpowiada `AbsentInformation` (101), co jest dekodowane jako `Unset`, a nie
++         zgłaszane, ponieważ wywołujący degradują się do stanu przechwyconego i stanu pól.
++     entry #referenceType   `ObjectReference.ReferenceType` (9, 1): typ obiektu w czasie wykonania, z jego tagiem
++     entry #fieldValues   `ObjectReference.GetValues` (9, 2): wartości pól obiektu
++     entry #setFieldValues   `ObjectReference.SetValues` (9, 3): zapisuje pola obiektu, bez tagów
++     entry #invokeMethod   `ObjectReference.InvokeMethod` (9, 6): wywołuje metodę instancji we wstrzymanym wątku
++         Jednowątkowo, jak `Connection#invokeStatic`. Wywołanie przez JDWP ignoruje kontrolę
++         dostępu, i w ten sposób `Evaluator` wywołuje chronioną metodę `defineClass` classloadera.
++     entry #reflectedType   `ClassObjectReference.ReflectedType` (17, 1): typ referencyjny, który reprezentuje obiekt `java.lang.Class`
++     entry #stringValue   `StringReference.Value` (10, 1): tekst obiektu napisu
++     entry #threadName   `ThreadReference.Name` (11, 1): nazwa wątku
++     entry #suspendThread   `ThreadReference.Suspend` (11, 2): wstrzymuje jeden wątek
++     entry #resumeThread   `ThreadReference.Resume` (11, 3): wznawia jeden wątek
++     entry #threadStatus   `ThreadReference.Status` (11, 4): status wykonania i wstrzymania wątku
++     entry #frameCount   `ThreadReference.FrameCount` (11, 7): głębokość stosu wstrzymanego wątku
++     entry #frames   `ThreadReference.Frames` (11, 6): zakres ramek wstrzymanego wątku, z ich lokalizacjami
++     entry #arrayLength   `ArrayReference.Length` (13, 1): długość tablicy
++     entry #arrayValues   `ArrayReference.GetValues` (13, 2): zakres elementów tablicy
++     entry #setArrayValues   `ArrayReference.SetValues` (13, 3): zapisuje zakres elementów tablicy, bez tagów
++     entry #eventRequestSet   `EventRequest.Set` (15, 1): instaluje żądanie zdarzenia, zwracając jego identyfikator
++         Przyjmuje `EventKind`, `SuspendPolicy` i `Modifier`; identyfikator jest tym, co
++         przyjmują `Connection#eventRequestClear` i `Debug#clear`.
++     entry #eventRequestClear   `EventRequest.Clear` (15, 2): anuluje żądanie zdarzenia według rodzaju i identyfikatora
++     entry #slotValues   `StackFrame.GetValues` (16, 1): wartości slotów ramki, każda żądana z tagiem swojego typu
++     entry #setSlotValues   `StackFrame.SetValues` (16, 2): zapisuje sloty ramki
++     entry #thisObject   `StackFrame.ThisObject` (16, 3): `this` ramki, obiekt null w ramce statycznej lub natywnej
++     entry #popFrames   `StackFrame.PopFrames` (16, 4): odrzuca ramki aż do wskazanej włącznie, więc wznowienie ponownie wykonuje wywołanie
++         Potrzebuje `canPopFrames` i wątku wstrzymanego przez zdarzenie.
++     entry .Reply   wynik komendy: `Ok(data)` z ładunkiem albo `Failed(code)` z kodem błędu maszyny wirtualnej
++         Osobny typ zamiast `Either`, aby kanał odpowiedzi nie niósł ładunku typu `Nothing`.
++         `Failed(-1)` oznacza utracone połączenie.
++     entry .Slot   przechowuje handler punktu przerwania, jako `Halt => Unit`, w rejestrze połączenia
+
+@ 0 4 0 1e00dca47e08b9180476ef309c64cd04
++       Każda metoda przy dowolnym niepowodzeniu degraduje się do pustego wyniku – klasa spoza
++       ścieżki klas, TASTy, którego kompilator nie potrafi odczytać – ponieważ debugger czyta
++       typy okazjonalnie i nigdy nie może sprawić, by ramka zawiodła. Typy wypisane jako
++       `proscenium.Int` są normalizowane do zwykłych nazw, pod którymi kompiluje się syntetyczna
++       klasa obliczeniowa.

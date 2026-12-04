@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   liest einen `os.arch`-Text als `Architecture`
++       Das Dekodieren scheitert nie; ein unbekannter Name bleibt als `Other(name)` erhalten:
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       Die XDG Base Directory Specification legt fest, wohin die Daten, die Konfiguration, der
++       Cache und der Zustand eines Programms gehören: Sie beachtet die Umgebung des Benutzers
++       (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`, …), wo sie gesetzt ist, und greift sonst auf die
++       Vorgaben der Spezifikation unterhalb des Home-Verzeichnisses (aus der Eigenschaft
++       `user.home`) zurück. Jede Methode nimmt den zurückzugebenden Pfadtyp als Typargument und
++       braucht ein `Environment` und ein `System` im Geltungsbereich. `Directories` ist dieselbe
++       Menge von Verzeichnissen, mit den Windows-Orten unter Windows.
+
+@ 0 27 0 0310c934d37696b51676f2a12d066e91
++       `javaBaseEnvironment` passt zu einem gewöhnlichen Programm. `emptyEnvironment` ist für
++       Tests und Sandboxes. Die beiden Daemon-Umgebungen, die andere Bibliotheken liefern,
++       unterscheiden die Umgebung des Aufrufs von der, mit der der Daemon gestartet wurde. Ein
++       `Environment` ist eine einzige Funktion von einem Namen auf `Optional[Text]`, daher ist
++       eine eigene ein Lambda, das als lokales Given gebunden wird.
++   entry .javaBaseEnvironment   die Umgebung, mit der die JVM gestartet wurde, aus `java.lang.System.getenv`
++       Aufzählbar: `entries` ist die ganze Umgebung. In einem Daemon ist dies nicht die Umgebung
++       irgendeines Aufrufs: Der Launcher startet den Daemon mit einer bereinigten Umgebung, und
++       die eigene Umgebung jedes Aufrufs kommt mit ihm als `daemonClientEnvironment` an.
++   entry .emptyEnvironment   eine Umgebung, die nichts definiert; `entries` ist die leere Map
++       Für einen Test oder eine Sandbox: Jedes Lesen ist `Unset`, daher löst jedes typisierte
++       Lesen `Environment.Error` aus.
++   entry .wasiEnvironment   die Umgebung einer Wasm-Komponente, aus `get-environment` von `wasi:cli/environment`
++       Im Source-Set `ambience.wasi`. Ein `inline`-Given, damit der Import der Wasm-Komponente an
++       der Stelle materialisiert wird, die es herbeiruft, in Code, der für ein Wasm-Ziel
++       kompiliert wird; eine mit WASI gelinkte Anwendung ruft es einmal herbei. Es kann nicht
++       aufzählen: `entries` ist `Unset`.
++   entry .daemonEnvironment   die Umgebung des Aufrufs, der den Daemon gestartet hat; geliefert von `ethereal`
++       Der Launcher startet einen Daemon mit einer eigenen bereinigten Umgebung, damit der Zustand
++       des Daemons nicht davon abhängt, wer ihn zufällig gestartet hat, und sendet die Umgebung,
++       mit der er selbst gestartet wurde, über die Standardeingabe des Daemons. Dieses Given ist
++       diese Umgebung, im Speicher gehalten. Wenig braucht sie statt der Umgebung des aktuellen
++       Aufrufs, die `daemonClientEnvironment` ist; ohne Launcher (eine direkt ausgeführte JVM)
++       ist sie die eigene Umgebung der JVM.
++   entry .daemonClientEnvironment   die Umgebung des aktuellen Aufrufs eines Daemons; geliefert von `exoskeleton`
++       Braucht ein `Cli` im Geltungsbereich, den Aufruf, und ist dessen Umgebung: die Variablen
++       der Shell, die den Befehl ausgeführt hat, nicht der Shell, die den Daemon gestartet hat.
++       Dies ist die Umgebung, die der Befehls-Handler eines Daemons lesen sollte.
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       In einem Daemon ist das Verzeichnis, aus dem jeder Aufruf erfolgte,
++       `daemonClientWorkingDirectory`, nicht das der JVM.
++   entry .javaBaseWorkingDirectory   die Eigenschaft `user.dir` der JVM
++       `systemWorkingDirectory`, spezialisiert auf `systems.javaBaseSystem`.
++   entry .systemWorkingDirectory   `user.dir`, aus dem `System` im Geltungsbereich gelesen
++       Braucht ein `System`, sodass ein Test das Arbeitsverzeichnis festlegen kann, indem er das
++       System festlegt; löst eine Panic aus, wenn die Eigenschaft nicht gesetzt ist.
++   entry .wasiWorkingDirectory   das Anfangsverzeichnis einer Wasm-Komponente, aus `initial-cwd` von `wasi:cli/environment`
++       Im Source-Set `ambience.wasi`; ein `inline`-Given, materialisiert dort, wo es
++       herbeigerufen wird. Eine Komponente ohne Anfangsverzeichnis fällt auf `/` zurück.
++   entry .daemonClientWorkingDirectory   das Verzeichnis, aus dem der aktuelle Daemon-Aufruf erfolgte; geliefert von `ethereal`
++       Braucht ein `Cli` im Geltungsbereich, den Aufruf, und ist dessen Arbeitsverzeichnis. Jeder
++       Client eines Daemons hat sein eigenes, über das das `user.dir` der JVM — das Verzeichnis,
++       in dem der Daemon gestartet wurde — nichts aussagt.
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       Ein `Termcap` sagt, was das Terminal kann — ob es ANSI-Escapes annimmt, seine Farbtiefe,
++       seine Breite und Höhe —, und gestaltete Ausgabe wird passend dazu dargestellt. Die festen
++       (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`) liegen im Paket
++       `termcapDefinitions` der Bibliothek `anticipation`; das `environmentTermcap` dieses Pakets
++       ermittelt die Fähigkeiten aus der Umgebung.
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   ein Terminal, beschrieben durch `COLUMNS` und `COLORTERM` oder durch `tput colors`
++       Braucht ein `Environment`. ANSI-Escapes werden angenommen. Die Breite ist `COLUMNS`, wo
++       der aufrufende Kontext es gesetzt hat; wo es fehlt oder fehlerhaft ist — etwa wenn die
++       Ausgabe in eine Datei oder eine Pipe umgeleitet wird —, ist die Breite unbegrenzt, und
++       nichts bricht um. Die Farbtiefe ist `TrueColor`, wo `COLORTERM` `truecolor` ist, und wird
++       sonst durch Ausführen von `tput colors` gelesen, mit `NoColor` als Rückfall, falls das
++       scheitert. Beides wird einmal berechnet, lazy, wenn es zum ersten Mal angefragt wird.
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       Der `call`-Materialisierer eines WASI-Imports befragt die Schnittstelle im
++       Geltungsbereich nach der Modul-ID der Funktion. Nur im Source-Set `ambience.wasi`.
++   entry .wasiEnvironmentApi   die Schnittstelle `wasi:cli/environment`, aus dem mitgelieferten `/ambience/environment.wit`
++       Eine `WasiEnvironmentApi`, aus der Classpath-Ressource gelesen. Importieren Sie sie beim
++       Namen, wo `environments.wasiEnvironment` oder `workingDirectories.wasiWorkingDirectory`
++       verwendet wird.

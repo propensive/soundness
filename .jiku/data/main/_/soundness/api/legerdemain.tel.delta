@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 1 0 01174a041e37670a1a5c08b6ebd0bf8c
++     form — a labeled widget per field, chosen by the field's type, with nested case classes as
+
+@ 0 1 0 1f138dce2002864a14f6c8b9512f7761
++     Each field is labeled from its name, split at its capitals and capitalized (`firstName`
+
+@ 0 1 0 1e08864207dbfb7402bfce11d609a155
++       labeled with the `submit` text, or _Submit_ if it is `Unset`. Each row is a `<div>`
+
+@ 0 1 0 05c503e6c3a368e40b17779b2132147d
++ entry .Formulation   how a form, and each labeled row of it, is framed in HTML
+
+@ 0 1 0 086cb447911b72930347b5128906ec61
++   entry #form      wraps a form's rows and its submit button, labeled with the text or a default
+
+@ 0 1 0 14b073cb49449af90cb9cbfe3cb80b35
++       the capitals and capitalized, and its pointer extends the parent's with the field's
+
+@ 0 1 0 0be24df22ff92d771cfee92fc2fa792d
++       by its encoded reference and labeled with the entity's `show`.
+
+@ 0 1 0 064a473e89d5fabc117448668aacebaf
++ entry .Dropdown   a selection from a fixed list of labeled options, the widget for a stored reference
+
+@ 0 1 0 087f8494fa99b96d1fc9adcc581cefdd
++   entry .renderable   renders a radio group as a labeled radio button per option
+
+@ 0 1 0 1792a3e77642f14e1b99a8c6ea7fff7f
++       at a fixed type, checked as the code compiles. It carries no behavior, so a given is

@@ -110,7 +110,7 @@ if !closed.ere(true) then shutdown()    // true only for the call that closed it
 
 Shared cells are a low-level tool, and the collection uses them where concurrency is the
 subject: supervising tasks, accumulating errors across a scope, and the hand-off rings
-beneath the streaming kernel. They are not how a value is modelled.
+beneath the streaming kernel. They are not how a value is modeled.
 
 ## What it costs
 

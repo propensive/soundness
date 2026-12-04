@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       同じセルの繰り返しの実行はここに集まる。これは、判定の繰り返しの蓄積をすべての種類のテストに一般化したものである。
++       キューを使うランナーのワーカーは並行して記録するので、ミューテックスで保護されている。
++   entry #record   実行を追加する
++   entry #runs   これまでの実行
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   テストの一つの入力変数。ラベルの付いた値の定義域で、各値がテストのセルの座標となる
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         仕様、選択が受け入れたセルの異なる値を初出順に並べたもの（創発的な軸では何もない）、そして生産者が宣言した創発的な軸では、その値が収まる範囲である。
++         ホストはこれらから軸の制約を補完する。
++     entry #spec   軸
++     entry #values   受け入れられたセルの値。創発的な軸では空
++     entry #least   創発的な軸が生み出す最小の値。宣言されていれば
++     entry #most   創発的な軸が生み出す最大の値。宣言されていれば
++   entry .apply   ラベルと値、ラベルと `Range`、または列挙型のコンパニオンオブジェクトから作る軸
++       `Axis(label)(values*)` には値の型の `Axable` が必要である。
++       `Axis(label)(range)` は `Axis[Int]` である。
++       `Axis(companion)` は列挙型のコンパニオン（`valueOf` を持つもの）を `Enumerable` とともに受け取り、列挙型の単純名を小文字にしたものをラベルとする。
++   entry .emergent   宣言された値を持たず、実行が値を埋める軸
++       `Axis.emergent[Int](t"N")` では、仕様は創発的と印され、座標が届くにつれて `Entry#cell` が軸の値を広げる。
++   entry .companion   列挙型のコンパニオンオブジェクトを軸の代わりに使えるようにする `Conversion`
++       `over` のような汎用の位置はこの変換を働かせられないので、代わりに明示的なコンパニオンのオーバーロードを受け取る。
++   entry #label   軸のラベル
++   entry #values   宣言された値。宣言順
++   entry #emergent   値が実行から来るかどうか
++   entry #axable   値の型の `Axable`
++   entry #spec   イレイジャ後の `Axis.Spec`
++   entry #point   一つの値を `Value` として表したもの
++   entry #coordinate   一つの値を、セルの番地となる `(Axis.Spec, Value)` の組として表したもの
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       `Axis` の背後にある型クラスである。
++       コンパニオンは `Int` と `Long`（整数）、`Double`（小数。スコープ内の `Decimalizer` でラベル付けされる）、`Text`（離散）、そして `Enumerable` を持つすべての `reflect.Enum`（離散。ケース名でラベル付けされる）を扱う。
++       呼び出し側独自の型は `label` を提供し、数値の型であれば `domain`/`numeric` も提供する。
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   整数の軸上の `Int`
++   entry .long   整数の軸上の `Long`
++   entry .double   小数の軸上の `Double`
++   entry .text   離散的な軸上の `Text`。それ自身でラベル付けされる
++   entry .enumerable   `Enumerable` を持つ任意の列挙型。ケース名でラベル付けされる離散的な軸上にある
++   entry #domain   型の軸の定義域。既定では `Discrete`
++   entry #label   値の安定したテキスト。レポートで使われ、`axis=value` の選択で照合される
++   entry #numeric   数値の定義域での、値の数値。既定では `Unset`
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` は、既定では `Geometric` モードのもとでの `Cadential` 指標の `Mean` である。
++       三つの列挙型のケースはパッケージのレベルでエクスポートされているので、`Baseline(Min, Temporal, Arithmetic)` は修飾なしで読める。
++   entry .Compare   セルのどの統計量を比較するか。`Min`、`Mean`、`Max`
++   entry .Metric   どの数値を比較するか。`Cadential`（スループット）または `Temporal`（時間）
++   entry .Mode   比較をどの平均で要約するか。`Geometric` または `Arithmetic`
++   entry #compare   統計量
++   entry #metric   数値
++   entry #mode   平均
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       sedentary の `Profile` が JFR の実行サンプルから生成する。
++       プロファイルの時間枠のあいだに `#total` 個のサンプルが取られ、`#frames` は最もホットなメソッドを、セルフ時間によるサンプル数の降順に並べたものである。
++       ホストはこれをパッケージで色分けしたヒストグラムとして描画する。
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` は、ホストが `Suite#invoke` に渡す項を読む。
++       同一性の項（16 進 6 桁のハッシュ、モニカー、名前のグロブ）は互いに和集合をとる。
++       `kind:test|bench|stress|profile` の項、`tag:a,b` の項（列挙したタグのいずれか。二つ目の `tag:` の項は共通部分をとる）、軸の制約（`parser=jacinta`、`N<32`、`N>=4`、`N=4..64`、`N=4..`、`N=..64`）は、その和集合との共通部分をとる。
++       `not:<term>` の項は最後に差し引かれ、それぞれがその項の受け入れるものを取り除く。
++       認識されない項は名前のグロブである。
++       グロブは kaleidoscope の規則に従う。`*` はパスの `/` でつながれた一つのリンクの中でマッチするので、スイートをまたぐには `jacinta/**` や `**/parseJson` のように `**` が必要である。スイートの ID（`-` を含むことがある）もマッチする。
++       空の選択はすべてを受け入れる。
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       `Report` の蓄積に対応する低レベルのものである。
++       実行が記録するすべてのデータは、`Suite#invoke` が設定するシンクを通して、これらのイベントの一つとしても出ていく。ホスト（fume または `Suite.run`）はそれを端末の表示、HTML、その他何にでも描画する。
++       イベントは情報が豊富だが**ワイヤ上で安全**である。すべてのペイロードはスカラー、`Optional`、`List`、`Map[Text, Text]` からなる平坦なケースクラスなので、列挙型全体が手書きのインスタンスなしに BinTEL のスキーマとコーデックを導出し、`Streamer` がそれをクラスローダーの境界を越えて運ぶ。
++       再帰的な構造は構造的に平坦化される。スタックトレースは順に並んだ原因の連鎖（`Trace`）となり、`Juxtaposition` は描画器が木を再構築できる、深さで索引付けされた行（`CompareRow`）となり、指標の台帳はラベル付きの値のリスト（`MetricValue`）となる。
++       `Message` はこの境界で `Text` に描画される。

@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name` é o nome qualificado do símbolo principal do given — para uma instância
++         derivada, o do método de derivação — e `#tpe` é o tipo alargado do argumento, como um
++         `Syntax` de stenography.
++     entry #name   o nome qualificado do given fornecido, ou do método que o derivou
++     entry #tpe   o tipo alargado do argumento sintetizado, como um `Syntax`
++   entry .scan   todos os pontos de chamada elaborados em uma árvore tipada, ordenados por posição
++       Recebe um `Quotes` e uma `Tree` tipada, e devolve um `List[Elaboration]` ordenado por
++       `#start`, juntando os argumentos de tipo e os givens das várias cláusulas de uma mesma
++       chamada. A varredura funciona igualmente em uma execução ativa do typer e em árvores
++       desserializadas de TASTy: um argumento de tipo inferido é reconhecido por abranger toda a
++       árvore de função em torno da qual foi envolvido, e um argumento `using` sintetizado por
++       ter extensão zero no fim da sua cláusula.
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         O elemento que um ramo de um `KeywordPattern` casa com um único lexema do contexto
++         invertido. `Exact(lexeme)` casa com um lexema; os elementos de classe são o mecanismo de
++         curinga, que permite a uma árvore curada generalizar sem enumerar cada contexto literal:
++         `AnyKeyword` casa com qualquer `Lexeme.Keyword`; `AnySymbol` com qualquer
++         `Lexeme.Symbol`, a classe aberta de operadores como `+`, `::` e `++`; `ValueEnd` com
++         qualquer token que termina uma expressão (um delimitador de fechamento, um identificador
++         de termo ou um literal); `TypeEnd` com qualquer token que termina um tipo (um
++         identificador de tipo ou um `]` de fechamento); `AnyOf(lexemes)` com qualquer um de um
++         conjunto; e `Any` com todo lexema.
++     entry #matches   se este elemento aceita um lexema
++   entry .Expectation   que conteúdo que não é palavra-chave a gramática espera no cursor
++       Um enum: `TermBinding`, onde um nome de termo novo está sendo escrito (depois de `val`,
++       `def`, ou no início de um parâmetro), de modo que as conclusões de membros devem ser
++       suprimidas; `TypeBinding`, onde um nome de tipo novo está (depois de `class`, `trait`,
++       `type`); `TypeIdentifier`, onde só um tipo pode vir a seguir (depois de `new`, `extends`,
++       o `:` de uma atribuição de tipo), de modo que as ofertas se restringem a tipos; e
++       `Nothing`, onde nenhuma palavra-chave é possível mas as conclusões de membros continuam
++       válidas, como depois de `.`.
++   entry #result   as palavras-chave determinadas pelo contexto casado até ali, ou `Unset` para herdar as do nó que o contém
++   entry #branches   os refinamentos deste nó, cada um com um `Element` e a subárvore pela qual descer quando ele casa
++   entry #apply   consulta as palavras-chave para um contexto de lexemas invertido, lido a partir do cursor para trás
++       Devolve o `Keywords` mais profundo encontrado ao longo do primeiro caminho que casa, ou
++       `Keywords.empty` se nenhum nó desse caminho tem resultado. O contexto só é consumido até a
++       profundidade da árvore, de modo que passar uma linha longa inteira não custa mais do que
++       passar seus últimos tokens.

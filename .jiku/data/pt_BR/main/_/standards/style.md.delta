@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Mostre, não anuncie.** Apresente a própria ideia, não a sua intenção de apresentá-la. Evite
++   rodeios (“Nesta seção…”, “É importante notar que…”) e sinalizações (“Em primeiro lugar…”,
++   “Em conclusão…”).
++ - **Fique fora de vista.** Evite pronomes de primeira pessoa e metadiscussão sobre a escrita, o
++   documento ou sua estrutura. Não se refira ao documento pelo seu gênero: nunca justifique uma
++   escolha como algo que “convém a um tutorial” ou que é feito “para este guia”. Enuncie a
++   escolha diretamente — escreva “a estratégia `throwUnsafely` lança uma exceção em caso de
++   falha”, não “lançar uma exceção convém a um tutorial”.
++ - **Seja simples e direto.** Prefira formulações diretas a palavras rebuscadas, infladas ou
++   desnecessariamente técnicas. Corte o excesso, as ressalvas e os qualificadores
++   desnecessários.
++ - **Transmita confiança.** Afirme as coisas com simplicidade, em vez de se resguardar ou se
++   desculpar; evite a qualificação excessiva acadêmica.
++ - **Dê chão ao abstrato.** Recorra a imagens e exemplos concretos para ancorar ideias
++   abstratas.
++ - **Conduza o olhar do leitor.** Estruture cada frase de modo que a atenção caia naturalmente no
++   que mais importa.
++ - **Soe como quem conhece o assunto.** A voz é calma, conhecedora e sem tensão; a prosa parece
++   fluir sem esforço mesmo quando muito revisada.
++ - **Evite recursos que dependem de um contexto compartilhado.** Enuncie a ideia diretamente, em
++   vez de por meio de perguntas retóricas ou alusões. Evite a prosa burocrática, o excesso de voz
++   passiva e a dicção pretensiosa.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Priorize os detalhes fundamentais e os recursos mais usados; deixe em segundo plano os detalhes
++ de implementação e os recursos esotéricos.

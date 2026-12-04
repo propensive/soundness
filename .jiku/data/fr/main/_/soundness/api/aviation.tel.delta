@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     Toute date, dans tout calendrier, est au fond la même chose : un numéro de jour julien. Un
++     `Calendar` n'est qu'une manière de l'étiqueter par une année, un mois et un jour ; le
++     package `calendars` propose donc les calendriers grégorien, julien, copte, éthiopien,
++     musulman, persan, national indien, hébraïque et républicain français, les décalages
++     d'années bouddhiste et Minguo, le calendrier ordinal (jour de l'année) et les passages du
++     julien au grégorien papal et britannique, tous sur une même `Date`. Le type des mois de
++     chaque calendrier est un `MonthRadix` distinct, si bien que `3*IslamicMonth` ne peut
++     s'ajouter qu'à une date lue dans le calendrier musulman.
+
 @ 0 5 0 0ac8f244f25e00ae13d54558f13a32f4
 +     detail
 +         Exige une `Tactic[Moment.Error]` là où un `Moment` est ancré sous cette politique, par
@@ -7,6 +17,19 @@ jiku 2 language
 +         horaire_. C'est un `inline given` qui demande la tactique là où il est utilisé, si bien
 +         qu'avec cette politique importée et aucune tactique dans la portée, l'ancrage ne
 +         compile pas ; il ne se rabat pas sur `GapPolicy.pushForward`.
+
+@ 0 4 0 04c2d1dc44b450861bcae9ea4da5e66a
++   detail
++       Des `Weekdays` associent à chaque `Weekday` son nom, et c'est ce qu'exigent
++       `weekday.show` et la description localisée d'une `Rrule`. On en importe par son nom ;
++       `weekdays.englishWeekdays.name(Mon)` lit directement un nom.
+
+@ 0 4 0 1bb7991936d8d9c81c342bc3d89bcad2
++   detail
++       Des `Months` associent à chaque `Month` son nom, et c'est ce qu'exigent `month.show`,
++       `Anniversary.showable`, `Timestamp.monthShowable` et la description localisée d'une
++       `Rrule`. On en importe par son nom ; `monthFormats.englishMonths.name(Jan)` lit
++       directement un nom.
 
 @ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
 +   entry #milliseconds   la lecture de l'horloge en millisecondes, ce qui fait d'une `Clock` un `Timekeeper`
@@ -19,6 +42,13 @@ jiku 2 language
 +         aucune `Ambient` n'est dans la portée, son explication est ce que rapporte le compilateur
 +         (sous `-Zdiagnostic-givens`) : importer `chronometries.unixChronometry` ou
 +         `chronometries.taiChronometry`, ou nommer la ligne de temps, comme `Instant.of[Unix](…)`.
+
+@ 0 3 0 09428ff8ed4ac8b00985830382c4dcc3
++     detail
++         Le « lissage » (smear) de Google : au lieu d'un saut discret, le décalage croît
++         linéairement sur les vingt-quatre heures centrées sur l'instant intercalaire ; il n'y a
++         donc pas de `23:59:60` et l'horloge retarde au plus d'une part sur 86400. Hors d'une
++         fenêtre de lissage, il concorde avec `.tai`.
 
 @ 0 3 0 052a645c79acf522002ffc8592ba9c66
 +   entry .unchosen   jamais trouvé : abandonne, en nommant les politiques de `monthEnds`
@@ -39,6 +69,14 @@ jiku 2 language
 +   entry .refuse   abandonne avec l'explication qu'on lui donne
 +   entry .unsubtracted   abandonne, en indiquant pourquoi un instant ne se soustrait pas d'un autre
 
+@ 0 4 0 105eb74e6043cf1e195836e8a722fd74
++     detail
++         Suit les opérandes inlinés jusqu'à leurs littéraux, identifie le `RomanCalendar` dans la
++         portée comme l'un des calendriers standard (par un alias local si besoin), valide la date
++         et insère par splice `Date.julianDay(n)`. Une année, un mois ou un jour non littéral, ou
++         un calendrier non reconnu, arrête l'expansion avec un message qui le dit et renvoie au
++         `jdn` du calendrier.
+
 @ 0 7 0 124944fc123852370138e5bcf499da0e
 +     entry .unsubtracted   jamais trouvé : abandonne, en indiquant que des instants de deux lignes de temps ne se soustraient pas
 +         Un `transparent inline given` marqué `@scala.annotation.internal.diagnostic`, dont l'explication
@@ -47,3 +85,91 @@ jiku 2 language
 +         L'instance `Transferable` par laquelle le `over` de perihelion, celui qui est dans la
 +         portée sous `import soundness.*`, convertit un instant vers une autre ligne de temps.
 +         Exige une `Chronometry` pour les deux.
+
+@ 0 2 0 1fbda38c09e9f9f2144cdd5b2d641a1e
++       detail
++           L'`Abstractable` et l'`Instantiable` pour toute `Quantity[units]` normalisable en
++           secondes, qui permettent à une durée de passer vers et depuis les types de durées
++           d'autres bibliothèques.
+
+@ 0 3 0 02e8755b1224d0361599a698c597cef5
++     detail
++         Exige un `Timezone`, un `RomanCalendar` et une `GapPolicy`, pour qu'un horodatage nu
++         respecte la même politique de trou qu'un moment ; sans sélecteur de chevauchement, il
++         s'ancre au décalage le plus ancien, `Occurrence.First`.
+
+@ 0 3 0 0f752610a3043aa30584df405382c666
++     detail
++         La différence des deux instants ancrés, en secondes ; elle respecte donc l'heure d'été
++         (une heure que les horloges ont sautée n'est pas comptée) et, selon l'interprétation de
++         comptage de la ligne de temps `Unix`, les secondes intercalaires. Exige un
++         `RomanCalendar` et une `GapPolicy`.
+
+@ 0 2 0 015dc3feb629dc7300302868699e03b3
++     detail
++         `case Month(month)` filtre un `Int` de 1 à 12 ou un `Text` comme `t"mar"` ou `t"MAR"`
++         (le nom est mis en minuscules puis capitalisé avant la recherche).
+
+@ 0 7 0 1158abe05d02fa551a13bd6194a8bf0e
++     detail
++         On ne le nomme généralement pas : le given `monthstampSubtraction` le fournit. Son `op`
++         est une macro qui, quand l'année, le mois et le jour sont des littéraux et que le
++         `RomanCalendar` dans la portée est un calendrier connu, valide la date à la compilation
++         du code et s'arrête sur une date invalide comme `2012-Feb-30` ; un opérande non
++         littéral, ou un calendrier non reconnu, est une erreur de compilation qui le nomme.
++         `Monthstamp.monthstampSubtractable`, le simple témoin `Subtractable`, panique plutôt que
++         de lever une erreur si son `subtract` est appelé directement avec un jour que le mois
++         n'a pas.
+
+@ 0 7 0 1ac981c8b8785eae00391976806e38cf
++   detail
++       Une `Recurrence` est un événement qui se répète à une cadence fixe à partir d'un début :
++       `start`, `start + period`, `start + 2·period`, … pour `repetitions` occurrences, ou
++       indéfiniment quand `repetitions` vaut `Unset` (le `R/` nu d'ISO). La période garde son
++       type, si bien que les occurrences s'additionnent correctement — `1*Month` respecte les
++       mois calendaires (et exige donc un `Calendar` et une `Disambiguation` dans la portée pour
++       les générer), `8*Hour` est une durée physique fixe — et c'est pourquoi une récurrence est
++       typée par les deux : `Recurrence of Date by (Timespan of Month.type)`.
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       Elle est `Recurrent` (`.recurrent`) ; `occurrences`, `until`, `within` et `following` s'y
++       appliquent donc. Notez le comportement en fin de mois : une récurrence mensuelle à
++       partir du 31 dérive sous `monthEnds.clampMonthEnd` (31 janv., 29 févr., 29 mars, …) car
++       chaque occurrence s'ajoute à la précédente, là où une `Rrule` se réancre sur le jour du
++       début et saute les mois qui ne l'ont pas. Formes textuelles : `#encode` et `.decodable`
++       sont la forme ISO d'échange, l'interpolateur `rec"…"` vérifie un littéral à la
++       compilation du code, et `show` décrit la récurrence dans une langue choisie par la
++       `Locale` dans la portée.
+
+@ 0 2 0 0c0178d3c4fe3fa81963d2235f3c01a8
++     detail
++         Prend n'importe quelle `Quantity` normalisable en secondes (`3*Second`,
++         `500*Milli(Second)`), et ajoute `Seconds[1]` à l'ensemble de bases de la durée.
+
+@ 0 7 0 01ef475127a248f6027d6fd364b615d9
++   detail
++       ISO 8601 étiquette une date non par son mois mais par `(week-year, week, weekday)` : les
++       semaines vont du lundi au dimanche, la semaine 1 est celle qui contient le 4 janvier (le
++       premier jeudi de l'année), et une date proche de la limite d'une année peut appartenir à
++       l'année de semaine précédente ou suivante — le 1er janvier 2000, un samedi, est dans la
++       semaine 52 de 1999. Ce n'est pas un `Calendar` (il n'a pas de mois) mais un étiquetage
++       d'une date grégorienne ; le `RomanCalendar` est donc contextuel.
+
+@ 0 3 0 164b5027319b29420c4969bdbed604d2
++   detail
++       Les définitions WIT d'après lesquelles sont vérifiés les types des givens d'horloges
++       Wasm, et que consulte le matérialiseur de `call` pour l'identifiant de module de chaque
++       fonction. `wasiApis.wasiClockApi` est son unique valeur. Fait partie
++       d'`aviation.wasi`.
+
+@ 0 9 0 1248ba69b579cff0116b244a0adf802c
++   detail
++       Dans `aviation.wasi`. Sur la JVM, les valeurs par défaut `Clock.current` et
++       `MonotonicClock.current` sont dans la portée implicite et rien n'est à importer ; un
++       composant Wasm n'a pas de `System.currentTimeMillis` ; il importe donc l'un de ces givens
++       par son nom, avec `wasiApis.wasiClockApi`, et `now()`, `today()` et `monotonic()` lisent
++       alors les horloges de l'hôte WASI. Les deux givens sont `inline` ; l'import de composant
++       Wasm se matérialise donc sur le site qui importe, lequel doit lui-même être compilé pour
++       une cible Wasm ; l'avertissement du compilateur selon lequel la classe anonyme est
++       dupliquée sur chaque site d'inlining est attendu, et une application liée à WASI
++       invoque chacun une seule fois.

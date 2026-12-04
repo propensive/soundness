@@ -10,3 +10,73 @@ jiku 2 language
 +     `regexBackends.re2` il pattern viene verificato anche rispetto al sottoinsieme RE2, così un
 +     riferimento all'indietro o un lookaround viene rifiutato in fase di compilazione anziché al
 +     primo utilizzo.
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       Una `Regex` è il `#pattern` sorgente come `Text` e l'albero dei suoi `#groups`, ciascuno un
++       `Regex.Group` che registra gli offset di un gruppo tra parentesi, di una classe di caratteri o
++       di un token di un solo carattere, il suo quantificatore e la sua avidità, e se è catturato da un
++       `$name`. È il valore di un `r"…"` o di un `g"…"` in posizione di espressione, e si costruisce a
++       runtime da un testo con `.apply` o `.parse`, che sollevano `Regex.Error` alla posizione e per
++       il motivo per cui un pattern non si può analizzare.
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       Il parser rifiuta un gruppo non chiuso, una `)` spaiata, una classe di caratteri vuota `[]`,
++       una ripetizione `{n,m}` malformata, un massimo inferiore al minimo o uguale a zero, e un gruppo
++       catturato dentro un gruppo che si ripete (`Uncapturable`), che non può legare un insieme fisso
++       di variabili. Poi verifica il tutto con `java.util.regex.Pattern`, segnalando ogni ulteriore
++       rifiuto come `InvalidPattern`.
++   entry .unsafeFrom   costruisce una regex da parti di cui è già noto che si analizzano, senza canale d'errore
++       `Regex.unsafeFrom(parts)(using Unsafe)` è `parse` con il suo `Regex.Error` scartato, per parti
++       che una macro ha già validato: gli estrattori `r"…"` lo chiamano a ogni corrispondenza. Il
++       token cancellato `Unsafe` segnala che è il chiamante, non il sistema dei tipi, ad asserire che
++       le parti sono valide; una parte che non si analizza lancia un'eccezione.
++   entry .makePattern   rende un albero di gruppi di nuovo come testo di pattern, dando un nome ai suoi gruppi o mettendoli semplicemente tra parentesi
++       Il renderer dietro `#capturePattern`: percorre `todo` (i gruppi di `pattern` dall'offset `last`
++       a `end`), avvolgendo ciascuno tra parentesi — con nome `(?<gN>…)`, con `index` che conta in
++       avanti, quando `named` è vero, semplici `(…)` quando è falso — e un gruppo quantificato in una
++       seconda coppia interna. Restituisce l'indice di gruppo successivo e il testo reso. È pubblico
++       per l'uso da parte dei motori; un programma legge invece `#capturePattern`.
++   entry .Engine   la typeclass che riconosce una `Regex` di una data `Form`: `java.util.regex` o RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         Un `Group` registra un gruppo tra parentesi, una classe di caratteri o — quando è catturato da
++         un `$name` — un token di un solo carattere (`.`, `\d`, `\w`, …) tramite gli offset del suo
++         contenuto nel pattern: `#start` e `#end` delimitano il contenuto, `#outerEnd` è l'offset dopo
++         la parentesi di chiusura e l'eventuale quantificatore, e `#outerStart` l'offset di quella di
++         apertura. I gruppi annidati sono `#groups`. La macro `r"…"` legge l'albero per tipizzare ogni
++         cattura e i motori lo leggono per ricostruire il pattern ed estrarre i gruppi.
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   l'offset del primo carattere del contenuto del gruppo
++     entry #end   l'offset dopo l'ultimo carattere del contenuto del gruppo
++     entry #outerEnd   l'offset dopo la parentesi di chiusura e il quantificatore del gruppo
++     entry #outerStart   l'offset della parentesi di apertura del gruppo, o del token stesso per un'abbreviazione nuda
++     entry #groups   i gruppi annidati direttamente dentro questo
++     entry #quantifier   quanto spesso il gruppo si ripete, `Exactly(1)` se non è quantificato
++     entry #greed   se la ripetizione è avida, riluttante o possessiva
++     entry #capture   se un `$name` cattura questo gruppo
++     entry #charClass   se questo gruppo è una classe di caratteri `[…]` anziché un gruppo tra parentesi
++     entry #singleChar   se questo gruppo è un token di un solo carattere: `.` o un'abbreviazione nello stile di `\d`
++     entry #charMatcher   se il gruppo riconosce un carattere alla volta: una classe o un token di un solo carattere
++         Un gruppo che riconosce caratteri lega un `Char` (o una `List[Char]`, o un `Optional[Char]`)
++         dove un gruppo tra parentesi lega un `Text`.
++     entry #allGroups   ogni gruppo annidato a qualsiasi profondità, nell'ordine del pattern
++     entry #captureGroups   ogni gruppo catturato annidato a qualsiasi profondità, nell'ordine del pattern
++     entry #serialize   rende questo gruppo come testo di pattern, con una parentesi di cattura con nome o semplice
++         Dato l'intero pattern, l'indice di cattura successivo e se dare al gruppo il nome
++         `(?<gN>…)`, restituisce l'indice dopo questo gruppo e il suo testo; un gruppo tra parentesi
++         quantificato acquisisce una `(…)` interna, così che il nome avvolga l'intera ripetizione. Usato
++         da `Regex.makePattern`.
++   entry .Error   sollevato quando un pattern non si può analizzare: la posizione e il motivo
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   il pattern reso con ogni gruppo tra parentesi e ogni cattura chiamata `g0`, `g1`, …
++       Il testo passato a `java.util.regex`: un gruppo catturato diventa `(?<gN>…)`, numerato
++       nell'ordine del pattern, e un gruppo catturato quantificato viene avvolto in modo che il nome
++       copra l'intera ripetizione, come `a(?<g0>(bc)*)` per `a$xs(bc)*`.
++   entry #subsumes   se questa regex riconosce ogni input che riconosce l'altra; solo forme RE2
++       `L(that) ⊆ L(this)`, deciso da `Subsumption` di praxinoscope sui due programmi compilati.
++       Entrambe le regex devono essere `Regex in Re2` — la questione è decidibile solo senza
++       riferimenti all'indietro e lookaround — e l'analisi solleva `Motif.Error` per un pattern che
++       non può verificare (uno con un confine di parola o di riga, `Unverifiable`) o per una coppia
++       che esaurisce il suo budget di stati (`BudgetExceeded`).

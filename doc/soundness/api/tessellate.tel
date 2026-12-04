@@ -159,7 +159,7 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
       Flow.metrics(t"👨‍👩‍👧 ab")              // Metrics(2, 5)
       ```
 
-entry .Alignment   horizontal placement of a line within a wider extent: left, right, centre or justified
+entry .Alignment   horizontal placement of a line within a wider extent: left, right, center or justified
   detail
       An `Alignment` pads content to exactly a width with `#pad`; it never truncates, so content
       wider than the width is returned as it is (`Flow.fit` truncates first).
@@ -194,7 +194,7 @@ entry .Alignment   horizontal placement of a line within a wider extent: left, r
   refer tessellate.Flow
   entry .Left   pads content on the right
   entry .Right   pads content on the left
-  entry .Center   centres content, putting an odd cell of spare space on the right
+  entry .Center   centers content, putting an odd cell of spare space on the right
       Unlike gossamer's `center`, which puts the odd cell on the left.
   entry .Justify   stretches the gaps between words to fill the width, except on a paragraph's last line
       When `last` is true, the line is padded on the right, as `Left` pads it: a paragraph's
@@ -227,7 +227,7 @@ entry .Metrics   the intrinsic widths of content along one axis: min-content and
   entry #max   the larger of two metrics, minimum by minimum and natural by natural
       The metrics of a column holding both contents.
 
-entry .Flex   a track competing for space along an axis: its metrics, weight, bound and collapse behaviour
+entry .Flex   a track competing for space along an axis: its metrics, weight, bound and collapse behavior
   detail
       A `Flex` describes one track — a column, a row, a pane — to `Flex.solve`: its content's
       `#metrics`, the `#weight` with which it claims spare space (`1.0` by default), an optional

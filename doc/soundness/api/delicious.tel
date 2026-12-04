@@ -383,8 +383,8 @@ entry .teletype   a semantic message as styled terminal text, with code and type
     styled.plain   // the same text as message.render(reifier)
     ```
 
-    No library ships a `ScalaSyntaxPalette`, since a palette is a choice of colours: a
-    program defines one as a given, as the sample does, with a colour for each accent.
+    No library ships a `ScalaSyntaxPalette`, since a palette is a choice of colors: a
+    program defines one as a given, as the sample does, with a color for each accent.
 
 entry .Shim   the spelling of the compiler-internal API delicious wraps, per compiler stream
   hidden

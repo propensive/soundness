@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 10 0 07b6cb0e9b88ff010b7a107d47a3bd3a
++     _Geodesy_ da al código geográfico tipos para las cosas que de otro modo guarda en doubles
++     desnudos. Un `Angle` es una auténtica magnitud angular —construida en grados, radianes o
++     vueltas, sumada y escalada de forma modular, normalizada a un valor principal o canónico—,
++     de modo que ningún `Double` representa nunca un ángulo cuya unidad dependa de la memoria. Una
++     `Location` es una latitud y una longitud empaquetadas en una sola palabra de máquina, a
++     partir de la cual se calculan el rumbo inicial hacia otra ubicación, la distancia de círculo
++     máximo entre ambas y el geohash de la posición. Un rumbo se resuelve en un punto de una rosa
++     de los vientos de 4, 8 o 16 puntos, elegida mediante un argumento de tipo, o se queda como un
++     `Angle` medido desde el norte o desde el este; y una `Geolocation` es una ubicación con
++     altitud, incertidumbre y parámetros, que se lee de una URI `geo:` de la RFC 5870 y se
++     escribe como tal.
+
+@ 0 6 0 1c34f8af0c3dc5f91785f1c83a934a4d
++     - `geodesy.angle`: `Angle`, su aritmética, `Degree`, `ArcMinute`, `ArcSecond` y las
++       extensiones `deg` y `rad`. No depende más que de hypotenuse y symbolism, de modo que las
++       bibliotecas que están por debajo de la pila de texto (el tono de un color, una rotación)
++       pueden usar un ángulo sin el resto.
++     - `geodesy.core`: `Location`, `Compass` y los vientos, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` y el paquete `compassBearings`.
+
+@ 0 37 0 11533cf789e46065013f31f3585457db
++       No es para uso directo: `Angle` se exporta desde aquí al paquete `geodesy`, y las
++       extensiones de abajo se encuentran a través del ámbito implícito del tipo opaco. Su página
++       bajo el paquete `geodesy` tiene la descripción completa.
++   entry .Angle   el tipo opaco de ángulo; véase `geodesy.Angle`
++     entry .apply   un ángulo de los radianes dados
++         `Angle(math.Pi)` es media vuelta; `.rad` sobre un `Double` es lo mismo.
++     entry .degrees   un ángulo de los grados dados, como `Angle.degrees(45)`
++         El constructor del objeto compañero; la extensión `degrees` sobre un ángulo lo vuelve a
++         leer. `45.deg` y `45.0*Degree` son el mismo ángulo.
++     entry .turns   un ángulo de la fracción dada de una vuelta completa, como `Angle.turns(0.5)`
++     entry .addable   `angle + angle`, reducido módulo una vuelta completa
++         `350.deg + 20.deg` es 10°. El given `Addable`, en el objeto compañero.
++     entry .subtractable   `angle - angle`, reducido módulo una vuelta completa a un resultado no negativo
++         `10.deg - 20.deg` es 350°: el resultado es el valor principal.
++     entry .multiplicable   `angle * double`, reducido módulo una vuelta completa
++         `Angle.degrees(100)*4.0` es 40°. `ArcMinute*60.0` es un grado.
++     entry .divisible   `angle / double`, reducido módulo una vuelta completa
++         `Angle.degrees(90)/2.0` es 45°; `Degree/60.0` es `ArcMinute`.
++     entry .multiplicable2   `double * angle`: un escalar que multiplica un ángulo por la izquierda
++         `2.0*Angle.degrees(90)` es 180°, igual que `Angle.degrees(90)*2.0`.
++     entry .inspectable   una representación de depuración en grados con precisión completa: `7.25°`
++         A diferencia de `angleShowable`, que redondea a un decimal para mostrar, la inspección
++         escribe la propia representación del `Double` de los grados, puesto que una
++         representación que redondeara ocultaría el estado que existe para mostrar. Está en el
++         objeto compañero, así que no necesita importación.
++   entry .degrees   el ángulo en grados, como `Double`
++       `45.deg.degrees` es `45.0`. Sin reducir: un ángulo construido como `Angle.degrees(375)`
++       se lee como 375 hasta que se toma `principal` o `canonical`.
++   entry .radians   el ángulo en radianes, como `Double`
++       La propia representación: `90.deg.radians` es π/2. Una distancia de círculo máximo de
++       `Location#surfaceDistance` es un ángulo cuyos radianes, multiplicados por el radio de una
++       esfera, son una longitud sobre su superficie.
++   entry .turns   el ángulo como fracción de una vuelta completa
++       `Angle.degrees(90).turns` es `0.25`.
++   entry .principal   el ángulo equivalente en `[0, 2π)`: 375° pasa a ser 15°, −30° pasa a ser 330°
++       La forma a la que se normaliza un rumbo de brújula antes de llegar a un `Directional`.
++   entry .canonical   el ángulo equivalente en `[−π, π)`: 355° pasa a ser −5°, 190° pasa a ser −170°
++       La forma en la que se almacena una longitud, para que una longitud occidental conserve su
++       signo.
+
+@ 0 4 0 0de2d245ccf44a321ad5b9e096721711
++       La forma en coma fija guarda una coordenada con una precisión de un centímetro
++       aproximadamente sobre la superficie de la Tierra, de modo que una coordenada se lee con un
++       error de una diezmillonésima de grado aproximadamente respecto a lo que se dio, no
++       exactamente: compárense los ángulos leídos con una tolerancia. La longitud se almacena en su
++       rango canónico, `[−180°, 180°)`, así que una longitud occidental se lee como negativa.
+
+@ 0 4 0 1ef27ae84b7669ff05d52910493a5666
++       `Compass[n](angle)` resuelve un ángulo, medido en el sentido de las agujas del reloj desde
++       el norte, en el punto más cercano de la rosa; cada punto cubre el sector centrado en él, de
++       modo que en una rosa de ocho puntos `Northeast` cubre de 22,5° a 67,5°. El ángulo se
++       normaliza primero, así que un ángulo negativo se mide en sentido contrario a las agujas del
++       reloj y uno que pasa de una vuelta completa da la vuelta.
+
+@ 0 12 0 0761c38893b866a219144994297d81e0
++   entry .apply   el punto de una rosa de 4, 8 o 16 puntos más cercano a un ángulo medido en el sentido de las agujas del reloj desde el norte
++       `Compass[8](Angle.degrees(315))` es `Northwest`. Un método inline: el número de puntos es
++       un argumento de tipo literal, `4`, `8` o `16`, y el resultado tiene el tipo `Compass[n]`.
++   entry .points4   los cuatro vientos cardinales, en el sentido de las agujas del reloj desde el norte
++       Un array inmutable de `North`, `East`, `South`, `West`: el punto *i* está centrado en
++       *i* × 90°.
++   entry .points8   los ocho vientos, en el sentido de las agujas del reloj desde el norte
++       Los vientos cardinales con un intercardinal entre cada par: `North`, `Northeast`,
++       `East`, … `Northwest`. El punto *i* está centrado en *i* × 45°.
++   entry .points16   los dieciséis vientos, en el sentido de las agujas del reloj desde el norte
++       Los ocho vientos con un medio viento entre cada par: `North`, `NorthNortheast`,
++       `Northeast`, … `NorthNorthwest`. Uno de cada cuatro puntos es un viento cardinal, y el
++       punto *i* está centrado en *i* × 22,5°.
+
+@ 0 4 0 160c0dbdf51b8e401517fee8f13c2e4c
++       Una `Geolocation` es el contenido de una URI `geo:` de la RFC 5870 como case class: una
++       `Location`, una altitud opcional en metros, un sistema de referencia de coordenadas
++       opcional (`crs`), una incertidumbre opcional en metros (`u`), y cualquier otro parámetro.
++       Se decodifica a partir de texto `geo:` y se vuelve a codificar en él:
+
+@ 0 6 0 1169717c7d9745ee17478d7fe047d365
++       La decodificación necesita una `Tactic[Geolocation.Error]` y lanza uno cuyo `Reason` nombra
++       el defecto; bajo una táctica que se recupera, se devuelve una `Geolocation` parcial, con las
++       partes que sí se analizaron. Las coordenadas y la altitud son números de la forma
++       `-?[0-9]+(.[0-9]+)?` (sin exponente, sin `+` inicial). Tal como los ordena la RFC, `crs`
++       solo se reconoce como primer parámetro y `u` solo como el primero tras él; cualquier otro
++       parámetro, incluido un `crs` o un `u` fuera de lugar, se guarda en `#parameters`.
+
+@ 0 8 0 1c3762ab81c309fa0734b9d762b0e251
++       entry #number   el subcódigo del motivo, de 1 a 7
++     entry .communicable   representa cada `Geolocation.Error.Reason` como su mensaje
++     entry #reason   por qué no se pudo decodificar la URI, un `Geolocation.Error.Reason`
++   entry #location   la latitud y la longitud, como `Location`
++   entry #altitude   la altitud en metros, o `Unset`
++   entry #crs   el sistema de referencia de coordenadas que nombra el parámetro `crs`, o `Unset` (que significa WGS-84)
++   entry #uncertainty   la incertidumbre en metros, del parámetro `u`, o `Unset`
++   entry #parameters   todos los parámetros posteriores a `crs` y `u`, por nombre, como `Map[Text, Text]`
+
+@ 0 30 0 1f469e17a649a12813b1dc8c49d7b6e7
++     entry .encodable   escribe una ubicación como `latitude,longitude` en grados, con seis decimales
++         `Location(51.5.deg, 0.25.deg).encode` es `t"51.500000,0.250000"`: el par de coordenadas
++         de una URI `geo:`, que reutiliza el codificador de `Geolocation`. Está en el objeto
++         compañero, así que no necesita importación.
++     entry .inspectable   una representación de depuración con precisión completa, marcada como posición: `⌖51.5°,0.126°`
++         Cada coordenada se representa mediante la propia inspección de `Angle`, con la precisión
++         completa del valor almacenado, tras un `⌖` que marca el par como una posición y no como
++         dos ángulos sueltos. Está en el objeto compañero, así que no necesita importación.
++   entry .latitude   la latitud, como un `Angle` en `[−90°, 90°]`
++       Se lee a partir de la forma en coma fija, así que con un error de una diezmillonésima de
++       grado aproximadamente respecto al ángulo a partir del cual se construyó la ubicación.
++   entry .longitude   la longitud, como un `Angle` en `[−180°, 180°)`
++       Una longitud occidental es negativa:
++       `Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` es aproximadamente `-74.006`.
++   entry .pair   la latitud y la longitud, como una tupla de ángulos
++   entry .geohash   el geohash en base 32 de la ubicación, del número de caracteres dado
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` es `t"u4pruydqqvj"`, el ejemplo
++       canónico. Un hash más corto es prefijo de uno más largo, y las ubicaciones cercanas suelen
++       compartir un prefijo, aunque dos a ambos lados del límite de una celda pueden no compartir
++       ninguno, así que la coincidencia de prefijos es un primer filtro de proximidad, no una
++       respuesta.
++   entry .surfaceDistance   la separación de círculo máximo entre dos ubicaciones, como un `Angle`
++       Por la fórmula del semiverseno. Los radianes del ángulo multiplicados por el radio de una
++       esfera son la distancia sobre su superficie: `london.surfaceDistance(paris).radians*6371`
++       son unos 344 km en la Tierra. Es simétrica, y nula de una ubicación a sí misma; los polos
++       están a media vuelta el uno del otro.
++   entry .bearing   el rumbo inicial hacia otra ubicación, resuelto por un given `Directional`
++       `here.bearing[Compass[8]](there)` toma el rumbo de círculo máximo en `here`, en el sentido
++       de las agujas del reloj desde el norte y normalizado a `[0°, 360°)`, y lo pasa al
++       `T is Directional` del ámbito: una rosa de los vientos o un convenio angular de
++       `compassBearings`, importado por nombre. A lo largo de un círculo máximo el rumbo cambia
++       a medida que se viaja, así que este es el rumbo en la salida.

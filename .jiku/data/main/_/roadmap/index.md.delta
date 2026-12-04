@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1911a349c147f8c7032a4477201f60e9
++ - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;

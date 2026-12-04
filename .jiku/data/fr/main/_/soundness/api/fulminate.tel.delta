@@ -21,7 +21,7 @@ jiku 2 language
 +         Le premier segment du nom pleinement qualifié de la classe, qui est le package de premier
 +         niveau pour une erreur de Soundness. Une trace de pile le nomme avec la classe de l'erreur, pour dire d'où vient l'erreur ; aucun message n'en est préfixé.
 
-@ 0 2 0 1b2e86398c0779b51d8c6b34303699a7
+@ 0 2 0 15a76e56657a48a40cd752b498335bd9
 +   entry #colourCode
 +     info
 +         le code sous la forme `↯/s.25.1.2`, avec des couleurs ANSI ; vide pour une erreur non
@@ -30,7 +30,7 @@ jiku 2 language
 +     info
 +         le message précédé de son code : `↯/s.25.1.2 message`
 
-@ 0 2 0 1c54fca3e7918c4616204a9494752980
+@ 0 2 0 064bbd4bb19f103e104f598e831062ec
 +   entry #label
 +     info
 +         le code tel qu'il s'écrit avant un message : `#text`, sans crochets
@@ -38,7 +38,18 @@ jiku 2 language
 +     info
 +         le code avec des couleurs ANSI
 
-@ 0 11 0 007ba7a9b7ebf3301dcd620805bb4614
+@ 0 2 0 014644e0f77e771306734f27f05a060f
++     detail
++         Uniquement du style ANSI — pas de couleur, malgré le nom — avec la profondeur 1 en
++         italique et la profondeur 2 ou plus en gras italique. Le `halt` d'une macro l'utilise
++         lorsque le réglage de couleur du compilateur est activé.
+
+@ 0 2 0 169250b26dfda44f01c00893bbf7631a
++     detail
++         La normalisation qu'applique `#text` ; publique afin qu'un moteur de rendu puisse
++         appliquer la même règle à un littéral.
+
+@ 0 11 0 0e4bb54f70d23c3e1d3fdf44ef773b3c
 +   detail
 +       Pour les implémentations de macros, avec `Quotes` dans la portée. `halt(message)` signale le
 +       texte du `Message` (en couleur, au moyen de `Message#colorText`, lorsque le réglage `-color`
@@ -51,3 +62,18 @@ jiku 2 language
 +       paramètre de position des formes numérotées est `Matchable`, et une valeur qui n'est pas une
 +       `quotes.reflect.Position` (ou `null`) signale sans position. Chaque code levé par une macro
 +       a une page dans `doc/work/errors`, comme celui d'une erreur à l'exécution.
+
+@ 0 7 0 0cbdbbb29091dc811da3caee61061280
++   detail
++       Les règles d'échappement que partagent `m"…"` et les autres interpolateurs, sous forme de
++       fonctions d'exécution pour un analyseur qui rencontre des échappements dans son entrée.
++       `escape(text)` décode chaque échappement d'un texte ; `standardEscape` est une étape de
++       cette boucle. Les échappements reconnus sont `\\`, `\n`, `\r`, `\f`, `\b`, `\t`, `\e`,
++       `\"`, `\'` et `\uXXXX`. Ces fonctions lèvent `TextEscapes.Error` sous forme d'exception
++       vérifiée (`throws`, et non `raises`) ; un appelant a donc besoin d'un
++       `CanThrow[TextEscapes.Error]` ou de `unsafeExceptions.canThrowAny` dans la portée.
+
+@ 0 2 0 11622054d9ba9bf5017d53a4e181172c
++     detail
++         Lève `TextEscapes.Error` pour un échappement non reconnu, une séquence `\u` incomplète, ou
++         un texte se terminant par une barre oblique inverse isolée.

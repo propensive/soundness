@@ -7,7 +7,7 @@ info   angles, positions on the Earth, compass bearings, geohashes and `geo:` UR
 detail
     _Geodesy_ gives geographic code types for the things it otherwise keeps in bare doubles.
     An `Angle` is a genuine angular quantity — constructed in degrees, radians or turns,
-    added and scaled modularly, normalised to a principal or canonical value — so that no
+    added and scaled modularly, normalized to a principal or canonical value — so that no
     `Double` ever stands for an angle whose unit is a matter of memory. A `Location` is a
     latitude and a longitude packed into one machine word, from which the initial bearing to
     another location, the great-circle distance between them and the position's geohash are
@@ -46,7 +46,7 @@ detail
 
     - `geodesy.angle` — `Angle`, its arithmetic, `Degree`, `ArcMinute`, `ArcSecond` and the
       `deg` and `rad` extensions. It depends on nothing but hypotenuse and symbolism, so
-      libraries below the text stack (a colour's hue, a rotation) can use an angle without
+      libraries below the text stack (a color's hue, a rotation) can use an angle without
       the rest.
     - `geodesy.core` — `Location`, `Compass` and the winds, `Directional`, `Locatable`,
       `Geolocation`, `angleShowable` and the `compassBearings` package.
@@ -168,7 +168,7 @@ entry .angleInternal   the object which declares the opaque type `Angle` and its
   entry .turns   the angle as a fraction of a full turn
       `Angle.degrees(90).turns` is `0.25`.
   entry .principal   the equivalent angle in `[0, 2π)`: 375° becomes 15°, −30° becomes 330°
-      The form a compass bearing is normalised to before it reaches a `Directional`.
+      The form a compass bearing is normalized to before it reaches a `Directional`.
   entry .canonical   the equivalent angle in `[−π, π)`: 355° becomes −5°, 190° becomes −170°
       The form a longitude is stored in, so that a western longitude keeps its sign.
 
@@ -193,7 +193,7 @@ entry .Location   a latitude and a longitude packed into one machine word, with 
       sydney.encode                                   // t"-33.868800,151.209300"
       ```
 
-      The fixed-point form holds a coordinate to about a centimetre on the Earth's surface,
+      The fixed-point form holds a coordinate to about a centimeter on the Earth's surface,
       so a coordinate reads back within about a ten-millionth of a degree of what was
       given, not exactly: compare read-back angles with a tolerance. The longitude is stored in its
       canonical range, `[−180°, 180°)`, so a western longitude reads back negative.
@@ -229,8 +229,8 @@ entry .Compass   a compass rose of 4, 8 or 16 points, as a type, and the resolut
       four-point bearing is exhaustive over four cases rather than sixteen.
 
       `Compass[n](angle)` resolves an angle, measured clockwise from north, to the nearest
-      point of the rose; each point covers the sector centred on it, so on an eight-point
-      rose `Northeast` covers 22.5° to 67.5°. The angle is normalised first, so a negative
+      point of the rose; each point covers the sector centered on it, so on an eight-point
+      rose `Northeast` covers 22.5° to 67.5°. The angle is normalized first, so a negative
       angle is measured anticlockwise and one past a full turn wraps.
 
       ```scala
@@ -257,14 +257,14 @@ entry .Compass   a compass rose of 4, 8 or 16 points, as a type, and the resolut
       `Compass[8](Angle.degrees(315))` is `Northwest`. An inline method: the number of points
       is a literal type argument, `4`, `8` or `16`, and the result is typed `Compass[n]`.
   entry .points4   the four cardinal winds, clockwise from north
-      An immutable array of `North`, `East`, `South`, `West`: point *i* is centred on *i* × 90°.
+      An immutable array of `North`, `East`, `South`, `West`: point *i* is centered on *i* × 90°.
   entry .points8   the eight winds, clockwise from north
       The cardinal winds with an intercardinal between each pair: `North`, `Northeast`,
-      `East`, … `Northwest`. Point *i* is centred on *i* × 45°.
+      `East`, … `Northwest`. Point *i* is centered on *i* × 45°.
   entry .points16   the sixteen winds, clockwise from north
       The eight winds with a half wind between each pair: `North`, `NorthNortheast`,
       `Northeast`, … `NorthNorthwest`. Every fourth point is a cardinal wind, and point *i* is
-      centred on *i* × 22.5°.
+      centered on *i* × 22.5°.
 
 entry .CardinalWind   the four cardinal points: `North`, `East`, `South` and `West`
   detail
@@ -368,8 +368,8 @@ entry .Locatable   a typeclass for a value which has a position on the Earth
 entry .Geolocation   a location with optional altitude, uncertainty, reference system and parameters: an RFC 5870 `geo:` URI
   detail
       A `Geolocation` is the content of an RFC 5870 `geo:` URI as a case class: a `Location`,
-      an optional altitude in metres, an optional coordinate reference system (`crs`), an
-      optional uncertainty in metres (`u`), and any further parameters. It decodes from
+      an optional altitude in meters, an optional coordinate reference system (`crs`), an
+      optional uncertainty in meters (`u`), and any further parameters. It decodes from
       `geo:` text and encodes back to it:
 
       ```scala
@@ -389,7 +389,7 @@ entry .Geolocation   a location with optional altitude, uncertainty, reference s
       Decoding needs a `Tactic[Geolocation.Error]` and raises one whose `Reason` names the
       fault; under a tactic which recovers, a partial `Geolocation` is returned, with the
       parts that did parse. Coordinates and altitude are numbers of the form `-?[0-9]+(.[0-9]+)?`
-      (no exponent, no leading `+`). As the RFC orders them, `crs` is recognised only as the
+      (no exponent, no leading `+`). As the RFC orders them, `crs` is recognized only as the
       first parameter and `u` only as the first after it; any other parameter, including a
       `crs` or `u` out of place, is kept in `#parameters`.
 
@@ -442,9 +442,9 @@ entry .Geolocation   a location with optional altitude, uncertainty, reference s
     entry .communicable   renders each `Geolocation.Error.Reason` as its message
     entry #reason   why the URI failed to decode, a `Geolocation.Error.Reason`
   entry #location   the latitude and longitude, as a `Location`
-  entry #altitude   the altitude in metres, or `Unset`
+  entry #altitude   the altitude in meters, or `Unset`
   entry #crs   the coordinate reference system named by the `crs` parameter, or `Unset` (meaning WGS-84)
-  entry #uncertainty   the uncertainty in metres, from the `u` parameter, or `Unset`
+  entry #uncertainty   the uncertainty in meters, from the `u` parameter, or `Unset`
   entry #parameters   every parameter after `crs` and `u`, by name, as `Map[Text, Text]`
 
 entry .compassBearings   the conventions a bearing may be resolved on, each a `Directional` given to import by name
@@ -579,7 +579,7 @@ entry .internal   the object which declares the opaque type `Location` and its e
       Earth. Symmetric, and zero from a location to itself; the poles are half a turn apart.
   entry .bearing   the initial bearing toward another location, resolved by a `Directional` given
       `here.bearing[Compass[8]](there)` takes the great-circle bearing at `here`, clockwise
-      from north and normalised to `[0°, 360°)`, and passes it to the `T is Directional` in
+      from north and normalized to `[0°, 360°)`, and passes it to the `T is Directional` in
       scope: a compass rose or an angular convention from `compassBearings`, imported by
       name. Along a great circle the bearing changes as one travels, so this is the bearing
       at departure.

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` findet sie. Die Regel `plumbing` in `.pyrocosm/flare/config.tel` benennt
++ das Modell, die unten stehenden Kriterien mit ihren Gewichten und diese Datei als Bewertungsschema;
++ flare sammelt die Kandidatendefinitionen aus dem Parsebaum, lässt das Modell die Kriterien in
++ Stapeln beantworten und hält jedes Urteil als BinTEL in Git-Notes unter
++ `refs/notes/flare-assess/plumbing` fest. Eine Definition wird durch ihren *Locus* identifiziert —
++ Pfad, umschließende Definitionen und Signatur, niemals eine Zeile —, und ihr Urteil ist unter einem
++ Hashwert ihres normalisierten Texts abgelegt, sodass eine Definition einmal beurteilt wird, solange
++ ihr Text, dieses Bewertungsschema, die Kriterien und das Modell bestehen. `make plumbing` führt es
++ aus; `flare assess plumbing --show HEAD` gibt die für einen Commit festgehaltene Rangfolge aus.

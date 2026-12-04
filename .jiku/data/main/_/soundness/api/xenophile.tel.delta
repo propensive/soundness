@@ -1,0 +1,59 @@
+jiku 2 release
+
+@ 0 1 0 12f4fcf93382000e17c820cb6c64edf5
++       backend: `WasmInvoke`, the `Wasm` marshaling form with its codecs, and `Wasm.Handle`,
+
+@ 0 1 0 0f3f1adbede5412104b0f9b2b7c2863f
++       marshaling the value across the boundary is the backend's work, through `ForeignLibrary`
+
+@ 0 1 0 069e1c60c7d73bda09df04aceeac95d3
++       value are outside the marshaling vocabulary: a struct's *fields* navigate and type, but
+
+@ 0 1 0 1da6a138572d5f8716b8f4a1e88e98a0
++       Also what `unsigned int`, `int32_t`, `uint32_t` and every `enum` canonicalize to.
+
+@ 0 1 0 178ccb40a1954fd713edf5c3df791ccd
++         `CHeader.Parser.parse(source)` tokenizes the header (skipping comments and
+
+@ 0 1 0 14c1a8ed9de23277123e6cbf72c4b3d4
++   entry .apply   `ForeignBuffer(size)`: an uninitialized block; `ForeignBuffer(data)`: a block holding a copy of the bytes
+
+@ 0 1 0 1163efaaf77b24361b9dd3474c07897b
++   entry .layout   the Panama `MemoryLayout` of a C type, as `CHeader.Dialect` canonicalizes it
+
+@ 0 1 0 1374369d95c24d860494b6aa4ba0a6d4
++       A `Js` wraps a value marshaled to the carrier type it crosses a JavaScript call as — a
+
+@ 0 1 0 025c5e918ba8925c02057f7815e4b4f3
++       `S16`, `S32`, `U8`, `U16`, `U32` — which canonicalize onto `Byte`, `Short` and `Int`.
+
+@ 0 1 0 0219a97e817affd70ffbc221ab08d922
++       This backend materializes nullary calls, `receiver.method()`; marshaling arguments
+
+@ 0 1 0 07f5ee58e4d630c501af637b432412a9
++       A `Wasm` wraps a value marshaled to the carrier type it crosses a WIT function as: a
+
+@ 0 1 0 0a55d03ea819003c114dd932751aab53
++       outranks adaptation, so `Text` never makes two `String`-flavored overloads ambiguous),
+
+@ 0 1 0 01513a7de1751d5b12203ca061a26482
++       initializers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
+
+@ 0 1 0 125e35fba74c21870d5acce27013dd08
++         members carry mangled names containing `-`, which is how the facade recognizes and
+
+@ 0 1 0 19659bcf4d0a258515113cddc0ce7186
++         (`T... args`) or carries a `#default` value; the value itself is behavior rather than
+
+@ 0 1 0 07b470e01dd77e370cf2b90fc1004ac2
++     entry #typed   the argument's type, canonicalized as the dialect canonicalizes it
+
+@ 0 2 0 04e43d55ab2c23b31e54b6b37942c6f7
++         scopes. Every other extended attribute is recognized structure and dropped. Types are
++         canonicalized exactly as `WebIdlDialect` canonicalizes them — numerics to
+
+@ 0 1 0 0ae764b6d30fb98d0398720650fb3729
++   entry #Grammar   `WitDialect`, the grammar which projects declarations onto the marshaling vocabulary
+
+@ 0 1 0 1d27b650fee8588417829c606d476e59
++ entry .WitDialect   the WIT grammar for foreign navigation: declarations projected onto the marshaling vocabulary, and worlds

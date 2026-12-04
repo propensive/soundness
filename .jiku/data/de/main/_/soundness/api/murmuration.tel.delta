@@ -1,5 +1,80 @@
 jiku 2 language
 
+@ 0 37 0 04e9a53b2135f254002f4eff76432d69
++     - **Namen.** `bind` ist das monadische Bind; `flatMap` ist dieselbe Operation und existiert
++       nur, weil `for`-Comprehensions zu ihm entzuckert werden. `each` (in rudiments) ist die
++       Schleife, `foreach` existiert aus demselben Grund der Entzuckerung. `fold` ist
++       `foldLeft` der Stdlib, `trace` ihr `scanLeft`, `sweep` ihr `collect`, `group` ihr
++       `groupBy`, `batched` ihr `grouped`, `excerpt` ihr `slice`, `deduplicate` ihr
++       `distinctBy`, `has` ihr `contains`, `flat` ihr `flatten`, `keep`/`skip` (rudiments) ihr
++       `take`/`drop`, `order` ihr `sortBy` und `except` ihr `diff`. Es gibt kein `filterNot`:
++       Man schreibt `filter(!predicate(_))`.
++     - **Überladungen nach Wert und nach Prädikat.** Wo eine Methode entweder einen zu
++       vergleichenden Wert oder ein anzuwendendes Prädikat nehmen könnte, werden beide unter
++       einem Namen angeboten, wo immer der Elementtyp es zulässt. `count` und `where` sind die
++       Ausnahme: Bei einem pfadabhängigen Elementtyp ist eine Wert-Überladung mit jedem Lambda
++       mehrdeutig, daher ist `count(_ == value)` das Idiom, um ein Element zu zählen.
++     - **Kosten werden bestätigt, nicht verborgen.** Operationen, deren Kosten schlechter sind,
++       als ihr Name vermuten lässt — `size` und `last` auf einer `List`, `size` auf einer
++       `Chain`, positionelles `at` auf einer `List` —, sind hinter einem benannten Given aus dem
++       Paket `dysasymptotics` von denominative gesperrt (`import dysasymptotics.linearSize`,
++       `linearAccess`, `unboundedSize`), das *per Name* in der Datei oder dem Block importiert
++       wird, der die Kosten akzeptiert. `nil` (Leere) ist überall O(1) und nie gesperrt.
++       Umgehen Sie eine Sperre nicht mit `.stdlib`: Öffnen Sie sie dort, wo die Kosten richtig
++       sind.
++     - **Umwandlung** ist `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` (`to` aus rudiments, über `Convertible`): die Form mit *eckigen Klammern*,
++       die die Gestalt als Typ nennt. Das geklammerte `xs.to(List)` der Standardbibliothek
++       überlebt nur auf Stdlib-Empfängern, die einen eigenen Member `to` haben. (Ein früheres
++       `transmute[T]` war diese Operation unter einem vorläufigen Namen; jetzt ist es `to[T]`.)
++     - **Sortieren nennt seinen Algorithmus.** `sort` und `order` (rudiments) brauchen ein
++       `SortAlgorithm`-Given im Geltungsbereich, gewählt durch den Import eines Givens aus
++       `sortingAlgorithms` per Name — es gibt keinen Standard, und zwei Importe sind eine
++       Mehrdeutigkeit — sowie ein `Comparable` für das Element oder den Schlüssel.
++     - **Die Standardbibliothek ist eine Grenze.** `xs.stdlib` auf jeder opaken Collection legt
++       die zugrunde liegende Struktur ohne Kopie offen, und `List.from(…)`, `Set.from(…)`, …
++       führen zurück. Jede solche Überquerung ist durchsuchbar, und das erlaubt dem Rest eines
++       Programms, innerhalb des totalen Vokabulars zu bleiben. Eine `Traversable`-Instanz
++       existiert auch für `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map` und
++       `java.util.Enumeration`, sodass `javaList.to[List]` überhaupt keine Umwandlung braucht.
++     - **Arrays sind keine Collections.** Das eingefrorene `Array[e]^{}` ist `Traversable`,
++       `Reshapable` und `Convertible`, kann also gelesen, abgebildet und umgewandelt werden,
++       wird aber durch Kopie bearbeitet (`define`, `omit`, `Array.concat`,
++       `Array.thaw`/`Array.freeze`, in proscenium und denominative), nicht über eine
++       `List`-artige Oberfläche; das veränderliche `Array[e]^` sortiert mit `sort()` an Ort
++       und Stelle.
+
+@ 0 7 0 0fe2573c827e03f907ef8e264e04c2b1
++       Schreibweise: `xs.to[List]` (eckige Klammern) ist die normale Form. Ein geklammertes
++       `xs.to(List)` überlebt nur dort, wo der eigene Member `to` eines Stdlib-Empfängers
++       gewinnt; auf einem `Set`-, `Array`- oder `Data`-Empfänger kann die geklammerte Form
++       sogar mehrdeutig sein, und die Form mit eckigen Klammern ist die Lösung. Ein `Iterator`
++       ist nicht `Traversable` und daher nicht `Convertible`: Er wird mit seinem eigenen Member
++       `iterator.to[List]` geleert. Die Erweiterung `to` ist `transparent inline`, daher muss
++       dort, wo nichts den erwarteten Typ festlegt (`xs.to[List] == List(1, 2)` in einer
++       Zusicherung), der Empfänger für den Vergleich womöglich zuerst an eine typisierte `val`
++       gebunden werden.
+
+@ 0 7 0 1be4d0ce44b605bd0480cb905dfb4170
++       Ein Algorithmus ist nichts als eine Art, ein Array von Elementen anhand eines
++       `java.util.Comparator` zu ordnen, und mehr ist der Trait nicht. Jede sortierende
++       Operation — `sort` und `order` aus rudiments über einer Collection und `sort()` über
++       einem veränderlichen Array — ist das plus die Vorkehrungen, um Elemente in ein Array
++       hinein und wieder heraus zu bekommen, daher ist der Algorithmus nicht nach der
++       Collection parametrisiert, der er dient. (Früher war er es; jede Implementierung leerte
++       ihren Empfänger ohnehin in ein Array, und die einzige, die es nicht tat, war fünf- bis
++       siebenmal langsamer.)
+
+@ 0 7 0 023085c4194f64cd14ed48b033af9685
++       Eine Implementierung schreibt `new Iterator[e]:` mit zwei Membern und erbt den Rest:
++       `update def advance(): Boolean`, das zum nächsten Element geht und es in eine `var`
++       materialisiert, und `def current: e`, ein schlichtes Lesen ohne Boxing. Beide sind auf
++       dieses Paket und auf Implementierer beschränkt, sodass ein Aufrufer `current` nicht lesen
++       kann, ohne vorangegangen zu sein. Eine Klasse kann keinen frischen Iterator in einem `val`
++       halten („hides enclosing instance“): Erzeugen Sie ihn in einer Fabrik und erfassen Sie die
++       lokale Variable, erzeugen Sie ihn pro Zugriff über gemeinsamem Zustand neu oder nehmen Sie
++       ihn als Konstruktorparameter.
+
 @ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
 +   entry .Exhausted   der Sentinel für „keine weiteren Elemente“, sowohl als Typ als auch als Wert
 +       Ein reines `case object` und der Typ seines Singletons, sodass ein Abgleich mit einem Fall

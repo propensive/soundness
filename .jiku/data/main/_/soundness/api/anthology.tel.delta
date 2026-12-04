@@ -1,0 +1,27 @@
+jiku 2 release
+
+@ 0 1 0 13fd6be6ddad2f060e1d507cb77407d6
++         when a link fails. `nativeEdges()` also reports an unrecognized build host, which
+
+@ 0 2 0 167c3c84ead903ac0988cc6ce9de9a5a
++     entry .host   the build host's own triple, from `os.name` and `os.arch`, or `Unset` if unrecognized
++         macOS, Linux and Windows on ARM64 or x86-64 are recognized; any other platform is
+
+@ 0 1 0 0726e0909e9e4a100165c377ac207e78
++       initialize each as a module initializer; and a `Library` or a `Dex` ignores them
+
+@ 0 1 0 1bb5381e92c4e7a106a45504b968e8f8
++           `#classfiles` holds what the compile emitted and `#save` materializes it.
+
+@ 0 1 0 114fb775accdb21e1e9015e4c0375a60
++       JVM backend is modeled: Kotlin's other backends emit klib rather than a universe
+
+@ 0 1 0 06dbfe322d1c5fd71396f9b3059f0f64
++         `debug` is the default and quickest to link; the release modes optimize, `releaseFull`
+
+@ 0 2 0 1da28ff7f9f25a5f0f87b0570ec27bcb
++     entry .releaseFast   an optimized build, favoring link time
++     entry .releaseFull   a fully optimized build
+
+@ 0 1 0 0f868a24a8944ac20bd6a1e099ac0ed0
++       whose triple is unrecognized when no triples are named.

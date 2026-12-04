@@ -3,6 +3,9 @@ jiku 2 release
 @ 0 1 0 1f06084b2bdeca3c0bd37af76cac07a1
 + val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
 
+@ 0 1 0 1140304fe542db1c0774bf214731ec8e
++ row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  git's own behavior in full: hooks, filters, credential helpers, submodules
+
 @ 0 4 0 0b6893bb9fb0f8fd17afc7c389cbffc9
 + `http` and `ssh` components supply as givens in `gitTransports`. The backend takes whichever
 + are imported beside it, and speaks Git's wire protocol over them: here, over whichever

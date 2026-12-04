@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   der Typ, den der Rumpf des Einstiegspunkts zurückgibt: `Exit` oder `Execution`
++   entry #Interface   die Art von `Cli`, die dieses Executive dem Rumpf übergibt
++   entry #Permit   die gelöschte Capability, die der Rumpf erhält: `Effectful` oder `Speculative`
++       Mit `Effectful` löst sich `Flag#apply` zum Wert auf, und Methoden, die `Effectful`
++       verlangen, dürfen überall im Rumpf aufgerufen werden; mit `Speculative` sind sie nur
++       innerhalb von `execute` verfügbar.
++   entry #invocation   baut das `Cli` für einen Lauf aus den Argumenten, der Umgebung, dem Verzeichnis, den Streams, dem Einstiegspunkt und der Anmeldung
++       Braucht einen `Interpreter`. Das Vervollständigungs-Executive untersucht hier die
++       Argumente, um eine `{completions}`- oder `{admin}`-Anfrage zu erkennen.
++   entry #process   führt den Rumpf gegen ein `Cli` aus und verwandelt sein Ergebnis in ein `Exit`
++       Hier treffen aus dem Rumpf entkommende Exceptions auf den `Backstop`.
++   entry #help   baut einen `Help`-Baum aus dem Rumpf, indem sein Vorspann erneut ausgeführt wird, oder `Unset`, wenn dieses Executive das nicht kann
++       Nur das Vervollständigungs-Executive kann es, da sein `Interface` `Cli` ist und ein
++       `Completion` eine gültige Schnittstelle ist; der Standard gibt `Unset` zurück.
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   erkennt `{completions}`- und `{admin}`-Anfragen und baut sonst ein `Invocation`
++     entry #process   gibt die Vorschläge eines `Completion` aus oder führt ein `Invocation` aus und übernimmt dessen Exit-Status
++     entry #help   der `Help`-Baum eines Rumpfs, mit `helpTree` gebaut

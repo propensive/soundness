@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1f011a6c6952518915a1cab441a5db9d
++ Le contenu arrive souvent sans étiquette fiable, et doit être reconnu à partir de ses octets. Un
++ motif `Media["…"]` le fait pour un flux — un `Cursor` de Zephyrine — et lie une `Detection` :
+
 @ 0 3 0 0cf2507239a0857706feecb320f15ef9
 + La frontière est lue sur la première ligne du corps. Lorsqu'un en-tête `Content-Type` en a déclaré
 + une, passez-la en second argument, `Multipart.parse(body, t"xyz")` : tout préambule précédant le

@@ -7,7 +7,7 @@ info   raster images as immutable, typed values: read, inspect, transform and wr
 detail
     _Hallucination_ reads and writes raster images — PNG, JPEG, WebP, GIF and BMP — as
     `Raster` values: an immutable grid of pixels which knows its width and height, reads each
-    pixel as a typed colour, and carries its **format** in its type, so that a `Raster in Png`
+    pixel as a typed color, and carries its **format** in its type, so that a `Raster in Png`
     and a `Raster in Jpeg` are different types and converting between them is one method,
     `to[Jpeg]`. The JVM's `BufferedImage` is mutable, forgets the format it came from and
     leaves every encoding decision to flag-driven calls; a `Raster` is a value, and reading
@@ -38,7 +38,7 @@ detail
 
     Reading is the same `read[…]` every other source offers, naming the format as the raster's
     form; writing is reading the raster as `Data`, through the `Streamable` given in
-    `Raster`'s companion. A raster whose format is unknown is recognised from its opening
+    `Raster`'s companion. A raster whose format is unknown is recognized from its opening
     bytes by `Raster(data)`, among the formats a `Raster.Formats` in scope names.
 
     An image which a drawing algorithm wants to write pixel by pixel is opened as a `Canvas`
@@ -62,7 +62,7 @@ detail
     - `hallucination.webp` — the WebP codec, lossy VP8 and lossless VP8L, pure Scala on every
       platform since no standard JRE has a WebP reader.
     - `hallucination.formats` — the given `allRasterFormats`, a `Raster.Formats` of all five,
-      for `Raster(data)` to recognise any format the library implements; it links every
+      for `Raster(data)` to recognize any format the library implements; it links every
       codec.
     - `hallucination.canvas` — `CanvasHandle`, `RasterOpenable` and the `canvasOpenable`
       given, over aperture's `Openable`.
@@ -92,7 +92,7 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
       `#descriptor`, which the layout-agnostic operations consult.
 
       A raster is built from a pixel function with `.apply`, decoded from bytes with
-      `data.read[Raster in Png]` (through `.aggregable`) or recognised from its opening bytes
+      `data.read[Raster in Png]` (through `.aggregable`) or recognized from its opening bytes
       with `Raster(data)`, and written with `raster.to[Png].read[Data]` (through
       `.streamable`).
 
@@ -144,11 +144,11 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
 
       `Raster(input)`, for any `input` which is `Streamable by Data` (bytes, a file, a
       response body), reads the whole input and decodes it in whichever of the formats the
-      `Raster.Formats` in scope names recognises its opening bytes, in the order they were
+      `Raster.Formats` in scope names recognizes its opening bytes, in the order they were
       named. It needs a `Tactic[Raster.Error]`, and raises `Raster.Error` with no format
-      (`rasterizable` is `Unset`) when no candidate recognises the data, or the recognised
+      (`rasterizable` is `Unset`) when no candidate recognizes the data, or the recognized
       format's own error when its codec rejects it. Only a format which has been linked and
-      named can be recognised: `import soundness.allRasterFormats` (from
+      named can be recognized: `import soundness.allRasterFormats` (from
       `hallucination.formats`) names all five, or a `Raster.Formats(Png(), Jpeg())` given
       narrows the candidates to those a program compiles.
 
@@ -165,7 +165,7 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
       raster.width   // 2
       ```
 
-      The result of the recognising overload is a plain `Raster`, with no form phantom: the
+      The result of the recognizing overload is a plain `Raster`, with no form phantom: the
       format is a runtime fact, so the raster must be given one with `to[Png]` before it is
       written.
   entry .streamable   writes a `Raster in <format>` as the format's bytes, as `raster.read[Data]`
@@ -175,7 +175,7 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
       which each format's companion supplies, so no import is needed; a raster with no form
       phantom cannot be written until `to[Format]` gives it one. The encoded form is 8-bit
       truecolour, with alpha where both the raster's layout and the format (`Rasterizable#alpha`)
-      carry it; JPEG and BMP drop alpha, and GIF quantizes to a 256-colour palette.
+      carry it; JPEG and BMP drop alpha, and GIF quantizes to a 256-color palette.
 
       ```scala
       import soundness.*
@@ -218,16 +218,16 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
 
       The same given reads a file, a classpath resource or an HTTP response body as a raster,
       since each of those is `Streamable by Data`.
-  entry .aggregable2   decodes bytes as a plain `Raster`, recognising the format from its opening bytes
+  entry .aggregable2   decodes bytes as a plain `Raster`, recognizing the format from its opening bytes
       The given which makes `Raster` itself `Aggregable by Data`, so `data.read[Raster]` works
       without naming a format. It is `Raster(data)` as a given: it needs a `Raster.Formats`
       in scope (such as `allRasterFormats`) and a `Tactic[Raster.Error]`, and raises
-      `Raster.Error` with no format when none of the candidates recognises the bytes.
+      `Raster.Error` with no format when none of the candidates recognizes the bytes.
   entry .Error   raised when bytes cannot be read as a raster image
     detail
         _unable to read the raster image in `format` format_, where the format is the
         `Rasterizable#name` of the codec which failed (`PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`), or
-        `unspecified` when `Raster(data)` found no format which recognised the bytes. It is
+        `unspecified` when `Raster(data)` found no format which recognized the bytes. It is
         raised by the `Aggregable` givens, by `Rasterizable#read` and `Rasterizable#decode`,
         and by `Raster(data)`. It is a case class, so two errors for the same format and
         reason are equal, which is how a test checks which codec rejected its input:
@@ -251,12 +251,12 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
         row  `Huffman`  a malformed entropy-coded stream, in a JPEG or WebP
         row  `InvalidTransform`  a WebP lossless transform the decoder cannot apply
         ```
-    entry #rasterizable   the format whose codec failed, or `Unset` when no format was recognised
+    entry #rasterizable   the format whose codec failed, or `Unset` when no format was recognized
     entry #reason   the `Raster.Error.Reason` from a pure codec, or `Unset` from a `javax.imageio` backend
   entry .Formats   the formats `Raster(data)` will try, in order, when the format was not named
     detail
-        A `Raster` decoded without a named format must recognise one from the data's opening
-        bytes, and it can only recognise a format whose codec has been linked: each codec is
+        A `Raster` decoded without a named format must recognize one from the data's opening
+        bytes, and it can only recognize a format whose codec has been linked: each codec is
         its own component. So the candidates are a contextual value, `Raster.Formats`, which
         lists the `Rasterizable`s to try in order; `#recognise` returns the first whose
         `sniff` accepts the data.
@@ -295,8 +295,8 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
       layout in its type; `repack[Rgba]` gives it one.
   entry #apply   the pixel at `(x, y)` as a `Chroma`, whatever the layout
       `raster(x, y)` reads the pixel word and rescales its channels to 24-bit RGB through the
-      descriptor: an RGB layout's channels are rescaled to eight bits, a CMYK or greyscale
-      layout is converted through its colour model, and alpha is ignored. Coordinates run
+      descriptor: an RGB layout's channels are rescaled to eight bits, a CMYK or grayscale
+      layout is converted through its color model, and alpha is ignored. Coordinates run
       from the top left, `x` across and `y` down. The result is an iridescence `Chroma`, with
       `red`, `green` and `blue` as bytes. For a layout-typed raster, the `pixel` extension
       reads the typed `Pixel` without any conversion.
@@ -417,8 +417,8 @@ entry .Descriptor   the runtime mirror of a pixel layout: each channel's label a
       one as its `descriptor`, fixed when it was built from its static layout, and it powers
       the operations which cannot use `Pixel`'s inline accessors because they are generic in
       the layout: `Raster#apply`, `repack`, the `Graphical` given and the codecs. It reads
-      any pixel word as a colour (`#chroma`, `#srgb`, `#alpha`) and packs a colour into one
-      (`#pack`), trying RGB, then CMYK, then grey, according to which channel groups the
+      any pixel word as a color (`#chroma`, `#srgb`, `#alpha`) and packs a color into one
+      (`#pack`), trying RGB, then CMYK, then gray, according to which channel groups the
       layout has in full.
 
       ```scala
@@ -452,24 +452,24 @@ entry .Descriptor   the runtime mirror of a pixel layout: each channel's label a
   entry #storageBits   the width of the primitive a pixel is stored in: 8, 16, 32 or 64
       The smallest of a byte, a short, an int and a long which holds `#totalBits`; a raster
       of this layout is a flat array of that primitive.
-  entry #locate   the shift and depth of a labelled channel, or `Unset` if the layout lacks it
+  entry #locate   the shift and depth of a labeled channel, or `Unset` if the layout lacks it
       `locate(t"green")` on `Rgba` is `(16, 8)`: the channel starts sixteen bits up from the
       least significant bit and is eight bits wide, so `(word >>> 16) & 0xff` is its value.
   entry #has   whether the layout has a channel with the given label
   entry #hasAlpha   whether the layout has an `alpha` channel
       What the encoders consult to decide whether to write alpha.
   entry #alpha   the opacity of a pixel word, in the unit interval; `1.0` when there is no alpha channel
-  entry #srgb   the colour of a pixel word as `Srgb`, through whichever model the layout has
-      Tries the RGB channels first, then CMYK, then grey; a layout with an incomplete group
+  entry #srgb   the color of a pixel word as `Srgb`, through whichever model the layout has
+      Tries the RGB channels first, then CMYK, then gray; a layout with an incomplete group
       (`red` but no `green`) falls through to the next, and one with none gives black. The
       result is exact at any channel depth.
-  entry #chroma   the colour of a pixel word rescaled to 24-bit RGB, as a `Chroma`
+  entry #chroma   the color of a pixel word rescaled to 24-bit RGB, as a `Chroma`
       What `Raster#apply` returns: RGB channels are rescaled to eight bits with rounding, and
       any other model is converted through `#srgb`.
-  entry #pack   a pixel word holding a colour and an opacity, in this layout
+  entry #pack   a pixel word holding a color and an opacity, in this layout
       `pack(srgb, alpha)` scales each component to its channel's depth and shifts it into
       place: into the RGB channels, with alpha where the layout has it, or into the CMYK
-      channels (converted from the colour), or into the grey channel by Rec. 601 luma. The
+      channels (converted from the color), or into the gray channel by Rec. 601 luma. The
       opacity defaults to `1.0`. It is the runtime counterpart of `Pixel[layout](color)`, and
       what `repack` uses to convert between layouts.
 
@@ -666,9 +666,9 @@ entry .pixel   the typed pixel of a layout-typed raster: `raster.pixel(x, y)` as
 
 entry .repack   a copy of a raster in another pixel layout: `raster.repack[Rgba]`
     An inline extension on any `Raster`, giving a `Raster by layout`. Every pixel is read as
-    a colour and an opacity through the raster's descriptor and packed into the new layout:
-    channels are rescaled where the depths differ, the colour is converted where the models
-    differ (RGB, CMYK or grey), alpha is carried over when both layouts have it and set fully
+    a color and an opacity through the raster's descriptor and packed into the new layout:
+    channels are rescaled where the depths differ, the color is converted where the models
+    differ (RGB, CMYK or gray), alpha is carried over when both layouts have it and set fully
     opaque when only the target does. Repacking to the layout the raster already has returns
     the same raster, so `decoded.repack[Rgba]` is free when the image had alpha already.
 
@@ -703,7 +703,7 @@ entry .Png   the PNG format: lossless, with alpha; `Raster in Png`
 
       On the JVM, `hallucination.png` decodes and encodes through `javax.imageio`. On
       Scala.js and WASI it uses its pure-Scala codec, over pneumatic's `Zlib`: decoding
-      covers every critical chunk and colour type (greyscale, truecolour, palette, with and
+      covers every critical chunk and color type (grayscale, truecolour, palette, with and
       without alpha), bit depths 1 to 16 (sixteen-bit samples are reduced to their high
       byte), all five filters, `tRNS` transparency and Adam7 interlacing, and verifies each
       chunk's CRC, raising `Raster.Error` with reason `BadCrc` on a mismatch; encoding writes
@@ -720,13 +720,13 @@ entry .Png   the PNG format: lossless, with alpha; `Raster in Png`
       the eight-byte PNG signature. It is in `Png`'s companion, so reading or writing a
       `Raster in Png` needs no import.
 
-entry .Gif   the GIF format: a 256-colour palette, with one transparent entry; `Raster in Gif`
+entry .Gif   the GIF format: a 256-color palette, with one transparent entry; `Raster in Gif`
   detail
       The form phantom for a GIF image, and the companion which holds its codec. A GIF is
       read with `data.read[Raster in Gif]`, written with `raster.to[Gif].read[Data]`, and
       named for recognition with `Gif()`. Its media type is `image/gif`. A decoded GIF
-      always has an `Rgba` layout, since any GIF may declare a transparent colour; an encoded
-      one holds at most 256 colours, so a raster with more is quantized by median cut, and a
+      always has an `Rgba` layout, since any GIF may declare a transparent color; an encoded
+      one holds at most 256 colors, so a raster with more is quantized by median cut, and a
       raster with alpha has one palette entry reserved for transparency, with pixels less
       than half opaque made transparent.
 
@@ -742,7 +742,7 @@ entry .Gif   the GIF format: a 256-colour palette, with one transparent entry; `
 
       On the JVM, `hallucination.gif` decodes and encodes through `javax.imageio`. On
       Scala.js and WASI it uses its pure-Scala codec: decoding reads GIF87a and GIF89a, with
-      global and local colour tables, interlacing and transparency, compositing the first
+      global and local color tables, interlacing and transparency, compositing the first
       frame onto the logical screen — later frames of an animation are ignored — and raises
       `Raster.Error` with reason `UnsupportedVariant` for a block it does not know; encoding
       writes a single GIF89a frame with the GIF variant of LZW.
@@ -793,7 +793,7 @@ entry .Bmp   the BMP format: uncompressed 24-bit pixels, no alpha; `Raster in Bm
 entry .allRasterFormats   a `Raster.Formats` of every format the library implements, as a given
     A top-level given in `hallucination.formats`, imported by name as `import
     soundness.allRasterFormats`: `Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp())`, in
-    that order, so that `Raster(data)` and `data.read[Raster]` recognise any of the five
+    that order, so that `Raster(data)` and `data.read[Raster]` recognize any of the five
     formats from the data's opening bytes. Depending on `hallucination.formats` links all
     five codecs; a program which needs fewer should depend on those formats' components and
     give its own `Raster.Formats`.
@@ -887,7 +887,7 @@ entry .Jpeg   the JPEG format: `Raster in Jpeg`, read and written by a baseline 
       CMYK and YCCK, with any chroma subsampling, restart intervals, and JFIF and Adobe
       application segments. Arithmetic coding, lossless and hierarchical modes, twelve-bit
       samples and a DNL-defined height are `UnsupportedVariant`. The pure encoder writes a
-      baseline sequential JPEG at quality 90, with per-image optimised Huffman tables and full
+      baseline sequential JPEG at quality 90, with per-image optimized Huffman tables and full
       4:4:4 chroma; the quality is not a parameter of the public API, so a program which needs
       another must supply its own `Jpeg is Rasterizable`. The JVM backend writes with
       `javax.imageio`'s defaults.
@@ -969,9 +969,9 @@ entry .Webp   the WebP format: `Raster in Webp`, read in its lossy, lossless and
       simple chroma upsampling.
 
       The decoder reads the three container kinds by the first chunk after the RIFF header:
-      a lossless `VP8L` image, with its predictor, colour, subtract-green and colour-indexing
-      transforms, meta-Huffman groups, backward references and colour cache, giving an RGBA
-      raster; a lossy `VP8` keyframe, with intra prediction, dequantisation and the loop
+      a lossless `VP8L` image, with its predictor, color, subtract-green and color-indexing
+      transforms, meta-Huffman groups, backward references and color cache, giving an RGBA
+      raster; a lossy `VP8` keyframe, with intra prediction, dequantization and the loop
       filter, giving an opaque RGB raster; and an extended `VP8X` container, where a lossy
       image may carry an `ALPH` chunk (raw or VP8L-compressed, with any of the four filters)
       and so decodes to RGBA, and an animation decodes to its first frame alone, composited on

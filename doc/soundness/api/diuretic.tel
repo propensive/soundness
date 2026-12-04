@@ -93,7 +93,7 @@ entry .JavaNioPath   `java.nio.file.Path` as a path: abstracted to its absolute 
       JavaNioPath.genericize(path)   // t"/home/work"
       ```
 
-      Instantiation is `Paths.get`, which normalises redundant separators, so `/tmp//example`
+      Instantiation is `Paths.get`, which normalizes redundant separators, so `/tmp//example`
       abstracts back as `/tmp/example`. Abstraction always gives the absolute path. A
       `java.nio.file.Path` is also a `Representative of Paths` through
       `javaNioPathRepresentative`.
@@ -102,7 +102,7 @@ entry .JavaNioPath   `java.nio.file.Path` as a path: abstracted to its absolute 
   entry .apply        a `java.nio.file.Path` for the path text, by `Paths.get`
   entry .genericize   the path's absolute form, as text
       `toAbsolutePath`: a relative path is resolved against the working directory; the path is
-      not normalised beyond what `Paths.get` did, and no symbolic links are followed.
+      not normalized beyond what `Paths.get` did, and no symbolic links are followed.
 
 entry .JavaNetUrl   `java.net.URL` as a URL: abstracted to its text, instantiated from text
   detail

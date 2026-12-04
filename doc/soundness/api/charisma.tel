@@ -241,7 +241,7 @@ entry .Formulable   anything which can be one side of an equation: adds with `+`
       ```
 
       `-->` begins with `-`, so it binds exactly as tightly as `+` and associates to the
-      left: a sum on its right must be parenthesised, or the `+` applies to the equation
+      left: a sum on its right must be parenthesized, or the `+` applies to the equation
       and the line does not compile. The other arrows bind more loosely than `+`.
 
       Each arrow makes a `Chemical.Equation` with a different `Reaction`: `-->` a net forward
@@ -317,10 +317,10 @@ entry .PeriodicTable   the 118 chemical elements, by symbol, atomic number or na
   entry .Ne   neon, element 10
   entry .Na   sodium, element 11
   entry .Mg   magnesium, element 12
-  entry .Al   aluminium, element 13
+  entry .Al   aluminum, element 13
   entry .Si   silicon, element 14
   entry .P   phosphorus, element 15
-  entry .S   sulphur, element 16
+  entry .S   sulfur, element 16
   entry .Cl   chlorine, element 17
   entry .Ar   argon, element 18
   entry .K   potassium, element 19

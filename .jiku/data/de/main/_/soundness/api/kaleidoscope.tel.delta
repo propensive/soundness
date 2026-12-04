@@ -11,3 +11,78 @@ jiku 2 language
 +     `regexBackends.re2` wird das Pattern außerdem gegen die RE2-Teilmenge geprüft, daher wird
 +     ein Rückverweis oder ein Lookaround zur Kompilierzeit abgelehnt statt bei seiner ersten
 +     Verwendung.
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       Eine `Regex` ist der Quelltext `#pattern` als `Text` und der Baum ihrer `#groups`, jede
++       eine `Regex.Group`, die die Offsets einer geklammerten Gruppe, einer Zeichenklasse oder
++       eines Einzelzeichen-Tokens verzeichnet, ihren Quantor und ihre Gier und ob sie von einem
++       `$name` erfasst wird. Sie ist der Wert eines `r"…"` oder `g"…"` in Ausdrucksposition und
++       wird zur Laufzeit aus Text mit `.apply` oder `.parse` gebaut, die `Regex.Error` an der
++       Position und aus dem Grund auslösen, an der bzw. aus dem sich ein Pattern nicht parsen
++       lässt.
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       Der Parser lehnt eine nicht geschlossene Gruppe, ein verirrtes `)`, eine leere
++       Zeichenklasse `[]`, eine fehlerhafte Wiederholung `{n,m}`, ein Maximum unter dem Minimum
++       oder gleich null und eine erfasste Gruppe innerhalb einer sich wiederholenden Gruppe
++       (`Uncapturable`) ab, die keine feste Menge von Variablen binden kann. Danach prüft er das
++       Ganze mit `java.util.regex.Pattern` und meldet jede weitere Ablehnung als `InvalidPattern`.
++   entry .unsafeFrom   baut eine Regex aus Teilen, deren Parsbarkeit schon bekannt ist, ohne Fehlerkanal
++       `Regex.unsafeFrom(parts)(using Unsafe)` ist `parse` mit verworfenem `Regex.Error`, für
++       Teile, die ein Makro bereits validiert hat: Die `r"…"`-Extraktoren rufen es bei jedem
++       Abgleich auf. Das gelöschte `Unsafe`-Token markiert, dass der Aufrufer, nicht das
++       Typsystem, die Gültigkeit der Teile zusichert; ein Teil, der sich nicht parsen lässt, wirft
++       eine Exception.
++   entry .makePattern   stellt einen Gruppenbaum wieder als Pattern-Text dar, wobei seine Gruppen benannt oder einfach geklammert werden
++       Der Renderer hinter `#capturePattern`: durchläuft `todo` (die Gruppen von `pattern` vom
++       Offset `last` bis `end`) und hüllt jede in Klammern — benannt `(?<gN>…)` mit hochzählendem
++       `index`, wenn `named` wahr ist, einfach `(…)`, wenn es falsch ist — und eine quantifizierte
++       Gruppe in ein zweites, inneres Paar. Gibt den nächsten Gruppenindex und den dargestellten
++       Text zurück. Es ist für die Verwendung durch die Engines öffentlich; ein Programm liest
++       stattdessen `#capturePattern`.
++   entry .Engine   die Typklasse, die eine `Regex` einer gegebenen `Form` abgleicht: `java.util.regex` oder RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         Eine `Group` verzeichnet eine geklammerte Gruppe, eine Zeichenklasse oder — wenn von einem
++         `$name` erfasst — ein Einzelzeichen-Token (`.`, `\d`, `\w`, …) anhand der Offsets ihres
++         Inhalts im Pattern: `#start` und `#end` begrenzen den Inhalt, `#outerEnd` ist der Offset
++         nach der schließenden Klammer und einem etwaigen Quantor und `#outerStart` der Offset der
++         öffnenden. Verschachtelte Gruppen sind `#groups`. Das Makro `r"…"` liest den Baum, um jede
++         Erfassung zu typisieren, und die Engines lesen ihn, um das Pattern neu aufzubauen und
++         Gruppen zu extrahieren.
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   der Offset des ersten Inhaltszeichens der Gruppe
++     entry #end   der Offset nach dem letzten Inhaltszeichen der Gruppe
++     entry #outerEnd   der Offset nach der schließenden Klammer und dem Quantor der Gruppe
++     entry #outerStart   der Offset der öffnenden Klammer der Gruppe, oder des Tokens selbst bei einer bloßen Kurzform
++     entry #groups   die Gruppen, die direkt in dieser verschachtelt sind
++     entry #quantifier   wie oft sich die Gruppe wiederholt, `Exactly(1)`, wenn nicht quantifiziert
++     entry #greed   ob die Wiederholung gierig, zögerlich oder possessiv ist
++     entry #capture   ob ein `$name` diese Gruppe erfasst
++     entry #charClass   ob diese Gruppe eine Zeichenklasse `[…]` statt einer geklammerten Gruppe ist
++     entry #singleChar   ob diese Gruppe ein Einzelzeichen-Token ist: `.` oder eine Kurzform wie `\d`
++     entry #charMatcher   ob die Gruppe jeweils ein Zeichen trifft: eine Klasse oder ein Einzelzeichen-Token
++         Eine zeichenweise treffende Gruppe bindet ein `Char` (oder eine `List[Char]` oder ein
++         `Optional[Char]`), wo eine geklammerte Gruppe `Text` bindet.
++     entry #allGroups   jede Gruppe, in beliebiger Tiefe verschachtelt, in Pattern-Reihenfolge
++     entry #captureGroups   jede erfasste Gruppe, in beliebiger Tiefe verschachtelt, in Pattern-Reihenfolge
++     entry #serialize   stellt diese Gruppe als Pattern-Text dar, mit einer benannten oder einfachen Erfassungsklammer
++         Erhält das ganze Pattern, den nächsten Erfassungsindex und die Angabe, ob die Gruppe
++         `(?<gN>…)` benannt werden soll, und gibt den Index nach dieser Gruppe und ihren Text
++         zurück; eine quantifizierte geklammerte Gruppe erhält ein inneres `(…)`, damit der Name
++         die ganze Wiederholung umschließt. Verwendet von `Regex.makePattern`.
++   entry .Error   ausgelöst, wenn sich ein Pattern nicht parsen lässt: die Position und der Grund
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   das Pattern, dargestellt mit jeder Gruppe geklammert und jeder Erfassung als `g0`, `g1`, … benannt
++       Der Text, der an `java.util.regex` übergeben wird: Eine erfasste Gruppe wird zu
++       `(?<gN>…)`, in Pattern-Reihenfolge nummeriert, und eine quantifizierte erfasste Gruppe wird
++       umhüllt, damit der Name die ganze Wiederholung abdeckt, wie `a(?<g0>(bc)*)` für
++       `a$xs(bc)*`.
++   entry #subsumes   ob diese Regex jede Eingabe trifft, die die andere trifft; nur RE2-Formen
++       `L(that) ⊆ L(this)`, entschieden durch `Subsumption` von Praxinoscope über die beiden
++       kompilierten Programme. Beide Regexes müssen `Regex in Re2` sein — die Frage ist nur ohne
++       Rückverweise und Lookaround entscheidbar —, und die Analyse löst `Motif.Error` für ein
++       Pattern aus, das sie nicht verifizieren kann (eines mit Wort- oder Zeilengrenze,
++       `Unverifiable`), oder für ein Paar, das ihr Zustandsbudget erschöpft (`BudgetExceeded`).

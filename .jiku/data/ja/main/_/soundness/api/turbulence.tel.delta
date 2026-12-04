@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 43 0 153cd3a6b42014281e6885283c846559
++   entry #Transport   ストリームを引き出すときの要求の型：ここにあるすべてのインスタンスで `Credit`
++   entry #stream   値を新しいプルのエンドポイントとして開く
++       呼び出すたびに新しい `(Stream[Operand] over Transport)^` が作られる。ストリームは排他的なケイパビリティであり、一つの消費者が排出する。
++       `value.source[element]` は流れるような形の書き方である。
++   entry #contramap   `self2` のためのインスタンス。まずそれを `Self` に変換する
++       `streamable.contramap(lambda)` は `self2 is Streamable by Operand over Transport` であり、`lambda(value)` をストリームする。
++       結果は元のインスタンスとラムダの両方を捕捉する。
++   entry .bytes   `Data` はそれ自身として、一つのウィンドウでストリームされる
++       `Data is Streamable by Data over Credit`：`Stream(data)`。これは領域が安定したストリームで、その唯一のウィンドウは配列そのものであり、参照で共有され、決してコピーされない。
++   entry .sizedBytes   `Data & Sized[length]` はそのバイトとしてストリームされる
++       サイズ付きのブロックは `Data` の細分化であり、`Self` が厳密に一致する `.bytes` のインスタンスにはマッチしないので、同じ動作をする独自のインスタンスを持つ。
++   entry .transported   フォーマットのタグが付いたバイト `Data over transport` は、ただのバイトとしてストリームされる
++       `value.in[Data over Protobuf]` が書き出したものは、通常のバイトのパイプラインを通して読み戻せる。タグは幻の型であり、ストリームは `Stream(data)` である。
++   entry .text   `Text`（またはその任意の部分型）はそれ自身として、一つのウィンドウでストリームされる
++       すべての `textual <: Text` に対して `textual is Streamable by Text over Credit` なので、細分化されたテキストやブランド付きのテキストに独自のインスタンスは要らない。
++   entry .textData   `Text` は、スコープ内の `Codepage` でエンコードされたバイトとしてストリームされる
++       `Codepage` と `Buffering` を必要とする。
++       テキストはエンコーダーのダクトを通して少しずつエンコードされるので、`text.source[Data]` と `text.read[Data]` がエンコード結果全体を一度に保持することはない。
++       スコープ内に `Codepage` があれば、`load` は `read` と同じく、`Text` のソースに対してこのバイトの経路を優先する。
++   entry .chainData   チャンクの遅延 `Chain[Data]` はバイトのソースである
++       各チャンクが一つのウィンドウになる。
++       チェーンの生成はストリームの要求制御の外にある。`Chain` はそれを作った者が生成するので、クレジットが制限するのは、各チャンクのうちどれだけを一度に公開するかだけである。
++   entry .chainText   チャンクの遅延 `Chain[Text]` はテキストのソースである
++   entry .httpBody   `HttpStreams.Body`（HTTP 本文の交換プロトコル）はバイトのソースである
++       `Buffering` を必要とする。
++       リフィルのたびに本文にブロックサイズのチャンクを一つ要求するので、リクエストやレスポンスの本文は、先に実体化することなく直接 `read` できる。
++   entry .spring   zephyrine の `Spring[Data]` はバイトのソースであり、プルのたびに新しいエンドポイントを作る
++       `Tactic[Truncation.Error]` を必要とし、インスタンスはそれを捕捉する。
++       スプリングの `apply()` はソースが切れたときにそれを発生させるので、リクエストの本文やマルチパートのパートを、そのまま `read` したりパーサーに渡したりできる。
++   entry .inputStream   任意の `java.io.InputStream` はバイトのソースである
++       `Tactic[Truncation.Error]` と `Buffering` を必要とする。
++       読み込みはストリーム上のチャンネルを通して、ストリーム自身のストレージへ直接、一度に最大で許可された一ブロック（`buffering.capacity(Substrate.Bytes)`）ずつ行われる。
++       入力の終わりで `InputStream` は閉じられる。読み込みの途中の `IOException` はそれを閉じ、それまでに届けたバイトを伴う `Truncation.Error` で中断する。
+
+@ 0 7 0 1e82c6bb196ea45c1b710b988dd56c47
++       `source is Readable to result` は、`value.read[result]` が必要とするものである。
++       これを手で書くことはほとんどない。
++       `Readable` のコンパニオンが、ソースに対する `Streamable` のインスタンスと結果に対する `Aggregable` のインスタンスからそれを合成し、両者が食い違うときはスコープ内の `Charset` または `Codepage` を通してバイトとテキストの橋渡しをする。
++       四つのパイプラインは、優先度の付いた通常の given である。`Readable` 自体にある `dataToData` が最も高く、次が `Readable1` の `textToText`、`Readable2` の `dataToText`、`Readable3` の `textToData` である。
++       ソースと結果ごとに示すと次のとおりである。
+
+@ 0 7 0 1c25a60a0e1881f3021a922d9960e724
++       このトレイトには二つのメソッドがある。
++       `#aggregate` は旧来の形であるチャンクの遅延 `Chain` を受け取る。`#accept` はプルのエンドポイントを受け取り、デフォルトではリフィルごとにチャンクを一つ実体化して `aggregate` に委譲する。
++       `Data` と `Text` のインスタンスは `accept` をオーバーライドし、中間のチャンクを作らずに各ウィンドウを直接ビルダーへコピーする。`accept` がストリームするフォーマットも同じようにすべきである。
++       `#map` は、集約された型から到達できる型のためのインスタンスを導出する。ストリームする `accept` がマッピングによって失われないよう、`aggregate` だけでなく `accept` も転送する。
+
+@ 0 17 0 1c6befeb585ba02f08665acf6eb0782d
++   entry #aggregate   チャンクの遅延 `Chain` から結果を組み立てる
++   entry #accept   プルのエンドポイントを排出して結果を組み立てる
++       デフォルトでは無制限のクレジットでリフィルし、各ウィンドウをチャンクとして実体化して、その遅延チェーンを `#aggregate` に渡す。
++       ウィンドウを直接読むにはこれをオーバーライドする。
++   entry #map   集約された `Self` を変換して得る、`self2` のためのインスタンス
++       マッピングしたインスタンスは `accept` と `aggregate` の両方を転送し、元のインスタンスとラムダを捕捉する。
++   entry .bytesData   `Data` のストリームは一つの `Data` に集約される
++       各ウィンドウを伸長するバイトのビルダーにコピーし（領域ごとに一回のコピー）、結果を一度だけ組み立てる。
++       `aggregate` の形は、チャンクの長さを合計してから各チャンクを配置する。
++   entry .bytesText   `Data` のストリームは、スコープ内の `Charset` でデコードされて `Text` に集約される
++       `Charset#decoded` でマッピングした `.bytesData` である。バイトは丸ごと集められ、一段階でデコードされる。
++   entry .textText   `Text` のストリームは一つの `Text` に集約される
++   entry .stream   `element2` が集約可能な場所ではどこでも、`Chain[element2]` は `element` で集約可能である
++       各チャンクは個別に集約されるので、`read[Chain[Text]]` は結合された一つの値ではなく、ソースのチャンクごとに一つの要素を返す。
+
+@ 0 6 0 096594943c21462c081244b1a799deb5
++ entry .inputStream   JDK の API に渡すための、`java.io.InputStream` としてのバイトのストリーム
++     二つの形がある。
++     `(Stream[Data] over Credit)^` に対しては（`Buffering` を必要とする）、結果は一度に一ブロック分のクレジットずつウィンドウを通して引き出し、チャンクを実体化することはない。`close` はエンドポイントを閉じ、その終わりに達したときも閉じる。
++     `Chain[Data]` に対しては、結果はチェーンのチャンクをたどり、その `close` は何もしない。
++     どちらも、`InputStream` を要求する Java ライブラリへの橋渡しである。
+
+@ 0 5 0 10d50fe056f393c20e3e12f5f8153d7a
++ entry .httpBody   HTTP 本文の交換プロトコルである `HttpStreams.Body` としてのバイトのストリーム
++     `(Stream[Data] over Credit)^`（消費される）に対する拡張である。本文の `next(limit)` のたびに `limit` のクレジットでストリームをリフィルし、届いた領域を実体化する。ストリームが終わると `null` を返す。
++     本文に対する `stream` 拡張の逆である。
++     アンブレラにはエクスポートされないので、`turbulence.httpBody` として使う。
+
+@ 0 3 0 04981f61728219f912a7422119d87395
++       `more` は、`flow` が `next` と並べて束縛する、`"more"` とラベル付けされたコンテキストの `Chain` であり、まだ消費されていない末尾である。
++       ラベル付けされた値を解決するインラインのアクセサーなので、`stream.flow(end)(... more ...)` の中では普通の名前として読める。
+
+@ 0 5 0 1b0215bccbc374ef1b40416f7263c704
++       `chain.flow(termination)(proceed)` は、チェーンが空でなければ `next`（先頭）と `more`（末尾）をコンテキスト値として束縛して `proceed` を評価し、そうでなければ `termination` を評価する。
++       これはパターン `case next #:: more => … case _ => …` をコンビネーターにしたものであり、`condense`、`drop`、`take` はこれを使って書かれている。
++       キャプチャ検査のもとでは、ラベル付けされた束縛は位置によって `next.asInstanceOf[element]` を必要とすることがある。
+
+@ 0 6 0 0563a2837a9c8d4e0c2120f5c6c81d4a
++       `Out.print` と `Out.println` は任意の `Printable` な値（`Text`、スタイル付きの `Teletype`、`Printable` インスタンスを持つあらゆるもの）を `Stdio` の `Termcap` のもとで描画し、`Stdio` の `out` に書く。そのため色やスタイルは端末が表示できる所でのみ出力される。
++       引数は `Termcap ?=> textual` なので、描画に termcap を必要とする式を直接渡せる。
++       `println` は任意の数の行を取り、ロックのもとで書くので、同時に書く者たちの行が交ざることはない。
+
+@ 0 19 0 060722ace84d8281081a1058f449684c
++   entry .muteStdio   すべての出力を捨て、入力の終わりにある `Stdio`。基本の `Termcap` を伴う
++       テストや、出力してはならないプログラムのためのものである。`out` と `err` は `Stdio.MutePrintStream`、`in` は `Stdio.MuteInputStream` である。
++       `Termcap` を必要としない。
++   entry .javaLangSystemStdio   JVM の `System.out`、`System.err`、`System.in`。スコープ内の `Termcap` を伴う
++       これを通じて書かれた出力は `Stdio.divert` と `Stdio.capture` の対象となる。それらは JVM のストリームをリダイレクトするからである。
++   entry .fileDescriptorStdio   プロセス自身のファイルディスクリプタ 0、1、2。スコープ内の `Termcap` を伴う
++       `FileDescriptor.out`、`err`、`in` の上の新しい `PrintStream` と `FileInputStream` である。オペレーティングシステムがプロセスに渡したままのストリームであり、JVM やホストが `System.out` に設置したものを迂回する。
++       これを通じて書かれたものは `Stdio.divert` に届かない。
++   entry .wasiStdio   WASI CLI のストリームリソースの上の `Stdio`。Wasm コンポーネントのためのもの
++       `turbulence.wasi` にあり、スコープ内の `Termcap` を伴う。
++       書き込みのたびに `stdout` または `stderr` のストリームのハンドルを得て、その `blocking-write-and-flush` を呼び、ハンドルを破棄する。読み取りは `stdin` を得て `blocking-read` を呼び、バイトが読めるようになるまでブロックし、閉じたストリームは入力の終わりとして読まれる。
++       `print` と `printErr` は、`PrintStream` を通さずにテキストの UTF-8 のバイト列を直接送る。
++       この given は `inline` なので、WASI のインポートはそれを召喚する箇所で実体化され、その箇所からは `wasiApis.wasiCliApi` も見えなければならない。コンポーネントのエントリーポイントで一度だけ召喚する。
+
+@ 0 9 0 07307d8470d070ef0ac25462a699a808
++       `Confluence(sources*)` はファンインである。
++       プルのアーキテクチャには、ブロックしたリフィルに対する `select` がないので、この合流は多重化の正直なコストである。入力ごとに一つのポンプタスクがあり、それぞれが転送サイズのクレジットを共有の上限付きキューに引き込む（キューが満杯になるとポンプはパークするので、遅い消費はすべての入力に一様に背圧をかける）。そしてキューが空の間はパークする読み手のエンドポイントがある。
++       まとめられたストリームは、すべての入力が終わったときに終わる。ある入力の失敗は、読み手の次のリフィルから再送出される。
++       `turbulence.async` にある。媒体の `Addressable`、`Buffering`、そして parasite の `Monitor` と `Probate` を必要とするので、`supervise` の中で実行される。
++       ポンプは囲むスコープの子であり、それをキャンセルすると、誰も読んでいない合流でパークしているポンプが解放される。
+
+@ 0 10 0 1946cd2179ee088305e4d8dc3e7177e9
++       `Divergence(source, count)` はファンアウトである。一つのポンプタスクがソースからプルし、購読者ごとの上限付きのリングを通じて、すべてのチャンクを `count` 個の購読者のエンドポイントのそれぞれに配送する。
++       チャンクは一度だけ実体化され、購読者の間で読み取り専用で共有される。リングが満杯になるとポンプはパークするので、最も遅い購読者がソースを制約する。これは複製にとって正しい背圧である。
++       ストリームを閉じた購読者は自分のリングを閉じ、ポンプを解放して以後の配送を捨てるので、放棄された遅い購読者が残りを詰まらせることはない。
++       ソースの失敗は、各購読者の次のリフィルから再送出される。
++       `turbulence.async` にある。媒体の `Addressable`、`Buffering`、そして parasite の `Monitor` と `Probate` を必要とするので、`supervise` の中で実行される。ソースは消費される。
+
+@ 0 6 0 1a0ccf9ab3e6afed14eab4b33ef0e9ad
++       `turbulence.async` にある、消費される `(Stream[medium] over transport)^` に対する拡張である。`stream.convey(intake)` は parasite のタスク上で実行される `stream.pump(intake)` であり、`Task[Unit]` を返す。投げっぱなしの転送や、非同期の境界を持つパイプラインのためのもので、そこではこれが唯一の送り込むスレッドとなる。
++       両方のエンドポイントはタスクへ移り、呼び出し側はどちらも保持しない。
++       `Monitor` と `Probate` を必要とするので `supervise` の中で実行され、スコープをキャンセルすると、空のコンジットでブロックしているポンプが解放される。
+
+@ 0 4 0 052837c67e811ce6174b76ebf518bdbd
++       `turbulence.wasi` にある。
++       `stdios.wasiStdio` のナビゲーションはこの型に対して型検査され、`call` のマテリアライザーは `get-stdout`、`get-stderr`、`get-stdin` のインポートとストリームリソースのメソッドについてこれを参照する。
++       その値は `wasiApis.wasiCliApi` である。

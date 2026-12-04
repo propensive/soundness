@@ -1,0 +1,369 @@
+jiku 2 language
+
+@ 0 8 0 10a37fa7b6f2df8f1ea33a641972d401
++     El vocabulario del protocolo se modela con case classes y enums corrientes dentro de
++     `object Lsp` —`Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`,
++     `Lsp.CompletionList`, `Lsp.ServerCapabilities` y los demás—, cada uno con un códec JSON
++     derivado, de modo que un manejador recibe valores tipados y devuelve valores tipados y nunca
++     monta JSON a mano. La superficie de transmisión en sí son siete traits `@rpc`
++     (`LspLifecycle`, `LspLanguage`, `LspNavigation`, `LspEditing`, `LspAdvanced`,
++     `LspWorkspace`, `LspResolve`), unidos en el trait `Lsp`; `Lsp.Dispatch` convierte cualquier
++     implementación suya en un despachador JSON-RPC, y `Lsp.Connection` contiene el proxy de
++     cliente generado para cada uno.
+
+@ 0 10 0 0888b5a35af968671c8729ed5e50531d
++         Un evento con `range` empalma el texto en los desplazamientos UTF-16 del rango; uno sin
++         él sustituye el documento entero, que es como un editor con sincronización completa
++         comunica cada cambio. `Connection#edit` envía una lista de ellos, y
++         `Connection#replace` envía la forma sin rango.
++     entry #range   el rango sustituido, o `Unset` para sustituir el documento entero
++     entry #text   el texto de sustitución
++   entry .ClientInfo   el nombre y la versión del editor, tal como los comunica en la inicialización
++     entry #name   el nombre del editor
++     entry #version   la versión del editor, si la dio
++   entry .ServerInfo   el nombre y la versión del servidor, tal como se anuncian en el resultado de `initialize`
+
+@ 0 21 0 17c02a4498c3314101e683e558870f7d
++     entry #definitionProvider   ir a la definición
++     entry #referencesProvider   buscar referencias
++     entry #documentSymbolProvider   símbolos del documento
++     entry #documentFormattingProvider   formateo del documento entero
++     entry #renameProvider   renombrado
++     entry #codeActionProvider   acciones de código
++     entry #signatureHelpProvider   ayuda de signatura, con sus caracteres disparadores
++     entry #declarationProvider   ir a la declaración
++     entry #typeDefinitionProvider   ir a la definición de tipo
++     entry #implementationProvider   ir a la implementación
++     entry #documentHighlightProvider   resaltados del documento
++     entry #foldingRangeProvider   rangos de plegado
++     entry #selectionRangeProvider   rangos de selección
++     entry #colorProvider   colores del documento y presentaciones de color
++     entry #documentRangeFormattingProvider   formateo de rangos
++     entry #documentLinkProvider   enlaces de documento, con sus opciones
++     entry #codeLensProvider   code lenses, con sus opciones
++     entry #documentOnTypeFormattingProvider   formateo al escribir, con sus caracteres disparadores
++     entry #callHierarchyProvider   jerarquía de llamadas
++     entry #typeHierarchyProvider   jerarquía de tipos
++     entry #semanticTokensProvider   tokens semánticos, con su leyenda
+
+@ 0 8 0 0ef503a7ce8bd13e0c513e971a36578e
++         Lo que devuelve `rename`, y lo que pueden devolver los manejadores `creatingFiles`,
++         `renamingFiles` y `deletingFiles` para corregir una operación de ficheros antes de que
++         ocurra. Solo se modela la forma `changes` de la edición del protocolo, no los cambios de
++         documento con versiones.
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; una edición mal formada lanza `Json.Error`
++     entry #changes   las ediciones de cada documento, por URI, si las hay
++   entry .CodeActionContext   los diagnósticos en el rango para el que se pidió una acción de código
+
+@ 0 14 0 0b3b1a559042cc8407b1ca17378fc761
++         Lo que devuelve en forma de lista un manejador `documentLinks`. El `target` puede dejarse
++         `Unset` y completarse en `resolveDocumentLink`.
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un enlace mal formado lanza `Json.Error`
++     entry #range   el rango enlazado
++     entry #target   la URI con la que enlaza el rango, si se ha calculado
++     entry #tooltip   el texto que se muestra al pasar el cursor sobre el enlace, si lo hay
++     entry #data   cualquier cosa que el servidor quiera recibir de vuelta en `documentLink/resolve`, como JSON en bruto
++   entry .Color   un color como rojo, verde, azul y alfa, cada uno de 0 a 1
++     entry #red   el componente rojo
++     entry #green   el componente verde
++     entry #blue   el componente azul
++     entry #alpha   el componente alfa
++   entry .ColorInformation   un literal de color en un documento: su rango y su valor
+
+@ 0 7 0 12ed68bf2785b680101cacaa5bfe83e8
++         Lo que devuelve en forma de lista un manejador `documentColors`; el editor muestra una
++         muestra de color en cada uno.
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un valor mal formado lanza `Json.Error`
++     entry #range   dónde está el literal de color
++     entry #color   el color que denota
++   entry .ColorPresentation   una forma de escribir un color, como una edición con rótulo
+
+@ 0 8 0 11bca51653a5f0520ba26b2e8b535fed
++         Lo que devuelve en forma de lista un manejador `colorPresentations`: cada una es una
++         grafía del color que eligió el usuario (`#ff0000`, `rgb(255, 0, 0)`, …) con la edición
++         que la escribe.
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un valor mal formado lanza `Json.Error`
++     entry #label   la grafía que se muestra al usuario
++     entry #textEdit   la edición que la escribe, si difiere de insertar el rótulo
++     entry #additionalTextEdits   otras ediciones, como una importación, si las hay
++   entry .CallHierarchyItem   un invocable en la jerarquía de llamadas: un símbolo con su ubicación
+
+@ 0 19 0 19b2aad28fd15a6c10df72514b2fe0eb
++         Lo que devuelve en forma de lista un manejador `inlineValues`. Solo se modela la forma de
++         texto literal del valor en línea del protocolo.
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un valor mal formado lanza `Json.Error`
++     entry #range   dónde se muestra el valor
++     entry #text   el texto que se muestra
++   entry .LinkedEditingRanges   rangos que se editan juntos, como los dos nombres de una etiqueta
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un valor mal formado lanza `Json.Error`
++     entry #ranges   los rangos que cambian juntos
++     entry #wordPattern   una expresión regular con la que debe casar el texto enlazado, si la hay
++   entry .Moniker   una identidad estable de un símbolo entre proyectos
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un moniker mal formado lanza `Json.Error`
++     entry #scheme   el esquema del moniker, como `tsc` o `.NET`
++     entry #identifier   el identificador dentro del esquema
++     entry #unique   cuán único es el moniker: `document`, `project`, `group`, `scheme` o `global`
++     entry #kind   `import`, `export` o `local`, si se da
++   entry .DocumentDiagnosticReport   la respuesta de diagnósticos bajo demanda para un documento
+
+@ 0 9 0 0658fefb23f0094c1507145c56845d76
++         Lo que devuelve un manejador `diagnostics`, y lo que pide `Connection#diagnostics`. Solo
++         se modela la clase `full`: `kind` la toma por defecto, y un informe sin cambios se expresa
++         devolviendo el mismo `resultId`.
++     entry .encodable   el codificador JSON derivado
++     entry .decodable   el decodificador JSON derivado; un informe mal formado lanza `Json.Error`
++     entry #kind   `full`, el valor por defecto
++     entry #resultId   un identificador de este resultado, que nombra una petición posterior
++     entry #items   los diagnósticos
++   entry .WorkspaceSymbol   un símbolo en cualquier lugar del espacio de trabajo, con su ubicación
+
+@ 0 128 0 1be40316d1bf8bfc074441cd0223c70f
++     entry #documents   las URI de todos los documentos que el editor ha abierto y no ha cerrado
++     entry #document   una instantánea de un documento abierto por URI, como `TextDocumentItem`, o `Unset`
++     entry #processId   el id de proceso del editor, si lo comunicó
++     entry #clientInfo   el nombre y la versión del editor, si los comunicó
++     entry #root   la URI raíz del espacio de trabajo que comunicó el editor, si la hay
++     entry #folders   las carpetas del espacio de trabajo que comunicó el editor
++     entry #clientCapabilities   las prestaciones del editor, como el JSON en bruto que envió
++         No se modela, ya que el registro de prestaciones del cliente es grande y un servidor solo
++         lee los rincones que le interesan; una importación `dynamicAccess.dynamicJson` permite
++         acceder a él.
++     entry #trace   el nivel de traza que el editor fijó por última vez con `$/setTrace`, si lo hay
++     entry #client   las notificaciones que el servidor puede enviar a su editor, como un `Lsp.Client`
++         Confinado junto con el espacio de trabajo: captura el descriptor del que se leyó.
++   entry .Focused   la forma de un manejador ligado a un documento sin carga útil
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`. Al
++       manejador se le prestan el documento que nombra la petición, el espacio de trabajo y un
++       emisor a través del cual informa `raise(Lsp.Error(…))`; el resultado es puro, así que nada
++       de lo prestado puede salir por el valor de retorno, por un cierre o por una tarea.
++       `OpenedHandler`, `ClosedHandler`, `DocumentSymbolsHandler`, `FoldingRangesHandler`,
++       `DocumentLinksHandler`, `CodeLensesHandler`, `DocumentColorsHandler` y
++       `SemanticTokensHandler` son instancias suyas.
++   entry .Focused1   un manejador ligado a un documento con una carga útil etiquetada
++       Como `Focused`, con un primer parámetro contextual `payload: payload` que lleva una
++       etiqueta (`Position aka "position"`, `Range aka "range"`, …) y se lee mediante el accesor
++       de ese nombre. `HoverHandler` es `Focused1[Position aka "position", Optional[Hover]]`.
++   entry .Focused2   un manejador ligado a un documento con dos cargas útiles etiquetadas
++       Como `Focused1`, con dos cargas útiles; `CompleteHandler` recibe una `position` y un
++       `context` opcional, `RenameHandler` una `position` y un `newName`.
++   entry .Focused3   un manejador ligado a un documento con tres cargas útiles etiquetadas
++       Como `Focused1`, con tres cargas útiles; `FormatOnTypeHandler` recibe una `position`, el
++       `character` escrito y las `options` de formateo.
++   entry .Ambient   la forma de un manejador ligado al espacio de trabajo sin carga útil
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`: ningún documento concreto es
++       el sujeto, así que solo se prestan el espacio de trabajo y el emisor. `ReadyHandler` y
++       `TerminatingHandler` son instancias suyas.
++   entry .Ambient1   un manejador ligado al espacio de trabajo con una carga útil etiquetada
++       Como `Ambient`, con una carga útil etiquetada; `WorkspaceSymbolsHandler` lee una `query`,
++       `CommandHandler` sus `arguments`, `ResolveHandler` su `item`.
++   entry .ReadyHandler   el manejador de `initialized`: `Ambient[Unit]`
++   entry .TerminatingHandler   el manejador de `shutdown`: `Ambient[Unit]`
++   entry .OpenedHandler   el manejador de `textDocument/didOpen`: `Focused[Unit]`
++   entry .ChangedHandler   el manejador de `textDocument/didChange`, con los `changes` aplicados
++       `Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]`; cuando se ejecuta,
++       la sesión ya ha aplicado los cambios, así que `document.text` está al día.
++   entry .SavedHandler   el manejador de `textDocument/didSave`, con el `savedText` si el editor lo envió
++   entry .ClosedHandler   el manejador de `textDocument/didClose`: `Focused[Unit]`
++       El documento sigue siendo legible durante el manejador y se elimina después.
++   entry .SavingHandler   el manejador de `textDocument/willSave`, con el `reason`
++   entry .SavingEditsHandler   el manejador de `textDocument/willSaveWaitUntil`: ediciones que aplicar antes de guardar
++   entry .HoverHandler   el manejador de `textDocument/hover`: de una `position` a un `Hover` opcional
++   entry .CompleteHandler   el manejador de `textDocument/completion`: de `position` y `context` a una lista
++   entry .DefinitionHandler   el manejador de `textDocument/definition`: de una `position` a ubicaciones
++   entry .ReferencesHandler   el manejador de `textDocument/references`, con `includeDeclaration`
++   entry .DocumentSymbolsHandler   el manejador de `textDocument/documentSymbol`
++   entry .FormatHandler   el manejador de `textDocument/formatting`, con las `options` del editor
++   entry .RenameHandler   el manejador de `textDocument/rename`: de `position` y `newName` a un `WorkspaceEdit`
++   entry .CodeActionsHandler   el manejador de `textDocument/codeAction`: un `range` y su `context`
++   entry .SignatureHelpHandler   el manejador de `textDocument/signatureHelp`
++   entry .DeclarationHandler   el manejador de `textDocument/declaration`
++   entry .TypeDefinitionHandler   el manejador de `textDocument/typeDefinition`
++   entry .ImplementationHandler   el manejador de `textDocument/implementation`
++   entry .DocumentHighlightsHandler   el manejador de `textDocument/documentHighlight`
++   entry .FoldingRangesHandler   el manejador de `textDocument/foldingRange`
++   entry .SelectionRangesHandler   el manejador de `textDocument/selectionRange`: de `positions` a rangos
++   entry .DocumentLinksHandler   el manejador de `textDocument/documentLink`
++   entry .CodeLensesHandler   el manejador de `textDocument/codeLens`
++   entry .DocumentColorsHandler   el manejador de `textDocument/documentColor`
++   entry .ColorPresentationsHandler   el manejador de `textDocument/colorPresentation`: un `color` y su `range`
++   entry .FormatRangeHandler   el manejador de `textDocument/rangeFormatting`: un `range` y `options`
++   entry .FormatOnTypeHandler   el manejador de `textDocument/onTypeFormatting`: `position`, `character`, `options`
++   entry .PrepareRenameHandler   el manejador de `textDocument/prepareRename`: el rango que renombrar, o `Unset`
++   entry .CallHierarchyHandler   el manejador de preparación de `callHierarchy`: de una `position` a elementos de la jerarquía
++   entry .IncomingCallsHandler   el manejador de llamadas entrantes de `callHierarchy`: de un `item` a quienes lo llaman
++   entry .OutgoingCallsHandler   el manejador de llamadas salientes de `callHierarchy`: de un `item` a quienes llama
++   entry .TypeHierarchyHandler   el manejador de preparación de `typeHierarchy`: de una `position` a elementos de la jerarquía
++   entry .SupertypesHandler   el manejador de supertipos de `typeHierarchy`: de un `item` a sus supertipos
++   entry .SubtypesHandler   el manejador de subtipos de `typeHierarchy`: de un `item` a sus subtipos
++   entry .SemanticTokensHandler   el manejador de `textDocument/semanticTokens/full`
++   entry .SemanticTokensDeltaHandler   el manejador de `textDocument/semanticTokens/full/delta`, con `previousResultId`
++   entry .SemanticTokensRangeHandler   el manejador de `textDocument/semanticTokens/range`, con el `range`
++   entry .InlayHintsHandler   el manejador de `textDocument/inlayHint`, con el `range`
++   entry .InlineValuesHandler   el manejador de `textDocument/inlineValue`: un `range` y su `context`
++   entry .LinkedEditingRangeHandler   el manejador de `textDocument/linkedEditingRange`
++   entry .MonikersHandler   el manejador de `textDocument/moniker`
++   entry .DiagnosticsHandler   el manejador de `textDocument/diagnostic`: `identifier` y `previousResultId`
++   entry .WorkspaceSymbolsHandler   el manejador de `workspace/symbol`: de una `query` a símbolos
++   entry .CommandHandler   el manejador de un nombre de `workspace/executeCommand`: de `arguments` a un resultado opcional
++   entry .ConfigurationHandler   el manejador de `workspace/didChangeConfiguration`, con los `settings`
++   entry .WatchedFilesHandler   el manejador de `workspace/didChangeWatchedFiles`, con los `changes`
++   entry .FoldersChangedHandler   el manejador de `workspace/didChangeWorkspaceFolders`, con el `event`
++   entry .CreatingFilesHandler   el manejador de `workspace/willCreateFiles`: de `files` a una edición opcional
++   entry .CreatedFilesHandler   el manejador de `workspace/didCreateFiles`
++   entry .RenamingFilesHandler   el manejador de `workspace/willRenameFiles`: de `files` a una edición opcional
++   entry .RenamedFilesHandler   el manejador de `workspace/didRenameFiles`
++   entry .DeletingFilesHandler   el manejador de `workspace/willDeleteFiles`: de `files` a una edición opcional
++   entry .DeletedFilesHandler   el manejador de `workspace/didDeleteFiles`
++   entry .ResolveHandler   el manejador de una petición `*/resolve`: un `item` devuelto ya completado
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`: el editor devuelve un elemento
++       que recibió antes, y el manejador lo devuelve con sus campos calculados de forma diferida
++       ya establecidos. Lee el elemento como `item[CompletionItem]` (o el tipo que sea), ya que el
++       accesor es genérico.
++   entry .document   el documento actual, dentro de un manejador ligado a un documento
++       Un accesor transparent inline para el parámetro contextual `Document^`: `document.text`,
++       `document.word(position)`, `document.uri`. Solo está disponible donde están en el ámbito
++       los parámetros de un manejador `Focused`.
++   entry .workspace   el descriptor del espacio de trabajo, dentro de cualquier manejador
++       Un accesor transparent inline para el parámetro contextual `Workspace^`.
++   entry .client   el editor, como un `Lsp.Client`, dentro de cualquier manejador
++       `workspace.client`: el canal para `publishDiagnostics`, `showMessage`, `logMessage` y las
++       demás notificaciones que un servidor envía sin que se le pida. Captura el descriptor del
++       espacio de trabajo y queda confinado con él.
++   entry .position   la carga útil `position` de una petición de hover, de definición, de renombrado o similar
++       Un accesor inline para el parámetro contextual `Position aka "position"`.
++   entry .range   la carga útil `range` de una petición de acción de código, de inlay hint, de formateo de rango o similar
++   entry .options   la carga útil `FormattingOptions` de una petición de formateo
++   entry .newName   el nuevo nombre que pide una petición de renombrado
++   entry .character   el carácter escrito, en una petición de formateo al escribir
++   entry .savedText   el texto que el editor envió con `didSave`, si lo incluyó
++   entry .reason   por qué se guarda un documento, en un manejador `saving` o `savingEdits`
++   entry .color   el `Color` al que se refiere una petición de presentación de color
++   entry .positions   las posiciones por las que pregunta una petición de rangos de selección
++   entry .previousResultId   el id de resultado sobre el que se construye una petición de delta de tokens semánticos
++   entry .identifier   el identificador de diagnóstico que nombra una petición de diagnósticos bajo demanda, si lo hay
++   entry .query   el texto de consulta de una petición de símbolos del espacio de trabajo
++   entry .arguments   los argumentos de una orden, como una lista de valores JSON en bruto, si los hay
++   entry .settings   los ajustes que entrega un cambio de configuración, como JSON en bruto
++   entry .event   el evento de cambio de carpetas
++   entry .includeDeclaration   si una petición de referencias quiere incluida la declaración
++   entry .item   el elemento al que se refiere una petición de resolución, de jerarquía de llamadas o de jerarquía de tipos
++       Genérico sobre el tipo del elemento, así que el manejador lo nombra: `item[CompletionItem]`,
+
+@ 0 61 0 11267e3842c8be6b1ce1c258f20ed77d
++   entry .definition   registra el manejador de ir a la definición
++       Un `DefinitionHandler`: de la `position` a una lista de `Location`, vacía si no hay ninguna.
++   entry .references   registra el manejador de buscar referencias
++       Un `ReferencesHandler`, que lee `position` e `includeDeclaration`.
++   entry .documentSymbols   registra el manejador de símbolos del documento
++   entry .format   registra el manejador de formateo del documento entero
++       Un `FormatHandler`, que lee las `options` del editor y devuelve las ediciones que aplicar.
++   entry .rename   registra el manejador de renombrado
++       Un `RenameHandler`, que lee `position` y `newName` y devuelve un `WorkspaceEdit`.
++   entry .codeActions   registra el manejador de acciones de código
++       Un `CodeActionsHandler`, que lee el `range` y el `context` que contiene sus diagnósticos.
++   entry .signatureHelp   registra el manejador de ayuda de signatura, con sus caracteres disparadores
++       `signatureHelp(triggers*)(handler)`: los disparadores se convierten en las
++       `SignatureHelpOptions` anunciadas.
++   entry .declaration   registra el manejador de ir a la declaración
++   entry .typeDefinition   registra el manejador de ir a la definición de tipo
++   entry .implementation   registra el manejador de ir a la implementación
++   entry .documentHighlights   registra el manejador de resaltados del documento
++   entry .foldingRanges   registra el manejador de rangos de plegado
++   entry .selectionRanges   registra el manejador de rangos de selección
++       Un `SelectionRangesHandler`: una cadena de `SelectionRange` por cada posición de
++       `positions`.
++   entry .documentLinks   registra el manejador de enlaces de documento
++   entry .codeLenses   registra el manejador de code lenses
++       `resolveProvider` se activa en las `CodeLensOptions` anunciadas si se registra
++       `resolveCodeLens`.
++   entry .documentColors   registra el manejador de colores del documento, y anuncia `colorProvider`
++   entry .colorPresentations   registra el manejador de presentaciones de color
++   entry .formatRange   registra el manejador de formateo de rangos
++   entry .formatOnType   registra el manejador de formateo al escribir, con sus caracteres disparadores
++       `formatOnType(first, more*)(handler)`: el protocolo exige un carácter disparador; el
++       manejador lee `position`, el `character` escrito y las `options`.
++   entry .prepareRename   registra el manejador que dice qué abarcaría un renombrado en una posición
++   entry .callHierarchy   registra juntos los tres manejadores de la jerarquía de llamadas
++       `callHierarchy(prepare)(incoming, outgoing)`: la prestación es atómica, así que el
++       manejador de preparación (de una `position` a elementos), el de llamadas entrantes y el de
++       llamadas salientes (cada uno de un `item` a llamadas) se registran a la vez.
++   entry .typeHierarchy   registra juntos los tres manejadores de la jerarquía de tipos
++       `typeHierarchy(prepare)(supertypes, subtypes)`, como `callHierarchy`.
++   entry .semanticTokens   registra el manejador de tokens semánticos completos, con su leyenda
++       `semanticTokens(legend)(handler)`: la `SemanticTokensLegend` es obligatoria, ya que los
++       datos de tokens indexan en ella, y se anuncia en `SemanticTokensOptions`.
++   entry .semanticTokensDelta   registra el manejador de deltas de tokens semánticos
++       Un `SemanticTokensDeltaHandler`, que lee `previousResultId`.
++   entry .semanticTokensRange   registra el manejador de tokens semánticos por rango
++       Activa `range` en las `SemanticTokensOptions` anunciadas, que solo existen si también se
++       registró `semanticTokens`.
++   entry .inlayHints   registra el manejador de inlay hints
++   entry .inlineValues   registra el manejador de valores en línea
++   entry .linkedEditingRange   registra el manejador de rangos de edición enlazados
++   entry .monikers   registra el manejador de monikers
++   entry .diagnostics   registra el manejador de diagnósticos bajo demanda, con sus opciones
++       `diagnostics(options)(handler)`: el protocolo exige las `DiagnosticOptions`, que se
++       anuncian tal como se dan.
++   entry .workspaceSymbols   registra el manejador de búsqueda de símbolos del espacio de trabajo
++       Un `WorkspaceSymbolsHandler`, que lee `query`.
++   entry .command   registra una orden por su nombre
++       `command(name)(handler)`: las peticiones `workspace/executeCommand` se multiplexan entre
++       los nombres registrados, que se anuncian en `ExecuteCommandOptions`. El manejador es un
++       `CommandHandler`, que lee `arguments` (una lista opcional de JSON en bruto) y devuelve un
++       resultado JSON opcional. A una petición de un nombre que nadie registró se le responde con
++       un error `InvalidParams`, _the command `name` is not registered_.
+
+@ 0 12 0 0db4b4ba86c56dcd19648d366cc1f8c5
++         El oyente se ejecuta en la tarea lectora de la sesión, así que un método no debe esperar
++         una petición de la misma conexión: la respuesta llegaría al hilo que está bloqueando.
++     entry .Quiet   el oyente que lo ignora todo
++     entry .quiet   el given que suministra `Quiet`; en el ámbito implícito
++     entry #diagnostics   los diagnósticos que el servidor publicó para un documento, con su versión si se da
++     entry #message   un `window/showMessage`, para mostrarlo al usuario, con su nivel
++     entry #log   un `window/logMessage`, para el log del editor, con su nivel
++     entry #trace   un mensaje `$/logTrace`
++     entry #telemetry   un `telemetry/event`, como JSON en bruto
++     entry #progress   una notificación `$/progress`: su token y su valor, como JSON en bruto
++     entry #cancel   un `$/cancelRequest`, con el identificador que el servidor quiere cancelar
++     entry #request   una petición que el servidor hizo a su cliente, respondida en bruto
+
+@ 0 5 0 16b47eff20545ec407dd417eeeaba5b0
++         Los proxies generados que hay detrás de los métodos son los `vals` públicos
++         `#lifecycle`, `#language`, `#navigation`, `#editing`, `#advanced`, `#workspace` y
++         `#resolve`, uno por cada trait de transmisión, para una petición que no cubren los
++         métodos con nombre (rangos de selección, colores, las jerarquías, resoluciones,
++         operaciones con ficheros): cada método de transmisión toma los parámetros propios del
++         protocolo y convoca el decodificador de su resultado bajo la táctica de la llamada.
+
+@ 0 15 0 1defde79697f7d9e0da458fc8e64bcbb
++     entry #Origin   el otro extremo de la conexión: `Lsp`
++     entry #lifecycle   el cliente generado para `LspLifecycle`: inicialización, cierre y sincronización de documentos
++     entry #language   el cliente generado para `LspLanguage`: compleción, hover, definición y el resto
++     entry #navigation   el cliente generado para `LspNavigation`: declaración, plegado, enlaces, colores
++     entry #editing   el cliente generado para `LspEditing`: formateo por rango y al escribir, jerarquías
++     entry #advanced   el cliente generado para `LspAdvanced`: tokens semánticos, inlay hints, diagnósticos
++     entry #workspace   el cliente generado para `LspWorkspace`: símbolos, órdenes, operaciones con ficheros
++     entry #resolve   el cliente generado para `LspResolve`: las peticiones `*/resolve`
++     entry #send   envía un mensaje exactamente como se da, sin acuñar ningún identificador ni esperar respuesta
++         La costura en bruto a través de la cual reenvía un proxy, de modo que los propios
++         identificadores del editor y los métodos que esta biblioteca no modela cruzan sin cambios.
++     entry #initialize   el handshake: envía `initialize` y devuelve las prestaciones del servidor
++         `initialize(root, name, version, folders, capabilities)`: todos opcionales; el cliente se
++         presenta como `soundness`, sin versión y sin prestaciones salvo que se le indique otra
++         cosa, y la respuesta del servidor es un `InitializeResult`. Se continúa con
+
+@ 0 4 0 1925c979652c7ce513a5737307751b26
++     entry #initialized   indica al servidor que el handshake ha terminado
++     entry #shutdown   pide al servidor que se cierre, y espera su confirmación
++     entry #exit   indica al servidor que termine; la notificación que pone fin a un servidor que se comporta bien
++     entry #open   indica al servidor que un documento está abierto, con su lenguaje, su texto y su versión
+
+@ 0 1 0 0efb3fde513d3c871d565bc184e92c85
++ entry .LspNavigation   el trait de transmisión de la navegación, el plegado, los enlaces, las lenses y los colores

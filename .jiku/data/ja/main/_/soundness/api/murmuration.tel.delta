@@ -1,5 +1,30 @@
 jiku 2 language
 
+@ 0 37 0 04e9a53b2135f254002f4eff76432d69
++     - **名前。** `bind` はモナドの bind である。`flatMap` は同じ操作であり、`for` 内包表記がそれに脱糖されるという理由だけで存在する。`each`（rudiments）はループであり、`foreach` は同じ脱糖の理由で存在する。`fold` は標準ライブラリの `foldLeft`、`trace` は `scanLeft`、`sweep` は `collect`、`group` は `groupBy`、`batched` は `grouped`、`excerpt` は `slice`、`deduplicate` は `distinctBy`、`has` は `contains`、`flat` は `flatten`、`keep`/`skip`（rudiments）は `take`/`drop`、`order` は `sortBy`、`except` は `diff` に当たる。`filterNot` はない。`filter(!predicate(_))` と書く。
++     - **値による多重定義と述語による多重定義。** メソッドが比較する値と適用する述語のどちらも取りうる場合、要素型が許す限り、両方がひとつの名前で提供される。`count` と `where` は例外である。要素型がパス依存だと、値の多重定義があらゆるラムダと曖昧になるので、ひとつの要素を数えるには `count(_ == value)` と書くのが定石である。
++     - **コストは隠さず、承認する。** 名前から想像されるよりコストが悪い操作（`List` の `size` と `last`、`Chain` の `size`、`List` の位置による `at`）は、denominative の `dysasymptotics` パッケージの名前付き given（`import dysasymptotics.linearSize`、`linearAccess`、`unboundedSize`）の背後に門で閉ざされており、コストを受け入れるファイルやブロックで *名前で* インポートする。`nil`（空かどうか）はどこでも O(1) であり、決して門で閉ざされない。`.stdlib` で門をすり抜けてはならない。コストが妥当な場所で門を開く。
++     - **変換** は `xs.to[List]`、`xs.to[Set]`、`pairs.to[Map]`、`chars.to[Text]`、`xs.to[Array]`（`Convertible` の上の rudiments の `to`）であり、形を型として名指す *角括弧* の形式である。標準ライブラリの丸括弧の `xs.to(List)` は、独自のメンバー `to` を持つ標準ライブラリのレシーバにだけ残っている。（以前の `transmute[T]` は、この操作の一時的な名前であった。今は `to[T]` である。）
++     - **ソートはアルゴリズムを名指す。** `sort` と `order`（rudiments）は、スコープに `SortAlgorithm` の given を必要とする。これは `sortingAlgorithms` のひとつを名前でインポートして選ぶ（デフォルトはなく、二つインポートすると曖昧になる）。さらに要素またはキーの `Comparable` を必要とする。
++     - **標準ライブラリは境界である。** 任意の不透明なコレクションに対する `xs.stdlib` はコピーなしに内部の構造を露出し、`List.from(…)`、`Set.from(…)` などで戻ってくる。そのような越境はどれも grep で探せるので、プログラムの残りは全域的な語彙の内側にとどまれる。`Traversable` のインスタンスは `java.lang.Iterable`、`java.util.Iterator`、`java.util.Map`、`java.util.Enumeration` にもあるので、`javaList.to[List]` に変換はまったく要らない。
++     - **配列はコレクションではない。** 凍結済みの `Array[e]^{}` は `Traversable`、`Reshapable`、`Convertible` なので、読み、マップし、変換できるが、編集は `List` のような表面を通じてではなく、コピーによって行う（proscenium と denominative の `define`、`omit`、`Array.concat`、`Array.thaw`/`Array.freeze`）。可変の `Array[e]^` は `sort()` でその場でソートされる。
+
+@ 0 7 0 0fe2573c827e03f907ef8e264e04c2b1
++       綴り：`xs.to[List]`（角括弧）が通常の形である。
++       丸括弧の `xs.to(List)` が残るのは、標準ライブラリのレシーバ自身のメンバー `to` が勝つところだけである。`Set`、`Array`、`Data` のレシーバでは丸括弧の形は曖昧にさえなりうるので、角括弧の形がその解決策である。
++       `Iterator` は `Traversable` ではないので `Convertible` でもない。自身のメンバー `iterator.to[List]` で消費し尽くす。
++       拡張 `to` は `transparent inline` なので、期待される型を何も固定しないところ（アサーションの中の `xs.to[List] == List(1, 2)`）では、比較の前にレシーバを型付きの `val` に束縛する必要があるかもしれない。
+
+@ 0 7 0 1be4d0ce44b605bd0480cb905dfb4170
++       アルゴリズムとは、要素の配列を `java.util.Comparator` に照らして整列する方法にすぎず、このトレイトもそれだけのものである。
++       ソートを行うすべての操作（コレクションに対する rudiments の `sort` と `order`、可変配列に対する `sort()`）は、それに要素を配列に入れて取り出す段取りを加えたものなので、アルゴリズムは仕える対象のコレクションでパラメーター化されない。
++       （かつてはそうだった。どの実装もいずれにせよレシーバを配列に消費し尽くしており、そうしなかった唯一の実装は 5 倍から 7 倍遅かった。）
+
+@ 0 7 0 023085c4194f64cd14ed48b033af9685
++       実装は `new Iterator[e]:` と書いて二つのメンバーを与え、残りを継承する。次の要素へ進んでそれを `var` に実体化する `update def advance(): Boolean` と、ボックス化されない素の読み取りである `def current: e` である。
++       どちらもこのパッケージと実装者に制限されているので、呼び出し側は進めることなしに `current` を読むことはできない。
++       クラスは新しいイテレーターを `val` に保持できない（"hides enclosing instance"）。ファクトリーで作ってローカル変数を捕捉するか、共有された状態の上でアクセスごとに作り直すか、コンストラクターのパラメーターとして受け取ること。
+
 @ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
 +   entry .Exhausted   「これ以上要素はない」ことを表す番兵で、型と値の両方
 +       純粋な `case object` であり、そのシングルトンの型でもある。そのため、これに対するケースと要素型に対するケースを持つマッチは網羅的と判定され、`@unchecked` は要らない。

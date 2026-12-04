@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     Trois classes de types font le travail. `Decomposable` transforme une valeur en une
++     `Decomposition` — une feuille `Primitive`, un `Product` de champs nommés, une `Sequence`
++     d'éléments ou une `Sum` enveloppant sa variante — et est dérivée pour toute case class, toute
++     énumération, toute collection ou toute valeur optionnelle, chaque feuille restante étant
++     rendue via `Inspectable`, de sorte qu'un échec montre exactement ce que montre `.inspect`.
++     `Contrastable` transforme deux valeurs en une `Juxtaposition` — `Same`, `Different` (avec une
++     différence optionnelle telle que `+2`) ou une `Collation` d'enfants étiquetés — et est dérivée
++     de la même manière, avec des fondations écrites à la main pour les nombres (qui signalent la
++     différence signée), les ensembles (qui signalent ce que chaque côté est seul à avoir), les
++     exceptions et le texte. Les séquences sont alignées par le diff de dissonance, si bien qu'une
++     insertion apparaît comme une insertion plutôt que comme une différence de tous les éléments
++     suivants, et un élément modifié comme une seule substitution détaillée jusqu'au champ qui a
++     changé. `Similarity` est la notion interchangeable de « suffisamment similaires pour être
++     appariés » utilisée pour ce raffinement.
+
+@ 0 9 0 13683d5268f2d69e02c7140df9e2e8df
++   detail
++       La classe de types derrière `contrast`. Son given `.derived` se résout dans cet ordre : une
++       `Contrastable.Foundation` pour le type (les instances écrites à la main pour les nombres,
++       les ensembles, les exceptions, le texte et `Decomposition` elle-même) ; une dérivation de
++       case class, qui juxtapose champ par champ en une `Collation` étiquetée par nom de champ ;
++       une dérivation d'énumération, qui juxtapose les décompositions des deux variantes ; et sinon
++       la juxtaposition des `Decomposition` des deux valeurs, qui est ce qu'utilisent les
++       collections, les valeurs optionnelles et les structures imbriquées. Un type doté seulement
++       d'un `Showable` retombe sur `Foundation.showable` : `Same` si les valeurs sont égales,
++       `Different` des deux textes affichés sinon.
+
+@ 0 6 0 17ad602675638e921f74820a0c49e221
++   entry .comparison
++     info
++         aligne deux tableaux de décompositions avec un diff, sous la forme d'une `Collation` de
++         lignes étiquetées
++     detail
++         Chaque ligne est étiquetée par ses indices : `3` pour un élément au même indice des deux
++         côtés, `³╱₂` (exposant à gauche, indice à droite) lorsque les indices diffèrent, ` ╱₂`
++         pour une insertion, `³╱ ` pour une suppression. Un élément substitué est juxtaposé
++         récursivement, si bien qu'un enregistrement dont un champ a changé apparaît comme la
++         différence de ce champ. Le diff est le `rdiff` de dissonance avec une fenêtre de dix.
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition
++   info
++       le résultat de la comparaison de deux valeurs : identiques, différentes, ou une collation de
++       différences étiquetées
+
+@ 0 8 0 071c4d5507797d38148538fd1d696186
++   detail
++       `Same(value)` est un seul texte pour les deux côtés ; `Different(left, right, difference)` a
++       le texte attendu, le texte observé et un résumé optionnel de la différence (`+2`,
++       `-{1}╱+{4}`) ; `Collation(typeName, comparison, left, right)` est une liste étiquetée de
++       juxtapositions enfants — des noms de champs pour un produit, des étiquettes d'indice pour
++       une séquence, une par caractère pour du texte — avec les textes complets des deux côtés. Une
++       collation dont les enfants sont tous des caractères uniques est une comparaison de texte,
++       que le rendu pour terminal affiche sous la forme de deux lignes surlignées plutôt que d'un
++       tableau.
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette
++   info
++       les couleurs qu'utilise une juxtaposition rendue, en sRGB
+
+@ 0 1 0 1a658630a1e084461c97bad826c38fb8
++   entry #Form
++     info
++         la forme de couleur : `Srgb`
+
+@ 0 1 0 185166fc2d8c0733127e21a1b8139972
++   entry #subdued
++     info
++         le texte atténué

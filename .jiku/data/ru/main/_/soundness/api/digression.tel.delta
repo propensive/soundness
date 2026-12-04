@@ -1,7 +1,67 @@
 jiku 2 language
 
+@ 0 6 0 1a339021d37ce1d31587c64334dafb93
++       и `idempotent`, с текстовыми представлениями (`Showable` и `Communicable`). Он не читает
++       файлов, поэтому компилируется для каждой платформы; `StackTrace.Resolver` по умолчанию
++       ничего не делает, а резолвер, который читает TASTy, чтобы найти исходник каждого кадра, —
++       это `stackResolutions.tastyStackResolution` в hyperbole.
++     - `digression.ansi` — `StackTracePalette` и пакет `teletypeables`: цветные табличные
++       представления трассировки, кадра, метода и исключения для терминала.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       `Codepoint` — case-класс, поэтому два таких значения равны, когда называют один и тот же
++       файл и строку, — так `idempotent` распознаёт место. Он `Findable`, поэтому его можно
++       призвать как контекстное значение.
++   entry .default   позиция места вызова, как её находит макрос там, где призывается given
++   entry #source   полный путь исходного файла, каким его видел компилятор
++   entry #line   номер строки, считая с 1
++   entry #text   последний сегмент пути файла и строка, как `app.scala:42`
+
 @ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
 +           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
 +           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  цифра
 +           row  `EmptyName`  3  _a segment of the name cannot be empty_
 +           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Трассировка отображается как выровненный простой текст с помощью `show` (`.showable`),
++       как сообщение (`.communicable`) и, с компонентом `digression.ansi`, в цвете с помощью
++       `teletype` через `teletypeables.stackTraceTeletype`. Захватывают ли собственные ошибки
++       Soundness трассировку вообще, определяет given `Diagnostics` в области видимости.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   цвета, которыми рисуется трассировка стека в терминале: сообщение, файл, метод, строка и акценты
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       `iridescence.Palette` из цветов sRGB для представлений `teletypeables` в компоненте
++       `digression.ansi`: цвета `#message`, `#file`, `#method` и `#line`, `#separator` и пять
++       акцентов, которые по очереди окрашивают пакеты кадров, так что кадры одного пакета
++       имеют общий цвет. `.default` из компаньона находится в неявной области видимости;
++       собственный given его переопределяет.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   белый текст на чёрном, с бирюзовыми файлами и строками и тёплыми акцентами
++   entry #Form   цветовое пространство палитры, `Srgb`
++   entry #message   цвет строки исключения и `caused by:`
++   entry #file   цвет имён файлов
++   entry #method   цвет имён методов
++   entry #line   цвет номеров строк
++   entry #separator   цвет разделителей: `at`, `.`, `:`
++   entry #accent1   первый акцент пакета
++   entry #accent2   второй акцент пакета
++   entry #accent3   третий акцент пакета
++   entry #accent4   четвёртый акцент пакета
++   entry #accent5   пятый акцент пакета; шестой пакет снова получает первый
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   цветные терминальные представления трассировок, кадров, методов и исключений, импортируемые по имени
+
+@ 0 8 0 1dd0aa36af7c43e10e49ef2441e337f1
++   entry .stackTraceTeletype   трассировка как таблица без рамки: по строке на кадр, с выравниванием и окраской по пакету
++       Строка исключения, затем по строке на кадр — `at`, класс и метод одним выровненным
++       столбцом, файл и строка — другим, и процитированный исходник разрешённого кадра — первый
++       столбец, который исчезает, когда терминал узок, — а под ней строка `↳` на каждый уровень
++       встраивания. Кадр того же класса, что и кадр над ним, приглушается, как и служебный код
++       компилятора; причины следуют после `caused by:`.
++   entry .exceptionTeletype   `Exception`, отображённое как его трассировка стека, захваченная с резолвером из области видимости
++       Требует `Text is Measurable` и `StackTrace.Resolver` и отображается через

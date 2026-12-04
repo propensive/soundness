@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
++ Soundness configura il comportamento in modo dichiarativo, attraverso valori contestuali
++ nell'ambito anziché attraverso argomenti passati a mano o flag consultate a runtime. Scegliere
++ un formato di output, una strategia di errore, una codifica dei caratteri o una particolare
++ implementazione significa portare nell'ambito il `given` giusto, dopodiché la scelta si applica
++ automaticamente a tutto ciò che sta in quell'ambito. Poiché la configurazione è dichiarativa, è
++ indipendente dal flusso di controllo e facile da ragionare: ciò che è nell'ambito determina ciò
++ che accade, ovunque venga eseguito il codice interessato.
+
+@ 0 4 0 1bd3fad75da0c917098d8bf383270c31
++ **Il refactoring può cambiare il comportamento in silenzio.** Spostare una funzione in un altro
++ file la porta fuori da un insieme di import e dentro un altro. I tipi continuano a tornare; il
++ comportamento può essere diverso. È lo spigolo più tagliente dell'approccio, e il motivo per cui
++ è meglio raccogliere le convenzioni di un progetto in un unico oggetto condiviso che assemblarle
++ caso per caso in ogni file.
+
+@ 0 5 0 029f4833fd5f32da0336e3b3edac6dca
++ **Non c'è alcuna sostituzione a runtime.** Poiché la configurazione viene risolta mentre il
++ codice compila, non la si può cambiare con un'opzione da riga di comando o con un file di
++ configurazione senza passare esplicitamente la decisione. Dove la configurabilità a runtime è
++ davvero voluta, il valore deve essere un normale parametro — e riconoscere quale delle due serva
++ a una data scelta è una decisione di design, non automatica.

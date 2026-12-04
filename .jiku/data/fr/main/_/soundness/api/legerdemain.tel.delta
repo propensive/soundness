@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 6 0 038c9965da2dd4f3097a358208b78902
++ detail
++     _Legerdemain_ traite un formulaire HTML comme une interface utilisateur vers un type de
++     données. Une case class donne un formulaire — un widget étiqueté par champ, choisi d'après le
++     type du champ, les case classes imbriquées devenant des fieldsets imbriqués — et une
++     soumission, une `Query` de paires clé–valeur, se décode de nouveau en case class, tout échec
++     désignant le champ qui l'a causé. Le type est l'unique source de vérité pour les deux moitiés,
++     de sorte que le formulaire ne peut pas diverger des données qu'il recueille.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++       Chaque champ est étiqueté d'après son nom, découpé à ses majuscules et capitalisé
++       (`firstName` devient _First name_), et une case class imbriquée devient un `<fieldset>` dont
++       la légende est l'étiquette du champ. Le widget d'un champ est nommé par son chemin pointé,
++       `speaker.name`, qui est la clé sous laquelle il est soumis.
+
+@ 0 6 0 1ce691eea972d113061497eea864dad7
++     detail
++         Le formulaire est un `<form action="." method="post">` contenant les lignes et un bouton
++         de soumission étiqueté avec le texte `submit`, ou _Submit_ s'il vaut `Unset`. Chaque ligne
++         est une `<div>` contenant un `<p class="alert">` avec le message de validation du champ,
++         s'il y en a un, un `<label>` autour de la légende et du widget, et un
++         `<span class="required">*</span>`, de sorte qu'une feuille de style peut styliser l'alerte
++         et le marqueur. Le marqueur est actuellement affiché sur chaque ligne, que le champ soit
++         requis ou non.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation
++   info
++       la façon dont un formulaire, et chacune de ses lignes étiquetées, est encadré en HTML
+
+@ 0 1 0 15d96c18335a51a801eff21c782b08a5
++   entry #form
++     info
++         enveloppe les lignes d'un formulaire et son bouton de soumission, étiqueté avec le texte
++         ou une valeur par défaut
+
+@ 0 3 0 070c3d4556c4a1ff16d3e199072d9159
++     detail
++         La dérivation qu'utilise `Formulaic` pour les produits. La légende de chaque champ est son
++         nom découpé aux majuscules et capitalisé, et son pointeur étend celui du parent avec le
++         nom du champ.
+
+@ 0 3 0 1b226ccfc83874e813df91c4617fabe0
++     detail
++         Requiert que l'entité soit `Listable`, `Showable` et `Referenceable`, et que l'opérande de
++         sa référence soit `Encodable in Text` : toutes les entités stockées sont énumérées, chaque
++         option ayant pour clé sa référence encodée et pour étiquette le `show` de l'entité.
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown
++   info
++       une sélection dans une liste fixe d'options étiquetées, le widget d'une référence stockée
+
+@ 0 1 0 0512d31b348462bf1722a0017e6948fc
++   entry .renderable
++     info
++         rend un groupe radio sous forme d'un bouton radio étiqueté par option
+
+@ 0 6 0 16daed7f54450a50148ef97555004e1c
++   detail
++       `"name" is Parametric to Result` déclare que le paramètre de requête `name` contient des
++       valeurs de type `Result`. C'est la preuve dont ont besoin les accesseurs dynamiques de
++       `Query` — `query.name`, `query.name = value` et `Query.make(name = value)` — de sorte qu'un
++       paramètre est lu et écrit dans un type fixe, vérifié pendant la compilation du code. Il ne
++       porte aucun comportement ; un given s'écrit donc comme un substitut effacé :

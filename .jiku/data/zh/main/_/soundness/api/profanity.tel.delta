@@ -1,0 +1,104 @@
+jiku 2 language
+
+@ 0 6 0 02680990e0651574109a7cd166522913
++     _Profanity_ 是交互式终端程序的输入端。
++     终端把一切——按键、尺寸变化、焦点变化、粘贴、它的背景色——都作为转义序列报告在标准输入上，而且只在原始模式下如此，而无论程序以何种方式退出，原始模式都必须再次关闭。
++     Profanity 把原始模式会话限定在一个代码块中，把输入解码为有类型的 `Terminal.Event`，并在事件流之上构建行编辑和菜单。
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     会话由 `interactive` 建立。
++     在会话中，`Terminal` 是一个上下文能力：它的 `Terminal#eventIterator` 产出事件，它的 `Terminal#stdio` 以终端的真实宽度和色深向屏幕写入，而捕获检查把它限定在代码块中，因为原始模式和标准输入会在代码块结束时被拆除。
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     `Terminal.Event` 是四套词汇的并集：clavichord 的 `Keypress`（一个字符、一个具名编辑键、一个功能键，或其中任何一个与 `Shift`、`Alt`、`Ctrl` 或 `Meta` 同时按下）、来自终端的 `Terminal.Info` 报告、`Interrupt`（一个 POSIX 信号，如 `WINCH`）以及 `WindowsSignal`。
++     解码由 `Keyboard.Standard` 完成，涵盖传统和 VT 按键序列、修饰键参数、kitty 键盘协议的 CSI-u 形式、括号粘贴、焦点报告、光标位置和尺寸报告，以及背景色应答。
+
+@ 0 7 0 1c59f44ae6dadd231247605d3ceffa9a
++ entry .terminalStdio   作用域中的 `Terminal` 所提供的标准流，作为一个 `Stdio`
++     一个顶层 given，它在上下文中有 `Terminal` 的任何地方都让 `Terminal#stdio` 成为 `Stdio`，因此 `interactive` 代码块中的 `Out.println` 通过会话的流写入，其 termcap 报告支持 ANSI、真彩色以及终端的实时宽度。
++     它是唯一的规范实例而不是一种选择，因此它是包顶层的一个具名 given。
++     它由总括包导出，又因为 `import soundness.*` 不会导入 given，所以在需要它的地方要按名称导入：`import soundness.terminalStdio`。
+
+@ 0 7 0 1b91b4a1ce2b29a8186fccdfccf97f3b
++         `Feature` 由一个 `#enable` 序列和一个 `#disable` 序列组成：括号粘贴、焦点报告、鼠标跟踪、备用屏幕、kitty 键盘协议。
++         标准的特性是 `terminalFeatures` 包中的 given，`interactive` 把作用域中的每一个作为 `Every[Terminal.Feature]` 召唤出来，在会话开始时逐一打开，在会话结束时关闭，以嵌套方式进行，使最后打开的最先关闭。
++         一次性查询，例如查询背景色或尺寸，其 `#disable` 为空。
+
+@ 0 9 0 1d7354ed3cec169a07681f849a25572d
++         column  分支
++         column  报告
++         column  发送时机
++         row  `WindowSize(rows, columns)`  终端的尺寸；`Terminal` 先记录它再传递下去  作为对 `Terminal.reportSize` 的应答：会话开始时、尺寸变化后，或用于 `terminalFeatures.terminalSizeFeature`
++         row  `CursorPosition(row, column)`  光标所在位置，采用从一开始的屏幕坐标  作为对 `Terminal.anchorQuery` 的应答，或作为带 `?` 前缀的 DECXCPR 报告
++         row  `BgColor(red, green, blue)`  背景色，各分量为十六位；`Terminal` 据此更新其 `#mode`  作为对 `terminalFeatures.backgroundColorFeature` 所发查询的应答
++         row  `LoseFocus`, `GainFocus`  焦点变化  使用 `terminalFeatures.focusReportingFeature` 时
++         row  `Paste(text)`  一次括号粘贴的全部内容，而不是每个字符一个按键  使用 `terminalFeatures.bracketedPasteFeature` 时
++         row  `Redraw`  重绘请求  从不由终端发送：应用程序在后台任务改变了显示内容后，把它放到事件流上以唤醒事件循环
+
+@ 0 46 0 0289c21331bd87180cbaddef37a4caee
++   entry .Event   终端会话产出的每种事件：按键、报告或信号
++       并集 `Keypress | Terminal.Info | Interrupt | WindowsSignal`。
++       `Keypress` 属于 clavichord，这样浏览器驱动就能指名一个按键而无需依赖终端库；采用并集而非密封特质，是因为另一个模块中的类型不能扩展这里的密封特质。
++       对它的匹配仍会检查穷尽性。
++   entry #in   会话的标准输入流
++   entry #out   会话的标准输出流
++   entry #err   会话的标准错误流
++   entry #keyboard   把输入转换为事件的 `Keyboard.Standard` 解码器
++       它的 `Keyboard.Lookahead` 查询实时输入：一个单独的转义字符如果紧接着还有更多输入，就开始一个序列；如果其后输入静默十毫秒，就是 `Escape` 键。
++   entry #mode   终端的背景是亮色还是暗色（如果已知）
++       一个 `Optional[Brightness]`，在会话开始时从环境变量 `TERMINAL_BG` 读取（以 `rrrr/gggg/bbbb` 十六进制分量的形式），并在终端应答 `terminalFeatures.backgroundColorFeature` 发出的查询时更新。
++       它也可以被赋值。
++   entry #rows   终端的高度（行数），如果已知
++       随每次尺寸报告和尺寸变化信号更新，并可在会话中赋值：`terminal.rows = 10`。
++   entry #columns   终端的宽度（列数），如果已知
++       随每次尺寸报告和尺寸变化信号更新，并可在会话中赋值：`terminal.columns = 40`。
++   entry #knownColumns   终端的宽度，未知时为 80
++       这种保守的回退是有意为之：按比实际更窄的终端绘制无害，而假定更宽的终端则会使绝对寻址的输出散乱。
++   entry #knownRows   终端的高度，未知时为 24
++   entry #cap   会话的 termcap：ANSI、真彩色以及终端的实时宽度
++   entry #stdio   会话的标准流，以 `#cap` 作为其 termcap
++       用于向终端写入的 `Stdio`，带有 `Console` 的流和一个宽度跟随终端的 termcap。
++       `terminalStdio` 使它在有 `Terminal` 的任何地方成为作用域中的 `Stdio`。
++   entry #events   输入泵和信号处理函数放置事件的中继
++       一个 `Relay[Terminal.Event]`。
++       应用程序可以把自己的事件放到上面——例如 `Terminal.Info.Redraw`，用于唤醒事件循环——而 `interactive` 在会话结束时停止它，这会结束它上面的每个迭代器。
++   entry #eventIterator   会话事件的迭代器，按到达顺序排列
++       每次调用都重新排空共享的事件队列，因此两个迭代器分享这些事件，而不是各自看到全部事件。
++       会话的输入结束时，迭代器耗尽。
++   entry #pumpInput   读取标准输入并将其解码为事件的守护任务
++       它随会话启动，从 `Console` 的输入读取字符，用 `#keyboard` 解码，记录任何尺寸或背景色报告，并把每个事件放到 `#events` 上。
++       无论它如何结束——会话关闭标准输入、输入结束或解码失败——它都会停止事件流，因此遍历事件的循环会看到结束，而不是永远阻塞。
++       `interactive` 在拆除时等待它结束。
+
+@ 0 13 0 10e6c889b9b4e32b10d9ee4941bb785e
++         - 控制字符：退格（`\b` 或 DEL）、制表符、作为 `Enter` 的换行或回车，以及作为其字母的 `Ctrl` 的其他 C0 代码；
++         - `\eO` 后跟一个字母，作为 `FunctionKey`；
++         - 光标和 VT 编辑序列（`\e[A`、`\e[3~`），带有传统修饰键数字（`\e[1;5A`、`\e[3;2~`）；
++         - kitty 键盘协议序列 `\e[…u`，经由 `Keyboard.csiu`；
++         - 括号粘贴 `\e[200~…\e[201~`，作为一个 `Terminal.Info.Paste`；
++         - 光标位置报告，作为 `Terminal.Info.WindowSize`（普通形式，`Terminal` 在应答 `Terminal.anchorQuery` 时会重新归类它）或 `Terminal.Info.CursorPosition`（带 `?` 前缀的形式）；
++         - 焦点报告，作为 `Terminal.Info.LoseFocus` 和 `Terminal.Info.GainFocus`；
++         - 对 OSC 11 背景色查询的应答，作为 `Terminal.Info.BgColor`；
++         - 其他任何 CSI 序列作为 `EscapeSeq`，其他每个字符作为 `CharKey`。
+
+@ 0 23 0 1e4fa3a7d97d49aa1dfd1b6ad917a85c
++   entry .bracketedPasteFeature   括号粘贴：一次粘贴作为一个 `Terminal.Info.Paste` 到达
++       `\e[?2004h` 打开，`\e[?2004l` 关闭。
++       没有它，粘贴的文本与键入无法区分，粘贴的换行就是一个 `Enter`。
++   entry .focusReportingFeature   焦点报告：`Terminal.Info.GainFocus` 和 `LoseFocus` 事件
++       `\e[?1004h` 打开，`\e[?1004l` 关闭。
++   entry .mouseTrackingFeature   SGR 形式的鼠标跟踪：按钮按下作为转义序列
++       `\e[?1000h\e[?1006h` 打开，`\e[?1006l\e[?1000l` 关闭。
++       这些报告不会被解码为鼠标事件：它们作为 `Keypress.EscapeSeq` 到达。
++   entry .alternateScreenFeature   备用屏幕缓冲区，它不触动回滚内容
++       `\e[?1049h` 打开，`\e[?1049l` 关闭：全屏界面在一个单独的屏幕上绘制，会话结束时终端先前的内容会恢复。
++   entry .kittyKeyboardFeature   kitty 键盘协议：以 CSI-u 表示的无歧义按键和修饰键
++       `\e[>1u` 压入该协议的消歧标志，`\e[<u` 将其弹出。
++       有了它，`Shift`+`Enter`、`Ctrl`+`I` 与 `Tab`，或 `Escape` 与 `Alt` 组合都会被分别报告，并由 `Keyboard.csiu` 解码。
++       不实现该协议的终端会忽略这两个序列。
++   entry .backgroundColorFeature   对背景色的一次性查询，其应答为 `Terminal.Info.BgColor`
++       会话开始时发送 `\e]11;?\e\`，结束时什么也不发送。
++       应答会更新 `Terminal#mode`，因此程序可以选择亮色或暗色。
++   entry .terminalSizeFeature   对尺寸的一次性查询，其应答为 `Terminal.Info.WindowSize`
++       会话开始时发送 `Terminal.reportSize`，结束时什么也不发送。
++       在真实终端上，`interactive` 已经发送过一次，因此这主要对基于转发流的会话有意义。

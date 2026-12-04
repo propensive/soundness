@@ -23,6 +23,14 @@ jiku 2 language
 +         conserve et par laquelle il lève ; un flux gzip, zlib ou deflate qui se termine
 +         prématurément est lui aussi une erreur.
 
+@ 0 4 0 0c13393dfeec0cbe083bb184dc50217e
++   detail
++       `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` et `Lzw` sont chacun un
++       `sealed trait extends Compressor`, sans instances : un format n'est nommé que comme argument
++       de type, comme dans `compress[Gzip]`, et la borne `format <: Compressor` sur les verbes
++       tient tout type sans rapport à l'écart de cette position. Le comportement du format réside
++       entièrement dans son given `Compression`.
+
 @ 0 6 0 1bb955c7b37df5050d5c513d78a35350
 +       Les formes interopèrent : ce que `compress` a produit d'un bloc se décompresse en flux, et
 +       inversement. Une entrée qui n'est pas dans le format nommé, qui est corrompue ou tronquée lève

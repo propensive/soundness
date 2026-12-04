@@ -1,4 +1,8 @@
 jiku 2 language
 
+@ 0 3 0 0c189bbebf5981a40512517aec364051
++ `distillate.Decodable.enumeration` 按名称（可能经过重新标注）解码 `reflect.Enum`。
++ 渲染出的消息为 `the specified variant ($inputLabel) is not one of the valid variants ($validVariants) of the enumeration $sum`。
+
 @ 0 2 0 000670fd32b0daad173e2cc989a2c62e
 + **示例。** `↯/s.25.3 the specified variant (blue) is not one of the valid variants (red, green) of the enumeration Colour`

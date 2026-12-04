@@ -1,0 +1,301 @@
+jiku 2 language
+
+@ 0 26 0 0a2821c4afddfb980332c08133babd42
++     - `xenophile.core`: `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
++       `Interoperable`, `Materializer` y `call`. Es neutral respecto a la plataforma: compila para
++       la JVM, Scala.js y Scala Native, y no depende de ningún ecosistema ni de ningún backend (a
++       ambos se llega por reflexión en tiempo de compilación, mediante los nombres que registra un
++       `Ecosystem`).
++     - `xenophile.cffi`: la parte frontal de C: el ecosistema `Native` con sus marcadores
++       `Interoperable`, el analizador y el dialecto `CHeader`, y `Address`, el puntero en bruto
++       opaco. Es neutral respecto a la plataforma.
++     - `xenophile.native`: el backend de la JVM para C: `PanamaInvoke`, y los `ForeignLibrary`
++       (carga de bibliotecas y resolución de símbolos) y `ForeignBuffer` (memoria foránea
++       gestionada manualmente) basados en Panama.
++     - `xenophile.scalanative`: `NativeInvoke`, el backend de Scala Native para C, con los
++       gemelos de Scala Native de `ForeignLibrary` y `ForeignBuffer`, que presentan la misma
++       superficie sobre `dlopen`/`dlsym` y `malloc`. Una compilación depende de `xenophile.native`
++       *o* de `xenophile.scalanative`, nunca de ambos; el ecosistema de C nombra los dos y `call`
++       usa el que encuentre.
++     - `xenophile.wit` y `xenophile.wasm`: el ecosistema `Wit` y `WitDialect`, y el backend de
++       Wasm: `WasmInvoke`, la forma de serialización `Wasm` con sus códecs, y `Wasm.Handle`,
++       `Wasm.Case`, `Wasm.Variant` y `Wasm.Error` para los recursos, variantes y resultados de WIT.
++     - `xenophile.typescript`, `xenophile.webidl` y `xenophile.js`: los ecosistemas `Typescript` y
++       `WebIdl` con sus dialectos, y `JsInvoke` con la forma `Js`, el backend de Scala.js que
++       comparten ambos.
++     - `xenophile.kotlin`: el ecosistema `Kotlin`, cuyo `KotlinDialect` lee las declaraciones de
++       ficheros de clase del classpath de compilación en lugar de un fichero, `KotlinInvoke`, y la
++       `Facade`, que envuelve un valor vivo de Kotlin o Java de modo que
++       `make[kotlin.text.Regex](t"[0-9]+")` navega con llamadas directas de la JVM, tipadas
++       estáticamente: `companion`, `singleton` y `enumEntry` llegan a las demás clases de
++       declaración de Kotlin.
+
+@ 0 6 0 18ec9f22656f5d5700ebaed98cd686dd
++       `Int is Interoperable in Native of "int"` dice que puede pasarse un `Int` donde las
++       declaraciones de C esperan un `int`. Es un marcador puramente a nivel de tipos: la macro de
++       navegación lo usa para comprobar los tipos de los argumentos, y `Foreign.converter` lo usa
++       para dar a un valor de Scala convertido su tipo `Foreign of Topic from Form`. No tiene
++       representación en tiempo de ejecución: serializar el valor a través de la frontera es
++       trabajo del backend, mediante `ForeignLibrary` en la JVM, la llamada de Scala Native o los
++       códecs `Encodable in Wasm`/`Decodable in Js`.
+
+@ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
++       Los tipos de C que un programa puede expresar como argumentos son los escalares `int`,
++       `long`, `short`, `char` (un `Byte`), `double`, `float` y `bool`, la cadena de C y los
++       punteros. Las estructuras por valor quedan fuera del vocabulario de serialización: los
++       *campos* de una estructura se navegan y se tipan, pero una función que recibe o devuelve una
++       por valor no admite `call`, y en Scala Native da _xenophile: library.f uses a struct type,
++       unsupported on native_.
+
+@ 0 18 0 146e3c42ff66818916333869890d16d4
++   entry .int   `Int` representa un `int` de C
++       También es la forma canónica de `unsigned int`, `int32_t`, `uint32_t` y de todo `enum`.
++   entry .long   `Long` representa un `long` de C
++       También `long long`, los long sin signo, `int64_t`, `uint64_t`, `intptr_t`, `uintptr_t`,
++       `size_t` y `ssize_t`, que `CHeader.Dialect` reduce a `long` para que la disposición siga
++       teniendo ocho bytes de anchura.
++   entry .short   `Short` representa un `short` de C, con o sin signo
++   entry .char   `Byte` representa un `char` de C como escalar, no `char*`, que es `string`
++   entry .double   `Double` representa un `double` de C
++   entry .float   `Float` representa un `float` de C
++   entry .boolean   `Boolean` representa un `bool` de C
++   entry .string   `Text` representa una cadena de C: un `char*` o un `const char*` sin más
++       Solo un `char*` *sin más* es el tipo cadena; `unsigned char*` y `signed char*` significan
++       por convención un búfer de bytes y siguen siendo punteros. Un argumento `Text` se copia en
++       memoria nativa propia de cada llamada, y un resultado `char*` se lee de vuelta como texto
++       terminado en NUL.
++   entry .pointer   `Address` representa cualquier otro puntero de C: `T*`, `void*`, un descriptor opaco o un parámetro de salida
++       La macro de navegación acepta el tema `pointer` para todo parámetro `ptr<T>`, así que un
++       único tipo `Address` sirve para cualquier objeto apuntado.
+
+@ 0 8 0 13b73ec815a03add07680e30df5c0551
++         `CHeader.Parser.parse(source)` tokeniza la cabecera (omitiendo los comentarios y las
++         líneas del preprocesador) y lee cada declaración: `extern` y `static` se descartan, el
++         nombre de un parámetro se ignora (las llamadas de C son posicionales), `(void)` es una
++         lista de parámetros vacía, `const` sobre un tipo por valor desaparece mientras que `const`
++         a través de un puntero se conserva, y `volatile` se ignora. Lanza `CHeader.Error` ante un
++         error de sintaxis o una construcción no admitida.
++     entry .parse   las declaraciones de una cabecera, en orden; lanza `CHeader.Error`
++   entry .Dialect   el `Dialect` para C: una cabecera proyectada sobre lo que puede serializar un downcall
+
+@ 0 9 0 184c8925dd71cdc81b043abe0c2464be
++   entry .apply   `ForeignBuffer(size)`: un bloque sin inicializar; `ForeignBuffer(data)`: un bloque que contiene una copia de los bytes
++       En la JVM, el bloque procede de una `Arena` compartida nueva; en Scala Native, de `malloc`.
++   entry #size   la longitud del bloque en bytes
++   entry #pointer   la dirección del bloque, para pasarla donde un parámetro de C es un puntero
++   entry #data   los primeros `length` bytes del bloque, copiados como `Data`
++       Para un búfer de salida: `output.data(outputLength.int)` después de una llamada que haya
++       escrito en él.
++   entry #int   el entero de 32 bits del principio del bloque, para un parámetro de salida `int*`
++       Se reserva `ForeignBuffer(4)`, se pasa su `#pointer` y después se lee el valor que escribió
++       la función llamada.
++   entry #free   libera la memoria: cierra la arena, o aplica `free` a la reserva
+
+@ 0 37 0 056c6c8e5b345872180183cc698f82c3
++   entry .register   carga la primera de varias rutas de biblioteca candidatas, durante toda la vida del proceso
++       Prueba cada ruta por orden —`SymbolLookup.libraryLookup` ligado a la arena global en la
++       JVM, `dlopen` con `RTLD_NOW` en Scala Native—, se queda con la primera que carga y la
++       añade a la ruta de búsqueda de la que `call` resuelve los símbolos. Si ninguna carga,
++       lanza una `IllegalArgumentException` (JVM) o entra en pánico (Scala Native) nombrando las
++       rutas. Una biblioteca registrada no se descarga nunca. Se registra antes de la primera
++       llamada, desde el inicializador del objeto del proveedor, para que ninguna llamada
++       concurrente compita con el registro.
++   entry .downcall   un `MethodHandle` de Panama en caché para un símbolo, se encuentre donde se encuentre
++       Solo en la JVM: es con lo que se enlaza la llamada que emite `PanamaInvoke`. El símbolo se
++       busca en la búsqueda por defecto y en cada biblioteca registrada, se liga al
++       `FunctionDescriptor` dado y se guarda en caché por nombre; un símbolo que no está en
++       ninguna parte provoca un pánico con _no such foreign symbol: name (is its library
++       `ForeignLibrary.register`ed?)_.
++   entry .apply   carga la primera de las `paths` en una `ForeignLibrary` sobre los prototipos analizados de `header`
++       Solo en la JVM. La búsqueda se liga a la `Arena` del ámbito; las funciones de nivel
++       superior de la cabecera se convierten en las signaturas a partir de las que `#handle`
++       construye los descriptores. Lanza `IllegalArgumentException` si no carga ninguna ruta.
++   entry .system   una `ForeignLibrary` sobre la búsqueda por defecto de todo el proceso, para los símbolos de libc
++       Solo en la JVM: `Linker.nativeLinker.defaultLookup` emparejado con los prototipos de una
++       cabecera, para llamar a la biblioteca estándar de C sin nombrar ningún fichero de
++       biblioteca.
++   entry .layout   el `MemoryLayout` de Panama de un tipo de C, tal como lo canoniza `CHeader.Dialect`
++       Solo en la JVM. `int`, `long`, `short`, `char`, `double`, `float` y `bool` corresponden
++       al `ValueLayout` de la misma anchura; todo lo demás —`string`, cualquier puntero,
++       cualquier nombre opaco— es `ADDRESS`.
++   entry .descriptor   el `FunctionDescriptor` de un prototipo: las disposiciones de su resultado y de sus parámetros
++       Solo en la JVM. Un resultado `void` es `FunctionDescriptor.ofVoid`.
++   entry .segment   copia bytes en memoria nativa recién reservada en la `Arena` del ámbito
++       Solo en la JVM.
++   entry .bytes   vuelve a leer `length` bytes de un `MemorySegment` como `Data`
++       Solo en la JVM.
++   entry .text   lee una cadena de C terminada en NUL del resultado `ADDRESS` de un downcall como `Text`
++       Solo en la JVM. El resultado de dirección de un downcall es un segmento de longitud cero,
++       así que se reinterpreta como uno sin límite antes de leer la cadena.
++   entry #handle   un `MethodHandle` enlazado para una función con nombre de esta biblioteca, a partir de su prototipo analizado
++       Solo en la JVM. Se invoca con `invokeWithArguments`, pasando `MemorySegment`s para los
++       parámetros de puntero y de cadena y primitivos en caja para el resto. Una función que la
++       cabecera no declaró provoca un pánico con _no such foreign function: name_, y una que la
++       biblioteca no exporta lanza una excepción desde la búsqueda de símbolos.
+
+@ 0 7 0 01bd7e5431f8deed0ccc032987cc7771
++       Un `Js` envuelve un valor serializado al tipo portador con el que cruza una llamada de
++       JavaScript: un `String` para `Text`, un `Boolean`, o un `Byte`/`Short`/`Int` para los
++       enteros con tamaño, todos los cuales Scala.js representa como valores de JavaScript. Una
++       sola forma permite que `JsInvoke` convoque un códec para cualquier tipo de Scala sin
++       conocer de antemano su portador de JavaScript: el objeto compañero contiene givens
++       `Encodable in Js` y `Decodable in Js` cuyo miembro de tipo `Carrier` lo nombra, y un valor
++       sin códec no puede cruzar, lo que se notifica al compilar el código: _xenophile: no way to
++       read a T from a JavaScript boundary_.
+
+@ 0 4 0 1c1aacf4f65de2ce1b085137635c3dfc
++       Los códecs cubren `Text`, `Boolean` y los enteros de `hypotenuse` de hasta 32 bits —`S8`,
++       `S16`, `S32`, `U8`, `U16`, `U32`—, que se canonizan sobre `Byte`, `Short` e `Int`. El único
++       tipo numérico de JavaScript es un doble IEEE-754, así que `S64` y `U64` no tienen un
++       portador fiel sin `BigInt` y no se proporcionan; tampoco, por ahora, los tipos de coma
++       flotante.
+
+@ 0 3 0 1f29b6bcf5df5cad06c1747520370f4e
++       Este backend materializa llamadas sin argumentos, `receiver.method()`; la serialización
++       de argumentos mediante `Encodable in Js` aún no se proporciona. No está pensado para
++       usarse directamente: `call` lo alcanza por su nombre.
+
+@ 0 8 0 00d5a4ed1bd63fc41c312aafd51aa04b
++       Un `Wasm` envuelve un valor serializado al tipo portador con el que cruza una función WIT:
++       un `String` para `Text`, un `Long` para `U64`, un `Array[Byte]` para `Data`, etcétera.
++       Una sola forma permite que `WasmInvoke` convoque un códec para cualquier tipo de Scala
++       sin conocer de antemano su portador: el objeto compañero contiene givens `Encodable in
++       Wasm` y `Decodable in Wasm` cuyo miembro de tipo `Carrier` nombra el tipo que el
++       compilador de scala-wasm acepta en una signatura WIT, y un valor sin códec no puede
++       cruzar, lo que se notifica al compilar el código: _xenophile: no way to pass a T across a
++       WIT boundary_, o _no way to read a T from a WIT boundary_.
+
+@ 0 57 0 1a64e559fc63bef5079ed8d90a8bd15f
++   entry .apply   envuelve un valor de la JVM como una `Facade over T`
++       `Facade[T](value)` es el único constructor: registra `T` como el `Transport` de la fachada
++       y conserva el valor tal cual. El código de usuario rara vez lo necesita, puesto que
++       `make`, `companion`, `singleton` y `enumEntry` construyen fachadas y todo resultado
++       navegado llega envuelto; es la forma de crear los parámetros de fachada de una lambda, y
++       de llevar a la navegación por fachadas un valor obtenido mediante la interoperabilidad
++       simple con Java.
++   entry .completions   los miembros de la fachada como compleciones con tabulador, representados en sintaxis de Kotlin
++       El gancho `Completable` al que un motor de compleción llama por reflexión: los miembros
++       de la clase subyacente, cada uno como `fun name(Type): Result` o `val name: Type` en la
++       grafía propia de Kotlin, con la nulabilidad como `?`. No está pensado para usarse
++       directamente.
++   entry #raw   el valor subyacente en su tipo de tiempo de ejecución borrado, `Any`
++       El accesor que lee el código emitido; el código de usuario prefiere `#k`, que recupera el
++       tipo estático preciso.
++   entry #k   el valor subyacente en su tipo de Scala registrado completo
++       La vía de escape de vuelta a la interoperabilidad simple a nivel de Java (`k` de Kotlin):
++       `pair.k` es un `kotlin.Pair[Text, Text]` sin necesidad de conversión de tipo, para una API
++       de Java que lo reciba, o para `toString`, `equals` y `hashCode`, que el envoltorio de la
++       fachada no puede interceptar.
++   entry #selectDynamic   lee una propiedad, un campo `const`/`@JvmField` o un getter de bean de Java
++       `facade.name` lee una propiedad de Kotlin mediante su getter, una propiedad `const` o
++       `@JvmField` como su campo, o —para una clase sin metadatos de Kotlin— el getter de bean
++       `getName()` o `isName()`. Un resultado `String` se lee como `Text`, uno anulable como un
++       `Optional`, y uno con tipo de Kotlin como una nueva fachada. Un miembro desconocido es un
++       error de compilación que nombra los candidatos cercanos en sintaxis de Kotlin.
++   entry #applyDynamic   llama a una función o método, con los argumentos adaptados a sus parámetros declarados
++       `facade.name(arguments)` resuelve el miembro contra los metadatos de Kotlin y la vista de
++       Scala de la clase, elige la sobrecarga que satisfacen todos los argumentos (la
++       conformidad exacta tiene prioridad sobre la adaptación, así que `Text` nunca vuelve
++       ambiguas dos sobrecargas con sabor a `String`), adapta los argumentos —`Text` para
++       `String`, fachadas desenvueltas, lambdas a tipos función e interfaces funcionales,
++       colecciones y arrays con puente, números ensanchados— y emite la llamada directa. Los
++       parámetros finales con valores por defecto de Kotlin pueden omitirse; una propiedad
++       seguida de una lista de argumentos alcanza el `operator fun get` de Kotlin sobre el valor
++       de la propiedad. Un miembro que falta, una lista de argumentos que no se puede satisfacer o
++       una sobrecarga ambigua es un error de compilación que cita el miembro tal como lo declara
++       Kotlin.
++   entry #applyDynamicNamed   llama a una función con argumentos con nombre (o mixtos)
++       `regex.find(startIndex = 2, input = t"1a2b")`: cada valor con nombre se asigna a la
++       posición de su parámetro declarado y los valores posicionales llenan las primeras sin
++       asignar; una posición que queda sin llenar debe declarar un valor por defecto de Kotlin.
++       Un nombre de parámetro desconocido es un error de compilación que enumera los nombres
++       declarados, y uno que falta sin valor por defecto se nombra.
++   entry #updateDynamic   asigna a una propiedad `var` o a un setter de bean de Java
++       `facade.name = value` emite el setter de Kotlin, o `setName(value)` para una clase sin
++       metadatos. Cuando el setter está sobrecargado (`setColor(int)` y `setColor(long)`), gana
++       la sobrecarga a la que el valor se ajusta exactamente frente a una que se alcanza mediante
++       una conversión. Asignar a un `val`, o a un nombre sin setter, es un error de compilación.
++   entry #tuple   los componentes de una data class como una tupla de Scala
++       `make[kotlin.Pair[Text, Text]](t"a", t"b").tuple` es `(t"a", t"b")`: las funciones
++       `componentN` en orden, cada una con su tipo refinado por la fachada. Una clase que no
++       declara componentes es un error de compilación.
++   entry #scala   una copia explícita de una colección de Kotlin o Java en su equivalente de Soundness
++       Una `java.util.List` se copia en una `List`, un `java.util.Set` en un `Set` y un
++       `java.util.Map` en un `Map`, y los elementos `String` se leen como `Text`
++       (`regex.split(t"a1b2").scala` es una `List[Text]`). La copia es explícita porque, por lo
++       demás, una fachada es una vista de coste cero; una fachada sobre cualquier otro tipo es un
++       error de compilación.
++   entry #apply   `facade(key)`: el `operator fun get` de Kotlin
++       Alcanza el método `get` de la clase con los argumentos dados, como hace la sintaxis de
++       índices de Kotlin, así que `groups(0)` sobre una fachada de `MatchResult` es
++       `groups.get(0)`.
++   entry #update   `facade(key) = value`: el `operator fun set` de Kotlin
++       Alcanza el método `set` de la clase y descarta su resultado.
+
+@ 0 11 0 023fdd0598c3d1bf1bfd93b51acfbb8e
++       `KotlinDialect` es el `Dialect` que da sus definiciones al ecosistema `Kotlin`. Es
++       autorresolutivo (`#resolves` es verdadero): en lugar de analizar un recurso de texto,
++       `#resolve` carga la clase nombrada mediante el cargador de clases de las macros —sin
++       ejecutar sus inicializadores estáticos—, lee su anotación `kotlin.Metadata` con
++       kotlin-metadata-jvm y devuelve los miembros como `Prototype`s neutrales respecto al
++       ecosistema: funciones, propiedades `val` y `var` (mediante sus getters, o como campos
++       simples para `const` y `@JvmField`) y constructores (con el nombre `<init>`). Los miembros
++       de una fachada multifichero se reúnen de sus clases parciales; una clase anidada puede
++       nombrarse con puntos (`Regex.Companion`), y se deriva el nombre binario separado por `$`.
++       Las funciones suspendidas se omiten, puesto que su forma en la JVM recibe un parámetro de
++       continuación oculto, así que el diagnóstico para una de ellas es `no member`. Las
++       resoluciones se guardan en caché por nombre de tipo durante toda la compilación.
+
+@ 0 17 0 0760e6a470911e2d16414782a8fb2179
++         La entrada de la tabla auxiliar a partir de la cual emiten los materializadores.
++         Registra la clase que declara el miembro (`#owner`, que para una fachada multifichero es
++         la clase parcial), el `#jvmName` y el `#descriptor` de la JVM, si el miembro es
++         `#static`, una `#property`, si se alcanza directamente como `#field`, su `#arity`, qué
++         parámetros declaran `#defaults`, los nombres de los parámetros (`#parameters`, para los
++         argumentos con nombre) y si es `#vararg`. Los miembros de una value class llevan nombres
++         decorados que contienen `-`, que es como la fachada los reconoce y los rechaza.
++     entry #owner   el nombre de la clase que lo declara
++     entry #jvmName   el nombre del miembro en el fichero de clase
++     entry #descriptor   el descriptor de la JVM del miembro, `(Ljava/lang/String;)Z`
++     entry #static   si el miembro es estático (una función de nivel superior o `@JvmStatic`)
++     entry #property   si el miembro es una propiedad y no una función
++     entry #field   si la propiedad se lee directamente como un campo (`const`, `@JvmField`)
++     entry #arity   el número de parámetros declarados
++     entry #defaults   para cada parámetro, si declara un valor por defecto
++     entry #parameters   los nombres de los parámetros declarados, en orden
++     entry #vararg   si el último parámetro es un `vararg`
+
+@ 0 9 0 0d4ea33f8f0661301345720c244f0f63
++         Su `#name`, su tipo foráneo `#typed` y si es `#optional`, `#variadic` (`T... args`) o
++         lleva un valor `#default`; el valor en sí es comportamiento y no contrato, así que solo
++         se conserva su presencia.
++     entry #name   el nombre del argumento
++     entry #typed   el tipo del argumento, canonicalizado como lo canonicaliza el dialecto
++     entry #optional   si el argumento es `optional`
++     entry #variadic   si el argumento es variádico
++     entry #default   si el argumento declara un valor por defecto
++   entry .Member   un miembro de una interfaz, un mixin o un espacio de nombres: un atributo, una operación, una constante o un constructor
+
+@ 0 11 0 05bf470daadf4039169dbe40805fdc9f
++         Lee un fragmento, tal como lo publican las especificaciones y webref, y lo convierte en
++         `WebIdl.Definition`s: interfaces, mixins, parciales, interfaces de callback,
++         diccionarios, espacios de nombres, enums, typedefs, funciones de callback y sentencias
++         `includes`, con sus atributos, constantes, operaciones (incluidas las operaciones
++         especiales `getter`/`setter`/`deleter` y los miembros `static`), constructores,
++         declaraciones intrínsecas y ámbitos `[Exposed]`. Cualquier otro atributo extendido es
++         estructura reconocida y se descarta. Los tipos se canonicalizan exactamente como los
++         canonicaliza `WebIdlDialect` —los numéricos a nombres que explicitan su anchura, los
++         tipos de cadena a `string`, `T?` a una unión con `null`, `void` a `undefined`—, de modo
++         que los dos lectores de un mismo fichero coinciden en cómo se llama un tipo. Una
++         construcción fuera del vocabulario lanza `WebIdl.Error` en lugar de omitirse; una
++         definición debe terminar en `};`.
+
+@ 0 5 0 16ace14a2fa38353000449cf0a0995be
++         El analizador necesita una `Tactic[Wit.Error]` en el ámbito:
++         `strategies.throwUnsafely`, o `safely` para leer un código fuente ilegible como `Unset`.
++     entry .parse   los documentos de un código fuente WIT, uno por sección `package`, lanzando `Wit.Error` si no se puede leer
++   entry #Grammar   `WitDialect`, la gramática que proyecta las declaraciones sobre el vocabulario de serialización
++   entry #Emission   el nombre del materializador, `xenophile.WasmInvoke`
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect   la gramática WIT para la navegación foránea: declaraciones proyectadas sobre el vocabulario de serialización, y mundos

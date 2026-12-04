@@ -1,0 +1,146 @@
+jiku 2 language
+
+@ 0 10 0 07b6cb0e9b88ff010b7a107d47a3bd3a
++     _Geodesy_ daje kodowi geograficznemu typy dla rzeczy, które w przeciwnym razie trzyma się
++     w gołych liczbach typu double. `Angle` to prawdziwa wielkość kątowa – tworzona w stopniach,
++     radianach lub obrotach, dodawana i skalowana modularnie, normalizowana do wartości głównej
++     lub kanonicznej – tak że żaden `Double` nigdy nie oznacza kąta, którego jednostkę trzeba
++     pamiętać. `Location` to szerokość i długość geograficzna upakowane w jednym słowie
++     maszynowym, z którego oblicza się początkowy namiar do innego położenia, odległość po
++     ortodromie między nimi i geohash położenia. Namiar rozwiązuje się do punktu 4-, 8- lub
++     16-punktowej róży wiatrów, wybranej argumentem typu, albo pozostaje `Angle` mierzonym od
++     północy lub wschodu; a `Geolocation` to położenie z wysokością, niepewnością i
++     parametrami, odczytywane z URI `geo:` według RFC 5870 i zapisywane jako taki URI.
+
+@ 0 6 0 1c34f8af0c3dc5f91785f1c83a934a4d
++     - `geodesy.angle` – `Angle`, jego arytmetyka, `Degree`, `ArcMinute`, `ArcSecond` oraz
++       rozszerzenia `deg` i `rad`. Zależy wyłącznie od hypotenuse i symbolism, więc biblioteki
++       poniżej stosu tekstowego (odcień koloru, obrót) mogą używać kąta bez reszty.
++     - `geodesy.core` – `Location`, `Compass` i wiatry, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` oraz pakiet `compassBearings`.
+
+@ 0 37 0 11533cf789e46065013f31f3585457db
++       Nie do bezpośredniego użytku: `Angle` jest stąd eksportowany do pakietu `geodesy`, a
++       poniższe rozszerzenia są znajdowane przez zasięg niejawny typu nieprzezroczystego. Pełny
++       opis znajduje się na jego stronie w pakiecie `geodesy`.
++   entry .Angle   nieprzezroczysty typ kąta; zob. `geodesy.Angle`
++     entry .apply   kąt o podanej liczbie radianów
++         `Angle(math.Pi)` to pół obrotu; `.rad` na `Double` daje to samo.
++     entry .degrees   kąt o podanej liczbie stopni, jak `Angle.degrees(45)`
++         Konstruktor obiektu towarzyszącego; rozszerzenie `degrees` na kącie odczytuje ją z
++         powrotem. `45.deg` i `45.0*Degree` to ten sam kąt.
++     entry .turns   kąt będący podaną częścią pełnego obrotu, jak `Angle.turns(0.5)`
++     entry .addable   `angle + angle`, redukowane modulo pełny obrót
++         `350.deg + 20.deg` to 10°. Given `Addable`, w obiekcie towarzyszącym.
++     entry .subtractable   `angle - angle`, redukowane modulo pełny obrót do nieujemnego wyniku
++         `10.deg - 20.deg` to 350°: wynikiem jest wartość główna.
++     entry .multiplicable   `angle * double`, redukowane modulo pełny obrót
++         `Angle.degrees(100)*4.0` to 40°. `ArcMinute*60.0` to jeden stopień.
++     entry .divisible   `angle / double`, redukowane modulo pełny obrót
++         `Angle.degrees(90)/2.0` to 45°; `Degree/60.0` to `ArcMinute`.
++     entry .multiplicable2   `double * angle`: skalar mnożący kąt z lewej strony
++         `2.0*Angle.degrees(90)` to 180°, tak jak `Angle.degrees(90)*2.0`.
++     entry .inspectable   przedstawienie do debugowania w stopniach z pełną precyzją: `7.25°`
++         W przeciwieństwie do `angleShowable`, które zaokrągla do jednego miejsca po przecinku
++         na potrzeby wyświetlania, inspekcja zapisuje stopnie w przedstawieniu właściwym
++         `Double`, ponieważ zaokrąglające przedstawienie ukrywałoby stan, który ma pokazywać.
++         Znajduje się w obiekcie towarzyszącym, więc nie wymaga importu.
++   entry .degrees   kąt w stopniach, jako `Double`
++       `45.deg.degrees` to `45.0`. Bez redukcji: kąt utworzony jako `Angle.degrees(375)` jest
++       odczytywany jako 375, dopóki nie weźmie się `principal` lub `canonical`.
++   entry .radians   kąt w radianach, jako `Double`
++       Sama reprezentacja: `90.deg.radians` to π/2. Odległość po ortodromie z
++       `Location#surfaceDistance` to kąt, którego radiany pomnożone przez promień sfery dają
++       długość wzdłuż jej powierzchni.
++   entry .turns   kąt jako część pełnego obrotu
++       `Angle.degrees(90).turns` to `0.25`.
++   entry .principal   równoważny kąt w `[0, 2π)`: 375° staje się 15°, −30° staje się 330°
++       Postać, do której normalizowany jest namiar kompasowy, zanim trafi do `Directional`.
++   entry .canonical   równoważny kąt w `[−π, π)`: 355° staje się −5°, 190° staje się −170°
++       Postać, w której przechowywana jest długość geograficzna, tak by długość zachodnia
++       zachowała znak.
+
+@ 0 4 0 0de2d245ccf44a321ad5b9e096721711
++       Postać stałoprzecinkowa przechowuje współrzędną z dokładnością do około centymetra na
++       powierzchni Ziemi, więc współrzędna jest odczytywana z dokładnością do około jednej
++       dziesięciomilionowej stopnia od podanej wartości, a nie dokładnie: odczytane kąty należy
++       porównywać z tolerancją. Długość geograficzna jest przechowywana w zakresie kanonicznym,
++       `[−180°, 180°)`, więc długość zachodnia jest odczytywana jako ujemna.
+
+@ 0 4 0 1ef27ae84b7669ff05d52910493a5666
++       `Compass[n](angle)` rozwiązuje kąt, mierzony zgodnie z ruchem wskazówek zegara od
++       północy, do najbliższego punktu róży; każdy punkt obejmuje wycinek, którego jest
++       środkiem, więc na róży ośmiopunktowej `Northeast` obejmuje zakres od 22.5° do 67.5°.
++       Kąt jest najpierw normalizowany, więc kąt ujemny jest mierzony przeciwnie do ruchu
++       wskazówek zegara, a kąt większy od pełnego obrotu się zawija.
+
+@ 0 12 0 0761c38893b866a219144994297d81e0
++   entry .apply   punkt róży 4-, 8- lub 16-punktowej najbliższy kątowi mierzonemu zgodnie z ruchem wskazówek zegara od północy
++       `Compass[8](Angle.degrees(315))` to `Northwest`. Metoda inline: liczba punktów jest
++       literałowym argumentem typu, `4`, `8` lub `16`, a wynik ma typ `Compass[n]`.
++   entry .points4   cztery wiatry główne, zgodnie z ruchem wskazówek zegara od północy
++       Niemutowalna tablica `North`, `East`, `South`, `West`: środkiem punktu *i* jest *i* × 90°.
++   entry .points8   osiem wiatrów, zgodnie z ruchem wskazówek zegara od północy
++       Wiatry główne z wiatrem pośrednim między każdą parą: `North`, `Northeast`, `East`, …
++       `Northwest`. Środkiem punktu *i* jest *i* × 45°.
++   entry .points16   szesnaście wiatrów, zgodnie z ruchem wskazówek zegara od północy
++       Osiem wiatrów z półwiatrem między każdą parą: `North`, `NorthNortheast`, `Northeast`, …
++       `NorthNorthwest`. Co czwarty punkt jest wiatrem głównym, a środkiem punktu *i* jest
++       *i* × 22.5°.
+
+@ 0 4 0 160c0dbdf51b8e401517fee8f13c2e4c
++       `Geolocation` to treść URI `geo:` według RFC 5870 w postaci klasy case: `Location`,
++       opcjonalna wysokość w metrach, opcjonalny układ odniesienia współrzędnych (`crs`),
++       opcjonalna niepewność w metrach (`u`) i wszelkie dalsze parametry. Dekoduje się ją z
++       tekstu `geo:` i koduje z powrotem do niego:
+
+@ 0 6 0 1169717c7d9745ee17478d7fe047d365
++       Dekodowanie wymaga `Tactic[Geolocation.Error]` i zgłasza błąd, którego `Reason` nazywa
++       usterkę; przy taktyce, która przywraca działanie, zwracana jest częściowa `Geolocation`
++       z tymi częściami, które udało się sparsować. Współrzędne i wysokość to liczby postaci
++       `-?[0-9]+(.[0-9]+)?` (bez wykładnika i bez wiodącego `+`). Zgodnie z kolejnością
++       ustaloną w RFC `crs` jest rozpoznawany tylko jako pierwszy parametr, a `u` tylko jako
++       pierwszy po nim; każdy inny parametr, w tym `crs` lub `u` w niewłaściwym miejscu, trafia
++       do `#parameters`.
+
+@ 0 8 0 1c3762ab81c309fa0734b9d762b0e251
++       entry #number   podkod przyczyny, od 1 do 7
++     entry .communicable   przedstawia każdy `Geolocation.Error.Reason` jako jego komunikat
++     entry #reason   dlaczego nie udało się zdekodować URI, jako `Geolocation.Error.Reason`
++   entry #location   szerokość i długość geograficzna, jako `Location`
++   entry #altitude   wysokość w metrach lub `Unset`
++   entry #crs   układ odniesienia współrzędnych nazwany parametrem `crs` lub `Unset` (co oznacza WGS-84)
++   entry #uncertainty   niepewność w metrach, z parametru `u`, lub `Unset`
++   entry #parameters   każdy parametr po `crs` i `u`, według nazwy, jako `Map[Text, Text]`
+
+@ 0 30 0 1f469e17a649a12813b1dc8c49d7b6e7
++     entry .encodable   zapisuje położenie jako `latitude,longitude` w stopniach, z sześcioma miejscami po przecinku
++         `Location(51.5.deg, 0.25.deg).encode` to `t"51.500000,0.250000"`: para współrzędnych
++         URI `geo:`, którą ponownie wykorzystuje koder `Geolocation`. W obiekcie towarzyszącym,
++         więc nie wymaga importu.
++     entry .inspectable   przedstawienie do debugowania z pełną precyzją, oznaczone jako położenie: `⌖51.5°,0.126°`
++         Każda współrzędna jest przedstawiana przez własną inspekcję `Angle`, z pełną precyzją
++         przechowywanej wartości, po znaku `⌖`, który oznacza parę jako położenie, a nie dwa
++         luźne kąty. W obiekcie towarzyszącym, więc nie wymaga importu.
++   entry .latitude   szerokość geograficzna, jako `Angle` w `[−90°, 90°]`
++       Odczytywana z postaci stałoprzecinkowej, więc z dokładnością do około jednej
++       dziesięciomilionowej stopnia względem kąta, z którego utworzono położenie.
++   entry .longitude   długość geograficzna, jako `Angle` w `[−180°, 180°)`
++       Długość zachodnia jest ujemna:
++       `Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` wynosi około `-74.006`.
++   entry .pair   szerokość i długość geograficzna, jako krotka kątów
++   entry .geohash   geohash położenia w systemie o podstawie 32, o podanej liczbie znaków
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` to `t"u4pruydqqvj"`, kanoniczny
++       przykład. Krótszy hasz jest prefiksem dłuższego, a pobliskie położenia zwykle mają wspólny
++       prefiks, choć dwa położenia po obu stronach granicy komórki mogą nie mieć żadnego, więc
++       zgodność prefiksu to pierwszy filtr bliskości, a nie odpowiedź.
++   entry .surfaceDistance   odległość kątowa dwóch położeń po ortodromie, jako `Angle`
++       Według wzoru haversine. Radiany kąta pomnożone przez promień sfery dają odległość wzdłuż
++       jej powierzchni: `london.surfaceDistance(paris).radians*6371` to na Ziemi około 344 km.
++       Symetryczna i zerowa między położeniem a nim samym; bieguny dzieli pół obrotu.
++   entry .bearing   początkowy namiar w kierunku innego położenia, rozwiązywany przez given `Directional`
++       `here.bearing[Compass[8]](there)` bierze namiar po ortodromie w punkcie `here`, zgodnie
++       z ruchem wskazówek zegara od północy i znormalizowany do `[0°, 360°)`, i przekazuje go do
++       `T is Directional` w zasięgu: róży wiatrów lub konwencji kątowej z `compassBearings`,
++       importowanej po nazwie. Wzdłuż ortodromy namiar zmienia się w trakcie podróży, więc jest
++       to namiar w chwili wyruszenia.

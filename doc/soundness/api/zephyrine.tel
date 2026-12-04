@@ -313,7 +313,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
         syncs with the cursor only at refill, mark, slice and error points. `Snapshot[medium,
         operand]` is that protocol as an inline trait: its body is copied into each parser
         with `operand` substituted, so `Snapshot[Data, Byte]` gives a `byte[]` field and
-        `Snapshot[Text, Char]` a `char[]` one — a specialisation an ordinary trait cannot
+        `Snapshot[Text, Char]` a `char[]` one — a specialization an ordinary trait cannot
         express. The parser is the receiver (`this` is the parser), it needs no language
         flag, and the cursor is held as a neutral `AnyRef` (`cursor0`) with an exclusive-view
         accessor, so a pooled parser can re-point it at each reset.
@@ -1300,7 +1300,7 @@ entry .Duct   a synchronous transformation stage, attachable to a stream with `v
   entry #sizing   the output window a streaming driver allocates for this duct; the staging block by default
       A duct whose kernel pays a large fixed cost per call (a JNI crossing) and expands its
       input (decompression) overrides this to the transfer block, so the fixed cost is
-      amortised over sixteen times the output.
+      amortized over sixteen times the output.
   entry #step   transforms the readable range of a source region into the writable space of a target slate
   entry #flush   emits terminal state after the upstream ends; called repeatedly until it returns `0`
       The default returns `0`. A duct which can retain undelivered output beyond one step

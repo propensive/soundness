@@ -28,7 +28,7 @@ detail
 
     The emulator implements the vocabulary real programs and shells use: cursor addressing and
     movement, erasing, insertion and deletion of characters and lines, scroll regions, `SGR`
-    styling with the sixteen-colour palette, the 256-colour cube and 24-bit colour, the
+    styling with the sixteen-color palette, the 256-color cube and 24-bit color, the
     alternate screen, cursor visibility, focus and bracketed-paste modes, window titles and
     `OSC 8` hyperlinks, and the device reports a program may ask for. Unicode is handled by
     grapheme cluster: a wide character occupies two cells, and a combining mark joins the cell
@@ -128,11 +128,11 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
     detail
         Error `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_, where the
         reason is a `Pty.Error.Reason`. Raised by `Pty#consume` (and `Pty.stream`) for an
-        escape sequence it does not recognise or whose parameters are invalid, so a test
+        escape sequence it does not recognize or whose parameters are invalid, so a test
         discovers that a program emits broken sequences, rather than a real terminal quietly
         mangling them. Most faults are raised and the walk continues, so under an accruing
         strategy the rest of the input is still interpreted; an invalid `SGR` parameter, a
-        non-numeric parameter or a colour number out of range aborts.
+        non-numeric parameter or a color number out of range aborts.
     entry .Reason   the fault in an escape sequence which a `Pty` could not interpret
       detail
           Each reason carries its number, the error's second code:
@@ -145,7 +145,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
           row  `BadSgrParameters(n)`  1  _`n` is not a valid SGR parameter sequence_  a parameter the emulator does not know; `n` is the whole `;`-separated sequence
           row  `BadCsiParameter(n, command)`  2  _`n` is not a valid CSI parameter for the `command` command_  out of range for a command such as `ED` or `EL`
           row  `NonintegerSgrParameter(text)`  3  _`text` is not a numerical SGR parameter_
-          row  `BadColor(n)`  4  _`n` is not a valid color number_  a 256-colour index outside 0 to 255
+          row  `BadColor(n)`  4  _`n` is not a valid color number_  a 256-color index outside 0 to 255
           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  not a title, a hyperlink or one of the ignored shell notifications
           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  a final character the emulator does not implement
           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  a byte which may not appear inside a control sequence
@@ -281,18 +281,18 @@ entry .Screen   a grid of cells, each a grapheme with a style and a hyperlink, r
   refer yossarian.Pty
   refer yossarian.Style
 
-entry .Style   a cell's appearance: eight attribute flags, two colours, and whether each colour is the default
+entry .Style   a cell's appearance: eight attribute flags, two colors, and whether each color is the default
   detail
       `Style` is an opaque type over a `Long`, declared in `yossarian.internal` and exported
       here, read with extension methods: `bold`, `faint`, `italic`, `underline`, `blink`,
       `reverse`, `conceal` and `strike` are the flags, `foreground` and `background` the
-      colours as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
-      colour is the terminal's own default rather than one the output chose.
+      colors as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
+      color is the terminal's own default rather than one the output chose.
 
       The distinction matters to a renderer. A fresh cell, and one written after `SGR 0`,
-      `SGR 39` or `SGR 49`, has the default colours: the `Chroma` is only what this emulator
+      `SGR 39` or `SGR 49`, has the default colors: the `Chroma` is only what this emulator
       shows for them (white on black), and a renderer drawing the screen in its own theme may
-      use its own. Any colour the output sets explicitly clears the flag, even one equal to
+      use its own. Any color the output sets explicitly clears the flag, even one equal to
       the default chroma.
 
       ```scala fuel
@@ -327,14 +327,14 @@ entry .Style   a cell's appearance: eight attribute flags, two colours, and whet
       ##
       ```
 
-      `SGR 30`–`37` and `40`–`47` choose from the sixteen-colour palette, `90`–`97` and
-      `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-colour palette (the sixteen,
-      a 6×6×6 cube and a 24-step grey ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
-      colour. A style change affects the cells written afterwards, not those already on the
+      `SGR 30`–`37` and `40`–`47` choose from the sixteen-color palette, `90`–`97` and
+      `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-color palette (the sixteen,
+      a 6×6×6 cube and a 24-step gray ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
+      color. A style change affects the cells written afterwards, not those already on the
       screen, as on a terminal.
 
       A style inspects compactly as its flags (each name prefixed with `!` when off) and its two
-      colours, as `[Bo !F !I … DF DB … …]`.
+      colors, as `[Bo !F !I … DF DB … …]`.
   refer yossarian.Pty
   refer yossarian.Screen
 
@@ -348,23 +348,23 @@ entry .internal   the declarations of `Screen` and `Style`, and the extensions w
     detail
         The opaque type `Style = Long`. Its page under the `yossarian` package has the full
         account; its members, which encode and decode the bits, are here.
-    entry .apply   the default style: white on black, with both colours marked as the defaults
-    entry .Bits   reads and writes one 24-bit colour field of a style
+    entry .apply   the default style: white on black, with both colors marked as the defaults
+    entry .Bits   reads and writes one 24-bit color field of a style
       detail
-          A colour occupies 24 bits of the `Long` at an offset; `Foreground` and `Background`
+          A color occupies 24 bits of the `Long` at an offset; `Foreground` and `Background`
           are the two instances.
-      entry #apply    the colour stored in a style's field, as a `Chroma`
-      entry #update   a copy of a style with the field set to a colour: `Style.Foreground(style) = chroma`
-    entry .Foreground   the foreground colour's field of a style
-    entry .Background   the background colour's field of a style
+      entry #apply    the color stored in a style's field, as a `Chroma`
+      entry #update   a copy of a style with the field set to a color: `Style.Foreground(style) = chroma`
+    entry .Foreground   the foreground color's field of a style
+    entry .Background   the background color's field of a style
     entry .chromaInspectable   renders a `Chroma` by its packed integer, for a style's inspection
-    entry .inspectable   renders a style as its flags and colours: `[Bo !F … DF DB fg bg]`
-    entry .Bit   one flag of a style: an attribute, or whether a colour is the terminal's default
+    entry .inspectable   renders a style as its flags and colors: `[Bo !F … DF DB fg bg]`
+    entry .Bit   one flag of a style: an attribute, or whether a color is the terminal's default
       detail
           The attribute flags `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`,
           `Conceal` and `Reverse`, and `DefaultForeground` and `DefaultBackground`, which are set
-          while a colour is the terminal's default (at a reset, and after `SGR 39` or `49`) and
-          cleared by any colour the output sets. A flag reads a style with `Bit.Bold(style)` and
+          while a color is the terminal's default (at a reset, and after `SGR 39` or `49`) and
+          cleared by any color the output sets. A flag reads a style with `Bit.Bold(style)` and
           writes one with `Bit.Bold(style) = true`.
       entry #bit      the flag's bit position in the style's `Long`
       entry #apply    whether the flag is set in a style
@@ -421,16 +421,16 @@ entry .internal   the declarations of `Screen` and `Style`, and the extensions w
   entry .conceal             whether a style is concealed, set by `SGR 8` and cleared by `SGR 28`
   entry .strike              whether a style is struck through, set by `SGR 9` and cleared by `SGR 29`
   entry .underline           whether a style is underlined, set by `SGR 4` and cleared by `SGR 24`
-  entry .reverse             whether a style swaps its colours, set by `SGR 7` and cleared by `SGR 27`
-  entry .foreground          a style's foreground colour, as a `Chroma`
-      When `defaultForeground` is true, this is only the colour this emulator shows for the
+  entry .reverse             whether a style swaps its colors, set by `SGR 7` and cleared by `SGR 27`
+  entry .foreground          a style's foreground color, as a `Chroma`
+      When `defaultForeground` is true, this is only the color this emulator shows for the
       terminal's default (white), and a renderer may substitute its own.
-  entry .background          a style's background colour, as a `Chroma`
-      When `defaultBackground` is true, this is only the colour this emulator shows for the
+  entry .background          a style's background color, as a `Chroma`
+      When `defaultBackground` is true, this is only the color this emulator shows for the
       terminal's default (black), and a renderer may substitute its own.
-  entry .defaultForeground   whether a style's foreground is the terminal's default rather than a colour the output set
-      True for a fresh cell and after `SGR 0` or `SGR 39`; false after any foreground colour is
+  entry .defaultForeground   whether a style's foreground is the terminal's default rather than a color the output set
+      True for a fresh cell and after `SGR 0` or `SGR 39`; false after any foreground color is
       set, even one equal to the default's chroma.
-  entry .defaultBackground   whether a style's background is the terminal's default rather than a colour the output set
-      True for a fresh cell and after `SGR 0` or `SGR 49`; false after any background colour is
+  entry .defaultBackground   whether a style's background is the terminal's default rather than a color the output set
+      True for a fresh cell and after `SGR 0` or `SGR 49`; false after any background color is
       set, even one equal to the default's chroma.

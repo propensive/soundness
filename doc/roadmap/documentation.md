@@ -2,7 +2,7 @@
 
 Documentation is part of the safety story. An undocumented API invites guessing, and guessing
 is how surprising failures happen — for people and, more acutely, for AI agents, which will
-confidently synthesise whatever the documentation fails to say. The standard is total coverage:
+confidently synthesize whatever the documentation fails to say. The standard is total coverage:
 every module documented, every error code explained, every novel idea specified, and every
 message following a written convention.
 

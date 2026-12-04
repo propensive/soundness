@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->` zaczyna się od `-`, więc wiąże dokładnie tak silnie jak `+` i jest łączny lewostronnie:
++       suma po jego prawej stronie musi być ujęta w nawiasy, inaczej `+` zastosuje się do
++       równania i wiersz się nie skompiluje. Pozostałe strzałki wiążą słabiej niż `+`.
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   pierwiastek o danej liczbie atomowej lub symbolu albo `Unset`, jeśli takiego nie ma
++       `PeriodicTable(26)` i `PeriodicTable(t"Fe")` to żelazo; liczba spoza zakresu od 1 do
++       118 lub nieznany symbol daje `Unset`. Wyszukiwanie po symbolu rozróżnia wielkość liter.
++   entry .elements   wszystkie pierwiastki w kolejności liczby atomowej
++   entry .symbols   wszystkie pierwiastki, z kluczem będącym ich symbolem
++   entry .element   pierwiastek o danej liczbie atomowej, z jego systematyczną nazwą i symbolem IUPAC
++       Buduje nazwę tymczasową z cyfr liczby – `nil`, `un`, `bi`, `tri`, `quad`, `pent`,
++       `hex`, `sept`, `oct`, `enn` – oraz `ium`, z podwojonym `i` skróconym do jednego: 119 to
++       `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`), a 122 `Unbibium` (`Ubb`). Daje
++       systematyczny pierwiastek dla każdej liczby, także tych, które mają w tabeli
++       rzeczywistą nazwę.
++   entry .H   wodór, pierwiastek 1
++   entry .He   hel, pierwiastek 2
++   entry .Li   lit, pierwiastek 3
++   entry .Be   beryl, pierwiastek 4
++   entry .B   bor, pierwiastek 5
++   entry .C   węgiel, pierwiastek 6
++   entry .N   azot, pierwiastek 7
++   entry .O   tlen, pierwiastek 8
++   entry .F   fluor, pierwiastek 9
++   entry .Ne   neon, pierwiastek 10
++   entry .Na   sód, pierwiastek 11
++   entry .Mg   magnez, pierwiastek 12
++   entry .Al   glin, pierwiastek 13
++   entry .Si   krzem, pierwiastek 14
++   entry .P   fosfor, pierwiastek 15
++   entry .S   siarka, pierwiastek 16
++   entry .Cl   chlor, pierwiastek 17
++   entry .Ar   argon, pierwiastek 18
++   entry .K   potas, pierwiastek 19
++   entry .Ca   wapń, pierwiastek 20
++   entry .Sc   skand, pierwiastek 21
++   entry .Ti   tytan, pierwiastek 22
++   entry .V   wanad, pierwiastek 23
++   entry .Cr   chrom, pierwiastek 24
++   entry .Mn   mangan, pierwiastek 25
++   entry .Fe   żelazo, pierwiastek 26
++   entry .Co   kobalt, pierwiastek 27
++   entry .Ni   nikiel, pierwiastek 28
++   entry .Cu   miedź, pierwiastek 29
++   entry .Zn   cynk, pierwiastek 30
++   entry .Ga   gal, pierwiastek 31
++   entry .Ge   german, pierwiastek 32
++   entry .As   arsen, pierwiastek 33
++   entry .Se   selen, pierwiastek 34
++   entry .Br   brom, pierwiastek 35
++   entry .Kr   krypton, pierwiastek 36
++   entry .Rb   rubid, pierwiastek 37
++   entry .Sr   stront, pierwiastek 38
++   entry .Y   itr, pierwiastek 39
++   entry .Zr   cyrkon, pierwiastek 40
++   entry .Nb   niob, pierwiastek 41
++   entry .Mo   molibden, pierwiastek 42
++   entry .Tc   technet, pierwiastek 43
++   entry .Ru   ruten, pierwiastek 44
++   entry .Rh   rod, pierwiastek 45
++   entry .Pd   pallad, pierwiastek 46
++   entry .Ag   srebro, pierwiastek 47
++   entry .Cd   kadm, pierwiastek 48
++   entry .In   ind, pierwiastek 49
++   entry .Sn   cyna, pierwiastek 50
++   entry .Sb   antymon, pierwiastek 51
++   entry .Te   tellur, pierwiastek 52
++   entry .I   jod, pierwiastek 53
++   entry .Xe   ksenon, pierwiastek 54
++   entry .Cs   cez, pierwiastek 55
++   entry .Ba   bar, pierwiastek 56
++   entry .La   lantan, pierwiastek 57
++   entry .Ce   cer, pierwiastek 58
++   entry .Pr   prazeodym, pierwiastek 59
++   entry .Nd   neodym, pierwiastek 60
++   entry .Pm   promet, pierwiastek 61
++   entry .Sm   samar, pierwiastek 62
++   entry .Eu   europ, pierwiastek 63
++   entry .Gd   gadolin, pierwiastek 64
++   entry .Tb   terb, pierwiastek 65
++   entry .Dy   dysproz, pierwiastek 66
++   entry .Ho   holm, pierwiastek 67
++   entry .Er   erb, pierwiastek 68
++   entry .Tm   tul, pierwiastek 69
++   entry .Yb   iterb, pierwiastek 70
++   entry .Lu   lutet, pierwiastek 71
++   entry .Hf   hafn, pierwiastek 72
++   entry .Ta   tantal, pierwiastek 73
++   entry .W   wolfram, pierwiastek 74
++   entry .Re   ren, pierwiastek 75
++   entry .Os   osm, pierwiastek 76
++   entry .Ir   iryd, pierwiastek 77
++   entry .Pt   platyna, pierwiastek 78
++   entry .Au   złoto, pierwiastek 79
++   entry .Hg   rtęć, pierwiastek 80
++   entry .Tl   tal, pierwiastek 81
++   entry .Pb   ołów, pierwiastek 82
++   entry .Bi   bizmut, pierwiastek 83
++   entry .Po   polon, pierwiastek 84
++   entry .At   astat, pierwiastek 85
++   entry .Rn   radon, pierwiastek 86
++   entry .Fr   frans, pierwiastek 87
++   entry .Ra   rad, pierwiastek 88
++   entry .Ac   aktyn, pierwiastek 89
++   entry .Th   tor, pierwiastek 90
++   entry .Pa   protaktyn, pierwiastek 91
++   entry .U   uran, pierwiastek 92
++   entry .Np   neptun, pierwiastek 93
++   entry .Pu   pluton, pierwiastek 94
++   entry .Am   ameryk, pierwiastek 95
++   entry .Cm   kiur, pierwiastek 96
++   entry .Bk   berkel, pierwiastek 97
++   entry .Cf   kaliforn, pierwiastek 98
++   entry .Es   einstein, pierwiastek 99
++   entry .Fm   ferm, pierwiastek 100
++   entry .Md   mendelew, pierwiastek 101
++   entry .No   nobel, pierwiastek 102
++   entry .Lr   lorens, pierwiastek 103
++   entry .Rf   rutherford, pierwiastek 104
++   entry .Db   dubn, pierwiastek 105
++   entry .Sg   seaborg, pierwiastek 106
++   entry .Bh   bohr, pierwiastek 107
++   entry .Hs   has, pierwiastek 108
++   entry .Mt   meitner, pierwiastek 109
++   entry .Ds   darmsztadt, pierwiastek 110
++   entry .Rg   roentgen, pierwiastek 111
++   entry .Cn   kopernik, pierwiastek 112
++   entry .Nh   nihon, pierwiastek 113
++   entry .Fl   flerow, pierwiastek 114
++   entry .Mc   moskow, pierwiastek 115
++   entry .Lv   liwermor, pierwiastek 116
++   entry .Ts   tenes, pierwiastek 117
++   entry .Og   oganeson, pierwiastek 118

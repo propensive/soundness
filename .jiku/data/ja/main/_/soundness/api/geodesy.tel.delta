@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 10 0 07b6cb0e9b88ff010b7a107d47a3bd3a
++     _Geodesy_ は、そうでなければ素の倍精度浮動小数点数で保持されるものに、地理的なコードのための型を与える。
++     `Angle` は本物の角度の量であり（度、ラジアン、回転数で構築され、剰余で加算・拡大縮小され、主値または標準値に正規化される）、単位を記憶に頼る角度を `Double` が表すことは決してない。
++     `Location` は一つのマシンワードに詰め込まれた緯度と経度であり、そこから別の位置への初期方位角、それらの間の大円距離、位置のジオハッシュが計算される。
++     方位角は、型引数で選ばれる 4、8、16 方位のコンパスローズの一点に解決されるか、北または東から測った `Angle` のままである。そして `Geolocation` は高度、不確かさ、パラメーターを持つ位置であり、RFC 5870 の `geo:` URI から読まれ、それとして書かれる。
+
+@ 0 6 0 1c34f8af0c3dc5f91785f1c83a934a4d
++     - `geodesy.angle`：`Angle`、その算術、`Degree`、`ArcMinute`、`ArcSecond`、そして `deg` と `rad` の拡張。hypotenuse と symbolism 以外に依存しないので、テキストのスタックより下のライブラリ（色の色相、回転）は、残りなしに角度を使える。
++     - `geodesy.core`：`Location`、`Compass` と方位、`Directional`、`Locatable`、`Geolocation`、`angleShowable`、そして `compassBearings` パッケージ。
+
+@ 0 37 0 11533cf789e46065013f31f3585457db
++       直接使うものではない。`Angle` はここから `geodesy` パッケージにエクスポートされ、以下の拡張は不透明型の暗黙のスコープを通じて見つかる。
++       完全な説明は `geodesy` パッケージの下のそのページにある。
++   entry .Angle   不透明な角度の型。`geodesy.Angle` を参照
++     entry .apply   与えられたラジアンの角度
++         `Angle(math.Pi)` は半回転である。`Double` に対する `.rad` も同じである。
++     entry .degrees   与えられた度の角度。`Angle.degrees(45)` のように
++         コンパニオンのコンストラクターである。角度に対する拡張 `degrees` がそれを読み戻す。
++         `45.deg` と `45.0*Degree` は同じ角度である。
++     entry .turns   一回転に対する与えられた割合の角度。`Angle.turns(0.5)` のように
++     entry .addable   `angle + angle`。一回転を法として簡約される
++         `350.deg + 20.deg` は 10° である。コンパニオンにある `Addable` given である。
++     entry .subtractable   `angle - angle`。一回転を法として、負でない結果に簡約される
++         `10.deg - 20.deg` は 350° である。結果は主値である。
++     entry .multiplicable   `angle * double`。一回転を法として簡約される
++         `Angle.degrees(100)*4.0` は 40° である。`ArcMinute*60.0` は一度である。
++     entry .divisible   `angle / double`。一回転を法として簡約される
++         `Angle.degrees(90)/2.0` は 45° である。`Degree/60.0` は `ArcMinute` である。
++     entry .multiplicable2   `double * angle`：左から角度に掛けるスカラー
++         `Angle.degrees(90)*2.0` と同じく、`2.0*Angle.degrees(90)` は 180° である。
++     entry .inspectable   完全な精度の度によるデバッグ用の描画：`7.25°`
++         表示のために小数点以下一桁に丸める `angleShowable` とは異なり、検査用の表示は度の `Double` 自身の描画を書く。丸める描画は、それが示すために存在する状態を隠してしまうからである。
++         コンパニオンにあるので、インポートは必要ない。
++   entry .degrees   度による角度。`Double` として
++       `45.deg.degrees` は `45.0` である。
++       簡約はされない。`Angle.degrees(375)` として組み立てた角度は、`principal` または `canonical` を取るまで 375 として読み戻される。
++   entry .radians   ラジアンによる角度。`Double` として
++       表現そのものである：`90.deg.radians` は π/2 である。
++       `Location#surfaceDistance` からの大円距離は角度であり、そのラジアンに球の半径を掛けると、その表面に沿った長さになる。
++   entry .turns   一回転に対する割合としての角度
++       `Angle.degrees(90).turns` は `0.25` である。
++   entry .principal   `[0, 2π)` の中の等価な角度：375° は 15° に、−30° は 330° になる
++       コンパスの方位角が `Directional` に届く前に正規化される形である。
++   entry .canonical   `[−π, π)` の中の等価な角度：355° は −5° に、190° は −170° になる
++       経度が格納される形で、西経がその符号を保つようにするものである。
+
+@ 0 4 0 0de2d245ccf44a321ad5b9e096721711
++       固定小数点の形は、地球の表面上でおよそ一センチメートルまで座標を保持するので、座標は与えられたものと正確に同じではなく、およそ一千万分の一度以内で読み戻される。読み戻した角度は許容誤差をもって比較すること。
++       経度はその標準の範囲 `[−180°, 180°)` で格納されるので、西経は負として読み戻される。
+
+@ 0 4 0 1ef27ae84b7669ff05d52910493a5666
++       `Compass[n](angle)` は、北から時計回りに測った角度を、コンパスローズの最も近い点に解決する。各点はそれを中心とする扇形を受け持つので、八方位のコンパスローズでは `Northeast` は 22.5° から 67.5° を受け持つ。
++       角度はまず正規化されるので、負の角度は反時計回りに測られ、一回転を超えるものは一回りする。
+
+@ 0 12 0 0761c38893b866a219144994297d81e0
++   entry .apply   北から時計回りに測った角度に最も近い、4、8、16 方位のコンパスローズの点
++       `Compass[8](Angle.degrees(315))` は `Northwest` である。
++       インラインのメソッドである。方位の数はリテラルの型引数 `4`、`8`、`16` であり、結果は `Compass[n]` と型付けされる。
++   entry .points4   北から時計回りの四つの主方位
++       `North`、`East`、`South`、`West` の不変の配列である。点 *i* は *i* × 90° を中心とする。
++   entry .points8   北から時計回りの八つの方位
++       各組の間に中間方位を挟んだ主方位である：`North`、`Northeast`、`East`、… `Northwest`。
++       点 *i* は *i* × 45° を中心とする。
++   entry .points16   北から時計回りの十六の方位
++       各組の間に副中間方位を挟んだ八方位である：`North`、`NorthNortheast`、`Northeast`、… `NorthNorthwest`。
++       四つごとの点が主方位であり、点 *i* は *i* × 22.5° を中心とする。
+
+@ 0 4 0 160c0dbdf51b8e401517fee8f13c2e4c
++       `Geolocation` は、RFC 5870 の `geo:` URI の内容をケースクラスにしたものである：`Location`、メートル単位の省略可能な高度、省略可能な座標参照系（`crs`）、メートル単位の省略可能な不確かさ（`u`）、そしてその他のパラメーター。
++       これは `geo:` のテキストからデコードされ、それへとエンコードし戻される。
+
+@ 0 6 0 1169717c7d9745ee17478d7fe047d365
++       デコードには `Tactic[Geolocation.Error]` が必要であり、その `Reason` が誤りを名付けるエラーを発生させる。回復する戦術のもとでは、パースできた部分を持つ部分的な `Geolocation` が返される。
++       座標と高度は `-?[0-9]+(.[0-9]+)?` の形の数である（指数も先頭の `+` もない）。
++       RFC が順序を定めるとおり、`crs` は最初のパラメーターとしてのみ、`u` はその後の最初のものとしてのみ認識される。その他のパラメーターは、場所を外れた `crs` や `u` も含めて、`#parameters` に保持される。
+
+@ 0 8 0 1c3762ab81c309fa0734b9d762b0e251
++       entry #number   理由の枝番。1 から 7
++     entry .communicable   各 `Geolocation.Error.Reason` をそのメッセージとして描画する
++     entry #reason   URI がデコードに失敗した理由。`Geolocation.Error.Reason`
++   entry #location   緯度と経度。`Location` として
++   entry #altitude   メートル単位の高度、または `Unset`
++   entry #crs   `crs` パラメーターが名付ける座標参照系、または `Unset`（WGS-84 を意味する）
++   entry #uncertainty   `u` パラメーターからの、メートル単位の不確かさ、または `Unset`
++   entry #parameters   `crs` と `u` の後のすべてのパラメーター。名前による `Map[Text, Text]` として
+
+@ 0 30 0 1f469e17a649a12813b1dc8c49d7b6e7
++     entry .encodable   位置を、小数点以下六桁の度による `latitude,longitude` として書く
++         `Location(51.5.deg, 0.25.deg).encode` は `t"51.500000,0.250000"` である。これは `geo:` URI の座標の組であり、`Geolocation` のエンコーダーがそれを再利用する。
++         コンパニオンにあるので、インポートは必要ない。
++     entry .inspectable   位置として印を付けた、完全な精度のデバッグ用の描画：`⌖51.5°,0.126°`
++         各座標は、格納された値の完全な精度で、`Angle` 自身の検査用の表示によって描画される。その前の `⌖` は、その組がばらばらの二つの角度ではなく位置であることを示す。
++         コンパニオンにあるので、インポートは必要ない。
++   entry .latitude   緯度。`[−90°, 90°]` の中の `Angle` として
++       固定小数点の形から読み戻されるので、位置を組み立てた角度からおよそ一千万分の一度以内である。
++   entry .longitude   経度。`[−180°, 180°)` の中の `Angle` として
++       西経は負である：`Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` はおよそ `-74.006` である。
++   entry .pair   緯度と経度。角度のタプルとして
++   entry .geohash   位置の、与えられた文字数の base-32 ジオハッシュ
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` は、標準的な例である `t"u4pruydqqvj"` である。
++       短いハッシュは長いハッシュの接頭辞であり、近くの位置は通常接頭辞を共有するが、セルの境界の両側にある二つの位置はまったく共有しないこともある。したがって接頭辞の一致は近さの最初のふるいであって、答えではない。
++   entry .surfaceDistance   二つの位置の大円上の隔たり。`Angle` として
++       ハヴァーサインの公式による。
++       角度のラジアンに球の半径を掛けると、その表面に沿った距離になる：地球では `london.surfaceDistance(paris).radians*6371` はおよそ 344 km である。
++       対称であり、ある位置からそれ自身へはゼロである。両極は半回転離れている。
++   entry .bearing   別の位置へ向かう初期方位角。`Directional` given によって解決される
++       `here.bearing[Compass[8]](there)` は、`here` での大円の方位角を北から時計回りに取って `[0°, 360°)` に正規化し、それをスコープにある `T is Directional` に渡す。これは `compassBearings` から名前でインポートしたコンパスローズまたは角度の慣習である。
++       大円に沿っては進むにつれて方位角が変わるので、これは出発時の方位角である。

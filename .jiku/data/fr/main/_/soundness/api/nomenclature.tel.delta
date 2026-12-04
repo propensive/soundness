@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 12 0 0af72faed4537820181d28f4d2f27d3e
+@ 0 12 0 10ca590af1c6f32116cc230058719290
 +     Un `Name` est un sous-type de `Text` : il se passe donc partout où l'on passe du texte et est
 +     égal au texte qu'il enveloppe ; il est covariant en son plan, de sorte qu'un `Name[A & B]` sert
 +     là où un `Name[A]` ou un `Name[B]` est exigé, et c'est ainsi qu'un seul littéral `n"…"` prend le
@@ -15,9 +15,42 @@ jiku 2 language
 +     galilei (`Linux`, `Windows`, `MacOs`, …), le plan `Classpath` de hellenism et le plan `Probing`
 +     des ids de test de probably sont définis de la même manière.
 
+@ 0 5 0 11c32375321f1dbd108eed9b5353dad1
++   detail
++       Le trait qu'étend le trait scellé d'une règle, paramétré par le paramètre littéral de la
++       règle. Les règles d'un plan sont une intersection de `Check`, et les macros décomposent
++       l'intersection en ses membres `Check`, lisent le paramètre de chacun comme une constante de
++       chaîne, et trouvent l'objet `Rule` qui porte le même nom. Un `Check` n'est jamais
++       instancié : c'est uniquement une description au niveau des types.
+
 @ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
 + entry .MustNotBeReserved   la règle selon laquelle un nom n'est pas un nom réservé, quelle que soit la casse et avec ou sans une extension : `MustNotBeReserved["AUX"]`
 +     _must not be AUX, with or without an extension, since that name is reserved_. Elle refuse `AUX`,
 +     `aux` et `Aux.txt`, et accepte `AUX.tar.gz` et `AUXILIARY`. La plane `Windows` de galilei
 +     l'emploie pour chacun des noms de périphérique, si bien qu'une erreur nomme le périphérique au
 +     lieu de montrer une expression régulière.
+
+@ 0 1 0 1c78e22a74c10127030481b95fe89c0e
++ entry .JavaIdentifier
++   info
++       la règle selon laquelle un nom est un identifiant Java, paramétrée par sa description
+
+@ 0 1 0 10c0da37f54b2f9c183c26160e5cd25a
++ entry .CssIdentifier
++   info
++       la règle selon laquelle un nom est un identifiant CSS, paramétrée par sa description
+
+@ 0 1 0 11ddc6c6e106edd218d2ad925ddd4557
++ entry .DomIdentifier
++   info
++       la règle selon laquelle un nom est un id d'élément HTML, paramétrée par sa description
+
+@ 0 2 0 1303841c5cb227a31b6a9f2e3eefcdd5
++       detail
++           Le given `Encodable in Text` pour tout `Name[plane]` : l'identité, de sorte qu'un nom se
++           sérialise exactement comme son texte.
+
+@ 0 2 0 1c2a6b5a9bdbf23112cb3ede2e7f36a7
++         detail
++             Pour `MustNotStart["0"]`, c'est `0` ; pour une règle paramétrée par une description,
++             comme `CssIdentifier["a valid CSS identifier"]`, c'est la description.

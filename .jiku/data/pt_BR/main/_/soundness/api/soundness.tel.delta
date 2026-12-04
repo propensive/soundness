@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 15 0 1ba3a3c303e2ab3315a250585c78b551
++     - um `export` de uma extensão *sobrecarregada* encaminha apenas uma sobrecarga, então
++       `thru`, `till`, `tabulate` e o `each` de intervalos são declarados aqui, com todas as
++       sobrecargas em uma única unidade de compilação;
++     - uma extensão cuja evidência de classe de tipos é uma cláusula `using` inicial dependente —
++       o grupo de desindexação `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, com
++       `define`, `omit`, `keep` e `skip` — precisa dessa cláusula para que uma convocação que
++       falha descarte o candidato, e um encaminhador não consegue carregá-la;
++     - um encaminhador perde um refinamento com anotações de captura, então `via` e `accepting`
++       de zephyrine, `throwUnsafely` de contingency e os quatro givens `httpServers` de
++       scintillate são escritos por extenso com seus conjuntos de captura;
++     - um `export` de um objeto é um `def`, um prefixo instável através do qual um tipo opaco é
++       transparente, então os objetos companheiros das coleções são encaminhados como `val`s
++       estáveis ao lado de aliases de tipo parametrizados (`List`, `Sequence`, `Set`, `Map`,
++       `Chain`);
++     - um `export` de uma case class traz seu proxy de construtor, um termo, então `assign` e
++       `attribute` são apenas aliases de tipo, deixando os nomes de termo para anamnesis e
++       galilei.
+
+@ 0 6 0 112151c5e62bca941cd6b584847d72a8
++     **Como a documentação está organizada.** Cada pacote tem sua própria página, com o seu
++     nome; um nome alcançado por `soundness` é documentado na página do pacote que o define, e a
++     página de cada biblioteca diz quais dos seus componentes contribuem com o quê, quais pacotes
++     de escolhas ela espelha no guarda-chuva e quais givens são importados pelo nome. Esta página
++     tem uma entrada para cada declaração própria do guarda-chuva, e para os dois pacotes de
++     escolhas cujos givens são declarados aqui em vez de exportados.
+
+@ 0 8 0 1f46d8978c5083081fa25076f142e3c5
++ entry .List   a lista ligada opaca `proscenium.List`, com seu objeto companheiro como um valor estável
++     `type List[+element] = proscenium.List[element]` e `val List = proscenium.List`: a lista
++     do Soundness, documentada na página de proscenium, tal como o guarda-chuva a nomeia. O tipo
++     é um alias parametrizado, já que um alias simples de um construtor opaco não é visto por
++     dentro (`::`, `CanEqual` e os métodos de extensão o tratariam como uma `List` diferente); e
++     o objeto companheiro é um `val` em vez de um `def` gerado por `export`, já que um membro do
++     companheiro selecionado por um prefixo `def` vê o lado direito do tipo opaco e expõe toda a
++     API da biblioteca padrão. `Nil`, `::` e `#::` são encaminhados ao lado dele.
+
+@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
++ entry .Sequence   a sequência indexada opaca `proscenium.Sequence`, com seu objeto companheiro como um valor estável
++     `type Sequence[+element] = proscenium.Sequence[element]` e `val Sequence =
++     proscenium.Sequence`: um `Vector` imutável por trás de um tipo opaco, como a página de
++     proscenium o descreve. Encaminhada como um alias parametrizado e um `val` estável pelos
++     mesmos motivos de `List`.
+
+@ 0 5 0 0326b450bee7f9191b352ab4b0ac6322
++     É um `transparent inline implicit def` à moda antiga em vez de um `given`, porque um import
++     curinga exclui givens e este precisa estar em escopo para qualquer um que escreva
++     `import soundness.*`. Ele é anotado com `@scala.annotation.internal.diagnostic`, que o
++     compilador Proscala respeita; a página de frontier explica seus limites e as formas da
++     árvore.

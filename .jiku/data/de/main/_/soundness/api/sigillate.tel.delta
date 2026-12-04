@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     Der Typ des Schlüssels wählt den Algorithmus. Das `alg` eines Headers wird mit dem
++     Algorithmus verglichen, für den die Chiffre des Schlüssels steht, und nie dazu verwendet zu
++     entscheiden, was mit dem Schlüssel geschieht, sodass ein Token nicht umetikettiert werden
++     kann, um auf andere Weise geprüft zu werden:

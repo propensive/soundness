@@ -1,0 +1,127 @@
+jiku 2 release
+
+@ 0 1 0 02b1255478b01e0e097b05063e86e5b7
++       every component drawn, a `ChartPalette` of colors named by role, and a `FontMetric`
+
+@ 0 1 0 034a65ddb5a4320b001f46ec9ab26c36
++         Text to the east of its point starts there and is centered on it vertically; text to
+
+@ 0 1 0 17befb57e4a303b11e36ea6f2a2c0667
++     entry #fontStyle   the CSS for a run of text in a color: `font-size` and `fill`
+
+@ 0 1 0 09de3ac1bc6f33001f35eb4409670827
++         of the color, the style's `#font` and any transforms. Overriding it restyles all of a
+
+@ 0 1 0 0ec83ed26bca961f1a6cc77ccd10133f
++     entry #backdrop   the figures behind everything: a rectangle in the palette's background color
+
+@ 0 2 0 03292ae3d67b94270609c3e5dfb78c0a
++     entry #swatch   the color sample beside a legend entry's name: a filled square by default
++         Takes the swatch's top-left corner, the series' color and its index, so a style may
+
+@ 0 1 0 00fbb2a8730175550bc4bd6ecc14e85d
++         `major` is false for an unlabeled minor gradation, such as the `2`–`9` multiples on a
+
+@ 0 1 0 08eb0a7073622eba1f07ada12f8466f5
++         A label that would overlap its neighbor is hidden rather than drawn. An override which
+
+@ 0 1 0 1811e2de787469dd10319ec83df4a65b
++         cap of half-width `cap` at each end, in the palette's axis color.
+
+@ 0 1 0 08dbadac47b9cc57094efe2c19e3ed17
++     entry .apply   `Category(value)`: a category labeled by any showable value
+
+@ 0 1 0 0dd965f315a2c5aa1aaf4eb7d3c42483
++       (drawn with error bars or a band) or a `Noted` value (labeled beside its marker).
+
+@ 0 1 0 1d480d3caddeac13120592f9a9595dab
++   entry .instant   an aviation `Instant`, by its seconds since the epoch, labeled as a time of day
+
+@ 0 1 0 119b74275e7b02a21777694aed5e4392
++   entry #notation   how an axis of this type is spaced, labeled, named and united: a `Scale.Notation`
+
+@ 0 1 0 12c72081ff360ed50d551653c131644f
++     entry #bar   one bar, from its top-left corner with its width and height, in the series' color
+
+@ 0 1 0 03155d876deebdac0423a8d1a331404e
++         hooks. A series' color and index are passed to each, so lines may differ by series.
+
+@ 0 1 0 1f2384cb1cc5ca7409f40548ce2d51ec
++         color; the box in the series' color.
+
+@ 0 1 0 1cfb906bead5a385014f297f2277f821
++       percentage set inside it (or moved outward with a leader where a neighbor's label is in
+
+@ 0 1 0 01e5effbb36bc81807b4977bca858015
++       `Chart.Standard(hole = 0.3)` hollows the center to three tenths of the radius. The
+
+@ 0 1 0 10836b0c789501f601104be74355576f
++     entry #hole   the fraction of the radius hollowed from the center: `0.0` for a full pie
+
+@ 0 1 0 1021e96d0e677a110656a4653049afad
++     entry #wedge   one wedge, from the path operations of its outline, in the series' color
+
+@ 0 1 0 0b8bfa9bb82627750a8906ae6e51869b
++         Centered in the wedge when that is clear of other labels, or moved outward with a
+
+@ 0 1 0 114a3605aa01bf3d119680af884be742
++       rank further out, so a build fills in from the center outward. A node's sector sweeps an
+
+@ 0 1 0 18dccf4e91db6f9e1c2b97f181de62c2
++       a subdued tint; the color is the palette's first color shaded by where the sector
+
+@ 0 1 0 06ee35a45cb71413007cd30ba7b9860c
++   entry .Band   a rank's band, counted outward from the center, with its edges and its sectors
+
+@ 0 1 0 084b65d97f9828d50bf730f692f6794e
++     entry #rank   the rank, from `0` at the center
+
+@ 0 4 0 032a5ecf45e55fd01cc9ab0e1c5c4c28
++     entry #hole   the fraction of the radius hollowed from the center, shared with `Pie.Style`
++     entry #sectorGap   the width in pixels of the grout between neighboring sectors
++     entry #bandGap   the width in pixels of the grout between neighboring bands
++     entry #shade   a sector's color from its position, from the palette's first color
+
+@ 0 1 0 047f8adf81b345171938ae3df025279d
++         the color passes from a fifth darker, through the pure hue, to a fifth lighter.
+
+@ 0 1 0 131af5f9281908af0fb3cf15fdeb5387
++   entry #major   whether the mark is labeled and gridded
+
+@ 0 1 0 0483d4ad151baa121a7dee5e1717ef26
++   entry #gradations   one major gradation per category, at its center, labeled with it
+
+@ 0 1 0 0b5c1e5c465d4cbd0f84295c34b39c90
++       overlap its neighbor.
+
+@ 0 1 0 0328fe603621d5951a19e03fefb96ece
++ entry .Scale   a fitted numeric axis: its range, its transform, and how it is graduated and labeled
+
+@ 0 1 0 081be1252e65b9850d02660a552f01cd
++   entry .Notation   how an axis of some type is read: spacing, labeling, name and unit
+
+@ 0 1 0 1d257cab9225b8fb14d953d177983b87
++   entry #labelling   the notation's labeling
+
+@ 0 1 0 0f20c20bb0a634c51d14d187b1a75197
++   entry #label   a value's label for a given step, in the scale's labeling
+
+@ 0 1 0 02f143f2f7f520f701ead0266cdac262
++ entry .ChartPalette   the colors a chart draws with, named by the role each plays rather than by hue
+
+@ 0 1 0 108c6c0228b351cf1aae3a09868c9ed8
++       The series ramp (cycled when there are more series than colors), the axes and their
+
+@ 0 2 0 037dd142e9820d741eb9b74a023c5572
++   entry .of   a palette from an `Srgb` `Theme`: its colors for the series, its foreground for axes and text
++       The axis color is the foreground mixed three tenths of the way to the background; the
+
+@ 0 5 0 0d5d2cc7f83ecee7034f30b34eec0665
++   entry #series   the colors for the series, in order
++   entry #axis   the color of the axis lines, ticks, whiskers and error bars
++   entry #grid   the color of grid lines
++   entry #text   the color of all lettering
++   entry #color   the color of a series by index, cycling through `#series`; the foreground if there are none
+
+@ 0 1 0 0926ba205af1d91909beff2b330d8da7
++   entry .slateChartPalette   a light palette: white background, dark gray text and axes, eight distinct hues

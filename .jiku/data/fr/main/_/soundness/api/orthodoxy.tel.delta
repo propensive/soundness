@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 132deba24d3de8281f93318b87b6a306
++       Nommez ces givens : deux givens anonymes de types d'identifiants différents dans une même
++       portée sont synthétisés avec le même nom et entrent en conflit. Un identifiant est indexé
++       par le seul nom du schéma, si bien que deux spécifications qui utilisent le même nom pour
++       des schémas différents doivent recevoir leurs identifiants dans des portées séparées.

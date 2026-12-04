@@ -1,5 +1,68 @@
 jiku 2 language
 
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Port` mit `Tcp`, `Udp` und `Quic`, `Endpoint` und die
++       Erweiterung `on`, `NetworkInterface`, `Internet`/`Online` und das Paket
++       `internetAccess` sowie die Interpolatoren `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` und
++       `udp"…"`.
++     - `urticose.url` — `Url` mit `HttpUrl`, `Scheme`, `Authority`, `Origin`, die Ebene `Www`,
++       auf der der Pfad einer URL liegt, und die Interpolatoren `url"…"`, `host"…"` und
++       `email"…"`.
++     - `urticose.ansi` — das given `teletypeables.urlTeletype`, das eine URL in einem Terminal
++       unterstrichen und farbig darstellt, mit `UrlPalette` für ihre Farbe; getrennt gehalten,
++       damit das Parsen von URLs nicht den ANSI-Stack nach sich zieht.
++     - `urticose.dns` — `Dns`: das Vokabular aus RFC 1035 für Namen, Fragen, Records und
++       Nachrichten, ihr Codec für die Übertragung, `Dns.resolve` über den Resolver der
++       Plattform, der Interpolator `dns"…"` und die Erweiterungen `dnsName` und `reverseName`.
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   die Farben, die eine gestylte URL braucht: eine `Palette` in sRGB mit einer `link`-Farbe
++     Eine Verfeinerung der `Palette` von `escapade`, `Palette { type Form = Srgb; def link: Color in
++     Srgb }`, die `teletypeables.urlTeletype` kontextuell nimmt, um eine URL einzufärben.
++     Deklariert in `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Ohne den Import wird eine URL in einem `e"…"`-String trotzdem dargestellt, über den
++       Rückfall von Escapade für jeden `Showable`-Typ, aber ungestylt: Ein verlorener Import
++       verschlechtert die Ausgabe stillschweigend, statt das Kompilieren scheitern zu lassen.
++       Deklariert in `urticose.ansi`.
++   entry .urlTeletype   stellt eine `Url` unterstrichen dar, in der `link`-Farbe der Palette
++       Braucht für die Farbe ein `UrlPalette`-Given im Geltungsbereich. Der reine Text der
++       Darstellung ist die gezeigte Form der URL.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` verpackt jede Nummer; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
++         `Aaaa`, `Srv`, `Opt`, `Nsec` und `Any` sind die erkannten. Ein Typ wird als sein
++         Mnemonic dargestellt oder, für eine unbekannte Nummer, als `TYPE99` (RFC 3597).
++     entry .A   Typ 1: eine IPv4-Adresse
++     entry .Ns   Typ 2: ein Nameserver
++     entry .Cname   Typ 5: ein kanonischer Name
++     entry .Soa   Typ 6: der Beginn der Zuständigkeit
++     entry .Ptr   Typ 12: ein Zeiger
++     entry .Mx   Typ 15: ein Mail-Exchanger
++     entry .Txt   Typ 16: Textstrings
++     entry .Aaaa   Typ 28: eine IPv6-Adresse
++     entry .Srv   Typ 33: ein Dienststandort
++     entry .Opt   Typ 41: der EDNS(0)-Pseudo-Record
++     entry .Nsec   Typ 47: Next Secure, wie mDNS ihn verwendet
++     entry .Any   Typ 255: jeder Typ, in einer Frage
++     entry .showable   stellt einen Typ als sein Mnemonic dar, oder als `TYPE1234` für eine unbekannte Nummer
++     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
++     entry #number   die Nummer des Typs bei der Übertragung
++   entry .NetClass   die Klasse eines Records: `Internet`, `Any` oder eine beliebige Nummer
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Das Feld
++         `unicast` ist das „QU“-Bit von mDNS (RFC 6762 §5.4), gesetzt, wenn der Anfragende eine
++         Unicast-Antwort akzeptiert; es wird bei der Übertragung als oberstes Bit der Klasse
++         geschrieben und ist bei gewöhnlichem DNS aus.
++     entry .showable   stellt eine Frage als `name class type` dar
++     entry #name   der Name, nach dem gefragt wird
++     entry #rtype   der Record-Typ, nach dem gefragt wird
++     entry #netClass   die Klasse, `Internet`, sofern nicht anders gesetzt
++     entry #unicast   ob eine Unicast-Antwort akzeptiert wird (mDNS)
++   entry .Rdata   die typisierten Daten eines Records: ein Fall pro erkanntem Typ, oder `Unknown`
+
 @ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
 +           Das Begleitobjekt des opaken Typs `Port`, mit ihm in das Paket `urticose` exportiert.
 +       entry .underlying   deklariert die Repräsentation des opaken Typs, `Int`, für die generische Maschinerie

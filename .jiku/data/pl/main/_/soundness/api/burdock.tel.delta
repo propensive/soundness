@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **Pamięć podręczna.** Pliki JAR zależności są przechowywane według hasza jako
++     `~/.cache/soundness/jars/<sha256>.jar`. Makro `externalize` i repackager używają tego
++     katalogu w katalogu domowym użytkownika; program ładujący respektuje `XDG_CACHE_HOME`,
++     używając `$XDG_CACHE_HOME/soundness/jars`, gdy zmienna jest ustawiona i niepusta.
++     Wcześniejsze wydania używały `~/.cache/burdock`; nic go nie migruje, więc pierwsze
++     uruchomienie po aktualizacji pobiera ponownie każde wymaganie, a stary katalog można
++     usunąć.
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   pasek postępu repackagera: czterdziestokomórkowy wskaźnik w kolorach żaru

@@ -1,6 +1,6 @@
 # Declarative Context
 
-Soundness configures behaviour declaratively, through contextual values in scope rather
+Soundness configures behavior declaratively, through contextual values in scope rather
 than through arguments threaded by hand or flags consulted at runtime. Choosing an
 output format, an error strategy, a character encoding, or a particular implementation
 is a matter of bringing the right `given` into scope, after which the choice applies
@@ -79,15 +79,15 @@ scope make the code ambiguous, which is safe but reported in terms of implicit
 resolution rather than "you have chosen two JSON formats". Importing two convention
 bundles that disagree produces exactly this.
 
-**Refactoring can silently change behaviour.** Moving a function to another file moves it
-out of one set of imports and into another. The types still check; the behaviour may
+**Refactoring can silently change behavior.** Moving a function to another file moves it
+out of one set of imports and into another. The types still check; the behavior may
 differ. This is the sharpest edge of the approach, and the reason a project's conventions
 are better collected into one shared object than assembled ad hoc per file.
 
 **There is no runtime override.** Because the configuration is resolved as the code
 compiles, it cannot be changed by a command-line flag or a configuration file without
 threading the decision explicitly. Where runtime configurability is genuinely wanted, the
-value must be an ordinary parameter — and recognising which of the two a given choice
+value must be an ordinary parameter — and recognizing which of the two a given choice
 needs is a design decision, not an automatic one.
 
 See [delimited scopes](delimited-scopes.md) for how the scope is established, and

@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
+@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
 + Nebenläufigkeit ist in Soundness strukturiert: Aufgaben werden innerhalb eines Geltungsbereichs
 + gestartet, der sie besitzt, und dieser Geltungsbereich endet erst, wenn seine Aufgaben beendet
 + sind. Ein Fehlschlag in einer Aufgabe erreicht den Code, der auf sie wartet, statt unbemerkt zu
@@ -18,7 +18,7 @@ jiku 2 language
 + bevor er zurückkehrt, sodass nichts mehr im Auftrag einer bereits fehlgeschlagenen Berechnung
 + arbeitet.
 
-@ 0 4 0 1168c050af2901431705f1e342f7ebd7
+@ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Ein Kind, das noch läuft, wenn der Rumpf endet
 + row  `probates.awaitProbate`  wird abgewartet
 + row  `probates.cancelProbate`  wird abgebrochen

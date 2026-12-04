@@ -1,5 +1,56 @@
 jiku 2 language
 
+@ 0 12 0 0191fb7b9024941b1fb8ed62cdda6f12
++     - `urticose.core`：`Hostname`、`DnsLabel`、`Ipv4`、`Ipv6`、`Ipv4Subnet`、`Ipv6Subnet`、`MacAddress`、`EmailAddress`、`Tcp`・`Udp`・`Quic` を伴う `Port`、`Endpoint` と `on` 拡張、`NetworkInterface`、`Internet`/`Online` と `internetAccess` パッケージ、そして `ip"…"`、`subnet"…"`、`mac"…"`、`tcp"…"`、`udp"…"` の補間子。
++     - `urticose.url`：`HttpUrl` を伴う `Url`、`Scheme`、`Authority`、`Origin`、URL のパスが置かれる `Www` プレーン、そして `url"…"`、`host"…"`、`email"…"` の補間子。
++     - `urticose.ansi`：URL を端末に下線付きで色を付けて描画する `teletypeables.urlTeletype` given と、その色を決める `UrlPalette`。URL のパースが ANSI のスタックを引き込まないよう、分けてある。
++     - `urticose.dns`：`Dns`。RFC 1035 の名前、質問、レコード、メッセージの語彙、そのワイヤ上のコーデック、プラットフォームのリゾルバーを通じた `Dns.resolve`、`dns"…"` 補間子、`dnsName` と `reverseName` の拡張。
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   スタイル付きの URL に必要な色：`link` 色を持つ sRGB の `Palette`
++     `escapade` の `Palette` を細分化したもの、`Palette { type Form = Srgb; def link: Color in Srgb }` であり、`teletypeables.urlTeletype` は URL に色を付けるためにこれをコンテキストとして受け取る。
++     `urticose.ansi` で宣言されている。
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       import がなくても、URL は escapade の任意の `Showable` 型のための代替によって `e"…"` 文字列の中で描画されるが、スタイルは付かない。
++       import を忘れても、コンパイルに失敗するのではなく、気づかれないまま劣化する。
++       `urticose.ansi` で宣言されている。
++   entry .urlTeletype   `Url` を下線付きで、パレットの `link` 色で描画する
++       色のために、スコープ内に `UrlPalette` の given を必要とする。
++       描画のプレーンテキストは URL の表示形式である。
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` は任意の番号を包む。
++         `A`、`Ns`、`Cname`、`Soa`、`Ptr`、`Mx`、`Txt`、`Aaaa`、`Srv`、`Opt`、`Nsec`、`Any` が認識されるものである。
++         型はそのニーモニックとして、未知の番号なら `TYPE99`（RFC 3597）として表示される。
++     entry .A   型 1：IPv4 アドレス
++     entry .Ns   型 2：ネームサーバー
++     entry .Cname   型 5：正規名
++     entry .Soa   型 6：権威の開始
++     entry .Ptr   型 12：ポインター
++     entry .Mx   型 15：メール交換
++     entry .Txt   型 16：テキスト文字列
++     entry .Aaaa   型 28：IPv6 アドレス
++     entry .Srv   型 33：サービスの所在
++     entry .Opt   型 41：EDNS(0) の疑似レコード
++     entry .Nsec   型 47：mDNS が使う next secure
++     entry .Any   型 255：質問の中での任意の型
++     entry .showable   型をそのニーモニックとして、未知の番号なら `TYPE1234` として描画する
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry #number   ワイヤ上の型の番号
++   entry .NetClass   レコードのクラス：`Internet`、`Any`、または任意の番号
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`。
++         `unicast` フィールドは mDNS の「QU」ビット（RFC 6762 §5.4）であり、問い合わせ側がユニキャストのレスポンスを受け付けるときに設定する。
++         ワイヤ上ではクラスの最上位ビットとして書かれ、通常の DNS ではオフである。
++     entry .showable   質問を `name class type` として描画する
++     entry #name   尋ねる名前
++     entry #rtype   求めるレコード型
++     entry #netClass   クラス。別に設定しない限り `Internet`
++     entry #unicast   ユニキャストのレスポンスを受け付けるかどうか（mDNS）
++   entry .Rdata   レコードの型付きデータ：認識される型ごとに一つのケース、または `Unknown`
+
 @ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
 +           不透明型 `Port` のコンパニオンであり、型とともに `urticose` パッケージにエクスポートされる。
 +       entry .underlying   汎用の仕組みのために、不透明型の表現 `Int` を宣言する

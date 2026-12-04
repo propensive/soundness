@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 07e1c79395d83a880f234f89a2f493fa
++   entry .embeddable   una `Substitution` para cualquier tipo `Embeddable`, con el rótulo `"x"`, en el ámbito implícito
++       Para un `value` que es `Embeddable`, da `Substitution[value.Operand, value, "x"]`, que
++       incrusta mediante `Embeddable#embed`, de modo que un interpolador que pide sustituciones
++       encuentra una para cada tipo incrustable sin necesidad de una instancia propia.
++   entry #embed   convierte un valor sustituido en el tipo de entrada del interpolador

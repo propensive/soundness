@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 00e85b9a54242a2816a5c09f1e88c0da
++ entry .UnitsNames   come vengono etichettate le componenti di un tipo `Quanta` quando lo si mostra, al posto dei simboli delle unità
+
 @ 0 4 0 16f37026cb55f1f20dc093849446ab6f
 +       Ogni componente mostrata è il suo numero seguito dal suo nome, e le componenti sono unite da
 +       `#separator`, dopo `#prefix`. Le componenti nulle sono omesse, come nella resa predefinita, e

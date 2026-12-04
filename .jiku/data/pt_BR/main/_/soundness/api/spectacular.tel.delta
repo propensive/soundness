@@ -1,6 +1,37 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   exibe um `Option` de Scala: o seu valor, ou `none`
++   entry .memory   exibe uma contagem `Memory` por meio da sua própria renderização `text`
++   entry .enumeration   exibe um caso de qualquer `enum` de Scala pelo seu nome
++       Todo `reflect.Enum` é exibido como o seu `toString`, o nome do caso, então um enum não
++       precisa de instância própria, a menos que se queira uma forma diferente; um caso
++       parametrizado é exibido com os seus argumentos, mas sem rótulos.
++   entry .set   exibe um `Set` como `{a, b}`, com cada elemento exibido
++   entry .list   exibe uma `List` como `[a, b]`, com cada elemento exibido
++       Escrita sobre os subtipos de `List[element]`, para que uma lista com marca (uma `List` que
++       se sabe estar populada) também seja exibida.
++   entry .sequence   exibe uma `Sequence` como `[ a b ]`, com cada elemento exibido
++   entry .none   exibe `None` como `none`
++   entry .specializable   exibe um marcador `Specializable` pelo seu nome em minúsculas
++   entry .zerary   exibe um `Ordinal` na sua forma baseada em zero, `3.₀`
++   entry .typeRepr   exibe o `TypeRepr` de uma macro como o seu nome no código-fonte, dentro de uma macro
++       Precisa de um `Quotes`; o nome é renderizado como stenography renderiza um tipo.
++   entry .meta   exibe o `Type[T]` de uma macro como o seu nome no código-fonte, dentro de uma macro
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Como uma instância ausente nunca é um erro de compilação, a cobertura pode regredir
++       silenciosamente: um tipo ganha um refinamento e a sua renderização cai para `toString`.
++       `.fallbacks` é aquilo sobre o que os testes de uma biblioteca fazem asserções para evitar
++       isso. Uma instância deve ser escrita sobre os subtipos do seu sujeito
++       (`[self <: Port] => self is Inspectable`), porque `Self` é invariante e uma instância para
++       `Port` não cobre `Port over Tcp`; para um sujeito parametrizado, vincule o parâmetro com um
++       curinga (`[self <: Cookie[?]]`) em vez de um segundo parâmetro de tipo, que pode
++       silenciosamente deixar de ser resolvido. As coleções opacas `List`, `Set`, `Map` e `Chain`
++       são as exceções, e mantêm um `Self` exato. Uma instância pertence ao objeto companheiro do
++       sujeito, e não ao nível superior, para que não precise de import para ser encontrada.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         Um `Derivable[Inspectable]` de wisteria. Um produto é renderizado como
 +         `Name(field:value ╱ …)`, com cada campo renderizado pela instância do seu tipo estático,
 +         e um case object sem campos, como o seu nome sozinho; uma tupla omite o nome e os

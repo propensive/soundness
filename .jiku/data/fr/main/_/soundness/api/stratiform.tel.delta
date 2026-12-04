@@ -13,6 +13,52 @@ jiku 2 language
 +         `Unset` lorsque le pragma n'a aucun composé enfant. `SchemaResolver.inlineSchema`
 +         donne le schéma de document que définit le corps.
 
+@ 0 9 0 06da2af88f73bdb818d6c561a9f1a6d7
++     detail
++         Un `value is Tel.Parsable` lit sa valeur directement depuis les octets de l'analyseur au
++         moyen d'un `TelReader`, si bien que `source.read[T in Tel]` ne matérialise jamais de
++         `Tel`. Il est délibérément optionnel : il n'existe pas de given générique, si bien
++         qu'aucune lecture ne change de comportement tant qu'un type n'en déclare pas un, écrit à
++         la main avec `.apply`, dérivé avec `.derived`, généré comme analyseur monomorphe avec
++         `.staged`, ou adapté d'un décodeur existant avec `.fromDecodable`. Les types primitifs,
++         `Tel` lui-même et les collections d'éléments analysables ont des instances dans le
++         compagnon. Lorsqu'un type en possède un, `.aggregableParsed` et `.readableParsed`
++         l'emportent sur le chemin qui construit l'arbre ; sinon, `Tel.aggregableIn` analyse
++         l'arbre et le décode, exactement comme auparavant.
+
+@ 0 1 0 076e8c5ae4c516b813ace71f8d0ab2bb
++     entry .fromDecodable
++       info
++           adapte un `Tel.Decodable` à l'analyse directe en matérialisant chaque entrée sous forme
++           de `Tel`
+
+@ 0 3 0 07da8029ddb2afb90f09601c9836eb1a
++       detail
++           Respecte `optionalityOptions` : l'absence stricte lève `Tel.Error(Absent)`. Seule
++           l'absence est contrôlée sur le chemin direct ; une faute se manifeste en plein flux, là
++           où l'entrée a été partiellement consommée, et elle est donc levée comme le fait
++           l'analyseur interne.
+
+@ 0 4 0 0c0bc1d371b5ae2b04945b29f86b7d60
++       detail
++           `Unset` signifie que le nom n'est pas reconnu, ce qui donne E313 à la validation et B13
++           au décodage BinTEL. C'est distinct de l'absence totale de liaisons configurées, qui
++           saute entièrement les vérifications d'encodage. Un `Bindings` est un trait à méthode
++           unique, si bien qu'une lambda en est un.
+
+@ 0 10 0 05a7736e70bc009f0e64765bcbb29969
++       detail
++           `Acceptance(first, rest*)` liste les alternatives par ordre de préférence.
++           `Acceptance(data)` lit un document tramé — reconnu par son nombre magique et tenu de
++           porter la signature du schéma d'acceptation, sinon `Acceptance.Error(WrongSchema)` — ou
++           la racine nue du document. `Acceptance(text)` lit strictement le mot BASE-256, en levant
++           `Base256.Error` pour un caractère hors de l'alphabet. `Acceptance(tel)` lit un document
++           analysé, dont le pragma, s'il identifie un schéma, doit identifier celui-ci par
++           coordonnée ou par signature. `Acceptance(element)` lit le modèle sémantique, en levant
++           `Acceptance.Error(Malformed)` pour toute autre forme. La méthode inline
++           `Acceptance[(A, B)](selfContained, anyPublished)` construit une acceptation `Typed` à
++           partir d'un tuple de types.
+
 @ 0 1 0 153113a84f3bb7af1f1c13de9248907d
 +   entry .Pragma
 +     info
@@ -25,6 +71,15 @@ jiku 2 language
 +         jamais parmi ceux du document. Lorsque l'un d'eux contient un composé, ils forment un
 +         *schéma en ligne* (§8.4) : le document porte son schéma, écrit exactement comme il le
 +         serait dans un document de schéma à part, et `#body` est ce document de schéma.
+
+@ 0 7 0 10d617f20a03d50f10a169e5bbdbefc3
++       detail
++           Une référence de schéma LIRA (§8.1). Le domaine est un nom DNS, le nom du module est
++           formé de segments en kebab-case joints par `/` ou `.`, et un sélecteur commençant par un
++           chiffre est exactement `x.y.z` tandis qu'un sélecteur commençant par une lettre est un
++           tag. Une référence sans sélecteur est une poignée de développement purement locale.
++           `.tels` et `.acceptance` sont les coordonnées épinglées des deux schémas intégrés, que
++           `SchemaResolver` reconnaît sans accès au réseau.
 
 @ 0 4 0 0a42431d9d11f2ad0e74fbc2792dafe7
 +     entry #children
@@ -60,6 +115,14 @@ jiku 2 language
 +         enfants forment un bloc à part, le premier de ces enfants, sans commentaire, tabulation ni
 +         composé : seulement leur nombre (TEL §17). Aucun autre bloc n'est vide de cette façon.
 
+@ 0 5 0 19f21c0d08c3d04b0a06677f2f8e916a
++     detail
++         L'unique sérialiseur TEL : chaque ligne est écrite avec la fin de ligne du document entre
++         les lignes et jamais après la dernière, les comptes de lignes vides finales se
++         traduisent par autant de lignes vides, les commentaires et en-têtes de tabulation sont
++         réémis à leurs colonnes, et les charges utiles source et littérales sont réindentées. Un
++         document qui a été analysé se rend octet pour octet tel qu'il a été lu.
+
 @ 0 8 0 08ef67dd5e1ca516090a733f0938da64
 +       detail
 +           `SkipBom`, `RestartFromPragma`, `AllowOversize`, `IgnoreVersion`, `UseDefaultSigil`,
@@ -78,7 +141,7 @@ jiku 2 language
 +           la ligne de pragma, est signalée à chaque occurrence et reste un composé ordinaire.
 +           `IgnoreVersion` lit une version de pragma mal formée comme 1.0.
 
-@ 0 78 0 11d098be6ff7cb300b250ec092c7b101
+@ 0 78 0 0e0d07fa3b53b3e4006665d48ad1914f
 +           column  Cas
 +           column  Code
 +           column  Message
@@ -158,6 +221,52 @@ jiku 2 language
 +           row  `NotScalar(value, expected)`  402  _the value `value` could not be parsed as `expected`_
 +           row  `NestingLimitExceeded`  501  _the document nesting exceeds the supported limit of 256_
 
+@ 0 2 0 0598f8099a9bb9790f93a2a3276dbc40
++     detail
++         Respecte `optionalityOptions`. L'analyseur interne provient de la chaîne de champs par
++         nom, si bien qu'un type récursif à travers `Optional` se résout.
+
+@ 0 5 0 19b098d08722312e180950cc3e9ed059
++     detail
++         `enclosing` liste les packages, objets et classes qui entourent le type, le plus interne
++         en premier, les suffixes `$` générés par le compilateur étant retirés. Indexer sur le
++         type plutôt que sur le nom est ce qui distingue `Phrase.Code` de `Element.Code` tout en
++         reconnaissant un même type atteint par plusieurs chemins.
+
+@ 0 3 0 0c521b8a00476f0e12a84e5a330701e1
++       detail
++           Chaque nom englobant apporte ses lettres et chiffres ASCII, avec une majuscule initiale,
++           comme partie d'un `TypeName` : `PhraseCode` pour `Phrase.Code` à la profondeur 2,
++           `PkgPhraseCode` à la profondeur 3. Une portée anonyme n'apporte rien.
+
+@ 0 3 0 1966078a23a72a650ecdf8bea7757609
++     detail
++         Analysé directement depuis les octets de l'arène, sans matérialiser le texte. Après un
++         `Unset`, `#primaryPresent` indique si un atome était présent et `#primaryText` donne son
++         texte pour l'erreur, si bien qu'un échec sur le chemin direct signale exactement ce que
++         signalerait le chemin par l'arbre.
+
+@ 0 1 0 183ff57fbbe637710d93232dccebd605
++   entry #value
++     info
++         matérialise une entrée à `indent` sous forme de `Tel`, pour un type de champ qui n'a qu'un
++         `Tel.Decodable`
+
+@ 0 6 0 00ad3e8dcb9372110d8531de689d6f3f
++     detail
++         `resolve(element)` parcourt un élément produit par `Tel.Type.assign`, en levant
++         `Telp.Error` au premier composant qui échoue. `resolve(tel)` est la variante pratique
++         qui assigne d'abord le document selon le schéma, et qui nécessite donc aussi une
++         `Tactic[Tel.Error]` et des `Foci[Tel.Focus]`. Les valeurs par défaut sont matérialisées
++         dans l'élément assigné, si bien qu'une clé fournie par une valeur par défaut sélectionne
++         tout de même ; la sélection par indice et par clé ne compte que les occurrences de même
++         mot-clé, si bien qu'un `dog` entre deux `cat` ne perturbe pas la suite des chats.
+
+@ 0 1 0 08a4c215181f2d7e122c96131f00b535
++ entry .Patterns
++   info
++       les contraintes de motifs RE2 compilées, mémoïsées par texte de motif
+
 @ 0 1 0 10033c537ef22947184e18d7d1a751df
 +   entry .Flag
 +     info
@@ -227,6 +336,12 @@ jiku 2 language
 +         levée que par un lecteur ouvert avec `Ratel.Flag.Canonical`, et `NonzeroPadding` que par
 +         `verify`.
 
+@ 0 3 0 0de951a9b84b211f1eb98f4c02bc2f3d
++     detail
++         Pour un enfant dont l'analyseur ne reconnaît pas l'indice ; `ValueTruncated` (B06) si
++         la longueur dépasse l'entrée. Le tramage est indépendant des codecs, si bien qu'un
++         scalaire encodé est lui aussi correctement sauté.
+
 @ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
 +       0. le schéma que porte le document : le schéma en ligne sous son pragma (§8.4), ou le
 +           schéma embarqué d'un conteneur BinTEL autonome, lorsqu'il en est passé un ;
@@ -242,6 +357,16 @@ jiku 2 language
 +           mettant en cache ce qu'il renvoie dans le premier magasin ;
 +       5. l'échec, sous forme de `Tels.Resolution.Error(Unresolved(step, identifier))` nommant
 +           l'étape la plus profonde tentée.
+
+@ 0 6 0 0fcea05f719f031b130e29abbd261d34
++       `resolve` lève `Tel.Error` (un candidat n'est pas un schéma valide ; un document de
++       bibliothèque mal formé interrompt la résolution au lieu d'être sauté), `Bintel.Error`
++       (une signature n'en a pas la structure) et `Tels.Resolution.Error` (`Unresolved`,
++       `UnknownLayer`, `ComponentCount`, `BaseMismatch`, `LayerMismatch`, `Unverified`). Les
++       empreintes des documents de bibliothèque sont calculées une seule fois chacune — les
++       hachages de leur base et de leurs couches, mémoïsés faiblement par identité — si bien
++       que résoudre de nombreux pragmas par rapport à la même bibliothèque ne la hache pas de
++       nouveau.
 
 @ 0 6 0 0e297bddbbff752c09273bbc2944fef6
 +   entry .inlineSchema
@@ -269,3 +394,24 @@ jiku 2 language
 +         Un pragma doté d'un schéma en ligne se résout en le `.inlineSchema` de son corps, et rien
 +         n'est recherché : sa référence et ses sélections de couches sont ignorées, et une
 +         signature qu'il revendique doit être celle qui est calculée.
+
+@ 0 2 0 081544ad9b99ade518b09530d82d4900
++     detail
++         Comment deux types de même nom simple sont distingués dans un schéma dérivé, et comment
++         un type atteint deux fois est reconnu.
+
+@ 0 5 0 181b603b46e93bd51b7ca18fc4a69b2e
++     detail
++         Une classe de types typée par `Self` ne peut pas apparaître dans une clause `derives` ;
++         ce sous-trait paramétré — qui *est* un `Play is BintelInlinable` — est donc ce que la
++         clause synthétise dans le compagnon de `Play`, où l'invocation du générateur le trouve.
++         L'échelle de résolution déballe le délégué, si bien qu'une instance structurelle
++         conserve son identité de générateur.
+
+@ 0 5 0 00c8fd840afb50f900314200dae9ccbd
++     detail
++         Une classe de types typée par `Self` ne peut pas apparaître dans une clause `derives` ;
++         ce sous-trait paramétré — qui *est* un `Play is Inlinable` — est donc ce que la clause
++         synthétise dans le compagnon de `Play`, où l'invocation du générateur le trouve ;
++         l'échelle de résolution déballe le délégué, si bien que les instances structurelles
++         conservent leur identité de générateur.

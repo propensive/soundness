@@ -104,11 +104,11 @@ detail
       out with their capture sets;
     - an `export` of an object is a `def`, an unstable prefix through which an opaque type is
       transparent, so the collection companions are forwarded as stable `val`s beside
-      parameterised type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`);
+      parameterized type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`);
     - an `export` of a case class brings its constructor proxy, a term, so `assign` and
       `attribute` are type aliases alone, leaving the term names to anamnesis and galilei.
 
-    **How the documentation is organised.** Each package has its own page, named for it;
+    **How the documentation is organized.** Each package has its own page, named for it;
     a name reached through `soundness` is documented on the page of the package which
     defines it, and each library's page says which of its components contribute what,
     which choice packages it mirrors into the umbrella, and which givens are imported by
@@ -123,7 +123,7 @@ refer proscenium.unexported
 entry .List   the opaque linked list `proscenium.List`, with its companion as a stable value
     `type List[+element] = proscenium.List[element]` and `val List = proscenium.List`: the
     Soundness list, documented on proscenium's page, as the umbrella names it. The type is
-    a parameterised alias, since a bare alias of an opaque constructor is not seen through
+    a parameterized alias, since a bare alias of an opaque constructor is not seen through
     (`::`, `CanEqual` and the extension methods would treat it as a different `List`); and
     the companion is a `val` rather than an `export`ed `def`, since a companion member
     selected through a `def` prefix sees the opaque type's right-hand side and exposes the
@@ -142,7 +142,7 @@ entry .List   the opaque linked list `proscenium.List`, with its companion as a 
 entry .Sequence   the opaque indexed sequence `proscenium.Sequence`, with its companion as a stable value
     `type Sequence[+element] = proscenium.Sequence[element]` and `val Sequence =
     proscenium.Sequence`: an immutable `Vector` behind an opaque type, as proscenium's page
-    describes it. Forwarded as a parameterised alias and a stable `val` for the reasons
+    describes it. Forwarded as a parameterized alias and a stable `val` for the reasons
     `List` is.
 
     ```scala
@@ -199,7 +199,7 @@ entry .explainMissingContext   explains every failed implicit search, brought in
     It is an old-style `transparent inline implicit def` rather than a `given`, because a
     wildcard import excludes givens and this one must be in scope for anyone who writes
     `import soundness.*`. It is annotated `@scala.annotation.internal.diagnostic`, which
-    the Proscala compiler honours; frontier's page explains its bounds and the shapes of the
+    the Proscala compiler honors; frontier's page explains its bounds and the shapes of the
     tree.
 
 entry .repackage   the `@main` entry point of burdock's repackager: `java -cp app.jar soundness.repackage`

@@ -1,0 +1,281 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - La forme est dans les types. Une `Series[x, y]` est une suite nommée de points ; le type
++       de son abscisse détermine l'axe : un `Text`, une énumération ou une `Chart.Category` est
++       `Categorical`, un nombre, une `Duration`, un `Instant` ou toute `Quantity` est
++       `Continuous`. Des `Samples[y]` sont des mesures brutes, une `Chart.Estimate` une valeur
++       avec son intervalle, `Noted` une valeur avec une note, et un `Dag` de nœuds `Weighted`,
++       `Progressive` est un graphe de dépendances.
++     - Un genre est une valeur — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` ou `Annulus()` — et `data.chart(kind)` ne compile que là où une
++       instance `Plottable` dit que le genre peut dessiner la forme des données : un diagramme
++       en secteurs de trois séries ou une ligne passant par des étiquettes de catégories est une
++       erreur de compilation.
++     - L'ajustement — la plage, la transformation et les graduations de chaque axe — est choisi
++       par une `Calibration` indexée sur le type de valeur de l'axe, et remplacé par un given de
++       portée, un import depuis `calibrations`, ou un argument du genre. Le résultat est une
++       `Scale` ou des `Bands` : des données simples, ce qui permet à un graphique de savoir si
++       de nouvelles données tiennent encore dans ses axes.
++     - Le style est une valeur `Chart.Style` — `Chart.Standard` par défaut — avec une méthode
++       pour chaque composant dessiné, une `ChartPalette` de couleurs nommées par rôle, et une
++       `FontMetric` qui mesure le texte pour la mise en page.
+
+@ 0 4 0 0c5b25225b510793198e603f2af5b710
++       detail
++           Un texte situé à l'est de son point commence à ce point et est centré verticalement
++           dessus ; un texte à l'ouest s'y termine ; un texte au nord repose dessus (ligne de base
++           alphabétique) et un texte au sud y est suspendu ; les attaches diagonales combinent les
++           deux, et `Center` est centré dans les deux directions.
+
+@ 0 1 0 092b1384254777d71dfded5091100262
++     entry #fontStyle
++       info
++           le CSS d'un fragment de texte dans une couleur : `font-size` et `fill`
+
+@ 0 3 0 0437b7107a30f0e617a76e22683a0f04
++       detail
++           Crée un `Lettering` de savagery à la position, avec l'ancre, la ligne de base, le
++           `#fontStyle` de la couleur, la `#font` du style et toute transformation. Le redéfinir
++           change d'un coup le style de tout le texte d'un graphique ; les points d'accroche plus
++           spécifiques (`tickLabel`, `legendLabel`, …) l'appellent.
+
+@ 0 1 0 0343c538a4f81ddf0e76f80538a57490
++     entry #backdrop
++       info
++           les figures derrière tout le reste : un rectangle dans la couleur de fond de la palette
+
+@ 0 3 0 02bf987c3418fc6e042962ad221b042a
++     entry #swatch
++       info
++           l'échantillon de couleur à côté du nom d'une entrée de légende : un carré plein par
++           défaut
++       detail
++           Prend le coin supérieur gauche de la pastille, la couleur de la série et son indice,
++           de sorte qu'un style peut dessiner un échantillon en ligne pour une série et une boîte
++           pour une autre.
+
+@ 0 2 0 14fc98c9080ddba7016509d8a24dcea5
++       detail
++           `major` est faux pour une graduation secondaire sans étiquette, comme les multiples
++           `2`–`9` sur un axe logarithmique.
+
+@ 0 4 0 19b0cc8602ab2eb01df4cd2e22518580
++       detail
++           Placée au-delà de sa marque de graduation à `tickLength + gap` : sous celle d'une
++           abscisse, à côté de celle d'une ordonnée. Une étiquette qui chevaucherait sa voisine est
++           masquée au lieu d'être dessinée. Une redéfinition qui fait pivoter ou déplace les
++           étiquettes doit aussi redéfinir `#labelRoom`, afin que la mise en page réserve la bonne
++           place.
+
+@ 0 2 0 0f573a630096fcf10f7c84c48beab505
++       detail
++           Dessinée pour une `Estimate` : une ligne verticale entre `top` et `bottom` et un embout
++           horizontal de demi-largeur `cap` à chaque extrémité, dans la couleur des axes de la
++           palette.
+
+@ 0 1 0 06142f201958f40b16d7772a70c78d27
++     entry .apply
++       info
++           `Category(value)` : une catégorie étiquetée par n'importe quelle valeur affichable
+
+@ 0 8 0 1f62329d85584a2f17392ef62471f1c5
++   detail
++       Une `Series[x, y]` est un nom et une `Sequence` de paires `(x, y)`. Le type de l'abscisse
++       détermine l'axe : un `Text`, une énumération ou une `Chart.Category` est `Categorical` et
++       convient à `Bars`, `StackedBars` et `Pie` ; un nombre, une `Duration`, un `Instant` ou
++       une `Quantity` est `Continuous` et convient à `Lines` et `Scatter`. L'ordonnée est
++       toujours `Continuous`, et peut être une `Chart.Estimate` (dessinée avec des barres
++       d'erreur ou une bande) ou une valeur `Noted` (étiquetée à côté de son marqueur).
++       Plusieurs séries forment n'importe quelle collection — une `List`, un `Set` ou une
++       `Sequence` — puisque les instances `traversable` des genres couvrent tout ce qui se
++       parcourt par séries.
+
+@ 0 1 0 062323e0b05a69f9095f8046b97a6ace
++   entry .instant
++     info
++         un `Instant` d'aviation, par ses secondes depuis l'epoch, étiqueté comme une heure de la
++         journée
+
+@ 0 1 0 1c664a27d181b66c0dadac079e95b260
++   entry #notation
++     info
++         la façon dont un axe de ce type est espacé, étiqueté, nommé et doté d'unités : une
++         `Scale.Notation`
+
+@ 0 1 0 1b2507f7ddd284af1ab2cd957bf5536b
++     entry #bar
++       info
++           une barre, à partir de son coin supérieur gauche avec sa largeur et sa hauteur, dans la
++           couleur de la série
+
+@ 0 3 0 0c4aa656c2955346114fded8f91c7029
++     detail
++         Étend `Chart.Cartesian` avec `#markers` et `#smoothing` comme paramètres et trois points
++         d'accroche. La couleur et l'indice d'une série sont passés à chacun, de sorte que les
++         lignes peuvent différer selon la série.
+
+@ 0 3 0 0cba6ed1a3251b231439c3f28a9ec6ac
++     detail
++         Étend `Chart.Cartesian`. Les moustaches, les embouts et les médianes sont dessinés dans
++         la couleur des axes de la palette ; la boîte dans la couleur de la série.
+
+@ 0 7 0 1e6769523bc600c101cfefac66240fe5
++   detail
++       Un genre de graphique pour exactement une `Series[x, y]`, où `x` est `Categorical` et `y`
++       est `Continuous` ; une collection de séries ne peut pas être tracée en secteurs. Les
++       secteurs se succèdent dans le sens horaire à partir du haut, chacun balayant sa part du
++       total des valeurs non négatives, avec son pourcentage placé à l'intérieur (ou déplacé vers
++       l'extérieur avec une ligne de rappel là où l'étiquette d'un voisin gêne) lorsque la part
++       atteint au moins le `labelThreshold` du style. Un diagramme en secteurs n'a pas d'axes et
++       ne nécessite aucune `Calibration`.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` évide le centre sur trois dixièmes du rayon. Les parties du
++       dessin sont `backdrop`, `wedges` et `legend`. Un diagramme en secteurs n'a pas d'axes à
++       maintenir fixes, donc une révision conserve l'ajustement — et ne remplace que `wedges` —
++       tant que les catégories sont les mêmes, et redessine sinon.
+
+@ 0 1 0 1d272b42b4a5a9a602ba16274cea71b3
++     entry #hole
++       info
++           la fraction du rayon évidée à partir du centre : `0.0` pour un disque plein
+
+@ 0 1 0 040a46983281792e125dc937d4af0327
++     entry #wedge
++       info
++           un secteur, à partir des opérations de tracé de son contour, dans la couleur de la série
+
+@ 0 2 0 1f14eb4b4a8b622108049fb61891552b
++       detail
++           Centré dans le secteur lorsque cette position est libre d'autres étiquettes, ou déplacé
++           vers l'extérieur avec une ligne de rappel sinon.
+
+@ 0 11 0 0d495a1b79a3aa931b54668d5232b374
++   detail
++       Un genre de graphique pour un `Dag[node]` d'acyclicity dont les nœuds sont `Weighted` et
++       `Progressive`, avec un `Ranking` dans la portée (la valeur par défaut du compagnon
++       d'acyclicity ; `import rankings.balancedRanking` dessine chaque nœud aussi près que
++       possible de ses dépendants). Les nœuds qui ne dépendent de rien forment la bande la plus
++       intérieure, chaque bande suivante les nœuds d'un rang plus éloigné, de sorte qu'un build
++       se remplit du centre vers l'extérieur. Le secteur d'un nœud balaie un angle proportionnel
++       à son poids au sein de son rang, ordonné de façon à se placer au-dessus des dépendances
++       vers lesquelles il a été attiré, et une bande est aussi épaisse que la part de son rang
++       dans le poids total. Le secteur se remplit dans le sens horaire selon l'avancement du
++       nœud, le reste étant dans une teinte atténuée ; la couleur est la première couleur de la
++       palette, nuancée selon la position du secteur. Un anneau n'a ni étiquettes, ni axes, ni
++       légende.
+
+@ 0 1 0 1e88394973dbeccb0e0cf69fee9e818e
++   entry .Band
++     info
++         la bande d'un rang, comptée vers l'extérieur à partir du centre, avec ses bords et ses
++         secteurs
+
+@ 0 1 0 1112fceab650b62913ab2ca066409edf
++     entry #rank
++       info
++           le rang, à partir de `0` au centre
+
+@ 0 4 0 0641bafe4516bed70741b013b79526c7
++     entry #hole
++       info
++           la fraction du rayon évidée à partir du centre, partagée avec `Pie.Style`
++     entry #sectorGap
++       info
++           la largeur en pixels du joint entre secteurs voisins
++     entry #bandGap
++       info
++           la largeur en pixels du joint entre bandes voisines
++     entry #shade
++       info
++           la couleur d'un secteur selon sa position, à partir de la première couleur de la palette
+
+@ 0 3 0 162ecc8ebe659fa604c610cbd6c0eb95
++       detail
++           `x` et `y` vont de -1 à gauche ou en bas de l'anneau à 1 à droite ou en haut : la teinte
++           tourne de trente degrés de gauche à droite, et de bas en haut la couleur passe d'un
++           cinquième plus sombre, par la teinte pure, à un cinquième plus clair.
+
+@ 0 1 0 1b0d18b6741859b51212dff8dd1b90d1
++   entry #major
++     info
++         si la marque est étiquetée et accompagnée d'une ligne de grille
+
+@ 0 1 0 10d59b3eef6ce77417bbe4f1733e4d31
++   entry #gradations
++     info
++         une graduation principale par catégorie, en son centre, étiquetée avec elle
+
+@ 0 2 0 04e7423d9920af04095824bb2808d6a5
++     detail
++         Le budget est ignoré : chaque catégorie est marquée. La mise en page masque une étiquette
++         qui chevaucherait sa voisine.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale
++   info
++       un axe numérique ajusté : sa plage, sa transformation, et la façon dont il est gradué et
++       étiqueté
+
+@ 0 1 0 123bb6dafe7ba4d40d04cf4a35e52fa6
++   entry .Notation
++     info
++         la façon dont se lit un axe d'un certain type : espacement, étiquetage, nom et unité
+
+@ 0 1 0 1ad4b12dd7efca431895550eac35a44c
++   entry #labelling
++     info
++         l'étiquetage de la notation
+
+@ 0 1 0 13736bcfb15ac4c81bced6c8fed7677f
++   entry #label
++     info
++         l'étiquette d'une valeur pour un pas donné, dans l'étiquetage de l'échelle
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette
++   info
++       les couleurs avec lesquelles dessine un graphique, nommées par le rôle que chacune joue
++       plutôt que par leur teinte
+
+@ 0 7 0 0fc2265b8adc83491e33da02180f8447
++   detail
++       La gamme des séries (parcourue en boucle lorsqu'il y a plus de séries que de couleurs),
++       les axes et leurs graduations, la grille, le lettrage, et — sous forme de `Palette` — le
++       fond et le premier plan. Un même style se rend sous n'importe quelle palette. La valeur
++       par défaut sans import est `.slate`, une palette claire à huit teintes distinctes ;
++       `palettes.solarizedDarkChartPalette` et `palettes.solarizedLightChartPalette` se
++       choisissent par import, et `.of` en crée une à partir d'un `Theme` d'iridescence.
+
+@ 0 3 0 0b6b1a35744b40b7156336450f692439
++   entry .of
++     info
++         une palette à partir d'un `Theme` `Srgb` : ses couleurs pour les séries, son premier plan
++         pour les axes et le texte
++     detail
++         La couleur des axes est le premier plan mélangé aux trois dixièmes vers le fond ; celle
++         de la grille, à 85 %.
+
+@ 0 5 0 0350ac44cd1caece1688bc68922c1d59
++   entry #series
++     info
++         les couleurs des séries, dans l'ordre
++   entry #axis
++     info
++         la couleur des lignes d'axe, des graduations, des moustaches et des barres d'erreur
++   entry #grid
++     info
++         la couleur des lignes de grille
++   entry #text
++     info
++         la couleur de tout le lettrage
++   entry #color
++     info
++         la couleur d'une série par indice, en parcourant `#series` en boucle ; le premier plan
++         s'il n'y en a aucune
+
+@ 0 1 0 1fc409b5de726b4c0a006a962d005eb9
++   entry .slateChartPalette
++     info
++         une palette claire : fond blanc, texte et axes gris foncé, huit teintes distinctes

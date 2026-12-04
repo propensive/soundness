@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 072497c30ed6a4b10c178635ee398d74
++     honors to rename a field or a variant on the wire, with `relabelling` and
+
 @ 0 3 0 00b8483b2c7ee220148e5897b3cf659f
 +         is not a single field. `#fields` maps each field carrying an annotation of the
 +         requested type to those annotations, so a field with only other annotations is not

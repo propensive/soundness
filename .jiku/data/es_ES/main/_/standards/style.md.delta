@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Muestra, no anuncies.** Presenta la idea misma, no tu intención de presentarla. Evita los
++   carraspeos («En esta sección…», «Es importante señalar que…») y las señales de tráfico
++   («En primer lugar…», «En conclusión…»).
++ - **Mantente fuera de la vista.** Evita los pronombres de primera persona y la metadiscusión
++   sobre la escritura, el documento o su estructura. No te refieras al documento por su género:
++   nunca justifiques una elección como algo que «conviene a un tutorial» o que se hace «para
++   esta guía». Expón la elección directamente: escribe «la estrategia `throwUnsafely` lanza una
++   excepción cuando hay un fallo», no «lanzar una excepción conviene a un tutorial».
++ - **Sé sencillo y directo.** Prefiere una formulación directa a una redacción recargada,
++   hinchada o innecesariamente técnica. Elimina el relleno, las vacilaciones y los matices
++   innecesarios.
++ - **Transmite seguridad.** Afirma las cosas con sencillez en lugar de vacilar o disculparte;
++   evita el exceso de matices académicos.
++ - **Aterriza lo abstracto.** Recurre a imágenes y ejemplos concretos para anclar las ideas
++   abstractas.
++ - **Guía la mirada del lector.** Estructura cada frase de modo que la atención recaiga de forma
++   natural en lo más importante.
++ - **Suena como alguien que conoce el tema.** La voz es tranquila, entendida y relajada; la
++   prosa parece no costar esfuerzo aunque se haya revisado mucho.
++ - **Evita los recursos que dependen de un contexto compartido.** Expón la idea directamente en
++   lugar de hacerlo mediante preguntas retóricas o alusiones. Evita la prosa burocrática, el
++   abuso de la voz pasiva y la dicción pretenciosa.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Da prioridad a los detalles fundamentales y a las funcionalidades más usadas; relega los
++ detalles de implementación y las funcionalidades esotéricas.

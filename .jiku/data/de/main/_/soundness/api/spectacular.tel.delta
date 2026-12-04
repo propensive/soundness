@@ -1,6 +1,38 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   zeigt eine Scala-`Option`: ihren Wert oder `none`
++   entry .memory   zeigt eine `Memory`-Größe über ihre eigene `text`-Darstellung
++   entry .enumeration   zeigt einen Fall eines beliebigen Scala-`enum` über seinen Namen
++       Jedes `reflect.Enum` wird als sein `toString` gezeigt, der Name des Falls, sodass ein Enum
++       keine eigene Instanz braucht, sofern keine andere Form gewünscht ist; ein parametrisierter
++       Fall wird mit seinen Argumenten, aber ohne Beschriftungen gezeigt.
++   entry .set   zeigt ein `Set` als `{a, b}`, jedes Element gezeigt
++   entry .list   zeigt eine `List` als `[a, b]`, jedes Element gezeigt
++       Über die Subtypen von `List[element]` geschrieben, sodass auch eine markierte Liste (eine
++       `List`, die bekanntermaßen gefüllt ist) gezeigt wird.
++   entry .sequence   zeigt eine `Sequence` als `[ a b ]`, jedes Element gezeigt
++   entry .none   zeigt `None` als `none`
++   entry .specializable   zeigt einen `Specializable`-Marker über seinen kleingeschriebenen Namen
++   entry .zerary   zeigt eine `Ordinal` in ihrer nullbasierten Form, `3.₀`
++   entry .typeRepr   zeigt die `TypeRepr` eines Makros als ihren Quelltextnamen, innerhalb eines Makros
++       Braucht ein `Quotes`; der Name wird so dargestellt, wie Stenography einen Typ darstellt.
++   entry .meta   zeigt den `Type[T]` eines Makros als seinen Quelltextnamen, innerhalb eines Makros
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Da eine fehlende Instanz nie ein Kompilierfehler ist, kann die Abdeckung unbemerkt
++       zurückgehen: Ein Typ erhält eine Verfeinerung, und seine Darstellung fällt auf `toString`
++       zurück. `.fallbacks` ist das, worauf die Tests einer Bibliothek zusichern, um das zu
++       verhindern. Eine Instanz sollte über die Subtypen ihres Gegenstands geschrieben werden
++       (`[self <: Port] => self is Inspectable`), denn `Self` ist invariant, und eine Instanz für
++       `Port` deckt `Port over Tcp` nicht ab; bei einem parametrisierten Gegenstand binden Sie den
++       Parameter mit einer Wildcard (`[self <: Cookie[?]]`) statt mit einem zweiten Typparameter,
++       der unbemerkt nicht aufgelöst werden kann. Die opaken Collections `List`, `Set`, `Map` und
++       `Chain` sind die Ausnahmen und behalten ein exaktes `Self`. Eine Instanz gehört in das
++       Begleitobjekt ihres Gegenstands, nicht auf die oberste Ebene, damit sie ohne Import gefunden
++       wird.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         Ein `Derivable[Inspectable]` aus Wisteria. Ein Produkt wird als `Name(field:value ╱ …)`
 +         dargestellt, wobei jedes Feld durch die Instanz für seinen statischen Typ dargestellt
 +         wird, und ein Case-Objekt ohne Felder als sein bloßer Name; ein Tupel lässt Name und

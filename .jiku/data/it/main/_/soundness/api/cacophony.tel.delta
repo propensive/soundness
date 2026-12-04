@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   il formato atteso, oppure `Unset` se il formato andava rilevato
++   entry #channels   il numero di canali: 1 per mono, 2 per stereo
++   entry #bitsPerSample   la profondità in bit di ogni campione: 8, 16, 24 o 32
++   entry #frames   il numero di frame, ciascuno con un campione per canale
++   entry #sampleRate   la frequenza di campionamento come frequenza: `8000.0*Hertz`
++       Una `Quantity[Seconds[-1]]`, quindi partecipa all'aritmetica con altre grandezze invece di
++       essere un semplice numero.
++   entry #duration   la durata dell'audio in secondi: i frame divisi per la frequenza di campionamento
++       Una `Quantity[Seconds[1]]`.
++   entry #apply   il campione in un canale e in un frame, come intero con segno
++       `audio(channel, frame)` decodifica un campione dai byte, rispettando l'ordine dei byte e
++       il segno del formato, e ne estende il segno, così un campione a 16 bit sta tra −32768 e
++       32767. Gli indici non sono verificati rispetto a `#channels` e `#frames`.
++   entry #to   lo stesso audio riespresso in un altro formato: `audio.to[Aiff]`
++       I campioni sono condivisi, non copiati, e la disposizione dei canali viene mantenuta;
++       cambia solo il `Form`, e con esso i byte come cui il valore si legge e il tipo di media con
++       cui viene servito.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Registrare da un ingresso non disponibile o che non può rispettare la configurazione
++         solleva `Feed.Error`. Su macOS la JVM deve aver ricevuto l'autorizzazione al microfono,
++         altrimenti `Feed.list` è vuoto.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   il formato AIFF, come `Audio in Aiff`
++     Un tipo sealed il cui oggetto compagno contiene l'istanza di `Audible`, `audibility`, con il
++     nome `AIFF` e il tipo di media `audio/x-aiff`; `Aiff()` la restituisce. Un file AIFF è
++     big-endian, cosa che `Audio#apply` rispetta quando indicizza un campione.

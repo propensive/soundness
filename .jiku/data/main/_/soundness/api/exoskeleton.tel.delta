@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 063e0a1c599c8bfd1a9b5ca6fcf580d3
++       recognize a `{completions}` or `{admin}` request.
+
+@ 0 1 0 076ce6628a375e4107d861becf1cdf12
++     entry #invocation   recognizes `{completions}` and `{admin}` requests, and builds an `Invocation` otherwise

@@ -193,8 +193,8 @@ entry .mute   runs a block with logging of one event type suppressed, whatever l
       backup(t"/var")
     ```
 
-entry .LogPalette   the colours `ansiTimestampedLogFormat` paints levels and dates with
-    A `Palette` in `Srgb` with four further colours: `error` for `Fail`, `warning` for
+entry .LogPalette   the colors `ansiTimestampedLogFormat` paints levels and dates with
+    A `Palette` in `Srgb` with four further colors: `error` for `Fail`, `warning` for
     `Warn`, `informative` for `Info`, and `subdued` for `Fine` and for the date. No palette
     is provided, so a terminal logger defines one as a given.
 
@@ -290,9 +290,9 @@ entry .logFormats   the standard log formats, each a given to import by name
       event. Suits a destination which adds its own timestamp, such as `Syslog`.
   entry .textLevelLogFormat   renders a `Log.Level` as `FINE`, `INFO`, `WARN` or `FAIL`
       The `Showable` for `Log.Level` the text formats interpolate.
-  entry .ansiTimestampedLogFormat   a teletype: dimmed date and time, the level on a coloured ground, `>` and the message
+  entry .ansiTimestampedLogFormat   a teletype: dimmed date and time, the level on a colored ground, `>` and the message
       A `Message is Inscribable in Teletype`, for terminals, in `eucalyptus.ansi`. It needs a
-      `LogPalette` in scope for its colours. Messages are cut into lines of at most 76
+      `LogPalette` in scope for its colors. Messages are cut into lines of at most 76
       characters, and each continuation line is indented to align under the first line's
       message. With `Out` as the destination it also needs `writables.outTeletypeWritable`
       and a `Stdio`.
@@ -323,7 +323,7 @@ entry .logFormats   the standard log formats, each a given to import by name
       ```
 
       Each record ends with a newline.
-  entry .teletypeableLogFormat   renders a `Log.Level` as a bold label on the `LogPalette` colour for its level
+  entry .teletypeableLogFormat   renders a `Log.Level` as a bold label on the `LogPalette` color for its level
       The `Teletypeable` for `Log.Level` that `ansiTimestampedLogFormat` uses, in
       `eucalyptus.ansi`. It needs a `LogPalette`.
   entry .googleCloudPlatformLogFormat   one compact JSON object per event, with `severity` and `message`

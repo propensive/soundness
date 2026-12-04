@@ -1,7 +1,24 @@
 jiku 2 language
 
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     Aucun alphabet n'est dans la portée par défaut : les givens du package `alphabets` doivent
++     être importés par leur nom, puisque `import alphabets.*` n'importe pas les givens, et
++     `import alphabets.given` importe d'un coup tous les alphabets de chaque encodage, ce qui est
++     ambigu. Un alphabet *strict* ne relit que ses propres caractères, tandis qu'un alphabet
++     *tolérant* accepte aussi des équivalents reconnus (l'autre casse de l'hexadécimal, par
++     exemple), si bien que la rigueur d'un décodage est choisie par l'import.
+
 @ 0 3 0 19a01f0f87d132eb19d8122159706222
 +     detail
 +         `case Hex(n)` correspond à un texte que lit `Numerals.int(text, 16)` — des chiffres
 +         hexadécimaux ASCII de l'une ou l'autre casse, avec un signe optionnel — et lie sa valeur ;
 +         tout autre texte, ou un nombre trop grand pour un `Int`, ne correspond pas.
+
+@ 0 7 0 03e5af2d737445b91343449652411eeb
++   detail
++       Un `Serializable in Base64` transforme des `Data` en `Text` avec `#encode`. Il n'a pas de
++       type `Self`, et n'est sélectionné que par son `#Form`. L'objet compagnon a un given par
++       encodage, chacun construit à partir de l'`Alphabet` de cet encodage dans la portée, si bien
++       qu'une instance existe exactement lorsqu'un alphabet a été importé. Les noyaux pour Base64,
++       Base32 et l'hexadécimal sont spécialisés, et tous écrivent directement des octets ASCII, si
++       bien qu'un `Text` sérialisé est construit sans copie caractère par caractère.

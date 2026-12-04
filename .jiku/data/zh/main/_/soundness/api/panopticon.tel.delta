@@ -17,6 +17,10 @@ jiku 2 language
 
 % 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
 
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     共享前缀的更新会被 `lens` 宏融合，因此共享的结构只重建一次；宏无法分析的路径（`Filter` 遍历，其操作数不是单例）会回退为逐个应用这些更新，结果相同。
++     一次调用中后面的更新能看到前面更新的结果：对同一字段的两次写入，后者生效；在写入整个字段之后再写入该字段内部，则是对它的细化。
+
 @ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
 +   entry .deref   按名称生成的 case class 字段上的透镜：`"name" is Lens from Type`
 +       这是一个 transparent inline given，因此 `summon["name" is Lens from Person]` 是一个其 `Target` 为该字段精确类型的透镜。

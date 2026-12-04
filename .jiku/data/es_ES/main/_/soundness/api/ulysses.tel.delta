@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
++       Un palimpsesto codifica `n` hashes de `H` bytes cada uno en `H + k_i + k_r·(n − 2) + 1`
++       bytes (o `H + 1` para uno), en lugar de `H·n`, combinando con XOR cada hash en un cuerpo
++       común en el desplazamiento que da su `Cadence`, de modo que cada uno sobrescribe parte de
++       sus vecinos. Se elige un byte final para que todos los bytes del palimpsesto, combinados
++       con XOR, den el byte de cadencia, lo que hace la codificación autodescriptiva (el receptor
++       no necesita parámetros) y proporciona una comprobación de integridad de un byte.

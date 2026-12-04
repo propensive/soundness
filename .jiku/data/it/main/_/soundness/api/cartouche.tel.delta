@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Una case class con la geometria di un'etichetta. `width` e `height` sono la sua dimensione
++       misurata; `x` e `y` il bersaglio che descrive. `attachments` elenca i lati del bersaglio su
++       cui può stare, dal migliore (per impostazione predefinita `Caption.Attachment.compass`); una
++       didascalia senza lati viene trattata come una che può stare a est. `standoff` è lo spazio
++       tra il bersaglio e il bordo vicino dell'etichetta, per un'etichetta accanto a un marcatore
++       anziché sul suo centro. `reach` indica quanto l'ancora dell'etichetta può essere spostata
++       dal bersaglio quando ogni lato è bloccato; il valore predefinito, zero, la fissa. `padding`
++       è lo spazio libero richiesto attorno all'etichetta. Le didascalie con `priority` più alta
++       vengono collocate per prime, e così mantengono i loro bersagli. `fallback` dice che cosa
++       succede a un'etichetta che si scontra con qualcosa ovunque venga messa.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Un enum, in un sistema di riferimento con l'asse y verso il basso, quindi `North` è sopra
++         il bersaglio. I suoi casi sono `North`, `Northeast`, `East`, `Southeast`, `South`,
++         `Southwest`, `West`, `Northwest` e `Center`. L'ancora di un'etichetta è il suo bordo più
++         vicino al bersaglio: per `East` il punto medio del bordo sinistro, per `North` il punto
++         medio del bordo inferiore, per `Center` il suo centro, quindi un renderer ricava il proprio
++         allineamento dall'aggancio (il `text-anchor` e il `dominant-baseline` di un elemento SVG
++         `text`).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   l'ingombro di un'etichetta ancorata a un punto su un lato del suo bersaglio
++         `Obstacle.Box.around(x, y, width, height, attachment)`: per `East` l'ancora è il punto
++         medio del lato sinistro del riquadro, per `North` il centro del lato inferiore, per
++         `Center` il suo centro.
++     entry #left   il bordo sinistro del riquadro
++     entry #top   il bordo superiore del riquadro
++     entry #width   la larghezza del riquadro
++     entry #height   l'altezza del riquadro
++     entry #right   il bordo destro del riquadro
++     entry #bottom   il bordo inferiore del riquadro
++     entry #area   l'area del riquadro
++     entry #centerX   la coordinata orizzontale del centro del riquadro
++     entry #centerY   la coordinata verticale del centro del riquadro
++     entry #pad   il riquadro ingrandito di una certa misura su ogni lato
++     entry #excess   quanta parte dell'area di questo riquadro cade fuori da un altro riquadro, come l'area di disegno
++     entry #contains   se un punto cade nel riquadro, bordi compresi
++     entry #nearest   il punto del perimetro del riquadro più vicino a un punto dato, dove lo incontra una linea di richiamo
++   entry .Line   un segmento tracciato: un lato di una spezzata disegnata, o una linea di richiamo
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         Centrato in (`#x`, `#y`). Un riquadro ne è libero esattamente quando il suo punto più
++         vicino dista almeno `#radius` dal centro; altrimenti la sovrapposizione si stima come la
++         sovrapposizione del riquadro con il quadrato che delimita il disco, scalata di π/4.
++     entry #x   la coordinata orizzontale del centro
++     entry #y   la coordinata verticale del centro
++     entry #radius   il raggio del disco

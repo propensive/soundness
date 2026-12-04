@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       描述一个标注几何形状的 case class。
++       `width` 和 `height` 是其测量尺寸；`x` 和 `y` 是它所描述的目标。
++       `attachments` 列出标注可以位于目标的哪些方位，最好的在前（默认为 `Caption.Attachment.compass`）；没有任何方位的标注请求被视为可以位于东侧。
++       `standoff` 是目标与标注近边之间的间距，用于放在标记点旁边而非其中心上的标注。
++       `reach` 是每个方位都被阻挡时，标注的锚点可以离开其目标多远；默认值为零，即固定不动。
++       `padding` 是要求标注四周留出的空隙。
++       `priority` 较高的标注请求先放置，因而能保持在其目标处。
++       `fallback` 说明无论放在哪里都会碰撞的标注如何处理。
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         一个枚举，采用 y 轴向下的坐标系，因此 `North` 位于目标上方。
++         其分支为 `North`、`Northeast`、`East`、`Southeast`、`South`、`Southwest`、`West`、`Northwest` 和 `Center`。
++         标注的锚点是其离目标最近的边：`East` 为其左边的中点，`North` 为其底边的中点，`Center` 为其中心，因此渲染器可以从附着方位推导出自己的对齐方式（SVG `text` 元素的 `text-anchor` 和 `dominant-baseline`）。
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   锚定在目标某一方位上某个点的标注所占据的区域
++         `Obstacle.Box.around(x, y, width, height, attachment)`：对于 `East`，锚点是框的左边中点；对于 `North`，是底边中点；对于 `Center`，是其中心。
++     entry #left   框的左边
++     entry #top   框的上边
++     entry #width   框的宽度
++     entry #height   框的高度
++     entry #right   框的右边
++     entry #bottom   框的下边
++     entry #area   框的面积
++     entry #centerX   框中心的水平坐标
++     entry #centerY   框中心的垂直坐标
++     entry #pad   各边都扩大一定量后的框
++     entry #excess   此框有多少面积位于另一个框（如画布）之外
++     entry #contains   某个点是否位于框内，含边界
++     entry #nearest   框周边上离给定点最近的点，即引线与框相交之处
++   entry .Line   一条描边线段：绘制的折线的一段，或一条引线
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         以 (`#x`, `#y`) 为中心。
++         当且仅当框上最近的点距圆心至少 `#radius` 时，框与它不相交；否则，重叠量估计为框与圆盘外接正方形的重叠量乘以 π/4。
++     entry #x   圆心的水平坐标
++     entry #y   圆心的垂直坐标
++     entry #radius   圆盘的半径

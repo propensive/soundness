@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ cobre as duas metades da execução de software em contêineres. A primeira é a
++     **imagem**: uma pilha de camadas de sistema de arquivos e uma configuração, cada peça
++     endereçada pelo digest de seus bytes, no formato que a Open Container Initiative (OCI)
++     padroniza e que Docker, containerd, podman e todo registry entendem. A segunda é o **daemon**:
++     o containerd, o runtime por baixo de Docker e Kubernetes, controlado por gRPC em um socket
++     local para registrar contêineres, executar tarefas dentro deles e gerenciar imagens e
++     namespaces.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Um cliente `Containerd` se conecta a um daemon por meio de um `Http2.Endpoint`
++     (normalmente um socket Unix que transporta HTTP/2 em texto claro) dentro de um escopo
++     `supervise`, vinculado a um namespace do containerd, e cada um de seus métodos é uma chamada
++     gRPC que troca registros tipados: um `Containerd.Container` é registrado com
++     `createContainer`, recebe um sistema de arquivos raiz de `Containerd.Mount`s e uma tarefa com
++     `createTask`, é iniciado, sinalizado, aguardado e excluído com os métodos `…Task`, e
++     inspecionado como um `Workload` cujo `state` é um `Containerd.ProcessStatus`. O openable
++     `Workload` vincula todo esse ciclo de vida a um escopo,
++     `container.open[Workload](Read & Launch & Signalling)`, de modo que uma tarefa é criada,
++     opcionalmente iniciada, e sempre encerrada, coletada e excluída quando o bloco termina. As
++     mensagens transmitidas — todo `…Request` e `…Response`, `Containerd.AnyMessage`,
++     `Containerd.Timestamp`, `Containerd.Empty` — são case classes comuns com números de campo
++     protobuf, de modo que fazem a ida e volta com o daemon e podem ser codificadas e decodificadas
++     diretamente pelo `Protobuf` do locomotion.
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         O ponteiro tipado e endereçado por digest que todo documento OCI usa para nomear um blob:
++         `config` e `layers` de um manifesto, `manifests` de um índice. `#digest` é o
++         `sha256:<lowercase hex>` do blob como armazenado (para uma camada, comprimido) e `#size`
++         seu comprimento em bytes, de modo que um leitor pode buscar o blob e conferir ambos.
++         `Layer#descriptor` cria um para uma camada, e `Image#configDescriptor` e
++         `Image#manifestDescriptor` para os documentos. O membro `platform` da especificação, para
++         índices multiarquitetura, ainda não é modelado. Este é o descritor JSON da OCI; o
++         descritor protobuf do containerd é `Containerd.ContentDescriptor`.
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         O membro `config` de uma `Image.Config`: o que um runtime faz com o sistema de arquivos da
++         imagem. Os nomes dos membros começam com maiúscula para corresponder ao formato de
++         transmissão herdado da especificação de imagem do Docker (`Cmd`, `Env`, `WorkingDir`), e
++         todo campo é opcional e omitido do JSON quando não definido.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         O blob de configuração de um Wasm OCI Artifact (tipo de mídia
++         `application/vnd.wasm.config.v0+json`). Ele ocupa o lugar de uma `Image.Config`, mas
++         descreve um componente em vez de um sistema de arquivos: não há `rootfs`, porque não há
++         camadas a empilhar; `#layerDigests` nomeia diretamente o único blob `application/wasm`, e
++         `#component` declara as interfaces de que ele precisa. `#architecture` é `wasm` e `#os`
++         nomeia a geração do WASI (`wasip1`, `wasip2` ou `wasip3`): um runtime despacha por esses
++         dois campos para reconhecer uma carga de trabalho Wasm. `Image.wasm` constrói um,
++         `Image#wasmConfig` e `Image.Handle#wasmConfig` o devolvem, e ele é um dos ramos de
++         `Oci.Config`. O JSON usa a chave `layerDigests` em camelCase da especificação, e omite
++         `created` e `author` quando não definidos.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Um contêiner é uma definição; uma *tarefa* é uma instância em execução de um contêiner,
++       criada a partir dele com os `Mount`s de seu sistema de arquivos raiz, iniciada, sinalizada,
++       aguardada e excluída nessa ordem (o containerd se recusa a excluir uma tarefa que não
++       coletou). O openable `Workload` faz essa sequência para um escopo, com a desmontagem em todo
++       caminho de saída.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         A mensagem `containerd.types.Descriptor`, com a qual um `ImageRecord#target` aponta para
++         seu manifesto. Chama-se `ContentDescriptor` para não se confundir com o `Oci.Descriptor`
++         JSON da OCI, que tem o mesmo significado do outro lado da biblioteca. O membro `platform`
++         não é modelado.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   o given por trás de `container.open[Workload](…)`: um `Workload.Openable` sobre o `Containerd^` no escopo
++       Um given no objeto companheiro, então é resolvido sem import. Ele precisa de um given de
++       `Containerd^` e de um `Monitor^`, e de táticas para `Grpc.Error`, `Http2.Error`,
++       `Async.Error` e `Protobuf.Error`, que ele captura todos.
++   entry .Grant   as concessões específicas de cargas de trabalho: `Launch` (a tarefa é iniciada) e `Signal` (ela pode receber sinais)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         Duas traits na hierarquia aberta `Grant` do aperture, selecionadas pelos modos `Launch` e
++         `Signalling` e refinando o `Workload.Handle` que um bloco recebe, de modo que `await` só
++         está disponível em uma tarefa iniciada e `kill` só quando o envio de sinais foi pedido.
++     entry .Launch   a concessão de que a tarefa é iniciada na abertura, que confere `await`
++     entry .Signal   a concessão que confere `kill`
++         A concessão mantém o nome `Signal`; seu modo é `Signalling`, já que a interrupção do
++         profanity ocupa `Signal` no guarda-chuva `soundness`.
++   entry .Handle   o handle com escopo para uma tarefa em execução ou criada: seu pid, estado, saída e sinais

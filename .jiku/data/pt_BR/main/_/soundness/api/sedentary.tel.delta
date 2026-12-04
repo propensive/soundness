@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 9 0 160ce960bbab9e6a1fb9337f8a8a8b0a
++     - um `Bench` mede **velocidade**: quanto tempo uma operação leva quando é repetida em
++       série, com sua dispersão, seu intervalo de confiança, sua alocação por operação e, dado
++       um `OperationSize`, sua vazão em bytes ou caracteres por segundo;
++     - um `Stress` mede o **comportamento sob carga**: a operação executada simultaneamente em
++       muitos workers durante uma janela de tempo de relógio de parede, relatando alocação, pico
++       de heap, o conjunto vivo retido, coleta de lixo e percentis de latência como um `Strain`,
++       e, opcionalmente, varrendo ou buscando o número de workers com a melhor vazão sustentada
++       (`StressSearch`);
++     - um `Profile` mede **para onde vai o tempo**: a operação executada sob uma gravação JFR
++       no próprio processo, com seus métodos mais quentes relatados como `Hotspots`.
+
+@ 0 7 0 199bc89f55dfc73708b0bb62d64249e9
++       Enquanto um `Bench` mede quão rápido uma operação roda e um `Stress`, como ela escala, um
++       `Profile` mede para onde vai o seu tempo. O corpo roda repetidamente numa thread durante a
++       duração alvo enquanto uma gravação JFR no próprio processo amostra a execução a cada
++       milissegundo, registrando também amostras de métodos nativos, de modo que um pipeline
++       limitado por código nativo (zlib, por exemplo) não fica invisível. O stack frame do topo
++       de cada amostra — o método realmente em execução, seu **tempo próprio** — é contado, e os
++       métodos mais quentes são relatados como um `Hotspots` do probably, renderizado como um
++       histograma com os métodos coloridos por pacote.

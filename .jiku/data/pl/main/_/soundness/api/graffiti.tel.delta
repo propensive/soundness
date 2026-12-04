@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   typ mediów każdej strony: `text/html; charset=UTF-8`
++       Given `Media` dla dowolnego `page <: Archetype`, w zasięgu niejawnym, z którego
++       syntetyzowany jest `Servable` wszędzie tam, gdzie handler HTTP zwraca stronę.
++   entry .renderable   przedstawia dowolną stronę jako jej kompletny element `<html>`
++       Given `Renderable in "html"` dla dowolnego `page <: Archetype`, w zasięgu niejawnym:
++       wywołuje go rozszerzenie `page.html` z honeycomb, dając element `<html>` z jego `<head>`
++       (tytuł, arkusz stylów, metadane) i `<body dir="…">`. Strona, która definiuje własną
++       składową `html`, przesłania rozszerzenie, zamiast powodować błąd kompilacji.
++   entry .streamable   strumieniuje przedstawiony dokument dowolnej strony jako tekst
++       Given `Streamable by Text` dla dowolnego `page <: Archetype`, wymagający w zasięgu
++       `Monitor` i `Probate`: `document` strony jest przedstawiany podczas strumieniowania, w
++       nadzorującym zasięgu, w którym działa serwer, bez buforowania czegokolwiek.
++       `page.read[Text]` w `supervise` to cały dokument, z doctype na początku.
++   entry #content   główna treść strony; jedyna składowa, którą konkretna strona musi zdefiniować
++       Treść przepływowa: `P`, `Div`, fragment złożony z kilku. `frame` każdej funkcji ją
++       opakowuje lub otacza.
++   entry #pageTitle   `<title>` dokumentu; pusty, chyba że nadpisany lub ustawiony przez `Headline` lub `Dashboard`
++   entry #direction   kierunek pisma, domyślnie `HDir.Ltr`
++       Ustawiany jako `dir` na `<body>`, ponieważ `<html>` nie dopuszcza tu atrybutów
++       globalnych. Każdy układ używa wyłącznie właściwości logicznych (`inline-size`,
++       `inline-start`), więc `HDir.Rtl` zamienia w przeglądarce werso i rekto miejscami, a
++       wytworzony CSS jest identyczny co do bajtu.
++   entry #frame   potok opakowujący: treść obramowana przez wszystkie dotychczasowe funkcje; chroniony
++       W podstawie – `content`. Trait układu nadpisuje go jako dekorację `super.frame`, więc
++       funkcje zagnieżdżają się w kolejności linearyzacji; autor strony używa zamiast tego
++       hooków funkcji.
++   entry #styles   akumulator arkusza stylów: reguły wszystkich dotychczasowych funkcji; chroniony
++       W podstawie pusty; każda funkcja nadpisuje go jako `super.styles + ownRules`. `css` to
++       jego końcowa wartość.
++   entry #head   akumulator metadanych `<head>`: elementy wszystkich dotychczasowych funkcji; chroniony
++       W podstawie pusty fragment; trait metadanych nadpisuje go jako fragment złożony z
++       własnego `<meta>` lub `<link>` i `super.head`.
++   entry #stylesheetUrl   gdzie obsługiwany jest arkusz stylów, jeśli strona go dołącza, zamiast osadzać
++       Domyślnie `Unset`, więc arkusz stylów jest osadzany w elemencie `<style>`, a strona jest
++       samowystarczalna. Po ustawieniu nagłówek dokumentu odwołuje się do niego przez
++       `<link rel="stylesheet">`, a aplikacja obsługuje `css` pod tym adresem, więc witryna o
++       wielu stronach obsługuje jeden arkusz stylów.
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)` dodaje na początku `<section class="graffiti-hero">` zawierającą `<h1>`
++       z nagłówkiem i to, co dostarcza pod nim slot `#hero`, wyśrodkowane, z obfitym
++       dopełnieniem w pionie.
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   klasa CSS banera: `graffiti-hero`
++   entry #hero   dalsza zawartość banera pod nagłówkiem; pusta, dopóki nie zostanie nadpisana
++   entry #heroBanner   przedstawiony baner, `<section>`; chroniony, do nadpisania w celu zmiany struktury
++   entry #heroStyles   reguły tej funkcji, dopełnienie i wyśrodkowany tekst; chronione, do nadpisania w celu zmiany stylu
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   dodaje do nagłówka dokumentu `<meta name="theme-color">`
++     `ThemeColor(color)` przyjmuje kolor jako tekst koloru CSS, na przykład `t"#336699"`.

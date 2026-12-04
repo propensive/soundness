@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 5 0 0d606f679e64564304757007715b3883
++     La libreria definisce anche `@name`, l'annotazione che ogni formato di serializzazione di
++     Soundness rispetta per rinominare un campo o una variante nella forma di trasmissione, con
++     `relabelling` e `variantRelabelling`, che le derivazioni dei formati leggono; e
++     `Dereferenceable`, che raggiunge i campi di un record per nome a runtime attraverso una
++     tabella di accessor generati mentre il codice compila, ciascuno una `Lens` di panopticon.
+
 @ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
 +         Ciò che danno `summon[T is Annotated]` o `summon[T is Annotated by A]` quando la risposta
 +         non è un singolo campo. `#fields` associa ogni campo che porta un'annotazione del tipo

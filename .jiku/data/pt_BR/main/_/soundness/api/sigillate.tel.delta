@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     O tipo da chave escolhe o algoritmo. O `alg` de um cabeçalho é comparado com o algoritmo
++     que a cifra da chave representa, e nunca é usado para decidir o que fazer com a chave, de
++     modo que um token não pode ser rotulado de novo para ser verificado de outra forma:

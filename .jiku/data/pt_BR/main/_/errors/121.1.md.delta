@@ -1,7 +1,23 @@
 jiku 2 language
 
+@ 0 4 0 1677c4ffdacbc78416a4b4e6ad854330
++ Esta é uma falha de *marshalling*, não do próprio código em estágios: o valor não pôde ser
++ escrito no `Transport` do rig (`Json` ou `Pojo`), ou não pôde ser lido de volta dele. Uma falha
++ ao compilar a árvore em estágios é `Compiler.Error`, que `Rig.dispatch` declara junto com este.
+
+@ 0 3 0 024ebf3890a41b710be8bc8181b79574
++ O Superlunary faz o marshalling de uma chamada para um processo remoto e lê o resultado de
++ volta. Qualquer falha ao serializar a chamada, ao desserializar o resultado ou ao transportá-lo
++ de outra forma produz este erro. A mensagem é
+
+@ 0 2 0 1686a628a7a95d78171d5f77ec88fe55
++ A saída (a chamada ou os seus argumentos) não pôde ser serializada para transmissão.
+
 @ 0 1 0 03e8c2a9b98f8c501ba6c3b51744b960
 + **Exemplo.** `↯/s.121.1.1 failed to perform a remote operation because the output could not be serialized`
+
+@ 0 1 0 1a252f8ef1fe326617c3b977abde9da5
++ A resposta do processo remoto não pôde ser desserializada.
 
 @ 0 1 0 013063456a27e6600cdcdbecd4a0875a
 + **Exemplo.** `↯/s.121.1.2 failed to perform a remote operation because the input could not be deserialized`

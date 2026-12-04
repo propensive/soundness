@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 14672a562471f28318e840887f7ad4eb
++ `predecessors`, `ancestors`, `lineage`, `bypass` and `-`. Without an acknowledgment of the
+
+@ 0 1 0 0a9185a35395ef560b5e3d1916fddf06
++ An import gives the acknowledgment:
+
+@ 0 1 0 180dd7994ff1c8230360a110372bdf6e
++ `predecessors` needs no acknowledgment here. `frozen.snapshot` gives a `Dag` back.
+
+@ 0 1 0 193d151973e77ecf06177ec65ffba86a
++ column  Acknowledgment
+
+@ 0 1 0 1bb696891e17535b135167a033aadb29
++   acknowledgments of cost in `dysasymptotics`.

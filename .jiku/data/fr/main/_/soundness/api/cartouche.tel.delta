@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 10 0 0aab0e00711e7b2100414257728f1a81
++   detail
++       Une case class de la géométrie d'une étiquette. `width` et `height` sont sa taille
++       mesurée ; `x` et `y` la cible qu'elle décrit. `attachments` liste les côtés de la cible
++       où elle peut se placer, du meilleur au moins bon (par défaut
++       `Caption.Attachment.compass`) ; une caption qui n'en a aucun est traitée comme pouvant se
++       placer à l'est. `standoff` est l'écart entre la cible et le bord proche de l'étiquette,
++       pour une étiquette placée à côté d'un marqueur plutôt qu'en son centre. `reach` est la
++       distance dont l'ancre de l'étiquette peut être éloignée de sa cible quand tous les côtés
++       sont bloqués ; la valeur par défaut, zéro, la fixe. `padding` est le dégagement exigé
++       autour de l'étiquette. Les captions de `priority` plus élevée sont placées en premier, et
++       conservent donc leur cible. `fallback` dit ce qu'il advient d'une étiquette qui entre en
++       collision où qu'on la place.
+
+@ 0 7 0 183a9fbacea823280084f3be7c443800
++     detail
++         Une énumération, dans un repère où l'axe y est orienté vers le bas, de sorte que `North`
++         est au-dessus de la cible. Ses cas sont `North`, `Northeast`, `East`, `Southeast`,
++         `South`, `Southwest`, `West`, `Northwest` et `Center`. L'ancre d'une étiquette est son
++         bord le plus proche de la cible : pour `East`, le milieu de son bord gauche ; pour
++         `North`, le milieu de son bord inférieur ; pour `Center`, son centre ; un moteur de rendu
++         déduit donc son propre alignement de l'attachement (le `text-anchor` et le
++         `dominant-baseline` d'un élément SVG `text`).
+
+@ 0 2 0 09602ea23cb63fdb04251936abf45c21
++       detail
++           `Obstacle.Box.around(x, y, width, height, attachment)` : pour `East`, l'ancre est le
++           milieu gauche du rectangle ; pour `North`, le milieu de son bas ; pour `Center`, son
++           centre.
+
+@ 0 2 0 0c155ed37d9c0fc2031b491807f6a195
++     entry #centerX
++       info
++           la coordonnée horizontale du centre du rectangle
++     entry #centerY
++       info
++           la coordonnée verticale du centre du rectangle
+
+@ 0 4 0 00d851222025c951022a8194cb001fac
++     detail
++         Centré en (`#x`, `#y`). Un rectangle en est dégagé exactement quand son point le plus
++         proche est à une distance au moins égale à `#radius` du centre ; sinon, le chevauchement
++         est estimé comme celui du rectangle avec le carré englobant du disque, multiplié par π/4.
+
+@ 0 2 0 00791166940ac2c207b8f9282e6867d4
++     entry #x
++       info
++           la coordonnée horizontale du centre
++     entry #y
++       info
++           la coordonnée verticale du centre

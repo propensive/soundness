@@ -1,5 +1,66 @@
 jiku 2 language
 
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     Um arquivo tar é um dado. Um `Tarfile` é uma `List` de `Tar.Entry`s — um arquivo comum, um
++     diretório, um link físico ou simbólico, um dispositivo, uma FIFO ou um arquivo esparso,
++     cada um com seu modo Unix, seu proprietário e seu timestamp como valores tipados — e um
++     `Arfile`, uma `List` de membros `Ar.Entry`. Cada um é transmitido como bytes por meio de um
++     given `Streamable`, então escrever um deles em disco é como escrever qualquer outro valor,
++     e um `Tarfile` é comprimido com `gzip`, `zlib` ou `deflate`. O nome de uma entrada é um
++     `Tar.Ref`, um caminho `Relative on Tar` que não pode ser absoluto nem subir acima da raiz
++     do arquivo, de modo que uma entrada maliciosa falha no parsing em vez de escapar na
++     extração. O corpo de uma entrada é um `Archive.Body`: chunks que são puxados da origem de
++     forma preguiçosa e memoizados, então um arquivo de qualquer tamanho é lido entrada por
++     entrada sem ser materializado.
+
+@ 0 43 0 1915b6fb8a4449d01ffb55b6b96fd55d
++         Um `Tar.Header` contém os dezesseis campos de um bloco de cabeçalho USTAR como fatias de
++         `Data` não decodificadas — nada é interpretado na case class — e seu objeto companheiro
++         contém os decodificadores que o leitor aplica a elas: `.parse` fatia um bloco,
++         `.verifyChecksum` o verifica, `.decodeOctal` lê um campo numérico, `.decodeNulText` um
++         campo de texto terminado em NUL, e `.isZeroBlock` reconhece o marcador de fim de arquivo.
++         Estas são as ferramentas do próprio leitor, públicas para um programa que precise
++         inspecionar ou reparar um arquivo no nível dos blocos; um programa que lê entradas usa
++         `Tarfile.read`.
++     entry .blockSize   o tamanho de um bloco tar, e de um cabeçalho: 512 bytes
++     entry .checksumOffset   onde o campo de checksum começa em um cabeçalho: no byte 148
++     entry .checksumLength   o comprimento do campo de checksum: 8 bytes
++     entry .parse   fatia um bloco de 512 bytes em um `Tar.Header`
++         Um bloco menor que `.blockSize` lança `Tar.Error` com o motivo `TruncatedStream` e é
++         então fatiado da melhor forma possível, com uma flag de tipo ausente lida como arquivo
++         comum.
++     entry .verifyChecksum   verifica o checksum registrado de um bloco de cabeçalho contra a soma de seus bytes
++         A soma trata os oito bytes do checksum como espaços, como o formato prescreve; uma
++         divergência lança `Tar.Error` com o motivo `BadChecksum`, carregando os dois valores. Não
++         se pode confiar em nada de um bloco que falha no checksum, incluindo o tamanho que
++         localiza o próximo cabeçalho, então o leitor encerra o percurso nesse ponto, em vez de
++         fabricar uma cascata de erros a partir de bytes corrompidos.
++     entry .decodeOctal   um campo numérico: espaços iniciais opcionais, dígitos octais, e então NUL ou espaço
++         Retorna o valor como um `U32`. Um campo sem dígitos, ou com um terminador diferente de
++         NUL ou espaço, lança `Tar.Error` com o motivo `BadOctal`, nomeando o campo.
++     entry .decodeNulText   um campo de texto, até o seu primeiro byte NUL, como UTF-8
++     entry .isZeroBlock   se um bloco é inteiramente zero: o marcador de fim de arquivo
++     entry #name   os primeiros 100 bytes do nome da entrada
++     entry #mode   os bits de permissão, em octal
++     entry #uid   o id numérico do proprietário, em octal
++     entry #gid   o id numérico do grupo, em octal
++     entry #size   o tamanho da entrada em bytes, em octal
++     entry #mtime   o horário de modificação em segundos desde a epoch, em octal
++     entry #checksum   o checksum do cabeçalho, em octal
++     entry #typeFlag   o byte que diz de que tipo é esta entrada
++         O byte em que um `TypeFlag` é codificado: `'0'` ou NUL para um arquivo comum, `'5'` para
++         um diretório, `'2'` para um link simbólico, `'x'` para um cabeçalho estendido pax, e
++         assim por diante.
++     entry #linkName   os primeiros 100 bytes do alvo de um link
++     entry #magic   os seis bytes que devem ser `ustar` e NUL
++     entry #version   os dois bytes que devem ser `00`
++     entry #uname   o nome do proprietário, com até 32 bytes
++     entry #gname   o nome do grupo, com até 32 bytes
++     entry #devMajor   o número maior de uma entrada de dispositivo, em octal
++     entry #devMinor   o número menor de uma entrada de dispositivo, em octal
++     entry #prefix   o prefixo USTAR: até 155 bytes juntados antes de `#name` com `/`
++   entry .Entry   uma entrada de um arquivo tar: um arquivo comum, diretório, link, dispositivo, FIFO, arquivo esparso ou bloco de metadados
+
 @ 0 6 0 145db4d04fe771660fd62171e1b433ad
 +     entry .apply   uma entrada de arquivo comum, marcada com o horário atual, como informado pelo `Timekeeper` no escopo
 +         `Tar.Entry(name, data, mode, user, group)` cria um `File` a partir de qualquer coisa
@@ -7,3 +68,17 @@ jiku 2 language
 +         `Archive.Body` e memoizada. O modo tem como padrão `UnixMode()` (`rw-r--r--`), o
 +         proprietário e o grupo, o id `0`, e o horário de modificação, o momento da chamada. Para
 +         um timestamp fixo, como um arquivo reprodutível exige, use `.at`.
+
+@ 0 12 0 1d850421498641f40b798f9241b9c3a4
++   entry .zeroBlock   um bloco de 512 bytes zero: dois deles terminam todo arquivo
++   entry .streamable   transmite um `Tarfile` como seus blocos tar: `tarfile.source[Data]`, `path.write(tarfile)`
++       O given que torna um `Tarfile` `Streamable by Data over Credit`, no escopo implícito. O
++       stream é o preâmbulo de cada entrada (blocos pax ou de nome longo GNU, conforme exigir o
++       `longNameFormat`), o cabeçalho e o payload preenchido, e depois dois blocos de zeros; o
++       corpo de cada entrada é aberto quando o stream o alcança.
++   entry .read   analisa um stream de bytes como entradas tar, de forma preguiçosa, uma entrada por passo
++       `Tarfile.read(stream)` retorna um `Iterator[Tar.Entry]^` que analisa diretamente o stream
++       à medida que avança, absorvendo quaisquer fronteiras de chunk em que o stream chegue: o
++       arquivo nunca é materializado. Ele consome o stream — a posse do stream passa para o
++       iterator — e precisa de uma `Tactic[Tar.Error]`. Um arquivo comprimido é um stream
++       descomprimido lido da mesma maneira: `Tarfile.read(stream.decompress[Gzip])`.

@@ -140,7 +140,7 @@ entry .Caption   a request to place a label: its size, the point it describes, a
       `x` and `y` the target it describes. `attachments` lists the sides of the target it may
       lie on, best first (by default `Caption.Attachment.compass`); a caption with none is
       treated as one which may lie to the east. `standoff` is the gap between the target and the
-      label's near edge, for a label beside a marker rather than on its centre. `reach` is how
+      label's near edge, for a label beside a marker rather than on its center. `reach` is how
       far the label's anchor may be moved from its target when every side is blocked; the
       default, zero, pins it. `padding` is clearance demanded around the label. Captions with a
       higher `priority` are placed first, and so keep their targets. `fallback` says what
@@ -183,7 +183,7 @@ entry .Caption   a request to place a label: its size, the point it describes, a
         An enum, in a y-down frame, so `North` is above the target. Its cases are `North`,
         `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`, `Northwest` and
         `Center`. The anchor of a label is its edge nearest the target: for `East` the middle
-        of its left edge, for `North` the middle of its bottom edge, for `Center` its centre, so
+        of its left edge, for `North` the middle of its bottom edge, for `Center` its center, so
         a renderer derives its own alignment from the attachment (an SVG `text` element's
         `text-anchor` and `dominant-baseline`).
 
@@ -264,7 +264,7 @@ entry .Obstacle   something no label may be set over: a box, a stroked line or a
         ```
     entry .around   the footprint of a label anchored at a point on one side of its target
         `Obstacle.Box.around(x, y, width, height, attachment)`: for `East` the anchor is the
-        box's left-middle, for `North` its bottom-centre, for `Center` its centre.
+        box's left-middle, for `North` its bottom-center, for `Center` its center.
     entry #left   the box's left edge
     entry #top   the box's top edge
     entry #width   the box's width
@@ -272,8 +272,8 @@ entry .Obstacle   something no label may be set over: a box, a stroked line or a
     entry #right   the box's right edge
     entry #bottom   the box's bottom edge
     entry #area   the box's area
-    entry #centerX   the horizontal coordinate of the box's centre
-    entry #centerY   the vertical coordinate of the box's centre
+    entry #centerX   the horizontal coordinate of the box's center
+    entry #centerY   the vertical coordinate of the box's center
     entry #pad   the box grown by an amount on every side
     entry #excess   how much of this box's area lies outside another box, such as the canvas
     entry #contains   whether a point lies in the box, edges included
@@ -292,11 +292,11 @@ entry .Obstacle   something no label may be set over: a box, a stroked line or a
     entry #length   the segment's length
   entry .Disc   a filled circle, such as a scatter plot's marker
     detail
-        Centred at (`#x`, `#y`). A box is clear of it exactly when the box's nearest point is
-        at least `#radius` from the centre; otherwise the overlap is estimated as the box's
+        Centered at (`#x`, `#y`). A box is clear of it exactly when the box's nearest point is
+        at least `#radius` from the center; otherwise the overlap is estimated as the box's
         overlap with the disc's bounding square, scaled by π/4.
-    entry #x   the horizontal coordinate of the centre
-    entry #y   the vertical coordinate of the centre
+    entry #x   the horizontal coordinate of the center
+    entry #y   the vertical coordinate of the center
     entry #radius   the disc's radius
 
 entry .Arranger   an algorithm which finds a position for every caption, given everything else on the page

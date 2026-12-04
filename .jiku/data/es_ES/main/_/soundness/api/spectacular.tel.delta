@@ -1,6 +1,38 @@
 jiku 2 language
 
-@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   muestra un `Option` de Scala: su valor, o `none`
++   entry .memory   muestra una cantidad `Memory` mediante su propia representación `text`
++   entry .enumeration   muestra un caso de cualquier `enum` de Scala por su nombre
++       Todo `reflect.Enum` se muestra como su `toString`, el nombre del caso, así que un enum no
++       necesita instancia propia salvo que se quiera otra forma; un caso parametrizado se
++       muestra con sus argumentos pero sin rótulos.
++   entry .set   muestra un `Set` como `{a, b}`, mostrando cada elemento
++   entry .list   muestra un `List` como `[a, b]`, mostrando cada elemento
++       Escrita sobre los subtipos de `List[element]`, de modo que una lista con marca (un
++       `List` del que se sabe que no está vacío) también se muestra.
++   entry .sequence   muestra una `Sequence` como `[ a b ]`, mostrando cada elemento
++   entry .none   muestra `None` como `none`
++   entry .specializable   muestra un marcador `Specializable` por su nombre en minúsculas
++   entry .zerary   muestra un `Ordinal` en su forma con base cero, `3.₀`
++   entry .typeRepr   muestra el `TypeRepr` de una macro como su nombre en el código fuente, dentro de una macro
++       Necesita un `Quotes`; el nombre se representa como Stenography representa un tipo.
++   entry .meta   muestra el `Type[T]` de una macro como su nombre en el código fuente, dentro de una macro
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Como la falta de una instancia nunca es un error de compilación, la cobertura puede
++       empeorar en silencio: un tipo gana un refinamiento y su representación cae a
++       `toString`. `.fallbacks` es aquello sobre lo que hacen aserciones las pruebas de una
++       biblioteca para evitarlo. Una instancia debería escribirse sobre los subtipos de su
++       sujeto (`[self <: Port] => self is Inspectable`), porque `Self` es invariante y una
++       instancia para `Port` no cubre `Port over Tcp`; para un sujeto parametrizado, liga el
++       parámetro con un comodín (`[self <: Cookie[?]]`) en lugar de con un segundo parámetro
++       de tipo, que puede no resolverse sin avisar. Las colecciones opacas `List`, `Set`, `Map`
++       y `Chain` son las excepciones, y mantienen un `Self` exacto. Una instancia corresponde al
++       objeto compañero del sujeto, no al nivel superior, para que no necesite ninguna
++       importación para encontrarse.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
 +         Un `Derivable[Inspectable]` de Wisteria. Un producto se representa como
 +         `Name(field:value ╱ …)`, con cada campo representado por la instancia de su tipo
 +         estático, y un case object sin campos como su nombre desnudo; una tupla omite el

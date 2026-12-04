@@ -19,6 +19,9 @@ jiku 2 release
 @ 0 2 0 0bd555a44ef74a921b8139ee1747d2c8
 +     import dynamicAccess.dynamicJson
 
+@ 0 1 0 04b0f80e7c4239a4042f54981c0013be
++     rebuilt once; a path the macro cannot analyze (a `Filter` traversal, whose operand is not
+
 @ 0 3 0 02023b3f3323d021042741183b809212
 +       a name the type has no field for is a compile error, _`Person` has no field `nmae`; its
 +       fields are `name`, `age`_, which `absent` reports. The given cannot be expanded inside a

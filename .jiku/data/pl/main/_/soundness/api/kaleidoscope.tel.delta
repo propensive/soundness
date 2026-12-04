@@ -10,3 +10,73 @@ jiku 2 language
 +     `regexBackends.re2` wzorzec jest dodatkowo sprawdzany względem podzbioru RE2, więc
 +     odwołanie wsteczne czy lookaround jest odrzucane w czasie kompilacji, a nie przy pierwszym
 +     użyciu.
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       `Regex` to źródłowy `#pattern` jako `Text` i drzewo jego `#groups`, z których każda jest
++       `Regex.Group` zapisującą przesunięcia grupy w nawiasach, klasy znaków lub tokenu
++       jednoznakowego, jej kwantyfikator i zachłanność oraz to, czy jest przechwytywana przez
++       `$name`. Jest wartością `r"…"` lub `g"…"` w pozycji wyrażenia i buduje się go w czasie
++       wykonania z tekstu za pomocą `.apply` lub `.parse`, które zgłaszają `Regex.Error` z
++       położeniem i przyczyną, gdy wzorca nie da się sparsować.
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       Parser odrzuca niezamkniętą grupę, zbłąkany `)`, pustą klasę znaków `[]`, niepoprawne
++       powtórzenie `{n,m}`, maksimum mniejsze od minimum lub równe zeru oraz przechwytywaną grupę
++       wewnątrz powtarzanej grupy (`Uncapturable`), która nie może związać stałego zbioru
++       zmiennych. Następnie sprawdza całość za pomocą `java.util.regex.Pattern`, zgłaszając każde
++       dalsze odrzucenie jako `InvalidPattern`.
++   entry .unsafeFrom   buduje wyrażenie regularne z części, o których wiadomo, że się parsują, bez kanału błędów
++       `Regex.unsafeFrom(parts)(using Unsafe)` to `parse` z odrzuconym `Regex.Error`, dla części,
++       które makro już zweryfikowało: ekstraktory `r"…"` wywołują je przy każdym dopasowaniu.
++       Wymazany token `Unsafe` zaznacza, że to wywołujący, a nie system typów, zapewnia o
++       poprawności części; część, która się nie parsuje, powoduje rzucenie wyjątku.
++   entry .makePattern   przedstawia drzewo grup z powrotem jako tekst wzorca, nazywając jego grupy lub ujmując je w zwykłe nawiasy
++       Mechanizm przedstawiania stojący za `#capturePattern`: przechodzi przez `todo` (grupy
++       `pattern` od przesunięcia `last` do `end`), ujmując każdą w nawiasy – nazwane `(?<gN>…)`
++       z `index` rosnącym, gdy `named` jest prawdą, zwykłe `(…)`, gdy jest fałszem – a grupę z
++       kwantyfikatorem w drugą, wewnętrzną parę. Zwraca następny indeks grupy i przedstawiony
++       tekst. Jest publiczny na potrzeby silników; program czyta zamiast tego `#capturePattern`.
++   entry .Engine   klasa typów, która dopasowuje `Regex` danej `Form`: `java.util.regex` lub RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         `Group` zapisuje grupę w nawiasach, klasę znaków albo – gdy jest przechwytywany przez
++         `$name` – token jednoznakowy (`.`, `\d`, `\w`, …) przez przesunięcia jej zawartości we
++         wzorcu: `#start` i `#end` ograniczają zawartość, `#outerEnd` to przesunięcie za nawiasem
++         zamykającym i ewentualnym kwantyfikatorem, a `#outerStart` przesunięcie nawiasu
++         otwierającego. Grupy zagnieżdżone to `#groups`. Makro `r"…"` odczytuje drzewo, aby nadać
++         typ każdemu przechwyceniu, a silniki odczytują je, aby odbudować wzorzec i wydobyć grupy.
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   przesunięcie pierwszego znaku zawartości grupy
++     entry #end   przesunięcie za ostatnim znakiem zawartości grupy
++     entry #outerEnd   przesunięcie za nawiasem zamykającym grupy i jej kwantyfikatorem
++     entry #outerStart   przesunięcie nawiasu otwierającego grupy albo samego tokenu dla samego skrótu
++     entry #groups   grupy zagnieżdżone bezpośrednio w tej grupie
++     entry #quantifier   jak często grupa się powtarza; `Exactly(1)`, gdy nie ma kwantyfikatora
++     entry #greed   czy powtórzenie jest zachłanne, leniwe czy zaborcze
++     entry #capture   czy `$name` przechwytuje tę grupę
++     entry #charClass   czy ta grupa jest klasą znaków `[…]`, a nie grupą w nawiasach
++     entry #singleChar   czy ta grupa jest tokenem jednoznakowym: `.` lub skrótem w stylu `\d`
++     entry #charMatcher   czy grupa dopasowuje po jednym znaku: klasa lub token jednoznakowy
++         Grupa dopasowująca znaki wiąże `Char` (albo `List[Char]` lub `Optional[Char]`), podczas
++         gdy grupa w nawiasach wiąże `Text`.
++     entry #allGroups   każda grupa zagnieżdżona na dowolnej głębokości, w kolejności we wzorcu
++     entry #captureGroups   każda przechwytywana grupa zagnieżdżona na dowolnej głębokości, w kolejności we wzorcu
++     entry #serialize   przedstawia tę grupę jako tekst wzorca, z nazwanym lub zwykłym nawiasem przechwytującym
++         Na podstawie całego wzorca, następnego indeksu przechwycenia i tego, czy nazwać grupę
++         `(?<gN>…)`, zwraca indeks za tą grupą i jej tekst; grupa w nawiasach z kwantyfikatorem
++         otrzymuje wewnętrzne `(…)`, tak aby nazwa obejmowała całe powtórzenie. Używane przez
++         `Regex.makePattern`.
++   entry .Error   zgłaszany, gdy wzorca nie da się sparsować: położenie i przyczyna
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   wzorzec przedstawiony z każdą grupą w nawiasach i każdym przechwyceniem nazwanym `g0`, `g1`, …
++       Tekst przekazywany do `java.util.regex`: przechwytywana grupa staje się `(?<gN>…)`,
++       numerowana w kolejności we wzorcu, a przechwytywana grupa z kwantyfikatorem jest
++       opakowywana tak, aby nazwa obejmowała całe powtórzenie, jak `a(?<g0>(bc)*)` dla `a$xs(bc)*`.
++   entry #subsumes   czy to wyrażenie dopasowuje każde wejście, które dopasowuje drugie; tylko postaci RE2
++       `L(that) ⊆ L(this)`, rozstrzygane przez `Subsumption` z praxinoscope na dwóch
++       skompilowanych programach. Oba wyrażenia muszą być `Regex in Re2` – pytanie jest
++       rozstrzygalne tylko bez odwołań wstecznych i lookaround – a analiza zgłasza `Motif.Error`
++       dla wzorca, którego nie potrafi zweryfikować (z granicą słowa lub wiersza,
++       `Unverifiable`), albo dla pary, która wyczerpuje jej budżet stanów (`BudgetExceeded`).

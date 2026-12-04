@@ -1,5 +1,28 @@
 jiku 2 language
 
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`、`uncheckedErrors` 和 `fatalErrors` 是纯值，而不是受追踪的能力：不受作用域限制的抛出（或就地终止）不保留任何返回点，而受追踪的周遭战术要么会在派生编解码器合成的 thunk 中通不过层级检查，要么会被每个经由它抛出错误的 lambda 捕获。
++       `throwSafely` 是受作用域限制的那一个，它捕获其抛出所依据的 `CanThrow` 证据。
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   以错误的 `Exit` 状态终止进程，用于标记为 `Fatal` 的错误
++       一个纯的 `FatalTactic[exception]^{}`，适用于任何具有 `is Fatal` given 的错误类型，该 given 指明以什么状态退出。
++       适用于初始化期间的失败，这时没有任何有意义的方式继续执行。
++   entry .uncheckedErrors   不经处理地抛出任何标记为 `Unchecked` 的错误
++       一个纯的 `UncheckedTactic[error]^{}`，适用于任何具有已擦除的 `error is Unchecked` given 的错误。
++       错误带着堆栈跟踪抛出（`Diagnostics.capture`）。
++       它让一种不值得处理其错误的类型——实践中不可能发生的失败——无需在每个位置都有处理函数即可抛出错误，同时仍然声明这些错误。
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     由 `raises` 调用初始化的 `val` 得到的是结果类型，而不是上下文函数类型：战术在调用处解析。
++     方法结果为 `S raises E` 的类型类实例无法在捕获检查下写出（每个 `?=>` 都会产生一个新鲜的根）；这样的实例改为以 `using` 参数接收其 `Tactic[E]`。
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   报告一个错误并继续：保留值的报告
++     `raise(error)` 对作用域中的 `Emit[error]^` 调用 `record`，并返回 `Unit`。
++     在快速失败的战术下（`throwUnsafely`、`safely`、`attempt`…），控制流永远不会返回；在累积式战术下（`accrue`、`track`、`validate`、`handle`），控制流会返回，因此代码继续执行，而外围作用域的结果最终会被丢弃，取而代之的是累积的错误。
++     错误是一个 `Diagnostics ?=> error` 形式的 thunk，用战术自己的 `Diagnostics` 构建，因此抛出错误的方法不需要自己的 `Diagnostics`。
+
 @ 0 8 0 1694ccd32b417576123f86115a9e245f
 + entry .capture   运行一个预期会失败的代码块，并返回它抛出的错误
 +     `capture[error](block)` 用 `EitherTactic` 对代码块求值，并返回它记录或中止时的 `error`。
@@ -10,3 +33,26 @@ jiku 2 language
 @ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
 + entry .captured   `capture` 在找到其战术之后展开成的东西
 +     不供直接使用：`capture` 是内联的，会在调用它之前先召唤其战术。
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   `venture` 代码块所接收的唯一能力：它的战术，同时也是它的 `Guard`
++     `Venturer[error]` 是 `Tactic[error] & Guard`：venture 的定界战术和它自己的跳过作用域见证是同一个对象，只传递一次，因为在分离检查下同一个能力不能传递两次。
++     之所以是一个具名别名，是因为带括号的捕获交集类型无法在上下文函数的位置上解析。
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   `strategies.throwUnsafely` 背后的纯 `ThrowTactic[Hazard]^{}`
++       与 `unsafeExceptions.canThrowAny` 一样是纯值：无作用域的抛出不保留任何返回点，而被跟踪的周遭战术既无法满足派生所合成的 thunk，也无法满足通过它抛出错误的 lambda。
++   entry #diagnostics   `Diagnostics.capture`：抛出的错误携带其堆栈跟踪
++   entry #record   抛出错误
++   entry #abort   抛出错误
++   entry #certify   无操作：抛出的错误已经逃逸
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       建立在 `boundary.Label[Optional[success]]` 之上的 `Tactic[error]`：`record` 和 `abort` 都以 `Unset` 跳出代码块，错误从不被物化，因此用 `Diagnostics.omit` 构建。
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   用于宏的战术：错误会以其带标注的消息中止编译
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal` 把错误映射为进程应以之结束的 `Exit` 状态；在 `strategies.fatalErrors` 下，抛出这样的错误会终止进程。
++       它适合初始化期间的失败，这时没有任何有意义的方式可以继续。

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 041357adc9ce06910eb2b54437ef843f
++ Lo stesso schema introduce una risorsa, un handler di errori, un contesto di concorrenza e un
++ segreto prestato. Riconoscerlo una volta significa riconoscerli tutti:

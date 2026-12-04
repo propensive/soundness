@@ -43,7 +43,7 @@ detail
     Each provider's API is a JSON dialect: a request with the model, the messages so far and a
     few tuning knobs; a reply with content blocks, a stop reason and token counts; a streaming
     variant of server-sent events; and a tool-calling protocol. The dialects differ in every
-    detail and agree in every concept, so the concepts are modelled once — `Llm.Message`,
+    detail and agree in every concept, so the concepts are modeled once — `Llm.Message`,
     `Llm.Content`, `Llm.Reply`, `Llm.Usage`, `Llm.Tool`, `Llm.Stop`, `Llm.Event` — and
     translated onto each wire by a private `Llm.Dialect` the provider's `Sessional` constructs.
     A block the wire does not model is kept verbatim as `Llm.Content.Opaque`, so a transcript
@@ -533,7 +533,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
     detail
         A dialect speaks two methods: `#exchange` for one full reply, `#stream` for the
         event stream, both from a pure `Exchange`; `#name` names the wire, and `#structured`
-        says whether it honours `Exchange#format` natively. The library's four dialects
+        says whether it honors `Exchange#format` natively. The library's four dialects
         (Anthropic's Messages API, OpenAI's Chat Completions and Responses, Gemini) are private
         and are constructed by each provider's `Sessional`, capturing the HTTP capabilities and
         the caller's tactic, so the session never touches HTTP. The trait is public so that a

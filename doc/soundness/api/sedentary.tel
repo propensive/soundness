@@ -12,7 +12,7 @@ detail
     - a `Bench` measures **speed**: how long one operation takes when it is repeated serially,
       with its spread, its confidence interval, its allocation per operation and, given an
       `OperationSize`, its throughput in bytes or characters per second;
-    - a `Stress` measures **behaviour under load**: the operation run concurrently on many
+    - a `Stress` measures **behavior under load**: the operation run concurrently on many
       workers for a wall-clock window, reporting allocation, peak heap, the live set retained,
       garbage collection and latency percentiles as a `Strain`, and optionally sweeping or
       searching the worker count for the best sustained throughput (`StressSearch`);
@@ -498,7 +498,7 @@ entry .Profile   a profile: a quoted operation run under JFR, reporting its hott
       recording native-method samples alongside, so a pipeline bound by native code (zlib, say)
       is not invisible. Each sample's top frame — the method actually executing, its **self
       time** — is counted, and the hottest methods are reported as a probably `Hotspots`,
-      rendered as a histogram with methods coloured by package.
+      rendered as a histogram with methods colored by package.
 
       ```scala fuel
       typecheck

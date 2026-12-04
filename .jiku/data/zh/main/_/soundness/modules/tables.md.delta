@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 189961ca3c376b77069b301696c3c6c6
++ column  参数
++ column  默认值
++ column  效果
++ row  `width`  无  要填满的宽度
++ row  `gap`  `2`  相邻栏之间的单元数
++ row  `uniform`  `false`  为 `true` 时，只考虑等宽布局
++ row  `downward`  `false`  为 `true` 时，按栏向下读取条目，而不是按行横向读取
++ row  `align`  `TextAlignment.Left`  每个单元在其栏中如何填充

@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 11 0 1025043659bf2d7713f31d317dfbb176
++ detail
++     _Geodesy_ fournit au code géographique des types pour les choses qu'il conserve sinon dans
++     de simples doubles. Un `Angle` est une véritable quantité angulaire — construite en degrés,
++     radians ou tours, additionnée et multipliée de façon modulaire, normalisée en une valeur
++     principale ou canonique — de sorte qu'aucun `Double` ne représente jamais un angle dont
++     l'unité relève de la mémoire. Une `Location` est une latitude et une longitude réunies dans
++     un seul mot machine, à partir duquel on calcule le cap initial vers une autre position, la
++     distance orthodromique qui les sépare et le geohash de la position. Un cap se résout en un
++     point d'une rose des vents à 4, 8 ou 16 points, choisie par un argument de type, ou reste
++     un `Angle` mesuré depuis le nord ou l'est ; et une `Geolocation` est une position avec
++     altitude, incertitude et paramètres, lue depuis et écrite sous forme d'URI `geo:` selon la
++     RFC 5870.
+
+@ 0 6 0 1c34f8af0c3dc5f91785f1c83a934a4d
++     - `geodesy.angle` — `Angle`, son arithmétique, `Degree`, `ArcMinute`, `ArcSecond` et les
++       extensions `deg` et `rad`. Il ne dépend que de hypotenuse et symbolism ; les
++       bibliothèques situées sous la pile textuelle (la teinte d'une couleur, une rotation)
++       peuvent donc utiliser un angle sans le reste.
++     - `geodesy.core` — `Location`, `Compass` et les vents, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` et le package `compassBearings`.
+
+@ 0 1 0 1ec2450b123f73c707bc4746e8b63968
++     detail
++         La forme sous laquelle un cap au compas est normalisé avant d'atteindre un `Directional`.
+
+@ 0 4 0 0de2d245ccf44a321ad5b9e096721711
++       La forme à virgule fixe conserve une coordonnée à environ un centimètre près à la surface
++       de la Terre ; une coordonnée se relit donc à environ un dix-millionième de degré près de ce
++       qui a été donné, pas exactement : comparez les angles relus avec une tolérance. La longitude
++       est stockée dans son intervalle canonique, `[−180°, 180°)` ; une longitude ouest se relit
++       donc négative.
+
+@ 0 4 0 1ef27ae84b7669ff05d52910493a5666
++       `Compass[n](angle)` résout un angle, mesuré dans le sens horaire depuis le nord, en le
++       point le plus proche de la rose ; chaque point couvre le secteur centré sur lui ; sur une
++       rose à huit points, `Northeast` couvre donc de 22.5° à 67.5°. L'angle est d'abord
++       normalisé ; un angle négatif est donc mesuré dans le sens antihoraire, et un angle
++       au-delà d'un tour complet reboucle.
+
+@ 0 1 0 0e62530b11c7ef681cd1c4393535db1d
++     detail
++         Un tableau immuable de `North`, `East`, `South`, `West` : le point *i* est centré sur
++         *i* × 90°.
+
+@ 0 2 0 0c8254d41830caba0ac973fa4ddf3c11
++     detail
++         Les vents cardinaux avec un vent intercardinal entre chaque paire : `North`, `Northeast`,
++         `East`, … `Northwest`. Le point *i* est centré sur *i* × 45°.
+
+@ 0 3 0 1191c3a20dd174c500d6c07143dc2ab0
++     detail
++         Les huit vents avec un demi-vent entre chaque paire : `North`, `NorthNortheast`,
++         `Northeast`, … `NorthNorthwest`. Un point sur quatre est un vent cardinal, et le point *i*
++         est centré sur *i* × 22.5°.
+
+@ 0 5 0 19ca0dbafa0960ea12cb7d5314853ad1
++   detail
++       Une `Geolocation` est le contenu d'une URI `geo:` de la RFC 5870 sous forme de case class :
++       une `Location`, une altitude optionnelle en mètres, un système de coordonnées de référence
++       optionnel (`crs`), une incertitude optionnelle en mètres (`u`), et d'éventuels autres
++       paramètres. Elle se décode depuis un texte `geo:` et s'y réencode :
+
+@ 0 6 0 1169717c7d9745ee17478d7fe047d365
++       Le décodage requiert une `Tactic[Geolocation.Error]` et en lève une dont la `Reason` nomme
++       le défaut ; sous une tactique qui récupère, une `Geolocation` partielle est renvoyée, avec
++       les parties qui ont pu être analysées. Les coordonnées et l'altitude sont des nombres de la
++       forme `-?[0-9]+(.[0-9]+)?` (sans exposant ni `+` initial). Dans l'ordre qu'impose la RFC,
++       `crs` n'est reconnu qu'en premier paramètre et `u` qu'en premier paramètre qui le suit ;
++       tout autre paramètre, y compris un `crs` ou un `u` mal placé, est conservé dans
++       `#parameters`.
+
+@ 0 1 0 1c7c3507108bcc01107518beedab0dc0
++   entry #altitude
++     info
++         l'altitude en mètres, ou `Unset`
+
+@ 0 1 0 0e02fb5bd129c37b102e8a365f2790be
++   entry #uncertainty
++     info
++         l'incertitude en mètres, tirée du paramètre `u`, ou `Unset`
+
+@ 0 5 0 107c11a5ba49063e00be8fc8401603b4
++     detail
++         `here.bearing[Compass[8]](there)` prend le cap orthodromique en `here`, dans le sens
++         horaire depuis le nord et normalisé dans `[0°, 360°)`, et le transmet au
++         `T is Directional` dans la portée : une rose des vents ou une convention angulaire de
++         `compassBearings`, importée par son nom. Le long d'un grand cercle, le cap change au cours
++         du trajet ; il s'agit donc du cap au départ.

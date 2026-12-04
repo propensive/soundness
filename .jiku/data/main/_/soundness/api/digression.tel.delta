@@ -1,7 +1,39 @@
 jiku 2 release
 
+@ 0 1 0 0ebe244db0add83e1fcac138ef2eddde
++     - `digression.ansi` — `StackTracePalette` and the `teletypeables` package: colored,
+
+@ 0 1 0 0e05c91ec45975f41addaeeb983c5c44
++       which is how `idempotent` recognizes a site. It is `Findable`, so it may be summoned as
+
 @ 0 4 0 1b56d4f67cfbdb820e7d50ca19054ff4
 +           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
 +           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  a digit
 +           row  `EmptyName`  3  _a segment of the name cannot be empty_
 +           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 1 0 1823a5b1adf06aa109b934a61a8780bc
++       (`.communicable`), and, with the `digression.ansi` component, in color with `teletype`
+
+@ 0 1 0 0b99017ad6454e7a02afb626f8f9bd97
++ entry .StackTracePalette   the colors a terminal stack trace is drawn in: message, file, method, line and accents
+
+@ 0 4 0 0aa9b2342e42bdd70ed0939e19712da1
++       An `iridescence.Palette` of sRGB colors for the `teletypeables` renderings, in the
++       `digression.ansi` component: the `#message`, `#file`, `#method` and `#line` colors, a
++       `#separator`, and five accents which color the frames' packages in turn, so frames from
++       one package share a color. The companion's `.default` is in implicit scope; a given of
+
+@ 0 6 0 00b07eec7a8ce959172f44b1fa85ccb4
++   entry #Form   the color space of the palette, `Srgb`
++   entry #message   the color of the exception line and of `caused by:`
++   entry #file   the color of file names
++   entry #method   the color of method names
++   entry #line   the color of line numbers
++   entry #separator   the color of separators: `at`, `.`, `:`
+
+@ 0 1 0 129b4932aaedb02b0b9b4b864cf03895
++ entry .teletypeables   the colored terminal renderings of traces, frames, methods and exceptions, imported by name
+
+@ 0 1 0 0cf23e33c6c8a35e00abc734d39dc945
++   entry .stackTraceTeletype   a trace as a borderless table: one row per frame, aligned, colored by package

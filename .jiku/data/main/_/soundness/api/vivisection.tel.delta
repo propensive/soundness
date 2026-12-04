@@ -1,0 +1,52 @@
+jiku 2 release
+
+@ 0 1 0 03439dcba501d3ae1fc31f83263d0b90
++     The protocol underneath is modeled as values. Every identifier the VM hands out is a
+
+@ 0 1 0 1516a045e7a5efbf1d1df97669c64afe
++       `main`, which is what a breakpoint in initialization — or any breakpoint placed before the
+
+@ 0 1 0 01380a881507d14705e25d140ffaf8e9
++       entry .apply   `Reason(code)`: the reason for a JDWP error code, `Other(code)` for an unrecognized one
+
+@ 0 1 0 0affb042dfa3d574182565c73cb24c7e
++         Accessors and forwarders carry no flag, so they are recognized by their bytecode shape,
+
+@ 0 1 0 14ce21b10747e23b17c303e3acf69795
++         parameterized over the enumeration's case types, since `Inspectable` is invariant.
+
+@ 0 1 0 0bccf852a8945e1119f73a3756556b8c
++     entry .apply   `TypeTag(byte)`: the tag for a wire byte, `Class` for an unrecognized one
+
+@ 0 1 0 06e25381fab6b45d081a0b31918c7645
++     entry .apply   `SuspendPolicy(byte)`: the policy for a wire byte, `None` for an unrecognized one
+
+@ 0 1 0 17634ffe5ee315b607af9b7c46c42ad9
++     entry .apply   `EventKind(int)`: the kind for a wire number, `Other(id)` for an unrecognized one
+
+@ 0 1 0 1b0fb68382c0876b09683fcfd524e26e
++     entry .apply   `Tag(char)`: the tag for a signature or wire character, `ObjectTag` for an unrecognized one
+
+@ 0 1 0 09ee35c74167664b03a6821793f264fe
++     entry #status   the class's status bits: verified, prepared, initialized, error
+
+@ 0 1 0 08f7b39b576f2d101b4acc4788f7f085
++     entry #canGetBytecodes   whether a method's bytecode can be read, which the step filter uses to recognize forwarders
+
+@ 0 1 0 10d3ddc8f38dbc29038619a2b530a916
++         A `Reader(data, sizes)` walks a materialized `Data` payload from the start; every read
+
+@ 0 1 0 13c10cd7192bdf04019a01d385e156fc
++         modeled in full: an unrecognized kind decodes as `Unknown` and ends the composite,
+
+@ 0 1 0 07fd443393007d571dce93d3b20c8245
++         fulfills the promise each reply settles or enqueues each composite, and a dispatcher task
+
+@ 0 1 0 0f5be4849e0b1f371b83919df393989f
++         with every piece of its state synchronized. `Debug` wraps one; it is reached directly
+
+@ 0 1 0 1be2ea0342422e701d844c0edf20ff7b
++         Returns the library's own parsed pool, which the step filter consults to recognize a
+
+@ 0 1 0 077ca06666939dc71396289d1ff55938
++       never fail the frame. Types printed as `proscenium.Int` are normalized to the plain names

@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     Emulator implementuje słownictwo, którego używają prawdziwe programy i powłoki:
++     adresowanie i ruch kursora, wymazywanie, wstawianie i usuwanie znaków i wierszy, regiony
++     przewijania, stylizowanie `SGR` z paletą szesnastu kolorów, sześcianem 256 kolorów i
++     kolorem 24-bitowym, ekran alternatywny, widoczność kursora, tryby aktywności i wklejania
++     w nawiasach, tytuły okien i hiperłącza `OSC 8` oraz raporty urządzenia, o które program
++     może poprosić. Unicode jest obsługiwany według klastrów grafemów: szeroki znak zajmuje dwie
++     komórki, a znak łączący dołącza do komórki po swojej lewej stronie. Sekwencje, które nie
++     wpływają na nic, co pokazuje ekran – tryby klawiatury numerycznej, oznaczenia zestawów
++     znaków, negocjacja protokołu klawiatury, powiadomienia powłoki – są akceptowane i
++     ignorowane; sekwencja, której emulator nie potrafi zinterpretować, zgłasza `Pty.Error`.
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         Błąd `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_, gdzie
++         przyczyna jest `Pty.Error.Reason`. Zgłaszany przez `Pty#consume` (i `Pty.stream`) dla
++         sekwencji sterującej, której nie rozpoznaje lub której parametry są niepoprawne, więc
++         test odkrywa, że program emituje uszkodzone sekwencje, zamiast tego, by prawdziwy
++         terminal je po cichu zniekształcał. Większość usterek jest zgłaszana, a przetwarzanie
++         trwa dalej, więc przy strategii kumulującej reszta wejścia jest nadal interpretowana;
++         niepoprawny parametr `SGR`, parametr nieliczbowy lub numer koloru spoza zakresu
++         przerywa przetwarzanie.
++     entry .Reason   usterka w sekwencji sterującej, której `Pty` nie potrafił zinterpretować
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  indeks 256 kolorów spoza przedziału od 0 do 255
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  ani tytuł, ani hiperłącze, ani jedno z ignorowanych powiadomień powłoki
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  znak końcowy, którego emulator nie implementuje
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  bajt, który nie może wystąpić wewnątrz sekwencji sterującej
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  `ESC`, po którym następuje znak nierozpoczynający żadnej znanej sekwencji
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   wygląd komórki: osiem flag atrybutów, dwa kolory i to, czy każdy kolor jest domyślny
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style` to typ nieprzezroczysty nad `Long`, zadeklarowany w `yossarian.internal` i
++       eksportowany tutaj, odczytywany metodami rozszerzającymi: `bold`, `faint`, `italic`,
++       `underline`, `blink`, `reverse`, `conceal` i `strike` to flagi, `foreground` i
++       `background` to kolory jako `Chroma`, a `defaultForeground` i `defaultBackground` mówią,
++       czy dany kolor jest własnym kolorem domyślnym terminala, a nie kolorem wybranym przez
++       wyjście.
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       To rozróżnienie ma znaczenie dla renderera. Świeża komórka, a także komórka zapisana po
++       `SGR 0`, `SGR 39` lub `SGR 49`, ma kolory domyślne: `Chroma` to jedynie to, co ten
++       emulator dla nich pokazuje (biały na czarnym), a renderer rysujący ekran we własnym
++       motywie może użyć własnych. Każdy kolor ustawiony jawnie przez wyjście czyści flagę,
++       nawet jeśli jest równy domyślnej chromie.
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` i `40`–`47` wybierają z palety szesnastu kolorów, `90`–`97` i
++       `100`–`107` z jej jasnej połowy, `38;5;n` i `48;5;n` z palety 256 kolorów (szesnaście,
++       sześcian 6×6×6 i 24-stopniowa skala szarości), a `38;2;r;g;b` i `48;2;r;g;b` – dowolny
++       kolor 24-bitowy. Zmiana stylu wpływa na komórki zapisane później, a nie na te już
++       obecne na ekranie, tak jak w terminalu.
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       Styl jest inspekcjonowany zwięźle jako jego flagi (każda nazwa poprzedzona `!`, gdy
++       flaga jest wyłączona) i jego dwa kolory, jako `[Bo !F !I … DF DB … …]`.
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         Typ nieprzezroczysty `Style = Long`. Jego strona w pakiecie `yossarian` zawiera pełny
++         opis; tu znajdują się jego składowe, które kodują i dekodują bity.
++     entry .apply   styl domyślny: biały na czarnym, z obydwoma kolorami oznaczonymi jako domyślne
++     entry .Bits   odczytuje i zapisuje jedno 24-bitowe pole koloru stylu
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           Kolor zajmuje 24 bity `Long` pod pewnym przesunięciem; `Foreground` i `Background`
++           to dwie instancje.
++       entry #apply    kolor zapisany w polu stylu, jako `Chroma`
++       entry #update   kopia stylu z polem ustawionym na kolor: `Style.Foreground(style) = chroma`
++     entry .Foreground   pole koloru pierwszego planu stylu
++     entry .Background   pole koloru tła stylu
++     entry .chromaInspectable   przedstawia `Chroma` przez jej spakowaną liczbę całkowitą, do inspekcji stylu
++     entry .inspectable   przedstawia styl jako jego flagi i kolory: `[Bo !F … DF DB fg bg]`
++     entry .Bit   jedna flaga stylu: atrybut lub to, czy kolor jest domyślny dla terminala
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           Flagi atrybutów `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`,
++           `Conceal` i `Reverse` oraz `DefaultForeground` i `DefaultBackground`, które są
++           ustawione, dopóki kolor jest domyślny dla terminala (przy resecie oraz po `SGR 39`
++           lub `49`), i czyszczone przez każdy kolor ustawiony przez wyjście. Flaga odczytuje
++           styl przez `Bit.Bold(style)` i zapisuje go przez `Bit.Bold(style) = true`.
++       entry #bit      pozycja bitu flagi w `Long` stylu
++       entry #apply    czy flaga jest ustawiona w stylu
++       entry #update   kopia stylu z ustawioną lub wyczyszczoną flagą
++   entry .Screen   siatka stylizowanych komórek; zob. `yossarian.Screen`
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    zamrożona kopia stylu każdej komórki, odczytywana wiersz po wierszu
++     entry #scroll    przesuwa wiersze ekranu lub regionu w górę o pewną liczbę wierszy lub w dół, jeśli jest ujemna
++         `scroll(n)` przewija cały ekran, a `scroll(n, top, bottom)` wiersze od `top` do `bottom`
++         włącznie; odsłonięte wiersze są wypełniane pustymi komórkami. Zmienia ekran w miejscu.
++         Przewinięte wiersze są odrzucane: nie ma historii przewijania.
++     entry #set       zapisuje grafem, styl i hiperłącze w komórce, w miejscu
++         Adresowana kolumną i wierszem lub indeksem komórki; ekran jest zmieniany w miejscu.
++     entry #copy      niezależna kopia ekranu, na którą późniejsze zapisy do żadnego z nich nie wpływają
++   entry .bold                czy styl jest pogrubiony; ustawiane przez `SGR 1`, czyszczone przez `SGR 21` lub `22`
++   entry .italic              czy styl jest kursywą; ustawiane przez `SGR 3`, czyszczone przez `SGR 23`
++   entry .blink               czy styl miga; ustawiane przez `SGR 5`, czyszczone przez `SGR 25`
++   entry .faint               czy styl jest przyciemniony; ustawiane przez `SGR 2`, czyszczone przez `SGR 22`
++   entry .conceal             czy styl jest ukryty; ustawiane przez `SGR 8`, czyszczone przez `SGR 28`
++   entry .strike              czy styl jest przekreślony; ustawiane przez `SGR 9`, czyszczone przez `SGR 29`
++   entry .underline           czy styl jest podkreślony; ustawiane przez `SGR 4`, czyszczone przez `SGR 24`
++   entry .reverse             czy styl zamienia swoje kolory; ustawiane przez `SGR 7`, czyszczone przez `SGR 27`
++   entry .foreground          kolor pierwszego planu stylu, jako `Chroma`
++       Gdy `defaultForeground` jest prawdą, jest to jedynie kolor, który ten emulator pokazuje
++       dla koloru domyślnego terminala (biały), a renderer może go zastąpić własnym.
++   entry .background          kolor tła stylu, jako `Chroma`
++       Gdy `defaultBackground` jest prawdą, jest to jedynie kolor, który ten emulator pokazuje
++       dla koloru domyślnego terminala (czarny), a renderer może go zastąpić własnym.
++   entry .defaultForeground   czy pierwszy plan stylu jest kolorem domyślnym terminala, a nie kolorem ustawionym przez wyjście
++       Prawda dla świeżej komórki oraz po `SGR 0` lub `SGR 39`; fałsz po ustawieniu
++       jakiegokolwiek koloru pierwszego planu, nawet równego chromie koloru domyślnego.
++   entry .defaultBackground   czy tło stylu jest kolorem domyślnym terminala, a nie kolorem ustawionym przez wyjście
++       Prawda dla świeżej komórki oraz po `SGR 0` lub `SGR 49`; fałsz po ustawieniu
++       jakiegokolwiek koloru tła, nawet równego chromie koloru domyślnego.

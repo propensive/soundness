@@ -130,7 +130,7 @@ entry .Streamable   a value which opens as a pull endpoint: a `Stream` of `Data`
       single window is the array itself, shared by reference and never copied.
   entry .sizedBytes   a `Data & Sized[length]` streams as its bytes
       A sized block is a refinement of `Data` which the exact-`Self` `.bytes` instance does
-      not match, so it has an instance of its own with the same behaviour.
+      not match, so it has an instance of its own with the same behavior.
   entry .transported   bytes tagged with a format, `Data over transport`, stream as plain bytes
       What `value.in[Data over Protobuf]` writes reads back through the ordinary byte
       pipeline: the tag is a phantom and the stream is `Stream(data)`.
@@ -149,7 +149,7 @@ entry .Streamable   a value which opens as a pull endpoint: a `Stream` of `Data`
   entry .chainText   a lazy `Chain[Text]` of chunks is a text source
   entry .httpBody   an `HttpStreams.Body` (the HTTP-body interchange protocol) is a byte source
       Needs a `Buffering`. Each refill asks the body for one block-sized chunk, so a request
-      or response body is `read` directly, without first being materialised.
+      or response body is `read` directly, without first being materialized.
   entry .spring   a zephyrine `Spring[Data]` is a byte source, minting a fresh endpoint per pull
       Needs a `Tactic[Truncation.Error]`, which the instance captures: a spring's `apply()`
       raises it when the source is cut, so a request body or a multipart part can be `read`
@@ -183,7 +183,7 @@ entry .Readable   a source which can be read whole as a result type: the composi
       written by hand: `Readable`'s companion composes it from a `Streamable` instance for
       the source and an `Aggregable` instance for the result, bridging bytes and text through
       the `Charset` or `Codepage` in scope when the two disagree. The four pipelines are
-      ordinary prioritised givens: `dataToData` in `Readable` itself is highest, then
+      ordinary prioritized givens: `dataToData` in `Readable` itself is highest, then
       `textToText` in `Readable1`, `dataToText` in `Readable2` and `textToData` in `Readable3`.
       By source and result:
 
@@ -267,7 +267,7 @@ entry .Aggregable   a result type which can be built from a stream of `Data` or 
       aggregable (`.stream`), which is how `read[Chain[Text]]` works.
 
       The trait has two methods. `#aggregate` takes the legacy shape, a lazy `Chain` of
-      chunks; `#accept` takes a pull endpoint and, by default, materialises one chunk per
+      chunks; `#accept` takes a pull endpoint and, by default, materializes one chunk per
       refill and delegates to `aggregate`. The `Data` and `Text` instances override `accept`
       to copy each window straight into a builder, with no intermediate chunks, and a format
       whose `accept` streams should do the same. `#map` derives an instance for a type
@@ -290,7 +290,7 @@ entry .Aggregable   a result type which can be built from a stream of `Data` or 
   refer turbulence.read
   entry #aggregate   builds the result from a lazy `Chain` of chunks
   entry #accept   builds the result by draining a pull endpoint
-      The default refills with unbounded credit, materialises each window as a chunk and
+      The default refills with unbounded credit, materializes each window as a chunk and
       hands the lazy chain of them to `#aggregate`. Override it to read the windows directly.
   entry #map   an instance for `self2`, by transforming the aggregated `Self`
       The mapped instance forwards both `accept` and `aggregate`, and captures the original
@@ -785,7 +785,7 @@ entry .delineate   splits text or bytes into lines under the `LineSeparation` in
 
 entry .inputStream   a byte stream as a `java.io.InputStream`, for handing to JDK APIs
     Two forms. On a `(Stream[Data] over Credit)^` (needing a `Buffering`), the result pulls
-    through the window one block of credit at a time and never materialises a chunk;
+    through the window one block of credit at a time and never materializes a chunk;
     `close` closes the endpoint, and so does reaching its end. On a `Chain[Data]`, the
     result walks the chain's chunks; its `close` does nothing. Both are the bridge to a Java
     library which insists on an `InputStream`.
@@ -800,7 +800,7 @@ entry .inputStream   a byte stream as a `java.io.InputStream`, for handing to JD
 
 entry .httpBody   a byte stream as an `HttpStreams.Body`, the HTTP-body interchange protocol
     An extension on a `(Stream[Data] over Credit)^` (consumed): each `next(limit)` of the
-    body refills the stream with `limit` credit and materialises the region delivered, and
+    body refills the stream with `limit` credit and materializes the region delivered, and
     returns `null` once the stream ends. The inverse of the `stream` extension on a body.
     Not exported to the umbrella: reach it as `turbulence.httpBody`.
 
@@ -813,8 +813,8 @@ entry .stream   an `HttpStreams.Body` as a pull endpoint, one chunk per block-si
 
 entry .more   the rest of a chain inside a `flow` block
   detail
-      `more` is the contextual `Chain` labelled `"more"` which `flow` binds beside `next`: the
-      tail still to be consumed. It is an inline accessor which resolves the labelled value,
+      `more` is the contextual `Chain` labeled `"more"` which `flow` binds beside `next`: the
+      tail still to be consumed. It is an inline accessor which resolves the labeled value,
       so inside `stream.flow(end)(... more ...)` it reads as a plain name.
   refer turbulence.flow
 
@@ -824,7 +824,7 @@ entry .flow   a one-step case split over a chain: a termination value, or a bloc
       (the tail) bound as contextual values if the chain is non-empty, and `termination`
       otherwise. It is the pattern `case next #:: more => … case _ => …` as a combinator,
       which `condense`, `drop` and `take` are written with. Under capture checking the
-      labelled bindings may need `next.asInstanceOf[element]` in some positions.
+      labeled bindings may need `next.asInstanceOf[element]` in some positions.
 
       ```scala
       import soundness.*
@@ -1088,7 +1088,7 @@ entry .Out   standard output, through the `Stdio` in scope
   detail
       `Out.print` and `Out.println` render any `Printable` value — `Text`, a styled
       `Teletype`, anything with a `Printable` instance — under the `Stdio`'s `Termcap`, so
-      colour and styling are emitted only where the terminal can show them, and write it to
+      color and styling are emitted only where the terminal can show them, and write it to
       the `Stdio`'s `out`. The argument is a `Termcap ?=> textual`, so an expression which
       needs the termcap to render may be passed directly. `println` takes any number of
       lines and writes them under a lock, so lines from concurrent writers do not interleave.
@@ -1191,7 +1191,7 @@ entry .stdios   the standard-stream configurations, each a given to import by na
       handle; a read obtains `stdin` and calls `blocking-read`, blocking until a byte is
       available, with a closed stream read as end of input. `print` and `printErr` send
       the text's UTF-8 bytes directly rather than through the `PrintStream`s. The given is
-      `inline`, so the WASI imports materialise at the site which summons it, which must
+      `inline`, so the WASI imports materialize at the site which summons it, which must
       also see `wasiApis.wasiCliApi`; summon it once, in the component's entry point.
 
 entry .Confluence   merges several pull endpoints into one, in arrival order
@@ -1204,7 +1204,7 @@ entry .Confluence   merges several pull endpoints into one, in arrival order
       has ended; an input's failure is rethrown from the reader's next refill. In
       `turbulence.async`: it needs the medium's `Addressable`, a `Buffering`, and a parasite
       `Monitor` and `Probate`, so it runs inside `supervise`. The pumps are children of the
-      enclosing scope, and cancelling it releases pumps parked on a merge nobody is reading.
+      enclosing scope, and canceling it releases pumps parked on a merge nobody is reading.
 
       ```scala
       import soundness.*
@@ -1227,7 +1227,7 @@ entry .Divergence   delivers one pull endpoint to several subscribers, each chun
   detail
       `Divergence(source, count)` is fan-out: one pump task pulls the source and delivers
       every chunk to each of `count` subscriber endpoints through a bounded ring per
-      subscriber. Chunks are materialised once and shared read-only between subscribers; a
+      subscriber. Chunks are materialized once and shared read-only between subscribers; a
       full ring parks the pump, so the slowest subscriber gates the source, which is the
       right backpressure for replication. A subscriber which closes its stream closes its
       ring, releasing the pump and discarding later deliveries, so an abandoned slow
@@ -1258,7 +1258,7 @@ entry .convey   pumps a stream into an intake on its own task
       `Task[Unit]`, for fire-and-forget transfers and for pipelines with an asynchronous
       boundary, where this is the one pumping thread. Both endpoints move onto the task; the
       caller keeps neither. Needs a `Monitor` and a `Probate`, so it runs inside `supervise`,
-      and cancelling the scope releases a pump blocked on an empty conduit.
+      and canceling the scope releases a pump blocked on an empty conduit.
 
       ```scala
       import soundness.*
@@ -1277,7 +1277,7 @@ entry .convey   pumps a stream into an intake on its own task
 entry .WasiCliApi   the WIT interface of the WASI CLI world, as a type: `Interface in Wit at "/turbulence/cli.wit"`
   detail
       In `turbulence.wasi`. The type the `stdios.wasiStdio` navigation is typechecked
-      against, and which the `call` materialiser consults for the `get-stdout`, `get-stderr`
+      against, and which the `call` materializer consults for the `get-stdout`, `get-stderr`
       and `get-stdin` imports and the stream resources' methods. Its value is
       `wasiApis.wasiCliApi`.
   refer turbulence.wasiApis

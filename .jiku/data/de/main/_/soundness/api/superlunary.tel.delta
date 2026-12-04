@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_ verallgemeinert das Staging von Scala, sodass zitierter Code — `'{…}` — in
++     einer anderen *Umgebung* läuft statt in der nächsten Phase desselben Programms. Ein `Rig`
++     legt fest, wie kompilierter Code bereitgestellt und aufgerufen wird; seine Methode
++     `dispatch` nimmt einen zitierten Block, spleißt Werte aus dem umgebenden Geltungsbereich
++     ein, kompiliert den Block zur Laufzeit (einmal je Aufrufstelle und Baum), überträgt ihn,
++     führt ihn aus und bringt seine Antwort zurück. Die Werte, die die Grenze überqueren, kodiert
++     ein `Stageable`: als JSON für das Rig `Jvm`, als `Pojo`-Bäume für `Isolation`.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     Ein mit `${…}` eingespleißter Wert wird von `embeddings.automaticEmbedding` in einen `Expr`
++     umgewandelt, das namentlich importiert wird: `import soundness.*` importiert keine Givens.
++     Eine Verteilung braucht außerdem ein `System` und ein `TemporaryDirectory` im
++     Geltungsbereich und löst `Compiler.Error` (der gestagte Code ließ sich nicht kompilieren)
++     und `Rig.Error` (er ließ sich nicht übertragen, stagen oder aufrufen) aus.
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         Fehler `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Dies ist
++         ein Fehlschlag der Übertragung und Bereitstellung rund um den gestagten Code, nicht des
++         Codes selbst; ein gestagter Block, der sich nicht kompilieren lässt, löst stattdessen
++         `Compiler.Error` aus. Der Grund ist einer der Fälle von `Rig.Error.Reason`.
++     entry #reason   warum die entfernte Operation fehlschlug
++     entry .Reason   warum eine entfernte Operation fehlschlug: Serialisierung, Deserialisierung, Staging oder Aufruf
++         Ein Enum, jeder Fall mit einer Nummer, die den Fehlercode vervollständigt:

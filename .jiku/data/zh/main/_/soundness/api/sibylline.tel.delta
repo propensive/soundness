@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     每个提供方的 API 都是一种 JSON 方言：请求包含模型、迄今为止的消息和几个调节参数；回复包含内容块、停止原因和 token 计数；还有基于服务器发送事件的流式变体，以及一套工具调用协议。
++     这些方言在每个细节上都不同，在每个概念上都一致，因此概念只建模一次——`Llm.Message`、`Llm.Content`、`Llm.Reply`、`Llm.Usage`、`Llm.Tool`、`Llm.Stop`、`Llm.Event`——再由提供方的 `Sessional` 构造的私有 `Llm.Dialect` 转换到各自的线上格式。
++     线上格式中有、而词汇未建模的块会原样保留为 `Llm.Content.Opaque`，因此对话记录绝不失真。
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         方言有两个方法：`#exchange` 用于一次完整的回复，`#stream` 用于事件流，两者都从一个纯 `Exchange` 出发；`#name` 指明线上格式，`#structured` 说明它是否原生遵循 `Exchange#format`。
++         库中的四种方言（Anthropic 的 Messages API、OpenAI 的 Chat Completions 和 Responses、Gemini）都是私有的，由各提供方的 `Sessional` 构造，并捕获 HTTP 能力和调用方的战术，因此会话从不接触 HTTP。
++         该特质是公开的，以便测试可以伪造一个；而接受方言作为参数的 `Session` 构造器不是公开的，因此无法从库外部通过 `Session` 驱动自定义方言。

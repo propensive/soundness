@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 7 0 0eceea79050d6e4a0ab9b06b9978fe4e
++ Nulla delle convenzioni è cambiato con lo spostamento; il documento è stato generalizzato così da
++ governare qualsiasi progetto lo adotti, anziché Soundness in particolare. Un progetto fissa due
++ parametri, cioè il testo esatto della sua intestazione di licenza (e quindi la sua lunghezza in
++ righe) e, facoltativamente, il nome del suo package ombrello di riesportazione, e ogni altra
++ convenzione si applica invariata. Entrambi vengono forniti al controllore come opzioni; vedi il
++ [README di Consequent](https://github.com/propensive/consequent#options).

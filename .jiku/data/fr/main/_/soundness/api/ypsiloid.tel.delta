@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 5 0 10cb6ac2a285b77f0da4e391e1e92bc5
++     detail
++         Le `Yaml is Aggregable by Text` derrière `text.read[Yaml]` et `stream.read[Yaml]` : une
++         `Chain[Text]` est concaténée et analysée en entier, mais un `Stream[Text] over Credit` est
++         transcodé en UTF-8 et fourni au curseur de l'analyseur à mesure qu'il est tiré, si bien
++         qu'un gros document n'est jamais conservé en entier et qu'un marqueur `---` réparti sur
++         deux morceaux reste une frontière. Nécessite une `Tactic[Parse.Error]` et respecte le
++         `PositionTracking` dans la portée.
+
+@ 0 3 0 0d487676f42e7e99033a16db5c13bdb8
++     detail
++         `text.read[List[Yaml]]` : chaque document d'un flux YAML, dans l'ordre. Les directives
++         (`%YAML`, `%TAG`) ne s'appliquent qu'au document qui les suit, comme le dit la
++         spécification, et un texte vide donne une liste vide. Respecte `PositionTracking` comme le
++         fait `.aggregable`.
+
+@ 0 8 0 0ef7dcdf401813b0028213d65381f937
++     detail
++         `case class Config(…) derives Yaml.Direct` dérive le `Yaml.Parsable` et le
++         `Yaml.Printable` de `Config` une seule fois, dans son objet compagnon, où ils servent
++         chaque `read[Config in Yaml]` et chaque `in[Text over Yaml]` — avec ou sans
++         `import codecs.direct`, qui sinon les dériverait à nouveau à chaque utilisation, et en
++         priorité sur celui-ci, puisqu'une instance de l'objet compagnon l'emporte sur l'import.
++         Une classe de types typée par `Self` ne peut pas apparaître elle-même dans une clause
++         `derives`, c'est pourquoi ce support paramétré existe ; les `.declared` de `Parsable` et
++         de `Printable` le déballent.
+
+@ 0 11 0 0ad1d7280717018a12bc3f13681b47f3
++     detail
++         L'interface optionnelle de la lecture directe : un type doté d'un `Yaml.Parsable` est lu
++         par `read[T in Yaml]` via `.aggregableParsed` plutôt que par un `Decodable in Yaml`. Une
++         instance provient de `derives Yaml.Direct`, de `Parsable.derived[T]` lié comme given, de
++         `import codecs.direct` (chaque produit, dérivé à l'endroit de l'utilisation), ou des ponts
++         `fromField` et `fromDecodable`. Un `Parsable` est un `Yaml.Field` ; l'analyseur d'un
++         enregistrement sert donc aussi d'analyseur de champ à l'intérieur d'un autre
++         enregistrement. Un analyseur direct donne les mêmes résultats et les mêmes erreurs ciblées
++         que le chemin par l'arbre, et respecte `@name`, les valeurs par défaut et les politiques
++         `optionalityOptions`. Le given `generated` est hérité de la couche de priorité
++         `Parsable2`, et documenté là.
+
+@ 0 5 0 0d19ed927d51ab2f18e9ab11a2f803cf
++   detail
++       Pas destiné à un usage direct : l'objet existe afin que les macros aient un emplacement
++       stable. `y"…"` joint les parties du littéral avec un marqueur sentinelle, analyse le
++       résultat avec le véritable analyseur, et reconnaît la sentinelle dans l'arbre comme un
++       trou ; la position d'une erreur d'analyse est reportée, à travers les parties, sur
++       l'intervalle du modèle dans le code source.

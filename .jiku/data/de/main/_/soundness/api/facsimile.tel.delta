@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  Fall
++       column  PDF-Objekt
++       column  Anmerkungen
++       row  `Nil`  das `null`-Objekt  ein Dictionary-Eintrag, dessen Wert `Nil` ist, ist einem fehlenden Schlüssel gleichwertig, was `apply` berücksichtigt
++       row  `Truth(value)`  ein Boolean
++       row  `Integral(value)`  eine Ganzzahl  als `Long`
++       row  `Real(value)`  eine reelle Zahl  als `Double`; `double` liest beide numerischen Typen, und die Unterscheidung bleibt fürs Schreiben erhalten
++       row  `Name(text)`  ein Name, etwa `/Type`  ohne seinen Schrägstrich
++       row  `Chars(bytes)`  ein String  als seine Rohbytes; ihre Interpretation (PDFDocEncoding, UTF-16, Datumsangaben) wird `text` und der typisierten Schicht überlassen
++       row  `Sequence(elements)`  ein Array
++       row  `Dictionary(entries)`  ein Dictionary
++       row  `Body(entries, start)`  ein Stream  ein *Lokator*: sein Dictionary und der Datei-Offset seiner rohen Nutzdaten, die nur über `Pdf#payload` oder `Pdf#spring` gelesen werden; ein von `newStream` erzeugter Stream hat einen negativen `start`, der seine Bytes im Schreib-Overlay schlüsselt
++       row  `Ref(number, generation)`  eine indirekte Referenz  aufgelöst durch `Pdf#apply` oder `Pdf#resolved`

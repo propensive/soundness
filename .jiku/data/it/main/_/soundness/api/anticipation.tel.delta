@@ -1,5 +1,20 @@
 jiku 2 language
 
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     Due typeclass portano la maggior parte del traffico, ciascuna parametrizzata da un
++     **dominio**, un tipo marcatore sealed che nomina il concetto scambiato (`Paths`, `Urls`,
++     `Instants`, `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`,
++     `HttpStreams`, …):
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     Il resto del modulo è la stessa idea applicata ad altri concetti: `Text` stesso (la stringa
++     opaca condivisa da ogni libreria), `Data` per i byte, `Encodable` per la codifica in un
++     formato con nome, `Loggable`/`LogSink`/`Transcribable` per il logging senza un runtime di
++     logging, `Printable` e `Termcap` per il rendering su terminale, `Chromatic`, `Chroma` e i
++     `Channel` dei pixel per il colore, `Graphical` per le immagini, `Focusable` per i
++     localizzatori del browser, `Nominable` per i nomi, `Textualizable` per la conversione in
++     testo, e `Durable` per le capability che si possono condividere tra thread.
+
 @ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
 + entry .Timekeeper   qualunque cosa dica l'ora, in millisecondi dall'epoch Unix
 
@@ -14,3 +29,117 @@ jiku 2 language
 +       `Timekeeper`, quindi `given Clock = Clock.fixed(instant)` fissa l'ora per entrambi.
 +   entry .system   l'orologio di sistema, `System.currentTimeMillis`; il predefinito
 +   entry #milliseconds   l'ora attuale, in millisecondi dall'epoch Unix
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Un sink è una capability `Durable`: è condiviso e sincronizzato, poiché ogni task vi scrive,
++       e d'ambiente, tipicamente un given di package importato.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` rende un valore in `Text` dato un `Termcap`, così che un valore che può
++       portare colori o stili (un `Teletype` di escapade, un `Message`) si riduca a testo semplice
++       su un terminale senza supporto ANSI. `Out.println` ed `Err.println` di turbulence accettano
++       qualsiasi valore `Printable`, con un `Termcap` nell'ambito.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   le capacità di un terminale: supporto ANSI, profondità di colore e dimensioni
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       Un `Termcap` nell'ambito dice a un `Printable` come rendere: se le sequenze di escape ANSI
++       sono comprese, quanti colori sono disponibili, e la larghezza e l'altezza del terminale, che
++       per impostazione predefinita sono illimitate (`Int.MaxValue`), così che nulla vada a capo.
++       Uno fisso si importa per nome da `termcapDefinitions`; il `termcaps.environmentTermcap` di
++       ambience legge le capacità del terminale dall'ambiente, e l'invocazione di un demone porta
++       quelle del suo client.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    se il terminale comprende le sequenze di escape ANSI
++   entry #color   quanti colori il terminale può mostrare
++   entry #width   la larghezza del terminale in colonne; illimitata se non nota
++   entry #height   l'altezza del terminale in righe; illimitata se non nota
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   quanti colori un terminale può visualizzare, da nessuno al true color a 24 bit
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       Una enum, dalla meno alla più capace: `NoColor`; `Indexed8` e `Indexed16`, le tavolozze ANSI
++       di base; `Cube4` e `Cube6`, le tavolozze a 88 e 256 colori con un cubo di colori; e
++       `TrueColor`, il colore a 24 bit.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   la profondità di colore per il numero di colori di un terminale, come lo riporta `tput colors`
++       8 è `Indexed8`; 15 o 16 `Indexed16`; 52, 64 o 88 `Cube4`; 256 `Cube6`; 65536 o 16777216
++       `TrueColor`; qualsiasi altro valore `NoColor`.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   un terminale senza supporto ANSI e senza colori: testo semplice
++   entry .xterm256Termcap   un terminale ANSI con la tavolozza a 256 colori
++   entry .xtermTrueColorTermcap   un terminale ANSI con true color a 24 bit
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   una typeclass che riduce un colore di qualsiasi rappresentazione a un `Chroma` RGB a 24 bit impacchettato
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` permette a un'API che disegna o applica stili di accettare un colore da
++       qualsiasi libreria: il CSS di cataclysm, l'SVG di savagery e gli stili da terminale di
++       escapade accettano ciascuno un valore `Chromatic`, e gli spazi di colore e i pixel di
++       iridescence forniscono istanze.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   il colore come `Chroma`
++   entry #chroma   il colore come `Chroma`: `color.chroma`
++   entry #red     la componente rossa del colore, da 0 a 255
++   entry #green   la componente verde del colore, da 0 a 255
++   entry #blue    la componente blu del colore, da 0 a 255
++   entry #contramap   un'istanza per un altro tipo, mappandolo prima su un colore di questo
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   un colore come RGB a 24 bit impacchettato in un `Int`, la moneta comune di `Chromatic`
++     `Chroma` è il tipo opaco `anticipation.internal2.Chroma`, esportato qui: un `Int` i cui 24 bit
++     bassi contengono rosso, verde e blu, otto bit ciascuno, dal più significativo. È il tipo in
++     cui ogni istanza di `Chromatic` converte, ed è esso stesso `Chromatic`.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     Le estensioni `red`, `green` e `blue` mascherano la componente, così gli otto bit alti
++     dell'`Int` non fanno mai parte del colore; `underlying` dà l'`Int` impacchettato.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       Non è per l'uso diretto: `Chroma` viene esportato da qui nel package `anticipation`, e la
++       sua pagina lì ne dà la descrizione completa.
++   entry .Chroma   un colore RGB a 24 bit impacchettato; vedi `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       Un canale è una componente di colore con una profondità in bit, mai istanziata: `Red[10]`
++       sono dieci bit di rosso. Un **layout** di pixel è una tupla di canali, dal più
++       significativo, come `(Red[10], Green[12], Blue[10])`, e i tipi di pixel di iridescence sono
++       parametrizzati da uno di essi. Ogni famiglia di canali porta un'etichetta letterale
++       (`"red"`, `"cyan"`, …) con cui i match type nell'oggetto compagno la trovano all'interno di
++       un layout; la gerarchia è aperta, così una libreria può aggiungere canali con etichette
++       proprie.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   l'etichetta letterale di un canale: `Label[Red[8]]` è `"red"`
++   entry .Bits   la profondità in bit di un canale: `Bits[Red[8]]` è `8`
++   entry .TotalBits   la larghezza totale in bit di un layout
++   entry .Has   se un layout ha un canale con un'etichetta, come `Boolean` letterale
++   entry .Shift   l'offset in bit di un canale etichettato all'interno di un layout
++       La larghezza totale dei canali impacchettati sotto di esso. Non si riduce per un layout privo
++       del canale, il che subordina staticamente accessor come `.red` o `.cyan` ai layout che lo
++       hanno.
++   entry .Depth   la profondità in bit di un canale etichettato all'interno di un layout
++   entry .Storage   il primitivo più stretto che contiene un pixel di un layout: `Byte`, `Short`, `Int` o `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   un canale di pixel per il rosso, di una data profondità in bit, etichettato `"red"`
++   entry .Green   un canale di pixel per il verde, di una data profondità in bit, etichettato `"green"`
++   entry .Blue   un canale di pixel per il blu, di una data profondità in bit, etichettato `"blue"`
++   entry .Alpha   un canale di pixel per l'opacità, di una data profondità in bit, etichettato `"alpha"`
++   entry .Cyan   un canale di pixel per il ciano, per layout CMYK, etichettato `"cyan"`
++   entry .Magenta   un canale di pixel per il magenta, per layout CMYK, etichettato `"magenta"`
++   entry .Yellow   un canale di pixel per il giallo, per layout CMYK, etichettato `"yellow"`
++   entry .Key   un canale di pixel per il nero (la K di CMYK), etichettato `"key"`
++   entry .Grey   un canale di pixel per l'intensità del grigio, per layout monocromatici, etichettato `"grey"`
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    la larghezza dell'immagine in pixel
++   entry #height   l'altezza dell'immagine in pixel
++   entry #pixel    il colore del pixel a una colonna e una riga

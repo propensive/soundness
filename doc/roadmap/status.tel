@@ -162,7 +162,7 @@ item
   track safety
   horizon near
   status open
-  criterion  doc/standards/capabilities.md exists, defines every tag the census recognises, and rep/DECISIONS.md's recipe sections link to it
+  criterion  doc/standards/capabilities.md exists, defines every tag the census recognizes, and rep/DECISIONS.md's recipe sections link to it
 
 item
   id plat-1

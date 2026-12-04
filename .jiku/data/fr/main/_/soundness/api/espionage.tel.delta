@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 7 0 1c28d6d34d95d5d1078ede30926633fa
++     detail
++         Ce que renvoie `Connection#prompt`, une fois que l'agent a terminé tout ce qu'il a fait
++         pendant le tour. `EndTurn` signifie que l'agent a terminé ; `MaxTokens` et
++         `MaxTurnRequests` qu'il a épuisé son budget, en jetons ou en requêtes au modèle ;
++         `Refusal` qu'il a refusé de continuer ; et `Cancelled` que le client a annulé le tour avec
++         `Connection#cancel`, ce à quoi l'agent est tenu de répondre de cette façon. En
++         transmission, les cas sont `end_turn`, `max_tokens`, `max_turn_requests`, `refusal` et
++         `cancelled`.
+
+@ 0 8 0 04ada7fd6879c11507929637de9aec91
++     detail
++         Le résultat d'un gestionnaire de permission. `Selected` nomme l'une des options
++         proposées ; `Cancelled` refuse de choisir. `Cancelled` est aussi la réponse que le
++         protocole exige pour toute demande de permission en attente lorsque son tour est annulé,
++         et la connexion la fournit elle-même : une demande qui arrive après `Connection#cancel`
++         reçoit la réponse `Cancelled` sans que le gestionnaire soit appelé, et une demande déjà
++         dans le gestionnaire lorsque l'annulation arrive reçoit la réponse `Cancelled` quand le
++         gestionnaire rend la main, sa sélection étant ignorée. En transmission, l'issue est
++         discriminée par un membre `outcome`.
+
+@ 0 1 0 14c4b931da138b3a0429e569778d0e27
++   entry .Cancelled
++     info
++         la réponse de permission qui ne choisit rien, exigée pour un tour annulé
+
+@ 0 3 0 0e937bbfab842822032bb41b4f8d088a
++     detail
++         Une `RequestPermissionOutcome`. Un gestionnaire la renvoie pour refuser, et c'est la
++         réponse à une demande pour laquelle aucun gestionnaire n'a été enregistré. Elle est
++         distincte de `StopReason.Cancelled`, qui est la façon dont se termine un tour annulé.
+
+@ 0 4 0 0921755aad7d8f541f6b0845cf3c992d
++     detail
++         Un `PermissionHandler`, qui se voit prêter `Acp.sessionId`, `Acp.toolCall` et
++         `Acp.options`, et renvoie `Acp.Selected(optionId)` ou `Acp.Cancelled`. Sans gestionnaire
++         enregistré, chaque demande reçoit la réponse `Cancelled`. Une demande dans un tour annulé
++         reçoit la réponse `Cancelled` quoi que dise le gestionnaire.
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         Les messages de l'agent sont routés selon leur genre. Les réponses sont corrélées aux
++         requêtes qui les attendent, si bien que plusieurs requêtes peuvent être en cours et
++         recevoir leur réponse dans n'importe quel ordre. Les notifications `session/update` sont
++         réparties sur la tâche de lecture, dans l'ordre. Les requêtes — permissions, opérations
++         sur les fichiers, terminaux — sont chacune réparties sur une tâche lancée à part, si bien
++         qu'un gestionnaire de permission qui attend l'utilisateur ne bloque ni les mises à jour ni
++         les réponses. Une requête pour une méthode que cette bibliothèque ne modélise pas reçoit
++         la réponse `Method not found`, et une notification non modélisée est ignorée.
+
+@ 0 5 0 15a000576a989e6e0be8ee07b0f3da31
++       detail
++           `prompt(sessionId, content)` prend une `List[ContentBlock]`, et
++           `prompt(sessionId, text)` un seul `TextContent`. Elle renvoie la `StopReason` une fois
++           que l'agent a terminé tout ce qu'il a fait pendant le tour, tandis que les mises à jour
++           du tour arrivent en flux, de façon concurrente, au gestionnaire de mises à jour. Ouvrir
++           un tour efface l'annulation de la session, si bien qu'un client peut envoyer un nouveau
++           prompt après avoir annulé.

@@ -12,5 +12,8 @@ jiku 2 language
 @ 0 1 0 03dd1fd63f1a476c0ba9214437f2bb4f
 + **Ejemplo.** `↯/s.81.1.4 the value text/ht ml is not a valid media type; the character ' ' is not allowed`
 
+@ 0 1 0 136af97593ec77841b06571b250388c4
++ No se reconoce el sufijo de sintaxis estructurada (tras `+`).
+
 @ 0 1 0 1bce79b55c3635d719004cc64e99cdbb
 + **Ejemplo.** `↯/s.81.1.5 the value application/sonnet+xyz is not a valid media type; the suffix '+xyz' is not recognized`

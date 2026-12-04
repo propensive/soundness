@@ -45,7 +45,7 @@ the point without effort.
   on failure", not "raising an exception suits a tutorial".
 - **Be plain and direct.** Prefer straightforward phrasing over ornate, inflated, or
   needlessly technical wording. Cut clutter, hedging, and unnecessary qualifiers.
-- **Project confidence.** State things plainly rather than hedging or apologising;
+- **Project confidence.** State things plainly rather than hedging or apologizing;
   avoid academic over-qualification.
 - **Ground the abstract.** Reach for concrete imagery and examples to anchor abstract
   ideas.
@@ -76,7 +76,7 @@ the subject's scope. Within these, an `### About` section gives the overview and
 `### On <topic>` section motivates the design. After the introduction, cover the
 individual topics in their own `###` sections.
 
-Prioritise foundational details and the most commonly used features; deprioritise
+Prioritize foundational details and the most commonly used features; deprioritize
 implementation details and esoteric features.
 
 The reader already knows the subject is Soundness, so do not make "Soundness" the

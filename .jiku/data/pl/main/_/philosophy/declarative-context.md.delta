@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
++ Soundness konfiguruje zachowanie deklaratywnie, za pomocą wartości kontekstowych w zasięgu, a
++ nie argumentów przekazywanych ręcznie ani flag sprawdzanych w czasie wykonania. Wybór formatu
++ wyjściowego, strategii obsługi błędów, kodowania znaków czy konkretnej implementacji sprowadza
++ się do wprowadzenia odpowiedniego `given` do zasięgu, po czym wybór stosuje się automatycznie do
++ wszystkiego w tym zasięgu. Ponieważ konfiguracja jest deklaratywna, jest niezależna od przepływu
++ sterowania i łatwo o niej wnioskować: to, co jest w zasięgu, określa, co się dzieje, gdziekolwiek
++ działa kod, którego to dotyczy.
+
+@ 0 4 0 1bd3fad75da0c917098d8bf383270c31
++ **Refaktoryzacja może po cichu zmienić zachowanie.** Przeniesienie funkcji do innego pliku
++ wyprowadza ją z jednego zbioru importów i wprowadza do innego. Typy nadal się zgadzają;
++ zachowanie może być inne. To najostrzejsza krawędź tego podejścia i powód, dla którego konwencje
++ projektu lepiej zebrać w jednym współdzielonym obiekcie, niż składać doraźnie w każdym pliku.
+
+@ 0 5 0 029f4833fd5f32da0336e3b3edac6dca
++ **Nie ma nadpisania w czasie wykonania.** Ponieważ konfiguracja jest rozwiązywana podczas
++ kompilacji kodu, nie można jej zmienić opcją wiersza poleceń ani plikiem konfiguracyjnym bez
++ jawnego przekazywania decyzji. Tam, gdzie konfigurowalność w czasie wykonania jest naprawdę
++ pożądana, wartość musi być zwykłym parametrem – a rozpoznanie, którego z tych dwóch wymaga dany
++ wybór, jest decyzją projektową, a nie automatyczną.

@@ -8,7 +8,7 @@ find. This track is a fixed target list, drained in order of how often that reac
 
 The list is deliberately closed: five standards, chosen because each completes a story the
 platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
-and the neighbouring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
+and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
 interoperating with the wider tooling world. WebAuthn completes web authentication.
 QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
 production-readiness gate; the rest lie beyond it. A row is complete

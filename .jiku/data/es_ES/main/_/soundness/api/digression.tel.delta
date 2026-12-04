@@ -1,7 +1,69 @@
 jiku 2 language
 
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core`: `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`, `fqcn"…"` e
++       `idempotent`, con representaciones en texto plano (`Showable` y `Communicable`). No lee
++       ningún fichero, así que compila para todas las plataformas; el `StackTrace.Resolver` por
++       defecto no hace nada, y el resolutor que lee TASTy para encontrar el código fuente de cada
++       marco es `stackResolutions.tastyStackResolution`, en hyperbole.
++     - `digression.ansi`: `StackTracePalette` y el paquete `teletypeables`: representaciones de
++       terminal, en color y tabuladas, de una traza, un marco, un método y una excepción.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       Un `Codepoint` es una case class, así que dos son iguales cuando nombran el mismo fichero
++       y la misma línea, que es como `idempotent` reconoce un punto. Es `Findable`, así que
++       puede convocarse como valor contextual.
++   entry .default   la posición del punto de llamada, tal como la encuentra la macro donde se convoca el given
++   entry #source   la ruta completa del fichero fuente, tal como la vio el compilador
++   entry #line   el número de línea, contado desde 1
++   entry #text   el último segmento de la ruta del fichero y la línea, como `app.scala:42`
+
 @ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
 +           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
 +           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  un dígito
 +           row  `EmptyName`  3  _a segment of the name cannot be empty_
 +           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Una traza se representa como texto plano alineado con `show` (`.showable`), como mensaje
++       (`.communicable`) y, con el componente `digression.ansi`, en color con `teletype` a
++       través de `teletypeables.stackTraceTeletype`. Si los propios errores de Soundness capturan
++       o no una traza lo decide el given `Diagnostics` que está en el ámbito.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   los colores con los que se dibuja una traza de pila en el terminal: mensaje, fichero, método, línea y acentos
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       Una `iridescence.Palette` de colores sRGB para las representaciones de `teletypeables`,
++       en el componente `digression.ansi`: los colores `#message`, `#file`, `#method` y `#line`,
++       un `#separator`, y cinco acentos que colorean por turno los paquetes de los marcos, de
++       modo que los marcos de un mismo paquete comparten color. El `.default` del objeto
++       compañero está en el ámbito implícito; un given propio lo sustituye.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   texto blanco sobre negro, con ficheros y líneas en verde azulado y acentos cálidos
++   entry #Form   el espacio de color de la paleta, `Srgb`
++   entry #message   el color de la línea de la excepción y de `caused by:`
++   entry #file   el color de los nombres de fichero
++   entry #method   el color de los nombres de método
++   entry #line   el color de los números de línea
++   entry #separator   el color de los separadores: `at`, `.`, `:`
++   entry #accent1   el primer acento de paquete
++   entry #accent2   el segundo acento de paquete
++   entry #accent3   el tercer acento de paquete
++   entry #accent4   el cuarto acento de paquete
++   entry #accent5   el quinto acento de paquete; un sexto paquete vuelve a tomar el primero
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   las representaciones de terminal en color de trazas, marcos, métodos y excepciones, importadas por nombre
+
+@ 0 8 0 1dd0aa36af7c43e10e49ef2441e337f1
++   entry .stackTraceTeletype   una traza como tabla sin bordes: una fila por marco, alineada, coloreada por paquete
++       La línea de la excepción, después una fila por marco —`at`, la clase y el método como una
++       columna alineada, el fichero y la línea como otra, y el código fuente citado de un marco
++       resuelto, que es la primera columna que desaparece cuando el terminal es estrecho— con una
++       fila `↳` debajo por cada nivel de inlining. Un marco de la misma clase que el de encima se
++       atenúa, igual que la fontanería del compilador; las causas van a continuación de
++       `caused by:`.
++   entry .exceptionTeletype   una `Exception` representada como su traza de pila, capturada con el resolutor que está en el ámbito
++       Necesita un `Text is Measurable` y un `StackTrace.Resolver`, y se representa a través de

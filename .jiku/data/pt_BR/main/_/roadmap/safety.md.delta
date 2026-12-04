@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 8 0 118e71a9cb717e591a17b7ae9c830681
++ `contingency.Emit` — e, portanto, `Tactic`, a capability por trás de `raises` — é uma
++ `caps.ExclusiveCapability`, escolhida em julho como “a classificação conservadora”. É a maior causa
++ raiz isolada do resíduo. Um codec convocado para `Json#as` captura a tática ambiente, e `as` recebe
++ a mesma tática como parâmetro using: dois usos de uma capability *exclusiva* em uma chamada, o que a
++ verificação de separação rejeita (`rep/sepcheck-probes/p15`). Cada `unsafeAssumeSeparate(json.as[…])`
++ é esse erro, e as âncoras de derivação nos vínculos de JSON-RPC abandonaram a forma honesta,
++ parametrizada pela tática, pelo mesmo motivo dentro da derivação.
+
+@ 0 7 0 1d5f311e436650250b99fd539ab58488
++ Mais da metade de todos os locais de `unsafeAssumeSeparate` estão em suítes de teste, quase nenhum
++ comentado, em um punhado de formas: os drivers de conclusão do tmux
++ (`Bash.tmux()(Tmux.completions(…))`), `async(…).await()`, `recur()` e `gather.data`. Os testes têm
++ as capturas verificadas como as bibliotecas, então isto é resíduo real, e é o lote mais mecânico: um
++ auxiliar em forma de empréstimo por harness (a costura do coaxial — um trait de start/stop e um
++ empréstimo `transparent inline` —, comprovada no syndesis), um `Task#await` que não toma o `Monitor`
++ como alias junto com o handle, depois que uma sondagem por forma caracterizar aquilo a que o
++ verificador objeta.
+
+@ 0 8 0 063a22bcc101f3791b48b2520cbd4910
++ Um parâmetro por nome (`inner: => (X is Codec)^`) não é uma referência estável, então um given cuja
++ instância o retém não pode declarar `^{inner}` e é selado como um thunk puro `() -> …` em seu lugar
++ — a forma da Fase 6, comentada com veracidade, mas ainda assim um selo. A forma é estrutural: a
++ resolução de givens sintetiza o thunk, e a derivação recursiva depende do seu adiamento, então
++ nenhuma forma do lado do código-fonte preserva ambos. Esta é uma lacuna do compilador (“candidato
++ upstream nº 5” em `rep/DECISIONS.md`): um parâmetro por nome deveria poder ser nomeado como o
++ conjunto de captura do seu thunk sintetizado. Primeiro um caso autocontido `rep/byname-capture`;
++ depois a mudança no fork; um relatório upstream com o caso.
+
+@ 0 2 0 17fd9edc7ee62ebb1393e2935ab867db
++ Concluído quando: `doc/standards/capabilities.md` existir, definir cada tag que o censo reconhece,
++ e as seções de receitas de `rep/DECISIONS.md` apontarem para ele em vez de repeti-lo.

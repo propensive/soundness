@@ -110,3 +110,10 @@ jiku 2 language
 + l'errore pone fine al corpo dell'ambito, la successione decide la sorte dei task che restano:
 + sotto `cancelProbate` vengono annullati, così il lavoro diventato inutile si ferma, e sotto
 + `awaitProbate` possono arrivare alla fine.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Certo stato esterno può essere toccato da un solo thread: un compilatore e il suo contesto sono
++ l'esempio tipico. Una `Lane` è un singolo thread a cui il lavoro viene consegnato, e che lo svolge
++ un blocco alla volta, nell'ordine in cui è stato inviato. `submit` dà un ordinario `Task` del
++ risultato del blocco, che quindi viene atteso, annullato e supervisionato come qualunque altro,
++ qualunque sia il task che lo ha inviato:

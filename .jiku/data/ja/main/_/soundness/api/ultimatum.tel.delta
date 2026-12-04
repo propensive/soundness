@@ -1,0 +1,445 @@
+jiku 2 language
+
+@ 0 20 0 18d30592fa1fa25f13ca6483be77cd75
++     - `ultimatum.core` — レイアウトモデル（`Tui.Pane`、`Tui.Panes`、`Tui.Sizing`、`Tui.Arrangement`、`Tui.Frame`、`Tui.Placement`、`Tui.Region`）、DSL（`panel`、`editor`、`menu`、`scrolling`、`stack`、`strip`、`grid`、`border`）、ドライバー（`conduct`、`layout`、`paint`、`Form`）、描画面（`Extent`、`FlowExtent`、`Tui.Block`、`Tui.Screen`）、フィクスチャ（`Fixture`、`Focus`、`EditorField`、`MenuField`、`ScrollFixture`）、アニメーションの時計 `Tui.Tick`、そしてインライン描画のポリシー `Tui.Block.Anchoring`、`Tui.Block.Growth`、`Tui.Block.Shrink` とそれらの選択パッケージ。
++     - そして、同じく `ultimatum.core` にあるゲージ。スピナー、プログレスバー、メーター、スパークライン、カウンター、タイマー、ステップ表示であり、表示する状態の _型_（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`、およびそのいずれかの `Tui.Captioned` または `Optional`）によって選ばれる。状態は `Tui.Reading` のセルに保持され、レイアウト内では `gauge` で、ブロックの実行中はカーソル位置に `whilst` で、あるいはテキストの一フレームとして `gaugeLine`/`gaugeRows` で表示される。デザインはスコープ内の `Gaugeable` given で、色は `GaugePalette` で、文字のレパートリーは `Gauging` で選ばれ、それぞれ独立にインポートする。期間とバイト量のために `aviation` と `quantitative` に依存しているので、別のコンポーネントになっている。
++     - `ultimatum.tables` — `TableFixture` と `tabular`。escritoire の `Tabulation` を、幅が変わるたびに列を新たに配置する更新されるペインとして表示する。コアのすべての利用者に `escritoire` を課さないよう、分けられている。
+
+@ 0 9 0 15a4614b951e441b1813200a6fc317e4
++     `import ultimatum.*`（または `import soundness.*`）は given をインポートしないので、選択パッケージは名前でインポートする。
++     `inlineAnchoring`、`inlineGrowth`、`inlineShrink` は、インラインのブロックがサイズ変更時にどう振る舞うかを選ぶ（それぞれの列挙型のコンパニオンにデフォルトがあるので、何もインポートしなくてよい）。`spinners`、`bars`、`meters`、`sparklines`、`counters`、`standings`、`processions`、`timers`、`captions`、`gaugeGlyphs`、`informationPrefixes`、`palettes` は、ゲージのデザイン、キャプションの配置、グリフ、バイトの接頭辞、色を選ぶ。
++     デザインは描くものの幅によって配置されるので、ゲージにはスコープ内に `Text is Measurable`（`textMetrics.uniformMetric` または `textMetrics.eastAsianScriptsMetric`）も必要である。
+
+@ 0 7 0 193ef380e37ec51d119de22661558552
++ entry .panel   内容が解かれた矩形の中に描かれる葉のペイン
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` は基本の構成要素である。これは `Tui.Pane.Leaf` であり、その `content` はレイアウトが解かれてペインの矩形がわかった時点で、その矩形の `Extent` をコンテキストに置いて実行される。
++     `Extent` は `Board`（`move`、`put`、`clear`）であると同時に `Stdio` でもあるので、本体の中の `Out.print` はパネルに書き込む。テキストはパネルの幅で折り返し、高さをあふれると小さな端末のようにスクロールし、隣のペインにはみ出すことはない。
+
+@ 0 35 0 127b979e88d46dc719ba895ce1672c06
++     entry .apply   その都度読まれる端末の上のルート、または `Stdio` の上の固定の大きさのルート
++         `Block(terminal)` は三つのインラインのポリシーをコンテキストから取り、端末の `Stdio`、`knownColumns`、`knownRows` をフレームごとに読み直す。その結果は端末をキャプチャする。
++         `Block(width, height)` は `Stdio` とポリシーをコンテキストから取り、固定の大きさの新しいルートとなる。
++     entry #anchor   サイズ変更時のカーソルの問い合わせに対する端末の応答を、次のサイズ変更後の表示のために取っておく
++         `anchor(row, column)` は、サイズ変更で画面を再配置した後に端末がパークしたカーソルをどこに残したかを記録する（一始まりの画面座標）。
++         `invalidate` の後の次の表示は、これを使って古いブロックの残骸がいまどこから始まるかを計算する。各行を折り返し直す再配置型の端末と、その場で切り詰める切り詰め型の端末の両方をモデル化し、応答の列を予測したほうのモデルを信頼する。そしてそこから消去して下端に寄せ直すので、ブロックより上のスクロールバックは残る。
++         どちらのモデルにも一致しない応答や、応答がない場合は、ポリシーによる全面的な消去にフォールバックする。
++         アンカーは、使われたかどうかにかかわらず、その表示で消費される。
++         `Form` はこの配線を自ら行う。
++     entry #width   端末から得る現在の幅。フレームごとに読み直す
++     entry #reframe   グリッドを測ったブロックの高さに合わせて大きさを変える。高さは端末の行数に収める
++         `reframe(width, height)` は、各フレームを合成する前にグリッドを確保し直して空白にする。ドライバーは内容が測る高さでこれを呼ぶ。
++     entry #cursor   ハードウェアカーソルを表示すべきかどうかを記録する。`flush` が適用する
++     entry #reset   画面上にあるものについて記録したことをすべて忘れ、次のフレームを最初のフレームとする
++         呼び出し側が自ら画面を消去した後にこれを呼ぶと、次の表示は、前のブロックに対する相対位置や前のブロックに寄せた位置ではなく、何も描かれていなかったかのように現在のカーソル位置に描画される。
++     entry #showCaret   キャレットのブロック内でのセルを記録する。`flush` がそこにハードウェアカーソルを置く
++     entry #flush   グリッドを一回の書き込みで表示する：配置が変わらなければ差分、そうでなければ全面的な再描画
++         `Anchoring.Flow` のもとではブロックはカーソルに対して相対的に描かれ、それ以外のすべての位置決めのもとでは絶対アドレスで指定される。
++         全面的な再描画は、ポリシーの指示に従って寄せ、伸び、縮み、消去する。各行はその内容まで切り詰められ（残りは端末の消去で消えている）、サイズ変更による再配置が予測できるようにする。色を出力した行の後ではスタイルをリセットして何もにじみ出ないようにし、カーソルを（隠れていてもいなくても）キャレットのセルにパークするので、後のサイズ変更のときにブロックがどこへ行ったかを問い合わせられる。
++     entry #finish   カーソルをブロックの下の新しい行に移し、再び表示する
++         フォームが終わったときに呼ばれるので、それに続く出力は、送信されたプロンプトのように、描画されたブロックの後に続く。
++         `Anchoring.Fullscreen` のもとでは代替画面バッファーからも抜け、以前にあったものを復元する。
+
+@ 0 1 0 0fba1b198742c70b09c24fca545ae3e6
++   entry .Bar   割合をどう描くか：伸びていくバー、移動する目印、点の並び、または数値だけ
+
+@ 0 7 0 1c2b29d24ba0120b1643590f6fd7ac11
++         `Bar` は、`Fraction` をキーとする `bars` のすべてのデザインの背後にあるエンジンである。
++         その四つのケースが一覧のすべてを網羅する。`Filled(glyphs, columns, gradient)` は `Bar.Glyphs` の組を使って左から埋まっていくバー、`Marker(track, marker, columns)` は後ろに何も埋めずにレールに沿って移動する先頭、`Segmented(pip, hollow, gap, pips)` は離散的な点の並び、`Numeric` はパーセンテージだけである。
++         それぞれは `#gaugeable` を通じて `Fraction is Gaugeable` になり、`bars` の given もこのように宣言されているので、自作のバーは一つの式で書ける。
+
+@ 0 33 0 060e9058bfd1ae2c04559ea5d04783cf
++           `Bar.Glyphs(full, partials, empty, leftCap, rightCap, tip)` である。
++           `partials` は境界のセルの中間の幅であり、昇順に並べ、`full` は含まない。これを与えることで、バーはセル一つ単位ではなくセルの何分の一かずつ進むようになる（`bars.smoothBar` は八分の一幅の七つのブロック `▏▎▍▌▋▊▉` を使う）。`partials` が空なら、セル一つずつ進むバーになる。
++           `empty` が空白なら、トラックは背景色として表示される。それ以外のグリフはトラックの色で描かれる。
++           `tip` は中間とは別の考え方である。あらゆる中間の値で最後の埋まったセルを置き換えるもので、古典的な `[===>    ]` がそれであり、中間が埋める色を取るのに対して、パレットの `leadingEdge` で描かれる。
++       entry #full   埋まったセルのグリフ
++       entry #partials   境界のセルの中間の幅。昇順。セル一つずつ進むバーでは空
++       entry #empty   埋まっていないセルのグリフ。空白はトラックを背景として表示する
++       entry #leftCap   バーの前のグリフ（あれば）。八セル未満では捨てられる
++       entry #rightCap   バーの後のグリフ（あれば）。八セル未満では捨てられる
++       entry #tip   埋まった位置を示すグリフ。あらゆる中間の値で現れる
++     entry .defaultColumns   すべてのバーが好む幅：40 セル
++         `Filled` や `Marker` のバーが `columns` として報告する値である。レイアウトは伸縮するバーにそれ以上を与えることがある。
++     entry #columnCount   このバーが好む幅
++         `Filled` や `Marker` では `columns`、`Segmented` では `pips` に点の間の隙間を加えたもの、`Numeric` では四セルである。
++     entry #gaugeable   スコープ内の `Gauging` のもとでの、`Fraction is Gaugeable` としてのこのバー
++         デザインは伸縮し、一行で、最小の幅は一セル、好む幅は `columnCount` である。不在のときの描画は `#sweep` である。
++         `bars` のすべての given はこれである。
++     entry #sweep   不確定な状態の描画：トラックに沿って行き来する光る窓
++         窓は幅の五分の一であり、その位置はクロックティックの番号に対する三角波なので、始点へ跳び戻るのではなく折り返す。
++         `Gaugeable.optional` は、`Unset` である `Optional[Fraction]` に対してこれを描く。
++     entry #draw   ある割合に対するこのバーの一行。幅はちょうど指定どおり
++         パーセンテージや濃淡への縮退を適用した純粋な描画である。`bars.smoothBar` は `Fraction(0.42)` のとき、三セルでは `42%`、一セルでは `█` を描く。
++   entry .CaptionLayout   キャプションが、それがラベルを付けるゲージに対してどこに置かれ、両方が収まらないときに何が譲るか
+
+@ 0 7 0 1a4e94d97176abe91774904e9d79f8c2
++     entry .gaugeable   スコープ内の `T is Gaugeable` と `CaptionLayout` から `Captioned[T] is Gaugeable` を導出する
++         暗黙のスコープにある。ゲージは `CaptionLayout#gaugeWidth` が残す幅で描かれるので、狭いキャプション付きのバーはラベルを短縮し、バーも縮退させる（八セルでの `Captioned(Fraction(0.5), t"copying")` は `50% cop…` となる）。
++     entry #status   ラベルを付けられる状態
++     entry #caption   ラベル
++   entry .Checklist   ステップの並びをどう描くか：`Rows`、`Breadcrumb`、`Beads`、`Numbered`、`Ribbon`
+
+@ 0 9 0 016c490ee862b85c1e6e910e3380ff7c
++         `Sequence[Step]` をキーとする `processions` の given の背後にあるエンジンである。
++         `Rows` はステップごとに一行で、それぞれその状況による印が付き、実行中のステップの印はアニメーションする（`✓ resolve` / `⠋ compile` / `· publish`）。残りは一行に収まる。`Breadcrumb` はステップの名前を `›` でつなぎ、`Beads` はステップごとに一つの玉を罫線でつないだ鎖であり（`●━◐━○`、`2n - 1` セルに固定）、`Numbered` は実行中のステップの名前に `[2/3]` という位置を添えたものであり、`Ribbon` は色付きの区画からなる powerline で、パッチを当てたフォントを必要とするので決してデフォルトにはならない。
++         デザインによって高さが異なるので、`Sequence[Step]` にはデフォルトのデザインがない。その選択が、ゲージがレイアウトのどれだけを占めるかを決めるからである。
+
+@ 0 3 0 0a0b9e81f96a724312bde1db55750b25
++         どの描画にも、`gaugeGlyphs.asciiGlyphs` のもとでの ASCII の形（`+`、`x`、`!`、`-`、`.`、そして印には `-\|/`）があり、各ステップの色は `GaugePalette#colorOf` から得る。
+
+@ 0 9 0 08d2159103dcc57a152d7c4bb049048b
++         `Meter` をキーとする `meters` の given の背後にあるエンジンである。
++         メーターは進捗ではない。上がることも下がることもある。そのため、これらのデザインは目盛りを示し、読み取り値がその上のどこにあるかに応じて `GaugePalette#severity` を通じて色を付ける。
++         `Battery` は端子の突起を持つキャップ付きのセルで、*減る* につれて赤くなる。`Thermometer` は下から読む五行の柱で、下に球部がある。`Needle` は目盛りの付いた尺に沿って動く印で、後ろには何も埋めない。`Bullet` は定性的なトラックの上の計測値で、濃淡の帯が何を低い・普通・高いとみなすかを示す。`Column` は一つのセルで、ブロックの高さが読み取り値を表す。`Ascii` は `[####----]` の形である。
++         これらは幅だけでなく高さも異なるので、`Meter` にはデフォルトのデザインがない。
+
+@ 0 20 0 116e46bc90176c4d13c1468926397bca
++         これは表の列の交渉という考え方（宣言された最小値、捨てられる部分、伸縮する残り）を、探索なしで行うものである。ゲージの部分は厳密な幅を持ち、決して再配置されないので、一回の貪欲な走査で厳密な結果が得られ、すべての最小値を下回れば結果は空白となる。
++     entry .fixed   自らの内容によって幅が決まる部分。捨てられる優先度を持つ
++         `Facet.fixed(shed, content)` は、スコープ内の `Gauging` のもとで内容を測る。
++         `shed` の最も大きいものが最初に捨てられる。
++     entry .flexible   残った幅をすべて吸収する唯一の部分。決して捨てられない
++         `Facet.flexible(minWidth)(render)` では、`render` には最小値に余りを加えたものが渡される。
++         一つの行で伸縮する部分は高々一つにすべきである。ゲージを捨てた行は描く価値がないので、これは決して捨てられない。
++     entry .solve   部分をちょうどある幅に配置する。残りが収まるまで、捨てる順序に従って部分を捨てる
++         `Facet.solve(facets, width, gap = 1)` は、残した部分を `gap` 個の空白でつなぐ。
++         `shed` が同じものはソースの順序を保つので、行は境界で二つの配置の間をちらつくことなく、毎回同じように縮退する。
++         構成上、常に結果が得られる。すべての最小値を下回れば、結果は `width` 個の空白である。
++     entry #shed   この部分がどれだけ手放されやすいか。値の最も大きいものが最初に捨てられる
++     entry #minWidth   その部分が必要とするセル数
++     entry #flexible   この部分が余りを取り、決して捨てられないかどうか
++     entry #render   実際に得た幅の純粋な関数としての、その部分の内容
++   entry .Gradient   sRGB 上の N 個の色の停止点からなるランプ。`[0, 1]` の位置で標本を取る
+
+@ 0 5 0 195a5482f2e7c22f0be679f8ab4ed191
++         `Gradient(stop1, stop2, …)` は等間隔に置いた停止点からランプを作り、`gradient(0.3)` はその位置の両側にある二つの停止点の間を、sRGB でチャンネルごとに補間する。
++         停止点を繰り返すとランプのその部分が平らになる。`GaugePalette#severity` は、こうして下半分全体にわたって一つの色を保ってから上がり始める。
++         停止点が一つのグラデーションはどこでもその停止点を返し、空のものは黒を返す。
+
+@ 0 4 0 0f1e40f46c24b3b2164338d400c83927
++     entry .apply   停止点から作るグラデーション。可変長の引数リストとして渡す
++     entry #stops   停止点。位置 0 から位置 1 への順
++     entry #apply   ある位置における色。位置は `[0, 1]` に収める
++   entry .Inlay   フォームもレイアウトも使わずに、カーソル位置に更新しながら描くゲージ
+
+@ 0 3 0 089661e8747eb59503a74c1f7767f24d
++         アニメーションのタスクと読み取り値を更新するタスクのどちらもが描くので、フレームはミューテックスのもとで直列化される。
++         あるスレッドでの `#finish` はタスクを確実に止め、まだ途中のフレームを抑止するので、消去のあとに何かが書かれることはない。
+
+@ 0 5 0 166c6a032204395100b06e256a085a9f
++         `#scaled` が下限と上限を固定しない限り、標本はそれ自身の範囲に合わせて拡大縮小される。
++         系列より狭いスパークラインは `.decimate` によって*間引かれ*、各セルは自身が覆う標本の最大値を示す。決して切り詰められはしない。切り詰めたスパークラインは、系列全体に見えながら最も古い標本しか示さないからである。
++         各セルは、`GaugePalette#lengthwise` を通して自身の高さで色付けされる。
+
+@ 0 7 0 19ef5d055e68f89b195adf58b99e09ac
++         一つの語彙が、一セルの状態の印、チェックリストの中の `Step`、パレットでの色の参照（`GaugePalette#colorOf`）に使われる。
++         それ自体が状態であるとき、`Standing` は `Standing.Marks` のデザインを通して一つのグリフとして描かれる。コンパニオンのデフォルトは `standings.tickStanding`（`✓ ✗ ! ‑ ⠋ ·`）であり、`standings` パッケージには、より太い形、四角い形、ASCII の形、単語の形があり、名前でインポートする。
++         どのデザインも結果を色だけでなく*グリフ*にも込めるので、モノクロの端末、リダイレクトされたストリーム、赤と緑を見分けられない読み手にも伝わる。
+
+@ 0 22 0 18375e4fa888933e1d552f8e7da45540
++       entry #succeeded   `Standing.Succeeded` のグリフ
++       entry #failed   `Standing.Failed` のグリフ
++       entry #warned   `Standing.Warned` のグリフ
++       entry #skipped   `Standing.Skipped` のグリフ
++       entry #running   `Standing.Running` のグリフ
++       entry #pending   `Standing.Pending` のグリフ
++       entry #columns   この組の各グリフの幅
++       entry #repertoire   これらの印を描ける最も控えめな `Gaugeable.Glyphs`
++       entry #narrower   これらの印が収まらないか許されないときに後退する先の印
++       entry #apply   ある結果のグリフ
++       entry #fit   後退の連鎖のうち、ある幅に収まり許される最初の印（あれば）
++       entry #leastColumns   連鎖の中で最も狭い幅
++       entry #draw   一つの結果を、色付けしたグリフとして、ある幅までパディングして
++           色はその結果に対する `GaugePalette#colorOf` である。連鎖のどの印も収まらない幅では空白の行になる。
++       entry #gaugeable   これらの印を `Standing is Gaugeable` として。伸縮せず一行
++     entry .gaugeable   デフォルトのデザイン `standings.tickStanding`：ほぼ普遍的なチェックとバツ
++   entry .Step   多段階の工程の、名前の付いた一段階。その結果と、省略可能な注記をもつ
++       `Step(name, standing, detail = Unset)` である。
++       ステップの並びは単なる `Sequence[Step]` であり、`processions` の given がそれをチェックリスト、パンくずリスト、ビーズの連なり、番号付きの位置、リボンとして描く。
++       `detail`（エラー、成果物、期間）は、ステップの隣にそれを示す余地のあるデザインのために運ばれる。
+
+@ 0 9 0 0d5f86cc4bfed0ca02e1a3b05b3196ca
++     entry #write   このスタイルによる、テキストとしての秒単位の期間
++     entry #columns   書いた期間が占めるセル数
++     entry #elapsed   このスタイルを `Duration is Gaugeable` として。パレットの `muted` の役割で描く
++         経過時間は参考情報であり、警告ではない。
++         伸縮せず一行である。
++     entry #countdown   このスタイルを `Countdown is Gaugeable` として。選べば、時間が尽きるにつれて赤くなる
++         `countdown(urgent)` であり、`urgent` があれば数字は最後の一分にわたって逆向きに読んだ `GaugePalette#severity` で色付けされるので、警告の色を経てゼロに近づくにつれて赤くなる。なければ `caption` の役割で描かれる。
++   entry .Transfer   移すべきバイトに対して移したバイト。かかった時間をもつ
+
+@ 0 5 0 12893ac17458ffb704044baae08f9708
++       ルートと共有するグリッドに支えられたメンバー、すなわち `width`、`height`、`move`、`put`（`Text` または `Teletype` に対して。色が残る）、`clear`、`clearLine`、`invalidate`、そしてグリッドを改行で行をつないだプレーンテキストとして読み戻す `render` は、共通の面から継承される。
++       `TerminalBoard` の上の `FlowExtent` は、テストが描き込んで `render` で読み戻すルートである。
+
+@ 0 9 0 0db9d8bd2b61b63d032516ee3ba8580b
++   entry #region   このエクステントが親の中で覆う矩形
++   entry #cursor   親を通して、ハードウェアカーソルを表示または非表示にする
++   entry #showCaret   キャレットをエクステント内のセルに置く。親の座標に変換される
++   entry #flush   グリッドを矩形のオフセットの位置で、一行ずつ親に合成する
++   entry #termcap   エクステントが `Stdio` として報告する `Termcap`：ANSI、トゥルーカラー、矩形の幅
++   entry #out   `Stdio` としてのエクステントの標準出力ストリーム：描画は `flush` を通るので、消音されている
++   entry #err   `Stdio` としてのエクステントの標準エラーストリーム：消音されている
++   entry #in   `Stdio` としてのエクステントの標準入力ストリーム：消音されている
++   entry #print   `Stdio` の書き込み：`put` と同じカーソルのモデルでテキストをレイアウトする
+
+@ 0 11 0 19c26ebb9b9643840cca3987672c238e
++   entry .apply   名前渡しの内容の上のビューポート。スクロールバーのトラックとつまみのグリフを伴う
++       `ScrollFixture(track = BorderStyle.light.vertical, thumb = BorderStyle.heavy.vertical)(content)` のように使う。
++   entry #refresh   内容が変わったあとで、実行中のフォームを起こして描画し直させる
++   entry #atBottom   ビューポートが下端に固定され、伸びを追っているかどうか
++   entry #toBottom   ビューポートを再び下端に固定し、フォームを起こす
++   entry #scroll   ビューポートを行数だけ動かす。負なら上へ。下端に達すると再び固定される
++       固定された状態から上にスクロールすると、まず現在の下端のオフセットが実体化される。要求は、最後に描画したときの内容の長さとビューポートの高さに収められる。
++   entry #handle   `Keypress.Up` は一行上へ、`Keypress.Down` は一行下へスクロールする。ほかのイベントは無視する
++   entry #measure   `(0, 1)`：固有の大きさはなく、サイズ指定が与えるどんな矩形でもビューポートになる
++   entry #render   見えている行の窓を描き、行があふれるときは最後の列にスクロールバーを描く
+
+@ 0 8 0 1982330117bafd020635ea5d59340461
++         レパートリーであり、`Gaugeable.Glyphs` の given としてスコープに保持され、`Gauging#permits` を通して参照される。
++         レパートリーは入れ子になっている。`Unicode` は BMP の罫線素片とブロックのグリフを許し、`Braille` はさらに点字のパターンを、`Emoji` はさらに二セル幅の絵文字を許す。`Ascii` は 7 ビットの出力だけを許す。
++         コンパニオンの `.default` は、現代のどの端末にもある `Unicode` である。別のレパートリーは `gaugeGlyphs` から名前でインポートし、カタログ全体を一度に格下げまたは格上げする。どのデザインも ASCII での描画を持ち、変わったデザインはどれもより狭い代替を名指しているからである。
+
+@ 0 5 0 088d25b3bcf5eae6185bb571faadd7b0
++       どのデザインの given も `Gauging` を取る。これは `.assembled` が、個別にインポートできる三つの given（`GaugePalette`、`Gaugeable.Glyphs`、`Text is Measurable`）から組み立てるものなので、呼び出し側は残りの二つを名指さずに、どれか一つの軸（色、文字、幅のメトリック）を上書きできる。
++       デザインはその given が召喚される場所でこれを捕捉するので、ゲージを構築する行でのユーザーのインポートがその見た目を決める。
+
+@ 0 3 0 13cbc9c8d60b97770b338c0cde8a9495
++       デザインはエスケープシーケンスを直接書くことはない。すべての色は `#tint` または `#wash` を通り、すべての幅は `#cells` を通る。これにより、一つのデザインがどのパレット、レパートリー、メトリックのもとでも正しくなる。
+
+@ 0 19 0 04b07d9fc2cb7fc11980532dc9f54177
++   entry .assembled   スコープ内のパレット、グリフ、メトリックから `Gauging` を構築する given
++       インポートなしで暗黙のスコープにある。
++       `GaugePalette`（`palettes` からインポートしない限り、スコープ内の `Termcap` から得られるコンパニオンの `adaptive` given）、`Gaugeable.Glyphs`（既定は `Unicode`）、`Text is Measurable`（`textMetrics.uniformMetric` や `textMetrics.eastAsianScripts` のように名前でインポートする）を必要とする。
++   entry #palette   描くための色
++   entry #glyphs   デザインが使ってよいレパートリー
++   entry #metric   テキストのセル単位の幅をどう測るか
++   entry #tint   パレットから断片の前景に色を付ける
++       `tint(color)(text)` は `Teletype` を `Fg(color)` で包む。
++       すべての色をここに通すことで、デザインは自らエスケープを書かずに済む。
++   entry #wash   断片の背景に色を付ける
++       `wash(color)(text)` は `Teletype` を `Bg(color)` で包む。トラックを空白として描くバーは、こうしてトラックを背景として示す。
++   entry #permits   必要なレパートリーが、スコープ内のレパートリーのもとで利用できるかどうか
++       レパートリーは入れ子になっている。`Ascii` は常に許され、`Unicode` はスコープが `Ascii` でない限り許され、`Braille` は `Braille` または `Emoji` のもとで、`Emoji` は `Emoji` のもとでのみ許される。
++       デザインはこれを問い合わせて、利用できる最良の描画を選ぶか、代替の連鎖をたどる。
++   entry #cells   スコープ内のメトリックのもとでの、テキストのセル単位の表示幅
+
+@ 0 1 0 042dd9e01699b1831f3084341df5b7b8
++ entry .GaugePalette   ゲージが描くのに使う色。色相ではなく役割で名付けられる
+
+@ 0 5 0 12fd97aeb838ec9402baf88b66b4e9a1
++       `GaugePalette` は、その色をそれぞれが果たす部分によって名付ける。`#track`、`#fill`、`#leadingEdge`、`#caption`、`#muted`、`#success`、`#warning`、`#danger`、そして `Palette` から来る `background` と `foreground` である。そのため、一つのデザインがどのパレットのもとでも描画でき、一つのパレットがすべてのデザインに使える。
++       `palettes` パッケージには十のパレットがあり、名前でインポートする。インポートがなければ、`.adaptive` が端末の報告するものから一つを選ぶ。
+
+@ 0 4 0 00d997a7e67d9bf7069745ff97cffb44
++       役割からは二つの傾斜が導かれる。
++       `#lengthwise` はバーの長さに沿って補間された塗りであり、`#severity` は読み取り値の関数としての塗りで、バッテリーや負荷のメーターが使うものである。
++       独自のパレットは八つの役割の色（と `Palette` からの二つ）を実装し、どちらの傾斜も上書きできる。
+
+@ 0 34 0 03dc90526143e7ad03c4df00b064d9a6
++   entry .adaptive   インポートなしのパレット。端末の色深度から選ばれる
++       スコープ内に `Termcap` を必要とするコンパニオンの given である。
++       色がないか八つのインデックス色を報告する端末には `palettes.monochromeGaugePalette` が、十六色または 4 段階のキューブには `palettes.ansiSixteenGaugePalette` が、6 段階のキューブまたはトゥルーカラーには `palettes.slateGaugePalette` が与えられる。
++       どの `import palettes.…` もこれに優先する。レキシカルスコープの given はコンパニオンの given に勝つからである。パレットを名指す呼び出し側は、自分の端末が何をするかを知っていると表明したことになる。
++   entry #Form   すべての役割が与えられる色の形式：`Srgb`
++   entry #track   バーの塗られていない部分、中空の点、針が動く軌道
++   entry #fill   バーの塗られた部分と、スピナーのグリフ
++   entry #leadingEdge   矢じり型のバーの先端、マーカーの頭、実行中のステップ
++       `#fill` より明るいので、静止したスクリーンショットでもバーが動いているように見える。
++       滑らかなバーの部分的な境界のセルは `#fill`（グラデーションのデザインではその位置での `#lengthwise`）で描かれるので、左側の満たされたセルと一致する。この色を取るのは `Tui.Bar.Glyphs#tip` だけである。
++   entry #caption   ラベル、キャプション、数値
++   entry #muted   存在するが目立たないもの：完了したステップ、経過時間、単位、レート
++   entry #success   成功したステップと、深刻度の傾斜の穏やかな端
++   entry #warning   警告のあったステップと、深刻度の傾斜の中間
++   entry #danger   失敗したステップと、深刻度の傾斜の遠い端
++   entry #lengthwise   バーの長さに沿って補間された塗りを `Gradient` として
++       位置 0 は左端、1 は右端である。
++       これを参照するのはグラデーションのデザイン（`bars.gradientBar`、スパークラインのセル、一セルの濃淡）だけである。既定は `#fill` から `#leadingEdge` への二点の傾斜である。
++   entry #severity   読み取り値の関数としての塗り。`success` から `warning` を経て `danger` へ
++       下半分にわたって `#success` に留まり、それから `#warning` を経て `#danger` へ上がる：`Tui.Gradient(success, success, warning, danger)`。
++       バッテリーは空になるにつれて赤くなるので、これを逆向きに読む。緊急のカウントダウンは最後の一分間にわたってこれを読む。
++   entry #steps   リボンのステップごとに一つの背景。長さ方向の傾斜に沿って広げられる
++       `steps(count)` は `processions.ribbonProcession` のために、`#lengthwise` を等間隔の `count` 個の位置で標本化する。
++   entry #colorOf   `Standing` を描く色
++       `Succeeded` は `#success`、`Failed` は `#danger`、`Warned` は `#warning`、`Skipped` は `#muted`、`Pending` は `#track`、`Running` は `#leadingEdge` である。
+
+@ 0 36 0 18c921554235abba1dd8dcf3e60733f5
++   entry .smoothBar   既定：八分の一の幅の境界セルを伴う満たされたブロック、`█████▌    `
++       境界のセルは `▏▎▍▌▋▊▉` のいずれかなので、バーの端は一度に八分の一セルずつ進む。トラックは空白であり、パレットの `track` の背景として表示される。
++   entry .blockBar   `░` のトラックの上の満たされたブロック。一セルずつ進む：`████░░░░`
++   entry .shadedBar   空白のトラックの上の、`░▒▓` の境界セルを伴う満たされたブロック
++   entry .risingBar   境界のセルが広がるのではなく上がる：`▁▂▃▄▅▆▇`、そして `█`
++       同じ割合の別の読み方であり、バーが短いときに使うものである。
++   entry .fineBar   `╸` の境界を伴う太い罫線 `━`。トラックの色の同じ太さの罫線の上に描く
++   entry .dotBar   `·` のトラックの上の `●`。一セルずつ進む
++   entry .railBar   `╸` の境界を伴う太い罫線 `━`。細い罫線 `─` の上に描く
++   entry .squareBar   `□` のトラックの上の `■`。一セルずつ進む
++   entry .brailleBar   一点ずつ埋まっていく点字のセル。`⣀` のトラックの上の `⣿`
++       その境界のセルは、滑らかなバーと同じく七段階（`⡀⡄⡆⡇⣇⣧⣷`）を持ち、点字のレパートリーに属する。
++   entry .capsuleBar   `▕` と `▏` のキャップの間にある、`░` のトラックの上の滑らかなバー
++       キャップが範囲を示すので、広い列の中の一部だけ満たされたバーも、何かに対する割合として読める。列が狭くなると最初に手放されるセルである。
++   entry .asciiBar   `[####----]`：7 ビットで、キャップ付き
++       八セル未満ではキャップがなくなるが、それでも埋まっていく。六セルでは `###---` である。
++   entry .equalsBar   `[====    ]`：7 ビットで、キャップと空白のトラック付き
++   entry .arrowheadBar   古典的な `[===>    ]`。塗りの先頭に先端がある
++       矢じりは部分ではなく `Tui.Bar.Glyphs#tip` である。すべての中間の値で塗りがどこまで達したかを示し、パレットの `leadingEdge` で描かれ、バーが空か満杯のときにだけなくなる。
++   entry .gradientBar   各セルをバーに沿った位置で色付けした滑らかなバー
++       塗りの色はセルごとに `GaugePalette#lengthwise` から取られるので、バーは一つの平坦な色ではなく、長さに沿ったグラデーションを持つ。
++   entry .segmentedBar   点灯した `▰` と中空の `▱` からなる二十の点。間に隙間はない
++       滑らかなバーより粗いが、一目で読めて数えられる。
++       より狭い列では、切り取られるのではなく、より少ない点が描かれる。
++   entry .pipBar   点灯した `●` と中空の `○` からなる十の点。空白で区切られる
++   entry .markerBar   `─` の軌道に沿って動く `◆` の頭。後ろには何も塗られない
++       量ではなく位置であり、前後に行き来するもののためのものである。
++   entry .percentageBar   右揃えにした数値だけ：`  7%`、`100%`
++       ほかに何も入る余地のない列のためのものであり、ほかのすべてのバーが四セル未満で縮退して行き着くデザインである。
++       望む幅は四セルである。
+
+@ 0 6 0 061d21321fcdf9c81c9da841d6e53629
++       どのデザインも、それを描ける最も控えめな `Gaugeable.Glyphs` を名指し、幅が広いか変わったデザインの場合は何に代替するかも名指す。そのため、呼び出し側が別のデザインを選ばなくても、`gaugeGlyphs.asciiGlyphs` のもとや狭い列の中で、カタログは全体として縮退する。
++       絵文字のデザインは、端末が絵文字を描画すると表明していないところでは BMP の兄弟になり、複数セルのマーキーは一列では回転する一つのセルになり、ASCII のもとではどのスピナーも 7 ビットの出力を出す。
+
+@ 0 56 0 0788c4b2969bc28a0fd857b604a748f9
++   entry .lineSpinner   ASCII の `-\|/` の線。130 ms：ほとんどの代替の連鎖の終点
++   entry .crossStarSpinner   `+x*`。ASCII、120 ms
++   entry .dqpbSpinner   `dqpb`。回転する文字。ASCII、100 ms
++   entry .bounceSpinner   `.oO°Oo.`。膨らんで縮むボール。ASCII、120 ms
++   entry .balloonSpinner   ` .oO@* `。膨らんで破裂する風船。ASCII、140 ms
++   entry .brailleDotsSpinner   `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`。標準的な点字の点。80 ms
++       最も密度の高い一セルのアニメーションであり、ほとんどの端末で最もよく表示される。
++       ASCII のもとでは `lineSpinner` に代替する。
++   entry .brailleSnakeSpinner   `⣾⣽⣻⢿⡿⣟⣯⣷`。満たされた点字のセルを隙間が回る。80 ms
++   entry .brailleWaveSpinner   `⠁⠂⠄⡀⢀⠠⠐⠈`。一つの点がセルを回る。90 ms
++   entry .brailleGrowSpinner   `⠋⠙⠚⠞⠖⠦⠴⠲⠳⠓`。点字の点が増えて減る。80 ms
++   entry .brailleRingSpinner   `⣸⢹⠻⠟⡏⣇⣦⣴`。六つの点の輪を二点の隙間が回る。80 ms
++   entry .arcSpinner   `◜◠◝◞◡◟`。円弧が回る。100 ms
++   entry .circleQuadrantSpinner   `◴◷◶◵`。四分円が回る。120 ms
++       絵文字が許されないところでの `clockSpinner` の代替でもある。
++   entry .circleHalfSpinner   `◐◓◑◒`。半円が回転する。120 ms
++       `earthSpinner` の代替でもある。
++   entry .circlePulseSpinner   `◌○◎◉●◉◎○`。円が満ちて空になる。120 ms
++       `moonPhaseSpinner` の代替でもある。
++   entry .squareCornerSpinner   `◰◳◲◱`。正方形の四分の一が回る。120 ms
++   entry .triangleSpinner   `◢◣◤◥`。三角形が回転する。120 ms
++   entry .pipeSpinner   `┤┘┴└├┌┬┐`。罫線素片の角が回転する。100 ms
++   entry .boxSpinner   `▖▘▝▗`。四分の一のブロックが回る。120 ms
++   entry .arrowSpinner   `←↖↑↗→↘↓↙`。矢印が方位を巡って回る。100 ms
++   entry .arrowDoubleSpinner   `⇐⇖⇑⇗⇒⇘⇓⇙`。二重矢印が回る。100 ms
++   entry .starSpinner   `✶✸✹✺✹✷`。星がきらめく。70 ms
++   entry .hamburgerSpinner   `☱☲☴`。八卦の線が移り変わる。100 ms
++   entry .noiseSpinner   `▓▒░`。濃淡が循環する。100 ms
++       形ではなくインクの量なので、労力として読める。
++   entry .pulseSpinner   `█▓▒░▒▓`。セルが満と淡の間で脈打つ。100 ms
++   entry .growingBarSpinner   `▏▎▍▌▋▊▉█▉▊▋▌▍▎`。セルが広がって狭まる。90 ms
++   entry .growingBlockSpinner   `▁▃▄▅▆▇█▇▆▅▄▃`。セルが上がって下がる。90 ms
++   entry .layerSpinner   `-=≡`。線が積み重なる。ASCII、150 ms
++   entry .toggleSpinner   `⊶⊷`。二つの状態。250 ms
++       トグルは遅く二つの状態を持ち、作業中というより生きているものを表すためのものである。
++   entry .toggleSquareSpinner   `▫▪`。正方形が切り替わる。250 ms
++   entry .toggleRoundSpinner   `⦾⦿`。円が切り替わる。250 ms
++   entry .hourglassThinSpinner   `⧖⧗`。BMP の砂時計が回る。500 ms
++       「作業中」ではなく「待機中」を表す二つの一セルのデザインの一つであり、`hourglassSpinner` の代替でもある。
++   entry .pointsSpinner   一つの `●` が動いていく `∙∙∙`。三セル、125 ms
++       三セルより狭い列では `lineSpinner` に代替する。
++   entry .dotsScrollSpinner   `.  `、`.. `、`...`：点が溜まっていく。三セル、ASCII、200 ms
++   entry .binarySpinner   変化する二進数字の六セル。ASCII、80 ms
++   entry .bouncingBarSpinner   `[=   ]` から `[====]` へ行って戻る。六セル、ASCII、80 ms
++   entry .bouncingBallSpinner   `( ●    )`。括弧の間で跳ねるボール。八セル、80 ms
++   entry .aestheticSpinner   `▰▰▰▱▱▱▱`。七つの点が埋まってから消える。120 ms
++   entry .shuttleSpinner   `▸▹▹▹▹`。塗られた矢じりが五つの中空の矢じりに沿って動く。120 ms
++   entry .clockSpinner   絵文字の時計の文字盤 `🕛🕐🕑…`。二セル、100 ms
++       `gaugeGlyphs.emojiGlyphs` のもとでのみ。それ以外では `circleQuadrantSpinner`。
++   entry .moonPhaseSpinner   絵文字の月の満ち欠け `🌑🌒🌓🌔🌕🌖🌗🌘`。二セル、80 ms
++       `gaugeGlyphs.emojiGlyphs` のもとでのみ。それ以外では `circlePulseSpinner`。
++   entry .earthSpinner   回る絵文字の地球 `🌍🌎🌏`。二セル、180 ms
++       `gaugeGlyphs.emojiGlyphs` のもとでのみ。それ以外では `circleHalfSpinner`。
++   entry .hourglassSpinner   絵文字の砂時計 `⏳⌛`。二セル、500 ms
++       `gaugeGlyphs.emojiGlyphs` のもとでのみ。それ以外では `hourglassThinSpinner`。
+
+@ 0 5 0 13323acf130dee4613bb62a7236180f8
++       メーターは、上がりも下がりもする有界の尺度の上の読み取り値なので、これらのデザインは尺度を示し、読み取り値を尺度の上のどこにあるかによって `GaugePalette#severity` を通して色付けする。
++       `Tui.Meter` には既定のデザインがない。バッテリー、温度計、ブレットチャートは互いに代替できず、そのうち二つは高さすら同じではないので、常にどれかを名前でインポートする。
+
+@ 0 14 0 02212ed0e9fa8a460dcfacf38f0a3be6
++   entry .batteryMeter   端子の突起を持つキャップ付きのセル `▐███░░░░▌╸`。空になるにつれて赤くなる
++       望む幅は八セルで、ASCII のもとでは `[####----]` になる。
++       バッテリーは残量が少ないときに危険なので、深刻度の傾斜は逆向きに読まれる。
++   entry .thermometerMeter   下から上へ読む五行の柱。下に球 `◍` がある
++       一セル幅で伸縮しない。最上部の塗られたセルは部分的なブロックなので、読み取り値は五分の一ずつではなく滑らかに動く。
++   entry .needleMeter   端に印のある `─` の尺度に沿って動く目印 `┃`
++       望む幅は十二セルである。
++       範囲の上の位置であり、その後ろの空間が満たされたことを示唆しない。
++   entry .bulletMeter   `░▒▓` の帯が低・中・高を示す定性的なトラックの上の測定値
++       望む幅は二十セルである。帯があるので、凡例なしで読み取り値を解釈できる。
++   entry .columnMeter   ブロックの高さ `▁`…`█` が読み取り値である単一のセル
++       一セル幅で伸縮しない。`Tui.Meter(0.5)` は `▅` である。
++   entry .asciiMeter   `[####----]`。7 ビットで、塗りは深刻度によって色付けされる
+
+@ 0 4 0 17408aae1d98132b18b276272d704bdc
++       インポートがなければ、`Tui.Standing` のコンパニオンが `tickStanding` を提供する。
++       どのデザインも状態を色だけでなく*グリフ*にも込めるので、白黒の端末でも、リダイレクトされたストリームでも、赤と緑を区別できない読み手にも伝わる。また、どの Unicode のデザインも `gaugeGlyphs.asciiGlyphs` のもとでは `asciiStanding` に代替する。
+
+@ 0 5 0 06bbd9defdbdba99186b19f29b3f01b4
++       一連のステップには既定のデザインがない。これらは高さが異なり、チェックリストはステップごとに一行を使うが、ほかは一行だけであるからだ。
++       どれを選ぶかでゲージがレイアウトのどれだけを占めるかが決まり、それはライブラリが黙って決めてよいことではない。
++       各ステップのマーカーと色は、一セルの状態のグリフが使うのと同じ `Tui.Standing` の語彙から来る。
+
+@ 0 12 0 1b3b7bd6e91318cb03a8e16d071b136d
++   entry .checklistProcession   ステップごとに一行。状態に応じて `✓ ✗ ! ‑ ·` で印を付け、実行中のステップのマーカーは回転する
++       最小で三セル、高さは列と同じである。80 ms の周期で、実行中のステップの点字のマーカー（ASCII では `-\|/`）を動かす。
++       成功したステップと飛ばされたステップは、パレットの `muted` に薄められる。
++   entry .breadcrumbProcession   ステップ名を `›` でつないで一行に並べる。保留中のステップはトラックの色に薄められる
++   entry .beadProcession   ステップごとに一つの玉（保留中は `○`、実行中は `◐`、完了は `●`）を `━` でつないだ鎖
++       `n` 個のステップに対して `2n - 1` セルに固定される。80 ms で動く。
++   entry .numberedProcession   `[2/3] compile`：開始したステップの数と、実行中のステップの名前
++   entry .ribbonProcession   ステップごとに一つの色付きセグメントからなる、powerline 風のリボン
++       背景は `GaugePalette#steps` から来る。
++       パッチを当てたフォントがなければ豆腐として描画され、それがインストールされているかをどの `Termcap` も言えないので、オプトインであり、決して既定にはならない。
+
+@ 0 1 0 05d5ab7c6141cdde0a8d9d07c25269f1
++ entry .palettes   ゲージのための十種のカラーパレット。それぞれ名前で import する given である
+
+@ 0 7 0 1c6252165d1569d91dfc967bebb5433b
++       ゲージをどの色で描くかは、どのデザインを使うかとはまったく別の軸である。
++       だからどちらを替えるのも import 一つで済み、どちらも他方を乱さない。
++       import がなければ、`GaugePalette.adaptive` が端末の報告する色深度から `monochromeGaugePalette`、`ansiSixteenGaugePalette`、`slateGaugePalette` のいずれかを選ぶ。
++       一つを名指しすることは、自分の端末が何をするか分かっていると表明することである。
++       メンバーに `GaugePalette` という接尾辞が付くのは、このブロックがアンブレラで `iridescence` の `palettes` ブロックと併合されるため、`soundness` 全体で名前がすべて異なっていなければならないからである。
+
+@ 0 18 0 117cdad52955fad50ce466e7614e9f8d
++   entry .monochromeGaugePalette   色相なし：端末の二色と、その間のハーフトーン
++       モノクロ端末で正直に正しい唯一のパレットであり、ゲージの出力がテキストとして読まれうるときに選ぶべきものである。
++       色なし、または八色を報告する端末での適応的な既定である。
++   entry .ansiSixteenGaugePalette   十六色の端末が実際に持つ色だけ
++       それぞれがその端末の標準の値なので、256 色キューブによる近似でさえ、二色の中間ではなく表示できる色合いに落ち着く。
++       十六色での適応的な既定である。
++   entry .solarizedDarkGaugePalette   Solarized dark。青の塗りとシアンの先端
++   entry .solarizedLightGaugePalette   Solarized light。クリーム色の背景の上
++   entry .emberGaugePalette   本家のパレット：濃い茶色の上のオレンジの塗り。Soundness のプログレスバーがずっとそう見えてきた姿である
++   entry .oceanicGaugePalette   涼しげなティールと低いコントラスト。何時間も画面に置かれるゲージのため
++   entry .verdantGaugePalette   濃い緑の地の上の緑
++   entry .plumGaugePalette   濃いプラム色の地の上のすみれ色
++   entry .slateGaugePalette   青のアクセントを一つだけ持つ涼しげな灰色：画面で彩度の高い色は塗りだけである
++       目は進捗にだけ向かい、ほかには向かない。
++       トゥルーカラーまたは 256 色の端末での適応的な既定である。
++   entry .signalGaugePalette   成功、警告、危険の色を最大限に引き離す。一目で読む CI のログのため
+
+@ 0 8 0 03ba6841c89ed72910be8562473be4dd
++   entry .compactElapsed   経過時間を、有用な最大の二つの単位で表す：`41s`、`2m41s`、`1h04m`
++   entry .digitalElapsed   経過時間を文字盤として表す：`00:41`、`02:41`、`1:01:01`
++       コンパクトな形式より幅は広いが、一分をまたいでも形が変わらない。
++   entry .compactCountdown   残り時間を `2m41s` として、キャプションの色で表す：既定
++   entry .digitalCountdown   残り時間を文字盤として `02:41` と表す
++   entry .urgentCountdown   残り時間を `2m41s` として表し、最後の一分で深刻度の段階を通って赤くなっていく
++       カウントダウンが意味を持ち始めるのは一分を切ってからである。
++       それより長い時間は、段階の穏やかな端にとどまる。
+
+@ 0 3 0 1ae771932299e248179fae3374b20725
++       `Tui.Captioned` の状態のための `Tui.CaptionLayout` であり、どのデザインを使うかとも、どのパレットで色付けするかとも直交する。
++       import がなければ、`Tui.CaptionLayout` のコンパニオンが後置のレイアウトを提供する。
+
+@ 0 5 0 17a7b4d3a4a3ad6803798a2cc4f9bc7c
++       `Gaugeable.Glyphs` のレパートリである。
++       一つを import すると、ゲージごとに別のデザインを選ばせるのではなく、カタログ全体を一度に格下げまたは格上げする。
++       どのデザインにも ASCII による描画があり、珍しいグリフを好むデザインはどれも何に代替するかを宣言している。
++       import がなければ、コンパニオンの既定は `Unicode` である。

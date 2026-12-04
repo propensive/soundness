@@ -1,0 +1,193 @@
+jiku 2 language
+
+@ 0 25 0 1ea78b1594876fe9086b539bc4412c2d
++   entry .loadable   从 MathML 文本加载一个 `Document[Math]`，带有它所声明的编码
++       与 `.aggregable` 相同，但经由 xylophone 的 `Loadable`，并保留 XML 头部：结果是一个 `Document[Math]`，其元数据是所声明的 `Encoding`（未声明时为 UTF-8）。
++       它需要一个 `XmlSchema` 和同样的三个战术。
++   entry .loadableData   从字节加载一个 `Document[Math]`，即 `data.load[Math]`
++       `.loadable` 的字节形式：XML 直接从 `Data` 解析，因此所声明的编码会得到遵守。
++       除了一个 `XmlSchema` 以及针对 `Parse.Error`、`Xml.Error` 和 `Mathml.Error` 的战术外，它还需要作用域内有一个 `Buffering`。
++       读取文件经过的就是这个实例：`path.load[Math]` 给出 `Document[Math]`，它的 `root` 就是那个 `Math`。
++   entry .showable   把 `Document[Math]` 序列化为带 XML 头部的 MathML 文本
++       只有 `Document[Math]` 是 `Showable` 的，单独的 `Math` 不是：渲染结果是一个完整的文档，即一个指明文档编码的 `<?xml version="1.0" …?>` 头部，后面跟着 `<math>` 元素。
++       若只要元素本身，请写 `math.in[Xml].show`。
++   entry .encodableInXml   作为 xylophone `Xml` 的 `<math>` 元素，即 `math.in[Xml]`
++       构建名为 `math` 的 `Xml.Element`，带有 `xmlns` 属性、在设置了 `#display` 时带有 `display` 属性，然后是 `#attributes`，其内容是每个内容节点自己的 `in[Xml]`。
++       它名为 `encodableInXml` 而不是 `encodable`，因为 `Math` 还通过 `.self` 是 `Encodable in Math` 的；`in[Xml]` 能无歧义地选中这一个。
++   entry .renderable   作为 honeycomb HTML 的 `Math`，即 `math.html`，用于允许 `<math>` 的地方
++       即 `Form = "math"` 的 `Renderable` given：honeycomb 的 `html` 扩展方法把 `Math` 渲染为 WHATWG 的 `<math>` 元素，属性与 `.encodableInXml` 写出的相同，并通过 `Mathml.renderable` 把每个节点渲染为外来内容。
++       结果是一个 `Html of "math"`，在 honeycomb 接受嵌入内容、短语内容或流内容的任何地方都可以使用。
++       `Mathml.Reader.read` 可以再把它从页面中提取出来。
+
+@ 0 69 0 1adf63f5d6f610ad04aa59c349bbb79f
++   entry .inspectable   以带括号的前缀形式对节点树进行的调试渲染
++       `Math(○ ⟨mn t"2"⟩)`：先是显示模式（未设置时为 `○`，设置时为 `｢block｣`），然后是每个节点，依次给出它的元素名、属性，以及它的文本或它的子节点，全在一行上。
++       要从中看出解析或布局的 bug，读的就是这种形式；`show` 只用于 `Document[Math]`。
++   entry .int   作为 `<mn>` 数字的 `Int`
++       `42.math` 是 `<math><mn>42</mn></math>`，`42.mathml` 则是单独的 `<mn>`。
++       `Long`、`Short` 和 `Byte` 通过 `.long`、`.short` 和 `.byte` 以同样的方式编码。
++   entry .long   作为 `<mn>` 数字的 `Long`
++   entry .short   作为 `<mn>` 数字的 `Short`
++   entry .byte   作为 `<mn>` 数字的 `Byte`
++   entry .double   作为 `<mn>` 数字的 `Double`，采用它的 `toString` 形式
++       `3.14.mathml` 是 `<mn>3.14</mn>`；文本是 `Double` 自己的渲染形式，因此 `5.0` 仍然是 `5.0`。
++   entry .float   作为 `<mn>` 数字的 `Float`，采用它的 `toString` 形式
++   entry .bigInt   作为 `<mn>` 数字的 `BigInt`
++   entry .bigDecimal   作为 `<mn>` 数字的 `BigDecimal`
++   entry .text   作为 `<mtext>` 的 `Text`
++       `t"speed".mathml` 是 `<mtext>speed</mtext>`：排在公式中的字面文本，而不是标识符。
++       若要标识符，请直接构建 `Mathml.Mi`。
++   entry .identical   任何 `Mathml` 节点，作为仅包含该节点的 `<math>` 根
++       使手头已有的节点可以用在任何需要 `Encodable in Math` 的地方，尤其是作为 `ergo"…"` 的替换：`ergo"(x↗$node)"`。
++   entry .self   作为自身的 `Math`：恒等编码器
++       使 `Math` 可以被替换进另一个 `ergo"…"` 字面量，在那里 `Mathml.atom` 把它收缩为一个节点（它唯一的内容节点，或由多个节点组成的一个 `<mrow>`）。
++       由于这个实例，对 `Math` 调用 `encode` 会有歧义；要得到 XML，请用 `in[Xml]`。
++   entry .q64   作为 `<mfrac>` 的 `Q64` 有理数，为整数时则为 `<mn>`，符号被提到前面
++       `Q64(-3, 4).math` 是 `<mrow><mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow>`：符号写成无符号分数之前的一个减号运算符，整数值收缩为普通的 `<mn>`，分母为零时渲染为文本 `NaR`。
++       `.q32` 对 `Q32` 做同样的事。
++   entry .q32   作为 `<mfrac>` 的 `Q32` 有理数，为整数时则为 `<mn>`，符号被提到前面
++   entry .QuantityEncodable   `.quantity` 背后的类：针对一个 `Quantity[units]` 的编码器
++       它是公开的类，仅仅因为 inline given `.quantity` 会内联对它的引用；它把一个从 `Quantity[units]` 到 `Math` 的纯函数包装为一个 `Encodable in Math`。
++       不打算被直接构造。
++   entry .quantity   带量纲的 `Quantity`，表示为它的数值后跟它的单位
++       `(5*Metre/Second).mathml` 是数字 `<mn>5.0</mn>`，后跟 `<mi>m</mi>` 和 `<msup><mi>s</mi><mn>-1</mn></msup>`，由不可见乘号运算符连接：每个单位是一个标识符，幂次不为 1 时升到该幂次，按符号的字母顺序排列。
++       它是一个 inline given，因此针对每个具体的 `units` 类型分别解析。
++   entry .complex   作为 `re + im i` 的 `Complex` 数
++       `Complex(3, 4).mathml` 是 `<mrow><mn>3</mn><mo>+</mo><mn>4</mn><mi>i</mi></mrow>`；分量类型需要它自己的 `Encodable in Math`。
++   entry .vector   作为带括号的列的 mosquito `Vector`
++       每个元素是可伸缩圆括号内一个 `<mtable>` 的一行：`Vector(1, 2, 3).mathml` 是 `(` 加上一列 `<mtr><mtd><mn>…</mn></mtd></mtr>`。
++       元素类型需要它自己的 `Encodable in Math`。
++   entry .matrix   作为带括号的表格的 mosquito `Matrix`
++       矩阵的每一行是可伸缩方括号内由 `<mtd>` 单元格组成的一个 `<mtr>`：`Matrix[2, 2]((1, 2), (3, 4)).mathml`。
++       元素类型需要它自己的 `Encodable in Math`。
++   entry .interpolable   `ergo"…"` 插值器，在代码编译时检查
++       使 `ergo"…"` 成为 `Math` 的 `Interpolable` given。
++       它位于 `Math` 的伴生对象中，因此除了 `import soundness.*` 之外无需任何导入；为它命名的是 `StringContext` 上的 `ergo` 扩展方法。
++       格式错误的字面量会在解析停止的那个字符处导致编译失败，`$` 替换则必须是 `Encodable in Math` 的。
++   entry #contents   公式的顶层节点，按顺序排列
++   entry #display   `Display.Block`、`Display.Inline`，或 `Unset` 表示不写该属性
++       决定浏览器把公式排成独立显示的方程还是排在行文之中。
++       由 `Mathml.Parser.decodeMath` 从 `display` 属性读回，无法识别的值变为 `Inline`。
++   entry #attributes   写在 `<math>` 元素上的其他属性，作为名称–值对
++       `xmlns` 和 `display` 之外的任何属性，这两个属性以结构化的方式保存。
++       解析器把根上的其他每个属性都放在这里，因此往返时它们得以保留。
++   entry #attributePairs   `<math>` 元素写出时带的每个属性
++       先是 `xmlns`，然后是 `display`（若已设置），然后是 `#attributes`：这是 `in[Xml]` 和 `html` 都会写出的列表。
+
+@ 0 6 0 049e34f18b1fd83b0604867d4d31e567
++         `Mi(t"x")`。
++         在 Ergo 中，一串连续的字母是一个标识符，因此 `sin` 是 `<mi>sin</mi>`，`x y` 是两个标识符。
++         单字母标识符按 MathML 自身的规则以斜体显示；`mathvariant="normal"` 属性（Ergo 的 `⦱` 指令）使它变为直立体。
++     entry #value   标识符的文本
++     entry #attributes   元素的属性，作为名称–值对
++   entry .Mn   `<mn>`：数值字面量
+
+@ 0 11 0 03aec0c25654891e04cd9a728cbad089
++         `Cell` 绘制它时，把圆括号伸展到内容的高度，这就是在文本输出中给高大表达式加括号的方式；在 MathML Core 中，等价的写法是由可伸缩的 `Mo` 括号组成的 `Mrow`，`Math.vector` 和 `Math.matrix` 编码器写出的正是它。
++     entry #contents   子节点
++     entry #attributes   元素的属性，作为名称–值对
++   entry .Script   上下标和极限结构：`Msub`、`Msup`、`Msubsup`、`Munder`、`Mover`、`Munderover`、`Mmultiscripts`、`Mprescripts`、`Mnone`
++       一个密封特质。
++       角标和居中的极限是位置式的；`Mmultiscripts` 是一个容器，其子节点交替排列底数、它的后置上下标、一个 `Mprescripts` 标记和它的前置上下标，并以 `Mnone` 作为空占位符。
++   entry .Msub   `<msub>`：带下标的底数
+
+@ 0 6 0 1f5511c92c4cbb621f7d46fdd4cc89a3
++         即 Ergo 的 `x↓n`。
++         当下置标是单个 `Mo` 时，Ergo 解析器把它标记为 `accentunder="true"`，把横线或箭头当作紧贴的重音符号而不是极限。
++     entry #base   上下标所附着的节点
++     entry #underscript   下置标，居中排在下方
++     entry #attributes   元素的属性，作为名称–值对
++   entry .Mover   `<mover>`：带上置标或上限的底数
+
+@ 0 6 0 1b6a2ad42cde39230232f25ab6778721
++         即 Ergo 的 `x↑n`，或表示尖帽的 `x↑^`，由于上置标是一个单独的运算符，解析器把它标记为 `accent="true"`。
++     entry #base   上下标所附着的节点
++     entry #overscript   上置标，居中排在上方
++     entry #attributes   元素的属性，作为名称–值对
++   entry .Munderover   `<munderover>`：上下都带极限的底数
+
+@ 0 7 0 19399e730123817611f71a56c9658c12
++         即 Ergo 的 `∑↓(i = 1)↑n`：大型运算符极限的自然形式。
++         `Cell` 把极限居中绘制在底数的上方和下方。
++     entry #base   上下标所附着的节点
++     entry #underscript   下限
++     entry #overscript   上限
++     entry #attributes   元素的属性，作为名称–值对
++   entry .Mmultiscripts   `<mmultiscripts>`：带任意数量前置和后置上下标的底数
+
+@ 0 11 0 1a7ae8201c2342111a859982d2abe84a
++         在 `strategies.throwUnsafely` 下，同样的读取会抛出异常，错误的 `#reason` 是 `Mathml.Error.Reason.NotMathml(t"svg")`。
++     entry .Reason   这棵树为何不是 MathML：`NotMathml(label)` 或 `UnknownElement(label)`
++         `NotMathml(label)`（原因 1，_the root element was `<label>` instead of `<math>`_）：文档的根或 HTML 页面中没有 `<math>` 元素；当片段或页面中根本没有它时，标注为 `<missing>`。
++         `UnknownElement(label)`（原因 2，_the element `<label>` is not a known MathML element_）：`<math>` 内的某个元素，其标签不被 `Mathml.Parser.decodeNode` 识别。
++     entry .communicable   把每个原因呈现为它的消息
++     entry #reason   发现的是哪种故障
++   entry .Parser   把 xylophone `Xml` 树解码为 `Math` 和 `Mathml` 节点
+
+@ 0 12 0 13b124ebee391baa193fc83874895a99
++         布局规则如下：能用 Unicode 上标和下标字形拼写的上标或下标（数字、正负号、括号以及大部分拉丁字母，但没有上标 `q`）排在底数所在的行上，如 `x²` 或 `xᵢ`；其他任何东西（希腊字母、分数、嵌套的上下标）都沿对角线堆叠。
++         分数把它的各部分居中排在一条 `─` 线的上下；平方根绘制一条 `┌─` 括线，当被开方数高于一行时，还带有一根 `│` 竖线和一个 `╲` 底脚；n 次根把根指数放在根号上方一行。
++         在一行之中，二元运算符两侧留出间距，括号、积分号以及大型运算符 `∑` 和 `∏` 伸展到内容的高度：括号变成制表符拼成的若干部分，积分号变成一笔 `╭`–`│`–`╯`（重积分为两笔或三笔，环路积分还带一个 `○`），`∑` 和 `∏` 则变成按被加项大小绘制的线条图。
++         伴生对象的构建方法（`beside`、`fraction`、`radical`、`bracket`……）是 `of` 所组合的原语，也可以直接用来实现自己的布局。
+
+@ 0 64 0 105366ce18946f8d0d799e792194892d
++     entry .inspectable   调试渲染：尺寸、基线，以及作为文本字面量的每一行
++         `Cell(2×1@0 t"xy")`：宽乘高，`@` 后是基线所在的行，然后是加了引号的每一行，以便看到尾随的填充。
++         `#render` 显示块实际呈现的样子，而检视做不到这一点。
++     entry .empty   由一个空行组成、宽度为零列的单元
++     entry .line   由给定文本组成的单行单元，基线为 0
++         宽度是文本在宽字符度量下的字素宽度，因此一个 CJK 字符算作两列。
++     entry .blank   由空格组成的单元，具有给定的宽度、高度和基线
++     entry .beside   把各单元从左到右连接起来，并对齐它们的基线
++         这是 `<mrow>` 的主力：每个单元在上下补上空白行，使所有基线都落在同一行上，然后逐行拼接。
++         结果的基线是各输入中最大的那个。
++     entry .fraction   把分子叠在一条 `─` 线之上，分母在其下
++         两部分都在较宽者再加上两侧各一列边距的宽度内居中；基线就是那条线。
++     entry .superscript   把一个上下标单元沿对角线排在底数单元的右上方
++         这是堆叠形式，在 `Cell.of` 无法用 Unicode 字形拼写上下标时使用。
++         基线下移上标的高度。
++     entry .subscript   把一个上下标单元沿对角线排在底数单元的右下方
++     entry .subsup   把一个下标单元和一个上标单元上下排列在底数的右侧
++         两个上下标都填充到较宽者的宽度；保留底数的基线，并按上标的高度下移。
++     entry .overscript   把一个单元居中排在底数单元之上
++     entry .underscript   把一个单元居中排在底数单元之下
++     entry .underover   把一个单元居中排在底数单元之上，另一个居中排在其下
++         `Munderover` 就是这样绘制的：求和的上下限位于 `∑` 的上方和下方。
++     entry .radical   围绕一个单元绘制平方根号和括线
++         单行的被开方数得到 `√` 字形和一条 `┌─…` 上划线；较高的被开方数得到一个 `╲` 底脚和一根升到拐角的 `│` 竖线。
++     entry .root   绘制 n 次根：根指数位于根号上方一行，偏左
++         总是使用根号的高形式，以便根指数有一行可以放置。
++     entry .fence   用一个开字符和一个闭字符给单元加上括号，并伸展到它的高度
++         `fence('(', ')', inner)`：`Mfenced` 就是这样绘制的。
++     entry .bracket   伸展到某个高度的括号字符，作为单列的单元
++         高度为单行时给出字面的字符；更高时，`(`、`[` 和 `{` 变为它们由制表符组成的顶部、中部和底部部件（花括号把它的 `⎨` 放在基线所在的行），任何其他字符则变为一根 `│` 竖线。
++         `opening` 选择左侧或右侧的部件。
++     entry .integral   伸展到某个高度的积分号，其后带一列填充
++         `∫`、`∬` 和 `∭` 分别是一笔、两笔和三笔 `╭`–`│`–`╯`；`∮`、`∯` 和 `∰` 在第一笔的轴行上叠加一个 `○`。
++         高度为单行时给出普通的字形。
++     entry .bigOperator   作为给定高度的线条图的 `∑` 或 `∏`
++         求和号由 `▁` 和 `▔` 横线以及向顶点逐级收进的 `╲` 和 `╱` 斜线连接而成，它需要至少为四的偶数高度；求积号是架在两根 `│` 立柱上的一条 `┬──┬` 横梁，可以是任意高度。
++         基线位于垂直方向的中间。
++     entry .row   把节点列表并排布局，伸展括号、积分号和大型运算符
++         先测量不可伸缩的内容，再把每个可伸缩的运算符绘制到那个高度，然后用 `beside` 把一切连接起来。
++         单行的行保留每个运算符的普通字形。
++     entry .of   把任何 `Mathml` 节点布局为一个单元
++         递归的布局：每种元素映射到对应的构建方法，记号映射到 `line`（二元运算符两侧留出间距，不可见运算符被丢弃），没有特殊布局的元素则映射为由其子节点组成的一行。
++     entry #lines   块的各行，从上到下，每行恰好 `width` 列
++     entry #width   列数
++     entry #baseline   排版时用来对齐的轴所在的行，从顶部数起
++     entry #height   行数
++     entry #render   作为文本的块，各行用换行符连接
++         这是用来打印的形式：尾随空格被保留，因此每一行的宽度都相同。
++     entry #hpad   在每行的左右两侧填充空格，加宽这个块
++     entry #hcenter   在更多的列数内居中这个块；从不使它变窄
++     entry #framed   在上下添加空白行，以达到给定的上伸高度和下伸深度
++         `Cell.beside` 用它把各单元调整到共同的高度，再逐行连接。
+
+@ 0 5 0 1a0ebabc7fd0acf6074176a91d5d798a
++       缺少操作数的运算符字形会降级为字面的运算符，因此 `(↗)` 是 `<mo>↗</mo>`，而不是错误。
++       MathML Core 的每个表现属性都有一个**后缀指令**字形，它绑定到其左侧的原子或分组。
++       布尔或枚举属性的每个取值都有一个单独的字形，取值开放的属性（长度、颜色或整数）则在分组括号中接受它的值，按原样读取：
+
+@ 0 2 0 0d4558b1a6b1677005e238a45b5c5a93
++       分组决定作用范围：`(x↗2)●(red)` 给整个幂着色，`x↗2●(red)` 只给 `2` 着色。

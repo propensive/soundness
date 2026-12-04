@@ -1,6 +1,6 @@
 # Soundness Testing Standards
 
-This document defines how tests are written and organised in the Soundness
+This document defines how tests are written and organized in the Soundness
 libraries. Tests use [Probably](https://github.com/propensive/probably/). It
 complements `syntax.md` (whitespace and formatting) and `benchmarking.md`
 (performance measurement). Examples are drawn from `lib/*/src/test/*.scala`.
@@ -92,7 +92,7 @@ example in documentation should have a corresponding Larceny test.
 
 ## 7. What to test
 
-Test the behaviour a user relies on: the result of each public operation, the
+Test the behavior a user relies on: the result of each public operation, the
 boundary cases (empty, absent, maximal), and the failures that should be raised.
 Test that invalid constructions do not compile. Do not test private internals
 directly; reach them through the public surface.

@@ -1,3 +1,6 @@
 jiku 2 language
 
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ Profanity は、選択を必要とするプロンプトでユーザーが対話を取り消すキー（たとえば `Esc`）を押したとき、このエラーを投げる。
+
 % 0 1 0 050bba268cfdde001796fb2051e9cab2

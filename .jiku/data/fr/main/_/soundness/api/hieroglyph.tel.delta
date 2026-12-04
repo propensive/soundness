@@ -1,5 +1,98 @@
 jiku 2 language
 
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   encodages de caractères, assainisseurs, largeurs d'affichage, propriétés Unicode, limites de graphèmes et collation
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **largeur d'affichage** — `metrics` mesure un `Char` ou un `Text` par le given
++       `Measurable` dans la portée, choisi dans `textMetrics` : `uniformMetric` compte chaque
++       caractère pour une colonne, `eastAsianScriptsMetric` en donne deux aux idéogrammes larges,
++       et `wideCharacterWidthMetric` n'en donne en outre aucune aux marques combinantes et aux
++       caractères de contrôle ;
++     - **propriétés Unicode** — les extensions `letter`, `digit`, `whitespace`, `control`,
++       `printable`, `majuscular`, `minuscular`, `description`, `superscript` et `subscript` sur
++       `Char`, l'interpolateur `ucs"…"` pour un caractère désigné par son nom Unicode, et les
++       tables de noms et de largeurs est-asiatiques de `Unicode` ;
++     - **grappes de graphèmes** — `GraphemeBreak.boundaries` trouve où un caractère perçu par
++       l'utilisateur se termine et où le suivant commence, selon les règles de l'UAX #29 ;
++     - **normalisation et collation** — `Normalization.decompose` donne la décomposition canonique
++       d'un texte (NFD), et `CollationTable` ordonne le texte selon l'algorithme de collation
++       Unicode (UTS #10), avec `tailor` pour les adaptations européennes courantes. C'est sur eux
++       que reposent `collations.unicodeCollation` et `Writing` de gossamer. Les types de
++       collation s'atteignent par `hieroglyph.CollationTable`, `hieroglyph.CollationRule` et
++       `hieroglyph.CollationLevel`, que le package parapluie `soundness` n'exporte pas.
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     Tout est exporté vers le package parapluie `soundness` sauf les types de collation, et les
++     cinq packages de choix — `charsets`, `codepages`, `textSanitizers`, `textMetrics` et
++     `communication` — fusionnent avec les packages homonymes du parapluie. Puisque
++     `import soundness.*` n'importe aucun given, un programme nomme l'encodage, l'assainisseur et
++     la métrique qu'il veut : `import codepages.utf8Codepage`,
++     `import textSanitizers.strictSanitizer`, `import textMetrics.uniformMetric`.
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   décode des octets en texte dans un encodage, en traitant une entrée invalide comme le dit son assainisseur
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       Décoder un flux de morceaux (`decoded(stream: Chain[Data])`) est incrémental : un caractère
++       multi-octet coupé entre deux morceaux est reporté par-delà la frontière et décodé en entier,
++       et une séquence encore incomplète à la fin de l'entrée est une faute à la position finale ;
++       un `café` tronqué sous l'assainisseur strict donne donc `Charset.Error(4, …)`.
+
+@ 0 1 0 0192635c512ffdc41254549ad28c8787
++   entry .system   le charset par défaut de la plateforme, avec l'assainisseur dans la portée
++       `Charset.defaultCharset` enveloppé en `Charset`, qui dépend de la locale et du
++       `file.encoding` de la JVM ; ce n'est donc pas un given et il n'est jamais résolu
++       implicitement : un programme qui veut le défaut de la plateforme le demande sous ce nom.
++       Requiert un `TextSanitizer`.
++   entry .unapply   trouve un charset par nom d'encodage à l'exécution, sous forme d'`Option`
++       `Charset.unapply(t"ISO-8859-1")` est `Encoding.unapply(name)` enveloppé en `Charset` avec
++       le `TextSanitizer` dans la portée : `Some` si la plateforme a l'encodage (par nom
++       d'affichage ou alias, sans tenir compte de la casse), `None` sinon. Utilisable comme
++       extracteur dans un filtrage. C'est ainsi que sont construits les givens `charsets`, et que
++       se résout un charset nommé dans un en-tête `Content-Type`.
++   entry .Focus   la position en cours de décodage, pour le bloc `validate` d'un assainisseur accumulateur
+
+@ 0 15 0 11c5ea74c9f86060085276f4dc437ca4
++     detail
++         Un `Charset.Focus(position)` est ce que `textSanitizers.accrueSanitizer` met en focus
++         autour de chaque faute qu'il signale, pour qu'un bloc `validate[Charset.Focus]`, qui
++         accumule les fautes, apprenne où chacune s'est produite : `prior` dans le bloc est le
++         focus, un `Optional[Charset.Focus]`.
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   le décalage en octets auquel la faute s'est produite
++   entry .Error   levée lorsqu'une séquence d'octets ne peut être décodée et que l'assainisseur est strict
+
+@ 0 8 0 03748fee31cbfe050fc8c4c68f4ebcf6
++     detail
++         _The byte sequence at position `position` could not be decoded with the encoding
++         `encoding`_. Levée par une `Tactic[Charset.Error]` par `textSanitizers.strictSanitizer` à
++         la première séquence indécodable, et par `textSanitizers.accrueSanitizer` à chacune (qui
++         poursuit le décodage). La position est le décalage en octets dans l'entrée, compté à
++         travers les morceaux lorsqu'un flux est décodé, et une séquence laissée incomplète à la
++         fin de l'entrée est signalée à la longueur de l'entrée. Les assainisseurs qui sautent et
++         qui remplacent ne la lèvent jamais.
+
+@ 0 17 0 05f3fbbb4d678c7b0b95c841299202cb
++     entry #position   le décalage en octets de la séquence indécodable
++     entry #encoding   l'encodage qui n'a pas pu la décoder
++   entry #encoding   l'encodage que décode ce charset
++   entry #sanitizer   l'assainisseur consulté à chaque séquence d'octets indécodable
++       Le `TextSanitizer` qui était dans la portée à la création du charset. Un given `charsets`
++       le prend sur le site d'utilisation ; le même `charsets.utf8Charset` est donc strict dans
++       un bloc et tolérant dans un autre selon l'assainisseur qui y est importé.
++   entry #Self   ce que produit ce charset : `Text`
++   entry #Form   ce que consomme ce charset : `Data`
++   entry #decoded   le texte de certains octets, ou un flux de texte à partir d'un flux d'octets
++       `decoded(bytes)` décode des `Data` entières en un seul `Text`. `decoded(stream)` prend une
++       `Chain[Data]` et donne une `Chain[Text]`, en décodant chaque tampon à son arrivée et en
++       reportant une séquence multi-octet incomplète au morceau suivant ; le découpage de
++       l'entrée n'affecte donc jamais le texte ; les morceaux vides sont retirés de la sortie.
++       Tous deux consultent `#sanitizer` à chaque faute, et peuvent donc lever une
++       `Charset.Error` par sa tactique sous `strictSanitizer` ou `accrueSanitizer`. La surcharge
++       à deux paramètres `decoded(bytes, omit)` est identique à `decoded(bytes)`.
+
 @ 0 1 0 1142cc94e0514b4408fe48d04f83aa02
 +   entry .Category
 +     info
@@ -37,6 +130,44 @@ jiku 2 language
 +     entry #symbol   si la catégorie est un symbole : `Sm`, `Sc`, `Sk` ou `So`
 +     entry #separator   si la catégorie est un séparateur : `Zs`, `Zl` ou `Zp`
 +     entry #other   si la catégorie est un caractère de contrôle, de format, de substitution, à usage privé ou non attribué
+
+@ 0 33 0 0c85628cb6af1dcb03b504e927c1c048
++     entry .unapply   la catégorie correspondant à un code de la table : `N`, `Na`, `W`, `A`, `F` ou `H`
++         Un extracteur sur `Text`, `None` pour tout autre texte.
++     entry #width   la largeur de la catégorie en colonnes : deux pour `Wide` et `FullWidth`, un sinon
++   entry .eastAsianWidth   l'`EaWidth` d'un caractère ou d'un point de code, ou `Unset` si la table n'en a pas
++       Prend un `Char` ou un point de code `Int`. La recherche est une recherche parmi les
++       intervalles de la table ; elle coûte donc un logarithme de la taille de la table par
++       caractère ; un point de code qu'aucun intervalle ne couvre donne `Unset`, que les
++       `textMetrics` traitent comme une colonne.
++   entry .visible   un caractère de contrôle sous forme de son glyphe Control Pictures, pour l'affichage
++       `DEL` devient `␥`, une espace `␣`, et tout autre caractère inférieur ou égal à une espace
++       son image dans le bloc `␀`–`␟` (`'\t'` donne `␉`, `'\n'` donne `␊`) ; tout autre caractère
++       reste lui-même. Pour afficher un texte dont les caractères de contrôle seraient autrement
++       invisibles ou agiraient sur le terminal.
++   entry .apply   le caractère portant un nom Unicode, ou `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")` donne `'α'`. Le nom s'écrit comme dans
++       `UnicodeData.txt`, en capitales. Un caractère au-delà du plan multilingue de base est un
++       `Text` de sa paire de substitution plutôt qu'un `Char` ; le résultat est donc un
++       `Optional[Char | Text]`. La recherche passe par `.unicodeData` ; le premier appel charge
++       donc la table.
++   entry .name   le nom Unicode d'un caractère, avec une majuscule à chaque mot, ou `Unset`
++       `Unicode.name('é')` donne `t"Latin Small Letter E With Acute"` : le nom de la table avec
++       une majuscule à chaque mot. `Unset` pour un caractère que la table ne nomme pas, comme un
++       caractère de contrôle ou un point de code non attribué. S'atteint aussi par
++       `char.description` et `char.designation`.
++   entry .unicodeData   chaque caractère nommé, par son nom tel que l'écrit `UnicodeData.txt`
++       Une `Map[Text, Char | Text]` construite paresseusement, du nom en capitales vers le
++       caractère — un `Char`, ou un `Text` de deux demi-codets de substitution pour un caractère
++       au-delà du plan multilingue de base. Les entrées d'intervalle comme
++       `<CJK Ideograph, First>` sont omises.
++   entry .unicodeNames   le nom de chaque caractère nommé, avec une majuscule à chaque mot, par caractère
++       L'inverse de `.unicodeData`, sous forme de `Map[Char | Text, Text]`, avec une majuscule à
++       chaque mot du nom : `Unicode.name` la lit.
++   entry .eastAsianWidths   la table des largeurs est-asiatiques, sous forme d'intervalles de points de code vers `EaWidth`
++       Une `TreeMap` chargée paresseusement, de `hieroglyph.internal.CharRange` vers `EaWidth`,
++       où les intervalles adjacents de même catégorie sont fusionnés. `.eastAsianWidth` y
++       cherche ; elle est publique pour qu'un outil puisse énumérer la table.
 
 @ 0 3 0 08b8326df000432905cf3b94486c3679
 +   detail
@@ -197,3 +328,39 @@ jiku 2 language
 @ 0 2 0 11fff30b0696043904bdcf3b3035439d
 + entry .reversedBytes   un caractère dont les deux octets sont permutés
 +     Une extension sur `Char` : `java.lang.Character.reverseBytes`.
+
+@ 0 5 0 1c6c7502c504f55507e7652a8e19f382
++   detail
++       La normalisation dont a besoin `CollationTable` : la décomposition canonique d'un texte, les
++       syllabes hangûl étant décomposées arithmétiquement en leurs jamos et les marques combinantes
++       réordonnées par classe de combinaison, comme le prescrit la forme de normalisation Unicode
++       D. La composition (NFC) n'est pas fournie.
+
+@ 0 8 0 034acf777ad2139f1af3aaebd57d983f
++   entry .utf8Charset   UTF-8, avec l'assainisseur dans la portée
++   entry .utf16Charset   UTF-16, en lisant une marque d'ordre des octets et gros-boutiste par défaut, avec l'assainisseur dans la portée
++   entry .utf16LeCharset   UTF-16 petit-boutiste, avec l'assainisseur dans la portée
++   entry .utf16BeCharset   UTF-16 gros-boutiste, avec l'assainisseur dans la portée
++   entry .asciiCharset   US-ASCII, avec l'assainisseur dans la portée
++       Tout octet au-dessus de `0x7f` est une faute, traitée comme le dit l'assainisseur.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), avec l'assainisseur dans la portée
++       Tout octet est un caractère Latin-1 valide ; l'assainisseur n'est donc jamais consulté,
++       mais il en faut un dans la portée, comme pour les autres charsets.
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   abandonne une séquence indécodable et continue
++       Répond `Unset` à chaque faute : le texte est tout ce qui a pu être décodé, sans trace de
++       ce qui a été perdu.
++   entry .substituteSanitizer   écrit `?` à la place d'une séquence indécodable et continue
++   entry .strictSanitizer   abandonne avec une `Charset.Error` à la première séquence indécodable
++       Requiert une `Tactic[Charset.Error]` dans la portée là où il est résolu —
++       `strategies.throwUnsafely`, un bloc `safely`, `capture` ou `recover` — et l'erreur nomme
++       le décalage en octets de la faute et l'encodage. L'assainisseur conserve la tactique ; il
++       vit donc aussi longtemps que la portée qui l'a résolu.
++   entry .accrueSanitizer   enregistre chaque séquence indécodable, écrit `?` et continue
++       Lève une `Charset.Error` à chaque faute, avec pour focus un `Charset.Focus(position)`,
++       puis substitue `?` et continue ; le décodage va donc jusqu'au bout et chaque faute est
++       signalée. Requiert une `Tactic[Charset.Error]` et un `Foci[Charset.Focus]`, que fournit un
++       bloc `validate[Charset.Focus](accumulator)` : son premier bloc dit comment chaque erreur
++       rejoint l'accumulateur (`prior` étant le focus) et son bloc `protect` effectue le
++       décodage.

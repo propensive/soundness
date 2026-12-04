@@ -332,7 +332,7 @@ entry .F64   a 64-bit IEEE floating-point number, with mixed arithmetic against 
       `B64`), `exponent` (as a `B16`), `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`,
       `increment` and `successor` (the next representable value up), `decrement` and
       `predecessor`, `round` (to a `Long`), `scalb`, `signum`, `ulp`, `bits` and `rawBits`
-      (the IEEE pattern, with and without `NaN` canonicalised), and the tests `finite`,
+      (the IEEE pattern, with and without `NaN` canonicalized), and the tests `finite`,
       `infinite` and `nan`. The trigonometric and logarithmic functions `sin`, `cos`, `exp`,
       `ln` and the rest are plain functions over `F64`.
 
@@ -833,7 +833,7 @@ entry .decimalInternal   the opaque scope of `Decimal`
     entry .Rounding   how a quotient is rounded to its scale: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown` or `HalfEven`
         `Up` rounds away from zero and `Down` towards it; `Ceiling` towards positive infinity
         and `Floor` towards negative; the three `Half` modes round to the nearest, breaking a
-        tie away from zero, towards zero, or to the even neighbour. Each agrees with the
+        tie away from zero, towards zero, or to the even neighbor. Each agrees with the
         `java.math.RoundingMode` of the same name.
     entry .apply   a `Decimal` from an `Int`, a `Long`, an unscaled `Long` and a scale, or a `Double`
         `Decimal(unscaled, scale)` is `unscaled × 10⁻ˢᶜᵃˡᵉ`, so `Decimal(-1234567, 4)` is
@@ -897,7 +897,7 @@ entry .Q64   an exact rational number in one `Long`: canonical, total under divi
       them is a primitive `long[]` and their arithmetic allocates nothing. The magnitude is
       the value's continued fraction, Elias-gamma coded, which gives each rational exactly
       one encoding, already in lowest terms: bit-equality is value-equality, and no gcd
-      normalisation exists anywhere. The sign is the top bit, and the all-zero magnitude
+      normalization exists anywhere. The sign is the top bit, and the all-zero magnitude
       with the sign set is `NaR`, "not a rational", the result of dividing by zero, which
       propagates through arithmetic and compares as unordered, like `Double.NaN`.
 
@@ -999,7 +999,7 @@ entry .rationalInternal   the opaque scope of `Q64` and `Q32`
     entry .addable   `Q64 + Q64`, exactly, or to the best approximation that fits
         Inline, with an inline `add`, so a use at the type itself performs the `Long`
         arithmetic with no instance call and no boxing; typed `[self <: Q64]` so that a
-        skolemised element type, as the statistical reductions make, still finds it.
+        skolemized element type, as the statistical reductions make, still finds it.
     entry .subtractable   `Q64 - Q64`
     entry .multiplicable   `Q64 * Q64`
     entry .divisible   `Q64 / Q64`: total, giving `Nar` for a zero divisor
@@ -1115,7 +1115,7 @@ entry .Bcd   a packed binary-coded-decimal number, as a JSON or YAML parser accu
   entry .packBcdLong   packs an accumulated `content`, its nibble count and a sign into the single-`Long` form
       Bit 63 is the sign, bits 56–62 the count, and bits 0–55 the nibbles, newest in the low
       four bits. The caller checks that the count is at most `MaxBcdLongNibbles`; `0L` is
-      reserved for an uninitialised slot, since a valid value has at least one nibble.
+      reserved for an uninitialized slot, since a valid value has at least one nibble.
   entry .bcdLongNibbleCount   the nibble count of a single-`Long` value
   entry .bcdLongNegative   the sign of a single-`Long` value
   entry .bcdLongText   the canonical JSON-number text of a single-`Long` value
@@ -1268,7 +1268,7 @@ entry .ulp   the unit in the last place of a `Float` or `Double`: the distance t
 entry .bits   a primitive's bit pattern as the `B8`, `B16`, `B32` or `B64` of its width
     `(0xf0: Byte).bits` is a `B8`, `0xf0.bits` a `B32`, `0xf0L.bits` a `B64`, free, and the
     reverse is `Short(bits)`, `Int(bits)` and `Long(bits)`. For a `Float` and a `Double`, it
-    is the IEEE pattern (`floatToIntBits`, `doubleToLongBits`, with `NaN` canonicalised),
+    is the IEEE pattern (`floatToIntBits`, `doubleToLongBits`, with `NaN` canonicalized),
     the `Double`'s as a `B64`. The `U*` and `S*` types each have a `bits` giving their
     pattern, and `F64`'s and `F32`'s give the IEEE one.
 
@@ -1282,7 +1282,7 @@ entry .bits   a primitive's bit pattern as the `B8`, `B16`, `B32` or `B64` of it
     ```
 
 entry .rawBits   the IEEE pattern of a `Float` or `Double`, with `NaN` payloads preserved
-    `floatToRawIntBits` and `doubleToRawLongBits`, as extensions; `bits` canonicalises
+    `floatToRawIntBits` and `doubleToRawLongBits`, as extensions; `bits` canonicalizes
     every `NaN` to one pattern. Also on `F32` and `F64`.
 
 entry .finite   whether a `Float` or `Double` is neither infinite nor `NaN`
@@ -1909,7 +1909,7 @@ entry .Tolerance   a value with a margin either side of it, which `===` matches 
       ```
   refer hypotenuse.Checkable
   refer hypotenuse.±
-  entry #base   the centre of the range
+  entry #base   the center of the range
   entry #tolerance   the half-width of the range
   entry #covers   whether a value lies within the range, bounds included
 

@@ -34,6 +34,14 @@ jiku 2 language
 +       trattiene e attraverso cui solleva; anche uno stream gzip, zlib o deflate che termina in
 +       anticipo è un errore.
 
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   il tipo marcatore che ogni formato di compressione estende
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` e `Lzw` sono ciascuno un `sealed trait
++     extends Compressor`, senza istanze: un formato viene nominato solo come argomento di tipo,
++     come in `compress[Gzip]`, e il limite `format <: Compressor` sui verbi tiene fuori da
++     quella posizione un tipo estraneo. Il comportamento del formato risiede interamente nel
++     suo given `Compression`.
+
 @ 0 6 0 1bb955c7b37df5050d5c513d78a35350
 +       Le forme interoperano: ciò che `compress` ha prodotto per intero si decomprime tramite uno
 +       stream, e viceversa. Un input che non è nel formato indicato, è corrotto o è troncato solleva

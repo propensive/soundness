@@ -59,7 +59,7 @@ detail
       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
-      selected by the `Gaugeable` given in scope, the colours by a `GaugePalette` and the
+      selected by the `Gaugeable` given in scope, the colors by a `GaugePalette` and the
       character repertoire by `Gauging`, each an independent import; it depends on
       `aviation` and `quantitative` for durations and byte quantities, which is why it is
       a separate component.
@@ -73,7 +73,7 @@ detail
     enum's companion, so nothing need be imported); `spinners`, `bars`, `meters`,
     `sparklines`, `counters`, `standings`, `processions`, `timers`, `captions`,
     `gaugeGlyphs`, `informationPrefixes` and `palettes` select a gauge's design, caption
-    placement, glyphs, byte prefixes and colours. A gauge also needs a `Text is Measurable`
+    placement, glyphs, byte prefixes and colors. A gauge also needs a `Text is Measurable`
     (`textMetrics.uniformMetric` or `textMetrics.eastAsianScriptsMetric`) in scope, since a
     design is laid out by the width of what it draws.
 
@@ -199,7 +199,7 @@ entry .panel   a leaf pane whose content is drawn into its solved rectangle
     the pane's rectangle is known, with that rectangle's `Extent` in context. The `Extent`
     is a `Board` — `move`, `put`, `clear` — and a `Stdio`, so `Out.print` inside the body
     writes into the panel; text wraps at the panel's width and scrolls when it overflows
-    the height, like a small terminal, and never bleeds into a neighbour.
+    the height, like a small terminal, and never bleeds into a neighbor.
 
     ```scala
     import soundness.*
@@ -657,7 +657,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         `anchor(row, column)` records where the terminal left the parked cursor after
         reflowing the screen on a resize (one-based screen coordinates). The next present
         after `invalidate` uses it to compute where the old block's residue now begins —
-        modelling both a reflowing terminal, which re-wraps each line, and a truncating one,
+        modeling both a reflowing terminal, which re-wraps each line, and a truncating one,
         which clips in place, and trusting whichever model predicts the reply's column —
         clears from there and re-docks, so the scrollback above the block survives. A reply
         matching neither model, or no reply, falls back to the policy's full clear. The
@@ -677,7 +677,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         other anchoring it is addressed absolutely. The full redraw docks, grows, shrinks and
         clears as the policies say, trims each row to its content (the terminal's erase has
         cleared the rest) so a resize's reflow is predictable, resets the style after any row
-        which emitted colour so nothing bleeds, and parks the cursor at the caret cell —
+        which emitted color so nothing bleeds, and parks the cursor at the caret cell —
         hidden or not — so a later resize can ask where the block went.
     entry #finish   drops the cursor onto a fresh line below the block and re-shows it
         Called when the form ends, so the following output continues after the rendered
@@ -801,11 +801,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry #flush   presents the grid as one write: only the changed runs, or every row after `invalidate`
     entry #finish   re-shows the hardware cursor on exit; the alternate-screen wrapper restores the screen
 
-  entry .Bar   how a proportion is drawn: a bar that fills, a travelling marker, a run of pips, or a bare figure
+  entry .Bar   how a proportion is drawn: a bar that fills, a traveling marker, a run of pips, or a bare figure
     detail
         `Bar` is the engine behind every design in `bars`, keyed on `Fraction`. Its four cases
-        cover the catalogue: `Filled(glyphs, columns, gradient)` is a bar which fills from the
-        left using a `Bar.Glyphs` set, `Marker(track, marker, columns)` a head travelling along
+        cover the catalog: `Filled(glyphs, columns, gradient)` is a bar which fills from the
+        left using a `Bar.Glyphs` set, `Marker(track, marker, columns)` a head traveling along
         a rail with nothing filled behind it, `Segmented(pip, hollow, gap, pips)` a run of
         discrete pips, and `Numeric` the percentage alone. Each becomes a `Fraction is
         Gaugeable` through `#gaugeable`, which is how the `bars` givens are declared, so a bar
@@ -840,10 +840,10 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
           supplying them is what makes a bar advance by a fraction of a cell rather than a
           whole one (`bars.smoothBar` uses the seven eighth-width blocks `▏▎▍▌▋▊▉`), and an
           empty `partials` gives a bar which steps cell by cell. An `empty` of a space shows
-          the track as a background colour; any other glyph is drawn in the track colour. A
+          the track as a background color; any other glyph is drawn in the track color. A
           `tip` is a different idea from a partial: it replaces the last filled cell at every
           intermediate value, the classic `[===>    ]`, and is drawn in the palette's
-          `leadingEdge` where a partial takes the fill's colour.
+          `leadingEdge` where a partial takes the fill's color.
       entry #full   the glyph of a filled cell
       entry #partials   the boundary cell's intermediate widths, ascending; empty for a cell-by-cell bar
       entry #empty   the glyph of an unfilled cell; a space shows the track as a background
@@ -860,7 +860,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         The design is elastic, one row, with a minimum width of one cell and a preferred width
         of `columnCount`; its absent rendering is `#sweep`. Every given in `bars` is one of
         these.
-    entry #sweep   the indeterminate rendering: a lit window travelling back and forth along the track
+    entry #sweep   the indeterminate rendering: a lit window traveling back and forth along the track
         The window is a fifth of the width, and its position is a triangle wave over the tick
         index, so it returns rather than jumping back to the start. `Gaugeable.optional` draws
         it for an `Optional[Fraction]` which is `Unset`.
@@ -927,7 +927,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         In implicit scope: the gauge is drawn at the width `CaptionLayout#gaugeWidth` leaves
         it, so a narrow captioned bar both elides its label and degrades its bar
         (`Captioned(Fraction(0.5), t"copying")` at eight cells is `50% cop…`).
-    entry #status   the status being labelled
+    entry #status   the status being labeled
     entry #caption   the label
   entry .Checklist   how a run of steps is drawn: `Rows`, `Breadcrumb`, `Beads`, `Numbered` or `Ribbon`
     detail
@@ -936,13 +936,13 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         (`✓ resolve` / `⠋ compile` / `· publish`); the rest fit on one row: `Breadcrumb` joins
         the step names with `›`, `Beads` is a chain of one bead per step joined by a rule
         (`●━◐━○`, fixed at `2n - 1` cells), `Numbered` is the running step's name with a
-        `[2/3]` position, and `Ribbon` is a powerline of coloured segments, which needs a
+        `[2/3]` position, and `Ribbon` is a powerline of colored segments, which needs a
         patched font and so is never a default. Because the designs differ in height,
         `Sequence[Step]` has no default design: the choice decides how much of the layout the
         gauge takes.
 
         Every rendering has an ASCII form (`+`, `x`, `!`, `-`, `.` and `-\|/` for the marker)
-        under `gaugeGlyphs.asciiGlyphs`, and each step's colour comes from
+        under `gaugeGlyphs.asciiGlyphs`, and each step's color comes from
         `GaugePalette#colorOf`.
     refer ultimatum.processions
     refer ultimatum.Tui.Step
@@ -955,10 +955,10 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
   entry .Dial   how a bounded reading is drawn: `Battery`, `Thermometer`, `Needle`, `Bullet`, `Column` or `Ascii`
     detail
         The engine behind the `meters` givens, keyed on `Meter`. A meter is not progress — it
-        can fall as well as rise — so these designs mark the scale and colour the reading by
+        can fall as well as rise — so these designs mark the scale and color the reading by
         where it sits on it, through `GaugePalette#severity`. `Battery` is capped cells with a
         terminal nub, reddening as it *empties*; `Thermometer` a five-row column read from the
-        bottom with a bulb beneath; `Needle` a tick travelling along a marked scale, with
+        bottom with a bulb beneath; `Needle` a tick traveling along a marked scale, with
         nothing filled behind it; `Bullet` a measure over a qualitative track whose shaded
         bands say what counts as low, fair and high; `Column` a single cell whose block height
         is the reading; and `Ascii` the `[####----]` form. They differ in height as well as
@@ -1028,12 +1028,12 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry #minWidth   the cells the part needs
     entry #flexible   whether this part takes the surplus and is never shed
     entry #render   the part's content, as a pure function of the width it actually got
-  entry .Gradient   an N-stop colour ramp over sRGB, sampled at a position in `[0, 1]`
+  entry .Gradient   an N-stop color ramp over sRGB, sampled at a position in `[0, 1]`
     detail
         `Gradient(stop1, stop2, …)` builds a ramp from evenly spaced stops, and `gradient(0.3)`
         interpolates between the two stops either side of that position, channel by channel in
         sRGB. A repeated stop flattens that part of the ramp, which is how `GaugePalette#severity`
-        holds one colour across the whole lower half before it starts to climb. A one-stop
+        holds one color across the whole lower half before it starts to climb. A one-stop
         gradient returns its stop everywhere, and an empty one black.
 
         ```scala
@@ -1045,7 +1045,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     refer ultimatum.GaugePalette
     entry .apply   a gradient from its stops, as a variadic argument list
     entry #stops   the stops, in order from position 0 to position 1
-    entry #apply   the colour at a position, clamped to `[0, 1]`
+    entry #apply   the color at a position, clamped to `[0, 1]`
   entry .Inlay   a gauge drawn live at the cursor, with no form and no layout
     detail
         The shape a command-line tool wants when it has one thing to report. `Inlay(reading)`
@@ -1056,7 +1056,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         own period; a design with no period is drawn once and thereafter only when its
         `Reading` changes. It needs a `Stdio`, a `Monitor` and a `Probate`.
 
-        Frames are serialised under a mutex, since the animation task and whichever task
+        Frames are serialized under a mutex, since the animation task and whichever task
         updates the reading both paint; `#finish` on one thread reliably stops the task and
         suppresses any frame still in flight, so nothing is written after the erase.
     refer ultimatum.whilst
@@ -1208,7 +1208,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         and a sparkline narrower than its series is *decimated* by `.decimate` — each cell
         shows the maximum of the samples it covers — never truncated, since a truncated
         sparkline would show only the oldest samples while looking like the whole series.
-        Each cell is coloured by its height through `GaugePalette#lengthwise`.
+        Each cell is colored by its height through `GaugePalette#lengthwise`.
 
         ```scala
         import soundness.*
@@ -1285,12 +1285,12 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         palette's `fill` role.
   entry .Standing   how one unit of work has turned out, or has not yet: `Pending`, `Running`, `Succeeded`, `Failed`, `Warned`, `Skipped`
     detail
-        One vocabulary serves a one-cell status marker, a `Step` in a checklist and a colour
+        One vocabulary serves a one-cell status marker, a `Step` in a checklist and a color
         lookup in a palette (`GaugePalette#colorOf`). As a status in its own right, a
         `Standing` draws as a single glyph through a `Standing.Marks` design: the companion's
         default is `standings.tickStanding` (`✓ ✗ ! ‑ ⠋ ·`), and the `standings` package has
         heavier, square, ASCII and word forms, imported by name. Every design carries the
-        standing in its *glyph* and not only its colour, so it survives a monochrome terminal,
+        standing in its *glyph* and not only its color, so it survives a monochrome terminal,
         a redirected stream and a reader who cannot tell red from green.
 
         ```scala
@@ -1335,7 +1335,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
       entry #fit   the first marks in the fallback chain which fit a width and are permitted, if any
       entry #leastColumns   the narrowest width in the chain
       entry #draw   one standing as a tinted glyph, padded to a width
-          The colour is `GaugePalette#colorOf` for the standing; a width no marks in the chain
+          The color is `GaugePalette#colorOf` for the standing; a width no marks in the chain
           fit gives a blank row.
       entry #gaugeable   these marks as a `Standing is Gaugeable`, inelastic and one row
     entry .gaugeable   the default design, `standings.tickStanding`: the near-universal tick and cross
@@ -1389,8 +1389,8 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry #elapsed   this style as a `Duration is Gaugeable`, drawn in the palette's `muted` role
         Elapsed time is reference material, not a warning. Inelastic and one row.
     entry #countdown   this style as a `Countdown is Gaugeable`, optionally reddening as time runs out
-        `countdown(urgent)`: with `urgent` the figure is coloured by `GaugePalette#severity`
-        read backwards over the last minute, so it passes through the warning colour and
+        `countdown(urgent)`: with `urgent` the figure is colored by `GaugePalette#severity`
+        read backwards over the last minute, so it passes through the warning color and
         reddens as it approaches zero; without, it is drawn in the `caption` role.
   entry .Transfer   bytes moved against bytes to move, with the time it has taken
     detail
@@ -1594,7 +1594,7 @@ entry .FlowExtent   a `Board` confined to a rectangle of a parent surface, backe
       ```
 
       The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
-      (for `Text` or `Teletype`, so colour survives), `clear`, `clearLine`, `invalidate`
+      (for `Text` or `Teletype`, so color survives), `clear`, `clearLine`, `invalidate`
       and `render`, which reads the grid back as plain text with rows joined by newlines —
       are inherited from the common surface. A `FlowExtent` over a `TerminalBoard` is the
       root the tests paint into and read back with `render`.
@@ -1604,7 +1604,7 @@ entry .FlowExtent   a `Board` confined to a rectangle of a parent surface, backe
   entry #cursor   shows or hides the hardware cursor, through the parent
   entry #showCaret   leaves the caret at an extent-local cell, translated to the parent's coordinates
   entry #flush   composites the grid onto the parent, one row at a time, at the rectangle's offset
-  entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true colour, the rectangle's width
+  entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true color, the rectangle's width
   entry #out   the standard output stream of the extent as a `Stdio`: muted, since rendering goes through `flush`
   entry #err   the standard error stream of the extent as a `Stdio`: muted
   entry #in   the standard input stream of the extent as a `Stdio`: muted
@@ -1788,7 +1788,7 @@ entry .ScrollFixture   a viewport over content taller than its space, with a scr
   entry #atBottom   whether the viewport is docked to the bottom, tracking growth
   entry #toBottom   docks the viewport to the bottom again and wakes the form
   entry #scroll   moves the viewport by a number of lines, negative for up; reaching the bottom re-docks
-      Scrolling up from the docked state first materialises the current bottom offset;
+      Scrolling up from the docked state first materializes the current bottom offset;
       the request is clamped to the content length and viewport height last rendered.
   entry #handle   `Keypress.Up` scrolls up one line and `Keypress.Down` down one; other events are ignored
   entry #measure   `(0, 1)`: no intrinsic size; whatever rectangle the sizing gives becomes the viewport
@@ -2025,7 +2025,7 @@ entry .Gaugeable   a design for drawing a status type as a terminal gauge: a bar
         block glyphs, `Braille` additionally the braille patterns, and `Emoji` additionally
         the two-cell emoji; `Ascii` permits seven-bit output only. The companion's `.default`
         is `Unicode`, which every modern terminal has; a different repertoire is imported by
-        name from `gaugeGlyphs`, and degrades or promotes the whole catalogue at once, since
+        name from `gaugeGlyphs`, and degrades or promotes the whole catalog at once, since
         every design carries an ASCII rendering and every exotic design names a narrower
         fallback.
 
@@ -2087,7 +2087,7 @@ entry .Gauging   the rendering context a design captures: its palette, glyph rep
   detail
       Every design given takes a `Gauging`, assembled by `.assembled` from three separately
       importable givens — a `GaugePalette`, a `Gaugeable.Glyphs` and a `Text is Measurable` —
-      so a caller overrides any one axis (the colours, the characters, the width metric)
+      so a caller overrides any one axis (the colors, the characters, the width metric)
       without naming the other two. The design captures it where its given is summoned, so
       the user's imports at the line which builds the gauge decide its appearance.
 
@@ -2102,7 +2102,7 @@ entry .Gauging   the rendering context a design captures: its palette, glyph rep
       context.cells(t"compiling")                 // 9
       ```
 
-      A design never writes an escape sequence directly: every colour goes through `#tint`
+      A design never writes an escape sequence directly: every color goes through `#tint`
       or `#wash`, and every width through `#cells`, which is what makes one design correct
       under any palette, repertoire and metric.
   refer ultimatum.GaugePalette
@@ -2112,13 +2112,13 @@ entry .Gauging   the rendering context a design captures: its palette, glyph rep
       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
-  entry #palette   the colours to draw in
+  entry #palette   the colors to draw in
   entry #glyphs   the repertoire the designs may use
   entry #metric   how a text's width in cells is measured
-  entry #tint   colours a fragment's foreground from the palette
-      `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every colour through
+  entry #tint   colors a fragment's foreground from the palette
+      `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every color through
       here means a design writes no escape itself.
-  entry #wash   colours a fragment's background
+  entry #wash   colors a fragment's background
       `wash(color)(text)` wraps the `Teletype` in `Bg(color)`; a bar whose track is drawn as
       spaces shows the track as a background this way.
   entry #permits   whether a required repertoire is available under the one in scope
@@ -2127,9 +2127,9 @@ entry .Gauging   the rendering context a design captures: its palette, glyph rep
       asks this to pick its best available rendering, or to follow its fallback chain.
   entry #cells   the display width of a text in cells, under the metric in scope
 
-entry .GaugePalette   the colours a gauge draws with, named by role rather than by hue
+entry .GaugePalette   the colors a gauge draws with, named by role rather than by hue
   detail
-      A `GaugePalette` names its colours by the part each plays — `#track`, `#fill`,
+      A `GaugePalette` names its colors by the part each plays — `#track`, `#fill`,
       `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` and `#danger`, with
       `background` and `foreground` from `Palette` — so one design renders under any palette
       and one palette serves every design. Ten ship in the `palettes` package, imported by
@@ -2145,28 +2145,28 @@ entry .GaugePalette   the colours a gauge draws with, named by role rather than 
 
       Two ramps derive from the roles: `#lengthwise`, the fill interpolated along a bar's
       length, and `#severity`, the fill as a function of a reading's value, which is what a
-      battery or a load meter uses. A palette of your own implements the eight role colours
+      battery or a load meter uses. A palette of your own implements the eight role colors
       (and the two from `Palette`) and may override either ramp.
 
       It is a real trait rather than a structural refinement of `Palette`, since structural
       member selection goes through runtime reflection, which Scala Native does not have.
   refer ultimatum.palettes
   refer ultimatum.Tui.Gradient
-  entry .adaptive   the no-import palette, chosen from the terminal's colour depth
-      A companion given which needs a `Termcap` in scope: a terminal reporting no colour or
-      eight indexed colours gets `palettes.monochromeGaugePalette`, sixteen colours or the
-      4-level cube `palettes.ansiSixteenGaugePalette`, and the 6-level cube or true colour
+  entry .adaptive   the no-import palette, chosen from the terminal's color depth
+      A companion given which needs a `Termcap` in scope: a terminal reporting no color or
+      eight indexed colors gets `palettes.monochromeGaugePalette`, sixteen colors or the
+      4-level cube `palettes.ansiSixteenGaugePalette`, and the 6-level cube or true color
       `palettes.slateGaugePalette`. Any `import palettes.…` outranks it, because a
       lexically-scoped given beats a companion one; a caller who names a palette has
       asserted they know what their terminal does.
-  entry #Form   the colour form every role is given in: `Srgb`
+  entry #Form   the color form every role is given in: `Srgb`
   entry #track   the unfilled part of a bar, the hollow pips, the rail a needle travels
   entry #fill   the filled part of a bar, and a spinner's glyph
   entry #leadingEdge   the tip of an arrowhead bar, the head of a marker, and the running step
       Brighter than `#fill`, so a bar reads as moving even in a still screenshot. A smooth
       bar's partial boundary cell is drawn in `#fill` (or `#lengthwise` at its position on a
       gradient design), so it matches the full cells to its left; only a `Tui.Bar.Glyphs#tip`
-      takes this colour.
+      takes this color.
   entry #caption   labels, captions and figures
   entry #muted   present but not competing: completed steps, elapsed times, units, a rate
   entry #success   a succeeded step, and the calm end of the severity ramp
@@ -2183,7 +2183,7 @@ entry .GaugePalette   the colours a gauge draws with, named by role rather than 
   entry #steps   one background per step of a ribbon, spread along the lengthwise ramp
       `steps(count)` samples `#lengthwise` at `count` evenly spaced positions, for
       `processions.ribbonProcession`.
-  entry #colorOf   the colour a `Standing` is drawn in
+  entry #colorOf   the color a `Standing` is drawn in
       `Succeeded` is `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
       `Pending` `#track` and `Running` `#leadingEdge`.
 
@@ -2380,7 +2380,7 @@ entry .bars   eighteen determinate progress bars for `Fraction`, each a given to
   entry .shadedBar   full blocks with a `░▒▓` boundary cell over a space track
   entry .risingBar   the boundary cell rises rather than widens: `▁▂▃▄▅▆▇` then `█`
       A different reading of the same fraction, and the one to use when the bar is short.
-  entry .fineBar   a heavy rule `━` with a `╸` boundary, over a rule of the same weight in the track colour
+  entry .fineBar   a heavy rule `━` with a `╸` boundary, over a rule of the same weight in the track color
   entry .dotBar   `●` over a `·` track, stepping cell by cell
   entry .railBar   a heavy rule `━` with a `╸` boundary, over a light rule `─`
   entry .squareBar   `■` over a `□` track, stepping cell by cell
@@ -2397,14 +2397,14 @@ entry .bars   eighteen determinate progress bars for `Fraction`, each a given to
       The arrowhead is a `Tui.Bar.Glyphs#tip` rather than a partial: it marks where the fill has
       reached at every intermediate value, drawn in the palette's `leadingEdge`, and is
       absent only when the bar is empty or full.
-  entry .gradientBar   the smooth bar with each cell coloured by its position along the bar
-      The fill colour is taken per cell from `GaugePalette#lengthwise`, so the bar carries a
-      gradient along its length rather than one flat colour.
+  entry .gradientBar   the smooth bar with each cell colored by its position along the bar
+      The fill color is taken per cell from `GaugePalette#lengthwise`, so the bar carries a
+      gradient along its length rather than one flat color.
   entry .segmentedBar   twenty pips, `▰` lit and `▱` hollow, with no gap between them
       Coarser than a smooth bar, but legible at a glance and countable. In a narrower
       column fewer pips are drawn rather than clipped.
   entry .pipBar   ten pips, `●` lit and `○` hollow, separated by spaces
-  entry .markerBar   a `◆` head travelling along a `─` rail, with nothing filled behind it
+  entry .markerBar   a `◆` head traveling along a `─` rail, with nothing filled behind it
       A position rather than an amount, for something which scrubs back and forth.
   entry .percentageBar   the figure alone, right-aligned: `  7%`, `100%`
       For a column with no room for anything else, and the design every other bar degrades
@@ -2431,7 +2431,7 @@ entry .spinners   some forty indeterminate activity indicators for `Fraction`, e
       ```
 
       Every design names the least adventurous `Gaugeable.Glyphs` which can draw it and,
-      where it is wide or exotic, what to fall back to, so the catalogue degrades as a whole
+      where it is wide or exotic, what to fall back to, so the catalog degrades as a whole
       under `gaugeGlyphs.asciiGlyphs` and in a narrow column without the caller choosing a
       different design: an emoji design becomes its BMP sibling where the terminal has not
       said it renders emoji, a multi-cell marquee becomes a single spinning cell at one
@@ -2520,14 +2520,14 @@ entry .spinners   some forty indeterminate activity indicators for `Fraction`, e
   entry .hourglassThinSpinner   `⧖⧗`, a BMP hourglass turning, at 500 ms
       One of the two single-cell designs which say "waiting" rather than "working"; also
       the fallback of `hourglassSpinner`.
-  entry .pointsSpinner   `∙∙∙` with one `●` travelling along it, three cells, at 125 ms
+  entry .pointsSpinner   `∙∙∙` with one `●` traveling along it, three cells, at 125 ms
       Falls back to `lineSpinner` in a column narrower than three cells.
   entry .dotsScrollSpinner   `.  `, `.. `, `...`: dots accumulating, three cells, ASCII, at 200 ms
   entry .binarySpinner   six cells of changing binary digits, ASCII, at 80 ms
   entry .bouncingBarSpinner   `[=   ]` to `[====]` and back, six cells, ASCII, at 80 ms
   entry .bouncingBallSpinner   `( ●    )`, a ball bouncing between brackets, eight cells, at 80 ms
   entry .aestheticSpinner   `▰▰▰▱▱▱▱`, seven pips filling then clearing, at 120 ms
-  entry .shuttleSpinner   `▸▹▹▹▹`, a filled arrowhead travelling along five hollow ones, at 120 ms
+  entry .shuttleSpinner   `▸▹▹▹▹`, a filled arrowhead traveling along five hollow ones, at 120 ms
   entry .clockSpinner   emoji clock faces `🕛🕐🕑…`, two cells, at 100 ms
       Only under `gaugeGlyphs.emojiGlyphs`; otherwise `circleQuadrantSpinner`.
   entry .moonPhaseSpinner   emoji moon phases `🌑🌒🌓🌔🌕🌖🌗🌘`, two cells, at 80 ms
@@ -2540,7 +2540,7 @@ entry .spinners   some forty indeterminate activity indicators for `Fraction`, e
 entry .meters   six designs for a `Meter`, each a given to import by name; there is no default
   detail
       A meter is a reading on a bounded scale which can fall as well as rise, so these
-      designs mark the scale and colour the reading by where it sits on it, through
+      designs mark the scale and color the reading by where it sits on it, through
       `GaugePalette#severity`. `Tui.Meter` has no default design: a battery, a thermometer and
       a bullet chart are not substitutable, and two of them are not even the same height,
       so one is always imported by name.
@@ -2561,14 +2561,14 @@ entry .meters   six designs for a `Meter`, each a given to import by name; there
   entry .thermometerMeter   a five-row column read from the bottom up, with a bulb `◍` beneath
       One cell wide and inelastic; the top filled cell is a partial block, so the reading
       moves smoothly rather than a fifth at a time.
-  entry .needleMeter   a tick `┃` travelling along a `─` scale with marked ends
+  entry .needleMeter   a tick `┃` traveling along a `─` scale with marked ends
       Twelve cells preferred. A position on a range, with no suggestion that the space
       behind it has been filled.
   entry .bulletMeter   a measure over a qualitative track whose `░▒▓` bands mark low, fair and high
       Twenty cells preferred; the bands make the reading interpretable without a legend.
   entry .columnMeter   a single cell whose block height `▁`…`█` is the reading
       One cell wide and inelastic: `Tui.Meter(0.5)` is `▅`.
-  entry .asciiMeter   `[####----]`, seven-bit, with the fill coloured by severity
+  entry .asciiMeter   `[####----]`, seven-bit, with the fill colored by severity
 
 entry .sparklines   four designs for a `Sequence[Double]`, each a given to import by name; there is no default
   detail
@@ -2639,7 +2639,7 @@ entry .counters   figures rather than pictures: five counters for a `Reckoning` 
 entry .standings   five one-cell (or one-word) markers for a `Standing`, each a given to import by name
   detail
       With no import, `Tui.Standing`'s companion supplies `tickStanding`. Every design carries
-      the standing in its *glyph*, not only in its colour, so it survives a monochrome
+      the standing in its *glyph*, not only in its color, so it survives a monochrome
       terminal, a redirected stream and a reader who cannot distinguish red from green; and
       every Unicode design falls back to `asciiStanding` under `gaugeGlyphs.asciiGlyphs`.
 
@@ -2665,7 +2665,7 @@ entry .processions   five designs for a run of steps, a `Sequence[Step]`, each a
       A run of steps has no default design, because these differ in height — a checklist
       is one row per step where the rest are a single row — and choosing one decides how
       much of the layout the gauge takes, which is not a decision a library should make
-      silently. Each step's marker and colour come from the same `Tui.Standing` vocabulary a
+      silently. Each step's marker and color come from the same `Tui.Standing` vocabulary a
       one-cell status glyph uses.
 
       ```scala fuel
@@ -2712,21 +2712,21 @@ entry .processions   five designs for a run of steps, a `Sequence[Step]`, each a
       Three cells minimum, as tall as the sequence; its 80 ms period animates the running
       step's braille marker (`-\|/` under ASCII). Succeeded and skipped steps are faded to
       the palette's `muted`.
-  entry .breadcrumbProcession   the step names on one row, joined by `›`, pending steps faded to the track colour
+  entry .breadcrumbProcession   the step names on one row, joined by `›`, pending steps faded to the track color
   entry .beadProcession   a chain of one bead per step (`○` pending, `◐` running, `●` done) joined by `━`
       Fixed at `2n - 1` cells for `n` steps; animates at 80 ms.
   entry .numberedProcession   `[2/3] compile`: how many steps have started, and the running step's name
-  entry .ribbonProcession   a powerline ribbon of coloured segments, one per step
+  entry .ribbonProcession   a powerline ribbon of colored segments, one per step
       The backgrounds come from `GaugePalette#steps`. It renders as tofu without a patched
       font, and no `Termcap` can say whether one is installed, so it is opt-in and never a
       default.
 
-entry .palettes   ten colour palettes for gauges, each a given to import by name
+entry .palettes   ten color palettes for gauges, each a given to import by name
   detail
-      Which colours a gauge draws in is an axis entirely separate from which design it uses,
+      Which colors a gauge draws in is an axis entirely separate from which design it uses,
       so swapping either is one import and neither disturbs the other. With no import,
       `GaugePalette.adaptive` picks `monochromeGaugePalette`, `ansiSixteenGaugePalette` or
-      `slateGaugePalette` from the terminal's reported colour depth; naming one asserts that
+      `slateGaugePalette` from the terminal's reported color depth; naming one asserts that
       you know what your terminal does. The members are suffixed `GaugePalette` because this
       block merges with the umbrella's `palettes` block from `iridescence`, so every name
       must be distinct across the whole of `soundness`.
@@ -2753,24 +2753,24 @@ entry .palettes   ten colour palettes for gauges, each a given to import by name
       ##
       ```
   refer ultimatum.GaugePalette
-  entry .monochromeGaugePalette   hue-free: the terminal's two colours and half-tones between them
+  entry .monochromeGaugePalette   hue-free: the terminal's two colors and half-tones between them
       The only palette which is honestly correct on a monochrome terminal, and the one to
       reach for when a gauge's output may be read as text; the adaptive default for a
-      terminal reporting no colour or eight colours.
-  entry .ansiSixteenGaugePalette   only the colours a sixteen-colour terminal actually has
+      terminal reporting no color or eight colors.
+  entry .ansiSixteenGaugePalette   only the colors a sixteen-color terminal actually has
       Each is that terminal's canonical value, so even the 256-cube approximation lands on a
       shade it can display rather than between two; the adaptive default for sixteen
-      colours.
+      colors.
   entry .solarizedDarkGaugePalette   Solarized dark, with its blue fill and cyan leading edge
   entry .solarizedLightGaugePalette   Solarized light, on its cream background
   entry .emberGaugePalette   the house palette: orange fill on deep brown, what a Soundness progress bar has always looked like
   entry .oceanicGaugePalette   cool teal and low contrast, for a gauge which will sit on screen for hours
   entry .verdantGaugePalette   greens on a dark green ground
   entry .plumGaugePalette   violets on a dark plum ground
-  entry .slateGaugePalette   cool greys with one blue accent: the fill is the only saturated colour on screen
-      The eye goes to the progress and nothing else; the adaptive default for a true-colour
-      or 256-colour terminal.
-  entry .signalGaugePalette   maximum separation between the success, warning and danger colours, for CI logs read at a glance
+  entry .slateGaugePalette   cool grays with one blue accent: the fill is the only saturated color on screen
+      The eye goes to the progress and nothing else; the adaptive default for a true-color
+      or 256-color terminal.
+  entry .signalGaugePalette   maximum separation between the success, warning and danger colors, for CI logs read at a glance
 
 entry .timers   durations written out: two designs for elapsed time and three for a `Countdown`
   detail
@@ -2795,7 +2795,7 @@ entry .timers   durations written out: two designs for elapsed time and three fo
   entry .compactElapsed   elapsed time as its two largest useful units: `41s`, `2m41s`, `1h04m`
   entry .digitalElapsed   elapsed time as a clock face: `00:41`, `02:41`, `1:01:01`
       Wider than the compact form, but does not change shape as it crosses a minute.
-  entry .compactCountdown   time left as `2m41s`, in the caption colour: the default
+  entry .compactCountdown   time left as `2m41s`, in the caption color: the default
   entry .digitalCountdown   time left as a clock face, `02:41`
   entry .urgentCountdown   time left as `2m41s`, reddening through the severity ramp over the last minute
       Under a minute is where a countdown starts to matter; anything longer sits at the
@@ -2804,7 +2804,7 @@ entry .timers   durations written out: two designs for elapsed time and three fo
 entry .captions   where a label sits relative to the gauge it labels, each a given to import by name
   detail
       A `Tui.CaptionLayout` for `Tui.Captioned` statuses, orthogonal to which design is used and to
-      which palette colours it. With no import, `Tui.CaptionLayout`'s companion supplies the
+      which palette colors it. With no import, `Tui.CaptionLayout`'s companion supplies the
       trailing layout.
 
       ```scala
@@ -2827,7 +2827,7 @@ entry .captions   where a label sits relative to the gauge it labels, each a giv
 entry .gaugeGlyphs   which characters the designs may use, each a given to import by name
   detail
       A `Gaugeable.Glyphs` repertoire. Importing one degrades or promotes the whole
-      catalogue at once, rather than requiring a different design to be chosen for each
+      catalog at once, rather than requiring a different design to be chosen for each
       gauge: every design has an ASCII rendering, and every design which prefers exotic
       glyphs declares what to fall back to. With no import, the companion's default is
       `Unicode`.

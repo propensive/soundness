@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
++ Un handler che fa pattern matching sulla struttura è verificato dal compilatore (un motivo
++ rinominato rompe il match, non il comportamento in produzione) e può essere esattamente tanto
++ selettivo quanto la situazione richiede, mentre il confronto di stringhe sui messaggi è fragile
++ sotto ogni aspetto. Il messaggio che una persona legge e la struttura su cui un programma fa
++ pattern matching sono due rese di un unico valore, quindi non possono mai essere in disaccordo.
+
+@ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
++ La difesa è che la cerimonia è proporzionata all'importanza dell'errore e si paga una volta per
++ tipo di errore, mentre il beneficio si riscuote in ogni handler; e che l'alternativa degrada in
++ modo prevedibile: si fa pattern matching sui messaggi testuali, poi i messaggi vengono migliorati,
++ e il matching si rompe in silenzio.

@@ -62,7 +62,7 @@ detail
     ```
 
     Updates sharing a prefix are fused by the `lens` macro, so the shared structure is
-    rebuilt once; a path the macro cannot analyse (a `Filter` traversal, whose operand is not
+    rebuilt once; a path the macro cannot analyze (a `Filter` traversal, whose operand is not
     a singleton) falls back to applying the updates one after another, with the same result.
     Later updates in a call see the results of earlier ones: of two writes to one field the
     later wins, and a write inside a field after a write of the whole field refines it.

@@ -19,6 +19,14 @@ jiku 2 language
 
 % 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
 
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     As atualizações que compartilham um prefixo são fundidas pela macro `lens`, de modo que a
++     estrutura compartilhada é reconstruída uma vez; um caminho que a macro não consegue
++     analisar (uma travessia `Filter`, cujo operando não é um singleton) recorre a aplicar as
++     atualizações uma após a outra, com o mesmo resultado. As atualizações posteriores de uma
++     chamada veem os resultados das anteriores: de duas escritas num mesmo campo, a posterior
++     vence, e uma escrita dentro de um campo depois de uma escrita do campo inteiro a refina.
+
 @ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
 +   entry .deref   a lente sobre um campo de case class, gerada pelo nome: `"name" is Lens from Type`
 +       Um given transparent inline, de modo que `summon["name" is Lens from Person]` é uma

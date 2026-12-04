@@ -1,5 +1,77 @@
 jiku 2 language
 
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   バインドされ、待ち受けているストリームソケット（TCP または Unix ドメイン）のハンドル
++     entry #DatagramSocket   バインドされたデータグラムソケットのハンドル
++     entry #MulticastSocket   各インターフェースでマルチキャストグループに参加したソケットのハンドル
++     entry #Exchange   リクエスト／レスポンスのクライアント接続のハンドル
++     entry #Courier   投げっぱなしのデータグラムの宛先のハンドル
++     entry #listenTcp   与えられたオプションで、一つのインターフェースまたはすべてのインターフェースの TCP ポートをバインドする
++         `listenTcp(port, interface, options)` は `Bind.Error` — プラットフォームの失敗から分類された `PortInUse`、`PermissionDenied`、`AddressUnavailable` — を発生させ、`#accept` が受け取る `#ServerSocket` を返す。
++         JVM と Native のバックエンドは `java.net.ServerSocket`（`Timeout` オプションを尊重する）をバインドし、WASI は IPv4 のワイルドカードアドレス上で `wasi:sockets` の TCP ソケットをバインドする。
++     entry #listenDomain   与えられたオプションで、パスに Unix ドメインソケットをバインドする
++         Unix ドメインソケットを持たない Scala Native と WASI では `Bind.Error(Unsupported)` を発生させる。
++         JVM では、ソケットファイルは `Uds` のパスに作られ、すでに存在していてはならない。
++     entry #accept   次の着信接続を、`Duplex` として、ブロックして待つ
++         ハンドラは duplex の `source` からリクエストを読み、受け入れループは `send` でレスポンスを書く。
++         受け入れが失敗すると `Socket.Error(Accept)` を発生させる。サーバーが停止したときに中断された受け入れが報告するのはこれである。
++     entry #shutdown   待ち受けているストリームソケットを閉じ、保留中の `#accept` のブロックを解く
++     entry #listenUdp   データグラムを受信するために、与えられたオプションで UDP ポートをバインドする
++         オプションはバインドの前に適用されるので、`ReuseAddress` と `ReusePort` が効果を持つ。
++         インターフェースが与えられれば、それがソケットの送信用マルチキャストインターフェースになる。
++         `DatagramSize` オプションは、各データグラムを受信するバッファーを決める（設定しなければ 1472 バイト）。
++         すべてのデータグラム操作がエラーを発生させる WASI では、Unit のハンドルを返す。
++     entry #receive   バインドされた UDP ソケットで次のデータグラムを、`Packet` として、ブロックして待つ
++         `Timeout` オプションの時間が過ぎると `Socket.Error(Timeout)` を発生させ、それ以外の失敗では `Accept` を発生させる。
++         `DatagramSize` より長いデータグラムは、その長さに切り詰められる。
++     entry #reply   受信したパケットの送信者とポートへデータグラムを返す
++         送信が失敗すると `Socket.Error(Transmit)` を発生させる。
++     entry #unbind   バインドされた UDP ソケットを閉じ、保留中の `#receive` のブロックを解く
++     entry #exchangeUdp   一時的なポートからデータグラムを一つ送り、返信を一つブロックして待つ
++         `exchangeUdp(endpoint, interface, options, data)` は、DNS、NTP、STUN の問い合わせの形である。新しいソケット、送り出す一つのデータグラム、受け取る一つの `Packet`、そしてソケットのクローズ。
++         `options` にある `Socket.Option.Timeout` が待ち時間を制限し、それは `Socket.Error(Timeout)` として表に出る。返信は送信者を伴うので、呼び出し側はそれが正しい場所から来たか確かめられる。
++         `coaxial.dns` の `ask` はこれの上に作られている。
++         UDP を持たない WASI では `Transmit` を発生させる。
++     entry #joinMulticast   アドレスとポートの再利用を有効にしてグループのポートをバインドし、各インターフェースでグループに参加する
++         `joinMulticast(multicast, interfaces, options)` は `SO_REUSEADDR` と `SO_REUSEPORT` を付けてポートをバインドし（オプションではなく設計である：一つのホスト上の複数の購読者がポートを共有する）、続いて、グループのアドレスファミリーのアドレスを持つ各インターフェースでグループに参加し — オペレーティングシステムが拒否したものは除かれる — `#leaveMulticast` までメンバーシップを保持する。
++         ワイルドカードでの参加は、インターフェースを一つ恣意的に、しかも macOS では不確実に選ぶので避けられる。
++     entry #receiveMulticast   グループが届ける次のデータグラムを、`Packet` として、ブロックして待つ
++     entry #sendGroup   グループそのものへデータグラムを送る
++         JVM では、参加した各インターフェースを通じて一回ずつ送り（IPv6 のリンクローカルなグループは、スコープとしてインターフェースを必要とする）、Scala Native では、カーネルのデフォルトのマルチキャスト経路で一回送る。
++         失敗すると `Socket.Error(Transmit)` を発生させる。
++     entry #sendTo   グループのソケットから、一つのユニキャストの宛先とポートへデータグラムを送る
++         応答を求めた送信者への応答である。
++         失敗すると `Socket.Error(Transmit)` を発生させる。
++     entry #leaveMulticast   グループのソケットを閉じ、メンバーシップを捨て、保留中の受信のブロックを解く
++     entry #dialTcp   一回のリクエスト／レスポンスのやり取りのために、リモートの TCP エンドポイントに接続する
++         解決できないホストについては `Dns`、あるいは `Refused`、`Timeout`、`Connect` を伴う `Socket.Error` を発生させる。
++         WASI では、ホストは IPv4 リテラルでなければならず（リゾルバーがない）、そうでなければ `Dns` となる。
++     entry #dialTcpPort   一回のリクエスト／レスポンスのやり取りのために、ローカルホストの TCP ポートに接続する
++     entry #dialDomain   一回のリクエスト／レスポンスのやり取りのために、Unix ドメインソケットに接続する
++         Scala Native と WASI では `Socket.Error(Unsupported)` を発生させる。
++     entry #request   リクエストをストリームとして送り出し、出力側をハーフクローズする
++         リクエストのストリームを `consume` パラメーターとして受け取る。ストリームはここで読み尽くされて閉じられ、その後は使えない。
++     entry #response   レスポンス。ピアのハーフクローズで終わる、新しい使い捨てのプルストリームとして返す
++         `response(exchange)` は `Buffering`（補充のウィンドウ）と `Tactic[Truncation.Error]` を必要とする。後者は、読み込みが途中で失敗したときに、それまでに読んだバイト数とともに発生する。
++         ストリームは戦術を捕捉するので、作られた場所で読まれる。
++     entry #hangUp   リクエスト／レスポンスの接続を閉じる
++     entry #duplexTcp   リモートの TCP エンドポイントに持続的な `Duplex` として接続する
++         チャンネルはブロッキングなので、読み込みループはビジーポーリングするのではなく `read` の中でパークする。オプション（そして、インターフェースが与えられた場合はローカルのバインド）は接続の前に適用される。
++         `#dialTcp` と同じように `Socket.Error` を発生させる。
++     entry #duplexDomain   Unix ドメインソケットに持続的な `Duplex` として接続する
++         Scala Native と WASI では `Socket.Error(Unsupported)` を発生させる。
++     entry #routeUdp   一時的なポートからリモートの UDP エンドポイントへの配達人
++         配達人を作るときにエンドポイントのホストを解決する。インターフェースが与えられれば、それがソケットの送信用マルチキャストインターフェースになる。
++     entry #routeUdpPort   ローカルホストの UDP ポートへの配達人
++     entry #dispatch   ストリーム全体を単一のデータグラムとして配達人の宛先へ送る
++         ストリームは一つのデータグラムにメモ化されるので、一つに収まらなければならない。
++   entry .Event   ソケットがログに記録するもの：待ち受け、接続、クローズ。それぞれ `Log.Network` のタグが付く
+
+@ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
++           `socketOptions.linger(seconds)` で作る。
++       entry #seconds   linger の間隔。デフォルトの動作には `Unset`
++     entry .TrafficClass   `IP_TOS`：送信パケットのトラフィッククラスまたは DSCP の値。TCP と UDP
+
 @ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
 +   entry .uds   Unix ドメインソケットを提供する：`Uds is Bindable`、ハンドラは `Duplex => Data`
 +       `Socket.Backend#listenDomain` を通じてバインドするので、ソケットファイルはそのパスに作られ、すでに存在していてはならない。
@@ -34,3 +106,31 @@ jiku 2 language
 +       接続の失敗は、`Dns`、`Refused`、`Timeout`、`Connect` を伴う `Socket.Error` を発生させる。
 +       ポートのどの細分化にも与えられるので、ポートのリテラル上のエンドポイント `ip"10.0.16.4" on tcp"8080"` にも接続できる。
 +   entry #connect   接続を開く。インターフェースが与えられれば、ローカル側をそれにバインドする
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   `java.net` と `java.nio.channels` の上の JVM バックエンド。`coaxial.jvm` にある
++       TCP、UDP、マルチキャスト、Unix ドメインソケットに対応する。
++       各ハンドルは、その役割が必要とする Java の表現を保つ。TCP サーバーは（`Timeout` を尊重する）`ServerSocket`、Unix ドメインのサーバーは `ServerSocketChannel`、リクエストとレスポンスのやり取りは TCP ならブロッキングの `Socket`、ドメインソケットなら `SocketChannel` である。そのため役割ごとの振る舞いは何も失われない。
++       マルチキャストの送信は、参加した各インターフェースを通じて一度ずつ行われる。
++       バインドと接続の失敗は、JDK の例外とメッセージから `Bind.Error` と `Socket.Error` の理由に分類される。
++   entry .wasiSockets   `wasi:sockets` の上の WASI バックエンド。`coaxial.wasi` にある
++       TCP のみで、それも IPv4 リテラルへの接続のみである（WASI はここではリゾルバーを提供しないので、ホスト名は `Socket.Error(Dns)` を発生させる）。
++       リスナーは IPv4 のワイルドカードにバインドする。`start-connect`/`accept` は、ソケットの pollable でブロックすることで完了まで進められる。ネットワークはホストから許可されなければならない（`wasmtime run -S inherit-network`）。
++       Unix ドメインソケットは `Unsupported` を発生させ、UDP、マルチキャスト、TLS は `Socket.Error` を発生させる。
++       この given は `inline` なので、WIT の呼び出しは召喚された場所で展開される。そのためには `wasiApis.wasiSocketsApi` インターフェースと WASI のファサードがクラスパス上に必要である。
+
+@ 0 19 0 0c67417b2d8a763b19a5397f175443e3
++         `TlsAcceptance#versions` は許可するバージョンを並べる。
++         `Tls10` や `Tls11` を許可するだけでは足りない。JSSE はそれらをプロセス全体で無効にしているので、先に `.unlock` を実行しなければならない。
++     entry #id   JSSE での名前：`TLSv1`、`TLSv1.1`、`TLSv1.2`、`TLSv1.3`
++   entry .Revocation   失効をどう検査するか：`Required`、`SoftFail`、`Unchecked`
++       `Required` は、状態が判断できない接続を失敗させる。デフォルトの `SoftFail` は、判断できない状態を許容するが、失効した証明書は拒否する。`Unchecked` は失効したものさえ受け入れ、`Permit[Concession.UncheckedRevocation]` が必要である。
++   entry .Strict   デフォルトの基準：期限切れでない、自己署名でない、ホスト名を検査する、プラットフォームのアンカー、ピン留めなし
++   entry .unlock   非推奨の TLS バージョンをプロセス全体で再び有効にする。`Tls10` と `Tls11` の許可が必要
++       `Trust.unlock(versions)` は、セキュリティプロパティ `jdk.tls.disabledAlgorithms` からそのバージョンを取り除く。
++       JSSE の仕組みが初期化される前に実行しなければならず（後から呼んでも、既に作られたコンテキストには効果がない）、プロセス全体に影響する。接続ごとの設定ではなく、`import cryptoPermits.permitLegacyTls` のもとでの明示的な呼び出しであるのはそのためである。
++   entry #expired   期限切れのチェーンを受け入れるかどうか
++   entry #selfSigned   アンカーへの経路のないチェーンを受け入れるかどうか
++   entry #hostname   証明書をホスト名に対して検査するかどうか
++   entry #anchors   アンカーとして信頼する X.509 証明書、またはプラットフォームのものを表す `Nil`
++   entry #pinned   受け入れる唯一の証明書の SHA-256 フィンガープリント、または `Unset`

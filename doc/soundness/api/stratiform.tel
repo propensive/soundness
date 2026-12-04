@@ -509,8 +509,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
   entry .Parsable   direct parsing from bytes with no document tree: the opt-in surface of `read[T in Tel]`
     detail
         A `value is Tel.Parsable` reads its value straight from the parser's bytes through a
-        `TelReader`, so `source.read[T in Tel]` never materialises a `Tel`. It is deliberately opt-in: there is no blanket given, so
-        no read changes behaviour until a type declares one, by hand with `.apply`, derived
+        `TelReader`, so `source.read[T in Tel]` never materializes a `Tel`. It is deliberately opt-in: there is no blanket given, so
+        no read changes behavior until a type declares one, by hand with `.apply`, derived
         with `.derived`, generated as a monomorphic parser with `.staged`, or bridged from an
         existing decoder with `.fromDecodable`. The primitives, `Tel` itself and the
         collections of parsable elements have instances in the companion. When a type has
@@ -552,7 +552,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         exactly; its `shape()` is `Morphology.Any`. It requires a top-level or object-nested
         case class with a single parameter list; sums and method-local classes use
         `.derived`. The generator lives in `stratiform.staged`.
-    entry .fromDecodable   bridges a `Tel.Decodable` to direct parsing by materialising each entry as a `Tel`
+    entry .fromDecodable   bridges a `Tel.Decodable` to direct parsing by materializing each entry as a `Tel`
         The universal bridge: one entry (or, at the top level, the whole document) is built as
         a `Tel` and decoded. It keeps a repeatable decoder's gathering, decoding every
         occurrence together as a synthetic document, and is the escape hatch when a custom
@@ -563,7 +563,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         positional atom on the parent's line becomes an element too (§19.2). A single entry
         decoded as a collection is one element; a whole document is every top-level entry.
     entry .optionality   the shared `Optional` parser: `Unset` for a missing keyword or an empty entry
-        Honours `optionalityOptions`: strict absence raises `Tel.Error(Absent)`. Only absence
+        Honors `optionalityOptions`: strict absence raises `Tel.Error(Absent)`. Only absence
         is policed on the direct path; a fault surfaces mid-stream, where the entry has been
         partly consumed, so it raises as the inner parser does.
     entry .Direct   the base class of a generated parser: the reader arrives as a neutral carrier
@@ -713,7 +713,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
     entry .Decoded   the result of decoding bytes: `Value(text)`, or `Failure(message)`
     entry .Bindings   the resolution of encoding names to codecs: a function from a name to an `Optional[Tel.Codec]`
       detail
-          `Unset` means the name is not recognised, which is E313 at validation and B13 at
+          `Unset` means the name is not recognized, which is E313 at validation and B13 at
           BinTEL decode. That is distinct from configuring no bindings at all, which skips
           encoding checks entirely. A `Bindings` is a single-method trait, so a lambda is one.
       entry .none   bindings under which no name resolves, so every declared encoding is an error
@@ -777,7 +777,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         the whole exchange and `#read` decodes what arrives as `A | B`.
     entry .apply   builds an acceptance from alternatives; reads one from bytes, BASE-256 text, a `Tel` or a `Tel.Element`
         `Acceptance(first, rest*)` lists alternatives in order of preference.
-        `Acceptance(data)` reads a framed document — recognised by its magic number and
+        `Acceptance(data)` reads a framed document — recognized by its magic number and
         required to carry the acceptance schema's signature, else
         `Acceptance.Error(WrongSchema)` — or the bare document root. `Acceptance(text)` reads
         the BASE-256 word strictly, raising `Base256.Error` for a character outside the
@@ -1009,7 +1009,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
           kebab-case segments joined by `/` or `.`, and a selector beginning with a digit is
           exactly `x.y.z` while one beginning with a letter is a tag. A reference with no
           selector is a local-only development handle. `.tels` and `.acceptance` are the
-          pinned coordinates of the two built-in schemas, which `SchemaResolver` recognises
+          pinned coordinates of the two built-in schemas, which `SchemaResolver` recognizes
           without network access.
       entry .Selector   `Version(major, minor, patch)` or `Tag(name)`, each rendering as `#text`
       entry .tels   `specification.tel/tels:2.1.0`, the built-in meta-schema's coordinate
@@ -1211,7 +1211,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
   entry .loadableData   `bytes.load[Tel]`: as `.loadable`, from UTF-8 bytes with no transcoding
   entry .documentShowable   renders a `Tel.Document` back to text, reversing the parser
       The single TEL serializer: each line is written with the document's line ending between
-      lines and never after the last, trailing blank-line counts realised as that many empty
+      lines and never after the last, trailing blank-line counts realized as that many empty
       lines, comments and tabulation headers re-emitted at their columns, and source and
       literal payloads re-indented. A document which was parsed renders byte-for-byte as it
       was read.
@@ -1389,7 +1389,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
           row  `AtomAtNonAssignablePos`  303  _the atom is at a non-atom-assignable member position_
           row  `AtomVariantUnmatched`  304  _the atom text matches no variant keyword of the SelectRef_
           row  `AtomFlagKeywordMismatch`  305  _the atom text does not match the Flag member's keyword_
-          row  `UnknownKeyword`  306  _the compound keyword is not recognised for the parent_
+          row  `UnknownKeyword`  306  _the compound keyword is not recognized for the parent_
           row  `RequiredMemberAbsent`  307  _a required member is absent and has no default_
           row  `NonRepeatableTooMany`  308  _a non-repeatable member is filled more than once_
           row  `MembersNonContiguous`  309  _compound children of the same member are not contiguous_
@@ -1909,7 +1909,7 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
   entry #fieldSet   the field parser for a `Set`
   entry #fieldSeries   the field parser for a `Sequence`
   entry #fieldOptional   the field parser for an `Optional`: `Unset` for a missing keyword or an empty entry
-      Honours `optionalityOptions`. The inner parser comes from the field chain by name, so
+      Honors `optionalityOptions`. The inner parser comes from the field chain by name, so
       a type recursive through `Optional` resolves.
   entry #encodableOver   `value.in[Text over Tel]`: the value encoded to a tree and rendered as text
       The write-side mirror of `read[T in Tel]`: the text `show` would render for
@@ -2819,12 +2819,12 @@ entry .TelSchematic   the TEL refinement of `Schematic`: a type's schema with fi
     detail
         `enclosing` lists the packages, objects and classes around the type, innermost first,
         with compiler-generated `$` suffixes stripped. Keying on the type rather than the name
-        is what tells `Phrase.Code` from `Element.Code` while still recognising one type
+        is what tells `Phrase.Code` from `Element.Code` while still recognizing one type
         reached by several paths.
     entry #name   the type's simple name
     entry #enclosing   the enclosing scopes' names, innermost first
     entry #qualified   the name qualified by the innermost `depth - 1` enclosing names
-        Each enclosing name contributes its ASCII letters and digits, capitalised, as part of
+        Each enclosing name contributes its ASCII letters and digits, capitalized, as part of
         a `TypeName`: `PhraseCode` for `Phrase.Code` at depth 2, `PkgPhraseCode` at depth 3. An
         anonymous scope contributes nothing.
   entry .Naming   how a schema's definitions are named, given every identity it reaches
@@ -2921,7 +2921,7 @@ entry .TelReader   the restricted rim of the TEL parser handed to a `Tel.Parsabl
   entry #atom   consumes the entry and gives its primary atom's text, or `Unset` if the line carries none
       Mirrors `Tel#primaryAtom`; the primitive parsers are built on it.
   entry #int   consumes the entry and parses its primary atom as an `Int`, or `Unset`
-      Parsed straight from the arena bytes, without materialising the text. After an `Unset`,
+      Parsed straight from the arena bytes, without materializing the text. After an `Unset`,
       `#primaryPresent` says whether an atom was there and `#primaryText` gives its text for
       the error, so a direct-path failure reports exactly what the tree path would.
   entry #long   consumes the entry and parses its primary atom as a `Long`, or `Unset`
@@ -2934,7 +2934,7 @@ entry .TelReader   the restricted rim of the TEL parser handed to a `Tel.Parsabl
   entry #lineAtoms   as `#finishLine`, but returning the line's atoms in every presentation form
       For a derived record parser's positional pre-pass (§19.2).
   entry #skipEntry   skips the entry entirely: an unknown keyword, or a repeated non-repeatable field
-  entry #value   materialises one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
+  entry #value   materializes one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
   entry #entryOrdinal   the ordinal of the current entry, for telling spans apart
       A direct parse builds no tree, so a focus takes its span from the reader while the
       parser is still on the entry; the ordinal says whether the extent on record still
@@ -3072,11 +3072,11 @@ entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors o
       `resolve(element)` walks an element `Tel.Type.assign` produced, raising `Telp.Error`
       at the first component which fails. `resolve(tel)` is the convenience which assigns the
       document under the schema first, and so also needs a `Tactic[Tel.Error]` and
-      `Foci[Tel.Focus]`. Defaults are materialised in the assigned element, so a key supplied
+      `Foci[Tel.Focus]`. Defaults are materialized in the assigned element, so a key supplied
       by a default still selects; index and key selection count same-keyword occurrences
       only, so a `dog` between two `cat`s does not disturb the cat sequence.
 
-entry .Patterns   compiled RE2 pattern constraints, memoised by pattern text
+entry .Patterns   compiled RE2 pattern constraints, memoized by pattern text
   detail
       A schema holds its patterns (§21.8) as text, so that a `Tels` stays a pure,
       structurally comparable, BinTEL-round-trippable value; but compiling one is a full
@@ -3804,7 +3804,7 @@ entry .BintelReader   the restricted rim of the BinTEL body parser a `Bintel.Par
       atom's UTF-8 bytes, so a leaf's value semantics are the text format's: an `Int` field
       parses the text as the text format would.
   entry #skipScalar   skips one scalar payload without materializing it
-      For a child whose index the parser does not recognise; `ValueTruncated` (B06) if the
+      For a child whose index the parser does not recognize; `ValueTruncated` (B06) if the
       length runs past the input. Framing is codec-independent, so an encoded scalar skips
       correctly too.
 
@@ -4142,7 +4142,7 @@ entry .SchemaResolver   resolves a pragma's schema identification to a composed,
       document aborts resolution rather than being skipped), `Bintel.Error` (a signature is
       not structurally one) and `Tels.Resolution.Error` (`Unresolved`, `UnknownLayer`,
       `ComponentCount`, `BaseMismatch`, `LayerMismatch`, `Unverified`). Library documents are
-      fingerprinted once each — their base and layer hashes, memoised weakly by identity — so
+      fingerprinted once each — their base and layer hashes, memoized weakly by identity — so
       resolving many pragmas against the same library does not re-hash it.
   refer stratiform.SchemaSignature
   refer stratiform.Bintel
@@ -4185,7 +4185,7 @@ entry .internal   the macro implementations behind `tel"…"`, `telp"…"`, the 
       under `Tel`.)
   entry .identityOf   the macro behind `TelSchematic.Identity`: a type's simple name and its enclosing scopes, innermost first
       How two types of one simple name are told apart in a derived schema, and a type reached
-      twice is recognised.
+      twice is recognized.
   entry .assignments   reads a product's `@assign(layer)` annotations as `(field, layer)` pairs
       The layer must be named by its singleton object, declared as `object name extends
       Tel.Layer("name")`; anything else is a compile error at the argument.
@@ -4312,7 +4312,7 @@ entry .BintelInlinable   compile-time generation of a `Bintel.Parsable`: a flat 
       wraps for a `derives` clause.
   entry .ForBintel   the `derives`-clause carrier: `case class Play(…) derives BintelInlinable.ForBintel`
     detail
-        A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterised
+        A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
         subtrait — which *is* a `Play is BintelInlinable` — is what the clause synthesizes into
         `Play`'s companion, where the generator's summon finds it. The resolution ladder
         unwraps the delegate, so a structural instance keeps its generator identity.
@@ -4377,7 +4377,7 @@ entry .Inlinable   compile-time generation of a `Tel.Parsable`: a flat text-form
       is the derived engine's reading.
   entry .ForTel   the `derives`-clause carrier: `case class Play(…) derives Inlinable.ForTel`
     detail
-        A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterised
+        A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
         subtrait — which *is* a `Play is Inlinable` — is what the clause synthesizes into
         `Play`'s companion, where the generator's summon finds it; the resolution ladder
         unwraps the delegate so structural instances keep their generator identities.

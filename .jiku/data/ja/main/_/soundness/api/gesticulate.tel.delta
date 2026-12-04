@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 9 0 09b8f8fda83e20180dbbd919c03396cc
++   entry .text   `Text is Media`：`text/plain`
++       暗黙のスコープにあるので、提供されたり添付されたりするプレーンテキストは、インポートなしで `text/plain` とラベル付けされる。
++   entry .nominable   `Nominable` なものはすべて、名前の拡張子によって `Media` である
++       名前を持つもの（ファイル、パス、アセット）に、その名前の最後の `.` の後のテキストから `Extensions.guess` を通じて推測したメディアタイプを与える given である。
++       `report.pdf` は `application/pdf` で、拡張子が未知またはない名前は `application/octet-stream` である。
++   entry .Group   トップレベルの型：ちょうど十一のうちの一つ
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       パートの本文は、そのパートが現在のパートである間、ゼロコピーで入力から**貸し出される**。
++       次のパートへ進む前にそれを読む（`part.read[Data]`、またはストリームなら `part.body()`）こと。
++       次のパートを強制すると、このパートの残りは読み飛ばされ、その後は空として読まれるからである。
++       `Chain` はメモ化するので、`parts.size` の後に `parts.head.let(_.read[Data])` を行っても何も読まれない。
++       本文は区切りの一括探索で見つけるので、100 KB のバイナリの本文は、入力のチャンクの分け方にかかわらず、少数の大きな領域として届く。
++       本文は分けて読むこともでき、各 `body()` は前回止まったところから続ける。
+
 @ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
 +   entry .Disposition   パートをどう提示するか：`Inline`、`Attachment`、`FormData`
 +       パートの `Content-Disposition` ヘッダーのトークンである。
@@ -24,7 +40,7 @@ jiku 2 language
 @ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
 +           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  `parse` に境界が渡された場合にのみ発生する
 
-@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
 +       entry #number   理由の番号。`1` から `7` で、エラーのサブ番号である
 +     entry .communicable   各理由をそのメッセージとして描画する
 +     entry #reason   本文を読めなかった理由

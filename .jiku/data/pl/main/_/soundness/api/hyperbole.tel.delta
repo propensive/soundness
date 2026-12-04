@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   typowane drzewo wyrażenia jako `Tasty.Tree`, z rozwinięciem inline lub bez niego
++       `Introspect.syntax(inlining)(expression)` to makro transparent inline: wyrażenie jest
++       typowane, a jego drzewo serializowane do `Tasty.Tree`, którego węzły niosą tag, rodzaj
++       węzła (`Apply`, `Ident`, `Literal`, …), jego typ, źródło, z którego pochodzi, i jego
++       dzieci. Przy `inlining = true` (domyślnie `false`) jest to drzewo po rozwinięciu inline,
++       więc pojawiają się w nim ciała metod inline i makr; przy `false` pokazywane jest własne
++       drzewo wyrażenia, a wywołania inline pozostają wywołaniami.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   kolory, którymi przedstawiane są drzewa i symbole TASTy
++     `Palette` w sRGB, mająca poza `background` i `foreground`, które ma każda paleta:
++     `typeDefinition` i `termDefinition` dla węzłów definiujących typ lub term,
++     `typeReference` i `termReference` dla węzłów, które się do nich odnoszą, `flagOn`/`flagOff`
++     i `propertyOn`/`propertyOff` dla flag i właściwości symbolu, `outline` dla typów i wartości
++     szczegółów oraz `accented` dla nazw parametrów. Aby przedstawić `Tasty.Tree` lub
++     `Tasty.Symbol` jako `Teletype`, w zasięgu musi być `TastyPalette`; biblioteka żadnej nie
++     dostarcza.
+
+@ 0 6 0 13473a29924e8a221758c5e742b1e51b
++ entry .tastySymbolTeletypeable   przedstawia `Tasty.Symbol` jako dwukolumnową tabelę jego właściwości
++     Given `Teletypeable` dla `Tasty.Symbol`, wymagający `TastyPalette`. Tabela ma wiersz z
++     nazwą (prefiks przyciemniony, nazwa pogrubiona), wiersz flag z ustawionymi wyróżnionymi na
++     kolorze `flagOn` palety, wiersz właściwości z ustawionymi na `propertyOn` oraz po jednym
++     wierszu na każdy szczegół. Jest givenem najwyższego poziomu, więc rozwiązuje się bez
++     importu wewnątrz `hyperbole`, a gdzie indziej z nazwy:
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   przedstawia `Tasty.Tree` jako diagram z wcięciami, z kolumnami typu i źródła
++     Given `Teletypeable` dla `Tasty.Tree`, wymagający `TastyPalette`. Każdy węzeł to wiersz:
++     linie drzewa, tag węzła w nawiasach ostrych (albo `▪` dla węzła bez tagu), jego nazwa
++     pokolorowana jako definicja termu lub typu albo odwołanie do nich, a nazwa parametru w
++     kolorze `accented`; potem jego typ, zdemanglowany przez `StackTrace.rewrite`; potem
++     źródło, z którego pochodzi, z obciętym wspólnym wcięciem. Given najwyższego poziomu,
++     importowany poza `hyperbole` z nazwy: `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         To, czego rozwiązywanie ramki stosu potrzebuje od definicji. `#name` to nazwa źródłowa
++         (`<init>` dla konstruktora); `#owners` łańcuch otaczających definicji, od
++         najbardziej wewnętrznej, z pakietem włącznie; `#kind` to `StackTrace.Frame.Kind`
++         (`Method`, `Lambda`, `Value`, `Class`, `Constructor`, …); `#start` i `#end` to
++         przesunięcia znakowe jej rozciągłości, a `#firstLine` i `#lastLine` wiersze.
++         Definicja zsyntetyzowana przez kompilator – konstruktor `object` – ma pustą
++         rozciągłość w pozycji, która akurat była pod ręką.
++     entry #name   nazwa źródłowa definicji; `<init>` dla konstruktora
++     entry #owners   otaczające definicje, od najbardziej wewnętrznej, kończąc na pakiecie
++     entry #kind   czym jest definicja, jako `StackTrace.Frame.Kind`
++     entry #start   przesunięcie znakowe, w którym zaczyna się definicja
++     entry #end   przesunięcie znakowe, w którym się kończy
++     entry #firstLine   pierwszy wiersz źródła, który obejmuje
++     entry #lastLine   ostatni wiersz źródła, który obejmuje
++     entry #span   długość rozciągłości, `end - start`: `0` dla definicji zsyntetyzowanej
++     entry #covers   czy wiersz mieści się między `#firstLine` a `#lastLine`
++   entry .File   definicje jednej klasy najwyższego poziomu i ścieżka źródłowa, z której zostały skompilowane

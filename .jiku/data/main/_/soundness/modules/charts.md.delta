@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 158cbba8dbfa7eff18a39d611b0c332e
++ row  `fontStyle`, `lettering`  the size and color of text; every run of text  `Chart.Style`
+
+@ 0 1 0 0969b9bfec99fcc5163f092955685f23
++ row  `shade`, `sector`, `remainder`  a sector's color and its two parts  `Annulus.Style`
+
+@ 0 1 0 0a18100d856abd180fdded33708f5241
++ row  `backdrop`  the canvas, in the palette's background color  every chart

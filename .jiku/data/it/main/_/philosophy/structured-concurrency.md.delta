@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
+@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
 + In Soundness la concorrenza è strutturata: i task vengono generati all'interno di un ambito che li
 + possiede, e quell'ambito non si completa finché non si sono completati i suoi task. Un fallimento
 + in un task raggiunge il codice che lo attende invece di svanire inosservato, e annullare un ambito
@@ -16,7 +16,7 @@ jiku 2 language
 + ancora in esecuzione prima di ritornare, così nulla resta al lavoro per conto di un calcolo che è
 + già fallito.
 
-@ 0 4 0 1168c050af2901431705f1e342f7ebd7
+@ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Un figlio ancora in esecuzione quando il corpo finisce
 + row  `probates.awaitProbate`  viene atteso
 + row  `probates.cancelProbate`  viene annullato

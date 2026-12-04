@@ -108,3 +108,9 @@ jiku 2 language
 + dalej. Jeśli błąd kończy ciało zasięgu, postępowanie spadkowe rozstrzyga los pozostałych
 + zadań: pod `cancelProbate` zostają anulowane, więc praca, która straciła sens, zatrzymuje
 + się, a pod `awaitProbate` mogą dobiec końca.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Niektórego obcego stanu wolno dotykać tylko z jednego wątku: zwykłym przykładem jest kompilator i
++ jego kontekst. `Lane` (tor) to jeden wątek, któremu przekazuje się pracę i który wykonuje ją blok
++ po bloku, w kolejności zgłoszenia. `submit` daje zwykły `Task` wyniku bloku, więc czeka się na
++ niego, anuluje go i nadzoruje jak każdy inny, niezależnie od tego, które zadanie go zgłosiło:

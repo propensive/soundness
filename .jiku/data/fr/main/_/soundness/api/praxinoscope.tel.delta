@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 5 0 0e99643c1b12dddb121b3ece41d1e816
++     detail
++         `Motif.staged(pattern, captures, program)` est ce en quoi se développe un motif mis en
++         étapes : le programme est passé par nom et n'est matérialisé qu'au premier appel pour un
++         motif, puis servi depuis un cache indexé par le texte du motif. Un `case r"…" =>` sous
++         `regexBackends.re2` construit son extracteur à chaque correspondance ; sans le cache, les
++         tables mises en étapes seraient donc reconstruites à chaque fois. Le `node` d'un motif mis
++         en étapes est `Node.Empty`.
+
+@ 0 7 0 00cd6ed29de46cde09a8297b2ebbbefd
++     detail
++         Un `Ranges` contient ses `#spans` sous forme de liste entrelacée de bornes inclusives,
++         `lo :: hi :: lo :: hi :: …`, triées, disjointes et jamais adjacentes, de sorte que deux
++         ensembles sont égaux exactement lorsque leurs séquences le sont. Le constructeur est
++         privé ; `.apply`, `.point`, `.empty` et les classes nommées construisent des ensembles
++         normalisés, et `#union`, `#negate`, `#intersect` et `#folded` préservent l'invariant. Les
++         symboles sont des membres encodés en `Int` d'un alphabet ordonné, aujourd'hui les points
++         de code Unicode jusqu'à `.maxSymbol`.
+
+@ 0 3 0 0bc15905fe7b0f6a04bc58b8e854df08
++       detail
++           Parcourt une fois tout le domaine des points de code, et c'est ainsi que les classes
++           Unicode sont rendues exactes sans seconde copie de la base de données Unicode : les
++           propres tables `Character` du JDK répondent au prédicat. Un passage par classe
++           distincte, que `.unicode` mémoïse.
+
+@ 0 5 0 13a63162aa4376200a3d933bf7ecab2c
++       detail
++           `Any` est le domaine entier ; une catégorie de deux lettres telle que `Lu` ou `Nd` est
++           reconnue exactement ; un groupe d'une lettre tel que `L` est l'union de ses
++           sous-catégories, comme le définit RE2 ; et tout autre nom est essayé comme écriture,
++           `Greek` ou `Han`. Le résultat est mémoïsé, puisque chaque classe coûte un passage sur le
++           domaine. Un nom inconnu donne `Motif.Error.Reason.UnknownUnicodeClass` à l'analyse.
+
+@ 0 9 0 0d43ed80259aad2b1e5446e823b86e1c
++   detail
++       Deux questions auxquelles un moteur à retour arrière ne peut répondre, décidables ici parce
++       que les motifs RE2 sont des langages réguliers : `.subsumes`, si toute entrée que reconnaît
++       un programme est aussi reconnue par un autre (exponentielle dans le pire cas : le programme
++       couvrant est déterminisé à la volée, de sorte que l'exploration est limitée par
++       `.maxStates`), et `.intersects`, si une entrée est reconnue par les deux (polynomiale).
++       `Motif#subsumes`, `Motif#intersects` et les `Regex#subsumes` et `Regex#intersects` de
++       kaleidoscope sont la manière habituelle de les poser. Les limites de mot et de ligne
++       dépendent du contexte d'une façon que les analyses ne modélisent pas, de sorte qu'un
++       programme qui en contient une lève `Motif.Error.Reason.Unverifiable`.
+
+@ 0 7 0 1f89c971295e9cda19b4bb342ba04205
++     detail
++         `Subsumption.subsumes(first, second)` décide `L(second) ⊆ L(first)` ;
++         `Subsumption.subsumes(cover, candidates)` décide `L(⋂candidates) ⊆ L(cover)` : chaque
++         candidat est exploré compteur de programme par compteur de programme tandis que le
++         programme couvrant est déterminisé, et l'inclusion échoue en un état accessible que chaque
++         candidat accepte et que le programme couvrant n'accepte pas. Une liste de candidats vide
++         répond `false`, en échouant par sécurité, plutôt que de décider si le programme couvrant
++         reconnaît tout. Lève `Motif.Error` pour `Unverifiable` ou `BudgetExceeded`.
+
+@ 0 2 0 18c9c8276ba98a2615c351e48d8c4a9c
++     detail
++         `codePointAt` et `codePointBefore`, de sorte qu'un caractère astral est un seul symbole ;
++         `find` est `String.indexOf`, que la JVM transforme en intrinsèque sous forme de parcours
++         vectorisé.

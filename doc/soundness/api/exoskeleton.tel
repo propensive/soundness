@@ -350,7 +350,7 @@ entry .Executive   the policy which decides what an entry point's body returns a
       `execute`.
   entry #invocation   builds the `Cli` for a run from the arguments, environment, directory, streams, entry point and login
       Needs an `Interpreter`. The completions executive inspects the arguments here to
-      recognise a `{completions}` or `{admin}` request.
+      recognize a `{completions}` or `{admin}` request.
   entry #process   runs the body against a `Cli` and turns its result into an `Exit`
       Where exceptions escaping the body meet the `Backstop`.
   entry #help   builds a `Help` tree from the body by re-running its prelude, or `Unset` if this executive cannot
@@ -452,7 +452,7 @@ entry .executives   the executives: how an entry point's body is run, each a giv
     entry #Interface   `Cli`
     entry #Return   `Execution`
     entry #Permit   `Speculative`
-    entry #invocation   recognises `{completions}` and `{admin}` requests, and builds an `Invocation` otherwise
+    entry #invocation   recognizes `{completions}` and `{admin}` requests, and builds an `Invocation` otherwise
     entry #process   prints a `Completion`'s suggestions, or runs an `Invocation` and takes its exit status
     entry #help   the `Help` tree of a body, built with `helpTree`
 

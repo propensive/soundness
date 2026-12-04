@@ -1,5 +1,58 @@
 jiku 2 language
 
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   文字エンコーディング、サニタイザー、表示幅、Unicode のプロパティ、書記素の区切り、照合
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **表示幅**：`metrics` は、スコープにある `Measurable` の given を通じて `Char` や `Text` を測る。given は `textMetrics` から選ぶ。`uniformMetric` はすべての文字を 1 桁と数え、`eastAsianScriptsMetric` は全角の表意文字を 2 桁とし、`wideCharacterWidthMetric` はさらに結合記号と制御文字を 0 桁とする。
++     - **Unicode のプロパティ**：`Char` に対する拡張メソッド `letter`、`digit`、`whitespace`、`control`、`printable`、`majuscular`、`minuscular`、`description`、`superscript`、`subscript`、Unicode の名前で文字を指定する `ucs"…"` 補間子、そして `Unicode` の名前と東アジアの文字幅の表。
++     - **書記素クラスタ**：`GraphemeBreak.boundaries` は、UAX #29 の規則に従って、ユーザーが知覚する一つの文字がどこで終わり次の文字がどこで始まるかを見つける。
++     - **正規化と照合**：`Normalization.decompose` はテキストの正準分解（NFD）を返し、`CollationTable` は Unicode 照合アルゴリズム（UTS #10）でテキストを順序付け、`tailor` で一般的なヨーロッパ言語向けの調整を行う。これらは gossamer の `collations.unicodeCollation` と `Writing` の土台である。照合の型には `hieroglyph.CollationTable`、`hieroglyph.CollationRule`、`hieroglyph.CollationLevel` として到達し、`soundness` のアンブレラはそれらをエクスポートしない。
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     照合の型を除くすべてが `soundness` のアンブレラにエクスポートされ、五つの選択パッケージ `charsets`、`codepages`、`textSanitizers`、`textMetrics`、`communication` は、アンブレラ自身の同名のパッケージと統合される。
++     `import soundness.*` は given をインポートしないので、プログラムは必要なエンコーディング、サニタイザー、メトリックを名指しする。`import codepages.utf8Codepage`、`import textSanitizers.strictSanitizer`、`import textMetrics.uniformMetric` のようにである。
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   一つのエンコーディングでバイトをテキストとしてデコードする。不正な入力はサニタイザーの指示どおりに扱う
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       チャンクのストリームのデコード（`decoded(stream: Chain[Data])`）は逐次的である。
++       二つのチャンクにまたがって分かれたマルチバイト文字は境界を越えて持ち越され、まとめてデコードされる。入力が終わってもまだ不完全な列は最後の位置での誤りなので、厳格なサニタイザーのもとでは、切り詰められた `café` は `Charset.Error(4, …)` になる。
+
+@ 0 11 0 14cebbd3fc014c9b12483c05130f2560
++   entry .system   プラットフォームの既定の文字セット。スコープにあるサニタイザーを伴う
++       `Charset.defaultCharset` を `Charset` として包んだものである。これはロケールと JVM の `file.encoding` に依存するので、given ではなく、暗黙に解決されることはない。プラットフォームの既定を求めるプログラムは、この名前でそれを求める。
++       `TextSanitizer` が必要である。
++   entry .unapply   実行時にエンコーディング名で文字セットを見つけ、`Option` として返す
++       `Charset.unapply(t"ISO-8859-1")` は、`Encoding.unapply(name)` をスコープにある `TextSanitizer` と共に `Charset` として包んだものである。プラットフォームがそのエンコーディングを（表示名か別名で、大文字と小文字を区別せずに）持っていれば `Some`、なければ `None` である。
++       マッチの抽出子として使える。
++       `charsets` の given はこうして作られ、`Content-Type` ヘッダーで名前が指定された文字セットもこうして解決される。
++   entry .Focus   デコード中の位置。蓄積型のサニタイザーの `validate` ブロックのためのもの
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   誤りが起きたバイトオフセット
++   entry .Error   バイト列をデコードできず、サニタイザーが厳格なときに発生する
+
+@ 0 23 0 10bc97cb3486804703274a321c6d7eb4
++         `encoding`_。
++         `textSanitizers.strictSanitizer` は最初のデコードできない列で、`textSanitizers.accrueSanitizer` はそのすべてで（デコードは続けながら）、`Tactic[Charset.Error]` を通じてこれを発生させる。
++         位置は入力へのバイトオフセットであり、ストリームをデコードするときはチャンクをまたいで数えられ、入力の終わりで不完全なまま残った列は入力の長さの位置で報告される。
++         飛ばすサニタイザーと置き換えるサニタイザーは、これを決して発生させない。
++     entry #position   デコードできない列のバイトオフセット
++     entry #encoding   それをデコードできなかったエンコーディング
++   entry #encoding   この文字セットがデコードするエンコーディング
++   entry #sanitizer   デコードできないバイト列のたびに参照されるサニタイザー
++       文字セットが作られたときにスコープにあった `TextSanitizer` である。
++       `charsets` の given はそれを使用箇所から取るので、同じ `charsets.utf8Charset` が、そこでどのサニタイザーがインポートされているかに応じて、あるブロックでは厳格になり、別のブロックでは寛容になる。
++   entry #Self   この文字セットが生成するもの：`Text`
++   entry #Form   この文字セットが消費するもの：`Data`
++   entry #decoded   いくつかのバイトのテキスト、またはバイトのストリームから得るテキストのストリーム
++       `decoded(bytes)` は `Data` 全体を一つの `Text` としてデコードする。
++       `decoded(stream)` は `Chain[Data]` を取って `Chain[Text]` を返し、バッファー一杯分ずつ届くたびにデコードし、不完全なマルチバイト列を次のチャンクに持ち越すので、入力のチャンクの分け方がテキストに影響することはない。空のチャンクは出力から除かれる。
++       どちらも誤りのたびに `#sanitizer` を参照するので、`strictSanitizer` や `accrueSanitizer` のもとでは、その戦術を通じて `Charset.Error` を発生させることがある。
++       二引数のオーバーロード `decoded(bytes, omit)` は `decoded(bytes)` と同じである。
+
 @ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
 +   entry .smallCaps   小文字の ASCII 英字をスモールキャピタルに置き換えたテキスト
 +       `a`–`z` は `ᴀ`–`ᴢ` になり（`f` には `ꜰ`、`q` には `ǫ` を使い、スモールキャピタルの形がない `s` と `x` はそのまま残す）、それ以外の文字は変わらない。
@@ -27,6 +80,37 @@ jiku 2 language
 +     entry #separator   カテゴリが区切り（`Zs`、`Zl`、`Zp`）かどうか
 +     entry #other   カテゴリが制御文字、書式文字、サロゲート、私用文字、未割り当て文字のいずれかかどうか
 +   entry .EaWidth   `EastAsianWidth.txt` による、コードポイントの東アジアの文字幅の分類
+
+@ 0 38 0 1f7520746c997b00104d0e26e6aadd93
++         Unicode が割り当てる六つの分類である。`Neutral`（`N`）、`Narrow`（`Na`）、`Wide`（`W`）、`Ambiguous`（`A`）、`FullWidth`（`F`）、`HalfWidth`（`H`）。
++         `#width` はそれらを桁数にし、`.unapply` は表の二文字のコードから分類を読み取る。
++         `Ambiguous` の文字（ギリシア文字、キリル文字、一部の記号）は、東アジアの従来の文脈では全角であり、それ以外では半角である。`#width` はそれらを 1 と数える。
++     entry .unapply   表のコード `N`、`Na`、`W`、`A`、`F`、`H` に対応する分類
++         `Text` に対する抽出子であり、それ以外のテキストでは `None` である。
++     entry #width   分類の桁数での幅：`Wide` と `FullWidth` は 2、それ以外は 1
++   entry .eastAsianWidth   文字またはコードポイントの `EaWidth`。表になければ `Unset`
++       `Char` または `Int` のコードポイントを取る。
++       検索は表の範囲の探索なので、一文字あたり表の大きさの対数のコストがかかる。どの範囲にも含まれないコードポイントは `Unset` であり、`textMetrics` はそれを 1 桁として扱う。
++   entry .visible   制御文字を、表示用に Control Pictures のグリフにしたもの
++       `DEL` は `␥`、空白は `␣` になり、空白以下のその他の文字は `␀`–`␟` のブロックの図記号になる（`'\t'` は `␉`、`'\n'` は `␊`）。それ以外の文字はそのままである。
++       制御文字が見えなかったり端末に作用したりしてしまうテキストを表示するためのものである。
++   entry .apply   Unicode の名前を持つ文字。なければ `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")` は `'α'` である。
++       名前は `UnicodeData.txt` の綴りどおり、大文字で書く。
++       基本多言語面を超える文字は `Char` ではなくサロゲートペアの `Text` なので、結果は `Optional[Char | Text]` である。
++       検索は `.unicodeData` を使うので、最初の呼び出しで表が読み込まれる。
++   entry .name   文字の Unicode の名前。各単語を先頭大文字にしたもの。なければ `Unset`
++       `Unicode.name('é')` は `t"Latin Small Letter E With Acute"` であり、表の名前の各単語を先頭大文字にしたものである。
++       制御文字や未割り当てのコードポイントのように、表が名前を付けていない文字では `Unset` である。
++       `char.description` と `char.designation` としても到達できる。
++   entry .unicodeData   名前を持つすべての文字。`UnicodeData.txt` の綴りの名前で引く
++       大文字の名前から文字への、遅延して作られる `Map[Text, Char | Text]` である。文字は `Char`、または基本多言語面を超える文字では二つのサロゲートからなる `Text` である。
++       `<CJK Ideograph, First>` のような範囲のエントリーは省かれる。
++   entry .unicodeNames   名前を持つすべての文字の、各単語を先頭大文字にした名前。文字で引く
++       `.unicodeData` の逆であり、名前の各単語を先頭大文字にした `Map[Char | Text, Text]` である。`Unicode.name` はこれを読む。
++   entry .eastAsianWidths   東アジアの文字幅の表。コードポイントの範囲から `EaWidth` への対応
++       `hieroglyph.internal.CharRange` から `EaWidth` への、遅延して読み込まれる `TreeMap` であり、同じ分類の隣接する範囲はまとめられている。
++       `.eastAsianWidth` はこれを探索する。ツールが表を列挙できるように公開されている。
 
 @ 0 4 0 08213c07f730391909b1e59464a142a4
 + entry .minuscule   小文字にした文字
@@ -170,3 +254,28 @@ jiku 2 language
 @ 0 2 0 11fff30b0696043904bdcf3b3035439d
 + entry .reversedBytes   二つのバイトを入れ替えた文字
 +     `Char` に対する拡張メソッドで、`java.lang.Character.reverseBytes` である。
+
+@ 0 4 0 18ae7505c01722ab0a33e6c06ad0e6fd
++       `CollationTable` が必要とする正規化である。Unicode 正規化形式 D が定めるとおり、テキストの正準分解を行い、ハングルの音節は算術的に字母へ分解し、結合記号は結合クラスによって並べ替える。
++       合成（NFC）は提供しない。
+
+@ 0 9 0 06b47927f8158ac31db1fa3c4835820a
++   entry .utf8Charset   UTF-8。スコープにあるサニタイザーを伴う
++   entry .utf16Charset   UTF-16。バイトオーダーマークを読み、既定はビッグエンディアン。スコープにあるサニタイザーを伴う
++   entry .utf16LeCharset   UTF-16 リトルエンディアン。スコープにあるサニタイザーを伴う
++   entry .utf16BeCharset   UTF-16 ビッグエンディアン。スコープにあるサニタイザーを伴う
++   entry .asciiCharset   US-ASCII。スコープにあるサニタイザーを伴う
++       `0x7f` を超えるバイトは誤りであり、サニタイザーの指示どおりに扱われる。
++   entry .iso88591Charset   ISO-8859-1（Latin-1）。スコープにあるサニタイザーを伴う
++       どのバイトも有効な Latin-1 の文字なので、サニタイザーが参照されることはないが、ほかの文字セットと同じく、スコープに一つ必要である。
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   デコードできない列を捨てて続行する
++       誤りのたびに `Unset` で答える。テキストはデコードできたものだけになり、失われたものの痕跡は残らない。
++   entry .substituteSanitizer   デコードできない列の代わりに `?` を書いて続行する
++   entry .strictSanitizer   最初のデコードできない列で `Charset.Error` によって中断する
++       解決される場所のスコープに `Tactic[Charset.Error]`（`strategies.throwUnsafely`、`safely`、`capture`、`recover` のブロック）が必要であり、エラーは誤りのバイトオフセットとエンコーディングを示す。
++       サニタイザーは戦術を保持するので、それを解決したスコープと同じだけ生きる。
++   entry .accrueSanitizer   デコードできない列をすべて記録し、`?` を書いて続行する
++       誤りのたびに `Charset.Focus(position)` のフォーカスのもとで `Charset.Error` を発生させ、それから `?` で置き換えて続けるので、デコードは完了し、すべての誤りが報告される。
++       `Tactic[Charset.Error]` と `Foci[Charset.Focus]` が必要であり、`validate[Charset.Focus](accumulator)` ブロックがそれらを提供する。その最初のブロックは各エラーがどのようにアキュムレーターに加わるか（`prior` がフォーカス）を述べ、`protect` ブロックがデコードを行う。

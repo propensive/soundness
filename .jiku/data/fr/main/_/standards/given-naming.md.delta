@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 18d26adc5144c07d17ed9124a7fa56c7
++ Le corollaire est qu'il n'y a pas de membres bascules. Un interrupteur est nommé d'après le
++ comportement qu'il choisit, des deux côtés :
+
 @ 0 2 0 104d47488194876904455c1027da83db
 + row  Le code pur Scala de Soundness lui-même  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
 + row  Un tiers  son propre nom  `opensslProvider`, `re2`

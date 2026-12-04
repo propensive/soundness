@@ -51,7 +51,7 @@ detail
       `hyphenations.englishHyphenation` is imported.
 
     The cell type is any `Textual` whose elements are `Char`: `Text`, or escapade's
-    `Teletype` for colour and style, in which case a cell's width is its visible width, not
+    `Teletype` for color and style, in which case a cell's width is its visible width, not
     the length of its escape codes. A table is `Printable`, so `Out.println(table)` lays it
     out at the terminal's own width.
 
@@ -632,7 +632,7 @@ entry .Columnation   a flat list arranged in columns, as `ls` lists a directory
   entry .layout   the items in as many columns as fit a width, one line per row
       `Columnation.layout(items, width, gap, uniform, downward, align)` chooses the greatest
       column count at which every column's content fits alongside the others, with `gap`
-      cells (two by default) between neighbours. Equal-width columns — each as wide as the
+      cells (two by default) between neighbors. Equal-width columns — each as wide as the
       widest item — are preferred, but a layout with one more column is admitted when the
       items which fall in some column happen to be narrower; spare width is then shared back
       out towards equality, no column growing beyond the widest item. `uniform = true`
@@ -682,7 +682,7 @@ entry .Tabulable   a typeclass: how a type is put into columns, so a list of it 
       `row is Tabulable[text]` is a function `#table()` returning the `Scaffold[row, text]`
       for the type; `#tabulate` applies it to a list. Its companion derives an instance for
       any case class — a column per field, each titled by its field name uncamelled and
-      capitalised (`linesOfCode` becomes `Lines Of Code`), unless a `Table.Relabelling` for the
+      capitalized (`linesOfCode` becomes `Lines Of Code`), unless a `Table.Relabelling` for the
       type in scope says otherwise — and provides instances for `Int`, `Double` and `Text`,
       each a single untitled column. A field's column is the field type's own `Tabulable`
       scaffold, adapted to the record with `Column#contramap`, so a field of a case-class type
@@ -723,7 +723,7 @@ entry .Tabulable   a typeclass: how a type is put into columns, so a list of it 
   entry .conjunction   derives the instance for a case class, one column per field
       Each field's `Tabulable` gives its columns, which are adapted to the record and
       retitled from the field's label — through a `Table.Relabelling[derivation]` if one is
-      in scope, and otherwise uncamelled and capitalised. This is what the `derived` given
+      in scope, and otherwise uncamelled and capitalized. This is what the `derived` given
       inherited from wisteria's `ProductDerivation` calls, so a case class needs no
       annotation to be tabulated.
   entry .int   `Int` as one untitled, right-aligned, collapsible column
@@ -856,9 +856,9 @@ entry .Table   the namespace of a rendered table: its cells, rows, sections and 
     detail
         A `Relabelling[target]` is a function `#relabelling()` from field names to the
         titles wanted instead, consulted by the derived `Tabulable` for `target`: a field named
-        in the map takes the mapped title, and any other its uncamelled, capitalised name. A
+        in the map takes the mapped title, and any other its uncamelled, capitalized name. A
         given in scope at the point of derivation is enough; the trait is covariant in its
-        target, so a relabelling for a supertype applies to its subtypes.
+        target, so a relabeling for a supertype applies to its subtypes.
 
         ```scala
         import soundness.*
@@ -880,7 +880,7 @@ entry .Attenuation   what happens when a table's columns cannot fit the width it
   detail
       An `Attenuation` is called by `Layout.solve` with the minimum width the table needed and
       the width it had, when the first exceeds the second even after every collapsible column
-      has been dropped. It is a policy, not a behaviour the library fixes: a report written
+      has been dropped. It is a policy, not a behavior the library fixes: a report written
       to a file, where nobody will see that the columns were mangled, wants a failure; an
       interactive display, where the user can widen the window, wants the rendering. The two
       policies are the givens of the `columnAttenuation` package, imported by name; every

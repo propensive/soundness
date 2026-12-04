@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ 涵盖在容器中运行软件的两个方面。
++     其一是**镜像**：一组文件系统层加上一份配置，每一部分都以其字节的摘要寻址，采用开放容器倡议（OCI）所标准化、Docker、containerd、podman 以及所有镜像仓库都能理解的格式。
++     其二是**守护进程**：containerd，即 Docker 和 Kubernetes 之下的运行时，通过本地套接字上的 gRPC 驱动，用来注册容器、在容器内运行任务，以及管理镜像和命名空间。
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     `Containerd` 客户端在一个 `supervise` 作用域内通过 `Http2.Endpoint`（通常是承载明文 HTTP/2 的 Unix 套接字）连接到守护进程，并绑定到一个 containerd 命名空间；它的每个方法都是一次交换类型化记录的 gRPC 调用：`Containerd.Container` 用 `createContainer` 注册，用 `createTask` 为其提供由 `Containerd.Mount` 构成的根文件系统和一个任务，再用各个 `…Task` 方法启动、发送信号、等待和删除，并作为 `Workload` 检视，其 `state` 是一个 `Containerd.ProcessStatus`。
++     `Workload` 可打开实现把整个生命周期绑定到一个作用域，即 `container.open[Workload](Read & Launch & Signalling)`，因此任务会被创建、按需启动，并在代码块结束时始终被终止、回收和删除。
++     线上的消息——每个 `…Request` 和 `…Response`、`Containerd.AnyMessage`、`Containerd.Timestamp`、`Containerd.Empty`——都是带有 protobuf 字段编号的普通 case class，因此能与守护进程往返交换，也能直接通过 locomotion 的 `Protobuf` 编码和解码。
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         每个 OCI 文档用来指明 blob 的类型化、按摘要寻址的指针：清单的 `config` 和 `layers`，索引的 `manifests`。
++         `#digest` 是 blob 存储形式（对于层，即压缩后）的 `sha256:<lowercase hex>`，`#size` 是其字节长度，因此读取方可以获取 blob 并校验两者。
++         `Layer#descriptor` 为层生成描述符，`Image#configDescriptor` 和 `Image#manifestDescriptor` 则为各文档生成描述符。
++         规范中供多架构索引使用的 `platform` 成员尚未建模。
++         这是 OCI 的 JSON 描述符；containerd 的 protobuf 描述符是 `Containerd.ContentDescriptor`。
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         `Image.Config` 的 `config` 成员：运行时如何处理镜像的文件系统。
++         成员名首字母大写，以匹配继承自 Docker 镜像规范的线上格式（`Cmd`、`Env`、`WorkingDir`），每个字段都是可选的，未设置时从 JSON 中省略。
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Wasm OCI 制品的配置 blob（媒体类型 `application/vnd.wasm.config.v0+json`）。
++         它占据 `Image.Config` 本该所在的位置，但描述的是组件而非文件系统：没有 `rootfs`，因为没有要叠加的层；`#layerDigests` 直接指明唯一的 `application/wasm` blob，`#component` 则说明它所需的接口。
++         `#architecture` 为 `wasm`，`#os` 指明 WASI 代际（`wasip1`、`wasip2` 或 `wasip3`）：运行时正是根据这两个字段才能识别出 Wasm 工作负载。
++         `Image.wasm` 构建它，`Image#wasmConfig` 和 `Image.Handle#wasmConfig` 把它返回，它是 `Oci.Config` 的一支。
++         JSON 使用规范中驼峰式的 `layerDigests` 键，并在 `created` 和 `author` 未设置时省略它们。
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       容器是一个定义；*任务*是它的一个运行实例：由容器连同其根文件系统的 `Mount` 创建，然后依次启动、发送信号、等待和删除（containerd 拒绝删除尚未回收的任务）。
++       `Workload` 可打开实现为一个作用域执行这一系列步骤，并在每条退出路径上进行清理。
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         `containerd.types.Descriptor` 消息，`ImageRecord#target` 正是以它指向自己的清单。
++         命名为 `ContentDescriptor` 是为了避开 OCI 的 JSON `Oci.Descriptor`，后者在库的另一侧具有相同含义。
++         `platform` 成员未建模。
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   `container.open[Workload](…)` 背后的 given：基于作用域内 `Containerd^` 的 `Workload.Openable`
++       它是伴生对象中的 given，因此无需导入即可解析。
++       它需要一个 `Containerd^` given 和一个 `Monitor^`，以及针对 `Grpc.Error`、`Http2.Error`、`Async.Error` 和 `Protobuf.Error` 的战术，并捕获它们全部。
++   entry .Grant   工作负载特有的授权：`Launch`（任务已启动）和 `Signal`（可以向它发送信号）
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         aperture 开放的 `Grant` 层次结构中的两个特质，由模式 `Launch` 和 `Signalling` 选择，并细化代码块所接收的 `Workload.Handle`，使得 `await` 只在已启动的任务上可用，`kill` 只在请求了发送信号时可用。
++     entry .Launch   表示任务在打开时启动的授权，赋予 `await`
++     entry .Signal   赋予 `kill` 的授权
++         该授权保留名称 `Signal`；其模式为 `Signalling`，因为 profanity 的中断在 `soundness` 总括包中占用了 `Signal`。
++   entry .Handle   指向运行中或已创建任务的限定作用域句柄：其 pid、状态、退出和信号

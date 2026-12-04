@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Styl jest givenem, wybieranym przez import po nazwie – `import soundness.*` nie wprowadza
++     żadnego, ponieważ `import pkg.*` nie importuje givenów – z jednego z trzech pakietów wyboru:
++     `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`, `asciiTreeStyle`) dla `TreeDiagram`,
++     `dagStyles` (`boxDrawingDagStyle`, `asciiDagStyle`) dla `DagDiagram` oraz `laneDagStyles`
++     (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`) dla `LaneDagDiagram` i
++     `LayeredDagDiagram`. Style torów mierzą glify w komórkach wyświetlania, więc potrzebują też
++     w zasięgu `Text is Measurable`, na przykład `textMetrics.uniformMetric`. Każdy styl jest
++     sparametryzowany typem linii, który renderuje, więc diagram renderuje się wprost do
++     stylizowanego tekstu terminala, z elementami rysunku w jednym kolorze, a etykietami w innym.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       Wiersze są udostępnione – `nodes`, `tiles` i `map` – więc konsument może sam renderować
++       linie: kolorową etykietę dla jednego rodzaju węzła, adnotację przy innym, a znaki ramek
++       nadal pozostają sprawą stylu.
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` zamienia `List[Tile]` i etykietę węzła typu `line` w jedną wyrenderowaną
++         linię i jest tym, co `TreeDiagram#render` oraz `#flow` biorą z zasięgu. Jest
++         sparametryzowana typem linii, więc diagram może renderować zarówno do `Text`, jak i do
++         stylizowanego wyjścia terminala. `TextualStyle` implementuje ją dla dowolnego typu linii
++         `Textual` z czterech krótkich fragmentów tekstu, czyli wszystkiego, czego potrzebuje nowy
++         styl; pakiet `treeStyles` zawiera trzy gotowe. Styl jest `Findable`, więc instancja
++         `Printable` diagramu znajduje go w zasięgu.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       Rysunek nie może zawieść: `Digraph` nie ma rysunku, dopóki `acyclic` go nie przekształci.
++       Renderuje się przez `Style` w zasięgu, z pakietu `laneDagStyles`, który wymaga też
++       `Text is Measurable`; diagram jest `Printable` przy `Style[Text]` w zasięgu i węźle
++       `Showable`, a każdy węzeł ma etykietę ` node`.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   układ torów dowolnego grafu `Nodal` i `Topological`
++       Bierze z zasięgu instancje `Nodal` i `Topological` grafu; `Dag`, zamrożona `Topology`
++       i `Hasse` dostarczają je bez importu. Pusty graf nie ma linii.
++   entry .printable   wypisuje diagram do terminala, każdy węzeł z etykietą ` node`
++       Wymaga `Style[Text]` (jednego z `laneDagStyles`, z `Text is Measurable`) i typu węzła
++       `Showable`.
++   entry #lines   kafelki każdego wiersza i, dla wiersza węzła, jego węzeł; `Unset` dla wiersza łączącego
++   entry #size   liczba wierszy, łącznie wiersze węzłów i wiersze łączące
++   entry #render   wiersze jako wyrenderowany tekst, z etykietą po każdym węźle albo dodatkowo z glifem dla poszczególnych węzłów
++       `render(label)` rysuje każdy węzeł glifem `node` stylu (`● ` w stylu ze znakami ramek)
++       i dołącza `label(node)` do jego wiersza. `render(glyph, label)` rysuje zamiast tego każdy
++       węzeł glifem `glyph(node)`, poszerzając kolumnę węzła do najszerszego glifu w niej,
++       mierzonego w komórkach wyświetlania przez `width` stylu, więc wiersze łączące pozostają
++       wyrównane.
++   entry #compact   diagram bez czysto przelotowych wierszy łączących
++       Wiersz łączący złożony wyłącznie z torów `Vertical` (więcej niż jednego) i spacji nie mówi
++       nic, czego nie mówią otaczające go wiersze, więc `compact` go usuwa; wiersz z dokładnie
++       jednym torem – bezpośrednią krawędzią do następnego węzła – pozostaje, podobnie jak każdy
++       wiersz, w którym coś się zagina.
++   entry #nodes   węzeł każdego wiersza węzła, w kolejności rysowania
++   entry #tiles   kafelki każdego wiersza, łącznie z wierszami łączącymi
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` układa każdy graf, który dopuszcza porządek topologiczny –
++       `Dag`, zamrożoną `Topology[node]^{}` albo `Hasse` – według warstwowego rozmieszczenia
++       grafu (`layered`): każdy węzeł na pewnym poziomie, zależności nad węzłami zależnymi,
++       węzły w obrębie poziomu uporządkowane tak, by zminimalizować skrzyżowania, a krawędź
++       rozciągająca się na kilka poziomów przechodzi prosto przez poziomy pośrednie. Każdy poziom
++       jest wierszem kafelków `Node` w ich kolumnach, a między poziomami wiersz łączący zagina
++       każdą krawędź od jej górnej kolumny do dolnej. Węzeł zajmuje medianę kolumn swoich
++       sąsiadów z poziomu wyżej, więc prosta krawędź pozostaje prosta.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       O poziomach decyduje `Ranking` w zasięgu: domyślnie węzeł znajduje się jeden poziom
++       poniżej swojej najgłębszej zależności, więc wszystkie węzły, które od niczego nie zależą,
++       dzielą pierwszy wiersz; `import rankings.balancedRanking` przesuwa każdy węzeł mający węzły
++       zależne w dół, na poziom nad jego najpłytszym węzłem zależnym, co skraca długą krawędź od
++       źródła, które zasila jedynie coś głęboko położonego. Wyrenderowane wiersze danego grafu
++       zależą więc od rankingu i od minimalizacji skrzyżowań, a zapisane oczekiwanie trzeba
++       wygenerować ponownie, gdy zmieni się którekolwiek z nich. Renderuje się przez
++       `LaneDagDiagram.Style` w zasięgu, tak jak `LaneDagDiagram`, i jest `Printable` przy
++       `LaneDagDiagram.Style[Text]` i węźle `Showable`, a każdy węzeł pokazuje się jako
++       `● node`.

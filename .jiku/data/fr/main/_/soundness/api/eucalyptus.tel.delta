@@ -1,5 +1,11 @@
 jiku 2 language
 
+@ 0 4 0 009649f7f4c636a41838840838a7ffde
++ entry .LogPalette   les couleurs dont `ansiTimestampedLogFormat` peint les niveaux et les dates
++     Une `Palette` en `Srgb` avec quatre couleurs supplémentaires : `error` pour `Fail`,
++     `warning` pour `Warn`, `informative` pour `Info`, et `subdued` pour `Fine` et pour la date.
++     Aucune palette n'est fournie ; un logger de terminal en définit donc une comme given.
+
 % 0 1 0 16e2695959042a4b1f25c082389b1b13
 
 @ 0 4 0 16eb5c29a07f2fb50f11ebe25805be24
@@ -17,3 +23,30 @@ jiku 2 language
 @ 0 1 0 04e5c473ba6deb220e5fee63b9167fa9
 +     detail
 +         Le `Showable` pour `Log.Level` qu'interpolent les formats textuels.
+
+@ 0 1 0 0fb15814218de24706c9b495a5c99ee9
++   entry .ansiTimestampedLogFormat
++     info
++         un teletype : la date et l'heure atténuées, le niveau sur un fond coloré, `>` et le
++         message
+
+@ 0 5 0 04592a52cbac96cd0a9ee9d210110396
++     detail
++         Un `Message is Inscribable in Teletype`, pour les terminaux, dans `eucalyptus.ansi`. Il
++         requiert une `LogPalette` dans la portée pour ses couleurs. Les messages sont découpés en
++         lignes d'au plus 76 caractères, et chaque ligne de continuation est indentée pour
++         s'aligner sous le message de la première ligne. Avec `Out` comme destination, il requiert
++         aussi `writables.outTeletypeWritable` et un `Stdio`.
+
+@ 0 10 0 0a2f33b3346b59f3003fc6f3df1e121e
++       Chaque enregistrement se termine par un saut de ligne.
++   entry .teletypeableLogFormat   rend un `Log.Level` sous la forme d'une étiquette en gras sur la couleur de la `LogPalette` de son niveau
++       Le `Teletypeable` pour `Log.Level` qu'utilise `ansiTimestampedLogFormat`, dans
++       `eucalyptus.ansi`. Il requiert une `LogPalette`.
++   entry .googleCloudPlatformLogFormat   un objet JSON compact par événement, avec `severity` et `message`
++       Un `Message is Inscribable in Text`, dans `eucalyptus.gcp`, qui écrit
++       `{"severity":"WARNING","message":"…"}`, la forme structurée que lit l'agent de
++       journalisation de Google Cloud depuis la sortie standard d'un conteneur. Les niveaux
++       correspondent à `DEBUG`, `INFO`, `WARNING` et `ERROR` ; le message est son texte brut,
++       sans style. Aucun horodatage n'est écrit, car l'agent enregistre le sien. Chaque
++       enregistrement se termine par un saut de ligne : un objet par ligne.

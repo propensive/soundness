@@ -110,3 +110,10 @@ jiku 2 language
 + einstweilen weiter. Beendet der Fehler den Rumpf des Geltungsbereichs, entscheidet die
 + Nachlassregelung über die verbleibenden Aufgaben: Unter `cancelProbate` werden sie abgebrochen,
 + sodass sinnlos gewordene Arbeit anhält, und unter `awaitProbate` dürfen sie zu Ende laufen.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Mancher fremde Zustand darf nur von einem einzigen Thread aus berührt werden: Ein Compiler und sein
++ Kontext sind das übliche Beispiel. Eine `Lane` ist ein einzelner Thread, dem Arbeit übergeben wird
++ und der diese Arbeit Block für Block erledigt, in der Reihenfolge, in der sie eingereicht wurde.
++ `submit` ergibt einen gewöhnlichen `Task` mit dem Ergebnis des Blocks, sodass auf ihn gewartet, er
++ abgebrochen und überwacht wird wie jeder andere, gleich welche Aufgabe ihn eingereicht hat:

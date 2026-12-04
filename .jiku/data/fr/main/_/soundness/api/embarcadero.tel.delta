@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 7 0 1c6f953dca88d0e00420c1a242a290b9
++ detail
++     _Embarcadero_ couvre les deux moitiés de l'exécution de logiciels dans des conteneurs. La
++     première est l'**image** : une pile de couches de système de fichiers et une configuration,
++     chaque élément étant adressé par le condensé de ses octets, dans le format que normalise
++     l'Open Container Initiative (OCI) et que comprennent Docker, containerd, podman et tous les
++     registres. La seconde est le **démon** : containerd, l'environnement d'exécution sous-jacent
++     à Docker et à Kubernetes, piloté en gRPC sur un socket local pour enregistrer des
++     conteneurs, y exécuter des tâches, et gérer images et espaces de noms.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Un client `Containerd` se connecte à un démon à travers un `Http2.Endpoint`
++     (normalement un socket Unix transportant du HTTP/2 en clair) à l'intérieur d'une portée
++     `supervise`, lié à un espace de noms containerd, et chacune de ses méthodes est un appel
++     gRPC échangeant des enregistrements typés : un `Containerd.Container` est enregistré avec
++     `createContainer`, reçoit un système de fichiers racine fait de `Containerd.Mount` et une
++     tâche avec `createTask`, est démarré, signalé, attendu et supprimé avec les méthodes
++     `…Task`, et inspecté sous la forme d'un `Workload` dont l'`state` est un
++     `Containerd.ProcessStatus`. L'ouvrable `Workload` lie tout ce cycle de vie à une portée,
++     `container.open[Workload](Read & Launch & Signalling)`, si bien qu'une tâche est créée,
++     éventuellement démarrée, et toujours tuée, récupérée et supprimée à la fin du bloc. Les
++     messages en transmission — chaque `…Request` et `…Response`,
++     `Containerd.AnyMessage`, `Containerd.Timestamp`, `Containerd.Empty` — sont des case
++     classes ordinaires dotées de numéros de champs protobuf, si bien qu'ils font l'aller-retour
++     avec le démon et peuvent être encodés et décodés directement à travers le `Protobuf` de
++     locomotion.
+
+@ 0 9 0 0ab000c7b88a87201aacd30ac64dc784
++     detail
++         Le pointeur typé, adressé par empreinte, qu'utilise chaque document OCI pour nommer un
++         blob : la `config` et les `layers` d'un manifeste, les `manifests` d'un index. `#digest`
++         est le `sha256:<lowercase hex>` du blob tel que stocké (pour une couche, compressé) et
++         `#size` sa longueur en octets, si bien qu'un lecteur peut récupérer le blob et vérifier
++         les deux. `Layer#descriptor` en crée un pour une couche, et `Image#configDescriptor` et
++         `Image#manifestDescriptor` pour les documents. Le membre `platform` de la spécification,
++         destiné aux index multi-architectures, n'est pas encore modélisé. C'est le descripteur
++         JSON d'OCI ; celui, en protobuf, de containerd est `Containerd.ContentDescriptor`.
+
+@ 0 5 0 0242c09f7d4bf3f41d658cceb27c1e25
++     detail
++         Le membre `config` d'une `Image.Config` : ce qu'un environnement d'exécution fait du
++         système de fichiers de l'image. Les noms des membres commencent par une majuscule pour
++         correspondre au format hérité de la spécification d'image Docker (`Cmd`, `Env`,
++         `WorkingDir`), et chaque champ est optionnel et omis du JSON lorsqu'il n'est pas défini.
+
+@ 0 11 0 10fdb3d908ec48ae0c57f3ee6e456022
++     detail
++         Le blob de configuration d'un artefact OCI Wasm (type de média
++         `application/vnd.wasm.config.v0+json`). Il tient la place d'une `Image.Config`, mais
++         décrit un composant plutôt qu'un système de fichiers : il n'y a pas de `rootfs`, car il
++         n'y a pas de couches à empiler ; `#layerDigests` nomme directement l'unique blob
++         `application/wasm`, et `#component` énonce les interfaces dont il a besoin.
++         `#architecture` vaut `wasm` et `#os` nomme la génération de WASI (`wasip1`, `wasip2` ou
++         `wasip3`) : c'est sur ces deux champs que se fonde un environnement d'exécution pour
++         reconnaître tout simplement une charge de travail Wasm. `Image.wasm` en construit une,
++         `Image#wasmConfig` et `Image.Handle#wasmConfig` la restituent, et elle est l'une des
++         branches d'`Oci.Config`. Le JSON utilise la clé en camelCase `layerDigests` de la
++         spécification, et omet `created` et `author` lorsqu'ils ne sont pas définis.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Un conteneur est une définition ; une *tâche* en est une instance en cours d'exécution,
++       créée à partir du conteneur avec les `Mount` de son système de fichiers racine, démarrée,
++       signalée, attendue et supprimée dans cet ordre (containerd refuse de supprimer une tâche
++       qu'il n'a pas récupérée). L'ouvrable `Workload` effectue cette séquence pour une portée,
++       avec un démontage sur chaque chemin de sortie.
+
+@ 0 5 0 0aa0ede9a394f5cb1de0c90e629d6362
++     detail
++         Le message `containerd.types.Descriptor`, tel que le `ImageRecord#target` pointe vers son
++         manifeste. Nommé `ContentDescriptor` pour se tenir à l'écart de l'`Oci.Descriptor` JSON
++         d'OCI, qui a la même signification de l'autre côté de la bibliothèque. Le membre
++         `platform` n'est pas modélisé.
+
+@ 0 1 0 05219f87ad61c8421cac373a659adf59
++   entry .Grant
++     info
++         les droits propres aux charges de travail : `Launch` (la tâche est démarrée) et `Signal`
++         (elle peut recevoir des signaux)
+
+@ 0 4 0 1f4b662b3ba8561e03baa6db11a230ca
++     detail
++         Deux traits de la hiérarchie ouverte `Grant` d'aperture, sélectionnés par les modes
++         `Launch` et `Signalling` et raffinant le `Workload.Handle` que reçoit un bloc, de sorte
++         que `await` ne soit disponible que sur une tâche démarrée et `kill` que lorsque l'envoi de
++         signaux a été demandé.

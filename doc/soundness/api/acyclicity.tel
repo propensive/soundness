@@ -52,7 +52,7 @@ detail
 
     A `Dag` draws as a GraphViz DOT document through `Dot`, with `dag.dot` on a `Dag[Text]`; the
     `dendrology` library draws any `Topological` graph in the terminal, and `Dag#layered`
-    arranges one in crossing-minimised layers for it.
+    arranges one in crossing-minimized layers for it.
 
     The library is one source set, `acyclicity.core`, compiled for every platform and exported
     to the `soundness` umbrella, where the `rankings` choice package merges with the umbrella's
@@ -236,7 +236,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
   entry #successors   the nodes a node points at: its dependencies, or the empty set for an absent node
   entry #edges   every edge as a `(from, to)` pair: `from` depends on `to`
   entry #sources   the nodes with no successors: those depending on nothing
-      Where a build or an installation starts. Whole-graph in scope, so no acknowledgement is
+      Where a build or an installation starts. Whole-graph in scope, so no acknowledgment is
       needed.
   entry #sinks   the nodes with no predecessors: those nothing depends on
       One pass over the edges, with no `Dysasymptotic.LinearScan` needed: the question is about
@@ -257,7 +257,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
   entry #digraph   the same graph as a `Digraph`, for the operations which may create a cycle
   entry #freeze   the frozen `Topology[node]^{}` of this graph, laid out for querying
       Builds a `Topology` with the nodes already in topological order and freezes it. The frozen
-      form keeps both directions of adjacency, so `predecessors` needs no acknowledgement, and
+      form keeps both directions of adjacency, so `predecessors` needs no acknowledgment, and
       answers `reaches` in O(1) once its reachability matrix is built; `closure` and `reduction`
       on a `Dag` go through it. A graph queried this way repeatedly should be frozen once.
 
@@ -332,7 +332,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       set, so a chain of a hundred thousand nodes neither overflows the stack nor takes more
       than its reach. `Dag.Error(NodeMissing)` is raised only for a node the graph lacks.
   entry #descendants   the subgraph a node reaches, itself included; raises `Dag.Error` for an absent node
-      `subgraph(reachable(node))`, with no acknowledgement needed: the induced subgraph of
+      `subgraph(reachable(node))`, with no acknowledgment needed: the induced subgraph of
       everything beneath the node.
   entry #ancestors   the subgraph that reaches a node, itself included; raises `Dag.Error` for an absent node
       Everything which depends on the node, transitively, with the edges among them. Needs
@@ -358,7 +358,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       ```
   entry #layered   the graph arranged in layers for drawing, as a `Layering`
       Each node is assigned to a layer, dependencies above dependents, and each layer ordered to
-      reduce the crossings between the links joining it to its neighbours — Sugiyama's layered
+      reduce the crossings between the links joining it to its neighbors — Sugiyama's layered
       approach, as GraphViz's `dot` draws it. The `Ranking` in scope decides the layer: the
       companion default, `Ranking.LongestPath`, places every node one layer below its deepest
       dependency; `import rankings.balancedRanking` pulls each node with dependants down to the
@@ -385,7 +385,7 @@ entry .Digraph   a directed graph which may contain a cycle, as a persistent val
       to the set of nodes it points at — its dependencies, under the dependency reading. Every
       edge target is a node, so the constructors close the node set and a dangling edge is
       unrepresentable. Nothing about a `Digraph` presumes acyclicity: it is what the unchecked
-      edits of a `Dag` (`+`, `++`, `map`, `flatMap`) answer, what `explore` materialises from a
+      edits of a `Dag` (`+`, `++`, `map`, `flatMap`) answer, what `explore` materializes from a
       successor function, and what a graph is before `acyclic` has checked it.
 
       ```scala
@@ -432,7 +432,7 @@ entry .Digraph   a directed graph which may contain a cycle, as a persistent val
   entry #edges   every edge as a `(from, to)` pair
   entry #sources   the nodes with no successors: those depending on nothing
   entry #sinks   the nodes with no predecessors: those nothing depends on
-      One pass over the edges; no acknowledgement is needed, as the question is whole-graph.
+      One pass over the edges; no acknowledgment is needed, as the question is whole-graph.
   entry #invert   the same graph with every edge reversed
   entry #digraph   this graph itself
       So that code written against the `Dag`/`Digraph` surface can ask either for its `Digraph`.
@@ -479,7 +479,7 @@ entry .Topology   a graph edited in place which keeps its topological order live
       `bypass` are not callable and nothing can ever change. The frozen form is the one for
       querying — it carries the `Nodal`, `Bidirectional`, `Topological`, `Reachable` and
       `Invertible` instances — and keeps both directions of adjacency in dense arrays, with the
-      sources and sinks maintained, so `predecessors` needs no `LinearScan` acknowledgement. Its
+      sources and sinks maintained, so `predecessors` needs no `LinearScan` acknowledgment. Its
       reachability matrix, built on first use in O(e·n/64), answers `reaches` in O(1) and serves
       `closure` and `reduction`.
 
@@ -551,7 +551,7 @@ entry .Topology   a graph edited in place which keeps its topological order live
   entry .nodal   the `Nodal` instance of a frozen `Topology[node]^{}`
       Its nodes in topological order, each node's successors from its out-list, and `has` by a
       hash probe. The instances are for the frozen form only: an editable handle is not `Nodal`.
-  entry .bidirectional   the `Bidirectional` instance of a frozen topology, with no acknowledgement
+  entry .bidirectional   the `Bidirectional` instance of a frozen topology, with no acknowledgment
       Predecessors are read from the in-lists the topology keeps, so no `Dysasymptotic.LinearScan`
       is needed, unlike a `Dag`.
   entry .topological   the marker which certifies a frozen topology holds no cycle
@@ -590,7 +590,7 @@ entry .Topology   a graph edited in place which keeps its topological order live
   entry #edges   every edge as a `(from, to)` pair
   entry #successors   the nodes a node points at, or the empty set for an absent node
   entry #predecessors   the nodes pointing at a node, from the in-lists kept for it
-      No acknowledgement is needed: the topology stores both directions.
+      No acknowledgment is needed: the topology stores both directions.
   entry #sources   the nodes with no successors, maintained as the graph changes
   entry #sinks   the nodes with no predecessors, maintained as the graph changes
   entry #linearized   the maintained topological order, dependencies first: a read, in O(n)
@@ -636,7 +636,7 @@ entry .Nodal   the typeclass of a finite directed graph: a node set and each nod
       produce; the extensions turn them into `Set`s and `List`s. An instance of one's own which
       has a stdlib iterator wraps it with `Iterator.from(…)`. A successor *function*, `node =>
       Iterable[node]`, is deliberately not `Nodal` — it has no finite node set and no decidable
-      `has` — and `explore` materialises one into a `Digraph`. A representation which also
+      `has` — and `explore` materializes one into a `Digraph`. A representation which also
       stores predecessors says so through `Bidirectional`, and one whose values can hold no
       cycle through `Topological`.
   refer acyclicity.Bidirectional
@@ -735,7 +735,7 @@ entry .Hasse   the Hasse diagram of a partial order: each element's immediate co
       Elements are inserted one at a time; each insertion finds its immediate parents by
       descending from the current maxima and its immediate children by ascending from the
       current minima, pruning whole subtrees as soon as a comparison rules them out, and every
-      comparison is memoised, so far fewer than all ordered pairs are compared. Two elements
+      comparison is memoized, so far fewer than all ordered pairs are compared. Two elements
       equivalent under the relation (each ≤ the other) are merged: the later one becomes an
       alias of the first, and queries on either answer for both.
 
@@ -818,7 +818,7 @@ entry .Layering   a graph arranged in layers for drawing, dependencies above dep
       an edge spanning more than one layer passes through a `Layering.Vertex.Virtual` in each
       layer between, so every link in the result joins adjacent layers. The vertices of each
       layer are then ordered to reduce the crossings between the links joining it to its
-      neighbours, by alternating weighted-median sweeps and adjacent transpositions, up to
+      neighbors, by alternating weighted-median sweeps and adjacent transpositions, up to
       twenty-four sweeps or until the drawing is planar — Sugiyama's method, as GraphViz's
       `dot` draws it.
 
@@ -961,7 +961,7 @@ entry .Dot   a GraphViz DOT document as a value, built from identifiers, edges a
       `Dag(t"a" -> t"b").dot.serialize` is `"\ndigraph {\n  \"a\" -> \"b\"\n}"`.
   entry #add   the graph with further statements appended
 
-entry .explore   `start.explore(dependencies)`: materialises a successor function into a `Digraph` by exploring from a node
+entry .explore   `start.explore(dependencies)`: materializes a successor function into a `Digraph` by exploring from a node
     An extension on any value. A function `node => Iterable[node]` has no finite node set of its
     own, so it is not `Nodal`; `explore` walks outward from `start`, calling the function once
     per node reached, and answers the graph of everything found. The function may lead back on
@@ -984,10 +984,10 @@ entry .successors   the nodes a node of any `Nodal` graph points at: its depende
 entry .edges   every edge of any `Nodal` graph, as `(from, to)` pairs
 
 entry .sources   the nodes of any `Nodal` graph with no successors: those depending on nothing
-    Whole-graph in scope, so no acknowledgement is needed on a forward-only representation.
+    Whole-graph in scope, so no acknowledgment is needed on a forward-only representation.
 
 entry .sinks   the nodes of any `Nodal` graph with no predecessors: those nothing depends on
-    One pass over every edge, so no `Bidirectional` instance and no acknowledgement is needed:
+    One pass over every edge, so no `Bidirectional` instance and no acknowledgment is needed:
     the question is about the whole graph, not one node.
 
 entry .predecessors   the nodes pointing at a node, for any `Bidirectional` graph
@@ -1038,7 +1038,7 @@ entry .traversal   a value for every node of any `Topological` graph, from the v
     topological order, so each call sees the values already computed for the node's
     successors, and the result is a `Map` from every node to its value.
 
-entry .layered   any `Topological` graph arranged in crossing-minimised layers, as a `Layering`
+entry .layered   any `Topological` graph arranged in crossing-minimized layers, as a `Layering`
     Takes the `Ranking` in scope (`Ranking.LongestPath` by default; `import
     rankings.balancedRanking` to change it). A graph other than a `Dag` is converted once,
     unchecked, since `Topological` certifies it has no cycle.

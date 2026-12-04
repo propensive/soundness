@@ -1,0 +1,140 @@
+jiku 2 language
+
+@ 0 11 0 1b786c4d6028adc4105515eee91921f5
++         `#aes` とレガシーなブロック暗号が満たす契約である。
++         `transformation` は `BlockCipher` が組み立てる完全な JCE の指定で、`AES/CBC/PKCS5Padding` のようなものである。
++         `encrypt` と `decrypt` は、IV が与えられた場合、それを暗号文の先頭のブロックとしてフレーミングする。
++         `stream` と `decryptStream` は、チャンクごとの処理のための `Cipher.Session` を開く。
++     entry #encrypt   `data` を `key` のもとで暗号化する。`iv` が与えられれば暗号文の前に付ける
++     entry #decrypt   `data` を復号する。サイズが与えられれば先頭の `ivSize` バイトを IV として読む
++     entry #blockSize   変換のブロックサイズ（バイト）。AES では 16、DES、Triple-DES、Blowfish、RC2 では 8
++     entry #generateKey   `bits` ビットの新しいランダムな鍵の素材
++     entry #stream   `key` のもとで暗号化する `Cipher.Session`。`iv` はすでに適用されている
++     entry #decryptStream   `key` のもとで復号する `Cipher.Session`。IV はすでに暗号文から切り離されている
++   entry .PublicKeyCipher   非対称暗号。公開鍵に向けて暗号化し、秘密鍵で復号する
+
+@ 0 8 0 098951aeac8c96a1102ad539c359d488
++         `#rsa` が満たす契約である。
++         鍵は PKCS#8（秘密鍵）と `SubjectPublicKeyInfo`（公開鍵）である。
++         `generateKeyPair` は秘密鍵を返し、`privateToPublic` がそこから公開鍵を取り出す。
++     entry #encrypt   `input` を `SubjectPublicKeyInfo` の公開鍵のもとで暗号化する
++     entry #decrypt   `input` を PKCS#8 の秘密鍵で復号する
++     entry #generateKeyPair   `bits` ビットの新しい PKCS#8 の秘密鍵
++     entry #privateToPublic   PKCS#8 の秘密鍵の `SubjectPublicKeyInfo`
++   entry .SignatureScheme   署名方式。秘密鍵で署名し、公開鍵で検証する
+
+@ 0 11 0 00db0693acd7b72502f8ec318417a5e5
++         `#rsaSignature` と、構造的なメンバー `dsa`、`ecdsa`、`ed25519`、`mlDsa` が満たす契約である。
++         `verify` は、署名がデコードできないとき、例外を投げるのではなく `false` を答える（JDK の ML-DSA は最後のバイトが壊れていると例外を投げるので、プロバイダーはそれを捕捉しなければならない）。
++     entry #sign   PKCS#8 の秘密鍵による `data` に対する署名
++     entry #verify   `signature` が `SubjectPublicKeyInfo` の鍵のもとで `data` に対する有効な署名かどうか
++     entry #generateKeyPair   新しい PKCS#8 の秘密鍵。方式が公開鍵を導けない場合は公開鍵の側も持つ
++     entry #privateToPublic   PKCS#8 の秘密鍵の `SubjectPublicKeyInfo`
++   entry .Mac   鍵付きのメッセージ認証コード
++     entry #mac   `key` のもとでの `data` に対する認証コード
++   entry .KeyAgreement   Diffie–Hellman 流の合意。二つの鍵ペアから一つの共有の秘密を得る
+
+@ 0 8 0 0d107aa0cff750be16255f094cd48ea9
++         構造的なメンバー `x25519` と `ecdh` が満たす契約である。
++         `generateKeyPair` は公開鍵の側を持つ PKCS#8 の秘密鍵を返し、`privateToPublic` はその公開鍵の側を `SubjectPublicKeyInfo` として取り出し、`agree` は生の共有の秘密である。プロトコルはこれを直接使うのではなく、鍵導出関数に渡す。
++     entry #generateKeyPair   公開鍵の側を持つ新しい PKCS#8 の秘密鍵
++     entry #privateToPublic   PKCS#8 の秘密鍵の `SubjectPublicKeyInfo`
++     entry #agree   秘密鍵と相手の公開鍵から得られる生の共有の秘密
++   entry .StreamCipher   キーストリームとしてのストリーム暗号。`xor` で適用する
+
+@ 0 6 0 0368f83c126f75081a945c5e3e0f4b66
++         構造的なメンバー `chaCha20` が満たす契約である。
++         `xor` は、鍵、ノンス、開始ブロックカウンターに対するキーストリームをデータに適用する。これで暗号化も復号も行える。
++     entry #generateKey   `bits` ビットの新しいランダムな鍵の素材
++     entry #xor   `key`、`nonce`、ブロック `counter` のキーストリームと結合した `data`
++   entry .Aead   関連データ付き認証付き暗号。ノンスのもとで封印し、封印を解くか拒否する
+
+@ 0 9 0 05ddc42fec6ff8ff0ecc55bcf3c0e010
++         構造的なメンバー `aesGcm` と `chaCha20Poly1305` が満たす契約である。
++         `seal` はタグを付け加えた暗号文を返す。
++         `unseal` はタグが検証できなければ `Unset` である。
++     entry #generateKey   `bits` ビットの新しいランダムな鍵の素材
++     entry #seal   `key` と `nonce` のもとでの `plaintext` の暗号文。`associated` も認証し、タグを付け加える
++     entry #unseal   `ciphertext` の平文。タグが検証できなければ `Unset`
++   entry .Random   暗号学的に強いランダムなバイトの源
++     entry #bytes   `size` 個のランダムなバイト
++   entry .Error   復号や封印の解除が失敗したときに発生する。誤った鍵、壊れたデータ、不正なタグ
+
+@ 0 7 0 1c49c373c07266c11d024d526f236c7a
++       直接使うためのものではない。
++       ユーザーのコードは、`Password`、`PrivateKey`、`SymmetricKey` とその `uncloak` メソッドを通してのみ秘密に到達する。
++       `Secret` 自体はケイパビリティではない。それが追跡されるかどうかは、それを作った `Cloak` から来る。ヒープ外や暗号化を行うクロークから作られたものはそのクロークをキャプチャし、ヒープのクロークから作られたものは純粋である。
++   entry #uncloak   秘密を可変のバイト配列としてブロックに貸し出し、ブロックを抜けるときにゼロで埋める
++       配列はクロークが保存している場所から実体化され、ブロックが正常に抜けても異常に抜けても `finally` の中でゼロで埋められるので、ブロックの外に逃がしてはならない。
+
+@ 0 5 0 1ba99dce0b1a1b7e07c4c2440c1c94ef
++       `PrivateKey[cipher]` は、作られたとき（`.generate` で生成されたか、`.pemDecodable` と `.derDecodable` で鍵のドキュメントから読まれたとき）にスコープにあった `Cloak` が不透明に保持し、そのクロークをキャプチャする。
++       素材を必要とする操作（`#public`、`#sign`、`uncloak`、`agree`）は、クロークを通して一時的にそれを実体化し、終わるとすぐにそのコピーをゼロで埋める。素材を逃がせるのは、`Divulgence` で守られた `#pem` だけである。
+
+@ 0 9 0 0d793704c71d4d4e1f3a664f61c4a7f0
++       PKCS#8 の `PrivateKeyInfo` も X.509 の `SubjectPublicKeyInfo` も、`AlgorithmIdentifier`（EC 鍵の曲線のような省略可能なパラメーターを伴うオブジェクト識別子）と鍵の素材を持つ。
++       RSA と DSA では、その素材の大きさだけが鍵の強度の記録である。
++       ファイルを `PrivateKey[Rsa[2048]]` に読み込むときは両方を確かめなければならない。
++       JDK はその型のもとで渡された 4096 ビットの鍵でも平気で署名するので、そのとき型は嘘になってしまうからである。
++       `cipher is KeyAlgorithm` がその検査であり、鍵の文書を持つすべての暗号方式（`Rsa`、`Dsa`、`Ecdsa`、`Ecdh`、`Ed25519`、`X25519`、`MlDsa`）のコンパニオンに given がある。
++       コンパニオンは、識別子を認識し、見つかったものに名前を付けるために、ライブラリが知っているオブジェクト識別子のアークを持つ。
+
+@ 0 6 0 0b1959930d1eadec17c210912cdd8f6a
++       CRYSTALS-Dilithium から標準化されたモジュール格子署名方式であり、`MlDsa[44]`、`MlDsa[65]`、`MlDsa[87]`（行列の次元。ML-DSA-65 では 6×5）として表す。
++       メッセージに直接署名する `Cipher & Signing` なので、`Signature.Digest` は関与しない。
++       プロバイダーの構造的な `mlDsa(level)` メンバーを通じて得られるが、それを持つのは JDK のものだけであり、しかも JDK 24 以降に限られる（それより前の JDK では最初の使用時にパニックする）。
++       許可は不要である。
+
+@ 0 4 0 03a52b0cc9d307e311a17ac95beb04c1
++       `Hmac in algorithm` は `hmac` 拡張の結果であり、認証コードのバイト列を、ハッシュアルゴリズムを幻の型メンバー `#Form` として持つ。
++       base64 として（スコープに `Alphabet[Base64]` があれば）`Showable`、十六進数として `Inspectable`、そして `Encodable in Data` なので、どの基数エンコーディングでも直列化できる。
+
+@ 0 10 0 0fb8949244e9d0ce07a6f7c4bb88f403
++       三つの拡張がある。
++       `publicKey.uncloak(block)` は `Encryptor[cipher]` を、`privateKey.uncloak(block)` は `Decryptor[cipher]` を、`symmetricKey.uncloak(block)` はその両方を一度に貸し出す。
++       それぞれが区切られたスコープである。
++       ブロックはケイパビリティを引数とするコンテキスト関数であり、`encrypt` と `decrypt` の拡張がそれを拾い、キャプチャ検査がそれを閉じ込める。
++       ケイパビリティを返すこと、後で暗号化や復号をするクロージャーを返すこと、外側の変数にしまうことは、コンパイルエラー（_leaks into outer capture set_、_outlives its scope_）になる。
++       鍵の素材はブロックの間だけ鍵のクロークを通じて実体化され、ブロックを出るときにゼロで埋められる。
++       貸し出されたケイパビリティはその一時的な配列を見ているので、その見え方は配列とともに失われる。
++       遅延して暗号化されるストリームをブロックの中で排出しなければならないのはそのためである。
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       復号は**全域的**である。
++       ここでモデル化されていないタグ（`T61String`、`BMPString`、`ENUMERATED`、アプリケーションタグやプライベートタグ）は `Unknown` に復号され、構造化されたコンテキストタグは、その内容がちょうど一つの正しい形の値であるときだけ `Tagged(_, true, _)` に、そうでなければ `Unknown` に復号される。
++       したがって、*暗黙的な*タグは書き出し専用である。
++       `[0] IMPLICIT INTEGER` と `[0] IMPLICIT OCTET STRING` はバイト単位で同一であり、両者を区別するにはモジュールのスキーマが必要なので、デコーダーはプリミティブの暗黙的なタグに対して `Unknown(Asn1.Context, 0, false, bytes)` を返す。
++       `Certificate.issued` が書き出した機関鍵識別子が `Unknown` として読み戻されるのはこのためである。
++       何も捨てられないので、復号して再エンコードすると元のバイト列が正確に再現される。
++       証明書の `TBSCertificate` に対する署名の検証は、まさにこれに依存している。
+
+@ 0 27 0 137ed2a87a54c39914ba02cd434ffa16
++   entry .Universal   汎用タグクラス、`0`
++       識別子オクテットの上位 2 ビットがタグクラスを示す。
++       `Universal` はモデル化されたすべての型のクラスであり、モデル化されていない汎用型を保持する `Asn1.Unknown` の `tagClass` でもある。
++   entry .Application   アプリケーションタグクラス、`1`
++       アプリケーションクラスのタグはモデル化されていないので、それを持つ値は、これを `tagClass` とする `Asn1.Unknown` に復号される。
++   entry .Context   コンテキスト固有タグクラス、`2`
++       すべての `Asn1.Tagged` の値のクラスであり、`Asn1.Unknown(Asn1.Context, 1, false, bytes)` のように、暗黙的なコンテキストタグから読んだ `Asn1.Unknown` の `tagClass` でもある。
++   entry .Private   プライベートタグクラス、`3`
++       プライベートクラスのタグはモデル化されていないので、それを持つ値は、これを `tagClass` とする `Asn1.Unknown` に復号される。
++   entry .encodable   値を DER としてエンコードする。`value.in[Der]` として使う
++       暗黙のスコープにある given `Asn1 is Encodable in Der` である。
++       各ノードはまず自身の内容を描画する。
++       確定長は、それが測る内容より前に置かなければならず、`SET` はメンバーのエンコーディングで順序付けられるからである。
++       このためネストの各段階でコピーが一回生じるが、これが扱うキロバイト規模の構造では問題にならない。
++       エンコードは決して失敗しない。
++       アークが二つ未満の `ObjectId` は、そのアークのまま書き出される。
++   entry .decodable   DER ドキュメントを復号する。`der.as[Asn1]` として使う
++       暗黙のスコープにある given `Asn1 is Decodable in Der` であり、`Tactic[Asn1.Error]` を必要とし、それをキャプチャする。
++       ドキュメント全体をパースし、値の後のバイト（`Reason.Trailing`）を含め、厳格な DER でないものすべてに対して `Asn1.Error` を発生させる。
++   entry .aggregable   バイトのソースから値を読む。`bytes.read[Asn1 in Der]` として使う
++       given `(Asn1 in Der) is Aggregable by Data` であり、`Tactic[Asn1.Error]` を必要とする。
++       パースの前にソース全体を読み、結果は `Asn1` の値である。
+
+@ 0 9 0 1b23a2fabf9ebf691f5c3c919123e79e
++       `cipher is SignatureAlgorithm` は、`Signature.Digest` に対して、証明書の署名に使われた署名方式を名指す ASN.1 の `AlgorithmIdentifier` を与えるか、組に識別子がなければ `Unset` を与える。
++       これは暗号方式だけの性質ではなく*組*の性質である。
++       `sha256WithRSAEncryption` と `sha384WithRSAEncryption` は同じ鍵の型に対する異なるオブジェクト識別子である。
++       ただし、Ed25519 や ML-DSA のようにダイジェストを取らない方式は例外で、その識別子は暗号方式だけを名指す。
++       `Certificate` は署名する鍵の暗号方式に対してこれを召喚し、どの検証者も認識しない識別子を書く代わりに、`Unset` を `Certificate.Error(UnknownAlgorithm)` に変える。

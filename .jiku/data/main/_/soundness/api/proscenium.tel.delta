@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 09ead77325877253162c738a30c22407
++       finite chain a macro has already materialized. There is deliberately no `FromExpr`.
+
+@ 0 1 0 02e052466f5a958807436b89ab97ca3b
++ entry .boundary   `scala.util.boundary`, re-exported: a labeled block to `break` out of

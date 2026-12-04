@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 041357adc9ce06910eb2b54437ef843f
++ O mesmo padrão introduz um recurso, um handler de erros, um contexto de concorrência e um segredo
++ emprestado. Reconhecê-lo uma vez significa reconhecer todos eles:

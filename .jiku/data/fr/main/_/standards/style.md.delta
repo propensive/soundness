@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Montrez, n'annoncez pas.** Présentez l'idée elle-même, pas votre intention de la présenter.
++   Évitez les raclements de gorge (« Dans cette section… », « Il est important de noter que… ») et
++   le balisage (« Premièrement… », « En conclusion… »).
++ - **Restez hors du champ.** Évitez les pronoms de la première personne et les commentaires sur
++   l'écriture, le document ou sa structure. Ne désignez pas le document par son genre : ne
++   justifiez jamais un choix comme « convenant à un tutoriel » ou fait « pour ce guide ». Énoncez
++   plutôt le choix directement — écrivez « la stratégie `throwUnsafely` lève une exception en cas
++   d'échec », et non « lever une exception convient à un tutoriel ».
++ - **Soyez simple et direct.** Préférez une formulation directe à une formulation ornée, enflée
++   ou inutilement technique. Supprimez le fouillis, les précautions et les qualificatifs
++   superflus.
++ - **Montrez de l'assurance.** Énoncez les choses simplement plutôt que de prendre des
++   précautions ou de vous excuser ; évitez la surqualification universitaire.
++ - **Ancrez l'abstrait.** Recourez à des images et des exemples concrets pour ancrer les idées
++   abstraites.
++ - **Guidez le regard du lecteur.** Construisez chaque phrase pour que l'attention se pose
++   naturellement sur ce qui compte le plus.
++ - **Ayez la voix de quelqu'un qui connaît le sujet.** La voix est calme, informée et sans
++   effort apparent ; la prose paraît aisée même lorsqu'elle a été beaucoup remaniée.
++ - **Évitez les procédés qui dépendent d'un contexte partagé.** Énoncez le propos directement
++   plutôt que par des questions rhétoriques ou des allusions. Évitez la prose bureaucratique,
++   l'excès de voix passive et la diction prétentieuse.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Donnez la priorité aux détails fondamentaux et aux fonctionnalités les plus utilisées ; reléguez
++ au second plan les détails d'implémentation et les fonctionnalités ésotériques.

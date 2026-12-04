@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 041357adc9ce06910eb2b54437ef843f
++ El mismo patrón introduce un recurso, un manejador de errores, un contexto de concurrencia y un
++ secreto prestado. Reconocerlo una vez significa reconocerlos todos:

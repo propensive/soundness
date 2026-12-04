@@ -1,0 +1,213 @@
+jiku 2 language
+
+@ 0 6 0 1b4bb58e3ca79ed60d9c76cfddfae4be
++       Die Client-Seite sind `Http.Fetch` und `Http.Submit`, die Werte, die `url.fetch` und
++       `url.submit` zurückgeben und deren `apply` den Request baut und sendet; `Http.Client`
++       führt die Weiterleitungsschleife und das Logging über einem `Http.Backend` aus, dem aus
++       `httpBackends` gewählten Transport. Die Server-Seite parst mit `Http.Request.parse`,
++       antwortet über eine `Http.Connection` und serialisiert mit `Http.Response.serialize`.
++       `Http.Session` ist eine Verbindung zu einem Origin, über die mehrere Requests ausgetauscht
++       werden.
+
+@ 0 8 0 01003229b1b3ce7819f9c4b58c8b398c
++         `Http.Version` ist die Union der Literaltypen `0.9 | 1.0 | 1.1 | 2.0 | 3.0`, sodass eine
++         Version als die Zahl selbst geschrieben wird: `Http.Request(Http.Get, 1.1, …)`. Das
++         Begleitobjekt stellt sie dar und parst sie: `1.1` wird als `HTTP/1.1` angezeigt, `2.0`
++         als `HTTP/2`.
++     entry .showable   stellt eine Version als `HTTP/1.1`, `HTTP/2`, `HTTP/3` dar
++     entry .parse   liest `HTTP/1.1`, `HTTP/2` oder `HTTP/2.0`, `HTTP/3`; alles andere ist `1.0`
++         Bewusst nachsichtig: Eine Version, die der Parser nicht erkennt, wird als `1.0`
++         genommen, die Version, die ein Server für einen Client annehmen muss, der nichts
++         Besseres sendet.
++   entry .Header   ein Header-Feld: ein Schlüssel und ein Wert, beide Text
+
+@ 0 5 0 11aaa9e99e55e94c1cd6a7a9c0a167fa
++         `Http.Options`, `Http.Trace` und `Http.Patch`. Jede trägt auf Typebene, ob sie einen
++         Request-Body hat: `Http.Post.Payload` ist `true`, `Http.Get.Payload` ist `false`, und
++         `#payload` ist das Gegenstück zur Laufzeit, lesbar über den gelöschten Typ `Method`. Eine
++         Methode wird als ihr großgeschriebener Name angezeigt und ohne Unterscheidung der Groß-
++         und Kleinschreibung aus Text dekodiert, wobei alles Unbekannte als `GET` gelesen wird.
+
+@ 0 16 0 0778357e22e4b85a05fe7d676904d65e
++         und `ServerError` (5xx). `Http.Status#category` gibt die Klasse eines Status an; sie
++         prüft `Receivable`, bevor es einen Body liest, und sie entscheidet, auf welcher Stufe
++         `Http.Client` eine Response protokolliert.
++     entry #code   der numerische Code, `200`
++     entry #description   die Reason-Phrase, `OK`
++     entry #category   die `Http.Status.Category` des Status, aus seiner ersten Ziffer
++     entry #apply   `Http.Ok(headers, body)`: eine Response mit diesem Status
++         Eine Response der Version `1.1` mit den gegebenen Headern und dem `Http.Body`; das
++         Ergebnis behält, was der Body einfängt.
++   entry .Category   `Http.Status.Category`, in `Http` exportiert
++       Dasselbe Enum wie `Http.Status.Category`, erreichbar als `Http.Category` über den Export
++       der Member von `Http.Status`.
++   entry .emptyBody   ein frischer, bereits leerer Stream für einen Request-Body
++       `Http.emptyBody()` ist der `Stream[Data] over Credit` ohne Inhalt, bei jedem Aufruf neu
++       gebaut, sodass ein `Spring` für einen Request-Body, der ihn zurückgibt, erneut
++       materialisiert werden kann (für eine Weiterleitung oder für das Logging), wie es der
++       Vertrag von `Spring` verlangt.
+
+@ 0 8 0 110a8e4521132c661028cf37007d0bf4
++   entry .showable   stellt jeden `Auth`-Fall als seinen Header-Wert dar, `Bearer …`, `Basic …`
++       Über jeden Untertyp deklariert, sodass auch ein als `Auth.Bearer` typisierter Wert als
++       Header-Wert dargestellt wird, statt auf die generische Darstellung von Enums
++       zurückzufallen.
++   entry .decodable   liest ein `Auth` aus einem Header-Wert und löst `Auth.Error` für ein unbekanntes Schema aus
++       `Basic`-Zugangsdaten werden aus ihrem einen Base64-Text dekodiert und am ersten
++       Doppelpunkt getrennt, sodass ein Passwort Doppelpunkte enthalten kann; ein Text ohne
++       Doppelpunkt nach dem Dekodieren ist ein `Auth.Error`. Braucht eine `Tactic[Auth.Error]`,
++       die die Instanz behält.
++   entry .Error   ausgelöst, wenn ein Header-Wert kein erkanntes Authentifizierungsschema ist
+
+@ 0 5 0 0d03dacf9a09b7ef0e152e99cc935d43
++       `Connect` enthält den Fehler dafür, dass ein Server überhaupt nicht erreicht wird – DNS,
++       die TCP-Verbindung, der TLS-Handshake –, im Unterschied zu `Http.Error`, der eine Response
++       meldet, die der Server tatsächlich gesendet hat, und zu coaxials `Socket.Error`, der eine
++       Verbindung meldet, die hergestellt wurde und dann fehlschlug. Die Nachbarn sind absichtlich
++       anders benannt: `Http.Connect` ist die Methode `CONNECT` und `Http.Connection` ein
++       bestehender Austausch; keiner von beiden ist dieser.
+
+@ 0 36 0 019b3498cd32d2641e50e9a075780275
++   entry .javaNetHttp   der JVM-Transport über `java.net.http`
++       In `telekinesis.jvm`. Braucht eine `TlsAcceptance` im Geltungsbereich (die von coaxial: der
++       strikte Standard verifiziert Hostnamen und Ketten; `TlsAcceptance().permitSelfSigned` und
++       seine Geschwister lockern ihn unter einem Import von `cryptoPermits`) und baut einen
++       JDK-Client pro unterschiedlicher Akzeptanz, zwischengespeichert. Das Folgen von
++       Weiterleitungen bleibt `Http.Client` überlassen, sodass die Grenze von `Http.Redirection`
++       genau eingehalten wird. Ein Request an einen Klartext-Origin `http://` wird als HTTP/1.1
++       gesendet und bietet nie das Upgrade `h2c` an; über `https` kann ALPN innerhalb des JDK
++       HTTP/2 aushandeln. Der Body wird bei jedem Abonnement verzögert aus einem frischen Stream
++       veröffentlicht, sodass ein großer Body nie vollständig im Speicher gehalten wird. Die
++       Exceptions des JDK werden in Gründe von `Connect.Error` eingeordnet:
++       `UnknownHostException` ist `Dns`, eine abgelehnte oder abgelaufene Verbindung `Refused`
++       oder `Timeout`, und die SSL-Exceptions `Ssl(Handshake)`, `Ssl(Protocol)`, `Ssl(Peer)`
++       oder `Ssl(Key)`.
++   entry .soundnessHttp   der Transport, der die Wire-Codecs von telekinesis über coaxials Sockets spricht
++       In `telekinesis.sockets`, auf jeder Plattform mit einem `Socket.Backend`. Braucht ein
++       `Online`, ein `Socket.Backend` (`socketBackends.javaBaseSockets` auf der JVM), ein
++       `Every[Socket.Option.Tcp]`, ein `Buffering` und ein `Tls`. Klartext-`http` ist HTTP/1.1
++       über einen rohen TCP-Socket mit Keep-alive: war der Umfang einer Response explizit (ein
++       gerahmter Body oder keiner) und hat keine Seite um Schließen gebeten, kehrt ihre Verbindung
++       für den nächsten Request in einen Pool pro Origin zurück (höchstens acht ruhende pro
++       Origin); ein Socket aus dem Pool, den der Server inzwischen geschlossen hat, wird bei der
++       Verwendung entdeckt und durch einen einzigen erneuten Versuch über eine frische Verbindung
++       ersetzt. Für `https` auf der JVM bietet ALPN während des Handshakes `h2` und dann
++       `http/1.1` an, und der Austausch wird vom HTTP/2- oder HTTP/1.1-Treiber geführt, den die
++       Gegenseite gewählt hat, über denselben Socket, eine Verbindung pro Request; unter Scala
++       Native ist es ein HTTP/1.1-Austausch über coaxials OpenSSL-Verbindung, ohne ALPN und ohne
++       HTTP/2. Gerahmte Bodys werden vollständig gelesen, bevor eine Verbindung abgegeben oder
++       geschlossen wird, sodass Responses noch nicht gestreamt werden, und `101`-Upgrades werden
++       als `Connect.Error(Unknown)` abgelehnt (der aufgewertete Stream würde nie enden). Ein
++       `Socket.Error` wird anhand des Grundes auf `Connect.Error` abgebildet, und eine fehlerhafte
++       Response ist `Unknown`.
++   entry .wasiHttp   der Transport über `wasi:http/outgoing-handler`, für eine Wasm-Komponente
++       In `telekinesis.wasi`. Ein `inline`-given: die Aufrufe von `wasi:http/types` werden an der
++       Stelle expandiert, die es herbeiruft, die `wasiApis.wasiHttpApi` im Geltungsbereich haben
++       muss, und entstehen nur in Code, der für ein Wasm-Ziel kompiliert wird. Der Request wird
++       aus einer `fields`-Ressource und einem `outgoing-request` zusammengesetzt, mit einem
++       `outgoing-body`, wenn die Methode einen trägt; auf die Response wird über ihr Pollable
++       gewartet und ihr Body vollständig aus dem `input-stream` gelesen, sodass das Ergebnis ein
++       `Fixed`-Body ist. Jedes Scheitern des Host-Aufrufs ist `Connect.Error(Unknown)`.
+
+@ 0 11 0 1bc5b87a7c8dc06804b04cc76281bcb4
++       Eine Verbindung multiplext viele Request-Streams über einen persistenten `Duplex`. Ein
++       Writer-Daemon leert eine ausgehende Warteschlange von Frames in den Socket, sodass jeder
++       Schreibvorgang ohne Lock serialisiert wird, und ein Reader-Daemon dekodiert eingehende
++       Frames und verteilt sie nach Stream-ID; beide laufen unter dem `Monitor` eines umgebenden
++       `supervise`, weshalb eine Verbindung nur innerhalb eines solchen hergestellt werden kann.
++       Der Handshake ist `start()`: das `SETTINGS` jeder Seite und ein `WINDOW_UPDATE`, das das
++       Verbindungsfenster auf sein Empfangsbudget anhebt. Die Flusskontrolle wird in beide
++       Richtungen eingehalten – ein Body, der größer als das Fenster der Gegenseite ist, parkt die
++       sendende Fiber, bis ein `WINDOW_UPDATE` mehr gewährt, und ein eingehender Body, den die
++       Anwendung nicht geleert hat, hält die Gegenseite beim angekündigten Fenster –, und die
++       Frame-Typen, auf die der Stack nicht reagiert (`PRIORITY`, `PUSH_PROMISE`, Erweiterungen),
++       werden nur dekodiert, um ignoriert zu werden, wie es der RFC verlangt, statt die
++       Verbindung scheitern zu lassen.
+
+@ 0 12 0 100027d9075c05ad01f47efa083b7014
++         Es loggt `Http2.Event.RequestSent` auf `fine`, sodass ein `Http2.Event is Loggable` wie
++         `logging.silentLogging` nötig ist, und es nimmt eine `Tactic[Http2.Error]` (ein
++         Protokollfehler auf diesem Stream oder eine Response ohne gültigen `:status`), eine
++         `Tactic[Async.Error]` (die Verbindung wurde während des Wartens abgerissen) und eine
++         `Tactic[Truncation.Error]` (ein Request-Body, der beim Memoisieren abgeschnitten wurde).
++     entry #close   sendet `GOAWAY`, stoppt die Daemons und schließt den `Duplex`
++         Ein sauberes Herunterfahren: `GOAWAY` mit `NoError`, dann wird die ausgehende
++         Warteschlange gestoppt, Reader und Writer werden abgebrochen, und der Duplex wird
++         geschlossen. Eine innerhalb eines `supervise`-Blocks hergestellte Verbindung sollte vor
++         dem Ende des Blocks geschlossen werden, sonst wartet der Block auf die Daemons. Das
++         Schließen des Clients stoppt keine `ServerConnection` auf der anderen Seite eines
++         speicherinternen Paars, die eigens geschlossen werden muss.
++   entry .ServerConnection   die Server-Rolle: nimmt die Streams an, die ein Client öffnet, und sendet auf ihnen Responses zurück
+
+@ 0 37 0 0a61089ff31343fb1a4edcf48e6ff22c
++     entry #start   führt die Serverseite des Handshakes durch: sendet `SETTINGS` und wartet auf das des Clients
++         Sendet `SETTINGS`, das das Empfangsfenster ankündigt (ein Server sendet kein
++         `ENABLE_PUSH`), hebt das Verbindungsfenster über den RFC-Standard an, wenn das Budget
++         größer ist, und blockiert, bis der `SETTINGS`-Frame des Clients eingetroffen und bestätigt
++         ist. Braucht eine `Tactic[Async.Error]`, ausgelöst, wenn die Verbindung vorher abgerissen
++         wird – etwa durch eine fehlerhafte Präambel. Die Präambel und das `SETTINGS` des Clients
++         und das `SETTINGS` des Servers dürfen in beliebiger Reihenfolge gesendet werden, sodass
++         `start()` auf beiden Seiten eines speicherinternen Paars nebenläufig laufen kann.
++     entry #eachStream   führt einen Handler für jeden Stream aus, den der Client öffnet, in Ankunftsreihenfolge, bis die Verbindung endet
++         Nimmt jeden angenommenen `Http2.Stream` aus der Warteschlange, die der Reader füllt, und
++         ruft `handler` in der vom Reader angetriebenen Auslieferungsschleife auf; kehrt zurück,
++         wenn die Verbindung endet (ein `GOAWAY`, das Schließen des Sockets oder `#close`). Der
++         Handler erhält den Stream, sobald dessen Header-Block des Requests eingetroffen ist – der
++         Body kann noch hereinströmen –, und sollte für den Stream eine eigene Fiber starten,
++         damit auf der einen Verbindung gemultiplexte Requests nebenläufig ausgeliefert werden
++         statt nacheinander in der Schleife.
++     entry #sendHeaders   sendet einen Response-Header-Block auf einem Stream und beendet den Stream, wenn die Response keinen Body hat
++         Kodiert `entries` mit einem frischen HPACK-Encoder und sendet sie als einen
++         `HEADERS`-Frame mit gesetztem `END_HEADERS`. `:status` muss zuerst stehen, wie es
++         `PseudoHeaders.entries` anordnet. `endStream` ist `true` für eine Response ohne Body und
++         `false`, wenn `#sendData` oder `#sendTrailers` folgen.
++     entry #sendData   sendet einen Body als `DATA`-Frames auf einem Stream, unter den Flusskontrollfenstern der Gegenseite
++         Teilt `payload` in Stücke, die durch das Verbindungsfenster, das Stream-Fenster und das
++         `SETTINGS_MAX_FRAME_SIZE` der Gegenseite begrenzt sind, und blockiert die aufrufende
++         Fiber bei erschöpftem Fenster, bis ein eingehendes `WINDOW_UPDATE` mehr gewährt, sodass
++         eine Response, die größer als das Fenster ist, unversehrt gestreamt wird, ohne je das
++         Guthaben der Gegenseite zu überschreiten. `endStream` reist mit dem letzten Stück; leere
++         Nutzdaten tragen keine Daten und werden sofort gesendet, mit der einzigen Aufgabe, den
++         Stream zu beenden.
++     entry #sendTrailers   sendet einen abschließenden Header-Block, der den Stream immer beendet
++         Ein zweiter `HEADERS`-Block nach dem Body, mit gesetztem `END_STREAM` – die Trailer der
++         Response, etwa `grpc-status` von gRPC. Eine Response mit Trailern lässt `endStream` bei
++         ihrem `#sendHeaders` und `#sendData` ungesetzt, damit dieser Block den Stream schließt.
++         Mit einem frischen HPACK-Encoder kodiert.
++     entry #close   sendet `GOAWAY`, stoppt die Auslieferungsschleife und die Daemons und schließt den `Duplex`
++         `GOAWAY` mit `NoError`, dann werden die ausgehende Warteschlange und die Warteschlange der
++         angenommenen Streams gestoppt (sodass `#eachStream` zurückkehrt), Reader und Writer
++         werden abgebrochen, und der Duplex wird geschlossen. Rufen Sie es auf, bevor der
++         umgebende `supervise`-Block endet.
++   entry .Stream   die Empfangsseite eines HTTP/2-Streams: Promises für seine Header-Blöcke und ein flusskontrollierter Body
+
+@ 0 13 0 1508d70ee491bf4f124932672111a601
++     entry #endpoint   die verbindbare Adresse
++     entry #authority   der Pseudo-Header `:authority`, der mit jedem Request gesendet wird, etwa `localhost:50051`
++     entry #connect   öffnet eine gemultiplexte Verbindung, die bis zum Ende des umschließenden `supervise`-Geltungsbereichs lebt
++         Verbindet die Adresse, erzeugt eine `Http2.Connection` über den `Duplex`, schließt ihren
++         Handshake ab und gibt sie zurück. Die Verbindung läuft auf einem Daemon, der den Duplex
++         offen hält und geparkt ist, bis der Geltungsbereich abgebaut wird, sodass die
++         Response-Bodys, die sie lazy streamt, für die Lebensdauer des Geltungsbereichs lesbar
++         bleiben, statt pro Request geschlossen zu werden; nichts schließt sie vorher. Sie
++         braucht einen `Monitor` und eine `Probate` (wird also innerhalb von `supervise`
++         aufgerufen), eine `Tactic[Socket.Error]` für eine Adresse, zu der keine Verbindung
++         hergestellt werden kann, und eine `Tactic[Async.Error]` für eine Verbindung, die
++         abgebrochen wird, bevor sie bereit ist. Das Ergebnis hält den Monitor fest.
++         `.sessional` ist die bereichsgebundene Alternative, die die Verbindung schließt, wenn
++         ihr Block endet.
++   entry .EndpointSessional   die `Sessional`-Instanz, die einem Geltungsbereich auf einem `Http2.Endpoint` eine `Http2.Connection` leiht
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame   ein HTTP/2-Frame: ein Neun-Byte-Header und typspezifische Nutzdaten, aus Bytes dekodiert und in Bytes serialisiert
+
+@ 0 9 0 1f29d7cb70a2a5c61ec2232f37fd6a00
++         row  `Headers(streamId, headerBlock, endStream, endHeaders)`  ein HPACK-Block, Auffüllung und ein etwaiges `PRIORITY`-Präfix bereits entfernt
++         row  `Continuation(streamId, headerBlock, endHeaders)`  der Rest eines Blocks, der für einen `HEADERS`-Frame zu groß ist
++         row  `Data(streamId, payload, endStream)`  Body-Bytes, Auffüllung entfernt
++         row  `RstStream(streamId, errorCode)`  die Gegenseite gibt einen Stream auf
++         row  `Settings(settings, ack)`  eine Liste von `Setting`s oder eine leere Bestätigung
++         row  `Ping(opaque, ack)`  acht opake Bytes, mit `ack` zurückgesendet
++         row  `GoAway(lastStreamId, errorCode, debug)`  die Gegenseite schließt die Verbindung
++         row  `WindowUpdate(streamId, increment)`  Flusskontroll-Kredit, für die Verbindung auf Stream `0`
++         row  `Ignored(typeId, streamId)`  ein eingehender Frame eines Typs, den die Engine nicht modelliert (`PRIORITY`, `PUSH_PROMISE`, eine Erweiterung), nur dekodiert, um verworfen zu werden, wie es das Protokoll verlangt; er kann nie serialisiert werden

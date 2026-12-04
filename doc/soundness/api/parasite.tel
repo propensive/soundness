@@ -8,7 +8,7 @@ detail
     _Parasite_ gives concurrent work the shape of ordinary blocks. Every task is spawned inside
     a **supervised scope** which owns it, and the scope does not complete until its tasks have
     settled: a task cannot outlive the code that started it, a failure in a task reaches the
-    code that joins it, and cancelling a scope cancels everything beneath it. The structure of
+    code that joins it, and canceling a scope cancels everything beneath it. The structure of
     a concurrent program is therefore visible in its nesting.
 
     The central types are few. `supervise` opens a scope and introduces a `Monitor`, the
@@ -48,7 +48,7 @@ detail
     **Cancellation** is cooperative. `task.cancel()` interrupts a task where it *pauses* —
     a `snooze`, an `await`, an `attend` — and stops it where it *relents*: a `relent()` call
     in a body which does not otherwise pause. `sleep` is the uninterruptible pause, which
-    waits out its whole deadline whatever happens; the cancelled task then stops at its next
+    waits out its whole deadline whatever happens; the canceled task then stops at its next
     `snooze` or `relent()`. Only a task whose body is known to reach such a point has a
     `cancel` at all: `async` gives a `Task[result] & Cancellable` when its body is a
     `Relenting[result]` — one which ends in `relent()`, `relent(value)` or a `snooze` — and
@@ -111,7 +111,7 @@ entry .supervise   opens a supervised scope: a root `Monitor` under which tasks 
 
       When the block ends, by returning or by throwing, the `Probate` in scope settles every
       task started directly under it which is still running, and every such daemon is
-      cancelled: no task outlives the block.
+      canceled: no task outlives the block.
 
       It needs a `Threading` (imported by name from `threads`), a `Probate` (from `probates`)
       and a `Codepoint`, and its result is a `Tactic[Async.Error] ?=> result`, so a
@@ -305,11 +305,11 @@ entry .monitor   the `Monitor` in scope, as a value: `monitor.name`, `monitor.st
     current task.
 
 entry .relent   a cancellation point in a body which does not otherwise pause
-    `relent()` does nothing while the task runs normally; if the task has been cancelled it
+    `relent()` does nothing while the task runs normally; if the task has been canceled it
     throws an `InterruptedException` there, so the body stops without producing a value and
     the handle's `await` raises `Async.Error(Cancelled)`. Work which never pauses — a long loop
     over data — volunteers its cancellation points by calling it, typically once per iteration;
-    a body which neither relents nor pauses cannot be cancelled and runs to completion. It needs
+    a body which neither relents nor pauses cannot be canceled and runs to completion. It needs
     a `Worker` in scope, so it is only callable inside a task body, and it also counts towards
     `Worker#relentlessness`.
 
@@ -341,9 +341,9 @@ entry .cancel   cancels the monitor in scope
     `await` then raises `Async.Error(Cancelled)`; under a `Root` it does nothing. A task which
     cancels itself stops at its next pause or `relent()`.
 
-entry .snooze   pauses for a duration or until an instant, waking at once if cancelled
+entry .snooze   pauses for a duration or until an instant, waking at once if canceled
     A cancellation point: `snooze(2.0*Second)` pauses for two seconds and
-    `snooze(now() + 2.0*Second)` until two seconds from now, and a cancelled task wakes from
+    `snooze(now() + 2.0*Second)` until two seconds from now, and a canceled task wakes from
     either at once with an `InterruptedException`, which makes its `await` raise
     `Async.Error(Cancelled)`. The argument is any `Schedulable` — a `quantitative` time, an
     `aviation.Timespan` or an `aviation.Instant` — and a duration's or instant's type says which
@@ -370,7 +370,7 @@ entry .snooze   pauses for a duration or until an instant, waking at once if can
 entry .sleep   pauses for a duration or until an instant, and always waits out its whole deadline
     Not a cancellation point: an early wakeup — spurious, or the interrupt a cancellation
     delivers — re-parks for the time still remaining, consuming the interrupt so that the next
-    park is not cut short by it. The task's cancelled state persists, so it still stops at its
+    park is not cut short by it. The task's canceled state persists, so it still stops at its
     next `snooze` or `relent()`. The argument is any `Schedulable`, as for `snooze`, and it
     needs a `Monitor` in scope.
 
@@ -424,7 +424,7 @@ entry .concurrent   forces each cell of a `Chain` in its own task, so a blocking
     where the question "is there a next cell?" is asked inside a task and awaited, so that
     forcing a cell which blocks on a live source happens on a strand of its own. The rest of
     the chain is wrapped the same way, lazily. It needs a `Monitor` and a `Probate.Shared`, and
-    raises `Async.Error` if the forcing task is cancelled.
+    raises `Async.Error` if the forcing task is canceled.
 
 entry .concurrently   runs numbered jobs across a bounded number of tasks, and returns the results in job order
   detail
@@ -461,7 +461,7 @@ entry .retry   evaluates a block repeatedly under the `Tenacity` in scope, until
       to stop — is a `Tenacity` given, imported by name from `retryTenacities` or built with
       `Tenacity.exponential` or `Tenacity.fixed` and `limit`; running out of attempts raises
       `Tenacity.Error` naming how many were made. It needs a `Monitor`, since the delay is a
-      `snooze`, and so a cancelled task gives up at its next delay.
+      `snooze`, and so a canceled task gives up at its next delay.
 
       ```scala
       import soundness.*
@@ -524,7 +524,7 @@ entry .contain   catches exceptions escaping fire-and-forget workers in a region
 entry .intercept   registers an action for an event on its target: `Vm.intercept[Shutdown](…)`
     An extension on any value with an `event is Interceptable onto target` given: the action
     runs each time the event occurs, with the event as a context value, until the returned
-    `Hook` is cancelled. The targets and events parasite provides are `Vm.intercept[Shutdown]`,
+    `Hook` is canceled. The targets and events parasite provides are `Vm.intercept[Shutdown]`,
     `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]` (in `parasite.jvm`) and
     `value.intercept[Destruction]` for any reference.
 
@@ -545,7 +545,7 @@ entry .emits   `Task[result] emits error`: a task whose body may raise `error`
     obligation `Emit[error] ?=> left`, the weaker sibling of `raises`. Not exported to the
     `soundness` umbrella: write `parasite.emits`, or let `async`'s result type be inferred.
 
-entry .Cancellable   a handle through which work may be cancelled: `task.cancel()`
+entry .Cancellable   a handle through which work may be canceled: `task.cancel()`
     A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
     `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
     compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
@@ -618,14 +618,14 @@ entry .Monitor   a node of the supervision tree: the capability every suspension
       chain, and the default supervisors never evaluate it unless a thread name is wanted.
   entry #daemon   whether this scope is fire-and-forget: `true` for a `Daemon` and for a `Root`
       A probate's child-fate policy applies to the children for which this is `false`; a
-      daemon child is always cancelled when its parent completes.
+      daemon child is always canceled when its parent completes.
   entry #attend   waits until the scope has completed, with no result and no error
       Parks the calling strand on `#promise`, under the `Monitor` in scope, and returns
-      whether the scope completed, failed or was cancelled. It throws `InterruptedException` if
-      the calling task is cancelled meanwhile.
-  entry #ready   whether the scope has completed, failed or been cancelled
+      whether the scope completed, failed or was canceled. It throws `InterruptedException` if
+      the calling task is canceled meanwhile.
+  entry #ready   whether the scope has completed, failed or been canceled
   entry #cancel   cancels the scope and everything beneath it
-      For a `Worker` this interrupts its strand where it pauses, marks it cancelled so that its
+      For a `Worker` this interrupts its strand where it pauses, marks it canceled so that its
       next `relent()` stops it, and waits for the strand to end; for a `Root` it does nothing.
   entry #supervisor   the `Supervisor` whose strands this scope's tasks run on
       Inherited from the root: every task of a `supervise` block runs on the supervisor its
@@ -633,7 +633,7 @@ entry .Monitor   a node of the supervision tree: the capability every suspension
       monitor retains.
   entry #snooze   pauses the calling strand for a duration, in any `Abstractable across Durations` type
       The method behind the package-level `snooze`; a `Worker` overrides it to throw
-      `InterruptedException` at once if the task is cancelled, before or after the pause.
+      `InterruptedException` at once if the task is canceled, before or after the pause.
 
 entry .Worker   a task as a monitor: the node of the tree a spawned body runs under
   detail
@@ -667,16 +667,16 @@ entry .Worker   a task as a monitor: the node of the tree a spawned body runs un
       `worker()` reads `#promise` without waiting.
   entry #relentlessness   milliseconds elapsed since the worker started, divided by the number of `relent()` calls
       A rough gauge of how often a body volunteers a cancellation point: a long-running body
-      with a high relentlessness is one which cannot be cancelled promptly.
-  entry #delegate   applies a policy to each live non-daemon child, cancelling the daemon children
+      with a high relentlessness is one which cannot be canceled promptly.
+  entry #delegate   applies a policy to each live non-daemon child, canceling the daemon children
       `worker.delegate(child => …)` is how a `Probate#cleanup` reaches the children a completed
-      parent left running: every daemon child is cancelled, and the lambda decides the fate of
+      parent left running: every daemon child is canceled, and the lambda decides the fate of
       each other one (`probates.awaitProbate` attends it, `probates.cancelProbate` cancels it).
   entry #stack   the worker's path through its parents, as `supervisor://name@site//name@site`
-  entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is cancelled
+  entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is canceled
       Counts towards `#relentlessness`; panics if called after the worker has completed or
       failed, since no body should still be running then.
-  entry #snooze   pauses for a duration, throwing `InterruptedException` before or after it if the worker is cancelled
+  entry #snooze   pauses for a duration, throwing `InterruptedException` before or after it if the worker is canceled
   entry #map   a task which applies a function to this worker's result
       `worker.map(f)` is `async(f(worker.join()))`: a new task, a child of the monitor in scope,
       which joins this one and transforms its result. The function may capture only what a
@@ -684,14 +684,14 @@ entry .Worker   a task as a monitor: the node of the tree a spawned body runs un
   entry #bind   a task which runs a task-producing function on this worker's result and joins it
       `worker.bind(f)` is `async(f(worker.join()).join())`, the monadic bind over tasks; `Task.monad`
       is the `mercator.Monad[Task]` built from it.
-  entry #cancel   cancels the worker: interrupts its strand, marks it cancelled and waits for the strand to end
-      A worker which has already completed or failed is unaffected, and cancelling a cancelled
+  entry #cancel   cancels the worker: interrupts its strand, marks it canceled and waits for the strand to end
+      A worker which has already completed or failed is unaffected, and canceling a canceled
       worker simply waits for it. The cancellation effects fire exactly once, and only after
-      the cancelled state is visible, so a joiner woken by the cancellation never sees a stale
-      state. A worker cancelled before its body has started never runs it.
+      the canceled state is visible, so a joiner woken by the cancellation never sees a stale
+      state. A worker canceled before its body has started never runs it.
   entry #result   the result if the worker has completed, without waiting
       Raises `Async.Error(Incomplete)` if the body has not finished, `Async.Error(Cancelled)` if
-      it was cancelled, and rethrows the original exception if it failed. Needs a
+      it was canceled, and rethrows the original exception if it failed. Needs a
       `Tactic[Async.Error]`.
   entry #join   the raw, untyped join: waits for the worker and returns its result, rethrowing a failure verbatim
       `join()` waits without limit; `join(duration)` raises `Async.Error(Timeout)` if the
@@ -765,7 +765,7 @@ entry .VirtualSupervisor   runs each task on a virtual thread (JVM) or a platfor
     to spawn in great numbers, which needs Java 21 and fails at runtime with
     `UnsupportedOperationException` on an older JVM. On Scala Native, where there is no Loom,
     the object exists under the same name and forks a platform thread, so code written for
-    `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honoured
+    `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honored
     with the cheapest available. Named `virtual`.
 
 entry .AdaptiveSupervisor   virtual threads where the JVM has them, platform threads otherwise
@@ -817,7 +817,7 @@ entry .PoolingSupervisor   a supervisor which hands tasks to idle carrier thread
   entry #idling   the number of carriers parked waiting for a task
   entry #fork   hands the block to an idle carrier, or starts a new one
   entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-  entry #park   spins briefly and then parks the calling carrier, honouring a permit left by an earlier unpark
+  entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
 
 entry .JavascriptSupervisor   the single-threaded, eager model for JavaScript's event loop
     Each forked task runs to completion at `fork` time, on the calling strand, so every
@@ -897,7 +897,7 @@ entry .Task   the handle on a spawned computation, awaited for its result
 
       Tasks compose: `map` and `bind` derive one task from another, a `List[Task[result]]`'s
       `sequence` is one task of all their results in order, a collection's `race()` is the first
-      result with the rest cancelled, and `Task.monad` makes `Task` a `mercator.Monad`. A task
+      result with the rest canceled, and `Task.monad` makes `Task` a `mercator.Monad`. A task
       handle is a shared capability which captures its monitor, so it cannot leave the
       `supervise` block it was spawned in.
   refer parasite.async
@@ -926,7 +926,7 @@ entry .Task   the handle on a spawned computation, awaited for its result
   entry .sequence   one task of every result of a `List[Task[result]]`, in list order
       An extension on `List[Task[result]]`: `tasks.sequence` is a task which joins each in
       turn and yields a `List[result]` in the same order, so the ordering of results says
-      nothing about the order of completion; the tasks already run in parallel. A cancelled or
+      nothing about the order of completion; the tasks already run in parallel. A canceled or
       failed member raises at the sequence's `await`. Needs a `Monitor` and a `Probate.Shared`.
 
       ```scala
@@ -938,7 +938,7 @@ entry .Task   the handle on a spawned computation, awaited for its result
       supervise:
         List(async(1), async(2), async(3)).sequence.await()   // List(1, 2, 3)
       ```
-  entry .race   the first result of a collection of tasks, cancelling the others
+  entry .race   the first result of a collection of tasks, canceling the others
       An extension on a `List`, `Sequence`, `Chain` or `Set` of tasks, and on an
       `Iterable[Task[result]]`: `tasks.race()` awaits a promise each task offers
       its result to, returns the first offered, and cancels every task in a `finally`, since
@@ -955,12 +955,12 @@ entry .Task   the handle on a spawned computation, awaited for its result
         List(async { snooze(1.0*Second); 1 }, async(2)).race()   // 2
       ```
   entry #Error   the errors the body may raise, delivered at `await`; `Hazard` at its widest
-  entry #ready   whether the task has completed, failed or been cancelled
+  entry #ready   whether the task has completed, failed or been canceled
   entry #attend   waits for the task to settle, with no result and no error
   entry #await   waits for the result, delivering a raised error through the caller's tactic
       `task.await()` waits without limit; `task.await(duration)` raises
       `Async.Error(Timeout)` if the task has not settled when the deadline passes, and
-      abandons it at that point without cancelling it. Both need a `Monitor` and a
+      abandons it at that point without canceling it. Both need a `Monitor` and a
       `Tactic[Error | Async.Error]`: an error the body raised arrives typed as the body's
       `Error`, and cancellation as `Async.Error(Cancelled)`. A task may be awaited any number
       of times; later joins return the delivered value directly.
@@ -1013,10 +1013,10 @@ entry .Promise   a value supplied later, perhaps from another thread: one side a
       `promise` is how a task's completion is observed.
   refer parasite.Task
   refer parasite.Async
-  entry .State   the three states of a promise: incomplete with its waiters, complete with a value, or cancelled
+  entry .State   the three states of a promise: incomplete with its waiters, complete with a value, or canceled
       `Incomplete(waiting)` holds the strands parked on the promise; `Complete(value)` and
       `Cancelled` are terminal.
-  entry #cancelled   whether the promise was cancelled
+  entry #cancelled   whether the promise was canceled
   entry #apply   the value, or `Unset` if the promise is not complete, without waiting
   entry #ready   whether the promise is settled, by a value or by cancellation
   entry #complete   whether the promise holds a value
@@ -1025,24 +1025,24 @@ entry .Promise   a value supplied later, perhaps from another thread: one side a
       suspending the calling strand. Needs a `Monitor`, a `Probate.Shared` and a `Codepoint`.
   entry #fulfill   settles the promise with a value, raising `Async.Error` if it is already settled
       Raises `Async.Error(AlreadyComplete)` if it holds a value and `Async.Error(Cancelled)` if
-      it was cancelled, through the `Tactic[Async.Error]` in scope; otherwise installs the value
+      it was canceled, through the `Tactic[Async.Error]` in scope; otherwise installs the value
       and wakes every waiter. The by-name argument is evaluated exactly once.
   entry #offer   settles the promise with a value if it is still incomplete, and otherwise does nothing
       The forgiving form of `#fulfill`: the first of many concurrent offers wins and the rest
-      are ignored, a cancelled promise stays cancelled, and no error is raised. `race` uses it
+      are ignored, a canceled promise stays canceled, and no error is raised. `race` uses it
       for the tasks which lose.
   entry #await   waits for the value, raising `Async.Error` on cancellation or a timeout
       `promise.await()` parks the calling strand until the promise is settled, then returns the
       value or raises `Async.Error(Cancelled)`; `promise.await(duration)` also raises
       `Async.Error(Timeout)` when the deadline passes first. A settled promise returns at once.
       Needs a `Monitor` and a `Tactic[Async.Error]`, and throws `InterruptedException` if the
-      calling task is cancelled while it waits, so a task awaiting a promise is cancellable.
+      calling task is canceled while it waits, so a task awaiting a promise is cancellable.
   entry #attend   waits for the promise to settle, by value or cancellation, without an error
       `promise.attend()` returns once the promise is settled either way; `promise.attend(duration)`
       returns silently when the deadline passes, so the caller checks `#ready`. Needs a
       `Monitor`.
   entry #cancel   settles the promise with no value, waking every waiter with `Async.Error(Cancelled)`
-      A promise already holding a value keeps it; cancelling twice is harmless.
+      A promise already holding a value keeps it; canceling twice is harmless.
 
 entry .Daemon   the handle on fire-and-forget work spawned by `daemon`
   detail
@@ -1078,11 +1078,11 @@ entry .Async   the naming plane for tasks, and the home of `Async.Error`
       _the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*_, and
       `n"bad/name"` is a compile error.
   entry .nominative   the given which holds `Name[Async]` to `.Rules`; import it by name for `n"…"`
-  entry .Error   raised when a wait does not end with a value: cancelled, incomplete, already complete, timed out
+  entry .Error   raised when a wait does not end with a value: canceled, incomplete, already complete, timed out
     detail
         Raised through the `Tactic[Async.Error]` every `await`, `fulfill` and `supervise` needs.
-        Its `#reason` says which: `Cancelled` from awaiting a cancelled task or promise, or
-        fulfilling a cancelled promise; `Incomplete` from `Worker#result` before the body
+        Its `#reason` says which: `Cancelled` from awaiting a canceled task or promise, or
+        fulfilling a canceled promise; `Incomplete` from `Worker#result` before the body
         finished; `AlreadyComplete` from fulfilling a promise twice; and `Timeout` from
         `await(duration)` when the deadline passed.
 
@@ -1145,7 +1145,7 @@ entry .Probate   the policy for a task's unfinished children and escaped errors
   entry #cleanup   the fate of an unfinished child when its parent completes
       Called on the completing worker's own strand, before its promise is settled, with the
       worker whose children are to be tidied; `worker.delegate(child => …)` visits each live
-      non-daemon child, the daemons being cancelled unconditionally.
+      non-daemon child, the daemons being canceled unconditionally.
   entry #trap   the fate of an error which escaped a fire-and-forget worker; `Remedy.Escalate(error)` by default
       Called before the worker's promise is settled. `Accept` consumes the error, `Reject`
       lets the original propagate outward, and `Escalate(other)` propagates a substitute; at
@@ -1177,7 +1177,7 @@ entry .Remedy   what a trap decides for an escaped error: accept it, reject it, 
     substitutes a different, pure and thread-safe error to propagate in its place. A plain
     `Probate#trap` escalates the error it was given, so an unhandled escape is never dropped.
 
-entry .Fulfillment   the lifecycle of a worker: initializing, active, completed, delivered, failed or cancelled
+entry .Fulfillment   the lifecycle of a worker: initializing, active, completed, delivered, failed or canceled
     `Initializing` before the strand has started the body; `Active(startTime)` while it runs;
     `Completed(duration, value)` once it has a result nobody has yet joined;
     `Delivered(duration, value)` after the first join, so later joins skip the transition;
@@ -1304,7 +1304,7 @@ entry .Interceptable   the typeclass behind `intercept`: how an action is regist
   refer parasite.Hook
   entry #register   registers an action for the event on a target, returning the function which unregisters it
 
-entry .Hook   a registered interception, cancelled to stop it
+entry .Hook   a registered interception, canceled to stop it
   detail
       `intercept` returns a `Hook`; `hook.cancel()` deregisters the action, after which the event
       no longer runs it. `Hook(unregister)` wraps any deregistration function.
@@ -1463,7 +1463,7 @@ entry .probates   the four completion policies, each a `Probate` given to import
   detail
       A probate decides what a parent does with a child still running when the parent's body
       completes, and one must be in scope for every `async`, `task` and `daemon`; `import
-      soundness.*` brings none in. A daemon child is cancelled under every policy; the
+      soundness.*` brings none in. A daemon child is canceled under every policy; the
       policies differ over ordinary children.
 
       ```scala

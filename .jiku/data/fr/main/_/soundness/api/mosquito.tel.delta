@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       L'arithmétique passe par des instances de classes de types, chacune `inline` et indexée sur
++       la taille ; une incompatibilité ne compile donc pas : `+` et `-` entre deux vecteurs de même
++       taille (`.addable`, `.subtractable`), `-` unaire (`.negatable`), `*` et `/` par un scalaire
++       (`.scalarMultiplicable`, `.scalarDivisible`) ou élément par élément par un autre vecteur de
++       même taille (`.vectorMultiplicable`, `.vectorDivisible`). Le produit scalaire de deux
++       vecteurs est `dot`, et non `*` ; un scalaire se place à droite (`v*2`, et non `2*v`) ; et
++       ce sont les éléments qui déterminent le résultat : additionner un vecteur de pieds à un
++       vecteur de mètres donne des mètres, et le produit élément par élément de deux vecteurs de
++       mètres est un vecteur de mètres carrés. Les opérations qui ne sont pas des instances —
++       `element`, `apply`, `list`, `iarray`, `size`, `norm`, `map`, `unitary`, `dot` et `cross` —
++       sont des méthodes d'extension déclarées dans `mosquito.internal`, disponibles avec
++       `import soundness.*`, et chacune y a sa page.
+
+@ 0 3 0 0dd1f0464ab824041bcc6840cf0b19eb
++     detail
++         Le produit en vecteurs colonnes `next*first`, qui est le produit en vecteurs lignes
++         `first*next` de PDF, spécialisé aux six coefficients libres. Requiert les instances
++         `Multiplicable`, `Addable`, `Zeroic`, `Unital` de l'élément et un `ClassTag`. À importer
++         par son nom : `import mosquito.Affine.andThen`.
+
+@ 0 6 0 039cc8e7327f18e71c0a488d51929d21
++       detail
++           Une instance inline qui requiert `value is Addable by value2 to result` pour les deux
++           types d'éléments et un `ClassTag[result]` ; le résultat est un `Vector[result, size]`.
++           L'addition des éléments est résolue au site d'expansion ; deux `Vector[Double, n]`
++           s'additionnent donc dans une boucle de `dadd`, et deux vecteurs de quantités
++           s'additionnent par la somme vérifiée en unités de quantitative :
++           `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` est en mètres. Des tailles
++           différentes ne compilent pas.
+
+@ 0 4 0 07ffe1565e74d8011e82ca8704c64011
++       detail
++           Requiert `value is Multiplicable by scalar to result` : `Vector(1, 2, 3)*2` vaut
++           `Vector(2, 4,
++           6)`, et `Vector(1.0*Metre, 2.0*Metre)*2.0` un vecteur de mètres. Le scalaire se place
++           uniquement à droite ; `2*v` n'est pas défini. Un opérande `Vector` aboutit plutôt à
++           `.vectorMultiplicable`, puisqu'aucun élément ne se multiplie par un vecteur.
+
+@ 0 4 0 1b46bd07e457ff38073c5ddf532af96b
++       detail
++           Le produit de Hadamard, qui requiert `value is Multiplicable by value2 to result` :
++           `Vector(1, 2, 3)*Vector(4, 5, 6)` vaut `Vector(4, 10, 18)`, et deux vecteurs de mètres
++           se multiplient en un vecteur de mètres carrés. Le produit scalaire est `dot`. Des
++           tailles différentes ne compilent pas.
+
+@ 0 2 0 0613b2b68c416caa15706e98c6aec0ff
++     detail
++         Inline, requiert les instances `Multiplicable`, `Addable` et `Rootable[2]` de l'élément
++         ramenant au type de l'élément : `Vector(3.0, 4.0).norm` vaut 5.0, et un vecteur de mètres
++         a une norme en mètres.
+
+@ 0 4 0 015834c0b8d1179210c9430f63ec21fe
++     detail
++         La fonction est inline, appliquée dans le corps de la boucle plutôt qu'au travers d'une
++         `Function1` ; un élément primitif n'est donc pas boxé au passage ; elle peut changer le
++         type des éléments (`Vector(1, 2, 3).map(_.toString)`), à condition de disposer d'un
++         `ClassTag` pour le résultat. `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` est un vecteur de
++         mètres carrés.

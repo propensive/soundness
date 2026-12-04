@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_ behandelt ein HTML-Formular als Benutzeroberfläche für einen Datentyp. Eine
++     Case-Klasse ergibt ein Formular — ein beschriftetes Widget pro Feld, gewählt nach dem Typ
++     des Felds, mit verschachtelten Case-Klassen als verschachtelten Fieldsets —, und eine
++     Übermittlung, eine `Query` aus Schlüssel-Wert-Paaren, wird zurück in die Case-Klasse
++     dekodiert, wobei jedes Scheitern auf das Feld zeigt, das es verursacht hat. Der Typ ist die
++     einzige Quelle der Wahrheit für beide Hälften; das Formular kann sich also nicht von den
++     Daten entfernen, die es erfasst.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     Jedes Feld wird nach seinem Namen beschriftet, an seinen Großbuchstaben getrennt und
++     großgeschrieben (aus `firstName` wird _First name_), und eine verschachtelte Case-Klasse wird
++     zu einem `<fieldset>` mit der Beschriftung des Felds als Legende. Das Widget eines Felds
++     wird nach seinem gepunkteten Pfad benannt, `speaker.name`, dem Schlüssel, unter dem es
++     übermittelt wird.
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   ein schlichtes, ungestaltetes Formular, das an seine eigene URL zurücksendet
++       Das Formular ist ein `<form action="." method="post">`, das die Zeilen und eine
++       Absenden-Schaltfläche enthält, beschriftet mit dem Text `submit` oder _Submit_, wenn er
++       `Unset` ist. Jede Zeile ist ein `<div>` mit einem `<p class="alert">` mit der
++       Validierungsmeldung des Felds, falls vorhanden, einem `<label>` um die Legende und das
++       Widget und einem `<span class="required">*</span>`, sodass ein Stylesheet den Hinweis
++       und den Marker gestalten kann. Der Marker wird derzeit in jeder Zeile angezeigt, ob das
++       Feld erforderlich ist oder nicht.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   wie ein Formular und jede seiner beschrifteten Zeilen in HTML eingerahmt wird
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      umschließt die Zeilen eines Formulars und seine Absenden-Schaltfläche, beschriftet mit dem Text oder einer Vorgabe
++   entry #element   rahmt ein Widget mit seiner Legende, seiner Validierungsmeldung und der Angabe ein, ob es erforderlich ist
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   die Zeile eines einzelnen Felds: sein `Elicitable`-Widget, dargestellt und mit seiner Meldung eingerahmt
++       Baut das Widget für den Wert mit dem gepunkteten Namen, der Legende und dem übermittelten
++       Wert des Felds, stellt es dar und rahmt es mit `element` der Formulation ein.
++   entry .conjunction   leitet die Zeilen einer Case-Klasse ab: ein Fieldset aus den Zeilen jedes Felds
++       Die Ableitung, die `Formulaic` für Produkte verwendet. Die Legende jedes Felds ist sein
++       Name, an den Großbuchstaben getrennt und großgeschrieben, und sein Pointer erweitert den
++       des Elternteils um den Namen des Felds.
++   entry #fields   die Formularzeilen für einen Wert, gegeben seinen Pointer, seine Legende, die übermittelte Query, die Validierung und die Formulation
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      bearbeitet einen `Boolean` mit einer `Checkbox`, eingegeben als `on`, wenn wahr, und leer, wenn falsch
++   entry .enumerable   bearbeitet einen `Enumerable`-Typ mit einer `Combobox` der Namen seiner Werte
++       Jeder Wert wird mit seinem Namen eingegeben, wie `Enumerable` ihn benennt, und die Liste
++       der Combobox bietet alle an.
++   entry .reference    bearbeitet eine `Reference` auf eine gespeicherte Entität mit einem `Dropdown` aller solchen Entitäten
++       Verlangt, dass die Entität `Listable`, `Showable` und `Referenceable` ist und der Operand
++       ihrer Referenz `Encodable in Text`: Jede gespeicherte Entität wird aufgezählt, jede
++       Option nach ihrer kodierten Referenz geschlüsselt und mit dem `show` der Entität
++       beschriftet.
++   entry #input    der Text, als den ein Wert dieses Typs eingegeben oder übermittelt wird
++   entry #widget   das Widget für ein Feld, aus seinem Namen, seiner Legende und seinem aktuellen Text
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   eine Auswahl aus einer festen Liste beschrifteter Optionen, das Widget für eine gespeicherte Referenz
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       Wird als ein `<label>` pro Option um einen `<input type="radio">` dargestellt. Kein
++       Standard-`Elicitable` erzeugt eine; ein Typ, der über Radiobuttons gewählt werden soll,
++       braucht ein `Elicitable`-Given, dessen `Operand` `RadioGroup` ist.
++   entry .renderable   stellt eine Radiogruppe als einen beschrifteten Radiobutton pro Option dar
++   entry #name      der Name, unter dem jeder Button der Gruppe übermittelt wird
++   entry #options   die Optionen, jede mit einem Schlüssel, einem übermittelten Wert und einer Beschriftung
++   entry #value     der aktuell gewählte Wert
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result` deklariert, dass der Query-Parameter `name` Werte vom Typ
++       `Result` enthält. Es ist der Nachweis, den die dynamischen Accessoren von `Query`
++       brauchen — `query.name`, `query.name = value` und `Query.make(name = value)` —, sodass
++       ein Parameter mit einem festen Typ gelesen und geschrieben wird, geprüft beim Kompilieren.
++       Es trägt kein Verhalten; ein Given wird daher als gelöschter Platzhalter geschrieben:

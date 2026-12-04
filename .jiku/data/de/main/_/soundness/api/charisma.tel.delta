@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->` beginnt mit `-`, bindet daher genau so stark wie `+` und ist linksassoziativ:
++       Eine Summe rechts davon muss geklammert werden, sonst wirkt das `+` auf die Gleichung,
++       und die Zeile kompiliert nicht. Die anderen Pfeile binden schwächer als `+`.
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   das Element mit einer Ordnungszahl oder einem Symbol, oder `Unset`, wenn es keines gibt
++       `PeriodicTable(26)` und `PeriodicTable(t"Fe")` sind beide Eisen; eine Zahl außerhalb
++       von 1 bis 118 oder ein unbekanntes Symbol ist `Unset`. Die Suche nach Symbolen
++       berücksichtigt Groß-/Kleinschreibung.
++   entry .elements   jedes Element, in der Reihenfolge der Ordnungszahl
++   entry .symbols   jedes Element, nach seinem Symbol geschlüsselt
++   entry .element   das Element mit einer Ordnungszahl, mit seinem systematischen IUPAC-Namen und -Symbol
++       Bildet den Platzhalternamen aus den Ziffern der Zahl — `nil`, `un`, `bi`, `tri`,
++       `quad`, `pent`, `hex`, `sept`, `oct`, `enn` — und `ium`, wobei ein doppeltes `i`
++       entfällt: 119 ist `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`) und 122 `Unbibium`
++       (`Ubb`). Es liefert ein systematisches Element für jede Zahl, auch für jene, die im
++       Periodensystem einen echten Namen haben.
++   entry .H   Wasserstoff, Element 1
++   entry .He   Helium, Element 2
++   entry .Li   Lithium, Element 3
++   entry .Be   Beryllium, Element 4
++   entry .B   Bor, Element 5
++   entry .C   Kohlenstoff, Element 6
++   entry .N   Stickstoff, Element 7
++   entry .O   Sauerstoff, Element 8
++   entry .F   Fluor, Element 9
++   entry .Ne   Neon, Element 10
++   entry .Na   Natrium, Element 11
++   entry .Mg   Magnesium, Element 12
++   entry .Al   Aluminium, Element 13
++   entry .Si   Silicium, Element 14
++   entry .P   Phosphor, Element 15
++   entry .S   Schwefel, Element 16
++   entry .Cl   Chlor, Element 17
++   entry .Ar   Argon, Element 18
++   entry .K   Kalium, Element 19
++   entry .Ca   Calcium, Element 20
++   entry .Sc   Scandium, Element 21
++   entry .Ti   Titan, Element 22
++   entry .V   Vanadium, Element 23
++   entry .Cr   Chrom, Element 24
++   entry .Mn   Mangan, Element 25
++   entry .Fe   Eisen, Element 26
++   entry .Co   Cobalt, Element 27
++   entry .Ni   Nickel, Element 28
++   entry .Cu   Kupfer, Element 29
++   entry .Zn   Zink, Element 30
++   entry .Ga   Gallium, Element 31
++   entry .Ge   Germanium, Element 32
++   entry .As   Arsen, Element 33
++   entry .Se   Selen, Element 34
++   entry .Br   Brom, Element 35
++   entry .Kr   Krypton, Element 36
++   entry .Rb   Rubidium, Element 37
++   entry .Sr   Strontium, Element 38
++   entry .Y   Yttrium, Element 39
++   entry .Zr   Zirconium, Element 40
++   entry .Nb   Niob, Element 41
++   entry .Mo   Molybdän, Element 42
++   entry .Tc   Technetium, Element 43
++   entry .Ru   Ruthenium, Element 44
++   entry .Rh   Rhodium, Element 45
++   entry .Pd   Palladium, Element 46
++   entry .Ag   Silber, Element 47
++   entry .Cd   Cadmium, Element 48
++   entry .In   Indium, Element 49
++   entry .Sn   Zinn, Element 50
++   entry .Sb   Antimon, Element 51
++   entry .Te   Tellur, Element 52
++   entry .I   Iod, Element 53
++   entry .Xe   Xenon, Element 54
++   entry .Cs   Caesium, Element 55
++   entry .Ba   Barium, Element 56
++   entry .La   Lanthan, Element 57
++   entry .Ce   Cer, Element 58
++   entry .Pr   Praseodym, Element 59
++   entry .Nd   Neodym, Element 60
++   entry .Pm   Promethium, Element 61
++   entry .Sm   Samarium, Element 62
++   entry .Eu   Europium, Element 63
++   entry .Gd   Gadolinium, Element 64
++   entry .Tb   Terbium, Element 65
++   entry .Dy   Dysprosium, Element 66
++   entry .Ho   Holmium, Element 67
++   entry .Er   Erbium, Element 68
++   entry .Tm   Thulium, Element 69
++   entry .Yb   Ytterbium, Element 70
++   entry .Lu   Lutetium, Element 71
++   entry .Hf   Hafnium, Element 72
++   entry .Ta   Tantal, Element 73
++   entry .W   Wolfram, Element 74
++   entry .Re   Rhenium, Element 75
++   entry .Os   Osmium, Element 76
++   entry .Ir   Iridium, Element 77
++   entry .Pt   Platin, Element 78
++   entry .Au   Gold, Element 79
++   entry .Hg   Quecksilber, Element 80
++   entry .Tl   Thallium, Element 81
++   entry .Pb   Blei, Element 82
++   entry .Bi   Bismut, Element 83
++   entry .Po   Polonium, Element 84
++   entry .At   Astat, Element 85
++   entry .Rn   Radon, Element 86
++   entry .Fr   Francium, Element 87
++   entry .Ra   Radium, Element 88
++   entry .Ac   Actinium, Element 89
++   entry .Th   Thorium, Element 90
++   entry .Pa   Protactinium, Element 91
++   entry .U   Uran, Element 92
++   entry .Np   Neptunium, Element 93
++   entry .Pu   Plutonium, Element 94
++   entry .Am   Americium, Element 95
++   entry .Cm   Curium, Element 96
++   entry .Bk   Berkelium, Element 97
++   entry .Cf   Californium, Element 98
++   entry .Es   Einsteinium, Element 99
++   entry .Fm   Fermium, Element 100
++   entry .Md   Mendelevium, Element 101
++   entry .No   Nobelium, Element 102
++   entry .Lr   Lawrencium, Element 103
++   entry .Rf   Rutherfordium, Element 104
++   entry .Db   Dubnium, Element 105
++   entry .Sg   Seaborgium, Element 106
++   entry .Bh   Bohrium, Element 107
++   entry .Hs   Hassium, Element 108
++   entry .Mt   Meitnerium, Element 109
++   entry .Ds   Darmstadtium, Element 110
++   entry .Rg   Roentgenium, Element 111
++   entry .Cn   Copernicium, Element 112
++   entry .Nh   Nihonium, Element 113
++   entry .Fl   Flerovium, Element 114
++   entry .Mc   Moscovium, Element 115
++   entry .Lv   Livermorium, Element 116
++   entry .Ts   Tenness, Element 117
++   entry .Og   Oganesson, Element 118

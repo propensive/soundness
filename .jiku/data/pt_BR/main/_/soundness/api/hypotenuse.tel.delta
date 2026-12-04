@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`, `S64` e `U64` não têm alargamento, já que a conversão seria inexata; um valor de um
++       desses tipos é convertido explicitamente. Os métodos de extensão de um `F64` são `double`,
++       `**` (potência, com qualquer operando que se alargue), `mantissa` (os 52 bits baixos como um
++       `B64`), `exponent` (como um `B16`), `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `increment`
++       e `successor` (o próximo valor representável acima), `decrement` e `predecessor`, `round`
++       (para um `Long`), `scalb`, `signum`, `ulp`, `bits` e `rawBits` (o padrão IEEE, com e sem
++       `NaN` canonicalizado), e os testes `finite`, `infinite` e `nan`. As funções trigonométricas
++       e logarítmicas `sin`, `cos`, `exp`, `ln` e as demais são funções simples sobre `F64`.
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         O objeto companheiro do tipo opaco `Decimal`, exportado com ele para o pacote
++         `hypotenuse`.
++     entry .Zero   a única representação do zero
++     entry .Rounding   como um quociente é arredondado para a sua escala: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown` ou `HalfEven`
++         `Up` arredonda para longe do zero e `Down` em direção a ele; `Ceiling` em direção ao
++         infinito positivo e `Floor` em direção ao negativo; os três modos `Half` arredondam para o
++         mais próximo, desempatando para longe do zero, em direção ao zero ou para o vizinho par.
++         Cada um coincide com o `java.math.RoundingMode` de mesmo nome.
++     entry .apply   um `Decimal` a partir de um `Int`, de um `Long`, de um `Long` sem escala e uma escala, ou de um `Double`
++         `Decimal(unscaled, scale)` é `unscaled × 10⁻ˢᶜᵃˡᵉ`, de modo que `Decimal(-1234567, 4)` é
++         `-123.4567` e `Decimal(42, -3)` é `42000`. `Decimal(double)` converte um `Double` finito
++         por meio da sua representação decimal mais curta que faz ida e volta, de modo que
++         `Decimal(0.1)` é exatamente `0.1`, e não a expansão binária de 55 dígitos que o construtor
++         de `Double` de `java.math.BigDecimal` dá; ele lança `Decimal.Error` para `NaN` ou um
++         infinito.
++     entry .parse   um `Decimal` a partir de um texto como `-12.34e+2`, ou `Decimal.Error`
++         A gramática é um sinal opcional, dígitos com um ponto opcional (com dígitos em pelo menos
++         um dos lados), e um expoente opcional com seu próprio sinal. Qualquer outra coisa —
++         `1.2.3`, uma string vazia, um expoente sozinho — lança `Decimal.Error`.
++     entry .comparison   a comparação de três vias com sinal: `-1`, `0` ou `1`
++         Decide primeiro pelo sinal, depois pela quantidade de dígitos antes do ponto, e só alinha
++         as magnitudes quando essas coincidem, de modo que diferenças patológicas de escala nunca
++         são expandidas.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` e `max` sobre decimais, por `Decimal.comparison`
++     entry .fromDigits   um `Decimal` a partir de um literal numérico, com `genericNumberLiterals`
++         `val price: Decimal = 12.99`. Os dígitos literais são validados pelo compilador, então a
++         análise não pode falhar para eles.
++     entry .negation   o valor com o sinal invertido; o zero não muda
++     entry .sum   a soma exata de dois decimais, alinhada à maior escala
++     entry .product   o produto exato de dois decimais, com as escalas somadas
++     entry .addable   `Decimal + Decimal`, de forma exata
++     entry .subtractable   `Decimal - Decimal`, de forma exata
++     entry .multiplicable   `Decimal * Decimal`, de forma exata
++     entry .negatable   `-` prefixado sobre um `Decimal`
++     entry .textualizable   renderiza um decimal em notação simples, como `.text` faz
++     entry .signum   uma extensão sobre `Decimal`: `-1`, `0` ou `1`
++     entry .scale   uma extensão sobre `Decimal`: a potência de dez pela qual a magnitude é dividida
++         Negativa para um valor com zeros à direita, já que a forma canônica os absorve:
++         `Decimal(42000).scale` é `-3`.
++     entry .abs   uma extensão sobre `Decimal`: o valor absoluto
++     entry .divide   uma extensão sobre `Decimal`: o quociente, com uma escala e um arredondamento declarados
++         `left.divide(right, scale, rounding)` calcula o quociente com `scale` casas decimais e
++         arredonda o resto conforme o `Rounding` determina, com o algoritmo D de Knuth em base 10⁹.
++         Lança `Arithmetic.Error` (motivo `DivisionByZero`) por meio de uma
++         `Tactic[Arithmetic.Error]` quando o divisor é zero. O resultado é canônico, então um
++         quociente que precisa de menos casas que `scale` tem menos.
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       Um `Q64` é um número racional empacotado em uma única palavra de máquina, de modo que
++       uma coleção deles é um `long[]` primitivo e sua aritmética não aloca nada. A magnitude
++       é a fração contínua do valor, codificada em Elias-gamma, o que dá a cada racional
++       exatamente uma codificação, já em termos irredutíveis: igualdade de bits é igualdade de
++       valor, e não existe normalização por mdc em lugar nenhum. O sinal é o bit mais alto, e a
++       magnitude toda zero com o sinal ligado é `NaR`, “not a rational”, o resultado da divisão
++       por zero, que se propaga pela aritmética e é comparado como não ordenado, como
++       `Double.NaN`.
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   evidência de que um `Q64` é, por baixo, um `Long`
++     entry .canEqual   um `Q64` só pode ser comparado com `==` a outro `Q64`
++     entry .classTag   um `ClassTag` que faz de um `Array[Q64]` um `long[]` primitivo
++     entry .apply   um `Q64` a partir de um `Int` ou `Long`, de um numerador e um denominador, ou de um `Double`
++         `Q64(numerator, denominator)` reduz a termos irredutíveis e move um sinal negativo para
++         o numerador; um denominador zero dá `Nar`, e um valor além do orçamento é arredondado
++         para a sua melhor aproximação. `Q64(double)` é a melhor aproximação representável de
++         um `Double` finito (`Q64(0.375)` é exatamente `3/8`), e `Nar` para `NaN` ou um infinito.
++     entry .parse   um `Q64` a partir de `7`, `-5/3` ou `NaR`, ou `Rational.Error`
++     entry .comparison   a comparação de três vias com sinal, com `NaR` abaixo de tudo
++         Os próprios operadores relacionais tratam `NaR` como não ordenado; esta é a ordem total
++         de que uma ordenação precisa.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` e `max` sobre racionais; toda comparação com `NaR` é falsa
++     entry .fromDigits   um `Q64` a partir de um literal inteiro ou decimal, sob `genericNumberLiterals`
++         `val ratio: Q64 = 0.35` é exatamente `7/20`; um literal decimal é convertido
++         exatamente sempre que a fração cabe no payload.
++     entry .textualizable   renderiza um racional como `7`, `-5/3` ou `NaR`
++     entry .addable   `Q64 + Q64`, exatamente, ou pela melhor aproximação que cabe
++         Inline, com um `add` inline, de modo que um uso no próprio tipo realiza a aritmética
++         de `Long` sem chamada de instância e sem boxing; tipado `[self <: Q64]` para que um
++         tipo de elemento skolemizado, como os produzidos pelas reduções estatísticas, ainda o
++         encontre.
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   envolve um `Array[Double]` recém-construído como um `Bcd`, liberando a capability do array uma vez
++   entry .NibblesPerDouble   dezesseis: os nibbles que uma palavra de dados comporta
++   entry .MaxBcdLongNibbles   catorze: o máximo de nibbles que o empacotamento em um único `Long` comporta
++   entry .packBcdLong   empacota um `content` acumulado, sua contagem de nibbles e um sinal na forma de um único `Long`
++       O bit 63 é o sinal, os bits 56–62 a contagem, e os bits 0–55 os nibbles, o mais novo nos
++       quatro bits baixos. Quem chama verifica que a contagem é no máximo `MaxBcdLongNibbles`;
++       `0L` é reservado para uma posição não inicializada, já que um valor válido tem pelo menos
++       um nibble.
++   entry .bcdLongNibbleCount   a contagem de nibbles de um valor em um único `Long`
++   entry .bcdLongNegative   o sinal de um valor em um único `Long`
++   entry .bcdLongText   o texto canônico de número JSON de um valor em um único `Long`
++   entry .bcdLongToDouble   um valor em um único `Long` como um `Double`, passando pelo seu texto
++   entry .MaxBcdIntNibbles   sete: o máximo de nibbles que o empacotamento em um único `Int` comporta
++   entry .packBcdInt   empacota um `content` acumulado, sua contagem de nibbles e um sinal na forma de um único `Int`
++       O bit 31 é o sinal, os bits 28–30 a contagem, e os bits 0–27 os nibbles.
++   entry .bcdIntNibbleCount   a contagem de nibbles de um valor em um único `Int`
++   entry .bcdIntNegative   o sinal de um valor em um único `Int`
++   entry .bcdIntText   o texto canônico de número JSON de um valor em um único `Int`
++   entry .bcdIntToDouble   um valor em um único `Int` como um `Double`, passando pelo seu texto
++   entry .repackBcdIntAsLong   a forma de um único `Int` recodificada na forma de um único `Long`
++   entry .packBcdIntFromLong   a forma de um único `Long` recodificada na forma de um único `Int`, para um valor de no máximo sete nibbles
++   entry .fromContent15   um `Bcd` de exatamente quinze nibbles diretamente do acumulador `Long` de um parser
++   entry .apply   `Bcd(bigDecimal)`: os dígitos da string simples de um `BigDecimal`
++   entry .fromString   um `Bcd` a partir de uma string de número de magnitude positiva e de uma flag de sinal
++       O texto pode conter dígitos, um `.` e um expoente `e`/`E` com sinal opcional; quem chama
++       remove qualquer `-` à esquerda e o passa como `negative`. Um `0.` à esquerda é
++       armazenado sem o zero, como o parser faz.
++   entry .Builder   monta um `Bcd` um nibble por vez, à medida que um parser os lê
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   o padrão de bits de um primitivo como o `B8`, `B16`, `B32` ou `B64` da sua largura
++     `(0xf0: Byte).bits` é um `B8`, `0xf0.bits` um `B32`, `0xf0L.bits` um `B64`, sem custo, e o
++     inverso é `Short(bits)`, `Int(bits)` e `Long(bits)`. Para um `Float` e um `Double`, é o
++     padrão IEEE (`floatToIntBits`, `doubleToLongBits`, com `NaN` canonicalizado), o do
++     `Double` como um `B64`. Os tipos `U*` e `S*` têm cada um um `bits` que dá o seu padrão, e
++     os de `F64` e `F32` dão o padrão IEEE.
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   o padrão IEEE de um `Float` ou `Double`, com os payloads de `NaN` preservados
++     `floatToRawIntBits` e `doubleToRawLongBits`, como extensões; `bits` canonicaliza todo
++     `NaN` em um único padrão. Também sobre `F32` e `F64`.
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   o centro do intervalo
++   entry #tolerance   a meia largura do intervalo
++   entry #covers   se um valor está dentro do intervalo, limites incluídos

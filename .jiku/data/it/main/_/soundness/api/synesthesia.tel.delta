@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         Ciò che ciascun lato invia su di sé quando la sessione viene inizializzata: un client in
++         `initialize`, e un server nella sua risposta `Initialize`, dove `Mcp.Interface` lo costruisce
++         dal `name` e dalla `version` del server. Il compagno contiene codec JSON derivati e ancorati;
++         la decodifica richiede un `Tactic[Json.Error]`.
++     entry #name   il nome del programma
++     entry #title   un titolo leggibile, se indicato
++     entry #icons   icone che rappresentano il programma, se indicate
++     entry #version   la versione del programma, come testo
++     entry #description   una descrizione del programma, se indicata
++     entry #websiteUrl   il sito web del programma, se indicato
++   entry .ClientInfo   il nome, il titolo, la versione, la descrizione e le icone di un client
++     entry #name   il nome del client
++     entry #title   il titolo del client
++     entry #version   la versione del client
++     entry #description   una descrizione del client
++     entry #icons   icone che rappresentano il client, se indicate
++   entry .ServerInfo   il nome, il titolo, la versione, la descrizione, le icone e il sito web di un server
++     entry #name   il nome del server
++     entry #title   il titolo del server
++     entry #version   la versione del server
++     entry #description   una descrizione del server
++     entry #icons   icone che rappresentano il server, se indicate
++     entry #websiteUrl   il sito web del server, come `HttpUrl`
++   entry .Initialize   la risposta del server a `initialize`: versione, capacità, identità e istruzioni
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize` risponde con `Mcp.version`, delle `ServerCapabilities()`
++         predefinite (strumenti, prompt e risorse, ciascuno con notifiche di modifica dell'elenco), un
++         `Implementation` con il nome e la versione del server, e la `description` del server come
++         istruzioni.
++     entry #protocolVersion   la versione del protocollo che il server parla
++     entry #capabilities   ciò che il server sa fare, come `ServerCapabilities`
++     entry #serverInfo   l'identità del server, come `Implementation`
++     entry #instructions   testo per il modello su come usare il server, se indicato
++   entry .ListChanged   un flag di capacità: se viene inviata una notifica di elenco modificato
++     entry #listChanged   se il server notifica quando l'elenco cambia, se dichiarato
++   entry .Resources   la capacità delle risorse: supporto per la sottoscrizione e per la modifica dell'elenco
++     entry #subscribe   se un client può sottoscrivere una risorsa, `true` per impostazione predefinita
++     entry #listChanged   se il server notifica quando l'elenco delle risorse cambia, `true` per impostazione predefinita
++   entry .Sampling   la capacità di campionamento di un client: inclusione del contesto e uso di strumenti
++     entry #context   il supporto del client per l'inclusione del contesto, se dichiarato
++     entry #tools   il supporto del client per gli strumenti durante il campionamento, se dichiarato
++   entry .Elicitation   la capacità di elicitazione di un client: modalità modulo e URL
++     entry #form   se il client può mostrare un modulo, se dichiarato
++     entry #url   se il client può aprire un URL, se dichiarato
++   entry .RequestsElicitation   le richieste di elicitazione che un task può fare
++     entry #create   se `elicitation/create` può essere eseguito come task, se dichiarato
++   entry .Call   se `tools/call` può essere eseguito come task
++     entry #call   il valore della capacità, se dichiarato
++   entry .RequestsSampling   le richieste di campionamento che un task può fare
++     entry #createMessage   se `sampling/createMessage` può essere eseguito come task, se dichiarato
++   entry .Tasks   la capacità dei task: elencare, annullare e quali richieste possono essere task
++     entry #list   se i task possono essere elencati, se dichiarato
++     entry #cancel   se i task possono essere annullati, se dichiarato
++     entry #requests   quali richieste possono essere eseguite come task, come `Requests`, se dichiarato
++   entry .ListTasks   la risposta a `tasks/list`: i task e un cursore di continuazione
++     entry #nextCursor   il cursore per la pagina successiva, se ce n'è una
++     entry #tasks   i task, come lista di `Task`
++   entry .Requests   quali richieste possono essere eseguite come task: campionamento, elicitazione e chiamate di strumenti
++     entry #sampling   le richieste di campionamento, come `RequestsSampling`, se dichiarato
++     entry #elicitation   le richieste di elicitazione, come `RequestsElicitation`, se dichiarato
++     entry #tools   le chiamate di strumenti, come `Call`, se dichiarato
++   entry .ServerCapabilities   ciò che un server offre: strumenti, prompt, risorse, logging, completamenti, task
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert` ed `Emergency`, codificati
++         come i loro nomi in minuscolo. `Mcp.Client#log` invia a livello `Info`, e `logging/setLevel`
++         imposta il livello che un `Mcp.Interface` mantiene.
++     entry .encodable   scrive il caso come il suo nome in minuscolo
++     entry .decodable   legge un nome di livello in minuscolo, sollevando `Json.Error` per qualsiasi altra cosa
++   entry .LoggingMessage   una notifica di log: livello, nome del logger e dati
++     entry #level   la gravità, come `LoggingLevel`
++     entry #logger   il nome del logger, se indicato
++     entry #data   il messaggio, come JSON
++   entry .TaskStatus   lo stato di un task: in corso, in attesa di input, completato, fallito o annullato
+
+@ 0 20 0 1cb7e484929ae4680ea76f90ee0ba1d4
++     entry #name   il nome dello strumento
++     entry #inputSchema   lo schema JSON degli argomenti dello strumento
++     entry #outputSchema   lo schema JSON del risultato strutturato dello strumento, se indicato
++     entry #title   un titolo leggibile, se indicato
++     entry #icons   icone, se indicate
++     entry #description   una descrizione, con cui il modello decide quando chiamarlo, se indicata
++     entry #execution   se lo strumento può essere eseguito come task, se dichiarato
++     entry #annotations   indicazioni sul comportamento, come `ToolAnnotations`, se indicate
++     entry #_meta   metadati del protocollo, se ce ne sono; la risorsa di interfaccia utente di uno strumento `@ui` è nominata qui
++   entry .ToolExecution   come viene eseguito uno strumento: il suo supporto ai task
++     entry #taskSupport   se lo strumento può essere eseguito come task, se dichiarato
++   entry .ToolAnnotations   indicazioni sul comportamento di uno strumento: sola lettura, distruttivo, idempotente, mondo aperto
++     entry #title   un titolo leggibile, se indicato
++     entry #readOnlyHint   se lo strumento non modifica nulla, se dichiarato
++     entry #destructiveHint   se lo strumento può apportare modifiche distruttive, se dichiarato
++     entry #idempotentHint   se ripetere una chiamata con gli stessi argomenti non ha ulteriori effetti, se dichiarato
++     entry #openWorldHint   se lo strumento raggiunge qualcosa fuori dal proprio mondo chiuso, se dichiarato
++   entry .ToolChoice   come una richiesta di campionamento lascia scegliere gli strumenti al modello
++     entry #mode   la modalità, come `Mode`, se dichiarata
++   entry .Mode   se un modello di campionamento può, deve o non deve usare strumenti
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         Il compagno ancora anche i codec JSON di `SamplingMessageContentBlock`, l'unione di cui questo
++         è membro, poiché un alias di tipo non ha un compagno proprio.
++     entry .encodable   scrive qualsiasi `SamplingMessageContentBlock` con il suo discriminatore `type`
++     entry .decodable   legge un `SamplingMessageContentBlock` in base al suo `type`, sollevando `Json.Error` per uno sconosciuto
++     entry #id   l'id con cui verrà abbinato il risultato
++     entry #name   lo strumento da chiamare
++     entry #input   gli argomenti, come JSON
++   entry .ToolResultContent   il risultato di una chiamata di strumento, in un messaggio di campionamento
++     entry #toolUseId   l'id del `ToolUseContent` a cui risponde
++     entry #content   il risultato come blocchi di contenuto
++     entry #structuredContent   il risultato come JSON, se indicato
++     entry #isError   se lo strumento è fallito, se dichiarato
++   entry .ModelPreferences   le preferenze di un server su quale modello campiona: indicazioni e priorità
++     entry #hints   nomi di modelli da preferire, in ordine, se indicati
++     entry #costPriority   quanto pesare il costo, da 0 a 1, se indicato
++     entry #speedPriority   quanto pesare la velocità, da 0 a 1, se indicato
++     entry #intelligencePriority   quanto pesare la capacità, da 0 a 1, se indicato
++   entry .ModelHint   un'indicazione che nomina un modello o una famiglia da preferire
++     entry #name   il nome del modello o una sua sottostringa, se indicato
++   entry .CreateMessage   la risposta a `sampling/createMessage`: il messaggio del modello
++     entry #role   chi parla, come `Role`
++     entry #content   i blocchi del messaggio, ciascuno un `SamplingMessageContentBlock`
++     entry #model   il nome del modello che ha risposto
++     entry #stopReason   perché la generazione si è fermata, se indicato
++   entry .Task   una richiesta di lunga durata: il suo id, stato, timestamp e intervallo di polling
++     entry #taskId   l'id del task
++     entry #status   lo stato del task, come `TaskStatus`
++     entry #statusMessage   un resoconto leggibile dello stato, se indicato
++     entry #createdAt   quando il task è stato creato, come timestamp ISO 8601
++     entry #lastUpdatedAt   quando il task è cambiato l'ultima volta, come timestamp ISO 8601
++     entry #ttl   per quanto tempo il risultato viene conservato, in millisecondi, se indicato
++     entry #pollInterval   ogni quanto fare polling, in millisecondi, se suggerito
++   entry .CreateTaskResult   la risposta a una richiesta diventata un task
++     entry #task   il task creato, come `Task`
++   entry .ElicitAction   cosa ha fatto l'utente con un'elicitazione: accettata, rifiutata o annullata

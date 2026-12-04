@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     核心类型是 `Css`：作为 `Css.Node` 列表的样式表——规则、声明和 at 规则——用 `read[Css]` 从文本读取，用 `css"…"` 插值器书写，用 `+` 连接，并在按名称从 `formatting` 包中选择的 `Css.Formatting` 下用 `show` 渲染。
++     规则的选择器是由 `Selector` 组成的 `SelectorList`，每个 `Selector` 是由 `Selector.Combinator` 连接起来的、由 `Selector.Simple` 部分组成的 `Selector.Compound`，覆盖了 Selectors Level 4 的全部内容。
++     属性值是类型化的：长度、角度、时间和网格弹性系数是以 CSS 自身单位表示的量（`4.0*Px`、`90.0*Deg`、`200.0*Ms`、`2.0*Fr`），颜色渲染为十六进制三元组，`Css.Convertible` 类型类说明哪种原生类型可用于哪种值定义类型。
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       伴生对象中还有 CSS 全局关键字（`.inherit`、`.initial`、`.unset`、`.revert`、`.revertLayer`）和颜色关键字（`.transparent`、`.currentColor`），作为可供替换的类型化值，以及用于内联样式的 `.Style` 构造器、`.Convertible` 类型类、`.Syntax` 语法类型和各个 `.Error`。
+
+@ 0 5 0 065e24c7fe3a75430a410039a920b63d
++         `Css.Style` 是一个不带选择器的属性–值对列表，用于元素的 `style` 属性。
++         它用命名参数构建，每个名称是一个 camelCase 属性名（转换为 kebab-case：`borderWidth` 即 `border-width`），每个值是任何具有 `Css.Convertible` 的类型，且该属性接受其值定义类型——长度用 `4.0*Px`，颜色用颜色，`Css.inherit` 则处处可用：
+
+@ 0 6 0 11fb3d9ef5545f490f060c3a6650ec03
++         `Css.Value` 是已为 CSS 渲染好的文本，其 `Topic` 类型成员指出它所满足的值定义类型：`"length"`、`"color"`、`"time"`、`"angle"`、`"percentage"`、`"number"`、`"integer"`、`"flex"`，对 CSS 全局关键字则为 `"*"`。
++         该特质是 `into` 的，因此具有 `Css.Convertible` 的原生值——一个量、一种颜色、一个 `Int`——在任何期望其主题的 `Css.Value of` 的地方都被接受，由 `.converter` 提升。
++         `Css.Value(text)` 将文本包装为没有主题的值。
+
+@ 0 24 0 1ea14f949f41f15218ebef830ad71863
++     entry .apply   将已渲染的文本包装为没有主题的值
++     entry .converter   将任何 `Css.Convertible` 类型提升为其主题的 `Css.Value of` 的 `Conversion`
++         这是一个泛型 given，因此新增一个可转换类型只需要一个 `Css.Convertible` 实例，而无需自己的转换。
++     entry #text   作为 CSS 文本的值
++   entry .Keyword   CSS 全局关键字 `inherit`、`initial`、`unset`、`revert` 和 `revert-layer`
++       一个枚举，分支为 `Inherit`、`Initial`、`Unset`、`Revert` 和 `RevertLayer`，它们作为每个属性的唯一值都是有效的。
++       它们通过小写的值 `Css.inherit`、`Css.initial`、`Css.unset`、`Css.revert` 和 `Css.revertLayer` 访问，从而避免裸 `Unset` 与 vacuous 的 `Unset` 冲突；它们的 `Css.Convertible` 的主题是 `"*"`，因此在 `Css.Style(…)` 或 `css"…"` 中可用于任何已知属性。
++   entry .ColorKeyword   颜色关键字 `transparent` 和 `currentcolor`
++       一个枚举，分支为 `Transparent` 和 `CurrentColor`，以 `Css.transparent` 和 `Css.currentColor` 访问，其 `Css.Convertible` 的主题为 `"color"`。
++   entry .inherit   `inherit` 关键字，作为任何属性的值
++   entry .initial   `initial` 关键字，作为任何属性的值
++   entry .unset   `unset` 关键字，作为任何属性的值
++       以小写命名，以免遮蔽 vacuous 的 `Unset`。
++   entry .revert   `revert` 关键字，作为任何属性的值
++   entry .revertLayer   `revert-layer` 关键字，作为任何属性的值
++   entry .transparent   `transparent` 颜色关键字
++   entry .currentColor   `currentcolor` 颜色关键字
++   entry .Error   CSS 文本中的一个错误，带有其行、列和原因
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         伴生对象中的实例涵盖 CSS 单位——`Pixels`、`Rems`、`Exs`、`Chs`、视口和百分比单位中的每个 `Quantity`，以及 quantitative 自己的 `Ems`、`Metres`、`Inches`、`Points`、`Picas` 和 `Seconds`——角度和弹性单位、`Int` 和 `Double`、关键字，以及任何具有 `Chromatic` 实例的颜色。
++         数字渲染时不带多余的 `.0`（`12px`，而不是 `12.0px`），并四舍五入到小数点后六位，以免换算后的物理长度泄露浮点噪声。
+
+@ 0 38 0 020c63d52bbf21351d4f860eede4a6d3
++     entry .pixels   作为 `<length>` 的 `Pixels` 量：`4px`
++     entry .ems   作为 `<length>` 的 `Ems` 量（quantitative 的）：`2em`
++     entry .rems   作为 `<length>` 的 `Rems` 量：`2rem`
++     entry .exs   作为 `<length>` 的 `Exs` 量：`1ex`
++     entry .chs   作为 `<length>` 的 `Chs` 量：`40ch`
++     entry .vws   作为 `<length>` 的 `ViewportWidths` 量：`100vw`
++     entry .vhs   作为 `<length>` 的 `ViewportHeights` 量：`100vh`
++     entry .vmins   作为 `<length>` 的 `ViewportMins` 量：`50vmin`
++     entry .vmaxes   作为 `<length>` 的 `ViewportMaxes` 量：`50vmax`
++     entry .metres   作为 `<length>` 的任意物理长度（`Metres` 量），以 `mm` 表示
++         `Distance` 量——写作 `3.0*Cm`、`10.0*Mm`、`1.0*Metre` 或任何 quantitative 长度——以毫米渲染，因为 CSS 对 `cm`、`mm` 和 `m` 的读取方式相同：`3.0*Cm` 即 `30mm`。
++         英寸、点和派卡保留各自的单位。
++     entry .inches   作为 `<length>` 的 `Inches` 量：`1in`
++     entry .points   作为 `<length>` 的 `Points` 量：`12pt`
++     entry .picas   作为 `<length>` 的 `Picas` 量：`1pc`
++     entry .percents   作为 `<percentage>` 的 `Percents` 量：`50%`
++     entry .chromatic   任何具有 `Chromatic` 实例的颜色，作为 `<color>`，渲染为十六进制
++         通过 `Color.chromatic` 实例涵盖 anticipation 的 `Chroma` 以及 iridescence 的每种颜色形式（`Srgb`、`Hsl`、`Cielab`……以及 `rgb"#3344ff"` 字面量），每种都由其红、绿、蓝通道渲染为六位十六进制三元组，并截断到 0–255。
++         该实例会在颜色的任何超类型中查找，因此当 `Css.Style(…)` 请求值的确切类型时，从其形式获得 `Chromatic` 的颜色类也能被找到。
++     entry .seconds   作为 `<time>` 的任意时间（`Seconds` 量），以 `ms` 表示
++         `200.0*Ms` 即 `200ms`；`1.5*S` 即 `1500ms`。
++     entry .degrees   作为 `<angle>` 的 `Degrees` 量：`90deg`
++     entry .radians   作为 `<angle>` 的 `Radians` 量：`1rad`
++     entry .turns   作为 `<angle>` 的 `Turns` 量：`0.5turn`
++     entry .flexes   作为 `<flex>` 的 `Flexes` 量：`2fr`
++     entry .integer   作为 `<integer>` 的 `Int`
++     entry .decimal   作为 `<number>` 的 `Double`，不带多余的 `.0`
++     entry .keyword   以 CSS 拼写形式表示的 `Css.Keyword`，对每个属性都有效
++         主题为 `"*"`，属性检查对任何已知属性都接受它。
++     entry .colorKeyword   作为 `transparent` 或 `currentcolor` 的 `Css.ColorKeyword`
++     entry #value   将原生值渲染为 CSS 文本
++   entry #rules   样式表的节点，按顺序
++   entry .Syntax   属性的值语法，以 CSS 值定义语法表示，作为一棵树
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++     替换是类型化的。
++     在**值**位置，`$value` 必须是声明的完整值，其类型必须具有主题为该属性所接受的 `Css.Convertible`：`color` 用颜色，`width` 用长度，`transition-duration` 用时间，任何属性都可以用 CSS 全局关键字。
++     在**选择器**位置，`$name` 必须是 `Name[CssClass]` 或 `Name[DomId]`，它们分别渲染为类选择器（点加名称）或 id 选择器（井号加名称），并且可以与字面文本组合成复合选择器（`div$button`）。
++     其他任何位置——属性名、at 规则的前导部分，或在值内部与字面文本混合（`margin: $width 0`）——都是编译错误。
+
+@ 0 26 0 081040a659812f0e0d165134b5bce0d6
++ entry .Rem   一个根元素字号，`Quantity[Rems[1]]`：`2.0*Rem` 渲染为 `2rem`
++ entry .Ex   元素字体的一个 x 高度，`Quantity[Exs[1]]`：渲染为 `ex`
++ entry .Ch   元素字体中 `0` 的一个步进宽度，`Quantity[Chs[1]]`：渲染为 `ch`
++ entry .Vw   视口宽度的百分之一，`Quantity[ViewportWidths[1]]`：渲染为 `vw`
++ entry .Vh   视口高度的百分之一，`Quantity[ViewportHeights[1]]`：渲染为 `vh`
++ entry .Vmin   视口较短边的百分之一，`Quantity[ViewportMins[1]]`：渲染为 `vmin`
++ entry .Vmax   视口较长边的百分之一，`Quantity[ViewportMaxes[1]]`：渲染为 `vmax`
++ entry .Cm   一厘米，作为 quantitative 的 `Metres`：`3.0*Cm` 渲染为 `30mm`
++     只是 `Metres` 的一个便利量级，而不是新类型：`3.0*Cm == 0.03*Metre`，每个物理长度都通过 `Css.Convertible.metres` 以毫米渲染。
++ entry .Mm   一毫米，作为 quantitative 的 `Metres`：`10.0*Mm` 渲染为 `10mm`
++ entry .Pt   一个印刷点，`Quantity[Points[1]]`：渲染为 `pt`
++     即 quantitative 的 `Points`，因此可以与英寸、派卡和米相互换算。
++ entry .Pc   一派卡，`Quantity[Picas[1]]`：渲染为 `pc`
++ entry .Pct   百分之一，`Quantity[Percents[1]]`：`50.0*Pct` 渲染为 `50%`
++     一个新的维度，而不是数字：百分比不能与长度或 `Double` 相加，`Css.Convertible.percents` 以主题 `"percentage"` 渲染它。
++ entry .S   一秒，作为 quantitative 的 `Seconds`：`1.5*S` 渲染为 `1500ms`
++     无论以什么量级书写，时间都以毫秒渲染。
++ entry .Ms   一毫秒，作为 quantitative 的 `Seconds`：`200.0*Ms` 渲染为 `200ms`
++ entry .Deg   一度，`Quantity[Degrees[1]]`：`90.0*Deg` 渲染为 `90deg`
++     角度是新的、彼此不可换算的维度：`1.0*Deg + 1.0*Rad` 无法编译。
++ entry .Rad   一弧度，`Quantity[Radians[1]]`：渲染为 `rad`
++ entry .Turn   一整圈，`Quantity[Turns[1]]`：`0.5*Turn` 渲染为 `0.5turn`
++ entry .Fr   网格轨道可用空间的一份，`Quantity[Flexes[1]]`：`2.0*Fr` 渲染为 `2fr`
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       具名 given 的类型按受限的 given 类型语法解析，其中中缀操作数不能是字面量类型，因此字体族要加上括号：`given inter: (Typeface of "Inter") is Typesettable in Web = …`。
++       浏览器以外的渲染器——SVG 的 `<style>`、PDF——也能使用的供给，要求的是 `Typesettable in (? >: Web)`，`Web` 供给和嵌入式 `Medium` 供给都满足它。
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       资源在宏展开时被读取并解析（每个路径一次），因此样式表必须位于编译器的类路径上，并且具名 given 的类型要加上括号，因为带字面量的 given 类型必须如此。
++       无法读取或解析的样式表是一个指明该路径的编译错误。
++       只有 `cataclysm.html` 具备此功能；它依赖于 hellenism 和 honeycomb。

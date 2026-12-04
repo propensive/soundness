@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
++ Handler dopasowujący strukturę jest sprawdzany przez kompilator – zmiana nazwy przyczyny psuje
++ dopasowanie, a nie zachowanie produkcyjne – i może rozróżniać dokładnie tak precyzyjnie, jak
++ wymaga sytuacja, podczas gdy dopasowywanie napisów komunikatów jest kruche pod każdym względem.
++ Komunikat czytany przez człowieka i struktura dopasowywana przez program to dwa przedstawienia
++ jednej wartości, więc nigdy nie mogą się rozmijać.
+
+@ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
++ Obrona polega na tym, że ceremonia jest proporcjonalna do wagi błędu i płaci się ją raz na typ
++ błędu, a korzyść spływa w każdym handlerze – oraz na tym, że alternatywa degraduje się
++ przewidywalnie: komunikaty tekstowe zaczynają być dopasowywane, potem komunikaty się poprawia, a
++ dopasowanie po cichu się psuje.

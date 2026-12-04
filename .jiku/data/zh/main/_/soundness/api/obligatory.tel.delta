@@ -1,0 +1,109 @@
+jiku 2 language
+
+@ 0 10 0 0536b01d63ecac73111bcaebbd816e35
++         错误 `↯/s.112.2`：_could not deframe the message because `reason`_。
++         在读取分帧后的迭代器时，通过分帧器的 given 所捕获的 `Tactic[Framing.Error]` 抛出。
++         `reason` 说明出了什么问题：`ShortRead` 表示输入在一帧之内结束（`LengthPrefix` 的字节数少于其头部所承诺的，`ContentLength` 的头部或正文被截断）；`MissingLineFeed` 表示 `CrLf` 遇到了后面没有换行符的回车符；`MalformedLength` 表示 `Content-Length` 头部的值缺失或不是数字；`UnknownHeader` 则保留给协议拒绝的头部（`ContentLength` 目前跳过无法识别的头部，而不是抛出它）。
++     entry .Reason   无法读取一帧的原因
++         编号是该错误的细节编号：
+
+@ 0 46 0 1e47f49d1a9d55960abab3330b1223e1
++   entry .notification   发送一个通知，发到 `JsonRpc` 通道，或通过 POST 发到 HTTP URL
++       有两个重载，各自发送一个没有 id 的 `Request`，并返回一个已兑现的 `Promise[Unit]`，因为通知不期待回复。
++       `JsonRpc.notification(target: JsonRpc, method, payload)` 把文档放到目标的出站通道上。
++       `JsonRpc.notification(url: HttpUrl, method, payload)` 把它 POST 到该 URL 并丢弃响应；它需要作用域中有 `Monitor`、`Probate` 和 `Online`，连接、HTTP、媒体类型或截断方面的失败都会被忽略，因为通知的送达不会得到确认。
++       `@rpc` 客户端桩对 `Unit` 方法调用这些重载。
++   entry .call   在 `JsonRpc` 通道上发送请求，并返回待等待的 `Pending` 调用
++       `JsonRpc.call(target, method, payload)` 生成一个 UUID id，在其下注册一个 promise，把 `Request` 放到目标的出站通道上，并返回由 id 和 promise 组成的 `.Pending` 对。
++       `.outcome` 等待它；响应到达时，`.answer` 兑现或取消它。
++       之所以保留 id，是因为错误响应无法兑现 promise，必须按 id 匹配回调用者。
++   entry .request   在 `JsonRpc` 通道上或通过 POST 到 HTTP URL 发送请求，得到结果的 promise
++       有两个重载。
++       `JsonRpc.request(target: JsonRpc, method, payload)` 是去掉 id 的 `.call`：结果的 `Promise[Json]`，当响应到达连接的读取端时由 `.answer` 兑现，如果对端以错误回应则被取消（此时故障只能通过 `.Pending` 上的 `.outcome` 恢复）。
++       `JsonRpc.request(url: HttpUrl, method, payload)` 在一个任务中把 `Request` POST 到该 URL，并用响应文档兑现 promise；它需要作用域中有 `Monitor`、`Probate` 和 `Online`，连接、HTTP、媒体类型或解析方面的失败会取消 promise，因此等待的调用者会看到一个 `Async.Error`。
++   entry .outcome   等待 `Pending` 调用的响应，把对端的故障作为 `JsonRpc.Error` 抛出
++       `JsonRpc.outcome(pending)` 等待 promise，需要一个 `Monitor` 和一个 `Tactic[JsonRpc.Error]`。
++       带有 `result` 的响应作为 `Json` 返回；带有 `error` 的响应以 `JsonRpc.Error(Failed, code, message)` 到达，携带对端的代码和消息，供调用者映射到自己的术语；而在没有记录任何故障的情况下被取消的 promise（连接先结束了）是 `JsonRpc.Error(Abandoned)`。
++       生成的 `#proxy` 方法会调用它。
++   entry .answer   按 id 把传入的响应路由到等待它的 `.call`
++       `JsonRpc.answer(json)` 读取响应的 `id` 以及 `result` 和 `error` 中恰好一个：`result` 通过 `.receive` 兑现待定的 promise，`error` 通过 `.receiveFailure` 记录 `.Failure` 并取消它。
++       没有可读 `id` 的文档，或没有任何调用在等待的 id，都会被忽略。
++       `.serve` 分发器对任何没有 `method` 成员的文档调用它，因此连接的读取端可以把每个传入文档都交给同一个分发器。
++   entry .receive   用结果兑现给定 id 的待定调用
++       `JsonRpc.receive(id, result)` 完成并遗忘注册在 `id` 下的 promise；未知的 id 会被忽略。
++       通常由 `.answer` 调用。
++   entry .receiveFailure   为给定 id 的待定调用记录故障并取消它
++       `JsonRpc.receiveFailure(id, failure)` 存储 `.Failure` 供 `.outcome` 查找，并取消注册在 `id` 下的 promise，因为错误响应不携带可用来兑现它的结果。
++       通常由 `.answer` 调用。
++   entry .Pending   一个进行中的请求：它的关联 id 和其响应的 promise
+
+@ 0 5 0 0de9b56a4adeaa5a0efcf64fcd2fbfd8
++         由 `JsonRpc.call` 返回，由 `JsonRpc.outcome` 消耗。
++         id 与 promise 并列保存，因为错误响应无法兑现 promise，要按 id 匹配回去。
++     entry #id   发送请求时使用的 UUID
++     entry #promise   `JsonRpc.answer` 用结果兑现、或在故障时取消的 promise
++   entry .Error   JSON-RPC 操作失败时抛出：错误 `↯/s.112.7`
+
+@ 0 42 0 13ee479bed4c0f45191f05ba5829c80c
++         错误 `↯/s.112.7`：_the JSON-RPC operation failed because `reason`_。
++         当方法未在接口中声明时（`UnknownMethod`），由 `JsonRpc.serve` 分发器抛出；当对端以错误回应时（`Failed`，`#code` 和 `#detail` 携带对端的 `error.code` 和 `error.message`），或当请求的 promise 被取消、因而从未得到回应时（`Abandoned`），由 `JsonRpc.outcome` 抛出，从而也由每个生成的 `#proxy` 方法抛出。
++         协议客户端根据代码恢复自己的错误术语：LSP 客户端把 `code` 映射到一个 `Lsp.Error.Reason`。
++     entry .Reason   操作失败的原因
++         `UnknownMethod`（1），_the method name was not recognised by the dispatcher_；`Failed`（2），_the peer answered the request with an error_；`Abandoned`（3），_the request was never answered_。
++         编号是该错误的细节编号。
++     entry .communicable   把每个 `JsonRpc.Error.Reason` 呈现为其消息
++     entry #reason   操作失败的原因
++     entry #code   当故障经由线上传回时，为对端的 `error.code`；否则为 `Unset`
++     entry #detail   当故障经由线上传回时，为对端的 `error.message`；否则为 `Unset`
++   entry #client   `Origin` 接口的桩，其调用在这个连接上发送
++       `proxy[Origin]`：一个 `Origin^`，它的每个 `@rpc` 方法都把一个 `JsonRpc.Request` 放到这个实例的出站通道上。
++       其结果是一个能力，因为它保留了连接。
++   entry #proxy   任意 `@rpc` 接口的桩，其调用在这个连接上发送
++       `proxy[Interface]` 是一个宏，它构建一个实现 `Interface` 的对象：每个 `@rpc` 方法把参数编码为 `params` 对象（或把 `@bare` 参数编码为整个 `params`），用 `JsonRpc.call` 把请求放到这个实例的通道上，用 `JsonRpc.outcome` 等待它，再用类型的 `Json.Decodable` 解码结果，该解码器在生成的方法内、在这次调用自己的战术之下召唤。
++       `Unit` 方法发送通知并立即返回。
++       宏在展开处需要一个 `Monitor`，并需要每个参数的 `Encodable in Json`；对端的错误响应会从调用中抛出 `JsonRpc.Error(Failed)`。
++       表面分散在多个接口中的协议为每个接口构建一个代理，它们共享同一个出站通道。
++   entry #put   把一个文档排入这个连接的出站通道
++       用于桩不会生成的消息：协议自行回应的响应、来自 `JsonRpc.failure` 的失败、服务器发起的通知。
++   entry #stop   结束出站通道，使 `#outgoing` 和 `#stream` 在取尽后结束
++       通道的读取者在读完已放入的内容后即完成，而不是等待更多内容。
++       已经有名为 `stop()` 的成员的子类必须重写它。
++   entry #outgoing   出站文档，作为供传输层写入端取尽的 `Chain[Json]`
++       每个访问器都通过一个新的单一所有者视图取尽共享队列：在同一个实例上使用 `outgoing` 或 `stream`，不要两者都用。
++   entry #stream   作为 `Sse` 事件的出站文档，用于 `text/event-stream` 响应
++       每个文档变成一个 `Sse`，其唯一的 `data` 行是文档的紧凑 JSON，由 `Sse.servable` 作为 `text/event-stream` 提供：这是 MCP 可流式 HTTP 传输中从服务器到客户端的那一半。
++       在同一个实例上使用 `stream` 或 `outgoing`，不要两者都用。
+
+@ 0 5 0 097aa670524adbe5116bbd43d79818fe
++         `Sse.Source(capacity)` 在一个环形缓冲区中持有最近的 `capacity` 个事件，并以它们供给一个活动的流。
++         `#put` 把每个事件的序号作为其 `id` 打上，而 `#stream(start)` 是 id `start` 之后的事件链（先从环形缓冲区重放，再随着事件放入而实时传送），这正是协议所要求的重新连接行为：客户端发送它看到的 `Last-Event-ID`，源从那里继续。
+
+@ 0 17 0 08d7daf69accaa780bbe9136aed3d186
++         源是同步的，因此可以从任何线程放入事件；但每次带起点调用 `#stream(start)` 都会替换活动的缓冲轴，结束任何先前消费者的流，因此一个源一次只供给一个消费者。
++     entry #put   存储并发布一个事件，把它的序号作为其 id 打上
++         `put(value)` 接受任何 `Encodable in Sse` 的值（`Text`、`Json` 或 `Sse`），把它的 `id` 设为下一个序号，保存在环形缓冲区中（超出 `capacity` 后逐出最旧的），并发送到活动的流。
++     entry #stream   最后所见 id 之后的事件，先从缓冲区重放，再实时传送
++         带起点 id 的 `stream(start)` 重放 id 大于 `start` 的每个缓冲事件，然后继续传送之后放入的每个事件，作为一个 `Chain[Sse]`；如果自 `start` 以来放入的事件超过 `capacity` 个，它抛出 `Sse.Error(CapacityExceeded)`，因为重放会出现缺口。
++         不带起点时，它只包含实时事件。
++         开始一次重放会结束任何先前消费者的流。
++   entry #event   事件名称，除非流指定了名称，否则为 `message`
++   entry #data   数据行，按顺序排列；消费者用换行符把它们连接起来
++   entry #id   事件 id（如果流设置了的话），客户端会把它作为 `Last-Event-ID` 发回
++   entry #retry   以毫秒计的重新连接间隔（如果流设置了的话）
+
+@ 0 14 0 1781d994fe6b933814fb506bfcc62c47
++         规范状态码的枚举，每个都带有其数字 `#code`：`Ok` (0) 表示成功，其余每个都表示失败——`Cancelled` (1)、`Unknown` (2)、`InvalidArgument` (3)、`DeadlineExceeded` (4)、`NotFound` (5)、`AlreadyExists` (6)、`PermissionDenied` (7)、`ResourceExhausted` (8)、`FailedPrecondition` (9)、`Aborted` (10)、`OutOfRange` (11)、`Unimplemented` (12)、`Internal` (13)、`Unavailable` (14)、`DataLoss` (15) 和 `Unauthenticated` (16)。
++         `Grpc.Error` 携带服务器返回的状态，因此调用方可以对它进行匹配：`case Grpc.Error(Grpc.Status.NotFound, _) => …`。
++         通道自己检测到的传输层故障报告为 `Internal`。
++     entry .of   数字代码对应的状态，无法识别的代码则为 `Unset`
++         `Grpc.Status.of(5)` 是 `Grpc.Status.NotFound`。
++         通道用它读取 `grpc-status` 尾部，把缺失或无法识别的代码视为 `Unknown`。
++     entry .communicable   把状态呈现为其名称，用于 `Grpc.Error` 的消息
++     entry #code   数字代码，从 `0` 到 `16`
++   entry .Method   一个完全限定的 gRPC 方法：服务名和 rpc 名
+
+@ 0 6 0 003a74f3cedad63b1352fef1d1378cbb
++         `Grpc.Metadata(entries)` 是一个由头部名称和值组成的对的列表，与 gRPC 伪头部一起发送——例如 containerd 的 `containerd-namespace`，或授权令牌。
++         通道的 `defaults` 随每次调用发送，调用自己的元数据追加在其后。
++     entry #entries   头部名称和值的对，按顺序排列
++   entry .Endpoint   一个 gRPC 端点：作用域限定通道的目标，即 `Grpc.Endpoint(…).session`

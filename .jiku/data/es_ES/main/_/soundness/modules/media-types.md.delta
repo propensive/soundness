@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1f011a6c6952518915a1cab441a5db9d
++ El contenido suele llegar sin una etiqueta fiable, y hay que reconocerlo por sus bytes. Un
++ patrón `Media["…"]` hace eso para un flujo —un `Cursor` de Zephyrine— y liga una `Detection`:
+
 @ 0 3 0 0cf2507239a0857706feecb320f15ef9
 + La frontera se lee de la primera línea del cuerpo. Cuando una cabecera `Content-Type` ha declarado
 + una, pásala como segundo argumento, `Multipart.parse(body, t"xyz")`: cualquier preámbulo anterior al

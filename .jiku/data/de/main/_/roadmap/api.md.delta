@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
++ Vorhersagbarkeit ist eine Sicherheitseigenschaft. Ein Entwickler — oder ein Agent —, der eine Ecke
++ von Soundness kennengelernt hat, sollte die nächste Ecke richtig erraten können: Ähnliche
++ Operationen teilen eine API, Variation wird in Parametern ausgedrückt statt in Namen, und Namen
++ sind ehrlich. Wenn zwei Deklarationen einen Namen teilen, sind sie dasselbe; wenn sie sich im
++ Namen unterscheiden, unterscheiden sie sich in der Bedeutung. Eine exportierte Oberfläche, die
++ diese Regeln verletzt, belastet jeden Benutzer bei jedem Nachschlagen, und Agenten belastet sie am
++ stärksten, weil Agenten aggressiv aus Mustern verallgemeinern.

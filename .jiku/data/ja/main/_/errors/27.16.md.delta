@@ -1,3 +1,6 @@
 jiku 2 language
 
+@ 0 3 0 0afaf95b85157dfe0991332fd72ac158
++ 境界の式が認識される比較演算子のいずれも使っていないときに、Hypotenuse の `bounded` マクロによってコンパイル時に発生する。
+
 % 0 1 0 07b7cb72f018f7ab08e81b40f78039fa

@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   colocación horizontal de una línea dentro de una extensión más ancha: a la izquierda, a la derecha, centrada o justificada
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   rellena el contenido por la derecha
++   entry .Right   rellena el contenido por la izquierda
++   entry .Center   centra el contenido, poniendo a la derecha una celda impar de espacio sobrante
++       A diferencia del `center` de gossamer, que pone la celda impar a la izquierda.
++   entry .Justify   estira los huecos entre palabras para llenar la anchura, salvo en la última línea de un párrafo
++       Cuando `last` es verdadero, la línea se rellena por la derecha, como la rellena `Left`: la
++       línea final de un párrafo no se estira. Si no, el espacio sobrante se reparte entre los
++       huecos entre palabras, y el resto va a los últimos huecos.
++   entry .Vertical   colocación vertical del contenido dentro de una extensión más alta: `Top`, `Middle` o `Bottom`
++       Una enumeración de tres casos, que se usa cuando una celda es más baja que la fila en la
++       que está: cuando otra celda de la fila se ajusta en más líneas.
++   entry #pad   rellena el contenido hasta una anchura exacta, según sea o no la última línea de un párrafo
++       `pad(content, width, last)`, con `last` verdadero por defecto; solo `Justify` lo tiene en
++       cuenta. Necesita un `Text is Measurable` en el ámbito.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   una pista que compite por el espacio a lo largo de un eje: sus métricas, su peso, su cota y su comportamiento al colapsar

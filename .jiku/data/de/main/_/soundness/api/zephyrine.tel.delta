@@ -1,6 +1,53 @@
 jiku 2 language
 
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         Ein schneller Parser liest nicht jedes Element über den Cursor: Er hält seine eigene
++         Kopie der Pufferreferenz (`cells`, ein echtes `byte[]` oder `char[]`), der Leseposition
++         (`pos`) und des Schreibendes (`bufEnd`) in einfachen Feldern, die der JIT in Registern
++         hält, und gleicht sich nur an Nachfüll-, Markierungs-, Slice- und Fehlerstellen mit dem
++         Cursor ab. `Snapshot[medium, operand]` ist dieses Protokoll als Inline-Trait: Sein Rumpf
++         wird mit eingesetztem `operand` in jeden Parser kopiert, sodass `Snapshot[Data, Byte]`
++         ein `byte[]`-Feld ergibt und `Snapshot[Text, Char]` ein `char[]`-Feld — eine
++         Spezialisierung, die ein gewöhnlicher Trait nicht ausdrücken kann. Der Parser ist der
++         Empfänger (`this` ist der Parser), er braucht kein Sprach-Flag, und der Cursor wird als
++         neutrales `AnyRef` (`cursor0`) mit einem Accessor für die exklusive Sicht gehalten,
++         sodass ein gepoolter Parser ihn bei jedem Reset umlenken kann.
+
 @ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
 +   entry #rebuild   wie `hold`, wobei zusätzlich zwei leere Holdings verliehen werden, für das, was ein Block aufbewahrt, während er die Bytes des Wertes neu erzeugt
 +       Neben einer Datei sind die beiden Dateien, die gelöscht werden, wenn der Block endet; bei
 +       allem anderen liegen sie auf dem Heap.
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         Ein opaker `Long`, der zwei `Int`s packt, sodass ein Schritt nichts alloziert:
++         `Duct.Progress(consumed, produced)` baut einen, `consumed` und `produced` lesen ihn zurück.
++     entry .apply   ein Fortschritt von `consumed` Eingabeelementen und `produced` Ausgabeelementen
++     entry .consumed   wie viele Eingabeelemente der Schritt verbrauchte
++     entry .produced   wie viele Ausgabeelemente der Schritt produzierte
++   entry .feed   treibt einen Duct über einen ganzen Wert an, als wäre er der einzige Bereich eines Streams
++       `Duct.feed(value, duct)` führt `step` über dem Speicher des Werts aus (direkt über dem
++       zugrunde liegenden Speicher, wenn das Medium einen offenlegt, sonst über einer einmaligen
++       Kopie), bis die Eingabe verbraucht ist, sammelt die Ausgabe im Builder des Mediums und führt
++       dann `flush` und `close` aus — das Gegenstück für ganze Werte zu `stream.viaDuct(duct)`, ohne
++       Endpunkt, ohne Kreditbuchhaltung und ohne Nachfüllzyklus. Braucht ein `Buffering`, für das
++       Ausgabefenster. So führen `compress[Gzip]` und `encode[Base64]` einen Streaming-Kernel über
++       einem vorliegenden Wert aus.
++   entry #input   die `Addressable`-Instanz des Operandenmediums
++   entry #output   die `Addressable`-Instanz des Ergebnismediums
++   entry #Transport   der Bedarfstyp stromabwärts
++   entry #Upstream   der Bedarfstyp, der stromaufwärts vorgelegt wird
++   entry #regulation   die `Regulation` des Bedarfstyps stromabwärts
++   entry #translate   wandelt den Bedarf stromabwärts in den Bedarf um, den dieser Duct stromaufwärts vorlegt
++   entry #quantum   der minimale Ausgabeplatz, den `step` braucht, um Fortschritt zu garantieren; standardmäßig `1`
++       `2` für einen Duct, dessen kleinstes Ausgabeatom zwei Elemente umfasst (ein Hex-Kodierer, ein
++       UTF-8-Dekodierer, der ein Surrogatpaar ausgibt).
++   entry #sizing   das Ausgabefenster, das ein Streaming-Treiber für diesen Duct alloziert; standardmäßig der Staging-Block
++       Ein Duct, dessen Kernel pro Aufruf hohe Fixkosten trägt (ein JNI-Übergang) und seine Eingabe
++       expandiert (Dekompression), überschreibt dies mit dem Transferblock, sodass sich die Fixkosten
++       über das Sechzehnfache der Ausgabe amortisieren.
++   entry #step   transformiert das lesbare Intervall eines Quellbereichs in den beschreibbaren Platz einer Ziel-Slate
++   entry #flush   gibt nach dem Ende des Upstreams den Endzustand aus; wiederholt aufgerufen, bis es `0` liefert
++       Der Standard liefert `0`. Ein Duct, der nicht ausgelieferte Ausgabe über einen Schritt hinaus
++       zurückhalten kann (ein Dekompressor), muss es überschreiben: Die erste `0` gilt als Ende des
++       Streams.
++   entry #close   gibt die Ressourcen des Ducts frei, sobald die Pipeline mit ihm fertig ist

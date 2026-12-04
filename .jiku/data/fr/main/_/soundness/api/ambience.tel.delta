@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 1 0 0ac51b4f170656b101b00094a2dfc5d0
++     detail
++         Le décodage n'échoue jamais ; un nom non reconnu est conservé sous la forme
++         `Other(name)` :
+
+@ 0 8 0 07dcf770c453190b023763cd88cb3c68
++   detail
++       La spécification XDG des répertoires de base indique où doivent se trouver les données, la
++       configuration, le cache et l'état d'un programme, en respectant l'environnement de
++       l'utilisateur (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`, …) quand il est défini et en se repliant
++       sur les valeurs par défaut de la spécification sous le répertoire personnel (tiré de la
++       propriété `user.home`) quand il ne l'est pas. Chaque méthode prend en argument de type le
++       type de chemin à renvoyer, et requiert un `Environment` et un `System` dans la portée.
++       `Directories` est le même ensemble de répertoires, avec les emplacements Windows substitués
++       sous Windows.
+
+@ 0 3 0 10c59efcce237fc91ad5b82e26b57a67
++     detail
++         Dans l'ensemble de sources `ambience.wasi`. Un given `inline`, de sorte que l'import du
++         composant Wasm se matérialise à l'endroit qui l'invoque, dans du code compilé pour une
++         cible Wasm ; une application liée à WASI l'invoque une seule fois. Il ne peut pas
++         s'énumérer : `entries` vaut `Unset`.
+
+@ 0 1 0 099704103990f2120d493b327f6937e7
++     detail
++         `systemWorkingDirectory` spécialisé pour `systems.javaBaseSystem`.
+
+@ 0 2 0 1f25660da80a72cc05b9244d65ac5653
++     detail
++         Dans l'ensemble de sources `ambience.wasi` ; un given `inline`, matérialisé là où il est
++         invoqué. Un composant sans répertoire initial se replie sur `/`.
+
+@ 0 6 0 075f1674270e03a102ed1a3813ab046a
++   detail
++       Un `Termcap` indique ce que sait faire le terminal — s'il accepte les séquences
++       d'échappement ANSI, sa profondeur de couleur, sa largeur et sa hauteur — et la sortie stylée
++       est rendue en conséquence. Les termcaps fixes (`basicTermcap`, `xterm256Termcap`,
++       `xtermTrueColorTermcap`) se trouvent dans le package `termcapDefinitions` de la bibliothèque
++       `anticipation` ; l'`environmentTermcap` de ce package déduit les capacités de
++       l'environnement.
+
+@ 0 6 0 10fc19049e08e89a0afba2975ec28e44
++     detail
++         Requiert un `Environment`. Les séquences d'échappement ANSI sont supposées prises en
++         charge. La largeur est `COLUMNS` là où le contexte appelant l'a définie ; là où elle est
++         absente ou mal formée — sortie redirigée vers un fichier ou un tube, par exemple — la
++         largeur est illimitée et rien ne s'enroule. La profondeur de couleur est `TrueColor` quand
++         `COLORTERM` vaut `truecolor`, et sinon est lue en exécutant `tput colors`, avec `NoColor`
++         comme repli si cela échoue. Les deux sont calculées une seule fois, paresseusement, à la
++         première demande.
+
+@ 0 3 0 11af2ef0676bfc290ab5ef8bae1b8a04
++   detail
++       Le matérialiseur `call` d'un import WASI consulte l'interface dans la portée pour obtenir
++       l'identifiant de module de la fonction. Uniquement dans l'ensemble de sources
++       `ambience.wasi`.

@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       Wiederholte Ausführungen derselben Zelle sammeln sich hier, was das Ansammeln
++       wiederholter Urteile auf jede Testart verallgemeinert. Durch einen Mutex geschützt, da
++       die Worker eines Runners mit Warteschlange gleichzeitig festhalten.
++   entry #record   hängt einen Lauf an
++   entry #runs   die bisherigen Läufe
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   eine Eingabevariable eines Tests: ein beschrifteter Wertebereich, jeder Wert eine Koordinate der Zellen des Tests
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         Die Spezifikation, die unterschiedlichen Werte der Zellen, die die Auswahl zulässt,
++         in der Reihenfolge des ersten Auftretens (keine für eine emergente Achse), und, für
++         eine emergente Achse, deren Produzent sie deklariert hat, die Grenzen, in denen ihre
++         Werte liegen werden. Ein Host vervollständigt daraus Achsenbedingungen.
++     entry #spec   die Achse
++     entry #values   die Werte der zugelassenen Zellen; leer für eine emergente Achse
++     entry #least   der kleinste Wert, den eine emergente Achse erzeugen wird, falls deklariert
++     entry #most   der größte Wert, den eine emergente Achse erzeugen wird, falls deklariert
++   entry .apply   eine Achse aus einer Beschriftung und Werten, einer Beschriftung und einer `Range` oder dem Begleitobjekt einer Aufzählung
++       `Axis(label)(values*)` braucht ein `Axable` für den Typ der Werte; `Axis(label)(range)`
++       ist eine `Axis[Int]`; `Axis(companion)` nimmt das Begleitobjekt einer Aufzählung
++       (alles mit `valueOf`) mit einem `Enumerable`, beschriftet mit dem einfachen Namen der
++       Aufzählung in Kleinschreibung.
++   entry .emergent   eine Achse ohne deklarierte Werte, die der Lauf befüllt
++       `Axis.emergent[Int](t"N")`: Die Spezifikation wird als emergent markiert, und
++       `Entry#cell` erweitert die Werte der Achse, während Koordinaten eintreffen.
++   entry .companion   die `Conversion`, die das Begleitobjekt einer Aufzählung für eine Achse stehen lässt
++       Generische Positionen wie `over` können diese Konversion nicht auslösen, daher nehmen
++       sie stattdessen explizite Überladungen für Begleitobjekte.
++   entry #label   die Beschriftung der Achse
++   entry #values   die deklarierten Werte, in Deklarationsreihenfolge
++   entry #emergent   ob die Werte aus dem Lauf stammen
++   entry #axable   das `Axable` für den Typ der Werte
++   entry #spec   die gelöschte `Axis.Spec`
++   entry #point   ein Wert als `Value`
++   entry #coordinate   ein Wert als das Paar `(Axis.Spec, Value)`, über das eine Zelle adressiert wird
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       Die Typklasse hinter `Axis`. Das Begleitobjekt deckt `Int` und `Long` (ganzzahlig),
++       `Double` (dezimal, beschriftet mit dem `Decimalizer` im Geltungsbereich), `Text`
++       (diskret) und jedes `reflect.Enum` mit einem `Enumerable` ab (diskret, beschriftet nach
++       Fallname). Ein eigener Typ des Aufrufers liefert `label` und, wenn er numerisch ist,
++       `domain`/`numeric`.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   `Int` auf einer ganzzahligen Achse
++   entry .long   `Long` auf einer ganzzahligen Achse
++   entry .double   `Double` auf einer dezimalen Achse
++   entry .text   `Text` auf einer diskreten Achse, mit sich selbst beschriftet
++   entry .enumerable   jede Aufzählung mit einem `Enumerable`, auf einer diskreten Achse, beschriftet nach Fallname
++   entry #domain   der Achsenwertebereich des Typs; standardmäßig `Discrete`
++   entry #label   der stabile Text eines Werts, in Berichten verwendet und von `axis=value`-Auswahlen abgeglichen
++   entry #numeric   der Wert als Zahl, für numerische Wertebereiche; standardmäßig `Unset`
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` ist standardmäßig das `Mean` der Metrik `Cadential`
++       im Modus `Geometric`. Die Fälle der drei Aufzählungen werden auf Paketebene exportiert,
++       sodass `Baseline(Min, Temporal, Arithmetic)` sich ohne Qualifizierung liest.
++   entry .Compare   welche Statistik einer Zelle verglichen wird: `Min`, `Mean` oder `Max`
++   entry .Metric   welche Zahl verglichen wird: `Cadential` (Durchsatz) oder `Temporal` (Zeit)
++   entry .Mode   welches Mittel einen Vergleich zusammenfasst: `Geometric` oder `Arithmetic`
++   entry #compare   die Statistik
++   entry #metric   die Zahl
++   entry #mode   das Mittel
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       Von `Profile` aus Sedentary aus JFR-Ausführungsstichproben erzeugt: `#total`
++       Stichproben wurden über das Profiling-Fenster genommen, und `#frames` sind die
++       heißesten Methoden in absteigender Reihenfolge der Stichprobenzahl, nach Eigenzeit. Ein
++       Host stellt sie als Histogramm dar, nach Paket eingefärbt.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` liest die Terme, die ein Host an `Suite#invoke` übergibt.
++       Identitätsterme — Hashes aus sechs Hexadezimalziffern, Moniker und Namens-Globs —
++       vereinigen sich miteinander; `kind:test|bench|stress|profile`-Terme, `tag:a,b`-Terme
++       (beliebige der aufgeführten Tags; ein zweiter `tag:`-Term schneidet) und
++       Achsenbedingungen (`parser=jacinta`, `N<32`, `N>=4`, `N=4..64`, `N=4..`, `N=..64`)
++       schneiden sich mit dieser Vereinigung; und `not:<term>`-Terme werden zuletzt
++       abgezogen, wobei jeder entfernt, was sein Term zulassen würde. Ein nicht erkannter Term
++       ist ein Namens-Glob. Globs folgen den Regeln von Kaleidoscope: `*` passt innerhalb
++       eines durch `/` verbundenen Glieds eines Pfads, daher braucht das Überspannen einer
++       Suite `**`, wie in `jacinta/**` oder `**/parseJson`; die ID einer Suite (die ein `-`
++       enthalten kann) passt ebenfalls. Eine leere Auswahl lässt alles zu.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       Das niedrigstufige Gegenstück zum `Report`-Akkumulator: Jedes Datum, das ein Lauf
++       festhält, verlässt ihn auch, über die Senke, die `Suite#invoke` installiert, als eines
++       dieser Ereignisse, und ein Host (Fume oder `Suite.run`) stellt sie als
++       Terminalanzeige, HTML oder sonst etwas dar. Die Ereignisse sind reichhaltig, aber
++       **übertragungssicher**: Alle Nutzdaten sind flache Case-Klassen aus Skalaren,
++       `Optional`s, `List`s und `Map[Text, Text]`, sodass die ganze Aufzählung ein
++       BinTEL-Schema und einen Codec ohne handgeschriebene Instanzen ableitet und `Streamer`
++       sie über eine Classloader-Grenze trägt. Rekursive Strukturen werden strukturell
++       abgeflacht: Ein Stacktrace wird zu seiner Ursachenkette in Reihenfolge (`Trace`), eine
++       `Juxtaposition` zu nach Tiefe indizierten Zeilen (`CompareRow`), aus denen ein Renderer
++       den Baum wiederaufbaut, und ein Metrik-Ledger zu einer Liste beschrifteter Werte
++       (`MetricValue`). Eine `Message` wird an dieser Grenze zu `Text` dargestellt.

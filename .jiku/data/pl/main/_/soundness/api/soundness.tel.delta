@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 15 0 1ba3a3c303e2ab3315a250585c78b551
++     - `export` _przeciążonego_ rozszerzenia przekazuje tylko jedno przeciążenie, więc `thru`,
++       `till`, `tabulate` i interwałowe `each` są deklarowane tutaj, wszystkie przeciążenia
++       w jednej jednostce kompilacji;
++     - rozszerzenie, którego dowód klasy typów jest zależną wiodącą klauzulą `using` – grupa
++       deindeksująca `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, wraz
++       z `define`, `omit`, `keep` i `skip` – potrzebuje tej klauzuli, aby nieudane przywołanie
++       odrzucało kandydata, a metoda przekazująca nie potrafi jej nieść;
++     - metoda przekazująca traci rafinację z adnotacją przechwytywania, więc `via` i `accepting`
++       z zephyrine, `throwUnsafely` z contingency i cztery giveny `httpServers` ze scintillate
++       są wypisane wraz ze swoimi zbiorami przechwytywania;
++     - `export` obiektu jest `def`, niestabilnym prefiksem, przez który typ nieprzezroczysty
++       jest przezroczysty, więc obiekty towarzyszące kolekcji są przekazywane jako stabilne
++       `val` obok sparametryzowanych aliasów typów (`List`, `Sequence`, `Set`, `Map`, `Chain`);
++     - `export` klasy case wprowadza jej proxy konstruktora, czyli term, więc `assign`
++       i `attribute` są wyłącznie aliasami typów, a nazwy termów zostają dla anamnesis i galilei.
+
+@ 0 6 0 112151c5e62bca941cd6b584847d72a8
++     **Jak zorganizowana jest dokumentacja.** Każdy pakiet ma własną stronę, nazwaną od niego;
++     nazwa osiągana przez `soundness` jest udokumentowana na stronie pakietu, który ją
++     definiuje, a strona każdej biblioteki podaje, co wnosi każdy z jej komponentów, które
++     pakiety wyboru odzwierciedla w module zbiorczym i które giveny importuje się po nazwie. Ta
++     strona ma wpis dla każdej własnej deklaracji modułu zbiorczego oraz dla dwóch pakietów
++     wyboru, których giveny są deklarowane tutaj, a nie eksportowane.
+
+@ 0 8 0 1f46d8978c5083081fa25076f142e3c5
++ entry .List   nieprzezroczysta lista jednokierunkowa `proscenium.List`, z obiektem towarzyszącym jako stabilną wartością
++     `type List[+element] = proscenium.List[element]` i `val List = proscenium.List`: lista
++     Soundness, udokumentowana na stronie proscenium, tak jak nazywa ją moduł zbiorczy. Typ jest
++     sparametryzowanym aliasem, ponieważ goły alias nieprzezroczystego konstruktora nie jest
++     przejrzysty (`::`, `CanEqual` i metody rozszerzające traktowałyby go jako inną `List`);
++     a obiekt towarzyszący jest `val`, a nie `def` z `export`, ponieważ składowa obiektu
++     towarzyszącego wybrana przez prefiks `def` widzi prawą stronę typu nieprzezroczystego
++     i odsłania całe API biblioteki standardowej. Obok niej przekazywane są `Nil`, `::` i `#::`.
+
+@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
++ entry .Sequence   nieprzezroczysta sekwencja indeksowana `proscenium.Sequence`, z obiektem towarzyszącym jako stabilną wartością
++     `type Sequence[+element] = proscenium.Sequence[element]` i `val Sequence =
++     proscenium.Sequence`: niemutowalny `Vector` za typem nieprzezroczystym, jak opisuje go
++     strona proscenium. Przekazywana jako sparametryzowany alias i stabilny `val` z tych samych
++     powodów co `List`.
+
+@ 0 5 0 0326b450bee7f9191b352ab4b0ac6322
++     Jest staromodnym `transparent inline implicit def`, a nie `given`, ponieważ import
++     z symbolem wieloznacznym wyklucza giveny, a ten musi być w zasięgu każdego, kto napisze
++     `import soundness.*`. Ma adnotację `@scala.annotation.internal.diagnostic`, którą
++     respektuje kompilator Proscala; strona frontier wyjaśnia jego ograniczenia i kształty
++     drzewa.

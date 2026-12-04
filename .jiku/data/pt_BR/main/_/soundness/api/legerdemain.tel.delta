@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_ trata um formulário HTML como uma interface de usuário para um tipo de dados. Uma
++     case class fornece um formulário — um widget com rótulo por campo, escolhido pelo tipo do campo,
++     com case classes aninhadas como fieldsets aninhados — e uma submissão, uma `Query` de pares
++     chave–valor, é decodificada de volta na case class, com qualquer falha apontando para o campo que
++     a causou. O tipo é a única fonte de verdade para as duas metades, então o formulário não pode se
++     afastar dos dados que coleta.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     Cada campo recebe um rótulo a partir de seu nome, dividido nas maiúsculas e com a inicial
++     maiúscula (`firstName` vira _First name_), e uma case class aninhada vira um `<fieldset>` com o
++     rótulo do campo como legenda. O widget de um campo é nomeado pelo seu caminho pontuado,
++     `speaker.name`, que é a chave sob a qual ele é submetido.
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   um formulário simples, sem estilo, que envia de volta para a sua própria URL
++       O formulário é um `<form action="." method="post">` contendo as linhas e um botão de envio com
++       o rótulo do texto `submit`, ou _Submit_ se ele for `Unset`. Cada linha é um `<div>` contendo
++       um `<p class="alert">` com a mensagem de validação do campo, se houver, um `<label>` em volta
++       da legenda e do widget, e um `<span class="required">*</span>`, para que uma folha de estilo
++       possa estilizar o alerta e o marcador. Atualmente o marcador aparece em todas as linhas, seja
++       o campo obrigatório ou não.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   como um formulário, e cada linha com rótulo dele, é enquadrado em HTML
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      envolve as linhas de um formulário e seu botão de envio, com o rótulo do texto ou um padrão
++   entry #element   enquadra um widget com sua legenda, sua mensagem de validação e se ele é obrigatório
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   a linha de um campo isolado: seu widget `Elicitable`, renderizado e enquadrado com sua mensagem
++       Cria o widget para o valor com o nome pontuado, a legenda e o valor submetido do campo, o
++       renderiza e o enquadra com o `element` da formulation.
++   entry .conjunction   deriva as linhas de uma case class: um fieldset com as linhas de cada campo
++       A derivação que `Formulaic` usa para produtos. A legenda de cada campo é seu nome dividido nas
++       maiúsculas e com a inicial maiúscula, e seu ponteiro estende o do pai com o nome do campo.
++   entry #fields   as linhas de formulário de um valor, dados seu ponteiro, sua legenda, a query submetida, a validação e a formulation
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      edita um `Boolean` com um `Checkbox`, digitado como `on` quando verdadeiro e vazio quando falso
++   entry .enumerable   edita um tipo `Enumerable` com um `Combobox` dos nomes de seus valores
++       Cada valor é digitado pelo seu nome, como `Enumerable` o nomeia, e a lista do combobox oferece
++       todos eles.
++   entry .reference    edita uma `Reference` a uma entidade armazenada com um `Dropdown` de todas essas entidades
++       Exige que a entidade seja `Listable`, `Showable` e `Referenceable`, e que o operando da sua
++       referência seja `Encodable in Text`: cada entidade armazenada é enumerada, e cada opção é
++       indexada pela sua referência codificada e rotulada com o `show` da entidade.
++   entry #input    o texto como o qual um valor deste tipo é digitado ou submetido
++   entry #widget   o widget de um campo, a partir de seu nome, sua legenda e seu texto atual
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   uma seleção a partir de uma lista fixa de opções com rótulos, o widget para uma referência armazenada
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       É renderizado como um `<label>` por opção em volta de um `<input type="radio">`. Nenhum
++       `Elicitable` padrão produz um; um tipo que deva ser escolhido por botões de opção precisa de um
++       given `Elicitable` cujo `Operand` seja `RadioGroup`.
++   entry .renderable   renderiza um grupo de opções como um botão de opção com rótulo por opção
++   entry #name      o nome sob o qual cada botão do grupo é submetido
++   entry #options   as opções, cada uma com uma chave, um valor submetido e um rótulo
++   entry #value     o valor escolhido no momento
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result` declara que o parâmetro de query `name` contém valores do tipo
++       `Result`. É a evidência de que precisam os acessores dinâmicos de `Query` — `query.name`,
++       `query.name = value` e `Query.make(name = value)` — para que um parâmetro seja lido e escrito
++       em um tipo fixo, verificado durante a compilação do código. Não carrega comportamento, então
++       um given é escrito como um placeholder apagado:

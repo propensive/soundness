@@ -1,3 +1,35 @@
 jiku 2 language
 
+@ 0 9 0 1cbc54560ba1f9da0f16355dd3401738
++     entry #stream   każde zdarzenie, pojedynczo, w chwili nadejścia
++         Leniwy `Chain` zdarzeń `Watch.Event`, który blokuje do następnego zdarzenia i kończy
++         się, gdy rejestracja zostaje anulowana. Jest opróżnianiem kolejki zdarzeń przez
++         jednego właściciela: dwa przejścia rywalizują o te same zdarzenia.
++     entry #batches   zdarzenia zgrupowane w jeden `Watch.Batch`, ilekroć drzewo przez pewien czas pozostaje spokojne
++         `batches(quiet)` przyjmuje dowolną wartość czasu trwania (`0.2*Second`) i dostarcza
++         `Watch.Batch` za każdym razem, gdy przez tyle czasu nie nadeszło żadne zdarzenie,
++         więc seria zapisów z edytora jest zgłaszana raz, gdy już się uspokoi.
++   entry .Event   jedna zmiana w obserwowanym katalogu: plik utworzony, zmodyfikowany lub usunięty albo katalog utworzony
+
 % 0 1 0 1999729673b0e7521af8e64c8dda96e0
+
+@ 0 8 0 1c9373b54519320a00b9e961cdf089e6
++         To, co zwraca `Watcher#watch`: jej anulowanie zatrzymuje dostarczanie dalszych
++         zdarzeń dla katalogów zarejestrowanych w tym wywołaniu. Anuluje ją `Watch#unregister`.
++     entry #cancel   zatrzymuje dostarczanie zdarzeń dla zarejestrowanych katalogów
++   entry #watch   rejestruje katalogi, każdy z filtrem nazw wpisów, dostarczając zdarzenia do przekaźnika
++       `watch(directories, spool)`: każdy katalog jest sparowany z czystym predykatem na
++       nazwach jego wpisów, a zdarzenia dla pasujących nazw trafiają do `Relay`. Zgłasza
++       `Watch.Error`, jeśli katalogu nie można zarejestrować. `Watch(paths)` buduje filtry i
++       ją wywołuje; użytkownik rzadko wywołuje ją bezpośrednio.
+
+@ 0 9 0 02300b4f400a12e614ebbc808adc1276
++ entry .PollingWatcher   `Watcher`, który porównuje migawki każdego katalogu w stałych odstępach
++     `PollingWatcher(interval)`, zwykle tworzony przez `watchers.polling(interval)`, z dowolną
++     wartością czasu trwania. W każdym odstępie listuje każdy obserwowany katalog, zapisuje
++     rodzaj, czas modyfikacji i rozmiar każdego wpisu i porównuje z poprzednim skanem, aby
++     zgłosić utworzenia, modyfikacje i usunięcia. Nie wymaga wsparcia systemu operacyjnego,
++     kosztem opóźnienia ograniczonego odstępem i ślepoty na zmianę, która pozostawia rozmiar
++     i czas modyfikacji bez zmian. Każda rejestracja ma własne zadanie w tle, przerywane przy
++     jej anulowaniu; rejestracja zgłasza `Watch.Error` z `Nonexistent` lub `NotDirectory`, gdy
++     ścieżka nie istnieje lub nie jest katalogiem.

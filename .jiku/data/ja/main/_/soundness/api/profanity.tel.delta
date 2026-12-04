@@ -1,0 +1,113 @@
+jiku 2 language
+
+@ 0 6 0 02680990e0651574109a7cd166522913
++     _Profanity_ は対話的な端末プログラムの入力側を担う。
++     端末はあらゆること（キー押下、サイズ変更、フォーカスの変化、貼り付け、背景色）を標準入力上のエスケープシーケンスとして報告するが、それは raw モードでのみ行われ、raw モードはプログラムがどのように終了しても再び解除しなければならない。
++     Profanity は raw モードのセッションをブロックに限定し、入力を型付きの `Terminal.Event` にデコードし、イベントのストリームの上に行編集とメニューを構築する。
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     セッションは `interactive` である。
++     その中で `Terminal` は文脈上のケイパビリティである。
++     その `Terminal#eventIterator` はイベントを生み出し、その `Terminal#stdio` は端末の実際の幅と色深度で画面に書き込む。
++     そしてキャプチャ検査はそれをブロックの中に閉じ込める。ブロックが終わると raw モードと標準入力が破棄されるからである。
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     `Terminal.Event` は四つの語彙のユニオンである。
++     clavichord の `Keypress`（文字、名前付きの編集キー、ファンクションキー、またはこれらのいずれかを `Shift`、`Alt`、`Ctrl`、`Meta` と共に押したもの）、端末からの `Terminal.Info` の報告、`Interrupt`（`WINCH` のような POSIX シグナル）、そして `WindowsSignal` である。
++     デコードは `Keyboard.Standard` が行い、レガシーおよび VT のキーシーケンス、修飾パラメーター、kitty キーボードプロトコルの CSI-u 形式、ブラケットペースト、フォーカスの報告、カーソル位置とサイズの報告、そして背景色の応答を扱う。
+
+@ 0 7 0 1c59f44ae6dadd231247605d3ceffa9a
++ entry .terminalStdio   スコープ内の `Terminal` が提供する標準ストリームを `Stdio` として
++     `Terminal` が文脈にある場所ではどこでも `Terminal#stdio` を `Stdio` にするトップレベルの given である。
++     そのため `interactive` ブロックの中の `Out.println` は、ANSI 対応、トゥルーカラー、端末の現在の幅を報告する termcap と共に、セッションのストリームを通して書き込む。
++     これは選択肢ではなく正規のインスタンス一つなので、パッケージのトップレベルにある名前付きの given である。
++     アンブレラからエクスポートされており、`import soundness.*` は given をインポートしないので、必要な場所で名前によってインポートする：`import soundness.terminalStdio`。
+
+@ 0 7 0 1b91b4a1ce2b29a8186fccdfccf97f3b
++         `Feature` は `#enable` シーケンスと `#disable` シーケンスの組である：ブラケットペースト、フォーカスの報告、マウス追跡、代替画面、kitty キーボードプロトコル。
++         標準のものは `terminalFeatures` パッケージにある given であり、`interactive` はスコープ内のものをすべて `Every[Terminal.Feature]` として召喚して、それぞれをセッションの間有効にし、終了時に無効にする。
++         入れ子になっているので、最後に有効にしたものが最初に無効になる。
++         背景色やサイズの問い合わせのようなワンショットの問い合わせでは、`#disable` は空である。
+
+@ 0 9 0 1d7354ed3cec169a07681f849a25572d
++         column  ケース
++         column  報告
++         column  送られるとき
++         row  `WindowSize(rows, columns)`  端末のサイズ。`Terminal` は渡す前にそれを記録する  `Terminal.reportSize` への応答として：セッションの開始時、サイズ変更の後、または `terminalFeatures.terminalSizeFeature` のために
++         row  `CursorPosition(row, column)`  カーソルの位置。1 始まりの画面座標  `Terminal.anchorQuery` への応答として、または `?` 接頭辞付きの DECXCPR 報告として
++         row  `BgColor(red, green, blue)`  背景色。成分は 16 ビット。`Terminal` はこれによって `#mode` を更新する  `terminalFeatures.backgroundColorFeature` の問い合わせへの応答として
++         row  `LoseFocus`、`GainFocus`  フォーカスの変化  `terminalFeatures.focusReportingFeature` があるとき
++         row  `Paste(text)`  ブラケットペーストの全体。一文字ごとのキー押下ではない  `terminalFeatures.bracketedPasteFeature` があるとき
++         row  `Redraw`  再描画の要求  端末が送ることはない。バックグラウンドのタスクが表示内容を変えたとき、イベントループを起こすためにアプリケーションがイベントのストリームに置く
+
+@ 0 46 0 0289c21331bd87180cbaddef37a4caee
++   entry .Event   端末セッションが生み出すすべてのイベント：キー押下、報告、またはシグナル
++       ユニオン `Keypress | Terminal.Info | Interrupt | WindowsSignal` である。
++       `Keypress` は clavichord のものであり、ブラウザのドライバーが端末ライブラリに依存せずにキー押下を名指せるようになっている。
++       シールされたトレイトではなくユニオンであるのは、別のモジュールの型がここにあるシールされたトレイトを継承できないからである。
++       それに対するマッチは、それでも網羅性が検査される。
++   entry #in   セッションの標準入力ストリーム
++   entry #out   セッションの標準出力ストリーム
++   entry #err   セッションの標準エラーストリーム
++   entry #keyboard   入力をイベントに変換する `Keyboard.Standard` デコーダー
++       その `Keyboard.Lookahead` は実際の入力を参照する。
++       単独のエスケープ文字の直後にさらに入力が続けばシーケンスの始まりであり、10 ミリ秒の間入力が途絶えれば `Escape` キーである。
++   entry #mode   端末の背景が明るいか暗いか（分かっていれば）
++       `Optional[Brightness]` であり、セッションの開始時に環境変数 `TERMINAL_BG` から（16 進数の成分 `rrrr/gggg/bbbb` として）読み取られ、`terminalFeatures.backgroundColorFeature` が送る問い合わせに端末が応答したときに更新される。
++       代入することもできる。
++   entry #rows   端末の高さ（行数、分かっていれば）
++       サイズの報告とサイズ変更のシグナルのたびに更新され、セッションの中で代入できる：`terminal.rows = 10`。
++   entry #columns   端末の幅（桁数、分かっていれば）
++       サイズの報告とサイズ変更のシグナルのたびに更新され、セッションの中で代入できる：`terminal.columns = 40`。
++   entry #knownColumns   端末の幅。不明な間は 80
++       控えめなフォールバックは意図的なものである。
++       実際より狭い端末向けに描画しても害はないが、より広いと仮定すると、絶対位置指定の出力が散らばってしまう。
++   entry #knownRows   端末の高さ。不明な間は 24
++   entry #cap   セッションの termcap：ANSI、トゥルーカラー、端末の現在の幅
++   entry #stdio   セッションの標準ストリーム。`#cap` を termcap として持つ
++       端末に書き込むための `Stdio` で、`Console` のストリームと、幅が端末の幅に追従する termcap を持つ。
++       `terminalStdio` は、`Terminal` がある場所ではどこでもこれをスコープ内の `Stdio` にする。
++   entry #events   入力ポンプとシグナルハンドラがイベントを置く中継
++       `Relay[Terminal.Event]` である。
++       アプリケーションは独自のイベント（イベントループを起こすための `Terminal.Info.Redraw` など）をそこに置くことができる。`interactive` はセッションの終了時にそれを止め、それによってその上のすべてのイテレーターが終わる。
++   entry #eventIterator   セッションのイベントを到着順にたどるイテレーター
++       呼び出しのたびに共有のイベントキューを新たに読み出すので、二つのイテレーターはそれぞれがすべてのイベントを見るのではなく、イベントを分け合う。
++       イテレーターは、セッションの入力が終わると尽きる。
++   entry #pumpInput   標準入力を読んでイベントにデコードするデーモンのタスク
++       セッションと共に開始され、`Console` の入力から文字を読み、`#keyboard` でデコードし、サイズや背景色の報告を記録し、各イベントを `#events` に置く。
++       どのように終わっても（セッションが標準入力を閉じた、入力が終わった、あるいはデコードに失敗した）、イベントのストリームを止めるので、イベントをたどるループはいつまでもブロックすることなく終わりを見る。
++       `interactive` は破棄の際にその終了を待つ。
+
+@ 0 13 0 10e6c889b9b4e32b10d9ee4941bb785e
++         - 制御文字：バックスペース（`\b` または DEL）、タブ、`Enter` としてのラインフィードまたはキャリッジリターン、そしてその他の C0 コードはその英字の `Ctrl` として。
++         - `\eO` に続く英字を `FunctionKey` として。
++         - カーソルと VT の編集シーケンス（`\e[A`、`\e[3~`）。レガシーの修飾数字（`\e[1;5A`、`\e[3;2~`）も含む。
++         - kitty キーボードプロトコルのシーケンス `\e[…u` を、`Keyboard.csiu` を通して。
++         - ブラケットペースト `\e[200~…\e[201~` を、一つの `Terminal.Info.Paste` として。
++         - カーソル位置の報告を、`Terminal.Info.WindowSize`（素の形式。`Terminal.anchorQuery` に応答しているときは `Terminal` が分類し直す）または `Terminal.Info.CursorPosition`（`?` 接頭辞付きの形式）として。
++         - フォーカスの報告を、`Terminal.Info.LoseFocus` と `Terminal.Info.GainFocus` として。
++         - OSC 11 の背景色の問い合わせへの応答を、`Terminal.Info.BgColor` として。
++         - その他の CSI シーケンスを `EscapeSeq` として、その他のすべての文字を `CharKey` として。
+
+@ 0 23 0 1e4fa3a7d97d49aa1dfd1b6ad917a85c
++   entry .bracketedPasteFeature   ブラケットペースト：貼り付けが一つの `Terminal.Info.Paste` として届く
++       有効化は `\e[?2004h`、無効化は `\e[?2004l`。
++       これがないと、貼り付けたテキストは入力と区別できず、貼り付けた改行は `Enter` になる。
++   entry .focusReportingFeature   フォーカスの報告：`Terminal.Info.GainFocus` と `LoseFocus` のイベント
++       有効化は `\e[?1004h`、無効化は `\e[?1004l`。
++   entry .mouseTrackingFeature   SGR 形式のマウス追跡：ボタンの押下をエスケープシーケンスとして
++       有効化は `\e[?1000h\e[?1006h`、無効化は `\e[?1006l\e[?1000l`。
++       報告はマウスイベントにはデコードされず、`Keypress.EscapeSeq` として届く。
++   entry .alternateScreenFeature   代替画面バッファー。スクロールバックには手を付けない
++       有効化は `\e[?1049h`、無効化は `\e[?1049l`。
++       全画面のインターフェースは別の画面に描画し、セッションが終わると端末の以前の内容が戻る。
++   entry .kittyKeyboardFeature   kitty キーボードプロトコル：曖昧さのないキーと修飾キーを CSI-u として
++       `\e[>1u` はプロトコルの曖昧さ解消フラグをプッシュし、`\e[<u` はそれをポップする。
++       これを使うと、`Shift`+`Enter`、`Ctrl`+`I` と `Tab`、あるいは `Escape` と `Alt` の組み合わせが区別して報告され、`Keyboard.csiu` によってデコードされる。
++       このプロトコルを実装していない端末は、どちらのシーケンスも無視する。
++   entry .backgroundColorFeature   背景色のワンショットの問い合わせ。`Terminal.Info.BgColor` として応答される
++       セッションの開始時に `\e]11;?\e\` を送り、終了時には何も送らない。
++       応答は `Terminal#mode` を更新するので、プログラムは明るい色と暗い色を選べる。
++   entry .terminalSizeFeature   サイズのワンショットの問い合わせ。`Terminal.Info.WindowSize` として応答される
++       セッションの開始時に `Terminal.reportSize` を送り、終了時には何も送らない。
++       実際の端末では `interactive` がすでに一度送っているので、これが重要になるのは主に、転送されたストリーム上のセッションの場合である。

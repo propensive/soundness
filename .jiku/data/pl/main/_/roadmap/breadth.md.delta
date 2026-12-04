@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 15cb67c4e010dcc307cf1853f31fbc8d
++ Lista jest celowo zamknięta: pięć standardów, wybranych dlatego, że każdy dopełnia historię,
++ którą platforma już opowiada. JOSE/JWT to największa luka – uwierzytelnianie oparte na
++ tokenach jest wszechobecne, a sąsiednie elementy (COSE, OAuth 2, X.509) już istnieją. TOML to
++ podstawowy warunek współpracy z szerszym światem narzędzi. WebAuthn dopełnia uwierzytelnianie
++ w sieci. QUIC/HTTP-3 i IMAP uzupełniają transport i pocztę. Tylko pierwsze trzy mieszczą się w
++ bramce gotowości produkcyjnej; pozostałe leżą poza nią. Wiersz jest ukończony, gdy jego moduł
++ zostaje wydany z testami, stronami błędów i przewodnikiem tematycznym – ta sama poprzeczka co
++ dla każdego innego modułu, bo bateria nieudokumentowana lub częściowa nie jest w zestawie,
++ a jedynie obecna.

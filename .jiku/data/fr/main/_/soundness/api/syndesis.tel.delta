@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 8 0 06e345998b4532cc153466647895f862
++     detail
++         L'interface derrière `advertise`, `browse` et `resolve` : chaque prêt appelle un démarrage
++         et, dans un `finally`, l'arrêt correspondant. Chaque démarrage prend le `Monitor^` sous
++         lequel le backend exécute ses tâches en arrière-plan (de sorte que l'annulation du
++         moniteur y met fin), un `Probate.Shared`, une `Tactic[Discovery.Error]` et le `Loggable`
++         auquel va l'`Activity` du prêt. Un backend ne détient pas de capacités propres, ce qui
++         permet aux prêts de s'imbriquer — une recherche à l'intérieur d'une annonce.
++         `Mdns.Responder` est l'implémentation fournie ; le given `discoveryBackends.mdnsSockets`
++         en construit un au-dessus du `Socket.Backend` dans la portée.
+
+@ 0 6 0 0b1a2d910ca7383b1301ac06f4292e20
++   detail
++       Une extension sur `Discovery.Service`. L'instance est sondée, revendiquée — renommée
++       `Elsinore (2)` si un autre hôte détient le nom, ou si ce répondeur l'annonce déjà — et
++       annoncée ; elle reste annoncée pendant le bloc, et un adieu est envoyé à la fin du bloc,
++       normalement ou par une exception, ou lorsque le `Monitor` est annulé. Le bloc reçoit une
++       `Discovery.Advertisement`, dans laquelle on lit le nom effectivement revendiqué.
+
+@ 0 1 0 0684a4eb9a9e65641ab08e43d68954a8
++   entry .Cache
++     info
++         les enregistrements entendus sur le lien, par nom, type et données, en respectant leurs
++         TTL
+
+@ 0 7 0 116c718e75a4b840156a8ac0bf3faea0
++     detail
++         `Mdns.Responder(open)` prend une fonction qui ouvre un `Mdns.Transport` ; le transport est
++         ouvert au premier prêt et fermé à la fin du dernier, et ses boucles de réception et son
++         balayeur de cache s'exécutent comme tâches sous le `Monitor` que fournit le prêt, de sorte
++         que l'annulation de ce moniteur y met fin également. C'est un `Discovery.Backend`, donc
++         c'est lui qu'appellent `advertise`, `browse` et `resolve` ;
++         `discoveryBackends.mdnsSockets` en est un au-dessus des sockets, et un répondeur au-dessus
++         d'un `Mdns.Transport.Bus` est la manière de tester un programme.
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         De la RFC 6762, il réalise : le sondage trois fois à 250 ms, avec renommage en cas de
++         conflit et départage entre sondages simultanés ; l'annonce deux fois, à une seconde
++         d'intervalle ; la défense d'un nom établi, et un nouveau sondage (avec renommage si le
++         sondage reçoit une réponse) lorsqu'une réponse ultérieure entre en conflit avec lui ; la
++         réponse aux requêtes, avec suppression des réponses connues, un délai aléatoire de 20 à
++         120 ms pour les enregistrements partagés, les réponses échues ensemble agrégées en un seul
++         message, et des réponses unicast héritées pour un demandeur qui n'est pas sur le port
++         5353 ; les adieux ; la recherche respectant les TTL avec nouvelles requêtes
++         exponentielles ; et la résolution. Ses propres échos sont reconnus par leur identifiant de
++         message.

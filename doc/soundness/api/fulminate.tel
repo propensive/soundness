@@ -177,7 +177,7 @@ entry .Error   the base of every Soundness error: a number, a structured message
       for a Soundness error. A stack trace names it with the error's class, to say where the
       error came from; no message is prefixed with it.
   entry #errorCode   the code as text, `↯/s.25.1` or `↯/s.25.1.2`; empty for an unnumbered error
-  entry #colourCode   the code as `↯/s.25.1.2`, with ANSI colours; empty for an unnumbered error
+  entry #colourCode   the code as `↯/s.25.1.2`, with ANSI colors; empty for an unnumbered error
   entry #labelled   the message with its code prefixed: `↯/s.25.1.2 message`
       The message alone when the error has no number. This is what `HaltTactic` reports when
       an error becomes a compile error.
@@ -236,7 +236,7 @@ entry .Bolt   a bolt code: the name of a diagnostic, such as `↯/s.25.1.2` or `
   entry #carrying   this code carrying another, which goes innermost in a compound
   entry #text   the code as it is written, `↯/s.25.1.2`; empty for `Uncoded`
   entry #label   the code as it is written before a message: `#text`, with no brackets
-  entry #colorLabel   the code with ANSI colours
+  entry #colorLabel   the code with ANSI colors
 
 entry .Hazard   the domain of raisable values: any pure `Exception`
     `type Hazard = Exception & caps.Pure`. `Error` is pure by inheritance, so every Soundness
@@ -294,10 +294,10 @@ entry .Message   a structured message: fixed text with typed, distinguishable pa
       blank line becomes a newline, so a message may be laid out across lines in source
       without the layout reaching the reader.
   entry #colorText   the message as terminal text, embedded parts in italics and deeper parts in bold italics
-      ANSI styling only — no colour, despite the name — with depth 1 in italics and depth 2 or
-      more in bold italics. A macro's `halt` uses it when the compiler's colour setting is on.
+      ANSI styling only — no color, despite the name — with depth 1 in italics and depth 2 or
+      more in bold italics. A macro's `halt` uses it when the compiler's color setting is on.
   entry #unwrap   collapses a multi-line string: lines trimmed and joined with spaces, blank lines as newlines
-      The normalisation `#text` applies; public so that a renderer can apply the same rule
+      The normalization `#text` applies; public so that a renderer can apply the same rule
       to a literal.
 
 entry .m   the `m"…"` interpolator: a `Message` from literal text and `Communicable` substitutions
@@ -476,7 +476,7 @@ entry .panic   throws a `Panic` with a message: the situation was believed impos
 
 entry .halt   reports a compile error from a macro and aborts the expansion
     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
-    `Message`'s text (coloured, through `Message#colorText`, when the compiler's `-color`
+    `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
     position. The numbered overloads prefix the diagnostic with the error's code as
     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
@@ -509,7 +509,7 @@ entry .TextEscapes   decodes the standard escape sequences in text: `\n`, `\t`, 
   detail
       The escape rules `m"…"` and the other interpolators share, as runtime functions for a
       parser which meets escapes in its input. `escape(text)` decodes every escape in a text;
-      `standardEscape` is one step of that loop. The recognised escapes are `\\`, `\n`, `\r`,
+      `standardEscape` is one step of that loop. The recognized escapes are `\\`, `\n`, `\r`,
       `\f`, `\b`, `\t`, `\e`, `\"`, `\'` and `\uXXXX`. These functions throw
       `TextEscapes.Error` as a checked exception (`throws`, not `raises`), so a caller needs a
       `CanThrow[TextEscapes.Error]` or `unsafeExceptions.canThrowAny` in scope.
@@ -525,7 +525,7 @@ entry .TextEscapes   decodes the standard escape sequences in text: `\n`, `\t`, 
       `escaping` says, and returns the decoded character (`-1` when the character opened an
       escape and produced nothing), the position to continue from, and the new state.
   entry .escape   decodes every escape in a text
-      Throws `TextEscapes.Error` for an unrecognised escape, an incomplete `\u` sequence, or
+      Throws `TextEscapes.Error` for an unrecognized escape, an incomplete `\u` sequence, or
       a text ending in a lone backslash.
   entry .Error   raised when an escape sequence is not valid
     detail

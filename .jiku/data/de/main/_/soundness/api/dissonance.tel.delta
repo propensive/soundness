@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         Fehler `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Ausgelöst von
++         `Diff.aggregable` (`read[Diff[Text]]`) für eine Befehlszeile, deren Bereiche keine Zahlen
++         sind oder die gar kein Befehl ist. Ein fehlerhafter Bereich bricht das Lesen ab; eine
++         nicht erkannte Befehlszeile wird ausgelöst und dann übersprungen, sodass unter einer
++         Taktik, die sich erholt, der Rest des Diffs dennoch gelesen wird.
++     entry #lineNo   die Zeilennummer, ab 1 gezählt, der Zeile, die nicht gelesen werden konnte
++     entry #line     der Text der Zeile, die nicht gelesen werden konnte
++   entry #edits     die Edits, in der Reihenfolge ihrer Anwendung
++   entry #size      die Anzahl der Einfügungen und Löschungen, ohne unveränderte Elemente
++       Genau dann null, wenn die beiden Sequenzen gleich waren.
++   entry #flip      der umgekehrte Diff, der die rechte Sequenz zurück in die linke überführt
++       Jedes `Ins` wird zu einem `Del` und jedes `Del` zu einem `Ins`, und die Positionen jedes
++       `Par` werden vertauscht. Der Elementtyp wird zu `Optional[element]`, da eine umgekehrte
++       Einfügung eine Löschung ist, deren Wert vorhanden, aber als optional typisiert ist.
++   entry #map       wendet eine Funktion auf das Element jedes Edits an
++       Positionen bleiben erhalten; ein Edit ohne Wert bleibt ohne Wert. Das Ergebnis ist ein
++       einfacher `Diff`, kein `Retained`-Diff: Markieren Sie ihn mit `retained` erneut, wenn jeder
++       Edit seinen Wert noch trägt.
++   entry #patch     wendet den Diff auf die Originalsequenz an und ergibt das Ziel

@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   oczekiwany format albo `Unset`, jeśli format miał zostać wykryty
++   entry #channels   liczba kanałów: 1 dla mono, 2 dla stereo
++   entry #bitsPerSample   głębia bitowa każdej próbki: 8, 16, 24 lub 32
++   entry #frames   liczba ramek, z których każda zawiera jedną próbkę na kanał
++   entry #sampleRate   częstotliwość próbkowania jako częstotliwość: `8000.0*Hertz`
++       `Quantity[Seconds[-1]]`, więc uczestniczy w arytmetyce z innymi wielkościami,
++       zamiast być gołą liczbą.
++   entry #duration   długość dźwięku w sekundach: liczba ramek podzielona przez częstotliwość próbkowania
++       `Quantity[Seconds[1]]`.
++   entry #apply   próbka w danym kanale i ramce jako liczba całkowita ze znakiem
++       `audio(channel, frame)` dekoduje jedną próbkę z bajtów, uwzględniając kolejność bajtów
++       i znakowość formatu, i rozszerza ją ze znakiem, więc próbka 16-bitowa mieści się w zakresie od −32768 do
++       32767. Indeksy nie są sprawdzane względem `#channels` i `#frames`.
++   entry #to   ten sam dźwięk wyrażony ponownie w innym formacie: `audio.to[Aiff]`
++       Próbki są współdzielone, a nie kopiowane, a układ kanałów zostaje zachowany; zmienia się tylko `Form`,
++       a wraz z nim bajty, jako które wartość się odczytuje, i typ mediów, z jakim jest serwowana.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Nagrywanie z wejścia, które jest niedostępne lub nie może spełnić konfiguracji, zgłasza
++         `Feed.Error`. W macOS JVM musi mieć uprawnienie do mikrofonu, inaczej
++         `Feed.list` jest puste.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   format AIFF, jako `Audio in Aiff`
++     Typ zapieczętowany, którego obiekt towarzyszący zawiera instancję `Audible`, `audibility`, z nazwą
++     `AIFF` i typem mediów `audio/x-aiff`; `Aiff()` ją zwraca. Plik AIFF jest
++     big-endian, co `Audio#apply` uwzględnia przy indeksowaniu próbki.

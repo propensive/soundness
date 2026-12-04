@@ -105,3 +105,10 @@ jiku 2 language
 + aguarda, e suas irmãs continuam executando enquanto isso. Se o erro encerra o corpo do escopo, a
 + sucessão decide o destino das tarefas que restam: sob `cancelProbate` elas são canceladas, de modo
 + que um trabalho que perdeu o sentido para, e sob `awaitProbate` elas podem terminar.
+
+@ 0 5 0 0187173ad76c8a53104b2ea57abaef8f
++ Certos estados estrangeiros só podem ser tocados a partir de uma única thread: um compilador e seu
++ contexto são o exemplo usual. Uma `Lane` é uma thread à qual o trabalho é entregue, e que faz esse
++ trabalho um bloco por vez, na ordem em que foi submetido. `submit` dá uma `Task` comum do
++ resultado do bloco, de modo que ela é aguardada, cancelada e supervisionada como qualquer outra,
++ seja qual for a tarefa que a submeteu:

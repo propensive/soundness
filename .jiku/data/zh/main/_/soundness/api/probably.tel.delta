@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       对同一单元的重复执行汇集于此，这将重复判定的累积推广到每种测试。
++       由于排队运行器的工作者会并发记录，它受互斥锁保护。
++   entry #record   追加一次运行
++   entry #runs   迄今的运行
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   测试的一个输入变量：一个带标注的值域，其中每个值都是测试单元的一个坐标
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         规格、选择所接纳的单元按首次出现顺序排列的不同值（涌现轴则没有），以及对于其生产者声明了界限的涌现轴，其值将落入的界限。
++         宿主据此补全轴约束。
++     entry #spec   该轴
++     entry #values   被接纳单元的值；涌现轴为空
++     entry #least   涌现轴将产生的最小值（如果已声明）
++     entry #most   涌现轴将产生的最大值（如果已声明）
++   entry .apply   由标注和值、标注和 `Range`，或枚举的伴生对象构建的轴
++       `Axis(label)(values*)` 需要值类型的 `Axable`；`Axis(label)(range)` 是一个 `Axis[Int]`；`Axis(companion)` 接受一个带 `Enumerable` 的枚举伴生对象（任何带 `valueOf` 的对象），以小写的枚举简单名称作为标注。
++   entry .emergent   没有声明值、由运行填充的轴
++       `Axis.emergent[Int](t"N")`：规格被标记为涌现，`Entry#cell` 会在坐标到达时扩展轴的值。
++   entry .companion   让枚举伴生对象代替轴的 `Conversion`
++       诸如 `over` 这样的泛型位置无法驱动此转换，因此它们改为提供显式的伴生对象重载。
++   entry #label   轴的标注
++   entry #values   声明的值，按声明顺序
++   entry #emergent   值是否来自运行
++   entry #axable   值类型的 `Axable`
++   entry #spec   擦除后的 `Axis.Spec`
++   entry #point   以 `Value` 表示的一个值
++   entry #coordinate   以 `(Axis.Spec, Value)` 对表示的一个值，单元即以此寻址
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       `Axis` 背后的类型类。
++       伴生对象涵盖 `Int` 和 `Long`（整数）、`Double`（小数，用作用域中的 `Decimalizer` 生成标注）、`Text`（离散）以及每个带 `Enumerable` 的 `reflect.Enum`（离散，以分支名称为标注）。
++       调用者自己的类型提供 `label`，若为数值类型还提供 `domain`/`numeric`。
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   整数轴上的 `Int`
++   entry .long   整数轴上的 `Long`
++   entry .double   小数轴上的 `Double`
++   entry .text   离散轴上的 `Text`，以其自身为标注
++   entry .enumerable   任何带 `Enumerable` 的枚举，位于以分支名称为标注的离散轴上
++   entry #domain   该类型的轴值域；默认为 `Discrete`
++   entry #label   值的稳定文本，用于报告，并被 `axis=value` 选择所匹配
++   entry #numeric   值作为数字，用于数值域；默认为 `Unset`
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` 默认为 `Geometric` 模式下 `Cadential` 指标的 `Mean`。
++       这三个枚举的分支都在包级别导出，因此 `Baseline(Min, Temporal, Arithmetic)` 读起来无需限定。
++   entry .Compare   比较单元的哪个统计量：`Min`、`Mean` 或 `Max`
++   entry .Metric   比较哪个数字：`Cadential`（吞吐量）或 `Temporal`（时间）
++   entry .Mode   用哪种平均值概括比较：`Geometric` 或 `Arithmetic`
++   entry #compare   统计量
++   entry #metric   数字
++   entry #mode   平均值
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       由 sedentary 的 `Profile` 根据 JFR 执行采样产生：在剖析窗口内共采集了 `#total` 个样本，`#frames` 是按自身时间的样本数降序排列的最热方法。
++       宿主将它们渲染为按包着色的直方图。
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` 读取宿主传给 `Suite#invoke` 的参数项。
++       身份项——六位十六进制哈希、代号和名称通配模式——彼此取并集；`kind:test|bench|stress|profile` 项、`tag:a,b` 项（列出的任一标签；第二个 `tag:` 项取交集）以及轴约束（`parser=jacinta`、`N<32`、`N>=4`、`N=4..64`、`N=4..`、`N=..64`）与该并集取交集；`not:<term>` 项最后减去，每一项移除其所接纳的内容。
++       无法识别的项被视为名称通配模式。
++       通配模式遵循 kaleidoscope 的规则：`*` 只在路径中以 `/` 连接的一段内匹配，因此跨越套件需要 `**`，如 `jacinta/**` 或 `**/parseJson`；套件的 id（可能含有 `-`）也会被匹配。
++       空选择接纳一切。
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       `Report` 累加器的底层对应物：一次运行记录的每个数据项，也会通过 `Suite#invoke` 安装的数据汇，作为这些事件之一发出，而宿主（fume 或 `Suite.run`）将它们渲染为终端显示、HTML 或其他任何形式。
++       事件内容丰富，但**可安全传输**：每个载荷都是由标量、`Optional`、`List` 和 `Map[Text, Text]` 组成的扁平 case class，因此整个枚举无需手写实例即可派生出 BinTEL schema 和编解码器，并且 `Streamer` 可以将其跨越类加载器边界传递。
++       递归结构按结构展平：堆栈跟踪变为按顺序排列的原因链（`Trace`），`Juxtaposition` 变为按深度编号的行（`CompareRow`），渲染器可据此重建树，指标账簿则变为带标注的值列表（`MetricValue`）。
++       `Message` 在此边界处渲染为 `Text`。

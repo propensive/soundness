@@ -13,7 +13,7 @@ detail
     - `Classfile` is the **bytecode** view: the methods of a class, each with its `Bytecode`,
       a list of `Bytecode.Instruction`s decoded to a typed `Bytecode.Opcode`, carrying the
       source line it came from and a simulation of the operand stack after it runs. It
-      renders as a coloured table at a terminal, and `disassemble` compiles a quoted block
+      renders as a colored table at a terminal, and `disassemble` compiles a quoted block
       and reads its bytecode straight back.
     - `ClassSurface` is the **declaration** view: the names, descriptors, access flags,
       supertypes and generic signatures a compiled consumer links against, and nothing that
@@ -40,7 +40,7 @@ detail
     umbrella.
 
     Rendering `Bytecode` to a terminal needs a `BytecodePalette` in scope, a `Palette` naming
-    the colours for source references, source lines and the stack outline; no default
+    the colors for source references, source lines and the stack outline; no default
     palette is provided, so a program defines its own.
 
 refer mandible.Classfile
@@ -220,25 +220,25 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
       instruction that pushed it names a class, and `Frame.L(t"?")` where it does not.
 
       Rendering needs a `BytecodePalette` in scope: `bytecode.teletype` is a four-column table
-      of source position, offset, opcode (coloured by `Opcode#cost`) and stack, and
+      of source position, offset, opcode (colored by `Opcode#cost`) and stack, and
       `bytecode.printable` prints it. `#linearize` follows the static and effectively-static
       calls a method makes into their callees' bytecode, to a bounded depth, which is how a
       hot path's full instruction sequence is seen in one listing.
   refer mandible.Classfile
   refer mandible.disassemble
   refer mandible.BytecodePalette
-  entry .teletypeable   renders bytecode as a coloured table: source line, offset, opcode and stack
+  entry .teletypeable   renders bytecode as a colored table: source line, offset, opcode and stack
       The `Teletypeable` given, needing a `BytecodePalette`. One row per instruction: the
       source file and line (in the palette's `bytecode` and `sourceCode` colours) where the
-      instruction begins a line, the byte offset as subscripts, the opcode coloured by its
-      `Opcode#cost`, and the simulated stack, outlined in the palette's `outline` colour. The
+      instruction begins a line, the byte offset as subscripts, the opcode colored by its
+      `Opcode#cost`, and the simulated stack, outlined in the palette's `outline` color. The
       table is laid out for 160 columns.
   entry .printable   prints a bytecode listing, as `Printable`
       Renders `.teletypeable`'s table for the terminal it is printed to; needs a
       `BytecodePalette`.
   entry .stack   renders a simulated operand stack, a `List[Bytecode.Frame]`, in one line
       The `Teletypeable` given for a stack, needing a `BytecodePalette`: frames are shown
-      bottom-first, separated by `┊` and outlined with `┃` in the palette's `outline` colour.
+      bottom-first, separated by `┊` and outlined with `┃` in the palette's `outline` color.
   entry .Frame   one slot of the operand stack or one verification type: a primitive, a reference or an array
     detail
         The cases are the JVM's descriptor letters for the primitives — `Z` (boolean), `B`
@@ -317,7 +317,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
     entry .teletypeable   renders a linearized listing, indented two spaces per level of depth
         The `Teletypeable` given for `List[Bytecode.Linearized]`, needing a `BytecodePalette`:
         each line is indented by its depth, prefixed with its source method in the palette's
-        `bytecode` colour, and followed by the opcode.
+        `bytecode` color, and followed by the opcode.
     entry #depth   how many calls deep the instruction is: `0` in the listed method itself
     entry #source   the `owner.method` the instruction was inlined from, or empty at depth `0`
     entry #instruction   the instruction
@@ -350,17 +350,17 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
 
         An opcode is `Showable` as its mnemonic, written with `·` between the parts of a
         compound name and subscripts for constants and slots (`a·load₀`, `i·const₋₁`,
-        `dup²∕₁`), followed by its operands; and `Teletypeable`, which colours the mnemonic by
-        `#cost` and italicises the operands. Both givens are anonymous, in the companion, so
+        `dup²∕₁`), followed by its operands; and `Teletypeable`, which colors the mnemonic by
+        `#cost` and italicizes the operands. Both givens are anonymous, in the companion, so
         they are always in scope. An `Opcode` is read from the JDK's instruction model with
         `.apply`.
     entry .apply   decodes a `java.lang.classfile.Instruction` to an `Opcode`
         `Opcode(instruction, labels)` maps the JDK's instruction object to the enum case for
         its opcode, decoding its operands. `labels` maps the code's `Label`s to byte offsets,
         so that a branch's `target` is an offset; an instruction whose label is absent from
-        the map gets `0`. An opcode the decoder does not recognise is a panic.
+        the map gets `0`. An opcode the decoder does not recognize is a panic.
     entry #cost   a rough relative cost of the instruction, from `0` to `3`
-        A coarse ranking used to colour a listing: `0` for constants, loads, stores, stack
+        A coarse ranking used to color a listing: `0` for constants, loads, stores, stack
         shuffles and widening conversions; `1` for arithmetic, comparisons, conditional
         branches and static or special calls; `2` for array accesses, field accesses, casts,
         unconditional jumps, returns and virtual calls; `3` for switches, allocations,
@@ -368,7 +368,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
     entry #describe   a one-line description of what the instruction does, for the opcodes it knows
         Describes the constant and push instructions and the reserved opcodes in words —
         `push the int constant 1` — and gives `unrecognized` for the rest.
-    entry #highlight   the colour for the instruction's `#cost`, from teal (`0`) to crimson (`3`)
+    entry #highlight   the color for the instruction's `#cost`, from teal (`0`) to crimson (`3`)
     entry #transform   the operand stack after this instruction, given the stack before it
         The stack simulation: pops what the instruction consumes and pushes what it produces,
         with `Frame.I` for an `int` result, `Frame.L(name)` for a `new` object or a loaded
@@ -508,7 +508,7 @@ entry .ClassSurface   the declaration surface of a class: what a compiled consum
     entry #inlinable   whether a consumer's compiler may already have copied this field's value into its own constant pool
         True for a `static final` field of primitive or `String` type which has a
         `#constant`: by the JLS's rules a compiler inlines such a constant at every use, so
-        changing its value does not break linkage, but does change consumers' behaviour
+        changing its value does not break linkage, but does change consumers' behavior
         until they are recompiled. A `ConstantValue` on any other field is not inlined, so
         the attribute alone is not the test.
   entry .apply   parses the bytes of a class file to its `ClassSurface`
@@ -606,12 +606,12 @@ entry .disassemble   compiles a quoted block with the staging compiler and reads
   refer mandible.Bytecode
   refer mandible.Classfile
 
-entry .BytecodePalette   the colours a bytecode listing is rendered with
-    A `Palette` in sRGB with, beyond the `background` and `foreground` every palette has, three colours: `bytecode`, for the source-file reference and the
+entry .BytecodePalette   the colors a bytecode listing is rendered with
+    A `Palette` in sRGB with, beyond the `background` and `foreground` every palette has, three colors: `bytecode`, for the source-file reference and the
     method a linearized instruction came from; `sourceCode`, for line numbers; and `outline`,
     for the frame of the stack column. A `BytecodePalette` must be in scope to render a
     `Bytecode`, a `List[Bytecode.Frame]` or a `List[Bytecode.Linearized]` as `Teletype`; the
-    library supplies no default, so a program defines one. Opcode colours are not in the
+    library supplies no default, so a program defines one. Opcode colors are not in the
     palette: they come from `Bytecode.Opcode#highlight`, by cost.
 
     ```scala

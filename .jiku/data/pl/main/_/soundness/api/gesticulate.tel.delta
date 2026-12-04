@@ -1,5 +1,24 @@
 jiku 2 language
 
+@ 0 6 0 034f05508881833c0032feaec05918f0
++       Znajduje się w zasięgu niejawnym, więc zwykły tekst obsługiwany lub załączany jest
++       etykietowany jako `text/plain` bez importu.
++   entry .nominable   wszystko, co jest `Nominable`, jest `Media` według rozszerzenia swojej nazwy
++       Given, który nadaje nazwanej rzeczy – plikowi, ścieżce, zasobowi – typ mediów zgadywany
++       z tekstu po ostatniej `.` w jej nazwie, przez `Extensions.guess`: `report.pdf` to
++       `application/pdf`, a nazwa z nieznanym rozszerzeniem lub bez rozszerzenia to
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       Treść części jest **pożyczana** z wejścia, bez kopiowania, tak długo, jak ta część jest
++       bieżąca: należy ją odczytać (`part.read[Data]` albo `part.body()` dla strumienia), zanim
++       przejdzie się do następnej części, ponieważ wymuszenie następnej części pomija wszystko,
++       co pozostało z tej, po czym odczytuje się ona jako pusta. `Chain` zapamiętuje wartości,
++       więc `parts.size`, a po nim `parts.head.let(_.read[Data])` nie odczytuje niczego. Treści
++       są znajdowane przez masowe wyszukiwanie ogranicznika, więc binarna treść o rozmiarze
++       100 KB przychodzi jako kilka dużych regionów niezależnie od podziału wejścia na porcje, a
++       treść można odczytywać kawałkami, przy czym każde `body()` kontynuuje tam, gdzie
++       zatrzymało się poprzednie.
+
 @ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
 +   entry .Disposition   jak część ma być prezentowana: `Inline`, `Attachment` lub `FormData`
 +       Token nagłówka `Content-Disposition` części. Części przesyłanego formularza to
@@ -29,7 +48,7 @@ jiku 2 language
 @ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
 +           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  zgłaszany tylko wtedy, gdy do `parse` przekazano granicę
 
-@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
 +       entry #number   numer przyczyny, od `1` do `7`, będący podnumerem błędu
 +     entry .communicable   przedstawia każdą przyczynę jako jej komunikat
 +     entry #reason   dlaczego nie dało się odczytać treści

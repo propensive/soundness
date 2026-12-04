@@ -17,7 +17,7 @@ jiku 2 language
 +       Benutzers nachschlagen lässt, statt erraten zu werden. Ein als `Error(message)`
 +       geschriebener Fehler hat `module = 0`: keinen Code, und `getMessage` ist allein seine Meldung. Der Code ist das `↯/s.25.1.2`, mit dem `#labelled`, `getMessage` und die Meldung eines `halt` zur Kompilierzeit beginnen.
 
-@ 0 11 0 000cbaad378af5e01b203f7247b049d1
+@ 0 11 0 072a024119b770ae1336e2dc3698d53a
 +   entry #fullClass   der vollqualifizierte Name der Fehlerklasse, als seine Segmente
 +   entry #className   der einfache Name der Fehlerklasse
 +   entry #component   das erste Segment des Klassennamens: die Bibliothek, die ihn definiert
@@ -29,7 +29,7 @@ jiku 2 language
 +       Allein die Meldung, wenn der Fehler keine Nummer hat. Das meldet `HaltTactic`, wenn ein
 +       Fehler zu einem Kompilierfehler wird.
 
-@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
+@ 0 18 0 0d50cb3388f0a9f21040f3eb3453c797
 +   entry .Soundness   der Buchstabe, mit dem Bolt-Codes Soundness benennen, `s`
 +   entry .Uncoded   der Code einer Diagnose, die keinen hat
 +   entry .prefix   der Code, mit dem ein Text beginnt, ob in Klammern oder nicht, und wie viele Zeichen er belegt
@@ -50,7 +50,38 @@ jiku 2 language
 +   entry #label   der Code, wie er vor einer Meldung geschrieben wird: `#text`, ohne Klammern
 +   entry #colorLabel   der Code mit ANSI-Farben
 
-@ 0 12 0 115df4bb9c1488181c02d03ec4f8a293
+@ 0 25 0 0caa393d471c2358092a80d3848f8a7a
++   entry .apply   eine Meldung aus einem literalen Text
++       `Message(text)` ist eine Meldung ohne eingebettete Teile. Die Überladung `Message[tuple]
++       (messages, done)` ist das Inline-Hilfsmittel, mit dem das Makro `m"…"`
++       ein Tupel von Einsetzungen über ihre `Communicable`-Instanzen umwandelt; sie ist nicht
++       für den direkten Gebrauch gedacht.
++   entry .communicable   eine `Message` wird als sie selbst in eine andere interpoliert
++       Im eigenen Begleitobjekt von `Message`, damit es für `Message is Transcribable to
++       Message` im impliziten Geltungsbereich liegt; so kann ein Logger eine bloße Meldung
++       protokollieren.
++   entry #texts   die literalen Stücke, eines mehr als die eingebetteten Teile; leerer Text, wo Teile aneinanderstoßen
++   entry #messages   die eingebetteten Teile, der Reihe nach
++   entry #+   `left + right`: Verkettung, wobei die Texte an der Nahtstelle zu einem Stück verschmolzen werden
++   entry #segments   die Meldung als eine flache Liste ihrer Texte und Teile, verschränkt
++   entry #fold   stellt die Meldung in Tiefensuche dar, wobei die Funktion jeden Text mit seiner Verschachtelungstiefe erhält
++       `message.fold(initial)((accumulator, text, level) => …)`: jedes literale Stück der
++       Meldung und ihrer Teile, in Lesereihenfolge, mit der Tiefe, in der es eingebettet ist
++       (0 für die oberste Ebene). `#text` und `#colorText` sind Faltungen.
++   entry #text   die Meldung, zu einfachem Text geglättet, mit entfalteten mehrzeiligen Literalen
++       Die Zeilen eines dreifach gequoteten `m"""…"""` werden getrimmt und mit einzelnen
++       Leerzeichen verbunden, und eine Leerzeile wird zu einem Zeilenumbruch, sodass eine
++       Meldung im Quelltext über mehrere Zeilen gesetzt werden kann, ohne dass das Layout den
++       Leser erreicht.
++   entry #colorText   die Meldung als Terminaltext, eingebettete Teile kursiv und tiefere Teile fett kursiv
++       Nur ANSI-Gestaltung — trotz des Namens keine Farbe —, mit Tiefe 1 kursiv und Tiefe 2 oder
++       mehr fett kursiv. Das `halt` eines Makros verwendet sie, wenn die Farbeinstellung des
++       Compilers eingeschaltet ist.
++   entry #unwrap   fasst einen mehrzeiligen String zusammen: Zeilen getrimmt und mit Leerzeichen verbunden, Leerzeilen als Zeilenumbrüche
++       Die Normalisierung, die `#text` anwendet; öffentlich, damit ein Renderer dieselbe Regel
++       auf ein Literal anwenden kann.
+
+@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
 + entry .halt   meldet einen Kompilierfehler aus einem Makro und bricht die Expansion ab
 +     Für Makroimplementierungen, mit `Quotes` im Geltungsbereich. `halt(message)` meldet den
 +     Text der `Message` (farbig, über `Message#colorText`, wenn die Einstellung `-color` des
@@ -63,3 +94,23 @@ jiku 2 language
 +     nummerierten Formen ist `Matchable`, und ein Wert, der keine
 +     `quotes.reflect.Position` (oder `null`) ist, meldet ohne Position. Jeder von einem Makro
 +     ausgelöste Code hat eine Seite in `doc/work/errors`, wie der eines Laufzeitfehlers.
+
+@ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
++       Die Escape-Regeln, die `m"…"` und die anderen Interpolatoren teilen, als
++       Laufzeitfunktionen für einen Parser, der in seiner Eingabe auf Escapes trifft.
++       `escape(text)` dekodiert jedes Escape in einem Text; `standardEscape` ist ein Schritt
++       dieser Schleife. Die erkannten Escapes sind `\\`, `\n`, `\r`, `\f`, `\b`, `\t`, `\e`,
++       `\"`, `\'` und `\uXXXX`. Diese Funktionen werfen `TextEscapes.Error` als geprüfte
++       Exception (`throws`, nicht `raises`), daher braucht ein Aufrufer ein
++       `CanThrow[TextEscapes.Error]` oder `unsafeExceptions.canThrowAny` im Geltungsbereich.
+
+@ 0 8 0 1d1e41982ca43d1b142913421323e9d3
++   entry .standardEscape   dekodiert ein Zeichen an einer Position: das Zeichen (oder -1), die nächste Position und ob ein Escape offen ist
++       `standardEscape(text, cursor, escaping)` liest das Zeichen bei `cursor` in dem Zustand,
++       den `escaping` angibt, und gibt das dekodierte Zeichen zurück (`-1`, wenn das Zeichen
++       ein Escape eröffnet und nichts erzeugt hat), die Position, an der fortzufahren ist, und
++       den neuen Zustand.
++   entry .escape   dekodiert jedes Escape in einem Text
++       Wirft `TextEscapes.Error` bei einem unbekannten Escape, einer unvollständigen
++       `\u`-Sequenz oder einem Text, der mit einem einzelnen Backslash endet.
++   entry .Error   ausgelöst, wenn eine Escape-Sequenz nicht gültig ist

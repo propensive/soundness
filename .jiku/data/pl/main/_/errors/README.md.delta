@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 4 0 0d123cb9f915c4430819da5b5b7442b0
+@ 0 4 0 16e83e05cb8b73f31f1d57ded2f05bf4
 + Przedstawiony przedrostek pojawia się w wyjściu kompilacji jako `↯/s.m.n.v`, w kolorze, jeśli
 + włączone jest ustawienie `-color` kompilatora. W źródle numery są pierwszymi argumentami
 + `fulminate.Error` i `halt`: `Error(118, 1, reason.number)`.

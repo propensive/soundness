@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_ 推广了 Scala 的分阶段执行，使引用的代码（`'{…}`）在一个不同的*环境*中运行，而不是在同一程序的下一个阶段中运行。
++     `Rig` 说明编译后的代码如何部署和调用；它的 `dispatch` 方法接受一个引用块，把外围作用域中的值拼接进去，在运行时编译该块（每个调用点和树一次），把它送出去，运行它，再把答案带回来。
++     跨越边界的值由 `Stageable` 编码：对 `Jvm` rig 编码为 JSON，对 `Isolation` 编码为 `Pojo` 树。
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     用 `${…}` 拼接的值由 `embeddings.automaticEmbedding` 转换为 `Expr`，它需要按名字导入：`import soundness.*` 不会导入 given。
++     分派还需要作用域中有一个 `System` 和一个 `TemporaryDirectory`，并会抛出 `Compiler.Error`（分阶段执行的代码没有编译通过）和 `Rig.Error`（它无法被编组、分阶段执行或调用）。
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         错误 `↯/s.121.1`：_failed to perform a remote operation because `reason`_。
++         这是围绕分阶段执行代码的编组和部署的失败，而不是代码本身的失败；无法编译的分阶段块会改为抛出 `Compiler.Error`。
++         原因是 `Rig.Error.Reason` 的分支之一。
++     entry #reason   远程操作失败的原因
++     entry .Reason   远程操作失败的原因：序列化、反序列化、分阶段执行或调用
++         一个枚举，每个分支都有一个补全错误代码的编号：

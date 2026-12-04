@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 8 0 06ad9067b89deb641b1df041c3fba837
++   entry #invocation   costruisce il `Cli` per un'esecuzione dagli argomenti, dall'ambiente, dalla directory, dagli stream, dal punto di ingresso e dal login
++       Richiede un `Interpreter`. L'executive dei completamenti esamina qui gli argomenti per
++       riconoscere una richiesta `{completions}` o `{admin}`.
++   entry #process   esegue il corpo su un `Cli` e ne trasforma il risultato in un `Exit`
++       È qui che le eccezioni che sfuggono al corpo incontrano il `Backstop`.
++   entry #help   costruisce un albero `Help` dal corpo rieseguendone il preludio, o `Unset` se questo executive non può farlo
++       Solo l'executive dei completamenti può farlo, poiché la sua `Interface` è `Cli` e una
++       `Completion` è un'interfaccia valida; l'implementazione predefinita restituisce `Unset`.
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   riconosce le richieste `{completions}` e `{admin}`, e altrimenti costruisce una `Invocation`
++     entry #process   stampa i suggerimenti di una `Completion`, o esegue una `Invocation` e ne prende lo stato di uscita
++     entry #help   l'albero `Help` di un corpo, costruito con `helpTree`

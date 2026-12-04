@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  Glyphen
++ column  Attribut
++ column  Bedeutung
++ row  `⧆` / `⧄`  `displaystyle`  Display-Stil oder Inline-/Text-Stil
++ row  `⌄[±n]`  `scriptlevel`  relative Indexgröße; `+n` verkleinert
++ row  `◻` / `▭`  `display`  Block oder inline, auf der Wurzel
++ row  `●[colour]`  `mathcolor`  Vordergrundfarbe
++ row  `▨[colour]`  `mathbackground`  Hintergrundfarbe
++ row  `⟑[length]`  `mathsize`  Schriftgröße
++ row  `⦱`  `mathvariant`  aufrecht, hebt die automatische Kursivierung auf
++ row  `⊩` / `⫣`  `dir`  links nach rechts oder rechts nach links
++ row  `⊰` / `⊹` / `⊱`  `form`  Präfix-, Infix- oder Postfix-Operator
++ row  `∥` / `∤`  `fence`  als Begrenzer markieren
++ row  `▮` / `▯`  `separator`  als Trenner markieren
++ row  `⇿` / `↮`  `stretchy`  Strecken auf umgebenden Inhalt erlauben
++ row  `⋈` / `⋊`  `symmetric`  symmetrisch um die Achse strecken
++ row  `◆` / `◇`  `largeop`  im Display-Stil als großen Operator behandeln
++ row  `⧳` / `⧯`  `movablelimits`  Grenzen darüber/darunter im Display-Stil, Indizes inline
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  Abstand zu beiden Seiten eines Operators
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  Grenzen des Streckens
++ row  `↔[length]`  `width`  Vorschubbreite einer Box
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  Ausdehnung über und unter der Grundlinie
++ row  `↕[length]`  `voffset`  vertikale Verschiebung von aufgefülltem Inhalt
++ row  `═[length]`  `linethickness`  Stärke des Bruchstrichs; `0` für keinen
++ row  `◠` / `⌢`  `accent`  eine Überschrift als enges Akzentzeichen behandeln
++ row  `◡` / `⌣`  `accentunder`  eine Unterschrift als enges Akzentzeichen behandeln
++ row  `⚙[type]`  `actiontype`  veraltet; in Core undefiniert

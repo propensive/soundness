@@ -1,0 +1,161 @@
+jiku 2 language
+
+@ 0 1 0 00f11d7cea85a13712a814f463a384a7
++           row  `UnknownCommand`  7  _the WebDriver does not recognise the command_  `unknown command`
+
+@ 0 2 0 1140fe626badada311ea985208055956
++       entry .apply   dekodiert einen W3C-Fehlercode wie `no such element` in seinen `Reason`
++           Total: Ein unbekannter Code wird zu `Other(code)`.
+
+@ 0 8 0 1499ece3e2e90ee10dbba25d4134850f
++       entry #x   der linke Rand, vom Ursprung des Viewports oder des Bildschirms aus
++       entry #y   der obere Rand, vom Ursprung des Viewports oder des Bildschirms aus
++       entry #width   die Breite, in CSS-Pixeln
++       entry #height   die Höhe, in CSS-Pixeln
++     entry .cm   eine Länge in Zentimetern, als die `Quantity[Metres[1]]`, die Seite und Ränder eines Drucks annehmen
++         `WebDriver.Session.cm(1.5)` sind fünfzehn Millimeter. Jede Längengröße genügt in einer `Page`
++         oder einem `Margin` — `21.0*Centi(Metre)`, `8.5*Inch` —, dies ist also nur eine Bequemlichkeit.
++     entry .Page   das Papierformat, auf dem ein Druck gesetzt wird; standardmäßig US Letter
+
+@ 0 3 0 134592f498efdbde021b25424d880a4c
++           Längen sind `Quantity[Metres[1]]`, lassen sich also in jeder Einheit schreiben, und werden
++           dem Treiber in den Zentimetern gesendet, die das Protokoll verlangt. Die Standardwerte sind
++           die der Spezifikation selbst: 21.59cm mal 27.94cm.
+
+@ 0 3 0 0260b2fa9c42d6e3123bff1ac48f0c05
++       entry #width   die Breite der Seite, als Länge
++       entry #height   die Höhe der Seite, als Länge
++     entry .Margin   die vier Ränder einer gedruckten Seite; standardmäßig je ein Zentimeter
+
+@ 0 3 0 09dfb0ad1a19e0911a60e2cdfe981bd6
++           Längen sind `Quantity[Metres[1]]`, dem Treiber in Zentimetern gesendet. `.uniform` erzeugt
++           vier gleiche Ränder.
++       entry .uniform   vier gleiche Ränder der angegebenen Länge
+
+@ 0 4 0 167c5a1f0b31e4de1997703be1579bc5
++           Jedes Feld hat den Standardwert der Spezifikation: `Portrait`, eine Skalierung von `1.0`,
++           keine Hintergrundgrafik, eine US-Letter-`Page`, `Margin`s von einem Zentimeter, Verkleinern
++           auf Seitenbreite und alle Seiten. `pageRanges` ist die eigene Textform des Protokolls, etwa
++           `List(t"1-3", t"5")`, da ein Bereich dort offen sein kann.
+
+@ 0 8 0 1621f1d53a22e20d002b00d6c8c2573e
++       entry #orientation   `Portrait` oder `Landscape`
++       entry #scale   der Skalierungsfaktor, von 0.1 bis 2.0; standardmäßig `1.0`
++       entry #background   ob Hintergrundfarben und -bilder gedruckt werden; standardmäßig `false`
++       entry #page   das Papierformat, als `WebDriver.Session.Page`
++       entry #margin   die Ränder, als `WebDriver.Session.Margin`
++       entry #shrinkToFit   ob Inhalt auf die Seitenbreite verkleinert wird; standardmäßig `true`
++       entry #pageRanges   die zu druckenden Seiten, als Text wie `1-3` oder `5`; alle Seiten, wenn leer
++     entry .Timeouts   die drei Timeouts, die eine Sitzung führt, in Millisekunden
+
+@ 0 30 0 0ea965796d9ebca91ad9656f4a138e28
++       entry .KeyDown   drückt eine Taste, anhand des Zeichens oder Codepoints, den sie tippt
++         entry #value   die Taste, als Zeichen oder als Private-Use-Codepoint aus `WebDriver.Session.Action.codepoint`
++       entry .KeyUp   lässt eine Taste los, anhand des Zeichens oder Codepoints, den sie tippt
++         entry #value   die Taste, als Zeichen oder als Private-Use-Codepoint aus `WebDriver.Session.Action.codepoint`
++       entry .Pause   wartet eine Anzahl von Millisekunden vor dem nächsten Schritt
++         entry #duration   die Pause, in Millisekunden
++       entry .PointerDown   drückt eine Zeigertaste; standardmäßig die linke
++         entry #button   die Taste, nummeriert wie im DOM: `0` links, `1` Mitte, `2` rechts
++       entry .PointerUp   lässt eine Zeigertaste los; standardmäßig die linke
++         entry #button   die Taste, nummeriert wie im DOM: `0` links, `1` Mitte, `2` rechts
++       entry .PointerMove   bewegt den Zeiger, relativ zum Viewport oder zur Mitte eines Elements
++         entry #x   der horizontale Versatz, in CSS-Pixeln
++         entry #y   der vertikale Versatz, in CSS-Pixeln
++         entry #duration   wie lange die Bewegung dauert, in Millisekunden; standardmäßig `100`
++         entry #origin   das Element, von dessen Mitte aus die Versätze gelten, oder `Unset` für den Viewport
++     entry #sessionId   die ID, die der Treiber dieser Sitzung bei ihrer Erzeugung gab
++     entry #capabilities   worauf sich der Treiber einließ, was vom Angeforderten abweichen kann
++         Das ausgehandelte Capabilities-Objekt aus der Response des Treibers auf `POST /session`: Es
++         benennt den Browser und die Version, die antworteten, und sagt, ob optionales Verhalten wie
++         `setWindowRect` oder `acceptInsecureCerts` verfügbar ist. Herstellerschlüssel (`moz:*`,
++         `goog:*`) bleiben als `Json`; `#browserName`, `#browserVersion` und `#platformName` lesen die
++         gängigen.
++     entry #browserName   der Name des Browsers, der antwortete, aus den ausgehandelten Capabilities
++     entry #browserVersion   die Version des Browsers, der antwortete, oder `Unset`, wenn der Treiber sie nicht nannte
++     entry #platformName   das Betriebssystem, auf dem der Browser läuft, oder `Unset`, wenn der Treiber es nicht nannte
++     entry #navigateTo   lädt eine URL im aktuellen Fenster und wartet, bis sie geladen ist
++         Nimmt eine `HttpUrl`, etwa das Ergebnis von `url"https://…"`, oder jeden URL-Typ, der
++         `Abstractable across Urls to Text` ist. Die Überladung für `HttpUrl` existiert, weil das
++         Ergebnis des Interpolators den Singleton-Typ `Url["https"]` hat, den die generische Form,
++         deklariert für `Url["http" | "https"]`, zurückweisen würde.
+
+@ 0 21 0 06523951e7356d0a1a19054d2e2bd61a
++     entry #url   die URL des aktuellen Fensters, als URL-Typ nach Wahl des Aufrufers
++         `browser.url[HttpUrl]()` oder jeder Typ, der `Instantiable across Urls from Text` ist.
++     entry #back   geht im Verlauf des aktuellen Fensters eine Seite zurück
++     entry #forward   geht im Verlauf des aktuellen Fensters eine Seite vor
++     entry #refresh   lädt die aktuelle Seite neu
++     entry #title   der Titel der aktuellen Seite
++     entry #source   das Markup der aktuellen Seite, wie der Browser sein DOM serialisiert
++         Das DOM, wie es jetzt steht, serialisiert, nicht die Bytes, die der Server sendete: Was immer
++         die Skripte der Seite geändert haben, ist enthalten.
++     entry #screenshotData   ein PNG des aktuellen Viewports oder eines Elements, als rohe Bytes
++         `screenshotData()` erfasst den Viewport und `screenshotData(element)` ein Element. Die Bytes
++         sind die, die der Treiber sendete, aus Base64 dekodiert. Die Erweiterung `screenshot` in der
++         Komponente `tarantula.image` dekodiert sie weiter, in ein `Raster in Png`.
++     entry #window   das Handle des aktuellen Fensters oder Tabs
++     entry #windows   die Handles aller offenen Fenster und Tabs, in keiner bestimmten Reihenfolge
++     entry #closeWindow   schließt das aktuelle Fenster und liefert die Handles der verbleibenden
++         Befehle gehen an kein Fenster, bis `#switchTo` ein anderes wählt; das letzte zu schließen
++         beendet, soweit es den Treiber betrifft, die Sitzung des Browsers.
++     entry #switchTo   macht ein anderes Fenster oder einen anderen Tab, anhand des Handles, zum Ziel jedes Befehls
++         Nur das aktuelle Fenster reagiert auf Befehle, daher wird ein Handle aus `#newWindow` oder
++         `#windows` hier übergeben, bevor das Fenster verwendet werden kann.
+
+@ 0 15 0 1f8baeed0726c23a1fbda2702d19b014
++     entry #newWindow   öffnet einen neuen Tab oder ein Fenster und liefert sein Handle, ohne dorthin zu wechseln
++         `newWindow()` öffnet einen Tab und `newWindow(tab = false)` ein Fenster. Wie die
++         Spezifikation sagt, bleibt das aktuelle Fenster, wo es war: Übergeben Sie das Handle an
++         `#switchTo`, um es zu verwenden.
++     entry #windowRect   Position und Größe des aktuellen Fensters, oder verschiebt es und ändert seine Größe
++         `windowRect()` liest das `WebDriver.Session.Rect` des Fensters; `windowRect(rect)` fordert ein
++         neues an, das ein Fenstermanager womöglich nicht vollständig gewährt und das ein
++         Headless-Browser ignorieren kann.
++     entry #maximize   maximiert das aktuelle Fenster und liefert die Geometrie, die es tatsächlich annahm
++     entry #minimize   minimiert das aktuelle Fenster und liefert die Geometrie, die es tatsächlich annahm
++     entry #fullscreen   schaltet das aktuelle Fenster in den Vollbildmodus und liefert die Geometrie, die es tatsächlich annahm
++     entry #frame   betritt einen Frame, anhand seines Elements oder seines Index, als Ziel jedes Befehls
++         Befehle adressieren den aktuellen Browsing-Kontext, daher ist das Betreten eines Frames ein
++         Moduswechsel statt eines Arguments für jeden Befehl. `#parentFrame` tritt eine Ebene zurück
++         heraus, und `#topFrame` kehrt aus jeder Tiefe zum Dokument der obersten Ebene zurück. Ein
++         fehlender Frame löst `WebDriver.Error` mit dem Grund `NoSuchFrame` aus.
+
+@ 0 29 0 1dc7a62c129e75570cf4f96e1f54a4fe
++     entry #shadowRoot   die offene Shadow-Root, die ein Element beherbergt
++         Gewöhnlich über die Erweiterung `shadowRoot` auf dem Element geschrieben. Eine geschlossene
++         oder fehlende Shadow-Root löst `WebDriver.Error` mit dem Grund `NoSuchShadowRoot` aus.
++     entry #click   klickt ein Element in seiner Mitte an und scrollt es zuvor in den sichtbaren Bereich
++         Gewöhnlich über die Erweiterung `click` geschrieben: `button.click()`. Ein von einem anderen
++         verdecktes Element löst `WebDriver.Error` mit dem Grund `ElementClickIntercepted` aus, und
++         eines, das sich nicht anklicken lässt, `ElementNotInteractable`.
++     entry #clear   leert ein editierbares Element, etwa ein Eingabefeld oder einen Textbereich
++     entry #value   tippt Text in ein Element, wie es die Tastatur täte
++         Gewöhnlich über die Erweiterung `value` geschrieben: `field.value(t"search terms")`. Text wird
++         an das bereits Vorhandene angehängt; leeren Sie es zuerst mit `#clear`, um es zu ersetzen.
++     entry #innerText   der dargestellte Text eines Elements, nach dem `innerText`-Algorithmus
++         Was ein Leser sieht, ohne verborgenen Text und mit Zeilenumbrüchen dort, wo das Layout sie
++         setzt, statt des `textContent` des DOM. `innerText` statt `text` genannt, das bereits eine
++         Erweiterung im `soundness`-Umbrella ist.
++     entry #tagName   der Tag-Name eines Elements, etwa `h1`
++     entry #role   die berechnete ARIA-Rolle eines Elements, etwa `button` oder `heading`
++     entry #label   der berechnete barrierefreie Name eines Elements, wie ein Screenreader ihn ansagen würde
++     entry #enabled   ob ein Formularsteuerelement aktiviert ist
++     entry #selected   ob eine Checkbox, ein Radiobutton oder eine Option ausgewählt ist
++     entry #attribute   ein Attribut, wie das Markup es hat, oder `Unset`, wenn das Element keines hat
++         Weicht von `#property` ab, sobald ein Skript den Knoten berührt: Das `value`-Attribut eines
++         Eingabefelds ist das, womit die Seite ausgeliefert wurde, seine Property das, was das Feld
++         jetzt enthält.
++     entry #property   eine lebendige DOM-Property eines Elements, oder `Unset`, wenn es keine hat
++     entry #css   der berechnete Wert einer CSS-Eigenschaft auf einem Element, etwa `color`
++     entry #rect   der umgebende Rahmen eines Elements, als `WebDriver.Session.Rect` in CSS-Pixeln
++     entry #displayed   ob ein Element angezeigt wird, nach der Sichtbarkeitsprüfung der Spezifikation
++         Die W3C-Spezifikation ließ den `displayed`-Befehl des JSON Wire Protocol fallen, daher führt
++         dies `getClientRects().length > 0` des Elements als Skript aus, wie es jeder konforme Client
++         tut.
+
+@ 0 3 0 162be19f0493f12110fa158b6ae9bccc
++ entry .click   klickt ein Element in seiner Mitte an, über die `WebDriver.Session` im Geltungsbereich
++     Eine Erweiterung auf `WebDriver.Element`, die an `WebDriver.Session#click` delegiert. Ein von
++     einem anderen verdecktes Element löst `WebDriver.Error` mit dem Grund `ElementClickIntercepted`
++     aus.
