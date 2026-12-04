@@ -104,8 +104,32 @@ a worked recipe for each:
 | Translating, or revising a stale translation       | `jiku edit <path> fr`, or `jiku todo fr --checkout` and `jiku checkin` |
 | An English edit which leaves the translation right | `jiku tag`, then `jiku confirm <path>` in the `fr` checkout |
 | A new language                                     | `jiku axis value language de en`, `jiku todo de --checkout` |
-| A dialect                                          | `jiku axis value language en/US en`, `jiku checkout en/US main` |
+| A dialect                                          | `jiku axis value language en/GB en`, `jiku checkout en/GB main` |
 | After a pull or rebase that changed `.jiku/`    | `jiku update`, if a point is checked out                  |
+
+### The two dialects, `en/GB` and `pt/PT`
+
+`en` is American English (`doc/standards/style.md`), and `pt/BR` is Brazilian Portuguese. Beneath
+each is a dialect: `en/GB`, British English, and `pt/PT`, European Portuguese. A dialect stores
+only the lines it changes, and shows its parent's line wherever it has none, so it is never
+incomplete: a page not yet converted reads in the parent's spelling. That is also why nothing
+fails when a dialect falls behind, and why a change that touches the parent should bring its
+dialect along in the same PR:
+
+- **`en/GB` is generated.** `etc/spelling.py` holds the table of American and British spellings.
+  After `jiku tag` stores English, check out `en/GB main --direct`, run `python3 etc/spelling.py
+  --to-gb .jiku/work/tree`, and `jiku checkin`. The British dialect at every release equals that
+  conversion of the English; a passage the tag leaves stale is resolved the same way, and
+  confirmed. `make build` runs `etc/spelling.py --check`, which fails on a British spelling in the
+  English: a new word with two spellings goes in its `PAIRS` table, never in a pattern.
+- **`pt/PT` is a conversion of `pt/BR`.** When the Brazilian translation of a line is written or
+  revised, write its European form in `pt/PT` too: vocabulary (`ficheiro`, `registo`,
+  `utilizador`, `ecrã`, `pedido`, `âmbito`, `predefinido` for a default), AO90 European spelling
+  (`facto`, `receção`, `anónimo`, `carácter`), `estar a` + infinitive, enclisis, `cada X` for
+  "every". An archive stays `arquivo`, and `padrão` meaning a standard or a pattern stays. A
+  `pt/BR` line with no `pt/PT` line shows through in Brazilian Portuguese, which `jiku todo`
+  does not report: `jiku checkout pt/PT main --indirect` shows only the lines the dialect has
+  changed.
 
 A correction stored at a release reaches `main` in the store, but not the files in `doc/`:
 `jiku tag` first, so that `doc/` has nothing unstored, make the correction, and then

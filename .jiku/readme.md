@@ -47,7 +47,7 @@ and how far below that point it reaches.
 | Translating, or revising a translation             | `jiku todo fr --checkout`, then `checkin`   |
 | An English edit which leaves the translation right | `jiku tag`, then `jiku confirm` in `fr`  |
 | A new language                                     | `jiku axis value language de en`            |
-| A dialect                                          | `jiku axis value language en/US en`         |
+| A dialect                                          | `jiku axis value language en/GB en`         |
 
 `jiku status` says what is not yet stored, in `doc/` and in the working tree, and `jiku
 tag --dry-run` and `jiku checkin --dry-run` name the points an edit would change without
@@ -252,28 +252,39 @@ complete: untranslated lines read in the language above.
 
 ## Dialects and regional variants
 
-A dialect is a value beneath its language whose name has the same language code: `en/US` beneath
-`en`, `fr/CA` beneath `fr`.
+A dialect is a value beneath its language whose name has the same language code. This store has
+two: `en/GB` beneath `en`, which is American English, and `pt/PT` beneath `pt/BR`.
 
 ```
-jiku axis value language en/US en
-jiku checkout en/US main
-$EDITOR .jiku/work/tree/standards/examples.md   # "colours" becomes "colors"
+jiku axis value language en/GB en
+jiku checkout en/GB 0.76.0 --direct
+python3 etc/spelling.py --to-gb .jiku/work/tree   # "color" becomes "colour"
 jiku checkin
 ```
 
 Unlike a translation, a dialect starts complete. It has every line of its parent, nothing is
-marked as untranslated, and `jiku todo en/US` reports no work. Only the lines which the
+marked as untranslated, and `jiku todo en/GB` reports no work. Only the lines which the
 dialect changes are stored, and every other line follows the parent: a later edit to the English
-appears in `en/US` without further work, unless it touches a line the dialect has changed, which
-then becomes a stale passage to check.
+appears in `en/GB` without further work, unless it touches a line the dialect has changed, which
+then becomes a stale passage to check. A *new* line arrives in the parent's form, and nothing
+reports it: bring the dialect along with the change that adds it.
 
-`jiku checkout en/US main --indirect` shows only the differences, as `-` and `+` pairs, and
+`jiku checkout en/GB main --indirect` shows only the differences, as `-` and `+` pairs, and
 is the quickest way to review them.
 
 A dialect's edit obeys the same rules as any other. Checked in at `main`, it applies to `main`
 alone. To give a spelling to every release, check the dialect out at the oldest release, or
-check in with `--since 0.76.0`.
+check in with `--since 0.76.0`. Checked in from a direct view, an edit to a stale passage leaves
+it marked stale: `jiku confirm` it afterwards.
+
+- **`en/GB`** is the British spelling of the English and nothing more. `etc/spelling.py`, with
+  its table of word pairs, produces it: run `--to-gb` over an `en/GB` checkout after the English
+  changes, and check in. `etc/spelling.py --check`, which `make build` runs, keeps British
+  spelling out of the English.
+- **`pt/PT`** is European Portuguese, converted from the Brazilian line by line: vocabulary
+  (`ficheiro`, `registo`, `utilizador`, `ecrã`, `pedido`, `âmbito`), the European spelling of
+  the 1990 agreement (`facto`, `receção`, `anónimo`), and grammar (`está a ler`, enclisis). When
+  a line of `pt/BR` is written or revised, write its European form too.
 
 ## Reading without checking out
 
