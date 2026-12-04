@@ -56,23 +56,20 @@ object Type extends scala.caps.Pure, TypeFallback:
   =>  Conversion[Type of topic, scala.quoted.Type[topic]] =
     _.quoted
 
-  // A `Type of topic` wherever the compiler can supply a `scala.quoted.Type[topic]`, as it does
-  // for the type parameter of an inline method in a splice.
-  given typeFromQuoted: [topic <: AnyKind] => scala.quoted.Type[topic] => Quotes
-  =>  (Type of topic) =
+  // A `Type of topic` wherever `topic` is `Lucid`.
+  given typeFromQuoted: [topic <: AnyKind] => Lucid[topic] => Quotes => (Type of topic) =
     Type[topic]
 
   // A type which was written where the macro was called can arrive marked
   // `@scala.caps.internal.inferred`, which hides its shape from every pattern; the mark says
   // nothing a macro wants to know, so it is removed here.
-  def apply[topic <: AnyKind](using quoted: scala.quoted.Type[topic], quotes: Quotes)
+  def apply[topic <: AnyKind](using quoted: Lucid[topic], quotes: Quotes)
   :   Type of topic =
 
     unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context).asInstanceOf[Type of topic]
 
   extension [topic <: AnyKind](tpe: Type of topic)
-    // The `scala.quoted.Type` which a quote mentioning `topic` needs as a given, which
-    // `quotedTypeWitness` supplies where a `Type of topic` is given.
+    // The evidence that `topic` is `Lucid`, for a type which is held only as a value.
     def quoted(using Quotes): scala.quoted.Type[topic] =
       TypeImpl(typeTree(tpe.rawType)(using context), SpliceScope.getCurrent(using context))
       . asInstanceOf[scala.quoted.Type[topic]]
@@ -120,8 +117,8 @@ object Type extends scala.caps.Pure, TypeFallback:
     given test: TypeTest[Type, Constant] =
       typeShapeTest(_.isInstanceOf[Types.ConstantType])
 
-    def apply(value: Boolean | Byte | Short | Int | Long | Float | Double | Char | String)
-       ( using Quotes )
+    def apply(using Quotes)
+      ( value: Boolean | Byte | Short | Int | Long | Float | Double | Char | String )
     :   Constant =
 
       val constant = value match

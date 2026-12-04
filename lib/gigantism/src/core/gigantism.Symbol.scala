@@ -62,6 +62,12 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Class): Some[Class] = Some(symbol)
 
+    // A class is also a type.
+    extension (symbol: Class)
+      def tpe(using Quotes): Type =
+        given Contexts.Context = context
+        wrapType(symbol.raw.typeRef)
+
   // An object, as the value it is.
   opaque type Module <: Symbol = Symbol
 
@@ -71,6 +77,12 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Module): Some[Module] = Some(symbol)
 
+    // An object is also a term.
+    extension (symbol: Module)
+      def ref(using Quotes): Term =
+        given Contexts.Context = context
+        wrapTerm(tpd.ref(symbol.raw))
+
   opaque type Method <: Symbol = Symbol
 
   object Method:
@@ -78,6 +90,12 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && raw.is(Flags.Method)
 
     def unapply(symbol: Method): Some[Method] = Some(symbol)
+
+    // A method is also a term.
+    extension (symbol: Method)
+      def ref(using Quotes): Term =
+        given Contexts.Context = context
+        wrapTerm(tpd.ref(symbol.raw))
 
   // A `val`, a `var` or a parameter.
   opaque type Field <: Symbol = Symbol
@@ -87,6 +105,12 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && !raw.isOneOf(Flags.Method | Flags.Module)
 
     def unapply(symbol: Field): Some[Field] = Some(symbol)
+
+    // A field is also a term.
+    extension (symbol: Field)
+      def ref(using Quotes): Term =
+        given Contexts.Context = context
+        wrapTerm(tpd.ref(symbol.raw))
 
   opaque type Package <: Symbol = Symbol
 
@@ -103,6 +127,12 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Alias): Some[Alias] = Some(symbol)
 
+    // An alias is also a type.
+    extension (symbol: Alias)
+      def tpe(using Quotes): Type =
+        given Contexts.Context = context
+        wrapType(symbol.raw.typeRef)
+
   extension (symbol: Symbol)
     def name(using Quotes): Text =
       given Contexts.Context = context
@@ -115,17 +145,6 @@ object Symbol extends scala.caps.Pure:
     def show(using Quotes): Text =
       given Contexts.Context = context
       symbol.raw.show.tt
-
-  // A class or an alias is also a type; an object, a method or a field is also a term.
-  extension (symbol: Class | Alias)
-    def tpe(using Quotes): Type =
-      given Contexts.Context = context
-      wrapType(symbol.raw.typeRef)
-
-  extension (symbol: Module | Method | Field)
-    def ref(using Quotes): Term =
-      given Contexts.Context = context
-      wrapTerm(tpd.ref(symbol.raw))
 
 // A definition in a program, as a macro sees it: a class, an object, a method, a field, a
 // package or a type alias, which a `Symbol.Class` and its like say it is known to be.

@@ -39,5 +39,5 @@ import gigantism.*
 transparent inline def reify[phantom]: Any = ${internal.reify(Type[phantom])}
 inline def reifyAs[phantom, result]: result = ${internal.reifyAs[result](Type[phantom])}
 
-def reify[phantom](phantomType: scala.quoted.Type[phantom]): Macro[Any] =
+def reify[phantom](phantomType: Lucid[phantom]): Macro[Any] =
   internal.reify(Type[phantom](using phantomType))
