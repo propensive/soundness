@@ -1586,7 +1586,7 @@ object capricious extends Library:
       settings.sep(super.scalacOptions())
 
 object cardinality extends Library:
-  object core extends Component(fulminate.core):
+  object core extends Component(fulminate.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):

@@ -33,21 +33,20 @@
 package digression
 
 import scala.language.experimental.pureFunctions
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import fulminate.*
 import gigantism.*
+import prepositional.*
 import vacuous.*
 
 object internal:
-  def location: Macro[Codepoint] =
-    import quotes.*, reflect.*
+  def location(using Quotes): Term of Codepoint =
+    val position = Position.expansion
 
-    val path = Expr(Position.ofMacroExpansion.sourceFile.path)
-    val line = Expr(Position.ofMacroExpansion.startLine + 1)
-
-    '{Codepoint(Text($path), $line)}
+    '{Codepoint(${Term(position.path.s)}.tt, ${Term(position.line + 1)})}
 
   val javaKeywords: Set[String] =
     Set
@@ -57,10 +56,11 @@ object internal:
         "final", "interface", "static", "void", "class", "finally", "long", "strictfp", "volatile",
         "const", "float", "native", "super", "while" )
 
-  def fqcn(context: Expr[StringContext]): Macro[Fqcn] =
+  def fqcn(context: Term of StringContext)(using Quotes): Term of Fqcn =
     // The name is validated at expansion time; the runtime re-parse of the checked, canonical
     // form is gated by `Unsafe`. (Splicing the parts as an array trips capture-checked `ToExpr`
     // synthesis.)
     abortive:
-      val checked = Fqcn(context.valueOrAbort.parts.head.tt)
-      '{Fqcn.unsafeFrom(${Expr(checked.text.s)}.tt)(using Unsafe)}
+      val name = context.value.or(halt(m"the class name is not a literal")).parts.head
+      val checked = Fqcn(name.tt)
+      '{Fqcn.unsafeFrom(${Term(checked.text.s)}.tt)(using Unsafe)}

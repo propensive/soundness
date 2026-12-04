@@ -163,6 +163,27 @@ object Term extends scala.caps.Pure:
       case _ =>
         term
 
+  // The literal parts of an interpolated string, as they were written, in order: each has the
+  // position of its own text in the source, which is where an error about it belongs. There
+  // are none where the `StringContext` was not written out as literals.
+  extension [topic <: StringContext](term: Term of topic)
+    def parts: List[Literal of String] =
+      def recur(tree: tpd.Tree, found: scala.List[tpd.Tree]): scala.List[tpd.Tree] = tree match
+        case tpd.Literal(constant) if constant.value.isInstanceOf[String] => tree :: found
+        case tpd.Inlined(_, _, body)                                      => recur(body, found)
+        case tpd.Typed(body, _)                                           => recur(body, found)
+        case tpd.Block(_, body)                                           => recur(body, found)
+        case tpd.Apply(function, arguments) =>
+          arguments.foldLeft(recur(function, found))((found, next) => recur(next, found))
+
+        case tpd.SeqLiteral(elements, _) =>
+          elements.foldLeft(found)((found, next) => recur(next, found))
+
+        case _ =>
+          found
+
+      recur(term.tree, scala.Nil).reverse.to(List).asInstanceOf[List[Literal of String]]
+
   // The terms of a repeated argument, where they were written out one by one: the counterpart
   // of `Term.varargs`.
   object Varargs:
