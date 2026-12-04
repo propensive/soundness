@@ -36,7 +36,7 @@ import java.nio.charset.StandardCharsets
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes, quotes}
 
 import anticipation.*
 import denominative.*
@@ -44,6 +44,7 @@ import fulminate.*
 import gigantism.*
 import hieroglyph.*
 import kaleidoscope.*
+import prepositional.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
@@ -55,16 +56,14 @@ object internal:
   // Only the final treatment differs: txt collapses runs of whitespace and
   // double-newlines into single newlines for multi-line literals.
   private def textInterpolator
-    ( context:    Expr[StringContext],
-     insertions: Expr[Seq[Any]],
-     normalize:  Boolean )
+    ( context:    Term of StringContext,
+      insertions: Term of Seq[Any],
+      normalize:  Boolean )
     ( using Quotes )
-  :   Expr[Text] =
-
-    import quotes.reflect.*
+  :   Term of Text =
 
     val rawParts: List[String] =
-      context.value.getOrElse:
+      context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")
 
       . parts.toList
@@ -73,33 +72,33 @@ object internal:
       try TextEscapes.escape(part.tt).s catch case error: TextEscapes.Error => error match
         case TextEscapes.Error(msg) => halt(msg)
 
-    val insertionExprs: List[Expr[Any]] = insertions.absolve match
-      case Varargs(exprs) => exprs.toList
+    val insertionTerms: List[Term of Any] = insertions.absolve match
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
 
-    val showedInsertions: List[Expr[String]] = insertionExprs.map: expr =>
-      expr.absolve match
+    val showedInsertions: List[Term of String] = insertionTerms.map: term =>
+      term.absolve match
         case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Showable] match
-            case Some('{$showable: Showable}) =>
-              '{$showable.text($value).s}
+          val showable = Term.summon[(? >: tpe) is Showable].or:
+            halt(m"a value of ${Type[tpe].quoted.show} is not Showable")
 
-            case _ =>
-              halt(m"a value of ${TypeRepr.of[tpe].show} is not Showable")
+          showable.absolve match
+            case '{$showable: Showable} => '{$showable.text($value).s}
 
-    var concatExpr: Expr[String] = Expr(escapedParts.head)
+    var concatenation: Term of String = Term(escapedParts.head)
     var i = 0
 
     while i < showedInsertions.length do
       val insertion = showedInsertions(i)
-      val nextPart = Expr(escapedParts(i + 1))
-      concatExpr = '{$concatExpr + $insertion + $nextPart}
+      val nextPart: Term of String = Term(escapedParts(i + 1))
+      val current = concatenation
+      concatenation = '{$current + $insertion + $nextPart}
       i += 1
 
     if normalize then
       // A manual join, not `String.join(_, array*)`: a Java varargs splice of an array value
       // is rejected under separation checking (the formal is a pure array).
       ' {
-          val parts = $concatExpr.split("\\n\\s*\\n").nn
+          val parts = $concatenation.split("\\n\\s*\\n").nn
           val builder = new java.lang.StringBuilder()
           var index = 0
 
@@ -111,13 +110,17 @@ object internal:
           anticipation.Text(builder.toString)
         }
     else
-      '{anticipation.Text($concatExpr)}
+      '{anticipation.Text($concatenation)}
 
 
-  def t(context: Expr[StringContext], insertions: Expr[Seq[Any]]): Macro[Text] =
+  def t(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
+  :   Term of Text =
+
     textInterpolator(context, insertions, normalize = false)
 
-  def txt(context: Expr[StringContext], insertions: Expr[Seq[Any]]): Macro[Text] =
+  def txt(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
+  :   Term of Text =
+
     textInterpolator(context, insertions, normalize = true)
 
   object opaques:
@@ -235,16 +238,23 @@ object internal:
         def segment(ascii: Ascii, interval: Interval): Ascii =
           Array.from(ascii.stdlib.slice(interval.start.n0, interval.limit.n0))
 
-  def ascii(context: Expr[StringContext], parts: Expr[Seq[Ascii]]): Macro[Ascii] =
-    val dynamicParts: List[Expr[Ascii]] = parts.absolve match
-      case Varargs(parts) => parts.to(List)
+  def ascii(context: Term of StringContext, parts: Term of Seq[Ascii])(using Quotes)
+  :   Term of Ascii =
 
-    val literalParts: List[String] = context.value.get.parts.to(List)
+    val dynamicParts: List[Term of Ascii] = parts.absolve match
+      case Term.Varargs(parts) => proscenium.List.iterator(parts).toList
+
+    val literalParts: List[String] =
+      context.value.or:
+        halt(m"the StringContext extension method parameter does not appear to be inline")
+
+      . parts.to(List)
+
     val origins = contextual.Interpolation.literalOrigins(context, literalParts.length)
 
     // Deliberate stdlib opt-out: this file works in `sci.List` (imported above), so the opaque
     // `origins` list bridges at this boundary.
-    val staticParts: List[Expr[Ascii]] = literalParts.zip(origins.stdlib).map: (part, origin) =>
+    val staticParts: List[Term of Ascii] = literalParts.zip(origins.stdlib).map: (part, origin) =>
       val bytes: Array[Expr[Byte]]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
         if char >= 128 then
           val position =
@@ -254,19 +264,24 @@ object internal:
 
           halt(42, 2, m"$char is not a valid ASCII character", position)
 
+        // An `Expr`, as `Array.quoted` takes its elements.
         Expr[Byte](char.toByte)
 
       '{Ascii(${Array.quoted(bytes)})}
 
-    def recur(first: List[Expr[Ascii]], second: List[Expr[Ascii]], expr: Expr[Ascii]): Expr[Ascii] =
+    def recur(first: List[Term of Ascii], second: List[Term of Ascii], term: Term of Ascii)
+    :   Term of Ascii =
+
       first match
-        case head :: tail => recur(second, tail, '{$expr+$head})
-        case Nil          => expr
+        case head :: tail => recur(second, tail, '{$term+$head})
+        case Nil          => term
 
     recur(staticParts.tail.to(List), dynamicParts, staticParts.head)
 
 
-  def extractMacro[textual: Type, value: Type]
+  // Not converted: this and `fuzzyMacro` take a pattern-matching lambda apart into its
+  // `CaseDef`s, and build a `Match` from them, and Gigantism has no shapes for either.
+  def extractMacro[textual: Lucid, value: Lucid]
     ( text:    Expr[textual],
       start:   Expr[Ordinal],
       lambda:  Expr[Scanner^ ?=> textual ~> value],
@@ -381,7 +396,7 @@ object internal:
           }
 
 
-  def fuzzyMacro[result: Type]
+  def fuzzyMacro[result: Lucid]
     ( text:      Expr[Text],
       threshold: Expr[Double],
       cases:     Expr[Text ~> result],
