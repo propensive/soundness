@@ -118,6 +118,14 @@ object Tests extends Suite("svg", m"Savagery tests"):
         (Transform.Rotate(Angle.degrees(90)): Transform).encode
       .assert(_ == t"rotate(90.0)")
 
+      test(m"Rotate by 30 degrees"):
+        (Transform.Rotate(Angle.degrees(30)): Transform).encode
+      .assert(_ == t"rotate(30.0)")
+
+      test(m"SkewY by 30 degrees"):
+        (Transform.Skew(Angle.degrees(30), Orientation.Vertical): Transform).encode
+      .assert(_ == t"skewY(30.0)")
+
       test(m"SkewX"):
         (Transform.Skew(Angle.degrees(45)): Transform).encode
       .assert(_ == t"skewX(45.0)")

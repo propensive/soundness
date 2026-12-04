@@ -39,8 +39,6 @@ import prepositional.*
 import spectacular.*
 import vacuous.*
 
-import decimalConverters.javaDecimalConverter
-
 object Transform:
   private def form(name: Text, parts: Text*): Text =
     parts.join(t"$name(", t" ╱ ", t")")
@@ -56,14 +54,16 @@ object Transform:
       case Skew(angle, orientation) => form(t"Skew", angle.inspect, orientation.inspect)
       case Matrix(affine)           => form(t"Matrix", affine.inspect)
 
+  // An angle is held in radians, so its degrees are written at the precision of the `Float`s
+  // which every other figure is written in: `rotate(30.0)`, not `rotate(29.999999999999996)`.
   given encodable: Transform is Encodable in Text =
     _.absolve match
       case Translate(delta)                    => t"translate(${delta.dx},${delta.dy})"
       case Scale(x, Unset)                     => t"scale($x)"
       case Scale(x, y: Float)                  => t"scale($x,$y)"
-      case Rotate(angle)                       => t"rotate(${angle.degrees})"
-      case Skew(angle, Orientation.Horizontal) => t"skewX(${angle.degrees})"
-      case Skew(angle, Orientation.Vertical)   => t"skewY(${angle.degrees})"
+      case Rotate(angle)                       => t"rotate(${angle.degrees.toFloat})"
+      case Skew(angle, Orientation.Horizontal) => t"skewX(${angle.degrees.toFloat})"
+      case Skew(angle, Orientation.Vertical)   => t"skewY(${angle.degrees.toFloat})"
 
       case Matrix(m) =>
         t"matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f})"
