@@ -32,7 +32,7 @@
                                                                                                   */
 package rudiments
 
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
@@ -84,31 +84,31 @@ object internal:
 
       def text: Text = (left.toString+" bytes").tt
 
-  def probe[target: Type]: Macro[Nothing] =
-    import quotes.reflect.*
-    halt(23, 1, m"the type is ${TypeRepr.of[target].dealias.widen.show}")
+  def probe[target: Lucid](using Quotes): Term of Nothing =
+    halt(23, 1, m"the type is ${Type[target].dealias.widen.show}")
 
-  def name[target: Type]: Macro[Text] =
-    import quotes.reflect.*
-
+  def name[target: Lucid](using Quotes): Term of Text =
     // Under capture checking, inferred types reaching an inline call site are wrapped in
     // compiler-internal annotations (e.g. `Double @scala.caps.internal.inferred`), which would
     // otherwise leak into the rendered name. Strip any `scala.caps` annotation, recursing into
     // type arguments.
-    def strip(repr: TypeRepr): TypeRepr = repr match
-      case AnnotatedType(parent, annotation)
-      if annotation.tpe.typeSymbol.fullName.startsWith("scala.caps") =>
-        strip(parent)
+    def strip(tpe: Type): Type = tpe match
+      case annotated@Type.Annotated(parent) =>
+        val internal =
+          annotated.annotation.tpe.symbol.lay(false)(_.fullName.s.startsWith("scala.caps"))
 
-      case AppliedType(constructor, arguments) =>
-        AppliedType(strip(constructor), arguments.map(strip))
+        if internal then strip(parent) else tpe
+
+      case applied: Type.Applied =>
+        Type.Applied(strip(applied.constructor), applied.args.map(strip)*)
 
       case other =>
         other
 
-    val name = strip(TypeRepr.of[target]).show
-    Expr[Text](name)
+    Term[Text, Text](strip(Type[target]).show)
 
-  def reflectClass[target: Type]: Macro[Class[target]] =
-    import quotes.reflect.*
-    '{Class.forName(${Expr(TypeRepr.of[target].typeSymbol.fullName)}).asInstanceOf[Class[target]]}
+  def reflectClass[target: Lucid](using Quotes): Term of Class[target] =
+    val name: String =
+      Type[target].symbol.or(halt(m"the type ${Type[target].show} has no class")).fullName.s
+
+    '{Class.forName(${Term(name)}).asInstanceOf[Class[target]]}

@@ -202,6 +202,11 @@ object Type extends scala.caps.Pure, TypeFallback:
     def unapply(tpe: Annotated): Some[Type] =
       Some(wrapType(tpe.rawType.asInstanceOf[Types.AnnotatedType].parent))
 
+    extension (tpe: Annotated)
+      // The annotation, as the term which constructs it.
+      def annotation(using Quotes): Term =
+        wrapTerm(tpe.rawType.asInstanceOf[Types.AnnotatedType].annot.tree(using context))
+
   // The shape of a type constructor which is written as a function of types, over its body.
   opaque type Lambda <: Type = Type
 
