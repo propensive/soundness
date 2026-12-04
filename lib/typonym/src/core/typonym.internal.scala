@@ -85,6 +85,6 @@ object internal:
       val reflected: List[Type] = List.from(List.iterator(list).map(reflect))
 
       val tuple = List.invert(reflected).fold(Type[Zero]: Type): (tuple, next) =>
-        Type.Applied(Type[*:], List(next, tuple))
+        Type.Applied(Type[*:], next, tuple)
 
-      Type.Applied(Type[TypeList], List(tuple))
+      Type.Applied(Type[TypeList], tuple)

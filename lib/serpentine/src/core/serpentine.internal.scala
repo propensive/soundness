@@ -161,7 +161,7 @@ object internal:
 
   private def tuple(elements: List[String])(using Quotes): Type =
     elements.foldLeft(Type[EmptyTuple]: Type): (tuple, string) =>
-      Type.Applied(Type[*:], proscenium.List(Type.Constant(string), tuple))
+      Type.Applied(Type[*:], Type.Constant(string), tuple)
 
   private def calculate(left: List[String], right: List[String])(using Quotes)
   :   Type =

@@ -79,7 +79,7 @@ trait protointernal extends caps.Pure:
       def recur(tpe: Type): Map[DimensionRef, UnitPower] = strip(tpe) match
         case Type.Intersection(left, right) => recur(left) ++ recur(right)
 
-        case Type.Applied(_, proscenium.List(_)) =>
+        case Type.Applied(_, _) =>
           val unitPower = readUnitPower(tpe)
           Map(unitPower.ref.dimensionRef -> unitPower)
 
@@ -101,7 +101,7 @@ trait protointernal extends caps.Pure:
                 case Type.Constant(name: String) => name
 
   def readUnitPower(tpe: Type)(using Quotes): UnitPower = strip(tpe).absolve match
-    case Type.Applied(unit, proscenium.List(constant)) => strip(constant).absolve match
+    case Type.Applied(unit, constant) => strip(constant).absolve match
       case Type.Constant(power: Int) => strip(unit).absolve match
         case unit: Type.Ref => UnitPower(UnitRef(unit, unit.show.s), power)
 
@@ -161,7 +161,7 @@ trait protointernal extends caps.Pure:
       case '[Units[power, unit]] => Type[unit].absolve match
         case dimension: Type.Ref => DimensionRef(dimension, dimension.show.s)
 
-    def power(n: Int)(using Quotes): Type = Type.Applied(ref, proscenium.List(Type.Constant(n)))
+    def power(n: Int)(using Quotes): Type = Type.Applied(ref, Type.Constant(n))
 
     override def equals(that: Any): Boolean = that.asMatchable match
       case that: UnitRef => name == that.name
@@ -174,7 +174,7 @@ trait protointernal extends caps.Pure:
     def dimensionality(using Quotes): Dimensionality = Dimensionality(Map(this -> 1))
 
     def power(n: Int)(using Quotes): Type =
-      Type.Applied(Type[Units], proscenium.List(Type.Constant(n), ref))
+      Type.Applied(Type[Units], Type.Constant(n), ref)
 
     def principal(using Quotes): UnitRef = ref.absolve match
       case '[type dimension <: Dimension; dimension] =>
@@ -192,7 +192,7 @@ trait protointernal extends caps.Pure:
         principal.tpe.widen.absolve match
           case '[Principal[dimension, units]] => Type[units] match
             case Type.Lambda(body) => body.absolve match
-              case Type.Applied(unit: Type.Ref, _) => UnitRef(unit, unit.show.s)
+              case Type.Applied(unit: Type.Ref, _*) => UnitRef(unit, unit.show.s)
 
             case other =>
               halt(m"principal units had an unexpected type: ${other.show}")

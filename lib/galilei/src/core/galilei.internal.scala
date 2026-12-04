@@ -60,7 +60,7 @@ object internal:
     // builds it: `p"/verona/capulet/juliet"` is a `Path of ("juliet", "capulet", "verona")`.
     def topic(descent: scala.Seq[Text]): Type =
       descent.foldRight(Type[EmptyTuple]: Type): (element, tail) =>
-        Type.Applied(Type[*:], List(Type.Constant(element.s), tail))
+        Type.Applied(Type[*:], Type.Constant(element.s), tail)
 
     safely(name.tt.as[Path on Posix]).let: path =>
       val descent = Term.list(List.from(path.descent.map(liftText)))
