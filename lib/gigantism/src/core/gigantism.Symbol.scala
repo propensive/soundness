@@ -165,8 +165,9 @@ object Symbol extends scala.caps.Pure:
 // Every `Symbol` is a definition which exists: an operation which may find none yields an
 // `Optional[Symbol]`, and there is no `noSymbol` to test for. Those operations are in the
 // `symbols` component, since `Optional` is defined above this one.
-opaque type Symbol <: scala.caps.Pure = Symbols.Symbol & scala.caps.Pure
+opaque type Symbol <: scala.caps.Pure = AnyRef & scala.caps.Pure
 
 // The bridge between a symbol and the compiler's, for other files, where `Symbol` is opaque.
 private[gigantism] def wrapSymbol(symbol: Symbols.Symbol): Symbol = symbol.asInstanceOf[Symbol]
-extension (symbol: Symbol) private[gigantism] def raw: Symbols.Symbol = symbol
+extension (symbol: Symbol) private[gigantism] def raw: Symbols.Symbol =
+  symbol.asInstanceOf[Symbols.Symbol]

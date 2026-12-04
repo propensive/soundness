@@ -56,8 +56,11 @@ import prepositional.*
 // a `Quotes`; operations which need the compiler's context take a `Quotes` as usual.
 // It is `caps.Pure`, an erased marker, since a tree holds no capability: without it, a `Term`
 // bound to a name is a tracked capability to the capture checker.
+// Its representation is the compiler's own, but is not named in this alias: a library which uses
+// the type would otherwise have to be compiled against the compiler, as would any which merely
+// resolves an overload that mentions it.
 into opaque type Term <: scala.caps.Pure & { type Topic } =
-  tpd.Tree & scala.caps.Pure & { type Topic }
+  AnyRef & scala.caps.Pure & { type Topic }
 
 object Term extends scala.caps.Pure:
   given termIsExpr: [topic] => Quotes => Conversion[Term of topic, Expr[topic]] = _.expr
@@ -96,6 +99,10 @@ object Term extends scala.caps.Pure:
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asExprOf[result].term
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
 
+    // Where the term was written.
+    def position(using Quotes): Position =
+      wrapPosition(term.tree.sourcePos(using context))
+
     // The term which selects a member of this one: a method or a field of its type.
     def select(member: Symbol.Method | Symbol.Field)(using Quotes): Term =
       given Contexts.Context = context
@@ -111,6 +118,14 @@ object Term extends scala.caps.Pure:
 
       case _ =>
         term
+
+  // The terms of a repeated argument, where they were written out one by one: the counterpart
+  // of `Term.varargs`.
+  object Varargs:
+    def unapply[element](term: Term of scala.Seq[element])(using Quotes)
+    :   Option[List[Term of element]] =
+
+      Lifts.Varargs.unapply(term.expr).map(_.map(_.term))
 
   // The shape of a term which applies a function to one clause of arguments.
   opaque type Apply <: Term = Term
@@ -164,7 +179,7 @@ private[gigantism] def context(using quotes: Quotes): Contexts.Context =
 // The bridge between a term and the compiler's tree, for the shapes defined in other files,
 // where `Term` is opaque.
 private[gigantism] def wrapTerm(tree: tpd.Tree): Term = tree.asInstanceOf[Term]
-extension (term: Term) private[gigantism] def tree: tpd.Tree = term
+extension (term: Term) private[gigantism] def tree: tpd.Tree = term.asInstanceOf[tpd.Tree]
 
 // The test which guards a shape's extractor: a shape is erased to the same class as any other
 // term, so that a term has it is checked by a predicate on the tree.
@@ -173,7 +188,7 @@ private[gigantism] def shapeTest[shape <: Term](predicate: tpd.Tree -> Boolean)
 
   new TypeTest[Term, shape]:
     def unapply(term: Term): Option[term.type & shape] =
-      if predicate(term) then Some(term.asInstanceOf[term.type & shape]) else None
+      if predicate(term.tree) then Some(term.asInstanceOf[term.type & shape]) else None
 
 extension [topic](expr: Expr[topic])
   def term: Term of topic = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term of topic]

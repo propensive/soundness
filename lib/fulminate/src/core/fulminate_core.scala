@@ -65,6 +65,10 @@ def halt(using Quotes)(message: Message, position: quotes.reflect.Position | Nul
   val text = if detectColor then message.colorText.s else message.text.s
   if position == null then report.errorAndAbort(text) else report.errorAndAbort(text, position)
 
+// The same, at a position as Gigantism has it: the compiler's own, which is what
+// `quotes.reflect.Position` is.
+def halt(message: Message, position: gigantism.Position)(using quotes: Quotes): Nothing =
+  halt(message, position.asInstanceOf[quotes.reflect.Position])
 
 def halt(module: Int, number: Int, message: Message)(using quotes: Quotes): Nothing =
   import quotes.reflect.*

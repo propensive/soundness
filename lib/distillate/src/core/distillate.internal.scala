@@ -36,9 +36,11 @@ import scala.quoted.Quotes
 import scala.reflect
 
 import anticipation.*
+import denominative.*
 import fulminate.*
 import gigantism.*
 import prepositional.*
+import rudiments.*
 import vacuous.*
 
 object internal:
@@ -64,9 +66,9 @@ object internal:
     // otherwise by overriding `toString`; then the names are only known by asking each value.
     val renamed = symbol.method("toString".tt).present
 
-    val cases: scala.collection.immutable.List[(Int, String)] =
-      if renamed then scala.collection.immutable.Nil
-      else List.iterator(symbol.children).map(_.name.s).toList.zipWithIndex.map(_.swap)
+    val cases: List[(Int, String)] =
+      if renamed then Nil
+      else symbol.children.indexed.map((child, ordinal) => (ordinal.n0, child.name.s))
 
     ' {
         new Enumerable:
