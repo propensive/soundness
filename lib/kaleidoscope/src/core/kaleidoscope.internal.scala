@@ -32,7 +32,7 @@
                                                                                                   */
 package kaleidoscope
 
-import java.util.regex.*
+import java.util.regex.{Pattern, PatternSyntaxException}
 
 import scala.collection.immutable.Seq
 import scala.language.experimental.pureFunctions

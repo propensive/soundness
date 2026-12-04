@@ -1,0 +1,122 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.64.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package gigantism
+
+import scala.quoted.Quotes
+import scala.reflect.TypeTest
+
+import dotty.tools.dotc.core.{Contexts, Names, Symbols, Types}
+
+import anticipation.*
+
+// The shapes of a type which are not the type of any value — the type of a method, and the
+// bounds of a type — and the types of functions: they are members of `Type`, as its other
+// shapes are, and are written here only so that neither file is long.
+trait TypeShapes:
+  // The type of a function from the given parameters to a result, and of a context function,
+  // whose parameters are given instances: `(Int, Text) => result` and `(Int, Text) ?=> result`.
+  def function(parameters: List[Type], result: Type)(using Quotes): Type =
+    arrow(parameters, result, contextual = false)
+
+  def contextual(parameters: List[Type], result: Type)(using Quotes): Type =
+    arrow(parameters, result, contextual = true)
+
+  private def arrow(parameters: List[Type], result: Type, contextual: Boolean)(using Quotes)
+  :   Type =
+
+    given Contexts.Context = context
+    val types = List.iterator(parameters).map(_.rawType).toList
+    val constructor = Symbols.defn.FunctionType(types.length, isContextual = contextual)
+    wrapType(constructor.appliedTo(types :+ result.rawType))
+
+  // The shape of the type of a method with a clause of parameters: their types, and the type
+  // of its application to them, which is another `Type.Method` where there is a further
+  // clause. It is what a method's symbol has as its `info`, and what `memberType` gives for a
+  // method.
+  opaque type Method <: Type = Type
+
+  object Method:
+    given test: TypeTest[Type, Method] = typeShapeTest(_.isInstanceOf[Types.MethodType])
+
+    def apply(parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
+      given Contexts.Context = context
+      val names = List.iterator(parameters).map(parameter => Names.termName(parameter(0).s)).toList
+      val types = List.iterator(parameters).map(_(1).rawType).toList
+      wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)).asInstanceOf[Method]
+
+    def unapply(tpe: Method): (List[Type], Type) = (tpe.parameters, tpe.result)
+
+    extension (tpe: Method)
+      def parameters: List[Type] =
+        List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramInfos.map(wrapType(_)))
+
+      def names: List[Text] =
+        List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramNames.map(_.toString.tt))
+
+      def result: Type = wrapType(tpe.rawType.asInstanceOf[Types.MethodType].resType)
+
+      // Whether the parameters are given instances: a `using` clause.
+      def contextual: Boolean = tpe.rawType.asInstanceOf[Types.MethodType].isImplicitMethod
+
+  // The shape of the type of a method which takes type parameters, over the type of the rest
+  // of it, in which they are not yet any particular types.
+  opaque type Polymorphic <: Type = Type
+
+  object Polymorphic:
+    given test: TypeTest[Type, Polymorphic] = typeShapeTest(_.isInstanceOf[Types.PolyType])
+    def unapply(tpe: Polymorphic): Some[Type] = Some(tpe.result)
+
+    extension (tpe: Polymorphic)
+      def result: Type = wrapType(tpe.rawType.asInstanceOf[Types.PolyType].resType)
+
+      def names: List[Text] =
+        List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramNames.map(_.toString.tt))
+
+  // The shape of what is known of a type which is not known exactly: the types it lies
+  // between. It stands where a type argument is a wildcard, `List[? <: Text]`, and for an
+  // abstract type member.
+  opaque type Bounds <: Type = Type
+
+  object Bounds:
+    given test: TypeTest[Type, Bounds] = typeShapeTest(_.isInstanceOf[Types.TypeBounds])
+
+    def apply(lower: Type, upper: Type)(using Quotes): Bounds =
+      wrapType(Types.TypeBounds(lower.rawType, upper.rawType)(using context)).asInstanceOf[Bounds]
+
+    // The bounds which any type lies between: the wildcard `?`.
+    def apply()(using Quotes): Bounds =
+      wrapType(Types.TypeBounds.empty(using context)).asInstanceOf[Bounds]
+
+    def unapply(tpe: Bounds): (Type, Type) =
+      val bounds = tpe.rawType.asInstanceOf[Types.TypeBounds]
+      (wrapType(bounds.lo), wrapType(bounds.hi))

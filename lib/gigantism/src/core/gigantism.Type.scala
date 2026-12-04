@@ -38,7 +38,7 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
-import dotty.tools.dotc.core.{Constants, Contexts, Flags, Symbols, Types}
+import dotty.tools.dotc.core.{Constants, Contexts, Flags, Names, Symbols, Types}
 
 import anticipation.*
 import murmuration.*
@@ -53,7 +53,7 @@ import vacuous.*
 opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind } =
   AnyRef & scala.caps.Pure & { type Topic <: AnyKind }
 
-object Type extends scala.caps.Pure, TypeFallback:
+object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
   given typeIsQuoted: [topic <: AnyKind] => Quotes
   =>  Conversion[Type of topic, scala.quoted.Type[topic]] =
     _.quoted
@@ -169,6 +169,12 @@ object Type extends scala.caps.Pure, TypeFallback:
       def name(using Quotes): Text =
         tpe.rawType.asInstanceOf[Types.TypeRef].name(using context).toString.tt
 
+      // The type the name is a member of: the type of the object or the package it is in, or
+      // of the `this` of an enclosing class. A local type, or a type parameter, has none.
+      def prefix: Optional[Type] = tpe.rawType.asInstanceOf[Types.TypeRef].prefix match
+        case Types.NoPrefix => Unset
+        case prefix         => wrapType(prefix)
+
   // The shape of a type which applies a type constructor to arguments.
   opaque type Applied <: Type = Type
 
@@ -213,6 +219,17 @@ object Type extends scala.caps.Pure, TypeFallback:
   object Lambda:
     given test: TypeTest[Type, Lambda] = typeShapeTest(_.isInstanceOf[Types.HKTypeLambda])
 
+    // A type constructor of the given parameters, each unbounded, whose body is made from the
+    // types which refer to them: `Type.Lambda("element".tt)(_ => …)` is `[element] =>> …`.
+    def apply(names: Text*)(body: List[Type] => Type)(using Quotes): Lambda =
+      given Contexts.Context = context
+      val parameters = List.iterator(names).map(name => Names.typeName(name.s)).toList
+
+      wrapType:
+        Types.HKTypeLambda(parameters)
+          ( _ => parameters.map(_ => Types.TypeBounds.empty),
+            lambda => body(List.from(lambda.paramRefs).asInstanceOf[List[Type]]).rawType )
+
     def unapply(tpe: Lambda): Some[Type] =
       Some(wrapType(tpe.rawType.asInstanceOf[Types.HKTypeLambda].resType))
 
@@ -221,6 +238,9 @@ object Type extends scala.caps.Pure, TypeFallback:
 
   object ByName:
     given test: TypeTest[Type, ByName] = typeShapeTest(_.isInstanceOf[Types.ExprType])
+
+    def apply(result: Type)(using Quotes): ByName =
+      wrapType(Types.ExprType(result.rawType)(using context))
 
     def unapply(tpe: ByName): Some[Type] =
       Some(wrapType(tpe.rawType.asInstanceOf[Types.ExprType].resType))
@@ -304,7 +324,7 @@ object Type extends scala.caps.Pure, TypeFallback:
       wrapType:
         Types.RefinedType
           ( parent.rawType,
-            dotty.tools.dotc.core.Names.typeName(name.s),
+            Names.typeName(name.s),
             Types.TypeAlias(alias.rawType) )
 
     // A type which is its parent's, with a value member of the given name and type.
@@ -313,7 +333,7 @@ object Type extends scala.caps.Pure, TypeFallback:
 
       wrapType:
         Types.RefinedType
-          ( parent.rawType, dotty.tools.dotc.core.Names.termName(name.s), member.rawType )
+          ( parent.rawType, Names.termName(name.s), member.rawType )
 
     def unapply(tpe: Refinement)(using Quotes): (Type, Text, Type) =
       (tpe.parent, tpe.name, tpe.member)

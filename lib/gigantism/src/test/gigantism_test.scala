@@ -42,6 +42,15 @@ case class Missing(name: Text)
 
 class Lonely
 
+sealed trait Fairy extends scala.caps.Mutable:
+  type Realm
+  var mood: Int = 0
+  val name: Text = t"Puck"
+  private val secret: Text = t"flower"
+  def enchant(victim: Text, times: Int): Text = victim
+
+class Portia(using val casket: Text)
+
 object Colours:
   given red: Colour = Colour(t"red")
   given green: Colour = Colour(t"green")
@@ -176,3 +185,178 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       test(m"A literal refers to no definition"):
         termKind(42)
       . assert(_ == t"none")
+
+    suite(m"Patterns and cases"):
+      test(m"The cases of a partial function are seen by their patterns"):
+        cases:
+          case _: Int            => 1
+          case text: String      => 2
+          case 3 | 4             => 3
+          case Some(value)       => 4
+          case None if 1 + 1 > 1 => 5
+          case _                 => 6
+      . assert: description =>
+          description == t"typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
+            t"typed (extractor 1); value None if; wildcard"
+
+      test(m"A match which is made chooses a literal case"):
+        numeral(1)
+      . assert(_ == t"one")
+
+      test(m"A match which is made chooses among alternatives"):
+        numeral(3)
+      . assert(_ == t"few")
+
+      test(m"A match which is made binds a name its guard uses"):
+        numeral(500)
+      . assert(_ == t"many")
+
+      test(m"A match which is made falls through to a typed pattern"):
+        numeral(50)
+      . assert(_ == t"some")
+
+    suite(m"Definitions and control"):
+      test(m"A loop over local variables is made"):
+        triangle(10)
+      . assert(_ == 55)
+
+      test(m"A local method is made and called"):
+        quadrupled(6)
+      . assert(_ == 24)
+
+      test(m"A function of three parameters is made and applied"):
+        summed(1, 20, 300)
+      . assert(_ == 321)
+
+      test(m"A function literal is taken apart"):
+        parameters((left: Int, right: Text) => left)
+      . assert(_ == t"left, right")
+
+      test(m"A term which is no function literal is not one"):
+        parameters(42)
+      . assert(_ == t"not a function literal")
+
+      test(m"The shapes of control are found in a term"):
+        forms:
+          var count = 0
+          while count < 3 do count = count + 1
+          def twice(value: Int): Int = value*2
+          if count > 2 then twice(count) else (count: Any) match { case _ => 0 }
+      . assert(_ == t"val while assign def if match")
+
+      test(m"A new instance and a function value are found in a term"):
+        forms(Some(Lonely()).map(lonely => lonely))
+      . assert(_ == t"new def val closure")
+
+    suite(m"Traversal"):
+      test(m"Every string literal in a term is found"):
+        strings(List("one", "two").map(_ + "three"))
+      . assert(_ == List(t"one", t"two", t"three"))
+
+      test(m"A result is folded over every part of a term"):
+        val first = 1
+        val second = 2
+        names(first + second*first)
+      . assert(_ == 3)
+
+      test(m"A term's own parts are its children"):
+        val number = 1
+        parts(number + 2)
+      . assert(_ == 2)
+
+      test(m"The terms a partial function is defined for are replaced"):
+        val number = 10
+        bumped(number*2 + 1)
+      . assert(_ == 32)
+
+    suite(m"Types which are made"):
+      test(m"Function and context function types are made from their parts"):
+        arrows[Int, Text, Boolean]
+      . assert(_ == true)
+
+      test(m"A type constructor is made and applied"):
+        constructed[Int]
+      . assert(_ == true)
+
+      test(m"A wildcard argument is made and matched by its bounds"):
+        bounded[Text]
+      . assert(_ == true)
+
+      test(m"The type of a method has its parameters and its result"):
+        signature[Fairy]("enchant")
+      . assert(_ == t"(victim, times) 2 => Text")
+
+      test(m"A named type has a prefix"):
+        prefixed[Fairy]
+      . assert(_ == true)
+
+    suite(m"Symbols which are found"):
+      test(m"A class is found by its full name"):
+        lookup("scala.Option")
+      . assert(_ == t"class scala.Option")
+
+      test(m"An object is found by its full name"):
+        lookup("gigantism.Colours")
+      . assert(_ == t"object gigantism.Colours")
+
+      test(m"A method is found by its full name"):
+        lookup("scala.Predef.identity")
+      . assert(_ == t"method identity")
+
+      test(m"A name which is not defined finds nothing"):
+        lookup("scala.Nonsense")
+      . assert(_ == t"nothing")
+
+      test(m"A sealed trait and its values say what they are"):
+        adjectives[Fairy]
+      . assert: description =>
+          description.starts(t"sealed trait plain types Realm ") &&
+            description.contains(t"mood:mutable") && description.contains(t"secret:restricted")
+
+      test(m"A given parameter of a class is contextual"):
+        adjectives[Portia]
+      . assert(_.contains(t"casket:contextual"))
+
+      test(m"The definition a macro is expanded in is known"):
+        def titania: Text = enclosing
+        titania
+      . assert(_ == t"titania")
+
+    suite(m"Searches for given instances"):
+      test(m"A given instance of a type held as a value is found"):
+        import Shapes.square
+        available[Shape]
+      . assert(_ == t"found once")
+
+      test(m"Ignoring the instance which is found finds the next"):
+        import Shapes.square
+
+        def nested: Text =
+          given triangle: Shape = Shape(t"triangle")
+          available[Shape]
+
+        nested
+      . assert(_ == t"found twice")
+
+      test(m"A search which fails is explained"):
+        available[Missing]
+      . assert: description =>
+          description.starts(t"missing: ") && description.length > 12
+
+    suite(m"Terms which are made from others"):
+      test(m"A term is ascribed a type"):
+        ascribed(1)
+      . assert(_ == t"scala.AnyVal")
+
+      test(m"A member is selected by its name"):
+        lengthOf("Oberon")
+      . assert(_ == 6)
+
+      test(m"A function literal which is applied is reduced"):
+        reduced(3)
+      . assert(_ == true)
+
+      test(m"The body of an inlined argument is replaced"):
+        val number = 3
+        replaced(number)
+      . assert(_ == 7)

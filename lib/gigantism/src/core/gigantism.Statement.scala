@@ -36,36 +36,37 @@ import scala.quoted.Quotes
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.core.Contexts
+import dotty.tools.dotc.ast.tpd.TreeOps
+import dotty.tools.dotc.core.{Contexts, Flags, Names, Symbols}
 
 import anticipation.*
 import vacuous.*
 
 // What a block is made of: a term, evaluated for its effect, or a definition. `Term` and
 // `Definition` are its two subtypes, and a statement is matched as one or the other.
-opaque type Statement <: scala.caps.Pure = AnyRef & scala.caps.Pure
+opaque type Statement <: Tree = Tree
 
 private[gigantism] def wrapStatement(tree: tpd.Tree): Statement = tree.asInstanceOf[Statement]
 
 extension (statement: Statement)
   private[gigantism] def statementTree: tpd.Tree = statement.asInstanceOf[tpd.Tree]
 
-// The test which guards a shape's extractor: every shape is erased to the same class, so that a
-// statement has one is checked by a predicate on the tree.
-private[gigantism] def shapeTest[shape <: Statement](predicate: tpd.Tree -> Boolean)
-:   TypeTest[Statement, shape] =
-
-  new TypeTest[Statement, shape]:
-    def unapply(statement: Statement): Option[statement.type & shape] =
-      if predicate(statement.statementTree)
-      then Some(statement.asInstanceOf[statement.type & shape])
-      else None
-
 // A statement which introduces a name: a `val`, a `def` or a class.
 opaque type Definition <: Statement = Statement
 
-object Definition extends scala.caps.Pure:
-  given test: TypeTest[Statement, Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
+object Definition extends scala.caps.Pure, Traversal:
+  // A definition which a macro makes is of a new name, local to the place the macro is expanded.
+  // The stock API has a macro say which definition owns each one it makes, and move whatever
+  // the body of a definition itself defines to the new owner (`changeOwner`); a mistake in
+  // either is found only when the compiler checks the tree, if then. Neither is asked of a
+  // macro here: a new name is owned by the definition the macro is expanded in, and the
+  // definitions within a body become the new definition's own when the body is given.
+  private def value(name: Text, tpe: Type, body: Term, flags: Flags.FlagSet)(using Quotes): Val =
+    given Contexts.Context = context
+    val symbol = Symbols.newSymbol(context.owner, Names.termName(name.s), flags, tpe.rawType)
+    positioned(tpd.ValDef(symbol.asTerm, body.tree.changeNonLocalOwners(symbol)))
+
+  given test: TypeTest[Tree, Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
 
   extension (definition: Definition)
     def name: Text = definition.statementTree.asInstanceOf[tpd.MemberDef].name.toString.tt
@@ -74,7 +75,12 @@ object Definition extends scala.caps.Pure:
   opaque type Val <: Definition = Definition
 
   object Val:
-    given test: TypeTest[Statement, Val] = shapeTest(_.isInstanceOf[tpd.ValDef])
+    given test: TypeTest[Tree, Val] = shapeTest(_.isInstanceOf[tpd.ValDef])
+
+    // The definition of a new local `val`, of a name, a type and a value; the terms which
+    // follow it refer to it as `definition.ref`.
+    def apply(name: Text, tpe: Type, body: Term)(using Quotes): Val =
+      value(name, tpe, body, Flags.EmptyFlags)
 
     def unapply(definition: Val)(using Quotes): (Symbol.Field, Optional[Term]) =
       (definition.symbol, definition.body)
@@ -83,8 +89,60 @@ object Definition extends scala.caps.Pure:
       def symbol(using Quotes): Symbol.Field =
         wrapSymbol(definition.statementTree.symbol(using context)).asInstanceOf[Symbol.Field]
 
+      // The term which refers to what is defined, where it is in scope.
+      def ref(using Quotes): Term = definition.symbol.ref
+
       // What the name is defined as, which a parameter or an abstract member does not have.
       def body(using Quotes): Optional[Term] =
         given Contexts.Context = context
         val rhs = definition.statementTree.asInstanceOf[tpd.ValDef].rhs
+        if rhs.isEmpty then Unset else wrapTerm(rhs)
+
+  // The definition of a new local `var`: a `Definition.Val` whose name may be given another
+  // value, with `Term.Assign(definition.ref, value)`.
+  object Var:
+    def apply(name: Text, tpe: Type, body: Term)(using Quotes): Val =
+      value(name, tpe, body, Flags.Mutable)
+
+  // The definition of a method.
+  opaque type Method <: Definition = Definition
+
+  object Method:
+    given test: TypeTest[Tree, Method] = shapeTest(_.isInstanceOf[tpd.DefDef])
+
+    // The definition of a new local method of one clause of parameters, each a name and a
+    // type, whose body is made from the terms which refer to them. The terms which follow it
+    // call it as `Term.Apply(definition.ref, arguments*)`.
+    def apply(name: Text, parameters: List[(Text, Type)], result: Type)(body: List[Term] => Term)
+      ( using Quotes )
+    :   Method =
+
+      apply(Symbol.Method.local(name, parameters, result))(body)
+
+    // The definition of a method which was declared beforehand, with `Symbol.Method.local`, so
+    // that the bodies of several could refer to each other.
+    def apply(symbol: Symbol.Method)(body: List[Term] => Term)(using Quotes): Method =
+      given Contexts.Context = context
+
+      positioned:
+        tpd.DefDef
+          ( symbol.raw.asTerm,
+            parameters =>
+              body(List.from(parameters.flatten).asInstanceOf[List[Term]]).tree
+              . changeNonLocalOwners(symbol.raw) )
+
+    def unapply(definition: Method)(using Quotes): (Symbol.Method, Optional[Term]) =
+      (definition.symbol, definition.body)
+
+    extension (definition: Method)
+      def symbol(using Quotes): Symbol.Method =
+        wrapSymbol(definition.statementTree.symbol(using context)).asInstanceOf[Symbol.Method]
+
+      // The term which refers to the method, to be applied to its arguments.
+      def ref(using Quotes): Term = definition.symbol.ref
+
+      // What the method is defined as, which an abstract method does not have.
+      def body(using Quotes): Optional[Term] =
+        given Contexts.Context = context
+        val rhs = definition.statementTree.asInstanceOf[tpd.DefDef].rhs
         if rhs.isEmpty then Unset else wrapTerm(rhs)
