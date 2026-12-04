@@ -279,41 +279,33 @@ object internal:
     recur(staticParts.tail.to(List), dynamicParts, staticParts.head)
 
 
-  // Not converted: this and `fuzzyMacro` take a pattern-matching lambda apart into its
-  // `CaseDef`s, and build a `Match` from them, and Gigantism has no shapes for either.
+  // The term beneath every `Inlined` wrapper, whatever it binds.
+  private def unwrap(term: Term): Term = term match
+    case Term.Inlined(_, inner) => unwrap(inner)
+    case other                  => other
+
+  // The lambda and the closures made from its cases stay `Expr`s: each is of a function type,
+  // which captures, and so cannot be the `Topic` of a `Term`.
   def extractMacro[textual: Lucid, value: Lucid]
-    ( text:    Expr[textual],
-      start:   Expr[Ordinal],
+    ( text:    Term of textual,
+      start:   Term of Ordinal,
       lambda:  Expr[Scanner^ ?=> textual ~> value],
-      textual: Expr[textual is Textual] )
+      textual: Term of (textual is Textual) )
     ( using Quotes )
-  :   Expr[Chain[value]] =
+  :   Term of Chain[value] =
 
-    import quotes.reflect.*
+    val decomposed: Optional[(Symbol.Field, proscenium.List[Term.Case])] =
+      unwrap(lambda.term) match
+        case Term.Lambda(parameters, body) =>
+          (proscenium.List.iterator(parameters).toList, unwrap(body)) match
+            case (scanner :: Nil, Term.Lambda(_, Term.Match(_, cases))) => (scanner, cases)
+            case _                                                      => Unset
 
-    def unwrap(term: Term): Term = term match
-      case Inlined(_, _, inner) => unwrap(inner)
-      case other                => other
+        case _ =>
+          Unset
 
-    val outer = unwrap(lambda.asTerm)
-
-    val decomposed: Option[(Symbol, List[CaseDef])] = outer match
-      case Block(List(DefDef(_, List(TermParamClause(List(scannerVal))), _, Some(body))), _) =>
-        val scannerSym = scannerVal.symbol
-
-        unwrap(body) match
-          case Block(List(DefDef(_, _, _, Some(Match(_, caseDefs)))), _) =>
-            Some((scannerSym, caseDefs))
-
-          case _ =>
-            None
-
-      case _ =>
-        None
-
-    decomposed match
-      case None =>
-        // Cannot decompose — fall back to a runtime driver that advances by matchEnd.
+    decomposed.lay[Term of Chain[value]]
+      ( // Cannot decompose — fall back to a runtime driver that advances by matchEnd.
         ' {
             val input = $textual.text($text)
 
@@ -329,45 +321,37 @@ object internal:
                     Chain()
 
             step($start.n0)
-          }
-
-      case Some((scannerSym, caseDefs)) =>
+          } ):
+      (scanner, cases) =>
         // Build one (Int, textual) => Option[(matchStart, matchEnd, value)] closure per case,
         // substituting the outer scanner param with a fresh local in each.
         val closures: List[Expr[(Int, textual) => Option[(Int, Int, value)]]] =
-          caseDefs.map: caseDef =>
+          proscenium.List.iterator(cases).toList.map: clause =>
             '{ (from: Int, input: textual) =>
-                val scanner = Scanner(from)
+                val local = Scanner(from)
 
                 $ {
-                    val scannerRef = 'scanner.asTerm
-                    val inputRef = 'input.asTerm
+                    val reference: Term = 'local.term
 
-                    object Subst extends TreeMap:
-                      override def transformTerm(tree: Term)(owner: Symbol): Term =
-                        tree match
-                          case Ident(_) if tree.symbol == scannerSym =>
-                            scannerRef
+                    val substituted = clause.rewrite:
+                      case ident: Term.Ident if ident.symbol.lay(false)(_ == scanner) => reference
 
-                          case _ =>
-                            super.transformTerm(tree)(owner)
+                    val result: Term of value = substituted.body.narrow[value]
 
-                    val substituted = Subst.transformCaseDef(caseDef)(Symbol.spliceOwner)
-
-                    val rhsWrapped =
+                    val found: Term of Option[(Int, Int, value)] =
                       ' {
                           Some
-                            ( ( scanner.nextStart.or(Int.MaxValue),
-                                scanner.matchEnd.or(Int.MaxValue),
-                                ${substituted.rhs.asExprOf[value]} ) )
+                            ( ( local.nextStart.or(Int.MaxValue),
+                                local.matchEnd.or(Int.MaxValue),
+                                $result ) )
                         }
 
-                      . asTerm
+                    val absent: Term of Option[(Int, Int, value)] = '{None}
+                    val matched = Term.Case(substituted.pattern, substituted.guard, found)
+                    val otherwise = Term.Case(Pattern.Wildcard(), absent)
 
-                    val matchedCase = CaseDef(substituted.pattern, substituted.guard, rhsWrapped)
-                    val wildcard = CaseDef(Wildcard(), None, '{None}.asTerm)
-                    val matchTerm = Match(inputRef, List(matchedCase, wildcard))
-                    matchTerm.asExprOf[Option[(Int, Int, value)]]
+                    Term.Match('input.term, proscenium.List(matched, otherwise))
+                    . narrow[Option[(Int, Int, value)]]
                   }
               }
 
@@ -397,65 +381,51 @@ object internal:
 
 
   def fuzzyMacro[result: Lucid]
-    ( text:      Expr[Text],
-      threshold: Expr[Double],
-      cases:     Expr[Text ~> result],
-      proximity: Expr[Proximity { type Operand = Double }] )
+    ( text:      Term of Text,
+      threshold: Term of Double,
+      cases:     Term of (Text ~> result),
+      proximity: Term of (Proximity { type Operand = Double }) )
     ( using Quotes )
-  :   Expr[result] =
+  :   Term of result =
 
-    import quotes.reflect.*
+    val clauses: List[Term.Case] = unwrap(cases) match
+      case Term.Lambda(_, Term.Match(_, clauses)) => proscenium.List.iterator(clauses).toList
+      case _                                      => halt(m"fuzzy requires a partial-function literal")
 
-    def unwrap(term: Term): Term = term match
-      case Inlined(_, _, inner) => unwrap(inner)
-      case other                => other
-
-    val caseDefs: List[CaseDef] = unwrap(cases.asTerm) match
-      case Block(List(DefDef(_, _, _, Some(Match(_, cs)))), _) =>
-        cs
-
-      case _ =>
-        halt(m"fuzzy requires a partial-function literal")
-
-    def isWildcard(pattern: Tree): Boolean = pattern match
-      case Wildcard()          => true
-      case Bind(_, Wildcard()) => true
-      case _                   => false
+    def wildcard(pattern: Pattern): Boolean = pattern match
+      case Pattern.Wildcard()                  => true
+      case Pattern.Bind(_, Pattern.Wildcard()) => true
+      case _                                   => false
 
     // Find the first String literal anywhere in the pattern tree.
-    // Works for both `case "puck"` (Literal(StringConstant)) and `case t"puck"`
-    // (Unapply on a SimpleTExtractor built from the literal).
-    def findLiteral(tree: Tree): Option[String] =
-      var found: Option[String] = None
+    // Works for both `case "puck"` (a literal) and `case t"puck"` (an extractor built from the
+    // literal).
+    def literal(pattern: Pattern): Option[String] =
+      proscenium.List.iterator(pattern.sweep { case Term.Literal(text: String) => text })
+      . nextOption()
 
-      val finder = new TreeAccumulator[Unit]:
-        def foldTree(unit: Unit, t: Tree)(owner: Symbol): Unit =
-          if found.isDefined then () else t match
-            case Literal(StringConstant(s)) => found = Some(s)
-            case _                          => foldOverTree(unit, t)(owner)
+    val (specific, fallback) =
+      if clauses.nonEmpty && wildcard(clauses.last.pattern)
+      then (clauses.init, Some(clauses.last))
+      else (clauses, None)
 
-      finder.foldTree((), tree)(Symbol.spliceOwner)
-      found
-
-    val (nonWildcard, wildcard) =
-      if caseDefs.nonEmpty && isWildcard(caseDefs.last.pattern)
-      then (caseDefs.init, Some(caseDefs.last))
-      else (caseDefs, None)
-
-    nonWildcard.foreach: cd =>
-      if isWildcard(cd.pattern)
+    specific.foreach: clause =>
+      if wildcard(clause.pattern)
       then halt(m"the wildcard case in a fuzzy match must be the last case")
 
-    val patternExprs: List[Expr[Text]] = nonWildcard.map: cd =>
-      findLiteral(cd.pattern) match
-        case Some(s) => '{Text(${Expr(s)})}
-        case None    => halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
+    val patternExprs: List[Expr[Text]] = specific.map: clause =>
+      literal(clause.pattern) match
+        case Some(text) => '{Text(${Term(text)})}
+        case None       => halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
 
-    val nonWildcardThunks = nonWildcard.map: cd => '{() => ${cd.rhs.asExprOf[result]}}
+    // The thunks stay `Expr`s: a function type captures, so it cannot be a `Topic`.
+    val nonWildcardThunks: List[Expr[() => result]] = specific.map: clause =>
+      val body: Term of result = clause.body.narrow[result]
+      '{() => $body}
 
-    val wildcardThunk = wildcard.map: cd =>
-      val matchTerm = Match(text.asTerm, List(cd))
-      '{() => ${matchTerm.asExprOf[result]}}
+    val wildcardThunk: Option[Expr[() => result]] = fallback.map: clause =>
+      val matched: Term of result = Term.Match(text, proscenium.List(clause)).narrow[result]
+      '{() => $matched}
 
     val patternsExpr = Expr.ofList(patternExprs)
     val thunksExpr = Expr.ofList(nonWildcardThunks)
