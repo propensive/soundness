@@ -33,9 +33,14 @@
 package rudiments
 
 import scala.caps
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
+import anticipation.*
 import denominative.*
+import fulminate.*
+import gigantism.*
+import murmuration.*
+import prepositional.*
 import vacuous.*
 
 // The read on a `Sized` array. A literal ordinal — `156.z`, or one of the ordinal literals
@@ -46,67 +51,77 @@ import vacuous.*
 // ordinal, so an ordinal literal keeps its plain type everywhere else (a refined literal type
 // infers into every `val` and `var` that binds it, and defeats exact-type typeclass lookups).
 object sizedMacros:
-  def read[element: Type, length <: Int: Type]
+  // The array stays an `Expr`: its type has a capture set, and a `Term`'s `Topic` is invariant,
+  // so the capture checker cannot unify the set a quote gives it with the one written here.
+  def read[element: Lucid, length <: Int: Lucid]
     ( array:   Expr[Array[element]^{caps.any.rd} & Sized[length]],
-      ordinal: Expr[Ordinal] )
+      ordinal: Term of Ordinal )
     ( using Quotes )
-  :   Expr[Any] =
+  :   Term of Any =
 
-    import quotes.reflect.*
-
-    val length: Int = TypeRepr.of[length].dealias match
-      case ConstantType(IntConstant(length)) => length
-
-      case other =>
-        report.errorAndAbort(s"the array's proven length ${other.show} is not a literal")
-
+    val length: Int = Type[length].dealias match
+      case Type.Constant(length: Int) => length
+      case other => halt(m"the array's proven length ${other.show} is not a literal")
     // The seven ordinal literals are `final val`s (patterns need a stable identifier), so they
     // are known here by symbol rather than by value.
-    val ordinalLiterals: Map[String, Int] =
-      Map("Prim" -> 0, "Sec" -> 1, "Ter" -> 2, "Quat" -> 3, "Quin" -> 4, "Sen" -> 5, "Sept" -> 6)
+    val ordinalLiterals: Map[Text, Int] =
+      Map
+        ( "Prim".tt -> 0,
+          "Sec".tt  -> 1,
+          "Ter".tt  -> 2,
+          "Quat".tt -> 3,
+          "Quin".tt -> 4,
+          "Sen".tt  -> 5,
+          "Sept".tt -> 6 )
 
     // The literal may be named through the umbrella's export forwarder (`soundness.Quat`) as
     // well as directly (`denominative.Quat`): a separate compiler run — larceny's, or a
     // consumer's — sees the forwarder's symbol, whose owner is the umbrella package.
     def named(symbol: Symbol): Optional[Int] =
-      val owner = symbol.owner.fullName
-
-      if owner.startsWith("denominative") || owner.startsWith("soundness")
-      then ordinalLiterals.at(symbol.name)
-      else Unset
-
+      symbol.owner.let(_.fullName.s).let: owner =>
+        if owner.startsWith("denominative") || owner.startsWith("soundness")
+        then ordinalLiterals.at(symbol.name)
+        else Unset
     // Inlining binds an inline parameter to a proxy `val` (`Inlined`'s bindings, or a `Block`'s
     // statements) and refers to it by name, so the walk carries those bindings and follows an
     // identifier to its right-hand side.
     def literal(term: Term, bindings: Map[Symbol, Term]): Optional[Int] =
-      def extend(statements: scala.List[Statement]): Map[Symbol, Term] =
-        statements.foldLeft(bindings):
-          case (map, valDef @ ValDef(_, _, Some(rhs))) => Map.define(map, valDef.symbol, rhs)
-          case (map, _)                                => map
+      def extend(statements: List[Statement]): Map[Symbol, Term] =
+        statements.fold(bindings): (bindings, statement) =>
+          statement match
+            case Definition.Val(symbol, body) =>
+              body.lay(bindings)(Map.define(bindings, symbol, _))
+
+            case _ =>
+              bindings
+
+      // Inside a lambda the argument arrives before its own inline calls are expanded, as
+      // `z(156)` or `Ordinal.zerary(156)`; both pass their integer through unchanged.
+      def passes(function: Term): Boolean = function.symbol.lay(false): symbol =>
+        symbol.inline && (symbol.name == "z".tt || symbol.name == "zerary".tt)
 
       term match
-        case Inlined(_, inner, expansion) => literal(expansion, extend(inner))
-        case Typed(inner, _)              => literal(inner, bindings)
-        case Block(statements, inner)     => literal(inner, extend(statements))
-        case Literal(IntConstant(value))  => value
+        case Term.Inlined(inner, expansion) => literal(expansion, extend(inner))
+        case Term.Typed(inner, _)           => literal(inner, bindings)
+        case Term.Block(statements, inner)  => literal(inner, extend(statements))
+        case Term.Literal(value: Int)       => value
 
-        // Inside a lambda the argument arrives before its own inline calls are expanded, as
-        // `z(156)` or `Ordinal.zerary(156)`; both pass their integer through unchanged.
-        case Apply(fun, scala.List(argument))
-          if fun.symbol.flags.is(Flags.Inline) &&
-            (fun.symbol.name == "z" || fun.symbol.name == "zerary") =>
+        case Term.Apply(function, argument) if passes(function) =>
           literal(argument, bindings)
 
-        case ident @ Ident(_) =>
-          bindings.at(ident.symbol).lay(named(ident.symbol))(literal(_, bindings))
+        case ident: Term.Ident =>
+          ident.symbol.let: symbol =>
+            bindings.at(symbol).lay(named(symbol))(literal(_, bindings))
 
-        case select @ Select(_, _)        => named(select.symbol)
-        case _                            => Unset
+        case select: Term.Select =>
+          select.symbol.let(named(_))
 
+        case _ =>
+          Unset
     // A plain `match`, not `lay`: a quote inside an inline by-name argument crashes the quote
     // pickler (`Inlines.inlineCallTrace`). The quotes read the JVM array through casts rather
     // than `readUnchecked`/`n0`/`at`, which are inline and would meet the same assertion.
-    literal(ordinal.asTerm, Map()).absolve match
+    literal(ordinal, Map()).absolve match
       case Unset =>
         ' {
             val jvm = $array.asInstanceOf[scala.Array[element]]
@@ -118,4 +133,4 @@ object sizedMacros:
         if index >= 0 && index < length
         then '{$array.asInstanceOf[scala.Array[element]]($ordinal.asInstanceOf[Int])}
         else
-          report.errorAndAbort(s"the ordinal $index is beyond the array's proven length of $length")
+          halt(m"the ordinal $index is beyond the array's proven length of $length")

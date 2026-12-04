@@ -67,16 +67,16 @@ object internal:
                 halt
                   ( 87, 1,
                     m"""
-                      the parameter $name takes values of ${Type[resultType].show} but the
-                      provided value had type ${Type[valueType].show}
+                      the parameter $name takes values of ${Type[resultType].quoted.show} but the
+                      provided value had type ${Type[valueType].quoted.show}
                     """ )
 
           val encodable = Term.summon[valueType is Encodable in Query].or:
             halt
               ( 87, 3,
                 m"""
-                  there is no contextual ${Type[Encodable in Query].show} instance for values of
-                  ${Type[valueType].show}
+                  there is no contextual ${Type[Encodable in Query].quoted.show} instance for values of
+                  ${Type[valueType].quoted.show}
                 """ )
 
           val parameters =

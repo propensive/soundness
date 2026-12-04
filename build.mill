@@ -1771,8 +1771,8 @@ object concordance extends Library:
   // `at` and `prim` extensions are the whole tree's indexing vocabulary, and repackaging them
   // would force an import into almost every file that indexes anything, for no benefit — the
   // point of the split is the build graph, not the namespace.
-  object core extends Component(anticipation.text, denominative.core, prepositional.core,
-      vacuous.core):
+  object core extends Component(anticipation.text, denominative.core, fulminate.core,
+      gigantism.core, prepositional.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 

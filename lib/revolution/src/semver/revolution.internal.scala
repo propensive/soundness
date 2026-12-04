@@ -33,7 +33,7 @@
 package revolution
 
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
@@ -41,6 +41,9 @@ import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
+import murmuration.*
+import prepositional.*
+import vacuous.*
 
 object internal:
   // Where in a version's text a fault of the given kind lies, as an offset and a length. The
@@ -145,10 +148,10 @@ object internal:
 
         . getOrElse(whole)
 
-  def semver(context0: Expr[StringContext]): Macro[Semver] =
+  def semver(context0: Term of StringContext)(using Quotes): Term of Semver =
     import unsafeExceptions.canThrowAny
 
-    val versionText = context0.valueOrAbort match
+    val versionText = context0.value.or(halt(m"the version is not a literal")) match
       case StringContext(text*) => text match
         case Seq(text: String)  => text
         case _                  => panic(m"did not expect more than one part in StringContext")
@@ -166,20 +169,18 @@ object internal:
 
         halt(97, 1, error.reason, m"the version is not valid: ${error.reason}", position)
 
-    def identifiers(elements: List[Long | Text]): Expr[List[Long | Text]] =
-      if elements.stdlib.isEmpty then '{Nil} else
-        val lifted: scala.List[Expr[Long | Text]] = elements.stdlib.toList.map: element =>
+    def identifiers(elements: List[Long | Text]): Term of List[Long | Text] =
+      Term.list[Long | Text]:
+        elements.map: element =>
           element.absolve match
-            case number: Long => Expr(number)
-            case text: Text   => '{${Expr(text.s)}.tt}
-
-        '{List[Long | Text](${Varargs(lifted)}*)}
+            case number: Long => Term(number)
+            case text: Text   => '{${Term(text.s)}.tt}
 
     ' {
         Semver.unchecked
-          ( ${Expr(semver.major)},
-            ${Expr(semver.minor)},
-            ${Expr(semver.patch)},
+          ( ${Term(semver.major)},
+            ${Term(semver.minor)},
+            ${Term(semver.patch)},
             ${identifiers(semver.prerelease)},
             ${identifiers(semver.build)} )
       }
