@@ -158,7 +158,7 @@ object internal:
     val quantityUnit = lastUnit.unitPower.ref.dimensionRef.principal
     val ratioExpr = ratio(lastUnit.unitPower.ref, quantityUnit, lastUnit.unitPower.power)
 
-    quantityUnit.power(1).asType.absolve match
+    quantityUnit.power(1).absolve match
       case '[type quantity <: Measure; quantity] =>
         '{Quantity[quantity]($count.asInstanceOf[Long]*$ratioExpr)}
 
@@ -170,7 +170,7 @@ object internal:
     import quotes.reflect.*
 
     val lastUnit = multipliers[result].last.unitPower
-    val quantityUnit = readUnitPower(TypeRepr.of[quantity].dealias)
+    val quantityUnit = readUnitPower(gigantism.Type(TypeRepr.of[quantity].dealias))
     val ratioExpr = ratio(quantityUnit.ref, lastUnit.ref, lastUnit.power)
 
     '{Math.round($quantity.value*$ratioExpr).asInstanceOf[result]}
@@ -182,7 +182,7 @@ object internal:
 
     import quotes.reflect.*
 
-    val lookupUnit = readUnitPower(TypeRepr.of[unit])
+    val lookupUnit = readUnitPower(gigantism.Type(TypeRepr.of[unit]))
 
     val multiplier: Multiplier = multipliers[quanta].seek(_.unitPower == lookupUnit).or:
       halt(54, 1, m"the Quanta does not include this unit")
@@ -253,7 +253,7 @@ object internal:
 
   // Computes the `Multiplier`s from the units in smallest-to-largest (base-first) order.
   private def multipliersOf(using Quotes)(units: List[quotes.reflect.TypeRepr]): List[Multiplier] =
-    val cascade: List[UnitPower] = units.map(readUnitPower)
+    val cascade: List[UnitPower] = units.map { unit => readUnitPower(gigantism.Type(unit)) }
     val dimension = cascade.head.ref.dimensionRef
 
     cascade.tail.each: unitPower =>
@@ -267,11 +267,11 @@ object internal:
       case Nil => units
 
       case head :: tail =>
-        val value = ratio(head.ref, cascade.head.ref, head.power).valueOrAbort
+        val value = ratio(head.ref, cascade.head.ref, head.power).expr.valueOrAbort
 
         val value2 =
           (if tail.isEmpty then Unset else tail.head)
-          . let(_.ref).let(ratio(_, head.ref, head.power).valueOrAbort + 0.5)
+          . let(_.ref).let(ratio(_, head.ref, head.power).expr.valueOrAbort + 0.5)
 
         recur
           ( tail,

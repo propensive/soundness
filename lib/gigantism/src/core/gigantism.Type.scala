@@ -69,6 +69,11 @@ object Type extends scala.caps.Pure, TypeFallback:
 
     unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context).asInstanceOf[Type of topic]
 
+  // The type which the stock reflection API has as a `TypeRepr`: for a macro which is only
+  // partly written with this vocabulary, or which calls one that is not.
+  def apply(using quotes: Quotes)(repr: quotes.reflect.TypeRepr): Type =
+    wrapType(repr.asInstanceOf[Types.Type])
+
   // The same type, as a `Type` which does not say what it is. Under capture checking, a type
   // which captures — an impure function type, `value => result` — cannot be a `Topic`, which is
   // invariant, so `Type[value => result]` does not check; this does.
@@ -82,7 +87,11 @@ object Type extends scala.caps.Pure, TypeFallback:
       . asInstanceOf[scala.quoted.Type[topic]]
 
   extension (tpe: Type)
-    def show(using Quotes): Text = tpe.rawType.show(using context).tt
+    // The type as it would be written, with every name in full: two types which are shown
+    // alike are the same type.
+    def show(using quotes: Quotes): Text =
+      import quotes.reflect.*
+      tpe.rawType.asInstanceOf[TypeRepr].show.tt
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
 
@@ -132,6 +141,25 @@ object Type extends scala.caps.Pure, TypeFallback:
 
       def args: List[Type] =
         List.from(tpe.rawType.asInstanceOf[Types.AppliedType].args).map(wrapType(_))
+
+  // The shape of a type which carries an annotation, over the type it annotates. Capture
+  // checking leaves such annotations on the parts of a type it has inferred.
+  opaque type Annotated <: Type = Type
+
+  object Annotated:
+    given test: TypeTest[Type, Annotated] = typeShapeTest(_.isInstanceOf[Types.AnnotatedType])
+
+    def unapply(tpe: Annotated): Some[Type] =
+      Some(wrapType(tpe.rawType.asInstanceOf[Types.AnnotatedType].parent))
+
+  // The shape of a type constructor which is written as a function of types, over its body.
+  opaque type Lambda <: Type = Type
+
+  object Lambda:
+    given test: TypeTest[Type, Lambda] = typeShapeTest(_.isInstanceOf[Types.HKTypeLambda])
+
+    def unapply(tpe: Lambda): Some[Type] =
+      Some(wrapType(tpe.rawType.asInstanceOf[Types.HKTypeLambda].resType))
 
   // The shape of the type of a by-name parameter, `=> result`.
   opaque type ByName <: Type = Type
