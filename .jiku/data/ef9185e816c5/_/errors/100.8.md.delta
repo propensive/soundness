@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 15d56e3436df08a006e85f6fe6df6abe
++ **Example.** `↯/s.100.8.1 the URL https://example is not valid: a colon was expected at 14`
+
+@ 0 1 0 0d722ce365183acb04821b7eefdda81b
++ **Example.** `↯/s.100.8.2 the URL http://exa_mple/ is not valid: exa_mple was not valid because the character _ is not allowed in a hostname at 7`
+
+@ 0 1 0 0f3989a06481f3a118d88f6dc9e49b92
++ **Example.** `↯/s.100.8.3 the URL http://[::1::]/ is not valid: the IPv6 address is not valid because :: appears more than once at 7`

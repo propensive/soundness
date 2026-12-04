@@ -1,6 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 05f90c953e10148c0318449609ec29b3
-+       Des tâches qui appartiennent à la portée qui les a lancées. Une portée ne se termine pas
-+       avant ses tâches, un échec atteint le code qui l'attend, et une tâche ne peut pas être
-+       lancée là où rien ne la supervise.

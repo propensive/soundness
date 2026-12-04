@@ -1,8 +1,0 @@
-orthant 2 release
-
-@ 0 5 0 1f8a1bf0b4633a2303e0cd10849e017b
-+ row  `↯/s.118.2.1`  `PointerNotFound`  `↯/s.118.2.1 the pointer does not resolve to a compound`
-+ row  `↯/s.118.2.2`  `AtomIndexOutOfRange`  `↯/s.118.2.2 the atom index is out of range for the target compound`
-+ row  `↯/s.118.2.3`  `RemarkAbsent`  `↯/s.118.2.3 the target compound has no remark to remove`
-+ row  `↯/s.118.2.4`  `FlagAlreadySet`  `↯/s.118.2.4 the flag is already set on the target compound`
-+ row  `↯/s.118.2.5`  `FlagNotSet`  `↯/s.118.2.5 the flag is not set on the target compound`

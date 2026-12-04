@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 05f90c953e10148c0318449609ec29b3
-+       Aufgaben, die zu dem Geltungsbereich gehören, der sie gestartet hat. Ein Geltungsbereich
-+       endet erst, wenn seine Aufgaben geendet haben, ein Fehlschlag erreicht den Code, der auf
-+       die Aufgabe wartet, und eine Aufgabe kann nicht dort gestartet werden, wo nichts sie
-+       überwacht.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0328e4edae00a06504391bb13ac7c424
++ column  Codice
++ column  Motivo
++ column  Significato
++ column  Messaggio
++ column  Soluzione
++ row  `↯/s.128.3.1`  `NotSchema`  L'elemento del documento non è `schema` nel namespace di XML Schema.  `↯/s.128.3.1 the XML Schema could not be read because the document element is root, not an XML Schema`  Passare il documento di schema stesso, con il suo prefisso `xs:`, `xsd:` o predefinito legato a `http://www.w3.org/2001/XMLSchema`.
++ row  `↯/s.128.3.2`  `Unexpected`  Un elemento compare dove la grammatica dello schema non lo ammette.  `↯/s.128.3.2 the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Correggere lo schema, o segnalare il costrutto se è uno che il modello non legge ancora.
++ row  `↯/s.128.3.3`  `MissingAttribute`  A una dichiarazione manca un attributo che deve avere, come il `name` di un elemento globale.  `↯/s.128.3.3 the XML Schema could not be read because the element has no name attribute`  Aggiungere l'attributo.
++ row  `↯/s.128.3.4`  `BadOccurs`  Un `minOccurs` o un `maxOccurs` non è né un numero né `unbounded`.  `↯/s.128.3.4 the XML Schema could not be read because lots is not a valid number of occurrences`  Usare un intero non negativo, o `unbounded` per `maxOccurs`.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  Un `type`, `ref`, `base`, `itemType`, `memberTypes` o `substitutionGroup` usa un prefisso che il documento non lega.  `↯/s.128.3.5 the XML Schema could not be read because the prefix zz is not bound to a namespace`  Dichiarare il prefisso con `xmlns:zz="…"` sull'elemento schema o su un antenato.
++ row  `↯/s.128.3.6`  `BadFacet`  Il valore di una faccetta non è del genere che la faccetta accetta, come una `length` non numerica.  `↯/s.128.3.6 the XML Schema could not be read because many is not a valid value for the maxLength facet`  Dare alla faccetta un valore del genere giusto.
++ row  `↯/s.128.3.7`  `Duplicate`  Un elemento, tipo, attributo o gruppo globale è dichiarato due volte con lo stesso nome.  `↯/s.128.3.7 the XML Schema could not be read because the element a is declared more than once`  Rimuovere o rinominare una delle dichiarazioni.

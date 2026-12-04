@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
++ column  Etapa
++ column  Estado
++ row  legerdemain.query  incorporada
++ row  a retirada de jacinta com hypotenuse.Bcd  incorporada
++ row  jacinta.optics  incorporada, depois revertida em 2026-12-02: os givens de lente estão novamente no companheiro de `Json` (#2604)
++ row  stratiform.optics  incorporada
++ row  turbulence.stdio  incorporada
++ row  concordance  incorporada
++ row  gossamer.lexicon  incorporada
++ row  ethereal.dist  bloqueada, como registrado acima
++ row  ypsiloid.pointer  bloqueada, como registrado acima
++ row  stratiform.schema  bloqueada, como registrado acima
++ row  jacinta.url  não incorporada: `JsonPointer` ainda tem `HttpUrl` como chave
++ row  stratiform.editing  não incorporada
++ row  a mudança de stratiform.base256 para monotonous  não incorporada
+
+@ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
++ Decidido em 2026-12-02 (#2612): `Uuid()` recebe um `capricious.Random` e sorteia dele os seus 122
++ bits. As chamadas das próprias bibliotecas nomeiam `Random.secure`, um gerador compartilhado sobre
++ `randomization.secureUnseededRandomization`, cuja entropia em JS, Native e WASI cabe a essa
++ `Randomization` fornecer, como faz `capricious.wasi`.

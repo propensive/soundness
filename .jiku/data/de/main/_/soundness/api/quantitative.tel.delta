@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 23 0 0fc3c65edcd065ec1c9277476b0c913e
++       Nicht zur direkten Verwendung: `Protoquantity` enthält die instanzseitigen Operationen auf
++       einer Größe — `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express`,
++       `dimension` — als Erweiterungsmethoden, die `quantitative.internal.Quantity` erweitert,
++       damit sie aus dem Begleitobjekt aufgelöst werden.
++   entry .Protoquantity   die Erweiterungsmethoden `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express` und `dimension`
++     entry #convert   `quantity.convert[Feet]`: dieselbe Größe in einer anderen Einheit einer ihrer Dimensionen
++         Nimmt einen Einheiten-Typkonstruktor — `Feet`, `Metres`, `Rankines` — und skaliert jede
++         Komponente der Größe, die in der Dimension dieser Einheit gemessen wird, auf sie um, während
++         Komponenten anderer Dimensionen bleiben, wie sie sind: `(3*Foot).convert[Metres]` ist 0.914
++         m, und `(π*Metre*Metre).convert[Feet]` ist in Quadratfuß. Eine Einheit einer Dimension zu
++         nennen, die die Größe nicht hat, ist ein Kompilierfehler, da es nichts umzurechnen gibt: _a
++         quantity of distance cannot be converted to units of time_. Das Verhältnis kommt aus einem
++         `Ratio`-Given, direkt oder über die Haupteinheit der Dimension, und ein fehlendes ist ein
++         Kompilierfehler, _both operands represent the physical quantity distance, but the conversion
++         ratio between them is not known_. Transparent inline: Der Ergebnistyp wird beim Kompilieren
++         berechnet.
++     entry #normalize   `quantity.normalize[Seconds[1]]`: rechnet eine Dimension in eine mit ihrer Potenz geschriebene Einheit um
++         Wie `convert`, aber das Ziel ist ein vollständig potenzierter `Units`-Typ, aufgelöst über
++         ein `Normalizable`-Given: `(2*Hour).normalize[Seconds[1]]` ist 7200 s, und
++         `(1*Inch).normalize[Metres[1]]` ist 0.0254 m. Komponenten anderer Dimensionen bleiben
++         unberührt.
++     entry #invert   der Kehrwert, mit jeder Potenz negiert
++         `(2*Metre/Second).invert` ist eine halbe Sekunde pro Meter, eine `Quantity[Seconds[1] &

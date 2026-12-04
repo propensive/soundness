@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     同样的语法也可以更新动态数据格式。
++     每种格式都为自己的值类型提供一个透镜和若干 Optical 实例：JSON、XML、YAML、CBOR 和 Protobuf 的位于该类型的伴生对象中，无需导入即可找到；
++     TEL、CSV 和 DSV 的位于 `optics` 包中（`telLens`、`dsvCellLens`、`dsvRowOptical`），需要从中按名称导入。
++     裸的可编码值通过 `Coercible` 出现在 `=` 的右边：JSON 和 XML 在伴生对象中有一个实例，
++     其他格式则有一个 `conversions` 包（`encodableToTel`……）。
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     错误的路径会用针对它自身的措辞报告，这通过三个永远不会被找到的 given 实现：
++     `Optic.absent` 指出 case class 缺少哪个字段，或者哪个导入授予文档所需的动态访问；
++     `Coercible.mismatch` 指出在需要哪种类型的地方赋了哪种类型的值；
++     而 `Optical.absent` 指出什么无法用什么深入。
++     它们都标有 `@scala.annotation.internal.diagnostic`，因此这些消息需要编译器选项 `-Zdiagnostic-givens`，
++     [Frontier](frontier.tel) 的消息也是如此。
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   按名称生成的 case class 字段上的透镜：`"name" is Lens from Type`
++       这是一个 transparent inline given，因此 `summon["name" is Lens from Person]` 是一个其 `Target` 为该字段精确类型的透镜。
++       它读取该字段，并通过伴生对象的 `apply` 写入它，其他字段保持不变。
++       它适用于任何 `Product` 类型；类型中没有对应字段的名称会产生编译错误：_`Person` has no field `nmae`; its fields are `name`, `age`_，由 `absent` 报告。
++       该 given 无法在 quote 表达式内部展开：应把这样的召唤放在普通方法中。
++   entry .identity   聚焦于整个值的光学组件：每条 `lens` 路径的起点
++   entry .apply   由修改函数构造的光学组件：如何根据目标变换重建原值
++       `Optic[Self, Origin, Target]((origin, transform) => …)` 构建一个其 `modify` 调用该函数的光学组件。
++       结果会捕获函数所捕获的一切，因此基于需要 `Tactic` 的变换的光学组件，会把这一需求带到使用它的地方。
++       `Optical` given 正是这样构造其光学组件的。
++   entry .prim   列表第一个元素上的光学组件，用于遍历 `Prim`
++       修改列表的头部，其余部分保持不变；空列表不变。
++   entry #Self     光学组件以之为键的类型：字段名的字面量类型，或遍历的类型
++   entry #Origin   光学组件所修改的值的类型
++   entry #Target   光学组件所聚焦的一个或多个部分的类型
++   entry #modify   通过变换光学组件所聚焦的一个或多个目标来重建一个值
++       `optic.modify(origin)(transform)` 对每个被聚焦的目标应用变换，并返回重建后的原值；不存在的目标（缺失的键、超出末尾的序数）会使原值保持不变。
++   entry #selectDynamic   `optic.name`：通过字段 `name` 的透镜继续的光学组件
++   entry #updateDynamic   `optic.name = value`：在光学组件的焦点处设置字段 `name` 的函数
++       值可以引用 `prior`，即它所替换的值，并由一个 `Coercible` given 强制转换为字段的类型。
++       这就是 `lens` 调用中每次赋值所采用的形式。
++   entry #update   `optic(traversal) = value`：设置遍历所触及的每个目标的函数
++       需要一个作用于光学组件 `Target` 的该遍历的 `Optical`，并且值必须能 `Coercible` 到遍历的目标类型。
++   entry #applyDynamic   `optic.name(traversal)`：先通过一个字段、再通过对它的遍历继续的光学组件
++   entry #apply   `optic(traversal)`：通过一个遍历（例如 `Each` 或序数）继续的光学组件
++       需要一个作用于光学组件 `Target` 的该遍历类型的 `Optical`。
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `lens` 路径中的 `_.players(Each)` 聚焦于 `players` 的每个元素，因此一次赋值就能更新所有元素：`play.lens(_.troupe.players(Each).age = 0)`。
++       伴生对象的 given 覆盖 `List`；格式为自己的数组提供各自的 given（`Json.eachOptical`、`Xml.eachOptical`、`telEachOptical`、`dsvRowEachOptical`）。
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target` 把 `lens` 路径中赋值的右边转换为它所替换之物的类型。
++       目标类型或其子类型的值无需强制转换（`identity`，位于 `Coercible2` 中，优先级较低）；作用域中存在到目标类型的 `Conversion` 的值会被转换（`conversion`）。
++       格式的 `conversions` 包——`encodableToYaml`、`encodableToTel`……——正是借此让裸的 `Text` 或 case class 可以赋值到文档中，gossamer 的转换也借此让字符串字面量可以赋给 `Text` 字段。
++       没有 `Coercible` 的赋值会产生编译错误：_a value of type `Source` was assigned where a value of type `Target` is wanted_，由 `mismatch` 报告。
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   诊断用的 `Coercible` given，报告不匹配的赋值
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       混入 `Coercible` 伴生对象，位于 `Coercible2` 之下。
++   entry #mismatch   永远不会被找到：它会中止，并指出在需要哪种类型的地方赋了哪种类型的值
++       一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`。
++       它是每次强制转换的候选项，其宏总是中止；
++       在找不到其他候选项时，编译器会报告它的消息，而不是编译器自己的消息。
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   诊断用的 `Optic` given，报告路径为何没有透镜
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       混入 `Optic` 伴生对象。
++   entry #absent   永远不会被找到：它会中止，并指出为何没有某个字段上的透镜
++       一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，是所寻找的每个透镜的候选项。
++       它的宏总是中止：
++       对于 case class，给出缺失的字段以及该类所具有的字段；
++       对于其他类型，给出允许对其进行动态访问的导入，
++       或者建议为具有字面量的较窄类型的值指定拥有该透镜的类型。
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   诊断用的 `Optical` given，报告不适用的遍历
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       混入 `Optical` 伴生对象。
++   entry #absent   永远不会被找到：它会中止，并指出什么无法用什么深入
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       不供直接使用：该对象的存在是为了让宏有一个稳定的归属。
++   entry .lens   `Optic.deref` 背后的宏：按名称生成 case class 字段上的透镜
++   entry .absent   `Optic.absent` 背后的宏：某个字段上没有透镜的原因
++   entry .mismatch   `Coercible.mismatch` 背后的宏：不匹配的赋值中的两个类型
++   entry .untraversable   `Optical.absent` 背后的宏：什么无法用什么深入
++   entry .fuse   `lens` 背后的宏：按共享前缀对更新分组，并对每个前缀只重建一次

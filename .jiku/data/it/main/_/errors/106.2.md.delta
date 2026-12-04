@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0337a4760f36a7f709914975b084ca01
++ **Esempio.** `↯/s.106.2.2 the JSON reference was not valid because a JSON reference must begin with '#'`
+
+@ 0 1 0 0fbbb1174775fb1400d174df1fca138a
++ **Esempio.** `↯/s.106.2.3 the JSON reference was not valid because a JSON reference fragment must begin with '/'`
+
+@ 0 1 0 02439348d3ac0e1303df1afef7c30488
++ **Esempio.** `↯/s.106.2.4 the JSON reference was not valid because a '~' in a JSON reference must be followed by '0' or '1'`

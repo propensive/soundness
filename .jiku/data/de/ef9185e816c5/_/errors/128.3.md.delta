@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 0c83256864d6007608930cde3dbce802
++ column  Grund
++ column  Bedeutung
++ column  Meldung
++ column  Behebung
++ row  `↯/s.128.3.1`  `NotSchema`  Das Dokumentelement ist nicht `schema` im Namensraum von XML Schema.  `↯/s.128.3.1 the XML Schema could not be read because the document element is root, not an XML Schema`  Übergeben Sie das Schemadokument selbst, mit seinem Präfix `xs:`, `xsd:` oder dem Standardpräfix an `http://www.w3.org/2001/XMLSchema` gebunden.
++ row  `↯/s.128.3.2`  `Unexpected`  Ein Element erscheint dort, wo die Schemagrammatik es nicht erlaubt.  `↯/s.128.3.2 the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Korrigieren Sie das Schema, oder melden Sie das Konstrukt, wenn das Modell es noch nicht liest.
++ row  `↯/s.128.3.3`  `MissingAttribute`  Einer Deklaration fehlt ein Attribut, das sie haben muss, etwa der `name` eines globalen Elements.  `↯/s.128.3.3 the XML Schema could not be read because the element has no name attribute`  Fügen Sie das Attribut hinzu.
++ row  `↯/s.128.3.4`  `BadOccurs`  Ein `minOccurs` oder `maxOccurs` ist weder eine Zahl noch `unbounded`.  `↯/s.128.3.4 the XML Schema could not be read because lots is not a valid number of occurrences`  Verwenden Sie eine nichtnegative ganze Zahl, oder `unbounded` für `maxOccurs`.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  Ein `type`, `ref`, `base`, `itemType`, `memberTypes` oder `substitutionGroup` verwendet ein Präfix, das das Dokument nicht bindet.  `↯/s.128.3.5 the XML Schema could not be read because the prefix zz is not bound to a namespace`  Deklarieren Sie das Präfix mit `xmlns:zz="…"` am Schemaelement oder an einem Vorfahren.
++ row  `↯/s.128.3.6`  `BadFacet`  Der Wert einer Facette ist nicht von der Art, die die Facette nimmt, etwa eine nichtnumerische `length`.  `↯/s.128.3.6 the XML Schema could not be read because many is not a valid value for the maxLength facet`  Geben Sie der Facette einen Wert der richtigen Art.
++ row  `↯/s.128.3.7`  `Duplicate`  Ein globales Element, ein Typ, ein Attribut oder eine Gruppe ist zweimal unter einem Namen deklariert.  `↯/s.128.3.7 the XML Schema could not be read because the element a is declared more than once`  Entfernen oder benennen Sie eine der Deklarationen um.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 0cf2507239a0857706feecb320f15ef9
++ Granica jest odczytywana z pierwszego wiersza treści. Jeśli nagłówek `Content-Type` zadeklarował
++ granicę, należy przekazać ją jako drugi argument, `Multipart.parse(body, t"xyz")`: każda preambuła przed
++ pierwszym separatorem jest pomijana, a treść, której ta granica nie rozdziela, zgłasza
+
+% 0 1 0 1cef628dfaba376f1260a46754c819ac

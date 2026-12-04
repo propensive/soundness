@@ -1,9 +1,0 @@
-orthant 2 language
-
-@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
-+     O compilador só trata a anotação assim sob sua opção `-Zdiagnostic-givens`, então um
-+     programa que tenha o catch-all em escopo, como todo programa que importa `soundness.*`,
-+     precisa ser compilado com essa opção. Sem ela, o catch-all é um candidato comum. No corpo
-+     de um método `inline`, onde não é expandido, ele é então escolhido no lugar de um given de
-+     um objeto companheiro, e o resultado da busca tem o tipo `Nothing`: um operador como `*`
-+     falha ali com `Nothing#Result is not defined in inferred type`.

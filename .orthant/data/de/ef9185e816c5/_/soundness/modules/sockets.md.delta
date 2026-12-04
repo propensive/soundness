@@ -1,9 +1,0 @@
-orthant 2 language
-
-@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
-+ Ein Listener weist eine *Identität* vor: einen privaten Schlüssel mit der Kette von
-+ Zertifikaten, die ihn zertifiziert. `Tls.keyed(identity)` weist eine einzige Identität vor,
-+ nach welchem Namen ein Client auch fragt. `Tls.keyed(identities)` weist eine von mehreren vor,
-+ die in einem `Tls.Identities` gehalten und für jeden Handshake nach dem Namen gewählt wird,
-+ nach dem sein Client fragt. Der Speicher darf geändert werden, während der Listener läuft.
-+ [Der HTTP-Server](http-server.md#certificates-by-name) beschreibt, wie die Wahl getroffen wird.

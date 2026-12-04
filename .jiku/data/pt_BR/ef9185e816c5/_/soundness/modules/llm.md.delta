@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 19c2106276534c8911e2e03ac0f35067
++ Um `Reply` é dado puro: sua mensagem, seu motivo de parada, seu uso, e o modelo e o identificador
++ que o provedor informou. Ele pode, portanto, sair do bloco, assim como um retrato de `llm.history`
++ ou o `llm.usage` acumulado. A própria sessão é uma [capability], confinada pela verificação de
++ capturas ao bloco que a possui. A conexão se fecha quando o bloco termina, então retornar a sessão,
++ ou qualquer coisa que a capture, é um erro de compilação.
+
+@ 0 2 0 08b7a68791aea9571bb189e63612ef1c
++ A resposta, assim como a sessão, fica confinada ao bloco: ela lê da conexão, então também não pode
++ ser o resultado do bloco.

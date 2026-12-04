@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 1 0 15220aee9f55852a0d69d8ce4afbec20
++         quantity does not have is a compile error, since there is nothing to convert: _a
++         quantity of distance cannot be converted to units of time_. The ratio comes from a `Ratio`

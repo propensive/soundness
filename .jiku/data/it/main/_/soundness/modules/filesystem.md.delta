@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 9 0 0ccdbc369a6ab185079e5eb2dd3d6b63
++ `Terrain(data)` è una vista di byte che sono già in memoria, per leggere da `Data` un formato
++ progettato per un file mappato. Un percorso è `Viewable`, la typeclass di un valore che può prestare
++ una vista dei suoi byte, così un formato che si legge sul posto si apre direttamente dal suo file.
++ [RaTEL](tel.md#ratel) è un formato di questo tipo, un documento TEL disposto in modo che si trovi un
++ record senza leggere il resto, e `file.open[Ratel]()` mappa il file per la durata del suo blocco.
+
+@ 1 0 0 07d2aaf8d505a4f113435a16aa0477d3
++ Un file che si legge attraverso `Viewable` viene mappato sotto un lock condiviso, mentre `mapped`
++ non ne prende alcuno: un numero qualsiasi di lettori lo tiene insieme, ed è `Busy` finché dura un
++ `hold` dello stesso file, come lo è un `hold` finché un lettore lo tiene. Il lock viene preso sulla
++ JVM; su Scala Native il file viene mappato senza lock.

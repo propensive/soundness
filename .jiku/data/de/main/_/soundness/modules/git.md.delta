@@ -1,0 +1,18 @@
+jiku 2 language
+
+% 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
+
+@ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
++ `gitBackends.soundnessGit` ist das native Backend. Objekte, lose und gepackt, Refs, der Index, die
++ Konfiguration, Notes, verknüpfte Worktrees, Merging, Rebasing und der Stash werden alle direkt in
++ Gits eigenen Formaten gelesen und geschrieben. Ein Repository ist daher immer eines, das `git`
++ selbst versteht, und eine Operation, bei der die eine Seite an einem Konflikt anhält, kann die
++ andere fortsetzen. Ein Repository auf demselben Dateisystem erreicht es über den Pfad. Ein entferntes
++ braucht einen Transport, den die Komponenten `http` und `ssh` als Givens in `gitTransports`
++ liefern. Das Backend nimmt diejenigen, die neben ihm importiert sind, und spricht das
++ Übertragungsprotokoll von Git über sie: hier über das jeweils im Geltungsbereich befindliche
++ `Http.Backend` und über ein gestartetes `ssh`.
+
+% 0 1 0 0cd9132ba64d3d380592875927fec596
+
+% 0 1 0 1f476a035d62a352130e150fb51ebe16

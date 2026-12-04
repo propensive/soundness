@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 5 0 06d0d0b7df0b54121ed0dd9363a158fa
++   entry .int
++     info
++         décode un `Int` depuis un texte décimal, en distinguant l'impossibilité d'analyse du
++         dépassement d'intervalle
++     detail
++         Nécessite une `Tactic[Number.Error]`. Analyse avec `Numerals.int`, de sorte que le texte
++         doit être un entier de chiffres décimaux ASCII éventuellement signé, sans espace autour.
++         Un texte qui n'est pas un entier lève `Number.Error` avec `Reason.Unparseable` ; un entier
++         hors de l'intervalle d'un `Int` la lève avec `Reason.OutOfRange`.
+
+@ 0 4 0 0a1b7917d02e9e921ba34a1395f5be56
++   entry .long
++     info
++         décode un `Long` depuis un texte décimal, en distinguant l'impossibilité d'analyse du
++         dépassement d'intervalle
++     detail
++         Nécessite une `Tactic[Number.Error]` ; analyse avec `Numerals.long`. Un texte qui n'est
++         pas un entier lève `Number.Error` avec `Reason.Unparseable` ; un entier hors de
++         l'intervalle d'un `Long` la lève avec `Reason.OutOfRange`.
+
+@ 0 2 0 0129bcf3f9c839aa0997e591bcb5cda6
++     detail
++         Nécessite une `Tactic[Number.Error]` ; analyse avec `Numerals.double`, de sorte que les
++         exposants, `NaN` et `Infinity` sont acceptés comme Java les accepte.
+
+@ 0 1 0 1ace2cdfb319391310b696bbe4bc3d7c
++     detail
++         Nécessite une `Tactic[Number.Error]` ; analyse avec `Numerals.float`.
+
+@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
++ entry .Numerals   des analyseurs qui lisent des nombres dans un texte sans exceptions, chacun avec une valeur de repli
+
+% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+
+@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
++       Chaque analyseur prend le texte et, par nom, la valeur à produire lorsque le texte n'est pas
++       un nombre de son type. Ainsi `Numerals.int(text)(Unset)` est un `Optional[Int]`,
++       `Numerals.int(text)(abort(…))` lève une erreur, et `Numerals.int(text)(0)` est un simple
++       `Int`, sans boxing. Les analyseurs sont inline, et remplacent
++       `try Integer.parseInt(…) catch case _: NumberFormatException => …` ; les instances
++       numériques de `Decodable` et d'`Extractable` reposent sur eux.
+
+% 2 1 0 159167428bdb263d13c151308a9a6584
+
+% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+
+% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+
+% 0 1 0 14ca14ef91aee5471c81d476282a5430
+
+% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+
+% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+
+% 1 1 0 0d33b8976d74933016eabb561934c4c5
+
+@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
++   entry .int   lit un `Int` dans une base de 2 à 36, ou produit la valeur de repli
++       Un `+` ou un `-` optionnel, puis un ou plusieurs chiffres de la base, qui sont les chiffres
++       ASCII et, au-delà de dix, les lettres ASCII de l'une ou l'autre casse. Contrairement à
++       `Integer.parseInt`, un chiffre d'une autre écriture n'est pas lu. Un nombre hors de
++       l'intervalle d'un `Int` produit la valeur de repli.
++   entry .long   lit un `Long` dans une base de 2 à 36, ou produit la valeur de repli
++       Comme `int`, sur l'intervalle d'un `Long`.
++   entry .short   lit un `Short` dans une base de 2 à 36, ou produit la valeur de repli
++       Comme `int`, sur l'intervalle d'un `Short`.
++   entry .byte   lit un `Byte` dans une base de 2 à 36, ou produit la valeur de repli
++       Comme `int`, sur l'intervalle d'un `Byte`.
++   entry .double   lit un `Double` comme le lit `Double.parseDouble`, ou produit la valeur de repli
++       Le texte est vérifié selon la grammaire qu'accepte `Double.parseDouble` — des espaces
++       autour, un signe, puis `NaN`, `Infinity`, une mantisse décimale avec un exposant optionnel,
++       ou une mantisse hexadécimale avec un exposant binaire, et un `f`, `F`, `d` ou `D`
++       optionnel — puis converti par elle, de sorte que le résultat est correctement arrondi.
++   entry .float   lit un `Float` comme le lit `Float.parseFloat`, ou produit la valeur de repli
++       Comme `double`, converti par `Float.parseFloat`.

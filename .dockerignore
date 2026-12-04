@@ -38,10 +38,10 @@ etc/header.txt
 etc/headers
 etc/oldbranches
 
-# Docs / samples / images (top-level and per-module). The documentation is the Orthant store in
-# .orthant and its live tree, doc; the files beside it in etc are the documentation's too.
+# Docs / samples / images (top-level and per-module). The documentation is the Jiku store in
+# .jiku and its live tree, doc; the files beside it in etc are the documentation's too.
 doc
-.orthant
+.jiku
 etc/migration
 etc/migration.md
 etc/fixtures

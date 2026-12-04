@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 0857af9cf630047f0fdb2710610f8416
++ **Beispiel.** `↯/s.105.2.1 could not decode the encrypted data because the ciphertext was corrupted or the key was wrong`
+
+@ 0 1 0 01e5000c4a0df5e500130261529ec71f
++ **Beispiel.** `↯/s.105.2.2 could not decode the encrypted data because the input length was not valid for the cipher`
+
+@ 0 1 0 1b5ebd9e57297bd012e3cd75184f72df
++ **Beispiel.** `↯/s.105.2.3 could not decode the encrypted data because the key was not valid for the cipher`
+
+@ 0 1 0 0e778ea01e7309c61226750bd161e59f
++ **Beispiel.** `↯/s.105.2.4 could not decode the encrypted data because the algorithm was not available`
+
+@ 0 1 0 0f9c8d4d7aceea5710691e49ed64acee
++ **Beispiel.** `↯/s.105.2.5 could not decode the encrypted data because data could not be read or written`
+
+@ 0 1 0 18ee3ff0f0da92370186d3f1f482cc35
++ **Beispiel.** `↯/s.105.2.6 could not decrypt the data because the authentication tag did not verify`
+
+@ 0 1 0 141b01a1f21bb3a81b018435d1eea2c5
++ **Beispiel.** `↯/s.105.2.7 could not decrypt the data because the wrapped key did not pass its integrity check`

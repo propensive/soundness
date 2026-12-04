@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Map every library under lib/ to the tutorials in doc/soundness/modules/ that cover it, and fail if
 any library is covered by none (roadmap item doc-4). The tutorials are read from out/doc, the copy
-of the Orthant store's English which `make docs` exports.
+of the Jiku store's English which `make docs` exports.
 
 A tutorial never names a library — it says "Soundness" — so coverage is judged by the names
 a library exports into the umbrella (its `soundness_<component>.scala` files): a tutorial

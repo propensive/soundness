@@ -1,0 +1,155 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       `Semver` — это версия в смысле [SemVer 2.0](https://semver.org/): три числа,
++       необязательный предварительный выпуск (`-rc.1`) и необязательные метаданные сборки
++       (`+build.5`), каждое — список идентификаторов, которые являются числами там, где разбираются
++       как числа, и текстом в остальных случаях. Версия записывается проверяемым литералом `v"…"`,
++       декодируется из текста через `as[Semver]` и кодируется обратно ровно так, как была записана.
+
+@ 1 0 0 1cd3f231e59a66c3166fe92426b83920
++       `Semver(1, 4, 2)` создаёт версию из её частей и требует `Tactic[Semver.Error]`:
++       отрицательное число или идентификатор, который грамматика не допускает, порождает ту же
++       ошибку.
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   создаёт версию из её частей, порождая `Semver.Error`, если число отрицательно или идентификатор некорректен
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         Ошибка `↯/s.97.1`: _`version` is not a valid semantic version because …_ с одной из
++         пяти причин: `BadFormat` (_the string did not match the SemVer 2.0 grammar_, например
++         `1.2` или `1.2.3.4`), `EmptyIdentifier` (_a prerelease or build identifier was
++         empty_, как в `1.2.3-`), `LeadingZero` (_a numeric identifier had a leading zero_,
++         как в `01.1.1` или `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a
++         character outside `[0-9A-Za-z-]`_) и `Negative` (_a version number or a numeric
++         identifier was negative_, как в `Semver(-1, 0, 0)`). Порождается `Semver.decodable` и
++         `Semver(…)`; литерал `v"…"` сообщает о тех же проблемах как об ошибке компиляции.
++     entry .Reason   почему текст не является семантической версией: неверный формат, пустой идентификатор, ведущий ноль, недопустимый символ или отрицательное число
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   манифест из заданных записей
++       `Manifest(entries*)` принимает значения `Manifest.Entry`, обычно получаемые применением
++       атрибута к его значению: `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`.
++       Более поздняя запись для того же атрибута заменяет более раннюю.
++   entry .streamable   передаёт манифест потоком данных как байты `MANIFEST.MF`
++   entry .aggregable   читает манифест из потока байтов, `source.read[Manifest]`
++       Разбирает основную секцию через `java.util.jar.Manifest`, сохраняя имя и текст каждого
++       атрибута; секции отдельных записей не сохраняются.
++   entry .addable   `manifest + entry`: добавляет или заменяет один атрибут
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`: удаляет атрибут по его объекту
++       `manifest - MainClass` — это манифест без атрибута `Main-Class`; удаление отсутствующего
++       атрибута оставляет манифест как был.
++   entry .Attribute   атрибут манифеста, названный литеральным типом своего ключа и типом своего значения
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         Объекты `manifestAttributes` расширяют `Manifest.Attribute["Main-Class", Fqcn]` и т. п.
++         Ключ атрибута — его первый параметр типа, литеральный тип, а второй — тип его значения:
++         `Fqcn` для `MainClass`, `Semver` для `ImplementationVersion`, `Text` для `CreatedBy`.
++         Значение другого типа отвергается как несоответствие этому типу.
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         Новый атрибут — это объект той же формы. Если его значение — `Text`, `Fqcn`, `Semver`,
++         `Boolean` или `List[Text]`, больше ничего не нужно; для другого типа предоставляются
++         экземпляры для его ключа:
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   тип значения атрибута
+
+@ 0 5 0 0ceb4bcb098cdf2604012364a3b5db50
++     entry #key   имя атрибута в том виде, в каком оно появляется в манифесте
++     entry #parse   декодирует текст как значение этого атрибута через его `DecodableManifest`
++         `MainClass.parse(t"com.example.Main")` — это `Fqcn`. Требует экземпляр
++         `DecodableManifest` для типа значения и всё, что нужно ему (`Tactic[Fqcn.Error]` для
++         `Fqcn`).
+
+@ 0 5 0 021e6532bf9b7c730af4ee489a7bb770
++     entry #apply   создаёт запись манифеста для значения типа этого атрибута
++         `MainClass(fqcn"com.example.Main")` — это `Manifest.Entry`; тип значения — второй
++         параметр типа атрибута. Атрибут, значение которого — `Unit`, как у `ManifestVersion`,
++         применяется без аргументов: `ManifestVersion()`.
++   entry .Entry   один атрибут манифеста: его ключ и его закодированный текст
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         Создаётся `Manifest.Attribute#apply`, как `MainClass(fqcn"com.example.Main")`, и
++         собирается в `Manifest(entries*)` или добавляется через `+`.
++     entry #key     имя атрибута
++     entry #value   значение атрибута, закодированное как текст
++   entry #entries   имя и текст каждого атрибута в виде отображения
++   entry #apply   значение атрибута, декодированное в его тип, или `Unset`, если в манифесте его нет
++       `manifest(MainClass)` — это `Optional[Fqcn]`. Требует экземпляр `DecodableManifest` для
++       типа значения.
++   entry #serialize   манифест как байты файла `MANIFEST.MF` с переносом строк, которого требует формат
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       Экземпляр записывается как `"Main-Class" is EncodableManifest of Fqcn`: `Self` — имя
++       атрибута как литеральный тип, а `Topic` — тип его значения.
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       В компаньоне есть экземпляр для каждого имени атрибута для каждого из типов `Text`,
++       `Fqcn`, `Semver`, `Boolean` и `List[Text]` и ещё один — только для `Manifest-Version`
++       (`Unit`, всегда записывается как `1.0`). Они покрывают все атрибуты `manifestAttributes`.
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   записывает `Manifest-Version`, всегда как `1.0`
++   entry .text   записывает атрибут, значение которого — текст
++   entry .fqcn   записывает атрибут, значение которого — `Fqcn`
++   entry .texts   записывает атрибут, значение которого — список текста, с пробелом между элементами
++   entry .semver   записывает атрибут, значение которого — `Semver`, как его текст SemVer
++   entry .boolean   записывает атрибут, значение которого — `Boolean`, как `true` или `false`
++   entry #encode   записывает значение как текст атрибута
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       Экземпляр записывается как `"Main-Class" is DecodableManifest of Fqcn`: `Self` — имя
++       атрибута как литеральный тип, а `Topic` — тип, в который декодируется его текст.
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       В компаньоне есть экземпляр для каждого имени атрибута для каждого из типов `Text`,
++       `Fqcn` (требующий `Tactic[Fqcn.Error]`), `Semver` (требующий `Tactic[Semver.Error]`),
++       `Boolean` и `List[Text]`. У `Manifest-Version` его нет, поэтому его чтение через
++       `Manifest#apply` не компилируется; `Manifest#entries` в любом случае хранит его текст.
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   читает атрибут, значение которого — текст
++   entry .fqcn   читает атрибут как `Fqcn`, порождая `Fqcn.Error`, если это некорректное имя класса
++   entry .semver   читает атрибут как `Semver`, порождая `Semver.Error`, если это не семантическая версия
++   entry .boolean   читает атрибут как `Boolean`: `true` в любом регистре, иначе `false`
++   entry .texts   читает атрибут как список текста, разбитый по пробелам
++   entry #decoded   декодирует текст атрибута в его значение
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       У каждого — тип его значения: у `MainClass` — `Fqcn`, у `ImplementationVersion` —
++       `Semver`, у `Sealed` — `Boolean`, у `ClassPath` и `ExtensionList` — `List[Text]`,
++       у `ManifestVersion` — никакого, а у остальных — `Text`.
++   entry .ManifestVersion   `Manifest-Version`: версия формата манифеста, записываемая как `1.0` через `ManifestVersion()`
++   entry .MainClass   `Main-Class`: класс, метод `main` которого запускает `java -jar`, в виде `Fqcn`
++   entry .CreatedBy   `Created-By`: инструмент, создавший архив, в виде текста
++   entry .ClassPath   `Class-Path`: дополнительные JAR, помещаемые на путь классов, относительно этого
++   entry .ContentType   `Content-Type`: MIME-тип вложенного ресурса
++   entry .ExtensionList   `Extension-List`: необязательные пакеты, которые нужны архиву
++   entry .ExtensionName   `Extension-Name`: имя необязательного пакета, который предоставляет архив
++   entry .ImplementationTitle   `Implementation-Title`: название реализации
++   entry .ImplementationVendor   `Implementation-Vendor`: организация, создавшая реализацию
++   entry .ImplementationVersion   `Implementation-Version`: версия реализации в виде `Semver`
++   entry .Sealed   `Sealed`: запечатаны ли пакеты архива от классов из других мест
++   entry .SignatureVersion   `Signature-Version`: версия формата файла подписи
++   entry .SpecificationTitle   `Specification-Title`: название реализуемой спецификации
++   entry .SpecificationVendor   `Specification-Vendor`: организация, которой принадлежит спецификация
++   entry .SpecificationVersion   `Specification-Version`: версия реализуемой спецификации

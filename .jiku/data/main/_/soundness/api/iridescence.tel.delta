@@ -1,0 +1,60 @@
+jiku 2 release
+
+@ 0 1 0 140712b9082078aa055438cc6cbc8ef6
++       rgb"#e0b0ff".color                          // the same colour, as an Srgb
+
+@ 0 1 0 10918fe3bf33e7f21b77b6654e14a66d
++       `Cielab(lightness, greenRed, blueYellow)`: L* from `0` (black) to `100` (white), and the
+
+@ 0 1 0 13500bac25af14aa027aa85aa1504337
+
+@ 1 0 0 05237279488900820bc46d3ff7b4b0d6
++   entry #blueYellow   b*: negative toward blue, positive toward yellow
+
+@ 1 0 0 19cb44b468393fec18f819c02e4ff4ca
++   entry .unconverted   never found: aborts, saying why one model is not converted to another
++       A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, a candidate
++       for every conversion which is sought. Its macro always aborts: with the advice to import
++       a `Colorimetry`, where the conversion is to or from `Cielab` or `Xyz` and none is in
++       scope, and otherwise with _there is no conversion from a `Hsl` to a `Cmyk`_. Under the
++       compiler option `-Zdiagnostic-givens`, that is what the compiler reports.
+
+@ 1 0 0 130bcf541b71233f17564be5a72ef66d
++       The companion's one given, `unmixed`, is not an instance: it is never found.
+
+@ 2 0 0 08da6cf1e60b3d9101d4d8f4bf726bc1
++   entry .unmixed   never found: aborts, saying why no blend mode applies to a model
++       A `transparent inline given` marked `@scala.annotation.internal.diagnostic`. For a
++       model which is not `Tonal`, as `Cielab` is not, it says that the only blend mode is
++       `mixing.proportionalMixing`; for one which is, that a mode is to be imported from
++       `mixing`.
+
+@ 0 1 0 0f3f7819598735b40755d087a6c4a51c
++     rgb"#abcdef".color     // Srgb(0.671, 0.804, 0.937)
+
+@ 0 1 0 1acd0454af5fe4c50d7778ac9059f83c
++ entry .color   `chroma.color`: a `Chroma` as an `Srgb`, each channel divided by `255`
+
+@ 0 1 0 1e51f661cbe108e900215f8058968272
++     a channel the layout does not have is not there to read: `Pixel[Rgb]` has no `alpha`, and
++     asking for it is the compile error _this pixel's layout has no alpha channel_.
+
+@ 0 1 0 0ac82c7f60f67121176e3d3bbc6ef2c0
++     and `blue` read them back. `color` gives the `Srgb` (each channel over `15`),
+
+@ 0 1 0 13211c00adbf376e0d3d9db2308aafd6
++   entry .color   the colour as an `Srgb`, each channel divided by `15`
+
+@ 0 1 0 1178d104cc4ded9c038dff00c1ed3c5a
++     `color` gives the `Srgb`, and `chroma` the 24-bit `Chroma`, rounding to the
+
+@ 0 1 0 0085c355b09d43a409a21a29bde57548
++   entry .color   the colour as an `Srgb`, each channel divided by its maximum
+
+@ 0 1 0 06452bec173ab5cc1faf21546b14c19c
++ entry .internal   the macros behind `rgb"…"` and the diagnostic givens
+
+@ 0 1 0 096bc2b3d34c005009e8006329ab7325
++       Not for direct use: the object exists so that the macros have a stable home.
++   entry .unconverted   the macro behind `Perceptual.unconverted`: why one model is not converted to another
++   entry .unmixed   the macro behind `Mixing.unmixed`: why no blend mode applies to a model

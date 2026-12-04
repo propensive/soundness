@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 0 0 068a0774c93e3e890896286597613743
++ ### `↯/s.81.2.7` — `NoBoundary`
++
++ The boundary which was declared, in the `Content-Type` header or as
++ the second argument of `Multipart.parse`, was not found in the body.
++
++ **Example.** `↯/s.81.2.7 multipart data could not be read because the boundary xyz which was declared does not delimit the body`
++
++ **Resolution.** Send the boundary which the body is written with, or
++ parse the body without one to take the boundary from its first line.
++

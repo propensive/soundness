@@ -1,0 +1,41 @@
+jiku 2 language
+
+% 0 1 0 03509a883e5a8112049d036dd5d8a5b0
+
+@ 0 1 0 18aac1dcdbb85c3e043ff5e7430ec1ce
++ 于 2026年11月22日发布，自 0.77.0 以来共合并 8 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.78.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 4 0 1e9037e25fdfa0d21ddb25356a57328d
++ - 文档保存在一个 Jiku 存储库中，它保存每个版本中每种语言的每份文档。([#2540](https://github.com/propensive/soundness/pull/2540))
++ - 文档被翻译成德语、日语、俄语、西班牙语、巴西葡萄牙语和意大利语，法语翻译也已完成。([#2544](https://github.com/propensive/soundness/pull/2544))
++ - 发布时从 Jiku 存储库读取其迁移说明。([#2545](https://github.com/propensive/soundness/pull/2545))
++ - 构建运行 Flare、Fume 和 Flame 的最新版本。([#2533](https://github.com/propensive/soundness/pull/2533))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 3 0 134612840ae06706095314c3aacf605e
++ - `Map.build` 向代码块借出一个构建器，并返回一个普通的 `Map`，它填充在一张扁平哈希表中，创建和读取都快了数倍，受检的 `at` 只需一次探查即可找到键。([#2531](https://github.com/propensive/soundness/pull/2531))
++ - 映射字面量、转换、重塑后的映射，以及从 JSON、CBOR、YAML、TEL 和 XML 解码得到的映射，都通过 `Map.build` 原地填充，使用它们的地方无需任何改动。([#2532](https://github.com/propensive/soundness/pull/2532))
++ - `PerfectHash` 为一组键找出完美哈希：`Map.fixed` 创建一个在代码编译时就找出哈希的映射，而 `optimize` 在运行时找出哈希。([#2541](https://github.com/propensive/soundness/pull/2541))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 2 0 15a2f1ca5a3b93850df3306fe2d60b42
++ - 生成的 [JSON](../soundness/modules/json.md) 解析器通过完美哈希查找字段和枚举项，集合的直接解析器只对其元素解析器求值一次，而不是对每个元素都求值。([#2541](https://github.com/propensive/soundness/pull/2541))
++ - [差异](../soundness/modules/diffing.md)只统计一次其行数，使回溯的工作量减半。([#2542](https://github.com/propensive/soundness/pull/2542))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 工具
+
+@ 0 1 0 0bf6fffeea05bf8c1c7b44702c70c919
++ - 原生 [git](../soundness/modules/git.md) 后端对每个包索引只读取一次，而不是为每个对象都读取一次，因此遍历仓库历史的开销与所遍历的历史成正比。([#2542](https://github.com/propensive/soundness/pull/2542))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 1 0 0de079eb69af030f0d4b37da831a739c
++ - 将 `Dag` 绘制为同心环带的[图表](../soundness/modules/charts.md)种类从 `Doughnut` 更名为 `Annulus`。([#2541](https://github.com/propensive/soundness/pull/2541))

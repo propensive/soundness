@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 4 0 0012fdd27014fe7d14f04cde2ef9b11f
++   entry .memory   décode une `Memory` à partir d'un simple nombre décimal d'octets, tel qu'on écrit un `Content-Length` HTTP
++       Requiert une `Tactic[Number.Error]` et lit le nombre comme le fait `.long` ; ainsi
++       `1024 bytes`, le texte sous lequel une `Memory` s'affiche, n'est pas analysable. Ici plutôt
++       que dans le compagnon de `Memory`, qui est dans rudiments, sous distillate.
+
+@ 0 4 0 1bc052658450f3471db2c4e10df310ab
++   entry .char
++     info
++         décode un `Char` depuis un texte d'exactement un caractère, en levant `Character.Error`
++     detail
++         Nécessite une `Tactic[Character.Error]`. Un texte vide, et un texte de plus d'un
++         caractère, lèvent `Character.Error` ; un caractère au-delà du plan multilingue de base
++         fait deux `Char`, il est donc refusé aussi.
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   le foyer de `Character.Error`, levée lorsqu'un texte n'est pas un caractère unique
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Un objet sans autre membre que son type d'erreur. Il est nommé d'après
++       `java.lang.Character`, et le masque partout où `distillate` ou `soundness` est importé :
++       les membres de cet objet qui prennent un `Char` sont des méthodes d'extension sur `Char`
++       dans _Hieroglyph_, comme `char.letter`, `char.majuscule` et `char.highSurrogate`.
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   un texte qui n'a pu être décodé en `Char`
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Erreur `↯/s.25.4` : _`text` is not a single character_. Levée par le décodeur de `Char`
++         pour un texte vide et pour un texte de plus d'un caractère.
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   le texte, tel qu'il a été donné

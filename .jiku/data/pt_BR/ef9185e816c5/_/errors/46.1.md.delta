@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 1c7f2ae32d7f99a0001db72dd61d0d91
++ column  Código
++ column  Motivo
++ column  Significado
++ column  Mensagem
++ column  Resolução
++ row  `↯/s.46.1.1`  `MissingEquals`  Um componente de parâmetro não tinha um `=` para separar o nome do valor.  `` ↯/s.46.1.1 the geo URI is not in the correct format because the parameter does not contain an `=` ``  Escreva os parâmetros como `name=value`.
++ row  `↯/s.46.1.2`  `MultipleEquals`  Um único parâmetro continha mais de um `=`.  `` ↯/s.46.1.2 the geo URI is not in the correct format because the parameter contains more than one `=` ``  Use a codificação percentual nos caracteres `=` que devem aparecer no valor.
++ row  `↯/s.46.1.3`  `BadScheme`  A URI não começava com `geo:`.  `` ↯/s.46.1.3 the geo URI is not in the correct format because the value does not begin with the `geo:` URI scheme ``  Prefixe a URI com `geo:`.
++ row  `↯/s.46.1.4`  `ExpectedSemicolon`  Depois do valor da altitude, esperava-se um `;`, que não foi encontrado.  `` ↯/s.46.1.4 the geo URI is not in the correct format because a `;` was expected after the altitude value ``  Separe a altitude de quaisquer parâmetros seguintes com `;`.
++ row  `↯/s.46.1.5`  `UnexpectedSuffix`  Às coordenadas seguia-se um conteúdo que não começava nem com `,` nem com `;`.  `` ↯/s.46.1.5 the geo URI is not in the correct format because a `,` or `;` was expected ``  Use `,` para introduzir a altitude e `;` para introduzir parâmetros.
++ row  `↯/s.46.1.6`  `ExpectedCoordinates`  A latitude e a longitude estavam ausentes ou não puderam ser analisadas como números.  `↯/s.46.1.6 the geo URI is not in the correct format because latitude and longitude coordinates were expected`  Forneça dois números decimais separados por vírgula logo depois de `geo:`.
++ row  `↯/s.46.1.7`  `BadUncertainty`  O valor de um parâmetro `u=` (incerteza) não era um número válido.  `` ↯/s.46.1.7 the geo URI is not in the correct format because the `uncertainty` parameter vas not a valid number ``  Forneça um valor decimal não negativo para `u=`.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 14644cf113124db400a8e5689769adfa
+
+@ 0 2 0 1bf672c70eba3d0109e91e4446f51d17
++ La frontière déclarée, dans l'en-tête `Content-Type` ou comme
++ second argument de `Multipart.parse`, n'a pas été trouvée dans le corps.
+
+@ 0 1 0 033a9dfca39444e317458f5a3e07efd2
++ **Exemple.** `↯/s.81.2.7 multipart data could not be read because the boundary xyz which was declared does not delimit the body`
+
+@ 0 2 0 12e11e51640df4e50c3697a776351137
++ **Résolution.** Envoyez la frontière avec laquelle le corps est écrit, ou
++ analysez le corps sans frontière, pour la prendre sur sa première ligne.

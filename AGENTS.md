@@ -51,66 +51,66 @@ attestation.
 5. Keep each PR's own diff reviewable: the PR base is the branch beneath it, so the diff shows
    only that PR's changes.
 
-## The documentation is an Orthant store
+## The documentation is a Jiku store
 
 The documentation — the tutorials and API overlays of `doc/soundness/`, their translations,
 and the philosophy, standards, roadmap and errors sections — is held in the
-[Orthant](https://github.com/propensive/orthant) store in `.orthant/`. The store has a
+[Jiku](https://github.com/propensive/jiku) store in `.jiku/`. The store has a
 `language` axis (`en`, with `fr` and the other translations beneath it) and a `release` axis
 that follows the release tags (from 0.76.0), whose last value, `main`, holds what is not yet
 released.
 
 `doc/` is the store's **live tree**: the English at `main`, as ordinary files in git, which are
-edited where they are. Orthant never writes to them. Every other point — a translation, or the
-English of a release — is in the store alone, and is edited through `orthant edit`, or in the
-store's working tree, `.orthant/work/tree/`, which git ignores.
+edited where they are. Jiku never writes to them. Every other point — a translation, or the
+English of a release — is in the store alone, and is edited through `jiku edit`, or in the
+store's working tree, `.jiku/work/tree/`, which git ignores.
 
-- To change the English for the next release, edit the file in `doc/`, then run `orthant tag`.
+- To change the English for the next release, edit the file in `doc/`, then run `jiku tag`.
   It stores `doc/` in the store at `main`, and says which translations it has left with lines
-  to translate or passages to check. Commit `doc/` and `.orthant/` together: a PR that changes
+  to translate or passages to check. Commit `doc/` and `.jiku/` together: a PR that changes
   the documentation changes both.
-- `orthant status` shows what in `doc/` is not yet stored, and what storing it would leave to
-  do; `orthant tag --dry-run` names the points whose content would change, and stores nothing.
+- `jiku status` shows what in `doc/` is not yet stored, and what storing it would leave to
+  do; `jiku tag --dry-run` names the points whose content would change, and stores nothing.
 - The scripts in `etc/` and the Makefile targets that read the documentation read `out/doc`, the
   English at `main` that `make docs` exports from the store (`build`, `doccheck` and `plumbing`
   run it first). `make docs` fails while `doc/` differs from the store, so an edit that was
-  not stored with `orthant tag` is caught there.
-- `orthant todo fr main` shows what has yet to be translated, and the translations of text that
+  not stored with `jiku tag` is caught there.
+- `jiku todo fr main` shows what has yet to be translated, and the translations of text that
   has since changed.
-- **A change to `doc/` brings its translations with it.** `orthant tag` reports the lines it
+- **A change to `doc/` brings its translations with it.** `jiku tag` reports the lines it
   leaves to translate and the passages it leaves stale in each language, and nothing fails on
   them, which is how nine languages each fell 1,600 lines behind. Before a PR that changes the
-  documentation is opened, translate what the change left (`orthant todo <language> --checkout`,
-  then `orthant checkin`), confirm the passages an English edit left right (`orthant confirm
+  documentation is opened, translate what the change left (`jiku todo <language> --checkout`,
+  then `jiku checkin`), confirm the passages an English edit left right (`jiku confirm
   <path>`), and run `make translations`, which fails unless every language is complete at every
   release. If the translations really must follow later, the PR body says so, with the output of
-  `orthant grid`.
-- Do not run `orthant tag <name>`: a release here is a git tag, which `orthant sync` takes up.
+  `jiku grid`.
+- Do not run `jiku tag <name>`: a release here is a git tag, which `jiku sync` takes up.
 - `make docs` first runs `etc/check-doc-store.py`, which fails while a release tag that `HEAD`
-  contains has no value on the `release` axis: run `orthant sync` (see "Releasing") before
+  contains has no value on the `release` axis: run `jiku sync` (see "Releasing") before
   anything else is stored.
 
 An edit stored at a point is seen at every point below it (later releases, and the
 translations and dialects of its language) which has not changed the same lines. Each kind of
-change is a choice of where to store the edit and how far it reaches; `.orthant/readme.md` has
+change is a choice of where to store the edit and how far it reaches; `.jiku/readme.md` has
 a worked recipe for each:
 
 | The change                                         | How                                                          |
 |----------------------------------------------------|--------------------------------------------------------------|
-| New or changed text for the next release           | edit it in `doc/`, then `orthant tag`                        |
-| A removed or renamed document                      | delete or move it in `doc/`, then `orthant tag --remove`     |
-| A correction to text that was already released     | `orthant edit <path> en 0.76.0`, then `orthant export doc en main` |
-| A correction to one release, and no later one      | `orthant checkout en 0.76.0`, `orthant checkin --only release` |
-| Translating, or revising a stale translation       | `orthant edit <path> fr`, or `orthant todo fr --checkout` and `orthant checkin` |
-| An English edit which leaves the translation right | `orthant tag`, then `orthant confirm <path>` in the `fr` checkout |
-| A new language                                     | `orthant axis value language de en`, `orthant todo de --checkout` |
-| A dialect                                          | `orthant axis value language en/US en`, `orthant checkout en/US main` |
-| After a pull or rebase that changed `.orthant/`    | `orthant update`, if a point is checked out                  |
+| New or changed text for the next release           | edit it in `doc/`, then `jiku tag`                        |
+| A removed or renamed document                      | delete or move it in `doc/`, then `jiku tag --remove`     |
+| A correction to text that was already released     | `jiku edit <path> en 0.76.0`, then `jiku export doc en main` |
+| A correction to one release, and no later one      | `jiku checkout en 0.76.0`, `jiku checkin --only release` |
+| Translating, or revising a stale translation       | `jiku edit <path> fr`, or `jiku todo fr --checkout` and `jiku checkin` |
+| An English edit which leaves the translation right | `jiku tag`, then `jiku confirm <path>` in the `fr` checkout |
+| A new language                                     | `jiku axis value language de en`, `jiku todo de --checkout` |
+| A dialect                                          | `jiku axis value language en/US en`, `jiku checkout en/US main` |
+| After a pull or rebase that changed `.jiku/`    | `jiku update`, if a point is checked out                  |
 
 A correction stored at a release reaches `main` in the store, but not the files in `doc/`:
-`orthant tag` first, so that `doc/` has nothing unstored, make the correction, and then
-`orthant export doc en main` writes the corrected English over `doc/`. Without that, the next
-`orthant tag` would store the uncorrected text again.
+`jiku tag` first, so that `doc/` has nothing unstored, make the correction, and then
+`jiku export doc en main` writes the corrected English over `doc/`. Without that, the next
+`jiku tag` would store the uncorrected text again.
 
 ## Record every material change in the next release's migration notes
 
@@ -174,12 +174,12 @@ A representative entry:
 ### Rules
 
 1. Write only to the unreleased `etc/migration/<version>.md`. The notes are ordinary files in
-   git, outside the documentation and its Orthant store: they are written for an agent to
+   git, outside the documentation and its Jiku store: they are written for an agent to
    apply, and are not translated. Never edit a released one
    except to correct an error in it. If every file there has been released, create the next,
    for the next minor version (`0.71.0.md` after 0.70.0), headed `# Changes since <previous>`.
 2. Add the entry in the same PR as the change, in the same commit as the change or a later one.
-   `.orthant/` is outside the CI input set, so adding or amending an entry does not
+   `.jiku/` is outside the CI input set, so adding or amending an entry does not
    invalidate the PR's attestation.
 3. A release needs no preparatory PR: tagging `X.Y.Z` releases `etc/migration/X.Y.Z.md` as it
    stands. The release refuses to run if `X.Y.Z.md` is missing or another version's notes are
@@ -240,16 +240,16 @@ version its notes name. The tag fires
 `.github/workflows/release.yml`, which runs the shared `release.sh` in propensive/.github.
 Never publish by hand, and never create a release or upload an asset with `gh`.
 
-After the release is published, run `orthant sync` and commit the change to `.orthant/`: it
+After the release is published, run `jiku sync` and commit the change to `.jiku/`: it
 adds the tag as a value of the `release` axis, makes everything checked in at `main` that
 release's, and starts `main` again beneath it. **This is the first change after a release, and
 is merged before any PR that changes `doc/`**: the sync snapshots what is stored at `main` when
 it runs, not what was there at the tag, so documentation stored in between is taken into the
-release. Make it on a branch from the tagged commit; it touches only `.orthant/`, which is
+release. Make it on a branch from the tagged commit; it touches only `.jiku/`, which is
 outside the CI input set, so it needs no new build to be attested. Until it is merged, `make
 docs` — and so `make build` and `make attest` — fails on any commit that contains the tag
 (`etc/check-doc-store.py`). If documentation was stored first all the same, do not sync: "A
-release which was not synced" in `.orthant/readme.md` has the recipe.
+release which was not synced" in `.jiku/readme.md` has the recipe.
 
 It gates before anything is published: the tag must be signed and verified by GitHub; CI must
 *already* be green on that exact commit — which is what verifies the attestation note, so the

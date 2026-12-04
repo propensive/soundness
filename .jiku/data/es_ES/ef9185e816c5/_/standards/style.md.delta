@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 4 0 08ceaae5c57e43db1316cf8896802202
++ Los documentos de `doc/soundness/modules/` son tutoriales, y cada uno presenta una funcionalidad de
++ Soundness —una capacidad que puede abarcar varios módulos internos— a un lector que se
++ encuentra con ella por primera vez. Esta guía expone cómo escribirlos: a quién se dirigen,
++ qué voz usan y qué convenciones siguen.
+
+@ 0 10 0 1d1b8603f33b4c510a3852b70716f80f
++ - Un ejemplo debe introducir cada nombre que usa, en un bloque de código del mismo tutorial, de modo que
++   los bloques formen una sesión continua. Cuando un tutorial necesita un valor que no puede
++   construir razonablemente en la prosa —una ruta que debe existir, un servicio en marcha—, pon
++   la ligadura en `etc/fixtures/<tutorial>.scala`, que ambos comprobadores compilan antes del
++   primer bloque.
++ - Una línea que no debe compilar lleva al final un comentario `// does not compile` (con una
++   explicación opcional tras dos puntos). Ambos comprobadores la compilan por separado e informan
++   de ella si al final compila; fuel muestra su error como una nota en la línea. Los ejemplos
++   nuevos usan en su lugar un bloque `errors show`, por la razón que se da en «Mostrar, no
++   contar».
++ - Un bloque de código que dice más que su código lo hace en un preámbulo TEL: se abre con
++   ` ```scala fuel `, y el preámbulo termina en una línea que contiene `##`. Sus directivas
++   están a continuación.
+
+@ 0 4 0 1315c709ae1d99bc05662163048cc767
++ Una palabra con un significado preciso en Soundness —*táctica*, *estrategia*, *capacidad*,
++ *paquete de elección*— se define en `doc/soundness/glossary.tel`, y se escribe entre corchetes donde
++ el lector quizá aún no la conozca: `[tactic]`, o `[strategies][strategy]` para una forma
++ flexionada. Fuel muestra la definición cuando se señala el término, y lo enlaza con la página
++ indicada en su entrada.

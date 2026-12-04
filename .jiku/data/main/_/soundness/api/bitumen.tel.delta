@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 1 0 0dcc28daadce86461929e53a00353b5c
++     entry .apply   a file entry, stamped with the current time, as the `Timekeeper` in scope tells it
+
+@ 1 0 0 06473a95d3467a15003c718e084844d5
++         row  `BadCompression`  14  _the compressed archive could not be decompressed_  an archive opened with a `Tar.Flag` which is not in that format
+
+@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205

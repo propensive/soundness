@@ -1,0 +1,32 @@
+jiku 2 release
+
+@ 0 2 0 00e3e1db232a630a05311c04afacfe6c
++ import dynamicAccess.dynamicJson
+
+@ 0 4 0 1d799e458363fd330c0efb707555cebe
++ The import is a permission, not a choice: reaching into a document by a member's name is
++ [dynamic access](json.md#fields-as-members), which each format grants with its own import.
+
+@ 2 0 0 04a7a07f9a57e4511f9922fca647e1aa
++ A plain encodable value, such as a `Text`, an `Int` or a case class, stands for the format's
++ own value on the right of the `=`. JSON and XML encode it as it is assigned, and the other
++ formats ask for an import from `conversions`. A format's optics are either found in its
++ companion with no import, or imported from `optics`:
++
+
+@ 0 1 0 1c07afdab6d47b5017b0f3d0ce9f3fef
++ row  [JSON](json.md)  none: it lives on the `Json` companion  in the `Json` companion
+
+@ 0 1 0 1ef6db6cbdefdb1f17d9ce2b4c9101bb
++ row  [XML](xml.md)  none: it lives on the `Xml` companion  in the `Xml` companion
+
+@ 0 2 0 10774350c45678ea1f4f4cf618da2bf4
++ ### When a path is wrong
+
+@ 2 0 0 1bebbf36c677b96b14c4ca0894a5a6fc
++ A mistake in a path is reported for what it is. A field which a case class does not have is
++ named beside those it has, _`Scene` has no field `setting`; its fields are `place`,
++ `number`_; a value of the wrong type is refused as _a value of type `Text` was assigned where a
++ value of type `Int` is wanted_; and a path into a document, where dynamic access has not been
++ granted, names the import which grants it.
++

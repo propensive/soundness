@@ -55,22 +55,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Documentation
 
-- The documentation is an Orthant store in `.orthant/` (`language`: `en` → `fr` and others;
+- The documentation is a Jiku store in `.jiku/` (`language`: `en` → `fr` and others;
   `release`: 0.76.0 → 0.77.0 → `main`). `doc/` is its live tree: the English at `main`, as
   ordinary files in git, with the paths
   `soundness/{modules,api,glossary.tel,section.tel}`, `philosophy/`, `standards/`,
-  `roadmap/`, `errors/`. Edit a document there, then run `orthant tag`, which
+  `roadmap/`, `errors/`. Edit a document there, then run `jiku tag`, which
   stores `doc/` in the store and marks the translations it leaves stale; commit `doc/` and
-  `.orthant/` together. Translations and released text are edited with `orthant edit` or
-  `orthant checkout`. The `etc/` scripts read `out/doc`, which `make docs` exports
-  (`orthant export out/doc en main`) and which fails while `doc/` has edits that are not
-  tagged; `make build`, `doccheck` and `plumbing` run it first. `.orthant/readme.md` and
+  `.jiku/` together. Translations and released text are edited with `jiku edit` or
+  `jiku checkout`. The `etc/` scripts read `out/doc`, which `make docs` exports
+  (`jiku export out/doc en main`) and which fails while `doc/` has edits that are not
+  tagged; `make build`, `doccheck` and `plumbing` run it first. `.jiku/readme.md` and
   `AGENTS.md` have the details.
-- A change to `doc/` brings its translations with it: `orthant tag` lists the lines it leaves to
-  translate in each language, and they are translated in the same PR (`orthant todo <language>
-  --checkout`, `orthant checkin`), until `make translations` passes. Report the `orthant grid`
+- A change to `doc/` brings its translations with it: `jiku tag` lists the lines it leaves to
+  translate in each language, and they are translated in the same PR (`jiku todo <language>
+  --checkout`, `jiku checkin`), until `make translations` passes. Report the `jiku grid`
   in the PR body if any is left.
-- After a release is tagged, `orthant sync` is the first change, before any other documentation
+- After a release is tagged, `jiku sync` is the first change, before any other documentation
   is stored: `make docs` fails (`etc/check-doc-store.py`) while a release tag has no snapshot in
   the store.
 
@@ -198,6 +198,6 @@ This repository runs CI locally and verifies signed attestations on GitHub Actio
 - If only files outside the input set changed (docs, `.github/`, `.claude/`, etc.), the filtered tree is unchanged, so `make attest` finds the existing attestation and does not rebuild.
 - `make verify-attest` is the local dry-run of what GitHub Actions does.
 - `make push` pushes commits and the attestation notes ref together. Plain `git push` works too but you must also `git push origin refs/notes/ci-attestation`, otherwise the `Build` check will fail with "no attestation note".
-- Required tooling locally: a JDK, `curl` and network access for the first toolchain download (see above), plus the userland the suite exercises (shells like zsh/fish/tmux, and PowerShell/Zig/Rust for the modules that shell out to them), Python 3, `ssh-keygen`, and `orthant` (pinned in `etc/tools`; `make docs` needs it). Optionally, `chromedriver` or `geckodriver`: tarantula's live browser tests run when one is on the path and are skipped with a printed notice when neither is, so a browser is not required to attest. The signing key defaults to `~/.ssh/id_ed25519`; override with `SOUNDNESS_CI_KEY=…`.
+- Required tooling locally: a JDK, `curl` and network access for the first toolchain download (see above), plus the userland the suite exercises (shells like zsh/fish/tmux, and PowerShell/Zig/Rust for the modules that shell out to them), Python 3, `ssh-keygen`, and `jiku` (pinned in `etc/tools`; `make docs` needs it). Optionally, `chromedriver` or `geckodriver`: tarantula's live browser tests run when one is on the path and are skipped with a printed notice when neither is, so a browser is not required to attest. The signing key defaults to `~/.ssh/id_ed25519`; override with `SOUNDNESS_CI_KEY=…`.
 - The `make wasm-e2e` stage (also run by `make attest`) links the `.wasi` backends into two Wasm components (`tests/wasm/`; `mill wasm.component` exports `wasi:cli/run`, `mill wasm.httpComponent` exports `wasi:http/incoming-handler`), runs their scenarios under wasmtime — the only stage that exercises the WIT ABI at runtime — then packages both as Wasm OCI Artifacts (`mill wasm.image`, `wasm.httpImage`), checks each archive against the artifact layout, and re-runs the component extracted from the archive (the HTTP one under `wasmtime serve`). Regenerating `tests/wasm/*/bindings.scala` after a world changes is a manual step (`wit-bindgen scala tests/wasm/wit --world <name>`); the output is checked in. **Known generator bug:** for an exported function taking an imported resource, `wit-bindgen scala` types the parameter as its own generated facade while the backend casts the incoming handle to the canonical `scala.scalajs.wasi.…` one, so the guest links cleanly and then traps with `wasm trap: cast failure` on the first call. Substitute the `scala.scalajs.wasi.…` types by hand, as `tests/wasm/http/bindings.scala` does and documents. It additionally requires `wasmtime` (tested with 46.x; needs the `function-references`, `gc` and `exceptions` proposals), `wasm-tools`, and the **scala-wasm fork** of `wit-bindgen` (`cargo install --git https://github.com/scala-wasm/wit-bindgen --tag scala-wasm-wasm.4 wit-bindgen-cli`; the crates.io release lacks the `scala` generator). All scenarios are offline and deterministic; set `SOUNDNESS_CI_ONLINE=1` to also run the outgoing-HTTP scenario.
 - The signer's email (from `git config user.email`) must appear in `.ci/allowed_signers` with their SSH public key. Adding a co-signer = a PR that adds a line.

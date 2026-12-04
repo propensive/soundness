@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 2 1 0 0f9ab82025a897ab02cca9b4bd9082a1
++ ### 证书签名请求
+
+@ 4 3 0 03ae47fb0fcc13f40bf7596e7a7048e1
++ 发送给证书颁发机构的并不是密钥。
++ 发送的是一个*签名请求*，其中包含公钥以及证书应当带有的名称，
++ 并由私钥签名，以表明请求者持有该私钥。`Certificate.Request` 生成这样的请求：
+
+% 8 1 0 1110092ef777e41a00a859d2f5111ada
+
+% 9 1 0 0f072eb11b380f6302a592802fc78c84
+
+% 10 1 0 053ca0f4ef02ddad01350b4d8fdd9594
+
+% 11 1 0 035516bcfa1f1d1d0424f1cab925a48a
+
+% 13 1 0 1f6e08e41e745eef11ec9a9bd68f94c0
+
+% 14 1 0 1ad0f2db0834cb3d13e2d97f6560b352
+
+% 15 1 0 0950eaca162f4544003c569fee6f6985
+
+% 17 1 0 12ba61c87991e6e81c05d9f8ac232469
+
+% 18 1 0 14333acdc8a5efad09edb691ac80c514
+
+% 19 1 0 01d73e6ba0a4ff240d49691a0d45070c
+
+% 20 1 0 143d8b61e3c8b12f0ede4c9c5316be01
+
+% 21 1 0 067bedd657abe9cc19010adaa6cb6e82
+
+% 22 1 0 05cbc5960e05d0e910607bac7e04f03b
+
+% 23 1 0 0ceeb27209318cf51a500759e7d962a0
+
+@ 25 6 0 03fe02e531af67cb11b992901ed7b507
++ 请求像证书一样编码为 DER 和 PEM，`openssl req` 可以读取它。
++ 主体可以留空，因为验证名称的颁发机构会从备选名称中取得它们。
++ `verify` 以某个指定密码算法的密钥的形式，对照请求自己的密钥检查签名。
++ `proven` 则按请求本身指明的算法检查签名，
++ 颁发机构正是这样做的。
++ [自动 HTTPS](automatic-https.md) 发送这样的请求来取得证书。
+
+@ 32 3 0 0fb07ba3477440a412a1040d98dc4dfe
++ 密钥和颁发机构返回的证书链构成一个 TLS 身份，
++ 通过 `Tls.Identity.certified(key, chain)` 得到，
++ 由[服务器](http-server.md#certificates-by-name)出示。

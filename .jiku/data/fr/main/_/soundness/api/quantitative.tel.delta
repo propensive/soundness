@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 10 0 17f173cb78205ff9012143c1278c7e8c
++       detail
++           Prend un constructeur de type d'unité — `Feet`, `Metres`, `Rankines` — et remet à
++           l'échelle de cette unité chaque composante de la grandeur mesurée dans la dimension de
++           l'unité, en laissant telles quelles les composantes des autres dimensions :
++           `(3*Foot).convert[Metres]` vaut 0,914 m, et `(π*Metre*Metre).convert[Feet]` est en pieds
++           carrés. Nommer une unité d'une dimension que la grandeur ne possède pas est une erreur de
++           compilation, puisqu'il n'y a rien à convertir : _a quantity of distance cannot be
++           converted to units of time_. Le rapport provient d'un given `Ratio`, directement ou via
++           l'unité principale de la dimension, et son absence est une erreur de compilation, _both
++           operands represent the physical quantity distance, but the conversion ratio between them
++           is not known_. Inline transparent : le type du résultat est calculé à la compilation.

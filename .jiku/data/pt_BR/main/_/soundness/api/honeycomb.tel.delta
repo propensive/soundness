@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 1c558f2c1f808d2f0821a2ccf27da919
++   entry #Meter   `<meter>`: uma medida escalar num intervalo conhecido, sobre conteúdo fraseado
++       Recebe `value`, `min`, `max`, `low`, `high` e `optimum`, cada um um `Decimal`.
++   entry #Nav   `<nav>`: links de navegação, sobre conteúdo de fluxo
++   entry #Noscript   `<noscript>`: alternativa para quando os scripts estão desativados; transparente, mais filhos `<link>`, `<style>` e `<meta>`
++       Em um `<body>`, aceita o que seu pai aceita. A especificação só permite `<link>`, `<style>` e
++       `<meta>` em um `<head>`, que de qualquer forma não admite mais nada; os três são admitidos
++       onde quer que o elemento esteja.
++   entry #Object   `<object>`: um recurso externo; transparente, com `data`, `type`, `name`, `form`, `width` e `height`
++       Uma tag de fronteira para elementos de formatação.
++   entry #Ol   `<ol>`: uma lista ordenada, sobre elementos `<li>`; só espaço em branco entre eles
++       Recebe `reversed`, `start` e `type`.
++   entry #Optgroup   `<optgroup>`: um grupo de `<option>`s com um `<legend>`; com fechamento automático, espaço em branco entre eles
++       Recebe `disabled` e `label`.
++   entry #Option   `<option>`: uma escolha num `<select>` ou `<datalist>`, sobre texto; com fechamento automático
++       Recebe `disabled`, `label`, `selected` e `value`. Sombreia `scala.Option` dentro de
++       `import htmlDoms.whatwg.*`, o que é mais um motivo para preferir `Optional`.
++   entry #Output   `<output>`: o resultado de um cálculo, sobre conteúdo fraseado; `for` nomeia seus inputs
++   entry #P   `<p>`: um parágrafo, sobre conteúdo fraseado; com fechamento automático
++       O fechamento automático é o que permite que `<p>one<p>two` seja analisado como dois
++       parágrafos; `P(Div(…))` não compila, já que um `<div>` não é conteúdo fraseado.
++   entry #Picture   `<picture>`: uma imagem com `<source>`s alternativos, sobre `<source>` e `<img>`; espaço em branco entre eles
++   entry #Pre   `<pre>`: texto pré-formatado, sobre conteúdo fraseado
++       O espaço em branco dentro dele é preservado pelo serializador, onde em outros lugares a
++       formatação indentada pode redistribuí-lo.
++   entry #Progress   `<progress>`: o andamento de uma tarefa, sobre conteúdo fraseado; `value` e `max`
++   entry #Q   `<q>`: uma citação inline, sobre conteúdo fraseado; `cite` dá sua fonte
++   entry #Rp   `<rp>`: parênteses de fallback para anotações ruby, sobre texto; com fechamento automático
++   entry #Rt   `<rt>`: uma anotação ruby, sobre conteúdo fraseado; com fechamento automático
++   entry #Ruby   `<ruby>`: texto com anotações ruby, sobre conteúdo fraseado com `<rt>` e `<rp>`
++   entry #S   `<s>`: texto que já não é exato, sobre conteúdo fraseado
++   entry #Samp   `<samp>`: saída de exemplo, sobre conteúdo fraseado
++   entry #Script   `<script>`: um script, sobre texto bruto
++       `Html.Mode.Raw`: o conteúdo é lido até o primeiro `</script>` sem decodificar entidades
++       nem reconhecer tags, e escrito tal como está. Recebe `src`, `type`, `async`, `defer`,
++       `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` e

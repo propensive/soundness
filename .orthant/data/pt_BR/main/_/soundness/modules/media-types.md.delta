@@ -1,8 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 0cf2507239a0857706feecb320f15ef9
-+ O boundary é lido da primeira linha do corpo. Quando um cabeçalho `Content-Type` declarou
-+ um, passe-o como segundo argumento, `Multipart.parse(body, t"xyz")`: qualquer preâmbulo antes do
-+ primeiro delimitador é pulado, e um corpo que esse boundary não delimita lança
-
-% 0 1 0 1cef628dfaba376f1260a46754c819ac

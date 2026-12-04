@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 82 0 063bdd0cce97eed51eab92383b1b71db
++         Un `Derivable[Inspectable]` de Wisteria. Un producto se representa como
++         `Name(field:value ╱ …)`, con cada campo representado por la instancia de su tipo
++         estático, y un case object sin campos como su nombre desnudo; una tupla omite el
++         nombre y los rótulos. Una suma representa la variante que es el valor. `derived` la
++         alcanza para cualquier tipo con una `Reflection`, e `Inspectable.enumeration` para
++         todo `enum` de Scala.
++     entry .conjunction   la representación de un producto: su nombre y sus campos con rótulo
++     entry .disjunction   la representación de una suma: la representación de su variante
++   entry .char   representa un `Char` como un literal entre comillas y escapado, `'x'`
++   entry .int   representa un `Int` en decimal
++   entry .long   representa un `Long` con su sufijo `L`, `3L`
++   entry .byte   representa un `Byte` como `3.toByte`
++   entry .short   representa un `Short` como `3.toShort`
++   entry .string   representa un `String` como un literal de cadena escapado, `"…"`
++   entry .text   representa un `Text` como un literal `t"…"` escapado
++       Todos los caracteres de control y las comillas se escapan como los escaparía Scala, y
++       el carácter de escape como `\e`, de modo que un texto que contiene un salto de línea se
++       distingue de uno que contiene `\` y `n`, y la representación podría pegarse de vuelta
++       en el código.
++   entry .float   representa un `Float` con su sufijo `F`, y sus infinitos y NaN por su nombre
++   entry .double   representa un `Double`, y sus infinitos y NaN por su nombre (`Double.NaN`)
++   entry .boolean   representa un `Boolean` como `true` o `false`, sin necesitar una `Affirmation`
++   entry .unit   representa `()`
++   entry .bigInt   representa un `BigInt` como `BigInt(42)`
++   entry .bigDecimal   representa un `BigDecimal` como `BigDecimal(1.5)`
++   entry .unset   representa `Unset` como `○`
++   entry .reflectEnum   representa por su `toString` un valor de tipo estático `reflect.Enum`
++       Solo para un valor cuyo tipo es el propio `reflect.Enum`, para el que no hay reflexión
++       disponible; un valor de un tipo enum conocido lo representa estructuralmente
++       `.enumeration`.
++   entry .enumeration   deriva la representación de cualquier `enum` de Scala, con rótulos de campo: `Circle(radius:5)`
++       Tiene prioridad sobre la representación `Showable` prestada que tiene todo enum (que
++       perdería los rótulos), pero cede ante un enum que define una instancia propia.
++   entry .tuple   representa una tupla como `(a ╱ b)`, cada elemento con la instancia de su tipo estático
++       Inline, ya que recorre los tipos de los elementos conocidos en el punto donde se
++       convoca. Un valor de tipo `Tuple` a secas, cuyos elementos se desconocen, se representa
++       como su `toString`, marcado `“…”`.
++   entry .namedTuple   representa una tupla con nombres como `(name:a ╱ age:b)`
++       Una tupla con nombres es un alias opaco, en cuyo interior `Derivation` no puede ver, así
++       que tiene esta instancia propia. Un elemento sin instancia nativa se degrada por su
++       cuenta.
++   entry .u8   representa un `U8` con el sufijo `ᵘ⁸`: `200ᵘ⁸`
++   entry .u16   representa un `U16` con el sufijo `ᵘ¹⁶`
++   entry .u32   representa un `U32` con el sufijo `ᵘ³²`
++   entry .u64   representa un `U64` con el sufijo `ᵘ⁶⁴`
++   entry .s8   representa un `S8` con el sufijo `ˢ⁸`
++   entry .s16   representa un `S16` con el sufijo `ˢ¹⁶`
++   entry .s32   representa un `S32` con el sufijo `ˢ³²`: `-7ˢ³²`
++   entry .s64   representa un `S64` con el sufijo `ˢ⁶⁴`
++   entry .b8   representa un `B8` como dos dígitos hexadecimales en mayúsculas con el sufijo `ᵇ⁸`: `2Fᵇ⁸`
++   entry .b16   representa un `B16` como cuatro dígitos hexadecimales rellenos con ceros con el sufijo `ᵇ¹⁶`
++   entry .b32   representa un `B32` como ocho dígitos hexadecimales rellenos con ceros con el sufijo `ᵇ³²`
++   entry .b64   representa un `B64` como dieciséis dígitos hexadecimales con el sufijo `ᵇ⁶⁴`
++   entry .f32   representa un `F32` con el sufijo `ᶠ³²`, y sus infinitos como `∞` y `-∞`
++   entry .f64   representa un `F64` con el sufijo `ᶠ⁶⁴`: `3.5ᶠ⁶⁴`
++   entry .q32   representa un racional `Q32` como una fracción con el sufijo `ʳ³²`: `3/4ʳ³²`
++   entry .q64   representa un racional `Q64` como una fracción con el sufijo `ʳ⁶⁴`
++   entry .bcd   representa un decimal `Bcd` con el sufijo `ᵇᶜᵈ`
++   entry .decimal   representa un `Decimal` con el sufijo `ᵈ`: `3.14ᵈ`
++   entry .ordinal   representa un `Ordinal` con base uno, con su sufijo inglés: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       El número con base uno es el que usa un programador para contar; la forma con base
++       cero es un detalle de implementación, y mostrarla haría que toda representación se
++       desviara en uno.
++   entry .interval   representa un `Interval` como `1ˢᵗ‥5ᵗʰ`, o `∅` cuando está vacío
++   entry .span   representa un `Span` según su forma: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` o `⟪4:8‥6:2⟫`
++       Un `Span` empaqueta en un `Long` uno de cinco rangos: vacío, un desplazamiento y una
++       longitud, una línea, una columna y una longitud, un rango de líneas completas, o un
++       área. Los números tienen base uno.
++   entry .memory   representa una cantidad `Memory` exactamente, como `4194304B`, nunca redondeada
++   entry .digit   representa un `Digit` con el sufijo `ᵈᵍ`
++   entry .message   representa un `Message` como `m"…"`
++   entry .set   representa un `Set` como `{a, b}`
++   entry .map   representa un `Map` como `{k → v, …}`, cuyas entradas no tienen un orden significativo
++   entry .ledger   representa un `Ledger` como `⟦k → v, …⟧`, en orden de inserción
++       Lleva delimitadores distintos de los de un `Map` porque el orden de un `Ledger` es
++       significativo y el de un `Map` no, y la representación debe decir cuál es el valor.
++   entry .sequence   representa una `Sequence` como `⟨ 1 2 3 ⟩`
++   entry .list   representa un `List` como `[a, b]`
++   entry .populatedList   representa una `List` que se sabe poblada, como lo está un literal, igual que `.list`
++   entry .populatedSet   representa un `Set` que se sabe poblado igual que `.set`
++   entry .array   representa un array de Scala como `⦋…⦌`, con su clase de elemento e índices en subíndice
++       El prefijo nombra el tipo de elemento de la JVM (`🅸` para `Int`, `🅻` para objetos, …)
++       y la dimensión, y cada elemento va precedido de su índice en dígitos de subíndice.
++   entry .arraySeq   representa un `ArraySeq` mutable como un array, cerrado con `⦌ₛ`
++   entry .stream   representa una `Chain` de forma perezosa: `1 ⋰ 2 ⋰ 3 ⋰ ..?`, sin forzarla nunca
++       Muestra como mucho tres elementos forzados; una cola no forzada es `∿∿∿` y el final es
++       `⯁`.
++   entry .frozenArray   representa un `Array[element]^{}` congelado como `⁅…⁆`, con índices en subíndice
++   entry .option   representa un `Option` de Scala como `Some(3)` o `None`
++   entry .none   representa `None`

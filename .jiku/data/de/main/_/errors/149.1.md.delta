@@ -1,0 +1,53 @@
+jiku 2 language
+
+% 0 1 0 1ad340d1437ff1b107d49cc79e81bbde
+
+@ 0 1 0 14537c6bfcf2a0de0514d9749caa092c
++ Wird ausgelöst, wenn Daten nicht dekomprimiert werden können.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 3 0 0327e6566433932e0540a031b1f0a18f
++ Ein Dekompressor liest Bytes, die vorgeben, in einem Format vorzuliegen: gzip, zlib, deflate, XZ,
++ LZMA2, Brotli oder LZW. Dieser Fehler meldet Bytes, die nicht das sind, was dieses Format verlangt.
++ Die Meldung lautet `the data could not be decompressed because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varianten
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 2 0 1db5f3bb22f47958123f6ac253b017e2
++ column  Grund
++ column  Meldung
+
+% 0 1 0 05695b5272e1983702f865e1ea95ba9c
+
+% 0 1 0 074a36b3a231c9e711ee918ac51897ee
+
+% 0 1 0 1910a4f984f364521dba7cc63ff52724
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 3 0 1ac089d52b8b92d51c4753d3300da32a
++ `Corrupt` bedeutet meist, dass die Daten nie im genannten Format vorlagen: Text, der an
++ `decompress[Gzip]` übergeben wurde, oder ein zlib-Stream, der als rohes deflate gelesen wurde.
++ Prüfen Sie, in welchem Format die Daten vorliegen. Andernfalls wurden die Daten beschädigt und
++ müssen erneut beschafft werden.
+
+@ 0 3 0 12cb72948ce6e9851ffaeb968a339753
++ `Truncated` bedeutet, dass die Daten mittendrin aufhören, wie bei einem abgebrochenen Download.
++ `Unsupported` bedeutet, dass die Daten im Format vorliegen, aber einen Teil davon verwenden, der
++ nicht implementiert ist, etwa einen anderen XZ-Filter als LZMA2.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 0b4735d624a35d4b0178b59b6a64869b
++ - Quelle: `lib/pneumatic/src/core/pneumatic.Compression.scala`

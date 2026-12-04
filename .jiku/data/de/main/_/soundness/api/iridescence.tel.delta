@@ -1,0 +1,119 @@
+jiku 2 language
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 7 0 195dbd45b08c36b71507a5df2359f03b
++       `Cielab(lightness, greenRed, blueYellow)`: L* von `0` (Schwarz) bis `100` (Weiß) und die
++       beiden Gegenfarbachsen a* (`greenRed`, negativ in Richtung Grün) und b* (`blueYellow`,
++       negativ in Richtung Blau), jeweils ungefähr `-128`–`127`. Der Raum ist so aufgebaut, dass
++       gleiche Abstände gleichen wahrgenommenen Unterschieden entsprechen, die `#delta` misst:
++       Ein kleines Delta bedeutet, dass zwei Farben schwer zu unterscheiden sind. Es ist das
++       richtige Modell, um einen lesbaren Vordergrund vor einem Hintergrund zu wählen, wo rohe
++       RGB-Abstände in die Irre führen, und `#mix` liefert hier eine natürlichere Mitte als das
++       Mischen von Bildschirmwerten.
+
+@ 0 8 0 1aef1505cfc639df1d292ea0cdddd4ad
++   entry .xyz   `Cielab` nach `Xyz`, relativ zum 2°-Referenzweiß der `Colorimetry`
++   entry .srgb   `Cielab` nach `Srgb`, über `Xyz`; braucht eine `Colorimetry`
++   entry #lightness   L*: `0` Schwarz bis `100` Weiß
++   entry #greenRed   a*: negativ in Richtung Grün, positiv in Richtung Rot
++   entry #blueYellow   b*: negativ in Richtung Blau, positiv in Richtung Gelb
++   entry #delta   der euklidische Abstand zu einer anderen Farbe über alle drei Achsen: ΔE*ab
++   entry #mix   diese Farbe und eine andere, auf allen drei Achsen in einem Verhältnis gemischt
++       `mix(that)` ist die Mitte; `mix(that, ratio)` liegt um `ratio` des Wegs in Richtung `that`.
+
+@ 0 10 0 19a43446efa8914c190fe826f28ae648
++   entry .identity   jede Farbe konvertiert unverändert in ihr eigenes Modell
++   entry .unconverted   nie gefunden: bricht ab und sagt, warum ein Modell nicht in ein anderes konvertiert wird
++       Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`, ein
++       Kandidat für jede gesuchte Konvertierung. Sein Makro bricht immer ab: mit dem Rat, eine
++       `Colorimetry` zu importieren, wenn die Konvertierung nach oder von `Cielab` oder `Xyz` geht
++       und keine im Geltungsbereich ist, und sonst mit
++       _there is no conversion from a `Hsl` to a `Cmyk`_. Unter der Compileroption
++       `-Zdiagnostic-givens` ist es das, was der Compiler meldet.
++   entry #Self   das Modell, von dem konvertiert wird
++   entry #Form   das Modell, in das konvertiert wird
++   entry #convert   die Konvertierung, von einer Farbe in `Self` zu einer in `Form`
+
+@ 0 1 0 1f556b1173e185e812ecdfdd884c9964
++       Das eine Given des Begleitobjekts, `unmixed`, ist keine Instanz: Es wird nie gefunden.
+
+@ 0 5 0 1e7eafb0048151d50c556f60f54ba73d
++   entry .unmixed   nie gefunden: bricht ab und sagt, warum kein Mischmodus auf ein Modell anwendbar ist
++       Ein `transparent inline given`, markiert mit `@scala.annotation.internal.diagnostic`. Für
++       ein Modell, das nicht `Tonal` ist, wie `Cielab` es nicht ist, sagt es, dass der einzige
++       Mischmodus `mixing.proportionalMixing` ist; für eines, das es ist, dass ein Modus aus
++       `mixing` zu importieren ist.
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`: ein `Chroma` als `Srgb`, jeder Kanal durch `255` geteilt
++     Eine Erweiterung auf dem `Chroma` aus Anticipation. Ein `Chroma` ist bereits sRGB, nur mit
++     ganzzahligen Kanälen, also ist die Umwandlung eine Division je Kanal und verliert nichts;
++     sie ist der eine Schritt von einem `rgb"…"`-Literal oder jedem anderen `Chroma` in den Rest
++     der Bibliothek.
+
+@ 0 8 0 1b8042b34049a07311d39c61acf3fba3
++ entry .Pixel   eine Farbe, in einem Kanal-Layout in eine Ganzzahl gepackt: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
++     `Pixel[layout]` ist der opake Typ `iridescence.PixelOpaque.Pixel`, hierher exportiert: ein
++     `Long`, das die Kanäle von `layout` — ein Tupel aus den Kanaltypen von Anticipation, etwa
++     `(Red[5], Green[6], Blue[5])`, der höchstwertige zuerst — in seinen niederwertigen Bits
++     hält. Verschiebung und Maske jedes Kanals ergeben sich beim Kompilieren aus dem Tupel,
++     sodass das Lesen eines Kanals eine einzige Verschiebung mit Maskierung mit konstanten
++     Operanden und ohne Verteilung zur Laufzeit ist, und ein Kanal, den das Layout nicht hat, ist
++     nicht da, um gelesen zu werden: `Pixel[Rgb]` hat kein `alpha`, und danach zu fragen ist der
++     Kompilierfehler _this pixel's layout has no alpha channel_.
+
+@ 0 6 0 0cb8ce7e155bad911b4ff68c70b80420
++ entry .Rgb12   eine Farbe in zwölf Bits, vier je Kanal: das `#rgb` der CSS-Kurzschreibweise
++     `Rgb12` ist der opake Typ `iridescence.Rgb12Opaque.Rgb12`, hierher exportiert: ein `Int`,
++     das Rot, Grün und Blau mit je vier Bits hält. `Rgb12(red, green, blue)` nimmt jeden Kanal
++     in `0`–`15` und behält nur seine vier niederwertigen Bits, und die Erweiterungen `red`,
++     `green` und `blue` lesen sie zurück. `color` liefert das `Srgb` (jeder Kanal durch
++     `15`) und `chroma` das 24-Bit-`Chroma`, jeder Kanal mal `17`, sodass aus `f` `ff` wird.
+
+@ 0 10 0 1c0b4f85d5f075bd04385da6906970f6
++         Der opake Typ `Rgb12 = Int` und sein Begleitobjekt.
++     entry .underlying   das `Underlying`-Given, das zeigt, dass ein `Rgb12` darunter ein `Int` ist
++     entry .inspectable   ein `Rgb12` wird als seine dreistellige Hexadezimaldarstellung inspiziert, `#f0f`
++     entry .chromatic   ein `Rgb12` ist `Chromatic`, über sein `chroma`
++     entry .apply   `Rgb12(red, green, blue)`: drei Vier-Bit-Kanäle, jeder auf `0`–`15` maskiert
++   entry .red   der Rotkanal, `0`–`15`
++   entry .green   der Grünkanal, `0`–`15`
++   entry .blue   der Blaukanal, `0`–`15`
++   entry .color   die Farbe als `Srgb`, jeder Kanal durch `15` geteilt
++   entry .chroma   die Farbe als 24-Bit-`Chroma`, jeder Kanal mit `17` multipliziert
+
+@ 0 7 0 05d2cffc5006e76300cca0400c7c6dec
++ entry .Rgb32   eine Farbe in zweiunddreißig Bits: zehn für Rot, zwölf für Grün, zehn für Blau
++     `Rgb32` ist der opake Typ `iridescence.Rgb32Opaque.Rgb32`, hierher exportiert: ein `Int`,
++     das Rot in `0`–`1023`, Grün in `0`–`4095` und Blau in `0`–`1023` hält; die zusätzlichen
++     Bits für Grün entsprechen der größeren Empfindlichkeit des Auges dafür.
++     `Rgb32(red, green, blue)` maskiert jeden Kanal auf seine Breite, die Erweiterungen `red`,
++     `green` und `blue` lesen sie zurück, `color` liefert das `Srgb` und `chroma` das
++     24-Bit-`Chroma`, auf die nächste Stufe gerundet.
+
+@ 0 10 0 19b7b8a5d584033a033833cbc0b23dd7
++         Der opake Typ `Rgb32 = Int` und sein Begleitobjekt.
++     entry .underlying   das `Underlying`-Given, das zeigt, dass ein `Rgb32` darunter ein `Int` ist
++     entry .chromatic   ein `Rgb32` ist `Chromatic`, über sein `chroma`
++     entry .inspectable   ein `Rgb32` wird als seine drei Kanäle inspiziert, `rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`: Kanäle von zehn, zwölf und zehn Bits, jeder auf seine Breite maskiert
++   entry .red   der Rotkanal, `0`–`1023`
++   entry .green   der Grünkanal, `0`–`4095`
++   entry .blue   der Blaukanal, `0`–`1023`
++   entry .color   die Farbe als `Srgb`, jeder Kanal durch sein Maximum geteilt
++   entry .chroma   die Farbe als 24-Bit-`Chroma`, jeder Kanal auf `0`–`255` umskaliert und gerundet
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   die Makros hinter `rgb"…"` und den Diagnose-Givens
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit die Makros eine stabile Heimat
++       haben.
++   entry .unconverted   das Makro hinter `Perceptual.unconverted`: warum ein Modell nicht in ein anderes konvertiert wird
++   entry .unmixed   das Makro hinter `Mixing.unmixed`: warum kein Mischmodus auf ein Modell anwendbar ist
++   entry .rgbMacro   parst ein `rgb"…"`-Literal beim Kompilieren und spleißt das `Chroma` ein
++       Akzeptiert sechs Hexadezimalziffern mit oder ohne führendes `#` und bricht die
++       Kompilierung andernfalls mit einer Meldung ab, ebenso, wenn das Literal Einsetzungen hat.

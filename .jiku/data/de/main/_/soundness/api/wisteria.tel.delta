@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       Überschreibungen für einen Feldpfad kommen über vicarious: Mit einem `Duel is Specific over
++       Display` im Geltungsbereich, gebaut als `specifically { case root.opponent.name() => shout
++       }`, verwendet die abgeleitete Instanz genau an diesem Pfad `shout` und anderswo die
++       Vorgaben, gleich ob dieses Given lokal ist oder ein Member eines Objekts oder eines Pakets.

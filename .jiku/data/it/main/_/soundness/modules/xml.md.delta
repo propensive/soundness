@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 10eb560020e368651da600907a82f2e9
++ Un elemento si aggiorna tramite una [lente](optics.md). Una lente raggiunge più livelli, e può
++ portare ottiche come `Each`, per modificare in una volta ogni elemento corrispondente. Un
++ aggiornamento produce un nuovo documento, poiché i valori `Xml` sono immutabili. La lente e le
++ sue ottiche si trovano senza alcun import, anche se un percorso che nomina un elemento figlio
++ richiede l'abilitazione vista sopra:
+
+@ 0 2 0 1e60e75cf02ffca40f12d3a86483ab8c
++ Il valore a destra del `=` non deve necessariamente essere già XML. Qualsiasi cosa si possa
++ codificare in XML, come una case class, un `Int` o un `Text`, viene codificata al momento
++ dell'assegnazione, senza import.

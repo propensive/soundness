@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         O que `summon[T is Annotated]` ou `summon[T is Annotated by A]` dá quando a resposta não é
++         um único campo. `#fields` mapeia cada campo que carrega uma anotação do tipo pedido para
++         essas anotações, de modo que um campo com apenas outras anotações não está nele.
+
+@ 0 17 0 00f0a4bd3e98f90b1fbd155422af6dcb
++   entry #names   os nomes dos campos cujo tipo se conforma ao `Result` da instância, na ordem de declaração
++   entry #select   o valor do campo nomeado
++       `select(entity, name)` lê o campo por meio de seu acessor gerado. O nome deve ser um dos
++       `#names`; qualquer outro falha em tempo de execução com uma chave ausente, então verifique
++       `#names` (ou use `#members`) para um nome vindo de fora do programa.
++   entry #values   os valores de todos esses campos, na ordem de declaração
++   entry #lens   uma `Lens` do panopticon sobre o campo nomeado, ou `Unset` se ele não pode ser escrito
++       `Unset` quando o nome não é um campo, não é um parâmetro do construtor primário, ou tem um
++       tipo mais estreito que `Result`. A lente reconstrói o registro com o construtor primário,
++       substituindo um campo. Por ser uma ótica, ela se compõe com qualquer outra.
++   entry #update   uma cópia do registro com o campo nomeado substituído, ou `Unset` se ele não pode ser escrito
++       `update(entity, name, value)` é `lens(name)` aplicada, então é `Unset` nos mesmos casos
++       que `#lens`.
++   entry #modify   uma cópia do registro com uma função aplicada ao campo nomeado, ou `Unset`
++       `modify(entity, name)(lambda)`: `numbers.modify(letters, t"gamma")(_*10)`. `Unset` nos
++       mesmos casos que `#lens`.
++   entry #members   todos esses campos, como um mapa de seu nome para seu valor

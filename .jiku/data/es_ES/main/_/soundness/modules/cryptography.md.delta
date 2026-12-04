@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 2 1 0 0f9ab82025a897ab02cca9b4bd9082a1
++ ### Solicitudes de firma de certificados
+
+@ 4 3 0 03ae47fb0fcc13f40bf7596e7a7048e1
++ A una autoridad de certificación no se le envía una clave. Se le envía una *solicitud de firma*,
++ que contiene la clave pública y los nombres que debe llevar un certificado, y que va firmada por
++ la clave privada para demostrar que quien la pide la posee. `Certificate.Request` crea una:
+
+% 8 1 0 1110092ef777e41a00a859d2f5111ada
+
+% 9 1 0 0f072eb11b380f6302a592802fc78c84
+
+% 10 1 0 053ca0f4ef02ddad01350b4d8fdd9594
+
+% 11 1 0 035516bcfa1f1d1d0424f1cab925a48a
+
+% 13 1 0 1f6e08e41e745eef11ec9a9bd68f94c0
+
+% 14 1 0 1ad0f2db0834cb3d13e2d97f6560b352
+
+% 15 1 0 0950eaca162f4544003c569fee6f6985
+
+% 17 1 0 12ba61c87991e6e81c05d9f8ac232469
+
+% 18 1 0 14333acdc8a5efad09edb691ac80c514
+
+% 19 1 0 01d73e6ba0a4ff240d49691a0d45070c
+
+% 20 1 0 143d8b61e3c8b12f0ede4c9c5316be01
+
+% 21 1 0 067bedd657abe9cc19010adaa6cb6e82
+
+% 22 1 0 05cbc5960e05d0e910607bac7e04f03b
+
+% 23 1 0 0ceeb27209318cf51a500759e7d962a0
+
+@ 25 6 0 03fe02e531af67cb11b992901ed7b507
++ Una solicitud se codifica en DER y en PEM como un certificado, y `openssl req` la lee. El
++ sujeto puede dejarse vacío, ya que una autoridad que valida nombres los toma de las
++ alternativas. `verify` comprueba la firma contra la propia clave de la solicitud, como clave
++ de un cifrado nombrado. `proven` la comprueba con el algoritmo que nombra la propia solicitud,
++ que es lo que hace una autoridad. [HTTPS automático](automatic-https.md) envía una solicitud así para
++ obtener un certificado.
+
+@ 32 3 0 0fb07ba3477440a412a1040d98dc4dfe
++ La clave y la cadena que devuelve una autoridad forman una identidad TLS, con
++ `Tls.Identity.certified(key, chain)`, que un [servidor](http-server.md#certificates-by-name)
++ presenta.

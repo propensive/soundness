@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 0c03b26e1a019aee0dc9833b2640f0be
++       moment the value was last computed, not from when it was last read. The time is told
++       by the `Timekeeper` in scope where the cache is made: the system clock, unless another
++       is given, as a test gives one to see a value expire.

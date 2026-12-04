@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 06c1231a2bb582fe1d512323fcf83a49
++ column  Grund
++ column  Bedeutung
++ column  Meldung
++ column  Behebung
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  Ein Pfadsegment der Referenz beginnt oder endet mit `.`.  `↯/s.123.2.1 .verona is not a valid Git reference because a path segment starts or ends with .`  Entfernen Sie den führenden oder abschließenden Punkt aus dem Segment.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Ein Pfadsegment passt auf `*.lock`, ein Pattern, das Git für Lock-Dateien reserviert.  `↯/s.123.2.2 feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  Wählen Sie einen Namen, der nicht auf `*.lock` passt.
++ row  `↯/s.123.2.3`  `ReservedSequence`  Der Name enthält `@{`, was Git für Reflog-Selektoren reserviert (z. B. `HEAD@{1}`).  `↯/s.123.2.3 verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  Entfernen oder ersetzen Sie die Folge `@{`.
++ row  `↯/s.123.2.4`  `DoubleDot`  Der Name enthält `..`, was Git für Bereichsselektoren reserviert.  `↯/s.123.2.4 verona..capulet is not a valid Git reference because the name contains ..`  Ersetzen Sie `..` durch einen einzelnen `.` oder ein anderes Trennzeichen.
++ row  `↯/s.123.2.5`  `EmptySegment`  Der Name enthält ein leeres Pfadsegment – typischerweise ein führendes, abschließendes oder doppeltes `/`.  `↯/s.123.2.5 verona//capulet is not a valid Git reference because the name contains an empty path segment`  Entfernen Sie das leere Segment.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  Der Name enthält ein Zeichen, das Git in Referenzen verbietet: eines von `*`, `[`, `\`, ` `, `^`, `~`, `:` oder `?`.  `↯/s.123.2.6 verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Ersetzen Sie das verbotene Zeichen durch `-` oder `_`.
++ row  `↯/s.123.2.7`  `BadHash`  Der an `Git.Hash` übergebene Wert war kein hexadezimaler String aus 40 Kleinbuchstaben und Ziffern.  `↯/s.123.2.7 abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  Geben Sie den vollständigen, 40 Zeichen langen SHA-1-Hash des Commits an.
++ row  `↯/s.123.2.8`  `BadRefspec`  Der an `Git.Refspec.parse` übergebene Wert war keine Refspec: Er hatte mehr als einen `:` zwischen Quelle und Ziel.  `↯/s.123.2.8 a:b:c is not a valid Git reference because the value is not a valid refspec`  Schreiben Sie die Refspec als `source`, `source:destination` oder `:destination`, mit einem optionalen führenden `+`.

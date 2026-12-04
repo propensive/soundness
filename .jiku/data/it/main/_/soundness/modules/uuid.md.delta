@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 10 0 08a840ffa04193fc0f496ea79bc2fda1
++ column  Operazione
++ column  Fornisce
++ row  `Uuid()`  un nuovo identificatore casuale, dal `Random` nell'ambito
++ row  `uuid"…"`  un identificatore letterale, controllato mentre il codice compila
++ row  `Uuid.parse(text)`  l'identificatore, oppure un `Uuid.Error` sollevato
++ row  `Uuid.extract(text)`  un identificatore `Optional`; `Uuid(id)` è lo stesso come pattern
++ row  `id.text`  il testo canonico
++ row  `id.in[Data]`  i sedici byte, prima la metà più significativa
++ row  `id.msb`, `id.lsb`  i 64 bit più e meno significativi
++ row  `a ^ b`, `~a`  l'or esclusivo di due identificatori, e l'inverso di uno
+
+@ 0 4 0 1242b0e2d60bf27801eb0b791e38cecb
++ `Uuid()` produce un nuovo identificatore casuale, diverso ogni volta. Estrae dal `Random`
++ nell'ambito, quindi lo si chiama dentro un blocco `stochastic`, la cui sorgente è scelta da un
++ import: una sicura per un identificatore che dev'essere difficile da indovinare, oppure una con
++ seme per un identificatore che un test deve rivedere.
+
+% 0 3 0 118da8fef94429a91b6a8b0f6346dde8

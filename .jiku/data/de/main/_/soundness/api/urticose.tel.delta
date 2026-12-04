@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           Das Begleitobjekt des opaken Typs `Port`, mit ihm in das Paket `urticose` exportiert.
++       entry .underlying   deklariert die Repräsentation des opaken Typs, `Int`, für die generische Maschinerie
++       entry .showable   stellt einen Port jeder Verfeinerung als seine Nummer dar, sodass `tcp"docker".show` gleich `t"2375"` ist
++       entry .encodable   kodiert einen Port als den Text seiner Nummer
++       entry .inspectable   eine Debug-Darstellung, `⌗8080`, für einen Port jeder Verfeinerung
++           Parametrisiert über jeden Untertyp von `Port`, da ein Port routinemäßig mehr als einmal
++           verfeinert wird (`Port over Tcp of 25`) und das `Self` einer Typklasse invariant ist.
++       entry .decodable   liest einen Port aus dem Text seiner Nummer und löst `Number.Error` oder `Port.Error` aus
++           Braucht eine `Tactic[Number.Error]` für Text, der keine Zahl ist, und eine
++           `Tactic[Port.Error]` für eine Zahl außerhalb von 1–65535. Das Ergebnis ist ein
++           unverfeinerter `Port`.
++       entry .unsafe   castet eine Zahl ohne Bereichsprüfung zu einem `Port over transport`
++           Für die Interpolator-Makros, die die Zahl bereits geprüft haben; `.apply` ist die
++           geprüfte Form.
++       entry .apply   `Port[Tcp](8080)`, eine geprüfte Portnummer; `Port[Tcp]()`, eine, die das System als unbenutzt meldet
++           `Port[transport](number)` löst `Port.Error` aus, sofern die Zahl nicht in 1–65535 liegt;
++           der Transport wird explizit angegeben oder aus dem erwarteten Typ inferiert
++           (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` braucht ein `transport is Allocatable` —
++           `Tcp.allocatable` oder `Udp.allocatable`; für `Quic` gibt es noch keines — und bindet
++           einen Sondierungs-Socket dieser Art und gibt ihn wieder frei, um einen ephemeren Port zu
++           finden, sodass das Ergebnis einen Moment zuvor frei war, aber nicht reserviert ist.
++       entry .Error   ausgelöst, wenn eine Portnummer außerhalb von 1–65535 liegt
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         Die Case-Klasse `Ipv4Subnet` und ihr Begleitobjekt, in das Paket `urticose` exportiert.
++     entry .showable   stellt ein Subnetz als `address/prefix` dar
++     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
++     entry .encodable   kodiert ein Subnetz als Text `address/prefix`
++     entry .decodable   liest ein Subnetz aus Text `address/prefix` und löst `IpAddress.Error` aus
++         Braucht eine `Tactic[IpAddress.Error]`: `SubnetWrongFormat` ohne genau ein `/`,
++         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` über 32 hinaus und die eigenen
++         Gründe der Adresse.
++     entry .parse   liest ein Subnetz aus Text, wie `.decodable` es tut
++     entry #ipv4   die Netzwerkadresse, mit auf null maskierten Host-Bits
++     entry #size   die Präfixlänge, 0–32
++     entry #has   ob eine Adresse im Subnetz liegt, wie `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   eine IPv6-Adresse; siehe `urticose.Ipv6`
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         Die Case-Klasse `Ipv6Subnet` und ihr Begleitobjekt, in das Paket `urticose` exportiert.
++     entry .showable   stellt ein Subnetz als `address/prefix` dar, die Adresse in ihrer kürzesten Form
++     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
++     entry .encodable   kodiert ein Subnetz als Text `address/prefix`
++     entry .decodable   liest ein Subnetz aus Text `address/prefix` und löst `IpAddress.Error` aus
++         Braucht eine `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` über 128 hinaus und die eigenen Gründe der Adresse.
++     entry .parse   liest ein Subnetz aus Text, wie `.decodable` es tut
++     entry #ipv6   die Netzwerkadresse, mit auf null maskierten Host-Bits
++     entry #size   die Präfixlänge, 0–128
++     entry #has   ob eine Adresse im Subnetz liegt, wie `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   die Oktette einer `Ipv4 | Ipv6` in Netzwerk-Byte-Reihenfolge, vier oder sechzehn, als `Data`
++       Eine einzige Erweiterung über der Union, da ein Given keine Union zum Ziel haben kann;
++       daher wird sie für jede der beiden Adressen allein und für eine `Host`-artige Union
++       aufgelöst.
++   entry .subnet   `ipv6.subnet(size)`: das `Ipv6Subnet` einer Präfixlänge; und das Makro hinter `subnet"…"`
++   entry .emailAddress   das Makro hinter `email"…"`
++   entry .hostname   das Makro hinter `host"…"`
++   entry .portService   das Makro hinter `tcp"…"` und `udp"…"`: eine Nummer oder ein IANA-Dienstname zu einem Port
++       Schlägt einen Namen in der Tabelle der Dienstnamen nach, die als Klassenpfad-Ressource
++       mitgeliefert wird (oder von der IANA abgerufen wird, falls die Ressource fehlt), für den
++       angefragten Transport.
++   entry .ip   das Makro hinter `ip"…"`
++   entry .mac   das Makro hinter `mac"…"`

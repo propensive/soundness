@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 1a5d328bb5bd979b084b05645521cf20
++   entry .apply   pamięć podręczna z czasem życia albo bez niego, `Cache[Value]()`, która przechowuje wartość na zawsze
++       Czasem życia może być dowolny czas trwania, który jest
++       `Abstractable across Durations to Long` – na przykład `Quantity` sekund z aviation, po
++       zaimportowaniu `durationInterfaces.aviationDuration` – odczytywany z dokładnością do
++       milisekundy. Czas życia mierzy się od chwili ostatniego obliczenia wartości, a nie od
++       jej ostatniego odczytu. Czas podaje `Timekeeper` w zasięgu w miejscu utworzenia pamięci:
++       zegar systemowy, chyba że podano inny, jak robi to test, by zobaczyć wygaśnięcie wartości.
++   entry #establish   wartość z pamięci, obliczona przez podany blok, jeśli jej nie ma lub wygasła
++       Blok przekazuje się przez nazwę i wykonuje tylko w razie potrzeby, przy trzymanej
++       blokadzie pamięci; inne wywołania czekają na niego i otrzymują tę samą wartość.

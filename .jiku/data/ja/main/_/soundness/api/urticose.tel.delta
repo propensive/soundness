@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           不透明型 `Port` のコンパニオンであり、型とともに `urticose` パッケージにエクスポートされる。
++       entry .underlying   汎用の仕組みのために、不透明型の表現 `Int` を宣言する
++       entry .showable   どの細分化のポートもその番号として描画する。`tcp"docker".show` は `t"2375"` となる
++       entry .encodable   ポートをその番号のテキストとしてエンコードする
++       entry .inspectable   デバッグ用の描画、`⌗8080`。どの細分化のポートにも使える
++           `Port` のすべての部分型に対してパラメーター化されている。ポートは日常的に二度以上細分化され（`Port over Tcp of 25`）、型クラスの `Self` は非変だからである。
++       entry .decodable   番号のテキストからポートを読み取り、`Number.Error` または `Port.Error` を発生させる
++           数でないテキストのために `Tactic[Number.Error]` を、1–65535 の範囲外のもののために `Tactic[Port.Error]` を必要とする。
++           結果は細分化されていない `Port` である。
++       entry .unsafe   範囲を検査せずに、数を `Port over transport` にキャストする
++           すでに番号を検査済みの補間子のマクロのためのものである。検査を行う形は `.apply` である。
++       entry .apply   `Port[Tcp](8080)` は検査済みのポート番号、`Port[Tcp]()` はシステムが未使用と報告するもの
++           `Port[transport](number)` は、番号が 1–65535 の範囲になければ `Port.Error` を発生させる。トランスポートは明示的に与えるか、期待される型から推論される（`val p: Udp.Port = Port(53)`）。
++           `Port[transport]()` は `transport is Allocatable`（`Tcp.allocatable` または `Udp.allocatable`。`Quic` 用のものはまだない）を必要とし、その種類の探査用ソケットをバインドしてから解放することで一時的なポートを見つける。したがって結果は直前には空いていたが、予約されてはいない。
++       entry .Error   ポート番号が 1–65535 の範囲外のときに発生する
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         ケースクラス `Ipv4Subnet` とそのコンパニオンであり、`urticose` パッケージにエクスポートされる。
++     entry .showable   サブネットを `address/prefix` として描画する
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry .encodable   サブネットを `address/prefix` のテキストとしてエンコードする
++     entry .decodable   `address/prefix` のテキストからサブネットを読み取り、`IpAddress.Error` を発生させる
++         `Tactic[IpAddress.Error]` を必要とする。`/` がちょうど一つでなければ `SubnetWrongFormat`、`SubnetPrefixNotNumeric`、32 を超えれば `Ipv4SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
++     entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++     entry #ipv4   ネットワークアドレス。ホストビットはゼロにマスクされる
++     entry #size   プレフィックス長、0–32
++     entry #has   アドレスがサブネットに含まれるかどうか。`subnet"10.0.16.0/20".has(ip"10.0.31.255")` のように使う
++   entry .Ipv6   IPv6 アドレス。`urticose.Ipv6` を参照
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         ケースクラス `Ipv6Subnet` とそのコンパニオンであり、`urticose` パッケージにエクスポートされる。
++     entry .showable   サブネットを `address/prefix` として描画する。アドレスは最短の形式
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry .encodable   サブネットを `address/prefix` のテキストとしてエンコードする
++     entry .decodable   `address/prefix` のテキストからサブネットを読み取り、`IpAddress.Error` を発生させる
++         `Tactic[IpAddress.Error]` を必要とする。`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、128 を超えれば `Ipv6SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
++     entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++     entry #ipv6   ネットワークアドレス。ホストビットはゼロにマスクされる
++     entry #size   プレフィックス長、0–128
++     entry #has   アドレスがサブネットに含まれるかどうか。`subnet"2001:db8::/32".has(ip"2001:db8::1")` のように使う
++   entry .bytes   `Ipv4 | Ipv6` のオクテットをネットワークバイト順で、四つまたは十六個、`Data` として
++       given はユニオンを対象にできないので、ユニオンの上の一つの拡張メソッドである。したがって、どちらのアドレス単独でも、`Host` のようなユニオンでも解決される。
++   entry .subnet   `ipv6.subnet(size)`：プレフィックス長の `Ipv6Subnet`。および `subnet"…"` を支えるマクロ
++   entry .emailAddress   `email"…"` を支えるマクロ
++   entry .hostname   `host"…"` を支えるマクロ
++   entry .portService   `tcp"…"` と `udp"…"` を支えるマクロ：番号または IANA のサービス名からポートへ
++       求められたトランスポートについて、クラスパスのリソースとして同梱されたサービス名の表（リソースがなければ IANA から取得する）で名前を引く。
++   entry .ip   `ip"…"` を支えるマクロ
++   entry .mac   `mac"…"` を支えるマクロ

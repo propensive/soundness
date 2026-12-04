@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   el centinela de «no hay más elementos», como tipo y como valor
++       Un `case object` puro, y el tipo de su singleton, de modo que un `match` con un caso para él
++       y un caso para el tipo de los elementos se reconoce exhaustivo y no necesita `@unchecked`. Una
++       unión `element | Iterator.Exhausted` es pura siempre que `element` lo sea, y `.nn` no la
++       elimina, pues no es `null`. Se comprueba en primer lugar
++       —`case Iterator.Exhausted =>`— en un bucle con `#next` o en un `match` sobre `#pull`; las
++       instancias de `CanEqual` permiten compararlo con `==` con cualquier valor.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, para que `next() == Iterator.Exhausted` pase la comprobación de tipos
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, la misma comparación en sentido inverso
++   entry .Cursor   el token lineal sobre un elemento presente, dueño del iterador del que procede

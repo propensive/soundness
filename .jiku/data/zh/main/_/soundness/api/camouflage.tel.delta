@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 10 0 1a5d328bb5bd979b084b05645521cf20
++   entry .apply   带有生命周期的缓存，或不带生命周期的 `Cache[Value]()`，后者永远保留其值
++       生命周期可以是任何 `Abstractable across Durations to Long` 的时长——例如在导入 `durationInterfaces.aviationDuration` 后，一个以秒为单位的 aviation `Quantity`——以毫秒精度读取。
++       生命周期从值最后一次被计算的时刻算起，而不是从它最后一次被读取的时刻算起。
++       时间由创建缓存处作用域中的 `Timekeeper` 报出：除非给出了另一个，否则就是系统时钟；测试正是这样给出一个，以观察值的过期。
++   entry #establish   缓存的值；如果没有值或值已过期，就由给定的代码块计算
++       代码块按名传递，只在需要时于持有缓存锁期间求值；其他调用者等待它，并接收同一个值。

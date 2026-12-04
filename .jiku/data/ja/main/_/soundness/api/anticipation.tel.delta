@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   時刻を告げるもの。Unix エポックからのミリ秒で
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       何かに現在時刻を刻印するライブラリが必要とする最小限のものである。
++       これによりライブラリは時刻をコンテキストから受け取り、システムの時計を自分では読まない。
++       tar のエントリーの更新時刻とキャッシュの期限切れは、スコープにある `Timekeeper` が告げる。
++       コンパニオンのインスタンス `system` はシステムの時計なので、何もインポートする必要はない。
++       スコープにある given がそれに取って代わる。
++       aviation の `Clock` は `Timekeeper` であるので、`given Clock = Clock.fixed(instant)` は両方の時刻を固定する。
++   entry .system   システムの時計 `System.currentTimeMillis`。既定のもの
++   entry #milliseconds   現在の時刻。Unix エポックからのミリ秒として

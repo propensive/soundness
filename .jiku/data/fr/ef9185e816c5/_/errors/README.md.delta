@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0d123cb9f915c4430819da5b5b7442b0
++ Le préfixe rendu apparaît dans la sortie de compilation sous la forme
++ `↯/s.m.n.v`, en couleur si le réglage `-color` du compilateur est activé. Dans
++ le source, les numéros sont les premiers arguments de `fulminate.Error` et de
++ `halt` : `Error(118, 1, reason.number)`.

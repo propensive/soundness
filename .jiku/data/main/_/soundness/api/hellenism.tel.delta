@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 2 0 0 0c1542b32cd584b902045fac70681cc3
++       A second extension of the same name, on a `Map` from any `Path on Classpath` to `Data`,
++       builds a classloader over classes and resources held in memory. The class
++       `verona.Juliet` is defined from the bytes at `Classpath / "verona" / "Juliet.class"`,
++       and every entry is a resource at its own path, read with `Classloader#resource` or
++       through the URL which `getResource` gives. The delegation is chosen as above, and the
++       parent is required.
++
++       ```scala
++       import soundness.*
++
++       def run(classes: Map[Path on Classpath, Data], parent: Classloader): Optional[Class[?]] =
++         classes.classloader(Classloader.Delegation.Preferential, parent).on(t"verona.Juliet")
++       ```
++
+
+@ 0 14 0 08be40a08c48be441aa615c599c7cd34

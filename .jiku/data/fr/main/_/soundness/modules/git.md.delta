@@ -1,0 +1,18 @@
+jiku 2 language
+
+% 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
+
+@ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
++ `gitBackends.soundnessGit` est le backend natif. Les objets, libres et empaquetés, les
++ références, l'index, la configuration, les notes, les worktrees liés, la fusion, le rebasage et
++ le stash sont tous lus et écrits directement, dans les formats propres de Git. Un dépôt est donc
++ toujours un dépôt que `git` lui-même comprend, et une opération que l'un des côtés arrête sur un
++ conflit, l'autre peut la poursuivre. Il atteint un dépôt du même système de fichiers par son
++ chemin. Un dépôt distant exige un transport, que les composants `http` et `ssh` fournissent
++ sous forme de givens dans `gitTransports`. Le backend prend ceux qui sont importés à ses côtés,
++ et parle le protocole réseau de Git sur eux : ici, sur le `Http.Backend` présent dans la portée,
++ et sur un `ssh` lancé en sous-processus.
+
+% 0 1 0 0cd9132ba64d3d380592875927fec596
+
+% 0 1 0 1f476a035d62a352130e150fb51ebe16

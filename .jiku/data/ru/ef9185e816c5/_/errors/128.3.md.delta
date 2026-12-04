@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0328e4edae00a06504391bb13ac7c424
++ column  Код
++ column  Причина
++ column  Значение
++ column  Сообщение
++ column  Решение
++ row  `↯/s.128.3.1`  `NotSchema`  Элемент документа — не `schema` в пространстве имён XML Schema.  `↯/s.128.3.1 the XML Schema could not be read because the document element is root, not an XML Schema`  Передайте сам документ схемы, в котором префикс `xs:`, `xsd:` или префикс по умолчанию привязан к `http://www.w3.org/2001/XMLSchema`.
++ row  `↯/s.128.3.2`  `Unexpected`  Элемент встречается там, где грамматика схемы его не допускает.  `↯/s.128.3.2 the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Исправьте схему или сообщите о конструкции, если модель её пока не читает.
++ row  `↯/s.128.3.3`  `MissingAttribute`  У объявления нет обязательного атрибута, например `name` у глобального элемента.  `↯/s.128.3.3 the XML Schema could not be read because the element has no name attribute`  Добавьте атрибут.
++ row  `↯/s.128.3.4`  `BadOccurs`  `minOccurs` или `maxOccurs` — не число и не `unbounded`.  `↯/s.128.3.4 the XML Schema could not be read because lots is not a valid number of occurrences`  Используйте неотрицательное целое число или `unbounded` для `maxOccurs`.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  `type`, `ref`, `base`, `itemType`, `memberTypes` или `substitutionGroup` использует префикс, который документ не привязывает.  `↯/s.128.3.5 the XML Schema could not be read because the prefix zz is not bound to a namespace`  Объявите префикс с помощью `xmlns:zz="…"` на элементе схемы или на предке.
++ row  `↯/s.128.3.6`  `BadFacet`  Значение фасета не того вида, который принимает фасет, например нечисловое `length`.  `↯/s.128.3.6 the XML Schema could not be read because many is not a valid value for the maxLength facet`  Задайте фасету значение правильного вида.
++ row  `↯/s.128.3.7`  `Duplicate`  Глобальный элемент, тип, атрибут или группа объявлены дважды под одним именем.  `↯/s.128.3.7 the XML Schema could not be read because the element a is declared more than once`  Удалите или переименуйте одно из объявлений.

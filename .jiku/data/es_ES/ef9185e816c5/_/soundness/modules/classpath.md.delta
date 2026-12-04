@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 3 0 11474942538b93b909e8954b893e2970
++ Las clases no tienen por qué estar en archivos. Un mapa de rutas del classpath a bytes construye un
++ cargador de clases del mismo modo, que define cada clase a partir de los bytes que hay en su ruta y
++ ofrece cada entrada como recurso. Así se ejecuta el código que se ha compilado en memoria:
+
+% 2 1 0 0f7f148c654b49a00f9a160bec573620
+
+% 0 1 0 104035cf9b293abe1e748915e34a8cd1
+
+% 0 1 0 1904856455117e29193e1c5613d67c48
+
+% 1 1 0 095fa8cc69721f0b0e45a62b52a4d4fb
+
+@ 0 2 0 0ea2b33d7b56c3ab139a4d19ef4272c7
++ Su padre siempre se nombra, ya que el código que se acaba de compilar se compiló contra algo.

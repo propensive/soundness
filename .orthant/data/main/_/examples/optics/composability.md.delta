@@ -1,8 +1,0 @@
-orthant 2 release
-
-@ 0 1 0 121ccf721b3d3c0c1389d16a0875c013
-+ with the path and the assignment which update a case class. The one import it needs is the
-+ permission to reach into a document by name.
-
-@ 0 2 0 0cf6cb91fbc633721d1c2988b5b6fda5
-+       import dynamicAccess.dynamicJson, strategies.throwUnsafely

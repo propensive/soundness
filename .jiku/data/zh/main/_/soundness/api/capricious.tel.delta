@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       `Random` 包装了一个 `scala.util.Random`。
++       它是一种能力（`caps.Unscoped`），因此从中抽取的代码会在其捕获集中携带它；它也是 `Findable`，因此以上下文值的形式获得。
++       它由 `stochastic` 或 `Seed#stochastic` 根据作用域中的 `Randomization` 创建，或按名称以 `Random.global` 或 `Random.secure` 的形式获得。
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   基于一个共享的无种子生成器的 `Random`，无需作用域即可使用
++       每次调用都包装同一个进程级的生成器，该生成器由 `randomization.unseededRandomization` 惰性创建，因此从中抽取的值永远不可复现。
++       它在使用处被指名，如 `arbitrary[Int]()(using Random.global)`：没有任何东西会在未被要求时从中抽取。
++   entry .secure   基于一个共享的密码学安全生成器的 `Random`
++       与 `global` 相同，但基于 `randomization.secureUnseededRandomization`：在没有传入 `Random` 的地方，它是难以猜测的值（例如会话标识符）的来源。
++   entry .apply   根据作用域中的 `Randomization` 创建的新 `Random`，以给定的 `Seed` 为种子
++       `Random(seed)` 根据上下文 `Randomization` 初始化一个生成器，解析该 `Randomization` 时 `seed` 位于作用域中：在 `seededRandomization` 下，生成器从 `seed` 开始，与在 `Seed#stochastic` 中一样，而无种子的随机化方式会忽略它。
++   entry .Size   随机集合有多少个元素，作为上下文值
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       变体按其索引选取，这不会失败，因此枚举无需作用域中的错误策略即可派生出实例。

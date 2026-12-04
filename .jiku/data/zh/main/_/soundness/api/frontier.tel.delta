@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   将失败的隐式搜索解释为一棵由候选项和类路径建议组成的树
++       一个类型为 `[any] => any` 的 `transparent inline given`，标有 `@scala.annotation.internal.diagnostic`，因此它是每次隐式搜索中的候选项。
++       尝试它时，它会在不包含自身的情况下重复搜索：如果搜索成功，兜底 given 就失败，让编译器在类型变量仍然开放的情况下自行选择实例；如果搜索失败，兜底 given 就以渲染出的 `Diagnostic` 树中止，若没有其他候选项成功，编译器就把它作为错误报告。
++       如果搜索失败时带有另一个标有 `@scala.annotation.internal.diagnostic` 的 given 给出的说明
++       （例如 case class 没有某个字段时透镜的 given 所给出的），兜底 given 就以该说明中止，而不绘制树。
++       对于目标 `NotGiven[X]`，它平凡地成功，这样编译器对每个候选项的否定会把它变成失败，由 `NotGiven` 自己的实例来决定，从而 `NotGiven[X]` 恰好在不存在 `X` 时成立。

@@ -1,0 +1,32 @@
+jiku 2 language
+
+% 0 1 0 0858fff05fd2ba3a0dc07f2d03d5dbd9
+
+% 0 1 0 16f20f0800daec51110000a1cd09e264
+
+@ 0 6 0 1b28df33988420ae079f6cfe75a872e4
++   detail
++       Un `Uuid` est une case class de ses 64 bits de poids fort et de poids faible, `#msb` et
++       `#lsb`. On en crée un nouveau avec `Uuid()`, qui tire un identifiant aléatoire (version 4)
++       du `Random` dans la portée ; on l'écrit littéralement avec `uuid"…"` ; on l'analyse à
++       partir d'un texte avec `.parse`, qui lève `Uuid.Error`, ou avec `.extract`, qui donne un
++       `Optional` ; ou on le construit directement à partir de ses deux moitiés.
+
+% 0 1 0 19b89b6e036980d114701d03c0cb71f6
+
+@ 0 6 0 14d5dca7c1dfd0391cbd3cc0865d59cc
++     detail
++         Tire un identifiant de version 4 du `Random` dans la portée : 122 bits aléatoires, la
++         version et la variante étant fixées. On l'appelle donc dans `stochastic`, ou en nommant
++         une source, comme `Uuid()(using Random.secure)` ; sous une `Randomization` avec graine,
++         les mêmes identifiants sont tirés de nouveau, et un identifiant qui doit être difficile à
++         deviner se tire d'une source sûre. Chaque appel en donne un nouveau ; `jvmInstanceId` en
++         est un tiré une seule fois par programme en cours d'exécution. Le constructeur de case
++         class `Uuid(msb, lsb)` en construit un à partir de ses deux moitiés.
+
+@ 0 3 0 144eeef98253eda80f70b0c8a38edbc8
++   detail
++       Une valeur paresseuse, tirée de `Random.secure` à sa première lecture et identique ensuite
++       pendant toute la vie du programme : elle distingue donc une instance en cours d'exécution
++       d'une autre — dans des journaux, ou dans un verrou ou un message qui doit nommer son
++       propriétaire.

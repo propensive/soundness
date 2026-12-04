@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 174c42f3482b8a40125669e2a5e18343
++ **Пример.** `↯/s.98.1.1 the path could not be watched because the operating system's limit on watched paths has been exceeded`
+
+@ 0 1 0 13276740f2a3a8ca1f7257f903922848
++ **Пример.** `↯/s.98.1.2 the path could not be watched because the path does not exist`
+
+@ 0 1 0 07838f4a8938224c1c9d6860651c200f
++ **Пример.** `↯/s.98.1.3 the path could not be watched because the path is not a directory`
+
+@ 0 1 0 1cd21239b46c952f1173c2c6d3ac1937
++ **Пример.** `↯/s.98.1.4 the path could not be watched because the user does not have permission to watch the path`

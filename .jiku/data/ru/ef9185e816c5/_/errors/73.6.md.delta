@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1d0d77212c0b2e9304a57f77e98950f1
++ column  Код
++ column  Причина
++ column  Значение
++ column  Сообщение
++ column  Решение
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  Значение времени в строке не разобралось.  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  Исправьте исходный файл TZDB или используйте другую его копию.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  Строка `Rule` появилась там, где парсер её не ожидал.  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  Убедитесь, что файл соответствует документированной структуре TZDB.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  Строка `Link` появилась в неожиданной позиции.  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  Убедитесь, что файл соответствует документированной структуре TZDB.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  Строка с информацией о поясе появилась там, где её быть не должно.  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  Убедитесь, что файл соответствует документированной структуре TZDB.
++ row  `↯/s.73.6.5`  `UnparsableDate`  Поле даты в строке не удалось разобрать.  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  Исправьте ошибочную строку.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  Строка с информацией о поясе имела структурно недопустимое содержимое.  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  Убедитесь, что в строке правильные число и порядок столбцов.
++ row  `↯/s.73.6.7`  `BadName`  Имя (пояса или правила) синтаксически недопустимо.  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  Используйте только символы, допускаемые синтаксисом TZDB.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  Указанный файл TZDB не найден на пути классов.  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  Убедитесь, что ресурсы TZDB включены в путь классов; их предоставляет дистрибутив Aviation.

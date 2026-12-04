@@ -1,0 +1,200 @@
+jiku 2 language
+
+@ 0 5 0 1ee7f595bf8faef81676a8d7584a7735
++     Ścieżka zbudowana operatorem `/` jest neutralna względem platformy, dopóki `on` nie zwiąże
++     jej z płaszczyzną, sprawdzając każdą nazwę; ścieżka zbudowana na wartości, która ma już
++     płaszczyznę (`Drive('C') / "Windows"`), na niej pozostaje, a każda dodana nazwa jest
++     sprawdzana w chwili dodania. Gdy nazwy są literałami, sprawdzenie, a także arytmetyka `+`,
++     `toward` i `conjunction`, odbywa się podczas kompilacji; gdy są tekstem z czasu wykonania, w
++     zasięgu musi być `Tactic[Path.Error]`.
+
+@ 0 7 0 09e7569883f3661109a539c0f0e60853
++       `Path of …` ze znanym `Topic` konwertuje się niejawnie (`.convert`) na tę samą ścieżkę na
++       płaszczyźnie, ze sprawdzeniem nazw, więc ścieżkę literałową można przekazać tam, gdzie
++       oczekiwana jest `Path on Linux`. Tekst dekoduje się do ścieżki tylko wtedy, gdy płaszczyzna
++       jest wskazana (`as[Path on Linux]`), ponieważ to płaszczyzna decyduje o separatorze i
++       regułach; korzeń odczytuje `Eradicable` płaszczyzny, który zgłasza `Path.Error` z przyczyną
++       `InvalidRoot` przez `Tactic[Path.Error]` w zasięgu. Końcowy separator jest ignorowany. Każda
++       nazwa jest sprawdzana według reguł płaszczyzny, tak jak sprawdza ją `/`.
+
+% 0 1 0 074111dad224241e1a33719958f6fba5
+
+@ 0 4 0 1601c1dcc41da618173f5338122d16ed
++       Pułapka: nazwa, której typ jest doprecyzowany w miejscu wywołania – `dir / t"$name.txt"` albo
++       ścieżka zbudowana od parametru lambdy – daje `Topic`, do którego nie pasują niektóre giveny
++       zdefiniowane dla zwykłej `Path on Linux`. Zwiąż ścieżkę z `val` oznaczonym typem
++       `Path on Linux` albo wywołaj `on[Linux]` zaraz po złożeniu jej ze stabilnej wartości.
+
+@ 0 40 0 0f6882833da21021115ede2192a9f5c9
++   entry .unplatformed   ścieżka ze znanym tematem i korzeniem, ale bez płaszczyzny, niesprawdzana
++       `Path.unplatformed[root, topic](root, descent*)`: to, co buduje `/`, gdy dziecko nie jest
++       dopuszczalne na płaszczyźnie rodzica, więc wynik nie ma `Plane`, dopóki `on` jej nie
++       zwiąże.
++   entry .decodable   odczytuje `Path on filesystem` z tekstu, z separatorem i korzeniem płaszczyzny
++       Wymaga `Filesystem` płaszczyzny oraz `Radical` i `Eradicable` dla typu jej korzenia. Korzeń
++       odczytuje `Eradicable`, resztę dzieli się według separatora, końcowa pusta nazwa jest
++       pomijana, a każda nazwa jest odescapowywana. Każda nazwa jest następnie sprawdzana przez
++       `Admissible` płaszczyzny dla `Text`, więc nazwa, której płaszczyzna zabrania, taka jak `..`
++       albo pusta nazwa między dwoma separatorami, jest odrzucana tak, jak odrzuca ją `/`; instancja
++       zachowuje `Eradicable` i `Admissible`, a wraz z nimi te taktyki, które one przyjęły, więc
++       płaszczyzna, której korzeń nie może być niepoprawny i która dopuszcza każdą nazwę (sieć WWW),
++       daje dekoder, który nie potrzebuje taktyki.
++   entry .decodable2   odczytuje `Path on filesystem under root` z tekstu, zachowując typ korzenia
++       Jak `.decodable`, dla typu docelowego, który wskazuje także korzeń, takiego jak
++       `Path on Linux under %.type`, potrzebnego w dopasowaniu do wzorca z `/:`.
++   entry .instantiable   tworzy `Path on filesystem` z tekstu, dla API przyjmujących dowolny typ ścieżki
++       Given `Instantiable across Paths from Text`: biblioteka, która zwraca ścieżki typu
++       wybranego przez wywołującego (`entry[Path on Linux]()`), dekoduje je przez niego, z tymi
++       samymi wymaganiami co `.decodable`.
++   entry .trustedInstantiable   tworzy `Path on filesystem` z tekstu ścieżki, o którym już wiadomo, że jest poprawny
++       Given `Instantiable across Paths from Paths.Trusted`: dane ścieżki pochodzące z samego
++       systemu plików nie mogą być niepoprawne, więc dekodowanie odbywa się pod własnym
++       `unsafely`, a wywołujący nie potrzebuje `Tactic[Path.Error]`. Wymaga `Filesystem`
++       płaszczyzny, `Radical` jej korzenia oraz `Eradicable`, który przyjmuje taktykę.
++   entry .encodable   przedstawia ścieżkę jako tekst w notacji jej płaszczyzny: korzeń, a potem nazwy połączone separatorem
++       Wymaga `Filesystem` płaszczyzny; każda nazwa jest escapowana przez `Filesystem#escape`.
++       Ścieżka windowsowa `Drive('D') / "Globe"` koduje się jako `D:\Globe`.
++   entry .showable   pokazuje ścieżkę jako jej zakodowany tekst, dla dowolnej ścieżki na płaszczyźnie z `Filesystem`
++   entry .communicable   przedstawia ścieżkę jako komunikat, czyli jej zakodowany tekst
++   entry .inspectable   diagnostyczne przedstawienie dowolnej ścieżki, z płaszczyzną lub bez: `/verona/capulet`
++       Zawsze dostępne, ponieważ nie wymaga `Filesystem`: korzeń jest pokazywany tak, jak jest
++       przechowywany, czyli już w notacji płaszczyzny, a nazwy są łączone znakiem `/`, bez
++       odescapowania. `(% / "verona" / "capulet").inspect` to `t"/verona/capulet"`.
++   entry .nominable   nazwa ścieżki, dla API, które nazywają rzeczy: jej liść albo tekst korzenia, jeśli ścieżka nie ma nazw
++   entry .generic   dowolna ścieżka na płaszczyźnie z `Filesystem` jako `Abstractable across Paths to Text`
++       To pozwala przekazać ścieżkę serpentine do każdego API, które przyjmuje ścieżkę dowolnego
++       typu (jak robi to `Classpath.Directory(path)`): abstrahuje się ona do swojego
++       zakodowanego tekstu.
++   entry .convert   niejawna konwersja ścieżki o znanych nazwach na tę samą ścieżkę na płaszczyźnie
++       `Conversion[Path of topic under root, Path of topic on filesystem under root]`, przez
++       `#on`, więc nazwy są sprawdzane względem płaszczyzny docelowej podczas kompilacji:
+
+@ 0 13 0 0a4d2495e4f0a50719b68e22501f48be
++   entry .quotient   ekstraktor `/:` dla ścieżki: jej korzeń, a potem reszta jako nazwa lub `Relative`
++       Ścieżka bez nazw nie pasuje. Ścieżka z jedną nazwą pasuje jako `root /: name`, a ścieżka z
++       większą liczbą nazw jako `root /: relative`, gdzie `Relative` ponownie dopasowuje się przez
++       `/:`, za każdym razem odrywając najwyższą nazwę. Korzeń jest dekodowany przez `Eradicable`
++       płaszczyzny. Gdy `Limit` ścieżki jest znany (`Path on Linux under %.type`), korzeń ma ten typ,
++       a korzeń, który może być niepoprawny, wymaga `Tactic[Path.Error]`; ścieżka, której typ
++       wskazuje tylko płaszczyznę (`Path on Linux`), dopasowuje się przez `.quotient2`, który bierze
++       typ korzenia z płaszczyzny i nie potrzebuje taktyki.
++   entry .conjunction   najgłębszy wspólny przodek dwóch ścieżek, obliczany podczas kompilacji, gdy to możliwe
++       Rozszerzenie dla dowolnej `Path`. Gdy nazwy obu ścieżek są znane i mają one wspólny
++       korzeń, nazwy wyniku są w jego typie:
++       `(% / "home" / "work" / "data").conjunction(% / "home" / "more")` to
++       `Path of Mono["home"]`. W przeciwnym razie wynik obliczany jest w czasie wykonania. Wynik
++       jest `Optional`, na wypadek dwóch ścieżek o różnych korzeniach.
+
+@ 0 4 0 012abb066c6812390b7074a2bf0f6b27
++         Zgłasza go `Eradicable` płaszczyzny, gdy tekst jest dekodowany jako ścieżka, oraz
++         `Path#resolve`. Nazwa, która łamie reguły płaszczyzny, czy to dodawana do ścieżki, czy
++         odczytywana jako jej część, również go zgłasza, z przyczyną `InvalidName` i nazwą jako
++         ścieżką.
+
+@ 0 14 0 0cc9dd5d09c7dc09112d8194dc587262
++   entry #name  nazwa liścia ścieżki albo tekst jej korzenia, jeśli nie ma nazw
++   entry #nil   czy ścieżka nie ma nazw, czyli jest samym korzeniem
++   entry #knownElementTypes   czy `Topic` jest znaną krotką, nawet jeśli niektóre jej nazwy są wartościami z czasu wykonania
++   entry #knownElements   czy każda nazwa w `Topic` jest literałem znanym kompilatorowi
++       `(% / "verona" / "capulet").knownElements` to `true`; ścieżka z nazwą pochodzącą ze
++       zmiennej albo z przypisanym typem `Path on Linux` daje `false`.
++   entry #depth   liczba nazw ścieżki, obliczana z `Topic`, gdy jest znany
++   entry #on   ta ścieżka związana z płaszczyzną, z każdą nazwą sprawdzoną według jej reguł
++       `path.on[Linux]` sprawdza każdą nazwę jej instancją `Admissible on Linux` – w czasie
++       kompilacji dla literału, a przez `Tactic[Path.Error]` dla tekstu z czasu wykonania – oraz
++       sprawdza korzeń: czy jego typ jest `Submissible` na płaszczyźnie, czy dekoduje się przez
++       `Eradicable` płaszczyzny, albo czy płaszczyzna ma jeden korzeń. Ścieżka, która już leży na
++       tej płaszczyźnie, jest zwracana bez zmian. Korzeń innej płaszczyzny to błąd kompilacji, więc
++       `(Drive('C') / "verona").on[Linux]` się nie kompiluje, a ścieżka na Linuksie swobodnie
++       konwertuje się na `MacOs`.
+
+@ 0 6 0 007608d85b29ea5502ee46fa693929b4
++   entry #/   dziecko tej ścieżki: jedna nazwa więcej, sprawdzona względem płaszczyzny, jeśli ścieżka ją ma
++       Dzieckiem może być literał napisowy, `Text`, `Name` lub dowolna wartość z instancją
++       `Navigable` (`Uuid`, `Ordinal` we wskaźniku JSON). Jeśli dziecko jest `Admissible` na
++       płaszczyźnie ścieżki, wynik pozostaje na tej płaszczyźnie, a nazwa jest sprawdzana – w
++       czasie kompilacji dla literału, przez `Tactic[Path.Error]` dla tekstu z czasu wykonania. W
++       przeciwnym razie wynik jest neutralny względem platformy, a typ singletonowy dziecka jest
++       dodawany do `Topic`.
+
+@ 0 14 0 19cb7ba2d595acf816bdaed57c0839a3
++   entry #peer   element siostrzany tej ścieżki: jej liść zastąpiony inną nazwą
++       `path.peer("montague")` na `% / "verona" / "capulet"` to `% / "verona" / "montague"`.
++       Nazwa musi być `Admissible` na płaszczyźnie ścieżki. Metoda odczytuje `Topic`, więc na
++       ścieżce, której `Topic` jest abstrakcyjny, degeneruje się; tam element siostrzany należy
++       zbudować od `#parent`.
++   entry #parent   ścieżka o jeden poziom wyżej albo `Unset` dla korzenia
++       Typowana na podstawie `Topic`, gdy jest znany, więc rodzicem `Path of ("capulet", "verona")`
++       jest `Path of Mono["verona"]`, a rodzicem korzenia jest statycznie `Unset`.
++   entry #ancestors   wszyscy przodkowie tej ścieżki, od najbliższego, aż do korzenia
++   entry #+   ta ścieżka z zastosowaną ścieżką względną: najpierw wznoszenie, potem zejście jej nazwami
++       `(% / "home" / "work" / "data") + (? / ^ / "more")` to `% / "home" / "work" / "more"`, a
++       `Topic` wyniku jest obliczany z obu. Ścieżka względna, która wznosi się wyżej, niż ta ścieżka
++       jest głęboka, jest błędem kompilacji, gdy jedno i drugie wynika z typów, i nie potrzeba żadnej
++       taktyki; gdy nie wynika, zgłasza `Path.Error` z przyczyną `RootParent` przez
++       `Tactic[Path.Error]`, która musi wtedy być w zasięgu.
+
+@ 0 43 0 1e7d62af47900c7414b789fc94bcf06a
++   entry .^   jeden krok w górę, zapisywany po `?` lub innym kroku: `? / ^ / ^`
++       Eksportowany do pakietu jako `^`. Nie niesie własnej wartości: `Ascent#/` go przyjmuje i
++       dodaje jeden do wznoszenia.
++   entry .?   bieżąca lokalizacja, pusty `Relative`, od którego buduje się ścieżki względne
++       Eksportowany do pakietu jako `?`. To `Ascent` równy zeru, więc `?` koduje się jako nazwa
++       bieżącej lokalizacji płaszczyzny, `.`, a `? / ^` wspina się o jeden poziom.
++   entry .apply   ścieżka względna z wznoszenia i nazw, od liścia, z wybraną płaszczyzną i typami
++       `Relative(1, List(t"verona"))` to konstruktor klasy case i równa się `? / ^ / "verona"`.
++       Przeciążenie `Relative[filesystem, topic, limit](ascent, descent*)` ustawia trzy składowe
++       typowe, niczego nie sprawdzając.
++   entry .decodable   odczytuje `Relative on filesystem` z tekstu, z nazwami bieżącej lokalizacji, rodzica i separatora płaszczyzny
++       Tekst równy nazwie bieżącej lokalizacji to `?`; w przeciwnym razie dzieli się go według
++       separatora, pomija końcową pustą nazwę i początkową nazwę bieżącej lokalizacji, liczy
++       początkowe nazwy rodzica jako wznoszenie, a resztę traktuje jako zejście. Każda nazwa zejścia
++       jest sprawdzana przez `Admissible` płaszczyzny dla `Text`, więc nazwa rodzica po pierwszej
++       nazwie jest odrzucana.
++   entry .encodable   przedstawia ścieżkę względną w notacji jej płaszczyzny: `../verona` na Linuksie, `..\verona` na Windowsie
++       Ścieżka względna wskazująca na siebie to nazwa bieżącej lokalizacji (`.`), a ścieżka ze
++       wznoszeniem i bez nazw to powtórzona nazwa rodzica (`../..`).
++   entry .showable   pokazuje ścieżkę względną jako jej zakodowany tekst, dla ścieżki na płaszczyźnie z `Filesystem`
++   entry .inspectable   diagnostyczne przedstawienie dowolnej ścieżki względnej, w notacji POSIX: `../../verona` lub `.`
++       Zawsze dostępne, z płaszczyzną lub bez: każdy krok w górę to `..`, nazwy są łączone znakiem
++       `/`, a ścieżka względna wskazująca na siebie to `.`.
++   entry .conversion   niejawna konwersja ścieżki względnej o znanych nazwach na tę samą ścieżkę na płaszczyźnie
++       Przez `#on`, więc nazwy są sprawdzane względem płaszczyzny docelowej.
++   entry .quotient   ekstraktor `/:` dla ścieżki względnej: jej najwyższa nazwa, a potem reszta
++       Ścieżka względna z dwiema nazwami pasuje jako `name /: name`, a z większą liczbą nazw jako
++       `name /: relative`, więc ścieżkę dopasowaną przez `/:` można rozebrać nazwa po nazwie.
++       Ścieżka względna z mniej niż dwiema nazwami nie pasuje.
++   entry #ascent   o ile kroków w górę ścieżka się wspina, zanim zacznie schodzić
++   entry #descent   nazwy ścieżki, od liścia
++   entry #Topic   krotka nazw ścieżki, od najgłębszej, gdy kompilator je zna
++   entry #Limit   wznoszenie ścieżki, jako typ literałowy, gdy jest znane
++   entry #delta   zmiana głębokości wyznaczana przez ścieżkę: liczba jej nazw minus wznoszenie
++   entry #name   nazwa liścia albo `Unset`, jeśli ścieżka nie ma nazw
++   entry #self   czy to ścieżka względna wskazująca na siebie, bez wznoszenia i bez nazw
++   entry #rename   ta ścieżka z liściem przemianowanym funkcją jego starej nazwy, odczytywanej jako `prior`
++   entry #on   ta ścieżka względna związana z płaszczyzną, z każdą nazwą sprawdzoną według jej reguł
++       Ścieżka względna, która leży już na płaszczyźnie `Compliant` z docelową (ścieżka
++       linuksowa wewnątrz archiwum tar), konwertuje się bez sprawdzeń; w przeciwnym razie każdą
++       nazwę sprawdza jej instancja `Admissible` na płaszczyźnie docelowej.
++   entry #unqualified   ta ścieżka względna z zapomnianą płaszczyzną
++   entry #parent   ścieżka o jeden poziom wyżej: bez liścia albo z jednym krokiem wznoszenia więcej, jeśli nie ma nazw
++   entry #/   dziecko tej ścieżki względnej: jedna nazwa więcej, sprawdzona względem płaszczyzny, jeśli ścieżka ją ma
+
+@ 0 5 0 1a0e3fb0cdc22aae0744a436310ec52f
++       `value is Admissible on plane` sprawdza tekst, który ma stać się nazwą w ścieżce na
++       `plane`, gdy dodają go `Path#/`, `Path#peer` i `on`. Literał napisowy jest sprawdzany w
++       czasie kompilacji według reguł `Nominative` płaszczyzny (`.admissible`), więc
++       `% / "fo/o"` na Linuksie się nie kompiluje; `Text` z czasu wykonania jest sprawdzany w
++       chwili dodania, zgłaszając `Path.Error` przez `Tactic[Path.Error]` w zasięgu (`.text`),
++       chyba że jest już `Name` tej płaszczyzny.
+
+% 0 1 0 0198b387a1201e38018a3b036cfa24a5
+
+@ 0 7 0 1c7891465d02e90a079ee5d19b4d973f
++   entry .unchecked   instancja, która przyjmuje każdą wartość, dla typu nazwy, który nie może być niepoprawny
++   entry .apply   instancja z funkcji sprawdzającej, która zgłasza błąd, jeśli tekst nie jest poprawną nazwą
++   entry .text   sprawdza `Text` z czasu wykonania według reguł płaszczyzny, przez `Tactic[Path.Error]`
++       `Name` danej płaszczyzny nie wymaga sprawdzenia ani taktyki; każdy inny tekst jest sprawdzany
++       jako `Name` w chwili dodania do ścieżki, zgłaszając `Path.Error`, jeśli łamie regułę.
++   entry .admissible   sprawdza literał napisowy według reguł `Nominative` płaszczyzny podczas kompilacji
++   entry #check   sprawdza tekst nazwy, zgłaszając błąd, jeśli nie jest dopuszczalna

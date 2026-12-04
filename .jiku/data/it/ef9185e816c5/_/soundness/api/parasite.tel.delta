@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
++     Due scelte si fanno importando un given per nome, e `import soundness.*` non ne fa nessuna
++     al posto tuo, poiché `import pkg.*` non importa mai i given. Il **modello di threading** è
++     un `Threading` dall'oggetto `threads`: `virtualThreads` esegue ogni task su un virtual
++     thread della JVM, `platformThreads` su un platform thread, `adaptiveThreads` su quello che
++     la JVM mette a disposizione, `pooledThreads` su thread portatori riutilizzabili per un
++     fan-out a grana fine, e `javascriptThreads` in modo eager su un unico trefolo per l'event
++     loop. La **successione**, dal package `probates`, decide la sorte di un figlio ancora in
++     esecuzione quando il corpo del genitore si completa: `awaitProbate` lo attende,
++     `cancelProbate` lo cancella, e `panicProbate` va in panico. Ogni sospensione richiede
++     inoltre una `Tactic[Async.Error]` nell'ambito, che fornisce `strategies.throwUnsafely` o
++     un blocco `safely`.
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     La **cancellazione** è cooperativa. `task.cancel()` interrompe un task dove esso si
++     *mette in pausa* — uno `snooze`, un `await`, un `attend` — e lo ferma dove esso *cede*: una
++     chiamata a `relent()` in un corpo che altrimenti non si mette in pausa. `sleep` è la pausa
++     non interrompibile, che aspetta fino alla sua intera scadenza qualunque cosa accada; il task
++     cancellato si ferma poi al suo `snooze` o `relent()` successivo. Solo un task del cui corpo si
++     sa che raggiunge un punto simile ha un `cancel`: `async` dà un
++     `Task[result] & Cancellable` quando il suo corpo è un `Relenting[result]` — uno che termina
++     con `relent()`, `relent(value)` o uno `snooze` — e un semplice `Task[result]` altrimenti.
+
+@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
++       Quando il blocco termina, ritornando o lanciando un'eccezione, il `Probate` nell'ambito
++       decide la sorte di ogni task avviato direttamente sotto di esso che sia ancora in
++       esecuzione, e ogni demone in tale condizione viene cancellato: nessun task sopravvive al
++       blocco.
+
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
++       Richiede un `Threading` (importato per nome da `threads`), un `Probate` (da `probates`) e un
++       `Codepoint`, e il suo risultato è un `Tactic[Async.Error] ?=> result`, quindi dove viene
++       chiamato deve esserci nell'ambito una `Tactic[Async.Error]`, che fornisce
++       `strategies.throwUnsafely` o un blocco `safely`.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       Il tipo dell'handle segue quello del corpo. Un corpo che è un `Relenting[result]` — la
++       sua ultima espressione è `relent(value)`, `relent()` o uno `snooze` — dà un
++       `Task[result] & Cancellable`. Qualsiasi altro corpo dà un `Task` del tipo proprio del
++       corpo, senza `cancel`. La scelta è fatta dall'istanza di `Spawnable` del tipo del corpo.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     Il suo risultato è un `Relenting[Unit]`, che è anche un `Unit`. `relent(value)` fa lo
++     stesso e poi restituisce `value` come `Relenting`. Un task il cui corpo termina con l'uno
++     o con l'altro è `Cancellable`.
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
++ entry .Cancellable   un handle attraverso cui un lavoro può essere cancellato: `task.cancel()`
++     Un `Task` lo è solo se il suo corpo era un `Relenting`, quindi `async(relent(6*7))` è un
++     `Task[Int] & Cancellable` e `async(6*7)` è un `Task[Int]` su cui `cancel` non compila.
++     `map`, `bind`, `sequence`, `Promise#task` e `Task.sleep` danno task cancellabili, poiché
++     ciascuno attende in un punto di cancellazione.
++   entry #cancel   cancella il task: lo interrompe dove si mette in pausa, lo ferma dove cede
++       Un task che ha finito non ne è toccato. La chiamata attende che il trefolo del task
++       termini, quindi al ritorno nulla del corpo è ancora in esecuzione; il suo `await` allora
++       solleva `Async.Error(Cancelled)`.
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   un valore che ha superato un punto di cancellazione
++     Un tipo opaco, `Relenting[+result] <: result`. Nulla al di fuori di `parasite` può crearne
++     uno da un semplice valore: le sue fonti sono `relent()` e `snooze`, che danno un
++     `Relenting[Unit]`, e `relent(value)`, che dà un `Relenting` del suo argomento. Un corpo di
++     task di questo tipo produce un task `Cancellable`, quindi chi vuole cancellare un task deve
++     decidere dove il suo corpo si fermerebbe.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     Dimostra poco: un corpo che cicla per un'ora e poi cede una volta sola è un `Relenting`.
++     Un corpo di lunga durata ha comunque bisogno di un `relent()` dentro il suo ciclo. Un
++     `Relenting[result]` è un `result`, quindi `snooze` e `relent()` restano utilizzabili
++     ovunque si voglia un `Unit`.
+
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
++ entry .Spawnable   decide il tipo dell'handle di un task da quello del suo corpo: `body is Spawnable`
++     `async`, `task` e `transfer` ne prendono una per il tipo del loro corpo. Per un
++     `Relenting[result]` ha `Result = result` e `Mark = Cancellable`; per qualsiasi altro tipo
++     ha `Result` uguale a quel tipo e `Mark = Any`. L'handle è un `Task[Result] & Mark`.
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   l'handle su un calcolo avviato, atteso per il suo risultato
+
+@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
++       Un `Task[result]` è ciò che restituiscono `async` e `task`: un `Worker` sotto il monitor
++       nell'ambito, che esegue il suo corpo su un trefolo del supervisore. Il suo membro di tipo
++       `Error` porta l'unione degli errori che il corpo può sollevare, raffinata dall'alias
++       `emits`, quindi `async(abort(CueError(1)))` è un
++       `Task[Nothing] emits (CueError | Async.Error)`, e `await` consegna un errore sollevato
++       attraverso la `Tactic[Error | Async.Error]` del chiamante, ancora tipato. `Async.Error` è
++       sempre possibile — cancellazione, un timeout — quindi viene aggiunto nel punto
++       dell'`await`.
+
+@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
++   entry .race   il primo risultato di una collezione di task, cancellando gli altri
++       Un'estensione su una `List`, una `Sequence`, una `Chain` o un `Set` di task, e su un
++       `Iterable[Task[result]]`: `tasks.race()` attende una promise a cui ogni task offre il
++       proprio risultato, restituisce il primo offerto, e cancella ogni task in un `finally`,
++       poiché gli altri risultati non servivano. Un task già completo vince subito. Richiede un
++       `Monitor`, un `Probate.Shared` e una `Tactic[Async.Error]`.
+
+@ 0 10 0 125e735c6f3ca51907cbc083bb1565a4
++   entry #Error   gli errori che il corpo può sollevare, consegnati all'`await`; `Hazard` nella sua forma più ampia
++   entry #ready   se il task è stato completato, è fallito o è stato cancellato
++   entry #attend   attende che il task si risolva, senza risultato e senza errore
++   entry #await   attende il risultato, consegnando un errore sollevato attraverso la tattica del chiamante
++       `task.await()` attende senza limite; `task.await(duration)` solleva
++       `Async.Error(Timeout)` se il task non si è risolto quando la scadenza passa, e a quel
++       punto lo abbandona senza cancellarlo. Entrambi richiedono un `Monitor` e una
++       `Tactic[Error | Async.Error]`: un errore sollevato dal corpo arriva tipato come l'`Error`
++       del corpo, e la cancellazione come `Async.Error(Cancelled)`. Un task può essere atteso un
++       numero qualsiasi di volte; le attese successive restituiscono direttamente il valore
++       consegnato.
+
+@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
++         Sollevato attraverso la `Tactic[Async.Error]` di cui ogni `await`, `fulfill` e
++         `supervise` ha bisogno. Il suo `#reason` dice quale: `Cancelled` dall'attesa di un task
++         o di una promise cancellati, o dall'adempimento di una promise cancellata; `Incomplete`
++         da `Worker#result` prima che il corpo finisse; `AlreadyComplete` dall'adempimento di
++         una promise due volte; e `Timeout` da `await(duration)` quando la scadenza è passata.
+
+@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
++       Quale scegliere discende da ciò che fanno i figli: il lavoro che modifica lo stato vuole
++       `awaitProbate`, così ogni figlio arriva alla fine; il lavoro puro può prendere
++       `cancelProbate`; e il codice il cui design consiste nell'attendere ogni task che avvia
++       vuole `panicProbate`, così un `await` dimenticato è un errore anziché un'attesa
++       silenziosa.
+
+@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
++   entry .Shared   un `Probate` che cattura solo capability `Durable`
++       `Probate^{caps.any.only[anticipation.Durable]}`: ciò che un `Worker` conserva deve
++       essere condiviso, poiché un worker è un `Monitor` condiviso, quindi ogni firma
++       `(using Monitor^, Shared)` prende una successione di questo tipo. Le successioni pure di
++       `probates` sono conformi banalmente; una successione che si chiude su una risorsa
++       esclusiva, o su una `Tactic`, non può essere consegnata a un task.
+
+@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
++       Il lavoro che modifica lo stato vuole `awaitProbate`, così ogni figlio arriva alla fine;
++       il lavoro puro può prendere `cancelProbate` e fermarsi ovunque si trovi; e il codice il
++       cui design consiste nell'attendere ogni task che avvia vuole `panicProbate`, così un
++       `await` dimenticato è un errore anziché un'attesa silenziosa.
+
+@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
++   entry .awaitProbate   il genitore attende ogni figlio non finito prima di completarsi
++       Il figlio viene atteso sul trefolo stesso del worker che si completa; l'`await` del
++       genitore ritorna solo quando ogni figlio si è risolto.
++   entry .cancelProbate   il genitore cancella ogni figlio non finito
++       Il figlio viene interrotto dove si mette in pausa e si ferma dove cede; il risultato del
++       genitore non ne è toccato.
++   entry .panicProbate   un figlio non finito è un panic: _asynchronous child task did not complete_

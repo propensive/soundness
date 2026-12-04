@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
++   entry .uds   обслуживает Unix-domain-сокет: `Uds is Bindable`, обработчик `Duplex => Data`
++       Привязывает через `Socket.Backend#listenDomain`, поэтому файл сокета создаётся по пути и
++       не должен уже существовать. У domain-сокета нет сетевого интерфейса, поэтому интерфейс
++       `listenOn` игнорируется. Недоступно на Scala Native и WASI (`Bind.Error(Unsupported)`).
++   entry .tcpPort   обслуживает TCP-порт: `Tcp.Port is Bindable`, обработчик `Duplex => Data`
++       Каждое принятое соединение — это `Duplex`; обработчик читает запрос из его `source`, а
++       возвращаемый им ответ записывается обратно целиком, после чего соединение закрывается.
++       Обработчик, которому нужен разговор, а не ответ, сам читает и пишет в `Duplex` и возвращает
++       пустой `Data`. Литерал порта, `tcp"8080"`, обслуживается так же.
++   entry .udpPort   обслуживает UDP-порт: `Udp.Port is Bindable`, обработчик `Packet => UdpResponse`
++       Каждая датаграмма — это `Packet` с адресом и портом отправителя;
++       `UdpResponse.Reply(data)` отправляет датаграмму обратно этому отправителю, а
++       `UdpResponse.Ignore` ничего не отправляет. `Socket.Backend#listenUdp` не объявляет
++       `Bind.Error`, поэтому сбой привязки UDP выбрасывается как исключение.
++   entry #Binding   дескриптор бэкенда для привязанного сокета
++   entry #Input   что обработчик получает при каждом поступлении: `Duplex` или `Packet`
++   entry #Output   чем отвечает обработчик: `Data`, `UdpResponse` или `Multicast.Reply`
++   entry #bind   привязывает сокет, на одном интерфейсе или на всех, порождая `Bind.Error`
++   entry #connect   блокируется до следующего поступления на привязке, порождая `Socket.Error`
++   entry #transmit   выполняет ответ обработчика на поступление
++   entry #close   закрывает соединение одного поступления после отправки ответа
++   entry #stop   закрывает привязку, разблокируя ожидающий `#connect`
+
+@ 0 16 0 1550f31f52374f9a0b9afe7fdc583af9
++   entry .apply   экземпляр из функции `(endpoint, interface) -> Duplex`, которая не может завершиться неудачей
++       Для конечной точки, дуплекс которой уже под рукой, — скажем, внутрипроцессный
++       `Duplex.pair()` в тесте. `connect` трейта объявляет `raises Socket.Error`, поэтому лямбда
++       не может напрямую быть экземпляром.
++   entry .uds   подключается к Unix-domain-сокету как `Duplex`: `Uds is Connectable`
++       Через `Socket.Backend#duplexDomain`, с `Every[Socket.Option.Domain]` из области
++       видимости; у domain-сокета нет интерфейса, поэтому аргумент интерфейса игнорируется.
++       Порождает `Socket.Error(Unsupported)` на Scala Native и WASI.
++   entry .tcpEndpoint   подключается к удалённой конечной точке TCP как `Duplex`: `Endpoint[Tcp.Port] is Connectable`
++       Через `Socket.Backend#duplexTcp`, с `Every[Socket.Option.Tcp]` из области видимости. Экземпляр
++       разрешается только с разрешением `Online` (`import internetAccess.online`) и является
++       возможностью, несущей это свидетельство, так что решение выйти в сеть видно в месте
++       использования. Неудачное подключение порождает `Socket.Error` с `Dns`, `Refused`, `Timeout`
++       или `Connect`. Он задан и для любого уточнения порта, так что к конечной точке на литерале
++       порта, `ip"10.0.16.4" on tcp"8080"`, тоже можно подключиться.
++   entry #connect   открывает соединение, привязывая локальную сторону к интерфейсу, если он задан

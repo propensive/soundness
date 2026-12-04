@@ -1,8 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
-+ Una lente no sabe nada de JSON, y JSON no sabe nada de lentes, pero un documento analizado se
-+ actualiza con la ruta y la asignación que actualizan una case class. La única importación que
-+ necesita es el permiso para acceder a un documento por nombre.
-
-% 0 1 0 15a3e10b6543ef710cb936675067c7f7

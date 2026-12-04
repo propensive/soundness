@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0850da1213ff3cf50e3768804262b331
++ **Przykład.** `↯/s.73.3.1 the date was not valid because 2026-13-01 does not conform to format ISO-8601 (... at ...)`
+
+@ 0 1 0 1ec60560df27ba070f503bccacdccb78
++ **Przykład.** `↯/s.73.3.2 the date was not valid because 2026-2-30 does not exist in the calendar Gregorian`
+
+@ 0 1 0 1c0eff1c401a36bb1246a062df15865d
++ **Przykład.** `↯/s.73.3.3 the date was not valid because Ides is not a recognized weekday`
+
+@ 0 1 0 11700d47ee181a370dd1beb06d9589dc
++ **Przykład.** `↯/s.73.3.4 the date was not valid because the wall-clock time does not exist in its timezone (a spring-forward DST gap)`

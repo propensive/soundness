@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0587fabb02ed307b0ecc88ad55d1daed
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  un chiffre
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_

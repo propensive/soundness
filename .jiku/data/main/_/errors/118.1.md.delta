@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 0 0 0519d3bddc974a5a1375c152613df537
++ row  `↯/s.118.1/t.1.25`  `PragmaHardSpace`  the pragma line has a run of two or more spaces
++ row  `↯/s.118.1/t.1.26`  `PragmaAtom`  a source or literal atom is attached to the pragma line
++ row  `↯/s.118.1/t.1.27`  `IdentifiedInlineSchema`  the pragma has a schema reference or layer selection beside its inline schema
++ row  `↯/s.118.1/t.1.28`  `InlineSignatureMismatch`  the pragma signature is not the composed signature of the inline schema

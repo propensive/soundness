@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 02537b88d2a9764301fa1580ca7f6ee3
++ ↯/s.87.3 there is no contextual Encodable in Query instance for values of type Widget

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 0cf2507239a0857706feecb320f15ef9
++ Il confine viene letto dalla prima riga del corpo. Quando un'intestazione `Content-Type` ne ha dichiarato
++ uno, lo si passa come secondo argomento, `Multipart.parse(body, t"xyz")`: qualsiasi preambolo prima del
++ primo delimitatore viene saltato, e un corpo che quel confine non delimita solleva
+
+% 0 1 0 1cef628dfaba376f1260a46754c819ac

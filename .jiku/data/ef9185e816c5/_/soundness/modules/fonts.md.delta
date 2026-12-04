@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 064ac20a457139d007dfe72d72eb75b1
++ val font: Sfnt = Sfnt(Classpath / "fonts" / "text.ttf")
+
+@ 0 1 0 0e1275326cb60c280165229d583bf6ea
++   val interFile: Sfnt = Sfnt(Classpath / "fonts" / "Inter-Variable.ttf")

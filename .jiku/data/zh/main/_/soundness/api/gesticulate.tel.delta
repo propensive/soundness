@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   部分应如何呈现：`Inline`、`Attachment` 或 `FormData`
++       部分的 `Content-Disposition` 头部中的记号。
++       表单上传的各部分是 `FormData`；`Inline` 和 `Attachment` 是消息各部分的处置方式。
++       其他记号会使解析失败，原因为 `Multipart.Error.Reason.BadDisposition`。
++   entry .parse   从任意字节来源解析 multipart 正文，在到达每个部分时借出它
++       `Multipart.parse(input)` 接受任何 `is Streamable by Data over Credit` 的值——`Chain[Data]`、请求正文、文件——并从其第一行（`--boundary`）读取边界，因此无需事先知道边界。从 `Content-Type` 头部得到边界的调用者把它作为第二个参数 `boundary` 传入：这时会查找第一个分隔符，因此它之前的前导内容会被跳过，而不以该边界分隔的正文会抛出 `NoBoundary(boundary)`。
++       它需要一个 `Tactic[Multipart.Error]`，结果会保留它（部分的正文通过它抛出被截断的读取），并在第一个格式错误的字节处抛出 `Multipart.Error`：对于缺失的边界或行尾，抛出 `Expected(char)`；对于无法读取的 `Content-Disposition`，抛出 `BadDisposition`。
++       头部按 ASCII 读取；没有 `Content-Disposition` 的部分是没有名称的 `FormData`。
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         错误 `↯/s.81.2`：_multipart data could not be read because `reason`_。
++         由 `Multipart.parse` 在到达问题所在时通过 `Tactic[Multipart.Error]` 抛出；由于各部分是惰性读取的，这可能发生在强制求值后面某个部分时，而不是在调用时。
++         `.Reason` 的编号就是错误的子编号（937.1 到 937.7）。
++     entry .Reason   multipart 正文无法读取的原因
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  仅在向 `parse` 传入边界时抛出
+
+@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
++       entry #number   原因的编号，`1` 到 `7`，即错误的子编号
++     entry .communicable   把每种原因渲染为其消息
++     entry #reason   正文无法读取的原因
++   entry #parts   各部分，按顺序，作为惰性链
++       每个部分在链被强制求值时解析，强制求值某个部分的后继会跳过并关闭该部分的正文。
++       该链会进行记忆化，因此可以遍历不止一次，但正文只有在其部分是最近被强制求值的那个时才能读取。
++   entry #at   带有某个字段名的部分，或 `Unset`
++       `upload.at(t"avatar")` 查找其 `Content-Disposition` 指明该字段的第一个部分。
++       查找它会强制求值它之前的每个部分，因而关闭它之前各部分的正文。

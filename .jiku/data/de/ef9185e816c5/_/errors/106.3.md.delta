@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 108f96ce848376fc100ce8d484598b28
++ column  Grund
++ column  Bedeutung
++ column  Meldung
++ column  Behebung
++ row  `↯/s.106.3.1`  `JsonType`  Der Typ des Werts entspricht nicht dem, was das Schema verlangt.  `↯/s.106.3.1 the JSON was not valid according to the schema because expected JSON type number, but found string`  Geben Sie einen Wert des Typs an, den das Schema verlangt, oder lockern Sie das Schema, wenn der Typ wirklich flexibel ist.
++ row  `↯/s.106.3.2`  `MissingValue`  Ein verlangter Wert fehlt im JSON. Der Grund nennt das fehlende Feld, wo es bekannt ist.  `↯/s.106.3.2 the JSON was not valid according to the schema because the value of locality was missing`  Ergänzen Sie das fehlende Feld, oder markieren Sie es im Schema als optional.
++ row  `↯/s.106.3.3`  `IntOutOfRange`  Ein ganzzahliger Wert liegt außerhalb des vom Schema erlaubten `minimum`/`maximum`. Ausgelöst vom Provider-Typ `"integer!"`; eine fehlende Schranke ist `Unset` statt eines Sentinels.  `↯/s.106.3.3 the JSON was not valid according to the schema because the value was not between 1 and 99`  Beschränken Sie den Wert auf den vom Schema erlaubten Bereich.
++ row  `↯/s.106.3.4`  `PatternMismatch`  Ein String-Wert passt nicht auf den regulären Ausdruck im `pattern` des Schemas.  `↯/s.106.3.4 the JSON was not valid according to the schema because the value did not conform to the regular expression [a-z]+`  Passen Sie den Wert an das Pattern des Schemas an, oder lockern Sie das Pattern.
++ row  `↯/s.106.3.5`  `NumberOutOfRange`  Eine Zahl liegt außerhalb des `minimum`/`maximum` (oder der exklusiven Schranken), das das Schema deklariert. Ausgelöst vom Provider-Typ `"number!"`.  `↯/s.106.3.5 the JSON was not valid according to the schema because the number was not between -90.0 and 90.0`  Beschränken Sie den Wert auf den vom Schema erlaubten Bereich.
++ row  `↯/s.106.3.6`  `LengthOutOfRange`  Die Länge eines Strings liegt außerhalb von `minLength`/`maxLength` des Schemas. Ausgelöst vom Provider-Typ `"string!"`.  `↯/s.106.3.6 the JSON was not valid according to the schema because the string's length was not between 1 and 214`  Kürzen oder verlängern Sie den Wert, damit er zum Schema passt.
++ row  `↯/s.106.3.7`  `NotPermitted`  Ein String ist keiner der `enum`-Werte des Schemas (oder sein `const`). Ausgelöst vom Provider-Typ `"enum"`.  `↯/s.106.3.7 the JSON was not valid according to the schema because the value Polygon was not one of Point`  Verwenden Sie einen der aufgeführten Werte, oder erweitern Sie das `enum` des Schemas.
++ row  `↯/s.106.3.8`  `UnexpectedKind`  Ein Wert ist von einer JSON-Art, die keine der Alternativen seiner Union (`anyOf`, `oneOf` oder ein `type`, das mehrere nennt) akzeptiert.  `↯/s.106.3.8 the JSON was not valid according to the schema because the value was a JSON boolean, which is not one of string, number`  Geben Sie einen Wert einer der Arten an, die das Schema aufführt.
++ row  `↯/s.106.3.9`  `Unparsable`  Der Text eines Strings ist für sein `format` nicht gültig: ein `json-pointer` oder ein `regex`, der sich nicht parsen lässt.  `↯/s.106.3.9 the JSON was not valid according to the schema because the value a[ is not a valid regex`  Korrigieren Sie den Wert, sodass er sich in seinem Format parsen lässt.

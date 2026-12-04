@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   erklärt eine fehlgeschlagene implizite Suche als Baum von Kandidaten und Vorschlägen vom Klassenpfad
++       Ein `transparent inline given` vom Typ `[any] => any`, mit
++       `@scala.annotation.internal.diagnostic` markiert, sodass es in jeder impliziten Suche ein
++       Kandidat ist. Wird es versucht, wiederholt es die Suche ohne sich selbst: Gelingt die Suche,
++       schlägt das Catch-all fehl, damit der Compiler die Instanz selbst wählt, während seine
++       Typvariablen noch offen sind; schlägt die Suche fehl, bricht das Catch-all mit einem
++       dargestellten `Diagnostic`-Baum ab, den der Compiler als Fehler meldet, wenn kein anderer
++       Kandidat gelingt. Wo die Suche mit der Auskunft eines anderen, mit
++       `@scala.annotation.internal.diagnostic` markierten Givens fehlschlägt, wie es bei dem einer
++       Linse der Fall ist, wenn eine Case-Klasse kein solches Feld hat, bricht das Catch-all mit
++       dieser Auskunft ab und zeichnet keinen Baum. Für ein Ziel `NotGiven[X]` gelingt es
++       trivial, sodass die Negation pro Kandidat im Compiler es in einen Fehlschlag verwandelt
++       und die eigenen Instanzen von `NotGiven` entscheiden, und `NotGiven[X]` gilt genau dann,
++       wenn es kein `X` gibt.

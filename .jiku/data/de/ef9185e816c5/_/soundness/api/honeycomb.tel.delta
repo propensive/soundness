@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 58 0 00328958a118cc0119fcf574450d9e15
++   entry #Meter   `<meter>`: ein skalarer Messwert in einem bekannten Bereich, über Phrasing-Inhalten
++       Nimmt `value`, `min`, `max`, `low`, `high` und `optimum`, jeweils als `Decimal`.
++   entry #Nav   `<nav>`: Navigationslinks, über Flussinhalten
++   entry #Noscript   `<noscript>`: Ersatz für den Fall, dass Skripte abgeschaltet sind; transparent, dazu `<link>`-, `<style>`- und `<meta>`-Kinder
++       In einem `<body>` nimmt es auf, was sein Elternelement aufnimmt. Die Spezifikation erlaubt in
++       einem `<head>` nur `<link>`, `<style>` und `<meta>`, und ein `<head>` lässt ohnehin nichts
++       anderes zu; die drei sind zugelassen, wo immer das Element steht.
++   entry #Object   `<object>`: eine externe Ressource; transparent, mit `data`, `type`, `name`, `form`, `width` und `height`
++       Ein Grenz-Tag für Formatierungselemente.
++   entry #Ol   `<ol>`: eine geordnete Liste, über `<li>`-Elementen; dazwischen nur Leerraum
++       Nimmt `reversed`, `start` und `type`.
++   entry #Optgroup   `<optgroup>`: eine Gruppe von `<option>`s mit einer `<legend>`; selbstschließend, dazwischen Leerraum
++       Nimmt `disabled` und `label`.
++   entry #Option   `<option>`: eine Auswahlmöglichkeit in einem `<select>` oder einer `<datalist>`, über Text; selbstschließend
++       Nimmt `disabled`, `label`, `selected` und `value`. Verdeckt `scala.Option` innerhalb
++       von `import htmlDoms.whatwg.*`, was ein weiterer Grund ist, `Optional` vorzuziehen.
++   entry #Output   `<output>`: das Ergebnis einer Berechnung, über Phrasing-Inhalten; `for` benennt seine Eingaben
++   entry #P   `<p>`: ein Absatz, über Phrasing-Inhalten; selbstschließend
++       Die Selbstschließung ist das, was `<p>one<p>two` als zwei Absätze parsen lässt;
++       `P(Div(…))` kompiliert nicht, da ein `<div>` kein Phrasing-Inhalt ist.
++   entry #Picture   `<picture>`: ein Bild mit alternativen `<source>`s, über `<source>` und `<img>`; dazwischen Leerraum
++   entry #Pre   `<pre>`: vorformatierter Text, über Phrasing-Inhalten
++       Leerraum darin wird vom Serialisierer beibehalten, wo die eingerückte Formatierung ihn
++       anderswo neu umbrechen darf.
++   entry #Progress   `<progress>`: der Fortschritt einer Aufgabe, über Phrasing-Inhalten; `value` und `max`
++   entry #Q   `<q>`: ein Inline-Zitat, über Phrasing-Inhalten; `cite` gibt seine Quelle an
++   entry #Rp   `<rp>`: Ausweichklammern für Ruby-Annotationen, über Text; selbstschließend
++   entry #Rt   `<rt>`: eine Ruby-Annotation, über Phrasing-Inhalten; selbstschließend
++   entry #Ruby   `<ruby>`: mit Ruby annotierter Text, über Phrasing-Inhalten mit `<rt>` und `<rp>`
++   entry #S   `<s>`: nicht mehr zutreffender Text, über Phrasing-Inhalten
++   entry #Samp   `<samp>`: Beispielausgabe, über Phrasing-Inhalten
++   entry #Script   `<script>`: ein Skript, über Rohtext
++       `Html.Mode.Raw`: Der Inhalt wird bis zum ersten `</script>` gelesen, ohne Entitäten zu
++       dekodieren oder Tags zu erkennen, und unverändert geschrieben. Nimmt `src`, `type`,
++       `async`, `defer`, `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`,
++       `blocking` und `fetchpriority`.
++   entry #Search   `<search>`: ein Suchformular oder eine Gruppe von Steuerelementen, über Flussinhalten
++   entry #Section   `<section>`: ein generischer Abschnitt, über Flussinhalten
++   entry #Select   `<select>`: ein Dropdown-Steuerelement, über `<option>`, `<optgroup>`, `<hr>`, `<button>` und `<noscript>`
++       Zwischen den Kindern nur Leerraum. Nimmt `name`, `multiple`, `size`, `disabled`,
++       `required`, `form` und `autocomplete`.
++   entry #Selectedcontent   `<selectedcontent>`: der gespiegelte Inhalt der gewählten Option eines anpassbaren `<select>`; leer
++   entry #Slot   `<slot>`: ein Einfügepunkt im Shadow Tree; transparent, mit `name`
++   entry #Small   `<small>`: Randbemerkungen und Kleingedrucktes, über Phrasing-Inhalten
++   entry #Source   `<source>`: eine Medien- oder Bildquelle; leer
++       Nimmt `src`, `type`, `srcset`, `sizes`, `media`, `width` und `height`.
++   entry #Span   `<span>`: ein generischer Phrasing-Container
++   entry #Strong   `<strong>`: große Wichtigkeit, über Phrasing-Inhalten
++   entry #Style   `<style>`: eingebettetes CSS, über Rohtext
++       `Html.Mode.Raw`: `Style(".a { color: red }")` schreibt seinen Text unverändert, ohne
++       Entitätskodierung, und der Parser dekodiert keine. Nimmt `media` und `blocking`.
++   entry #Sub   `<sub>`: ein tiefgestellter Text, über Phrasing-Inhalten
++   entry #Summary   `<summary>`: die Beschriftung eines `<details>`, über Phrasing-Inhalten oder einer Überschrift
++   entry #Sup   `<sup>`: ein hochgestellter Text, über Phrasing-Inhalten
++   entry #Svg   `<svg>`: SVG-Inhalt, fremd für HTML
++       Ein fremdes Tag: Seine Kinder sind `Html.Element.foreign`-Knoten, die der Parser für
++       jedes Tag darin baut, wobei die Groß- und Kleinschreibung der Attribute beibehalten und
++       `<![CDATA[…]]>` angenommen wird. Nimmt `width` und `height`.

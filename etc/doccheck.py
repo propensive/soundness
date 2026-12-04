@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate every ```scala example in the tutorials under doc/soundness/modules/ through the flame
 REPL, and report each fence as ran, rejected, or thrown. The tutorials are read from out/doc, the
-copy of the Orthant store's English which `make docs` exports.
+copy of the Jiku store's English which `make docs` exports.
 
 flame (the Soundness REPL, https://github.com/propensive/flame) exposes its engine as a JSON
 API when started with `flame serve`: `POST /api/sessions` creates a named session and

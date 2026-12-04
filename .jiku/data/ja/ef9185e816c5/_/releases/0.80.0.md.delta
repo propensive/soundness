@@ -1,0 +1,71 @@
+jiku 2 language
+
+% 0 1 0 0b9519dc878b57e5008fe7c2e46fdfac
+
+@ 0 1 0 1c284e1f771309751588e15f65047ea9
++ 2026年12月1日リリース。0.79.0 以降の 19 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.80.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 15 0 0bfdb714d46afe81139f78a67e5aa593
++ - Soundness は Scala の `main` ラインで Proscala 1.2.1 を使ってコンパイルされ、これに対してコンパイルするプロジェクトも同じコンパイラを使う。([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Soundness は Proscala 1.3.0 に移行し、`-Zdistinct-unions` 付きでコンパイルされる。([#2598](https://github.com/propensive/soundness/pull/2598))
++ - キャプチャ検査は、その保証に見つかった穴を塞ぐ。ファイルの内容は `open` の外へ出られず、貸し出された領域やカーソルのマークはその貸し出しより長く生きられず、これまで拒否されていたいくつかの普通のサンプルがコンパイルできるようになった。([#2568](https://github.com/propensive/soundness/pull/2568))
++ - 各バンドルと Soundness 全体はそれぞれ単一の依存関係としてリリースされ、コンパイル済みのドキュメントは `soundness-docs` jar としてリリースされる。([#2568](https://github.com/propensive/soundness/pull/2568))
++ - ライブラリの名前で始まるエラーメッセージはなくなり、ボルトコードは括弧なしで書かれる。([#2598](https://github.com/propensive/soundness/pull/2598))
++ - このリリースはドキュメントの jar なしで行われる。リリース済みの Fuel はまだ、新しいコンパイラでビルドされた jar に対してそれをコンパイルできないためである。([#2600](https://github.com/propensive/soundness/pull/2600))
++ - 853 個の短い例を集めたストアが、各[チュートリアル](../soundness/modules/overview.md)の主題を、検査付きリテラル、型付きエラー、キャプチャ検査など、Soundness の 25 の考え方の一つに照らして示す。([#2566](https://github.com/propensive/soundness/pull/2566))
++ - あるプレゼンテーションが、正確な処理の原則の下で、Soundness がコンパイル時に検査するリテラルを説明する。これには、プレゼンテーションに合わせて読み上げる原稿が付いている。([#2579](https://github.com/propensive/soundness/pull/2579))
++ - 検査付きリテラルのプレゼンテーションは Soundness の動画で始まる。([#2586](https://github.com/propensive/soundness/pull/2586))
++ - 検査付きリテラルのプレゼンテーションの例は半分になり、最初の例は書かれていく様子を一歩ずつたどる。([#2592](https://github.com/propensive/soundness/pull/2592))
++ - ドキュメントが API と再び整合し、`fuel compile` が報告するその不具合は約 310 件から 27 件になった。([#2562](https://github.com/propensive/soundness/pull/2562))
++ - [導出](../soundness/modules/derivation.md)のチュートリアルのサンプルは完全に検査され、Soundness は XEK 1.10.0 とともにパッケージされる。([#2564](https://github.com/propensive/soundness/pull/2564))
++ - 完全なコンパイルが報告する警告は 1,703 件から 289 件になった。([#2563](https://github.com/propensive/soundness/pull/2563))
++ - 二つのタスクが空のキャッシュへ同時に XEK を取得したときにリリースビルドを失敗させていた競合が修正された。([#2587](https://github.com/propensive/soundness/pull/2587))
++ - まだリリースされていない移行エントリは 0.80.0 の下に記録される。([#2595](https://github.com/propensive/soundness/pull/2595))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 9 0 0cab3af5e994fa9a115a31cb16659220
++ - 見つからないコンテキスト値についての Frontier の説明は、最も近い候補に何が欠けているかを名指し、すべてのコンテキスト節の要件を列挙し、型をコードが書くとおりに書く。([#2598](https://github.com/propensive/soundness/pull/2598))
++ - `soundness.*` をインポートするプログラムは `-Zdiagnostic-givens` 付きでコンパイルしなければならない。これは[量](../soundness/modules/quantities.md)のチュートリアルの汎用的な式が示したことであり、今では文書化されている。([#2583](https://github.com/propensive/soundness/pull/2583))
++ - タスクは、その本体が `Relenting[result]` としてキャンセルポイントで終わる場合にのみ `cancel` メソッドを持ち、[並行処理](../soundness/modules/concurrency.md)のチュートリアルのキャンセルについての説明が修正された。([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `supervise` ブロックは、終わるときに、その下でまだ実行中のすべてのタスクを、検認をスコープに置いて決着させる。すべてのタスクハンドルはキャプチャ検査によって追跡され、プール型スーパーバイザーのデッドロックが修正された。([#2593](https://github.com/propensive/soundness/pull/2593))
++ - Contingency は、すべてを捕捉することなく失敗を乗り切るための `harmlessly`、`rescind`、`insulate` を得て、置き換え可能なすべての `catch Throwable` がそれらを使う。([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `url"…"`、`sh"…"`、`v"…"` リテラルは、実行時に再びパースされるのではなく直接構築され、すべての検査付きリテラルのエラーは問題の文字の下に印が付けられる。([#2580](https://github.com/propensive/soundness/pull/2580))
++ - テキストから復号されたパスはその名前が検査され、リテラルとして書かれた同じ[パス](../soundness/modules/paths.md)と等しくなる。([#2589](https://github.com/propensive/soundness/pull/2589))
++ - [ログ](../soundness/modules/logging.md)のタイムスタンプは Aviation で書かれ、リストリテラルはリストとして検査される。([#2589](https://github.com/propensive/soundness/pull/2589))
++ - 展開できないデータは、例外を投げていたところで、理由を持つ `Compression.Error` を発生させる。([#2589](https://github.com/propensive/soundness/pull/2589))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 2 0 0661f0227749192d17601932f7a94382
++ - パース済みの [JSON](../soundness/modules/json.md) 値を導出されたケースクラスへ復号する処理は、フィールドの表を一度だけ作るので、最大で六十倍速くなった。([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `distillate.Numerals` は例外なしで数値をパースし、数値デコーダーはその上に作られ、ASCII の数字だけを読む。([#2587](https://github.com/propensive/soundness/pull/2587))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 2 0 1994ea5a0f860b790d1b6c4f5eae5505
++ - [量](../soundness/modules/quantities.md)が修正された。一つの単位と二つの次元が誤った次元を持ち、ヤード・ポンド法と CGS の係数の桁数が足りず、三つの定数が 2019 年以前の値を持ち、負の `Quanta` が誤った方向に丸められていた。([#2582](https://github.com/propensive/soundness/pull/2582))
++ - `UnitsNames` given の `prefix` は、それが名付ける成分の前に書かれる。([#2582](https://github.com/propensive/soundness/pull/2582))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## ツール
+
+@ 0 1 0 096200145ae9afd319ea3f18d14e0d0f
++ - [クラスパス](../soundness/modules/classpath.md)上で、メモリ内に保持されたクラスに対してクラスローダーを構築できる。([#2589](https://github.com/propensive/soundness/pull/2589))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 7 0 00c31918e95aec711e86659c4cf77294
++ - 新しいライブラリ Chaparral は、[自動 HTTPS](../soundness/modules/automatic-https.md) のために、Let's Encrypt や他の任意の ACME 認証局から証明書を取得・更新し、TLS サーバーは各クライアントが求める名前によって証明書を選ぶ。([#2594](https://github.com/propensive/soundness/pull/2594))
++ - [CSS](../soundness/modules/css.md) において、`css"…"` リテラルはコンパイル時に検査され、`@font-face` などのアットルールはそれ自身の記述子に照らして検査される。([#2568](https://github.com/propensive/soundness/pull/2568))
++ - [HTML](../soundness/modules/html.md) のタグは自分のものではない属性を拒否し、`h"…"` リテラルはレンダリング可能な値をレンダリングする。([#2581](https://github.com/propensive/soundness/pull/2581))
++ - `Noscript` は透過的なので、そのコンテキストの子要素を保持できる。([#2589](https://github.com/propensive/soundness/pull/2589))
++ - 解決できないホストと拒否された接続は、不明なエラーだったところで、それぞれ専用の [HTTP クライアント](../soundness/modules/http-client.md)のエラーを発生させる。([#2589](https://github.com/propensive/soundness/pull/2589))
++ - キーのない WebSocket アップグレードは、パニックしていたところで、`Websocket.Error` を発生させる。([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Resend のクーリエは Caduceus から削除され、[メール](../soundness/modules/email.md)のためには利用者が `Courier` を実装する。([#2589](https://github.com/propensive/soundness/pull/2589))

@@ -1,0 +1,130 @@
+jiku 2 language
+
+@ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
++ column  Méthode
++ column  Lit
++ row  `text`  un scalaire, sous forme de texte, ou `Unset` s'il est absent
++ row  `data`  un scalaire, sous forme des octets stockés
++ row  `texts`  les valeurs d'un scalaire répétable
++ row  `values`  les valeurs d'un scalaire répétable, sous forme de `Ratel.Values`, chacune lue là où elle se trouve
++ row  `selections`  les remplissages d'une sélection répétable, sous forme de `Ratel.Selections`
++ row  `flag`, `count`  si un indicateur est présent, et combien de fois
++ row  `record`  une structure non répétable, sous forme d'une autre ligne
++ row  `/`  les enregistrements d'une structure répétable, sous forme de `Ratel.Rows`
++ row  `has`  si un membre optionnel est présent
++ row  `as`  l'enregistrement entier, décodé en valeur
+
+@ 0 11 0 08482e54641dbfe31026443ffa1a69ad
++ Un `Ratel.Rows` a une `size`, se lit par position ou avec `each`, et dispose de `find`,
++ `where` et `sorted`, qui donne ses enregistrements dans l'ordre de leurs clés. Un
++ `Ratel.Values` a un `count` et se lit par position ou avec `each`. Un `Ratel.Selections`, que
++ l'on demande par le nom de la définition de la sélection, a un `count`, et donne, pour le
++ remplissage à une position, le `keyword` de sa variante et son `text` ou son `record`. Une
++ ligne est une simple valeur qui indique où se trouve un enregistrement, et se lit par le
++ lecteur que reçoit son bloc, si bien qu'elle ne se lit que tant que son image est ouverte. Son
++ type, `Ratel.Row of brand`, porte la marque de ce lecteur. Chaque accesseur demande le lecteur
++ de cette marque, si bien que, lorsque plusieurs images sont ouvertes, une ligne se lit par le
++ sien, et qu'une ligne emportée là où son lecteur n'est pas dans la portée n'y compile pas.
++ `as` décode un enregistrement, et tout ce qu'il contient, par les mêmes classes de types
++ qu'un document TEL :
+
+@ 0 11 0 0295699ed6fd49780cb2ce36b5802d28
++ Un lecteur qui ouvre un fichier qu'il n'a pas écrit ne s'y fie en rien : chaque décalage est
++ vérifié avant d'être suivi, et un défaut est levé sous forme de `Ratel.Error`, par l'accès
++ qui le rencontre, tandis que les autres enregistrements restent lisibles. Le `verify` du
++ lecteur vérifie toute l'image d'un coup, ses condensés, ses index par rapport à ses lignes
++ et son empreinte de valeur, et ouvrir avec `Ratel.Flag.Verify` le fait avant l'exécution du
++ bloc : cela vérifie aussi que chaque octet qui ne contient rien, le bourrage et les
++ emplacements des membres absents, est nul. `Ratel.Flag.Canonical` fait encoder à nouveau
++ chaque valeur d'un scalaire encodé à mesure qu'elle est lue, et refuse les octets qui ne sont
++ pas ceux que donne l'encodage de son texte. `materialise` restitue le document entier sous la
++ forme du modèle à partir duquel il a été écrit, si bien que les trois encodages se
++ convertissent les uns dans les autres sans perte. Un encodage propre à l'application est lié à
++ son codec avec `Ratel.Flag.Codecs`, et un validateur que nomme un schéma est lié avec
++ `Ratel.Flag.Validators`.
+
+@ 0 4 0 15077e11e8c377131fb40cf89b5ff76b
++ Un chemin est lu sous un verrou partagé sur son fichier, tenu pendant la durée du bloc : un
++ nombre quelconque de programmes lisent à la fois un fichier de travail, et aucun ne le lit
++ tant que son propriétaire l'a ouvert en écriture, auquel cas l'ouvrir lève une `Io.Error` de
++ raison `Busy`. Un fichier publié par remplacement est lu sans verrou, par `observe`.
+
+@ 0 1 0 09ca03bca65d92ba0c11b1108d863265
++ row  `fill`  un membre de structure non répétable, par une valeur qui devient son enregistrement, à la place de celui qu'il aurait
+
+@ 0 4 0 04a8bc1a8efdb5f21839613849682cbf
++ Une sélection se modifie par ses variantes. `set` sur le mot-clé d'une variante choisit cette
++ variante, avec une valeur si elle en contient une, et `fill` choisit une variante qui contient
++ un enregistrement, chacun à la place de la variante qui était choisie, quelle qu'elle soit ;
++ `unset` sur la variante choisie laisse sans choix une sélection qui peut être absente, comme
++ il laisse un membre de structure sans son enregistrement.
+
+@ 0 2 0 15ddef9b30146de30f7f399e81f302c5
++ Les valeurs d'un scalaire répétable, et les remplissages d'une sélection répétable, se
++ modifient un à un par `row.values(keyword)` et `row.selections(name)` :
+
+% 2 1 0 1e5faa9fdec9fc6f106aefab668bcf2c
+
+@ 0 9 0 1b4ccc2a42f4aded012fad201984ab95
++ column  Méthode
++ column  Modifie
++ row  `insert`  un `Ratel.Values`, par une valeur, après les autres ou avant une position
++ row  `values(n) = …`  la valeur à une position
++ row  `insert`  un `Ratel.Selections`, par le mot-clé d'une variante qui est un indicateur, ou par celui d'une variante qui contient une valeur, et la valeur
++ row  `fill`  un `Ratel.Selections`, par le mot-clé d'une variante qui contient un enregistrement, et une valeur qui le devient
++ row  `replace`, `refill`  le remplissage à une position, par un autre, qui peut relever d'une autre variante
++ row  `delete`  la valeur ou le remplissage à une position
++ row  `move`  la valeur ou le remplissage d'une position, vers une autre
+
+% 1 1 0 0126f93416464272031ffe43caa33d52
+
+@ 0 11 0 099dacea57dbaa63182480564395f88d
++ Une modification est vérifiée avant que rien n'en soit écrit. Une valeur que son scalaire
++ n'admet pas, une clé qu'un autre enregistrement possède, un membre qui ne peut pas être
++ absent, la dernière des valeurs dont un membre répétable doit avoir au moins une, et un
++ enregistrement que rejette un validateur de sa structure, ou d'une structure dans laquelle il
++ se trouve, sont chacun refusés, avec une `Tel.Error`, et laissent l'image telle qu'elle était ;
++ les index sont tenus à jour de ce qui est accepté. Tant que le bloc s'exécute, le fichier est
++ marqué comme en cours de modification, et un lecteur ne l'ouvrira pas. `seal` donne le document
++ sous forme d'image scellée, dont les octets sont ceux du document, quoi qu'on ait fait pour y
++ parvenir, et `sealAs` le donne comme image d'un type ; `repack` donne à neuf une image de
++ travail, avec de la place pour grandir. Une image ouverte en écriture alors qu'elle est scellée
++ est d'abord descellée, si bien qu'elle doit être une copie propre au propriétaire, et jamais un
++ fichier que d'autres programmes ont mappé. `ratel.state` indique ce qu'est une image, `Sealed`
++ ou `Unsealed`.
+
+@ 0 7 0 17f2721031c8d1040dffa32fe726800d
++ Un fichier de travail grandit à mesure qu'il est modifié : ce qui est plein est déplacé vers
++ un espace deux fois plus grand, à la fin du fichier, et ce qu'il laisse derrière lui est des
++ *déchets*, que compte `ratel.garbage`, à rapporter à la longueur `ratel.committed` de ce que le
++ fichier a alloué. `ratel.reserve(bytes)` étend le fichier en prévision d'une rafale
++ d'insertions, de sorte qu'il soit mappé à nouveau moins souvent. Un réempaquetage récupère les
++ déchets. Un programme arrêté alors qu'il avait un fichier ouvert en écriture le laisse marqué
++ comme en cours de modification, et rien ne l'ouvre alors, sinon un propriétaire qui demande
++ `Ratel.Flag.Salvage`, pour lequel l'image entière est d'abord vérifiée.
+
+@ 0 6 0 13068a465134c314024005f8b5e5121b
++ Un document trop volumineux pour tenir en mémoire est scellé, ou réempaqueté, d'un fichier
++ vers un autre. `seal` et `repack` prennent ce dans quoi la nouvelle image est écrite, un chemin
++ ou un `Holding`, et l'y écrivent ligne par ligne à partir de l'image ouverte, sans constituer
++ ni le document ni la nouvelle image sur le tas ; les octets sont ceux que donnent `seal()` et
++ `repack()`. Ce qui doit être conservé entre-temps l'est dans des fichiers à côté du nouveau,
++ qui sont supprimés ensuite :
+
+% 2 1 0 09c74e244aced1e31a4ef88fc6b647e1
+
+% 3 1 0 11f4f7764a19303012db893110dd32b2
+
+% 0 1 0 0e3f840364dbe90b18625841040bf24d
+
+% 0 1 0 0102dc85a5548b1e0b51410cb5dd7f64
+
+% 0 1 0 08c4be98c80a82f20170f1ace2eb9c1d
+
+% 1 1 0 19a16b4157dcf6071aa5af40e23dcf05
+
+@ 0 3 0 0f0f3e1cb2ffbe18023dd0a008e8c830
++ Un réempaquetage numérote les lignes à neuf. `renumber` réempaquette comme le fait `repack`,
++ et donne à son bloc un `Ratel.Renumbering`, qui s'applique à une ligne de l'ancienne image,
++ dans un bloc où la nouvelle image est ouverte, et donne la ligne qu'y a le même
++ enregistrement.

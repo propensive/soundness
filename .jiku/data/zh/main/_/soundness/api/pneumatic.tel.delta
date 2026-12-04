@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     不是其格式、已损坏或被截断的输入，由解码器通过创建解压器之处作用域中的 `Tactic` 作为 `Compression.Error` 抛出。
++     其原因是带有详情的 `Corrupt`、`Truncated` 或 `Unsupported`。
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   此实例所服务的格式，`Compressor` 的子类型
++   entry #compress   由数据块组成的惰性链，逐块压缩
++       `chain.compress[format]` 调用的就是 `compression.compress(chain)`。
++       默认实现把链适配为流，通过 `#compressor` 处理它，并在管道每次重新填充时产生一个输出数据块；结果是惰性的 `Chain[Data]`，因此在被消费之前不会压缩任何内容。
++       输出的数据块边界与输入的数据块边界毫无关系。
++   entry #decompress   由压缩数据块组成的惰性链，逐块解压
++       `chain.decompress[format]` 通过 `#decompressor` 调用的就是 `compression.decompress(chain)`。
++       输入可以在任意字节边界处拆分：一次喂入一个字节的 gzip 头部或 LZMA2 数据块头部会由该阶段重新组装。
++       损坏的输入在链被强制求值时抛出 `Compression.Error`，而不是在构建链时，因此那时战术必须仍在作用域中。
++   entry #compressor   一个全新的压缩 `Duct[Data, Data]` 阶段，用于流式流水线
++       `stream.compress[format]` 和 `data.compress[format]` 所用的工厂。
++       它接受一个 `Buffering`，返回一个 `Transport` 和 `Upstream` 都是 `Credit` 的管道：需求原样透传，因为压缩比无法预先知道，而管道自身的有界缓冲区会吸收数据膨胀。
++       每次调用都创建一个拥有自身状态的新管道，因此一个管道永远不会被两个流共享。
++   entry #decompressor   一个全新的解压 `Duct[Data, Data]` 阶段，用于流式流水线
++       `stream.decompress[format]` 和 `data.decompress[format]` 所用的工厂，接受一个 `Buffering`。
++       DEFLATE 系列在其流结束处停止，并消费 gzip 尾部而不验证它；`Xz` 验证每个块的 CRC-32、CRC-64 或 SHA-256 校验，截断的流是一个错误。
++       它还接受一个 `Tactic[Compression.Error]`，管道保留它并通过它抛出错误；提前结束的 gzip、zlib 或 deflate 流同样是一个错误。
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       各种形式可以互通：`compress` 作为整体产生的结果可以通过流解压，反之亦然。
++       不是所指名格式、已损坏或被截断的输入会通过作用域中的 `Tactic` 抛出 `Compression.Error`——在 `Data` 形式返回时，或在链或流被强制求值时——其原因指明是哪一种情况。
++       原始 `Lzma2` 不携带字典大小，因此 `decompress[Lzma2]` 假定使用预设 6 的 8 MiB 字典；`Lzma2.decompress(chain, dictSize)` 可接受其他大小。
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       压缩器只有一个压缩级别，即 zlib 的默认级别 6：没有用于选择其他级别的参数。
++       在 JVM 上，流由 `java.util.zip` 生成；在其他平台上，由 `pneumatic.core` 中的纯 Scala 移植生成，输出逐字节相同。
++       损坏的流在被读取时抛出 `Compression.Error`。
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       在数据完整之前就结束的流会抛出原因为 `Truncated` 的 `Compression.Error`。
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`：一次调用解压整个 gzip 值
++     `Data` 上的扩展，它解压整个 `Gzip` 值，并把原始字节作为一个 `Data` 返回；`data.decompress[Gzip]` 是通过管道进行的同一变换。
++     不是 gzip 的输入会通过作用域中的 `Tactic` 抛出 `Compression.Error`。
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` 是不带容器分帧的同一编解码器，它与 `Xz` 的关系如同 `Deflate` 与 `Gzip`。
++       损坏的输入抛出 `Compression.Error`：对于根本不是 `.xz` 的数据或校验不匹配的数据，其原因是 `Corrupt`；对于提前结束的流，其原因是 `Truncated`。
++       使用 LZMA2 以外的过滤器（BCJ 分支过滤器、delta）的流，其原因是 `Unsupported`。
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       容器本会记录的内容，调用者必须知道：原始 LZMA2 流不说明它以哪种字典大小编码，因此 `decompress[Lzma2]` 假定使用 `.DefaultPreset` 的字典（8 MiB），而用 `.compress` 或 `.compressor` 以其他预设编码的流，要用 `.decompress` 或 `.decompressor` 并给出该预设所用的字典大小来解码：预设 0 到 9 分别为 256 KiB、1 MiB、2 MiB、4 MiB、4 MiB、8 MiB、8 MiB、16 MiB、32 MiB 和 64 MiB。
++       对流的后向引用而言过小的大小会作为损坏而失败，详情为 _invalid match distance_。
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       与 `Xz` 不同，原始编码器在编码之前会缓冲其全部输入，因为没有可用于分段的块分帧；解码器是增量式的，所保存的内容不超过一个数据块的压缩载荷。
++       损坏的输入抛出 `Compression.Error`。
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       损坏的输入抛出 `Compression.Error`。

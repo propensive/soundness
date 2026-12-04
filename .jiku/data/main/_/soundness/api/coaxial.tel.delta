@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 07cc7c2a3e5271ec131956fcbcaa2f02
++       itself and returns an empty `Data`. A port literal, `tcp"8080"`, is served as well.
+
+@ 0 1 0 0b6774fc3f20f76c0fa51535d9c61415
++       `Timeout` or `Connect`. It is given for every refinement of the port too, so an
++       endpoint on a port literal, `ip"10.0.16.4" on tcp"8080"`, can be connected to.

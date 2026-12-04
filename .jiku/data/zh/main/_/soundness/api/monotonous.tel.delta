@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       `Hex` 对象也是一个提取器，用于以文本形式书写的十六进制数（`.unapply`）。
++   entry .unapply   匹配表示十六进制数的文本，以 `Int` 给出其值
++       `case Hex(n)` 匹配 `Numerals.int(text, 16)` 能读取的文本——两种大小写的 ASCII 十六进制数字，可带符号——并绑定其值；其他任何文本，或大到 `Int` 容纳不下的数，都不匹配。

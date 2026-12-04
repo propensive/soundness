@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
++ entry .harmlessly   führt einen Block nach bestem Bemühen aus: der Wert oder `Unset` bei jedem Fehlschlag, den ein Prozess überleben kann
++     `harmlessly(block)` ist `safely`, erweitert auf die Throwables, die ein Prozess überleben
++     kann: Ein Fehler, den der Block auslöst, eine `Exception`, die er wirft, und jedes andere
++     Throwable, auf das `Survivable` passt – ein `LinkageError` wegen einer zur Laufzeit
++     fehlenden Klasse, ein `AssertionError`, ein `StackOverflowError` –, werden zu `Unset`. Ein
++     `boundary.Break` wird bis zu seiner Grenze durchgereicht, und eine Unterbrechung oder ein
++     erschöpfter Heap pflanzt sich fort. Es ist für Arbeit gedacht, deren Fehlschlag den Aufrufer
++     nicht stören darf: eine Diagnose, eine Logzeile, ein reflektiver Lookup, der beim Linken
++     scheitern kann.
+
+% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
+
+% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
+
+% 0 1 0 04de48d65c1391981c2d3af460ba5616
+
+% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
+
+% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
+
+@ 0 6 0 1500429999b276a813bba92c26dfcb49
++ entry .rescind   führt einen Block aus und führt eine rückgängig machende Aktion nur aus, wenn der Block fehlschlägt
++     `rescind(undo)(block)` gibt den Wert des Blocks zurück; wirft der Block stattdessen oder
++     bricht er ab, läuft `undo`, bevor sich der Fehlschlag fortpflanzt, sodass eine halb
++     vollzogene Änderung zurückgenommen wird: eine temporäre Datei gelöscht, eine Sperre
++     freigegeben, ein Kanal geschlossen. Ein Fehlschlag von `undo` selbst wird unterdrückt,
++     sodass sich der ursprüngliche Fehlschlag fortpflanzt. Es hat kein `catch`: Der Fehlschlag
++     wird nie behandelt, nur begleitet.
+
+% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
+
+% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
+
+% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
+
+% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
+
+@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
++ entry .insulate   führt einen Block aus und übergibt jeden Fehlschlag, den ein Prozess überleben kann, einem Handler
++     `insulate(block)(handler)` gibt den Wert des Blocks zurück oder den von `handler` für ein
++     Throwable, auf das `Survivable` passt: die Grenze eines Supervisors, der einen Fehlschlag
++     melden und weitermachen muss, aber keine Unterbrechung und keinen erschöpften Heap
++     verschlucken sollte. Diese pflanzen sich fort.
+
+@ 0 6 0 01e317797f49a5eb16cf51043f840de7
++ entry .Survivable   ein Extraktor, der auf die Throwables passt, die ein Prozess überleben kann
++     `case Survivable(error) =>` passt auf jedes `NonFatal`-Throwable und außerdem auf
++     `LinkageError`, `AssertionError` und `StackOverflowError`, die ein Supervisor meldet, statt
++     an ihnen zu sterben. Es passt nicht auf eine `InterruptedException`, einen
++     `VirtualMachineError` wie `OutOfMemoryError`, `ThreadDeath` oder ein Kontroll-Throwable wie
++     `boundary.Break`. Es ist die Regel, die `pacify`, `harmlessly` und `insulate` anwenden.

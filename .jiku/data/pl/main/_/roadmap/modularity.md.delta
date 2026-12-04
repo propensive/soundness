@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
++ column  Etap
++ column  Stan
++ row  legerdemain.query  wdrożony
++ row  hypotenuse.Bcd, uwolnienie od jacinta  wdrożony
++ row  jacinta.optics  wdrożony, a następnie wycofany 2026-12-02: giveny soczewek są znów w obiekcie towarzyszącym `Json` (#2604)
++ row  stratiform.optics  wdrożony
++ row  turbulence.stdio  wdrożony
++ row  concordance  wdrożony
++ row  gossamer.lexicon  wdrożony
++ row  ethereal.dist  zablokowany, jak opisano wyżej
++ row  ypsiloid.pointer  zablokowany, jak opisano wyżej
++ row  stratiform.schema  zablokowany, jak opisano wyżej
++ row  jacinta.url  niewdrożony: `JsonPointer` jest nadal kluczowany przez `HttpUrl`
++ row  stratiform.editing  niewdrożony
++ row  przeniesienie stratiform.base256 do monotonous  niewdrożony
+
+@ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
++ Postanowiono 2026-12-02 (#2612): `Uuid()` przyjmuje `capricious.Random` i losuje z niego swoje
++ 122 bity. Wywołania w samych bibliotekach wskazują `Random.secure`, współdzielony generator nad
++ `randomization.secureUnseededRandomization`, którego entropię na JS, Native i WASI ma dostarczyć
++ ta `Randomization`, tak jak robi to `capricious.wasi`.

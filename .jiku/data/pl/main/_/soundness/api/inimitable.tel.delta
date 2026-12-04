@@ -1,0 +1,32 @@
+jiku 2 language
+
+% 0 1 0 0858fff05fd2ba3a0dc07f2d03d5dbd9
+
+% 0 1 0 16f20f0800daec51110000a1cd09e264
+
+@ 0 5 0 10bb4ea6e1e07c011b7516eac521d9ba
++       `Uuid` to klasa case z najbardziej i najmniej znaczącymi 64 bitami, `#msb` i `#lsb`.
++       Nowy tworzy się za pomocą `Uuid()`, które pobiera losowy identyfikator (wersji 4) z
++       `Random` w zasięgu; zapisuje literalnie za pomocą `uuid"…"`; parsuje z tekstu
++       za pomocą `.parse`, które zgłasza `Uuid.Error`, lub `.extract`, które daje `Optional`;
++       albo buduje bezpośrednio z jego dwóch połów.
+
+% 0 1 0 19b89b6e036980d114701d03c0cb71f6
+
+@ 0 10 0 17dc6f8eed5e11b703d7cdd687040069
++   entry .apply   nowy losowy UUID
++       Pobiera identyfikator wersji 4 z `Random` w zasięgu: 122 losowe bity, z ustawioną wersją
++       i wariantem. Wywołuje się je więc wewnątrz `stochastic` albo ze wskazanym źródłem, jak
++       `Uuid()(using Random.secure)`; przy `Randomization` z ziarnem pobierane są ponownie te
++       same identyfikatory, a identyfikator, który ma być trudny do odgadnięcia, pobiera się z
++       bezpiecznej. Każde wywołanie daje nowy; `jvmInstanceId` jest pobierany raz na
++       uruchomiony program. Konstruktor klasy case `Uuid(msb, lsb)` buduje go z dwóch połów.
++   entry .parse   odczytuje UUID z jego tekstu, zgłaszając `Uuid.Error`, jeśli tekst nim nie jest
++       Akceptuje te same postacie co `java.util.UUID.fromString`: pięć grup cyfr
++       szesnastkowych rozdzielonych łącznikami. Wymaga `Tactic[Uuid.Error]`.
+
+@ 0 4 0 11bbeaa70627e5910489a5d395214b3b
++ entry .jvmInstanceId   UUID pobierany raz na uruchomiony program, identyfikujący ten proces
++     Wartość leniwa, pobierana z `Random.secure` przy pierwszym odczycie i taka sama przez
++     resztę życia programu, więc odróżnia jedną uruchomioną instancję od innej – w
++     dziennikach albo w blokadzie lub komunikacie, które muszą wskazywać swojego właściciela.

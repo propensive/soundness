@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 1816c464f1152ee309fa24f2f6332514
++       entry .showable
++         info
++             rend un port de raffinement quelconque sous forme de son numéro ; ainsi `tcp"docker".show` vaut `t"2375"`
+
+@ 0 1 0 00f0407ac2bc3de51a6280f540761a76
++     entry #has   si une adresse fait partie du sous-réseau, comme `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
+
+@ 0 1 0 0d73af5375cb87fc04b0c71c34b522d9
++     entry #has   si une adresse fait partie du sous-réseau, comme `subnet"2001:db8::/32".has(ip"2001:db8::1")`

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       针对某个字段路径的覆盖通过 vicarious 实现：当作用域中有一个以 `specifically { case root.opponent.name() => shout }` 构建的 `Duel is Specific over Display` 时，派生实例恰好在该路径上使用 `shout`，在其他地方使用默认实例，无论该 given 是局部的，还是某个对象或包的成员。
