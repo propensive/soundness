@@ -111,6 +111,7 @@ build: docs
 	python3 etc/check-while-count.py
 	python3 etc/check-escape-count.py
 	python3 etc/check-example-data.py
+	python3 etc/spelling.py --check
 	./mill soundness.all
 	./mill benches.jar
 
