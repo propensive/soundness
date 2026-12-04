@@ -96,11 +96,6 @@ object Showable:
   given meta: [meta] => (quotes: Quotes) => Type[meta] is Showable =
     stenography.internal.name[meta](using _)
 
-  // A type as a macro holds it, by the shortest name which is unambiguous where the macro is
-  // expanded.
-  given lucid: (quotes: Quotes) => gigantism.Type is Showable = tpe =>
-    stenography.internal.name(using tpe.quoted)
-
 trait Showable extends Communicable:
   def text(value: Self): Text
   def message(value: Self): Message = Message(text(value))

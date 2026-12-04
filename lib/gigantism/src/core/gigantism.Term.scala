@@ -60,10 +60,11 @@ import vacuous.*
 // Its representation is the compiler's own, but is not named in this alias: a library which uses
 // the type would otherwise have to be compiled against the compiler, as would any which merely
 // resolves an overload that mentions it.
-into opaque type Term <: scala.caps.Pure & { type Topic } =
-  AnyRef & scala.caps.Pure & { type Topic }
+into opaque type Term <: Statement & { type Topic } = Statement & { type Topic }
 
 object Term extends scala.caps.Pure:
+  given test: TypeTest[Statement, Term] = shapeTest(_.isTerm)
+
   given termIsExpr: [topic] => Quotes => Conversion[Term of topic, Expr[topic]] = _.expr
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
 
@@ -196,7 +197,7 @@ object Term extends scala.caps.Pure:
   opaque type Apply <: Term = Term
 
   object Apply:
-    given test: TypeTest[Term, Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
+    given test: TypeTest[Statement, Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(function: Term, arguments: Term*)(using Quotes): Apply =
@@ -218,7 +219,7 @@ object Term extends scala.caps.Pure:
   opaque type TypeApply <: Term = Term
 
   object TypeApply:
-    given test: TypeTest[Term, TypeApply] = shapeTest(_.isInstanceOf[tpd.TypeApply])
+    given test: TypeTest[Statement, TypeApply] = shapeTest(_.isInstanceOf[tpd.TypeApply])
 
     def apply(function: Term, arguments: Type*)(using Quotes): TypeApply =
       given Contexts.Context = context
@@ -233,7 +234,7 @@ object Term extends scala.caps.Pure:
   opaque type Select <: Term = Term
 
   object Select:
-    given test: TypeTest[Term, Select] = shapeTest(_.isInstanceOf[tpd.Select])
+    given test: TypeTest[Statement, Select] = shapeTest(_.isInstanceOf[tpd.Select])
 
     def unapply(term: Select): (Term, Text) = (term.qualifier, term.name)
 
@@ -245,7 +246,7 @@ object Term extends scala.caps.Pure:
   opaque type Ident <: Term = Term
 
   object Ident:
-    given test: TypeTest[Term, Ident] = shapeTest(_.isInstanceOf[tpd.Ident])
+    given test: TypeTest[Statement, Ident] = shapeTest(_.isInstanceOf[tpd.Ident])
 
     def unapply(term: Ident): Some[Text] = Some(term.name)
 
@@ -255,11 +256,52 @@ object Term extends scala.caps.Pure:
   opaque type Literal <: Term = Term
 
   object Literal:
-    given test: TypeTest[Term, Literal] = shapeTest(_.isInstanceOf[tpd.Literal])
+    given test: TypeTest[Statement, Literal] = shapeTest(_.isInstanceOf[tpd.Literal])
 
     def unapply(term: Literal): Some[Any] = Some(term.value)
 
     extension (term: Literal) def value: Any = term.tree.asInstanceOf[tpd.Literal].const.value
+
+  // The shape of a term which an inline method's call, or its argument, has been expanded to:
+  // the definitions the expansion binds, and the term they are in scope for.
+  opaque type Inlined <: Term = Term
+
+  object Inlined:
+    given test: TypeTest[Statement, Inlined] = shapeTest(_.isInstanceOf[tpd.Inlined])
+
+    def unapply(term: Inlined): (List[Definition], Term) = (term.bindings, term.body)
+
+    extension (term: Inlined)
+      def body: Term = wrapTerm(term.tree.asInstanceOf[tpd.Inlined].expansion)
+
+      def bindings: List[Definition] =
+        List.from(term.tree.asInstanceOf[tpd.Inlined].bindings).asInstanceOf[List[Definition]]
+
+  // The shape of a term which is ascribed a type.
+  opaque type Typed <: Term = Term
+
+  object Typed:
+    given test: TypeTest[Statement, Typed] = shapeTest(_.isInstanceOf[tpd.Typed])
+
+    def unapply(term: Typed): (Term, Type) = (term.body, term.ascription)
+
+    extension (term: Typed)
+      def body: Term = wrapTerm(term.tree.asInstanceOf[tpd.Typed].expr)
+      def ascription: Type = wrapType(term.tree.asInstanceOf[tpd.Typed].tpt.tpe)
+
+  // The shape of a term which is a block: its statements, and the term which is its value.
+  opaque type Block <: Term = Term
+
+  object Block:
+    given test: TypeTest[Statement, Block] = shapeTest(_.isInstanceOf[tpd.Block])
+
+    def unapply(term: Block): (List[Statement], Term) = (term.statements, term.result)
+
+    extension (term: Block)
+      def result: Term = wrapTerm(term.tree.asInstanceOf[tpd.Block].expr)
+
+      def statements: List[Statement] =
+        List.from(term.tree.asInstanceOf[tpd.Block].stats).asInstanceOf[List[Statement]]
 
 // A tree which Gigantism makes has no position of its own, and the compiler requires one of
 // every tree it is given: it takes that of the macro's expansion.
@@ -279,15 +321,6 @@ private[gigantism] def context(using quotes: Quotes): Contexts.Context =
 // where `Term` is opaque.
 private[gigantism] def wrapTerm(tree: tpd.Tree): Term = tree.asInstanceOf[Term]
 extension (term: Term) private[gigantism] def tree: tpd.Tree = term.asInstanceOf[tpd.Tree]
-
-// The test which guards a shape's extractor: a shape is erased to the same class as any other
-// term, so that a term has it is checked by a predicate on the tree.
-private[gigantism] def shapeTest[shape <: Term](predicate: tpd.Tree -> Boolean)
-:   TypeTest[Term, shape] =
-
-  new TypeTest[Term, shape]:
-    def unapply(term: Term): Option[term.type & shape] =
-      if predicate(term.tree) then Some(term.asInstanceOf[term.type & shape]) else None
 
 extension [topic](expr: Expr[topic])
   def term: Term of topic = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term of topic]

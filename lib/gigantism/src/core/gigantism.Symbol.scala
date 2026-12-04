@@ -240,6 +240,11 @@ object Symbol extends scala.caps.Pure:
       symbol.raw.show.tt
 
     // The definition a symbol is declared in; the root package has none.
+    // Whether the definition is `inline`.
+    def inline(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Inline)
+
     def owner(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
       optional(symbol.raw.maybeOwner)
