@@ -84,3 +84,14 @@ object Tests extends Suite("proxy", m"Vicarious Tests"):
             specifically:
               case root.opponent.name() => ageCodec
       . assert(!_.nil)
+
+    suite(m"Catalog tests"):
+      val duel = Duel(Person("Tybalt", 24), Person("Mercutio", 26))
+
+      test(m"A catalog has a value for the root and for every field"):
+        catalog(duel)([field] => (field: field) => field.toString).size
+      . assert(_ == 7)
+
+      test(m"A catalog's values are in depth-first order"):
+        catalog(duel)([field] => (field: field) => field.toString).values.readUnchecked(5)
+      . assert(_ == "Mercutio")

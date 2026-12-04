@@ -34,82 +34,84 @@ package vicarious
 
 import scala.collection.immutable.{List, Nil}
 import scala.compiletime.*
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes, Varargs, quotes}
 
+import anticipation.*
 import denominative.*
+import fulminate.*
 import gigantism.*
 import prepositional.*
 import rudiments.*
+import vacuous.*
 
 object internal:
-  def catalog[key: Type, value: Type]
-    ( lambda:   Expr[[field] => (field: field) -> value],
-      value:    Expr[key],
-      classTag: Expr[ClassTag[value]] )
-  :   Macro[Catalog[key, value]] =
+  // The fields of a case class, in the order of its parameters; any other type has none.
+  private def caseFields(tpe: Type)(using Quotes): proscenium.List[Symbol.Field] =
+    tpe.classSymbol.lay(proscenium.List[Symbol.Field]())(_.fields)
 
-    import quotes.reflect.*
+  def catalog[key: Lucid, value: Lucid]
+    ( lambda:   Term of ([field] => (field: field) -> value),
+      value:    Term of key,
+      classTag: Term of ClassTag[value] )
+    ( using Quotes )
+  :   Term of Catalog[key, value] =
 
-    def fields[product: Type](term: Term): List[Term] =
-      TypeRepr.of[product].typeSymbol.caseFields.flatMap: field =>
-        term.select(field).asExpr.absolve match
-          case '{$field: field} =>
-            '{$lambda[field]($field)}.asTerm :: fields[field](field.asTerm)
+    def fields(tpe: Type, term: Term): proscenium.List[Term of value] =
+      caseFields(tpe).bind: field =>
+        val member = term.select(field)
+
+        member.tpe.widen.absolve match
+          case '[field] =>
+            val value: Term of value = '{$lambda[field](${member.narrow[field]})}
+            value :: fields(Type[field], member)
 
     // The root value (`$lambda[key]($value)`) is prepended so the values align with the
-    // root-inclusive `paths`/`fieldReprs` scheme: index 0 is the root, then each field depth-first.
-    val rootValue = '{$lambda[key]($value)}.asExprOf[value]
-    val values = rootValue :: fields[key](value.asTerm).map(_.asExprOf[value])
+    // root-inclusive `paths`/`fieldTypes` scheme: index 0 is the root, then each field depth-first.
+    val root: Term of value = '{$lambda[key]($value)}
+    val values = root :: fields(Type[key], value)
 
     ' {
         given classTag0: ClassTag[value] = $classTag
-        Catalog(Array(${Varargs(values)}*))
+        Catalog(Array(${Term.varargs(values)}*))
       }
 
 
-  def fieldNames[product: Type](prefix: String)(using Quotes): List[String] =
-    import quotes.reflect.*
-
-    TypeRepr.of[product].typeSymbol.caseFields.flatMap: field =>
-      val label = if prefix == "" then field.name else prefix+"."+field.name
-
-      field.info.asType.absolve match
-        case '[fieldType] => label :: fieldNames[fieldType](label)
+  private def fieldNames(tpe: Type, prefix: String)(using Quotes): List[String] =
+    caseFields(tpe).fold[List[String]](Nil): (names, field) =>
+      val label = if prefix == "" then field.name.s else prefix+"."+field.name.s
+      names ::: (label :: fieldNames(field.info, label))
 
   // All flattened paths of `product`, depth-first, with the empty root path "" at index 0. A
   // `Proxy`'s `id` indexes into this list, so navigation from the root (`id` 0, path "") resolves
   // each field correctly — distinguishing the root from the first field (which both collided at 0).
-  def paths[product: Type](using Quotes): List[String] = "" :: fieldNames[product]("")
+  def paths[product: Lucid](using Quotes): List[String] = "" :: fieldNames(Type[product], "")
 
   // The flattened field types, aligned with `paths`: index 0 is the whole `product`, then each
   // field's type depth-first, matching the order `fieldNames` flattens labels.
-  def fieldReprs[product: Type](using Quotes): List[quotes.reflect.TypeRepr] =
-    import quotes.reflect.*
+  def fieldTypes[product: Lucid](using Quotes): List[Type] =
+    def recur(tpe: Type): List[Type] =
+      caseFields(tpe).fold[List[Type]](Nil): (types, field) =>
+        types ::: (field.info :: recur(field.info))
 
-    def recur(repr: TypeRepr): List[TypeRepr] =
-      repr.typeSymbol.caseFields.flatMap: field => field.info :: recur(field.info)
-
-    TypeRepr.of[product] :: recur(TypeRepr.of[product])
+    Type[product] :: recur(Type[product])
 
 
-  def dereference[key: Type, value: Type, id <: Nat: Type](key: Expr[String])
-  :   Macro[value | Proxy[key, value, Nat]] =
+  def dereference[key: Lucid, value: Lucid, id <: Nat: Lucid](key: Term of String)(using Quotes)
+  :   Term of (value | Proxy[key, value, Nat]) =
 
-    import quotes.reflect.*
-
-    val index = TypeRepr.of[id].uninferred.asMatchable.absolve match
-      case ConstantType(IntConstant(index)) => index
+    val index = Type[id].absolve match
+      case Type.Constant(index: Int) => index
 
     val all = paths[key]
     val prefix = all(index)
-    val name = key.valueOrAbort
+    val name = key.value.or(halt(m"the name of the field is not a literal"))
     val label = if prefix == "" then name else prefix+"."+name
     val target = all.indexOf(label)
 
-    if target < 0 then report.errorAndAbort(""+label+" is not a valid field path")
+    if target < 0 then halt(m"${label.tt} is not a valid field path")
 
-    ConstantType(IntConstant(target)).asType.absolve match
-      case '[type id <: Nat; id] => '{Proxy[key, value, id](${Expr(target)})}
+    Type.Constant(target).absolve match
+      case '[type id <: Nat; id] => '{Proxy[key, value, id](${Term(target)})}
 
 
   // Builds a `key is Specific over transport` from a partial function of field-path cases. Reads
@@ -117,14 +119,18 @@ object internal:
   // path's flattened index in its type, giving the dotted path and the field type to check the
   // instance (`transport { type Self = fieldType }`) against. The instances are paired with their
   // paths into the runtime `instances` map; the partial function itself is never run.
-  def specific[key: Type, transport: Type]
+  //
+  // It stays on `quotes.reflect`: it walks the tree of a pattern-matching lambda — its `case`s
+  // and the `unapply` each pattern is made of — and Gigantism has no shapes for those. What it
+  // does with types, it does with Gigantism's.
+  def specific[key: Lucid, transport: Lucid]
     ( lambda: Expr[(Proxy[key, Any, 0] aka "root") ?=> Specific.Cases[key]] )
   :   Macro[key is Specific over transport] =
 
     import quotes.reflect.*
 
     val all = paths[key]
-    val reprs = fieldReprs[key]
+    val types = fieldTypes[key]
 
     // Collect every `case` of the partial function, wherever the literal's desugaring placed it.
     val caseDefs =
@@ -147,17 +153,18 @@ object internal:
     val keys = scala.collection.mutable.ListBuffer[Expr[String]]()
 
     val pairs: List[Expr[(String, Any)]] = caseDefs.map: caseDef =>
-      val index = proxyOf(caseDef.pattern).tpe.widen.dealias.asMatchable.absolve match
-        case AppliedType(_, List(_, _, idType)) => idType.asMatchable.absolve match
-          case ConstantType(IntConstant(index)) => index
+      val proxy = gigantism.Type(proxyOf(caseDef.pattern).tpe)
 
-      val fieldType = reprs(index)
-      val required = Refinement(TypeRepr.of[transport], "Self", TypeBounds(fieldType, fieldType))
+      val index = proxy.widen.dealias.absolve match
+        case gigantism.Type.Applied(_, _, _, gigantism.Type.Constant(index: Int)) => index
+
+      val required =
+        gigantism.Type.Refinement(gigantism.Type[transport], "Self".tt, types(index))
+
       val body = caseDef.rhs
 
-      if !(body.tpe.widen <:< required) then
-        report.errorAndAbort
-          ( "the instance for this path is not a "+required.show, body.pos )
+      if !(gigantism.Type(body.tpe).widen <:< required)
+      then halt(m"the instance for this path is not a ${required.show}", body.pos)
 
       keys += Expr(all(index))
       '{(${Expr(all(index))}, ${body.asExpr})}
@@ -177,23 +184,17 @@ object internal:
     result.asExprOf[key is Specific over transport]
 
 
-  def proxy[key: Type, value: Type]: Macro[Proxy[key, value, 0]] =
-    import quotes.reflect.*
-
+  def proxy[key: Lucid, value: Lucid](using Quotes): Term of Proxy[key, value, 0] =
     val fields = paths[key]
 
-    def recur(prefix: String, repr: TypeRepr): TypeRepr =
+    def recur(prefix: String, tpe: Type): Type =
       val index: Int = fields.indexOf(prefix)
-      val nat = ConstantType(IntConstant(index))
+      val base: Type = Type.Applied(Type[Proxy], Type[key], Type[value], Type.Constant(index))
 
-      val base =
-        TypeRepr.of[Proxy].appliedTo(List(TypeRepr.of[key], TypeRepr.of[value], nat))
+      caseFields(tpe).fold(base): (state, next) =>
+        val label = if prefix == "" then next.name.s else prefix+"."+next.name.s
+        Type.Refinement.value(state, next.name, recur(label, next.info))
 
-      repr.typeSymbol.caseFields.fuse(base):
-        val label = if prefix == "" then next.name else prefix+"."+next.name
-        val fieldType: TypeRepr = next.info
-        Refinement(state, next.name, recur(label, fieldType))
-
-    recur("", TypeRepr.of[key]).asType.absolve match
+    recur("", Type[key]).absolve match
       case '[type proxyType <: Proxy[key, value, 0]; proxyType] =>
         '{Proxy[key, value, 0](0).asInstanceOf[proxyType]}
