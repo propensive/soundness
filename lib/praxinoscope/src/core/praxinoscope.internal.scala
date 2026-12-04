@@ -33,35 +33,36 @@
 package praxinoscope
 
 import scala.collection.mutable.{ArrayBuffer, HashMap}
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes, ToExpr}
 
 import anticipation.*
-import gigantism.Lifts
+import gigantism.*
+import prepositional.*
 import vacuous.*
 
 import Motif.Node
 import praxinoscope.Motif.{Program, Ranges}
 
 object internal:
-  private def integers(values: Array[Int])(using Quotes): Expr[Array[Int]] =
-    var exprs: List[Expr[Int]] = Nil
+  private def integers(values: Array[Int])(using Quotes): Term of Array[Int] =
+    var terms: List[Term of Int] = Nil
     var index = values.length - 1
 
     while index >= 0 do
-      exprs = Expr(values(index)) :: exprs
+      terms = Term(values(index)) :: terms
       index -= 1
 
-    '{Array(${Lifts.varargs(exprs)}*)}
+    '{Array(${Term.varargs(terms)}*)}
 
-  private def booleans(values: Array[Boolean])(using Quotes): Expr[Array[Boolean]] =
-    var exprs: List[Expr[Boolean]] = Nil
+  private def booleans(values: Array[Boolean])(using Quotes): Term of Array[Boolean] =
+    var terms: List[Term of Boolean] = Nil
     var index = values.length - 1
 
     while index >= 0 do
-      exprs = Expr(values(index)) :: exprs
+      terms = Term(values(index)) :: terms
       index -= 1
 
-    '{Array(${Lifts.varargs(exprs)}*)}
+    '{Array(${Term.varargs(terms)}*)}
 
   given anchor: ToExpr[Node.Anchor]:
     def apply(anchor: Node.Anchor)(using Quotes): Expr[Node.Anchor] = anchor match
@@ -75,35 +76,35 @@ object internal:
   given op: ToExpr[Program.Op]:
     def apply(op: Program.Op)(using Quotes): Expr[Program.Op] = op match
       case Program.Op.Symbol(bounds, next) =>
-        '{Program.Op.Symbol(${integers(bounds)}, ${Expr(next)})}
+        '{Program.Op.Symbol(${integers(bounds)}, ${Term(next)})}
 
       case Program.Op.Split(preferred, alternate) =>
-        '{Program.Op.Split(${Expr(preferred)}, ${Expr(alternate)})}
+        '{Program.Op.Split(${Term(preferred)}, ${Term(alternate)})}
 
-      case Program.Op.Jump(target)       => '{Program.Op.Jump(${Expr(target)})}
-      case Program.Op.Save(slot, next)   => '{Program.Op.Save(${Expr(slot)}, ${Expr(next)})}
-      case Program.Op.Test(anchor, next) => '{Program.Op.Test(${Expr(anchor)}, ${Expr(next)})}
+      case Program.Op.Jump(target)       => '{Program.Op.Jump(${Term(target)})}
+      case Program.Op.Save(slot, next)   => '{Program.Op.Save(${Term(slot)}, ${Term(next)})}
+      case Program.Op.Test(anchor, next) => '{Program.Op.Test(${Term(anchor)}, ${Term(next)})}
       case Program.Op.Accept             => '{Program.Op.Accept}
 
   given program: ToExpr[Program]:
     def apply(program: Program)(using Quotes): Expr[Program] =
-      var exprs: List[Expr[Program.Op]] = Nil
+      var terms: List[Term of Program.Op] = Nil
       var index = program.ops.length - 1
 
       while index >= 0 do
-        exprs = Expr(program.ops.readUnchecked(index)) :: exprs
+        terms = Term(program.ops.readUnchecked(index)) :: terms
         index -= 1
 
       ' {
           Program
-            ( Array(${Lifts.varargs(exprs)}*),
-              ${Expr(program.slots)},
-              ${Expr(program.captures)} )
+            ( Array(${Term.varargs(terms)}*),
+              ${Term(program.slots)},
+              ${Term(program.captures)} )
         }
 
   given motif: ToExpr[Motif]:
     def apply(motif: Motif)(using Quotes): Expr[Motif] =
-      '{Motif.staged(${Expr(motif.pattern.s)}.tt, ${Expr(motif.captures)}, ${Expr(motif.program)})}
+      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
 
   // The cap on DFA size, in states, above which `matcher` declines to generate code and the
   // caller falls back to the staged Pike VM program.
@@ -113,7 +114,7 @@ object internal:
   // subset construction to a dense DFA transition table over the pattern's symbol classes,
   // executed by a tight, allocation-free loop. Returns `Unset` when the program uses word
   // boundaries (which the DFA does not model) or when subset construction exceeds `maxStates`.
-  def matcher(program: Program)(using Quotes): Optional[Expr[Fsa]] =
+  def matcher(program: Program)(using Quotes): Optional[Term of Fsa] =
     val ops = program.ops
     var unsupported = false
 
@@ -299,11 +300,11 @@ object internal:
           ascii(char) = lower
           char += 1
 
-        val asciiExpr = integers(Array.unsafeFrozen(ascii))
-        val tableExpr = integers(Array.unsafeFrozen(table))
-        val cutsExpr = integers(cuts)
+        val asciiTerm = integers(Array.unsafeFrozen(ascii))
+        val tableTerm = integers(Array.unsafeFrozen(table))
+        val cutsTerm = integers(cuts)
 
-        val acceptingExpr =
+        val acceptingTerm =
           val array = new scala.Array[Boolean](states)
           var index = 0
 
@@ -313,12 +314,12 @@ object internal:
 
           booleans(Array.unsafeFrozen(array))
 
-        val result: Expr[Fsa] =
+        val result: Term of Fsa =
           ' {
-              val cuts = $cutsExpr
-              val ascii = $asciiExpr
-              val table = $tableExpr
-              val accepts = $acceptingExpr
+              val cuts = $cutsTerm
+              val ascii = $asciiTerm
+              val table = $tableTerm
+              val accepts = $acceptingTerm
 
               Fsa: text =>
                 val input = text.s
@@ -343,7 +344,7 @@ object internal:
 
                       lower
 
-                  state = table.readUnchecked(state*${Expr(classes)} + klass)
+                  state = table.readUnchecked(state*${Term(classes)} + klass)
 
                 state >= 0 && accepts.readUnchecked(state)
             }

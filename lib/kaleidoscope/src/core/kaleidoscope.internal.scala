@@ -36,7 +36,7 @@ import java.util.regex.*
 
 import scala.collection.immutable.Seq
 import scala.language.experimental.pureFunctions
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
@@ -177,13 +177,10 @@ object internal:
     // backtracks nor tracks threads.
     val fsa: Term of Optional[Fsa] = re2Motif match
       case Some(compiled) if types.length == 0 =>
-        praxinoscope.internal.matcher(compiled.program) match
-          case generated: Expr[Fsa] @unchecked =>
-            val key: Term of String = Term(compiled.pattern.s)
-            '{Fsa.of($key)($generated): Optional[Fsa]}
+        val key: Term of String = Term(compiled.pattern.s)
 
-          case _ =>
-            '{Unset}
+        praxinoscope.internal.matcher(compiled.program).lay[Term of Optional[Fsa]]('{Unset}):
+          generated => '{Fsa.of($key)($generated): Optional[Fsa]}
 
       case _ =>
         '{Unset}
