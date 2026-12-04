@@ -307,6 +307,13 @@ object PerfectHash extends caps.Pure:
               }
           }
 
+  // The same, for entries held in a `List`, which is not an `IterableOnce`.
+  @scala.annotation.targetName("dispatchTextList")
+  def dispatch(entries: List[(Int, String)], key: Expr[String], miss: Expr[Int])(using Quotes)
+  :   Expr[Int] | Null =
+
+    dispatch(List.iterator(entries), key, miss)
+
   // Whether a program sends the keys to distinct slots below its capacity.
   private def injective
     ( hash: PerfectHash, keys: scala.Array[Long]^{caps.any.rd}, width: Int, count: Int )

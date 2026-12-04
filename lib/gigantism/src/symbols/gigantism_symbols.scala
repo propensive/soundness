@@ -33,7 +33,7 @@
 package gigantism
 
 import scala.annotation.targetName
-import scala.quoted.{FromExpr, Quotes}
+import scala.quoted.{Expr, FromExpr, Quotes}
 
 import dotty.tools.dotc.core.Symbols.toDenot
 import dotty.tools.dotc.core.{Contexts, Flags, Symbols}
@@ -49,6 +49,7 @@ private def optional(symbol: Symbols.Symbol)(using Contexts.Context): Optional[S
 
 // The definition a term refers to, if it refers to one.
 extension (term: Term)
+  @targetName("termSymbol")
   def symbol(using Quotes): Optional[Symbol] =
     given Contexts.Context = context
     optional(term.tree.symbol)
@@ -102,3 +103,10 @@ extension (symbol: Symbol.Module)
 extension [topic](term: Term of topic)
   def constant(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
     extract.unapply(term.expr).optional
+
+// The given instance of a type which is in scope where the macro is expanded, if there is one.
+// It is not called `summon`: an extension here is a name in this package, which would hide
+// `Predef.summon` in every file which imports it.
+extension (term: Term.type)
+  def instance[topic: Lucid](using Quotes): Optional[Term of topic] =
+    Expr.summon[topic].map(_.term).optional

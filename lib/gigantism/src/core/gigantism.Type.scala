@@ -49,7 +49,7 @@ import prepositional.*
 // subtype of `Type`, refined in the same way: a `Type.Applied of List[Int]`. The representation
 // is the compiler's own type.
 opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind } =
-  Types.Type & scala.caps.Pure & { type Topic <: AnyKind }
+  AnyRef & scala.caps.Pure & { type Topic <: AnyKind }
 
 object Type extends scala.caps.Pure, TypeFallback:
   given typeIsQuoted: [topic <: AnyKind] => Quotes
@@ -193,11 +193,11 @@ private def unmarked(tpe: Types.Type)(using Contexts.Context): Types.Type = tpe 
     tpe
 
 private[gigantism] def wrapType(raw: Types.Type): Type = raw.asInstanceOf[Type]
-extension (tpe: Type) private[gigantism] def rawType: Types.Type = tpe
+extension (tpe: Type) private[gigantism] def rawType: Types.Type = tpe.asInstanceOf[Types.Type]
 
 private[gigantism] def typeShapeTest[shape <: Type](predicate: Types.Type -> Boolean)
 :   TypeTest[Type, shape] =
 
   new TypeTest[Type, shape]:
     def unapply(tpe: Type): Option[tpe.type & shape] =
-      if predicate(tpe) then Some(tpe.asInstanceOf[tpe.type & shape]) else None
+      if predicate(tpe.rawType) then Some(tpe.asInstanceOf[tpe.type & shape]) else None
