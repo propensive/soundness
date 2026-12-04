@@ -88,10 +88,14 @@ object Randomizable extends Derivation[[derivation] =>> derivation is Randomizab
   inline def conjunction[derivation <: Product: ProductReflection]: derivation is Randomizable =
     random => build[derivation]: [field] => _.randomize(random)
 
+  // The variant is chosen by its index, which cannot fail, so no `Tactic` is needed.
   inline def disjunction[derivation: SumReflection]: derivation is Randomizable = random =>
-    val labels = variantLabels.stdlib
+    // A sum's variants are a handful, so counting them is not a cost.
+    import denominative.size
+    import denominative.dysasymptotics.linearSize
+    val count: Int = variantLabels.size
 
-    delegate(labels(random.long().toInt.abs%labels.length)):
+    delegateAt(java.lang.Math.floorMod(random.long(), count.toLong).toInt):
       [variant <: derivation] => _.randomize(random)
 
 trait Randomizable extends Typeclass:
