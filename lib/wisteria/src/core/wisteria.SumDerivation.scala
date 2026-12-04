@@ -185,29 +185,6 @@ object SumDerivation:
       . or(panic(m"a fallible fold either yields a variant or raises for the bad label"))
 
 
-    // As `delegate`, but choosing the variant by its index, which cannot fail for an index in
-    // range: the caller holds no `Tactic[Variant.Error]`.
-    protected transparent inline def delegateAt[derivation](ordinal: Int)
-      ( using reflection: SumReflection[derivation] )
-      [ result ]
-      ( inline lambda:  [variant <: derivation] => typeclass[variant]
-                        ->  ( typeclass[variant] aka "contextual",
-                              Text aka "label",
-                              Int & Variant.Index[variant] aka "index" ) ?=> result )
-    :   result =
-
-      type Labels = reflection.MirroredElemLabels
-      type Variants = reflection.MirroredElemTypes
-
-      val size: Int = valueOf[Tuple.Size[reflection.MirroredElemTypes]]
-
-      fold[derivation, Variants, Labels]("".tt, size, 0, false)(index == ordinal):
-        [variant <: derivation] =>
-          lambda[variant](_)
-
-      . or(panic(m"the variant index $ordinal is not less than the number of variants, $size"))
-
-
     protected transparent inline def variant[derivation](sum: derivation)
       ( using reflection: SumReflection[derivation] )
       [ result ]
