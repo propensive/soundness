@@ -3708,6 +3708,9 @@ object turbulence extends Library:
 object typonym extends Library:
   object core extends Component(proscenium.core, gigantism.core, prepositional.core,
       murmuration.core):
+    // Gigantism's `Term` and `Type` are the compiler's own trees and types, so a library
+    // which uses them is compiled against the compiler, though it does not run with it.
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):

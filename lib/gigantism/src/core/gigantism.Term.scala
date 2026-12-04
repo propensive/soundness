@@ -33,13 +33,14 @@
 package gigantism
 
 import scala.quoted.runtime.impl.{ExprImpl, QuotesImpl, SpliceScope}
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.{Expr, Quotes, ToExpr}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Contexts
 
 import anticipation.*
+import murmuration.*
 import prepositional.*
 
 // A term of a program, as a macro sees it. One type stands for what `scala.quoted` splits into
@@ -60,12 +61,39 @@ object Term extends scala.caps.Pure:
   given termIsExpr: [topic] => Quotes => Conversion[Term of topic, Expr[topic]] = _.expr
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
 
+  // A term's static type is a refinement, so a `Term of Int` is not a `Term of Any` as an
+  // `Expr[Int]` is an `Expr[Any]`; this conversion, which does nothing, makes it one.
+  given widening: [topic, wider >: topic] => Conversion[Term of topic, Term of wider] =
+    _.asInstanceOf[Term of wider]
+
+  // The term for a value which is known when the macro runs. Its static type may be any
+  // supertype of the value's — the one the context expects — so that the value's own type is
+  // still what decides how it is lifted.
+  def apply[value, topic >: value](value: value)(using ToExpr[value], Quotes): Term of topic =
+    Expr(value).term.asInstanceOf[Term of topic]
+
+  // The term for a list of terms, and for a list of terms as a repeated argument.
+  def list[element: scala.quoted.Type](terms: List[Term of element])(using Quotes)
+  :   Term of List[element] =
+
+    Lifts.list(terms.map(_.expr)).term
+
+  def varargs[element: scala.quoted.Type](terms: List[Term of element])(using Quotes)
+  :   Term of scala.Seq[element] =
+
+    Lifts.varargs(terms.map(_.expr)).term
+
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asInstanceOf[Expr[topic]]
 
   extension (term: Term)
     def show(using Quotes): Text = term.tree.show(using context).tt
+
+    // The same term, at a static type it is checked to have; a term which does not is an
+    // error in the macro, reported where it is expanded.
+    def as[result: scala.quoted.Type](using Quotes): Term of result =
+      ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asExprOf[result].term
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
 
   // The term beneath the `Inlined` wrappers which the argument of an inline method arrives in,
