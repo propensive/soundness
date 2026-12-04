@@ -32,21 +32,21 @@
                                                                                                   */
 package cataclysm
 
-import scala.collection.`+:`
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
 import fulminate.*
-import gigantism.Lifts
+import gigantism.*
 import gossamer.*
 import murmuration.Iterator
 import murmuration.map
 import nomenclature.*
-import rudiments.all
+import prepositional.*
+import rudiments.{all, at}
 import spectacular.*
 import vacuous.*
 import cataclysm.Css.Outcome
@@ -74,27 +74,18 @@ object internal:
   //
   // NB: `Optional`'s `let`/`lay`/… are inline and crash `pickleQuotes` when used
   // around the quotes below, so this file branches on `Optional` with plain `match`.
-  def expand[parts <: Tuple: Type, origins <: Tuple: Type]
-    (insertions0: Expr[Seq[Any]])(using Quotes)
-  :   Expr[Css | Css.Style] =
+  def expand[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Seq[Any] )
+    ( using Quotes )
+  :   Term of (Css | Css.Style) =
 
-    import quotes.reflect.*
+    // The substitutions which have not yet been placed, in the order they were written.
+    var pending: List[Term of Any] = insertions0 match
+      case Term.Varargs(insertions) => insertions
+      case _                        => Nil
 
-    val insertions: Seq[Expr[Any]] = insertions0 match
-      case Varargs(insertions) => insertions
-      case _                   => scala.collection.immutable.Nil
-
-    def partList[tuple: Type]: scala.collection.immutable.List[String] = Type.of[tuple] match
-      case '[head *: tail] => TypeRepr.of[head] match
-        case ConstantType(StringConstant(part)) => part :: partList[tail]
-        case _                                  => halt(m"a CSS part was not a literal")
-
-      case _ =>
-        scala.collection.immutable.Nil
-
-    // `contextual` builds the `Transport` tuple in reverse, so restore source order.
-    val parts = partList[parts].reverse
-    val joined = parts.mkString(sentinel.toString).tt
+    val parts = Interpolation.decodeParts[parts]
+    val joined: Text = parts.map(_.tt).join(placeholder)
 
     val css: Css =
       given Diagnostics = Diagnostics.omit
@@ -122,7 +113,7 @@ object internal:
 
           val position =
             Interpolation.sourcePosition
-              ( parts.to(List), Interpolation.decodeOrigins[origins], 1, offset )
+              ( parts, Interpolation.decodeOrigins[origins], 1, offset )
 
           halt(m"${cssError.bolt.label} invalid CSS: ${cssError.reason}", position)
 
@@ -131,65 +122,58 @@ object internal:
       CssParser.parse(Iterator(joined), validating = true, placeholder)
 
     def has(text: Text): Boolean = text.contains(sentinel)
-    def lift(value: Text): Expr[Text] = '{${Expr(value.s)}.tt}
+    def lift(value: Text): Term of Text = '{${Term(value.s)}.tt}
 
-    var holeIndex = 0
+    def next(): Term of Any = pending match
+      case term :: more =>
+        pending = more
+        term
+
+      case _ =>
+        halt(m"a substitution is only allowed as a property value or in a selector")
 
     // The rendered text of the next substitution, type-checked against `property`.
-    def hole(property: Text): Expr[Text] =
-      val expr = insertions(holeIndex)
-      holeIndex += 1
-      val pos = expr.asTerm.underlyingArgument.pos
+    def hole(property: Text): Term of Text =
+      val term = next()
+      val position = term.underlying.position
 
-      expr match
-        case '{$value: tpe} => Expr.summon[(? >: tpe) is Css.Convertible] match
-          case Some(convertible) =>
-            propertyIssue(property, topicOf(convertible)) match
-              case message: Message => halt(message, pos)
-              case _                => ()
+      term match
+        case '{$value: tpe} =>
+          val convertible = Term.summon[(? >: tpe) is Css.Convertible].or:
+            halt(m"${Type[tpe].show} cannot be used as a CSS value", position)
 
-            '{$convertible.value($value)}
-
-          case None =>
-            halt(m"${TypeRepr.of[tpe].show} cannot be used as a CSS value", pos)
+          propertyIssue(property, topicOf(convertible)).let(halt(_, position))
+          '{$convertible.value($value)}
 
         case _ =>
           halt(m"the substitution could not be read")
 
     // The selector fragment for the next substitution, which must be a name: a
     // `Name[CssClass]` renders as `.class` and a `Name[DomId]` as `#id`.
-    def selectorFragment(): Expr[Text] =
-      val expr = insertions(holeIndex)
-      holeIndex += 1
-      val pos = expr.asTerm.underlyingArgument.pos
+    def selectorFragment(): Term of Text =
+      val term = next()
+      val position = term.underlying.position
 
-      expr match
-        case '{$value: tpe} =>
-          if TypeRepr.of[tpe] <:< TypeRepr.of[Name[CssClass]]
-          then '{(${Expr(".")} + ${value.asExprOf[Text]}.s).tt}
-          else if TypeRepr.of[tpe] <:< TypeRepr.of[Name[DomId]]
-          then '{(${Expr("#")} + ${value.asExprOf[Text]}.s).tt}
-          else halt(m"only a CSS class or DOM id may be substituted in a selector", pos)
-
-        case _ =>
-          halt(m"the substitution could not be read")
+      if term.tpe <:< Type[Name[CssClass]] then '{(${Term(".")} + ${term.narrow[Text]}.s).tt}
+      else if term.tpe <:< Type[Name[DomId]] then '{(${Term("#")} + ${term.narrow[Text]}.s).tt}
+      else halt(m"only a CSS class or DOM id may be substituted in a selector", position)
 
     // Rebuild a selector containing substitutions: split its rendered text at each
     // sentinel and interleave the (name-typed) holes between the literal segments.
-    def assembleSelector(text: Text): Expr[SelectorList] =
+    def assembleSelector(text: Text): Term of SelectorList =
       // A single documented stdlib view: this macro walks the segments with the stdlib `head`
       // and `tail`, total here because `cut` always yields at least one segment.
       val segments = text.cut(placeholder).stdlib
-      var acc: Expr[String] = Expr(segments.head.s)
+      var acc: Term of String = Term(segments.head.s)
 
-      for segment <- segments.tail do acc = '{$acc + ${selectorFragment()}.s + ${Expr(segment.s)}}
+      for segment <- segments.tail do acc = '{$acc + ${selectorFragment()}.s + ${Term(segment.s)}}
 
       '{SelectorList.unsafeRead($acc.tt)(using Unsafe)}
 
     // The (type-checked) value of a declaration: a lone sentinel becomes the typed
     // substitution; a substitution mixed with literal text, or in the property name,
     // is an error. Shared by the stylesheet (`Css`) and inline-style (`Css.Style`) builds.
-    def declarationValue(property: Text, value: Text): Expr[Text] =
+    def declarationValue(property: Text, value: Text): Term of Text =
       if has(property) then
         halt(m"a substitution may only be a property value, not a property name")
       else if value == placeholder then
@@ -199,12 +183,12 @@ object internal:
       else
         lift(value)
 
-    def listExpr(nodes: List[Css.Node]): Expr[List[Css.Node]] =
-      Lifts.list(nodes.map(nodeExpr))
+    def listExpr(nodes: List[Css.Node]): Term of List[Css.Node] =
+      Term.list(nodes.map(nodeExpr))
 
-    def nodeExpr(node: Css.Node): Expr[Css.Node] = node match
+    def nodeExpr(node: Css.Node): Term of Css.Node = node match
       case Css.Node.Rule(selector, body) =>
-        val selectorExpr =
+        val selectorExpr: Term of SelectorList =
           if has(selector.show) then assembleSelector(selector.show)
           else '{SelectorList.unsafeRead(${lift(selector.show)})(using Unsafe)}
 
@@ -229,7 +213,7 @@ object internal:
       case _                          => false
 
     // A bare declaration in inline-style position, e.g. `("color", $value)`.
-    def stylePair(node: Css.Node): Expr[(Text, Text)] = node match
+    def stylePair(node: Css.Node): Term of (Text, Text) = node match
       case Css.Node.Declaration(property, value) =>
         '{(${lift(property)}, ${declarationValue(property, value)})}
 
@@ -239,12 +223,12 @@ object internal:
     // Detect the kind of CSS from its content: top-level declarations with no selector
     // or at-rule are an inline style set (`Css.Style`); anything with a rule or at-rule
     // is a stylesheet (`Css`). The `transparent inline` interpolator returns whichever.
-    val result: Expr[Css | Css.Style] =
+    val result: Term of (Css | Css.Style) =
       if !css.rules.nil && css.rules.all(isDeclaration)
-      then '{Css.Style.of(${Lifts.list(css.rules.map(stylePair))})}
+      then '{Css.Style.of(${Term.list(css.rules.map(stylePair))})}
       else '{Css(${listExpr(css.rules)})}
 
-    if holeIndex != insertions.length
+    if !pending.nil
     then halt(m"a substitution is only allowed as a property value or in a selector")
 
     result
@@ -255,44 +239,46 @@ object internal:
   // instance (which both renders it and tags it with a value-definition-syntax
   // type); and that type is checked against the property's grammar, so e.g.
   // `Css.Style(color = 4.0*Px)` and `Css.Style(notAProperty = …)` fail to compile.
-  def style(properties: Expr[Seq[(Label, Any)]])(using Quotes): Expr[Css.Style] =
-    def recur(exprs: Seq[Expr[(Label, Any)]])
-    :   scala.collection.immutable.List[Expr[(Text, Text)]] =
-
-      exprs match
-        case '{type key <: Label; ($key: key, $value: value)} +: tail =>
-          val convertible = Expr.summon[value is Css.Convertible].getOrElse:
+  def style(properties: Term of Seq[(Label, Any)])(using Quotes): Term of Css.Style =
+    def recur(terms: List[Term of (Label, Any)]): List[Term of (Text, Text)] = terms match
+      case term :: more => term match
+        case '{type key <: Label; ($key: key, $value: value)} =>
+          val convertible = Term.summon[value is Css.Convertible].or:
             halt(m"no CSS value is available for this property's value")
 
-          val name = key.value.getOrElse(halt(m"the property name must be a literal"))
+          val name = key.term.value.or(halt(m"the property name must be a literal"))
           val property = name.tt.uncamel.kebab
           propertyIssue(property, topicOf(convertible)).let(halt(_))
 
-          '{(${Expr(property)}, $convertible.value($value))} :: recur(tail)
+          '{(${Term(property)}, $convertible.value($value))} :: recur(more)
 
         case _ =>
-          scala.collection.immutable.Nil
+          Nil
+
+      case _ =>
+        Nil
 
     properties match
-      case Varargs(exprs) => '{Css.Style.of(List.from(${Expr.ofList(recur(exprs))}))}
-      case _              => '{Css.Style.of(Nil)}
+      case Term.Varargs(terms) => '{Css.Style.of(${Term.list(recur(terms))})}
+      case _                   => '{Css.Style.of(Nil)}
 
   // The VDS type a `Css.Convertible` instance tags its values with (or "" if none).
-  def topicOf(using quotes: Quotes)(convertible: Expr[Any]): Text =
-    import quotes.reflect.*
+  def topicOf(convertible: Term)(using Quotes): Text =
+    def refinements(tpe: Type): Map[Text, Type] = tpe.dealias match
+      case Type.Refinement(parent, name, member) =>
+        Map.define(refinements(parent), name, member)
 
-    def refinements(repr: TypeRepr): scala.collection.immutable.Map[Text, TypeRepr] =
-      repr.dealias match
-      case Refinement(parent, name, TypeBounds(_, hi)) => refinements(parent).updated(name.tt, hi)
-      case Refinement(parent, name, info)              => refinements(parent).updated(name.tt, info)
-      case AndType(left, right)                        => refinements(left) ++ refinements(right)
-      case _                                           => scala.collection.immutable.Map()
+      case Type.Intersection(left, right) =>
+        Map.concat(refinements(left), refinements(right))
 
-    val members = refinements(convertible.asTerm.tpe) ++ refinements(convertible.asTerm.tpe.widen)
+      case _ =>
+        Map()
 
-    members.get(t"Topic") match
-      case Some(ConstantType(StringConstant(name))) => name.tt
-      case _                                        => t""
+    val members = Map.concat(refinements(convertible.tpe), refinements(convertible.tpe.widen))
+
+    members.at(t"Topic").lay(t""):
+      case Type.Constant(name: String) => name.tt
+      case _                           => t""
 
   // A canonical instance of a value type, used to probe a property's grammar.
   private def sample(topic: Text): Optional[Text] = topic match
