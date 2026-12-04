@@ -52,6 +52,10 @@ opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind; type Form } =
 opaque type TypeShaped[form] <: Type in form = Type in form
 
 object Type extends scala.caps.Pure:
+  given typeIsQuoted: [topic <: AnyKind] => Quotes
+  =>  Conversion[Type of topic, scala.quoted.Type[topic]] =
+    _.quoted
+
   // A type which was written where the macro was called can arrive marked
   // `@scala.caps.internal.inferred`, which hides its shape from every pattern; the mark says
   // nothing a macro wants to know, so it is removed here.
