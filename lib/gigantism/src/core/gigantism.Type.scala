@@ -37,7 +37,8 @@ import scala.quoted.runtime.impl.{SpliceScope, TypeImpl}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.core.{Constants, Contexts, Types}
+import dotty.tools.dotc.core.Symbols.toDenot
+import dotty.tools.dotc.core.{Constants, Contexts, Flags, Symbols, Types}
 
 import anticipation.*
 import murmuration.*
@@ -68,6 +69,12 @@ object Type extends scala.caps.Pure, TypeFallback:
 
     unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context).asInstanceOf[Type of topic]
 
+  // The same type, as a `Type` which does not say what it is. Under capture checking, a type
+  // which captures — an impure function type, `value => result` — cannot be a `Topic`, which is
+  // invariant, so `Type[value => result]` does not check; this does.
+  def untyped[topic <: AnyKind](using quoted: Lucid[topic], quotes: Quotes): Type =
+    wrapType(unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context))
+
   extension [topic <: AnyKind](tpe: Type of topic)
     // The evidence that `topic` is `Lucid`, for a type which is held only as a value.
     def quoted(using Quotes): scala.quoted.Type[topic] =
@@ -78,6 +85,19 @@ object Type extends scala.caps.Pure, TypeFallback:
     def show(using Quotes): Text = tpe.rawType.show(using context).tt
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
+
+    // The methods which a value of this type has, its class's own and those it inherits.
+    def methods(using Quotes): List[Symbol.Method] =
+      given Contexts.Context = context
+
+      val all = tpe.rawType.typeSymbol.typeRef.allMembers.iterator.map(_.symbol).filter: member =>
+        member.isTerm && member.is(Flags.Method) && !member.isConstructor
+
+      List.from(all.toList).map(member => wrapSymbol(member).asInstanceOf[Symbol.Method])
+
+    // Whether every value of this type is a value of another.
+    infix def <:< (other: Type)(using Quotes): Boolean =
+      tpe.rawType.<:<(other.rawType)(using context)
 
     // Whether a type has exactly one value: the type of a stable path, or of a literal.
     def singleton(using Quotes): Boolean = tpe.rawType.isSingleton(using context)
@@ -112,6 +132,36 @@ object Type extends scala.caps.Pure, TypeFallback:
 
       def args: List[Type] =
         List.from(tpe.rawType.asInstanceOf[Types.AppliedType].args).map(wrapType(_))
+
+  // The shape of the type of a by-name parameter, `=> result`.
+  opaque type ByName <: Type = Type
+
+  object ByName:
+    given test: TypeTest[Type, ByName] = typeShapeTest(_.isInstanceOf[Types.ExprType])
+
+    def unapply(tpe: ByName): Some[Type] =
+      Some(wrapType(tpe.rawType.asInstanceOf[Types.ExprType].resType))
+
+  // The shape of the type of a repeated parameter, `element*`. The compiler has it in two
+  // forms, by where the method was compiled: its own `<repeated>[element]`, and a sequence
+  // marked `@Repeated`.
+  opaque type Repeated <: Type = Type
+
+  object Repeated:
+    private def element(tpe: Types.Type)(using Contexts.Context): Option[Types.Type] = tpe match
+      case Types.AnnotatedType(applied: Types.AppliedType, annotation)
+      if annotation.symbol == Symbols.defn.RepeatedAnnot =>
+        applied.args.headOption
+
+      case _ =>
+        if tpe.isRepeatedParam then tpe.argInfos.headOption else None
+
+    given test: Quotes => TypeTest[Type, Repeated] =
+      val ctx = context
+      typeShapeTest(element(_)(using ctx).isDefined)
+
+    def unapply(tpe: Repeated)(using Quotes): Some[Type] =
+      Some(wrapType(element(tpe.rawType)(using context).get))
 
   // The shape of a type which has one value: a literal's singleton type.
   opaque type Constant <: Type = Type

@@ -38,7 +38,7 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.ast.tpd.TreeOps
-import dotty.tools.dotc.core.Contexts
+import dotty.tools.dotc.core.{Contexts, Names, Types}
 
 import anticipation.*
 import murmuration.*
@@ -76,6 +76,30 @@ object Term extends scala.caps.Pure:
   // still what decides how it is lifted.
   def apply[value, topic >: value](value: value)(using ToExpr[value], Quotes): Term of topic =
     Expr(value).term.asInstanceOf[Term of topic]
+
+  // The term for a function of one parameter, or of two, each given as its name and its type,
+  // whose body is made from the terms which refer to them.
+  def lambda(parameter: (Text, Type))(result: Type)(body: Term => Term)(using Quotes): Term =
+    function(List(parameter), result)(arguments => body(arguments(0)))
+
+  def lambda(first: (Text, Type), second: (Text, Type))(result: Type)(body: (Term, Term) => Term)
+    ( using Quotes )
+  :   Term =
+
+    function(List(first, second), result)(arguments => body(arguments(0), arguments(1)))
+
+  private def function(parameters: List[(Text, Type)], result: Type)
+    ( body: scala.collection.immutable.List[Term] => Term )
+    ( using Quotes )
+  :   Term =
+
+    given Contexts.Context = context
+    val names = List.iterator(parameters).map(parameter => Names.termName(parameter(0).s)).toList
+    val types = List.iterator(parameters).map(_(1).rawType).toList
+    val signature = Types.MethodType(names)(_ => types, _ => result.rawType)
+
+    positioned:
+      tpd.Lambda(signature, arguments => body(arguments.map(wrapTerm(_))).tree)
 
   // The term for a list of terms, and for a list of terms as a repeated argument.
   def list[element: Lucid](terms: List[Term of element])(using Quotes): Term of List[element] =
@@ -133,6 +157,10 @@ object Term extends scala.caps.Pure:
   object Apply:
     given test: TypeTest[Term, Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
 
+    def apply(function: Term, arguments: List[Term])(using Quotes): Apply =
+      val raw = List.iterator(arguments).map(_.asInstanceOf[tpd.Tree]).toList
+      positioned(tpd.Apply(function.tree, raw)(using context))
+
     def unapply(term: Apply): (Term, List[Term]) = (term.fun, term.args)
 
     extension (term: Apply)
@@ -140,6 +168,21 @@ object Term extends scala.caps.Pure:
 
       def args: List[Term] =
         List.from(term.tree.asInstanceOf[tpd.Apply].args).map(wrapTerm(_))
+
+  // The shape of a term which applies a function to types.
+  opaque type TypeApply <: Term = Term
+
+  object TypeApply:
+    given test: TypeTest[Term, TypeApply] = shapeTest(_.isInstanceOf[tpd.TypeApply])
+
+    def apply(function: Term, arguments: List[Type])(using Quotes): TypeApply =
+      given Contexts.Context = context
+      val raw = List.iterator(arguments).map(argument => typeTree(argument.rawType)).toList
+      positioned(tpd.TypeApply(function.tree, raw))
+
+    def unapply(term: TypeApply)(using Quotes): (Term, List[Type]) =
+      val applied = term.tree.asInstanceOf[tpd.TypeApply]
+      (wrapTerm(applied.fun), List.from(applied.args).map(argument => wrapType(argument.tpe)))
 
   // The shape of a term which selects a member of a qualifier.
   opaque type Select <: Term = Term
@@ -172,6 +215,17 @@ object Term extends scala.caps.Pure:
     def unapply(term: Literal): Some[Any] = Some(term.value)
 
     extension (term: Literal) def value: Any = term.tree.asInstanceOf[tpd.Literal].const.value
+
+// A tree which Gigantism makes has no position of its own, and the compiler requires one of
+// every tree it is given: it takes that of the macro's expansion.
+private[gigantism] def positioned[shape <: Term](tree: tpd.Tree)(using Quotes): shape =
+  given Contexts.Context = context
+
+  val placed = dotty.tools.dotc.quoted.MacroExpansion.position match
+    case Some(position) => tree.withSpan(position.span)
+    case None           => tree
+
+  placed.asInstanceOf[shape]
 
 private[gigantism] def context(using quotes: Quotes): Contexts.Context =
   quotes.asInstanceOf[QuotesImpl].ctx

@@ -57,6 +57,12 @@ object Symbol extends scala.caps.Pure:
   private def declared(symbol: Symbols.Symbol)(using Contexts.Context): List[Symbols.Symbol] =
     List.from(symbol.info.decls.toList)
 
+  private def members(symbol: Symbols.Symbol)(using Contexts.Context): List[Method] =
+    val all = symbol.typeRef.allMembers.iterator.map(_.symbol).filter: member =>
+      member.isTerm && member.is(Flags.Method) && !member.isConstructor
+
+    List.from(all.toList).map(_.asInstanceOf[Method])
+
   // A class or a trait, but not the class which implements an object.
   opaque type Class <: Symbol = Symbol
 
@@ -72,9 +78,14 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         wrapType(symbol.raw.typeRef)
 
-      // The methods a class declares itself, and its cases, if it is an enumeration or is
-      // sealed, in the order they are declared.
+      // The methods a class has, its own and those it inherits; the methods it declares
+      // itself; and its cases, if it is an enumeration or is sealed, in the order they are
+      // declared.
       def methods(using Quotes): List[Method] =
+        given Contexts.Context = context
+        members(symbol.raw)
+
+      def ownMethods(using Quotes): List[Method] =
         given Contexts.Context = context
         declared(symbol.raw).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
 
@@ -97,8 +108,12 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         wrapTerm(tpd.ref(symbol.raw))
 
-      // The methods an object declares itself.
+      // The methods an object has, its own and those it inherits; and those it declares itself.
       def methods(using Quotes): List[Method] =
+        given Contexts.Context = context
+        members(symbol.raw.moduleClass)
+
+      def ownMethods(using Quotes): List[Method] =
         given Contexts.Context = context
         declared(symbol.raw.moduleClass).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
 
@@ -110,6 +125,17 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Method): Some[Method] = Some(symbol)
 
+    // A method's signature: its type parameters, and its clauses of parameters, each a list.
+    extension (symbol: Method)
+      def typeParameters(using Quotes): List[Abstract] =
+        given Contexts.Context = context
+        List.from(symbol.raw.paramSymss.flatten.filter(_.isType)).map(_.asInstanceOf[Abstract])
+
+      def parameters(using Quotes): List[List[Field]] =
+        given Contexts.Context = context
+        val clauses = symbol.raw.paramSymss.filter(clause => clause.isEmpty || clause.head.isTerm)
+        List.from(clauses).map(clause => List.from(clause).map(_.asInstanceOf[Field]))
+
   // A `val`, a `var` or a parameter.
   opaque type Field <: Symbol = Symbol
 
@@ -118,6 +144,13 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && !raw.isOneOf(Flags.Method | Flags.Module)
 
     def unapply(symbol: Field): Some[Field] = Some(symbol)
+
+    // The type a field is declared with: for a parameter, perhaps a `Type.ByName` or a
+    // `Type.Repeated`.
+    extension (symbol: Field)
+      def info(using Quotes): Type =
+        given Contexts.Context = context
+        wrapType(symbol.raw.info)
 
     // A field is also a term, where it is in scope by its name alone: a local value or a
     // parameter. A member is selected from the term it belongs to, with `select`, as a method is.

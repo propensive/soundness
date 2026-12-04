@@ -32,154 +32,135 @@
                                                                                                   */
 package mercator
 
-import scala.collection.immutable.List
-import scala.compiletime.*
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
 import gigantism.*
+import murmuration.*
+import prepositional.*
+import vacuous.*
 
 object internal:
-  def point[typeConstructor[_]: Type]: Macro[Identity[typeConstructor]] =
-    import quotes.reflect.*
+  def point[typeConstructor[_]: Lucid](using Quotes): Term of Identity[typeConstructor] =
+    val name = Type[typeConstructor].symbol.lay(Type[typeConstructor].show)(_.name)
 
-    val identityType = TypeRepr.of[typeConstructor].typeSymbol
-    val companion = Ref(identityType.companionModule)
+    val companion: Symbol.Module =
+      Type[typeConstructor].symbol.let(_.companion).let:
+        case Symbol.Module(module) => module
+        case _                     => Unset
 
-    val applyMethods = companion.symbol.typeRef.typeSymbol.methodMembers.filter: method =>
-      method.tree match
-        case DefDef("apply", List(TypeParamClause(List(tpe)), terms), _, _) =>
-          terms match
-            case TermParamClause(List(ValDef(_, tRef, _))) => tRef.tpe.asMatchable match
-              case AnnotatedType(AppliedType(ap, List(tRef)), annotation)
-              if annotation.tpe.typeSymbol == defn.RepeatedAnnot =>
-                tRef.typeSymbol == tpe.symbol
+      . or(halt(17, 4, m"the companion object $name has no candidate apply methods"))
 
-              case ByNameType(tRef) =>
-                tpe.symbol.typeRef <:< tRef
-
-              case other =>
-                tpe.symbol.typeRef <:< tRef.tpe
-
-            case other =>
-              false
+    // An `apply` which takes one type and one value of it: as it is, by name, or repeated.
+    def lifts(method: Symbol.Method): Boolean =
+      (method.typeParameters, method.parameters) match
+        case (parameter :: Nil, (argument :: Nil) :: Nil) => argument.info match
+          case Type.Repeated(element) => element.symbol.lay(false)(_ == parameter)
+          case Type.ByName(result)    => parameter.tpe <:< result
+          case other                  => parameter.tpe <:< other
 
         case _ =>
           false
 
-    if applyMethods.length == 1 then
-      ' {
-          new Identity[typeConstructor]:
-            def point[value](value: value): typeConstructor[value] =
-              $ {
-                  companion
-                  . select(applyMethods(0))
-                  . appliedToType(TypeRepr.of[value])
-                  . appliedTo('value.asTerm)
-                  . asExprOf[typeConstructor[value]]
-                }
-        }
+    companion.methods.filter { method => method.name == "apply".tt && lifts(method) } match
+      case apply :: Nil =>
+        ' {
+            new Identity[typeConstructor]:
+              def point[value](value: value): typeConstructor[value] =
+                $ {
+                    val function = Term.TypeApply(companion.ref.select(apply), List(Type[value]))
+                    Term.Apply(function, List('value)).narrow[typeConstructor[value]]
+                  }
+          }
 
-    else if applyMethods.length == 0
-    then
-      halt(17, 4, m"the companion object ${identityType.name} has no candidate apply methods")
-    else
-      halt
-        ( 17, 6,
-          m"the companion object ${identityType.name} has more than one candidate apply method" )
+      case Nil =>
+        halt(17, 4, m"the companion object $name has no candidate apply methods")
 
-  def functor[functor[_]](using Type[functor], Quotes): Expr[Functor[functor]] =
-    import quotes.reflect.*
+      case _ =>
+        halt(17, 6, m"the companion object $name has more than one candidate apply method")
 
-    val functorType = TypeRepr.of[functor].typeSymbol
+  def functor[functor[_]: Lucid](using Quotes): Term of Functor[functor] =
+    val name = Type[functor].symbol.lay(Type[functor].show)(_.name)
 
-    val mapMethods = functorType.methodMembers.filter: method =>
-      method.tree match
-        case DefDef("map", _, _, _) => true
-        case _                      => false
+    val identity = Term.instance[Identity[functor]].or:
+      halt(17, 8, m"could not find Identity value for $name")
 
-    val pointExpr: Expr[Identity[functor]] = Expr.summon[Identity[functor]].getOrElse:
-      halt(17, 8, m"could not find Identity value for ${functorType.name}")
+    Type[functor].methods.filter(_.name == "map".tt) match
+      case mapMethod :: Nil =>
+        ' {
+            new Functor[functor]:
+              def point[value](value: value): functor[value] = $identity.point(value)
 
-    lazy val makeFunctor =
-      ' {
-          new Functor[functor]:
-            def point[value](value: value): functor[value] = ${pointExpr}.point(value)
+              def apply[value, value2](value: functor[value])(lambda: value => value2)
+              :   functor[value2] =
 
-            def apply[value, value2](value: functor[value])(lambda: value => value2)
-            :   functor[value2] =
+                // Build `(v, l) => v.map(l)` as a function whose parameters are terms of its
+                // own, then apply it to `value`/`lambda` at the quote level. Quoting the `lambda`
+                // parameter directly into the splice (`'lambda`) would reify it as a boxed `Expr`
+                // hole that does not conform to its unboxed `value ->{any} value2` type under
+                // capture checking.
+                $ {
+                    val v: (Text, Type) = "v".tt -> Type[functor[value]]
+                    val l: (Text, Type) = "l".tt -> Type.untyped[value => value2]
 
-              // Build `(v, l) => v.map(l)` as a reflective lambda whose parameters are real
-              // symbols, then apply it to `value`/`lambda` at the quote level. Quoting the `lambda`
-              // parameter directly into the splice (`'lambda`) would reify it as a boxed `Expr`
-              // hole that does not conform to its unboxed `value ->{any} value2` type under capture
-              // checking.
-              $ {
-                  val methodType = MethodType(List("v", "l"))(
-                    _ => List(TypeRepr.of[functor[value]], TypeRepr.of[value => value2]),
-                    _ => TypeRepr.of[functor[value2]])
+                    val function = Term.lambda(v, l)(Type[functor[value2]]): (v, l) =>
+                      Term.Apply(Term.TypeApply(v.select(mapMethod), List(Type[value2])), List(l))
 
-                  Lambda(Symbol.spliceOwner, methodType, (_, args) =>
-                    args(0).asInstanceOf[Term].select(mapMethods(0))
-                    . appliedToType(TypeRepr.of[value2])
-                    . appliedTo(args(1).asInstanceOf[Term])).asExpr
-                }
+                    function.narrow[(functor[value], value => value2) => functor[value2]]
+                  }
 
-              . asInstanceOf[(functor[value], value => value2) => functor[value2]]
-              . apply(value, lambda)
-        }
+                // The cast keeps the function from being applied where it is written, which
+                // would put `lambda` back in the method's own body.
+                . asInstanceOf[(functor[value], value => value2) => functor[value2]]
+                . apply(value, lambda)
+          }
 
-    if mapMethods.length == 1 then makeFunctor
-    else if mapMethods.length == 0
-    then halt(17, 7, m"the type ${functorType.name} has no map methods")
-    else halt(17, 2, m"the type ${functorType.name} has more than one possible map method")
+      case Nil =>
+        halt(17, 7, m"the type $name has no map methods")
 
-  def monad[monad[_]](using Type[monad], Quotes): Expr[Monad[monad]] =
-    import quotes.reflect.*
+      case _ =>
+        halt(17, 2, m"the type $name has more than one possible map method")
 
-    val monadType = TypeRepr.of[monad].typeSymbol
+  def monad[monad[_]: Lucid](using Quotes): Term of Monad[monad] =
+    val name = Type[monad].symbol.lay(Type[monad].show)(_.name)
 
-    val flatMapMethods = monadType.methodMembers.filter: method =>
-      method.tree match
-        case DefDef("flatMap", _, _, _) => true
-        case _                          => false
+    val functor = Term.instance[Functor[monad]].or:
+      halt(17, 5, m"could not find Functor value for $name")
 
-    val functorExpr: Expr[Functor[monad]] = Expr.summon[Functor[monad]].getOrElse:
-      halt(17, 5, m"could not find Functor value for ${monadType.name}")
+    Type[monad].methods.filter(_.name == "flatMap".tt) match
+      case flatMapMethod :: Nil =>
+        ' {
+            new Monad[monad]:
+              def point[value](value: value): monad[value] = $functor.point(value)
 
-    lazy val makeMonad =
-      ' {
-          new Monad[monad]:
-            def point[value](value: value): monad[value] = ${functorExpr}.point(value)
+              def apply[value, value2](value: monad[value])(lambda: value => value2)
+              :   monad[value2] =
 
-            def apply[value, value2](value: monad[value])(lambda: value => value2): monad[value2] =
-              ${functorExpr}.map(value)(lambda)
+                $functor.map(value)(lambda)
 
+              def bind[value, value2](value: monad[value])(lambda: value => monad[value2])
+              :   monad[value2] =
 
-            def bind[value, value2](value: monad[value])(lambda: value => monad[value2])
-            :   monad[value2] =
+                // As in `Functor.apply`: build `(v, l) => v.flatMap(l)` and apply it at the
+                // quote level, so the capturing `lambda` never crosses a splice boundary as a
+                // boxed `Expr` hole (which capture checking rejects).
+                $ {
+                    val v: (Text, Type) = "v".tt -> Type[monad[value]]
+                    val l: (Text, Type) = "l".tt -> Type.untyped[value => monad[value2]]
 
-              // As in `Functor.apply`: build `(v, l) => v.flatMap(l)` reflectively and apply it at
-              // the quote level, so the capturing `lambda` never crosses a splice boundary as a
-              // boxed `Expr` hole (which capture checking rejects).
-              $ {
-                  val methodType = MethodType(List("v", "l"))(
-                    _ => List(TypeRepr.of[monad[value]], TypeRepr.of[value => monad[value2]]),
-                    _ => TypeRepr.of[monad[value2]])
+                    val function = Term.lambda(v, l)(Type[monad[value2]]): (v, l) =>
+                      Term.Apply(Term.TypeApply(v.select(flatMapMethod), List(Type[value2])), List(l))
 
-                  Lambda(Symbol.spliceOwner, methodType, (_, args) =>
-                    args(0).asInstanceOf[Term].select(flatMapMethods(0))
-                    . appliedToType(TypeRepr.of[value2])
-                    . appliedTo(args(1).asInstanceOf[Term])).asExpr
-                }
+                    function.narrow[(monad[value], value => monad[value2]) => monad[value2]]
+                  }
 
-              . asInstanceOf[(monad[value], value => monad[value2]) => monad[value2]]
-              . apply(value, lambda)
+                . asInstanceOf[(monad[value], value => monad[value2]) => monad[value2]]
+                . apply(value, lambda)
+          }
 
-        }
+      case Nil =>
+        halt(17, 1, m"the type $name has no flatMap methods")
 
-    if flatMapMethods.length == 1 then makeMonad
-    else if flatMapMethods.length == 0
-    then halt(17, 1, m"the type ${monadType.name} has no flatMap methods")
-    else halt(17, 3, m"the type ${monadType.name} has more than one possible flatMap method")
+      case _ =>
+        halt(17, 3, m"the type $name has more than one possible flatMap method")
