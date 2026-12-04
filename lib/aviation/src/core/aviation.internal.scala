@@ -454,7 +454,7 @@ object internal:
     // The three `/`-separated segments have known extents within the (single-part) literal, so
     // although the segment parsers report no offsets of their own, a failing segment can be
     // underlined in full.
-    def segment(offset: Int, length: Int): Position =
+    def segment(offset: Int, length: Int): gigantism.Position =
       Interpolation.sourcePosition
         ( parts, Interpolation.decodeOrigins[origins], 1, offset, length.max(1) )
 

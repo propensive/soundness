@@ -173,7 +173,7 @@ object protointernal:
 
     // The place in the source of an offset into the checked text: within a part of the literal,
     // its character; within a substitution, the expression substituted.
-    def position(offset0: Int): Position =
+    def position(offset0: Int): gigantism.Position =
       val offset = offset0.max(0).min((check.length - 1).max(0))
       val index = starts.lastIndexWhere(_ <= offset).max(0)
       val within = offset - starts(index)
@@ -185,7 +185,7 @@ object protointernal:
             0,
             within.min((parts(index).length - 1).max(0)) )
       else
-        insertionExprs(index).asTerm.pos
+        gigantism.term(insertionExprs(index)).position
 
     val url: Url[Label] =
       try throwErrors[Url.Error](check.tt.as[Url[Label]]) catch case error: Url.Error =>

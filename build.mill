@@ -1781,7 +1781,8 @@ object concordance extends Library:
       settings.sep(super.scalacOptions())
 
 object contextual extends Library:
-  object core extends Component(gigantism.core, prepositional.core, murmuration.core):
+  object core extends Component(gigantism.core, prepositional.core, murmuration.core,
+      fulminate.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
