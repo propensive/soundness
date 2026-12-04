@@ -77,6 +77,14 @@ extension (symbol: Symbol)
     val raw = symbol.raw
     optional(if raw.isClass then raw.companionModule else raw.companionClass)
 
+// The companion object of a type: the object of the same name as the class or the alias which
+// the type refers to, if it has one.
+extension (tpe: Type)
+  @targetName("typeCompanion")
+  def companion(using Quotes): Optional[Symbol.Module] =
+    given Contexts.Context = context
+    optional(tpe.rawType.typeSymbol.companionModule).let(_.asInstanceOf[Symbol.Module])
+
 // The object of the same name as a class, if it has one. A kind is erased to `Symbol`, so the
 // two forms of `companion` are told apart to the JVM by name.
 extension (symbol: Symbol.Class)
