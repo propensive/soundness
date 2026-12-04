@@ -45,12 +45,8 @@ object internal:
   def point[typeConstructor[_]: Lucid](using Quotes): Term of Identity[typeConstructor] =
     val name = Type[typeConstructor].symbol.lay(Type[typeConstructor].show)(_.name)
 
-    val companion: Symbol.Module =
-      Type[typeConstructor].symbol.let(_.companion).let:
-        case Symbol.Module(module) => module
-        case _                     => Unset
-
-      . or(halt(17, 4, m"the companion object $name has no candidate apply methods"))
+    val companion = Type[typeConstructor].companion.or:
+      halt(17, 4, m"the companion object $name has no candidate apply methods")
 
     // An `apply` which takes one type and one value of it: as it is, by name, or repeated.
     def lifts(method: Symbol.Method): Boolean =
