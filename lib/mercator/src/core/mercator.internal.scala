@@ -65,8 +65,8 @@ object internal:
             new Identity[typeConstructor]:
               def point[value](value: value): typeConstructor[value] =
                 $ {
-                    val function = Term.TypeApply(companion.ref.select(apply), List(Type[value]))
-                    Term.Apply(function, List('value)).narrow[typeConstructor[value]]
+                    val function = Term.TypeApply(companion.ref.select(apply), Type[value])
+                    Term.Apply(function, 'value).narrow[typeConstructor[value]]
                   }
           }
 
@@ -101,7 +101,7 @@ object internal:
                     val l: (Text, Type) = "l".tt -> Type.untyped[value => value2]
 
                     val function = Term.lambda(v, l)(Type[functor[value2]]): (v, l) =>
-                      Term.Apply(Term.TypeApply(v.select(mapMethod), List(Type[value2])), List(l))
+                      Term.Apply(Term.TypeApply(v.select(mapMethod), Type[value2]), l)
 
                     function.narrow[(functor[value], value => value2) => functor[value2]]
                   }
@@ -146,7 +146,7 @@ object internal:
                     val l: (Text, Type) = "l".tt -> Type.untyped[value => monad[value2]]
 
                     val function = Term.lambda(v, l)(Type[monad[value2]]): (v, l) =>
-                      Term.Apply(Term.TypeApply(v.select(flatMapMethod), List(Type[value2])), List(l))
+                      Term.Apply(Term.TypeApply(v.select(flatMapMethod), Type[value2]), l)
 
                     function.narrow[(monad[value], value => monad[value2]) => monad[value2]]
                   }

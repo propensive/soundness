@@ -130,11 +130,15 @@ object Type extends scala.caps.Pure, TypeFallback:
     given test: TypeTest[Type, Applied] =
       typeShapeTest(_.isInstanceOf[Types.AppliedType])
 
-    def apply(constructor: Type, arguments: List[Type])(using Quotes): Applied =
+    // Its arguments are written out, or are a list followed by `*`.
+    def apply(constructor: Type, arguments: Type*)(using Quotes): Applied =
       val raw = List.iterator(arguments).map(_.asInstanceOf[Types.Type]).toList
       wrapType(constructor.rawType.appliedTo(raw)(using context))
 
-    def unapply(tpe: Applied): (Type, List[Type]) = (tpe.constructor, tpe.args)
+    // Matched with its arguments written out, `Type.Applied(constructor, argument)`, or all
+    // together, `Type.Applied(constructor, arguments*)`.
+    def unapplySeq(tpe: Applied): (Type, scala.Seq[Type]) =
+      (tpe.constructor, List.iterator(tpe.args).toSeq.asInstanceOf[scala.Seq[Type]])
 
     extension (tpe: Applied)
       def constructor: Type = wrapType(tpe.rawType.asInstanceOf[Types.AppliedType].tycon)

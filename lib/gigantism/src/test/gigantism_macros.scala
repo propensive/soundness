@@ -42,12 +42,12 @@ object Macros:
   // Describes the shape of an expression, matching on the tree alone.
   def shape(term: Term of Int)(using Quotes): Term of Text =
     val description: Text = term.uninlined match
-      case term@Term.Apply(function@Term.Select(qualifier, name), arguments) =>
+      case term@Term.Apply(function@Term.Select(qualifier, name), _*) =>
         val application: Term.Apply of Int = term
         val selection: Term.Select = function
         t"apply ${qualifier.show} $name ${List.size(application.args)}"
 
-      case Term.Apply(_, _)     => t"apply"
+      case Term.Apply(_, _*)    => t"apply"
       case Term.Select(_, name) => t"select $name"
       case Term.Ident(name)     => t"ident $name"
       case Term.Literal(value)  => t"literal ${value.toString.tt}"
@@ -63,7 +63,7 @@ object Macros:
   // Describes a type by its shape.
   def typeShape[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =
     val description: Text = tpe match
-      case tpe@Type.Applied(Type.Ref(name), arguments) =>
+      case tpe@Type.Applied(Type.Ref(name), _*) =>
         val applied: Type.Applied = tpe
         t"applied $name ${List.size(applied.args)}"
 

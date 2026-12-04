@@ -157,11 +157,15 @@ object Term extends scala.caps.Pure:
   object Apply:
     given test: TypeTest[Term, Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
 
-    def apply(function: Term, arguments: List[Term])(using Quotes): Apply =
+    // Its arguments are written out, or are a list followed by `*`.
+    def apply(function: Term, arguments: Term*)(using Quotes): Apply =
       val raw = List.iterator(arguments).map(_.asInstanceOf[tpd.Tree]).toList
       positioned(tpd.Apply(function.tree, raw)(using context))
 
-    def unapply(term: Apply): (Term, List[Term]) = (term.fun, term.args)
+    // Matched with its arguments written out, `Term.Apply(function, argument)`, or all
+    // together, `Term.Apply(function, arguments*)`.
+    def unapplySeq(term: Apply): (Term, scala.Seq[Term]) =
+      (term.fun, List.iterator(term.args).toSeq.asInstanceOf[scala.Seq[Term]])
 
     extension (term: Apply)
       def fun: Term = wrapTerm(term.tree.asInstanceOf[tpd.Apply].fun)
@@ -175,14 +179,14 @@ object Term extends scala.caps.Pure:
   object TypeApply:
     given test: TypeTest[Term, TypeApply] = shapeTest(_.isInstanceOf[tpd.TypeApply])
 
-    def apply(function: Term, arguments: List[Type])(using Quotes): TypeApply =
+    def apply(function: Term, arguments: Type*)(using Quotes): TypeApply =
       given Contexts.Context = context
       val raw = List.iterator(arguments).map(argument => typeTree(argument.rawType)).toList
       positioned(tpd.TypeApply(function.tree, raw))
 
-    def unapply(term: TypeApply)(using Quotes): (Term, List[Type]) =
+    def unapplySeq(term: TypeApply)(using Quotes): (Term, scala.Seq[Type]) =
       val applied = term.tree.asInstanceOf[tpd.TypeApply]
-      (wrapTerm(applied.fun), List.from(applied.args).map(argument => wrapType(argument.tpe)))
+      (wrapTerm(applied.fun), applied.args.map(argument => wrapType(argument.tpe)))
 
   // The shape of a term which selects a member of a qualifier.
   opaque type Select <: Term = Term
