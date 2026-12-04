@@ -74,6 +74,14 @@ object Decodable extends Decodable2:
     text =>
       Numerals.long(text)(abort(Number.Error(text, Long, reason(text))))
 
+  // A number of bytes, written as a plain decimal number, as an HTTP `Content-Length` is. Here
+  // rather than in `Memory`'s companion, which is in rudiments, below distillate. The error
+  // names `Long`, the representation which the text failed to parse as.
+  given memory: (tactic: Tactic[Number.Error]^)
+  =>  ( (Memory is Decodable in Text)^{tactic, caps.any} ) =
+    text =>
+      Memory(Numerals.long(text)(abort(Number.Error(text, Long, reason(text)))))
+
   given double: (tactic: Tactic[Number.Error]^)
   =>  ( (Double is Decodable in Text)^{tactic, caps.any} ) =
     text =>

@@ -22,3 +22,7 @@ orthant 2 language
 +       `seed` im Geltungsbereich aufgelöst wird: Unter `seededRandomization` beginnt der Generator
 +       bei `seed`, wie in `Seed#stochastic`, und eine Randomisierung ohne Seed ignoriert ihn.
 +   entry .Size   wie viele Elemente eine zufällige Collection hat, als Kontextwert
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       Die Variante wird über ihren Index gewählt, was nicht fehlschlagen kann; daher leitet eine
++       Aufzählung eine Instanz ohne Fehlerstrategie im Geltungsbereich ab.

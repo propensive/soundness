@@ -1,10 +1,14 @@
 orthant 2 language
 
-@ 0 19 0 1aada1d7fa8883a41480cbf187422aad
+@ 0 23 0 1e7aaca2a03d971e0fb251c758f8116a
 +   entry .long   декодирует `Long` из десятичного текста, различая неразбираемое и выходящее за диапазон
 +       Нужна `Tactic[Number.Error]`; разбирает с помощью `Numerals.long`. Текст, который не
 +       является целым числом, порождает `Number.Error` с `Reason.Unparseable`; целое число вне
 +       диапазона `Long` порождает её с `Reason.OutOfRange`.
++   entry .memory   декодирует `Memory` из простого десятичного числа байтов, как записывается HTTP-заголовок `Content-Length`
++       Требует `Tactic[Number.Error]` и читает число так же, как `.long`, поэтому `1024 bytes`,
++       текст, в виде которого показывается `Memory`, не разбирается. Находится здесь, а не в
++       компаньоне `Memory`, который лежит в rudiments, ниже distillate.
 +   entry .double   декодирует `Double` из текста, порождая `Number.Error`, если его нельзя разобрать
 +       Нужна `Tactic[Number.Error]`; разбирает с помощью `Numerals.double`, поэтому экспоненты,
 +       `NaN` и `Infinity` принимаются так, как их принимает Java.

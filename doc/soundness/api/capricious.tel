@@ -216,6 +216,8 @@ entry .Randomizable   the typeclass of types whose values can be drawn at random
       `UniformDistribution` or `Gamma` as a given.
   entry .conjunction   the derived instance of a product: each field drawn in turn from the same `Random`
   entry .disjunction   the derived instance of a sum: a variant chosen uniformly, then drawn from the same `Random`
+      The variant is chosen by its index, which cannot fail, so an enumeration derives an
+      instance with no error strategy in scope.
 
 entry .Randomization   a source of pseudorandom generators: seeded, unseeded or secure, chosen by import
   detail

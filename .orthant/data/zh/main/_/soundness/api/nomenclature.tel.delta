@@ -1,15 +1,13 @@
 orthant 2 language
 
-@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
-+     entry .verify   `Name.verify[literal, plane]`：在代码编译时对照一个平面检查的字面量
-+         一个 `inline` 方法，以字面量字符串类型接收名称，以类型接收平面，要么展开为转换为 `Name[plane]` 的字面量，要么以规则自己的措辞使编译失败：_the name 0day is not valid because it must not start with 0_。
-+         `n"…"` 插值器是书写受检字面量的常用方式；`verify` 则用于手头已有平面、不想要 `n"…"` 对作用域内每个平面所做推断的代码。
-+     entry .encodable   名称编码为它本身的文本
-+         任意 `Name[plane]` 的 `Encodable in Text` given：恒等映射，因此名称的序列化结果与其文本完全相同。
-+     entry .inspectable   名称检视为 `n"…"`，可与它本身的文本区分开
-+         任意 `Name[Any]` 子类型的 `Inspectable` given。
-+         `Name` 是 `Text`，因此若没有自己的实例，它会落到 `Text` 的实例上，渲染为 `t"…"`，经过验证的名称就会与未经检查的文本无法区分；这个实例渲染为 `n"puck"`，其中的字符像文本字面量那样转义。
-+         它是为 `Name[Any]` 的每个子类型而不是为某一个平面编写的，因为类型类的 `Self` 是不变的，`Name[Linux]` 的实例不能涵盖 `Name[Linux & Posix]`。
-+     entry .decodable   `text.as[Name[plane]]`：通过 `Decodable` 类型类进行的经验证解码
-+         一个 `inline` given，对任何在作用域内有 `Nominative` given 的 `plane` 都可用，它通过 `Name[plane](text)` 解码文本。
-+         它需要作用域内有一个 `Tactic[Name.Error]`，以文本不满足的第一条规则抛出，因此任何通过 `Decodable` 解码其字段的格式——JSON 文档、命令行参数、路径元素——都可以直接读取 `Name[plane]`，并在边界处拒绝无效的名称。
+@ 0 12 0 0af72faed4537820181d28f4d2f27d3e
++     `Name` 是 `Text` 的子类型，因此凡是传文本的地方都可以传它，它也与所包装的文本相等；它在平面上是协变的，因此 `Name[A & B]` 可以用在要求 `Name[A]` 或 `Name[B]` 的地方，一个 `n"…"` 字面量正是由此取得作用域内所有其规则它满足的平面的类型。
++     规则是与 `Check` 类型配对的 `Rule` 对象——`MustStart`、`MustNotStart`、`MustEnd`、`MustNotEnd`、`MustContain`、`MustNotContain`、`MustNotEqual`、`MustNotBeReserved`、`MustMatch` 和 `MustNotMatch`，各自以一个字面量为参数——以及三条转而以自身描述为参数的谓词规则：`JavaIdentifier`、`CssIdentifier` 和 `DomIdentifier`。
++     规则知道如何描述自己，因此错误字面量的编译错误和错误输入的运行时错误说的是同一件事，用的是同样的措辞。
++     平面 `DomId`、`CssClass` 和 `Required` 是内置的；galilei 的文件系统平面（`Linux`、`Windows`、`MacOs`……）、hellenism 的 `Classpath` 平面以及 probably 的测试 id 所用的 `Probing` 平面，也以同样的方式定义。
+
+@ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
++ entry .MustNotBeReserved   名称不是保留名称的规则，不分大小写，带或不带一个扩展名：`MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_。
++     它拒绝 `AUX`、`aux` 和 `Aux.txt`，接受 `AUX.tar.gz` 和 `AUXILIARY`。
++     galilei 的 `Windows` 平面对每个设备名都使用它，因此错误会指名设备，而不是展示正则表达式。

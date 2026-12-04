@@ -1021,6 +1021,18 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 
+      test(m"a field with no layout is named in the record's own words"):
+        demilitarize:
+          import byteOrders.bigEndianByteOrder
+          case class Entry(name: Text, size: Int)
+          Structural.derived[Entry]
+
+        . map(_.message)
+      . assert:
+          _ == List:
+            t"the field name of Entry has no fixed layout: its type, Text, is not a sized integer "+
+              t"and is not Structural"
+
     suite(m"Region tests"):
       def sample(size: Int): scala.Array[Byte]^ =
         val buffer = Array.scratch[Byte](size)

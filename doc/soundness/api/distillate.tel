@@ -167,6 +167,10 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
       Needs a `Tactic[Number.Error]`; parses with `Numerals.long`. Text which is
       not an integer raises `Number.Error` with `Reason.Unparseable`; an integer outside the
       range of a `Long` raises it with `Reason.OutOfRange`.
+  entry .memory   decodes a `Memory` from a plain decimal number of bytes, as an HTTP `Content-Length` is written
+      Needs a `Tactic[Number.Error]`, and reads the number as `.long` does, so `1024 bytes`, the
+      text a `Memory` is shown as, is unparseable. Here rather than in `Memory`'s companion, which
+      is in rudiments, below distillate.
   entry .double   decodes a `Double` from text, raising `Number.Error` if it is unparseable
       Needs a `Tactic[Number.Error]`; parses with `Numerals.double`, so exponents,
       `NaN` and `Infinity` are accepted as Java accepts them.

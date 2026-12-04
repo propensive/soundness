@@ -61,13 +61,16 @@ object Bindable:
     def stop(binding: Binding): Unit = backend.shutdown(binding)
     def close(connection: Duplex): Unit raises Socket.Error = connection.close()
 
-  given tcpPort: (backend: Socket.Backend, options: Every[Socket.Option.Tcp])
-  =>  Tcp.Port is Bindable:
+  // This and `udpPort` are over every refinement of the port, which a port literal such as
+  // `tcp"8080"` is, since `Self` is invariant.
+  given tcpPort: [port <: Tcp.Port]
+  =>  (backend: Socket.Backend, options: Every[Socket.Option.Tcp])
+  =>  port is Bindable:
     type Binding = backend.ServerSocket
     type Input = Duplex
     type Output = Data
 
-    def bind(port: Tcp.Port, interface: Optional[MacAddress]): Binding raises Bind.Error =
+    def bind(port: port, interface: Optional[MacAddress]): Binding raises Bind.Error =
       backend.listenTcp(port, interface, options.values.to(List))
 
     def connect(binding: Binding): Duplex raises Socket.Error = backend.accept(binding)
@@ -78,13 +81,14 @@ object Bindable:
     def close(connection: Duplex): Unit raises Socket.Error = connection.close()
     def stop(binding: Binding): Unit = backend.shutdown(binding)
 
-  given udpPort: (backend: Socket.Backend, options: Every[Socket.Option.Udp])
-  =>  Udp.Port is Bindable:
+  given udpPort: [port <: Udp.Port]
+  =>  (backend: Socket.Backend, options: Every[Socket.Option.Udp])
+  =>  port is Bindable:
     type Binding = backend.DatagramSocket
     type Input = Packet
     type Output = UdpResponse
 
-    def bind(port: Udp.Port, interface: Optional[MacAddress]): Binding raises Bind.Error =
+    def bind(port: port, interface: Optional[MacAddress]): Binding raises Bind.Error =
       backend.listenUdp(port, interface, options.values.to(List))
 
     def connect(binding: Binding): Packet raises Socket.Error = backend.receive(binding)

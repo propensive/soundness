@@ -64,15 +64,17 @@ object Serviceable:
 
     def close(connection: Connection): Unit = backend.hangUp(connection)
 
-  given tcpEndpoint: Online
+  // This and `tcpPort` are over every refinement of a TCP port, which a port literal such as
+  // `tcp"8080"` is, since `Self` is invariant.
+  given tcpEndpoint: [endpoint <: Endpoint[Tcp.Port]] => Online
   =>  ( backend: Socket.Backend, tactic: Tactic[Truncation.Error] )
   =>  ( options: Every[Socket.Option.Tcp] )
-  =>  ( (Endpoint[Tcp.Port] is Serviceable)^{tactic} ) = new Serviceable:
-    type Self = Endpoint[Tcp.Port]
+  =>  ( (endpoint is Serviceable)^{tactic} ) = new Serviceable:
+    type Self = endpoint
     type Output = Data
     type Connection = backend.Exchange
 
-    def connect(endpoint: Endpoint[Tcp.Port], interface: Optional[MacAddress])
+    def connect(endpoint: endpoint, interface: Optional[MacAddress])
     :   Connection raises Socket.Error =
 
       backend.dialTcp(endpoint, interface, options.values.to(List))
@@ -85,14 +87,15 @@ object Serviceable:
     def receive(connection: Connection): (Stream[Data] over Credit)^{this, caps.any} =
       backend.response(connection)
 
-  given tcpPort: (backend: Socket.Backend, tactic: Tactic[Truncation.Error])
+  given tcpPort: [port <: Tcp.Port]
+  =>  (backend: Socket.Backend, tactic: Tactic[Truncation.Error])
   =>  ( options: Every[Socket.Option.Tcp] )
-  =>  ( (Tcp.Port is Serviceable)^{tactic} ) = new Serviceable:
-    type Self = Tcp.Port
+  =>  ( (port is Serviceable)^{tactic} ) = new Serviceable:
+    type Self = port
     type Output = Data
     type Connection = backend.Exchange
 
-    def connect(port: Tcp.Port, interface: Optional[MacAddress]): Connection raises Socket.Error =
+    def connect(port: port, interface: Optional[MacAddress]): Connection raises Socket.Error =
       backend.dialTcpPort(port, interface, options.values.to(List))
 
     def close(connection: Connection): Unit = backend.hangUp(connection)

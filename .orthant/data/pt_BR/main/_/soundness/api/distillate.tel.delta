@@ -1,10 +1,14 @@
 orthant 2 language
 
-@ 0 19 0 1aada1d7fa8883a41480cbf187422aad
+@ 0 23 0 1e7aaca2a03d971e0fb251c758f8116a
 +   entry .long   decodifica um `Long` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
 +       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.long`. Texto que não é um
 +       inteiro lança `Number.Error` com `Reason.Unparseable`; um inteiro fora do intervalo de um
 +       `Long` o lança com `Reason.OutOfRange`.
++   entry .memory   decodifica uma `Memory` a partir de um simples número decimal de bytes, como um `Content-Length` HTTP é escrito
++       Precisa de um `Tactic[Number.Error]` e lê o número como `.long` faz, então `1024 bytes`, o
++       texto com que uma `Memory` é exibida, não é analisável. Fica aqui, e não no companheiro de
++       `Memory`, que está em rudiments, abaixo de distillate.
 +   entry .double   decodifica um `Double` a partir de texto, lançando `Number.Error` se não puder ser analisado
 +       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.double`, então expoentes,
 +       `NaN` e `Infinity` são aceitos como o Java os aceita.

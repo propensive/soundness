@@ -1,0 +1,36 @@
+orthant 2 language
+
+@ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
++   entry .uds   服务 Unix 域套接字：`Uds is Bindable`，处理函数为 `Duplex => Data`
++       通过 `Socket.Backend#listenDomain` 绑定，因此套接字文件在该路径上创建，且必须尚不存在。
++       域套接字没有网络接口，因此 `listenOn` 的接口会被忽略。
++       在 Scala Native 或 WASI 上不可用（`Bind.Error(Unsupported)`）。
++   entry .tcpPort   服务 TCP 端口：`Tcp.Port is Bindable`，处理函数为 `Duplex => Data`
++       每个被接受的连接都是一个 `Duplex`；处理函数从其 `source` 读取请求，它返回的响应被完整写回，然后关闭连接。
++       需要会话而不只是一个回复的处理函数自己读写 `Duplex`，并返回一个空的 `Data`。
++       端口字面量 `tcp"8080"` 同样可以提供服务。
++   entry .udpPort   服务 UDP 端口：`Udp.Port is Bindable`，处理函数为 `Packet => UdpResponse`
++       每个数据报都是一个带有发送者地址和端口的 `Packet`；`UdpResponse.Reply(data)` 向该发送者回发一个数据报，`UdpResponse.Ignore` 什么也不发送。
++       `Socket.Backend#listenUdp` 没有声明 `Bind.Error`，因此 UDP 绑定失败会被直接抛出。
++   entry #Binding   后端指向已绑定套接字的句柄
++   entry #Input   处理函数对每个到达所接收的东西：`Duplex` 或 `Packet`
++   entry #Output   处理函数应答所用的东西：`Data`、`UdpResponse` 或 `Multicast.Reply`
++   entry #bind   在一个接口或所有接口上绑定套接字，抛出 `Bind.Error`
++   entry #connect   阻塞等待某个绑定上的下一个到达，抛出 `Socket.Error`
++   entry #transmit   执行处理函数对某个到达的应答
++   entry #close   在应答发送之后，关闭某个到达的连接
++   entry #stop   关闭绑定，解除挂起的 `#connect` 的阻塞
+
+@ 0 16 0 1550f31f52374f9a0b9afe7fdc583af9
++   entry .apply   由不会失败的函数 `(endpoint, interface) -> Duplex` 创建的实例
++       用于双工连接已在手中的端点，例如测试中进程内的 `Duplex.pair()`。
++       该特质的 `connect` 声明了 `raises Socket.Error`，这就是 lambda 不能直接成为实例的原因。
++   entry .uds   以 `Duplex` 的形式连接到 Unix 域套接字：`Uds is Connectable`
++       通过 `Socket.Backend#duplexDomain`，使用作用域内的 `Every[Socket.Option.Domain]`；域套接字没有接口，因此接口参数会被忽略。
++       在 Scala Native 和 WASI 上抛出 `Socket.Error(Unsupported)`。
++   entry .tcpEndpoint   以 `Duplex` 的形式连接到远程 TCP 端点：`Endpoint[Tcp.Port] is Connectable`
++       通过 `Socket.Backend#duplexTcp`，使用作用域内的 `Every[Socket.Option.Tcp]`。
++       该实例只有在具备 `Online` 许可（`import internetAccess.online`）时才能解析，并且是一个携带该证据的能力，因此访问网络这一选择在使用处是可见的。
++       连接失败时抛出 `Socket.Error`，原因为 `Dns`、`Refused`、`Timeout` 或 `Connect`。
++       它同样适用于端口的每一种细化，因此也可以连接到端口字面量上的端点 `ip"10.0.16.4" on tcp"8080"`。
++   entry #connect   打开连接，给出接口时把本地一侧绑定到该接口

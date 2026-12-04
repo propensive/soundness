@@ -259,9 +259,13 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         (π*Metre*Metre).convert[Feet]
       . assert(_ === 33.815821889033906*Foot*Foot +/- 0.000000001*Foot*Foot)
 
-      test(m"Conversion to seconds does nothing"):
-        (3*Metre).convert[Seconds]
-      . assert(_ == 3*Metre)
+      test(m"Conversion to units of an absent dimension does not compile"):
+        demilitarize((3*Metre).convert[Seconds]).map(_.message)
+      . assert(_ == List(t"a quantity of distance cannot be converted to units of time"))
+
+      test(m"Conversion converts only the dimension the units measure"):
+        (9.0*Metre/Second).convert[Feet]
+      . assert(_ === 29.527559055118108*Foot/Second +/- 0.000000001*Foot/Second)
 
     suite(m"Inequalities"):
       test(m"6ft < 2m"):

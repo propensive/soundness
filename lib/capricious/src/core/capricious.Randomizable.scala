@@ -35,7 +35,8 @@ package capricious
 import scala.caps
 import scala.language.experimental.genericNumberLiterals
 
-import hypotenuse.*
+import contingency.*
+import fulminate.*
 import prepositional.*
 import rudiments.to
 import wisteria.*
@@ -88,11 +89,18 @@ object Randomizable extends Derivation[[derivation] =>> derivation is Randomizab
   inline def conjunction[derivation <: Product: ProductReflection]: derivation is Randomizable =
     random => build[derivation]: [field] => _.randomize(random)
 
+  // The label is one of the sum's own, so `delegate` cannot raise `Variant.Error`: that error is
+  // an impossible state here, so it is handled where it arises, as a panic, rather than demanded
+  // of the caller. The tactic is a local one, since a derivation cannot see the scoped tactic of
+  // `safely`.
   inline def disjunction[derivation: SumReflection]: derivation is Randomizable = random =>
     val labels = variantLabels.stdlib
+    val label = labels(java.lang.Math.floorMod(random.long(), labels.length.toLong).toInt)
+    given tactic: Tactic[Variant.Error] = ThrowTactic()
 
-    delegate(labels(random.long().toInt.abs%labels.length)):
-      [variant <: derivation] => _.randomize(random)
+    try delegate(label)([variant <: derivation] => _.randomize(random))
+    catch case error: Variant.Error =>
+      panic(m"the label $label, taken from the sum's own variants, names none of them")
 
 trait Randomizable extends Typeclass:
   def apply()(using random: Random): Self = randomize(random)

@@ -1236,7 +1236,8 @@ entry .internal2   the trait of extension methods the `Quantity` companion inher
         component of the quantity measured in that unit's dimension to it, leaving components of
         other dimensions as they are: `(3*Foot).convert[Metres]` is 0.914 m, and
         `(π*Metre*Metre).convert[Feet]` is in square feet. Naming a unit of a dimension the
-        quantity does not have is not an error; it does nothing. The ratio comes from a `Ratio`
+        quantity does not have is a compile error, since there is nothing to convert: _a
+        quantity of distance cannot be converted to units of time_. The ratio comes from a `Ratio`
         given, directly or through the dimension's principal unit, and a missing one is a
         compile error, _both operands represent the physical quantity distance, but the
         conversion ratio between them is not known_. Transparent inline: the result type is

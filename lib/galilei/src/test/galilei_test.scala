@@ -73,6 +73,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
     import charsets.utf8Charset
     import textSanitizers.skipSanitizer
 
+    suite(m"Windows names"):
+      test(m"A device name is refused on Windows, and named"):
+        capture[Name.Error](Name[Windows](t"aux.txt")).message.show
+      . assert:
+          _ == t"the name aux.txt is not valid because it must not be AUX, with or without an "+
+            t"extension, since that name is reserved"
+
+      test(m"A numbered device name is refused on Windows in any case"):
+        safely(Name[Windows](t"Com7.log")).absent
+      . assert(_ == true)
+
     suite(m"Direct read and write"):
       scratchDirectory: scratch =>
         val dest: Path on Linux = unsafely(scratch / "fixture")

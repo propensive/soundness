@@ -22,3 +22,7 @@ orthant 2 language
 +       resuelve con `seed` en el ámbito: con `seededRandomization`, el generador parte de
 +       `seed`, como en `Seed#stochastic`, y una aleatorización sin semilla lo ignora.
 +   entry .Size   cuántos elementos tiene una colección aleatoria, como valor contextual
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       La variante se elige por su índice, lo que no puede fallar, así que una enumeración deriva una
++       instancia sin ninguna estrategia de errores en el ámbito.

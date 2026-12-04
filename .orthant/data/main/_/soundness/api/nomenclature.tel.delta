@@ -1,0 +1,13 @@
+orthant 2 release
+
+@ 0 2 0 0fd2f52f813ec41014a3ec1928e6b85d
++     `MustNotContain`, `MustNotEqual`, `MustNotBeReserved`, `MustMatch` and `MustNotMatch`, each
++     parameterised by a literal — and three predicate rules parameterised by their own description instead:
+
+@ 2 0 0 1c877a210e867f6d1d0e75c6d1d2dc25
++ entry .MustNotBeReserved   the rule that a name is not a reserved name, in any case and with any one extension: `MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_. It refuses
++     `AUX`, `aux` and `Aux.txt`, and accepts `AUX.tar.gz` and `AUXILIARY`. The `Windows` plane of
++     galilei uses it for each of the device names, so an error names the device rather than
++     showing a regular expression.
++

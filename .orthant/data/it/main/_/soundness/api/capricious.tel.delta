@@ -22,3 +22,7 @@ orthant 2 language
 +       risolta con `seed` nell'ambito: sotto `seededRandomization` il generatore parte da `seed`,
 +       come fa in `Seed#stochastic`, e una randomizzazione senza seme lo ignora.
 +   entry .Size   quanti elementi ha una collezione casuale, come valore contestuale
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       La variante è scelta in base al suo indice, il che non può fallire, quindi un'enumerazione
++       deriva un'istanza senza alcuna strategia di errore nell'ambito.

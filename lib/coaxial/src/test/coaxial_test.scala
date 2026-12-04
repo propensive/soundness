@@ -242,6 +242,19 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
             bytes(received)
         . assert(_ == bytes(ascii(t"greeting")))
 
+      suite(m"Port literals"):
+        // A literal port is refined to its number, `Port over Tcp of 8080`; these only need to
+        // compile, so the connections are defined and never made.
+        test(m"An endpoint on a port literal can be connected to"):
+          import internetAccess.online
+          def duplex(): Unit = (ip"127.0.0.1" on tcp"8080").duplex(_ => ())
+          def endpoint(): Data =
+            (ip"127.0.0.1" on tcp"8080").react(Data())[Data](Conclude(ascii(t""), _))
+
+          def port(): Data = tcp"8080".react(Data())[Data](Conclude(ascii(t""), _))
+          (ip"127.0.0.1" on tcp"8080").show
+        . assert(_ == t"127.0.0.1:8080")
+
       suite(m"Unix domain socket server and client"):
         test(m"A server receives the bytes a client transmits"):
           import galilei.Local.pathOnLocal, filesystemBackends.javaBaseFilesystem

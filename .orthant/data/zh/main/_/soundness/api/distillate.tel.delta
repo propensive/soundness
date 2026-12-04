@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
+@ 0 35 0 03261e84c62179100fb9660ef066d070
 +   entry .int   从十进制文本解码 `Int`，区分无法解析和超出范围
 +       需要一个 `Tactic[Number.Error]`。
 +       用 `Numerals.int` 解析，因此文本必须是由 ASCII 十进制数字组成、可带符号的整数，两侧不能有空格。
@@ -14,6 +14,9 @@ orthant 2 language
 +   entry .long   从十进制文本解码 `Long`，区分无法解析和超出范围
 +       需要一个 `Tactic[Number.Error]`；用 `Numerals.long` 解析。
 +       不是整数的文本以 `Reason.Unparseable` 抛出 `Number.Error`；超出 `Long` 范围的整数以 `Reason.OutOfRange` 抛出它。
++   entry .memory   从一个表示字节数的普通十进制数解码 `Memory`，HTTP 的 `Content-Length` 就是这样书写的
++       需要一个 `Tactic[Number.Error]`，并像 `.long` 那样读取数字，因此 `Memory` 显示时所用的文本 `1024 bytes` 无法解析。
++       它位于这里而不是 `Memory` 的伴生对象中，因为后者在 rudiments 里，位于 distillate 之下。
 +   entry .double   从文本解码 `Double`，无法解析时抛出 `Number.Error`
 +       需要一个 `Tactic[Number.Error]`；用 `Numerals.double` 解析，因此指数、`NaN` 和 `Infinity` 按 Java 的规则被接受。
 +   entry .float   从文本解码 `Float`，无法解析时抛出 `Number.Error`

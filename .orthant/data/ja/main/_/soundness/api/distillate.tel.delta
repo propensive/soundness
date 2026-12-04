@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
+@ 0 35 0 03261e84c62179100fb9660ef066d070
 +   entry .int   十進のテキストから `Int` をデコードする。パース不能と範囲外を区別する
 +       `Tactic[Number.Error]` が必要である。
 +       `Numerals.int` でパースするので、テキストは前後に空白のない、符号を任意に付けた ASCII の十進数字からなる整数でなければならない。
@@ -18,6 +18,9 @@ orthant 2 language
 +       `Tactic[Number.Error]` が必要であり、`Numerals.long` でパースする。
 +       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
 +       `Long` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .memory   HTTP の `Content-Length` のように書かれた、バイト数を表す素の十進数から `Memory` をデコードする
++       `Tactic[Number.Error]` が必要であり、`.long` と同じように数を読むので、`Memory` の表示形式である `1024 bytes` はパースできない。
++       `Memory` のコンパニオンは distillate より下位の rudiments にあるので、ここに置かれている。
 +   entry .double   テキストから `Double` をデコードする。パースできなければ `Number.Error` を発生させる
 +       `Tactic[Number.Error]` が必要である。
 +       `Numerals.double` でパースするので、指数、`NaN`、`Infinity` は Java が受け付けるとおりに受け付けられる。

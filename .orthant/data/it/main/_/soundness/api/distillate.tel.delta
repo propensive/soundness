@@ -1,6 +1,6 @@
 orthant 2 language
 
-@ 0 19 0 1aada1d7fa8883a41480cbf187422aad
+@ 0 23 0 1e7aaca2a03d971e0fb251c758f8116a
 +   entry .short   decodifica uno `Short` da testo decimale, distinguendo il non analizzabile dal fuori intervallo
 +       Ha bisogno di una `Tactic[Number.Error]`. Un testo che non è un intero solleva `Number.Error`
 +       con `Reason.Unparseable`; un intero fuori dall'intervallo di uno `Short` lo solleva con
@@ -9,6 +9,10 @@ orthant 2 language
 +       Ha bisogno di una `Tactic[Number.Error]`; analizza con `Numerals.long`. Un testo che non è
 +       un intero solleva `Number.Error` con `Reason.Unparseable`; un intero fuori
 +       dall'intervallo di un `Long` lo solleva con `Reason.OutOfRange`.
++   entry .memory   decodifica una `Memory` da un semplice numero decimale di byte, come si scrive un `Content-Length` HTTP
++       Richiede un `Tactic[Number.Error]` e legge il numero come fa `.long`, quindi `1024 bytes`, il
++       testo con cui una `Memory` viene mostrata, non è analizzabile. Si trova qui anziché nel
++       companion di `Memory`, che è in rudiments, sotto distillate.
 +   entry .double   decodifica un `Double` dal testo, sollevando `Number.Error` se non è analizzabile
 +       Ha bisogno di una `Tactic[Number.Error]`; analizza con `Numerals.double`, così esponenti,
 +       `NaN` e `Infinity` sono accettati come li accetta Java.

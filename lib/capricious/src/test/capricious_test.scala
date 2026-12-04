@@ -237,3 +237,7 @@ object Tests extends Suite("random", m"Capricious Tests"):
         stochastic(List.fill(256)(arbitrary[Colour]())).to[Set].size
       . assert(_ == 3)
 
+      test(m"an enumeration derived with no strategy reaches every case"):
+        stochastic(List.fill(256)(arbitrary[Humour]())).to[Set].size
+      . assert(_ == 4)
+

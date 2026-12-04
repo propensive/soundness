@@ -756,7 +756,7 @@ entry .Bindable   what `listen` needs of a socket: bind, accept arrivals, answer
       Each accepted connection is a `Duplex`; the handler reads the request from its `source`
       and the response it returns is written back whole, then the connection is closed. A
       handler which needs a conversation rather than a reply reads and writes the `Duplex`
-      itself and returns an empty `Data`.
+      itself and returns an empty `Data`. A port literal, `tcp"8080"`, is served as well.
   entry .udpPort   serves a UDP port: `Udp.Port is Bindable`, handler `Packet => UdpResponse`
       Each datagram is a `Packet` with its sender's address and port; `UdpResponse.Reply(data)`
       sends a datagram back to that sender and `UdpResponse.Ignore` sends nothing.
@@ -803,7 +803,8 @@ entry .Connectable   what `duplex` needs of an endpoint: open a persistent bidir
       instance resolves only with `Online` permission (`import internetAccess.online`) and is
       a capability carrying that evidence, so the choice to reach the network is visible at
       the use site. A failure to connect raises `Socket.Error` with `Dns`, `Refused`,
-      `Timeout` or `Connect`.
+      `Timeout` or `Connect`. It is given for every refinement of the port too, so an
+      endpoint on a port literal, `ip"10.0.16.4" on tcp"8080"`, can be connected to.
   entry #connect   opens the connection, binding the local side to an interface when one is given
 
 entry .Routable   what the datagram `transmit` needs of an endpoint: connect and dispatch one message

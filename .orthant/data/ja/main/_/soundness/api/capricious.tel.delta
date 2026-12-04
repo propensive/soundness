@@ -16,3 +16,6 @@ orthant 2 language
 +       この `Randomization` は `seed` をスコープに置いて解決される。
 +       `seededRandomization` のもとでは、生成器は `Seed#stochastic` と同じように `seed` から始まり、シードなしのランダム化はそれを無視する。
 +   entry .Size   コンテキスト値としての、ランダムなコレクションの要素数
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       バリアントはインデックスで選ばれ、これは失敗しえないので、列挙型はスコープにエラー戦略がなくてもインスタンスを導出する。

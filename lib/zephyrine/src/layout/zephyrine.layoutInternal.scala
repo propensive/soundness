@@ -68,8 +68,14 @@ object layoutInternal:
     val record = TypeRepr.of[record]
     val symbol = record.typeSymbol
 
+    // Types are named as they were written, without their packages and wrappers, or the
+    // annotations which capture checking adds.
+    def named(typeRepr: TypeRepr): String = typeRepr match
+      case AnnotatedType(inner, _) => named(inner)
+      case _                       => typeRepr.show(using Printer.TypeReprShortCode)
+
     if !symbol.isClassDef || !symbol.flags.is(Flags.Case) then
-      report.errorAndAbort(s"a layout can be derived only for a case class, not ${record.show}")
+      report.errorAndAbort(s"a layout can be derived only for a case class, not ${named(record)}")
 
     type Target = Array[Byte]^
 
@@ -97,8 +103,8 @@ object layoutInternal:
 
           case None =>
             report.errorAndAbort
-              ( s"the field $name of ${record.show} has no fixed layout: its type, " +
-                s"${fieldType.show}, is not a sized integer and is not Structural" )
+              ( s"the field $name of ${named(record)} has no fixed layout: its type, " +
+                s"${named(fieldType)}, is not a sized integer and is not Structural" )
 
     def load(field: Field, data: Expr[Data], offset: Expr[Int]): Expr[Any] =
       def byte: Expr[Byte] = '{$data.u8($offset).toByte}

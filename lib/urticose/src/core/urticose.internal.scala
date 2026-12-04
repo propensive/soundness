@@ -230,7 +230,10 @@ object internal:
 
     object Port:
       inline given underlying: Underlying[Port, Int] = !!
-      given showable: Port is Showable = _.number.show
+      // A port is routinely refined more than once — `tcp"docker"` is a
+      // `Port over Tcp of 2375` — and `Self` is invariant, so this covers every subtype of
+      // `Port`, as `inspectable` does.
+      given showable: [port <: Port] => port is Showable = _.number.show
       given encodable: Port is Encodable in Text = _.number.show
 
       // A port shown as a bare number would be indistinguishable from the `Int` it erases to,
@@ -239,10 +242,6 @@ object internal:
       // any subtype of `Port` rather than written once per refinement; an instance for
       // `Port over transport` alone would leave a named port rendering as its `toString`.
       given inspectable: [port <: Port] => port is Inspectable = port => t"⌗${port.number}"
-
-      // `Self` is invariant in a typeclass, so the bare-`Port` instances above do not cover a
-      // transport-refined `Port over transport` (e.g. `Port over Tcp`); provide it explicitly.
-      given showableOver: [transport] => (Port over transport) is Showable = _.number.show
 
       given decodable: (numberTactic: Tactic[Number.Error], portTactic: Tactic[Port.Error])
       =>  ( (Port is Decodable in Text)^{numberTactic, portTactic} ) =
@@ -304,7 +303,9 @@ object internal:
       def byte2: Int = (ip >>> 8) & 255
       def byte3: Int = ip & 255
 
-      def subnet(size: Int): Ipv4Subnet = Ipv4Subnet(ip & (-1 << (32 - size)), size)
+      // A shift is taken modulo 32, so the mask of a `/0` subnet is written out.
+      def subnet(size: Int): Ipv4Subnet =
+        Ipv4Subnet(if size <= 0 then 0 else ip & (-1 << (32 - size)), size)
 
       def int: Int = ip
 
@@ -339,7 +340,9 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv4Subnet(ipv4: Ipv4, size: Int)
+  case class Ipv4Subnet(ipv4: Ipv4, size: Int):
+    // Masked on both sides, since a subnet constructed directly may have host bits set.
+    def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
 
   object Ipv6:
     lazy val Localhost: Ipv6 = apply(0, 0, 0, 0, 0, 0, 0, 1)
@@ -482,7 +485,9 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv6Subnet(ipv6: Ipv6, size: Int)
+  case class Ipv6Subnet(ipv6: Ipv6, size: Int):
+    // Masked on both sides, since a subnet constructed directly may have host bits set.
+    def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
 
   def emailAddress(context: Expr[StringContext]): Macro[EmailAddress] = abortive:
     val text: Text = context.valueOrAbort.parts.head.tt
