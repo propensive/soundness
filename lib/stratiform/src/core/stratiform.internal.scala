@@ -330,7 +330,7 @@ object internal:
   // `sourcePosition`'s substitution gaps.
   private def errorPosition[origins <: Tuple: Type](using Quotes)
     ( error: Tel.Error, source: String, parts: List[String] )
-  :   quotes.reflect.Position =
+  :   gigantism.Position =
 
     val utf8 = java.nio.charset.StandardCharsets.UTF_8
     val bytes = source.getBytes(utf8).nn
