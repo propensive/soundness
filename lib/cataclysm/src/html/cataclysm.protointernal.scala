@@ -32,8 +32,7 @@
                                                                                                   */
 package cataclysm
 
-import scala.compiletime.asMatchable
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -41,6 +40,7 @@ import fulminate.*
 import gigantism.*
 import gossamer.*
 import hellenism.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -53,35 +53,22 @@ private[cataclysm] object protointernal:
     scala.collection.mutable.HashMap()
 
   // Every `type X = …` member of a (possibly nested) refinement type, as a map.
-  private def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
+  private def refinements(tpe: Type)(using Quotes): Map[Text, Type] = tpe.dealias match
+    case Type.Refinement(parent, name, member) => Map.define(refinements(parent), name, member)
+    case Type.Intersection(left, right)        => Map.concat(refinements(left), refinements(right))
+    case _                                     => Map()
 
-    import quotes.reflect.*
-
-    repr.dealias match
-      case Refinement(parent, name, TypeBounds(_, hi)) => refinements(parent).updated(name.tt, hi)
-      case Refinement(parent, name, info)              => refinements(parent).updated(name.tt, info)
-      case AndType(left, right)                        => refinements(left) ++ refinements(right)
-      case _                                           => scala.collection.immutable.Map()
+  private def members(term: Term)(using Quotes): Map[Text, Type] =
+    Map.concat(refinements(term.tpe), refinements(term.tpe.widen))
 
   // The path of the `Styles` stylesheet in scope, read from its `Locus` type.
-  private def stylesPath(using quotes: Quotes): Text =
-    import quotes.reflect.*
-
-    val styles = Expr.summon[Styles].getOrElse:
+  private def stylesPath(using Quotes): Text =
+    val styles = Term.summon[Styles].or:
       halt(m"no stylesheet is in scope; add a `given Styles at \"/path\"`")
 
-    val members = refinements(styles.asTerm.tpe) ++ refinements(styles.asTerm.tpe.widen)
-
-    val locus = members.get(t"Locus").getOrElse:
-      halt(m"the stylesheet carries no path")
-
-    locus.absolve match
-      case ConstantType(StringConstant(path)) =>
-        path.tt
-
-      case _ =>
-        halt(m"the stylesheet path is not a string literal")
+    members(styles).at(t"Locus").or(halt(m"the stylesheet carries no path")) match
+      case Type.Constant(path: String) => path.tt
+      case _                           => halt(m"the stylesheet path is not a string literal")
 
   private def references(path: Text)(using Quotes): (Set[Text], Set[Text]) =
     cache.getOrElseUpdate(path, parseResource(path))
@@ -99,21 +86,16 @@ private[cataclysm] object protointernal:
     (css.classes.map(identity[Text]), css.ids.map(identity[Text]))
 
   // Decide whether `name` is a class or an id in the in-scope stylesheet, or halt.
-  def attributeFor[name <: Label: Type]: Macro[Text] =
-    import quotes.reflect.*
-
+  def attributeFor[name <: Label: Lucid](using Quotes): Term of Text =
     // Capture checking can wrap the instantiated `name` in `@caps.internal.inferred`
     // `AnnotatedType`s; strip annotations (and dealias) before the structural match.
-    def strip(repr: TypeRepr): TypeRepr = repr.dealias.asMatchable match
-      case AnnotatedType(parent, _) => strip(parent)
-      case other                    => other
+    def strip(tpe: Type): Type = tpe.dealias match
+      case Type.Annotated(parent) => strip(parent)
+      case other                  => other
 
-    val target = strip(TypeRepr.of[name]).absolve match
-      case ConstantType(StringConstant(value)) =>
-        value.tt
-
-      case _ =>
-        halt(m"the class or id name must be a string literal")
+    val target = strip(Type[name]) match
+      case Type.Constant(value: String) => value.tt
+      case _                            => halt(m"the class or id name must be a string literal")
 
     val (classes, ids) = references(stylesPath)
 
@@ -124,16 +106,12 @@ private[cataclysm] object protointernal:
       else if ids.has(target) then "id"
       else halt(m"$target is not a class or id in the stylesheet")
 
-    '{${Expr(attribute)}.tt}
+    '{${Term(attribute)}.tt}
 
   // Lift a `cp"…"` resource's `Locus` path into a `Styles` marker carrying it.
-  def styles(resource: Expr[Resource]): Macro[Styles] =
-    import quotes.reflect.*
-
-    val members = refinements(resource.asTerm.tpe) ++ refinements(resource.asTerm.tpe.widen)
-
-    val locus = members.get(t"Locus").getOrElse:
+  def styles(resource: Term of Resource)(using Quotes): Term of Styles =
+    val locus = members(resource).at(t"Locus").or:
       halt(m"the resource carries no path (it has no `Locus`)")
 
-    Refinement(TypeRepr.of[Styles], "Locus", TypeBounds(locus, locus)).asType.absolve match
+    Type.Refinement(Type[Styles], "Locus".tt, locus).absolve match
       case '[type result <: Styles; result] => '{(new Styles {}).asInstanceOf[result]}
