@@ -73,12 +73,16 @@ object Term extends scala.caps.Pure:
     def show(using Quotes): Text = term.tree.show(using context).tt
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
 
-    // The term beneath the `Inlined` wrappers which the argument of an inline method arrives
-    // in, and the term itself where there are none; a macro applies it to any term whose shape
-    // it is about to match on.
-    def uninlined: Term = term.tree match
-      case tpd.Inlined(_, Nil, expansion) => wrapTerm(expansion).uninlined
-      case _                              => term
+  // The term beneath the `Inlined` wrappers which the argument of an inline method arrives in,
+  // and the term itself where there are none; a macro applies it to any term whose shape it is
+  // about to match on. What is known of the term's static type is kept; its shape is not.
+  extension [topic](term: Term of topic)
+    def uninlined: Term of topic = term.tree match
+      case tpd.Inlined(_, Nil, expansion) =>
+        wrapTerm(expansion).asInstanceOf[Term of topic].uninlined
+
+      case _ =>
+        term
 
 private[gigantism] def context(using quotes: Quotes): Contexts.Context =
   quotes.asInstanceOf[QuotesImpl].ctx
