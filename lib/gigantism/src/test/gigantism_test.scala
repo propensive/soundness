@@ -92,6 +92,23 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         Set.from(summon[Every[Colour]].values.map(_.name))
       . assert(_ == Set(t"red", t"green"))
 
+    suite(m"Terms known by a bound"):
+      test(m"A narrower term is passed where a bound is expected"):
+        described(7)
+      . assert(_ == "7")
+
+      test(m"Terms of different types are collected as terms of a bound"):
+        gathered(1, "two")
+      . assert(_ == List[Any](1, "two"))
+
+      test(m"A term known by a bound is returned as a term of the bound"):
+        answer
+      . assert(_ == 42)
+
+      test(m"A fallback of a wider type needs no conversion"):
+        fallback(3)
+      . assert(_ == 3)
+
     suite(m"Terms"):
       val text: Text = t"hello"
 

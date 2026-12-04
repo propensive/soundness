@@ -92,6 +92,21 @@ object Macros:
     lift(description)
 
   // Describes the definition a term refers to, by its kind.
+  // A term known by a bound on its type is passed, collected and returned with no conversion.
+  private def describe(term: Term of (? <: Matchable))(using Quotes): Term of String =
+    '{$term.toString}
+  def described(term: Term of Int)(using Quotes): Term of String = describe(term)
+
+  def gathered(first: Term of Int, second: Term of String)(using Quotes): Term of List[Any] =
+    val terms: List[Term of (? <: Any)] = List(first, second)
+    Term.list[Any](terms.map(term => term: Term of Any))
+
+  def answer(using Quotes): Term of (? <: Int) = '{42}
+
+  def fallback(term: Term of Int)(using Quotes): Term of (? <: Optional[Int]) =
+    val found: Optional[Term of Int] = term.value.let(_ => term)
+    found.or('{Unset})
+
   def termKind(term: Term of Any)(using Quotes): Term of Text =
     val description: Text = term.uninlined.symbol.lay(t"none"):
       case Symbol.Method(symbol) => t"method ${symbol.name}"
@@ -102,6 +117,12 @@ object Macros:
     lift(description)
 
 inline def kind[topic <: AnyKind]: Text = ${Macros.kind(Type[topic])}
+inline def described(inline value: Int): String = ${Macros.described('value)}
+inline def gathered(inline first: Int, inline second: String): List[Any] =
+  ${Macros.gathered('first, 'second)}
+
+inline def answer: Int = ${Macros.answer}
+inline def fallback(inline value: Int): Optional[Int] = ${Macros.fallback('value)}
 inline def termKind(inline value: Any): Text = ${Macros.termKind('value)}
 inline def shape(inline value: Int): Text = ${Macros.shape('value)}
 inline def swap(inline value: Int): Int = ${Macros.swap('value)}
