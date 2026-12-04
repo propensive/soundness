@@ -32,10 +32,10 @@
                                                                                                   */
 package adversaria
 
-import scala.collection.immutable.{List, Nil}
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
+import fulminate.*
 import gigantism.*
 import panopticon.*
 import prepositional.*
@@ -43,110 +43,97 @@ import rudiments.*
 import vacuous.*
 
 object internal:
-  def general[operand <: StaticAnnotation: Type, self: Type, plane: Type, limit: Type]
-  :   Macro[self is Annotated by operand on plane under limit] =
-
-    import quotes.reflect.{Annotated as _, *}
-
-    val self = TypeRepr.of[self]
-    val plane = TypeRepr.of[plane]
-    val operand = TypeRepr.of[operand]
-    val limit = TypeRepr.of[limit]
-    val paramss = self.classSymbol.get.primaryConstructor.paramSymss
-    val params = paramss.find(_.headOption.fold(false)(_.isTerm)).getOrElse(Nil)
+  // The annotations among some which are of a type, as the set a derivation is given: the
+  // last one written first.
+  private def matching[operand: Lucid](annotations: List[Term])(using Quotes)
+  :   Term of Set[operand] =
 
     // `@experimental` is on every definition compiled with an experimental language feature
     // enabled, put there by the compiler; it is nobody's annotation, so it is never reported.
-    val experimental = TypeRepr.of[scala.annotation.experimental].typeSymbol
+    val found =
+      annotations.filter(_.tpe <:< Type[operand])
+      . filter(!_.tpe.<:<(Type[scala.annotation.experimental]))
+      . map(_.narrow[operand])
+      . reverse
 
-    def matching(annotations: List[Term]): Expr[List[operand]] =
-      Expr.ofList:
-        annotations.filter(_.tpe <:< operand).filter(_.tpe.typeSymbol != experimental)
-        . map(_.asExprOf[operand])
-        . reverse
+    '{Set(${Term.varargs[operand](found)}*)}
 
-    if limit =:= TypeRepr.of[Any] then
-      val annotations = matching(self.typeSymbol.annotations)
+  def general[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
+    ( using Quotes )
+  :   Term of (? <: (self is Annotated by operand on plane under limit)) =
 
-      val params2 = params.per(plane.literal[String]): (params, field) =>
-        params.filter(_.name == field)
+    if Type[limit] =:= Type[Any] then
+      val parameters = fieldSymbols(Type[self])
+      val annotations = matching[operand](Type[self].symbol.lay(List[Term]())(_.annotations))
 
-      val fields =
-        params2.flatMap: param =>
-          if param.annotations.isEmpty then Nil else
-            List
-              ( param.name ->
-                '{(${Expr(param.name)}.tt, ${matching(param.annotations)}.pipe(_.to(Set)))} )
+      val selected = Type[plane] match
+        case Type.Constant(field: String) => parameters.filter(_.name.s == field)
+        case _                            => parameters
 
-        . to(scala.collection.immutable.Map)
+      val annotated = selected.filter(parameter => List.size(parameter.annotations) > 0)
 
-      if fields.size == 1
-      then
-        val field: String = fields.head(0)
-        val target: TypeRepr = ConstantType(StringConstant(field))
+      val entries: List[Term of (Text, Set[operand])] = annotated.map: parameter =>
+        '{(${Term(parameter.name.s)}.tt, ${matching[operand](parameter.annotations)})}
 
-        (params.find(_.name == field).get.info.asType, target.asType).absolve match
-          case ('[topic], '[type target <: Label; target]) =>
-            ' {
-                Annotated.AnnotatedField[operand, self, plane, limit, topic, target]
-                  ( $annotations.pipe(_.to(Set)),
-                    ${Expr.ofList(fields.values.to(List))}.pipe(_.to(Map)) )
-              }
-      else
-        ' {
-            Annotated.AnnotatedFields[operand, self, plane, limit]
-              ( $annotations.pipe(_.to(Set)),
-                ${Expr.ofList(fields.values.to(List))}.pipe(_.to(Map)) )
-          }
+      val fields: Term of Map[Text, Set[operand]] =
+        '{Map(${Term.varargs[(Text, Set[operand])](entries)}*)}
+
+      annotated match
+        case field :: more if List.size(more) == 0 =>
+          (field.info, Type.Constant(field.name.s)).absolve match
+            case ('[topic], '[type target <: Label; target]) =>
+              ' {
+                  Annotated.AnnotatedField[operand, self, plane, limit, topic, target]
+                    ( $annotations, $fields )
+                }
+
+        case _ =>
+          '{Annotated.AnnotatedFields[operand, self, plane, limit]($annotations, $fields)}
 
     else
-      val subtypes = limit.typeSymbol.children.map: subtype =>
-        '{(${Expr(subtype.name)}.tt, ${matching(subtype.annotations)}.pipe(_.to(Set)))}
+      val children = Type[limit].symbol.let:
+        case Symbol.Class(limit) => limit.children
+        case _                   => Unset
+
+      val subtypes: List[Term of (Text, Set[operand])] = children.or(List()).map: subtype =>
+        '{(${Term(subtype.name.s)}.tt, ${matching[operand](subtype.annotations)})}
 
       ' {
           Annotated.AnnotatedSubtypes[operand, self, plane, limit]
-            ( ${Expr.ofList(subtypes)}.pipe(_.to(Map)) )
+            ( Map(${Term.varargs[(Text, Set[operand])](subtypes)}*) )
         }
 
 
-  // The class a derivation is about. `classSymbol`, not `typeSymbol`: wisteria derives
+  // The class a derivation is about. `classSymbol`, not `symbol`: wisteria derives
   // `derivation & Product`, and an intersection has no type symbol, but its class symbol is
   // the class — `Order & Product` is `Order`.
-  private def classOf(using Quotes)(self: quotes.reflect.TypeRepr): quotes.reflect.Symbol =
-    val dealiased = self.dealias
-    dealiased.classSymbol.getOrElse(dealiased.typeSymbol)
+  private def classOf(self: Type)(using Quotes): Optional[Symbol.Class] =
+    self.dealias.classSymbol
 
   // The primary constructor's term parameters: a case class's fields, in declaration order.
-  private def fieldSymbols(using Quotes)(self: quotes.reflect.TypeRepr)
-  :   List[quotes.reflect.Symbol] =
-
-    classOf(self).primaryConstructor.paramSymss
-    . find(_.headOption.fold(false)(_.isTerm))
-    . getOrElse(Nil)
+  private def fieldSymbols(self: Type)(using Quotes): List[Symbol.Field] =
+    classOf(self).lay(List[Symbol.Field]()): symbol =>
+      symbol.constructor.parameters.seek(List.size(_) > 0).or(List())
 
   // The string an annotation argument denotes when it is written as a literal — a bare `"…"`,
   // or a `t"…"` with no insertions, which gossamer expands to `"…".tt`, or `Text("…")`. A
   // derivation then bakes the string into its code as a constant, where it would otherwise
   // rebuild the annotation and read it back at runtime. Anything else is `Unset`, and the
   // caller falls back to rebuilding.
-  private def literalText(using Quotes)(term: quotes.reflect.Term): Optional[String] =
-    import quotes.reflect.*
+  private def literalText(term: Term)(using Quotes): Optional[String] = term match
+    case Term.Inlined(bindings, body) if List.size(bindings) == 0 => literalText(body)
+    case Term.Typed(body, _)                                      => literalText(body)
+    case Term.Block(statements, body) if List.size(statements) == 0 => literalText(body)
+    case Term.Literal(string: String)                             => string
 
-    term match
-      case Inlined(_, Nil, expr)           => literalText(expr)
-      case Typed(expr, _)                  => literalText(expr)
-      case Block(Nil, expr)                => literalText(expr)
-      case Literal(StringConstant(string)) => string
+    case Term.Apply(function, argument) =>
+      function.symbol.let: symbol =>
+        val wrapper = symbol.name.s == "tt" || symbol.name.s == "apply"
+        val owner = symbol.owner.lay("")(_.fullName.s)
+        if wrapper && owner.startsWith("anticipation.") then literalText(argument) else Unset
 
-      case Apply(function, List(argument)) =>
-        val symbol = function.symbol
-        val wrapper = symbol.name == "tt" || symbol.name == "apply"
-
-        if wrapper && symbol.owner.fullName.startsWith("anticipation.") then literalText(argument)
-        else Unset
-
-      case _ =>
-        Unset
+    case _ =>
+      Unset
 
   // The `@name` renames among `symbols` (fields or variants), resolved at expansion: a
   // `@name[format]` overrides a bare `@name` (`name[Any]`) on the same symbol, and a symbol
@@ -155,89 +142,77 @@ object internal:
   // generated code, and one that is not is rebuilt and read once, at the derivation site —
   // rather than every `name` on every field being reconstructed inside a `Set` inside a `Map`
   // and filtered back out, at every expansion.
-  private def renames[format: Type](using Quotes)(symbols: List[quotes.reflect.Symbol])
-  :   Expr[Map[Text, Text]] =
+  private def renames[format: Lucid](symbols: List[Symbol])(using Quotes)
+  :   Term of Map[Text, Text] =
 
-    import quotes.reflect.*
-
-    def rename(symbol: Symbol, operand: TypeRepr): Optional[Expr[Text]] =
-      symbol.annotations.filter(_.tpe <:< operand).reverse.headOption match
-        case None =>
-          Unset
-
-        case Some(annotation: Term) =>
-          val literal: Optional[Expr[Text]] = annotation match
-            case Apply(_, List(argument)) =>
-              literalText(argument).let: string => '{${Expr(string)}.tt}
+    def rename(symbol: Symbol, operand: Type): Optional[Term of Text] =
+      symbol.annotations.filter(_.tpe <:< operand).reverse match
+        case annotation :: _ =>
+          val literal: Optional[Term of Text] = annotation match
+            case Term.Apply(_, argument) =>
+              literalText(argument).let: string => '{${Term(string)}.tt}
 
             case _ =>
               Unset
 
           // Not written as `or`'s argument: a quote passed directly to an inline method defined
           // in another file crashes the compiler before Scala 3.10.1.
-          def spliced: Expr[Text] = '{${annotation.asExprOf[name[?]]}.name}
+          def spliced: Term of Text = '{${annotation.narrow[name[?]]}.name}
 
           literal.or(spliced)
 
-    val pairs: List[Expr[(Text, Text)]] = symbols.flatMap: symbol =>
-      val label: Expr[String] = Expr(symbol.name)
-      val general = rename(symbol, TypeRepr.of[name[Any]])
-      val specific = rename(symbol, TypeRepr.of[name[format]])
+        case _ =>
+          Unset
 
-      specific.or(general).option.map: text => '{($label.tt, $text)}
+    val pairs = symbols.bind: symbol =>
+      val label: Term of String = Term(symbol.name.s)
+      val general = rename(symbol, Type[name[Any]])
+      val specific = rename(symbol, Type[name[format]])
 
-    if pairs.isEmpty then '{Map[Text, Text]()} else '{Map.from(${Expr.ofList(pairs)})}
+      specific.or(general).lay(List[Term of (Text, Text)]()): text =>
+        val pair: Term of (Text, Text) = '{($label.tt, $text)}
+        List(pair)
 
-  def relabelling[self: Type, format: Type]: Macro[Map[Text, Text]] =
-    import quotes.reflect.*
-    renames[format](fieldSymbols(TypeRepr.of[self]))
+    '{Map(${Term.varargs[(Text, Text)](pairs)}*)}
 
-  def variantRelabelling[self: Type, format: Type]: Macro[Map[Text, Text]] =
-    import quotes.reflect.*
-    renames[format](classOf(TypeRepr.of[self]).children)
+  def relabelling[self: Lucid, format: Lucid](using Quotes): Term of Map[Text, Text] =
+    renames[format](fieldSymbols(Type[self]))
+
+  def variantRelabelling[self: Lucid, format: Lucid](using Quotes): Term of Map[Text, Text] =
+    renames[format](classOf(Type[self]).lay(List[Symbol]())(_.children))
 
   // The names of the fields carrying an `annotation`, as a literal `Set` of constants.
-  def annotatedFields[self: Type, annotation: Type]: Macro[Set[Text]] =
-    import quotes.reflect.*
+  def annotatedFields[self: Lucid, annotation: Lucid](using Quotes): Term of Set[Text] =
+    val annotated =
+      fieldSymbols(Type[self]).filter(_.annotations.exists(_.tpe <:< Type[annotation]))
 
-    val operand = TypeRepr.of[annotation]
+    val names: List[Term of Text] = annotated.map: field => '{${Term(field.name.s)}.tt}
 
-    val names: List[Expr[Text]] =
-      fieldSymbols(TypeRepr.of[self]).filter(_.annotations.exists(_.tpe <:< operand)).map: field =>
-        '{${Expr(field.name)}.tt}
-
-    if names.isEmpty then '{Set[Text]()} else '{Set.from(${Expr.ofList(names)})}
+    '{Set(${Term.varargs[Text](names)}*)}
 
   // The `annotation` on the type itself, rebuilt once at the expansion site — the last one
   // declared, as `Annotated`'s `annotations.head` read it — or `Unset`.
-  def typeAnnotation[self: Type, annotation: Type]: Macro[Optional[annotation]] =
-    import quotes.reflect.*
+  def typeAnnotation[self: Lucid, annotation: Lucid](using Quotes)
+  :   Term of Optional[annotation] =
 
-    val operand = TypeRepr.of[annotation]
-    val found = classOf(TypeRepr.of[self]).annotations.filter(_.tpe <:< operand).reverse
+    val annotations = classOf(Type[self]).lay(List[Term]())(_.annotations)
 
-    found.headOption match
-      case Some(term) => '{${term.asExprOf[annotation]}: Optional[annotation]}
-      case None       => '{Unset: Optional[annotation]}
+    annotations.filter(_.tpe <:< Type[annotation]).reverse match
+      case term :: _ => '{${term.narrow[annotation]}: Optional[annotation]}
+      case _         => '{Unset: Optional[annotation]}
 
-  def dereferenceable[entity: Type, value: Type]: Macro[entity is Dereferenceable to value] =
-    import quotes.reflect.*
+  def dereferenceable[entity: Lucid, value: Lucid](using Quotes)
+  :   Term of (? <: (entity is Dereferenceable to value)) =
 
-    def namesList: Expr[List[Text]] = Expr.ofList:
-      TypeRepr.of[entity]
-      . typeSymbol
-      . fieldMembers
-      . filter(_.info <:< TypeRepr.of[value])
-      . map: field => '{${Literal(StringConstant(field.name)).asExprOf[String]}.tt}
+    // The class of the type's values, which for an object's type is the object's own.
+    val symbol: Symbol.Class =
+      Type[entity].classSymbol.or(halt(m"the type ${Type[entity].show} has no class"))
 
-    def lambdaMap: Expr[List[(Text, entity => value)]] = Expr.ofList:
-      TypeRepr.of[entity]
-      . typeSymbol
-      . fieldMembers
-      . filter(_.info <:< TypeRepr.of[value])
-      . map: field =>
-          val name = '{${Literal(StringConstant(field.name)).asExprOf[String]}.tt}
-          '{($name, (value: entity) => ${'value.asTerm.select(field).asExprOf[value]})}
+    val readable: List[Symbol.Field] = symbol.values.filter(_.info <:< Type[value])
+    def label(field: Symbol): Term of Text = '{${Term(field.name.s)}.tt}
+
+    val readers: List[Term of (? <: (Text, entity => value))] = readable.map: field =>
+      '{(${label(field)}, (value: entity) => ${'value.term.select(field).narrow[value]})}
 
     // A lens for each discovered field which is also a parameter of the primary constructor, so
     // that it can be written as well as read: the setter rebuilds the entity from its own fields
@@ -247,37 +222,31 @@ object internal:
     // an arbitrary `value` into it, so a heterogeneous record dereferenced `to Any` reads every
     // field but writes none, rather than failing to derive at all. The lens's `Self` is the
     // field-name singleton, matching panopticon's own `deref`.
-    def lensMap: Expr[List[(Text, Lens from entity onto value)]] =
-      val symbol = TypeRepr.of[entity].typeSymbol
-      val parameters = symbol.primaryConstructor.paramSymss.flatten.filter(!_.isTypeParam)
-      val names = parameters.map(_.name).toSet
+    val parameters: List[Symbol.Field] = symbol.constructor.parameters.bind(identity(_))
 
-      Expr.ofList:
-        symbol.fieldMembers
-        . filter(_.info <:< TypeRepr.of[value])
-        . filter(TypeRepr.of[value] <:< _.info)
-        . filter: field => names.contains(field.name)
-        . map: field =>
-            val name = '{${Literal(StringConstant(field.name)).asExprOf[String]}.tt}
+    val writable: List[Symbol.Field] =
+      readable.filter(Type[value] <:< _.info).filter: field =>
+        parameters.exists(_.name == field.name)
 
-            val get: Expr[entity => value] =
-              '{(entity: entity) => ${'entity.asTerm.select(field).asExprOf[value]}}
+    val writers: List[Term of (? <: (Text, Lens from entity onto value))] = writable.map: field =>
+      Type.Constant(field.name.s).absolve match
+        case '[type label; label] =>
+          ' {
+              ( ${label(field)},
+                Lens[label, entity, value]
+                  ( (entity: entity) => ${'entity.term.select(field).narrow[value]},
+                    (entity: entity, replacement: value) =>
+                      $ {
+                          val arguments: List[Term] = parameters.map: parameter =>
+                            if parameter.name == field.name then 'replacement.term else
+                              val member = symbol.values.seek(_.name == parameter.name).or:
+                                halt(m"the parameter ${parameter.name} is not a field")
 
-            val set: Expr[(entity, value) => entity] =
-              '{ (entity: entity, replacement: value) =>
-                  $ {
-                      val arguments = parameters.map: parameter =>
-                        if parameter.name == field.name then 'replacement.asTerm
-                        else 'entity.asTerm.select(symbol.fieldMember(parameter.name))
+                              'entity.term.select(member)
 
-                      Select(New(TypeTree.of[entity]), symbol.primaryConstructor)
-                      . appliedToArgs(arguments)
-                      . asExprOf[entity]
-                    } }
-
-            ConstantType(StringConstant(field.name)).asType.absolve match
-              case '[type label; label] =>
-                '{($name, Lens[label, entity, value]($get, $set))}
+                          Term.construct(Type[entity], arguments*).narrow[entity]
+                        } ) )
+            }
 
     ' {
         new Dereferenceable:
@@ -285,14 +254,15 @@ object internal:
           type Result = value
 
           private val lambdas: scala.collection.immutable.Map[Text, Self => Result] =
-            ${lambdaMap}.toMap
+            scala.collection.immutable.Map(${Term.varargs[(Text, entity => value)](readers)}*)
 
           private val lenses
           :   scala.collection.immutable.Map[Text, Lens from entity onto value] =
 
-            ${lensMap}.toMap
+            scala.collection.immutable.Map
+              ( ${Term.varargs[(Text, Lens from entity onto value)](writers)}* )
 
-          def names(entity: Self): proscenium.List[Text] = (${namesList}).to(proscenium.List)
+          def names(entity: Self): List[Text] = List(${Term.varargs[Text](readable.map(label))}*)
           def select(entity: entity, name: Text): Result = lambdas(name)(entity)
 
           override def lens(name: Text): Optional[Lens from Self onto Result] =

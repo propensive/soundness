@@ -127,6 +127,21 @@ object Symbol extends scala.caps.Pure:
         val accessors = symbol.raw.asClass.paramAccessors.filter(_.is(Flags.CaseAccessor))
         List.from(accessors).map(_.asInstanceOf[Field])
 
+      // The values an instance of the class has: its `val`s, `var`s and objects, its own and
+      // those it inherits.
+      def values(using Quotes): List[Field] =
+        given Contexts.Context = context
+        val self = symbol.raw.typeRef.appliedTo(symbol.raw.typeParams.map(_.typeRef))
+        val all = self.allMembers.iterator.map(_.symbol).filter: member =>
+          member.isTerm && !member.is(Flags.Method)
+
+        List.from(all.toList).map(_.asInstanceOf[Field])
+
+      // The constructor which the class is declared with, whose parameters are the class's own.
+      def constructor(using Quotes): Method =
+        given Contexts.Context = context
+        symbol.raw.primaryConstructor.asInstanceOf[Method]
+
   // An object, as the value it is.
   opaque type Module <: Symbol = Symbol
 
