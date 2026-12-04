@@ -34,4 +34,4 @@ package soundness
 
 // Not `companion`: Xenophile exports a `companion` of its own into this package, and the two
 // are in different files, so they cannot be overloads. A macro takes it from `gigantism`.
-export gigantism.{classSymbol, constant, method, owner, symbol}
+export gigantism.{classSymbol, constant, method, owner, symbol, typeMember}

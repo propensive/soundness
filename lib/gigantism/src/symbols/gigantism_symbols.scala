@@ -96,6 +96,12 @@ extension (symbol: Symbol.Module)
   def method(name: Text)(using Quotes): Optional[Symbol.Method] =
     List.iterator(symbol.methods).find(_.name == name).optional
 
+// The type of a given name which a definition has as a member, if it has one.
+extension (symbol: Symbol)
+  def typeMember(name: Text)(using Quotes): Optional[Symbol] =
+    given Contexts.Context = context
+    optional(symbol.raw.info.member(dotty.tools.dotc.core.Names.typeName(name.s)).symbol)
+
 // The value of a term which is a constant, or is built only of constants; a macro which needs
 // one says what is wrong where there is none, with `.or(halt(..))`. It is not called `value`:
 // an `Expr` converts to a `Term`, so that name here would be found before `Expr`'s own `value`

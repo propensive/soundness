@@ -133,11 +133,12 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Package): Some[Package] = Some(symbol)
 
-  // A type which is not a class: an alias, an opaque or abstract type, or a type parameter.
+  // A type which is defined to be another: an alias, or an opaque type.
   opaque type Alias <: Symbol = Symbol
 
   object Alias:
-    given test: Quotes => TypeTest[Symbol, Alias] = kindTest: raw => raw.isType && !raw.isClass
+    given test: Quotes => TypeTest[Symbol, Alias] =
+      kindTest: raw => raw.isType && !raw.isClass && !raw.isAbstractOrParamType
 
     def unapply(symbol: Alias): Some[Alias] = Some(symbol)
 
@@ -146,6 +147,24 @@ object Symbol extends scala.caps.Pure:
       def tpe(using Quotes): Type =
         given Contexts.Context = context
         wrapType(symbol.raw.typeRef)
+
+  // A type which is not defined where it is declared: an abstract type member, or a type
+  // parameter.
+  opaque type Abstract <: Symbol = Symbol
+
+  object Abstract:
+    given test: Quotes => TypeTest[Symbol, Abstract] = kindTest: raw => raw.isAbstractOrParamType
+
+    def unapply(symbol: Abstract): Some[Abstract] = Some(symbol)
+
+    // An abstract type is also a type.
+    extension (symbol: Abstract)
+      def tpe(using Quotes): Type =
+        given Contexts.Context = context
+        wrapType(symbol.raw.typeRef)
+
+  // Two symbols are equal where they are the same definition.
+  given equality: CanEqual[Symbol, Symbol] = CanEqual.derived
 
   extension (symbol: Symbol)
     def name(using Quotes): Text =
