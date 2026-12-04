@@ -135,6 +135,12 @@ object Type extends scala.caps.Pure, TypeFallback:
     infix def =:= (other: Type)(using Quotes): Boolean =
       tpe.rawType.=:=(other.rawType)(using context)
 
+    // The type a member has in a value of this type: the type it is declared with, with this
+    // type's arguments in place of the parameters of its class.
+    def memberType(member: Symbol)(using Quotes): Type =
+      given Contexts.Context = context
+      wrapType(tpe.rawType.memberInfo(member.raw))
+
     // The term a singleton type is the type of, where it can be referred to: a stable path, or
     // an object. A literal's type has a value instead, as a `Type.Constant`.
     def term(using Quotes): Optional[Term] =
@@ -293,6 +299,14 @@ object Type extends scala.caps.Pure, TypeFallback:
           ( parent.rawType,
             dotty.tools.dotc.core.Names.typeName(name.s),
             Types.TypeAlias(alias.rawType) )
+
+    // A type which is its parent's, with a value member of the given name and type.
+    def value(parent: Type, name: Text, member: Type)(using Quotes): Refinement =
+      given Contexts.Context = context
+
+      wrapType:
+        Types.RefinedType
+          ( parent.rawType, dotty.tools.dotc.core.Names.termName(name.s), member.rawType )
 
     def unapply(tpe: Refinement)(using Quotes): (Type, Text, Type) =
       (tpe.parent, tpe.name, tpe.member)

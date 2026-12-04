@@ -120,6 +120,12 @@ object Term extends scala.caps.Pure:
   def classOf(tpe: Type)(using Quotes): Term of Class[?] =
     positioned[Term](tpd.clsOf(tpe.rawType)(using context)).asInstanceOf[Term of Class[?]]
 
+  // The term which makes a new instance of a class, from the arguments of its primary
+  // constructor; the class's type arguments are those of the type.
+  def construct(tpe: Type, arguments: Term*)(using Quotes): Term =
+    given Contexts.Context = context
+    positioned(tpd.New(tpe.rawType, List.iterator(arguments).map(_.tree).toList))
+
   // The elements may each be of a narrower type than the list's.
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
@@ -306,6 +312,10 @@ object Term extends scala.caps.Pure:
 
   object Block:
     given test: TypeTest[Statement, Block] = shapeTest(_.isInstanceOf[tpd.Block])
+
+    def apply(statements: List[Statement], result: Term)(using Quotes): Block =
+      val raw = List.iterator(statements).map(_.asInstanceOf[tpd.Tree]).toList
+      positioned(tpd.Block(raw, result.tree)(using context))
 
     def unapply(term: Block): (List[Statement], Term) = (term.statements, term.result)
 
