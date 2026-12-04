@@ -81,6 +81,12 @@ object Type extends scala.caps.Pure, TypeFallback:
   def untyped[topic <: AnyKind](using quoted: Lucid[topic], quotes: Quotes): Type =
     wrapType(unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context))
 
+  // The type of a tuple whose elements have the given types, in order.
+  def tuple(elements: Type*)(using Quotes): Type =
+    given Contexts.Context = context
+    wrapType:
+      Symbols.defn.tupleType(List.iterator(elements).map(_.asInstanceOf[Types.Type]).toList)
+
   extension [topic <: AnyKind](tpe: Type of topic)
     // The evidence that `topic` is `Lucid`, for a type which is held only as a value.
     def quoted(using Quotes): scala.quoted.Type[topic] =

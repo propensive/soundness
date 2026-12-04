@@ -33,8 +33,7 @@
 package gesticulate
 
 import scala.collection.immutable.Seq
-import scala.compiletime.asMatchable
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -43,6 +42,7 @@ import denominative.dysasymptotics.linearSize
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -125,39 +125,33 @@ object internal:
   // Checks the literal of a `Media["…"]` pattern as the `media"…"` interpolator checks its own.
   inline def check[label <: Label]: Unit = ${checkLabel[label]}
 
-  def checkLabel[label <: Label: Type]: Macro[Unit] =
-    import quotes.reflect.*
-
+  def checkLabel[label <: Label: Lucid](using Quotes): Term of Unit =
     validateLiteral(labelName[label]).let(halt(_))
     '{()}
 
-  private def labelName[label <: Label: Type](using Quotes): Text =
-    import quotes.reflect.*
-
+  private def labelName[label <: Label: Lucid](using Quotes): Text =
     // Capture checking can wrap a singleton string type in an `@caps.internal.inferred`
-    // `AnnotatedType`; strip any such annotations before reading the constant.
-    def strip(repr: TypeRepr): TypeRepr = repr.asMatchable match
-      case AnnotatedType(underlying, _) => strip(underlying)
-      case other                        => other
+    // annotation, which is passed through before the constant is read.
+    def literal(tpe: Type): Text = tpe.dealias match
+      case Type.Annotated(underlying)   => literal(underlying)
+      case Type.Constant(value: String) => value.tt
+      case _                            => halt(m"the media type must be a string literal")
 
-    strip(TypeRepr.of[label].dealias).asMatchable match
-      case ConstantType(StringConstant(value)) => value.tt
-      case _                                   => halt(m"the media type must be a string literal")
-
+    literal(Type[label])
   // Typed as an `Option`, not as `Nothing`, and not transparent: a pattern's `unapply` must have
   // an extractor's result type for the typer to accept it, and the error is then reported when
   // this is expanded.
   inline def undetectable[label <: Label, floor, access]: Option[Nothing] =
     ${undetectableMacro[label, floor, access]}
 
-  def undetectableMacro[label <: Label: Type, floor: Type, access: Type]: Macro[Option[Nothing]] =
-    import quotes.reflect.*
+  def undetectableMacro[label <: Label: Lucid, floor: Lucid, access: Lucid](using Quotes)
+  :   Term of Option[Nothing] =
 
     val name: Text = labelName[label]
-    val floor: Text = TypeRepr.of[floor].typeSymbol.name.tt
+    val floor: Text = Type[floor].symbol.lay(Type[floor].show)(_.name)
 
     val content: Text =
-      if TypeRepr.of[access].typeSymbol.name == "Probe" then t"a stream"
+      if Type[access].symbol.lay(false)(_.name == t"Probe") then t"a stream"
       else t"random-access content"
 
     halt:
@@ -166,18 +160,18 @@ object internal:
         least $floor is in scope
       """
 
-  def mediaInterpolator[parts <: Tuple: Type](insertions: Expr[Seq[Any]]): Macro[MediaType] =
-    import quotes.reflect.*
+  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
+  :   Term of MediaType =
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    def recur(tuple: Type, strings: List[String]): List[String] = tuple match
+      case '[head *: tail] => Type[head] match
+        case Type.Constant(part: String) => recur(Type[tail], part :: strings)
+        case _                           => halt(m"an interpolator's parts are string-literal types")
 
-      case _               => strings
+      case _ =>
+        strings
 
-    val parts = recur[parts](Nil)
+    val parts = recur(Type[parts], Nil)
     if parts.size != 1 then halt(m"a media type literal cannot have substitutions")
 
     val raw: String = parts.absolve match
@@ -192,4 +186,4 @@ object internal:
 
     . protect(Media.parse(raw.tt))
 
-    '{Media.unsafeParse(${Expr(raw)}.tt)(using Unsafe)}
+    '{Media.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
