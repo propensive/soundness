@@ -33,7 +33,7 @@
 package legerdemain
 
 import scala.collection.immutable.Seq
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
@@ -42,38 +42,41 @@ import prepositional.*
 import rudiments.fold
 import spectacular.*
 import symbolism.*
+import vacuous.*
 
 object internal:
-  def query(values: Expr[Seq[(Label, Any)]]): Macro[Query] =
-    def recur(exprs: List[Expr[(Label, Any)]], done: List[Expr[List[(Text, Text)]]] = Nil)
-    :   Expr[Query] =
+  def query(values: Term of Seq[(Label, Any)])(using Quotes): Term of Query =
+    def recur(terms: List[Term of (Label, Any)], done: List[Term of List[(Text, Text)]] = Nil)
+    :   Term of Query =
 
-      exprs match
+      terms match
         case
           ' {
               type keyType <: Label
               ($key: keyType, $value: valueType)
             } ::
             tail =>
-          Expr.summon[keyType is Parametric to (? >: valueType)].getOrElse:
-            Expr.summon[keyType is Parametric].absolve match
-              case Some('{$parametric: (Parametric { type Result = resultType })}) =>
+          val name: Text = key.term.value.or(halt(m"the parameter name is not a literal"))
+
+          Term.summon[keyType is Parametric to (? >: valueType)].or:
+            val parametric = Term.summon[keyType is Parametric].or:
+              halt(87, 4, m"could not find a contextual Parametric value for $name")
+
+            parametric.absolve match
+              case '{$parametric: (Parametric { type Result = resultType })} =>
                 halt
                   ( 87, 1,
                     m"""
-                      the parameter ${key.valueOrAbort} takes values of ${Type.of[resultType].show}
-                      but the provided value had type ${Type.of[valueType].show}
+                      the parameter $name takes values of ${Type[resultType].show} but the
+                      provided value had type ${Type[valueType].show}
                     """ )
 
-              case None =>
-                halt(87, 4, m"could not find a contextual Parametric value for ${key.valueOrAbort}")
-
-          val encodable = Expr.summon[valueType is Encodable in Query].getOrElse:
+          val encodable = Term.summon[valueType is Encodable in Query].or:
             halt
               ( 87, 3,
                 m"""
-                  there is no contextual ${Type.of[Encodable in Query].show} instance for values of
-                  ${Type.of[valueType].show}
+                  there is no contextual ${Type[Encodable in Query].show} instance for values of
+                  ${Type[valueType].show}
                 """ )
 
           val parameters =
@@ -87,10 +90,10 @@ object internal:
         case _ =>
           // `done` accumulates by prepending, so folding it left-to-right and concatenating
           // each group in front of the accumulator restores the parameters' source order.
-          val combined: Expr[List[(Text, Text)]] =
+          val combined: Term of List[(Text, Text)] =
             done.fold('{List.empty[(Text, Text)]}): (accumulator, group) => '{$group + $accumulator}
 
           '{Query($combined)}
 
     values.absolve match
-      case Varargs(exprs) => recur(exprs.to(List))
+      case Term.Varargs(terms) => recur(terms)
