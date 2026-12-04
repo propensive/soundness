@@ -56,13 +56,13 @@ object internal:
       . parts.toList
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => terms.stdlib.toList
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
 
     // Each literal part's source-file range, so that parse errors can be positioned at the
     // offending character within the literal; if the literals don't match the resolved parts,
     // positions fall back to the whole macro expansion.
     val partOrigins: List[(Int, Int)] =
-      Interpolation.literalOrigins(context, parts.length).stdlib.toList
+      proscenium.List.iterator(Interpolation.literalOrigins(context, parts.length)).toList
 
     val macroPos = Position.expansion
     val sourceContent: Option[String] = macroPos.content.let(_.s).option
