@@ -33,7 +33,7 @@
 package gigantism
 
 import scala.quoted.runtime.impl.{ExprImpl, QuotesImpl, SpliceScope}
-import scala.quoted.{Expr, Quotes, ToExpr}
+import scala.quoted.{Expr, FromExpr, Quotes, ToExpr}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
@@ -43,6 +43,7 @@ import dotty.tools.dotc.core.{Contexts, Names, Types}
 import anticipation.*
 import murmuration.*
 import prepositional.*
+import vacuous.*
 
 // A term of a program, as a macro sees it. One type stands for what `scala.quoted` splits into
 // `Expr[topic]` and `quotes.reflect.Term`. A `Term of Int` is a term whose static type is `Int`.
@@ -76,6 +77,13 @@ object Term extends scala.caps.Pure:
   // still what decides how it is lifted.
   def apply[value, topic >: value](value: value)(using ToExpr[value], Quotes): Term of topic =
     Expr(value).term.asInstanceOf[Term of topic]
+
+  // The given instance of a type which is in scope where the macro is expanded, if there is
+  // one.
+  def instance[topic: Lucid](using Quotes): Optional[Term of topic] =
+    Expr.summon[topic] match
+      case Some(expr) => expr.term
+      case None       => Unset
 
   // The term for a function of one parameter, or of two, each given as its name and its type,
   // whose body is made from the terms which refer to them.
@@ -114,6 +122,13 @@ object Term extends scala.caps.Pure:
     def expr(using Quotes): Expr[topic] =
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asInstanceOf[Expr[topic]]
 
+    // The value of a term which is a constant, or is built only of constants; a macro which
+    // needs one says what is wrong where there is none, with `.or(halt(..))`.
+    def constant(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
+      extract.unapply(term.expr) match
+        case Some(value) => value
+        case None        => Unset
+
   extension (term: Term)
     def show(using Quotes): Text = term.tree.show(using context).tt
 
@@ -122,6 +137,11 @@ object Term extends scala.caps.Pure:
     def narrow[result: Lucid](using Quotes): Term of result =
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asExprOf[result].term
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
+
+    // The definition a term refers to, if it refers to one.
+    def symbol(using Quotes): Optional[Symbol] =
+      given Contexts.Context = context
+      optional(term.tree.symbol)
 
     // Where the term was written.
     def position(using Quotes): Position =
