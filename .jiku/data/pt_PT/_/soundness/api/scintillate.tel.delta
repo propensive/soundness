@@ -1,0 +1,367 @@
+jiku 2 language
+
+@ 0 1 0 07f052091bccade4195e0b8fd0231e86
++ info   servidores HTTP: um handler servido numa porta, sobre sockets crus, o servidor do JDK ou um contentor de servlets
+
+@ 0 1 0 17a8eb664688d1b71da9f281e770f0ad
++     do ambiente, casa sobre o seu método e o seu alvo e devolve um `Http.Response` — vinculado a uma
+
+@ 0 1 0 0eca9323ef793e6810ae1638401e7712
++     HTTP/2 em qualquer ligação TLS cujo handshake o negocie; ou `Httpd`, o mesmo handler sobre o
+
+@ 0 1 0 1b6f9569b96b39a5039630c27e6276a1
++     (`JavaServlet`, `@servlet`) para um contentor como Jetty ou Tomcat.
+
+@ 0 1 0 0c2fbc7c91806a861d212509f1783c5a
++     é a porta vinculada (a escolhida pelo sistema, para um pedido de `0`). O servidor é executado em
+
+@ 0 1 0 0e25a20eca47480512381f1d9937476b
++     handler, `request` é a `Http.Connection` a ser servida — o seu método, alvo, cabeçalhos, cookies
+
+@ 0 1 0 1f6bcf5e50ee87eb017749d1e67a011f
++     O corpo de uma resposta é um stream: o `Http.Response` de um handler pode capturar a ligação
+
+@ 0 4 0 01175a0e57ef1077043cada743b246d7
++     server-sent events ou um WebSocket após upgrade lê o stream ativo do pedido, e o servidor
++     escreve-o bloco a bloco durante o tempo de vida da ligação. Nada mais com âmbito pode ser
++     capturado, e a ligação não pode ser guardada para além do handler: a verificação de capturas
++     rejeita ambos. Do mesmo modo, o corpo de um pedido chega à medida que é recebido, e um
+
+@ 0 1 0 03446e497c6e627b0e2db62b54d8b22e
++     - `scintillate.servlet` (JVM) — `JavaServlet` e a anotação `@servlet`, para um contentor de
+
+@ 0 1 0 1141c5e602e38cd60aaf6c30f38f9350
++     requisição, que colide com o `as` do distillate e é acedida como `scintillate.as`. Os
+
+@ 0 1 0 03c45345bfa31cf6169fbb8f425928a0
++     `soundness.httpServers`, `soundness.webserverErrorPages`); os seus givens são importados pelo
+
+@ 0 1 0 19ff6523a73780e2120e7809bdd61c86
++       escolhida pelo sistema; `local` (por omissão `true`) vincula apenas `localhost`, e `false` vincula
+
+@ 0 1 0 1545ba5178edf98d1feab30116542a95
++       handler que lança uma exceção numa resposta.
+
+@ 0 3 0 125caf2315f8b14114b958b0800e061d
++       Cada ligação aceita é servida por `#serveConnection`: um laço de keep-alive que analisa um
++       cabeçalho de pedido após o outro a partir do socket, delimita cada corpo pelo seu
++       `Content-Length` ou pelo seu chunking (ou como vazio), responde a `Expect: 100-continue` com
+
+@ 0 2 0 1252df5e35c9105015c9eb2e91e3e644
++       64 KiB para chegar ao próximo pedido em pipeline, fechando a ligação em vez de ler um
++       maior. Uma linha de pedido acima do limite é recusada com `414`, cabeçalhos acima dele
+
+@ 0 1 0 015532d58003130e16b759b25a04135b
++       fechando a ligação, já que não pode ser chunked.
+
+@ 0 3 0 0188e8eb6dbffe1c1006b4a0a1e1e78a
++       Um pedido com `Connection: Upgrade` e um cabeçalho `Upgrade` (que não seja `h2c`, que o
++       `HttpClient` do Java oferece em cada pedido em texto puro e que este servidor nunca
++       realiza) é um upgrade de protocolo: o seu corpo é o restante ilimitado da ligação, e um handler
+
+@ 0 1 0 0040bfc2a14019750f9427db911c0de7
++       de extensão fixa juntam-se numa única escrita no socket.
+
+@ 0 3 0 08b1986b2b7624e0163c45c001f2c343
++       O socket de escuta tem um backlog de 1024 (o kernel limita-o: 128 num macOS predefinido, 4096 no
++       Linux). Uma falha dentro de uma ligação é registada como `Httpd.Event.ConnectionFailed` e
++       fica confinada a essa ligação; o servidor continua a aceitar.
+
+@ 1 1 0 158d7def25f63a1019bc9cfe95f30341
++   entry #local   se apenas `localhost` é vinculado (`true`, o valor predefinido) ou todas as interfaces
+
+@ 0 1 0 0f0e4064f46bf32009108b542f20e938
++       Um servidor TLS oferece `h2` e `http/1.1` por ALPN; uma ligação que negocia `h2` é
+
+@ 0 1 0 06afee65a83902cc0bf967fdb7d9beae
++       virtual por ligação, qualquer que seja o `Frontend` no âmbito, já que um `SSLSocket` não
+
+@ 0 1 0 183f41c15bbab53a08152f170154c0b4
++   entry #handle   serve cada pedido com um handler, num `Frontend` escolhido
+
+@ 0 2 0 1ef7b1c15a2473ee00003d04643fa586
++       reter a ligação num corpo em streaming, e nada mais. Precisa de um `Monitor` e de um
++       `Probate` (o laço de aceitação do servidor e cada ligação são executados como daemons sob eles), de um
+
+@ 0 1 0 1fafc98900ad89580e59cfaa153ba6b0
++       vinculada) e de um `Frontend`, que o companheiro define por omissão como
+
+@ 0 1 0 0e3021525a5bf60e024c3d5b35ce0767
++       por ligação.
+
+@ 0 8 0 01b489f12118968816ce8b99b718279c
++       O `handle` por pedido é o caso degenerado de `#handleSession`: cada ligação é servida
++       sem preparação por ligação.
++   entry #handleSession   serve cada ligação como uma sessão, com estado preparado uma vez por ligação
++       `handleSession(scope)` executa `scope` uma vez para cada ligação aceita — uma ligação HTTP/2,
++       ou um socket HTTP/1.1 com keep-alive — com uma `Http2Session` no âmbito. O âmbito pode
++       preparar estado por ligação (um principal autenticado, um limitador de taxa, um contador) e
++       então chamar `session.handle(handler)` para servir os pedidos ou os streams dessa ligação
++       com o estado no âmbito. A verificação de capturas confina o estado à sua ligação, de modo
+
+@ 0 2 0 099c8ac54297cfbc0df17bc406ef606d
++       Sobre HTTP/2, os streams multiplexados numa ligação são servidos concorrentemente, cada um
++       na sua própria thread virtual, partilhando o estado do âmbito. Recebe os mesmos valores
+
+@ 0 4 0 02959189ae60812313b45ecdff4a25d8
++       `serveConnection(handler)(in, out)` serve cada pedido legível a partir de `in`,
++       escrevendo as respostas em `out`, até que a entrada termine ou um pedido feche a
++       ligação. O servidor chama-o uma vez por socket aceito; é também o ponto de entrada em
++       processo para testes e benchmarks, que alimentam um `ByteArrayInputStream` de pedidos e
+
+@ 0 1 0 10207eea41e67125000d978785c94858
++       `Httpd.Event is Loggable`; um erro de stream que derruba a ligação é registado como
+
+@ 0 2 0 12365d3dccbaaa1a1973e9b32856473e
++       `Httpd(port, local)` serve um handler pelo `HttpServer` embutido no JDK, numa thread
++       virtual por troca. O seu `#handle` tem a assinatura do de `SocketServer`, de modo que os dois
+
+@ 0 1 0 1864746d14ceee8f115bf3c56f544107
++       preferir; `Httpd` continua a existir para um programa que queira o servidor do JDK, e o seu
+
+@ 0 2 0 1a10cf2943384ee215d5bfa8a6ffd96c
++       Um pedido cujo host não pode ser analisado é respondido com `400` e registado como
++       `Httpd.Event.ConnectionFailed`; uma resposta interrompida é registada como `BrokenStream`.
+
+@ 0 1 0 0755b7506a72fdaa12beafabf8238d94
++   entry .Event   o que um servidor regista: pedidos recebidos e processados, streams quebrados e ligações que falharam
+
+@ 0 6 0 103804a4ec52349211ac36396819a4d6
++         backends registam `Received` em `fine` quando o cabeçalho de um pedido foi analisado,
++         e `Processed` em `info` assim que a sua resposta foi entregue, com o tempo gasto;
++         `BrokenStream` é um aviso quando a escrita de uma resposta (ou a leitura de um pedido)
++         é interrompida, e `ConnectionFailed` é registado em `fail` quando o tratamento de uma
++         ligação lança algo que não foi transformado em resposta. Um `Httpd.Event is Loggable` deve
++         estar no âmbito para que se possa servir; `logging.silentLogging` descarta-os.
+
+@ 0 2 0 1f4bda0701b739531c7b536cd8459bba
++     entry .Received   o cabeçalho de um pedido foi lido: _received the request `request`_
++       entry #request   o pedido
+
+@ 0 2 0 1aac20ed741824c21ab0b7ded4531e1e
++       entry #request   o pedido
++       entry #duration   os milissegundos desde a chegada do pedido até à entrega da sua resposta
+
+@ 0 1 0 115d415c2e905dd80c10751acbd66aa7
++     entry .ConnectionFailed   o handler de uma ligação falhou: _the connection handler failed: `message`_
+
+@ 0 2 0 120b641d1e168c521330844fe8f81b92
++   entry #local   se apenas `localhost` é vinculado (`true`, o valor predefinido) ou todas as interfaces
++   entry #handle   serve cada pedido com um handler, no servidor do JDK
+
+@ 0 1 0 06310a6f78cd57581457b7b5d19e26c5
++ entry .RequestServable   o que cada backend de servidor HTTP oferece: `handle(handler)` numa porta
+
+@ 0 2 0 0c121fece8d2bc8d1045dec5f549a4d7
++       O trait que `SocketServer` e `Httpd` implementam. O seu único método, `#handle`, recebe o
++       handler que serve cada pedido, e um programa que queira escolher o seu backend em tempo de
+
+@ 0 1 0 16670ce32527e9e906279aaa475273ea
++       `Http.Response^{connection}`, que pode reter a ligação num corpo em streaming, e nada mais.
+
+@ 0 1 0 04e17dbcafea185f123e622b9699caee
++   entry #handle   serve cada pedido com um handler, devolvendo o `Service` em execução
+
+@ 0 1 0 15322a7300b58e4219d500e60fed05a9
++       da chamada, e não o predefinido do companheiro.
+
+@ 0 1 0 1cb02f8401113c291071f78a5753e5b5
++ entry .Http2Session   um âmbito por ligação: `handle` serve os pedidos de uma ligação com estado partilhado
+
+@ 0 5 0 0ddfa837395246eb06789ec631e04343
++       O valor que `SocketServer#handleSession` empresta ao seu âmbito, para cada ligação aceita.
++       `#handle(handler)` serve cada pedido dessa ligação (cada stream, no HTTP/2,
++       concorrentemente) com o handler, que se fecha sobre qualquer estado que o âmbito tenha
++       preparado; o estado fica confinado à ligação pela verificação de capturas. Uma sessão sobre
++       um socket HTTP/1.1 com keep-alive serve os seus pedidos em ordem; sobre HTTP/2, é o dual,
+
+@ 0 1 0 117341850f4ba55f1371f8c1e8096fc8
++   entry #handle   serve cada pedido ou stream desta ligação com o handler
+
+@ 0 1 0 1dc12c0793a9afbd0b1c10c082e80a5a
++ entry .Frontend   em que motor `SocketServer.handle` serve: uma thread por ligação, ou o reactor
+
+@ 0 2 0 103330fe307f47d20c9376bf6f7eb032
++       Um `SocketServer` que serve HTTP/1.1 em texto puro pode ser executado de duas maneiras, e o given
++       `Frontend` no âmbito quando `handle` é chamado escolhe. `ThreadPerConnection`, o predefinido
+
+@ 0 1 0 19771491b6fa20780880d842ba0d27b2
++       pode bloquear — numa base de dados, um ficheiro, outro serviço — e só a sua própria ligação
+
+@ 0 2 0 1dd5a2ca69c424b705face9e4d58109b
++       transição de thread por pedido: cerca de metade a mais de vazão em pedidos pequenos,
++       e menos alocação, ao preço de que um handler que bloqueia trava todas as ligações da sua
+
+@ 0 1 0 179c0f4fcdf75de30270488abbf94615
++       ligação, de modo que um handler de WebSocket funciona sob qualquer dos dois, e um servidor
+
+@ 0 1 0 0badde2e026f2b4e0e179b0ec97b762d
++       sobre o predefinido do companheiro.
+
+@ 0 2 0 00d14d724309fa780ab48373dfffbedf
++   entry .default   o predefinido do companheiro, `Frontend.ThreadPerConnection`
++       No âmbito implícito sem importação, e com um given de `frontends` importado pelo nome tendo
+
+@ 0 2 0 11af2efe9463876f19a16130d7def86a
++       em texto puro; `import frontends.threadPerConnectionFrontend` declara o predefinido
++       explicitamente. `import soundness.*` não traz nenhum dos dois; `Frontend.default` aplica-se
+
+@ 0 1 0 0f2f0617951ff5d31261651a244e46a7
++   entry .threadPerConnectionFrontend   uma thread virtual por ligação: os handlers podem bloquear
+
+@ 0 3 0 0d16541b8d9fefba07d1e3540d84e321
++       `Selector` e de cada ligação registada nele, mais uma thread chefe que aceita ligações e as
++       distribui em rodízio. Uma faixa atende um lote de ligações prontas a cada despertar: acumula
++       cada pedido até que o seu cabeçalho (e qualquer corpo fixo de até 64 KiB) esteja completo,
+
+@ 0 1 0 1be51979755288d910d1e111ed969f49
++       escreve uma resposta de extensão conhecida numa única escrita agregada. Um leitor lento
+
+@ 0 1 0 028ef76626c927ba1aa4a1fffcb2d3cd
++       leitura de uma ligação é retirado até que a fila se esvazie até 64 KiB.
+
+@ 0 1 0 1b61c6c2dc8ab6261cef69cbacebb28f
++       `SocketServer.handle` constrói um quando `frontends.reactiveFrontend` está no âmbito; ele
+
+@ 0 1 0 0cdf9377ed47b9d71487a08964e23032
++       O contrato é um handler não bloqueante: um que calcula a sua resposta a partir do que já tem,
+
+@ 0 1 0 1307f3014ddbe9041d067006dc5fa131
++       streaming (`Flowing`) é forçada até ao fim na faixa antes de ser escrita. Os pedidos que a
+
+@ 0 1 0 1fd80d70e40a11d514eede2cdeae01bb
++       100-continue`, um upgrade de protocolo — saem do reactor: o canal e todos os bytes já lidos são
+
+@ 0 1 0 138ff4edcba113cc12c836c400265314
++       novo o pedido como se tivesse sido dono do socket desde o início. Um cabeçalho que excede
+
+@ 0 1 0 1b392c3f915a39370dcd62884f199f1e
++       `Http.Request` que ele estava a servir para o `Http.Response` que o cliente recebe. Todo
+
+@ 0 1 0 1c23185f5e0f6afe03241064642cc74f
++   entry #handle   a resposta para um throwable e o pedido que ele interrompeu
+
+@ 0 1 0 0e5cd5dee09af31f1a2d7919ef484bd4
++ entry .webserverErrorPages   as páginas de erro predefinidas, cada uma um given a importar pelo nome
+
+@ 0 1 0 070a225631c6ee5f1a2285a2a224ab69
++       Um `WebserverErrorPage` é exigido por cada servidor; nenhum é escolhido por omissão.
+
+@ 0 1 0 172a7adfb968e5b902f06cf36d4e8046
++       empacotados no jar do scintillate, lidos por meio do given `Classloader` no âmbito (como
+
+@ 0 1 0 053462b9e61ace2f0e34cfb7b5de863c
++ entry .request   o pedido a ser servido, dentro de um handler
+
+@ 0 1 0 100d0a648d92a8290feec132f349af1a
++     `Http.Connection` a ser servida, que é um pedido com os meios de lhe responder. Ele dá o
+
+@ 0 1 0 10dbd8c0867c1b220759efef69961ff1
++       label Uma resposta para cada pedido
+
+@ 0 1 0 18b73c96812e38901ed065044e65ce81
++     O corpo é um stream que pertence à ligação: `request.body()` continua a ler de onde a leitura
+
+@ 0 1 0 0c7ea8db43b735011c8e316a3156fd5b
++     esgotado pelo servidor (até 64 KiB) para chegar ao próximo pedido em pipeline. `request` é
+
+@ 0 1 0 079b96f419230b60076dd09bd950d6dd
++ entry .cookie   o valor de um cookie nomeado do pedido, dentro de um handler
+
+@ 0 1 0 1195c17d6c52533e14d9ee8ef896d59d
++     `basicAuth(validate, realm)(response)` verifica o cabeçalho `Authorization` do pedido: se
+
+@ 0 1 0 19b635b697f4be891acfea6af1edad88
++ entry .as   lê o corpo do pedido como um valor tipado, por meio de `Acceptable`: `request.as[Multipart]`
+
+@ 0 1 0 18ed41da63bb57fc0aa26ed2a2de317d
++     descodifica o pedido de acordo com os seus cabeçalhos e o seu corpo. A única instância que o
+
+@ 0 1 0 12c050a833ea43e90ab1024160814986
++     (descodificando um `Text` por meio de `Decodable`) tem o mesmo nome: é acedida como
+
+@ 0 1 0 12869f580b8b376f10477aa7d0d89fe6
++ entry .Acceptable   uma classe de tipos para ler o corpo de um pedido como valor: `request.as[T]`
+
+@ 0 2 0 02e565f2b7153fad040f598abb168d0f
++       `T is Acceptable` diz como um `Http.Request` se torna um `T`, a partir dos seus cabeçalhos e
++       do seu corpo, e `request.as[T]` (a extensão `scintillate.as`) aplica-a. A única instância da
+
+@ 0 1 0 020266f1fb2af115087ed52d5e02cb68
++   entry .multipart   lê um pedido `multipart/form-data` como um `Multipart`, parte por parte
+
+@ 0 1 0 02148247771ecf0b138170abf469cc7d
++   entry #accept   o valor lido de um pedido
+
+@ 0 1 0 0b5568e604d96ab61cf0be98ac71ebc5
++       `Abstractable across Urls to Text` — um `Text`, uma `HttpUrl` — e `permanent` (por omissão
+
+@ 0 1 0 12e07dc920610de00666e03efd141057
++       exatamente como seria servido de outro modo, com os seus cabeçalhos e o seu corpo, mas com status
+
+@ 0 3 0 1de4ef3c61cd3bda1779a64c34d12073
++       `Unfulfilled(content)` serve `content` com status `500`, mantendo os seus cabeçalhos e o seu corpo.
++       Os givens de `webserverErrorPages` constroem as suas respostas a partir dele, e um handler que
++       deteta a sua própria falha pode fazer o mesmo.
+
+@ 0 1 0 1c8fc44df957a19e177d1727fe73793a
++       `NoCache(content)` serve `content` com o seu próprio status e o seu próprio corpo, e com os
+
+@ 0 1 0 0c6fc46a408a218109675f3eafca3a02
++       O `port.serve[protocol](handler)` do urticose serve um protocolo numa porta por meio de um
+
+@ 0 1 0 16220a2105eea8951fca3abdebc31dd0
++       `export`, já que um encaminhador de export sintetizado perderia o seu tipo refinado anotado com
+
+@ 0 1 0 0b60ec7e828c78fc1c428c23873e19f4
++ entry .Http2Serve   o motor HTTP/2 por trás de um `SocketServer` com TLS: serve os streams de uma ligação negociada
+
+@ 0 3 0 13a0aa2f5749943e09a6f14d4d53c8cc
++       iniciado pelo cliente torna-se uma `Http.Connection` servida pelo handler na sua própria
++       thread virtual, de modo que os pedidos multiplexados na ligação são executadas concorrentemente; o
++       motor aplica controlo de fluxo, HPACK e trailers (um cabeçalho `Trailer` da resposta nomeia
+
+@ 0 2 0 1582de19c7d5feea188a0fa824a3ea02
++       de vida da ligação, e recebem o handler ou o âmbito como um portador `AnyRef` (um
++       `AnyRef => AnyRef` de uma ligação para uma resposta, ou um `AnyRef => Unit` sobre uma
+
+@ 0 1 0 16d18105f970969d1ef82d3c51d74cff
++       bloco a bloco a partir do seu stream, nunca memoizado: um corpo transformado por um
+
+@ 0 2 0 0ba191b0282c4d2d030dd2060d8cc23b
++   entry .serve   serve cada stream de uma ligação HTTP/2 sobre os streams de um socket, com um handler
++       `serve(handler, in, out, port)`: abre a ligação de servidor sobre `in` e `out`, e executa o
+
+@ 0 1 0 11b250f93f05ff4e0b97291aa525fbc8
++       `Monitor`, de uma `Tactic[Async.Error]` para o início da ligação, e de um
+
+@ 0 4 0 05c92cf4ffe92c850704cb27c62a3c69
++   entry .serveSession   serve uma ligação HTTP/2 como uma sessão, emprestando uma `Http2Session` ao âmbito
++       `serveSession(scope, in, out, port)`: como `.serve`, mas o âmbito é executado uma vez com uma
++       `Http2Session` cujo `handle` serve cada stream; o estado que o âmbito prepara é partilhado
++       pelos streams dessa ligação e por nenhum outro.
+
+@ 0 1 0 1edad61c8daf9b5913b0a0ee8aef53d5
++ entry .JavaServlet   um handler como um `HttpServlet` Jakarta, para um contentor de servlets
+
+@ 0 1 0 08a8f46a29ea65f11ec424725085bad8
++       `JavaServlet(handle)` é um `HttpServlet` que transforma cada pedido de servlet numa
+
+@ 0 1 0 12680e5fbfdf211d1945c33a2f2b708f
++       uma subclasse; uma subclasse (ou `.Fn`) fornece-o. Um erro de leitura do corpo ou um host que
+
+@ 0 1 0 0bd815657fba0d471e193e7d0f30e503
++       Uma classe aberta cujo construtor recebe o handler, de modo que uma subclasse anónima ou
+
+@ 0 1 0 14a1ad1a097f286612c758147cee01a5
++   entry #handle   serve um par de pedido e resposta de servlet por meio do handler
+
+@ 0 2 0 08be14a3acfc6a0f1cb36f35a1c0d3b0
++       chama para cada pedido, e imprime qualquer exceção na saída padrão em vez de deixá-la
++       escapar para o contentor.
+
+@ 0 1 0 0875aae8db8131f70cf2f18b88868169
++ entry .servlet   a anotação `@servlet`: um método que devolve `Http.Response` torna-se uma classe de servlet
+
+@ 0 1 0 0966484a8fbf82421d5309733aedc236
++     ao método, para que um contentor de servlets possa instanciá-la pelo nome. O tipo de

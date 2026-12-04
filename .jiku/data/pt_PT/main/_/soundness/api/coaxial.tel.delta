@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 119b6b77da620559180d8eadc301e31e
++       Cada ligação aceite é um `Duplex`; o handler lê o pedido do seu `source`, e a resposta que
++       ele devolve é escrita de volta inteira; depois, a ligação é fechada. Um handler que precisa de
++       uma conversa, e não de uma resposta, lê e escreve no próprio `Duplex` e devolve um `Data`
++       vazio. Um literal de porta, `tcp"8080"`, também é servido.
+
+@ 0 5 0 06e58be05d8bc0cd1d6ec0190f724d1c
++       instância só é resolvida com a permissão `Online` (`import internetAccess.online`) e é uma
++       capability que carrega essa evidência, de modo que a escolha de aceder à rede fica visível no
++       ponto de uso. Uma falha ao ligar lança `Socket.Error` com `Dns`, `Refused`, `Timeout` ou
++       `Connect`. Ela também é dada para cada refinamento da porta, de modo que é possível
++       ligar-se a um endpoint sobre um literal de porta, `ip"10.0.16.4" on tcp"8080"`.

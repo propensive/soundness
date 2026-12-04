@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 08e97fa0950fdb0e173177cec1313d4f
++ um pedido com uma resposta de erro JSON-RPC. Cada motivo carrega o código de transmissão
+
+@ 0 1 0 0e5ff5b0c52dc4ff0891d9c13b2aacfe
++ um pedido que o servidor não consegue atender e qualquer falha que um handler decida lançar:
+
+@ 0 1 0 1314bfea76471a791837af727fe5923b
++ para um pedido, ou, caso contrário, uma notificação `window/logMessage`.
+
+@ 0 1 0 0f946b4d1cfc439408fe2443b4ca82b1
++ O motivo distingue uma falha de protocolo de um pedido que estava bem formado mas não pôde ser
+
+@ 0 1 0 1afd2f9dfd21eb781069cfeddf22e8f2
++ `RequestFailed`, descreve a recusa do próprio servidor, e os seus detalhes são encaminhados ao cliente

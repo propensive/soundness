@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1062fbd5e6f99f4c1b3cc2d089f20e3a
++ `Compiler.Notice` carrega a sua importância, que é info, warning ou error, o seu ficheiro e o seu
++ trecho, e, sob `scalacOptions.boltCodes`, o código bolt que o Proscala dá a um erro ou a um
++ warning, como `↯/p.1.7`. Uma ferramenta pode sublinhar o código problemático e não precisa de
++ repetir a saída do compilador. Um crash também chega como valor, com o seu
++ [stack trace](stack-traces.md), e o processo pode ser abortado antes que a compilação termine.

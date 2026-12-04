@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 1661e6a978316a82159d472c03e082db
++ # Um ficheiro que dura tanto quanto o seu bloco
+
+@ 0 1 0 141990ab26b4b521084dc7d74b966649
++ Um ficheiro temporário é criado quando o seu bloco começa, e removido quando o bloco termina,
+
+@ 0 1 0 05ad69372a8f791c042e468c9a4df617
++ alcançar o ficheiro depois de ele desaparecer.
+
+@ 0 2 0 1e218404b21273251740b31d5d260257
++ [Criação como âmbito](../../soundness/modules/filesystem.md#creating-as-a-scope) também tem
++ diretórios temporários, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) a forma.

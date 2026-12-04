@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0ef2ecd50f5b6b470f91fac40042cf48
++ Certos trabalhos recorrem profundamente: compilar ou avaliar o código de um utilizador é o caso
+
+@ 0 1 0 0b4548c755a83c93096a4534626dabce
++ Certos estados estrangeiros só podem ser tocados a partir de uma única thread: um compilador e o seu
+
+@ 0 1 0 155c151dff1e20ea1353b58892a9a105
++ trabalho um bloco de cada vez, na ordem em que foi submetido. `submit` dá uma `Task` comum do
+
+@ 0 1 0 0c6cb013e2c89fc81b76833baaeafbf8
++ Uma lane também pode receber um tamanho de pilha, como `Lane(t"compiler", 512.mib)`. A sua thread é

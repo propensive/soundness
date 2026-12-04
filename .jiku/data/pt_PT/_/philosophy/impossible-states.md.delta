@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 1 0 12b3b47fd4af91b10217cf2d2bd31dd7
++ A maior parte da validação é escrita da forma errada. Um valor é construído, depois verificado, e
+
+@ 0 1 0 0022398a9265bc5e00b155b26a1a9d67
++ *pode* ser válido e precisa de confiar nele ou verificá-lo de novo:
+
+@ 0 1 0 0598b38d91b0b0dc0ad5b730bf39c460
++ row  construção  um literal já analisado contra a sua gramática  `2012-Feb-30`
+
+@ 0 1 0 00829b8c41e4856d1cf0938fbb3292db
++ **Por refinamento.** Um número carrega o seu intervalo permitido no tipo, de modo que o intervalo é
+
+@ 0 3 0 149bf0e3b555673c1ca24a8a206004eb
++ tipo, e valores que diferem nela tornam-se tipos diferentes. Dinheiro numa moeda não pode ser
++ somado a dinheiro em outra; um caminho numa plataforma não pode ser usado onde se espera outra;
++ uma tarefa numa linha do tempo não pode ser subtraída de uma tarefa em outra:
+
+@ 0 1 0 1720c158f610ac9f0fc6688bb6eb7f29
++ **Por construção.** Um literal é analisado contra a sua gramática enquanto o código compila, de modo
+
+@ 0 1 0 114c92de3fe8108f01b4ad9c4e4e05e6
++ socket nem erro, e cada leitor precisa de reconstruir quais combinações eram pretendidas. A forma
+
+@ 0 1 0 12be41fc6cd2c4b608f5856e284863e5
++ exaustividade — cada lugar que trata uma `Connection` fica a saber quando um caso é acrescentado.
+
+@ 0 2 0 1f4b771fab3a3bba1284b0e03b5f6580
++ **Construir é falível.** Transformar texto num `Port` pode falhar, então precisa de uma
++ estratégia de erros no âmbito. A verificação não desapareceu; ela mudou-se para um único lugar e
+
+@ 0 1 0 0cb133fb9973fc1f1fb814b75c577ea8
++ agora recebe um `Port[Tcp]`, e quem chama precisa de produzir um. Esse é o ponto — mas significa, sim,

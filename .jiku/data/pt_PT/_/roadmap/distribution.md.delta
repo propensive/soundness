@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 3 0 15151e1f2a7714821cfa826b869ffcad
++ que mudou, que mudanças incompatíveis venham com um caminho para atravessá-las, e que o que se
++ descarrega seja o que foi construído. O Soundness já tem o mais raro desses — cada release é atestado
++ por uma nota assinada e verificável que regista exatamente o que foi construído e testado — mas o
+
+@ 0 1 0 0eb57b5aed1fac4111a7e8ecdd84f46f
++ design melhor ou mais seguro; o que torna isso sustentável é que cada mudança incompatível é
+
+@ 0 1 0 13b4a00f2d2d546207409e27591f7672
++ derivado da API e assinaturas verificáveis — substitui o Maven Central. A sua implementação começou
+
+@ 0 1 0 140290502308015110042fd1d56e5444
++ precisa de fazer para ser publicado por meio dele. A publicação no Maven Central já foi desligada: cada
+
+@ 0 1 0 1c43d9e0f77a96870e703461d0a8afe6
++ um canal provisório até ao LIRA estar no ar. Cada jar publicado embute o seu POM e o seu ivy.xml, e
+
+@ 0 1 0 0dcce754a0f89dd01126c986616a4145
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista a situação de cada um:
+
+@ 0 3 0 0edf4ceb31d51d7f03b53411e1297379
++ As notas de release já escritas por pull request acumulam-se num changelog, e o release recusa-se
++ a ser executado sem ele. Um release agora é feito empurrando uma tag assinada (#2040):
++ `.github/workflows/release.yml` passa o controlo ao `scala-release.yml` partilhado em
+
+@ 0 2 0 0c741d9cfe3a25181f65f01719cc23ba
++ Concluído quando: existe um ficheiro de changelog, e o release falha quando a versão a ser publicada
++ não tem entrada. Parcialmente feito: `release_notes.py` (propensive/.github) monta a secção
+
+@ 0 1 0 125fd9dcb0daa3300a2b721f72c33973
++ por agentes — o que mudou, como detetar o código afetado, a reescrita exata e como verificá-la — e
+
+@ 0 1 0 1d50920427ebaa2710db7cbcec5cc150
++ Concluído quando: `doc/migration.md` define a convenção, o release recusa-se a ser executado sem
+
+@ 0 1 0 0b3b58c57c52057d1963db195dd8cd8b
++ mais. A convenção não se baseia em rótulos: cada mudança material regista-se no
+
+@ 0 1 0 02a411a3c23b49911b5bf62102605ab4
++ A especificação ganha a sua implementação de referência: um leitor e um escritor de arquivos `*.lira`
+
+@ 0 1 0 00e439a4bb9f46c604e6b2fff02b7e13
++ volta dos artefactos atuais do Soundness. Os módulos de formato do repositório `lira` (`Lira`,
+
+@ 0 1 0 12cab839ca9712f01cdd0bfbeb1a1124
++ Os números de versão tornam-se afirmações sobre compatibilidade, calculadas a partir da superfície
+
+@ 0 1 0 035734e36e3379cc0b9a7814ecf00e89
++ Cada release é publicado como arquivos `*.lira`, atestados sob a mesma disciplina de notas git que
+
+@ 0 1 0 18d6666a4dfe096c1904f4e8ccbbba60
++ artefactos publicados.
+
+@ 0 1 0 014aefa28ce492db19a43c40be6653ee
++ A linha de base era `lib/reliquary` (7.387 linhas em `core`, `derive` e `test`) mais os quatro componentes adaptadores `lira` — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — e os seus testes (medido em 2026-09-25)
+
+@ 0 2 0 0bccc6beaf30302418b1aa0f6ddb8220
++ no Soundness depende dele: os seus únicos consumidores na árvore são os quatro componentes adaptadores
++ que ligam o atomizador e a disciplina de cada linguagem à sua SPI, o pacote de distribuição
+
+@ 0 2 0 101f26c0889775621a6a2052efb6c4bf
++ propensive/lira#26 como os seus módulos `format`, `derive`, `tasty`, `classfile`, `foreign` e
++ `bundle`, todos no pacote `lira`, com as suas suítes.

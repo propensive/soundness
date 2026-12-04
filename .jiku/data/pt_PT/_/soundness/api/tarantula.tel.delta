@@ -1,0 +1,467 @@
+jiku 2 language
+
+@ 0 1 0 009124257d8031e513702d1e99f37903
++ info   automação de navegadores pelo protocolo W3C WebDriver: sessões, elementos, ações e capturas de ecrã
+
+@ 0 1 0 0231cde5f601ef28148cffeca20a8105
++     `WebDriver.Firefox`, `WebDriver.Safari` ou `WebDriver.Edge`, cada um o programa driver predefinido
+
+@ 0 1 0 1ceb2cf2600b8c920d61363f3c5baf2f
++     cria uma sessão e, quando o bloco termina, elimina a sessão e encerra o driver, quer o bloco
+
+@ 0 1 0 04148372ed0c624c004ec51383ad4ba0
++     Dentro da sessão, `browser` é o handle no âmbito: ele navega, lê o título e o código-fonte,
+
+@ 0 1 0 05683e3ca831ab9c10af5038e4155abd
++     instância de `Focusable` —, alterna entre janelas e frames, trata alertas, gere cookies e
+
+@ 0 1 0 05d0a1a2f2b9cfce15f05d0be29030df
++     capturas de ecrã.
+
+@ 0 2 0 1be0002e90b201c2114a3bc230a918b3
++     que o possui: devolvê-lo, ou qualquer coisa que o capture, é um erro de compilação. Os handles
++     `WebDriver.Element` são valores puros, mas cada operação sobre um deles recebe a sessão como
+
+@ 0 1 0 00585327f3eba12a0740ee1c40b2878c
++     depois de a sua página mudar lança `WebDriver.Error` com o motivo `StaleElement`. Cada falha —
+
+@ 0 1 0 0e89deb4c44bf85b08c3fc80bf368008
++     — chega como um único `WebDriver.Error`, que carrega o código de erro W3C como o seu
+
+@ 0 2 0 1a2b074a46cc57520b081de2c38306a7
++     A seleção de elementos escreve-se `\`, não `/`: `browser \ Li`, `element \ cls"item"` e
++     `shadowRoot \ Button` devolvem cada um todas as correspondências, e `element(…)` exatamente
+
+@ 0 1 0 085cf5d63adc1d221bb2843d047a52d4
++     symbolism livre para dividir quantidades no mesmo âmbito.
+
+@ 0 1 0 0a79a4dbd2da5ef9106b666e6ce9f848
++     - `tarantula.core` — `WebDriver` e os seus aninhados `Session`, `Element`, `ShadowRoot`, `Error`
+
+@ 0 1 0 038af72508648e070183727ab464a48a
++     - `tarantula.image` — as extensões `screenshot()`, que descodificam uma captura de ecrã num
+
+@ 0 1 0 0a9874d4e56e52e20c2c6179a3858e55
++     Tudo é exportado para o guarda-chuva `soundness`, de modo que o utilizador escreve
+
+@ 0 1 0 1c87f36f790ff91307466fa7c72d12aa
++ entry .WebDriver   um navegador a controlar: um programa driver local, ou um driver que já escuta numa URL
+
+@ 0 2 0 05c7166dd02d4f720a950ab8e73be135
++       `WebDriver` é duas coisas que partilham um nome. Como **tipo**, é um driver que já está
++       a escutar — iniciado à mão, ou um grid Selenium —, endereçado pela sua URL `#base` e pelas
+
+@ 0 2 0 15e16812a7641fad0ec77c97683955d7
++       `.Firefox`, `.Safari`, `.Edge`), cada um um `WebDriver.Local` que inicia o seu programa driver
++       pela duração de uma sessão, e dos tipos que cada sessão usa: `Session`, `Element`,
+
+@ 0 1 0 18681f6626c1e42b02dc46b1214d38a1
++       qualquer um deles, e a sessão é fechada — e um driver iniciado, encerrado — num `finally`
+
+@ 0 1 0 0d76c69b5483d792003f632d074a9eb1
++       Um `WebDriver` construído com `apply` envia o seu JSON de `capabilities` literalmente como o
+
+@ 0 1 0 10c9e519d05305aa1c5c4a844cf79753
++         conhece o comando que o inicia numa porta, a capability `browserName` à qual o seu
+
+@ 0 1 0 163bba1ab1128dc70dc771547c235fe0
++     entry #command   o comando de shell que inicia o driver a escutar numa porta
+
+@ 0 2 0 0571f86fbc03337505883760055e616e
++         `geckodriver --port N` e `safaridriver --port N` recebem-na como um argumento separado. O
++         binário do driver precisa de estar no path.
+
+@ 0 1 0 14ce395a2ddc8344195142c6a676547a
++         se tornou o seu alias), o `-headless` com um só hífen para Firefox, e nada para Safari, que
+
+@ 0 3 0 1ec61a075deb003814fefb57ea50a71d
++         lugar do gerado. Não guarda processo, ligação nem id de sessão, de modo que pode ser um
++         `val` partilhado entre testes e usado para várias sessões, uma após a outra; `.Chrome`,
++         `.Firefox`, `.Safari` e `.Edge` são os quatro valores predefinidos.
+
+@ 0 1 0 11f98ebeaedb5c170ec1c3eef3779704
++         Abrir uma sessão faz fork do comando do driver, consulta o seu endpoint `GET /status` a cada
+
+@ 0 1 0 1ccc12e9ad1916ad05227dfae2377fdc
++     entry .Sessional   abre uma sessão num `WebDriver.Local`: faz fork do driver, espera, controla, encerra
+
+@ 0 5 0 0905aa32feab02eb048e7411cab8bf6e
++           `Exec.Event`, uma `Tactic[WebDriver.Error]` e `Diagnostics`. O given `.sessional`
++           constrói-a, de modo que quem chama nunca nomeia a classe.
++       entry #session   faz fork do driver, espera que ele escute, executa o bloco e encerra-o
++           Executa `lambda` com um novo `WebDriver.Session` no âmbito e depois aborta o job do driver
++           num `finally`. Uma falha ao fazer fork é reportada como `WebDriver.Error` com o motivo
+
+@ 0 1 0 1a4c84e9b02df1390358282e65e81b6f
++         os valores contextuais de que precisa estão no âmbito: `Online`, `Http.Backend`,
+
+@ 0 1 0 0321982743acbddd18cfab31a8ba1419
++     entry #port   a porta em que o driver escuta; `4444` por omissão
+
+@ 0 3 0 13b6b62d9ab9b24a1f547750004e92d8
++     entry #on   o mesmo navegador com o seu driver noutra porta
++         Cada sessão numa porta precisa dessa porta livre, então sessões executadas
++         concorrentemente ficam cada uma com a sua: `WebDriver.Chrome.on(4451)`.
+
+@ 0 2 0 00e04920998c6cdc0087902dd0ab18a7
++     entry #capabilities   o payload de `POST /session`: um objeto `alwaysMatch` que nomeia o navegador e os seus argumentos
++         A forma W3C, `{"capabilities": {"alwaysMatch": {…}}}`, com o nome do navegador e o seu objeto
+
+@ 0 3 0 0fcd16de5ea082b91dac4980e6c92a1e
++         que carrega `#arguments`; o Safari recebe só o seu nome). Só `alwaysMatch` é gerado, já que
++         `firstMatch` existe para que um pedido sirva a vários drivers, e um `Local` nomeia
++         exatamente um. Quando `#requested` está definido, é ele que é devolvido.
+
+@ 0 1 0 168a1ba2520de12b0ada94d1aa5730b1
++   entry .Sessional   abre uma sessão num driver que já está a escutar
+
+@ 0 2 0 114e595106fff36e01e23a19ab5ce884
++         executa o bloco com o handle no âmbito e elimina a sessão — que é o que fecha o navegador —
++         num `finally`, engolindo uma falha na eliminação, já que um driver que já morreu não tem
+
+@ 0 3 0 050422a8fc6c8f991d40c07cb509b2d2
++     entry #session   cria a sessão, executa o bloco com ela no âmbito e elimina-a
++         O tipo `Result` da sessão é um `Session^` novo: o handle de cada chamada é a sua própria
++         capability, então o bloco não pode devolvê-lo, nem nada que o capture.
+
+@ 0 2 0 1b570d5e77c454371062c1a51a1a0e59
++       `Diagnostics` estão no âmbito.
++   entry .apply   um driver que já escuta numa URL base, com as capabilities a pedir
+
+@ 0 1 0 001a23ae262a622a0de9418285f16071
++   entry .Error   uma ação WebDriver que falhou: o código de erro W3C, a mensagem do driver e o seu stack trace
+
+@ 0 2 0 0c2cf5bb4ab0812d0b1918dc84934e44
++         `WebDriver.Error.Reason` como subcódigo. Cada falha de uma sessão chega como este único
++         tipo: um objeto de erro que o driver devolveu numa resposta 4xx ou 5xx, um driver
+
+@ 0 1 0 1efcdcde3dc491cf197b8f3c4153abcb
++         `Tactic[WebDriver.Error]` que estava no âmbito quando a sessão foi aberta.
+
+@ 0 1 0 1cbe530cbaa0c40f1c6183d8edb774b8
++         A mensagem do próprio driver é `#detail`, e o seu stack trace, uma linha por elemento, é
+
+@ 0 1 0 0d81b7bd1a8c438e02b502fe3ed7c2ca
++         carrega o texto do prompt num `UnexpectedAlertOpen`: exatamente o que quem chama precisa
+
+@ 0 2 0 0d92d14db7bd6e490aed0706bf964f97
++           ordem alfabética, e cada código acrescentado desde então é anexado a partir do 9. Um
++           código que a enumeração não conhece torna-se `Other`, de modo que a descodificação é total
+
+@ 0 1 0 08f2481446b514eb120410df4bfde42d
++       entry .apply   descodifica um código de erro W3C, como `no such element`, para o seu `Reason`
+
+@ 0 1 0 08867060cc7f66e11f72a5a27cd05cec
++         O given `Communicable` para `WebDriver.Error.Reason`, no âmbito do seu objeto companheiro,
+
+@ 0 1 0 1e87ac03bf613bc0179b99cf974122cc
++         Num `UnexpectedAlertOpen`, `data.text` é o texto do prompt, de modo que quem chama pode
+
+@ 0 1 0 0a2c16fb1f11d65308433fd8e79b8093
++   entry .Element   um handle para um nó da página: um valor puro, utilizável apenas com a sua sessão no âmbito
+
+@ 0 3 0 17f724cbbbd60dc30a05c066c98bc684
++         A referência opaca que um driver devolveu para um nó DOM, com significado apenas para a
++         sessão que a produziu. É um valor puro que não guarda nem uma capability nem a sua sessão,
++         de modo que uma `List` deles pode ser construída e repassada livremente; cada operação
+
+@ 0 1 0 1fcf291237fbdd470015ea70af996225
++         Um elemento vazado é um id pendente, não um handle vivo. Um elemento usado quando a sua
+
+@ 0 1 0 0709f9d8095c7439071131f98d11ec51
++         uma `SelectorList`, um `XPath` ou o texto de um link — e devolve-os na ordem do documento,
+
+@ 0 2 0 1223e1b28baba02803a51e90aeb7147b
++         protocolo não tem busca em lote, então a forma encadeada faz um pedido por elemento,
++         e nada é deduplicado. Precisa do `WebDriver.Session` no âmbito.
+
+@ 0 1 0 1270c0a154d78cfe1508e310a283deb5
++         reivindicaria esse nome para cada recetor. Ambas as formas estão no objeto companheiro de
+
+@ 0 1 0 1b87ce225a9dfb9e09d9d88d549c88b7
++   entry .ShadowRoot   a shadow root aberta que um elemento aloja, como um handle para encontrar elementos dentro dela
+
+@ 0 1 0 1f9275771b208784029a3d221d57a06b
++         com o `WebDriver.Session` no âmbito. Só as shadow roots *abertas* são alcançáveis; pedir uma
+
+@ 0 2 0 0197a94cd61886d71ed2b547a640feca
++         `root \ Button` devolve todos os elementos da árvore shadow que correspondem a qualquer
++         localizador `Focusable`, ou uma lista vazia. Precisa do `WebDriver.Session` no âmbito, e
+
+@ 0 1 0 1a5eac395fec377c085f163141f923b3
++   entry .Session   uma sessão WebDriver viva: um navegador, as suas janelas e cookies, confinada ao seu bloco
+
+@ 0 2 0 1df671572e8a81b80deccc7605311194
++         sessão nunca é construída diretamente: `session` num `WebDriver` ou num
++         `WebDriver.Local` abre uma, empresta-a ao bloco como valor contextual e elimina-a —
+
+@ 0 3 0 0615e6c7943c2c4b00b2af145334409b
++         É uma capability, então a verificação de capturas confina-a, e cada closure sobre ela, ao
++         bloco que a possui: devolver a sessão, ou uma lambda que a usa, é um erro de compilação. O
++         que os seus comandos devolvem — `Text`, `Data`, `Json`, `WebDriver.Element`s, retângulos — são
+
+@ 0 1 0 08392efa5727be6112c7345c4ae9807b
++         Cada comando lança `WebDriver.Error` pela `Tactic` que estava no âmbito quando a sessão foi
+
+@ 0 2 0 02bb12d67ab410af10fb000be062ee76
++       entry #x   a borda esquerda, a partir da origem do viewport ou do ecrã
++       entry #y   a borda superior, a partir da origem do viewport ou do ecrã
+
+@ 0 1 0 0184f22cdedccd6e1ba07d3f2919fa79
++         numa `Page` ou `Margin` — `21.0*Centi(Metre)`, `8.5*Inch` —, então isto é só uma
+
+@ 0 1 0 0999d791400b933609f75f23cf778b10
++     entry .Page   o tamanho de papel em que uma impressão é diagramada; US Letter por omissão
+
+@ 0 1 0 1cc94d7035e14bb808237516cc0595b6
++           são enviados ao driver nos centímetros que o protocolo exige. As predefinições são as da
+
+@ 0 1 0 1d43f628898532c200db218780347002
++     entry .Margin   as quatro margens de uma página impressa; um centímetro cada por omissão
+
+@ 0 1 0 0b5ad952b782067413a75dff91570aa5
++           Cada campo tem a predefinição da especificação: `Portrait`, uma escala de `1.0`, sem gráficos
+
+@ 0 2 0 13a90b895f78e652089567978b323de2
++       entry #scale   o fator de escala, de 0,1 a 2,0; `1.0` por omissão
++       entry #background   se cores e imagens de fundo são impressas; `false` por omissão
+
+@ 0 1 0 13e3ae9b65d8b2dd0a61b6306a6857b7
++       entry #shrinkToFit   se o conteúdo é reduzido para caber na largura da página; `true` por omissão
+
+@ 0 1 0 12c88e94a3b56dc2152be671bd1b48d0
++           `NoSuchElement`, e é como um script espera que uma página se estabilize sem dormir;
+
+@ 0 1 0 1d4d5eabc2bc312a097e0d75e0a007d0
++           A simples digitação de texto num campo é mais simples e mais rápida com a extensão
+
+@ 0 5 0 1d296826b56fbec60050593309dc88eb
++       entry .LeftButton   o botão esquerdo do rato, `0`, como a especificação numera os botões
++       entry .MiddleButton   o botão do meio do rato, `1` na numeração do DOM
++       entry .RightButton   o botão direito do rato, `2` na numeração do DOM, e não `1`, como se poderia imaginar
++       entry .codepoint   o carácter que um `Keypress` digita, ou o codepoint de uso privado de uma tecla nomeada
++           Uma tecla de carácter é ela mesma; `Enter`, `Tab`, `Backspace`, `Escape`, as setas,
+
+@ 0 1 0 0dfde27135542a880757e8c9c7939b23
++             Um pressionamento de tecla com modificador torna-se o seu modificador pressionado, o
+
+@ 0 1 0 16623c2fd8f6e60a10a24f3d2fccd1b3
++           variante carrega as suas próprias chaves; um `PointerMove` sem origem é relativo ao
+
+@ 0 4 0 1b94f6ff62058c9012e7eb207549d999
++       entry .KeyDown   pressiona uma tecla, pelo carácter ou codepoint que ela digita
++         entry #value   a tecla, como carácter ou como codepoint de uso privado de `WebDriver.Session.Action.codepoint`
++       entry .KeyUp   solta uma tecla, pelo carácter ou codepoint que ela digita
++         entry #value   a tecla, como carácter ou como codepoint de uso privado de `WebDriver.Session.Action.codepoint`
+
+@ 0 1 0 0f67394e2173fe740c38176600a476d9
++       entry .PointerDown   pressiona um botão do ponteiro; o esquerdo por omissão
+
+@ 0 1 0 092274f75715936d086bc7761babf88c
++       entry .PointerUp   solta um botão do ponteiro; o esquerdo por omissão
+
+@ 0 1 0 198fa8ce0e01267e0a2cc279f29acbd7
++         entry #duration   quanto tempo o movimento leva, em milissegundos; `100` por omissão
+
+@ 0 1 0 06cacd0f5d5fde88197ed46d7f501bf7
++     entry #platformName   o sistema operativo em que o navegador executa, ou `Unset` se o driver não o informou
+
+@ 0 1 0 1a1dac833a588703163ab69b36bfe66e
++     entry #source   a marcação da página atual, como o navegador serializa o seu DOM
+
+@ 0 5 0 1b98d088903129a105e1efb8a3f40e85
++         são os que o driver enviou, descodificados de Base64. A extensão `screenshot` do componente
++         `tarantula.image` descodifica-os mais, num `Raster in Png`.
++     entry #window   o handle da janela ou separador atual
++     entry #windows   os handles de todas as janelas e separadores abertos, sem ordem particular
++     entry #closeWindow   fecha a janela atual, devolvendo os handles das que restam
+
+@ 0 1 0 14d8de43262df0b70c3f3ac25a59ebdc
++     entry #switchTo   torna outra janela ou separador, pelo seu handle, o alvo de cada comando
+
+@ 0 2 0 1f873b9c75066568120e2d5d7712ad96
++     entry #newWindow   abre um novo separador, ou uma janela, e devolve o seu handle sem alternar para ela
++         `newWindow()` abre um separador, e `newWindow(tab = false)`, uma janela. Como a especificação
+
+@ 0 1 0 13c455e225a528920f900113b9a87b71
++     entry #windowRect   a posição e o tamanho da janela atual, ou move-a e redimensiona-a
+
+@ 0 1 0 043a480e1d91f9b41b037824b12b323b
++         que um gestor de janelas pode não conceder por inteiro e que um navegador headless
+
+@ 0 5 0 0f8565a11161395c0a91650e75196ae8
++     entry #maximize   maximiza a janela atual, devolvendo a geometria que ela de facto assumiu
++     entry #minimize   minimiza a janela atual, devolvendo a geometria que ela de facto assumiu
++     entry #fullscreen   coloca a janela atual em ecrã inteiro, devolvendo a geometria que ela de facto assumiu
++     entry #frame   entra num frame, pelo seu elemento ou pelo seu índice, como alvo de cada comando
++         Os comandos endereçam o contexto de navegação atual, então entrar num frame é uma
+
+@ 0 2 0 168be5bd4c1ee9bc08f7247913b0c353
++     entry #acceptAlert   aceita o alert, confirm ou prompt aberto, como clicar no seu botão OK faria
++         Enquanto um prompt está aberto, qualquer outro comando falha com `WebDriver.Error` de motivo
+
+@ 0 1 0 0d7a9c151d96deac064eeb39731a58b3
++     entry #dismissAlert   descarta o alert, confirm ou prompt aberto, como o seu botão Cancelar faria
+
+@ 0 1 0 11b02493b730351707010c886d6fe3e9
++         num `prompt` antes que `#acceptAlert` o envie.
+
+@ 0 1 0 0ae82666fe91b789082fe113a2101e84
++         `InvalidCookieDomain`, então navegue primeiro até ao domínio. Um cookie que precisa de um
+
+@ 0 3 0 1144970ddd19a41f04e80fd0a563081d
++     entry #deleteCookie   elimina o cookie com o nome dado
++     entry #deleteCookies   elimina todos os cookies visíveis para a página atual
++     entry #perform   executa uma sequência de `WebDriver.Session.Action`s numa origem de entrada
+
+@ 0 4 0 1c06d417953aa7e916f368579ff57efc
++         é enviado como corpo do pedido, `{"actions": […]}`, sem alteração.
++     entry #press   digita uma sequência de pressionamentos de tecla, com os seus modificadores pressionados em volta
++         Cada `Keypress` — um carácter, uma tecla nomeada como `Keypress.Enter` ou
++         `Keypress.FunctionKey(3)`, ou um envolvido em `Ctrl`, `Shift`, `Alt` ou `Meta` — torna-se
+
+@ 0 2 0 0780b6d3ea8d5bc419408d7ce8ed5463
++         teclado num único pedido. Preencher um campo com texto simples é melhor com a
++         extensão `value` de um elemento: um pedido, em vez de várias ações por carácter.
+
+@ 0 1 0 090d72dca42e243f15cc328319495aaf
++         Recebe opções `WebDriver.Session.Print`, com as predefinições da especificação quando nenhuma é
+
+@ 0 1 0 193a8c7e7ebe06a41672d334bb574e42
++         captura isso. Nem todos os drivers o implementam — o Safari não —, e um que não implementa
+
+@ 0 1 0 1fcd06477cac2a641b613d0bf1379566
++     entry #execute   executa o corpo de uma função JavaScript na página e devolve o seu resultado como `Json`
+
+@ 0 3 0 11a5535df761ef200658709662973d66
++         função, então usa `return`, e os seus argumentos são `arguments[0]`, `arguments[1]` e assim
++         por diante: um `WebDriver.Element` passado como `element.in[Json]` chega como o seu nó DOM
++         vivo, e um elemento devolvido volta na forma de transmissão. Um script que lança uma
+
+@ 0 1 0 0262c9054319861908ce4f2ac8ed94f9
++     entry #executeAsync   executa JavaScript assíncrono, devolvendo o valor que ele passa ao seu callback
+
+@ 0 1 0 1ee45449d1e522f802fea004bff0b3fa
++     entry #element   o único elemento a que um localizador corresponde, no âmbito da página ou abaixo de um elemento ou shadow root
+
+@ 0 3 0 0433cf99431f09b111421335f2ff3854
++     entry #elements   todos os elementos a que um localizador corresponde, no âmbito da página ou abaixo de um elemento ou shadow root
++         Como `#element`, mas devolve todas as correspondências na ordem do documento, e uma lista
++         vazia, em vez de um erro, quando não há nenhuma. `browser \ Li` é o mesmo no âmbito da
+
+@ 0 1 0 0da356912d7aecea1f80a36358ebe020
++     entry #\   todos os elementos a que um localizador corresponde no âmbito da página, como `browser \ Li`
+
+@ 0 1 0 0f910e12c78e1d1b0406cfe57232f17c
++         symbolism, que `soundness` exporta, reivindica o nome para cada recetor. No resultado,
+
+@ 0 1 0 074996681f6c05d102c106a39c7d59fd
++         consulta `POST /elements` sob a `Tenacity` no âmbito, que é o cronograma escolhido por quem
+
+@ 0 1 0 060e9a3ff338465600138f1a19aee8de
++         Como `#awaitElements`, devolvendo o primeiro elemento encontrado; precisa de uma
+
+@ 0 1 0 1c6f2356063e91e704922ed606bfef4c
++     entry #awaitUntil   consulta uma condição sob a `Tenacity` no âmbito até que ela seja verdadeira
+
+@ 0 1 0 027859ba72d0d6cf1a5dbc0b6e9eb42c
++     entry #shadowRoot   a shadow root aberta que um elemento aloja
+
+@ 0 1 0 0bdddffd7347d8951f432847cd9a004d
++     entry #click   clica num elemento no seu centro, rolando-o antes para a área visível
+
+@ 0 1 0 1cb789984b8729a1135be5222c706ff9
++     entry #value   digita texto num elemento, como o teclado faria
+
+@ 0 2 0 0492b439709593ee03dbdebf173ab668
++     entry #label   o nome acessível calculado de um elemento, como um leitor de ecrã o anunciaria
++     entry #enabled   se um controlo de formulário está habilitado
+
+@ 0 1 0 14263e6d8ab16eb30fd7a57e870ce878
++         aquilo com que a página foi servida, e a sua propriedade, o que o campo contém agora.
+
+@ 0 1 0 1bb54b3cb28a4c261a24c206732119c0
++     entry #css   o valor calculado de uma propriedade CSS num elemento, como `color`
+
+@ 0 1 0 0ce2fddc2a5ffd700422de62303380d3
++         executa `getClientRects().length > 0` do elemento como script, como faz qualquer cliente
+
+@ 0 3 0 07ec2c7ebc206dd71ae154485f694bc0
++ entry .browser   o `WebDriver.Session` no âmbito, para que os comandos se leiam como `browser.title()`
++     Dentro de um bloco `session`, o handle é um valor contextual; `browser` nomeia-o, mantendo
++     como conjunto de capturas o da própria sessão, de modo que tudo o que ele devolve fica
+
+@ 0 1 0 09da4a2cea3f1633069975cf808f745d
++ entry .click   clica num elemento no seu centro, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 14ca9d6541ebc0df0522754beeb4ab72
++ entry .clear   esvazia um elemento editável, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 0bb0a5a5b11258850277a98932753c6b
++ entry .innerText   o texto renderizado de um elemento, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 0f97e4660169fdb41ef86ff202399449
++ entry .tagName   o nome da tag de um elemento, como `h1`, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 1cf39f918729bd070569f8d64292c390
++ entry .enabled   se um controlo de formulário está habilitado, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 0947682e33258a5e1a0be9bb062c4424
++     sessão no âmbito.
+
+@ 0 1 0 1e454ed9d48edb721ca969a912d572cf
++ entry .displayed   se um elemento é exibido, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 1ba4ad83992a4de71351cf5c3d424a3d
++ entry .role   o papel ARIA calculado de um elemento, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 17eb2179f66046dd187b7c229df280e0
++ entry .label   o nome acessível calculado de um elemento, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 0ad6adf805bfb2be1b96b14e22535c7e
++     leitor de ecrã anunciaria, a partir do seu texto, do seu `aria-label` ou do `<label>`
+
+@ 0 1 0 0593714a1d64aee6186eb304ea87cc86
++ entry .cssValue   o valor calculado de uma propriedade CSS num elemento, como `color`
+
+@ 0 1 0 1037ad81841595bc13f81c6b237568c0
++     no âmbito.
+
+@ 0 2 0 1a0ffd2cba47668d17cb6222d32151c8
++ entry .shadowRoot   a shadow root aberta que um elemento aloja, por meio do `WebDriver.Session` no âmbito
++     Uma extensão de `WebDriver.Element`, que devolve uma `WebDriver.ShadowRoot` na qual buscar
+
+@ 0 2 0 095975ad5577c2a707bcae0eb86c2a07
++ entry .rect   a caixa delimitadora de um elemento em pixels CSS, por meio do `WebDriver.Session` no âmbito
++     Uma extensão de `WebDriver.Element`, que devolve um `WebDriver.Session.Rect`.
+
+@ 0 1 0 18abb1f380d6cc7b0a1ab06bb20d564d
++ entry .value   digita texto num elemento, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 1486538778f046601f6ecadbd39e3444
++     acrescentado ao que o campo já contém, e é um único pedido, por mais longo que seja;
+
+@ 0 1 0 0890f8307781582606fc07169fd85b1e
++ entry .screenshotData   um PNG de um elemento, como bytes brutos, por meio do `WebDriver.Session` no âmbito
+
+@ 0 1 0 1cf87023b1b2be2509b438928d758c46
++     descodifica os mesmos bytes num `Raster in Png`.
+
+@ 0 1 0 0228a2b5b486ee07195c22982b5a79b8
++     Uma extensão de `WebDriver.Element`, que precisa da sessão no âmbito. Difere de `property`
+
+@ 0 1 0 02fd1bef541d56400e22d009e3361f4b
++     servida, e a sua propriedade `value`, o que o campo contém agora.
+
+@ 0 1 0 0dc64bc259b268a3060cccd3c3edf4e5
++     Uma extensão de `WebDriver.Element`, que precisa da sessão no âmbito.
+
+@ 0 2 0 0ad7d35bf3f7005c12bd018b4f2e050f
++     localizador `Focusable` e precisa da sessão no âmbito: `menu.element(Li)`. Nenhuma
++     correspondência lança `WebDriver.Error` com o motivo `NoSuchElement`; `\` devolve, em vez
+
+@ 0 1 0 00a0d53ffb58dbf81d500217e360b1da
++ entry .screenshot   uma captura de ecrã do viewport ou de um elemento, descodificada como `Raster in Png`
+
+@ 0 1 0 0f361d1b38fedca40948c832db525e84
++     `screenshotData`, descodificado pelo codec PNG do hallucination. Uma captura de ecrã que o

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1c116276e0acd7fd1c6b097d38876220
++ Vincular um caminho a uma plataforma verifica cada um dos seus nomes contra as regras dessa
+
+@ 0 1 0 17575ea5ef105f9c137fae6c72ea0a3a
++ [Nomes](../../soundness/modules/names.md) a forma como as suas regras são declaradas.

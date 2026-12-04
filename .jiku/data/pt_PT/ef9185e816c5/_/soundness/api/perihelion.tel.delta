@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 2 0 13e541d8ff3a55f001781b58be48e9aa
++     Um pedido sem `Sec-WebSocket-Key` não pode ser promovido, então `webSocket` precisa de um
++     `Tactic[Websocket.Error]`, e levanta para ele a razão `Handshake` antes que qualquer resposta
+
+@ 0 5 0 075fd8a8241510e81323b78435ffa141
++       O construtor recebe o pedido, a sua chave, o estado inicial, um descodificador de `Message`
++       para o tipo do manipulador, e o manipulador; `webSocket` lê a chave com `.key`, constrói o
++       descodificador e é a forma prevista de criar um. O objeto companheiro contém as outras peças do
++       protocolo: a `.Url` e a `.Connection` do cliente, o `.Frame` do nível de transmissão, e os
++       tipos `.Error` e `.Event`.
+
+@ 0 3 0 069f343764ef63e21484a5a859e68896
++   entry .key   o `Sec-WebSocket-Key` de um pedido de promoção
++       Levanta um `Websocket.Error` com a razão `Handshake` para um pedido cujo cabeçalho está
++       ausente ou vazio: cabe ao cliente enviar o cabeçalho, então a sua ausência é uma entrada
+
+@ 0 2 0 0523e2a67d5b298307464992c14c2456
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  código de fecho 1002: a URL não tinha host, o servidor não respondeu `101`, o seu `Sec-WebSocket-Accept` estava errado, ou um pedido de promoção não tinha `Sec-WebSocket-Key`
++           row  `Truncated`  11  _the connection closed before the frame was complete_  código de fechamento 1006: os bytes da ligação terminaram no meio de um quadro
+
+@ 0 10 0 1b6e7f158df11d541a9147dbff7e2ff3
++   entry .Message   uma mensagem WebSocket completa: `Text` remontada e descodificada como UTF-8, ou `Binary` como bytes
++     detail
++         A enumeração das duas categorias de mensagem que um handler vê quando o seu tipo de mensagem
++         é a própria `Message`: `Message.Text(text)` para uma mensagem de texto, com os fragmentos
++         remontados e descodificados, e `Message.Binary(data)` para uma binária. Quadros de controlo
++         e fragmentação nunca aparecem aqui. Uma `Message` é tanto `Ingressive` quanto
++         `Transmissible`, então pode ser o tipo do parâmetro do handler e o argumento de um
++         `Reply`, e `Channel#send` recebe uma. Ela não é exportada para `soundness` — a `Message`
++         de fulminate ocupa esse nome no guarda-chuva —, então é importada pelo nome:
++         `import perihelion.Websocket.Message`.
+
+@ 0 12 0 1632059b450e85b01f9d1fd2c9c78176
++         def describe(message: Message): Text = message match
++           case Message.Text(text)   => t"text: $text"
++           case Message.Binary(data) => t"${data.length} bytes"
++         ```
++     entry .ingressive   o `Message is Ingressive` formal, para que `Message` satisfaça o limite de mensagem de `webSocket`
++         O leitor já produz uma `Message`, então um canal de `Message` é descodificado pela
++         identidade e esta instância nunca é aplicada; ela existe para que o tipo bruto atenda ao
++         requisito `Ingressive`, e fica no objeto companheiro para que nenhum import seja necessário.
++     entry .transmissible   serializa uma mensagem num único quadro completo e sem máscara
++         Um `Text` torna-se um quadro de texto com os seus bytes UTF-8, e um `Binary` um quadro
++         binário, então uma `Message` pode ser argumento de um `Reply` ou `Conclude` e é escrita
++         tal como está.
+
+@ 0 20 0 0c6fa001c400cf8f0e09743ebe7a12e8
++   entry .Channel   o lado de saída de uma ligação: uma fila thread-safe de quadros bombeados para o socket
++     detail
++         Um `Channel` é um conduto limitado de quadros codificados. O leitor (respondendo a `Ping`s
++         e `Close`s), o laço do handler (`Reply` e `Conclude`) e o próprio `#send` de um programa
++         enfileiram todos aqui, sob um lock, e uma única bomba — o escritor de respostas do servidor
++         ou o daemon do cliente — esgota-o para o socket, de modo que uma fila cheia aplica
++         contrapressão a todos os produtores. Cada quadro é mascarado uma vez nessa fronteira pelo
++         `Websocket.Masking` em âmbito: passado adiante por `Websocket.Masking.Server`, mascarado
++         com uma chave nova por `Websocket.Masking.Client`. Ele é construído com um
++         `Websocket.Masking` e um `Buffering`; `Websocket#channel` e a ligação do cliente contêm o
++         da sua ligação, e um programa alcança-o por meio deles. Público no pacote, não exportado
++         para `soundness`.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   enfileira uma mensagem como um único quadro completo, registando `Websocket.Event.Sent`
++         Recebe uma `Message`; o quadro é descarregado de imediato, já que um protocolo interativo
++         precisa de entregar cada quadro prontamente em vez de encher um bloco. Precisa de um
++         `Websocket.Event is Loggable`.
++     entry #stop   encerra o stream de saída, para que a bomba termine e o corpo da ligação acabe
++     entry #close   enfileira um quadro de fecho com um código (por omissão `1000`), regista `Websocket.Event.Closed` e para
+
+@ 0 14 0 17adf2bb13316a5e0c22f37bde569edc
++   entry .Reader   lê os quadros de um par como mensagens: remontagem, `Ping`/`Pong`, `Close`, validação de UTF-8
++     detail
++         `Reader(body, channel)` é a metade de entrada partilhada pelo servidor e pelo cliente.
++         O seu `#messages` é uma `Chain[Message]` preguiçosa sobre os quadros analisados de `body`
++         (uma `Spring[Data]`, emprestada de novo cada vez que a cadeia é forçada): os quadros de
++         dados são acumulados até ao que tem FIN, uma mensagem de texto é validada como UTF-8 de
++         forma incremental para que bytes inválidos derrubem a ligação de imediato, um `Ping` é
++         respondido com um `Pong` pelo canal, um `Pong` é descartado, e um `Close` é ecoado (com
++         `1000` para um código ausente), o canal é parado e a cadeia termina. Uma violação lança
++         `Websocket.Error`, com `Truncated` para um corpo interrompido antes do tempo. Ele precisa
++         de uma `Tactic[Websocket.Error]` e do `Websocket.Masking` do seu lado. O cursor sobre o
++         corpo só é criado quando a primeira mensagem é forçada, de modo que um servidor pode
++         enviar o seu `101`, e um cliente o seu primeiro quadro, antes que qualquer leitura bloqueie.
++         Público no pacote, não exportado para `soundness`.

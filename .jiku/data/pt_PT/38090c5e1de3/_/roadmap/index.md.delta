@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1d0b2c54965e36211fea6a79b1a23298
++ row  O manifesto de plataformas é imposto em CI, as suas exclusões têm motivos, e um APK Android é construído e assinado em CI  `plat-1`, `plat-2`, `plat-3`
++ row  `etc/api-reduction-candidates.md` já não existe  `api-5`
++ row  Cada tipo de erro tem um código bolt e uma página de documentação, verificados em CI  `doc-1`
++ row  Cada módulo publicado é coberto por um tópico de `doc/soundness/modules/`  `doc-4`

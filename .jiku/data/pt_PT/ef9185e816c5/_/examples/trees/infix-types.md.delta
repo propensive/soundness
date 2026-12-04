@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 07f1df95a2f3d6a7095500fd9c86a11a
++ # Um tipo que conhece os seus filhos
+
+@ 0 2 0 070e8fe5768bf7a315b0e3b80222114e
++ Uma árvore é desenhada a partir das suas raízes e de uma forma de encontrar os filhos de um nó. A
++ forma pode ser dada a cada desenho, ou dita uma vez sobre o tipo, numa frase:
+
+@ 0 1 0 117621e01e3a18a91845247819db69d1
++ [Fornecer a árvore](../../soundness/modules/trees.md#supplying-the-tree) compara as duas, e

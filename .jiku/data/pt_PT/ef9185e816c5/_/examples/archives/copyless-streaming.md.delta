@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 07a5468e22e492251e9ca6edc9baddcd
++ # Entradas lidas de um fluxo que ainda está a chegar
+
+@ 0 1 0 1ab64a4e3685c4600c8decb0823c3231
++ Um arquivo tar é analisado de forma preguiçosa, diretamente de um fluxo de bytes. A descompressão é mais
+
+@ 0 1 0 0f3bf14fd0338bfb0ad0e89564992b9a
++ [Tar](../../soundness/modules/archives.md#tar) explica o que a leitura numa só passada permite, e

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 075b50f134060e050274909cb4a82c7f
++ um documento, portanto, exige um esquema no âmbito, e a escolha de admitir todos os elementos é
+
+@ 0 2 0 1b14d2de42d9c2691008c53b63fb4457
++ [registos tipados](../../soundness/modules/xml.md#typed-records-from-an-xml-schema) coloca um
++ XSD no seu lugar.

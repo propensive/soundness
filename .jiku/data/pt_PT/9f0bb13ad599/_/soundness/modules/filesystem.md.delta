@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 4 0 10c41cb0ef7261db0cca554604c669b9
++ Por omissão, a criação recusa-se a destruir qualquer coisa. Criar sobre algo que existe é um
++ `Io.Error`, e também o é criar sob um pai que não existe, a menos que
++ `filesystemOptions.createParents` seja importado, como é aqui. Uma flag declara qualquer uma
++ das duas intenções no lugar onde acontece, seja o que for importado:
+
+@ 0 1 0 06a0f81c687532c508a51510c8071c48
++ `hold` mapeia um ficheiro inteiro para alterá-lo onde ele está, e empresta um `Holding`: um
+
+@ 0 3 0 182e0a74ffae56040042737f63deddc2
++ e `move` copia um intervalo dentro do ficheiro, e `expand` torna o holding mais longo, e o ficheiro
++ com ele. Um ficheiro que não existe é criado, com o tamanho dado a `hold`. Um lock exclusivo é
++ mantido sobre o ficheiro durante o bloco, de modo que um segundo `hold` do mesmo ficheiro, neste
+
+@ 0 3 0 0bedd8399a8f73150e948e733c1b10b5
++ Um holding não entrega nenhum endereço da sua memória, já que `expand` pode movê-la: cada
++ carregamento e cada armazenamento é feito num deslocamento, e uma `slice` de um holding lê por
++ meio dele, de modo que continua válida depois. O que foi armazenado está no ficheiro quando o
+
+@ 0 3 0 109b77c9db48c3a211c58eb9ad884528
++ [RaTEL](tel.md#ratel) o é pelo programa que é o seu proprietário. `Holding(size)` é um holding no
++ heap, para uma imagem que ainda não é um ficheiro. Um ficheiro é mapeado para alteração na JVM e
++ no Scala Native; o WASI, que não consegue nem mapear nem fazer lock de um ficheiro, reporta
+
+@ 0 3 0 03d483159c8f69940aefba14fd1ae534
++ `observe` dá um `Observer`, que lê o que o proprietário publica. O seu `map` empresta uma visão
++ `Terrain` da versão que ele mantém, e o seu `refresh` move-o para a versão a que o nome agora
++ leva, e diz se havia uma:
+
+@ 0 10 0 148e6f0eb1e9613f0d18e90975813711
++ O tipo dado a `claim` e a `observe` é o que é publicado sob o nome. Para uma forma que é lida
++ no lugar, o `open` de um observador mapeia a versão atual e abre-a como esse tipo, num só
++ bloco: um observador de um `Ratel of Playbill` abre uma imagem de um `Playbill`, e recusa uma de
++ qualquer outra coisa, como mostra [RaTEL](tel.md#ratel).
++
++ Um observador mantém em existência a versão que mapeou, mesmo depois de uma mais nova a ter
++ substituído sob o nome, por isso um observador de vida longa deve chamar `refresh` quando souber
++ que há algo novo, seja por uma mensagem, seja [observando](#watching-for-changes) o nome. O lock
++ é consultivo, e é confiável entre programas que cooperam nos sistemas de ficheiros da própria
++ máquina, mas não sobre um sistema de ficheiros de rede.
+
+@ 0 6 0 1a371ec3d2038f240abc87bb184b0f79
++ A maioria dos layouts são lugares fixos. Os cinco que a
++ [especificação XDG](environment.md#standard-directories) permite ao utilizador mover não são:
++ `Home.Config` é normalmente `$HOME/.config`, mas é `$XDG_CONFIG_HOME` onde o utilizador o definiu
++ como um caminho absoluto. Aplicar um layout constrói um valor do tipo de diretório que for
++ pedido, de modo que os mesmos nomes servem a um `Path on Local` e a qualquer outra
++ representação.

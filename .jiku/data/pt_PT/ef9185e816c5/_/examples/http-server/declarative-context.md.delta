@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1975c4d7fdc1b1de0b0785e265761810
++ Como as ligações são servidas não faz parte de um handler. Um `Frontend` escolhido por um import
++ decide se cada ligação tem uma thread virtual própria, ou se umas poucas threads seletoras servem a

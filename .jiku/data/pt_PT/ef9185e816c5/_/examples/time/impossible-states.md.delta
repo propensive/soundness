@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 16c5d33151a02b7318be78a1ed02632f
++ O tempo Unix ignora os segundos bissextos, e o tempo atómico conta-os, então os dois discordam por
+
+@ 0 1 0 0e2d893b5e6f956203e3d29704b5ad63
++ [Segundos bissextos e tempo atómico](../../soundness/modules/time.md#leap-seconds-and-atomic-time)

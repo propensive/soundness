@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 1a5fda53209843ea04641ead0f5f6ac5
++ # Uma só conversa, qualquer que seja o fornecedor
+
+@ 0 2 0 08a73706f3eb51e7144fe765d9951ea8
++ A API de cada fornecedor é um dialeto JSON diferente. O vocabulário aqui é um só: um fornecedor é um
++ valor, `session` abre uma conversa sobre ele, e `llm.ask` devolve um `Llm.Reply`. Mudar de fornecedor
+
+@ 0 1 0 0aab77050da030cf10f0afab6618104b
++ O exemplo é compilado, e não é executado, já que chamaria um fornecedor pela rede. [Fornecedores e
+
+@ 0 1 0 1969bb18678d2cea008add27f3342d6c
++ pequenas](../../philosophy/small-apis.md) por que o vocabulário é partilhado.

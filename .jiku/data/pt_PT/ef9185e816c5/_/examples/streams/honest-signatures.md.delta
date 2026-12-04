@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1ada8f9d42d7bfed1e789705f49b45d4
++ âmbito, então um método que imprime diz isso na sua assinatura, e o código que não recebeu nenhum
+
+@ 0 2 0 0c1cf1fe8866ac6d0ce2b215c5dbd4bc
++ [Streams padrão](../../soundness/modules/streams.md#standard-streams) redireciona-os e
++ captura-os, e as [assinaturas honestas](../../philosophy/honest-signatures.md) trazem o princípio.

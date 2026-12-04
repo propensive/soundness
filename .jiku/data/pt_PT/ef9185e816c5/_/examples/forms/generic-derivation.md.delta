@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 18c39ee5e09a94c80837f0119710815c
++ Um formulário é derivado do tipo que ele recolhe. Cada campo torna-se um widget com rótulo,
++ escolhido pelo seu tipo, uma case class aninhada torna-se um fieldset, e um campo acrescentado à
+
+@ 0 1 0 033bfd1232499f571d3fd59578b90707
++ [Renderizar um formulário](../../soundness/modules/forms.md#rendering-a-form) lista o widget

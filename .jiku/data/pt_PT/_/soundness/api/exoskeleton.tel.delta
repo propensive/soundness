@@ -1,0 +1,986 @@
+jiku 2 language
+
+@ 0 1 0 128c49f76d84907b10ad6c6251854c58
++     operando descodificado para o seu tipo, um `Switch` lê apenas a presença, e um `Setting` lê
+
+@ 0 3 0 00d8ab7dc2e883b210a9e61620f013da
++     Sob `executives.completionsExecutive`, o corpo é dividido num prelúdio puro, que declara
++     as flags e casa os subcomandos, e um bloco `execute`, que faz o trabalho. Um pedido de
++     conclusão executa apenas o prelúdio, num modo que regista o que o código pediu em vez de
+
+@ 0 1 0 1a4169c2041356811ea49552cfd8c9d4
++       `Exit`; `completionsExecutive` espera uma `Execution` e também responde a pedidos de
+
+@ 0 2 0 14357a6444a867c606e6ec0d77712eca
++       trata cada argumento como um operando;
++     - um **backstop** de `backstops`, que transforma uma exceção que escapa do corpo num status
+
+@ 0 1 0 0827cda4685e89990ce6735ef4ed6501
++     - `exoskeleton.args` — o modelo de argumentos e as suas classes de tipos: `Cli`, `Argument`,
+
+@ 0 1 0 05a885a0d51b221d15c040fafa419eb2
++       de shell e a sua instalação), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
+
+@ 0 1 0 18a6b8f495d58cfe02a42356948ee409
++       daemon, e `Pane` controla um shell real num pseudoterminal ou numa sessão tmux para
+
+@ 0 2 0 04553e896abea3690971135de76d6cdc
++     `backstops`, `executives` e `interpreters` fundem-se com os do próprio módulo guarda-chuva.
++     Um `Cli` no âmbito também fornece um `Environment`, um `WorkingDirectory` e um `Stdio`, de
+
+@ 0 1 0 03a4baf8d04f9d6715780154535d788d
++ entry .application   embrulha o ponto de entrada de um programa, dando ao seu corpo um `Cli` e saindo com o status que ele devolve
+
+@ 0 2 0 12f6e02e310dbfb917a38665b3a7b15f
++       Ele constrói um `Entrypoint` a partir do processo em execução (o seu executável, encontrado
++       por meio de `ProcessHandle`, e o seu nome de script), pede ao `Executive` no âmbito um `Cli`
+
+@ 0 1 0 0bd5d4e32fb8a04a17385a20e35b3fd3
++       de ficheiro e o `Login` do processo, instala para cada um dos `signals` um handler que
+
+@ 0 1 0 08aaaf7b01e8e304116ab99288a3c71c
++       Ele precisa de um `Executive`, um `Interpreter` e um `System` no âmbito, cada um importado
+
+@ 0 1 0 19c4081b2831c35f0f0d74dbe27346df
++       dos dois é executado a partir do shell. O status precisa de ser devolvido, não deixado implícito:
+
+@ 0 1 0 1be773f22ed2893910c1db2368332aa8
++       converte o `Array[Text]` da JVM numa lista e chama `application` com
+
+@ 0 1 0 1c9223474b70bcc3179eff809c482c94
++       backstop — em particular, conclusões com tab — chama `application` ele mesmo, com os seus
+
+@ 0 3 0 09fa6417a4e135290cf4aaa2b4f39359
++   entry #invoke   o corpo do programa: executa com um `Cli` no âmbito e devolve o status de saída
++       Abstrato. Sob o executivo direto, um `Effectful` está no âmbito o tempo todo, de modo que
++       `Flag[T](…)()` é o valor `Optional` da flag e `Switch(…)()` a sua presença, e `Out.println`
+
+@ 0 1 0 059d034f05d9086116b727ed89d5c6e0
++ entry .Cli   o contexto de uma invocação de linha de comando: os seus argumentos, ambiente, streams, login e estado de conclusão
+
+@ 0 1 0 059f25a3d406f39a1ab8f0bdc2eab5b1
++       Um `Cli` é uma *capability* — exclusiva, com o tempo de vida do âmbito de
+
+@ 0 1 0 01502223612bfcf508a3caf0d26204f8
++       perguntar sobre a invocação que está a tratar. É um `Console`, de modo que `Out`, `Err` e
+
+@ 0 1 0 03a5bdeb6f01bc4e0f77987fca6a9976
++       de mais givens; e regista o que o código pede — flags registadas, requisitos exigidos,
+
+@ 0 2 0 13b2fd606dd5dbdd1bb923d3b0264a91
++       solicitação de conclusão com tab; `helpTree` conduz uma `Completion` em cada prefixo. A
++       maioria dos métodos de registo (`#register`, `#record`, `#present`, `#demand`, `#fault`,
+
+@ 0 1 0 19885f9328f3361002edb73db2fcb640
++       duas implementações; o código da aplicação alcança-os por meio de `Flag`, `Subcommand`,
+
+@ 0 1 0 08bce263610f44f90097bb7c875236ee
++       `position`, ou no fim do seu texto quando o shell não deu nenhuma posição (o bash não
+
+@ 0 1 0 170ae2ac8ec97bde0f909028c993cd2e
++       qualquer forma; `tab` é a contagem de pressionamentos de tab que os argumentos registam.
+
+@ 0 1 0 176f8f4b29ef392f1d644a8d948f8398
++   entry .prepare   reinicia a caixa de correio `{admin} await`: limpa as mensagens registadas e arma um novo gatilho
+
+@ 0 1 0 1b6acf2d7d356e6d1f2f6b388b723942
++       processo, de modo que um `await` é atendido de cada vez.
+
+@ 0 2 0 0e830be2c66065d018aa9f0cc84db17c
++       Uma aplicação em execução como daemon pode registar aqui linhas de diagnóstico; a próxima
++       invocação de `{admin} await` imprime-as quando `done` dispara.
+
+@ 0 4 0 0ddf8705dc6f1e0f144a0841e463ce04
++   entry .await   espera até dez segundos por `done`, e então devolve as mensagens registadas, em ordem
++       Precisa de um `Monitor` no âmbito. Um timeout não é um erro: o que foi registado é
++       devolvido.
++   entry #arguments   os argumentos desta invocação, cada um um `Argument` com a sua posição
+
+@ 0 1 0 0ec5332ec5737c31022a9c8f762fdcb2
++       tokenizou; `Completion#fullArguments` mantém o pedido `{completions}` bruto.
+
+@ 0 1 0 11e7fe87464ab3a70043611600834fa0
++       `Completions.install` e `Manpages.install` obtêm o seu `Environment` do `Cli`, e não de
+
+@ 0 3 0 0b36cad8b5cf64a11291b3ab6dde34d2
++   entry #login   o utilizador que executou o comando: um `Login` com o nome de utilizador e, se conhecido, o `UserId`
++   entry #register   regista que o código consultou uma flag, com o `Discoverable` e o marcador de posição do seu operando
++       Cada leitura de uma `Flag` ou de um `Setting` chama isto, de modo que uma flag que o
+
+@ 0 2 0 04e09a89222e1c911c67b2862a78f141
++       `secret = true` é consultada, mas nunca registada. Não faz nada numa `Invocation`.
++   entry #record   regista os status de saída que um bloco `execute` pode devolver
+
+@ 0 1 0 0364305b7311ce0606ca926539511566
++   entry #present   regista que uma flag foi especificada na linha de comando
+
+@ 0 1 0 18e20f6bbde819440f167840aa82f1de
++   entry #demand   regista que uma flag é obrigatória, e se ela foi dada
+
+@ 0 1 0 1fc83c67767629d11325c74863ad391b
++   entry #fault   regista que uma flag foi dada mas o seu operando não pôde ser descodificado, com o motivo
+
+@ 0 1 0 1b284db58dc6a1851446190cc8540ce7
++       `Flag#validate` precisa; o valor predefinido no trait é `Unset`, e as duas implementações delegam ao
+
+@ 0 1 0 1d6c898fab3c684d0e8c6fc115f32615
++   entry #explain   anexa um parágrafo de ajuda à secção do subcomando atual
+
+@ 0 1 0 1d0485a06db3cf3c0358799c9a1c4efe
++       e devolve a nova; o `explain` de nível superior é a forma habitual de chamá-lo. Registado
+
+@ 0 1 0 14fb032a79b5bc74195c0a77233f96b6
++   entry #matched   regista que um `Subcommand` casou com um argumento durante o despacho
+
+@ 0 1 0 12ae2d2f682f4d051f712e15f186645f
++       Numa `Invocation`, as correspondências registadas são deduplicadas e cortadas na
+
+@ 0 1 0 1de51cb146007a360c221f3b28ecf5ed
++       encontrar a secção do subcomando atual.
+
+@ 0 1 0 06c2db1de5e5a4a10290ebc888aa74e4
++       superior é a mesma chamada sobre o `Cli` no âmbito.
+
+@ 0 2 0 1cee415bfde351160b482556005fef94
++       Abstrato: `Invocation` e `Completion` resolvem-no por meio do `read` do interpretador, que
++       regista a flag ao longo do caminho. `Flag#apply` e afins são a fachada tipada para isto.
+
+@ 0 2 0 036756b46018ac49048b9ccb2683c6b2
++       Não faz nada, exceto numa `Completion`, onde regista os candidatos se o argumento for o
++       que está a ser concluído. `Argument#suggest` calcula o prefixo e o sufixo para o formato
+
+@ 0 2 0 1340614161b141aa086a14d688db55ee
++       `Completion`, para um pedido de conclusão com tab). É ela própria um `Stdio`, que
++       exporta `out`, `err`, `in` e `termcap` do seu `#stdio`, e acumula o que o prelúdio pede
+
+@ 0 1 0 1e7dd3dbbcb1be9a027733f9aef023a9
++       ausentes (`#missingRequisites`) e as flags cujos operandos falharam ao ser descodificados
+
+@ 0 1 0 083ea5c9750a6b441552be0f8ff582ba
++       Ela precisa de um `Interpreter` no âmbito ao ser construída, e mantém-no.
+
+@ 0 1 0 191035f5dae421d60bbe57c01aaaa069
++   entry #login   o utilizador que executou o comando
+
+@ 0 4 0 0d31a6c0198883c91e992ebb47a0e7b9
++       Preenchido por `Flag#require` e `Flag#validate` no prelúdio; `execute` imprime-as todas
++       juntas e sai com status 2 em vez de executar o seu bloco.
++   entry #faults   as flags validadas cujos operandos falharam ao ser descodificados, com os motivos, em ordem
++       Preenchido por `Flag#validate` no prelúdio; `execute` relata-as ao lado das flags
+
+@ 0 1 0 020bad5513e39f5c1ca0b631ad196f2a
++ entry .Executive   a política que decide o que o corpo de um ponto de entrada devolve e como ele é executado
+
+@ 0 3 0 1632a12cc3ffa05a1d2ff6c07456a707
++       constrói o `Cli` de uma invocação (`#invocation`), executa o corpo e converte o seu
++       resultado num `Exit` (`#process`), e pode ser capaz de construir uma árvore `Help` a
++       partir do corpo (`#help`). Os seus três membros de tipo fixam o contrato do corpo: `#Return` é
+
+@ 0 1 0 18d90371728cd55e0cf7504cfd37afb7
++       Um executivo definido pelo utilizador precisa de declarar os três membros de tipo; o seu `process`
+
+@ 0 1 0 1ded51608f5158d404e592bc7c75f2a6
++   entry #Return   o tipo que o corpo do ponto de entrada devolve: `Exit` ou `Execution`
+
+@ 0 2 0 19ea5acb6dd678e0038e69700b0d94e5
++       reconhecer um pedido `{completions}` ou `{admin}`.
++   entry #process   executa o corpo sobre um `Cli` e transforma o seu resultado num `Exit`
+
+@ 0 3 0 1b82aa84f8beaf2c1301733a62e96170
++   entry #help   constrói uma árvore `Help` a partir do corpo executando novamente o seu prelúdio, ou `Unset` se este executivo não puder
++       Só o executivo de conclusões pode, já que a sua `Interface` é `Cli` e uma `Completion` é uma
++       interface válida; a predefinição devolve `Unset`.
+
+@ 0 1 0 1d31575a74a5a5290d0ea5316a7912c4
++ entry .Entrypoint   o executável por trás de uma invocação: o seu caminho, o seu nome de script e como aposentá-lo
+
+@ 0 1 0 00bdc79a92848bae02649550cdf21b33
++   entry #retire   pede ao processo que atende esta invocação que termine quando o seu trabalho estiver feito
+
+@ 0 2 0 157a41c31a93ef7815e099e6610ebb89
++       comportamento predefinido não faz nada, para um processo que termina com a sua invocação de qualquer forma. O
++       `{admin} shutdown` do executivo de conclusões chama-o.
+
+@ 0 1 0 15573bfae6e9524c0ada2d7dadef45fe
++       Um `Backstop` transforma um `Throwable` num `Exit`, com um `Stdio` no qual relatar. Os
+
+@ 0 1 0 1f0f3484fbeae9281a9dd4cd66778786
++   entry #handle   converte um erro que escapou num status de saída, relatando no `Stdio` no âmbito
+
+@ 0 1 0 095e16fe41aff5bb127b4d8b0fdd1ad3
++ entry .backstops   os backstops predefinidos, cada um um given a ser importado pelo nome
+
+@ 0 1 0 09189a26bf01bccb0c9d9ec0a1a4f280
++       `Optional`, um `Switch` a sua presença, e os métodos que exigem `Effectful` podem ser
+
+@ 0 1 0 07a5ac48c627417e12683bb7b898c081
++       inspecionados primeiro: uma solicitação `{completions} <shell> <focus> <position> <tty> --
+
+@ 0 1 0 02d68302dbcc6e4603e3c8048652c977
++       `Completion` e imprime as suas sugestões no formato do shell; `{admin} pid`, `kill`,
+
+@ 0 1 0 04ba52e9942d605c14059b8ac6068545
++         devolve, como uma classe nomeada para que possa declarar `uses parasite.threads`. O seu
+
+@ 0 2 0 10582246fc44a72802aa96f70a88d15e
++     entry #invocation   reconhece pedidos `{completions}` e `{admin}`, e constrói uma `Invocation` caso contrário
++     entry #process   imprime as sugestões de uma `Completion`, ou executa uma `Invocation` e obtém o seu status de saída
+
+@ 0 1 0 084dc5016bec77c51f950a88d8d33205
++ entry .trap   instala um handler de sinal no `Cli` no âmbito
+
+@ 0 1 0 080a81010efca8231b8d2365b2af7d3b
++       because `reason`_, com o número do motivo como o seu subcódigo.
+
+@ 0 2 0 163824ee7736da510c549068d03f242c
++           `Communicable` que renderiza cada um como a sua mensagem.
++       entry .communicable   renderiza um motivo como a sua mensagem
+
+@ 0 1 0 0e6f6dd6f2d9af0e13d23bff8dc6ccd3
++ entry .arguments   os argumentos do `Cli` no âmbito, como uma lista de `Argument`s
+
+@ 0 1 0 099765a98cfe25101682144ae389476d
++     comando, cada uma um `Argument` que se aplica ao seu texto e lembra a sua posição. É o valor
+
+@ 0 1 0 1529724e380101cb07265957a6966ecc
++ entry .Argument   uma palavra da linha de comando, com a sua posição, o seu cursor e o pedaço dela que está a ser lido
+
+@ 0 1 0 1716a37de10250ab0267ebe7f143067c
++       Um `Argument` é mais do que o seu texto. Ele conhece a sua `#position` (a partir de `0` para a
+
+@ 0 4 0 1cae7c7cc8a8f32b1bb825d1946b61b2
++       apenas para a palavra que um pedido de conclusão está a concluir), quantas vezes o
++       tab foi pressionado ali (`#tab`), e o seu `#format`: que pedaço da palavra o interpretador
++       está a ler, já que `--jobs=4` são dois pedaços e `-abc` são três sob o interpretador com
++       agrupamento. Aplicar um argumento, `argument()`, dá o pedaço que o seu formato seleciona;
+
+@ 0 1 0 1ff8b1cab84321941494835422a80eb5
++   entry #cursor   o deslocamento do cursor dentro da palavra, ou `Unset` se a palavra não está a ser concluída
+
+@ 0 1 0 006d612a93b9a96a1f22bcbb937d409e
++   entry #suggest   oferece sugestões para este argumento, se for ele o que está a ser concluído
+
+@ 0 3 0 095a011879cef081139fdf625d56e990
++       contextual nomeado `prior` e regista o resultado no `Cli`, com o prefixo e o sufixo que o
++       formato deste argumento exige. `Subcommand#unapply` e `Pathname.unapply` chamam-no; uma
++       aplicação que oferece os seus próprios candidatos para um argumento posicional faz o mesmo:
+
+@ 0 1 0 056b63524843b8391efc3f9c75f1a043
++       desça nelas, e devolve a opção cujo texto é igual ao deste argumento, ou `Unset`.
+
+@ 0 1 0 16119540d9ef88ac004917a9a5324899
++ entry .Commandline   a estrutura interpretada dos argumentos: posicionais, flags com os seus operandos, e o foco
+
+@ 0 1 0 020301dd89e0c6cb0e4592750527b5dc
++       qual o cursor pertence num pedido de conclusão — a própria palavra do cursor quando
+
+@ 0 1 0 166a7427ad2568ba07d7478f81534bef
++   entry #parameters   cada palavra de flag, no seu formato, mapeada para as palavras de operando que a seguiram
+
+@ 0 1 0 1a16c6e54d7a488e0f817eb3bdceaef7
++   entry #focus   a flag à qual o cursor pertence, se isto é um pedido de conclusão
+
+@ 0 2 0 15b1bca75efb74200fb16cb3ab3109d9
++   entry #read   lê os operandos de uma flag como um tipo, registando a flag no `Cli` ao fazê-lo
++       Precisa de um `Interpretable` para o tipo do operando e de um `Discoverable` para as suas
+
+@ 0 2 0 1b74c5d29a0deb3704f19c33f1cb3469
++       admin` é listado sob o título `Admin commands:` em `Help#teletype` e na sua própria
++       subsecção do COMMANDS da manpage, com a descrição (um `Text` ou um `Teletype` estilizado)
+
+@ 0 1 0 0690967edf653f1911f4df15912259f2
++ entry .Discoverable   como o tipo do operando de uma flag sugere os seus próprios valores para conclusão
+
+@ 0 2 0 0806f2338dff6cad083ddbd3848fea09
++       local de leitura da flag, e `Discoverable.noSuggestions` é o predefinido quando não há nenhum no
++       âmbito. O objeto companheiro deriva um para qualquer enumeração que seja `Enumerable` e
+
+@ 0 2 0 16b6a4e764e406a413e17652d476a7e6
++       que conclui caminhos do sistema de ficheiros um segmento de cada vez; é um given de nível
++       superior e precisa de ser importado pelo nome.
+
+@ 0 3 0 0a23695410b43b7a05e1ac0285414de7
++   entry .noSuggestions   a instância que não sugere nada, o predefinido para uma flag lida sem nenhuma no âmbito
++   entry .enumerable   sugere todos os casos de uma enumeração, pelo nome que o seu `Identifiable` lhe dá
++       No âmbito implícito para qualquer `value: {Enumerable, Identifiable}`; qual `Identifiable`
+
+@ 0 1 0 10fa4d1fc567dfbb00c26c86a603a5b9
++       modo que uma instância pode resolvê-lo — descendo num diretório que está a ser digitado,
+
+@ 0 3 0 1f65023dc4f3bd591a7958b100ec16f8
++     `Effectful` nunca é instanciada: um bloco `execute` evoca-a para o seu corpo, e
++     `executives.directExecutive` concede-a ao corpo inteiro como a sua `Permit`. `Flag#apply`,
++     `Flag#require` e `Flag#validate` despacham conforme a sua presença com `summonFrom`,
+
+@ 0 2 0 16aab9aedddba781072aeb08b7503a74
++     ela, e `Prospective#apply`, `Requisite#apply` e `Flag#value` exigem-na diretamente. Um
++     método definido pelo utilizador também pode exigi-la, para tornar uma operação irreversível
+
+@ 0 2 0 15f01474c9c0f8350c29cdc9f65552f4
++     `Completions.install` e `Manpages.install` exigem-na exatamente por esse motivo; a válvula de
++     escape `effectful` evoca-a fora de `execute`.
+
+@ 0 1 0 0d9507c5fab50c111f686184a1efa3ee
++     `executives.completionsExecutive` concede `Speculative` como a sua `Permit`. Ela não deixa
+
+@ 0 1 0 07560af8cf0d47ad0a1a40b89f58c62c
++     foi executada. O seu uso honesto é um teste ou um caminho administrativo que instala algo sem
+
+@ 0 1 0 19886ebeef5f216a18e1645b18187125
++       `Cli` no âmbito. A declaração carrega tudo de que a ajuda e as conclusões precisam: o
+
+@ 0 1 0 0740644a9b5351f6159b866d18c0e0cf
++       cada tipo `Decodable in Text` é, por meio de `Interpretable.decoder` — e o predefinido é
+
+@ 0 1 0 0bff0adb9d2f779d0c6d4d79d85b3e7f
++       Como uma leitura é resolvida depende da capability `Effectful`. Com ela no âmbito (em
+
+@ 0 1 0 0a035ed751af28260083dedbfdaa9454
++       devolvem handles, um `Prospective` ou um `Requisite`, resolvidos imediatamente a partir
+
+@ 0 1 0 03aa511f8715816802a551d2fff2fc04
++       valor só está disponível dentro de `execute`. De qualquer forma, a leitura regista a flag,
+
+@ 0 2 0 009e5b260c4683ca18fa1cad5b1759f1
++       tipado, e o seu resultado mantém o tipo união declarado: `present` sobre ele então resolve
++       para a extensão `Optional` do vacuous e responde `true` para cada flag. O código inline deve
+
+@ 0 1 0 1ec407627cc61d170be2c09ea42206f4
++       O parâmetro de tipo é o tipo do operando, `Text` por omissão (a evidência `Defaulting` é
+
+@ 0 1 0 19fab08a097e5e2d09b09ae07d7e5ab4
++       os seus operandos são então lidos juntos por meio de um tópico `List`; `secret = true` lê a
+
+@ 0 1 0 0f942cb655a5d41f09415dfcc0243861
++       que uma leitura no prelúdio puro precisa de fazer (`Interpretable.optionalInt`); uma
+
+@ 0 1 0 09da5695f91071740ed910961e3611a6
++   entry .showable   exibe uma flag na sua forma canónica, `--name` ou `-n`, como uma mensagem de uso precisa
+
+@ 0 2 0 190393f63412e7e31c0d2ce7c9824b9d
++   entry #name   o nome canónico: um `Text` para `--long`, um `Char` para `-s`
++   entry #repeatable   se a flag pode aparecer mais de uma vez, com os seus operandos lidos juntos
+
+@ 0 3 0 01b2fe63bed7e6210d769d31eda36c52
++   entry #apply   lê a flag: o seu valor `Optional` com `Effectful` no âmbito, um handle `Prospective` sem ele
++       Regista a flag no `Cli`, com o `Discoverable` no âmbito para o tipo do seu operando
++       (`Discoverable.noSuggestions` por omissão) e o nome de operando que o seu `Interpretable` dá.
+
+@ 0 1 0 0e39c8a9a2512f430da4ecaae1ff554d
++       No prelúdio, uma flag ausente nunca falha imediatamente: ela é registada com
+
+@ 0 2 0 135e69cafbb046cf1f4c50e44d482594
++       nunca executa o seu bloco, e é por isso que `Requisite#apply` dentro do bloco é
++       incondicional. Com `Effectful` no âmbito, uma flag ausente lança imediatamente um
+
+@ 0 1 0 03dbdc5286674e2a1bc47300abd19992
++   entry #validate   lê a flag como obrigatória e verifica se o seu operando é descodificado, acumulando ou lançando as falhas
+
+@ 0 1 0 129ce4896fb1be880d458ebb0b844715
++       convocado no local da chamada sobre qualquer `Tactic` pela qual a sua descodificação possa
+
+@ 0 3 0 0ff3be02e3510e161e910173c8db6bda
++       flag que está presente mas malformada é registada com `Cli#fault`, com a própria mensagem
++       do descodificador, ou _a value is required but none was given_ / _the value is not valid_
++       quando ele não dá nenhuma; `execute` imprime-as sob _The following options were given
+
+@ 0 1 0 1ece81dcdad9683a112947c8ae61e52f
++       `Flag[Int]` cujo descodificador lança erros.
+
+@ 0 1 0 0f924e6451acfe13138ce723ccf6ba1c
++       é oferecida como um valor de operando, e o operando é lido comparando o seu texto com elas.
+
+@ 0 1 0 0adba571eb56edad19623870a41a5f1b
++       Regista a flag como `#apply`. O leitor a usar dentro de um `inline def`, onde
+
+@ 0 1 0 0bec876d58bc9f1c0a4efa5cf85e49d5
++       Regista a flag como `#apply`. O leitor a usar dentro de um `inline def` executado sob
+
+@ 0 1 0 0770ca68c50d656b181fc03edb83936c
++   entry #suggest   regista a flag no `Cli` com o `Discoverable` no âmbito, sem lê-la
+
+@ 0 1 0 14102dbc49fa1dd319416b0e9fc36587
++         Lançado por `Flag#require` e `Flag#validate` apenas quando `Effectful` está no âmbito —
+
+@ 0 2 0 145b12064d68787905d2175c50f26e79
++         onde a proteção de requisitos já foi executada; ele propaga-se até ao `Backstop` do
++         executivo. No prelúdio, nenhuma das duas chamadas falha: cada uma regista a falha no
+
+@ 0 1 0 08222a4f46fa00c10f0837c63619d8f5
++     entry #reason   `Missing`, ou `Invalid(detail)` com o que o descodificador relatou
+
+@ 0 1 0 07627945062c37410d33a4e6675b5ccb
++       entry .Invalid   o operando da flag não pôde ser descodificado: _the value of `--name` is not valid: `detail`_
+
+@ 0 1 0 02c44a785f8dcf02038e80fd18403dc4
++       variável de ambiente, uma propriedade do sistema ou um ficheiro de configuração, com uma
+
+@ 0 4 0 15e980ff9d9b39de03d902bbcf5be6ce
++       canónico em camelCase, e lê-la consulta, nesta ordem: a sua `#flag` de linha de comando,
++       derivada como `--kebab-case` (assim `logLevel` torna-se `--log-level`); a `#variable` de
++       ambiente nomeada explicitamente, se houver; e então o `Configurator` no âmbito, cuja cascata
++       predefinida — propriedade do sistema `myapp.log.level`, depois variável de ambiente
+
+@ 0 5 0 12d4f7becf240f5419fe716e76506d62
++       Um setting tem um único valor, então o seu operando é lido como `Text` e descodificado pelo
++       mesmo `Decodable in Text` que qualquer outra origem. Ler um setting regista a sua flag para
++       conclusão exatamente como ler a flag diretamente faria, então um setting precisa de ser lido no
++       prelúdio para ser descoberto. Um given `Configurator` definido pelo utilizador substitui a
++       cascata predefinida; a flag de linha de comando sempre vem primeiro.
+
+@ 0 1 0 1e1e9c22289011e40d274026f8120ef9
++       O parâmetro de tipo é o tipo do valor, `Text` por omissão. `aliases` são os nomes extras da
+
+@ 0 1 0 1153a34de1373f2e05df6cec283bff93
++   entry #name   o nome canónico em camelCase do qual cada origem deriva o seu
+
+@ 0 1 0 0f7cb33b821b5a43054e7d99b7cb7eff
++       de um `Discoverable` opcional para as sugestões de conclusão da flag. A descodificação é executada
+
+@ 0 1 0 0e81a33e02ce1cdb0a06124bd7b5b5cc
++       outros extratores ofereceram na mesma posição) e, havendo casamento, regista o nome com
+
+@ 0 1 0 06bf7b6e4df4ff11036dc013b88e7395
++       ainda o completa quando digitado); `group` coloca-o sob um título de `CommandGroup`.
+
+@ 0 1 0 064f4a9667b8e9601e24b1e0afa1eeb0
++       Subcomandos aninham-se casando de novo com os argumentos restantes, e a árvore da ajuda
+
+@ 0 1 0 169b5ade14cf22d0067538fa1536f548
++   entry #unapply   casa um argumento pelo nome, oferecendo o subcomando como sugestão e registando o casamento
+
+@ 0 1 0 0a21016911c398860cd916a460249204
++ entry .Status   um status de saída com significado: um código com uma descrição, declarado como um objeto e devolvido de `execute`
+
+@ 0 1 0 15f2292273d95c2506f120deff4675d0
++       um `Status`, que é uma `Termination` e pode ser devolvido onde quer que um `Exit` possa:
+
+@ 0 2 0 0e6551c4947bbbd311824c78b3477050
++       devolver, que `Status.Admissible` reifica como a lista dos seus valores, de modo que a ajuda
++       e a manpage os listam sob _Exit statuses_ sem que a aplicação precise de nomeá-los duas vezes.
+
+@ 0 1 0 0599f32589a78aa802b97f3ecf7aef4a
++       Um status precisa de ser um `object` de nível superior, não um `val` nem um objeto local: a
+
+@ 0 2 0 06a03037bbc32065142ee5a26824b91d
++         os aliases resolvidos, a sua união é decomposta, e cada membro que é um `Status` singleton
++         volta a ser referido como valor; `Nothing` e qualquer outra `Termination` (`Exit` e os seus
+
+@ 0 1 0 143e1320a4fb92e10b7fea8a6e87642b
++ entry .Prospective   o handle de uma flag lida no prelúdio: a sua presença pode ser consultada já, o seu valor só dentro de `execute`
+
+@ 0 1 0 01c4c871667c44551eee03de089dea46
++       `Flag#apply` devolve um `Prospective[Topic]` quando não há `Effectful` no âmbito. A
+
+@ 0 3 0 0218121692abf94e1a2735676e47e43d
++       `Flag#require` e `Flag#validate` devolvem um `Requisite[Topic]` quando não há `Effectful`
++       no âmbito. Criá-lo regista a exigência no `Cli`; se a flag estiver em falta ou malformada,
++       `execute` reporta todas essas flags numa só mensagem e nunca executa o seu bloco, então
+
+@ 0 1 0 01a107a37d2e67b81906b01b203dc418
++       Infalível só porque a guarda de `execute` já abortou quando a flag está em falta; sob um
+
+@ 0 1 0 04bfe7e6b4c2d2180484fba92df36bd2
++       em falta causa pânico.
+
+@ 0 1 0 0b22e57b3ceebc3a03e856dcb475440b
++       interpretável por meio de `.decoder`, que descodifica o primeiro operando; um tipo com a sua
+
+@ 0 1 0 00d4b828505188df1897eee3fe934121
++       instância que pode lançar (um `Decodable` cuja descodificação lança `Number.Error`, por
+
+@ 0 2 0 123edba75bed9ea300dfd35814d9f8e6
++   entry .decoder   a instância para qualquer tipo `Decodable in Text`: o primeiro operando, descodificado
++       No âmbito implícito. Uma `Flag[Text]` repetível ainda lê o seu primeiro operando por ela; um
+
+@ 0 1 0 126a529e1bd358971ce1c9513e51417a
++       Um `inline given`; o descodificador é convocado no local da expansão, sobre a tática pela
+
+@ 0 1 0 071e714b1d49d635050d191ce9382f15
++   entry #operand   se o tipo recebe operando; `true` por omissão
+
+@ 0 1 0 1dd46cf81025d55516e06c0a74253d1d
++       O interpretador no âmbito é o que transforma *argumentos* (os textos que o shell entrega)
+
+@ 0 1 0 1f233e57df2ab79c0bd9994e22f94dde
++   entry #focus   a flag à qual o cursor pertence num pedido de conclusão, se houver
+
+@ 0 4 0 11578823f2059a6b1ed966176ec1e78d
++       O valor predefinido é `Unset` para interpretadores que não conseguem fazer a distinção; os
++       interpretadores POSIX sobrescrevem-no, e é isso que permite a `Flag#validate` distinguir
++       uma flag em falta de uma malformada.
++   entry #read   lê os operandos de uma flag como um tipo, registando a flag no `Cli`
+
+@ 0 1 0 0c69ddd2967ece79057a350e448ed265
++ entry .interpreters   os interpretadores predefinidos, cada um um given a importar por nome
+
+@ 0 1 0 19113acf03f260280ee08c2e2cc92a07
++       operandos de uma flag as palavras até à próxima flag; eles diferem só na leitura de uma
+
+@ 0 1 0 1d0e37a94bc9abca0aa3bc827b2a3b5e
++       lê o texto como o seu operando.
+
+@ 0 1 0 149dc1368d1b3a6e1675b8eb4cb128cc
++       agrupamento. Completar dentro de um agrupamento estende-o, então escolher `-c` em `-ab`
+
+@ 0 2 0 1c180189530f11870ddd57bf66b56f59
++   entry .simpleInterpreter   cada argumento é um operando: nenhuma flag é lida, e cada flag é lida como `Unset`
++       Para um programa que trata as suas palavras por conta própria; `focus` e `locate` não dão
+
+@ 0 1 0 01a3e205dd054b2d1d8c25c2c243baa9
++ entry .Login   o utilizador que executou o comando: o nome de utilizador e, se conhecido, o id de utilizador da plataforma
+
+@ 0 1 0 04c7f7b087333f8210236ef9628080af
++       `application` preenche-o a partir de `ProcessHandle.current().info().user()`, sem id; o
+
+@ 0 1 0 05383c0fa5d61fe01d06169dde39efed
++   entry #username   o nome do utilizador
+
+@ 0 1 0 1df2be02365cae5b15e0972a6653dba9
++ entry .UserId   o identificador de um utilizador na plataforma: um uid numérico no Unix, um SID no Windows, levado como texto
+
+@ 0 1 0 1d2c370eb032dbb00e2d01664dac5b53
++       As duas formas não partilham representação numérica, então um `UserId` é um `Text`
+
+@ 0 4 0 0c49427e8eb576b21edcbe6f3c0ffe4d
++   entry .apply   embrulha o texto de um id de utilizador
++   entry .showable   mostra o id como o seu texto
++   entry .encodable   codifica o id como o seu texto
++   entry .decodable   descodifica qualquer texto como um id
+
+@ 0 1 0 0010f3c5f174744c13ef890c1d3a8fc8
++       rig `shell.pane()` executa um deles. Ele é descodificado do seu nome em minúsculas e
+
+@ 0 2 0 0c639d217e57b87d053dc41c0618b65b
++   entry .encodable   codifica um shell como o seu nome em minúsculas
++   entry .showable   mostra um shell como o seu nome em minúsculas
+
+@ 0 1 0 0c7e74a40d1c9cd216c67361cc945c72
++       Uma `Suggestion` é o que cada origem de conclusões — um `Subcommand`, um `Discoverable`, um
+
+@ 0 1 0 1898f08616d170500d716a2e1d762f91
++   entry .apply   cria uma sugestão, com todos os campos exceto `core` com valor predefinido
+
+@ 0 1 0 0403123538fc2c9a07b516a56f427209
++ entry .Help   a interface de um comando como uma árvore: as suas flags, subcomandos, status e variáveis, renderizada como texto de ajuda
+
+@ 0 4 0 182a465f35eb83590901095cb7ba11d3
++       Um nó `Help` é um comando: o seu nome `#command`, `#description`, `#parameters` (cada um um
++       `Help.Param`), `#subcommands` (cada um um `Help`), o seu `#group`, os `#statuses` de saída
++       que o seu bloco `execute` pode devolver e as `#variables` de ambiente que o seu prelúdio lê.
++       `helpTree` constrói a árvore inteira a partir de uma aplicação executando de novo o seu
+
+@ 0 1 0 1f75842656627f9402f8289bcabf13c2
++       as secções _Global options_, _Options_ e _Commands_ — um comando folha mostra apenas
+
+@ 0 1 0 193b4627191e6edc1d93759a9d27b616
++       secção por `CommandGroup` com as flags comuns do grupo fatoradas, e _Exit statuses_,
+
+@ 0 1 0 0486cc8f4caae2401c06d92bca46e8ff
++         nome como escrito (`--jobs`), os seus aliases da mesma forma, a descrição, se ela se
+
+@ 0 1 0 0e3e9d8d46c85803141b464bf51eac93
++     entry #required   se a flag precisa de ser informada
+
+@ 0 1 0 1283749d0b1b2b63119328b78b179c9a
++   entry #statuses   os status de saída que o bloco `execute` do comando pode devolver; vazio num nó construído à mão
+
+@ 0 1 0 071d55eb12c23c1308ed4b1968f14729
++ entry .Completion   o `Cli` de um pedido de conclusão com tab: regista o que o prelúdio pede e renderiza-o para o shell
+
+@ 0 1 0 022efd809251aa5211dd8239a9e3e1dc
++       `executives.completionsExecutive` constrói uma `Completion` para um pedido
+
+@ 0 1 0 14b656f7ac33628804caf7cd31f769d6
++       particularidades do pedido — o `#shell`, qual argumento está a ser completado
+
+@ 0 2 0 1de772bd8e02a1a609e59fac3e8f8d10
++       `#tab` — e sobrescreve os métodos de registo para que executar o prelúdio da aplicação
++       preencha as suas tabelas: as `#flags` consultadas, os seus `#operandNames`, as `#globalFlags`
+
+@ 0 1 0 192de15c0a09e16b062b1dd8929c503f
++       `proceed` é sempre verdadeiro: o prelúdio é executado, e `execute` retorna sem executar o seu
+
+@ 0 2 0 0d40cd82872843cc05e5901ec0dc2544
++   entry #fullArguments   o pedido `{completions}` bruto, incluindo as palavras do shell, do cursor e do tty
++   entry #arguments   as palavras da linha de comando a ser completada, depois do nome do comando
+
+@ 0 2 0 01f1e5e5e5dae9401b1ddbfcb85f40c3
++   entry #shell   qual shell está a perguntar e, portanto, como `#serialize` formata a resposta
++   entry #currentArgument   a posição do argumento a ser completado
+
+@ 0 2 0 1bb52dce04290c6b0a21aa1a0b261817
++   entry #stdio   os streams padrão do pedido
++   entry #tty   o terminal em que o shell é executado, que serve de chave para a contagem de tabs
+
+@ 0 1 0 0bf0b5d9c49ae8b305c3dd03e0dd7a28
++   entry #login   o utilizador que executou o shell
+
+@ 0 1 0 0f64705bb69f36d013cbf80579837221
++   entry #statuses   os status de saída registados pelos blocos `execute`, em ordem
+
+@ 0 1 0 068bf6c70bf1973809eb45391936cf05
++   entry #focused   se um argumento é o que está a ser completado, levando em conta o seu formato
+
+@ 0 1 0 068dbcefcb6fb8010ab7212ecf93ebc4
++   entry #focusText   o texto inteiro do argumento a ser completado, ou vazio
+
+@ 0 1 0 0dacbe42fd3f28a30f3caaf0543697dd
++       ganha, para o fish, um gémeo terminado em espaço.
+
+@ 0 1 0 169856df7135fe0518920c860f477227
++ entry .Completions   os scripts de conclusão do shell, a sua instalação e o contador de tabs pressionados
+
+@ 0 1 0 14fba0d5c977a42716173f43a83bfde8
++       o nome do shell para a aplicação como um pedido `{completions}`, então um novo
+
+@ 0 1 0 147d707a546c69c60c76381916d0f3ff
++       `.install` descobre de onde cada shell carrega as conclusões e escreve-o ali, o que o
+
+@ 0 1 0 02073e44a72a64f41ada524c67f136a6
++       `Cli` no âmbito fornece o ambiente e o diretório, e `systems.javaBaseSystem`, o sistema.
+
+@ 0 2 0 0a75fac64254584d0c70c8db372656b2
++       `_init_completion` e `COMPREPLY`; o do fish regista `complete -f -c`; o do PowerShell
++       regista um completador de argumentos nativo e é acrescentado ao perfil.
+
+@ 0 1 0 04b490a62089100e1f2738c7364d25ef
++         `install(force)` requer `Effectful`, então não pode ser executado no prelúdio que a conclusão
+
+@ 0 1 0 0d4a3bb5ade2d11d18484d3613008fc3
++         descartada, para que um ficheiro de inicialização que pergunte ou reclame não o segure
+
+@ 0 1 0 1580c3e68074c07b087c3f715b32af69
++       Sem `force`, a instalação é executada no máximo uma vez durante a vida da JVM (as consultas aos
+
+@ 0 2 0 07e2aaaabe711ae009385d7ef1c3dee6
++       ferramenta apoiada num daemon se repetido) e nada é devolvido; com `force`, os scripts
++       são reinstalados e os caminhos escritos são devolvidos, que é o que `{admin} install`
+
+@ 0 1 0 06082f7386fd7dd30e84664b394429ed
++       `Completions.tab(tty, Tab(arguments, focus, cursor))` devolve `Prim` no primeiro
+
+@ 0 2 0 0d923968092e50fa0e5464037751e6d3
++       tty; um pedido diferente zera-o. A contagem chega a `Discoverable#discover` como
++       `tab`, então um segundo pressionamento pode revelar ficheiros ocultos.
+
+@ 0 1 0 089e40698850f58612bf9a5ae3be9866
++         Dois pressionamentos são o mesmo pedido quando os seus `Tab`s coincidem com a contagem
+
+@ 0 1 0 01170248a50e05a1125382a13fcc25ef
++     entry #arguments   os argumentos do pedido
+
+@ 0 2 0 059f8c64e1d3c00714bab13f8393f438
++         `InstallResult` para cada um. O seu `Communicable` renderiza qualquer um dos dois como
++         mensagem; `#paths` lista os ficheiros escritos.
+
+@ 0 1 0 008bddede0d932d706fcfd2ed67ffe36
++           respondeu a tempo. Um casamento exaustivo precisa de tratar os cinco.
+
+@ 0 1 0 0c16fc6aacee2efd132284f5463aaccc
++ entry .CliEvent   o que a instalação das conclusões regista no log: eventos de subprocesso e os locais escritos
+
+@ 0 2 0 1143630997e1781a15076af57ebbcf0e
++       consultados, e `Installing(location)` nomeia um ficheiro escrito. `Completions.install` e
++       `ensure` requerem um `CliEvent is Loggable` no âmbito; `logging.silentLogging` descarta-os.
+
+@ 0 4 0 07717d1c9dc7d85104f731977e30a995
++       Sob `executives.completionsExecutive`, o corpo precisa de devolver uma `Execution`, e a única
++       maneira de criar uma é um bloco `execute`. O código antes dele — o prelúdio — é executado tanto
++       quando o comando é invocado quanto quando se pedem conclusões ou ajuda; o bloco é executado só
++       numa invocação real, com um `Effectful` e a `Invocation` no âmbito, então é ali que os
+
+@ 0 1 0 0fc241e81d58db1d03aceac417c556bb
++       alguma flag `require()`ida estiver em falta ou algum operando `validate()`ado estiver
+
+@ 0 1 0 1b52bea39fddcb8111a4c50d139681e8
++       were not specified_, _The following options were given invalid values_ — e devolve
+
+@ 0 3 0 055b641785be533e01ebbe2b69522dde
++       O bloco devolve qualquer `Termination` — um `Exit`, um objeto `Status` ou uma união deles —
++       e o seu tipo de resultado é mantido preciso, para que `Status.Admissible` possa reificar os
++       status que ele pode devolver; eles são registados no `Cli` mesmo em modo de conclusão,
+
+@ 0 2 0 19a4a13f2eabcc300bfb33c71d7098c6
++       valores `Status` que o bloco poderia ter devolvido; `#Result` refina o tipo para a união
++       das terminações que o bloco devolve, então `Execution to Nothing` é um bloco que nunca
+
+@ 0 2 0 19c7e1ec0d63b6a2101832531408ae0d
++   entry #statuses   os status que o bloco poderia devolver
++   entry #Result   a união das terminações que o bloco devolve
+
+@ 0 2 0 0acd78ad4c91e5d2100d9908c5c06d76
++ entry .explain   anexa um parágrafo de ajuda à secção do subcomando atual
++     `explain(t"…")` regista uma explicação no `Cli` do âmbito, mostrada como cabeçalho da lista
+
+@ 0 1 0 0182ae4a553f1c8405b0f588fccf33da
++ entry .helpTree   constrói uma árvore `Help` para uma aplicação executando de novo o seu prelúdio em cada prefixo de subcomando
+
+@ 0 1 0 16a19113189ddd9f0a72287a56d805e2
++       primeiro no prefixo vazio e depois em cada subcomando sugerido, descendo em cada candidato
+
+@ 0 2 0 0dc42e329d2d443200143d52beae98c8
++       são ordenados por nome. O ambiente é embrulhado numa visão que regista leituras, então
++       cada variável que o prelúdio lê aparece nas `variables` do nó.
+
+@ 0 2 0 10b228597d13e86a076f6a3f6b0ecd59
++       Requer um `Interpreter`. `execute` não faz nada em modo de conclusão, então o bloco é executado
++       sem causar dano; mas um prelúdio com efeitos próprios executa-os uma vez por sondagem.
+
+@ 0 1 0 0653d3663c6f5e340d997c784ce32273
++ entry .Probe   o que uma execução do prelúdio de uma aplicação num prefixo de argumentos revela sobre a sua interface
+
+@ 0 1 0 0434e509686d208519f7330468227bb9
++       O registo que `helpTree` extrai de cada `Completion` que conduz: as `#suggestions` no
+
+@ 0 1 0 1fec66fc793ef02705dc4e6b600de6b0
++       `#globals` e `#required`, os placeholders dos seus `#operands`, os `#statuses` registados
+
+@ 0 1 0 1f5336635dbdb73313a1f4a43e31bed1
++   entry #statuses   os status registados pelos blocos `execute` alcançados
+
+@ 0 1 0 05fa2b49c3b892a901ae78b83081bb67
++ entry .Pathname   um argumento posicional completado como caminho do sistema de ficheiros, e o extrator que o resolve
+
+@ 0 2 0 03ae8204c8ca679407f91414f24d4420
++       caminhos com que o seu texto poderia começar, e vincula o argumento, resolvido em relação ao
++       diretório de trabalho, como um `Path on Local`. A conclusão desce um diretório de cada vez (um
+
+@ 0 1 0 13d57f709f4b77c700af735796132261
++       expande um `~` inicial como o shell faria — um argumento entre aspas e cada palavra parcial
+
+@ 0 1 0 04a0cd9bb593cfb1175c0c1225890a05
++       partilham: com `~` expandido, resolvida em relação ao diretório de trabalho, descendo
+
+@ 0 2 0 1e12caed56f7456a14fc496208a23814
++   entry .unapply   oferece conclusões de caminho para um argumento e resolve-o, como um `Option` do Scala
++       Acrescenta os seus candidatos ao que outro extrator avaliado contra o mesmo argumento —
+
+@ 0 1 0 093d21aef9afda0b03ab163ad0b41215
++ entry .pathnameDiscoverable   completa o operando de uma `Flag[Path on Local]` como caminho do sistema de ficheiros
+
+@ 0 1 0 14a703156e22224008b072090d864a96
++     impossível de ancorar: ele vive no nível superior e precisa de ser importado por nome. Requer
+
+@ 0 1 0 0c7c1115174bc4951a8563d3465b691e
++       um exemplo de invocação, os autores, os ficheiros, os bugs, e a secção, a versão e a data da
+
+@ 0 1 0 08efcd96b56637e10676372e2697d6b7
++       partilhar um código; vence a descrição escrita à mão. Uma variável descrita aqui e uma
+
+@ 0 1 0 18c624c5f8e38f6b187c5fb83f220832
++   entry .Section   a secção do manual à qual a página pertence: comandos de utilizador, chamadas de sistema, …
+
+@ 0 5 0 04aa90a599c1419300e3759541fc668a
++         Um enum das oito secções padrão, de `UserCommands` a `SystemAdministration`, cada uma
++         conhecendo o seu `#number` (de 1 a 8) e o seu `#title`.
++     entry #number   o número da secção, a partir de 1 para `UserCommands`
++     entry #title   o título da secção, como `User Commands`
++   entry .Reference   uma entrada de `SEE ALSO`: um nome de página e a sua secção, 1 por omissão
+
+@ 0 2 0 17ab242344974eeb1100dc7443114677
++     entry #section   o número da sua secção
++   entry .ExitStatus   um status de saída escrito à mão: um código e a sua descrição
+
+@ 0 1 0 0ff4672ad41da092175596192976f2c2
++   entry .EnvironmentVariable   uma variável de ambiente descrita, para a secção `ENVIRONMENT`
+
+@ 0 2 0 02cd9b9502b3483b1ce0b052f35698ba
++   entry .ManFile   um ficheiro que o programa usa, para a secção `FILES`
++     entry #path   o caminho do ficheiro, mostrado em itálico
+
+@ 0 2 0 0674194a77c572db0545c4c9431baf76
++   entry #synopsisName   o resumo de uma linha depois do nome; por omissão, a descrição da árvore
++   entry #section   a secção do manual; `UserCommands` por omissão
+
+@ 0 1 0 1ba84746c03f6a881d0ac00809849e76
++   entry #prose   um parágrafo para a secção `DESCRIPTION`, depois da descrição da árvore
+
+@ 0 1 0 12aaf08f57b8b8bd1711e6093b1f35f8
++   entry #examples   a secção `EXAMPLES`
+
+@ 0 1 0 0720b0d2ab4ad5b61af165e60c3c07f9
++   entry #files   a secção `FILES`
+
+@ 0 1 0 104da90c11402851013ce4b234434349
++   entry #bugs   a secção `BUGS`
+
+@ 0 1 0 12c33facb9ef6580043ec6d26cf8f77e
++       por omissão) é uma página `Roff` do virility, cujo `serialize` é o texto troff. A estrutura —
+
+@ 0 2 0 03e6ff176fd0797f0eea5e3eef004139
++       subcomandos), COMMANDS com uma subsecção por `CommandGroup`, EXAMPLES, EXIT STATUS,
++       ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — vem da árvore e do manual, com cada secção
+
+@ 0 2 0 0d65a62b60328d4705cc61d984e556d8
++       está no manpath predefinido do man-db moderno, então nenhuma mudança em `MANPATH` é necessária. O
++       ambiente e o sistema são os da *invocação* (uma `Cli` no âmbito fornece o `Environment`;
+
+@ 0 1 0 18525641ebfc9ab111fd1b1a0a87e3a5
++   entry .install   escreve a página, ou relata que já existe uma; `force` sobrescreve-a
+
+@ 0 1 0 02ba2007ee51dc6d0a29ff7ed0855cd3
++ entry .Enclave   o rig de teste: empacota uma aplicação como um executável apoiado num daemon e executa-a num sandbox
+
+@ 0 2 0 1f41b597d487824a02b08b92dc062070
++       âmbito, prepara-o como um JAR, empacota o JAR com o builder `xek` — encontrado em `$XEK`, ou
++       senão em `dist/xek` sob o diretório de trabalho — num executável launcher chamado `name`, e
+
+@ 0 1 0 060868183a344deb1110b03558dd4430
++       pedido de conclusão a partir de um único processo residente. O daemon é morto e o home temporário é apagado em cada saída
+
+@ 0 1 0 06376b170a84eaed185976fe060f1b19
++       Os opcionais `buildId`, `releaseKey`, `recoveryKey` e `appId` são gravados no registo do
+
+@ 0 1 0 04b2f4f89eef11860f0e17998a10156d
++         diferentes, então o daemon recusa o primeiro documento e fecha a ligação — na prática, um
+
+@ 0 1 0 16fb112e211b2b710ee9727b36a5e5ce
++   entry .Tool   uma ferramenta construída e em execução: o seu caminho, o pid do seu daemon e o home temporário sob o qual ela é executada
+
+@ 0 1 0 19c08ba97b18016b057d71b978d2c45d
++         Uma capability partilhada, já que cada painel de uma suíte controla a mesma ferramenta;
+
+@ 0 3 0 1f69f76e7cd4781513da218cafd5549f
++     entry #home   o home temporário sob o qual são executados o seu daemon e os shells dos seus painéis
++     entry #command   o nome da ferramenta, tal como digitado num prompt
++     entry #completions   executa um bloco enquanto `{admin} await` escuta, e devolve o que a ferramenta registou no log
+
+@ 0 2 0 138fcfff8571e02c0bdd147c0a88cbb4
++         bloco são devolvidas unidas, ou `failed`.
++   entry .Launcher   o executável empacotado, para assinar ou executar num sandbox
+
+@ 0 1 0 1a962237edaf926619aa9fea9958c253
++         Executa `xek sign`; `foreign = true` permite uma chave que o registo do executável não
+
+@ 0 1 0 0da5c1b86ab2937903fb6ff793a47135
++     entry #sandbox   inicia o daemon da ferramenta sob um home temporário, executa um bloco com a `Tool` e depois mata-o
+
+@ 0 1 0 0286e866096034ad119f55e4b166b83c
++         (`Enclave.scratch`), de modo que nada da configuração do utilizador real é lido ou escrito; a
+
+@ 0 1 0 0018a8440033aa8f1571db295f468632
++         próprio home temporário. O daemon é morto e o home apagado num `finally`, já que um daemon
+
+@ 0 1 0 087d8383e954198d1992243250c2e3ba
++   entry .scratch   as variáveis que direcionam a configuração de um utilizador para um home temporário
+
+@ 0 1 0 0586c84deb3207410fd6cabdacf16c5a
++       onde está o seu builder, mas é executada dentro de um daemon cujo ambiente é sanitizado e cujo
+
+@ 0 2 0 0c99b053e8f7e23b055b9445f0697d79
++   entry #buildId   um identificador de build para o registo, se houver
++   entry #releaseKey   a chave pública que um upgrade assinado precisa de trazer, se houver
+
+@ 0 1 0 0e65fe29f1ffbf831d379a495a68ac62
++   entry #appId   o id de aplicação para o registo, se houver
+
+@ 0 1 0 05fe20370537dbbd1216fd3ba99c52bf
++   entry #stage   prepara o JAR sob `out/name` e empacota-o com `xek build`
+
+@ 0 1 0 1c6d1e78ddfb72341636291327d91bd4
++ entry .Pane   um painel de terminal que executa um shell para um teste: teclas são digitadas nele e o seu ecrã é lido
+
+@ 0 2 0 1548f1b514cee4ac1e8040c724d0af4b
++       vida é o bloco que o cria: `shell.pane()` executa o shell num pseudoterminal renderizado pelo
++       yossarian, e `shell.tmux()` executa-o numa sessão do tmux, um emulador independente com o
+
+@ 0 2 0 16e38a10aeb9b46702a5b5be3aa78531
++       teste: `Pane.enter` digita teclas, `Pane.attend` digita-as e espera que o ecrã se estabilize,
++       `Pane.screenshot` lê o ecrã, e `Pane.completions` e `Pane.progress` pedem ao shell que conclua
+
+@ 0 4 0 09f0e6ac7a3944011cc59174973a10ba
++   entry .enter   digita pressionamentos de tecla no painel no âmbito: um nome de tecla de `.keys`, um carácter ou um texto literal
++   entry .resize   redimensiona o painel no âmbito
++   entry .screenshot   o ecrã do painel no âmbito
++   entry .waitFor   se alguma linha do ecrã satisfaz um predicado dentro de um timeout, vinte segundos por omissão
+
+@ 0 1 0 150f2e5c78e753df1eca4390af068bb3
++   entry .attend   digita pressionamentos de tecla e então espera que o ecrã mude e depois se estabilize
+
+@ 0 2 0 1b8979398a269db81431ef97d90d45da
++       que ouve em vários passos, então o ecrã é lido assim que tiver aparecido igual três vezes
++       seguidas, com vinte milissegundos de intervalo; se ele não mudar nada em cinco segundos,
+
+@ 0 3 0 1ee0b5beb5db5d9c0dc2317b7d7548b0
++   entry .settle   espera até que o ecrã tenha aparecido igual três vezes seguidas, ou que cinco segundos tenham passado
++   entry .completions   digita o nome da ferramenta e uma linha, pressiona tab e devolve o que o shell listou
++       `Pane.completions(t"distribution ")` com um painel bash e a ferramenta do teste devolve os
+
+@ 0 1 0 1e810756959286b501c92924af3137ec
++       vez disso, já que o menu do PowerShell não pode ser lido do ecrã. A linha do prompt é
+
+@ 0 2 0 1fe9c378c0f1d2710725d895582728fb
++   entry .progress   digita o nome da ferramenta e uma linha, pressiona tab e devolve a linha de comando como o shell a deixou
++       A posição do cursor é decorada, com `^` por omissão, de modo que `distribution ubuntu --^`
+
+@ 0 2 0 004757a9aceb063d1d9870c0e9bc47aa
++   entry .boundary   o comprimento do prefixo mais longo de alguns bytes que termina numa fronteira de carácter UTF-8
++       Usado por `Display#render` para reter um carácter dividido entre chunks de saída até que o
+
+@ 0 2 0 14742fe3bdce7efd1caf65ae2225ddc6
++         Um ecrã durável e thread-safe: as tarefas que leem a saída do shell e escrevem as respostas
++         do yossarian às suas consultas (posição do cursor, atributos) o retêm. Uma sequência que o
+
+@ 0 3 0 19b9cc456e305a3d0e687f5816c8cbcb
++     entry #resize   redefine o ecrã para um novo tamanho
++     entry #screenshot   o ecrã, com os espaços finais removidos, e o cursor; lança `Pane.Error` para uma sequência não renderizada
++     entry #render   renderiza um chunk da saída do terminal, retendo um carácter final incompleto
+
+@ 0 1 0 1539158c8c5d6785045a10e73dfe383d
++   entry .Emulated   um painel num pseudoterminal, que mostra o que um `Display` renderiza dele
+
+@ 0 2 0 052a7073ade70cf61304fe18216dec76
++         O que `shell.pane()` entrega ao seu bloco: as teclas vão para o job do pseudoterminal, e o
++         ecrã vem do display.
+
+@ 0 1 0 0bb683798f20bd5d1638d21bd80b97de
++     entry #screenshot   o ecrã do display
+
+@ 0 1 0 10f6e9ba57b75bb91350567763ecb53e
++         row  `Unconfigured(problem)`  6  _the shell could not be configured: `problem`_  não foi possível escrever um ficheiro de configuração no home temporário
+
+@ 0 1 0 1d60119c3d39e4d51c3de7747f6623a7
++   entry #screenshot   o ecrã agora
+
+@ 0 1 0 1bc224eb16aee51c1a901dc34453ffd6
++ entry .Screenshot   o ecrã de um painel: as suas linhas, o seu tamanho e o cursor
+
+@ 0 2 0 1fa3c6c1ab07c78c041dec03b38ebd17
++   entry #apply   o ecrã como um único texto, com as linhas unidas por quebras de linha
++   entry #currentLine   a linha em que o cursor está, aparada, com o carácter sob o cursor decorado
+
+@ 0 1 0 1cbd9dd7c2953c7108fd1cad366eb3b2
++ entry .Tmux   um painel numa sessão do tmux, um emulador de terminal independente
+
+@ 0 1 0 1e8bd0b27752a9eb064f6d566f07fe03
++       interpreta os próprios nomes de teclas do tmux, e o ecrã é lido com `tmux capture-pane`; cada
+
+@ 0 1 0 1e14603ad4301a90093abe6d31670031
++   entry #environment   o ambiente com que os comandos do tmux são executados
+
+@ 0 1 0 034a3ae2ba6b393f034507ab32d1ee79
++ entry .pane   executa um shell num pseudoterminal com a ferramenta sob teste configurada, e entrega o painel a um bloco
+
+@ 0 2 0 005f78d0c680bb6608207ec0aa45ba40
++       no lugar de qualquer configuração que o utilizador tenha — num pseudoterminal cuja saída o
++       yossarian renderiza num `Pane.Display`, espera o prompt, limpa o ecrã e executa o bloco com
+
+@ 0 1 0 127443bc3846edb6067d418ee34bd8a6
++ entry .tmux   executa um shell numa sessão do tmux, configurado exatamente como `pane` faz, e entrega o painel a um bloco
+
+@ 0 1 0 16f2af54fe518c9612fb5fd714699dda
++       As peças que `pane` e `tmux` partilham: `#launch` constrói o comando que inicia um shell sob
+
+@ 0 1 0 1a462ebdff1bf9981cb39a957bc3ef1e
++       Escreve no home temporário uma configuração própria do rig — um rcfile do bash, um ficheiro de
+
+@ 0 1 0 0ff826eec1d58d66049949ef368a28d5
++       um ficheiro não puder ser escrito.
+
+@ 0 1 0 15755c2eee69289c0b43e7c3cacfc62f
++   entry .ready   espera até que o shell tenha iniciado e carregado a sua configuração, e então limpa o ecrã
+
+@ 0 2 0 167a390f5333058709f0412d0557b351
++       como `Pane.completions` lê os candidatos do PowerShell, já que o seu menu não é escrito no
++       ecrã.

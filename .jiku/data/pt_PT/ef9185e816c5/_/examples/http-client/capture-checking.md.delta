@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0259a3ceae54def806fdb009477987a8
++ # Uma resposta não sobrevive à sua ligação
+
+@ 0 2 0 0182fd2213f1b60c17178a608defff81
++ Uma sessão HTTP mantém uma ligação aberta durante um bloco, e cada fetch dentro dele trafega por
++ essa ligação. O corpo de uma resposta ainda está na rede quando `fetch` retorna, então a resposta
+
+@ 0 2 0 0d6b09b53c6eeefc074b310586dacf2a
++ [Sessões](../../soundness/modules/http-client.md#sessions) descreve como os pedidos
++ partilham uma ligação.

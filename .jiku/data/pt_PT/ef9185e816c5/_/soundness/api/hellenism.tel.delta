@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 07783eac8f07bb860370736ee0cfaa3b
++       Uma segunda extensão do mesmo nome, sobre um `Map` de qualquer `Path on Classpath` para
+
+@ 0 1 0 1873afa64071de960a547b9fed2ad9a0
++       cada entrada é um recurso no seu próprio caminho, lido com `Classloader#resource` ou pela URL

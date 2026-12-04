@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01eceb6293ae793c06cc5c950ed15d48
++ várias, mantidas num `Tls.Identities` e escolhida a cada handshake pelo nome que o
++ seu cliente pede. O repositório pode ser alterado enquanto o listener está em execução. [O

@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 3 0 0164db95de785e650cf557ddeeb5a88b
++ Um servidor MCP, aqui, é um objeto com métodos anotados. Um método marcado com `@tool` torna-se uma
++ ferramenta chamável, e os seus parâmetros e o seu resultado são descritos ao cliente por
++ [schemas JSON](json.md#schemas) derivados dos seus tipos. `@resource` expõe conteúdo numa URI.
+
+@ 0 1 0 106c74a237c8c379025586296b104615
++ Um servidor MCP descreve a si mesmo. As ferramentas são anunciadas com os seus nomes, descrições e
+
+@ 0 1 0 1497f965e61b0a101f85b39e89f9dddb
++ dois afastam-se. O schema diz uma coisa e a implementação outra, e as chamadas de ferramentas do
+
+@ 0 2 0 038cc02dec928aba0c50dfb95171a89b
++ Derivar a descrição da implementação elimina essa lacuna. O método *é* a ferramenta. O seu nome, os
++ tipos dos seus parâmetros e o tipo do seu resultado geram a listagem, e o despacho vai direto para
+
+@ 0 2 0 04a4db05fd50da311e528d8f01495731
++ Um servidor estende `Mcp.Server`, dá um nome a si mesmo e define as suas capacidades como métodos
++ anotados. Cada cliente ligado recebe uma `Session`, criada por `initialize`, na qual o servidor
+
+@ 0 1 0 1260c2fb5c8d725e107e9f37614cfde9
++ O schema de entrada da ferramenta, um `name` do tipo string, e o seu schema de resultado são
+
+@ 0 1 0 180f87f10565fedb09406d0e767b014f
++ row  `@ui(uri)`  uma ferramenta  uma ferramenta cuja interface de utilizador é o recurso na URI
+
+@ 0 1 0 1cf479bec1fd4dc8150901d6f8a28b9e
++ ### Responder ao cliente
+
+@ 0 2 0 0ec480655afba32a107d4f0a01dc0751
++ Uma ferramenta que recebe um `using Mcp.Client` pode falar com o cliente enquanto é executada. `log` envia
++ em stream notificações de progresso. `elicit` pede ao utilizador uma entrada estruturada no meio de uma
+
+@ 0 3 0 147736847f009bc10628e5cab47d7d41
++ Um parâmetro é obrigatório, a menos que o seu tipo seja um [`Optional`](optional-values.md) ou que ele
++ tenha um argumento predefinido. Um cliente pode omitir esses, e a ferramenta vê `Unset` ou o valor
++ predefinido. Um `@about` num parâmetro descreve-o no schema de entrada da ferramenta:
+
+@ 0 1 0 078c94ebf7e0613e16687f98bf98830e
++ como texto ou bytes. `@prompt` devolve uma conversa, escrita com os interpoladores `human` e `agent`
+
+@ 0 1 0 1bea2c27849b34d70807d2c28c6be831
++ ### Servir
+
+@ 0 1 0 095736ac0208fe120722d5b4712e101e
++ O servidor fala o transporte HTTP streamable do MCP: pedidos JSON-RPC por POST, um stream de
+
+@ 0 1 0 0e91c1b0143e008c0220a8cd26e5d9e0
++ - [Servidor HTTP](http-server.md) aloja o endpoint.

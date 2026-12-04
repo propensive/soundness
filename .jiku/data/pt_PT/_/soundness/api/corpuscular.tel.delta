@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 0af512a2b95003b60cf8c37c6532d91e
++ info   os checksums CRC-32, CRC-64 e Adler-32, e a `Digestion` incremental pela qual cada hash é alimentado
+
+@ 0 2 0 0e4697374e5fafbb1966b89bde45086e
++     de contentor precisam — `Crc32` (gzip, PNG, ZIP, XZ), `Crc64` (a forma ECMA-182 usada pelo
++     XZ) e `Adler32` (zlib) — e a interface `Digestion`, pela qual cada hash em Soundness,
+
+@ 0 2 0 189689d5d2407d781f6dbca7feae085c
++     nomeia o checksum em posição de tipo, de modo que um valor recebe o seu checksum com o mesmo
++     `digest[Crc32]` com que recebe o seu hash com `digest[Sha2[256]]`, via gastronomy. Como
+
+@ 0 1 0 19a8934e65efede106cdbba0bb5796ae
++     um formato de contentor grava no seu trailer.
+
+@ 0 1 0 0e9a3448b6b729de1e712e7d9f06dfde
++     Um checksum deteta corrupção acidental e não protege contra nada, por isso `digest` com um
+
+@ 0 1 0 19ccd29fc142f983053b3fe87ca7bb5a
++     modelo de ameaças. O fornecedor do JDK, `providers.javaBaseProvider`, oferece CRC-32 e
+
+@ 0 1 0 131591aed42aa59400bf448dd2edc7c7
++     Uma trait sem membros. Cada algoritmo com que Soundness sabe calcular um digest é um tipo que
+
+@ 0 1 0 1eb1beccba76662e17bb9184baf93a7d
++     traz o seu algoritmo no tipo, de modo que digests de algoritmos diferentes nunca se confundem.
+
+@ 0 2 0 01a66842a6601197175f6d454398b302
++       dos checksums (`Crc32.Accumulator`, `Crc64.Accumulator`, `Adler32.Accumulator`)
++       implementam-na diretamente, e os fornecedores `Hashing` de gastronomy fornecem uma para cada
+
+@ 0 2 0 13879a23decf34661f725d513123797d
++       Um consumidor de stream que lê para uma janela reutilizável alimenta-a com o `#append`
++       em janela, em vez de tirar uma cópia dela: o hash consome a sua entrada de forma síncrona e
+
+@ 0 2 0 1730fb637e161366112e963312881279
++       acesso de leitura a ele; a implementação predefinida copia a janela, e os acumuladores dos
++       checksums sobrescrevem-na para ler o array no lugar, sem alocação.
+
+@ 0 1 0 0d12ab03ad2788de1d73fdeb8087f668
++       O CRC-32 refletido com polinómio `0xedb88320`, cujo valor de verificação para `123456789`
+
+@ 0 2 0 1f51001835e11c7210e9a8478ed00780
++       `.checksum` devolve o CRC como um `Int` com sinal, os bits que os formatos gravam;
++       `Accumulator#value` devolve-o como um `Long` sem sinal.
+
+@ 0 1 0 14e2f93256b493c318f4990dd2dacebc
++       O CRC-64 refletido com polinómio `0xc96c5795d7870f42`, cujo valor de verificação para
+
+@ 0 1 0 0a1fa449190c351b161186ba5b7ae4da
++   entry .table   as oito tabelas de slicing de 256 entradas do CRC-64, achatadas num único array
+
+@ 0 1 0 0def0e1dbbcca07d00750b853a5ed656
++       clássica byte a byte, e `table(k*256 + n)` incorpora um byte `k` posições adiante numa
+
+@ 0 1 0 10d49320fe66cdb30606647a3f2a9f3f
++         Uma `Digestion` mutável cujos `append`s leem a entrada no lugar, oito bytes de cada vez com
+
+@ 0 1 0 0f2f190df5ec17ac1685ee734e0372f9
++       como `s2 << 16 | s1`. O seu valor de verificação para `123456789` é `0x091e01de`, e o

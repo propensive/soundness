@@ -1,0 +1,206 @@
+jiku 2 language
+
+@ 0 4 0 0e82be9cc6d2fbe91c358cd356e0aa73
++     compilando um padrão para um autómato finito e simulando-o sem backtracking, o que é possível
++     porque o subconjunto RE2 deixa de fora as construções que um autómato não consegue exprimir —
++     referências retroativas, lookahead e lookbehind, quantificadores possessivos e grupos atómicos
++     — e rejeita-as quando um padrão é analisado. A mesma restrição torna decidíveis outras duas
+
+@ 0 2 0 0236b96b96a6f1de0dab38451084b763
++     Um padrão é analisado para um `Motif`, que guarda a sua árvore estrutural de `Motif.Node`, o seu
++     número de grupos de captura e o seu `Motif.Program` compilado, e é casado por `matches`, `seek`,
+
+@ 0 1 0 1b676ba620da2a82046cb04355f35141
++     `Symbolizer` consiga descodificar em símbolos (`Text` como codepoints Unicode, hoje); e
+
+@ 0 1 0 1d9d1fca8decbdb905ed00eccc354269
++     kaleidoscope, com `import regexBackends.re2`: cada literal no âmbito é então analisado e
+
+@ 0 2 0 0207051e402d9c920ec9b497a0d3a2bd
++     enquanto um literal sem capturas é ainda compilado para um autómato estático, `Fsa`. O tipo
++     marcador `Re2` é o que marca um tal `Regex in Re2`; a sua instância `Regex.Engine` fica no
+
+@ 0 1 0 0c0336c12c079fde02c63b249767d9e1
++     `\x{…}` e pontuação com escape; as classes ASCII `\d \w \s` e os seus complementos; classes POSIX
+
+@ 0 1 0 14eb2801b8126fa216eeb5e39267e997
++     (inverte a gula), como `(?i)` até ao fim do grupo que a envolve ou `(?i:…)` para um grupo, e
+
+@ 0 1 0 08494ae40a9c5eca10952b9681d39109
++     de modo que um carácter astral é um único símbolo.
+
+@ 0 1 0 164ac7543c22e31f1a6b529acc31a743
++     `Regex.Engine.re2` no kaleidoscope — ainda no âmbito implícito, de modo que nenhuma importação
+
+@ 0 1 0 1537354d1ab1768319a826617f005d80
++ entry .Motif   uma expressão regular RE2 analisada: o seu padrão, a sua árvore de nós, as suas capturas e o seu programa
+
+@ 0 1 0 024f099cd84450fe0afd5e7812a8bddd
++       com a posição e o motivo para qualquer coisa que a sintaxe rejeite, incluindo qualquer construção
+
+@ 0 1 0 005c8a9dcca377ae1212ebe700cf443e
++       autómatos consegue decidir.
+
+@ 0 1 0 187219c2d52c6ca204a97c972b577e76
++       de compilação por meio de `.staged`, de modo que o seu `#node` é `Node.Empty`: só o programa
+
+@ 0 2 0 1e1abfcf55905e5c0a70733551d235ce
++       classe negada e o seu complemento são o mesmo nó), os grupos de captura são numerados a partir
++       de 1 na ordem de abertura, as flags inline têm o âmbito do grupo que as envolve, e a árvore de
+
+@ 0 1 0 0b894a79a6c5b88b172c42c7dd5276fe
++       O que é rejeitado, e porquê: uma referência retroativa `\1` ou `\k<name>`
+
+@ 0 1 0 12819fb5214342b01bfa4da939a30443
++       possessivo `*+` (`PossessiveQuantifier`), um grupo atómico `(?>…)` (`AtomicGroup`), uma
+
+@ 0 1 0 1fd191c048f37ddf00b8eb2b8f9a2dbc
++   entry .staged   reconstrói um motif compilado em tempo de compilação, no máximo uma vez por omissão
+
+@ 0 1 0 1a306c691f6688cb1993de5998675958
++       `regexBackends.re2` constrói o seu extrator a cada casamento, de modo que, sem o cache, as
+
+@ 0 1 0 158774087d9bc09d11c346b89bb44437
++         codepoint; `Klass(ranges)` com qualquer codepoint num `Ranges` (cada forma de classe —
+
+@ 0 1 0 09b782ad9fa627ce0c1d22ea6cf46f5b
++         `Group(child, index)` é um grupo cujo `index` é o seu número de captura a partir de 1, ou
+
+@ 0 1 0 07602c8d5da9836f09a49743d577fb2f
++         row  `WordBoundary`  `\b`  onde um carácter de palavra (`\w`, ASCII) encontra um que não é de palavra
+
+@ 0 1 0 171b7c5a77059ce518b0e72b69aa6b06
++         `Tactic[Motif.Error]` no offset do carácter culpado; por `Program.compile` quando um
+
+@ 0 1 0 0f9bad48ffd72c3913950412a6b27e05
++       entry #number   o número do motivo, de 1 a 21, que é o subnúmero do seu `Motif.Error`
+
+@ 0 3 0 0a0358e9548fbae710996f98884bafbf
++       `start` é um `Ordinal`, `Prim` por omissão, e o `Interval` é baseado em zero sobre unidades
++       UTF-16. Um padrão que precisa de começar com um literal é buscado saltando entre as ocorrências
++       desse literal (`Program#prefix`), e um que precisa de começar com alguma classe de símbolos
+
+@ 0 1 0 184a7395a937dcc60e75a045d8efa5ab
++   entry #search   cada casamento em `start` ou depois dele, como uma `Chain` de intervalos construída de forma preguiçosa
+
+@ 0 1 0 004475c4fed8dfaf09ba572cea37777b
++   entry #subsumes   se este motif casa com todas as entradas com que outro casa, ou com todas as entradas com que todos os de uma lista casam
+
+@ 0 1 0 1966e92cd90c66c908d2e30113c9322b
++       Padrões equivalentes contêm-se mutuamente, de modo que duas verificações decidem a
+
+@ 0 1 0 1f7e4450555c91f21e6582b0422f1a83
++       ao contrário de `#subsumes`. Dois padrões anuláveis intersectam-se na entrada vazia. Lança
+
+@ 0 1 0 00f4fc432cbd7a911d2278e6e22e4e95
++   entry #groups   o que cada grupo de captura casou num casamento da entrada inteira, na ordem dos grupos
+
+@ 0 1 0 0a2a4d88fbcd22bd057d0493b5e1dca2
++       `Unset` para um grupo que não participou de nenhuma iteração. Um grupo repetido regista a sua
+
+@ 0 1 0 1ffdbdb81fbb1a301fe9ca2f0dd41c1a
++       Com `anchored` verdadeiro (o predefinido), a entrada inteira deve casar; com ele falso, é
+
+@ 0 1 0 0cb633bed3c131c817d747487b91c5e0
++       `#spans` porque um `Interval` não consegue registar a *posição* de um casamento vazio, de
+
+@ 0 1 0 0094612cf47d4c0c10719d91a001098e
++         `n` registando os seus limites nos slots `2n` e `2n + 1` e o casamento inteiro nos slots 0 e
+
+@ 0 1 0 1cace98eaa5a96da17c6915de4d2b05f
++         `Motif.Node`, e `Motif#program` guarda-o; `Pike.run` executa-o e `Subsumption` analisa-o.
+
+@ 0 1 0 0dd46722af95a70110d1ebab2f73605d
++         permite a uma busca sem âncora saltar as posições em que nenhum casamento pode começar.
+
+@ 0 1 0 040f98d95a164550098246d1e3392c7f
++         `Jump(target)` continua noutro lugar; `Save(slot, next)` regista a posição atual num
+
+@ 0 2 0 034241ce50c3bb2f06c0ca6f0d109a3e
++     entry #nullable   se um casamento pode não consumir nada, caso em que nenhuma posição pode ser saltada na busca
++     entry #firstBounds   os limites intercalados de cada símbolo com que um casamento pode começar, unidos
+
+@ 0 1 0 13650c32c85e39b50a762e9844f3aec3
++     entry #prefix   o literal mais longo com que cada casamento deve começar, ou texto vazio
+
+@ 0 1 0 17f5a4e479fd06131a2ed1b19f3d52ed
++   entry .Ranges   um conjunto de símbolos como sequências ordenadas e disjuntas de codepoints: a forma que cada classe de caracteres assume
+
+@ 0 1 0 0256db8bdda335800744a0cee58a4686
++         Um `Ranges` guarda os seus `#spans` como uma lista intercalada de limites inclusivos,
+
+@ 0 1 0 05e3b196670aaa40101b20e511db96f2
++         conjuntos são iguais exatamente quando os seus spans são. O construtor é privado; `.apply`,
+
+@ 0 1 0 102a7cbb6c9d825a0db17605017503b8
++         O parser resolve cada forma de classe para um `Ranges`, de modo que
+
+@ 0 1 0 0529a9bd21a354fb028ae3f3782f4691
++     entry .any   `.`: qualquer codepoint exceto a quebra de linha
+
+@ 0 2 0 18d3555a98844dde1c2250c9d8adb1a6
++     entry .anySymbol   qualquer codepoint: `\p{Any}`, e `.` sob a flag `s`
++     entry .where   cada símbolo que um predicado admite, como sequências unidas
+
+@ 0 1 0 024379025f7ed79b125fe19c962a2392
++         exatas sem uma segunda cópia da base de dados Unicode: as próprias tabelas `Character` do
+
+@ 0 1 0 1df04e1507ae01b30f2f6048d094f6fd
++         exatamente; um grupo de uma letra, como `L`, é a união das suas subcategorias, como o RE2 o
+
+@ 0 1 0 1f4243fc9ca127a70c421a186a19675b
++     entry #negate   os símbolos que não estão no conjunto, até `max` (`Ranges.maxSymbol` por omissão)
+
+@ 0 1 0 18c560467b59d6e30c200fc7f765f704
++         Uma órbita de folding nem sempre é um par — `K`, `k` e o sinal de Kelvin equivalem-se —, de
+
+@ 0 1 0 13b810e4f7d4cd820f15d17bede9fcee
++       Uma VM de Pike simula o autómato em largura: em cada posição da entrada, guarda uma lista de
+
+@ 0 1 0 0c00f4f774269e6a01a6313e9387804d
++       primeiro-mais-à-esquerda —, e as posições em que nenhum casamento pode começar são saltadas
+
+@ 0 1 0 1baa0bd4bc7b0ea10ef03f4996bdcb29
++       thread guardou uma posição. `Motif#matches`, `#seek`, `#search` e `#slots` são quem
+
+@ 0 1 0 05fbd2bcde64cc800b656744d35ad81e
++       padrões RE2 são linguagens regulares: `.subsumes`, se cada entrada com que um programa casa
+
+@ 0 1 0 08f795b9c6da83691d5787cf6a016515
++   entry .subsumes   se cada entrada casada por um programa, ou por todos os de uma lista, é casada pela cobertura
+
+@ 0 1 0 1802f977b1637c3807d8fae3d24c55c3
++       determinizada, e a contenção falha num estado alcançável que cada candidato aceita e a
+
+@ 0 1 0 0f11112bd4abad3b0ddd5826865ba846
++       Alcançabilidade, no produto dos dois autómatos, de um ponto em que ambos aceitam. Lança
+
+@ 0 3 0 19cfc6a6904fdb480306a23bb1bacce5
++       Uma classe de tipos, `input is Symbolizer`, que descodifica uma entrada nos símbolos que um
++       `Motif.Program` consome: o seu `#length`, o `#symbol` num offset UTF-16, o offset do símbolo
++       seguinte (`#next`), o símbolo antes de um offset (`#before`), se um símbolo é um carácter de
+
+@ 0 1 0 1777052b17fb172417ef42e07b07e8f2
++       codepoints Unicode, no âmbito implícito.
+
+@ 0 1 0 1e54597e8a3788ad12a38639a4dce9b6
++       `codePointAt` e `codePointBefore`, de modo que um carácter astral é um único símbolo; `find`
+
+@ 0 4 0 147cb78116dcb1ab0dd73b98bf0d0e40
++   entry #symbol   o símbolo num offset
++   entry #next   o offset depois do símbolo num offset
++   entry #before   o símbolo que termina num offset
++   entry #word   se um símbolo é um carácter de palavra (`\w`, ASCII), para `\b` e `\B`
+
+@ 0 1 0 0a765a9e5b7bf29a047b9dcfd7136baa
++ entry .Fsa   um casador da entrada inteira gerado enquanto o código compila: um autómato estático para um padrão
+
+@ 0 1 0 021522b93c683616199a2fa6e325f083
++       backtracking nem acompanha threads. É um contentor nomeado, e não um tipo de função puro,
+
+@ 0 2 0 011353d2dbab0dbb139128cb8c0150b3
++       gerador desiste — e o literal recorre ao seu `Motif.Program` em estágios — para um padrão com
++       fronteira de palavra ou de linha, ou para um cujo autómato exceda 512 estados. Um programa
+
+@ 0 1 0 1727e083a9c327b612b1c8c86906fd16
++   entry .maxStates   o teto de um autómato gerado: 512 estados, acima do qual `.matcher` desiste

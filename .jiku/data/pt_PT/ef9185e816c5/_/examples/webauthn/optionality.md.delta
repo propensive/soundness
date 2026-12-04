@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 10479c5b631b85c0148b080e908bed3d
++ `Ceremonies` guarda o desafio de uma sessão entre dois pedidos, e `conclude` devolve-o uma
+
+@ 0 2 0 19aeb9f2fb87d16111e98e2477f822da
++ Uma resposta oferecida duas vezes não encontra nenhuma cerimónia em andamento, como explica
++ [Numa aplicação web](../../soundness/modules/webauthn.md#in-a-web-application), e a

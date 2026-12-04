@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0694a30d692f304f11c4ec1ba124e65f
++ Outros processos escrevem num repositório, então a ponta de um branch pode mover-se entre uma
+
+@ 0 1 0 0db352edfc53d98912026eecf40505c1
++ se tiver movido desde então, então um commit feito sem ter olhado não pode ser escrito.
+
+@ 0 1 0 1a73f44b5daa83e717f09cc4830e95dc
++ [Observar um repositório que outros alteram](../../soundness/modules/git.md#observing-a-repository-that-others-change)

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 8 0 0d9fd4061512251607a583f955cab420
++ O design tem um requisito. Uma janela pertence a um consumidor, de modo que um stream não pode ser
++ lido duas vezes, nem partilhado. Isso é verificado, e não apenas documentado. Um stream é uma
++ [capability] exclusiva, e as bibliotecas de streaming são compiladas com a [verificação de
++ capturas e de separação](../../philosophy/capture-checking.md) ativada. Usar um stream de novo
++ depois de consumido, ou deixar que um escape do âmbito que é dono da sua origem, é um erro de
++ compilação no código que ativa as duas verificações. Onde a reprodução é realmente desejada,
++ `memoize` esgota o stream uma vez num valor [imutável], que pode então ser partilhado
++ livremente. Essa é a substituta explícita e limitada do cache implícito de uma lista preguiçosa.
+
+@ 0 5 0 137e726003451ca40eb1f1bb1906817d
++ Uma `mark` regista um ponto ao qual voltar, ou a partir do qual copiar. `grab` dá tudo o que está
++ entre duas marcas como um único valor, mesmo quando ele atravessa os blocos em que a origem foi
++ fornecida. Uma marca só pode ser tomada, lida com `grab` e retomada dentro de `hold`, que mantém a
++ região marcada no buffer até ao fim do bloco. Fora de `hold`, o cursor está livre para descartar o
++ que já passou:

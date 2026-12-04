@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0656eb4c7830a6210fdce6899a50a266
++ O AES no modo CBC mantém uma mensagem secreta, e não deteta uma mensagem que foi alterada. Cifrar
++ com ele exige uma autorização no âmbito, então cada concessão à criptografia mais antiga é um import

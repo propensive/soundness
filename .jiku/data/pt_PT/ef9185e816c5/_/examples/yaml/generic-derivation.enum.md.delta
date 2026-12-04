@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0053c62504678491055b5d10bb434e4f
++ # Uma enumeração num mapeamento YAML
+
+@ 0 1 0 0c1b250c514b3033005e640008dbb2aa
++ descodificador derivado para ela lê essa chave primeiro. O nome da chave é escolhido por um import.

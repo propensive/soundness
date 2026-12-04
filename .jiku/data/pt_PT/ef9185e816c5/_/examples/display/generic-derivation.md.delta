@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1b6853d319d2db5c0a4f665c51814ae5
++ `inspect` escreve um valor para um programador. Para uma case class ou uma enumeração, a sua forma
+
+@ 0 1 0 1b9c9fc954233e2013d730bae896e7f6
++ é o seu nome simples. [Inspecionar](../../soundness/modules/display.md#inspecting) descreve cada

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1a0828be8a735402118e004727eb3292
++ # Um registo que passa do fim dos seus bytes
+
+@ 0 2 0 17de5ed3b9ae27ad1ad8bbfac1bc7d90
++ `unpack` verifica o registo inteiro contra o comprimento dos dados antes de ler um campo. Que os
++ dados possam ser curtos demais faz parte do seu tipo, então quem chama precisa de dizer o que

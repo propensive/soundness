@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1706a4fdad129b990b7486ef2e09a483
++ Uma tabela derivada dá a cada coluna o título do seu campo. Onde se quer outro título, um
++ `Table.Relabelling` fornece-o pelo nome, e a derivação utiliza-o: o campo mantém o seu nome no

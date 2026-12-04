@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0ec088d94f6c36fa1a51691e0dc7197a
++ # O mesmo método descodifica texto e dados genéricos
+
+@ 0 1 0 12c16d90a0fee5500b4bf3ab3338d8c0
++ texto, e o tipo pedido escolhe o descodificador.
+
+@ 0 1 0 01e0383f955f3e9d0c6d1ec4d4942679
++ [Codificação e descodificação](../../soundness/modules/generic-data.md#encoding-and-decoding) traz

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 01a2aecd7cb1141919b39c30f1b2d43b
++ devolver uma sentinela, quando o valor não está definido.
+
+@ 0 1 0 08e71c0675cfdd87047843c2fda13af7
++ Proteja o acesso com `.lay`/`.let`, ou forneça um valor predefinido

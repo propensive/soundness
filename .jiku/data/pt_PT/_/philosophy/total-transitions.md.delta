@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 3 0 184f3624c736e9100becf4a044df4ee4
++ [estados impossíveis irrepresentáveis](impossible-states.md): cada operação que leva um valor de
++ um estado a outro deve ser total — definida para qualquer entrada que possa receber. Quando todos os
++ estados de partida são válidos e cada transição entre eles é total, um programa que começa num
+
+@ 0 2 0 0cd56de8734391651384ebca7c9f968a
++ casamento de padrões que deixa de cobrir um caso é a parcialidade na sua forma mais simples, e o
++ Scala informa-a — então os avisos que exigem casamentos exaustivos devem ser ativados e tratados
+
+@ 0 1 0 19c139dad5864c2404e3b4735cd40352
++ produz um erro de compilação em cada casamento que não o considerou: o compilador percorre as
+
+@ 0 1 0 1321a4cd88444bda1708a46deb736f07
++ nada além da parcialidade acidental, que é a que se torna bug.
+
+@ 0 1 0 06fe8524c873f9b919eb334f609c6747
++ Uma operação é parcial quando não tem nada a devolver para algumas das suas entradas. Há três
+
+@ 0 1 0 100ef47752b0db721d1a6b3884f5e7aa
++ column  Uma entrada indefinida torna-se
+
+@ 0 1 0 086aafcaf6e6687d18fdde1ba8705510
++ row  devolver um valor plausível (desonesto)  uma resposta errada que se propaga
+
+@ 0 1 0 110117e47d9564d60102a2207d918ffe
++ devolve um `Optional`, de modo que “não encontrado” é um valor, e não uma exceção ou um `null`:
+
+@ 0 1 0 053fac0d1752d7dc16bbebf6c3dc78ba
++ `connect` não precise de ser parcial.
+
+@ 0 2 0 0bc53ce2f16dc10d1924b1de133a8544
++ A forma desonesta é devolver um valor plausível para os casos indefinidos — zero, vazio, o
++ primeiro elemento —, o que converte uma falha detectável numa resposta errada que se propaga.
+
+@ 0 1 0 1aa89f582e20380b0b8903d183ab36d7
++ Cada casamento sobre `Connection` que não considerou `Draining` agora deixa de compilar, e o
+
+@ 0 1 0 1207b2d6266306a716d7913c95334870
++ modo, de memória, num código que ele talvez não tenha escrito — feita de forma exaustiva, em
+
+@ 0 1 0 07936c8c9599e0611ce2d883f4b22adb
++ consultivos acumulam-se até que ninguém os leia; como erro, ele é uma ferramenta que torna seguro
+
+@ 0 2 0 1195bd605a78d28b1d7999784ee249e7
++ expressão, então nada mais é silenciado; é fácil de encontrar com grep, então cada asserção desse
++ tipo pode ser encontrada e revisada; e é uma afirmação que quem escreve está a fazer, que é
+
+@ 0 1 0 03895b2d6208a37e146e278d8f03015a
++ **O mundo é parcial.** Abrir um ficheiro que existe ainda pode falhar — o disco, as permissões,
+
+@ 0 2 0 1dc832334a52ad0414b8a59e32a129bc
++ ambos analisados de facto concordam — essas coisas podem ser verificadas, mas não por construção.
++ A disciplina é fazer a verificação produzir um valor que carregue o seu resultado, para que o

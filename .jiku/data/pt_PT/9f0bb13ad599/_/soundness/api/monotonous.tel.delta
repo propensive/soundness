@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 177ffb9605abc0e618e63bdd93ae7161
++   entry .Bits   os bits que cada carácter de uma codificação carrega, como tipo: `Serialization.Bits[Hex]` é `4`
+
+@ 0 6 0 0009236148981068067ef1095ca889e4
++       `Alphabet(chars, padding)` é a única forma de criar um, e `chars` precisa de ser um literal de
++       string, porque é verificado quando a chamada é compilada: precisa de ter exatamente `2^bits`
++       caracteres para a codificação, mais um para o preenchimento quando `padding` é `true`; nenhum
++       carácter pode aparecer duas vezes; e cada carácter precisa de ser ASCII. Um alfabeto que viole
++       qualquer uma dessas regras não compila, então um alfabeto errado não pode existir em tempo de
++       execução. Um alfabeto é puro (`caps.Pure`), então não pode capturar uma capability.
+
+@ 0 1 0 0a1f743489b43dfe06d77854d2a3a221
++   entry .apply        `Alphabet("…", padding)`: um alfabeto a partir de um literal de string, com o seu tamanho e os seus caracteres verificados em tempo de compilação
+
+@ 0 3 0 0041a7ecf7234fc90baac45bba13ea93
++   entry #chars        os caracteres da codificação em ordem de valor, e depois o carácter de preenchimento, se houver
++   entry #bits         os bits que cada carácter carrega, a partir da codificação: 4 para `Hex`, 6 para `Base64`
++   entry #padding      se a saída é completada até um grupo inteiro com o último carácter de `#chars`

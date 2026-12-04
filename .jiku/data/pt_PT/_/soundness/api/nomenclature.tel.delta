@@ -1,0 +1,292 @@
+jiku 2 language
+
+@ 0 1 0 036f0ce8794d93870903f957ab82c482
++ info   nomes cujas regras de validade fazem parte do seu tipo, verificados enquanto o código compila e quando o texto chega
+
+@ 0 1 0 03598cbd5afe116414bb5b3160a077d5
++     O _Nomenclature_ representa um nome — um nome de ficheiro, um id de DOM, uma classe CSS, um
+
+@ 0 2 0 0ecf8430ad80a9df1a13137892579aa6
++     given `Nominative` que declara as suas regras como uma interseção de tipos de restrição,
++     `MustNotContain["/"] & MustNotEqual[".."]`, e um `Name` desse plano só existe se o seu texto
+
+@ 0 1 0 0fbe6d79ed684f1a0973e9f0fbfb4f95
++     o código compila, e um texto que chega em tempo de execução torna-se um `Name` por meio de
+
+@ 0 1 0 048a3816d31d9c27074083821196e35f
++     ao texto que embrulha; é covariante no seu plano, então um `Name[A & B]` serve onde se exige
+
+@ 0 1 0 0a11a454c94db8ce12d0fca95104b020
++     plano no âmbito cujas regras ele satisfaz. As regras são objetos `Rule` pareados com tipos
+
+@ 0 2 0 02dc6a9fb22404710e0d1da814a0375b
++     literal — e três regras de predicado parametrizadas, em vez disso, pela sua própria descrição:
++     `JavaIdentifier`, `CssIdentifier` e `DomIdentifier`. Uma regra sabe descrever-se, então o erro
+
+@ 0 1 0 14635140193ef6e41bbb1830d96a3441
++     embutidos; os planos de sistema de ficheiros de galilei (`Linux`, `Windows`, `MacOs`, …), o
+
+@ 0 1 0 1a5726a66f52482712af207157a2a5ad
++     `Name[plane](…)` leem apenas o seu *tipo*, então nenhuma instância chega a ser construída, e
+
+@ 0 2 0 0462cfc7bb82127c067c645e6a63672c
++     um plano declarado no objeto companheiro de uma biblioteca é encontrado pelo âmbito
++     implícito, enquanto um declarado no nível superior de um pacote precisa de ser importado pelo
+
+@ 0 1 0 0a578b5ab16b452207be9843d28377bd
++ entry .Name   texto comprovadamente válido num plano de nomes: `Name[plane]`, um subtipo de `Text`
+
+@ 0 2 0 1d233972175ba2080401761fd4b6d15e
++       `Nominative` no âmbito implícito. Um nome é criado de três formas: `n"…"` escreve um literal
++       e o verifica contra todos os planos no âmbito enquanto o código compila;
+
+@ 0 1 0 1fc266533d0abada15fb1155cb062cca
++       `Name.verify`, os seus givens, `Name.Error` e `Name.Extractor` — estão documentados em
+
+@ 0 1 0 1d4e3c56aa092bb51b595a7fdb070c20
++       `Name` é covariante no seu plano, então `Name[A & B]` é um `Name[A]` e um `Name[B]`: um nome
+
+@ 0 1 0 059989882d75406f0bb30dfab4fb4f84
++       regras idênticas continuam a ser tipos diferentes, então um `Name[Branch]` não é aceite
+
+@ 0 1 0 1594a27803d03eed000d2721d57b262e
++ entry .n   o interpolador `n"…"`: um literal de nome, verificado contra os planos no âmbito enquanto o código compila
+
+@ 0 1 0 1178ffe6a29d046f021a611d4e4e7d3e
++     `Nominative` no âmbito cujas regras o literal satisfaz, então um único literal serve onde
+
+@ 0 1 0 1f0f4b7cec20d060032f35912764822c
++     âmbito o aceitar: _the name `.` is not a valid identifier in any namespace in scope_. Com um
+
+@ 0 1 0 028ad791fa6d370703ed8823885b1ead
++     O interpolador não aceita substituições com `$`, já que o texto precisa de ser conhecido
+
+@ 0 3 0 0c97766bef0c2fae1a7bc2b8ad6097f6
++     Os planos que estão no âmbito decidem o que `n"…"` infere: um plano declarado num objeto
++     companheiro é sempre visível pelo âmbito implícito, e os planos do próprio guarda-chuva — os
++     planos de sistema de ficheiros, `Classpath`, `Probing` — estão entre os candidatos, então um
+
+@ 0 1 0 06a666a5d5ad2958131fea5e7fb5d93a
++ entry .Nominative   a classe de tipos que dá a um plano as suas regras: `plane is Nominative under rules`
+
+@ 0 1 0 031bb81eca54e04b1c4487c355765a4b
++       plano e leem o seu tipo `Limit` para descobrir quais regras executar, na ordem em que estão
+
+@ 0 1 0 05567a5366b3d862098eead2ddbf93da
++       O given é declarado `inline given … = !!`: só o seu tipo chega a ser lido, então nenhuma
+
+@ 0 2 0 1ee206fd040b045d170d54126be14cab
++       onde o âmbito implícito o encontra sem import; um plano com um alias `Rules`, como têm os
++       planos de sistema de ficheiros, permite que as mesmas regras sejam reutilizadas pelo tipo de
+
+@ 0 2 0 12583d24bbe1ea8a0f2bdf05dd719e26
++       nunca o seu valor, então o given de um plano costuma ser `!!`; este construtor é para um given
++       que precisa de ser um valor real, como quando é passado explicitamente.
+
+@ 0 1 0 131800daf2179d061d8e698dde655355
++       Cada restrição, `MustStart`, `MustNotContain`, `CssIdentifier` e as demais, é um objeto que
+
+@ 0 1 0 0cebc38bc3bbb8da173257f8a646f6e4
++ entry .Check   o tipo de uma regra aplicada ao seu parâmetro: `MustStart["x-"]` é um `Check["x-"]`
+
+@ 0 2 0 06e8f8c2cd233ee10704c10e159e6666
++     interseção nos seus membros `Check`, leem o parâmetro de cada um como uma constante de string
++     e encontram o objeto `Rule` que partilha o seu nome. Um `Check` nunca é instanciado: é
+
+@ 0 1 0 16b05421480162d314dd3c1c269e8cb5
++     _must not contain /_. A regra que os planos de sistema de ficheiros usam para proibir um
+
+@ 0 1 0 18cd61254269bef50f1e89c5f9b148e8
++     nomes reserva: os planos de sistema de ficheiros escrevem `MustNotEqual["."] &
+
+@ 0 1 0 1c95dedabbf9a01206848986046aa6a6
++ entry .JavaIdentifier   a regra de que um nome é um identificador Java, parametrizada pela sua descrição
+
+@ 0 1 0 177ca54eb07fac4211b49fffd07ea0e9
++     verificação é a definição de `java.lang.Character`: não vazio, um carácter de início de
+
+@ 0 1 0 1d4d9d1680ebca761e016f34b6cffbb7
++     frase que o erro deve usar, que é a forma que uma regra assume quando a sua verificação é um
+
+@ 0 1 0 12b4f932c21501bc0db915e870cb56c7
++ entry .CssIdentifier   a regra de que um nome é um identificador CSS, parametrizada pela sua descrição
+
+@ 0 2 0 081e206f133bfc440ae9f598570676f3
++     `--` inicial opcional, um carácter de início de identificador (uma letra, `_` ou qualquer
++     carácter não ASCII), depois caracteres de identificador, que também admitem dígitos e `-`.
+
+@ 0 1 0 0c4461a64690f43b1739a8ea49f62fb2
++ entry .DomIdentifier   a regra de que um nome é um id de elemento HTML, parametrizada pela sua descrição
+
+@ 0 1 0 1265fb8e761608010797fd55def6d064
++     Living Standard: pelo menos um carácter e nenhum espaço em branco ASCII (tab, nova linha,
+
+@ 0 2 0 0e97aff404b789f20c61c1ce3fd5ff56
++       `Name[CssClass]` é um texto que pode vir depois de `.` num seletor. Os elementos HTML de
++       honeycomb recebem as suas classes como `Name[CssClass]`s, e é assim que um literal de classe
+
+@ 0 1 0 0b5c4cac1516cb0c06e0c2dd03f013b7
++       No companheiro, portanto no âmbito implícito onde quer que `CssClass` seja nomeado.
+
+@ 0 2 0 1ccfb839a42a71b91e4455d2876adef3
++       No companheiro, portanto no âmbito implícito onde quer que `DomId` seja nomeado.
++   entry .focusable   um id de DOM põe o foco no seu elemento como o seletor CSS `#id`
+
+@ 0 1 0 145c38b91a47325817dd465dfe16d1aa
++       `#` seguido do id, para as bibliotecas que localizam um elemento numa página por um
+
+@ 0 2 0 1bdd80c478e90aba0e758c12116664e2
++     tudo o que um campo exige. O seu given `Nominative` é anónimo, no companheiro, então está no
++     âmbito implícito onde quer que `Required` seja nomeado.
+
+@ 0 1 0 1003c90590c47eee04de66ef2b33fca8
++ entry .disintersect   `disintersect[A & B & C]`: um tipo de interseção desmontado num tipo de tupla
+
+@ 0 1 0 0ca53b3ed86544d20c0d1533a971f5a3
++     convertido para o tipo de tupla e não deve ser usado, apenas o seu tipo.
+
+@ 0 1 0 199a1058dfabc5561f8fc7950a1302ad
++ entry .internal   o tipo opaco `Name` e o seu companheiro, que o pacote `nomenclature` exporta
+
+@ 0 1 0 15d5117c30af850f08a0a6e2e37b252d
++       Não é para uso direto: `Name` fica aqui para que a sua representação como `Text` fique oculta
+
+@ 0 1 0 16ce341746674418053e8a8d0aa32f9f
++       completa. Os seus membros são `Name.apply`, `Name.verify`, os givens `encodable`,
+
+@ 0 1 0 156f8856678b4c44094d25b11671f1db
++   entry .Name   texto comprovadamente válido num plano; veja `nomenclature.Name`
+
+@ 0 1 0 00207931d4b33ead0b16ff71b085a0e0
++         O tipo opaco `Name[+plane] <: Text`, com o seu companheiro. A sua página no pacote
+
+@ 0 1 0 0a12331f9f8ec57c0dcad39b6045b7b1
++         `plane is Nominative` no âmbito — a falta dele é um erro de compilação, _Couldn't find a
+
+@ 0 1 0 0d038f89c1f448dc115058c659494daf
++         planos no âmbito que `n"…"` realiza.
+
+@ 0 1 0 092eb6656f0c48cb025317d867fe37d2
++         serializado exatamente como o seu texto.
+
+@ 0 1 0 0e937b649d0fe14903584dc738306095
++         é escrita para qualquer subtipo de `Name[Any]`, e não para um único plano, já que o `Self` de
+
+@ 0 3 0 14ae4ef78c7adc5414883c3e1bf5c5bc
++     entry .decodable   `text.as[Name[plane]]`: descodificação validada, por meio da classe de tipos `Decodable`
++         Um given `inline`, disponível para qualquer `plane` com um given `Nominative` no âmbito,
++         que descodifica texto por `Name[plane](text)`. Requer uma `Tactic[Name.Error]` no âmbito,
+
+@ 0 1 0 0f1a97d4d4ee139906d57f9ad7ac197d
++         os seus campos por meio de `Decodable` — um documento JSON, um argumento de linha de comando,
+
+@ 0 1 0 0690336069282b6a193eb2410459bf7a
++     entry .Error   lançado quando um texto não é um nome válido no seu plano
+
+@ 0 1 0 17b47fb8c6c9f52b10fdf39dce37d4c1
++           segunda metade é a descrição que a própria regra violada faz do seu parâmetro
+
+@ 0 1 0 1a1f6631afd7ab3c1fa5e3df2add3170
++           falha, e requer um `Diagnostics` no âmbito, como
+
+@ 0 1 0 13f2124d152c7a5e06258fd3967ace74
++       entry #parameter   o parâmetro da regra: o literal ao qual o seu tipo `Check` foi aplicado
+
+@ 0 1 0 189047ddfb1717cc0f5dbc1c0d040c41
++           `n"hello"` expande-se em `Name.Extractor["hello"]()`, então é nesta classe que ficam os
+
+@ 0 1 0 108acaf4f9e1595313b4ffdedc5dc077
++       entry #apply   o literal como um `Name` de todos os planos no âmbito cujas regras ele satisfaz
+
+@ 0 2 0 09e89c1af54a56a21d62c2e99a0048e7
++           todos os givens `Nominative` no âmbito que aceitam o literal, como `Name[A & B]`. Um
++           literal que nenhum plano no âmbito aceita é um erro de compilação, _the name `.` is not
+
+@ 0 1 0 106842dd2b10797400b925f4c9a2900c
++       Não é para uso direto: o objeto existe para que as macros tenham uma sede estável. Os seus
+
+@ 0 1 0 1a9bd10f651b601f16eb556b63928c55
++       `parse2` e `disintersection`, e os auxiliares que eles partilham: `build`, `decompose`,
+
+@ 0 3 0 1a69993801066abe08a1c1afbadffa0e
++   entry .extractor   a macro por trás de `n"…"`: embrulha o tipo do literal num `Name.Extractor`
++   entry .inferName   a macro por trás de `Name.Extractor#apply`: a interseção de todos os planos no âmbito que o aceitam
++       Reúne todos os givens `Nominative` no âmbito, mantém o `Self` de cada um cujas regras
+
+@ 0 3 0 067e542dd88cd63a1156e512879fbf7d
++   entry .build   uma lista de tipos transformada num tipo de tupla
++   entry .decompose   um tipo de interseção desmontado no conjunto dos seus membros
++   entry .everyNominative   todos os givens `Nominative` no âmbito no ponto de expansão, não apenas o melhor
+
+@ 0 1 0 0f0de6f20455a04f083e2d73db04c8e0
++       os dois lados de uma ambiguidade, para que `n"…"` veja todos os planos no âmbito.
+
+@ 0 1 0 1633ee02ff57051e0ba7789337526530
++       Não é para uso direto: contém `staticCompanion`, a macro que resolve um tipo para o seu objeto
+
+@ 0 1 0 086bdf1ecc0f741c16117b7741558280
++       Um `Moniker` é um ordinal `Int` pareado, por meio do seu plano, com o `Vocabulary` que o
+
+@ 0 1 0 021064a0c2ca7ca903851695a5c5d825
++       no âmbito. Ele é codificado como `adjective-animal` e descodificado a partir desse texto,
+
+@ 0 1 0 05b7e3be61d7bb471946abe45900e78d
++       infere a partir do único vocabulário no âmbito. Tanto a codificação quanto a descodificação
+
+@ 0 1 0 19fc875cd13e0d7015548cd7f44f1ff0
++       como o seu ordinal, `10351ᵐᵏ`, já que uma renderização de depuração não pode contar nem com o
+
+@ 0 1 0 0eed503b95f5194c09bd36bb8ba8914e
++       `Moniker.Moniker` é declarado dentro do companheiro para que a sua representação como `Int`
+
+@ 0 2 0 1720014985009f0e18d52e25e70d2b4a
++       escrever. O seu plano é dado por refinamento, `Moniker over Session`.
++   entry .apply   `Moniker[plane](ordinal)`: um moniker no plano do `Vocabulary` no âmbito
+
+@ 0 1 0 0bbb1ccbe12ae6d21505b0c60e37f579
++       um no âmbito. O ordinal não tem o seu intervalo verificado aqui, mas sim quando o moniker é
+
+@ 0 2 0 18184b1ea83eabdb1959643e1d91d4be
++       o seu texto foi descodificado, `adjectiveIndex × animalCount + animalIndex`.
++   entry .inspectable   um moniker é inspecionado como o seu ordinal com um sufixo sobrescrito: `10351ᵐᵏ`
+
+@ 0 2 0 023653a0d6352b110371635c6f5fd7cf
++       vocabulário nem uma tática, que uma renderização de depuração não pode supor no âmbito.
++   entry .encodable   `moniker.encode`: o nome de duas palavras, por meio do `Vocabulary` no âmbito
+
+@ 0 1 0 1ee153128bd6019404a6545af9930377
++       capability e é resolvido onde a tática está no âmbito.
+
+@ 0 1 0 1b7a5fc04903ed31073dc48e1574e86c
++       na lista do vocabulário para a sua posição.
+
+@ 0 1 0 0e831f6f3f15c07c0cab831cb74ec566
++   entry .Error   lançado quando um moniker não pode ser nomeado ou o seu texto não pode ser lido
+
+@ 0 1 0 1677231e658266f90f4f845cacc18fed
++         Erro `↯/s.68.2`, com um subnúmero para o seu `#reason`: _the moniker is not valid because
+
+@ 0 1 0 1f7a53910e1b643d07649fc740db4731
++         um `Diagnostics` no âmbito.
+
+@ 0 1 0 0bccb2041ec2bd990cfb13fdc0f4eb15
++     entry .Reason   os quatro motivos pelos quais um moniker é inválido, cada um com o seu próprio subnúmero de erro
+
+@ 0 1 0 0076c725927ab1f41550ff0d67d3ad13
++           Cada caso tem o seu próprio subnúmero de erro:
+
+@ 0 1 0 194c87d38e0f20d810065537072ffcc4
++     entry .communicable   renderiza cada motivo de um `Moniker.Error` como a sua mensagem
+
+@ 0 1 0 0dd94fb45a6d2ac904e09654802734d2
++       por linha, e nomeia cada ordinal de `0` a `#size - 1` como `adjective-animal`, tomando o
+
+@ 0 1 0 1771f422b8807db014ad7323f00f699d
++       próprios ficheiros de um programa.
+
+@ 0 1 0 0cf65ba515a08acc1c01dc35616c3fe2
++       ser reordenada depois de os monikers terem sido armazenados.
+
+@ 0 2 0 037675f6353f88501601a2db79316b53
++       Divide em `-` e procura cada palavra na sua lista: `Malformed` para um texto que não seja
++       exatamente duas palavras, `UnknownWord` para uma palavra que não esteja na lista da sua

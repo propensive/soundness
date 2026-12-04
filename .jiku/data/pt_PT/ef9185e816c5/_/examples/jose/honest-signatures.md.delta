@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0d27378d88ccfd6c1e35a18720e0aea8
++ Uma chave pública é escrita como um JWK sem cerimónia. Uma chave privada só é escrita quando o
++ token `Divulgence` é passado com ela, então cada lugar onde um segredo é serializado pode ser

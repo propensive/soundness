@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1773495b3a770de90c2925a6c1943d6a
++ row  `↯/s.100.4.8`  `UnclosedQuote`  A parte local entre aspas não tem aspa de fecho.  `[↯/s.100.4.8] the email address is not valid because the quoted local part has no closing quote`  Acrescente o `"` que falta.
+
+@ 0 1 0 09ebc7c4a4f731741fa27c784d5a2932
++ row  `↯/s.100.4.12`  `InvalidChar`  A parte local contém um carácter que não é permitido.  `[↯/s.100.4.12] the email address is not valid because the local part contains the character > which is not allowed`  Remova o carácter culpado ou ponha a parte local entre aspas para permiti-lo.

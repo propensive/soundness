@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 1 0 0ab4ee8bb451aa140a2275289d2a5c6f
++ Uma `Location` é uma latitude e uma longitude, compactadas num único valor. Rumos, distâncias
+
+@ 0 1 0 1bc3fb47bd40d32d009742611dbbfe04
++ Aqui o ângulo é um tipo próprio. Ele é construído por meio da sua unidade, e a sua aritmética dá a
+
+@ 0 1 0 060c0bd9c8de8bea1bd45d3a260a2e62
++ given nomeado, importado ao lado dele, e o último import permite que os exemplos imprimam os seus
+
+@ 0 2 0 0a69bb0eaf4705ba1185920344aa3fb1
++ se espera um `HalfWind` de dezasseis pontos, e um casamento sobre um rumo de quatro pontos é
++ exaustivo sobre quatro casos, e não dezasseis.
+
+@ 0 3 0 03021899ea5d2fe70edfb710bcad2b8f
++ `Locatable`, e passa então a ser aceite onde quer que uma localização seja. As operações
++ geográficas aplicam-se, portanto, diretamente aos valores do domínio, sem que as suas coordenadas
++ precisem de ser extraídas antes.
+
+@ 0 2 0 15a5e35cd9eb5d4812105299feb9ae7e
++ Os geohashes são a codificação base-32 usual, e partilham a propriedade que importa. Duas
++ localizações próximas costumam partilhar um prefixo, de modo que uma consulta por prefixo é uma
+
+@ 0 1 0 03e9ee4ab4ba5edc13be415a83794246
++ codificação fazem com que dois pontos em lados opostos de uma delas não partilhem nada, e é por
+
+@ 0 1 0 183bd7ba365f1dfe18dbb442e6981d56
++ `Geolocation` é descodificada a partir desse texto, e codificada de volta. Uma URI malformada lança
+
+@ 0 1 0 033d742f283147ca169b88d58afe3632
++ - [Codificação em bases](base-encoding.md) lista o alfabeto Geohash entre os seus alfabetos Base32.

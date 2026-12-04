@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1e28e6df79a8028f1444755cede8f056
++ Um método nomeia no seu tipo os eventos que regista em log, com `logs`. Onde ele chama um método
++ que regista eventos de outro tipo, um given diz como esses são carregados, e o seu tipo lê-se
+
+@ 0 1 0 0e63f05ec7bfe0da027d4dfd7702c770
++ [Declarar que um método regista em log](../../soundness/modules/logging.md#declaring-that-a-method-logs)

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0afa608d632e203b130fc3cbeb95997b
++ O código é destacado enquanto está a ser escrito, que é quando está errado. `highlight` é, portanto,
++ definido para qualquer texto: ele não levanta nada e não precisa de estratégia de erro, e o que o

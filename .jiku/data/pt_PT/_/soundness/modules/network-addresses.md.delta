@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 1 0 144a9565becdefef172e49c6170276ce
++ As distinções entre eles existem só na cabeça do programador. Um valor que não é de facto um
+
+@ 0 1 0 19593d567525e1891fa430a358c19acf
++ tarde, se é que é feita, e longe de onde o valor mau entrou.
+
+@ 0 4 0 1eeec2279d7ea3161d6b440073810cf6
++ enquanto compila, e um texto no instante em que é descodificado. Sabe-se que um `Hostname`, um
++ `EmailAddress` e um `Port` são bem formados. As suas partes também são tipadas: a porta de uma URL é
++ um número, e o seu host é um hostname ou um endereço IP. Um endereço que não pode ser construído
++ inválido é a [segurança por construção](../../philosophy/safety-by-construction.md) na sua forma
+
+@ 0 1 0 14d70f274d2ae7ea0c7a2cddcae20b05
++ permite que imprimam os seus resultados:
+
+@ 0 1 0 1e5033340f151f890863df99eae3109e
++ O [interpolador] `url"…"` escreve uma URL, e verifica-a em tempo de compilação:
+
+@ 0 2 0 1e6ff3922e1820721a2162976d266770
++ As partes de uma URL são membros tipados: o seu esquema, host, porta, caminho, consulta e fragmento.
++ Uma substituição coloca um valor no lugar certo. Um número torna-se a porta, e um valor de texto é
+
+@ 0 1 0 1abb8faa77e9726c16064152e97c8205
++ Um texto é descodificado para um `HttpUrl` em tempo de execução, com `as`:
+
+@ 0 2 0 1e63d5a901e453fb1208bd5075194516
++ O [cliente HTTP](http-client.md) envia pedidos a URLs, e [Caminhos](paths.md) descreve a
++ hierarquia que o caminho de uma URL partilha com os caminhos do sistema de ficheiros.
+
+@ 0 1 0 120add8de241f3c812af3190b13901aa
++ O interpolador `ip"…"` atende as duas famílias de endereços. Ele toma o seu tipo, `Ipv4` ou `Ipv6`,
+
+@ 0 1 0 10a16fc4a59a170c0487c8785fa0e7ab
++ verificado contra o intervalo da sua família, de modo que uma máscara impossível é detetada junto
+
+@ 0 1 0 1267fe74c3e142000c5837e4fc53ecbe
++ Uma porta é escrita com `tcp"…"` ou `udp"…"`. O seu tipo regista o transporte e, para um literal, o
+
+@ 0 2 0 0bdce8eaa22e25ed05448d321118d846
++ Os nomes são verificados contra o registo de serviços, inclusive quanto ao transporte para o qual
++ cada um está registado. Pedir um serviço pelo transporte errado não compila:
+
+@ 0 1 0 09fd5bf0ba780f0a063b07f6c5cc818f
++ `Port[Tcp]()`, sem número, pede ao sistema operativo uma porta que não esteja em uso. É disso que
+
+@ 0 2 0 19b9c8f4ad531eec1a24dc89c677451a
++ é uma que pode de facto ser vinculada, não um palpite que pode disputar com outro processo.
++ [Sockets](sockets.md) vincula e liga-se a portas.
+
+@ 0 1 0 07d216972faa9fba15f1343273f49711
++ Um endereço MAC é escrito com `mac"…"`, ou descodificado a partir de texto. Ele é validado como seis
+
+@ 0 1 0 1b009a3087eaac6705de7dfeae92d767
++ os rótulos mantêm a sua grafia:
+
+@ 0 2 0 001f1e46e1cb4f8a09bcb59b80437984
++ As mensagens da RFC 1035 são perguntas, e registos que contêm dados tipados sobre os endereços
++ acima. Elas são codificadas para `Data` e descodificadas a partir dele com os habituais `in` e
+
+@ 0 1 0 0e7a3612e7f14f2f04fef09b032d4bcd
++ registo são de um dos tipos reconhecidos, ou um `Unknown` que guarda os seus bytes:
+
+@ 0 2 0 13d726b14ccf6bc3021efa0ff3b9a585
++ O mDNS acrescenta dois bits: uma pergunta que aceita uma resposta unicast, e um registo que
++ esvazia o cache de um recetor. São campos simples, `unicast` e `flush`, desligados por omissão.
+
+@ 0 1 0 01555fc9d90c7d551fc08d8e3bcdfcee
++ [Descoberta de serviços](service-discovery.md) constrói-se sobre essas mensagens.
+
+@ 0 1 0 1190a5220b5505f8196151440db8f1ae
++ Cada identificador que tem uma forma literal também é descodificado a partir de texto com
+
+@ 0 1 0 1e2f7b6db0a59c370d12303dc03cdaa5
++ entrada de um utilizador pode, portanto, relatar a falha, e não precisa de apenas rejeitar o valor:
+
+@ 0 2 0 111117d8837ed0cc0c9b2f7f711d3446
++ Um campo de um desses tipos numa case class é descodificado da mesma forma, de modo que um
++ `Hostname` num ficheiro de configuração é validado enquanto o [JSON](json.md) ou o

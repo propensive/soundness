@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 180b2ee4064cb721052cb25dc65a71a8
++ decifrado ou aceite.
+
+@ 0 2 0 1defc964dd29de4a17a28fb4cba8326f
++ a sua chave representa, um cuja assinatura ou texto cifrado não confere, uma chave que não pode ser
++ usada como a cifra pedida e um token cujas claims um destinatário precisa de recusar.
+
+@ 0 1 0 18d5d5ce1b6d98611588a9c5066a544b
++ `Expired` e `Premature` comparam as claims `exp` e `nbf` do token com o `Clock` no âmbito; passe
+
+@ 0 1 0 024a16ec7f90d6ef11a225ccd139da2b
++ - `↯/s.105.7` — `PrivateKey.Error`, para uma chave lida de um ficheiro em vez de um JWK

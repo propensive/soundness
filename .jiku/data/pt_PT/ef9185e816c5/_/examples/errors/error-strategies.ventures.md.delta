@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 18f08aec2dc9226a092d5c459119beb1
++ # Todas as falhas de um documento, numa só passada
+
+@ 0 3 0 07f85fda52c9c031190026436825eb99
++ Um descodificador que para no primeiro campo inválido relata uma falha de cada vez. Um `venture`
++ regista os seus erros e deixa os seus irmãos executarem, e o seu valor só pode ser forçado dentro de
++ um `guard`, que é saltado se algo falhou.
+
+@ 0 2 0 188ab26df0699a4e00900876c1f453d5
++ [Ventures e guards](../../soundness/modules/errors.md#ventures-and-guards) explica o que é saltado e
++ o que ainda é executado.

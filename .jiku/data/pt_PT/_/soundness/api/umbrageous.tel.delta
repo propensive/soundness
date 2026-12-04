@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 18f500174d719d2c0d297dea03edde29
++ info   um plugin do compilador que faz shading de pacotes, movendo as suas declarações para baixo de um novo prefixo à medida que são compiladas
+
+@ 0 1 0 189319fea13b2cc413907e0b90aa9ace
++     pacote para um novo prefixo, cada declaração desse pacote, e dos seus subpacotes, é compilada
+
+@ 0 1 0 099562b84a3bb1741c0e0d5a9eb48d28
++     biblioteca e uma cópia embutida em outra, podem conviver num classpath sem que as suas classes
+
+@ 0 1 0 1e7256ab7da3824e18a48f23a622d405
++     O plugin é ativado passando o seu jar ao compilador como `-Xplugin:<path to the
+
+@ 0 2 0 045c904144df0192177d98f0fddf7bac
++     Com esse mapeamento, um ficheiro-fonte que declara `package testing.globe` é compilado como
++     `shaded.v1.testing.globe`. Para cada ficheiro-fonte, ele reescreve três coisas:
+
+@ 0 1 0 1634d82bd6b9ac32100c291ee1221fbf
++     - cada cláusula `package` ganha um import curinga do prefixo de cada mapeamento (exceto o do
+
+@ 0 1 0 0aced881b5d486a5188ae3b59796d241
++     compilador Scala e de nada de Soundness. Ela é publicada como um artefacto independente, e não em
+
+@ 0 1 0 16975ee3924472be15df960319dd33b0
++     plugin. As suas duas classes são exportadas para o guarda-chuva `soundness`, embora nenhum programa
+
+@ 0 1 0 0eb53cc37fffce0a13cbb004a65a2f6b
++   entry #name   o nome do plugin, `umbrageous`, pelo qual as suas opções são endereçadas
+
+@ 0 1 0 1a9f66e3e0ccdc9d194b9892467dc60a
++ entry .Shader   a fase do plugin que move os pacotes mapeados para baixo dos seus prefixos, após a análise
+
+@ 0 1 0 1f9cd5bdb4ad15101ad5ed8d59146b81
++       Uma fase chamada `shade`, que é executada depois de `parser` e antes de `typer`, sobre a árvore não
+
+@ 0 1 0 0bf333b8a39eddef184e5638b1e31d49
++       mapeado para baixo do seu prefixo, acrescenta a cada cláusula `package` um import curinga do

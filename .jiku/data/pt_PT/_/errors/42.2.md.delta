@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 016b051b4371c0d904cc15cde81fb056
++ # `↯/s.42.2` — Literal de carácter ASCII inválido
+
+@ 0 1 0 1515107df9cd52f90a1df181b25130bb
++ Lançado em tempo de compilação pela macro de literais ASCII do Gossamer quando o carácter não

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1e829f0409d543a00eb8a7d43f694885
++ Cada parte de uma imagem é endereçada pelo digest dos seus bytes, e uma imagem com um digest
++ errado é inválida sem nenhum aviso. Aqui uma imagem é montada a partir do seu conteúdo, e o seu

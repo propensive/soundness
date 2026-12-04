@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 1 0 130bc492c480055401e7e8960f116928
++ O Soundness usa tipos infixos em toda a parte, para que um tipo se leia como uma frase, e não como
+
+@ 0 2 0 120faf2d9fa39a770c6d81889d912c99
++ simples o que um valor é e do que uma operação precisa, o que é parte de fazer o código ler-se
++ como [prosa elegante](elegant-prose.md). O seu verdadeiro poder está em que eles se
+
+@ 0 1 0 07fa0792dadc66e100cc85422272124c
++ então `Html.Element of "ul" over "li" in Whatwg` constrói-se exatamente como uma descrição em
+
+@ 0 1 0 08d35bcb6775f57a1d6b14963aa5a04c
++ escreve pode descrever um tipo preciso nomeando as suas partes uma a uma, em vez de montar um tipo
+
+@ 0 1 0 06065955c3bc6f0c1daf972952ee0701
++ O conjunto é pequeno e fixo, e cada preposição mantém o seu significado em toda a parte: `over` é
+
+@ 0 1 0 1dc1fa76b5e1df6205067feea64fe6f0
++ **A posição carrega o significado.** Em `Element["ul", "li", Whatwg]`, um leitor precisa de saber
+
+@ 0 2 0 04dcbd2e7ae890fa0bdd18558aaf9919
++ **Cada parâmetro precisa de ser fornecido.** Um construtor de tipos convencional recebe todos os
++ os seus argumentos ou nenhum, então um tipo parcialmente especificado precisa de um curinga para
+
+@ 0 1 0 0d9b3a80049bf14906a0426734f0cf18
++ `Text is Decodable` é um tipo perfeitamente válido, e `in Json` estreita-o.
+
+@ 0 1 0 0fbf738eeaf8f85c1fd240cc2cfab672
++ existente não precisa de mencionar.
+
+@ 0 1 0 0d9c8cd2cc553ad80144c95b1b1c6bb3
++ lê-se com naturalidade em `Stream[Data] over Credit` e com menos naturalidade em
+
+@ 0 1 0 1ade80662931b1660741c570382a7927
++ bastante para que essas tensões fiquem visíveis, e elas são aceites em vez de escondidas — a
+
+@ 0 1 0 14b9f0f67da6dd480b750fabea580c60
++ de `in Json`, e o leitor precisa de fazer a tradução que a sintaxe deveria poupar-lhe.

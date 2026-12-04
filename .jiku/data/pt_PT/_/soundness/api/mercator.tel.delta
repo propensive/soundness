@@ -1,0 +1,106 @@
+jiku 2 language
+
+@ 0 4 0 1f19e77df213f83b00a0a0603205f024
++     O _Mercator_ abstrai sobre contentores — `Option`, `Try`, as coleções padrão, `Either`, uma
++     `Task` do `parasite` — cujos `map` e `flatMap` partilham nomes, mas nenhum tipo comum,
++     para que uma operação possa ser escrita uma única vez sobre todos eles. As suas três classes de
++     tipos formam uma escada: `Identity` eleva um valor para dentro do contentor (`point`),
+
+@ 0 1 0 01c1b2bd743b0d080fb4c4abfb14ada5
++     que o contentor ainda não tem.
+
+@ 0 1 0 06d45cc2c06057201f2ddea685b72608
++     As instâncias não precisam de ser escritas. Cada objeto companheiro contém uma macro
+
+@ 0 1 0 08b1bbaef9f7b15608e1b991313fe0ef
++     único `map` do tipo, e `Monad` a partir do seu único `flatMap`. Um contentor escrito sem
+
+@ 0 2 0 1eaec6bb7206a7fd1dbf4d823abcb89d
++     vira do avesso uma coleção de contentores, e `traverse` mapeia uma função que pode falhar
++     sobre uma coleção e reúne os resultados num único contentor — “analise tudo isto, e falhe
+
+@ 0 1 0 1611f02c5179bb06060369a86f58dbcd
++ entry .Identity   uma classe de tipos que eleva um único valor para dentro de um contentor: `point`
+
+@ 0 1 0 138e4ec4b7d5592b0e1fc12dd8470523
++       No âmbito implícito. O objeto companheiro de `Either` não tem `apply`, então o `.ident`
+
+@ 0 1 0 0a93095bdb5daf81114be4385ec90c62
++       Uma macro `inline given`, no âmbito implícito. Ela procura no objeto companheiro de `F`
+
+@ 1 1 0 0e1666431a88072811e59633381dd861
++   entry #point   eleva um único valor para dentro do contentor
+
+@ 0 1 0 06650ad65a37a5a217c62af0c070b6df
++ entry .Functor   uma classe de tipos que mapeia uma função sobre o conteúdo de um contentor, com `point` vindo de `Identity`
+
+@ 0 1 0 089ba828017e640c0f9d5965c4fd4d3b
++       Uma macro `inline given`, no âmbito implícito. `#apply` chama o próprio `map` do tipo, e
+
+@ 0 4 0 089e7d47f396284909ebfabd2ddb2b45
++   entry #point   eleva um único valor para dentro do contentor
++   entry #apply   mapeia uma função sobre o conteúdo de um contentor: `functor(value)(lambda)`
++   entry #map   a forma de extensão de `#apply`, sobre qualquer valor do tipo do contentor
++       Utilizável sobre um `F[value]` onde quer que este `Functor[F]` esteja no âmbito léxico
+
+@ 0 1 0 153b1cbeb8be0fc316a3e69c7c8f0e27
++ entry .Monad   uma classe de tipos que encadeia computações num contentor: `bind`, com `map` e `point`
+
+@ 0 2 0 143eae21464a06d61b584aa13c4d80a0
++       contentor ao conteúdo de um contentor e achata o resultado: `flatMap`, sob um nome que não
++       colide com o próprio método do contentor. Ele é derivado, por `.monad`, para qualquer tipo
+
+@ 0 2 0 105a7f5872f42d130edeea6d30828904
++       um `Monad[Task]` no seu objeto companheiro, que exige um `Monitor` e uma sucessão no
++       âmbito. Um `Monad` é `Findable`. `sequence` e `traverse` são as operações que todo `Monad`
+
+@ 0 1 0 1aff8c6abfea7f1002b51dae023bd08d
++       Uma macro `inline given`, no âmbito implícito. `#bind` chama o próprio `flatMap` do tipo,
+
+@ 0 1 0 1eea013eb0ac6e4e009c8250770dc49d
++   entry #bind   aplica uma função que devolve um contentor ao conteúdo de um contentor, e achata
+
+@ 0 1 0 15f026ce8cc1391513cbdbb990abc04d
++       Utilizável sobre um `F[value]` onde quer que este `Monad[F]` esteja no âmbito léxico como
+
+@ 0 1 0 1c52e51fe51aebcc1e6c321611dc3076
++ entry .Cofunctor   uma classe de tipos que mapeia uma função de trás para a frente num contentor contravariante: `contramap`
+
+@ 0 1 0 1cccc5b7a28a16811e651a91ef4cea0b
++       transforma um `F[value]` num `F[value2]` adaptando a sua entrada. Ao contrário das outras
+
+@ 0 1 0 1a2cb1c01cff71f00f9b0d27fa557123
++   entry #apply   adapta um contentor contravariante para aceitar outro tipo: `cofunctor(value)(lambda)`
+
+@ 0 2 0 07665d676dd410ef1ee98033737340d6
++ entry .map   mapeia uma função sobre qualquer contentor com um `Functor`, como método de extensão
++     `value.map(lambda)` para qualquer `F[value]` com um `Functor[F]` no âmbito. Ele não é
+
+@ 0 1 0 0e467364e7a91da21b9f954a2740a408
++     `murmuration`; importe-o como `import mercator.map`. Como a maioria dos contentores tem um
+
+@ 0 4 0 0e0b6e3451743ea80a811b5df4e2c2d5
++ entry .bind   bind monádico sobre qualquer contentor com um `Monad`, e bind carácter a carácter sobre `Text`
++     Dois métodos de extensão partilham o nome. Para qualquer `F[value]` com um `Monad[F]` no
++     âmbito, `value.bind(lambda)` é `flatMap`. Em `Text`, `text.bind(lambda)` aplica uma função
++     `Char => Text` a cada carácter e junta os resultados.
+
+@ 0 1 0 01d9de3fbfce569701a03459ec947e23
++     de coleção do `rudiments`; importe-o como `import mercator.bind`. Um ficheiro que importa
+
+@ 0 4 0 13d5bed3953e79eb033e88404b8f8346
++ entry .sequence   vira do avesso uma coleção de contentores: `List[Try[Int]]` em `Try[List[Int]]`
++     Uma extensão sobre qualquer coleção de `F[element]`, com um `Monad[F]` no âmbito, que
++     combina os contentores em ordem e reconstrói uma coleção do mesmo tipo dentro de um único
++     contentor: `Success` de todos os valores se todos tiverem sucesso, e o primeiro `Failure`
+
+@ 0 2 0 1ae680174aa3409f065621f0e2ffcd6e
++     A coleção é reconstruída por meio da sua instância de `Reshapable`, então uma `List`
++     transforma-se numa `List` e um `Set` num `Set`.
+
+@ 0 2 0 0c12061c617cefda04b4085f1d0d97dc
++ entry .traverse   mapeia uma função que devolve um contentor sobre uma coleção e reúne os resultados num único contentor
++     `elements.traverse(lambda)` é `elements.map(lambda).sequence` numa única passada: uma
+
+@ 0 1 0 0e88462dd9d1e0bb1e918807814e63d2
++     `Monad[F]` no âmbito. É a forma de “analise tudo isto, e falhe se algum falhar”.

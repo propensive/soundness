@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 15a2fd9ed059e29008cc002d10bc14ef
++ inseparável de fazer o código ler-se como [prosa elegante](elegant-prose.md): o nome certo no
+
+@ 0 1 0 1f7931dbcd883236080346c89492cd6c
++ Os nomes também são únicos em todo o Soundness. Cada tipo público tem um único significado no
+
+@ 0 1 0 04fb0e257512843706662119cf9187e3
++ O carácter descritivo estende-se aos menores nomes. Parâmetros de tipo são palavras, não letras: um
+
+@ 0 1 0 0ccc5c7a5b6ba1b10fc7d25c82ff794d
++ que uma assinatura se lê como uma frase sobre os tipos de coisa envolvidos, e as suas cláusulas de
+
+@ 0 1 0 13a3b484f6731b740eab9272ca90a42d
++ alguns caracteres por declaração e devolve-os a cada leitura, que é a troca que a nomenclatura
+
+@ 0 2 0 0c811ac385b618231bb548ccfeabe1b3
++ com um segredo; `Read & Exclusive` lê-se como o modo que nomeia. Nenhum seria melhorado por um nome
++ mais literal, e vários ficariam piores: `combineTimeAndDate` diz menos que `on` e lê-se muito pior.
+
+@ 0 1 0 17fb4b2de7d4f37702d39eac50978515
++ é lido, e a cláusula de restrição lê-se como uma afirmação sobre eles. Nenhuma chave é necessária
+
+@ 0 1 0 0900876b806671c01efce60615ecd74f
++ A unicidade dos nomes não é apenas uma convenção que os revisores vigiam. Como cada módulo
+
+@ 0 1 0 162269b55f79657819b635fc23abfbfd
++ guarda-chuva — de modo que uma colisão é descoberta quando é introduzida, e não quando um utilizador
+
+@ 0 2 0 0a60dc16fe2d07130a96267397d45617
++ tempo `Posix` do aviation tornou-se `Unix` para libertar `soundness.Posix` para o plano do sistema de
++ ficheiros; `Transmitter`, `Trust` e `enumerate` foram renomeados quando colidiram; os tipos de

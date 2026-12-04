@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 09db52c92ee7a44f1cb83e2322b7c06b
++ Um fornecedor emite identificadores para respostas e para lotes, e quem chama os escolhe para os
++ pedidos. Todos são texto na transmissão. Aqui cada um é um `Llm.Id` daquilo que nomeia, então o
+
+@ 0 1 0 0e60080cdfff1d180abed7b68822de86
++ O exemplo é compilado, e não é executado, já que chamaria um fornecedor pela rede.

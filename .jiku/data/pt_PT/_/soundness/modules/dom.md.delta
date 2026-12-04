@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 16d4da92641c71bb006a3885a8837fe2
++ Uma página web é uma árvore de objetos vivos: o documento, os seus elementos e a janela em torno
+
+@ 0 1 0 1a42eb5db6fdfc82043cd6c70f159258
++ `getElementById` recebe e o que devolve.
+
+@ 0 1 0 005dc777871b7e8c18addd88543c702e
++ texto JavaScript ou colocada diretamente num atributo de handler de evento de um elemento
+
+@ 0 2 0 1bb064909b9b809110d7070f7685d029
++ Um programa Scala que gera uma página é executado na JVM, mas o comportamento que ele anexa à página
++ é executado num navegador. A forma usual de cobrir essa distância é uma string: `onclick="…"`,
+
+@ 0 4 0 0e57f5be1e4a34e2161dc0a814f7c4da
++ O que o compilador verifica é a construção. Um membro precisa de existir no tipo estrangeiro, e um
++ argumento precisa de ser um valor Scala com uma contraparte estrangeira conhecida. O mecanismo é o
++ mecanismo geral das [interfaces estrangeiras](foreign-interop.md), com o navegador como o seu
++ ecossistema e o WebIDL do DOM como o seu ficheiro de definições.
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 1846974683682bc80141ba9bb48d17c6
++ JavaScript do mesmo nome, e nada mais: uma referência, a ser resolvida quando a página é executada.
+
+@ 0 1 0 11150c69c08a459e14b4ec0981c70c2a
++ O ecossistema `Browser` tem as suas próprias definições de interface, então nenhum outro import é
+
+@ 0 1 0 047b5541cc7b60a01dfc0ec3a2567b46
++ Os membros de um valor estrangeiro são os membros que a sua interface WebIDL declara, e
+
+@ 0 1 0 1298c20af2b93fc6001a73a450c52dbc
++ `getElementById`, que devolve um `HTMLElement`. O resultado é, portanto, navegado adiante, até
+
+@ 0 2 0 0b45620e11ed74221d42e1d6ddcfc4f0
++ `querySelectorAll` devolve uma sequência, e uma sequência é indexada com um inteiro, para dar um
++ elemento do seu tipo declarado. `Window` declara um atributo `document`, então a mesma página
+
+@ 0 1 0 1cceed2bbbf2975a161217ab349099a6
++ Cada argumento é verificado contra o tipo declarado do seu parâmetro, nos termos do próprio
+
+@ 0 1 0 00a2b12183342e3e16658da215b83a27
++ O `expr` de um valor estrangeiro é a sua expressão, uma `Foreign.Expression`, que é uma pequena
+
+@ 0 1 0 1c9ea1080f0bc90b02f8a1fe15845280
++ A expressão em si é um dado simples, e pode ser inspecionada ou usada num casamento de
+
+@ 0 1 0 15c050f3f7af6a6011d250d16fcd61cf
++ Só é aceite um valor estrangeiro do ecossistema `Browser`. Uma expressão estrangeira de outro
+
+@ 0 1 0 18e8e936f2689e101ccf154dc8dc4fd5
++ nenhuma maneira de ser executada numa página. Ela não pode ser um handler de evento, por mais bem

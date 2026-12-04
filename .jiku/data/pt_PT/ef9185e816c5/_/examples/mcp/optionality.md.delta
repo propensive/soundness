@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 06c03dcce24c84b615920a2d7e8c820e
++ assinatura: um parâmetro é obrigatório, a menos que o seu tipo seja um `Optional` ou que ele tenha
++ um valor predefinido. A ferramenta então vê `Unset`, ou o valor predefinido, e diz o que um valor ausente
+
+@ 0 1 0 0ffa07592b495c3c0c8b03faf4eebda0
++ [Responder ao cliente](../../soundness/modules/mcp.md#talking-back-to-the-client) descreve os

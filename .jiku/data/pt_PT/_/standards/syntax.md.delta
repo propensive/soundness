@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 19ea1625f30dc6e8158dae2e090d8cdb
++ segue agora são o **Consequent Style**, mantido no seu próprio repositório
+
+@ 0 1 0 1a363795b9b44988117cd3338f06a44b
++ seu cabeçalho de licença (e, portanto, o seu comprimento em linhas) e, opcionalmente, o nome
+
+@ 0 1 0 0b7c4fe72f3fea061277b9a451fc490d
++ seguida do seu número dentro desse princípio:
+
+@ 0 1 0 0918f82a2a8053d901131a0d9176a109
++ Cada página `SN-nnn` aposentada em [`doc/errors/`](../errors/) também nomeia a sua

@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 1 0 1c75c269330abb7613226c0bad89a44a
++ lá não custa nada e não exige cerimónia.
+
+@ 0 1 0 1ec54efb02cbd0500964cd135a9b9433
++ row  `Option`  sim  embrulhado num `Some`  sim: `Option[Option[T]]` tem dois vazios distintos
+
+@ 0 2 0 16a2f1e777d52c1a0bbfbfceac4d426e
++ `null` é invisível para o compilador. `Option` é visível, mas faz cada valor presente pagar por um
++ invólucro, e o código que encontra um `Option` aninhado precisa de atravessar as duas camadas.
+
+@ 0 1 0 17c76e2d12a8e0aa1d1cc453539e31c7
++ ela seja tratada. Ele comporta-se como o próprio valor quando o valor está presente. Ele apoia-se
+
+@ 0 1 0 0bf97be4dfcddcad1d0545a42a173950
++ `soundness`, e o segundo import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 0d0404a84c5228dd1206cce21d2b89ed
++ ### Representar a ausência
+
+@ 0 1 0 063055ca6acd1006050168d4a41fcded
++ ### Fornecer um fallback
+
+@ 0 1 0 06c2fe28851c37911aa628f897c5be41
++ ### Transformar
+
+@ 0 1 0 124aa5745350e5cc0df327240ca6d6e0
++ Como a opcionalidade é plana, `let` faz o trabalho tanto de `map` quanto de `flatMap` num
+
+@ 0 1 0 0fd916ef8fc02c5400fc4d59c4a9bc6c
++ chamadas a `let` encadeiam-se sem aninhamento:
+
+@ 0 1 0 0126be49bcdbb3ad065006bcdc477a54
++ presença, então o seu resultado é um valor simples, não um `Optional`:
+
+@ 0 1 0 1b345e95b13fe5be16d6172ef84df7a7
++ ### Testar a presença
+
+@ 0 1 0 19915189aa7c7db70a711129745021c7
++ ### Exigir um valor
+
+@ 0 1 0 0e3e0b1d35f6f6590f5799a32f75ef52
++ Às vezes sabe-se que um valor está presente, embora o seu tipo não possa dizê-lo. `assume` afirma
+
+@ 0 2 0 0f6fae57846d1d9e03dfa24dc40b7268
++ `presume`, em vez disso, recorre ao valor predefinido do tipo: um texto vazio, um zero, uma lista vazia. Está
++ disponível para os tipos que [declaram um valor predefinido](#defaults):
+
+@ 0 1 0 0cbd3d330904d0c414b6c7db7c5e4567
++ `compact` reduz uma coleção de valores opcionais aos valores que estão presentes, numa coleção
+
+@ 0 1 0 051f497a6ba345be0c7d147fd1d56c7f
++ chave num mapa, ou o primeiro elemento de uma lista, dá um `Optional`, já que pode não haver
+
+@ 0 1 0 0d1c1eb0a3adcdd51b7bd4941369a546
++ ### Construir um opcional
+
+@ 0 1 0 0f09c619c5fe8a6908cd9c1f4923fd85
++ Uma condição transforma qualquer valor num valor opcional. `unless` descarta o valor quando um
+
+@ 0 1 0 1e1edc518e78f74f021b41270005427e
++ operação lançou um erro. [Erros](errors.md#choosing-a-strategy) descreve-o.
+
+@ 0 1 0 16bdf17c9ae1915717cfd3efa6315eeb
++ ### Trabalhar com `Option`
+
+@ 0 1 0 18671a5e50d7837f0ccedd43fd43a635
++ Um `Option` às vezes é inevitável, na fronteira com outra biblioteca. Os dois convertem-se nas
+
+@ 0 1 0 1ffbd4d6bd215e1b1da5a2cfda079db1
++ ausente é deixado de fora da saída, e um campo que falta num documento é lido como `Unset`.
+
+@ 0 1 0 124c45e0397fa26e0eb1dcfdff149643
++ campo faltante um erro; os outros formatos comportam-se da mesma forma.
+
+@ 0 1 0 0870fc9434a3741a0d28b7e0b08f4d65
++ para cada valor presente. Numa estrutura de dados de um milhão de registos, são um milhão de
+
+@ 0 2 0 0eafda1427586c231944eac3edba72aa
++ cadeia de fallbacks reduz-se sem construir opcionais intermediários, e um fallback que é uma
++ constante torna-se uma constante. [Custo zero](../../philosophy/zero-cost.md) explica por que
+
+@ 0 2 0 0835739f058fe82c1825621c8e004f20
++ representação, então não se pode aninhar. Isso é verificado em tempo de compilação: um tipo que
++ não se poderia tornar opcional sem ambiguidade é rejeitado onde é escrito.
+
+@ 0 1 0 0eaeeca795599155024bc0c51875f59f
++ ### Exigir um tipo sem ambiguidade
+
+@ 0 1 0 038ecfbed29d6d9f1140ce6f278bec52
++ ### Valores predefinidos
+
+@ 0 1 0 0a694d60238f29ce1053dc843dced60e
++ Um `Default` é calculado cada vez que é pedido, não armazenado, de modo que um valor predefinido caro de

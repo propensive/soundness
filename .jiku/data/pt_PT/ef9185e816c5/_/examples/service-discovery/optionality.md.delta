@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 05bce78823ae46f31049abad4a40f084
++ # Uma chave que um registo TXT pode não ter
+
+@ 0 1 0 062b4fff35807d870cce0890b98c3387
++ Uma instância descreve-se num registo TXT de chaves e valores, e um registo não precisa de ter a
+
+@ 0 1 0 0f6bd955c588ae970bf6a92ee9e265b6
++ descreve o registo, e [opcionalidade](../../philosophy/optionality.md) o tipo.

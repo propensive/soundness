@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06c8bba94fc34ff812b91d743f2c500b
++ Um rótulo que precisou de ser afastado do seu ponto tem uma linha de chamada, uma linha de volta até
++ ao que ele nomeia, e um rótulo que ficou no lugar não tem nenhuma. A linha de chamada é, portanto,

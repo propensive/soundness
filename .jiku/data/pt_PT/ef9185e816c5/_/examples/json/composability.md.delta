@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1b78157f2aa566960968310289480edd
++ Um ficheiro de documentos JSON, um por linha, é um fluxo de registos que são lidos, cada um, como
+
+@ 0 1 0 09353eb8165713c00cb943292967b8b3
++ [registos](../../soundness/modules/streams.md#records) as outras maneiras de dividir uma fonte.

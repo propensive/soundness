@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 177cb98f640d0a28170f4414e5874583
++ Qual classloader resolve um recurso é decidido por um import, para todas as leituras no seu âmbito.
+
+@ 0 1 0 079914ef3e2aa82f191aadd06cc6188b
++ [Escolher um classloader](../../soundness/modules/classpath.md#choosing-a-classloader) traz a

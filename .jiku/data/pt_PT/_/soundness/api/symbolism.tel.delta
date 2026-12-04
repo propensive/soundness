@@ -1,0 +1,102 @@
+jiku 2 language
+
+@ 0 1 0 1249024139f7da6e1163d11b42c045f4
++     `Concatenable`, que torna cada tipo concatenável `Addable`, de modo que coleções e texto se
+
+@ 0 1 0 09b395b87bf65b4716d90e8812327238
++     uma comparação total de três vias que devolve uma `Comparison`, por meio da qual as coleções
+
+@ 0 1 0 15608a64b320f1600a188e8cefddeabb
++     plataformas, e tudo é exportado para o guarda-chuva `soundness`. Cada instância fica no
+
+@ 0 1 0 190a6ef57908ca681e6f7c45f3623258
++     right` em âmbito; o seu tipo é o `Result` da instância. Primeiro ela procura, enquanto a
+
+@ 0 1 0 0afa4f84c7c0a1441e151c7c4b530ad2
++     Subtractable by right` em âmbito, e retorna o `Result` da instância. Como para `+`, um
+
+@ 0 1 0 058fedabcb17313a011e4913aef4260c
++     by right` em âmbito, e devolve o `Result` da instância, e é assim que um comprimento vezes
+
+@ 0 1 0 0c398849aaf500e60905c31ff5837fa0
++     `Zeroic` multiplica-se por um `Int` como repetição, de modo que `t"ab"*3` é `t"ababab"`.
+
+@ 0 1 0 0312a3b11634ae0411d90c1216335137
++     right` em âmbito, e devolve o `Result` da instância. A divisão inteira trunca, como faz o
+
+@ 0 1 0 0610451cee29449a1b4964d11d7b934e
++     âmbito, e devolve o `Result` da instância. Um `Byte` ou um `Short` é negado de volta ao seu
+
+@ 0 1 0 0b2e76493bad92850b240821d2ff0e5d
++     Uma extensão sobre qualquer tipo com um `Rootable[2]`, que devolve o `Result` da instância.
+
+@ 0 1 0 05227145e900cf0c04efa16fbd7fe287
++     Uma extensão sobre qualquer tipo com um `Rootable[3]`, que devolve o `Result` da instância;
+
+@ 0 1 0 00c957fea8bbbb3f0289f23f82dbb3c7
++     `zero[T]` precisa de um `T is Zeroic` em âmbito. É onde começa uma soma ou uma concatenação
+
+@ 0 1 0 1786fd33f5132733077058163905fdca
++       `+` serve a todas as combinações.
+
+@ 0 1 0 16bd8e7cfe80e43e0646b44e5237dfb3
++       ao seu próprio tipo, dando a volta em caso de overflow. Cada tipo `Concatenable` é
+
+@ 0 1 0 16b5b99e462313d71a47ef011c4e638b
++   entry .concatenable   torna cada tipo `Concatenable` `Addable`, de modo que `+` junta listas, conjuntos, mapas e texto
+
+@ 0 1 0 02980ad9c938cc02001314764a34e739
++       que seja `Concatenable` consigo mesmo e `Zeroic` multiplica-se por um `Int` como
+
+@ 0 2 0 0a7a321d25d35f0a05ccc320e3954bf3
++       integral divide-se por si mesmo resultando em si mesmo, truncando, e por um `Double`
++       resultando num `Double`; um `Double` ou `Float` divide-se por um `Int`, e um `Float` por
+
+@ 0 1 0 0123c9fed6cc75eb014b1a3cef6d6847
++       de modo que um tipo pode ser negado resultando noutro, como um número sem sinal poderia
+
+@ 0 1 0 1153c46745773a380f178dcc65fe885a
++       numéricos, a `String` vazia, e o que quer que um tipo definido pelo utilizador chame de
+
+@ 0 1 0 0c14afffe20ab95316088116387a73ae
++       Um `Self is Concatenable by Operand to Result` junta dois valores, um após o outro. Cada
+
+@ 0 1 0 0eb0591a648852280497f3737305225f
++       biblioteca padrão; um tipo concatenável consigo mesmo que também é `Zeroic` multiplica-se
+
+@ 0 1 0 032482655164d9df12730642fbd64f16
++   entry .map   junta dois `Map`s, vencendo os valores do operando direito para uma chave partilhada
+
+@ 0 1 0 088b82e46861d25a1623a02f13793d47
++   entry .ledger   junta dois `Ledger`s, vencendo o operando direito para uma chave partilhada
+
+@ 0 1 0 1aab9afeb56fd3280ce065f63e80dee3
++       zero, não precisa de casar.
+
+@ 0 1 0 17991c7c508e93900f5e789399014b23
++       Uma instância de `Comparable` compara dois valores do seu tipo, devolvendo
+
+@ 0 1 0 035e1a0258620a5f11e48fc9c265ec29
++       modo que `Double` e `Float` têm a ordem *total* do JDK — `NaN` depois de todos os outros valores,
+
+@ 0 1 0 0847b50d62f5054915bcabe55d04332d
++       Qualquer tipo com um `Ordering` da biblioteca padrão em âmbito é `Comparable` por meio de
+
+@ 0 1 0 0c8e1a58e3300be8026c0905116114ee
++       ordenam sem cerimónia; uma instância nativa sempre tem precedência sobre ela. No sentido
+
+@ 0 1 0 1a923750d6af596903e0e24a74c16407
++       insistem num.
+
+@ 0 1 0 17b1873458dec4de18741fefff75bf75
++   entry .apply   uma instância de `Comparable` a partir de uma função que devolve uma `Comparison`
+
+@ 0 2 0 0cc2c2b14d45780d0b1e24127b068e70
++       Não é para uso direto: `object Comparable` estende-o, para que o seu given seja
++       encontrado no âmbito implícito de `Comparable`, mas sempre com uma instância nativa tendo
+
+@ 0 1 0 10a822a5e6a09c2b01d11323a7cf2527
++   entry #ordering   torna `Comparable` qualquer tipo com um `Ordering` da biblioteca padrão em âmbito
+
+@ 0 1 0 184bb02a03906fb10c5f4a2c143e4130
++       sem despacho. A extensão `+` procura uma, enquanto está a ser expandida inline, antes de

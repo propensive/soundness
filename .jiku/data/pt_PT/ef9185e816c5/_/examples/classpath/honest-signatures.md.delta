@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 172784144fe783ff105df5fbb244d41a
++ recebeu nenhum não recorre ao que quer que a thread esteja a carregar.
+
+@ 0 1 0 0a7bbe015303676605f8afde39cb1e78
++ [Escolher um classloader](../../soundness/modules/classpath.md#choosing-a-classloader) explica por

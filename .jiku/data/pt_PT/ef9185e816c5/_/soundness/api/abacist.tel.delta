@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 1ef5b84d80c387060eb4e3ac5ecfdf56
++       Cada componente exibido é o seu número seguido do seu nome, e os componentes são unidos por
++       `#separator`, depois de `#prefix`. Componentes nulos são omitidos, como na renderização
++       predefinida, e cada nome permanece com a sua própria unidade: `Quanta(5, 0)` como `Height` é exibido
++       como `5'`. Um valor cujos componentes são todos nulos é exibido como um zero da sua menor
++       unidade, `0"`.
+
+@ 0 2 0 1b7d123f6b5a89fb15719638b3f8936e
++   entry #prefix   o texto que precede os componentes exibidos: vazio por omissão
++   entry #separator   o texto entre os componentes exibidos: um espaço por omissão
+
+@ 0 3 0 1107d0c6f1f5fa0d0dc3b39f3d5d02e1
++         componente não nulo é o seu número e o símbolo da sua unidade, unidos por espaços (`1st 3lb
++         2oz`); um valor cujos componentes são todos nulos é exibido como um zero da sua menor
++         unidade (`0oz`).

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 0cd1121ab68d8cdf18dc4b42d7726647
++   entry .int   descodifica um `Int` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
+
+@ 0 3 0 017f02715c90ccc40735fbcbf87a543a
++       precisa de ser um inteiro decimal opcionalmente com sinal, sem espaço ao redor. Texto que
++       não é um inteiro lança `Number.Error` com `Reason.Unparseable`; um inteiro fora do
++       intervalo de um `Int` lança-o com `Reason.OutOfRange`.
+
+@ 0 4 0 1b2044cf409d3f6f1a3355b1d6d9b053
++   entry .long   descodifica um `Long` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
++       Precisa de uma `Tactic[Number.Error]`; analisa com `java.lang.Long.parseLong`. Texto que
++       não é um inteiro lança `Number.Error` com `Reason.Unparseable`; um inteiro fora do
++       intervalo de um `Long` lança-o com `Reason.OutOfRange`.

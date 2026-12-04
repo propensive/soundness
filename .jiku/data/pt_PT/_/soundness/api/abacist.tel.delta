@@ -1,0 +1,155 @@
+jiku 2 language
+
+@ 0 1 0 058d5446559c10901aeb3a0840f92f29
++     _Abacist_ representa um valor contado numa *cascata* de unidades em múltiplos exatos, mas
+
+@ 0 1 0 1f9535e74c5ff23d19028f708e4505c1
++     aritmética. O tipo declara a cascata, a menor unidade como o seu parâmetro de tipo e as
+
+@ 0 1 0 1bf1ed1b794fae0f0dd3ce915368f7a7
++     razões entre elas são conhecidas e um `Quanta` converte-se de e para uma `Quantity` comum.
+
+@ 0 1 0 0040f0c3f880d3e1197fa4d617618d0c
++     Um valor é escrito a partir da maior unidade, como é falado, e os seus componentes são lidos
+
+@ 0 1 0 0076a05411c16efd0c3d83e83e42b0ca
++     inteiro contado na sua menor unidade, então a aritmética sobre ele é aritmética inteira; a
+
+@ 0 2 0 1c4b94cc4be9483a090bc838221f1354
++     verificada quando é usada: cada unidade deve ter a mesma dimensão, e um componente literal
++     deve ser não negativo e menor que o número das suas unidades que formam a seguinte.
+
+@ 0 1 0 0d98bf61abdc3d841a37b197105cbc6c
++     de quantitative para as suas unidades. Tudo é exportado para o guarda-chuva `soundness`. O tipo
+
+@ 0 1 0 1e948247627c6ab31118db62a72e24fa
++ entry .Quanta   um valor numa cascata de unidades, como um número inteiro de cada uma: pés e polegadas, horas e minutos
+
+@ 0 1 0 03d791b87528e21612b7cbf58bb87a6a
++       `Quanta[Base] in (Unit1, Unit2, …)` é um valor contado numa cascata de unidades de uma
+
+@ 0 2 0 1b9efe84cedd5a051c2bea9ee2808e22
++       depois de `in` é a sua `Form`, uma tupla de unidades ou uma única unidade, e um
++       `Quanta[Base]` sem `in` é uma contagem apenas da unidade base. Cada unidade é uma unidade
+
+@ 0 1 0 130a8534af41266a08e2068a6f1f7944
++       `Quanta(…)` recebe os componentes a partir do maior e obtém a sua cascata do tipo esperado,
+
+@ 0 1 0 024468ab4536739e01e36210d11dd999
++       zero. Um componente literal negativo, ou tão grande quanto o número das suas unidades na
+
+@ 0 1 0 00263d5e448d095a116853ec55812d2c
++       Em tempo de execução, um `Quanta` é um único `Long`: o valor inteiro na sua unidade base,
+
+@ 0 3 0 1495da33068baaba018697a887672c57
++       cascatas diferentes, por meio do seu supertipo comum `Quanta[Base]` — e agregados com
++       `total` e `mean`. Eles convertem-se numa `Quantity` com `quantity` e a partir de uma com
++       `Quantity#quanta`. O resultado de uma subtração pode ser negativo, e então cada componente
+
+@ 0 2 0 020f0781f562a8431723db89cb366ae6
++       Os givens do objeto companheiro estão no âmbito implícito: `show` renderiza os componentes
++       não nulos com os símbolos das suas unidades (`1st 3lb 2oz`, ou os nomes de um given
+
+@ 0 1 0 0bf4a9d78b8cc55907880daac35bad71
++     são ambos bem formados, assim como uma cascata de várias unidades numa tupla.
+
+@ 0 1 0 0e7f293b66cbea9602fb305cede0380f
++ entry .quanta   converte uma `Quantity` num `Quanta` de uma cascata escolhida, arredondando para a sua menor unidade
+
+@ 0 1 0 0cf99af70e0dbafa08d5297ecad1951b
++       `Quanta` `Result`, na sua unidade base, e arredonda para a unidade inteira mais próxima. A
+
+@ 0 1 0 1d73feb78010d8331c36be6931dcee48
++       `show` usa. É uma trait de um único método abstrato, então basta uma lambda que devolva os
+
+@ 0 2 0 15245072d08a2e3f19f8e9de679d54f4
++       Cada componente exibido é o seu número seguido do seu nome, e os componentes são unidos por
++       `#separator`. Componentes nulos são omitidos, como na renderização predefinida, e os nomes são
+
+@ 0 2 0 18075bce3ec7a8f9017f7382303e951b
++   entry #prefix   texto destinado a preceder a renderização; vazio por omissão, e atualmente não usado por `show`
++   entry #separator   o texto entre os componentes exibidos: um espaço por omissão
+
+@ 0 2 0 177e640730c628c20bdffbff9dbe5d43
++       `Long`, e é o prefixo desse tipo, então os seus métodos de extensão aplicam-se a todo
++       `Quanta` sem import. `Quanta` é exportado daqui para o pacote `abacist`, onde está a sua
+
+@ 0 1 0 1b52cb26b197a34f161d53235faa36a5
++   entry .Quanta   um valor numa cascata de unidades, mantido como um único `Long`; veja `abacist.Quanta`
+
+@ 0 2 0 1e69526267e7e27a1c7ab35ca1419189
++         O tipo opaco `Quanta[Base <: AnyUnit] = Long` e o seu objeto companheiro de construtores e
++         givens. A sua página no pacote `abacist` tem a descrição completa. O companheiro herda o seu
+
+@ 0 1 0 1fad04f5b646dbfa0d9ef745f8b2950a
++     entry .apply   constrói um valor a partir dos seus componentes, a partir da maior unidade, na cascata do tipo esperado
+
+@ 0 1 0 1329bac468a8d4b70519bfc2164e6b0f
++         demais para a sua unidade, ou mais componentes que unidades, é um erro de compilação; um
+
+@ 0 2 0 194b12b2051bb4600bcd81a0ccf7a6d2
++         não se possa fixar em `Nothing`.
++     entry .typeable   permite que um tipo `Quanta` seja casado num padrão contra `Any`
+
+@ 0 1 0 0b06460735bb40ad1d686f2b6c3f6f52
++     entry .multiplicable   `*` por um `Double`, arredondando metade para cima até à unidade base mais próxima
+
+@ 0 1 0 113a0fd48130c5c904917f9221b91687
++     entry .divisible   `/` por um `Double`, arredondando metade para cima até à unidade base mais próxima
+
+@ 0 1 0 156b6504e92af94217dc9a3cf1404056
++         componente não nulo é o seu número e o símbolo da sua unidade, unidos por espaços
+
+@ 0 3 0 0f6c891bd9bb51ef0c8fce73618cd6ae
++     entry .showable   exibe um `Quanta` com uma `Form` pelos seus componentes não nulos, como `3lb 2oz`
++     entry .showableBare   exibe um `Quanta[Base]` puro pela sua contagem e unidade, como `9s`
++     entry .distributiveQuanta   constrói o `Distributive` de um tipo `Quanta`, pelos seus componentes
+
+@ 0 1 0 145b17acbf184c080afa332030d6531b
++         valor são os seus componentes como `Long`s, a partir da maior unidade, e as partes
+
+@ 0 1 0 14c531a647ce3aa914c22aea7734ebe4
++     entry .distributive2Bare   formata um `Quanta[Base]` puro como o seu único componente, como `Distributive by Long`
+
+@ 0 1 0 0143b27856df415c0802d0c4f82859a3
++   entry .long   o valor como um único `Long`: o todo contado na sua menor unidade
+
+@ 0 1 0 0fd4c83f0f32271c05e73f367b67c08a
++   entry .apply   o componente de um `Quanta` numa das suas unidades, como `value[Minutes]`
+
+@ 0 2 0 142f401465be236e115aeeaeb86aad1a
++   entry .quantity   o valor como uma `Quantity` na unidade principal da sua dimensão
++       Uma extensão sobre todo `Quanta`: um comprimento torna-se `Quantity[Metres[1]]`, uma massa
+
+@ 0 1 0 018f45c9066ba9e803bd85fa6ffdb9de
++   entry .components   os componentes como um `Ledger` do símbolo de cada unidade para a sua contagem, a partir da maior
+
+@ 0 1 0 1155d52a5888b6ae12a6610317ad3676
++       é `st → 0`, `lb → 3`, `oz → 2`. Uma unidade em potência diferente de 1 tem a sua potência
+
+@ 0 4 0 16e4a89df3f821eb09b5937281fa2934
++   entry .multiply   multiplica por um `Double`, arredondando metade para cima até à unidade base mais próxima
++       Uma extensão sobre todo `Quanta`, que mantém o tipo do recetor; o mesmo que `*`.
++   entry .divide   divide por um `Double`, arredondando metade para cima até à unidade base mais próxima
++       Uma extensão sobre todo `Quanta`, que mantém o tipo do recetor; o mesmo que `/`.
+
+@ 0 2 0 1b2d94ea00c5103b0b9efc1c6d295d28
++       unidades, então as suas contagens são transferidas para a maior que resta. O valor não muda;
++       apenas a sua cascata muda. `n` deve ser um literal não maior que o número de unidades acima
+
+@ 0 1 0 12edf939d4a102e819f6eacd4dc0999f
++ entry .anteprotointernal   a trait que dá ao companheiro de `Quanta` o seu given de comparação
+
+@ 0 2 0 1c87210e3252db2a02bbb1e0ef13aa4a
++     entry #commensurable   compara dois valores de uma mesma unidade base, como `<`, `<=`, `>` e `>=` sobre as suas contagens em unidades base
++         Valores com a mesma unidade base mas cascatas diferentes são comparados por meio do seu
+
+@ 0 2 0 1febc1e0c196637d02084c83246f3e5d
++       Não é para uso direto: o objeto existe para que as macros tenham uma sede estável. Os seus
++       erros de compilação são os que os utilizadores de `Quanta` veem: um componente fora do
+
+@ 0 1 0 1ceb1b079114bf1318b0d37db97c84fe
++   entry .toQuantity   a macro por trás de `quantity`: o valor na unidade principal da sua dimensão
+
+@ 0 1 0 038e1f71d3c8193d0bfceee482582d9a
++   entry .collapse   a macro por trás de `collapse`: o mesmo valor numa cascata com menos unidades

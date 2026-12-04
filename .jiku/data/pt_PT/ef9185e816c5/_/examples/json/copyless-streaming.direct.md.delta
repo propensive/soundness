@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0e44e48b73d77b2808e4247680a7e067
++ # Um registo lido direto do texto
+
+@ 0 1 0 033a1fcf50a86b52134f54be81e525b8
++ `read[Player in Json]` normalmente constrói uma árvore de valores JSON e depois descodifica-a. Com
+
+@ 0 1 0 1dadb4e5833e5e970d41f3cf79209000
++ [Saltar a árvore](../../soundness/modules/json.md#skipping-the-tree) descreve o caminho direto, e o

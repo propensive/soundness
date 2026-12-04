@@ -1,0 +1,169 @@
+jiku 2 language
+
+@ 0 2 0 1ddef5670d64706301af0ace40b053cc
++     _Soundness_ é uma família de bem mais de cem bibliotecas, cada uma num pacote próprio
++     (`gossamer` para texto, `galilei` para o sistema de ficheiros, `jacinta` para JSON, …), e
+
+@ 0 1 0 051d6b8f5295dd2d05429a1d08c2b4c7
++     componentes, um ficheiro chamado `soundness_<library>_<component>.scala` que faz `export`
+
+@ 0 1 0 0348dcd33b1ea606174a1fc6ad94471c
++     backends de sistema de ficheiros de galilei, e um que não depende, não vê. Esses
+
+@ 0 1 0 0664486f5097c16801ce14779acbc4c4
++     de ficheiros — vive num pequeno pacote nomeado pelo seu papel: `strategies`,
+
+@ 0 2 0 129a0edba72a30ad019a541d27e345d4
++     importado para o âmbito léxico tem precedência sobre qualquer given num objeto
++     companheiro, que é o que permite a um pacote de escolhas substituir o predefinido de uma
+
+@ 0 1 0 08bc6ccbc9522de617e7615ef6fa74a0
++     âmbito — com uma exceção deliberada, `explainMissingContext`, que é um `implicit
+
+@ 0 1 0 000a37e0b6bdda6f17bcfc7805d71dee
++     alcançado pelo seu próprio pacote, onde mantém o seu nome:
+
+@ 0 1 0 116d0c356fcd4eee09ac193a396ca897
++     row  `as`  a descodificação de distillate  `scintillate.as` (um corpo de pedido)
+
+@ 0 1 0 03db09898a89c5090f5cad8c129d87bc
++     soundness.*` um `System` sem prefixo é o do Soundness, e o do JDK precisa de ser escrito
+
+@ 0 1 0 0c0993e610fbee2a17afaa4878c18f92
++       sobrecargas numa única unidade de compilação;
+
+@ 0 1 0 07eabf22df4421c01e6af91121d4c9b2
++       scintillate são escritos por extenso com os seus conjuntos de captura;
+
+@ 0 1 0 165ee09d8d7c37e90cb370a656d5c696
++     - um `export` de uma case class traz o seu proxy de construtor, um termo, então `assign` e
+
+@ 0 1 0 065f08d595eec17e11c7437c36bd347f
++     **Como a documentação está organizada.** Cada pacote tem a sua própria página, com o seu
+
+@ 0 1 0 1ca388038da1143002a4d036e0b36113
++ entry .List   a lista ligada opaca `proscenium.List`, com o seu objeto companheiro como um valor estável
+
+@ 0 1 0 1464419852b44c311589c13f873137ca
++     `xs.to[List]`, que sobre um recetor da stdlib alcança o próprio `to` do Scala e falha por
+
+@ 0 1 0 1a20998fe8f186711d9a1705d0c2646d
++ entry .Sequence   a sequência indexada opaca `proscenium.Sequence`, com o seu objeto companheiro como um valor estável
+
+@ 0 1 0 13750e95b1dc6aa51de1261191d97479
++ entry .Set   o conjunto hash opaco `proscenium.Set`, com o seu objeto companheiro como um valor estável
+
+@ 0 1 0 0f40cfe966edfc01025ad9c8223b6301
++ entry .Map   o mapa hash opaco `proscenium.Map`, com o seu objeto companheiro como um valor estável
+
+@ 0 1 0 1b13d0e2cf7523a51b333e13389fddfb
++ entry .Chain   a sequência preguiçosa opaca `proscenium.Chain`, com o seu objeto companheiro como um valor estável
+
+@ 0 2 0 076f8d5f998164bb1e841ca6d20cc92d
++     mesmos motivos de `List`. Os seus `keep` e `skip` preguiçosos ficam no seu objeto companheiro,
++     e os próprios `keep` e `skip` do guarda-chuva têm uma forma tal que um recetor `Chain`
+
+@ 0 1 0 0f89a4219572d9a31c6627b13c775420
++ entry .explainMissingContext   explica cada busca implícita que falha, trazido por `import soundness.*`
+
+@ 0 1 0 0c58a0781d082cfe1d123415f598e2e8
++     Ele é candidato em cada busca implícita; quando uma busca falha, o compilador relata uma
+
+@ 0 1 0 1b02a187cfe8e52b1be94f74b8d3c8c1
++     curinga exclui givens e este precisa de estar em âmbito para qualquer um que escreva
+
+@ 0 1 0 11d3cc804594693d1e8b47cc24e3e5b2
++     compilador Proscala respeita; a página de frontier explica os seus limites e as formas da
+
+@ 0 1 0 02243b95cd5681df168c83161f8d35f9
++     por um nome totalmente qualificado que cada aplicação Soundness carrega:
+
+@ 0 2 0 1f7279b1d0fd75491d73be9a2f1c226f
++     Ele passa os seus argumentos, como uma `List[Text]`, a `burdock.repackage`, que reescreve no
++     lugar o JAR da aplicação em execução, externalizando as suas dependências publicadas; a página
+
+@ 0 2 0 065dcb72e06476610c6427240125380f
++     numa camada de schema TEL, como a página de stratiform a descreve. É um alias de tipo em
++     vez de um `export`, já que exportar a classe exportaria também o seu proxy de construtor, um
+
+@ 0 1 0 019c96f68a2755a21c96719d8c3aedbc
++     recetor `Ordinal` simples receberia então a confinada e falharia.
+
+@ 0 1 0 01e996da7ca62ca101c8addab759958c
++     um valor `Countable` a lambda recebe `Ordinal in value.type`, então as suas leituras do valor
+
+@ 0 1 0 135219b02c09a9c717bab3596c8a56c9
++     uma leitura dentro dela é total. Todas precisam de partilhar um único âmbito — duas
+
+@ 0 2 0 19b1217870eb5f220c8e115f39256689
++     uma é descartada em silêncio — e a sobrecarga confinada precisa de ficar ao lado da simples, ou
++     a simples vence para um recetor confinado e remove a sua marca sem erro. A forma de coleções,
+
+@ 0 1 0 00f4468b0d39a6d60163dc86bd5ead91
++ entry .apply   `xs(index)`: o elemento num índice, direto para um índice confinado e `Optional` caso contrário
+
+@ 0 1 0 1ca03b34e24af2b41e276ac4f2a01f9f
++     aqui em vez de exportada, já que a sua evidência é uma cláusula `using` inicial dependente que
+
+@ 0 1 0 164420673749cf43123269a87b582335
++     extensão de uma coleção, ou uma chave presente num `Map`. Declarado de novo no
+
+@ 0 1 0 1054274b0c785eb800252923e39c9929
++ entry .confine   `xs.confine(index)`: verifica um índice contra um valor e devolve-o com a marca desse valor
+
+@ 0 1 0 01da106d036d4aae1d42337a5a831927
++     xs.type`, então as suas leituras de `xs` são diretas, e o resultado é `Optional`, `Unset`
+
+@ 0 3 0 1da9f619d70ff0c2190a6f0bd825c382
++ entry .define   `xs.define(index, value)`: uma cópia de um contentor com uma posição ou chave definida
++     Por meio da instância de `Definable` do recetor: `xs.define(Sec, 9)` sobre uma `Sequence`,
++     `map.define(key, value)` sobre um `Map`. Ordinais fora do intervalo deixam o contentor
+
+@ 0 1 0 17d2563a0731f92709e19d6e43dcaa05
++     porque a sua evidência é uma cláusula `using` inicial dependente.
+
+@ 0 3 0 132d7b8ddbb9d2471fba343ab709df69
++ entry .omit   `xs.omit(index)`: uma cópia de um contentor sem uma chave ou posição
++     Por meio da instância de `Omissible` do recetor: `map.omit(key)` remove uma entrada, e uma
++     chave ausente deixa o mapa como estava. Declarado de novo no guarda-chuva porque a sua
+
+@ 0 2 0 057da13dfb4f71161ba9fa9bbcf8edee
++     Preserva a forma por meio de `Segmentable`, então um `Text` continua a ser um `Text`.
++     Declarado de novo no guarda-chuva em vez de exportado para que um recetor `Chain`, que não
+
+@ 0 1 0 113b432e0cb1332f0f10d0807ae59fb9
++     stream e o estágio, e dá um stream do tipo `Result` do estágio sobre o seu `Transport`,
+
+@ 0 1 0 0c7266dc4314b4e71fd71b7071659e74
++     `zephyrine.via`; ele comporta-se de forma idêntica. O *tipo* `via` (um valor calculado em
+
+@ 0 1 0 152694501a9f02b71c40911989d86c81
++     intake e o estágio, e dá um intake do tipo `Operand` do estágio sobre o seu `Upstream`,
+
+@ 0 1 0 1c8e8c60f5e962dc143e30c7f78a6606
++     xenophile. Ela expande-se em `WasmInvoke.dispose`, que emite o import `[resource-drop]` do
+
+@ 0 1 0 14cb824e7e3174e31c787203d3d32560
++     cada handle que obtém quando terminar de usá-lo, tipicamente num `finally`.
+
+@ 0 2 0 1ec0774f3eaff0b10500f95a469f9c08
++     parasite. É um objeto, e não um pacote, como o do próprio parasite: os seus givens são
++     capabilities, que precisam viver num objeto.
+
+@ 0 1 0 1d8a98a54b4aebde0591a31b8fa952e5
++ entry .unsupervised   o monitor com o tempo de vida do processo de parasite, para bloquear fora de qualquer âmbito `supervise`
+
+@ 0 1 0 083045b18e7498c41d04872f17ee6d90
++     `supervise` onde quer que a região bloqueante já tenha âmbito.
+
+@ 0 1 0 19b0162800ef55c913d7af43259563ca
++       O pacote de escolhas `strategies` do guarda-chuva. Os seus givens são `Tactic`s, que decidem
+
+@ 0 1 0 194f2334615c63901f4022d481193bdf
++   entry .throwUnsafely   lança qualquer erro como uma exceção comum, sem exigir capability
+
+@ 0 1 0 15331ae69b0328bc0c00e64733fca5b0
++       guarda-chuva de um given de valor iria parar no conjunto de captura de cada instância
+
+@ 0 1 0 0cb0219306d5de9a0c839b0ccb6c1381
++       âmbito.

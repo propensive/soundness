@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 04a7baadb5f878f50867996360c25a9d
++ # Uma barra em qualquer largura, para qualquer valor
+
+@ 0 1 0 1c257a6c0f106c2d088b7dcbc3d7ad43
++ Uma `Fraction` é limitada ao ser criada, e um design desenha-se exatamente nas células que

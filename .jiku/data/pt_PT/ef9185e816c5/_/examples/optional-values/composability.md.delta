@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 144ff18a5dd20b280eb2321f6b4fecbd
++ Valores opcionais e coleções encontram-se sem cerimónia. Uma lista de valores opcionais é uma lista
++ comum, e `compact` reduz-a aos valores que estão presentes, numa lista cujo tipo já não menciona a

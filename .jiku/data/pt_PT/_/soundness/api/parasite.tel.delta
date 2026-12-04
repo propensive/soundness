@@ -1,0 +1,616 @@
+jiku 2 language
+
+@ 0 4 0 0f0e07cbd749d9d019d7de163a344d1c
++     _Parasite_ dá ao trabalho concorrente a forma de blocos comuns. Cada tarefa é criada dentro
++     de um **âmbito supervisionado** que é o seu dono, e o âmbito não termina até que as suas tarefas
++     se tenham resolvido: uma tarefa não pode sobreviver ao código que a iniciou, uma falha numa
++     tarefa chega ao código que faz join dela, e cancelar um âmbito cancela tudo abaixo dele. A
+
+@ 0 5 0 053425d2799481260a3c59cd1a3e4fd9
++     Os tipos centrais são poucos. `supervise` abre um âmbito e introduz um `Monitor`, a
++     capability que cada suspensão — aguardar, dormir, ceder — exige. `async` cria uma `Task`
++     como filha do monitor no âmbito; `task` é o mesmo com um nome, e `daemon` cria trabalho
++     fire-and-forget que o âmbito cancela quando termina. O `await` de uma tarefa devolve o seu
++     resultado, ou entrega o erro que o seu corpo lançou, ainda tipado, através da `Tactic` de
+
+@ 0 1 0 117bb98f39fc81041f283c9534c0327b
++     nenhuma delas, já que `import pkg.*` nunca importa givens. O **modelo de
+
+@ 0 4 0 0334363e1a333bb6112ffe97b4ae375c
++     filho que ainda está em execução quando o corpo do seu pai termina: `awaitProbate` espera
++     por ele, `cancelProbate` cancela-o, `failProbate` lança `Async.Error` no join do pai, e
++     `panicProbate` entra em pânico. Cada suspensão também precisa de uma `Tactic[Async.Error]`
++     no âmbito, que `strategies.throwUnsafely` ou um bloco `safely` fornece.
+
+@ 0 1 0 1946fb864854d37600e13d409e0b2129
++     próximo `snooze` ou `relent()`. Uma tarefa que nem pausa nem cede executa até ao fim.
+
+@ 0 2 0 1e7e4e3b6669964817660875d43b87af
++     (`Task[Int] emits CueError`); um daemon não tem join, então a sua falha vai para o `Probate`
++     no âmbito, é contida por uma região `contain { … }.protect { … }` envolvente, ou escala
+
+@ 0 1 0 10446466329e52fd039a96cb53e8a203
++     O **estado partilhado** entre tarefas é escrito com as células atómicas e o `Mutex` da
+
+@ 0 1 0 13e4c9286faeeed302e99029c841da2b
++     Por baixo, um `Supervisor` faz fork de `Strand`s e estaciona-os — threads na JVM e no Scala
+
+@ 0 1 0 1d79fbd0d7d9b9bd0b0e0c5b7a5d8591
++       fazem fork de threads de plataforma, e `PooledSupervisor` reúne-as num pool, que é onde o
+
+@ 0 2 0 0fe3fd64747981371acfc60277176d51
++     `unsupervised` e os pacotes `probates` e `retryTenacities` fundem-se com os do próprio
++     guarda-chuva, então um utilizador escreve `import soundness.*` e depois importa, pelo nome, um
+
+@ 0 1 0 036c914820c33fd203c8ab6d03e0fc13
++     supervisor global através de um desses givens declara-o com uma cláusula `uses`,
+
+@ 0 1 0 1eb04ae51c6559db034a80f11f3175c9
++ entry .supervise   abre um âmbito supervisionado: um `Monitor` raiz sob o qual tarefas são criadas e recebem join
+
+@ 0 2 0 07762a1410a8f6c319ecf28e5359ddc0
++       `supervise(block)` avalia o bloco com um `Monitor` novo no âmbito — um `Root` sobre o
++       supervisor que o given `Threading` entrega — e devolve o resultado do bloco. O monitor é
+
+@ 0 1 0 03b3d0f0502af87e1a57cee51e0023f1
++       então cada tarefa provém, em última instância, de um `supervise`; o âmbito é a raiz de
+
+@ 0 1 0 197833a12c86006f04021fd02427abd9
++       interno no âmbito.
+
+@ 0 2 0 11316980a39cce34045047797109faf9
++       o seu resultado é um `Tactic[Async.Error] ?=> result`, então uma `Tactic[Async.Error]`
++       precisa de estar no âmbito onde ele é chamado, o que `strategies.throwUnsafely` ou um bloco
+
+@ 0 2 0 08b5d86862488dec144475bde2918019
++       Uma tarefa pai não termina até que os seus filhos tenham terminado, então o `await` do
++       último quadro só retorna depois de a tarefa interna terminar; sob
+
+@ 0 1 0 0b5013af32856dee0c0f116933585ff5
++       cancelaria. A raiz em si não faz nenhuma limpeza própria: os seus filhos são arrumados pela
+
+@ 0 1 0 1589d4cdfb5c065314df43372e37f9d0
++ entry .async   cria uma tarefa como filha do monitor no âmbito e devolve o seu handle
+
+@ 0 2 0 1d85ab833792d1321cd0d9a8c6f5daa8
++       `async(body)` inicia o corpo num novo fio do supervisor no âmbito — uma thread virtual
++       sob `threads.virtualThreads` — e devolve imediatamente uma `Task[result]`. O corpo é uma
+
+@ 0 1 0 11f3a03a6e04d1a30a54148e48cbf51f
++       `async` aninhado se torna o seu filho) e uma `Tactic[error]`, onde `error` é a união dos
+
+@ 0 1 0 08aa6726c21e05c816c7ad13d0b0dda5
++       Precisa de um `Monitor`, de um `Probate.Shared` e de um `Codepoint` no âmbito. O corpo
+
+@ 0 1 0 08fa48f6bf90114a18f51620cd7927c5
++       capability `Durable` (um logger, uma ligação), mas não uma `Tactic` ou um `Emit`
+
+@ 0 2 0 0a3fb9d7e0475eb10e7badbae5c034f8
++       em vez de quebrar uma fronteira confinada à pilha entre threads; o worker regista-o
++       como o seu resultado de falha.
+
+@ 0 1 0 15a898708fb7f7d30ae906fdce4d693f
++       `Stdio.divert` de um host em volta de um convidado cobre cada tarefa que o convidado
+
+@ 0 1 0 16f2f4961905d4090c0e0b08482f7876
++     `virtual://server//connection-4//reader` em vez de um número de thread anónimo.
+
+@ 0 1 0 1ceb669ad9f6a87a128dc141049500af
++ entry .daemon   cria trabalho fire-and-forget que o âmbito cancela quando termina
+
+@ 0 1 0 1962cf0ab82af1610b5d3f40cd7d8029
++       repetida — que nunca recebe join: ela executa até terminar ou até ao seu pai terminar,
+
+@ 0 2 0 17a7aa4f0b726190039becb290a0e4fa
++       capturar valores simples e abrir as suas próprias capabilities, mas nenhuma capability de um
++       âmbito envolvente — uma `Tactic`, um `boundary.Label`, um handle de ficheiro — cujo tempo
+
+@ 0 1 0 13859c2cd8a429a50e9c820e19e65038
++       erro lançado faz o worker falhar e vai para o `Probate#trap` no âmbito: uma região
+
+@ 0 1 0 1889eda54ee4829d11dc5dfda4fe535e
++       Precisa de um `Monitor`, de um `Probate.Shared` e de um `Codepoint` no âmbito.
+
+@ 0 1 0 1ad1c8cde1a515171438e3ba9ff72b7a
++       partilhadas, então um recurso exclusivo — um `Producer^` a alimentar, um `Stream^` a
+
+@ 0 1 0 160720b0d256208f0464938b5aaaac46
++       ele é *consumido*: quem chama não pode mais usá-lo, e o corpo recebe-o como o seu primeiro
+
+@ 0 1 0 0b4f11b5c09437451e742f2019631e2d
++ entry .monitor   o `Monitor` no âmbito, como valor: `monitor.name`, `monitor.stack`, `monitor.cancel()`
+
+@ 0 1 0 1b8a8da4996399b20990fa610487469b
++     `supervise`, o `Root`. `monitor.name` é o nome de uma tarefa nomeada, `monitor.stack` o seu
+
+@ 0 3 0 0957e8a9c98724870b187418fc64fbab
++     longo sobre dados — oferece os seus pontos de cancelamento chamando-o, tipicamente uma vez
++     por iteração; um corpo que nem cede nem pausa não pode ser cancelado e executa até ao fim.
++     Precisa de um `Worker` no âmbito, então só pode ser chamado dentro do corpo de uma tarefa,
+
+@ 0 1 0 1a615043d0ea9ffd031f136547908568
++ entry .cancel   cancela o monitor no âmbito
+
+@ 0 1 0 019dc833214f32a7021128bde9f135b5
++     acorda de qualquer dos dois imediatamente com uma `InterruptedException`, o que faz o seu
+
+@ 0 1 0 157c0ad63c23db650990e193498b7dd1
++     ou de um instante diz qual se pretende. Um `Long` puro só é aceite quando uma unidade
+
+@ 0 1 0 026aa8177d7693260a9a88abc146ef79
++     ambas no âmbito, ele é rejeitado como ambíguo. Precisa de um `Monitor` no âmbito.
+
+@ 0 1 0 138a384bf95802cc1816a1f0163f3040
++     um segundo alarme pode interromper; um `sleep` é dormido até ao fim.
+
+@ 0 1 0 1b9d65d87cf707f91d1e89179107d772
++     âmbito.
+
+@ 0 1 0 07d209af8aa5866f13303a1ddc147e93
++     cedo —, e os seus nomes foram feitos para serem lembrados, não consultados.
+
+@ 0 1 0 0c2fe241f9d6374a0fd90c90443eead9
++ entry .concurrently   executa trabalhos numerados num número limitado de tarefas e devolve os resultados na ordem dos trabalhos
+
+@ 0 2 0 0b7a33e22640985d18f542cd0a8248ac
++       partilhado, e devolve todos os resultados como um `Array[result]` indexado por
++       trabalho, depois de todos terminarem. Este é o fan-out limitado para um lote de trabalhos
+
+@ 0 1 0 16e98b449508a6b30e2a355fa6b5970a
++       equilibra sozinha: um trabalho lento ocupa a sua tarefa enquanto as outras seguem pelo
+
+@ 0 1 0 01ef5f20d300634c1e5fb60abb2f90ca
++ entry .retry   avalia um bloco repetidamente sob a `Tenacity` no âmbito, até que prevaleça ou se renda
+
+@ 0 1 0 10cd798ce5c9571d0601e4ba3e6a6882
++       imediatamente. Devolver um valor é prevalecer. O cronograma — quanto esperar antes de cada
+
+@ 0 4 0 00c6dd4dc478a6420d15eab813b3b380
++       para um `Remedy`. `Accept` consome o erro, `Reject` passa-o para a sucessão envolvente, e
++       `Escalate(other)` passa um substituto no seu lugar; um erro com o qual o handler não casa
++       também vai para fora, então as contenções compõem-se à medida que se aninham, até à raiz,
++       onde um erro não aceite chega ao handler de exceções não capturadas da thread. A política
+
+@ 0 1 0 1baa5e263e57f4d4155e5efea829f55f
++       pega-tudo para o que ele lança. Precisa de um `Probate.Shared` no âmbito, que se torna o
+
+@ 0 1 0 1e3d551db01f9e6e16415acfd2c4d801
++ entry .intercept   regista uma ação para um evento no seu alvo: `Vm.intercept[Shutdown](…)`
+
+@ 0 1 0 1e3eae5884d48f5c1ead13154c7650a7
++     `Hook` devolvido seja cancelado. Os alvos e eventos que parasite fornece são
+
+@ 0 1 0 015844321ebd7ae90150bc7f7810cf3f
++     `Task[result] { type Error <: error }`, o tipo que `async` devolve; o limite mantém o
+
+@ 0 1 0 191d41f3b5d3f2281a20c740d4cf0d55
++ entry .Monitor   um nó da árvore de supervisão: a capability que cada suspensão exige
+
+@ 0 1 0 1ce0930c71603f170371165cd1f40fa8
++       Um `Monitor` é um âmbito que é dono de tarefas. `supervise` cria o `Root`, e cada tarefa
+
+@ 0 1 0 148ff250a2a7e7ae100162fc853c14c4
++       um `Monitor^` como parâmetro contextual, então um método que pode bloquear di-lo na sua
+
+@ 0 2 0 1637d1a0080aca2b071d7381917ef90a
++       Um monitor é uma capability `Durable` (partilhada): cada tarefa criada sob ele
++       captura-o, e cada join passa-o de novo, então dois usos de um mesmo monitor nunca são
+
+@ 0 1 0 077a44296d909fd819c74b3a7d3126d9
++       que uma `Tactic` de um âmbito envolvente não pode ser usada dentro dele.
+
+@ 0 2 0 073c8165ea3b520c0955734b9d55e132
++       A sua `#promise` é resolvida quando o âmbito termina, `#attend` espera por isso, e
++       `#cancel` cancela-o. Ele é `Findable` e `Resultant`: o seu tipo `Result` é o que o âmbito
+
+@ 0 4 0 0c7576c0e28a14600079c82c0741969e
++   entry #promise   a promessa resolvida com o resultado do âmbito quando ele termina
++   entry #name   o nome do âmbito, se tiver um: o nome de um `task`, ou o do supervisor para uma raiz
++   entry #chain   os codepoints nos quais este âmbito e cada um dos seus ancestrais foram criados, do mais interno para fora
++       Vazia para um `Root`; a cadeia de um worker é o seu próprio `Codepoint` seguido da do seu
+
+@ 0 1 0 1aeabf61456eed36084b32d733c195a0
++   entry #stack   o caminho completo do âmbito através dos seus ancestrais, como texto
+
+@ 0 2 0 024770d513a0b26f19a8124824faa3a6
++       apenas o seu codepoint, quando não tem nome) unido por `//`. Calculá-lo percorre toda a
++       cadeia de pais, e os supervisores predefinidos nunca o avaliam, a menos que se queira um nome
+
+@ 0 6 0 0f1aea3d334ce70f0f008118fbe35115
++   entry #daemon   se este âmbito é fire-and-forget: `true` para um `Daemon` e para um `Root`
++       A política de destino dos filhos de uma sucessão aplica-se aos filhos para os quais isto
++       é `false`; um filho daemon é sempre cancelado quando o seu pai termina.
++   entry #attend   espera até que o âmbito tenha terminado, sem resultado e sem erro
++       Estaciona o fio que chama em `#promise`, sob o `Monitor` no âmbito, e retorna quer o
++       âmbito tenha terminado, falhado ou sido cancelado. Lança `InterruptedException` se a
+
+@ 0 4 0 0201c1d7370bbe5b18771842c77b089b
++   entry #ready   se o âmbito terminou, falhou ou foi cancelado
++   entry #cancel   cancela o âmbito e tudo abaixo dele
++       Para um `Worker`, isso interrompe o seu fio onde ele pausa, marca-o como cancelado para que
++       o seu próximo `relent()` o detenha e espera que o fio termine; para um `Root`, não faz
+
+@ 0 2 0 0109945dd9c6908708666160e80adbaa
++   entry #supervisor   o `Supervisor` em cujos fios executam as tarefas deste âmbito
++       Herdado da raiz: cada tarefa de um bloco `supervise` executa no supervisor que o seu
+
+@ 0 1 0 12d236c748e8a124052057fc72242044
++       O método por trás do `snooze` do nível do pacote; um `Worker` sobrescreve-o para lançar
+
+@ 0 1 0 0151e9e9924b0d4c0b407e8ea4becbb5
++       Toda `Task` e todo `Daemon` é um `Worker`: uma classe abstrata que se regista como filha
+
+@ 0 2 0 1d9442b27c599e0c0268e0141d17cda4
++       primeira vez, executa `#evaluate` nele, regista o resultado como um `Fulfillment` e
++       resolve `#promise` — estritamente quando o seu estado é terminal e o `cleanup` da
+
+@ 0 1 0 0cd945bf19c641961d15b7b9881bfb17
++       worker no registo do seu pai nem a sua promessa sem resolução; e um erro que nenhum trap
+
+@ 0 1 0 0bf758915d089ab21672fa136933532f
++       capturadas da thread, em vez de sumir. Cada classe de que esse caminho precisa é
+
+@ 0 2 0 03325ff38d4a1d8e1e9625231d30ea90
++       Os utilizadores criam workers com `async`, `task` e `daemon`, em vez de construir um; os
++       membros abaixo são o que um corpo pode fazer com o seu próprio worker e o que um pai pode
+
+@ 0 1 0 12ad9ece3cd3dd620cecfa8aabaa5bf5
++       terminado deixou em execução: cada filho daemon é cancelado, e a lambda decide o destino
+
+@ 0 1 0 018565cea40cfb6b0e62b8800bf8b2c2
++       cancela-o).
+
+@ 0 2 0 0d8d0bbb52459cf518ea89e0a68d4f20
++       Conta para `#relentlessness`; entra em pânico se chamado quando o worker já terminou ou
++       falhou, já que nenhum corpo deveria estar a executar então.
+
+@ 0 1 0 183615d66ec78b5711edbdc012f481fb
++       âmbito, que faz join desta e transforma o seu resultado. A função só pode capturar o que o
+
+@ 0 1 0 04fd52b15bd3ecbd091fcc3c413d78af
++   entry #cancel   cancela o worker: interrompe o seu fio, marca-o como cancelado e espera que o fio termine
+
+@ 0 2 0 0137758b0cbfbf3018caff09a20f24d1
++       depois de o estado cancelado estar visível, de modo que quem faz join e é acordado pelo
++       cancelamento nunca vê um estado desatualizado. Um worker cancelado antes de o seu corpo ter
+
+@ 0 1 0 128192de36ce55111020e8d1bb6452bc
++   entry #join   o join cru, não tipado: espera pelo worker e devolve o seu resultado, relançando uma falha tal como é
+
+@ 0 2 0 1881207ac3dc66d00a4f6f7b8eb7580b
++       `deliver[error]()` e `deliver[error](duration)` esperam pelo worker e então devolvem o seu
++       resultado, abortam através da `Tactic[error | Async.Error]` no âmbito com o erro que o
+
+@ 0 2 0 066a074d064639ef04f72b882ac6bcc1
++       `Root(supervisor)` é um `Monitor` com `Unit` como o seu `Result`, sem pai, com uma `chain`
++       vazia, um `stack` com o nome do supervisor e um `cancel()` que não faz nada. O seu tempo de
+
+@ 0 1 0 09c3f63a45da69b01fb059a9517a4e8e
++       bloquear fora de qualquer âmbito. Não é exportado para o guarda-chuva `soundness`:
+
+@ 0 1 0 0d806b4e25adf54a0a2c271d32d40f6a
++   entry #shutdown   cancela cada filho vivo da raiz
+
+@ 0 1 0 15c71ee7a48e97f31b1c27175e5c12c9
++       Qualquer forma pela qual um fio pode *suspender* passa pelo seu supervisor, então um
+
+@ 0 1 0 0de4b932e347631f03473aafbaad7158
++       `park`: cada chamador verifica a sua condição de novo num laço, como `LockSupport.park`
+
+@ 0 1 0 13dc83924c06b5600c486ce5177147b5
++       e o `VirtualSupervisor` nunca o avalia; o `PlatformSupervisor` define-o como o nome da
+
+@ 0 1 0 19e25fc772f72619199d9e17b63de367
++ entry .ThreadSupervisor   as primitivas de suspensão baseadas em threads, partilhadas por todos os supervisores da JVM e do Native
+
+@ 0 1 0 0b59fef01ccc12d703b6ba7e24e12a68
++     `Thread.interrupted()`, e cujo `sleep` estaciona repetidamente até ao seu prazo — já que
+
+@ 0 1 0 092935e58b6e10d10475de4c23c9cff6
++     que uma aplicação que não pode ditar a sua JVM deve usar, através de
+
+@ 0 2 0 16b20261d01fd699167613984cf63a7f
++     A instância de `PoolingSupervisor`, selecionada por `threads.pooledThreads`. Na JVM, as suas
++     portadoras são threads virtuais, então uma tarefa que bloqueia a sua portadora não custa mais
+
+@ 0 1 0 00ea263dc1e266001f886eb29fcc4d51
++       portadora nova quando não há nenhuma; uma portadora que termina uma tarefa estaciona-se
+
+@ 0 1 0 102c558730f6a81f0ae3e75d95f3a17e
++       (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com a sua portadora e o
+
+@ 0 1 0 12b34c29fc19a36b097839f7324b0cbb
++       Portadoras ociosas acima de `idleLimit` (256 por omissão) aposentam-se, o que limita a
+
+@ 0 1 0 0177935c154926190ce25eb9308afc9b
++       ou adiada até à sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
+
+@ 0 2 0 0a9cf8b53d5b1deb146145da05d9be1c
++     Cada tarefa criada com fork executa até ao fim no momento do `fork`, no fio que chama,
++     então cada promessa que uma tarefa dessas resolve já está completa antes que alguém possa
+
+@ 0 1 0 02e4513de9caaa3c0a71769923166261
++     plataforma. O seu teto é a concorrência estruturada de thread única: nem paralelismo nem
+
+@ 0 1 0 0765d3f461740bab03fe54eacfd24c33
++       Um `Threading` entrega o `Supervisor` sobre o qual um bloco `supervise` enraíza a sua
+
+@ 0 1 0 022d6ecb7b885c3e06b1acf3ddbdfdf6
++   entry #supervisor   o supervisor sobre o qual enraizar um âmbito
+
+@ 0 1 0 19dbbab43d34813c06c8dd5595f1e2c0
++       supervisor ansioso usa o único `.Eager`; e os fios do supervisor com pool são as suas
+
+@ 0 2 0 0b0f68b52c9d9182010c75d9f56261e2
++       de despertar de uma `Promise` executa sem nenhum `Monitor` no âmbito, possivelmente num
++       fio alheio: um fio precisa poder ser acordado por si só. `Promise` guarda os seus
+
+@ 0 1 0 06c7fc774d7bd82804ec3f14d2c23772
++   entry .Eager   o fio de uma tarefa que executou até ao fim no seu fork, sob o `JavascriptSupervisor`
+
+@ 0 1 0 0750af83e56918f3023f0c762dc76e66
++         `LockSupport.unpark(thread)`. Dois fios `Threaded` são iguais quando as suas threads são,
+
+@ 0 2 0 1fdbb183bce6a0cc19ad8f96c191ef23
++       Um `Task[result]` é o que `async` e `task` devolvem: um `Worker` sob o monitor no âmbito,
++       que executa o seu corpo num fio do supervisor. O seu membro de tipo `Error` carrega a união
+
+@ 0 1 0 0942f4344149cf8b152e958c42c04189
++       As tarefas compõem-se: `map` e `bind` derivam uma tarefa de outra, o `sequence` de uma
+
+@ 0 2 0 1fb64c3fa7560862099f28cc3b0b46ea
++       faz de `Task` uma `mercator.Monad`. O handle de uma tarefa é uma capability partilhada
++       que captura o seu monitor, de modo que ele não pode sair do bloco `supervise` em que foi
+
+@ 0 1 0 058ed4d8c9a2c3571801581e74fd4a5e
++       `Probate.Shared` no âmbito, com `Error = error`. O corpo é uma função do `Worker` que só
+
+@ 0 1 0 146e42975d71f6dd1552392aa79229f0
++       Precisa de um `Monitor` e de um `Probate.Shared` no âmbito quando é resolvida: `point` é
+
+@ 0 1 0 1eb63764c9bd60260e542c82e9900ff2
++       encadeadas e aguardadas dentro do mesmo âmbito de monitor.
+
+@ 0 1 0 08766d9232d2708505035737823866bf
++       suspender o fio que chama; qualquer `Schedulable` é aceite. Precisa de um `Monitor`, de
+
+@ 0 1 0 1176f99524f85c6215b24c90161f8167
++       cada uma de cada vez e produz uma `List[result]` na mesma ordem, de modo que a ordem dos
+
+@ 0 1 0 1e442f90795da203072c84b9e6eafed3
++       qual cada tarefa oferece o seu resultado, devolve o primeiro oferecido e cancela todas as
+
+@ 0 1 0 03276ad42e99fa5b037c35d0d41899e2
++       modo que, no retorno, nada do corpo ainda está em execução; o seu `await` então lança
+
+@ 0 1 0 0c1f2d7332c234971b44fc507fb842f9
++       se a tarefa não se tiver resolvido quando o prazo passar, e abandona-a nesse ponto sem
+
+@ 0 1 0 0d08b8ca124f60d804d0b680d1db81fa
++       qualquer número de vezes; os joins seguintes devolvem diretamente o valor entregue.
+
+@ 0 1 0 14bc0ea231400960152725a386801923
++       `task.bind(n => async(n + 4))` é um novo filho do monitor no âmbito; a função só pode
+
+@ 0 2 0 00be2f0110a8ae8e0c18d7eb3e3b2e24
++       Uma `Promise[value]` começa incompleta; `fulfill` ou `offer` resolve-a com um valor
++       exatamente uma vez, `cancel` resolve-a sem valor, e `await` estaciona o fio que chama até
+
+@ 0 1 0 011cada00cbf1c960395ebc598962a95
++       Uma promessa só tem sentido pela sua identidade (um aguardante estaciona nela), por isso é
+
+@ 0 1 0 0993955b53cebb2b11864d08cba15c68
++   entry .State   os três estados de uma promessa: incompleta com os seus aguardantes, completa com um valor, ou cancelada
+
+@ 0 1 0 109134665cbaadf81d7907997915276e
++       se tiver sido cancelada, pelo `Tactic[Async.Error]` no âmbito; caso contrário, instala o
+
+@ 0 1 0 1311cd8a186289171fb2ffef191f084e
++       `race` usa-a para as tarefas que perdem.
+
+@ 0 1 0 1d66bbfa8538c83818f8e5573e583282
++       devolve o valor ou lança `Async.Error(Cancelled)`; `promise.await(duration)` também lança
+
+@ 0 1 0 078ed0d704be5bf2082358e4532889b9
++       `promise.attend()` retorna assim que a promessa se resolve, de uma forma ou de outra;
+
+@ 0 1 0 150d41c0c1ec3664163a1d34b3d65b1d
++       Uma promessa que já contém um valor mantém-no; cancelar duas vezes é inofensivo.
+
+@ 0 3 0 0e4aa0eecb9ea4820ce1e5a4d9b6847e
++       que ele não produz resultado, e a sucessão do seu pai cancela-o qualquer que seja a
++       política que ela aplica aos filhos comuns. Os seus erros vão para o `Probate#trap` no
++       âmbito, e escalam para o handler de exceções não capturadas (`Vm.intercept[Fault]`) se
+
+@ 0 1 0 04a23d22295de2e101508ec2869d95cf
++   entry .apply   constrói um daemon a partir de um corpo sob o `Monitor`, o `Codepoint` e o `Probate.Shared` no âmbito
+
+@ 0 2 0 1b3e778d5dc9dc301fbfb753e8de5d56
++       `n"worker"` com `import Async.nominative` no âmbito e verificado contra `.Rules` enquanto
++       o código compila. O seu objeto companheiro contém `Async.Error`, o único erro que toda
+
+@ 0 1 0 056e1dd45306c81c113721fe4627be3f
++         precisa. O seu `#reason` diz qual: `Cancelled` ao aguardar uma tarefa ou promessa
+
+@ 0 1 0 0a2b396a32f4b32f160b1b1503bd9d25
++       ambos, o erro puro como exceção, o `try`/`catch` do worker guarda-o como
+
+@ 0 1 0 0eb67a3f75828ed40381aa1950a473b5
++       utilizadores só o encontram como o tipo da tática do corpo.
+
+@ 0 1 0 06895c4d25d822520043ed646d962387
++       do pacote `probates` aguardam-no, cancelam-no, lançam `Async.Error(Incomplete)` ou entram em
+
+@ 0 2 0 136f0e654b543a58089dfda32d23cd32
++       `daemon`, ou uma tarefa que o seu pai abandonou — e, por omissão, escala-o, para que nada
++       seja descartado; `contain { … }.protect { … }` substitui-o perto de onde o trabalho é
+
+@ 0 2 0 18588861ebf165121b245f9e53ef5812
++       `awaitProbate`, para que cada filho execute até ao fim; trabalho puro pode usar
++       `cancelProbate`; e código cujo design é aguardar todas as tarefas que cria pede `failProbate`
+
+@ 0 2 0 168c09711d3ac0291811d3a40644d102
++   entry #cleanup   o destino de um filho inacabado quando o seu pai termina
++       Chamado no próprio fio do worker que termina, antes que a sua promessa seja resolvida, com
+
+@ 0 1 0 006b39b87a24184a1616b5abfbbb264b
++   entry #trap   o destino de um erro que escapou de um worker fire-and-forget; `Remedy.Escalate(error)` por omissão
+
+@ 0 2 0 044453170d0499a0187211ca539f0883
++       deixa o original propagar-se para fora, e `Escalate(other)` propaga um substituto; no fim
++       da cadeia, um erro não aceite é relançado no fio do worker, chegando ao handler de
+
+@ 0 2 0 15c3f7689c190e520b809aaf3a5ffc42
++       `Probate^{caps.any.only[anticipation.Durable]}`: o que um `Worker` retém precisa de ser
++       partilhado, já que um worker é um `Monitor` partilhado, de modo que cada assinatura
+
+@ 0 1 0 07ca4ce387b8b918003d01e661dfa31e
++       `probates` conformam-se trivialmente, e `failProbate`, que fecha sobre um `Tactic`, é a
+
+@ 0 1 0 166683e92fcc7e1419c35352fcba85c4
++   entry #protect   executa um bloco com esta contenção como o `Probate.Shared` no âmbito
+
+@ 0 1 0 1fab5808959b2a59175fbc4e333a69a8
++       dentro do bloco encaminham para cá as suas exceções que escapam.
+
+@ 0 1 0 10ab0227c55aa3220f73ba56d11ab276
++     `Accept` consome o erro (tratado como efeito colateral, registado em log, por exemplo) e
+
+@ 0 1 0 0439eb57ad1da6c615d2cc9f117c5829
++     propagado no seu lugar. Um `Probate#trap` simples escala o erro que recebeu, de modo que
+
+@ 0 2 0 159f38241103e7251ce8d57efb383832
++     saltem a transição; `Failed(error)` com o throwable que o corpo lançou; e `Cancelled`. As
++     durações são em milissegundos. Os workers guardam o seu estado num destes; ele não é exposto
+
+@ 0 1 0 1a0c430b13e5926516b4adb7acc6519f
++     `Prevail(value)` é o sucesso. `retry` usa-o internamente para levar a escolha do corpo para
+
+@ 0 1 0 18ee8afbb1ff1f3a0400058694e11ff7
++     que quer dizer se o que devolve está atualizado. Nada no parasite produz um atualmente.
+
+@ 0 1 0 02edce527ccf91e71f84f97683f9ab82
++       `retry` executa o seu bloco sob a `Tenacity` no âmbito. `delay(attempt)` é a pausa, em
+
+@ 0 1 0 00bfe33848ebfa00125f60cb98c00db2
++   entry .Error   lançado quando um `retry` esgota as suas tentativas, ou quando o seu corpo desiste
+
+@ 0 1 0 1ef57079e9dc96c610295601e6f5eb37
++ entry .Schedulable   o limite que `snooze` e `sleep` partilham: uma duração ou um instante, como nanossegundos a partir de agora
+
+@ 0 1 0 18560603a2d63c4c085265f71b312345
++       como `Self`. Os seus dois givens no objeto companheiro cobrem qualquer tipo
+
+@ 0 1 0 12943e50a49d1b2010a64ab078812ee2
++       `aviation.Timespan` e um `aviation.Instant` são aceites sem conversão.
+
+@ 0 1 0 08c255a19de25c0808540879505a3c8b
++       instante. Com uma unidade de duração e a leitura como instante ambas no âmbito, ele
+
+@ 0 1 0 0d888244861fda0506fc9c526b4b4323
++   entry #remaining   a extensão `value.remaining`: o seu `nanoseconds`
+
+@ 0 2 0 0739efa2d183c3b304a61a73c4bc94a4
++       agora, de modo que um timeout cutucado a cada sinal de atividade — cada pedido numa
++       ligação, por exemplo — só dispara depois de um silêncio desse tamanho; `alive` diz se ele
+
+@ 0 1 0 1615e1f65e70d6741c3e4d0427644c45
++       `Durable`, cutucada a partir da tarefa que vir atividade, com um prazo atómico.
+
+@ 0 1 0 1e409f4d06c585ef0fd0447b4c60a282
++ entry .Interceptable   a classe de tipos por trás de `intercept`: como uma ação é registada para um evento num alvo
+
+@ 0 3 0 0aec012b73434ee2087f372cbd7bc204
++       `event is Interceptable onto target` diz como `target.intercept[event](action)` regista
++       a ação e como ela é removida depois: `register` devolve a função de cancelamento do
++       registo que o `Hook` resultante chama. As instâncias são `Shutdown.interceptable`,
+
+@ 0 1 0 11775e051bcf85ae17e6882361d0443e
++   entry #register   regista uma ação para o evento num alvo, devolvendo a função que cancela o registo
+
+@ 0 1 0 08070bb7e0d4299d1b222d600b4fb65d
++ entry .Hook   uma interceptação registada, cancelada para interrompê-la
+
+@ 0 1 0 058d69b35ab0f77c0c2afd39396c7321
++       `intercept` devolve um `Hook`; `hook.cancel()` cancela o registo da ação, depois do que
+
+@ 0 2 0 1a9f050ac67fc1dd0eb436fd9d2e9123
++       de registo.
++   entry #cancel   cancela o registo da ação
+
+@ 0 1 0 0a0639576c5b7e340b22f2eebacbc030
++ entry .Shutdown   a VM a ser encerrada: `Vm.intercept[Shutdown](action)` executa a ação uma vez, na saída
+
+@ 0 2 0 0f1b8ed4563368ab119ecae304ddc9a3
++       é daemon termina, ou em `SIGINT`/`SIGTERM`, que é onde um servidor remove o ficheiro de
++       socket em que escutava, para que um ficheiro obsoleto nunca receba o próximo processo. Os
+
+@ 0 1 0 10ebb65c5689e2030c3a65c1e77526f9
++       `Hook#cancel` remove-o.
+
+@ 0 1 0 0e64652f57b78a870c2f692fd018fbb2
++   entry .interceptable   `Shutdown is Interceptable onto Vm.type`: regista um shutdown hook da JVM
+
+@ 0 3 0 030bf36341dcef0e106b51f6aae6cec3
++       `Vm.intercept[Fault](action)` instala a ação como o handler predefinido de exceções não
++       capturadas da JVM (um único handler partilhado, com um registo de ações), de modo
++       que ela executa para cada exceção que encerra uma thread: um `daemon` cujo erro nenhum
+
+@ 0 1 0 0e9a5ee1e338dd9515b258fce417daed
++   entry .interceptable   `Fault is Interceptable onto Vm.type`: acrescenta a ação ao registo de exceções não capturadas
+
+@ 0 1 0 143ac44418dcdb57047dd4e46b2e3c29
++ entry .Destruction   um valor a tornar-se inalcançável: `value.intercept[Destruction](action)` executa quando o coletor o recupera
+
+@ 0 1 0 10944f184e0844fb16c416a060e4ffa6
++       Regista a ação num `java.lang.ref.Cleaner`, de modo que ela executa quando o valor
+
+@ 0 2 0 0adca57ca933aab11802803fee3ea571
++       Cancelar o `Hook` limpa o registo sem executar a ação.
++   entry .interceptable   `Destruction is Interceptable onto any value`: regista uma ação de limpeza
+
+@ 0 1 0 08de49277a64835b0fa80b06098886a5
++       relatado pelos beans de gestão da JVM.
+
+@ 0 2 0 04c760d138f0e5020e33fd1217496b5a
++       O supervisor sobre o qual um bloco `supervise` enraíza a sua árvore é decidido pelo given
++       `Threading` no âmbito, e a escolha nunca é implícita: `import soundness.*` não traz
+
+@ 0 1 0 1a65fad9299e61051692dee3778ee1ec
++       os seus givens são capabilities, e um campo de tipo capability precisa de ficar num objeto que
+
+@ 0 1 0 1efd8890b5654daa07b182ed5ab6d0f1
++       uma que não pode impor a sua JVM; `pooledThreads`, ao fan-out de granularidade fina;
+
+@ 0 1 0 009d8c34cbe4501817c250ee09a63b23
++       diretamente de um valor de supervisor, e não de um `Threading`. Os seus givens são
+
+@ 0 1 0 06510f79c992ec7006dedf7365d326a5
++ entry .unsupervised   um monitor com a duração do processo para bloquear fora de qualquer âmbito `supervise`
+
+@ 0 1 0 0025898f6ba2481a0649310447b0d283
++       ciclos de vida de daemons, esperas com a duração do processo — onde nenhum âmbito de
+
+@ 0 1 0 1d91cb086e8ccdd00c9a6164db80dc29
++       sempre que a região que bloqueia já tiver um âmbito.
+
+@ 0 1 0 005af8aee2be82e2006bed3e62579dc4
++   entry .orphanMonitor   um `Monitor` raiz sem âmbito, sobre `PlatformSupervisor`
+
+@ 0 1 0 0547327410fe8fdf1a769befcd9b6b01
++       termina, e uma precisa de estar no âmbito para todo `async`, `task` e `daemon`;
+
+@ 0 1 0 1f40027afabfb55703a1270b0b966633
++       Trabalho que altera estado pede `awaitProbate`, para que cada filho execute até ao fim;
+
+@ 0 1 0 148c2dcae697614214c502c1c11e7075
++       design é aguardar todas as tarefas que cria pede `failProbate` ou `panicProbate`, para que um
+
+@ 0 1 0 0bcca2c66eaff5300f8c1ad0275b5134
++   entry .failProbate   um filho inacabado lança `Async.Error(Incomplete)` pelo `Tactic` no âmbito
+
+@ 0 1 0 00bb9c407eb15d9910ad7d515d4dbcf2
++       precisa de um no âmbito onde é importada; o erro aparece no `await` do pai.
+
+@ 0 1 0 1cf8c744f38736071d8390ee6c841e94
++       `retry` precisa de uma `Tenacity` no âmbito, e `import soundness.*` não fornece nenhuma.

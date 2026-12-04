@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0cf50a2b2507a09f1709e47d54ee1b6a
++ a stdin não está ligada a um TTY.
+
+@ 0 1 0 1041ead383e48d6a1f08c78ca631491a
++ Execute o programa num shell interativo, ou recorra a um

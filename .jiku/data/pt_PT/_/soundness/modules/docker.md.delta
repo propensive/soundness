@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 1 0 1664d19745e1e5cc0b960d7924d11804
++ ## Contentores
+
+@ 0 3 0 16bf9a2f9006b8dc1e95c72137fea6d7
++ Uma imagem de contentor [OCI](https://opencontainers.org/) é montada em memória a partir de
++ camadas de sistema de ficheiros e de uma configuração, e renderizada como um arquivo OCI padrão
++ que qualquer runtime de contentores consegue carregar, com os digests de conteúdo calculados
+
+@ 0 2 0 08c2d4f21ceb6c6f0a2f295b15bcd479
++ em execução por gRPC. Ele lista e cria contentores, imagens e espaços de nomes, e inicia e para
++ as tarefas que são executadas dentro dos contentores.
+
+@ 0 2 0 03f1c696e2da2e5809cfd35e87b5a6c9
++ Uma imagem e tudo o que há nela, as suas camadas, o seu manifesto e a sua configuração, são valores
++ tipados [imutáveis][imutável]. Cada contentor, tarefa e espaço de nomes no daemon também é um
+
+@ 0 1 0 0d6ecb6d6983785202fd88167b66d49e
++ construída sem um daemon, e um daemon pode ser gerido sem construir uma imagem.
+
+@ 0 1 0 03f948ef7021cc0e0802fb1f2e2c4223
++ ### Sobre contentores
+
+@ 0 2 0 13e9b6107968717b131d63bbe8d76136
++ Uma imagem de contentor não é um único ficheiro. É uma pilha de
++ [camadas](https://en.wikipedia.org/wiki/OverlayFS) de sistema de ficheiros, mais uma configuração
+
+@ 0 2 0 026a6895c70f78920f3beb448d4192c5
++ [digest](https://en.wikipedia.org/wiki/Content-addressable_storage) dos seus bytes. O formato é
++ exato. Uma camada tem um digest para o seu tar descompactado e outro para o seu blob compactado, e
+
+@ 0 1 0 1f75214168e8ec5403fe2c58c304ce9d
++ do Kubernetes, é controlado por um protocolo gRPC num socket local.
+
+@ 0 1 0 00eba75f087a079f042a1f7556060777
++ Aqui o formato de imagem é um conjunto de valores cujos digests são calculados automaticamente, e o
+
+@ 0 1 0 0c4b05f3cc06ac171185a94e6740dc81
++ Tudo vem do pacote `soundness`, e o último import permite que os exemplos imprimam os seus
+
+@ 0 1 0 0c9dee31ad8b2e490077b999da72044a
++ Uma camada é um arquivo tar de ficheiros. Dado um `Tarfile`, `Oci.Layer` envolve-o e calcula os
+
+@ 0 1 0 17f5bd7b72b6a2921adfd038291a5169
++ A imagem montada expõe cada parte que o formato define. Uma camada informa os seus dois digests.
+
+@ 0 1 0 07e9da4e0ad4078f03cf187dba4131bb
++ A imagem traz o manifesto que os referencia, com o tipo de média de cada camada e da
+
+@ 0 1 0 0d2314f0a4f0012807580855ff85a993
++ Lido como bytes e gravado num ficheiro, produz uma imagem que `docker load` ou o containerd
+
+@ 0 1 0 10e95fb90e54304817922d2b09ed43bd
++ Uma imagem de contentor descreve um sistema de ficheiros, mas o `runc`, que desempacota e executa
+
+@ 0 1 0 06e42d7a0717992700556b42ae2cb6e2
++ [Wasm](https://webassembly.org/) não precisa de nenhum sistema de ficheiros raiz. Um runtime como
+
+@ 0 2 0 03a8f2bc2a2d0c121a0708dd960b1699
++ `io.containerd.wasmtime.v1`, instancia-o diretamente. O que muda não é o formato de distribuição,
++ mas o que a configuração diz que o artefacto *é*.
+
+@ 0 1 0 13deb99a0c44dd8817dc71b6c4adea92
++ O manifesto, o índice e o arquivo são os comuns, então os mesmos registos e ferramentas o
+
+@ 0 3 0 1a872e75e57c42bc1315b3fc97146d26
++ column  Imagem de contentor
++ column  Artefacto Wasm
++ row  config  a configuração de execução de um sistema de ficheiros  `application/vnd.wasm.config.v0+json`, descrevendo um componente
+
+@ 0 1 0 154d58e3dbd3323e0db8141c1ca88157
++ A configuração descreve o componente, com a geração do WASI como o seu `os`:
+
+@ 0 1 0 11ce7ffa52152c0f1e71b23e2ed4a6b6
++ de que precisa. Registá-los torna a imagem autodescritiva. Um host consegue saber se pode
+
+@ 0 1 0 03b8019fdfac5efd1bbb6e78cfc96230
++ OCI. Uma compilação pode ir do código-fonte a um artefacto distribuível por um único caminho, e
+
+@ 0 2 0 008b4b4d8aba38830688372f130ec944
++ Um arquivo OCI existente, que é um ficheiro ou um bloco de bytes, é lido *abrindo-o*. O seu
++ conteúdo fica disponível durante um âmbito, e não mais:
+
+@ 0 1 0 192cf522e83cd7bf1ace3c715f6558e0
++ `handle.verified(descriptor)` lê uma camada e verifica o seu digest. As três formas de chegar a uma
+
+@ 0 3 0 08f762b14c1e25c30ebb28d61b1c8236
++ Um leitor que ainda não sabe que categoria de artefacto abriu pede `config`. Ele despacha pelo
++ tipo de média do descritor de configuração. Distinguir um componente de um sistema de ficheiros é
++ uma pergunta que o arquivo responde, e não algo que quem chama precisava de saber:
+
+@ 0 1 0 1b666c398062d3910b1b1a0fb5f70d47
++ ### Ligando-se a um daemon
+
+@ 0 1 0 1f1f786cadb84cdf08b206c7f9ed89c7
++ O restante desta página precisa de um daemon em execução, então os seus exemplos são compilados,
+
+@ 0 2 0 12e8af549c3d537b1beb6ade2789cb11
++ Um cliente `Containerd` liga-se a um daemon por um endpoint HTTP/2 no seu socket, vinculado
++ a um espaço de nomes. A ligação mantém trabalho em segundo plano, então vive dentro de um âmbito
+
+@ 0 3 0 0134ba4839c097830d139ff7d3228480
++ a HTTP/2 e a [sockets](sockets.md), sobre o qual o cliente fala [gRPC](rpc.md). Cada chamada ao
++ daemon pode falhar, no socket, no protocolo ou no próprio pedido, então as chamadas recorrem
++ à [estratégia] de erro no âmbito.
+
+@ 0 1 0 024b136e0702a1cb0fe801b13a633051
++ ### Contentores, imagens e espaços de nomes
+
+@ 0 2 0 1bd01eace73f76f30e29cc1e19f4f809
++ O cliente lista e inspeciona o que o daemon mantém, e cria-o e elimina-o. Cada resultado é um
++ registo tipado:
+
+@ 0 2 0 15aa4ad35e70a14f06cfd9269cc1022f
++ column  Eliminar
++ row  contentor  `containers()`  `container(id)`  `createContainer(container)`  `deleteContainer(id)`
+
+@ 0 2 0 137d8dda5b61c0161e8bf5247054c5ee
++ Um contentor é uma definição. Uma *tarefa* é uma instância em execução de um deles. Uma tarefa é
++ criada a partir de um contentor com o sistema de ficheiros raiz a montar, depois iniciada,
+
+@ 0 1 0 171370b5eb2624051bf77a833fdbc1e6
++ `client.task(t"web")` devolve o `Workload` atual da tarefa, cujo `state` informa se ela está

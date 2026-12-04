@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 1 0 18d751b4dbe232450dfea583e1a29499
++ `getElementByld`, é exatamente o tipo de erro que um compilador existe para detetar, e
+
+@ 0 1 0 01992a613a0411ad1c87d6b2d6c21515
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) e a
+
+@ 0 1 0 0419b2002b2adce701eadfd69f3ca2c8
++ concorrência para o processo do driver no âmbito:
+
+@ 0 1 0 1cd94fa4a8e648821e118c37254a4aba
++ um conduz o seu executável de driver predefinido. `WebDriver(url"http://localhost:4444", capabilities)`
+
+@ 0 1 0 1f8132b0f839f5ad1b039f2cfa43943d
++ possui. Devolvê-la, ou qualquer coisa que a capture, é um erro de compilação, já que uma sessão
+
+@ 0 1 0 0c92db87096c70560f2a65c5ab1bbfe7
++ contrário, são valores puros. Mas cada operação sobre um deles precisa da sessão no âmbito, então
+
+@ 0 1 0 0cd4d7775b304efc117b8456f6f394b5
++ Elementos são localizados por critérios tipados. `\` devolve todas as correspondências, e
+
+@ 0 1 0 121e47813f1e35e113276f2a8e661326
++ elemento, e todas elas precisam da sessão no âmbito:
+
+@ 0 1 0 0804879571615d4701a63163a95870a4
++ row  `value(text)`  digita num campo de entrada
+
+@ 0 1 0 152d6753c52171791dd6ddd4804cf9a5
++ row  `shadowRoot()`  alcança a sua shadow root aberta
+
+@ 0 1 0 035a84163dcee5ef185ed415b4cd329e
++ JavaScript na página e devolve o seu resultado como `Json`. Modificadores, acordes, hovers e
+
+@ 0 1 0 0905eee526db73630c8f6550b0b58114
++ `WebDriver.Error`, que carrega o código de erro W3C que o driver informou, a sua mensagem e o stack
+
+@ 0 1 0 13d2584008b3b67b10f553cc98cb12f8
++ no âmbito:
+
+@ 0 1 0 0ebb7e618546c3560ba82cf2be699171
++ column  Devolve
+
+@ 0 2 0 02fc29261937c0c007dcea4e1b6f6de0
++   que localizadores e handlers partilham.
++ - [DOM do navegador](dom.md) descreve scripts que são executados no próprio navegador, sob Scala.js.
+
+@ 0 2 0 0edd22f9cf53d3240a6a415ff040c94d
++ - [Imagens](images.md) descreve o `Raster in Png` que uma captura de ecrã fornece.
++ - [Sistema de ficheiros](filesystem.md), [terminal](terminal.md) e [XML](xml.md) descrevem os

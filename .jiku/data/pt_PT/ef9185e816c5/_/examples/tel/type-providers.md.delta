@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 012ddff20f5c90401527d7721a5b4ff1
++ # Registos tipados por um esquema TEL
+
+@ 0 2 0 04a39bab7ccb8b4f0300db95170337c0
++ Um `Tel.Provider` guarda um esquema, e lê como registo um documento que corresponde a ele. Os
++ membros do registo são os campos do esquema, nos tipos que o esquema lhes dá, e nenhuma case
+
+@ 0 1 0 0b0aac1a8b092c131dbfbec2585ff292
++ [Registos tipados a partir de um esquema](../../soundness/modules/tel.md#typed-records-from-a-schema)

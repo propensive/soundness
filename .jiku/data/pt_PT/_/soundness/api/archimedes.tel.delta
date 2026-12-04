@@ -1,0 +1,342 @@
+jiku 2 language
+
+@ 0 1 0 184c6fd91740292c18acc39578818a77
++     nó `Mathml` numa árvore HTML, é do honeycomb, resolvida por meio de `Math.renderable` e
+
+@ 0 3 0 15871f715912700a0481f484fed771e0
++       Um `Math` é a raiz de um documento MathML: os seus `#contents` são os nós de nível superior,
++       o seu `#display` diz se o navegador o compõe como bloco destacado ou no texto corrido, e
++       os seus `#attributes` são quaisquer outros atributos a escrever no elemento `<math>`. Ele é
+
+@ 0 2 0 11a80123bc4aca7a045ba3709b14b1a1
++       extensão do honeycomb) embute-o como um `Html of "math"` onde quer que `<math>` seja
++       admissível; `draw` e `cell` dispõem-no como texto monoespaçado; e um `Document[Math]` é
+
+@ 0 1 0 0101d9fc6702d6ac13775f9c0198abe9
++       `XmlSchema` no âmbito.
+
+@ 0 2 0 131601c13cf3ba2a19578c8cf876095c
++       `Math` é `Documentary`, com `Encoding` como o seu `#Metadata`, de modo que um
++       `Document[Math]` carrega a codificação que o ficheiro declarou.
+
+@ 0 2 0 0083e24384886c4d087faa094d1a605c
++       descodifica a raiz `<math>` com `Mathml.Parser.decodeMath`. Precisa de um `XmlSchema` no
++       âmbito e de táticas para `Parse.Error`, `Xml.Error` e `Mathml.Error`: as duas primeiras
+
+@ 0 1 0 01532a8b974ef7471f9b68ec4f93265c
++   entry .loadable   carrega um `Document[Math]` a partir de texto MathML, com a sua codificação declarada
+
+@ 0 1 0 02a998dcf076839f1f1abd925ffa9fe9
++       modo que a codificação declarada é respeitada. Precisa de um `Buffering` no âmbito, além
+
+@ 0 1 0 008a81d5510741271b94f5e6c3c2abb2
++       a instância pela qual passa a leitura de um ficheiro: `path.load[Math]` fornece o
+
+@ 0 2 0 0544ec2068d575f60a17b95679305930
++       `Mathml.renderable`. O resultado é um `Html of "math"`, aceite onde quer que o honeycomb
++       admita conteúdo embutido, de fraseado ou de fluxo. `Mathml.Reader.read` extrai-o
+
+@ 0 1 0 1204ac6d0fb05e9105eec6363c59bf52
++       depois cada nó como o seu nome de elemento, os seus atributos e o seu texto ou os seus filhos, em
+
+@ 0 1 0 1fe8d5736a4f70c70e893f6afeaf6aee
++   entry .double   um `Double` como um número `<mn>`, na sua forma `toString`
+
+@ 0 1 0 0d629eb06ed003d1120df2355d99a27a
++   entry .float   um `Float` como um número `<mn>`, na sua forma `toString`
+
+@ 0 3 0 1d62d9ad0646fb8311d9bd61ce0ecf7b
++       Permite que um `Math` seja substituído noutro literal `ergo"…"`, onde `Mathml.atom`
++       reduz-o a um nó (o seu único nó de conteúdo, ou um `<mrow>` de vários). Por causa desta
++       instância, `encode` num `Math` é ambíguo; use `in[Xml]` para obter o XML.
+
+@ 0 1 0 01739c58d8fbd5141bc381874a4f0469
++       inteiro reduz-se a um `<mn>` simples, e um denominador zero é renderizado como o texto
+
+@ 0 1 0 03700d87eb5f3bd1156a10288de3dbbc
++   entry .quantity   uma `Quantity` com dimensão como a sua magnitude seguida das suas unidades
+
+@ 0 1 0 1904a53c4f8653ad08ae74a889524f27
++       dos componentes precisa do seu próprio `Encodable in Math`.
+
+@ 0 1 0 100991bc37da3d8d0fea8b0106275ffc
++       O tipo dos elementos precisa do seu próprio `Encodable in Math`.
+
+@ 0 1 0 0fd08d50d335307d1ee00b824e6fbfd7
++       `Matrix[2, 2]((1, 2), (3, 4)).mathml`. O tipo dos elementos precisa do seu próprio
+
+@ 0 1 0 180d950e58a7a1181cb4f6d082ebaca1
++       carácter em que a análise parou, e uma substituição com `$` deve ser
+
+@ 0 1 0 09581ed359f3dd051ed0c2b50875a61d
++       `in[Xml]` como `html` escrevem.
+
+@ 0 1 0 1e3296313e70fb410c6032b37d435bc2
++ entry .Mathml   o tipo base de todo o nó MathML, e a casa de todos os tipos de elemento
+
+@ 0 1 0 02f036cd0c40020111018da959ff701e
++       Todo o elemento de Presentation MathML é uma case class imutável aninhada no objeto
+
+@ 0 3 0 112ca9a8bcacef090e307f22240bbbc9
++       demais —, e `Mathml` é o trait que todos estendem. Um nó conhece a sua tag (`#label`), o seu
++       conjunto ordenado de `#attributes` e, ou os seus dados de caracteres (`#text`, para um
++       elemento de token como `<mi>`), ou os seus `#contents` filhos (para um elemento de layout
+
+@ 0 1 0 0cb122f865c5f1381b22de3302a447a6
++       Os elementos são agrupados pela sua classe MathML como os sealed traits `Token`,
+
+@ 0 1 0 1b5b6995d5cf48880fd81b957723d2f7
++       de elementos estrangeiros para embutir numa página. Ambos são genéricos sobre todo o
+
+@ 0 1 0 0d273a462b2cf82a09696a63642c849e
++       um nó como texto monoespaçado. Os contentores uniformes (`Mrow`, `Msqrt`, `Mtable`, …)
+
+@ 0 1 0 054766d577fa91a90a2638c559b80c1b
++       (`Mfrac`, `Msub`, `Mroot`, …), em vez disso, nomeiam os seus filhos.
+
+@ 0 2 0 1c8cea348791b63a0ba1559822d85ce3
++       `Mathml.Parser` descodifica XML do xylophone em nós, `Mathml.Reader` encontra e
++       descodifica uma subárvore `<math>` em HTML do honeycomb, e ambos lançam `Mathml.Error`
+
+@ 0 1 0 1753273c109407bb188d9164b4f6a9ac
++       Genérico sobre todo o `node <: Mathml`: um `Xml.Element` com o `label` do nó, os seus
+
+@ 0 3 0 18dbca64f8ba3d431bce514bdbac9af7
++       O given `Renderable` com `Form = "#foreign"`, genérico sobre todo o `node <: Mathml`: a
++       extensão `html` do honeycomb renderiza o nó como um elemento estrangeiro com o seu rótulo e
++       os seus atributos, que é como `Math.renderable` renderiza o conteúdo de uma fórmula dentro
+
+@ 0 1 0 054a8700a6676acc0c5f1d84880828ae
++   entry .atom   reduz uma raiz `<math>` a um nó: o seu conteúdo único, ou um `<mrow>`
+
+@ 0 1 0 05ada40a429d21791d64e1a5acbdc843
++   entry .Container   o construtor com varargs partilhado por todo o elemento cujos filhos são uma lista
+
+@ 0 1 0 093eb14817ddaa121691065ba18d8c7b
++       controlados inteiramente pelos seus atributos.
+
+@ 0 1 0 00ed5ad31a8138850aa92c270071c756
++         Ergo) torna-o reto.
+
+@ 0 1 0 18b1365f5c73640a024a409f83817006
++         `Encodable in Math` para números escrevem aqui a sua forma `show` ou `toString`.
+
+@ 0 1 0 0df8a196a8cddb410c578ddeafff5f62
++         `Cell` estica até à altura do seu operando ao desenhar; um delimitador extensível em
+
+@ 0 1 0 1884863362122d1319a85225e5168ca4
++         `Math.text`. Não tem forma Ergo, então `Ergo.serialize` rejeita-o.
+
+@ 0 1 0 0c741928e66f00641a4fad14b0ae5e73
++         texto nem filhos; `Cell` desenha-o como uma coluna em branco.
+
+@ 0 1 0 0540027c63d685640f4c967015a146d1
++   entry .Mglyph   `<mglyph>`: um glifo a partir de uma imagem, pelos seus atributos
+
+@ 0 2 0 192890df57e9978b1eda4c023c7bdc8f
++         parênteses em Ergo é um `Mrow`, e `Mathml.atom` envolve vários nós num. `Cell`
++         desenha uma linha alinhando as linhas de base dos seus filhos e espaçando os operadores
+
+@ 0 1 0 10bce248efab20f515d3dedc8fff86aa
++   entry .Msqrt   `<msqrt>`: uma raiz quadrada sobre os seus filhos
+
+@ 0 1 0 0723a815dca0dbb01a95c1e1716f704e
++   entry .Mstyle   `<mstyle>`: uma mudança de estilo aplicada aos seus filhos
+
+@ 0 1 0 05135af8950dedf01df116717b98cd95
++         `Cell` desenha-o como um bloco em branco do tamanho dos filhos.
+
+@ 0 1 0 029b325d267d6cd702b9b4e133d9b942
++         Apenas MathML 3: MathML Core abandonou-o, então ele não tem diretiva Ergo.
+
+@ 0 1 0 06b3482851d1b68f0d4f94ff9edb8174
++         `Cell` desenha-o com parênteses esticados até à altura do conteúdo, que é como uma
+
+@ 0 2 0 0882b8bbbe92937118a85de3f39d8585
++       `Mmultiscripts` é um contentor cujos filhos intercalam a base, os seus índices posteriores,
++       um marcador `Mprescripts` e os seus índices anteriores, com `Mnone` como marcador de posição
+
+@ 0 1 0 0e67a7f413b479421a1c83af3dd96dea
++         um, e empilha-o abaixo caso contrário.
+
+@ 0 2 0 1f724073d6ace2511d4a9ff064418e7e
++         `Msup(Mi(t"x"), Mn(t"2"))`; o `x↗2` de Ergo. `Cell` desenha-o como `x²` quando o índice
++         pode ser escrito com glifos sobrescritos do Unicode, e empilha-o diagonalmente acima
+
+@ 0 1 0 046935b35625ccda0d59c82f5155560c
++         O `x↘i↗2` de Ergo: uma base que recebe um `↘` e um `↗` funde-se neste elemento.
+
+@ 0 1 0 041deb9f0dbf3e3501dc18679be68e6a
++         O `x↓n` de Ergo. Quando o índice abaixo é um único `Mo`, o parser de Ergo marca-o com
+
+@ 0 1 0 1008dccc7ad8bd3719db9ca9c35d82e8
++       Um sealed trait. MathML Core mantém os elementos de tabela, mas nenhum dos seus atributos
+
+@ 0 1 0 1de11540fc0d65250662dbedc9b32f42
++   entry .Mlabeledtr   `<mlabeledtr>`: uma linha de tabela cujo primeiro filho é o seu rótulo
+
+@ 0 1 0 1fa44fd0e199365b1277f3854e6f5ab7
++     entry #contents   o nó de apresentação, depois as suas anotações
+
+@ 0 1 0 1707c6ec0599f6fa031d798bff7bfdd7
++   entry .Annotation   `<annotation>`: dados de caracteres que anotam uma fórmula, como o seu código-fonte TeX
+
+@ 1 1 0 035f73b443d9e8161e454db1c1dd668c
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 0a78214c334b84420a2cc225e9f90bc2
++   entry .Parser   descodifica uma árvore `Xml` do xylophone em nós `Math` e `Mathml`
+
+@ 0 1 0 0e0bb1529395e257055edff22c602390
++         O descodificador por trás de `read[Math]`: ele despacha pelo rótulo de cada elemento
+
+@ 0 1 0 1298aed26b3d2d1f1a67fa8231decce7
++         recebe um `Mrow` vazio no seu lugar.
+
+@ 0 1 0 033ffa44824a05311a047c12a95c2702
++         Todo o método que descodifica precisa de uma `Tactic[Mathml.Error]`.
+
+@ 0 1 0 0bc1701d774873811102fd68747d3f4a
++     entry .findMath   o primeiro elemento `<math>` numa lista de nós XML
+
+@ 0 1 0 09d627b3342557a90476991efa05f78a
++     entry .rootElement   o elemento `<math>` de um valor XML: o próprio valor, ou o primeiro num fragmento
+
+@ 0 2 0 03df1548cb1f7f0c0098c022edd8e502
++     entry .decodeMath   descodifica um elemento `<math>` num `Math`, lendo `display` e os demais atributos
++         O atributo `display` torna-se `#display` (`Display.Block`, `Display.Inline`, ou
+
+@ 0 2 0 02471bf2aaa9a90201e2d5d784d29a06
++         descodificados com `.decodeNode`.
++     entry .decodeNode   descodifica um elemento na case class `Mathml` correspondente ao seu rótulo
+
+@ 0 1 0 025d712a0da8f398081cce97fa455cac
++   entry .Reader   extrai MathML embutido numa árvore HTML do honeycomb
+
+@ 0 1 0 1752d86c81436ea50930d84449b82b84
++         O honeycomb analisa `<math>` como um elemento estrangeiro com os seus próprios tipos de
+
+@ 0 1 0 0512d0888e752d840a6baca9f6e0ae5d
++         subárvore `<math>`, transcreve-a para um `Xml.Element` do xylophone e descodifica-a com
+
+@ 0 1 0 1bd904a5c218190c19ce8fcc092b213b
++     entry .read   o primeiro `<math>` numa árvore HTML, descodificado como um `Math`
+
+@ 0 1 0 08a33a2bbde7b0980557eadb1d5b34a8
++     entry .findMath   o primeiro elemento `<math>` numa árvore HTML, como o próprio tipo de elemento do honeycomb, ou `Unset`
+
+@ 0 3 0 05f00349bb26f83e11f655049e3745eb
++         equação destacada na sua própria linha, `Display.Inline` para uma composta dentro de um
++         parágrafo. Um `Math` guarda um como o seu `display`, ou `Unset` para omitir o atributo, e
++         as diretivas Ergo `◻` e `▭` definem-no.
+
+@ 0 1 0 08a3b7d0e5dbc8e11c26088926095108
++         Uma `Cell` é um retângulo de células de carácter, `#width` colunas por `#height`
+
+@ 0 1 0 1729820474eafea617c869310c1ae02f
++         composição se alinha. As suas `#lines` são `Writing`s, de modo que um acento combinante ou
+
+@ 0 1 0 186f3a64a7931c11077f6e3309511d77
++         aninhado — é empilhada diagonalmente. Uma fração centraliza as suas partes sobre um traço
+
+@ 0 3 0 16d6d1b81b849f070ef1827518b2c1f0
++         do sinal. Numa linha, os operadores binários são espaçados, e colchetes, integrais e
++         os grandes operadores `∑` e `∏` esticam-se até à altura do conteúdo: um colchete
++         torna-se peças de desenho de caixa, uma integral, um traço `╭`–`│`–`╯` (duplicado ou
+
+@ 0 1 0 0ec414fd61b75c60086af821356bc012
++         modo que um carácter CJK conta como duas colunas.
+
+@ 0 1 0 1bf11699ab7b78c30ec73b5d829493b5
++     entry .beside   une células da esquerda para a direita com as suas linhas de base alinhadas
+
+@ 0 1 0 18d5a7bdf2034ff81ea6414583b603cd
++         Ambos os índices são preenchidos até ao mais largo; a linha de base da base é mantida,
+
+@ 0 1 0 0f6af36a9f2043b20d582d240c08a387
++         recebe um pé `╲` e uma haste `│` que sobe até ao canto.
+
+@ 0 1 0 107d7e591f7cfdd30f784786e596ca7b
++     entry .fence   coloca uma célula entre um carácter de abertura e um de fechamento, esticados até à altura dela
+
+@ 0 4 0 0635e076272540c90644768592f62daf
++     entry .bracket   um carácter de colchete esticado até uma altura, como uma célula de uma coluna
++         Uma altura de uma única linha produz o carácter literal; mais alto, `(`, `[` e `{`
++         tornam-se as suas peças de desenho de caixa de topo, meio e base (uma chave coloca o seu `⎨` na
++         linha da linha de base), e qualquer outro carácter, um traço `│`. `opening` escolhe as
+
+@ 0 1 0 094f778ea9b2baf102d410cf1ab9fecc
++         invisível descartado), e um elemento sem disposição especial para uma linha com os seus
+
+@ 0 1 0 03112cd78450eea70f89073e490333cd
++     entry #render   o bloco como texto, com as suas linhas unidas por quebras de linha
+
+@ 0 1 0 0f6ffbedbd8b0f50035f4ec3b17cafdb
++       estrutural, que `.parse` transforma num `Math` e `.serialize` escreve de volta, sendo
+
+@ 0 2 0 1c1bfeaec8c8bf9f0c93f52ee3d09629
++       expressão é delimitada por um par de delimitadores, e o seu **primeiro carácter** escolhe
++       qual entre `(`, `[`, `{` ou `⟨` atua como agrupamento em toda ela; qualquer outro
+
+@ 0 1 0 1d379d2f867ee29d1e04024d40895265
++       renderizado como nada, e qualquer outro carácter é um operador. Os glifos estruturais,
+
+@ 0 1 0 0dbe7abcf365924b08caff9032136c2c
++       row  `↘` e `↗`  ambos, numa base  `<msubsup>`  `x↘i↗2`
+
+@ 0 1 0 0b4f36ca76ba00740577b6bbfc9f33e8
++       row  `↓` e `↑`  ambos, numa base  `<munderover>`  `∑↓(i = 1)↑n`
+
+@ 0 1 0 133b77a9f0fe5e581a9f3c1fc7a546c2
++       Um glifo de operador sem um operando degrada-se para um operador literal, de modo que
+
+@ 0 1 0 16b2d8be50f61e3609c3da85401427a6
++       (um comprimento, uma cor ou um inteiro) recebe o seu valor no delimitador de agrupamento,
+
+@ 0 1 0 0d13becc973d5fa01818887e626a823f
++       carácter em que a análise parou. A serialização rejeita um elemento fora do subconjunto
+
+@ 0 1 0 15a8352c4b25be71166443872c4fe807
++   entry .parse   analisa texto Ergo num `Math`
+
+@ 0 1 0 19cb5d573fb229c2171e10ca6d7d3d62
++       carácter em que a análise parou.
+
+@ 0 1 0 111076c887633ac71f072ab2e9b98249
++       Recebe `(using Unsafe)`: o código gerado pela macro `ergo"…"` chama-o, já que a boa
+
+@ 0 1 0 0a511e57a6df1b021214204b9e764327
++       outra forma, se fundiriam (duas letras num identificador, dois dígitos num número).
+
+@ 0 2 0 01e6488b2a6c6d76137a2719a8469c84
++         erros de compilação, posicionados no carácter em que a análise parou (o último
++         carácter para um grupo não fechado, o primeiro para um delimitador de abertura
+
+@ 0 1 0 1817dd459be7716a14f90fdc5e6b0f5c
++         row  `BadOpener(char)`  2  _the expression must start with a bracket, not `char`_  o primeiro carácter não é `(`, `[`, `{` nem `⟨`
+
+@ 1 1 0 19416462916118200dbbd561b7a1e0e4
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 000207b36d46814e1a4972b7c807fed9
++     entry #offset   a posição do carácter em que a análise parou, ou `-1` vindo da serialização
+
+@ 0 1 0 0d23e2a46af6cd8f1d1dd910088fe8a7
++ entry .mathmlNamespace   o URI do namespace MathML, escrito como `xmlns` em toda a raiz `<math>`
+
+@ 0 1 0 18b8dd55a72fe7050adcd3769602d0ca
++     Uma extensão sobre todo o tipo com uma instância de `Encodable in Math` — os números,
+
+@ 0 1 0 05191ae317e7270c06ad2751dd43f9e3
++     malformado é um erro de compilação posicionado no carácter em que a análise parou:
+
+@ 0 1 0 1a317a95858f5b090d2355c854eca619
++     nomeia o seu tipo.
+
+@ 0 1 0 10b83bdd4d04108013d6bebff368c7dd
++     `Mathml.Cell.of(node)` ou, para um `Math`, a disposição do seu conteúdo como uma linha.
+
+@ 0 3 0 0b9e80d1e9dbfa86190d5d01f3b10bca
++       Recupera as partes literais, transforma cada substituição num átomo `Mathml` por meio
++       do seu `Encodable in Math` (um erro de compilação se não houver nenhum), analisa o todo
++       com átomos marcadores para que uma falha seja relatada na sua posição, e então emite

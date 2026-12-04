@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 0e45b494f20efac51a5e1fa0506f8499
++       atribui colunas a uma organização em camadas e renderiza-a; um desenho diferente toma
+
+@ 0 3 0 0ac8cfec75e8874a0d7db22e863814b5
++       Uma `Sequence` com uma `List` de ligações para cada camada, exceto a última. Cada ligação
++       une camadas adjacentes: uma aresta que abrange mais é quebrada nos seus vértices
++       virtuais.

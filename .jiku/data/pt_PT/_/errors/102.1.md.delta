@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 127719ae92dc55b20d4dea231ccbc6d4
++ `Discovery.Service`, `Discovery.Instance` e `Discovery.Txt` validam as suas partes na construção; um
++ anúncio faz uma sondagem pelo seu nome e desiste depois de conflitos demais; uma resolução espera
++ pelos registos da instância dentro de um timeout; e um backend precisa de conseguir iniciar. A
+
+@ 0 2 0 1051ea7f13b93b0e1a9ef9661f2ce39c
++ row  `↯/s.102.1.1`  `Conflict`  Outro host continuou a reivindicar cada nome tentado para um anúncio, até ao limite de renomeações.  `[↯/s.102.1.1] service discovery failed because the name Hamlet._fury._tcp.local could not be claimed after repeated conflicts`  Escolha um nome de instância distinto, ou pare o outro anunciante.
++ row  `↯/s.102.1.2`  `Timeout`  Os registos SRV, TXT ou de endereço de uma instância não chegaram dentro do timeout da resolução.  `[↯/s.102.1.2] service discovery failed because the instance Hamlet._fury._tcp.local did not resolve before the timeout`  A instância pode ter saído da rede; procure de novo, ou aumente o timeout.
+
+@ 0 2 0 02a25f144c94d55b087b8b51645bcfb9
++ row  `↯/s.102.1.5`  `InvalidService`  Um nome de serviço está vazio, tem mais de quinze caracteres ou começa com o sublinhado que a forma DNS acrescenta.  `[↯/s.102.1.5] service discovery failed because the service name _fury is not valid`  Forneça o nome de serviço registado sem o seu sublinhado: `fury`, e não `_fury`.
++ row  `↯/s.102.1.6`  `Unavailable`  O backend não conseguiu iniciar: o responder de socket não encontrou nenhuma interface com suporte a multicast, ou não conseguiu entrar no grupo mDNS.  `[↯/s.102.1.6] service discovery failed because no service discovery backend could be started`  Verifique as interfaces de rede do host, e se a porta 5353 pode ser vinculada com reutilização.

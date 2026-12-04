@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 2 0 0526ad495183e53d1052d437fed67b90
++ Uma folha de estilo é analisada numa árvore `Css` de regras e declarações. Cada propriedade é
++ verificada contra a sua gramática real, que é a sintaxe de definição de valores dos
+
+@ 0 1 0 1653ce1eadd6681f1abb9f86bd97ebfc
++ O CSS é incomum entre as linguagens, porque os seus consumidores nunca o rejeitam. Um navegador
+
+@ 0 1 0 1767a3aab545f4d804712183d152ad12
++ texto do CSS depois do facto. Um sistema de tipos pode fazer melhor, verificando os estilos onde
+
+@ 0 2 0 00cf17c838d113e103a01fee4565c627
++ Tudo vem do pacote `soundness`. Uma escolha de formatação está em âmbito, para escrever o CSS, e o
++ último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1e359e769cbe8c841adbb7c6000c516d
++ cor é escrita em hexadecimal, e um comprimento com a sua unidade.
+
+@ 0 1 0 151cdcc118e141191ac5c52fa08db415
++ row  `Rem`, `Ex`, `Ch`  o tamanho da fonte raiz, a altura de x, a largura de carácter  nada mais
+
+@ 0 3 0 071261fe39c8aa2c00d07f4544828726
++ row  `Pct`  uma percentagem  nada mais
++ row  `Cm`, `Mm`, `Pt`, `Pc`  comprimento físico  umas nas outras, e em qualquer outro comprimento no Soundness
++ row  `S`, `Ms`  tempo  qualquer outro tempo no Soundness
+
+@ 0 1 0 1fc3f03f7d4d4c9b070e20be634a08d1
++ As unidades físicas que o CSS partilha com o mundo real são as mesmas
+
+@ 0 1 0 0a6933dd8e4a54d2099a3f6d6b5ccdcf
++ Cada declaração é validada, e *todos* os problemas são reunidos, em vez de parar no primeiro, que
+
+@ 0 2 0 092736fe8efbc25602ae387831380d2a
++ Cada `Css.Error` tem a sua linha, a sua coluna e o seu motivo, como uma propriedade desconhecida, um
++ valor mau ou um seletor malformado, de modo que as falhas de uma folha de estilo são relatadas
+
+@ 0 2 0 0682a75a2ac506b717a5ab3085643ed9
++ Um `Css` é escrito de volta em texto pela formatação em âmbito. A formatação predefinida indenta, para
++ leitura. A formatação compacta remove cada carácter não essencial, para servir:
+
+@ 0 1 0 1f69cd3b09398099189113d5dd80bf01
++ As folhas de estilo juntam-se com `+`. Uma folha de estilo relata as classes e os ids que define, e é
+
+@ 0 1 0 12a5942061266513036bcf94a9618183
++ escrito, e não precisa de ser emendado como texto.
+
+@ 0 1 0 1d40bebc6c6e87dd179fc698fab3ba68
++ Um seletor analisado é uma árvore, não uma string. Um seletor composto contém as suas partes simples,
+
+@ 0 1 0 073b0df3c8e1d4fa1d5af18ab125d80b
++ Os seletores de atributo têm o seu casador, e o modificador de sensibilidade a maiúsculas onde há
+
+@ 0 1 0 15b5dd120f2c2d860c3ef4b29b04fe9a
++ row  `[a~=v]`  `AttributeMatcher.Includes`  tem `v` entre as suas palavras separadas por espaços
+
+@ 0 1 0 1c58f239f90c5f3a0b67f2cc11d3d07a
++ Os argumentos `An+B`, de `:nth-child` e os seus irmãos, são analisados nos seus coeficientes. `odd` e
+
+@ 0 1 0 14ba23d3c0ee5808161ea6ec2c481213
++ `:not` e `:has` têm listas de seletores como argumentos, de modo que o seu conteúdo também pode ser
+
+@ 0 1 0 17a616b38b7d0a560b9d996f969b8c97
++ predefinido, mantêm o seu prefixo de forma distinta, já que os três significam coisas diferentes.
+
+@ 0 2 0 02e02ed6bc8b54ae15400286bbb9f2d6
++ usa. Vincular um recurso de folha de estilo torna os seus nomes disponíveis em tempo de
++ compilação. Um atributo HTML que se refere a um nome então resolve-se como `class` ou como `id`,
+
+@ 0 1 0 089e391626ac52531fbb0ef079d5096e
++ O recurso é lido enquanto o código compila, então a folha de estilo precisa de estar no

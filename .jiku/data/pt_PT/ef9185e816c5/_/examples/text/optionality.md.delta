@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0ceebdd5ba91a805066bb45da9b6174e
++ Uma busca de uma substring num texto não tem posição a dar quando a substring está ausente.
+
+@ 0 1 0 02952f08a56b847c078533d6b339bebc
++ [Buscar](../../soundness/modules/text.md#searching) lista as outras perguntas que se podem fazer a

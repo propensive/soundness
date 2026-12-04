@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 2 0 04d44c72ea27f63116ca907cdfc2deaf
++     um gerador de código — recebe uma `Expr` da sua entrada e devolve uma `Expr` do valor
++     descodificado — para que uma macro de derivação possa inserir por splice o código de uma
+
+@ 0 1 0 09ef07ce07577b3e1d4c6caba09fc47d
++     precisa da instância viva para chamar `read`. A macro de derivação, `Prescience.read`, obtém-na
+
+@ 0 1 0 1cccede1113ef7df06488feda1547067
++       encontrar a partir do âmbito global (companheiros e givens de nível de pacote no classpath),
+
+@ 0 1 0 143e03227ff91b04104731d9b002024f
++     - **Tempo de execução**: qualquer outra coisa — um given de âmbito léxico, ou um compilado na
+
+@ 0 1 0 056ca3e03dd8d64112f35bf230276f0b
++     nenhum dos níveis: o seu classfile ou ainda não existe ou está desatualizado, vindo de uma
+
+@ 0 1 0 10ad8a89400d4faf064b43f843ad19a0
++     classloader da macro e dos artefactos `scala3-compiler` e `scala3-staging`: `prescience.core`
+
+@ 0 1 0 1f7e69ef2de1813a1806c426dcd98983
++ entry .Inlinable   uma classe de tipos cujas instâncias geram o código que lê o seu tipo, para uma macro de derivação expandir inline
+
+@ 0 2 0 1af377154f620369103d14f151ff4c7a
++       `T is Inlinable` tem dois métodos que precisam de concordar: `#read`, executado na expansão da
++       macro, que devolve o *código* que lê um `T` a partir de uma expressão `String`, e
+
+@ 0 1 0 04cfa554e6111fd017a73678961a9210
++       na mesma execução, ou de âmbito léxico, só é usada por meio de `#readRuntime`.
+
+@ 0 1 0 00484756df6c29b30db289a75ab620c6
++       `Expr[Self]` devolvida é inserida por splice no leitor gerado, no lugar de qualquer chamada.
+
+@ 0 2 0 1178ed88364c735601aebf2b797f338f
++       Precisa de dar o mesmo resultado que o código gerado por `#read`, já que qual dos dois é usado
++       depende de onde a instância é definida e de como o programa está a ser compilado.
+
+@ 0 1 0 077a514b820bc6c21b8ca36583577018
++ entry .Prescience   as macros de derivação: um leitor de case class montado a partir das instâncias `Inlinable` dos seus campos
+
+@ 0 1 0 05111d953a1ac8f50667c99a1058f61f
++       `Inlinable` em âmbito, é um erro de compilação.
+
+@ 0 1 0 057662235f73cdc80bea5df7c506187a
++   entry .read   lê uma case class a partir de texto separado por vírgulas, expandindo inline cada instância de campo avaliável estaticamente
+
+@ 0 1 0 1421ed7e0db89e9908910715fe288a25
++       membro sem parâmetros de um deles, contribui com o seu código `Inlinable#read`; qualquer
+
+@ 0 2 0 11b6e345dbcdd47d0c1d3f29e0132588
++       alcançáveis a partir do âmbito global (companheiros e givens de nível de pacote no
++       classpath), não os de âmbito léxico, funciona apenas para tipos de classe não genéricos e
+
+@ 0 1 0 039524a9f888d88e0d5bb4a419e1aca8
++       diagnóstico de nível info com a sua duração. Um campo que ele não consegue atender fica no
+
+@ 0 1 0 1154253aecb5e3b40e589206c13e1b03
++       Não é para uso direto. O seu `readStaged` público é a macro que `Prescience.read` e
+
+@ 0 1 0 0a7252b885f1e1d805df207903114602
++       O código gerado é `Integer.parseInt` do texto aparado. O seu `#readRuntime` lança um
+
+@ 0 1 0 1f38b22baed68e100e7668e5e5c66d14
++       O seu `#readRuntime` lança um `AssertionError`, já que ele existe para provar que o nível A o
+
+@ 0 1 0 08b2b8422cb8b17019b250464a01bd4b
++       coisa que não seja `true` (em qualquer caixa) é `false`. O seu `#readRuntime` lança um
+
+@ 0 2 0 1b411fe018fe6af81d622c58cf8f9feb
++       não consegue carregá-la; `Prescience.readStaging` resolve-a e executa-a sob o compilador
++       interno à macro, e expande o seu código inline. O seu `Inlinable#readRuntime` lança, então uma

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0e02168cbe0737c6102a12ba390d70ce
++ # A primeira linha de uma folha de cálculo que pode estar vazia
+
+@ 0 2 0 05668c9d49b13dca08cc99cb3fb0a372
++ Uma folha de cálculo pode não ter linhas, então a sua primeira linha é um valor opcional. Ela não pode
++ ser usada como se estivesse lá, e `let` descodifica-a se estiver.
+
+@ 0 1 0 1dab41f507815f2619d46a5a352f63f2
++ [Descodificar numa case class](../../soundness/modules/csv.md#decoding-to-a-case-class) traz o

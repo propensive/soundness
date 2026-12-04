@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 1 0 197b3b8c10c8a07d0088410b26678b14
++ As operações leem-se como as perguntas que respondem:
+
+@ 0 2 0 1d552958a3bb355d1ac46ad472002166
++ `Option` aloca um objeto por valor presente. Numa única expressão, isso é invisível; numa
++ tabela de um milhão de registos com três colunas opcionais, são três milhões de objetos que
+
+@ 0 2 0 0860bf7567425f8d0fa7534912e55ca1
++ devolve um valor que pode ele mesmo estar ausente. O código que se depara com um deles
++ normalmente achata-o e torce para que as duas ausências significassem a mesma coisa.
+
+@ 0 1 0 15b8def3edd316f60635f8b9d7c9e1ee
++ `Optional` não se pode empilhar, e não por uma regra que o proíba. `Optional[value]` é a união
+
+@ 0 1 0 00ab7bf996dde96e1b08738daf6896f5
++ row  `Option`  sim  embrulhado num `Some`  `Option[Option[T]]`, sem significado consensual
+
+@ 0 1 0 0de9d6fc19454fd9172f87cb35d147e8
++ A segunda é que `Optional` não é uma mónada e não finge ser. Não há nenhum `flatMap` que conduza
+
+@ 0 2 0 0ccfb79b9721432c07603e66c10c246b
++ definido perto de onde foi obtido, em vez de ser carregado pelo programa num embrulho ao qual
++ cada passo posterior precisa de se acomodar.
+
+@ 0 1 0 09264414515520b01bfa87afd3a39075
++ Outras bibliotecas devolvem `Option`, e um valor do Soundness às vezes precisa de se tornar um. A
+
+@ 0 1 0 1a7eef1b7eb6a05619bd2bc8d5a6f643
++ Converter na borda, em vez de adotar `Option` em todo o lado, é a mesma disciplina aplicada a

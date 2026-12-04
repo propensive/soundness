@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 2 0 1a58bfc865d695230056553fdb0afba9
++ Lançado quando o Surveillance não consegue registar um caminho no watcher de
++ sistema de ficheiros do sistema operativo.
+
+@ 0 1 0 1551e0bce8dfe6be15a72b7f16f8588d
++ podem fazer o registo falhar; o construtor recebe um `reason: Reason`. A
+
+@ 0 1 0 18276df49077741818165c6aa366ddc7
++ O limite do sistema operativo, por processo ou por utilizador, no número de
+
+@ 0 1 0 09f4c30fc0a89a01041e1b6729126863
++ sistema operativo (por exemplo, `fs.inotify.max_user_watches` no Linux).
+
+@ 0 2 0 1f2d8648df01d35a156c2086c0818b8f
++ O `WatchService` do JDK só regista diretórios; o caminho fornecido era um
++ ficheiro comum ou outro tipo de entrada.
+
+@ 0 1 0 0434ee73d1c51d19013ba5440ecd5e81
++ **Resolução.** Observe o diretório pai e filtre os eventos pelo nome do ficheiro
+
+@ 0 1 0 13fa7f69c89e0777030d729cd1b5ce6b
++ ficheiro).
+
+@ 0 1 0 0a76206038a7d8a61e980592c5cc9c94
++ O utilizador atual não tem permissão para ler o caminho.
+
+@ 0 2 0 1bbfc1a910103b0806811b1c510b343d
++ **Resolução.** Ajuste as permissões do sistema de ficheiros, ou execute com um
++ utilizador que consiga ler o diretório.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 19997ada560ede5c0d044b7ba0d241df
++ # Uma captura de ecrã é uma imagem
+
+@ 0 1 0 1e30e162c7ceaebc004c9066a7002457
++ Uma captura de ecrã de um elemento não é um ficheiro nem um array de bytes. É um `Raster in Png`,
+
+@ 0 1 0 0277e7709fd3aecb0d06d4a95f54809d
++ [Encontrar e usar elementos](../../soundness/modules/web-automation.md#finding-and-using-elements)

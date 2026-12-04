@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 0ae9e530b7a96807111ef6e5ba0e9d58
++ Lançado quando o Praxinoscope não consegue compilar uma expressão regular para a sua forma RE2, ou
+
+@ 0 1 0 11b022cdc5db89a81680ff6f2fe5b05a
++ regex comum que exclui qualquer construção que quebraria a garantia de casamento em tempo linear.
+
+@ 0 1 0 0631085a74730e1a0a4f18be5f1c1b1c
++ do carácter em que o problema foi detetado e um `Reason` que explica o que estava errado. A
+
+@ 0 1 0 03f9d0c3f5333e6b04eeecb2e40f9318
++ O orçamento que `↯/s.33.1.18` relata cobre o produto de todos os programas a ser explorados, de
+
+@ 0 1 0 16f0471f58df99c208993ad0b0ac3fe3
++ `L(⋂candidates) ⊆ L(cover)` sobre o autómato produto dos candidatos — pode esgotá-lo em padrões
+
+@ 0 1 0 1de468a6fc9d5cc402822b7b24ef98ff
++ row  `↯/s.33.1.3`  `UnexpectedChar`  Foi encontrado um carácter que não pertence a esta posição, como um quantificador sem nada a repetir, ou um carácter solto num intervalo de repetição.  Revise o padrão em torno do índice relatado.
+
+@ 0 1 0 1a6c38f129911683145146b36fa22b89
++ row  `↯/s.33.1.6`  `EmptyCharClass`  Uma classe de caracteres `[…]` não continha carácter algum.  Acrescente pelo menos um carácter à classe, ou remova o `[]` vazio.
+
+@ 0 3 0 0199a9942ad484bd19e758696bb1302f
++ row  `↯/s.33.1.8`  `UnclosedEscape`  O padrão termina com uma `\` sem nada a escapar.  Remova a barra invertida final ou faça o escape do carácter que deveria segui-la.
++ row  `↯/s.33.1.9`  `InvalidEscape`  Uma sequência de escape não tem significado atribuído na sintaxe RE2, como um carácter alfanumérico escapado sem interpretação especial, um escape hexadecimal `\x` malformado ou um escape de propriedade Unicode (`\p{…}`), que ainda não é suportado.  Remova a barra invertida se o carácter era para ser literal, ou corrija a sequência de escape.
++ row  `↯/s.33.1.10`  `InvertedRange`  Um intervalo de classe de caracteres `[a-b]` tem um fim menor que o seu início.  Troque as extremidades do intervalo.
+
+@ 0 2 0 032a9cb4855968190c4a170f8e461814
++ row  `↯/s.33.1.13`  `PossessiveQuantifier`  O padrão contém um quantificador possessivo (`*+`, `++`, `?+` ou `{n,m}+`). O casamento possessivo é um dispositivo de controlo de backtracking, e o casamento do RE2 nunca faz backtracking, então a construção não tem sentido aqui.  Use o quantificador guloso simples.
++ row  `↯/s.33.1.14`  `AtomicGroup`  O padrão contém um grupo atómico (`(?>…)`), que, como os quantificadores possessivos, controla o backtracking e não tem sentido no casamento do RE2.  Use um grupo simples.
+
+@ 0 2 0 0d887d431a686fa704625c74b3ca0e85
++ row  `↯/s.33.1.18`  `BudgetExceeded`  Uma análise de contenção (`subsumes` ou `intersects`) explorou mais estados do que o seu orçamento permite. A contenção de linguagens regulares é decidível, mas exponencial no pior caso.  Simplifique um dos padrões ou ambos, ou reduza o número de candidatos numa interseção.
++ row  `↯/s.33.1.19`  `Unverifiable`  Tentou-se uma análise de contenção sobre um padrão que contém uma construção que a análise não consegue modelar: uma fronteira de palavra (`\b` ou `\B`), ou uma âncora de linha sob a flag `m`, que dependem ambas dos símbolos em torno de uma posição, e não apenas da posição.  Remova a fronteira dos padrões a ser comparados.

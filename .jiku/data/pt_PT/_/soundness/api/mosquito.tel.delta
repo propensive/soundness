@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 1 0 09a47041c4cd85fd051590c9cde81307
++     onde as dimensões internas coincidem, e `determinant`, `inverse` e `trace` só existem numa
+
+@ 0 1 0 1c825f8d73bfaa3a11f042c76935761d
++     textMetrics.uniformMetric`); e `transform` e `andThen` de `Affine` precisam de ser importados
+
+@ 0 1 0 018254a024c95f7b187210d2cc2d9fb6
++       cujo tamanho é conhecido estaticamente, e de uma coleção, cujos elementos partilham um
+
+@ 0 1 0 1a21de96c8be0476127397dda9f74cdb
++       componente é `Vector(Mono(42))` — e os seus componentes são armazenados num
+
+@ 0 1 0 0cc8eafbc5449f400f6daf303ed9c0ec
++       `eigensystem`, `eigenvalues` e `eigenvectors`. Cada operação resolve a aritmética do
+
+@ 0 2 0 0aa0b8fde8fe3ecc153680f406c9c5d3
++       verificadas contra a tupla de tuplas de linhas — o número de linhas precisa de ser `Rows`,
++       cada linha precisa de ter `Columns` elementos, e todos os elementos precisam de ter um único
+
+@ 0 1 0 03b27d48729461211440f98d7abfb8c0
++       elemento e de uma `ClassTag[result]`; duas `Matrix[Double, 2, 2]`s são somadas num laço
+
+@ 0 1 0 1e2510fa6b1ef9bb011b731d838718c7
++       de `result is Addable by result to result`; as contagens de colunas precisam de ser
+
+@ 0 1 0 18c50fccfb6c788903474ca3dec55f17
++   entry .inspectable   a renderização de depuração, numa linha: `⌈1 ∣ 2 ⫽ 3 ∣ 4⌋`
+
+@ 0 2 0 1fd79f900a491860190b09b37dd87d45
++       Cada linha da matriz é uma linha de texto, `⎡ 1 2 ⎤` no topo, `⎣ 3 4 ⎦` em baixo, `⎪ … ⎪`
++       entre elas; precisa que o elemento seja `Showable` e de um `Text is Measurable` no âmbito
+
+@ 0 1 0 031b2ebbd9af78181e29b2ea639ac2a7
++       Uma extensão numa `Matrix[element, n, n]` quadrada que recebe um `Vector[element, n]`,
+
+@ 0 1 0 019df1b9666f77661b0c05101f7206eb
++       homogénea de uma transformação afim bidimensional, construída a partir das seis entradas
+
+@ 0 1 0 0d47f27d400efeb40f1588c636ec5b5f
++       partilham:
+
+@ 0 1 0 077d7057bdfb5c9106d981946e80b6b9
++       agindo sobre vetores coluna. `transform` aplica-a a um ponto e `andThen` compõe duas, em
+
+@ 0 1 0 0bd35bc679d1f6090505caf0a3a5dd7c
++       `transform` e `andThen` precisam de ser importados pelo nome sob `import soundness.*`: o
+
+@ 0 1 0 1281ad6ce970b52217bb6bd7707c7f77
++       lexicamente no âmbito ali, e uma extensão léxica tem precedência sobre a do objeto
+
+@ 0 1 0 0711c80679bcc69417c81aeb59ec2f0c
++         elemento é o tipo dos seus componentes, que precisam de ser todos iguais — `Vector(1,
+
+@ 0 1 0 17c4c1433903c46f1e862a1d56a2d9cc
++         `Vector[Double, n]`s são somados num laço de `dadd`s, e dois vetores de grandezas são
+
+@ 0 2 0 02f4bcd117c1a29d103d3aacdaeddbd6
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` é `Vector(4, 10, 18)`, e dois vetores de metros
++         multiplicam-se num vetor de metros quadrados. O produto escalar é `dot`. Tamanhos
+
+@ 0 1 0 17b775199ac7721011705a4f2e661293
++     entry .inspectable   a renderização de depuração, numa linha: `⟨1 ∣ 2 ∣ 3⟩`
+
+@ 0 1 0 1236cf4b89ddf3ae12f643b6033ecafd
++         `ValueOf` e de um `Text is Measurable` no âmbito (`import textMetrics.uniformMetric`)

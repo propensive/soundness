@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0b3556fdae1df7ae11a20f393636b1d0
++ O tipo de uma variável vinculada decorre do que ela captura. Um carácter é um `Char`, um
++ carácter repetido é uma `List`, e um opcional é um `Optional`, então a forma como uma captura é
+
+@ 0 1 0 1b0cfde3f76259381feb1e005794039b
++ traz a tabela de capturas e os seus tipos.

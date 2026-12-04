@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1a1e767b31880f0809a3a174a36d11dc
++ Um ficheiro pode estar ausente, ou pode não ser legível. `read` levanta um `Io.Error`, e um método
++ que lê um ficheiro declara o erro, ou o trata, antes de compilar.
+
+@ 0 2 0 0bbc6cad1cc0b9bf0087fe434e0ca82a
++ O exemplo é compilado, e não é executado, já que não há ficheiro para ler.
++ [No sistema de ficheiros](../../soundness/modules/filesystem.md#on-the-filesystem) diz o que o

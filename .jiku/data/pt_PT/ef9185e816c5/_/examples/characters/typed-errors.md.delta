@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 066af2c1a76634ce1e927606d7346926
++ O que um descodificador faz com bytes que não são válidos na sua codificação é decidido pelo
++ sanitizador no âmbito. Um sanitizador tolerante não pode falhar, então o tipo do descodificador não
++ tem erro. O estrito pode, e a mesma chamada então declara um `Charset.Error`, ou trata-o.
+
+@ 0 1 0 180282b8f93d5bd0014fb2fb8fc7abc6
++ O último byte da segunda sequência começa um carácter que nunca termina. [Entrada

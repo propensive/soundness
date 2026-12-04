@@ -1,0 +1,235 @@
+jiku 2 language
+
+@ 0 1 0 0dac70e516ce1830022f5186d303340a
++ info   tipos Scala renderizados como o texto-fonte que um utilizador escreveria, abreviados conforme os imports no âmbito
+
+@ 0 2 0 14d3ca2c096bea1b13078ef9422e279c
++     `ImpureFunction1` —, o que é a coisa errada a colocar numa mensagem de erro, num ficheiro
++     de código gerado, numa sugestão de conclusão ou num diagnóstico. Stenography escreve o
+
+@ 0 1 0 1fb4fd665871d2d906ff429a7eaf5f7d
++     no âmbito exigem, e preferindo as notações infixa e de seta que a linguagem oferece.
+
+@ 0 2 0 0b7ecc350436d93d1b22efe82308ca55
++     A renderização acontece em duas etapas, para que a segunda possa ser repetida em âmbitos
++     diferentes. Primeiro, `Syntax(repr)` converte um `TypeRepr` do compilador numa árvore
+
+@ 0 2 0 03ea049c7c7eba5608a4eab5dba56179
++     `Syntax#text` escreve a árvore como texto conforme um `Imports`, que diz quais âmbitos estão
++     importados (de modo que os seus membros são escritos sem qualificação), quais tipos são
+
+@ 0 1 0 00cbf53135b1aacf0e3664c45ea66b5e
++     existe um `Quotes`; ela pode então ser levada para fora da macro, escrita em vários âmbitos
+
+@ 0 1 0 1e92713fb1a72a31171171780f415c96
++     próprias macros, e um REPL que renderiza tipos fora de qualquer macro constrói o seu `Imports`
+
+@ 0 1 0 0fb2bfe89ab427110fc69b447a5902f7
++     Scala (`dotty.tools.dotc`) e, portanto, serve apenas para macros e ferramentas que se executam
+
+@ 0 1 0 1940d453afbd339e0a80dc0defe39995
++       `Syntax(repr)` dentro de uma macro, e depende apenas do tipo; `#text` escreve-o conforme
+
+@ 0 1 0 138e2cefb9b0ee8617f3c5591473b98e
++       A mesma árvore é abreviada ainda mais à medida que mais dos seus âmbitos são importados:
+
+@ 0 1 0 0b1ae6c1be89a0011c4670217bcdb991
++         label Nada importado: cada nome é totalmente qualificado
+
+@ 0 1 0 1dbbadfd7b2e815106dfab4636d38c6f
++         está definido (o construtor de tipo é declarado `infix`) e o seu nome é alcançável sem
+
+@ 0 1 0 1b1a81ee7fe20a4416b2e0df4654b9fb
++         como `Play in Json`. Um membro que apenas limita o seu tipo, `type A <: X`, continua a ser
+
+@ 0 1 0 08952438759d24b70f7516aac1efe2af
++       - `Match(scrutinee, cases)`, um match type, escrito numa linha como
+
+@ 0 1 0 123e20dda13c1c2c0acdb039740a9e91
++         regista se é uma função de contexto (`?=>`), se é impura (`=>` em vez de `->`) e o seu
+
+@ 0 1 0 012fd838e33c28be0e0b732f64b15cbd
++       reconstruída, como delicious faz para substituir marcadores num diagnóstico renderizado.
+
+@ 0 1 0 1d5c31990ad20b7d0fdb52b03bc4c87f
++       uma lambda de tipo pode ser dado) como o texto que um utilizador escreveria no ponto de
+
+@ 0 3 0 0f2ded44855319d8132f719cef4811d1
++       imports no âmbito na chamada (incluindo os que um REPL acumulou nas linhas anteriores), o
++       pacote da unidade de compilação que a envolve e os seus imports de nível superior. Dentro
++       desses âmbitos, ela também coleta os alvos dos aliases `export`, para que um tipo
+
+@ 0 1 0 13cc8bc323a17486147beaab48667813
++       `Addable { type Operand = Int }` seja escrito `Addable by Int` onde `by` está no âmbito. Um
+
+@ 0 1 0 079f4cf0eef591ec1aa9b92ca96014a6
++       execução de compilação, as árvores dos tipos já renderizados e os resumos dos âmbitos
+
+@ 0 4 0 0ec69de9d3c3dc1100619068614865dc
++       âmbito grande é pago uma única vez.
++   entry .apply   `Syntax(repr)`: um tipo do compilador convertido numa árvore `Syntax`, dentro de uma macro
++       Recebe um `quotes.reflect.TypeRepr`, com um `Quotes` e um `Bindings` no âmbito (um
++       `Bindings()` novo é o predefinido), e devolve a sua árvore. A árvore depende apenas do tipo, não
+
+@ 0 2 0 08f6f0adb59a722d0ca2b212487b860e
++       que ele se torna, como o designador de um pacote ou objeto nomeado num import. Entra em
++       pânico se a referência não se converte num `Value`.
+
+@ 0 5 0 17b1e0de3a7c91280fa5aef52f0add39
++       Recebe o nome de um membro e a sua info como um `TypeRepr`, com um `Quotes` e um `Bindings`
++       no âmbito. Um tipo de método torna-se a sua lista de parâmetros e o seu resultado,
++       `(x: Int): String`; um membro sem parâmetros ou by-name, apenas o seu resultado, `: Int`; um
++       membro de tipo limitado, os seus limites, `? <: Int`; e uma lambda de tipo, os seus parâmetros de
++       tipo e o seu corpo. A flag `method` do resultado diz se ele é um membro de termo (`def`) ou um
+
+@ 0 4 0 1b1c7aec7f4bc7e213c8329c85bcfa4c
++       Renderiza um `quotes.reflect.ParamClause`. Numa cláusula de termos, cada parâmetro é
++       escrito com o seu nome e o seu tipo, `inline` onde é declarado assim, e com `using` antes de um
++       parâmetro contextual quando `showUsing` está definido; um parâmetro contextual anónimo é
++       escrito apenas como o seu tipo, e um único sem nome, sem parênteses. Os parâmetros chamados
+
+@ 0 1 0 0aa6553360f3d770164af433aed55ef3
++       limites nos parâmetros de tipo. Numa cláusula de tipos, cada parâmetro é escrito com os seus
+
+@ 0 1 0 00a16cb53b9cb08418f19b3e22a07e82
++       limite `Showable` em `T`, e vários limites num parâmetro tornam-se uma sequência
+
+@ 0 2 0 0ec2d62a7f8e8ec01a97029502811d1d
++   entry .typeBounds   um tipo com os seus limites, `T <: U`, `T >: L` ou ambos, omitindo os triviais
++       Recebe o `Syntax` do nome limitado e os seus limites inferior e superior. Um limite inferior
+
+@ 0 1 0 1377e513f0d1c6c712ce100d8fc5e21a
++       limites `>: CapSet <: CapSet^`, é escrito como foi declarado, `cap^`, apenas com os seus
+
+@ 0 1 0 1fe841a5733b42af0a3d9f329fa71ac1
++       como `_$1`, não deve chegar ao utilizador tal como está escrita.
+
+@ 0 1 0 0b95034d1e8c702208bb54c85ca526c5
++   entry .Colon   o `Syntax.Symbolic` de `: `, entre um nome e o seu tipo
+
+@ 0 3 0 0a95af467369797c00c7a2f75c3a60b8
++       Requer um `Imports` no âmbito. Cada `Designator` é escrito como `Designator#text` o
++       escreve, sem qualificação onde ele ou o seu proprietário está importado; um construtor de
++       tipo infixo é escrito `A op B` onde o seu nome é alcançável sem qualificação; um membro de
+
+@ 0 1 0 169050952b538976021ce444e04ce7c1
++       Cada nome com o seu caminho completo, nenhum alias infixo e funções puras pressupostas, de
+
+@ 0 1 0 1e5950ab5d0ff1c90b16c4d7b2b519eb
++       com captura, 9; um tipo de operador infixo pontua pelo primeiro carácter do seu operador,
+
+@ 0 1 0 071446ca010fb67c16d3345222c6186f
++       Um `Syntax.Simple` ou um `Syntax.Value` contém um, e `#text` escreve-o conforme um
+
+@ 0 1 0 1b24a344d572f571053c2b1272b8e3b2
++       Cada designador feito por `.top`, `.term`, `.member`, `.apply`, `#child`,
+
+@ 0 1 0 0c1ad2a096db3e3710eaf58e19096479
++       as suas entradas de forma fraca, de modo que não mantém nenhum designador vivo.
+
+@ 0 1 0 03c8743679a17f47175249401f9cd7e3
++       designador do pacote `scala`, tal como um `Imports` nomeia um âmbito importado.
+
+@ 0 3 0 12822f027677927d09dc47c8822667d5
++       Requer um `Imports` no âmbito. O designador é escrito apenas pelo seu nome se
++       `Imports#direct` o contém (ele é alcançável por meio de um `export`) ou se o seu pai está
++       importado; caso contrário, o seu pai é escrito, recursivamente, seguido de `#` se o pai é um
+
+@ 0 2 0 0776a26d61379ff7084f9ab5debf4f4c
++   entry #symbol   o separador entre o pai deste designador e o seu nome
++       `typeSymbol` (por omissão `#`) se o pai é um tipo, `termSymbol` (por omissão `.`) se é um termo ou um
+
+@ 0 1 0 01aa6e0ca5cfa89211df910b662a0eb6
++ entry .Imports   quais nomes estão no âmbito onde um tipo é escrito: âmbitos importados, exports, aliases infixos, setas
+
+@ 0 1 0 0ce280f07ee92af5118b5868383f73b9
++       escrever um tipo num ponto específico do código-fonte. É uma case class de quatro campos:
+
+@ 0 1 0 0681c9a58a88dfb2120beda3550d8ef1
++       - `#designators`, os âmbitos cujos membros são alcançáveis sem qualificação: os
+
+@ 0 1 0 06cd8c4689ebc78a116b33dd620d5282
++       - `#direct`, designadores alcançáveis pelo nome final embora o seu proprietário não esteja
+
+@ 0 1 0 0fb3ce740263803711d7b0e78f355e2e
++         âmbito que o refina, `"Form" -> t"in"`, de modo que `Play { type Form = Json }` possa ser
+
+@ 0 2 0 05da1c47303be5bd14253ac8c9de670c
++       documentação — precisa de construir um à mão, e deve fazê-lo com `.resolve` em vez do
++       construtor, já que só assim os exports e os aliases infixos de cada âmbito importado são
+
+@ 0 1 0 17bbd0c6e874ea730e22f031677acd49
++       `scala.collection.immutable.Set`, já que são partilhados com código do compilador.
+
+@ 0 1 0 0b23995c55551bca0ca1a793d1360a53
++   entry .empty   nenhum âmbito, export ou alias, com funções puras: tudo totalmente qualificado
+
+@ 0 1 0 1794eada52b9379103a44cc9067b7143
++   entry .resolve   um `Imports` de âmbitos importados, estendido pelos exports e aliases infixos de cada âmbito
+
+@ 0 2 0 0be8c6283f00167f01f68d98861d9368
++       com curinga, como `soundness`, seja renderizado como o utilizador o escreveria. Requer o
++       `dotty.tools.dotc.core.Contexts.Context` do compilador, e esse contexto precisa de ter o cache
+
+@ 0 1 0 1bd7892c99b81c2e1d420cf41c14d874
++       um contexto avulso. Quando dois âmbitos oferecem um alias infixo para o mesmo membro, é
+
+@ 0 2 0 009fb2efd7672cac0eaa8c6a1f0bcd31
++       âmbitos.
++   entry .exports   os designadores alcançáveis pelo nome final por meio dos aliases `export` de um âmbito
+
+@ 0 1 0 1d89bfbfdfeaab390fddee9d46d056ac
++       são ambos escritos sem qualificação. Só conta um alias que renomeia o seu alvo, ou que o
+
+@ 0 2 0 10627c455b74ea7402a86019f759c101
++       os seus parâmetros (um tipo tupla, `Some`, `<:<`) não torna o seu alvo alcançável pelo nome. Um
++       âmbito que não se resolve, ou cujas declarações não podem ser lidas, não contribui com
+
+@ 0 2 0 0daf3a1061c12e00063caeea0dcbc157
++   entry .infixAliases   os aliases de tipo infixos declarados num âmbito que refinam, cada um, um único membro de tipo
++       Recebe o designador de um âmbito e um `Context` do compilador, e devolve um mapa do nome do
+
+@ 0 1 0 0aa1d868da1231e20d6244facdd4b15b
++       form }`, o par `"Form" -> t"in"`. O alias precisa de receber exatamente dois parâmetros de
+
+@ 0 2 0 0d43f19a0350b00e0dea274499d3299b
++       âmbito refinam o mesmo membro, vence o primeiro por nome. Nunca lança exceção.
++   entry #designators   os âmbitos cujos membros são escritos sem qualificação
+
+@ 0 1 0 0142ba164b3613a80f8000be1de9c5cc
++       Com ele definido (o valor por omissão, e o caso sempre que a verificação de capturas está ativa), um
+
+@ 0 1 0 18c9899d6861b4a90eab5f4ea81377dc
++       definido, cada seta de função é escrita `=>`, já que `A => B` então significa o
+
+@ 0 1 0 1b2182e237d1374910e4aff9bb85c85e
++   entry #has   se um designador é um dos âmbitos importados em `#designators`
+
+@ 0 1 0 1412e80a71e46e430ec522f64fab20cf
++ entry .Bindings   os nomes dados aos binders dos tipos recursivos, e o cache de árvores, partilhados enquanto os tipos são convertidos
+
+@ 0 1 0 1198b7e51ef1975d0fedc0f7b8b94b1c
++       recursivo, para que uma autorreferência num refinamento seja escrita de forma
+
+@ 0 3 0 0567c00e55e1a880011ab2534f1cb941
++       será escrita, de modo que um `Bindings` pode ser partilhado por todas as conversões de
++       uma execução de compilação, como `stenography.internal.name` partilha um; `Bindings()`
++       faz um novo, e é o predefinido quando nenhum é dado.
+
+@ 0 1 0 1a975f9bd36985a8052e4636d1cbf465
++       Como os nomes são partilhados, o binder de um tipo recursivo pode ser numerado, `self2`,
+
+@ 0 1 0 0adb49f0a65358541637341088c06668
++       recebe-o tal como é, e os seguintes recebem o candidato seguido de `2`, `3`, …. Pedir de
+
+@ 0 1 0 12a12fc60ca6040d14a74e880555346e
++       para os seus utilizadores: é como frontier escreve os tipos num diagnóstico de given ausente,
+
+@ 0 1 0 003f9d39b7da86591eba752e62d1f686
++       os exports e os aliases infixos de cada âmbito importado com curinga e do próprio pacote da
+
+@ 0 1 0 075153b62dc657801ae3d9df3abdefd9
++       âmbito e a união dos resumos para cada lista de âmbitos ficam em cache, um cache por
+
+@ 0 1 0 173a0c5ebe43e72507d7f9fe5670d8bc
++       Recebe um `quotes.reflect.TypeRepr`, ou um argumento de tipo com um `Quotes` no âmbito, e

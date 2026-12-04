@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1d5e86bc45504a180ba2024711a13cfe
++ foi escolhida. Uma enumeração não precisa de nada além dos seus casos: o codec derivado para ela
++ escreve o caso como o campo do seu número, e lê-o de volta por esse número.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0f4b3e52f62bf1021aed4f3121054907
++ Uma lista de nomes que é renderizada como itens de lista pode ser colocada num `<ul>`, e em nenhum
+
+@ 0 1 0 19369d04b197232311d7ef91cdb918ec
++ [Renderizar outros tipos como HTML](../../soundness/modules/html.md#rendering-other-types-as-html)

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 3 0 01188fe379a9e150077990ae5a609227
++ O Chaparral regista uma conta numa autoridade certificadora, pede um certificado,
++ demonstra o controlo de cada nome e descarrega o que a autoridade emite. Este erro cobre uma
++ recusa da autoridade, que chega como um documento de problema; um nome cujo controlo não
+
+@ 0 3 0 0227bfce464409ec10bfe8ef8c5131e7
++ Para o desafio HTTP, o nome precisa de resolver para este servidor, a porta 80 precisa de ser
++ alcançável a partir da internet, e o pedido precisa de chegar a `acmeChallenge`. Para o
++ desafio DNS, o registo `TXT` precisa de estar visível antes que o desafio seja aceite. O
+
+@ 0 1 0 03ca3cddfc76050e0b846db14afdc719
++ desafio pedido. A um wildcard só é oferecido o desafio DNS.
+
+@ 0 2 0 019df26a3700ab66127ce09de9607eba
++ - `↯/s.147.1` — `Jose.Error`, para os pedidos assinados subjacentes
++ - `↯/s.105.5` — `Certificate.Error`, para o pedido de assinatura enviado à autoridade

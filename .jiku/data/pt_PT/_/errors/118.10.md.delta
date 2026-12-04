@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 2 0 0eac6d36627862001ae8c15aabe32b82
++ registo são lidos, e relata cada divergência pela `Tactic` do código que lê o campo, para que
++ um leitor que valida possa recolher todas elas. A mensagem é
+
+@ 0 1 0 138256205e12215d12f29dc0e152e294
++ Um campo que o schema exige está em falta no documento.
+
+@ 0 1 0 11699c8276fcf7ce02133430d7e97a45
++ Um campo lido pelo validador `Sigil` contém um átomo de mais de um carácter.
+
+@ 0 1 0 0754812ed03699481ae02e3c6369518a
++ **Resolução.** Dê ao campo um único carácter.

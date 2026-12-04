@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1005fc567da93dd51fee61783dfc11cb
++ # Um único `sequence` para cada coleção
+
+@ 0 1 0 039855456684e36c13c357c8dfec5012
++ Uma coleção de valores que podem, cada um, estar em falta é virada do avesso por `sequence`:
+
+@ 0 1 0 01aead255a8531db0752bc40cf430175
++ [Abstrair sobre contentores](../../soundness/modules/metaprogramming.md#abstracting-over-containers)

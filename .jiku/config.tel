@@ -45,6 +45,9 @@ axis
   value
     name en/GB
     parent en
+  value
+    name pt/PT
+    parent pt/BR
 axis
   name release
   kind git

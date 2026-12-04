@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f1a1ea7c5b8267e020a877f388e9736
++ O argumento de um método de log é passado por nome, e só é avaliado se um logger for registá-lo.
++ Sem nenhum logger no âmbito, a mensagem nunca é construída, então o método que teria descrito a

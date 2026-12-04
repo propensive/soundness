@@ -1,0 +1,152 @@
+jiku 2 language
+
+@ 0 2 0 11bb7a8c75e4301500d4df235a7a9139
++ Um servidor *escuta* num socket, com um handler para cada ligação. Um cliente *transmite* uma
++ mensagem e lê a resposta, mantém uma *troca* com estado, ou abre uma ligação *duplex* para tráfego
+
+@ 0 3 0 1e6eaf2066a72380159a6f3be967c389
++ Programar com sockets tem uma forma que é a mesma para cada transporte: vincular e aceitar de um
++ lado, ligar e conversar do outro. Mas a API de cada transporte difere nos detalhes. O TCP tem
++ ligações onde o UDP tem pacotes, e os sockets de domínio têm caminhos onde as portas têm números.
+
+@ 0 1 0 0dacfe9b6753453c1329428bb1ffce24
++ de vida quem chama precisa de gerir com precisão.
+
+@ 0 1 0 1cda2f779569b5e707b60b88602e6f8c
++ instâncias existem, de modo que um protocolo escrito sobre um tipo de socket é executado sobre outro,
+
+@ 0 2 0 162f7adfc46bf3df08f554bfad0830e5
++ Tudo vem do pacote `soundness`. A [concorrência](concurrency.md) está em âmbito, para os
++ handlers das ligações:
+
+@ 0 1 0 09e7a9c62bc59fff19d8a8bf31589932
++ Os exemplos desta página abrem ligações, então são compilados, mas não executados.
+
+@ 0 2 0 0962189d0dcb99a90331b0e9edac031d
++ row  `listen`  servidor  executa um handler para cada ligação ou pacote, durante um bloco
++ row  `subscribe`  servidor  entra num grupo multicast e executa um handler para cada datagrama
+
+@ 0 2 0 19b80ec63223fe7415bd27ad7f3fb001
++ row  `duplex`  cliente  abre uma ligação bidirecional persistente
++ row  `session`  cliente  empresta uma ligação a um bloco e fecha-a quando o bloco termina
+
+@ 0 1 0 1bea2c27849b34d70807d2c28c6be831
++ ### Servir
+
+@ 0 3 0 0e22597704e036ea022ed789a33870e8
++ `listen` vincula um socket e executa um handler para cada chegada: uma ligação, para TCP e
++ sockets de domínio, e um pacote, para UDP. Cada handler é executado numa tarefa própria. O listener
++ é executado durante o bloco que recebe, e para quando o bloco termina:
+
+@ 0 1 0 073fe85eb29582391cc557e2b5d6e910
++ `Port[Tcp]()` pede ao sistema operativo uma
+
+@ 0 3 0 04038aa11ece4a5d09ed70d1ffc94b8f
++ algo por meio do qual ele pode manter uma conversa. Um sem estado entrega-lhe um payload e recebe
++ uma resposta de volta. Assim, o mesmo `listen` funciona corretamente para uma ligação TCP e para
++ um datagrama UDP, sem que o handler precise de declarar com qual está a lidar.
+
+@ 0 1 0 05d9d56769e379e6048f64865a0ebaa5
++ Um handler UDP recebe um `Packet`, que é o datagrama com o seu remetente. Ele responde com uma
+
+@ 0 1 0 05dd4a70699926750c17319cb28910d6
++ row  TCP  uma `Port[Tcp]`, ou um `Endpoint` de uma, ao qual ligar  uma ligação
+
+@ 0 1 0 1e0c8104513e194d0b2a97235bbeb3c4
++ row  Domínio Unix  um caminho `Uds`  uma ligação
+
+@ 0 1 0 0c6547b72ebb91be02585ddfb4509db7
++ Um cliente que faz um pedido e espera uma resposta envia uma mensagem e lê o stream da
+
+@ 0 1 0 1b444d33fe8846ca1a32413a62df3e04
++ `duplex` abre uma ligação persistente nos dois sentidos, enviando e recebendo de forma
+
+@ 0 2 0 1cdd8fd2b87d554c1c195f09e0bb71de
++ Uma [sessão] é a mesma ideia, expressa como âmbito. `session` abre uma ligação com o alvo,
++ empresta-a ao bloco e fecha-a quando o bloco termina. Um valor que ainda toma emprestada a ligação
+
+@ 0 3 0 18bb9ffbd880d0d212f49933ff997f87
++ Uma [sessão HTTP](http-client.md#sessions) é construída sobre isso. É assim que pedidos
++ concorrentes partilham uma ligação HTTP/2, sem uma thread estacionada para geri-la: o
++ empréstimo e o âmbito coincidem.
+
+@ 0 2 0 12f9fadff88f6b69049be2dc4802dd90
++ Escrever um protocolo dessa forma mantém os seus estados explícitos. Eles não ficam implícitos no
++ ponto em que o controlo por acaso está, numa sequência de leituras e escritas intercaladas.
+
+@ 0 1 0 041a9eea53b394300ba843a6ba6ac56d
++ ### Mensagens e as suas conversões
+
+@ 0 3 0 0dd2f55378c44e9d0be4b2c457da1ca6
++ O que um socket envia e recebe não são bytes, mas valores. `Transmissible` diz como um valor se torna
++ bytes na saída. `Ingressive` diz como bytes se tornam um valor na entrada. Um protocolo é, portanto,
++ escrito no seu próprio vocabulário:
+
+@ 0 1 0 14ecc59d6a3b87f00da9e10dc269d3b2
++ row  `Ingressive.text`  texto, descodificado pela codificação de caracteres em âmbito
+
+@ 0 2 0 0a7b7539842ac43b0b6f483932ab9387
++ A um grupo multicast faz-se uma assinatura, não se escuta nele. `subscribe` entra no grupo em
++ cada interface que esteja ativa e seja capaz de multicast, e executa o handler para cada
+
+@ 0 1 0 1793f5f538b2b6831c539301c9d5a672
++ A opção `multicastLoopSocketOption` permite que o programa veja também os seus próprios anúncios.
+
+@ 0 1 0 0fa1c1d4826a7fdc10a41b8e0876160a
++ programas num host podem assinar lado a lado, como este e o próprio responder mDNS do sistema.
+
+@ 0 2 0 02501c0f2d9e86fa1e46e7953cd7a942
++ pedido NTP. O `exchangeUdp` do backend faz exatamente isso, a partir de uma porta efémera,
++ limitado por um `Socket.Option.Timeout` em âmbito. `coaxial.dns` constrói sobre ele um cliente
+
+@ 0 2 0 14737fed50fa507f0df908db615a91d1
++ corresponde. Dados um nome e um tipo de registo, que é `A` por omissão, ele faz a pergunta comum
++ diretamente e devolve os registos que a respondem:
+
+@ 0 1 0 01ea26817e15410b105f954fd0c00722
++ Uma ligação TLS é feita por meio de um endpoint seguro, e a política de confiança é um
+
+@ 0 1 0 11f2b011cc5bc4ca0398cad3c63d320a
++ preferência, e o protocolo que o par selecionou é informado de volta na ligação. É isso que um
+
+@ 0 1 0 09760ca1f6401c9a028b46556ecfb3f0
++ buffers e os timeouts, são valores tipados, recolhidos do âmbito. Cada uma só é válida para os
+
+@ 0 1 0 0b6c87edc3deb798073a00d72aae4125
++ Uma opção que leva um valor é criada por um método do mesmo pacote e fornecida no seu próprio
+
+@ 0 1 0 07337d630a9648a91dd23f04545c219f
++ column  Em âmbito com
+
+@ 0 2 0 1b9d9e915c0f14770c5f2d949374b297
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, domínio  um servidor que precisa de reiniciar sem esperar o fim de `TIME_WAIT`
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  vários sockets numa porta (depende do SO)
+
+@ 0 1 0 0993e5adfbabd7011eba57de5f4d8207
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  sondagens de keep-alive numa ligação ociosa
+
+@ 0 1 0 1bc269f5945005921efbae6fea3f507d
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, domínio  o tamanho do buffer de receção
+
+@ 0 3 0 02a625e8112b74af04cfbb42fc055592
++ As opções são recolhidas do âmbito como um conjunto, e não passadas a cada chamada, de modo que a
++ política de um programa para os seus sockets é declarada uma vez. Um backend ignora em silêncio uma
++ opção que a sua plataforma não suporta, e não falha.
+
+@ 0 2 0 163e47242edc683c0e1dca54553310cb
++ `Bind.Error`. Uma ligação estabelecida pode falhar ao ser aceite, durante a transmissão, ou ao
++ ser fechada. Isso é um `Socket.Error`. Cada um nomeia o seu motivo, e é tratado como qualquer outro
+
+@ 0 1 0 0f2089fb8b1676b40cc1d9b698103dc6
++ ### Escolher um backend
+
+@ 0 1 0 12a5edf8c0966cc317fd06bc473a49c7
++ reunidas num `Socket.Backend`: vincular e aceitar, ligar e conversar, receber e responder, e
+
+@ 0 2 0 12e1f782ad8e2c710f1cb3d224aea596
++ backends fornecem as mesmas operações, de modo que o mesmo código de protocolo é executado na JVM,
++ dentro de um componente WebAssembly e num binário nativo:
+
+@ 0 2 0 0baa823a77243d840cb4e3680b13ebdd
++ - [Streams](streams.md) descreve os streams que uma ligação lê e escreve.
++ - [RPC](rpc.md) constrói chamadas remotas tipadas sobre uma ligação.

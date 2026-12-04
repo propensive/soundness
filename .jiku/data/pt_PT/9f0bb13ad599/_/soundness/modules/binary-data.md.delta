@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 1 0 0def74bab3af3b54184b7d9b6232c9b5
++ resultados, e o terceiro permite que leiam bytes sem tratar o erro que um registo curto demais
+
+@ 0 2 0 0042752024892d9618dc9b8a846e44ce
++ A largura de cada campo decorre do seu tipo. Aqui as larguras são de quatro, dois, dois e quatro
++ bytes, então o registo tem doze bytes. `Structural.width` diz isso, sem nenhum valor em mãos:
+
+@ 0 4 0 1c979416cd8e504511b0f1a757d2de46
++ Os registos aninham-se. Um campo cujo tipo é ele mesmo `Structural` contribui com a sua largura
++ inteira, de modo que um layout é composto a partir de layouts menores, e não precisa de ser
++ achatado à mão. Um registo aninhado mantém a ordem de bytes com que foi declarado, e é assim
++ que se descreve um formato que mistura as duas.
+
+@ 0 1 0 1b96b4c3b5cc53f312ebb64fe3c01332
++ Uma derivação sem nenhuma ordem de bytes no âmbito não compila, nem uma cujo campo tem um tipo
+
+@ 0 1 0 13c61e3b3b65c04a190135d17a46e3d2
++ `unpack` lê de bytes um valor de um tipo escolhido, num deslocamento:
+
+@ 0 3 0 0ef6b71b9f8e577d0ce483ea01726e8c
++ O registo inteiro é verificado contra o comprimento dos dados uma vez, antes de qualquer campo
++ ser lido. Um registo que passaria do fim lança um `Structural.Error`, que informa o
++ deslocamento, a largura do registo e o número de bytes que havia:
+
+@ 0 2 0 0250902099b5b0f619d98c0c442add9d
++ Os formatos binários favorecem secções repetidas, e uma secção de registos é desempacotada pelo
++ seu deslocamento e pela sua contagem, como um único array:
+
+@ 0 2 0 027c6e67aed3b40e172086f906097e54
++ A mesma chamada lê um registo de um `Expanse`, como um `Terrain` de bytes mapeados em memória,
++ num deslocamento `Long`. Só os bytes do próprio registo são lidos dele.
+
+@ 0 2 0 0a593260c1be017910ec01aea3394e69
++ `pack` é o inverso: dispõe um valor em exatamente tantos bytes quanto a largura do seu layout,
++ com a mesma instância, de modo que o que é empacotado é o que `unpack` lê de volta:
+
+% 0 1 0 1a6999dda9869af5086aea318eb65a10
+
+@ 0 3 0 085c00f3de9609ae01475f9d9fd6cb63
++ declarado, e expande-se numa leitura para cada campo no seu deslocamento, na ordem de bytes
++ escolhida. Ler um registo é, portanto, uma única verificação de limites e tantas leituras
++ quantos forem os campos, sem nada alocado além do registo.
+
+@ 0 1 0 0cf2f017b9d1916a0038f9a43fbf4c7e
++ derivação então compõe como um registo aninhado. É assim que se dá a um campo uma
+
+@ 0 1 0 14e7444684318e770da9ca67089e4299
++ `load` e `store` não são verificados: só são chamados depois de quem chama ter estabelecido que há

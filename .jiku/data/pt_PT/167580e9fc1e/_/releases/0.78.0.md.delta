@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 12beebef7711aad51050fc4bc03b2ba7
++ - A documentação é mantida num repositório Jiku, que guarda cada documento em cada idioma em cada versão. ([#2540](https://github.com/propensive/soundness/pull/2540))
+
+@ 0 1 0 09844ba87b20228e18e24bc74ba9a7b1
++ - Uma versão lê as suas notas de migração do repositório Jiku. ([#2545](https://github.com/propensive/soundness/pull/2545))
+
+@ 0 2 0 0be49f5de24e2e6b1cdfd21624d02eb9
++ - `Map.build` empresta a um bloco um builder e devolve um `Map` comum, preenchido numa tabela hash plana que é várias vezes mais rápida de criar e de ler, e o `at` verificado encontra uma chave numa única sondagem. ([#2531](https://github.com/propensive/soundness/pull/2531))
++ - Literais de mapa, conversões, mapas remodelados e os mapas descodificados de JSON, CBOR, YAML, TEL e XML são todos preenchidos no lugar com `Map.build`, sem nenhuma mudança necessária onde são usados. ([#2532](https://github.com/propensive/soundness/pull/2532))
+
+@ 0 2 0 1713c9deb03d31831c6d08ba4fe253d8
++ - Os parsers de [JSON](../soundness/modules/json.md) gerados consultam campos e casos de enumeração por meio de um hash perfeito, e o parser direto de uma coleção avalia o parser dos seus elementos uma única vez, e não para cada elemento. ([#2541](https://github.com/propensive/soundness/pull/2541))
++ - Um [diff](../soundness/modules/diffing.md) conta as suas linhas uma única vez, o que reduz pela metade o trabalho do seu backtrack. ([#2542](https://github.com/propensive/soundness/pull/2542))

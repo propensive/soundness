@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 12fa10e7cf34964403296e55766b1923
++ Cada falha que um agente relata chega como um `Acp.Error` cujo `reason` é um de um conjunto fixo.
+
+@ 0 1 0 1f8428007469d7c21409efc7a7392e6d
++ O exemplo é compilado, e não é executado, já que conversa com um agente noutro processo.

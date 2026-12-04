@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 10c6d89041a6fe54144134d9ca25957a
++ consome e devolve um filtro que pode ser partilhado, sem copiar um bit. A verificação de
++ separação torna o nome antigo inutilizável a partir desse ponto, então nada pode escrever num
++ filtro que outros estão a ler.
+
+@ 0 1 0 09ce8001a545e9ab18763e71b72a551d
++ [Preencher um filtro no lugar](../../soundness/modules/bloom-filters.md#filling-a-filter-in-place)

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 11d1e78c655b03d115b8d1e9b829760e
++ Uma base de dados é declarada *a partir* das suas relações. `Cabinet -< Shelf` diz que um armário
+
+@ 0 1 0 05b24f6b0f5a47cb0edcae0acce07b5c
++ As duas declarações são o mesmo tipo, então a atribuição abaixo delas não muda. [Declarar uma base

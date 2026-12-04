@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 2 0 06adb1a9214b7399069f1c3bb54810b7
++ Os dados binários estruturados são feitos de registos de largura fixa: os cabeçalhos de
++ ficheiros, os pacotes de rede, as mensagens de protocolos de dispositivos. Eles são lidos por meio
+
+@ 0 2 0 0341768793d13e84128c45ff10e1d739
++ layout binário. Cada campo declara a sua largura exata e como os seus bytes devem ser lidos, de modo
++ que a forma do registo é a sua definição, e ler um valor é questão de nomear o seu tipo num
+
+@ 0 1 0 1f0fd8756c5a9e80075ad8ff48a976cc
++ mudança num campo desloca silenciosamente todos os campos depois dele.
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 195764e439f5c6fc1470a8cd0fadf537
++ Um registo binário é uma case class de campos de largura fixa, que recebe uma instância de
+
+@ 0 2 0 1f7f6aed9dd6cf251ac2dadcb1f966b4
++ A largura de cada campo decorre do seu tipo. Aqui as larguras são de quatro, dois, dois e quatro
++ bytes, então o registo tem doze bytes. `byteWidth` diz isso, sem nenhum valor em mãos:
+
+@ 0 3 0 023d107d2cce945f02af3c75bfaee655
++ Os registos aninham-se. Um campo cujo tipo é ele mesmo um registo `Debufferable` contribui com
++ a sua largura inteira, de modo que um layout é composto a partir de layouts menores, e não precisa
++ de ser achatado à mão.
+
+@ 0 1 0 08e6adb86807fa5c0f4ca687121e4bb7
++ `unpackFrom` lê de bytes um valor de um tipo escolhido, num deslocamento:
+
+@ 0 1 0 1f6ec84eaec347480c9e4c5017892969
++ Os formatos binários favorecem secções repetidas, e um array de registos é desempacotado pela sua
+
+@ 0 1 0 004023241f74e965134e6387c6b4b42f
++ row  `Debufferable`  a leitura de um valor a partir de bytes; os dezasseis tipos numéricos com tamanho definido têm instâncias, e uma case class deriva uma a partir dos seus campos
+
+@ 0 1 0 0ff14fafc8ab562806888fb874fb6e86
++ `Unpackable` é o que permite que uma secção prefixada pela sua contagem seja lida com uma única
+
+@ 0 1 0 1a8ba772c1a9d977085cc8f0957a5677
++ de um registo é a soma das larguras dos seus campos, e cada deslocamento dentro dele é calculado
+
+@ 0 1 0 1b923911e4d521cb0a00b174b0642ed6
++ em registos derivados como qualquer primitivo.
+
+@ 0 1 0 01bb8b4f249b52961e595f4a17f33c99
++ são. Um `B32` são quatro bytes brutos, um `U32` lê-os como um inteiro sem sinal, e um `S32` lê-os
+
+@ 0 2 0 128110ee1f267214199fb167ddbb6e64
++ sextante é, portanto, introduzido pelo bloco `sextant` que delimita o seu âmbito, e é uma
++ [capability] *exclusiva*. Dois leitores que partilhassem uma posição consumiriam, cada um,
+
+@ 0 1 0 188f6be434dbc7a215514d7b722316f8
++ do seu bloco.
+
+@ 0 2 0 1bba98d8cff334490a93dc10ab61e012
++ `offset` informa a posição atual, para um formato que precisa de declarar onde uma secção começa.
++ `advance` salta um preenchimento, ou um campo de que este leitor não precisa:
+
+@ 0 1 0 1c9bede9a1d7801704f06a61bb0bad14
++ - [Streams](streams.md#parsing-with-a-cursor) lê formatos cujos registos não têm largura fixa.
+
+@ 0 1 0 1cb4f6604651c5d514276d0fccc954a0
++   escrevem os seus bytes como `Data`.

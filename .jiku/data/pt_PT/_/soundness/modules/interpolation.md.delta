@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 2 0 10cf71e0736c7fd10516b890ea579b66
++ Literais verificados são usados em todo o Soundness: um `url"…"` que precisa de ser uma URL, um
++ `sh"…"` cujas aspas precisam de estar balanceadas, um `j"…"` que precisa de ser JSON. Todos eles são
+
+@ 0 1 0 08c6a5c94f0389251fa2468fb10670b5
++ valida o conteúdo do literal e relata um erro exatamente no carácter culpado. E aceita
+
+@ 0 1 0 121747666011efe40a5ef39b06fa3f1d
++ do literal, e as suas posições no ficheiro-fonte, é feito uma vez só. O autor de um interpolador
+
+@ 0 1 0 0c77744cbfd1c27416e22f03f6bafa15
++   como isso se torna seguro para a sua posição, é decidido por instâncias no âmbito, e não por
+
+@ 0 1 0 0e004ce4d3bddd4f13a0d56c97b7c0f8
++   para o carácter culpado, e não para a expressão inteira.
+
+@ 0 1 0 0b7be5c9c415685b06a3701fb2e30321
++ Um literal de [tipo de média](media-types.md) mostra o resultado. Um literal bem formado é um
+
+@ 0 1 0 0f7f22dbc71b6d811c82aa4f5043b55c
++ nomeia o interpolador e entrega o seu conteúdo ao mecanismo:
+
+@ 0 2 0 1b4690d9482ed27e15f30599a9f965d8
++ construção. Ela recebe as partes literais com as suas posições no código-fonte e produz o valor,
++ relatando qualquer falha contra o carácter que a causou.
+
+@ 0 2 0 1c8cdfade9c8c18f170c4a9a1a439856
++ [interpolador de shell](processes.md) mostram a ideia. Um texto torna-se um argumento, e uma
++ lista torna-se vários:
+
+@ 0 1 0 1bbec60ab71167f60fd1a7cbe586a2d9
++ Insertion é uma classe de tipos, então um novo tipo torna-se substituível com a declaração de
+
+@ 0 1 0 00f70214b515e74009b9141613a672dd
++ o seu caminho recebe texto. Uma `Substitution` é uma `Insertion` com mais um parâmetro de tipo, um
+
+@ 0 1 0 15ef0e428067f44e0c6c61a2fba36745
++ Em [tempo de execução], as duas comportam-se de forma idêntica. A diferença está no tempo
+
+@ 0 1 0 1e545aeccd018bef0a7b1a2e2ba2fac9
++ substituição passa ao parser o seu rótulo, e o parser prossegue como se a posição contivesse um
+
+@ 0 1 0 13dca9c0e79d07750a9f4792d4495a7e
++ literal interpolado sirva de padrão num `match`, desmontando um valor e vinculando as suas
+
+@ 0 1 0 1d71d842be8b943715cb7d19b27511c7
++ row  `Substitution[input, value, label]`  um tipo substituível  o mesmo, e qual token o parser vê no seu lugar
+
+@ 0 1 0 175033d76f695f310a86899d13bd0558
++ A lógica de análise de um interpolador é código comum, e é executada nos dois mundos. Em tempo de
+
+@ 0 1 0 1d691df7d06edaab04ad01771bd5e7ed
++ Os dois não se podem distanciar, porque são o mesmo código. Uma macro escrita à mão com um parser
+
+@ 0 1 0 0610afb572ac65db0a1612ed04348127
++ row  `origins`  onde cada fragmento começava no ficheiro-fonte, para que um erro contra um carácter seja resolvido para a posição desse carácter
+
+@ 0 1 0 1eb80f93e0c4e75d1ea02e51d887b3ea
++ A instância do interpolador de tipos de média, em linhas gerais, entrega os dois a uma macro:
+
+@ 0 1 0 13d79c28387b8c9a0b3c610ede05bca0
++ ### Devolver um tipo preciso
+
+@ 0 2 0 0a2205c10eb7ffba10f0ec085124e200
++ O método de prefixo é `transparent inline`, então um interpolador pode devolver algo mais
++ específico do que o seu tipo declarado. Um literal pode assim levar o que ele *é* para o sistema de
+
+@ 0 3 0 190dbb772e4eb12e17faa78b4b8ceb25
++ - Um literal de [caminho](paths.md) devolve um caminho numa plataforma específica.
++ - Um literal de nome devolve um nome que está provado ser válido para a sua categoria.
++ - Um literal de documento verificado contra um schema devolve um documento tipado por esse
+
+@ 0 2 0 0e1e6a889ea6ddd913d3981df97a1590
++ precisa de ser conhecido em tempo de compilação. Onde não é, o parser de tempo de execução
++ correspondente, que é o mesmo código, devolve o tipo geral e um erro tipado.
+
+@ 0 1 0 1d223d0ee96b85051afc931ff8966adc
++ ### Escolher entre tempo de compilação e tempo de execução
+
+@ 0 1 0 125321925646f864150f294ff6800e0c
++ A convenção em todo o lado é, portanto, oferecer os dois: `url"…"` para um literal, e
+
+@ 0 1 0 0daef179eef7d336100260549a2b8203
++ [tipos de média](media-types.md) e [mensagens de erro](errors.md#defining-an-error).

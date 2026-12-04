@@ -1,0 +1,302 @@
+jiku 2 language
+
+@ 0 1 0 1a13234602bcc754050a802494cf819d
++     ecrã, `Cielab` para distância perceptual, `Hsl` ou `Hsv` para ajustes intuitivos, `Cmy` e
+
+@ 0 1 0 18009855720d7cc614596841c83e043f
++     ser escrita sem um `Colorimetry` no âmbito que diga qual é o iluminante.
+
+@ 0 1 0 00cbc15523c47bee0aa78ceffa837f8c
++     se converte numa `Color in Srgb` com `color`; mistura, aos pares com `mix` ou por partes com
+
+@ 0 1 0 06be2ccce634214618708158260a61cd
++     por `luminosity`; e `Pixel[layout]`, uma cor compactada num inteiro em qualquer layout de
+
+@ 0 1 0 047edadb08898eb01bd78acc21a07181
++     fundem com os do próprio guarda-chuva: os seus givens são importados pelo nome, já que
+
+@ 0 1 0 12bed56a434a66ff1fad627b551b638c
++       O trait que cada modelo de cor estende. O membro de tipo `Form` de uma `Color` é o seu
+
+@ 0 1 0 1359e6c0fb208c2704943131de33b671
++       partir de `Cmyk`. Cada modelo alcança todos os outros passando por `Srgb`, mas quem chama
+
+@ 0 1 0 073364870b0f6acc0a9cecc0d9cf9396
++       Os saltos entre `Srgb` e `Xyz` ou `Cielab` precisam de um `Colorimetry` no âmbito, já que
+
+@ 0 1 0 094db46040211b9d1346b0d57cf48dc8
++       partilhada livremente. Cada cor é `Chromatic` (`.chromatic`), de modo que é aceite onde
+
+@ 0 1 0 043de412d8f5201104b33dd5a2051aed
++   entry .chromatic   cada cor com uma conversão para `Srgb` é `Chromatic`: um `Chroma` de 24 bits para terminais e imagens
+
+@ 0 1 0 02caef0b79ca362513188d6411a7a301
++       modo que uma cor compactada e descompactada pode diferir desta numa unidade num canal.
+
+@ 0 1 0 0c2eb391e8b9d48f0b9ca9beb0ddf89c
++       `Daub` aparece apenas no resultado: o âmbito implícito de `0.5*WebColors.Red` é construído a
+
+@ 0 1 0 0e1388621ec4f737001c22c0046aadc7
++       de `Xyz` para `Srgb`), de um `Colorimetry` no âmbito. Converter uma cor para o seu próprio
+
+@ 0 1 0 1daccf6ceb5c5fcc043ae27a5f1ce0b1
++ entry .Srgb   uma cor como frações de vermelho, verde e azul da intensidade máxima: o modelo do ecrã
+
+@ 0 1 0 0289ca0026a23b2516d3dcc8fcf7c25e
++   entry #mix   esta cor e outra, mescladas canal a canal numa proporção
+
+@ 0 1 0 0b045b1639010c74139624a892831319
++       outra. É uma mescla de valores de ecrã; `Cielab#mix` mescla o que o olho percebe.
+
+@ 0 1 0 04d9ef5d1e69096506ba7e592746b978
++       outros dois em `0`–`1`. Os seus métodos são os ajustes que uma pessoa procura: girar o matiz
+
+@ 0 1 0 07b5e984e8ade37103a1086b44f26cea
++       Converte-se para `Hsl`, ajusta-se e converte-se de volta.
+
+@ 0 1 0 082114e0149d60f503d8ef07817b7d18
++       o par fica dos dois lados do zero, e dois vermelhos se misturariam em ciano. Mistura-se em
+
+@ 0 1 0 0b0e69abd5f333a807c7a6219a968e53
++ entry .Xyz   CIE 1931 XYZ: o modelo independente de dispositivo pelo qual passa cada conversão perceptual
+
+@ 0 1 0 191a6609fc7993660c6602bc8a4fc0e8
++       `Cielab` divide pelo branco de referência do `Colorimetry` no âmbito; a conversão para
+
+@ 0 1 0 0c05efd2e3935d2113cbaeb1171582c9
++       enganam, e `#mix` aqui dá um ponto médio mais natural do que misturar valores de ecrã.
+
+@ 0 1 0 0da2df52bfa631b10cc9d82e0b269fb0
++       As suas coordenadas não são frações de `0`–`1`, de modo que ele não é `Tonal`: pinceladas dele
+
+@ 0 1 0 0cc500d02ef1be450af30556935839ff
++   entry #mix   esta cor e outra, mescladas nos três eixos numa proporção
+
+@ 0 1 0 18d9708d601583760ff83c60b1364786
++   entry .cmyk   de `Cmy` para `Cmyk`: a parte comum das três tintas torna-se o key (preto)
+
+@ 0 1 0 1e1dc9fc082a2e7d0e8338e23c78c307
++       um `Perceptual` para e a partir de `Srgb` no seu objeto companheiro. A instância `identity`
+
+@ 0 1 0 1da2c8f7ec985fc80b0f6678c1fbf909
++   entry .identity   cada cor converte-se para o seu próprio modelo sem alteração
+
+@ 0 2 0 1ec27a6cbf21fca71d7c246548309bb1
++       A mescla funciona uma coordenada de cada vez, de modo que um modelo só precisa dizer como uma
++       operação ponto a ponto sobre as suas coordenadas reconstrói uma cor:
+
+@ 0 1 0 006be6c03f3e8258108a994dd56ffce1
++       `Hsl` e `Hsv` deliberadamente não têm nenhuma, já que o seu matiz é um ângulo num círculo
+
+@ 0 1 0 116b775c50ad04bd099db703f1c7c8f9
++ entry .Tonal   marca um modelo cujas coordenadas vão todas de `0` a `1`, de modo que cada modo de mesclagem se aplica a ele
+
+@ 0 1 0 19e33e9f05c12ba3131b3cf6dd62707d
++       `Srgb`, `Cmy` e `Cmyk` são `Tonal`. Cada modo de `Mixing`, exceto `proportionalMixing`, lê
+
+@ 0 1 0 0e8341d98407f96803cd45d92ac4ab11
++       `screen` um produto dos seus complementos — e nenhum dos dois descreve nada onde uma
+
+@ 0 1 0 0f78241a666ccb4b1cdcfffdb3ac4f36
++       pincelada somada tem do total de partes — exatamente o que faz o controlo de opacidade de
+
+@ 0 3 0 08c7870d8d568e341b4c0c1ab29e5e79
++       Deliberadamente, não há instância predefinida neste objeto companheiro: um modo alcançável pelo
++       âmbito implícito seria encontrado sempre que o importado não se aplicasse, de modo que
++       misturar CIELAB sob `import mixing.multiplyMixing` recairia silenciosamente numa mistura
+
+@ 0 1 0 1f4d27e4305179850c1b4585b4ac361c
++ entry .Daub   uma quantidade de tinta: uma cor com o número de partes dela que entram numa mistura
+
+@ 0 1 0 0402c5ec85989fc019528cfdc77a661e
++   entry .addable   `left + right`: a pincelada da direita sobreposta à da esquerda na sua fração das partes, sob o `Mixing` no âmbito
+
+@ 0 2 0 02b548eed48e0b61058a8c693b2a95d9
++       de qualquer um dos lados devolve a outra inalterada.
++   entry .perceptual   uma pincelada converte-se para qualquer modelo para o qual a sua cor se converte
+
+@ 0 2 0 1b71dc9755367e27042cb423d8a72eee
++       lâmpada de tungsténio; as conversões usam os valores de 2°. Um deles é escolhido importando
++       um given do pacote `colorimetry`, ou vinculado localmente; não há predefinição, já que pressupor
+
+@ 0 2 0 08f9cfd51a96f979063d21f5bddc3b47
++       `daylightColorimetry` é o D65, o iluminante que o sRGB e a maior parte do trabalho em ecrã
++       pressupõem, e serve a quase todos os programas. Vários givens são aliases de outro:
+
+@ 0 1 0 1dd5c0d906aec1a708281b51a150bd5a
++       row  A  `incandescentTungstenColorimetry`  tungsténio incandescente
+
+@ 0 1 0 1541e4242e3b813303b5915e1bdfe399
++       row  D50  `iccProfilePcsColorimetry`  o espaço de ligação de perfis do ICC
+
+@ 0 1 0 1c5a6963915cc2f80f148d9e8433db82
++       row  E  `equalEnergyColorimetry`  energia igual em cada comprimento de onda
+
+@ 0 1 0 0d7b055bf1c5a3fc144f4a1c7ec5790a
++   entry .incandescentTungstenColorimetry   iluminante A: tungsténio incandescente, 2856 K
+
+@ 0 1 0 19eebe2d64b3ad05192d8633452303f8
++   entry .iccProfilePcsColorimetry   iluminante D50: luz do horizonte, o espaço de ligação de perfis do ICC
+
+@ 0 1 0 16e57bfa61952e751740e3850e86f47e
++   entry .equalEnergyColorimetry   iluminante E: energia igual em cada comprimento de onda
+
+@ 0 1 0 0bb2ce4adeefe06a0aed40037abd80e2
++       pares, e é o único modo que significa alguma coisa num modelo cujas coordenadas não estão
+
+@ 0 1 0 1ea7aa98ec5806ff14dda214a21611a6
++       importado onde pinceladas são somadas; nenhum está no âmbito por omissão.
+
+@ 0 1 0 1a05e77e5209f06e01486c969091ba4d
++ entry .dark   se o `Brightness` no âmbito é `Dark`
+
+@ 0 1 0 069b73d02a079391137e21bb588d146d
++ entry .light   se o `Brightness` no âmbito é `Light`
+
+@ 0 1 0 15972f677e0278800580c7cd2ac04ae1
++       `themes.solarizedTheme` é o given que o seleciona no `Brightness` no âmbito.
+
+@ 0 1 0 03b5e3bd4e0b399401104bdacf02b0b0
++ entry .Solarized   as dezasseis cores do tema Solarized, como um `Theme` em `Srgb`
+
+@ 0 1 0 1dea84816c0f04b1049abcd4dd520bb7
++       `themes.solarizedTheme` completa-o a partir do `Brightness` no âmbito, com `base03` sobre
+
+@ 0 1 0 15ab1a8ebbb6ef2a1e2fa6a35151d0d8
++   entry .solarizedTheme   Solarized, na variante escura ou clara que o `Brightness` no âmbito seleciona
+
+@ 0 1 0 18daff07ec74ac030c3a2d407cbe2d15
++       `luminosity.lightBrightness` — e é um `Solarized`, de modo que as suas dezasseis cores são
+
+@ 0 1 0 0883167bebe1929213ff1c3c75c01f8f
++       mistura uma cor até à metade do caminho em direção ao fundo e `#accent(color)` em direção ao
+
+@ 0 3 0 1478e4438869ec0d0e40b639441ba204
++   entry #subdue   uma cor misturada em direção ao fundo, até à metade do caminho por omissão
++   entry #accent   uma cor misturada em direção ao primeiro plano, até à metade do caminho por omissão
++   entry #mix   duas cores mescladas canal a canal em sRGB, até à metade do caminho por omissão
+
+@ 0 1 0 021a20b73a6055f90cc5b1fef4d6eb12
++       Scala Native, onde os papéis nomeados continuam a ser chamadas comuns.
+
+@ 0 1 0 112e58e205dcc940072e4b3da764e56a
++ entry .palettes   conjuntos de papéis que uma `Palette` pode declarar: resultados de relatórios, as dezasseis cores do terminal, sintaxe
+
+@ 0 1 0 08e97cbed5e5d69e1827d3d623e8882f
++       um código-fonte possa pedir uma `Palette with palettes.Reporting` e referir-se aos seus
+
+@ 0 1 0 074485d129853f6f0b6ab3dc7f2868bb
++   entry .Terminal   as dezasseis cores ANSI como papéis: de `black` a `white` e de `brightBlack` a `brightWhite`
+
+@ 0 1 0 1894e2f432a2ecb81b1334b8ac24ec8e
++         própria paleta de dezasseis cores do terminal.
+
+@ 0 1 0 1dfefc222eb974d107e15c0402fb559f
++     entry #error   um token erróneo
+
+@ 0 1 0 038366ac0edd5bc519062d327d7f2b54
++       máximo uma unidade do `rgb(255, 99, 71)` do CSS num canal, já que a conversão de
+
+@ 0 1 0 0365645ad6b39d3e1448084522b35775
++     Cada tipo já compacta os seus canais exatamente nesse layout, então a conversão apenas muda o
+
+@ 0 1 0 10f3687ddd58685a1773e9575364ef85
++     `(Red[8], Green[8], Blue[8])`, o layout de um `Chroma` e de `chroma.packed`. O seu
+
+@ 0 1 0 12b8766c0ae1cfe81e5c2339a2058cca
++ entry .Pixel   uma cor compactada num inteiro num layout de canais: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
+
+@ 0 1 0 068094f4a9f6ecb00e3619318ab73dbf
++     `(Red[5], Green[6], Blue[5])`, do mais significativo para o menos — nos seus bits baixos. O
+
+@ 0 3 0 126b14e0c7f6aa3a1ecfcdfd7cc5cea3
++     `key`, `grey`, e `channel["label"]` e `proportion["label"]` para qualquer rótulo — devolvem
++     o valor cru do canal ou a sua fração da profundidade total. `color` é o pixel no modelo
++     natural do seu layout (um `Srgb` para layouts RGB e de cinza, um `Cmyk` para os CMYK),
+
+@ 0 1 0 00ca8855cb5f02ab10c5f2de99491439
++ entry .PixelOpaque   a sede do tipo opaco `Pixel`, do seu objeto companheiro e dos seus acessores de canal
+
+@ 0 1 0 026ae64b85778eea18118ee6458659d4
++       declarados aqui se aplicam a qualquer `Pixel[layout]` sem import, por meio do âmbito
+
+@ 0 1 0 14452880ca99d3460230626a35f70c89
++   entry .Pixel   uma cor compactada num `Long` num layout de canais; veja `iridescence.Pixel`
+
+@ 0 1 0 16c67cde9934af3b0ddda8a78d72bce4
++         O tipo opaco `Pixel[layout <: Tuple] = Long` e o seu objeto companheiro.
+
+@ 0 1 0 1bfa10ed06f493e913a8317bc60e6453
++     entry .chromatic   um `Pixel` é `Chromatic`: o seu `chroma`, de modo que estiliza texto de terminal diretamente
+
+@ 0 3 0 1c6fdbb3518aa8ee0305e4875a4423e8
++         Converte a cor para `Srgb` e compacta-a num layout RGB (com qualquer canal alfa na
++         opacidade total), num layout CMYK (o preto como o complemento do canal mais claro, as
++         tintas como o resto) ou num único canal de cinza (luma Rec. 601, `0.299·red +
+
+@ 0 10 0 0cb4956f9f941d2f18f76e8dd3295b7d
++   entry .red   o valor cru do canal vermelho, num layout que o tenha
++   entry .green   o valor cru do canal verde, num layout que o tenha
++   entry .blue   o valor cru do canal azul, num layout que o tenha
++   entry .alpha   o valor cru do canal alfa, num layout que o tenha
++   entry .cyan   o valor cru do canal ciano, num layout que o tenha
++   entry .magenta   o valor cru do canal magenta, num layout que o tenha
++   entry .yellow   o valor cru do canal amarelo, num layout que o tenha
++   entry .key   o valor cru do canal preto (key), num layout que o tenha
++   entry .grey   o valor cru do canal de cinza, num layout que o tenha
++   entry .proportion   `pixel.proportion["label"]`: um canal como fração da sua profundidade total, `0`–`1`
+
+@ 0 1 0 05a88fbb7f00273208ae2dc394c8561f
++   entry .color   o pixel no modelo natural do seu layout: `Srgb` para RGB e cinza, `Cmyk` para CMYK
+
+@ 0 1 0 104d3cc3680779a51745a34788ae44be
++   entry .srgb   o pixel como um `Srgb`, qualquer que seja o modelo do seu layout
+
+@ 0 1 0 0a9d1f246878826300cb629d8ffc77dc
++       arredonda, então as duas podem diferir num num canal.
+
+@ 0 1 0 194138691fd9c6c4078dea0f865d216a
++     `0`–`15`, mantendo só os seus quatro bits baixos, e as extensões `red`, `green` e `blue` os
+
+@ 0 1 0 0a6026473f525128102d1c9bcc360bee
++     `Chroma` de 24 bits, cada canal multiplicado por `17`, de modo que `f` passa a ser `ff`.
+
+@ 0 1 0 15765447aea998940ab722748bff522e
++     É `Chromatic`, então estiliza texto de terminal diretamente, e `Inspectable` como o seu
+
+@ 0 1 0 15ece15773c7131d1b23d71b91d72a7b
++ entry .Rgb12Opaque   a sede do tipo opaco `Rgb12`, do seu objeto companheiro e dos seus acessores de canal
+
+@ 0 1 0 02be7ba974789fba1a3665927e0488d8
++   entry .Rgb12   uma cor de doze bits num `Int`; veja `iridescence.Rgb12`
+
+@ 0 1 0 017cf035b56a178c1d9bf236c6919eaa
++         O tipo opaco `Rgb12 = Int` e o seu objeto companheiro.
+
+@ 0 2 0 06b5298b1384c2a60182ceb73de9c482
++     entry .inspectable   um `Rgb12` é inspecionado como o seu hexadecimal de três dígitos, `#f0f`
++     entry .chromatic   um `Rgb12` é `Chromatic`, por meio do seu `chroma`
+
+@ 0 1 0 0105981daf8e0e230558cb3c288e7c6e
++     mascara cada canal para a sua largura, as extensões `red`, `green` e `blue` os leem de volta,
+
+@ 0 2 0 0ab36b459bec50020b283e3ad3c0f512
++     É `Chromatic`, então estiliza texto de terminal diretamente, e `Inspectable` como os seus três
++     canais. `packed` muda o seu tipo para um `Pixel[(Red[10], Green[12], Blue[10])]`, cujos bits
+
+@ 0 1 0 1b769f70e1be85b7192396a087c58b7a
++ entry .Rgb32Opaque   a sede do tipo opaco `Rgb32`, do seu objeto companheiro e dos seus acessores de canal
+
+@ 0 1 0 00039bb86909f0f81084179daf015e33
++   entry .Rgb32   uma cor de 10/12/10 bits num `Int`; veja `iridescence.Rgb32`
+
+@ 0 1 0 19b4873de42635b00199c80e77d01628
++         O tipo opaco `Rgb32 = Int` e o seu objeto companheiro.
+
+@ 0 3 0 0f6eac8e2983c96b1eb88eb3c6839f0a
++     entry .chromatic   um `Rgb32` é `Chromatic`, por meio do seu `chroma`
++     entry .inspectable   um `Rgb32` é inspecionado como os seus três canais, `rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`: canais de dez, doze e dez bits, cada um mascarado para a sua largura
+
+@ 0 1 0 0f1856b409039ee11dc15678c52940da
++   entry .color   a cor como uma `Color in Srgb`, com cada canal dividido pelo seu máximo

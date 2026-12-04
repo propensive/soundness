@@ -1,0 +1,821 @@
+jiku 2 language
+
+@ 0 2 0 0433a6f4e41152380d2b814b5195e0a9
++     _Zephyrine_ é a camada sobre a qual se apoia cada parser e serializador do Soundness. Ela
++     fornece três coisas: um **`Cursor`**, a visão de um elemento de cada vez pela qual um parser
+
+@ 0 1 0 1db4f7084371237f0478619f8bab01a0
++     para laços críticos residentes em registos, e sincronizam de volta com o cursor a
+
+@ 0 1 0 1d85dd77c83b02c913ed4627472eba32
++     pedido do telekinesis) usa o cursor diretamente, por meio de `peek`, `expect`,
+
+@ 0 1 0 0411df80efa83aa50a030f71a942889e
++     partilham um único escritor.
+
+@ 0 1 0 0e65042a489dca9b1f2c2190e8a9f6a7
++     um `Iterator` de chunks, uma `Chain` de chunks, um `Stream` ou um thunk carregador, e o seu
+
+@ 0 2 0 1afad11f18514ecf1cc281f9951b4049
++     chars) ou um array congelado de registos. O **risco de lookahead bloqueante** rege cada
++     parser sobre uma ligação ativa: `more`, `finished`, `peek` e `next()` reabastecem a partir
+
+@ 0 1 0 034f7ed3aa4aee6411789b59d413e6f6
++     forneça dados; um parser que para numa fronteira de mensagem sem fim de stream entre as
+
+@ 0 1 0 1e3e18fede6067e705c35a85e20ca650
++     `advance()`, que nunca reabastece, e limitar as suas leituras com `available`, `take` ou um
+
+@ 0 1 0 076bf349c372809d08f10b0e7e370b47
++     `records` — esgota-o e fecha-o. Um `Stream` é uma capability exclusiva: é lido uma vez,
+
+@ 0 1 0 14af64c0cbd1c3e702b0339568a51879
++     Cada estágio dimensiona os seus buffers por meio do given `Buffering` no âmbito
+
+@ 0 2 0 198b409708b50088039e6b198d53f863
++     registos por bloco de staging, dezasseis blocos de staging por transferência assíncrona
++     e uma profundidade de conduit de dezasseis.
+
+@ 0 2 0 0852617564963c410862695925acf9cf
++     `soundness`, e os pacotes de escolhas `lineation` e `parsing` mesclam-se com os do próprio
++     guarda-chuva. `Region` e `Slate` deliberadamente *não* são exportados (as suas extensões
+
+@ 0 1 0 15d55b92bda77193126a4e756ca9c0de
++     esses são acedidos como `zephyrine.Region`, `zephyrine.Utf8` e assim por diante.
+
+@ 0 1 0 0e0e975ad1e29f8a0bbbebc462805dec
++     `linefeedByte`; as predefinições do companheiro `Lineation.untrackedChars`/`untrackedData` não
+
+@ 0 1 0 02e91ddc4565d8b51bb65a04937f22dc
++     registarem as posições no código-fonte para `locate`.
+
+@ 0 1 0 0cf2ab2c3280a0ce0ba4862e8ff3ad49
++     uma `Region` com um `Interval in region.type` com marca, de modo que cada índice que um
+
+@ 0 1 0 1ba8fcdf66ddfb3404d66876261882f6
++     referência só é válida até à próxima operação que possa reabastecer, compactar ou
+
+@ 0 1 0 00e0cd97575d21e808213d0787c1b3a4
++ entry .Cursor   uma posição sobre uma sequência bufferizada de bytes, chars ou registos, que se reabastece a partir da sua origem à medida que avança
+
+@ 0 1 0 17c898e8a2f3c61b1f663d131456b6a1
++       Um `Cursor[data, cap]` lê um elemento de cada vez de um único buffer contíguo, que ele
+
+@ 0 2 0 1066331de196b6990c8d60c5a3096ded
++       streaming se serve, de modo que um cursor sobre um carregador que lê um ficheiro não pode
++       sair do âmbito do ficheiro.
+
+@ 0 1 0 07565923da199519146fd7a1e23ed509
++       fábricas devolvem é necessário para cada método de navegação (`advance`, `next`, `more`,
+
+@ 0 1 0 1880909eaf1a29470a1069fb77c03cb6
++       pode mantê-lo num campo (como faz um parser em pool); um cursor construído sobre um
+
+@ 0 1 0 1875e09d7dbec7c20a40f6e9be82d733
++       duas marcas como um único valor, `#clone` copia-os para um builder, `#slice` empresta o
+
+@ 0 1 0 10d0ce5b35db385a1c19914793f07398
++       **Risco de lookahead bloqueante.** Cada operação que pergunta se um elemento existe —
+
+@ 0 3 0 0fc0833b0be205050c441c983019295a
++       reabastecimento bloqueia até que a origem forneça dados ou termine. Numa entrada
++       finita, isso é imediato e inofensivo; numa ligação ativa sem fim de stream entre as
++       mensagens (keep-alive do HTTP, qualquer protocolo de pedido/resposta), um parser
+
+@ 0 2 0 153bc579cac4e50b0c2e55339391fe89
++       Linha e coluna só são rastreadas quando o `Lineation` no âmbito está ativo:
++       `import lineation.linefeedChar` (ou `linefeedByte`) conta linhas em `\n`; as predefinições do
+
+@ 0 3 0 015c267a7645a56c0172a95423c765fa
++       Cinco fábricas, cada uma precisando do `Addressable` do meio (no âmbito implícito para
++       `Data`, `Text` e arrays de registos) e de um `Lineation` para o seu tipo de elemento (o
++       predefinido sem rastreamento é resolvido, a menos que um com rastreamento seja importado pelo
+
+@ 0 1 0 0d7f3d16f330fc20129d7ef9a16b46f2
++         numa única cópia. O crédito limita o que qualquer estágio anterior produz a cada
+
+@ 0 1 0 038ec2c48607918d10f40c6267afbf30
++         capturas do thunk torna-se o `cap` do cursor.
+
+@ 0 1 0 0d4a01405486e6421728f77360b23a35
++       Cada cursor pré-carrega o seu primeiro chunk não vazio, de modo que `unsafeDatum` e
+
+@ 0 1 0 07a6b98a95c4514719857ee2e201bf4f
++     entry .apply   uma marca num deslocamento absoluto no stream
+
+@ 0 1 0 0e3bd12e720a0d011a41a7cba4765826
++   entry .Offset   uma linha e uma coluna compactadas num único `Long`, registadas para cada marca quando o lineation está ativo
+
+@ 0 2 0 03630426808ad68c00caa8aea39588d6
++         `Offset(line, column)` compacta dois ordinais num `Long`; `Cursor#offset(mark)`
++         consulta o deslocamento registado quando uma marca foi feita, para que `cue` restaure
+
+@ 0 1 0 05ba77b5f50ab708123f6d4dbdab1473
++       não pode descartar a região marcada. Uma única instância partilhada, `.shared`,
+
+@ 0 1 0 1d289df256a228b4021c7c44f900e85b
++   entry .shared   a única instância de `Cursor.Held` que cada hold fornece
+
+@ 0 1 0 0d5995a130135b371625608c683babec
++         transferida para o cursor numa única cópia, em vez de ser materializada como chunk e
+
+@ 0 1 0 0ece9a077aaa416a080209a8cb72e4a2
++         lugar sempre que nada no seu próprio buffer está vivo. A região permanece válida até ao
+
+@ 0 1 0 14596c9059137e2d1d4eee509a20f0cd
++         sobrescreve um que o cursor ainda está a ler.
+
+@ 0 1 0 175af2acd33115ff1044e68bb9ee4f63
++         Uma fronteira multipart, uma assinatura de ficheiro, um terminador de linha:
+
+@ 0 1 0 1911b71619aba56f0c11cb21a25f8aab
++         em registos, e só se sincroniza com o cursor nos pontos de reabastecimento,
+
+@ 0 1 0 0c3e1080752528b3095cf0b80fb66631
++         — uma especialização que um trait comum não consegue expressar. O parser é o recetor
+
+@ 0 3 0 02a16dd5b740d40f06ecedfde368c666
++         chamadas do corpo copiado a um membro que o recetor *sobrescreve* vinculam-se à cópia
++         do próprio trait, e não à sobrescrita, de modo que um hook com corpo predefinido nunca
++         chegaria à versão do parser. Sobrescrever qualquer membro concreto do trait comporta-se
+
+@ 0 1 0 12d13c5c31a85719085bfa5b549610fc
++     entry #position   o deslocamento absoluto no stream do próximo elemento: o que cada erro informa
+
+@ 0 1 0 0278f1a5bdf931ed0720711b4c4341fc
++         caminho rápido como uma única comparação de registos. Sujeito ao risco de
+
+@ 0 1 0 14c136000439bb4a1b3450798cf0bf22
++       buscar o elemento examinado (esse elemento precisa de existir para qualquer casamento), mas
+
+@ 0 1 0 1eb77b4ef32d27871b495338ee613c8c
++       `failure` por meio da `Tactic[error]` no âmbito em caso de divergência ou no fim do
+
+@ 0 1 0 027336f15cc0eafb004c50044e750a07
++       modo que consumir o delimitador final de uma mensagem num stream keep-alive não força
+
+@ 0 1 0 1107609db7edd3b11ad9c2f5200e4f59
++       válido até à próxima operação do cursor que possa compactar ou aumentar o buffer, e
+
+@ 0 1 0 094aedb4a8e6af2e1114bd3ac4fb85ef
++       modo que, ao contrário de `#seek`, isto não pode bloquear num stream ativo. Uma
+
+@ 0 1 0 0717522ca7e281281622961dede52a45
++       cursor por ligação: um servidor faz o parsing de cada cabeçalho de pedido
+
+@ 0 2 0 005988dcf4bfe91511682bc536fe2a2e
++       possível reabastecimento, que é o que um parser que para numa fronteira de mensagem
++       num stream ativo deve usar para o delimitador final (como fazem `.expect` e `#take`).
+
+@ 0 1 0 159db3d8ce9a6de7078b36a27e8c15bc
++       Uma primitiva de avanço em bloco para laços de varredura residentes em registos:
+
+@ 0 2 0 1056395ec70cdb750dcfb0953b57c3c7
++       `more` final bloqueia num reabastecimento quando o buffer se esgota, de modo que ele
++       nunca deve consumir o último elemento de uma mensagem num stream ativo; ali, use
+
+@ 0 1 0 090bdb4a0aacb3dd1a56de1b595a7eea
++   entry #more   se há um elemento disponível na posição atual, reabastecendo o buffer se este se tiver esgotado
+
+@ 0 2 0 18088843704b8c57074c410eab72a210
++       O `addressable.Storage` que o cursor está a ler no momento, que pode ser o seu próprio
++       buffer ou uma região que a sua origem emprestou. Válido só até à próxima operação que
+
+@ 0 1 0 022b301411b2bb0b05fc72cdc633a7ec
++       que o JIT mantenha a referência num registo; ler por meio de
+
+@ 0 1 0 103dcad5a956a6ba15a85963bd142a62
++       `Region[data]` e um `Interval in region.type`, de modo que cada índice que ela consegue
+
+@ 0 1 0 09b45dcc62a15564163b81eb3c66a508
++   entry #seek   avança até ao próximo elemento igual ao alvo, informando se ele foi encontrado
+
+@ 0 1 0 1990d8c55706e2b31bc8349b052cd754
++       do mesmo valor. Num stream ativo, uma busca que não encontra o seu alvo reabastece até
+
+@ 0 2 0 1c12fa06c78d70e81420a810ed0cc6f0
++       Uma macro: `cursor.consume(fail())("--")` expande-se para um `next()` e uma comparação
++       por carácter do literal, que deve ser uma constante. Cada carácter é comparado *depois*
+
+@ 0 2 0 19237409effcd5b717c9aed7b884923a
++       quando ela é chamada, e fica sobre o último carácter do literal depois. Cada passo usa
++       `next()`, de modo que ela não é segura para os bytes finais de uma mensagem num stream
+
+@ 0 1 0 05d35230199f562a1b59f053977349e9
++       está ativo, a linha e a coluna são registadas ao lado da marca, em arrays paralelos sem
+
+@ 0 1 0 06bec8985a2359071a8ff107dd6db27b
++   entry #offset   a linha e a coluna registadas quando uma marca foi feita
+
+@ 0 4 0 1d1615ec6ca570fe0ed9552368d3d8d4
++       Do início do hold mais externo até ao seu fim, a compactação não pode descartar nada
++       depois do início do hold, de modo que cada marca feita dentro dele ainda está no buffer;
++       holds aninhados partilham a fixação externa. Os holds são fechados, e as marcas
++       libertadas, quando o mais externo retorna. Um hold que abrange uma região muito longa
+
+@ 0 1 0 02fced48f72312cf0246277e1bc97aac
++       modo que é seguro para os bytes finais de uma mensagem num stream ativo (a máscara e
+
+@ 0 1 0 18ece3c68b1d243b06188eebe1ab0d28
++       meio — bytes, chars ou registos —, e não uma contagem de bytes, de modo que o seu
+
+@ 0 1 0 09a7fe4dd334dea01d1f508223e97d03
++       conversão. `Credit(Long.MaxValue)` é demanda ilimitada. É o `Transport` de cada endpoint
+
+@ 0 2 0 0af0414911d916fb19f2f8691c4e1417
++       `Duct` ou um `Producer` sejam genéricos sobre `Data`, `Text` e chunks de registos. Ela
++       nomeia três tipos — `Operand`, o elemento (`Byte`, `Char` ou o tipo de registo);
+
+@ 0 1 0 1620b2fac20afeab1933fb875d2ca979
++       tempo de compilação reduz-se a um acesso direto ao array.
+
+@ 0 1 0 0d1a6218a0f40e6d05788a4e952a57fd
++       novo, os escritores recebem-no como `Storage^` e os leitores como uma visão somente
+
+@ 0 1 0 04de1e686d9c3ce016722c58e7dd3589
++       endpoints envolvem-nos —, mas uma implementação de um `Stream`, de um `Intake` ou de um
+
+@ 0 1 0 1e462afbfe7acc0302d9b823a3266f01
++   entry .bytes   `Data is Addressable`: bytes num `scala.Array[Byte]`, construídos por um `ByteArrayOutputStream`
+
+@ 0 1 0 097e2c418d2bc90d0d89144e88bc84cb
++   entry .text   `Text is Addressable`: chars num `scala.Array[Char]`, construídos por um `java.lang.StringBuilder`
+
+@ 0 2 0 13be4b66599a97a21b5464d31f42fe5a
++       O meio de registos: um chunk é um array congelado de registos, o armazenamento de
++       trabalho é um `scala.Array[AnyRef]` apagado, e o crédito conta registos
+
+@ 0 2 0 02ff58daf31cee730047d3dd0e63b03c
++   entry .texts   `Array[Text]^{} is Addressable`: chunks de registos de texto (linhas, tokens)
++   entry .frames   `Array[Data]^{} is Addressable`: chunks de registos de bytes (quadros, mensagens)
+
+@ 0 2 0 163e6f96689cdb9800ed411bd91672fa
++   entry #length   o número de elementos num valor
++   entry #address   o elemento num ordinal de um valor
+
+@ 0 1 0 0982c1659ba600f10abca0aac2a70809
++   entry #storageAddress   o elemento num índice de um buffer
+
+@ 0 1 0 1b9d7f957db1378e0b22bf50a20d0142
++   entry #storageUpdate   escreve um elemento num buffer exclusivo, num índice
+
+@ 0 1 0 069190affef25be20eac7b8f6796e55c
++   entry #copyChunk   copia `len` elementos de um valor, a partir de um deslocamento, para um buffer num deslocamento
+
+@ 0 3 0 16cc95d1c5c373d60d371ed6c097a449
++   entry #assemble   junta pedaços de tamanho exato, em ordem, num único valor com o comprimento total deles
++       O terminal de `memoize`: a implementação predefinida copia por meio de armazenamento novo e de
++       `materialize`; `Data` e `Text` sobrescrevem-no para copiar uma única vez.
+
+@ 0 1 0 14d253cfa3ca87f00a761bdf476c53f6
++     `Bytes` e `Chars` têm pegadas determinísticas; `Boxes` (buffers de registos no heap) são
+
+@ 0 1 0 0e047d4c2cde798f0837b47c605fca7c
++     e `Buffering.standard` dimensiona-os menores (256 por bloco de staging, contra 4096 bytes
+
+@ 0 1 0 0c30add78831d55c1181060e3159e973
++ entry .Buffering   a política contextual de dimensionamento que cada estágio consulta ao alocar um buffer
+
+@ 0 1 0 17e2315298d72e2610523bc73865bc95
++       estágio, mas nunca redimensiona um que esteja ativo. `.standard` está no âmbito
+
+@ 0 2 0 0c46babaf51be8d70b6a348d535a3a7f
++       256 registos); `#transfer(substrate)`, um bloco que atravessa uma fronteira assíncrona
++       (dezasseis blocos de staging, já que cada um custa uma passagem sincronizada);
+
+@ 0 1 0 16a90c752419b86018a80b546739e919
++       estabiliza perto do valor predefinido para um produtor e um consumidor em passo sincronizado, de
+
+@ 0 1 0 1d21af6c7fbcb305163ca9568a9c6f3b
++   entry .standard   a política predefinida: 4096 bytes, 2048 chars ou 256 registos por bloco, profundidade 16
+
+@ 0 2 0 00e2bed96e223d3b1a7f9b2d114ea6b7
++   entry #transfer   o tamanho de um bloco que atravessa uma fronteira assíncrona; dezasseis blocos de staging por omissão
++   entry #window   o crédito que um cursor pede a um stream que ele lê no lugar; um bloco de staging por omissão
+
+@ 0 2 0 1d821c2560b1637f19dbfe02171229e1
++   entry #recycle   se um `Conduit` recicla os blocos de transferência esgotados de volta para o seu escritor; ativado por omissão
++       Desativado, restaura a alocação estrita por bloco, ou isola o efeito do pool numa
+
+@ 0 1 0 0dc4eecf944688eb1eab5cf61f3b7e11
++       `.untrackedChars` e `.untrackedData` do objeto companheiro são as predefinições no âmbito
+
+@ 0 2 0 019948c45a0dc7eb07485c45e315ca4a
++   entry .untrackedChars   a predefinição para cursores de caracteres: sem acompanhamento de linha ou coluna
++   entry .untrackedData   a predefinição para cursores de bytes: sem acompanhamento de linha ou coluna
+
+@ 0 1 0 098eacf9595c35bf0da7355b66717415
++       `import soundness.*` não traz nenhuma delas: as predefinições sem acompanhamento do objeto
+
+@ 0 1 0 0c0660082298dbc70f8d9ca2eebd83d8
++ entry .PositionTracking   a chave, partilhada por todos os parsers sensíveis a posições, que liga o registo das posições no código-fonte
+
+@ 0 2 0 108458c07efa027e0a5b779b7e5169f3
++       sem acompanhamento e não pagam nenhum custo; `import parsing.trackPositions` substitui-o
++       por `On`, e o mesmo `read` passa a produzir um valor que `locate` consegue resolver numa
+
+@ 0 1 0 0a6a7a00bc24f23e0c43207532d0fe00
++   entry .default   a predefinição do objeto companheiro: `Off`
+
+@ 0 1 0 155e3389e0c4e6ad0dce8149fc547bcd
++   entry .trackPositions   `PositionTracking.On`: os parsers sensíveis a posições registam as posições no código-fonte
+
+@ 0 1 0 0f178bd19cb44b141083eade91110ba5
++ entry .Positionable   liga um valor analisado ao tipo de caminho que endereça os seus nós e à posição em que cada um se resolve
+
+@ 0 1 0 0d2ef8172c0e01e70f6cd26612f9efa5
++       e `locateKey` despacham por meio dele, de modo que cada formato capaz de acompanhar
+
+@ 0 1 0 15993d0b445b6ecb12207cb76e2b8c9e
++       `parsing.trackPositions` no âmbito não carrega posições, e cada consulta resulta em `Unset`.
+
+@ 0 1 0 1afb45c4cabf9b5c1b03ef76b2f1c0b7
++     Como `locate`, mas para a chave em vez do seu valor.
+
+@ 0 1 0 1237f09adb70816f13424142b811dd8b
++ entry .Format   o nome de um formato analisado e os tipos de posição e de problema que os seus erros de análise carregam
+
+@ 0 1 0 0eff39cfd218adde1e85dc6313008b6c
++       nomeia os seus tipos `Position` (onde no código-fonte) e `Issue` (o que estava errado), para
+
+@ 0 1 0 0e86a9e3bdc801c61864114dd31ee435
++         `describe` renderiza a posição; `offset` e `length`, ambos `Unset` por omissão, dão um
+
+@ 0 1 0 10296992d32f7cf10533b0e2c41cc91c
++   entry #name   o nome do formato, como aparece numa mensagem de erro
+
+@ 0 1 0 029805b13fa9636a087960dcb67c6f2d
++ entry .Parse   o erro que cada parser de formato lança
+
+@ 0 1 0 11adf77d9c449638068516b57602e33e
++       por cada parser construído sobre o núcleo.
+
+@ 0 1 0 0e05049c2bab642405ba53fd6ee6fe10
++     Indentação, quebra de linhas, quebras de linha finais e similares. Cada formato define o seu
+
+@ 0 1 0 140c0d3b172b20ca13611ffb2ad2628b
++     HTML, o espaço em branco é estrutural), e expõe instâncias importáveis no seu namespace
+
+@ 0 2 0 035486a9d06c473600332cdbe8964879
++       `Streamable`, `Writable` e `Sink` de turbulence relatam-no, por isso ele fica junto de
++       `Stream` e `Spring`. turbulence reexporta-o, de modo que `Truncation` se resolve tanto
+
+@ 0 1 0 0194549e3058b97416c4988dc9b82464
++       Diretórios centrais de ZIP, tabelas de referência cruzada de PDF e ficheiros mapeados em
+
+@ 0 3 0 1828ed0a7fe81867109db8f85449d1c6
++       canal de ficheiro, um buffer em memória, um recurso HTTP que aceita pedidos `Range`.
++       Uma implementação declara a sua própria disciplina de tempo de vida (manter um recurso aberto
++       durante um âmbito ou readquiri-lo a cada leitura). Uma que represente um recurso aberto é
+
+@ 0 1 0 0906ee0d361b51b31b87155885d70031
++       transferência de cada vez.
+
+@ 0 1 0 114eaf7942bbf01f1ed6ecda69a61de9
++ entry .Malleable   um `Expanse` cujos bytes também podem ser substituídos no lugar, como os de um ficheiro mapeado em memória
+
+@ 0 1 0 12b6aa8b1ff17a681c7541013197db7e
++       tipo de função, porque uma lambda não pode criar uma capability com âmbito nova como o seu
+
+@ 0 1 0 0986796c82fcdf22080b7d5cc25df14b
++       como uma classe anónima.
+
+@ 0 1 0 096440acfa13b42317c0667270cc2323
++       `via`/`viaDuct`, limitados com `truncate`/`discard`, ligados a uma intake com `pump` e
+
+@ 0 2 0 1cf211dc7102ed14013904d624dd0b05
++       `skip` e `refill`, e sobrescreva `close` para libertar a origem; o `Recorder` da suíte de
++       testes, que envolve outro stream e regista as demandas que vê, é a forma mais simples. Um
+
+@ 0 3 0 1339062d127908160fc15c3915c09741
++       implementação possa capturar a sua origem (um iterador, uma fila, um socket); o preço é que
++       um stream mantido num campo exclusivo é só de leitura, por isso um invólucro mantém o seu
++       upstream por meio de um portador neutro `AnyRef` e reafirma a posse num acessor.
+
+@ 0 3 0 0dc359a89a7860f302d52549dbe962f9
++       `Stream(value)` é um stream em memória de região única: um `Data` é partilhado por
++       referência (os intervalos da sua região são estáveis, de modo que um fan-out pode
++       partilhá-los), e qualquer outro meio é copiado uma vez, no primeiro reabastecimento.
+
+@ 0 1 0 1c661b7ddab33771013a2fc7d2b1d4d2
++       concede; a produção do próprio iterador está fora do controlo do stream, e as suas capturas
+
+@ 0 1 0 050fc9c57264a4851215dafb29c268ed
++   entry #lend   empresta a região legível e o seu intervalo com marca a uma lambda, sem cópia
+
+@ 0 2 0 1272dc11cb0f32a102cedba5dab7499b
++       `start until limit`, de modo que cada índice que ela consiga formar está dentro do
++       intervalo. Válido somente até ao próximo `refill` ou `close`.
+
+@ 0 1 0 12e1ca24386bd3f504fcf9cdfcac4daa
++       Para a infraestrutura de fan-out que partilha intervalos de região por referência e para
+
+@ 0 2 0 09698877688ce3e10bd425474cfc8829
++       (`Stream(value)`, `streamOf(expanse, …)`), de modo que um fan-out pode partilhar
++       intervalos por referência em vez de copiá-los. Um stream que reutiliza o seu buffer nunca
+
+@ 0 1 0 105ad9f270eb740a0ba2995f9e3d5389
++   entry #close   liberta os recursos do stream, propagando-se para upstream por toda a cadeia
+
+@ 0 1 0 14834e69a93f9e26057cab021d8b111d
++       Uma `Intake[medium] over transport` informa a sua `#demand` atual — quanto consegue aceitar
+
+@ 0 1 0 115bc2baa1241858177a54367cecafbe
++       Calculada sob pedido e nunca guardada em cache; quem de facto bloqueia é `reserve`.
+
+@ 0 2 0 17cc5489a6046dc2174c265e58430064
++   entry #unsafeBuffer   o armazenamento, gravável de `mark` até ao espaço reservado, por trás de `Unsafe`
++       Válido somente até ao próximo `commit`, `flush` ou `finish`.
+
+@ 0 2 0 09e998b6ce45a25a00fca0c3e51a3841
++   entry #finish   encerra o stream: faz flush, emite qualquer estado terminal dos estágios, liberta o downstream; chamado uma vez
++   entry #fail   aborta: propaga o erro para downstream, para que os estágios libertem recursos; ele é relançado ao leitor
+
+@ 0 1 0 1c57a247269279551559fe0f83ffa65c
++       escritor mais rápido que o seu leitor estaciona em `reserve` — backpressure entre threads —,
+
+@ 0 1 0 0020b4557fed81a8016908baa6337d0e
++       ou do outro. Um chunk de pelo menos um bloco de comprimento, cujo meio expõe o seu
+
+@ 0 3 0 1c246b201ffc1ff200fec9fe5b1dc0c3
++       agrupam-se em blocos de transferência, que o leitor devolve ao escritor para reutilização
++       (`Buffering#recycle`) e, depois, ao `Blockpool` partilhado quando o conduit termina. O
++       `fail(error)` de um produtor é relançado ao leitor no seu próximo `refill`.
+
+@ 0 1 0 0e3dab16766ab64c10dd81bf7bddb9ce
++       ociosos são executados mais rapidamente em threads de plataforma, cujo orçamento de espera ativa capta a
+
+@ 0 1 0 0daff788ce97f995038c83739e24a7d3
++       pipelines que núcleos — ambos os endpoints devem ser executados em threads virtuais, de modo que
+
+@ 0 1 0 1fab77a44a2ad90818ab0683ab9b6207
++   entry .apply   uma intake escritora e um stream leitor novos sobre um anel partilhado, como um par
+
+@ 0 2 0 11f3befb9a83890401a6e8968b823764
++       As suas duas instâncias de `Addressable` são membros simples, `#input` e `#output`, e não
++       givens, para que um duct do mesmo meio não veja duas instâncias ambíguas. Um kernel que
+
+@ 0 1 0 09d6e0eef6bf20e71e75647e9140cbea
++       compressor) alarga os intervalos com marca de volta a deslocamentos na sua fronteira, por
+
+@ 0 1 0 06833198eb13615d03a760aedacc3efb
++         `Duct.Progress(consumed, produced)` constrói um, e `consumed` e `produced` leem-no de
+
+@ 0 1 0 10f74c4f36a64fa308544d94cf650245
++   entry #quantum   o espaço de saída mínimo de que `step` precisa para garantir progresso; `1` por omissão
+
+@ 0 3 0 0aeca48e8047bb3202874a63a5411cb6
++       descodificador UTF-8 que emite um par substituto).
++   entry #sizing   a janela de saída que um driver de streaming aloca para este duct; o bloco de staging por omissão
++       Um duct cujo kernel paga um custo fixo alto por chamada (uma travessia JNI) e expande a sua
+
+@ 0 1 0 1af823cef0cbac2e118952683e92f92c
++       fixo é amortizado sobre dezasseis vezes a saída.
+
+@ 0 2 0 110804d6c54e6cd713d65099fa29af07
++   entry #flush   emite o estado terminal depois de o upstream terminar; chamado repetidamente até devolver `0`
++       A implementação predefinida devolve `0`. Um duct capaz de reter saída não entregue além de um passo (um
+
+@ 0 1 0 0361f89452621498154c8011462c4cd2
++   entry #close   liberta os recursos do duct, quando o pipeline termina de usá-lo
+
+@ 0 1 0 018796dbc69f187e0fbfc7e813c7e074
++       `intake.accepting(stage)` convocam-no, de modo que um `Charset`, um `Codepage`, um `Gzip`
+
+@ 0 1 0 159a25a832209d9a1f5aadb832646dc7
++       `Typeclass.Pure`: ela pode capturar aquilo por meio do qual os seus ducts lançam erros, por
+
+@ 0 2 0 0ba0dc67f871b753185b35287604debd
++   entry .charset   descodificação de caracteres como estágio: `Charset is Ductile by Data to Text over Credit`
++       Os bytes passam por staging interno, de modo que um carácter multibyte dividido entre
+
+@ 0 4 0 1c6744472a348c2c0788a12205d244e2
++       `TextSanitizer` do charset, exatamente como faz a descodificação de valor inteiro. UTF-8 usa
++       um kernel escrito à mão — sequências ASCII são alargadas oito bytes de cada vez, sequências
++       multibyte são descodificadas inline com validade estrita — e recorre ao descodificador do
++       JDK somente para entrada malformada. Um carácter astral emite um par substituto, por isso
+
+@ 0 1 0 1ff90ba7e96aa7641882fc60555a127d
++       Um par substituto dividido no fim do stream e um carácter impossível de mapear são
+
+@ 0 1 0 1846ba8ccc51df450cd8c1251add4b2a
++       caso de bytes por carácter do codificador, com mínimo de um.
+
+@ 0 1 0 01c5d1e29264967d145dda508fa0804e
++ entry .Regulation   a aritmética de um tipo de demanda: quanto ele concede, como é gasto, como é compactado num `Long`
+
+@ 0 4 0 0c8ae0d9d8384c9c196f62d3c36bac6b
++       Valores de demanda não viajam como mensagens: um estágio calcula a sua demanda sob pedido,
++       convertendo a do seu downstream (`Duct#translate`), até chegar a um estado partilhado
++       numa fronteira assíncrona. `encode`/`decode` compactam cada tipo de demanda num
++       `Long`, de modo que esse estado partilhado é um único valor atómico, qualquer que seja o
+
+@ 0 1 0 001d5b1af45dbe9b1855488a3469de9d
++   entry .pace   `Pace is Regulation`: `Halted` não concede nada, os demais concedem tudo; `Measured` pede ao pump que regule o seu ritmo
+
+@ 0 3 0 08c9bcdb408e7d01137707075ca34545
++   entry #spend   a demanda depois de `count` elementos terem sido produzidos contra ela
++   entry #measured   se a demanda pede ao pump que regule o seu ritmo entre blocos
++   entry #encode   a demanda compactada num `Long`
+
+@ 0 2 0 115cde4a02c7886918c33b0a94b00db1
++     envie livremente, `Measured` que regule o seu ritmo entre blocos, e `Halted` que pare de
++     produzir até que a demanda seja consultada de novo. `Regulation.pace` é a sua aritmética.
+
+@ 0 3 0 0d44991a595218690e147ee9cde20066
++ entry .Records   um stream de registos analisados: `Stream[Array[record]^{}] over Credit`
++     Cada região é um chunk de registos em array congelado, de modo que o crédito conta
++     registos e `Buffering` dimensiona os buffers pela contagem de referências. Registos são
+
+@ 0 1 0 1c59419bf3dcfa7814d24afabf170398
++     registo não pode conter ele próprio um endpoint ativo); o tipo do registo deve ser
+
+@ 0 1 0 1c6448f39caede870c357eeb9193e01e
++     itera os registos de um stream desses, e `memoize` materializa-os num único array
+
+@ 0 1 0 1d33dd357ef268791553f91b0ef33a4f
++       `Buffering`. Um estágio que traduz uma demanda produtiva numa que não concede nada viola
+
+@ 0 1 0 0dfffb58ac1cce3c0dbb2c8be73ea616
++       comporta-se de forma idêntica.
+
+@ 0 1 0 024c8038b6285008170b87e19af4ad04
++       `Ductile`: o tipo do duct já declara o seu operando, o seu resultado e os dois transportes. O
+
+@ 0 1 0 0c114459b527951807ca008a6693aa34
++ entry .pump   `stream.pump(intake)`: esvazia uma cadeia de pull numa cadeia de push na thread chamadora
+
+@ 0 2 0 03b496c3a24093c40adde46fa610819c
++       Composição por push: o resultado informa a demanda traduzida, e os seus commits passam, de
++       forma síncrona, pelo estágio até à região gravável da intake consumida. O mesmo valor de
+
+@ 0 1 0 1291664b504d224b1aaa777c090a18f5
++       executado quando o resultado é finalizado, e o seu `close`, na finalização ou na falha.
+
+@ 0 1 0 0cfb5a046ded83641fa21122d540eb9d
++ entry .drain   `stream.drain(operation)`: um terminal que aplica uma operação a cada região sucessiva e ao seu intervalo com marca
+
+@ 0 1 0 1991da03380a86fc0e686f64f98a8326
++ entry .memoize   `stream.memoize`: esvazia o stream num único valor imutável do seu meio
+
+@ 0 3 0 094a4e59069ed8cc001e901da7a573a2
++       stream é esvaziado uma vez e fechado, e o resultado é congelado e pode ser partilhado
++       livremente. Cada região é copiada uma vez, no seu tamanho exato, e os pedaços são unidos
++       uma vez, no fim (`Addressable#assemble`), de modo que um valor entregue numa única região
+
+@ 0 1 0 0835323319b1e0f108ee3e5f3a8f28fd
++       um stream de registos, o resultado é um único array congelado com todos os registos.
+
+@ 0 1 0 0bc7b21682536f870ff4495ba8305a8b
++       e o seu intervalo com marca, e o estado final é devolvido quando o stream é esvaziado e
+
+@ 0 2 0 1a46605c9c459ac905e77e894dea454c
++     O restante do upstream é libertado sem ser lido no `close`. Conta elementos do meio —
++     bytes, caracteres ou registos —, e não elementos de coleção, e é por isso que não toma
+
+@ 0 2 0 14838b02a3f00fff09f8052b6968ad6c
++ entry .discard   `stream.discard(count)`: salta os primeiros `count` elementos e passa o restante adiante sem alterações
++     Os elementos saltados são puxados e descartados no primeiro `refill`. Conta elementos do
+
+@ 0 1 0 1e319cad4d557dad1ca1760934123cdf
++     consumidor deve esvaziá-lo, ou fechar o stream por outros meios, para libertar o upstream.
+
+@ 0 2 0 03f1dd8864abb21c1efa148a541c955a
++     não pode carregar a capability de endpoint sobre a qual as suas células se fecham, e daqui em
++     diante a disciplina de posse fica suspensa e cada chunk forçado é retido. Prefira os
+
+@ 0 2 0 01c490157aab4a510db96e6a61873638
++ entry .records   `stream.records`: um iterador sobre os registos de um stream `Records[record]`, em ordem
++     Acesso elemento a elemento a um stream de registos, através das suas regiões. O iterador é
+
+@ 0 1 0 1be970cb39d54b0413a36990393850f7
++     registo vêm da interface `Iterator`; o acesso no nível da região, para laços críticos, é
+
+@ 0 1 0 198eed4d3bf6d78904605a277d5a1d9d
++         stream deixa-o aberto, posicionado na fronteira, para que o chamador retome. Esta é a
+
+@ 0 1 0 1b634677fb408ab20d47dbb283852499
++         próximo pedido em pipeline, uma entrada de arquivo antes do próximo cabeçalho.
+
+@ 0 1 0 11467e51747aafee1f919540e6d53ef6
++         transferência de cada vez, conforme o consumidor demanda, de modo que um payload não
+
+@ 0 1 0 014724032c29e6ef13b2fd5fa8033930
++         limitada. As suas regiões são estáveis (cada reabastecimento instala um chunk imutável novo). Requer
+
+@ 0 3 0 11f282485d28d7be1216ab2dad5766d7
++       `Producer[Data]`. O mesmo código produtor é executado de três maneiras, sem duplicação:
++       `.collect` executa-o de forma síncrona num builder e devolve o valor inteiro (`show` e
++       `encode`); `.apply` cria um `Channel` que coloca blocos numa fila limitada, esvaziada
+
+@ 0 1 0 0b9f7729d265f1f61a0403308e5d0899
++       `.sink` entrega cada bloco a um consumidor, inline, na thread chamadora (um ficheiro, um
+
+@ 0 2 0 1b5aa2681e42ba24078ba3c356d95343
++   entry .Bytes   `Producer[Data]` com o seu elemento fixado em `Byte`: a forma em que os codificadores binários escrevem
++   entry .apply   um produtor de streaming: os blocos entram numa fila com backpressure e são esvaziados pelo seu iterador
+
+@ 0 1 0 0beb75fca3b6ac8f14fb7884f32f41f8
++       staging de `block` elementos (por omissão, a capacidade do `Buffering` para o meio), cada
+
+@ 0 1 0 18626ab18db6dd500aff6e9ac8d5042a
++       fila contém `depth` blocos (2 por omissão), por isso o código produtor deve ser executado numa
+
+@ 0 2 0 033cb7deb1bf85ea13ddbb9d15c11256
++       builder inicial, 256 por omissão, pois o builder dobra de tamanho à medida que se enche, e
++       um início grande é pago integralmente por cada saída pequena.
+
+@ 0 1 0 14675c2b58703e31020d1765e673b7eb
++       um gerador que escreve num `OutputStream`. Cada bloco de staging é entregue a `deliver`
+
+@ 0 1 0 0864fad60d16acdd1624e92f2492fed6
++   entry .Staged   o staging partilhado pelos produtores de streaming: um bloco de elementos, publicado quando cheio
+
+@ 0 1 0 1f79aa906da7749f0326f4a96ec0ae54
++         ou uma chamada ao consumidor. Normalmente não é estendida pelos utilizadores; `.apply` e
+
+@ 0 1 0 1bd404c245503e781c270752705e5ca8
++         `Channel[medium, operand]` coloca cada bloco cheio numa `ArrayBlockingQueue`
+
+@ 0 1 0 1776a1f309d213861f95b756bf2ece85
++         sobrevive à transferência do produtor para a sua fibra. `#finish` coloca na fila o
+
+@ 0 1 0 1d8e87c1e569619b15a0560a3f7d1dee
++       O armazenamento do bloco é emprestado como uma `Region` com a sua extensão com marca,
+
+@ 0 1 0 03dfa6bee772202b1efa4cd5c0dfcfcc
++       copiado; um consumidor que precise de guardar os bytes materializa-os ele próprio com
+
+@ 0 1 0 17eaf980a5f2b68b1d16c800a2844ddf
++       um bloco de `block` bytes (por omissão, a capacidade de bytes do `Buffering`), e cada bloco
+
+@ 0 1 0 0f65172c0165757a19b714f78d92fa89
++       num socket sem materializar um `Text` por bloco para codificá-lo de novo, e sem copiar o
+
+@ 0 1 0 1feda2a17645b90317e449f4469c7280
++   entry .Utf8Sink   o produtor por trás de `lendUtf8` e `utf8`: um `Producer[Text]` que codifica num bloco de bytes arrendado
+
+@ 0 1 0 00f0051c8861724019d53ebe19fdb51a
++         vetorizado: os caracteres são inflados numa área temporária reutilizada e codificados
+
+@ 0 1 0 031cc90be62f8cfa1e80e0aaba1f0509
++     entry #push   escreve um carácter
+
+@ 0 1 0 10fef92fb21c27721d4b5267af16159d
++   entry .Utf8Writer   um escritor no nível de bytes para a forma de push de um formato de texto: UTF-8 e escape numa única passada, em blocos arrendados
+
+@ 0 1 0 1a37f206319070d90203ec370b190508
++         `Utf8Writer(lending, block)` codifica UTF-8 diretamente num bloco de bytes arrendado
+
+@ 0 1 0 02a28a0a3e2c3eb01c81d819a8aa6454
++         escreve por meio dele nunca constrói um `Text` para a sua saída, de modo que nada é
+
+@ 0 1 0 0e3d52317d85aacf1fa01255db42450a
++         partilhado para que cada formato forneça apenas os seus escapes. Usa-se com `.lend`, que
+
+@ 0 1 0 0bab95ab86f25270102f59bde8b078b1
++         Os seus métodos, todos métodos `update`: `#ascii` para texto que se sabe ser ASCII
+
+@ 0 2 0 189304b451bb51f80294eb32c5af6778
++         escapar; `#escaped` para texto em que cada carácter ASCII nomeado numa tabela
++         `Escapes` é substituído pela sua entidade; `#bytes` para bytes já codificados; `#byte`
+
+@ 0 1 0 05cbdda3df654fdb12d3f62d93cc4e29
++         codificado como U+FFFD, exceto num `name`, em que `String.getBytes` escreve `?`
+
+@ 0 1 0 09682b87725552e2004324e682142f48
++     entry .Escapes   uma tabela de escapes: para cada carácter ASCII, a entidade que o substitui, se houver
+
+@ 0 2 0 070fa74b2f11064a18ef0b690cd8a6cc
++           Construída por `.escapes`: `codes` contém, para cada carácter ASCII, zero quando ele é
++           escrito como está, ou o número, a partir de um, da sua entidade; `offsets` e `data`
+
+@ 0 2 0 16bb833e504eafad0cae519d100296dc
++           um byte por carácter.
++       entry #codes   para cada carácter ASCII, zero ou o número da entidade, a partir de um
+
+@ 0 1 0 1427c15e73320b6b1c5a6e6afb577170
++     entry .escapes   uma tabela de escapes que substitui cada carácter ASCII listado pela sua entidade
+
+@ 0 1 0 0a3ec8fbf60a452f0d31454440d0ae07
++         `Producer.Utf8Writer.lend(lending, block)(body)`; o tamanho de bloco tem como predefinição a
+
+@ 0 1 0 0fa8f1e7d18242e619200211c002fd46
++     entry #ascii   escreve texto que se sabe ser ASCII, um byte por carácter
+
+@ 0 1 0 0c250ba396e07979052afbce3cd89afd
++     entry #escaped   escreve texto em UTF-8 com os caracteres que uma tabela `Escapes` nomeia substituídos pelas suas entidades
+
+@ 0 1 0 061d3fc27d63ffee0ce9e7e551a2db3a
++         o serializador é escrito uma única vez para `Producer[Text]`: `.text` executa-o por meio
+
+@ 0 1 0 0bd1aae2fc7b637714e1ca7001436101
++       indexada bruta. A sua extensão válida é emprestada ao lado dela como um
+
+@ 0 1 0 12f68feb3fd785fd0308740b56aebe8c
++       `Optional`. Uma região mais a sua extensão são uma referência e um `Long`, sem alocação,
+
+@ 0 1 0 17ac25d81a7a97e50af667197032de3c
++       streams e ducts. A validade é temporal — até ao próximo reabastecimento ou reuso de quem
+
+@ 0 1 0 121aae7e215d13761df9703c7d5e4762
++       `Region` não é exportado para o guarda-chuva `soundness` (as suas extensões inline de tipo
+
+@ 0 2 0 19863f0df6641f7d0b4235fd5fe9e988
++       objeto companheiro, encontrados pelo âmbito implícito, então `region(index)`,
++       `region.visit(range)` e `region.materialize(range)` leem-se como métodos de instância.
+
+@ 0 1 0 1e57da754b5a856612bb4e8307885d3c
++   entry .over   o construtor confiável: empresta uma região sobre um armazenamento, com a sua extensão limitada à extensão real do armazenamento
+
+@ 0 1 0 12503ff0afbf7dd000d436760c065245
++       `Addressable` do meio: a região é vinculada a um nome estável e a lambda recebe-a com o seu
+
+@ 0 1 0 16b43c0ca9dee52704b3e684f72b33b4
++   entry .apply   o elemento num ordinal com marca: total, sem verificação de limites
+
+@ 0 1 0 0995354c3b852a4d0ceeefd92a999099
++   entry .visit8   executa uma lambda em oito ordinais consecutivos de cada vez, com uma segunda para o restante
+
+@ 0 1 0 0dfc06f424eb6b9c050723429daba929
++       é provada uma vez aqui, e o código do utilizador só vê ordinais com marca.
+
+@ 0 1 0 00efe0a137b0096c19e93df3bbd05bca
++   entry .transfer   copia de um intervalo tanto quanto cabe no espaço de um slate, devolvendo a contagem
+
+@ 0 1 0 1be06f1b52f6aea60e7a5223e1234312
++       `slate(index) = element` escreve num ordinal com marca, `visit` percorre um intervalo e
+
+@ 0 2 0 062f794a4c364e55072ebebfdececa02
++   entry .over   empresta um slate sobre armazenamento exclusivo, com a sua extensão limitada à extensão real do armazenamento
++   entry .update   escreve um elemento num ordinal com marca
+
+@ 0 1 0 0b6a838973fac928015e105fe21584c2
++       A descodificação é estrita, como o kernel de `Ductile.charset`: formas longas demais,
+
+@ 0 1 0 1687ae1e16202a8a0fb3aa397bde8014
++       então um parser pode rejeitar uma entrada má em vez de levar silenciosamente U+FFFD
+
+@ 0 1 0 084d24763d45fe750c65ce29a05ec700
++       construtor Latin-1 de `String` do JDK. Não é exportado para o guarda-chuva: é acedido
+
+@ 0 2 0 0a881c7e8abbffbe0b5cc88a9cca7edb
++   entry .point   o code point da sequência que começa num deslocamento e fica inteiramente antes de `end`, ou `Malformed` ou `Incomplete`
++   entry .asciiEnd   o deslocamento do primeiro byte não ASCII de um intervalo, ou o seu fim se não houver nenhum, varrendo oito bytes por passo
+
+@ 0 1 0 08a7f4167a84d3bc024163dea4103119
++   entry .append   acrescenta o texto de um intervalo de bytes a um `StringBuilder`, ou não acrescenta nada e devolve `false` se for inválido
+
+@ 0 1 0 176b1cbe587b6dea15584f9ad01ae31e
++       a busca por um byte de parada avança oito bytes por passo. Cada máscara tem o bit alto
+
+@ 0 1 0 03c2572785174d8314ed00de9f359f27
++       guarda-chuva: é acedido como `zephyrine.Words`.
+
+@ 0 1 0 0aceae06108cc3e300e52cb520b8e621
++       `numberOfTrailingZeros(mask) >> 3` em todo o lado. A variante da JVM (`core-jvm`) lê a
+
+@ 0 1 0 1baa8367fdeaec541c04dafe36c10e77
++       Native (`core-portable`) monta-a com deslocamentos e ors, já que nenhuma das duas tem
+
+@ 0 1 0 0295ed424026cef51e7cd95a827dd637
++ entry .Blockpool   um pool limitado, de todo o processo, de blocos de transferência gastos, partilhado entre conduits e writers
+
+@ 0 1 0 04ca8486d22403af0c9307f70d8e5162
++       blocos entre um writer e um reader ao longo da vida de um conduit, e este pool leva-os
+
+@ 0 2 0 050a8ae87c94dcf7156dac1ef3577083
++       obtém os seus blocos dos dos seus predecessores em vez de alocar novos. Os blocos são
++       agrupados pela sua classe de armazenamento e tamanho físico exato, cada classe limitada a
+
+@ 0 1 0 00e3becdbd517a5d029063f22234211e
++   entry .offer   guarda em cache um bloco gasto de uma classe e tamanho físico exato, ou descarta-o se a classe estiver no limite
+
+@ 0 1 0 134690430d7e44ca13ab80bc3940cb40
++       `InterruptedException`, como o de uma fila bloqueante lançaria. As suas garantias vêm da
+
+@ 0 1 0 1742dbba045e17c81ec57d3323a15f08
++   entry #offer   lado do produtor: gira e depois estaciona até que um slot se liberte, a menos que o consumidor tenha fechado, caso em que o item é descartado
+
+@ 0 2 0 00f40711d1b2f4530b7f8680c07df740
++   entry #drain   lado do consumidor: adota todos os itens em buffer num array de quem chama num único passo, bloqueando até que chegue pelo menos um
++       Devolve o número movido: zero apenas depois de o produtor terminar e o anel ser
+
+@ 0 2 0 01dc56cb2aee452e172b9dd136337987
++   entry #take   lado do consumidor: o próximo item, ou `null` depois de o produtor terminar e o anel ser esvaziado
++   entry #close   lado do consumidor: para de aceitar, esvazia os itens em buffer (libertando um produtor estacionado) e descarta ofertas posteriores
+
+@ 0 1 0 15b6caaaa9c7701507a22ddd7f1fbcd2
++       Permite que o reader de um `Conduit` devolva um bloco esvaziado ao seu writer para reuso,
+
+@ 0 1 0 008b621251d889fd01913cfa6fb95020
++       cache de melhor esforço, não um ponto de encontro, então o writer nunca pode travar num
+
+@ 0 1 0 158776f1e5f2db9210bb0556b7b3ba4b
++   entry #offer   guarda em cache um bloco gasto, devolvendo se ele foi aceite; um pool cheio recusa
+
+@ 0 1 0 1441f055e2894f161670d05cfbcfd31d
++     entry .asInt   o `Int` subjacente; onde quer que ele vaze, a distinção perde-se
+
+@ 0 1 0 166a6c065f4fe0ba059091e4ce4098b0
++   entry .consume   a macro por trás de `Cursor#consume`: um `next()` e uma comparação por carácter do literal

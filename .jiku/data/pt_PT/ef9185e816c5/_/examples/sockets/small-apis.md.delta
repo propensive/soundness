@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 132b1821e09a09c8139eee83ca8f29a0
++ valor do socket escolhe o transporte, e com ele o que o handler recebe: uma ligação, ou um pacote.
+
+@ 0 1 0 0f83535f419733e50287523c59120f66
++ [Servir](../../soundness/modules/sockets.md#serving) traz a tabela de transportes, e [APIs

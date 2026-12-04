@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 195a370b806c0fad09ea82160abb50fa
++ Uma grelha de pixels gira com exatidão em quartos de volta, e em nenhum outro ângulo sem inventar
+
+@ 0 1 0 15e45b4b30289b8411e430108fe160f4
++ [Transformar](../../soundness/modules/images.md#transforming) traz as outras operações, e [estados

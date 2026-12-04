@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0a19b5135f31ab391fadf8eb080bfbde
++ Uma `lens` recebe qualquer número de atribuições e aplica-as juntas. Atualizações que
++ partilham o início de um caminho reconstroem uma única vez a estrutura que partilham, e o
+
+@ 0 1 0 19a5025dacbdb95c0b0b637c199b376f
++ [Atualizar um campo](../../soundness/modules/optics.md#updating-a-field) traz os detalhes, e a

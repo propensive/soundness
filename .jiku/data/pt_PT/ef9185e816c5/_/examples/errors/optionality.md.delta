@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1cb85f4d650950a80d5d540b5ebd082a
++ Onde não importa por que algo falhou, a falha é um valor ausente. `safely` executa código falível e dá
+
+@ 0 1 0 0aba133d3a4f58130cfe1a1c36a49e99
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) põe `safely` ao

@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 1e0f2e3b7c6968370c27fa788a7abb22
++ os valores de [JSON](json.md). Um servidor que só precisa de aceitar tokens bearer pode fazê-lo
+
+@ 0 2 0 1808cbedb35d4ebe0539f22f1f30b0a2
++ Tudo vem do pacote `soundness`. Um fornecedor de algoritmos e um lugar para guardar chaves estão
++ no âmbito, como estão para qualquer criptografia, e o último import permite que os exemplos
+
+@ 0 1 0 035d2903df5425a91711a7d8a7ab7739
++ Um `Jwks` é um conjunto de chaves, como o que um fornecedor de identidade publica, no qual uma
+
+@ 0 2 0 1275e0fc57d2d60a0e051e91d6347697
++ [pedido HTTP](http-client.md#what-a-request-needs-in-scope), e por isso precisa do que um
++ pedido precisa no âmbito.
+
+@ 0 1 0 0837fe415115c0250ebcd5b294cff2e2
++ A chave de um destinatário representa uma família de algoritmos de gestão de chaves.
+
+@ 0 1 0 16d2c6efcaba042e1b6d4957117fe176
++ Uma palavra-passe deriva a sua chave lentamente, de propósito. O número de iterações é
+
+@ 0 1 0 16a293471d5e5a0a081a767c651cfbde
++ Cada falha de decifragem é o mesmo `Jose.Error`, cujo motivo é `Undecryptable`. Ele não diz se
+
+@ 0 1 0 1a381c3944d129ef0918630a30f790fe
++ Um `Jwt` é um conjunto de claims. As sete que o padrão regista são um `Jwt.Claims`, e as
+
+@ 0 1 0 0a2e6350fcdc780c1d229723e05e8398
++ antes da hora, pelo `Clock` no âmbito:
+
+@ 0 2 0 041ff860172a681317d8bca5d0af98e8
++ handler só é executado para um pedido cujo cabeçalho `Authorization: Bearer` traz um token
++ que se verifica e que nomeia o emissor e o público esperados dele. O token está no âmbito como
+
+@ 0 2 0 14e82abe9f2b04f114f0349741306c14
++ Uma solicitação sem token é respondida com `401`, com um desafio. Uma cujo token não passa na
++ verificação é respondida da mesma forma, com `error="invalid_token"`, e nunca fica a saber por
+
+@ 0 1 0 10962ac88ba175e011e79eec576b92f0
++ - [Criptografia](cryptography.md) fornece as chaves, as cifras e os ficheiros dos quais as

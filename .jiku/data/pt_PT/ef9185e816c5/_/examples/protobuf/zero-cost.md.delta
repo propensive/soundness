@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0e9f28bc122affd807d17d5b73a52b35
++ # Uma mensagem escrita diretamente nos seus bytes
+
+@ 0 2 0 0ca4dfc9e5649e5c0a6bd5dd9de40635
++ compostos para a sua própria forma durante a compilação, que medem e escrevem os campos sem nada
++ no meio, e um único import faz cada mensagem assim seguir esse caminho.
+
+@ 0 1 0 039c112e0b05453318966761b9db40c9
++ [Escolher o caminho para todos os tipos](../../soundness/modules/protobuf.md#choosing-the-route-for-every-type)

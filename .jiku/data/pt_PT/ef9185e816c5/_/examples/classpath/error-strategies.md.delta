@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 067d932ee5ecaa751f4fd0c664f50851
++ [Ler um recurso](../../soundness/modules/classpath.md#reading-a-resource) descreve os caminhos, e
++ [escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) as políticas.

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 2 0 1eca4f097d3717211d603bacb68fcfe0
++ DER (as Distinguished Encoding Rules) é o subconjunto canónico do BER: todo
++ valor tem exatamente uma codificação válida. O descodificador do Enigmatic é
+
+@ 0 1 0 0b00983c4e6f13580528e192f69586d1
++ mensagem é `could not process the ASN.1 value because $reason`, e cada motivo
+
+@ 0 1 0 0d1d8068f83da1cc08d9b5e7cb86b9af
++ row  `↯/s.105.4.3`  `NonMinimalLength`  Um comprimento não foi escrito no menor número possível de bytes: ou a forma longa foi usada para um comprimento abaixo de 128, ou o seu byte inicial era zero.  `[↯/s.105.4.3] could not process the ASN.1 value because an overlong length was found at byte 1`  Recodifique a entrada como DER.
+
+@ 0 1 0 1cf2d90fa7077740084e7e7748f52091
++ row  `↯/s.105.4.8`  `Trailing`  Um valor completo foi lido, mas restaram bytes depois dele. Um documento DER contém exatamente um valor.  `[↯/s.105.4.8] could not process the ASN.1 value because unexpected trailing bytes were found from byte 2`  Se a entrada contém vários valores concatenados — uma cadeia de certificados, por exemplo —, divida-a antes de descodificar.
+
+@ 0 2 0 0f6c6f9e8e3aca2612613f45ecab1cfd
++ row  `↯/s.105.4.10`  `ReservedTag`  Foi encontrado o número de tag universal 0; ele é reservado pela X.690.  `[↯/s.105.4.10] could not process the ASN.1 value because the reserved tag number 0 was found at byte 0`  A entrada não é ASN.1 válido; verifique se a descodificação começou no início de um valor.
++ row  `↯/s.105.4.11`  `BadOid`  Um identificador de objeto estava malformado: não tinha conteúdo, ou o bit de continuação do seu último subidentificador estava ligado, ou um subidentificador começava com o byte de preenchimento `0x80`.  `[↯/s.105.4.11] could not process the ASN.1 value because a malformed object identifier was found at byte 3`  Recodifique a entrada como DER.
+
+@ 0 1 0 079f2f1a8d6e284e0c9f866643c8bf98
++ row  `↯/s.105.4.13`  `UnsortedSet`  Os membros de um `SET` não estavam em ordem crescente das suas codificações, como exige a X.690 §11.6.  `[↯/s.105.4.13] could not process the ASN.1 value because the set at byte 5 was not in ascending order`  Recodifique a entrada como DER; codificadores que emitem BER muitas vezes deixam os membros de um `SET` na sua ordem de declaração.
+
+@ 0 1 0 12f0e3d2c96235e514449636a3114c83
++ row  `↯/s.105.4.16`  `BadLength`  O comprimento de um valor não era um que o seu tipo permite: um `NULL` com conteúdo, um booleano cujo comprimento não era 1, ou uma `BIT STRING` sem conteúdo.  `[↯/s.105.4.16] could not process the ASN.1 value because the tag 5 had the invalid length 1 at byte 0`  Verifique quem produziu a entrada.
+
+@ 0 1 0 01fac75bd420dbd10834ff0cc7bc9cd2
++ row  `↯/s.105.4.19`  `NotConstructed`  Um `SEQUENCE` ou `SET` foi codificado na forma primitiva.  `[↯/s.105.4.19] could not process the ASN.1 value because the tag 16 was encoded in primitive form at byte 0`  A entrada não é ASN.1 válido; verifique se a descodificação começou no início de um valor.

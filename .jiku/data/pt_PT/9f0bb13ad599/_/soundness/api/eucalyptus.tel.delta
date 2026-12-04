@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 193ace7499c42c4515eb36cfe13eb314
++       A fila e o daemon escritor pertencem ao **ponto de chamada** e ao destino: cada `Logger`
++       construído na mesma posição do código-fonte para um destino igual partilha um só, de
++       modo que um given reavaliado a cada convocação não inicia uma thread nova de cada vez, e um
++       helper que constrói `Logger(path)` para caminhos diferentes a partir de uma única linha
++       recebe uma fila para cada um.
+
+@ 0 3 0 19d5e048bb2017f40f2c81acb47529d0
++     Um `java.time.format.DateTimeFormatter` para `yyyy-MMM-dd HH:mm:ss.SSS` no fuso horário
++     predefinido da JVM, usado por `timestampedLogFormat` e `ansiTimestampedLogFormat`. Ele é imutável,
++     então é seguro usá-lo a partir de várias threads.
+
+@ 0 1 0 14c09ed26c13d77f026f0189aa6ad6a3
++       Cada registo termina com uma quebra de linha.
+
+@ 0 4 0 0ef455ab114d7f11032deb11155e10fd
++       Google Cloud lê da saída padrão de um contentor. Os níveis são mapeados para `DEBUG`,
++       `INFO`, `WARNING` e `ERROR`; a mensagem é o seu texto puro, sem estilo. Nenhum carimbo de
++       tempo é escrito, já que o agente regista o seu. Cada registo termina com uma quebra de
++       linha: um objeto por linha.

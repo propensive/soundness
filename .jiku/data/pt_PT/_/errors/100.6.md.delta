@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1edbf87dd75e16a40145e7ef73b8726b
++ As interfaces são lidas do sistema operativo. Este erro cobre um nome que não corresponde a
+
+@ 0 2 0 03940a708d9f49eb19a9c6da2a6341b2
++ Verifique o nome contra `NetworkInterface.all()`, que lista o que está de facto presente. Os nomes
++ de interfaces não são portáveis entre sistemas operativos.

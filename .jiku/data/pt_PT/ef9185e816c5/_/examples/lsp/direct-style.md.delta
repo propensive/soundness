@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 0c6582af7bc3ae7504f08702e11e17d8
++ O protocolo é assíncrono: pedidos e respostas são associados por um id, e podem cruzar-se. O
++ cliente esconde isso. Cada pedido é um método que devolve a sua resposta tipada, então uma
++ conversa com um servidor lê-se de cima para baixo.
+
+@ 0 2 0 12bc5d2a5c1891f6065859991392b4a8
++ O exemplo é compilado, e não é executado, já que inicia um servidor de linguagem. [Conversar com
++ um servidor](../../soundness/modules/lsp.md#talking-to-a-server) traz os outros pedidos, e

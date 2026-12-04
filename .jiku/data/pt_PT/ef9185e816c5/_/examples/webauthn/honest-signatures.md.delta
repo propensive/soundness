@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0fa3a9ca9e3a46910954a555ab62159c
++ Um desafio são 32 bytes aleatórios, e bytes aleatórios vêm de um fornecedor de criptografia. Criar
+
+@ 0 1 0 1ded1c323c3de8680349da7d836188f9
++ O [registo](../../soundness/modules/webauthn.md#registration) começa com um desafio, e as

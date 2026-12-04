@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 014d5213831966db1db3a31333f3fe24
++ descodifica. Sob `codecs.strict`, um registo é escrito e lido por um codec composto para a sua
+
+@ 0 1 0 0bd50f806daa081a190ebd3e73d91019
++ [Escolher a rota para cada tipo](../../soundness/modules/cbor.md#choosing-the-route-for-every-type)

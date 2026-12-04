@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1b56463eccce3d500757fcefd0a40d29
++ # Se um erro regista um stack trace
+
+@ 0 2 0 016873c446f7e8250dc0ab63261fb183
++ Construir um erro exige um `Diagnostics` no âmbito, que decide se um stack trace é registado. A
++ escolha é um import, feito uma vez para todos os erros que um âmbito constrói, e nenhuma é

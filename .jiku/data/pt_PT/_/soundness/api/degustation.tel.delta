@@ -1,0 +1,551 @@
+jiku 2 language
+
+@ 0 1 0 0d9b6af7b00003511c840c464ef5a047
++ info   um leitor de Scala compilado: ficheiros TASTy como dados simples, resolvidos contra um classpath, e apagados
+
+@ 0 6 0 06e6b80e0dec073a1da906d835a30f23
++     _Degustation_ lê o que o compilador Scala deixa para trás. Cada ficheiro de classe Scala 3 é
++     acompanhado de um ficheiro **TASTy** (`Option.tasty` ao lado de `Option.class`), a árvore
++     sintática tipada do compilador serializada numa forma binária compacta: cada definição,
++     os seus modificadores e anotações, os tipos dos seus parâmetros e do seu resultado, os pais de
++     cada classe e os corpos das definições inline e de macro. É o registo completo da API de um
++     módulo, e aquilo que qualquer ferramenta que precise de entender Scala compilado — um
+
+@ 0 3 0 19deefd6dc080658023c1d76815e7738
++     precisa de ler. Degustation lê-o sem executar o compilador: a única dependência é `tasty-core`,
++     a pequena biblioteca que conhece o layout de bytes do formato, de modo que uma leitura é executada
++     na JVM, num navegador e num binário nativo.
+
+@ 0 1 0 0355a849d2e232990d734b6df23046e2
++     O leitor produz **valores**. `Unpickler(data)` transforma os bytes de um ficheiro num
+
+@ 0 2 0 09b7ba9169ec3df90959e68753f0b303
++     local é o endereço do seu nó de definição, e uma referência a qualquer outra coisa é um nome
++     sobre um tipo prefixo, como o ficheiro o escreve. Um `Universe` responde às perguntas que os
+
+@ 0 1 0 0b88863a12196dff12e10087ef5a4ea8
++     selecionado, como uma classe é linearizada — carregando outros ficheiros de forma preguiçosa a
+
+@ 0 2 0 0b1779dd56db0993085af3c81c72d2ea
++     atomize` aplica as regras da disciplina Scala de LIRA (`tasty/2`) aos ficheiros de um
++     módulo, cortando a sua API em `ScalaAtom`s — cada um com uma chave estável como
+
+@ 0 1 0 02dd85247baa0af812fcc3a6cd3ad27b
++     Int)scala.Int`, uma codificação binária canónica cujo hash é o valor do átomo e, para um
+
+@ 0 1 0 1f2261e4cc6fe3a31f7d2268a2eecee7
++     ficheiros e um classpath em disco.
+
+@ 0 1 0 11bc6d653852e2721e923a6f8ec14f96
++       ficheiros de classe (`Classfile`), o universo do classpath (`Universe.Source`, `Scope`,
+
+@ 0 4 0 1403de0c182c873902fab23bd3e888da
++       (`Erasure`), o atomizador (`Degustation`) e a sua saída (`ScalaAtom`, `ScalaReference`).
++       Compila para a JVM, Scala.js e Scala Native; nada nele toca um sistema de ficheiros.
++     - `degustation.core` — `Inspection`, a face do sistema de ficheiros: ficheiros `.tasty` e
++       diretórios de classpath lidos pelo backend de sistema de ficheiros de galilei, jars por
+
+@ 0 2 0 09f5558cf26c38680b8ff126374bd213
++       da JVM em execução; no Native não há JVM de onde lê-las, por isso um jar com os ficheiros de
++       classe do JDK precisa de estar no classpath.
+
+@ 0 1 0 171cd067cf1302ba079e5edb675bf2b9
++     dois deixam os seus nomes simples para anthology e mandible ali, e são alcançados como
+
+@ 0 1 0 109554e8f548a23d1480bacdc6cabe91
++     tem um único given, `Inspection.Error.communicable`, que está no âmbito implícito.
+
+@ 0 1 0 0a6fcdf91c079c4f00e8a41e1d69ad02
++ entry .Unpickler   lê os bytes de um ficheiro `.tasty` para o modelo `Pickled`: árvores, definições e binders por endereço
+
+@ 0 4 0 028abc2c65335ece13713de606fa3134
++       `Unpickler(data)` verifica o cabeçalho do ficheiro, descodifica a sua tabela de nomes e
++       desserializa a sua secção de ASTs em `Pickled.Tree`s; as secções de posições, comentários e
++       atributos são saltadas, pois nada nelas é API. Cada subárvore partilhada (`SHAREDtype`,
++       `SHAREDterm`) é resolvida para a árvore que ela partilha, memoizada por endereço, de
+
+@ 0 1 0 173c5bd1efd24bcf04cdf4779c2d43c8
++       definições, binders, tipos recursivos — mantêm os seus endereços. A gramática seguida é a que
+
+@ 0 1 0 0fa6f96005d40bb60daf47f5c7b54e92
++       construir símbolos ou retipar nós, este leitor mantém o que o ficheiro diz.
+
+@ 0 1 0 0595f8c074f3fa48166ba6faaad3cc75
++       Um ficheiro cujo cabeçalho não é um cabeçalho TASTy, ou cuja versão o `tasty-core` embutido
+
+@ 0 2 0 1bec6c0b69fd7dd51e3b449f9d9e9898
++       cuja leitura não termina no fim registado, o que significa que a gramática se afastou da
++       do ficheiro, e isso é relatado em vez de lido errado em silêncio. Os bytes são copiados uma
+
+@ 0 2 0 1993d956e267d92a1c0268424079eb55
++   entry .apply   desserializa os bytes de um ficheiro no seu `File`
++       Lê o cabeçalho, os nomes e as ASTs de `data`. Um ficheiro sem secção de ASTs (que um ficheiro
+
+@ 0 1 0 1671322d67f07ea20bf6e80d6f30b1a3
++   entry .File   as ASTs de um ficheiro: instruções de nível superior, cada definição por endereço, cada binder por endereço
+
+@ 0 5 0 04b003fabcbf536c09e3cdbe0dd21414
++         Um `File` é o que `Unpickler(data)` devolve e o que `Universe.index` indexa num
++         `Scope`. `#statements` são as árvores de nível superior do ficheiro, cada uma um
++         `Pickled.Tree.Package`; `#definitions` mapeia o endereço de cada nó de definição para o
++         nó, de modo que uma referência local (`Type.TermRefDirect` e os seus semelhantes) pode ser
++         seguida até à definição que nomeia; `#binders` mapeia o endereço de cada tipo método,
+
+@ 0 3 0 1db651cd4aa0175509ed7e3b224b2b3a
++     entry #statements   as árvores de nível superior, na ordem do ficheiro
++     entry #definitions   cada nó de definição — `TypeDef`, `ValDef`, `DefDef`, `TypeParam`, `Param`, `Bind` — pelo seu endereço
++     entry #binders   todo `Type.Method`, `Type.Poly`, `Type.Lambda` e `Type.Recursive`, pelo seu endereço
+
+@ 0 1 0 1db00bca68c0a1e80ddde1bb1bf58c16
++       `Pickled` contém os tipos que modelam um ficheiro `.tasty` como dados, sem nenhuma tabela de
+
+@ 0 2 0 1a3027152ddfb527197de3ed8e0c5079
++       definição local é o endereço do seu nó de definição; uma referência a qualquer outra coisa
++       é um nome e um tipo prefixo, como o ficheiro o escreve. Tudo de que uma pergunta semântica
+
+@ 0 1 0 13df8c861d8ee3f41099c2f3c1681348
++         `DefaultGetter(method, index)` para o getter de um argumento por omissão, os invólucros
+
+@ 0 2 0 0ba32657127933e505bcd0db31d74e85
++         stack frame ou um ficheiro de classe mostra pode ser comparado com ele; `#spelled` é a
++         grafia de `fullName`, que só difere para o getter de argumento por omissão de um construtor;
+
+@ 0 1 0 01048e96d068be03131d251f499404aa
++         `Simple` é o seu valor; `Qualified` une com `.`; `Expanded`, com `$$`, e `ExpandPrefix`,
+
+@ 0 1 0 0652abe4cb8900b10bf56686cebf273f
++         qualificado; `ObjectClass` acrescenta `$`; e um nome `Signed` é renderizado como o seu
+
+@ 0 1 0 1dd252c04cb3920b0a4663d9a0c075e8
++         O mesmo que `#text`, exceto que o getter de argumento por omissão de um construtor mantém
+
+@ 0 1 0 11e6cdd05934ae461de8e06e35001b6b
++     entry #unsigned   o nome sem a sua assinatura, se tinha uma
+
+@ 0 1 0 13f7c874a09fe65e01c5cc617d2119ae
++         comprimento de uma secção de parâmetros de tipo. `#text` renderiza qualquer um dos dois
+
+@ 0 2 0 04bc5d5709fbdc311ca5dbf46c8b0832
++     entry #text   o componente como aparece numa assinatura escrita
++   entry .Constant   uma constante literal: unit, booleanos, null, os primitivos numéricos e de carácter, uma string ou uma classe
+
+@ 0 1 0 1c264f764c5b57de17902c82693114cf
++         mesmo ficheiro pelo endereço do seu nó: `TermRefDirect(address)` e
+
+@ 0 1 0 0d773288c30276931f71c96e59148a72
++         prefix)` quando um prefixo também é registado. Um **membro de pacote** é nomeado
+
+@ 0 1 0 125f42acaeba5754163274044261fbf3
++         `TypeRefIn`, que também registam a classe em que o membro foi selecionado.
+
+@ 0 1 0 0b220fb79cf42f760b0d7c047247abdb
++         `Param(binder, number)` dentro deles se refere, e `Unpickler.File#binders` encontra-os por
+
+@ 0 4 0 0422fac3ac595c3b1fe1022c0cae53f7
++         lambda de tipo como uma *árvore* de tipo lambda o escreve, ligando os seus parâmetros como
++         definições por endereço; e `Foreign(path, tpe)`, um tipo fixado ao ficheiro de onde foi
++         lido, de modo que as suas referências locais continuam a resolver-se quando ele é levado para
++         os tipos de outro ficheiro — um argumento de tipo substituído num alias, por exemplo.
+
+@ 0 2 0 07fb6dcb48e207da1e2d8d9278d2a8ed
++         `ParamAccessor` não é um modificador TASTy: o universo acrescenta-o para marcar um
++         parâmetro de classe entre os membros da sua classe, como faz a flag do compilador de
+
+@ 0 1 0 18e63d5addd407871744a147da9c11b1
++   entry .Annotation   uma anotação numa definição: o seu tipo e a árvore que a constrói
+
+@ 0 1 0 18a83c77e510eb9503c73f70cd5d840c
++   entry .Modifiers   as flags de uma definição, o seu qualificador `private[X]` e as suas anotações
+
+@ 0 1 0 17e21aa0bd141f1215cdc16540e26370
++         As árvores de nível superior de um ficheiro são `Package(path, statements)`. As
+
+@ 0 3 0 057dc275a78df6440359a3a0815a6f33
++         returns, rhs, modifiers)`, com as suas cláusulas como listas de árvores `TypeParam` ou
++         `Param`, e `Import` e `Export` com os seus `Selector`s. Cada definição carrega o endereço pelo
++         qual as suas referências locais a nomeiam.
+
+@ 0 1 0 06db96f4cbd798361bd1f7d16831e43f
++ entry .Scope   um ficheiro `.tasty` carregado e indexado: o nome completo, a localidade e o dono de cada definição, por endereço
+
+@ 0 2 0 006be52d7ff4a29c1fff07ad6ef832cf
++       `#path` de onde o ficheiro foi lido, o próprio `#file`, `#names` — o nome totalmente
++       qualificado de cada definição que uma referência vinda de fora de um corpo de termo pode
+
+@ 0 1 0 0519fbc39f24e2d70e2e07de8165f897
++       nome do seu pacote no nível superior.
+
+@ 0 2 0 025a9f6c405e015810bf88232b1aa75e
++       `Universe#resolve` recebe um âmbito como o contexto em que as referências locais de um
++       tipo são seguidas; um tipo levado para outro ficheiro mantém o seu próprio âmbito como um
+
+@ 0 3 0 0d415308368a400c059578d0e9ddbcce
++   entry #path   o caminho relativo ao classpath de onde o ficheiro foi lido
++   entry #file   o ficheiro desserializado
++   entry #names   o nome totalmente qualificado de cada definição alcançável, por endereço
+
+@ 0 3 0 162ddcd7eeb6744f110851a99accd981
++   entry #definition   o nó de definição num endereço, ou `Unset`
++   entry #binder   o tipo método, lambda ou recursivo num endereço, ou `Unset`
++   entry #within   se a definição num endereço está envolvida, em qualquer profundidade, pela de outro
+
+@ 0 1 0 0988e7a1ce55b47018bdaa09f90b61be
++ entry .Member   um membro de uma classe, por declaração: o seu nome, categoria, tipo declarado, flags e endereço
+
+@ 0 1 0 18de4a1b7616490c0b8d0b75c4692a1f
++       método, o tipo método que as suas cláusulas escrevem, construído por `Universe.methodType` —,
+
+@ 0 1 0 053345589b1dc0980f7c1ee5bc8525a3
++       ficheiro de classe Java, `#erased` é a assinatura apagada que o seu descritor já é, e
+
+@ 0 2 0 06eac62dcd0cb3b117b5873fa7d47d5c
++   entry #address   o endereço da árvore declarante no âmbito da classe, ou `-1` para um membro Java
++   entry #erased   a assinatura apagada de um membro Java, lida do seu descritor; `Unset` para um membro Scala
+
+@ 0 1 0 00c987f6eeb6ecc51b24de837e1e39a1
++ entry .Resolution   aquilo que uma referência de tipo acaba por nomear: uma classe, um alias, um tipo abstrato, um termo, um pacote
+
+@ 0 1 0 08bc4e7281ef2af80cffdc211b8ec680
++       opaque)` é um alias de tipo, opaco ou não: `apply` substitui argumentos no seu lado
+
+@ 0 2 0 1d09e1b0bb5504571a31eeeed213a2c4
++       `Abstract(high, scope)` é um tipo abstrato ou parâmetro de tipo, conhecido apenas pelo seu
++       limite superior; `Term(tpe, scope)`, um termo, conhecido pelo seu tipo declarado;
+
+@ 0 1 0 058078a25bc3692d10f86902ca9a07a8
++       conseguiu seguir, com o motivo em palavras. Cada uma carrega o âmbito em que o seu resultado
+
+@ 0 3 0 03e630b8d6939b3402250f5228cd0b46
++       `Scope` de um ficheiro na primeira vez que um caminho é pedido, uma `ClassInfo` na primeira
++       vez que uma classe é nomeada, a partir do primeiro que existir entre o seu TASTy e o seu
++       ficheiro de classe. Sobre eles, responde ao que os bytes de um único ficheiro não respondem:
+
+@ 0 1 0 07656fb3ee6edcd800da2ac582a114fa
++       O TASTy de um ficheiro de classe aberto, as suas definições listadas e o tipo de um membro
+
+@ 0 1 0 0a9b2436fcd20d160fe5bcf954b94da9
++       transforma-o em `Erasure.Unresolved` somente onde uma assinatura não pode ser escrita sem
+
+@ 0 1 0 137037696c4f3a541cd1659223e148f9
++   entry .synthetic   as classes que o compilador define sem nenhum ficheiro de classe ou TASTy por trás
+
+@ 0 1 0 17ec993f614b8b760be5c263e267f05f
++       Os próprios aliases do compilador, que não estão em nenhum ficheiro: `[-T1, …, -TN, +R] =>>
+
+@ 0 1 0 031d1056b8dbf0940158b9e385be34b2
++   entry .anyMembers   os membros que o compilador dá a `Any`, com as suas assinaturas
+
+@ 0 1 0 16f4f06136d2762502e12632c013481b
++       `asInstanceOf` e as suas formas envolvidas em `$`, cada um um `Member` cuja assinatura
+
+@ 0 3 0 1302d9af9d1c855a1935ec9cc6c8b594
++   entry .encode   um nome de classe como é escrito num ficheiro de classe ou no nome de um ficheiro `.tasty`
++       Caracteres de operador tornam-se os seus nomes de `NameTransformer` (`*:` é `$times$colon`), e
++       um ponto — que o nome de um portador de definições de nível superior pode conter — torna-se
+
+@ 0 1 0 00143d6fd36e2d010198a09419faa031
++   entry .decode   o inverso de `.encode`, para um nome de classe lido de um nome de ficheiro
+
+@ 0 4 0 1024351e0dda37140b9610f03dd55bb7
++   entry .nth   o elemento de uma lista num índice, ou `Unset` quando o índice está fora do intervalo
++   entry .pin   tipos que saem do ficheiro em que foram lidos, fixados a ele como `Type.Foreign`
++       Argumentos substituídos no alias ou na classe de valor de outro ficheiro continuam
++       a resolver as suas referências locais no seu próprio âmbito; sem âmbito ao qual fixar, os tipos
+
+@ 0 2 0 0dcc8d7fc8a94f3710d233fd58a52529
++       nome sem pacote refere-se a `<empty>`. O `$` binário de uma classe aninhada Java é lido
++       como um `.` no seu nome.
+
+@ 0 1 0 1d7bcba63d53a2c3186e3438e4dc09ec
++       termos estáveis, e `Applied` e `Annotated` até ao seu tipo subjacente; `Unset` para um tipo
+
+@ 0 2 0 02b1827577bee69208960b132412d8b0
++       `IdentTpt` e `Path` carregam o seu tipo; `SelectTpt` torna-se um `TypeRef` sobre o
++       `termType` do seu qualificador; `SingletonTpt`, o tipo da sua referência; `AppliedTpt`, um
+
+@ 0 1 0 17d0e31b45e66d7c1a16ce497bb9e27c
++       `ByNameTpt`, os seus tipos correspondentes, com os parâmetros de um lambda ligados por
+
+@ 0 4 0 11c824e8a2fa2f0b1e8a124a6df91873
++       `Ident` carrega o seu tipo; `Select` e `SelectIn` tornam-se referências de termo sobre o seu
++       qualificador; `QualifiedThis`, um `This`; `New`, o seu tipo; `Apply`, o resultado de aplicar
++       o tipo da sua função, ou um `AppliedTerms` a ser resolvido depois, quando esse tipo ainda
++       não está à mão; um `Block`, o da sua expressão; e qualquer outra coisa, `scala.Nothing`.
+
+@ 0 1 0 1e6389fc030027a90750b07e2ad95061
++       construtor de uma anotação até à classe anotada, aplicada a quaisquer argumentos de tipo
+
+@ 0 1 0 080dbacd049094ef005648ee1771f707
++   entry .parentType   o tipo de classe que uma cláusula de pai nomeia: o tipo sob a sua chamada ao construtor, se houver
+
+@ 0 1 0 1f582aa6a8e3a20c1d318f7b08d245b9
++       binder de cada cláusula, de modo que uma referência `Type.Param` dentro deles se resolve
+
+@ 0 1 0 0edcee0d1c557b440d15cc3593d764fc
++   entry .substitute   os parâmetros do lambda num binder substituídos por argumentos, em todo um tipo
+
+@ 0 1 0 02da8a1fb96d6dd01b3492eb33aebf0a
++       `TermRefLocal` aos endereços dados: parâmetros de tipo num tipo, ou parâmetros de termo
+
+@ 0 4 0 16c86320a01416a90cc4434fda77fd76
++   entry .transform   reescreve, de baixo para cima, cada subtipo para o qual uma função parcial está definida
++   entry .mapChildren   reconstrói um tipo com uma função aplicada a cada um dos seus tipos componentes imediatos
++   entry .index   indexa um ficheiro desserializado num `Scope`
++       Percorre as árvores do ficheiro, registando cada definição por endereço com o nome
+
+@ 0 3 0 0f25d226b69905d7191ba5f9e71ed661
++       definições dentro de corpos de termo são registadas como locais; um tipo local também
++       mantém o seu nome qualificado, pois um corpo inline refere-se a ele por esse nome.
++       `Universe#scope` faz isso para um ficheiro encontrado no classpath.
+
+@ 0 3 0 1b395bb39c911d0b1261da914bd7dafa
++   entry #scope   o âmbito do ficheiro `.tasty` num caminho, carregado e indexado uma vez, ou `Unset`
++   entry #enter   um ficheiro fornecido diretamente, em vez de encontrado no classpath, registado sob um caminho
++       O módulo a ser atomizado, por exemplo: as suas classes tornam-se resolvíveis como as de
+
+@ 0 4 0 055a327832f46d041fab7b0d7b23c2a1
++       sintética, o TASTy ou o ficheiro de classe da classe, em cache. Uma classe aninhada vive no
++       TASTy da sua classe de nível superior, e o nome simples de uma classe pode ele próprio
++       conter pontos (um portador de definições de nível superior recebe o nome do seu ficheiro
++       de código-fonte), por isso cada divisão do nome entre segmentos de pacote, uma classe de
+
+@ 0 7 0 0c163b7474eb00be0dd081776adc3528
++   entry #resolve   a que um tipo se refere, seguindo referências locais num âmbito
++       A pergunta central. Referências de pacote resolvem-se para uma classe ou um `Package`;
++       referências nomeadas, para o membro do seu prefixo, buscado ao longo da linearização da sua
++       classe e através das partes de uma interseção; referências locais, para a definição no seu
++       endereço; um alias aplicado, para aquilo para que a sua expansão se resolve, com os
++       argumentos fixados ao âmbito em que foram escritos; um `Param`, para o limite ou parâmetro
++       do seu binder; um tipo método, para o seu resultado; um literal, para a classe da sua
+
+@ 0 1 0 0d2639f07dc5fddd18e0ea7e67c7a886
++       um deles), cujos membros são os das suas partes, sendo a primeira parte que tem o membro a
+
+@ 0 3 0 03fe00af06b8fa201286402802a55516
++       dependente passa a referir-se a um argumento. Uma referência que não é uma aplicação se
++       resolve para o seu tipo declarado. Devolve o tipo com o âmbito em que é escrito.
++   entry #expansionOf   a expansão de uma referência ou aplicação de alias, com o âmbito em que é escrita, ou `Unset`
+
+@ 0 1 0 0aee1a1ffe63acb613be0d942761179e
++   entry #packageObjectMember   um membro do objeto de pacote de um pacote ou de um dos seus portadores de definições de nível superior
+
+@ 0 5 0 1592d2b566ea5bf71b51974f6d51bfd8
++   entry #memberIn   o membro de um nome e de categorias, numa classe ou na primeira da sua linearização que declare um
++       Devolve o membro com a sua classe declarante. As próprias declarações da classe são buscadas
++       primeiro, depois a sua linearização, em ordem.
++   entry #termsIn   cada membro de termo de um nome ao longo da linearização de uma classe, a classe declarante primeiro
++   entry #linearization   a linearização da classe pelo nome completo: ela mesma, depois as dos seus pais, do último ao primeiro
+
+@ 0 1 0 1139b0fc883a27841337c8ff592528b7
++       pedida enquanto a sua própria linearização está a ser calculada contribui apenas consigo
+
+@ 0 1 0 0dee42c9df2e7e6e04478ee07b4552ea
++   entry #derivesFrom   se uma classe tem uma base com o nome completo dado na sua linearização
+
+@ 0 1 0 1e14868a48d4b34c199fed46e24da99a
++   entry .Source   onde um universo encontra as suas classes: ler uma entrada por caminho, listar um diretório
+
+@ 0 4 0 1dbc6ae74c0119ae0dacaeeeb5287e08
++         Um classpath reduzido a duas perguntas, para que a mesma camada semântica seja executada onde quer
++         que os bytes possam ser obtidos: diretórios e jars na JVM, um pacote num navegador, um
++         arquivo vinculado num binário nativo. Os caminhos são relativos e separados por
++         barras, como são nomeados os ficheiros de classe e os ficheiros `.tasty`:
+
+@ 0 2 0 13c7f83959fed5af15bd8625145d6956
++         `#list` dá os nomes simples num diretório, que um `Universe` usa para encontrar os
++         portadores de definições de nível superior de um pacote (os ficheiros
+
+@ 0 4 0 16702c103c4de7eb0a96bb19dd78c93e
++         todas as origens, sem duplicados.
++     entry #read   os bytes da entrada num caminho relativo separado por barras, ou `Unset`
++     entry #list   os nomes simples das entradas diretamente num diretório (`t""` para a raiz)
++   entry .ClassInfo   uma classe como o universo a conhece, a partir do seu TASTy ou do seu ficheiro de classe
+
+@ 0 3 0 161af9b4f1f5b49001ca0fe218584b29
++         `#valueParam` de uma classe que estende `AnyVal`, o `#scope` do ficheiro de onde foi lida
++         (`Unset` para uma classe Java ou sintética), se é `#java`, e o `#address` da sua
++         definição no seu âmbito (`-1` sem TASTy).
+
+@ 0 1 0 096182b707fa7e6e051575d3bbf9a8f7
++         Os membros de uma classe Java vêm dos descritores do seu ficheiro de classe, com os
+
+@ 0 1 0 07e1ad576a28d3e81ab5e92ef9b45eab
++         que o compilador dá a `java.lang.String`; as suas interfaces são os seus pais, e uma interface
+
+@ 0 1 0 06171c64e2039d7c1f2d0066094d5cf7
++     entry #fullName   o nome totalmente qualificado da classe; o de uma classe aninhada é unido ao do seu dono com `.`
+
+@ 0 4 0 138bf0b1f9da98361a81382929baa052
++     entry #scope   o âmbito do ficheiro de onde a classe foi lida; `Unset` para uma classe Java ou sintética
++     entry #java   se a classe foi lida de um ficheiro de classe em vez de TASTy
++     entry #address   o endereço da definição da classe no seu âmbito; `-1` para uma classe sem TASTy
++     entry #pkg   o pacote em que a classe está: o dono da sua classe de nível superior
+
+@ 0 1 0 0ee98815449604c012c50071f34299ed
++         apagado para o seu tipo subjacente.
+
+@ 0 1 0 1906812f995cb1f0123bb0fbcc9466e6
++       o compilador escreve a assinatura que guarda num nome `SIGNED`. A assinatura de um membro
+
+@ 0 4 0 07f8815180db2b5504d6eb1a42312922
++       valor, para o seu tipo subjacente como parâmetro e para si mesma como elemento de array; um
++       alias ou tipo opaco, para o seu lado direito; um tipo abstrato ou parâmetro de tipo, para
++       o seu limite superior; um parâmetro by-name, para `scala.Function0`; um tipo de função
++       polimórfica, para o `FunctionN` da sua aridade; uma tupla `*:`, para `TupleN` ou
+
+@ 0 1 0 1ee8394836bb8b341987707fb5adf097
++       é genérico; uma interseção, para o maior limite inferior apagado das suas partes
+
+@ 0 1 0 0734f23526f80fc5072ed64f0c84b7ba
++       um match type, para a sua redução, ou para o seu limite.
+
+@ 0 1 0 1fa7dada6728ade40284b2d1dc1b0577
++       `Ref(name)` ou `Array(element)`; `Erasure#render` escreve-os como `name` e `name[]`.
+
+@ 0 1 0 03eaad876ecf117a1e7ebbe0319960a2
++         que foi usado como tipo. O apagamento só pode falhar num classpath ao qual falta algo
+
+@ 0 1 0 1d4bda785f48c1591832aa786f1c4e48
++         `Degustation.atomize` ou a `Inspection.atomize` deve conter tudo o que os ficheiros
+
+@ 0 1 0 01071b1eaa53a17915c7718d8ea9a3d0
++       a sua contagem de parâmetros, o nome apagado de cada parâmetro de termo (um parâmetro
+
+@ 0 1 0 06a123ee7b8094ad182db75292c6f2f7
++       resultado de um construtor é a sua própria classe, apagada como a classe é. Tudo o que não é
+
+@ 0 1 0 119e9190092ad69607bef193b1235a30
++       membro Java é lida do seu descritor; a de um membro Scala, da sua declaração no ficheiro da
+
+@ 0 1 0 121ce824c4d5d7d908b7c39dce64e925
++   entry #javaSignature   a assinatura de um membro Java a partir dos tipos do seu descritor, que já estão apagados
+
+@ 0 3 0 09156874cc85892d0eaef1e1edc8a7e3
++   entry #erase   o apagamento |T| de um tipo, num âmbito, com ou sem classes de valor semiapagadas
++       `vc` é o `semiEraseVCs` do compilador: `true` apaga uma classe de valor para o seu tipo
++       subjacente, como um parâmetro é apagado; `false` mantém-na como ela mesma, como acontece com
+
+@ 0 1 0 1d45aff614f96d3e17f7355f762cd181
++   entry #erasedGlb   o maior limite inferior apagado: um dos seus dois argumentos, pela ordem total do compilador
+
+@ 0 2 0 1c32d4df00739bc015d6a478bd488138
++       `Object` (um trait universal não deriva); arrays unem-se elemento a elemento; duas classes
++       unem-se na última classe base comum mínima, preferindo classes a traits, ou em
+
+@ 0 2 0 0efcbc38c24ff0c8008d33df054f186c
++       os seus membros — que, para um membro Java, já *são* a sua assinatura apagada. Nada genérico
++       é lido: um parâmetro de tipo Java é apagado para o seu limite, que o descritor explicita, e
+
+@ 0 1 0 063d536e95532f61025af636dec1aa72
++       lê um para cada classe para a qual encontra um ficheiro `.class` mas nenhum `.tasty`, e é
+
+@ 0 1 0 0eb414dc2a4ff89d1cd6ce5e2a818a7a
++       própria classe: a sua classe envolvente e se ela é estática ali. Bytes que não começam com
+
+@ 0 1 0 069bacda2d9b5e0c0166452a307f8c7f
++   entry .Class   uma classe tal como lida: nome, flags, supertipos, membros e a sua classe envolvente, se aninhada
+
+@ 0 1 0 1e7f8ffbc8a88d980d5ecef0056451f5
++         para nomear uma classe aninhada sob a sua externa (`Outer.Inner`, ou `Outer$.Inner` para
+
+@ 0 1 0 0d5f953470debc0412630df0fcb938e0
++     entry #name   o nome da classe, com `.` entre os segmentos do seu pacote
+
+@ 0 1 0 1851699e807a3ee70eb0f7874391de7c
++     entry #static   se uma classe aninhada é estática dentro da sua externa
+
+@ 0 1 0 1fe1e3260e742dbf00206d2bfc5cc37c
++ entry .Degustation   o atomizador: os ficheiros TASTy de um módulo cortados nos `ScalaAtom`s da disciplina Scala do LIRA
+
+@ 0 1 0 0b9fbacde00bd5a4198af1e6fbf59543
++       sobre o modelo `Pickled` dos ficheiros de um módulo, com um `Universe` respondendo às duas
+
+@ 0 2 0 0738b6f86c57d7bb17aa522529f0110c
++       valor, um membro de tipo — fica sozinha como um átomo, indexada pelo seu nome totalmente
++       qualificado e pela sua assinatura apagada; um fragmento cuja adição *pode* quebrar os
+
+@ 0 1 0 03385ef3f6c5247f1391f70465c3b6a6
++       compatibilidade entre duas versões de uma biblioteca continua a ser aritmética de
+
+@ 0 2 0 0d534c6d294edaa2059a7d43bce704ca
++       membros em ordem de chave. Posições, versões de ferramentas e partilha nunca
++       entram na codificação, de modo que recompilar um módulo, ou reordenar as suas declarações,
+
+@ 0 1 0 0df80eb14dfea3170f284fa6d2be7732
++       `Degustation.Unencodable`, de modo que a deriva de vocabulário na toolchain é detetada,
+
+@ 0 1 0 079554547eaba34a1051a1f2df18e0b0
++       cautela, considerado API; um encaminhador de export é atomizado exatamente como o seu
+
+@ 0 2 0 00488609a8b1ebfc0b47cb61fb98b38c
++       *substituível*, indexado com um sufixo `[inline]`, cujas referências nomeiam o que o seu
++       corpo insere. `Inspection.atomize` é isto sobre ficheiros e um classpath em disco.
+
+@ 0 3 0 134b9128c1a6c525123c0e08f117703b
++   entry .atomize   atomiza os ficheiros `.tasty` de um módulo, cada um nomeado pelo seu caminho relativo ao classpath, contra um classpath de dependências
++       Os ficheiros são pares `(path, bytes)`, com o caminho relativo ao classpath tal como um
++       ficheiro `.tasty` é nomeado (`fixture/Overloads.tasty`), e entram no universo antes das
+
+@ 0 1 0 09d93b3c091e88d6160721f31834c964
++       `dependencies` deve conter tudo o que os ficheiros referenciam, inclusive a biblioteca
+
+@ 0 2 0 0494c81b2c1092af0967d1cd094d0c64
++         codificação canónica, e é o sinal de que o vocabulário precisa de ser ampliado;
++         `Inspection.atomize` relata-a como `Inspection.Error` com `Reason.Unencodable`, ou
+
+@ 0 1 0 1374e1a7f0a9da1500d359c6d85f994b
++ entry .ScalaAtom   um átomo da disciplina Scala, antes do hash: chave, classe, codificação canónica e referências
+
+@ 0 1 0 00c01cfa51e4304700fe13670616750a
++       totalmente qualificado da definição com, para um método, a sua assinatura apagada —
+
+@ 0 1 0 06ce7d51dd94d92415d69cf48208cf9f
++       linka. `#encoding` é a codificação canónica cujo hash é o valor do átomo, e
+
+@ 0 1 0 1a551b56838a3ce41def22313f769601
++   entry #encoding   a codificação canónica cujo hash é o valor do átomo
+
+@ 0 1 0 0074ccb3d151c8841eaff92850cdb068
++     `Own(key)` nomeia um átomo do mesmo módulo pela sua chave; `Foreign(key)` nomeia um numa
+
+@ 0 1 0 0582712f273f12500f02d5d058edb40c
++     dependência estão à mão. `Degustation.atomize` classifica cada referência que reuniu
+
+@ 0 1 0 1aa7a6b3ff8384510abdac6ce8893b26
++ entry .Inspection   atomiza ficheiros `.tasty` em disco contra um classpath de diretórios e jars
+
+@ 0 1 0 125a7a2f1904b8440e240adaca57175b
++       A face de `Degustation.atomize` voltada para o sistema de ficheiros, em
+
+@ 0 2 0 05ffcd7a566a7b450c0562ec6130fa55
++       atomize(tastyFiles, classpath)` lê cada ficheiro e cada diretório do classpath pelo
++       `FilesystemBackend on Linux` do galilei em âmbito, e cada jar pelo zeppelin, constrói um
+
+@ 0 1 0 0553c5ddf937f50f1a0c1a43bc20ef65
++       `scala3-compiler` nem `scala3-tasty-inspector` precisam de estar no classpath para chamá-lo.
+
+@ 0 1 0 1360ca1d383a26da1831b94ff0f22cfb
++       tudo o que os ficheiros referenciam, inclusive a biblioteca Scala. As próprias classes do
+
+@ 0 3 0 1bfd09bec04a28920fc9aaa7f01a9d0c
++       onde lê-las, então um jar com os classfiles do JDK deve estar no classpath. Um ficheiro
++       dentro de um dos diretórios do classpath é nomeado pelo seu caminho relativo a ele; um
++       ficheiro fora de todos é posicionado pelo pacote que declara, lido do próprio ficheiro.
+
+@ 0 1 0 0f843e2a859f85fa0c52e0ee133f157c
++       Um caminho malformado, um ficheiro ilegível ou um jar malformado lança `Inspection.Error`
+
+@ 0 1 0 074f02cb8f2c66d614be8ca222e341d4
++   entry .atomize   atomiza os ficheiros `.tasty` nomeados contra as entradas de classpath nomeadas
+
+@ 0 1 0 085204117af8d2a1094ec26488039556
++   entry .Error   lançado quando a disciplina Scala não pode ser aplicada aos ficheiros
+
+@ 0 1 0 1b900a870d4d1bcc06869dff70d756f8
++         TASTy could not be read: `detail`_, para um caminho malformado, um ficheiro ilegível, um
+
+@ 0 1 0 1878acafd6f83b7219c94f45e2ea03c7
++         Cada caso carrega o seu detalhe — o texto do que não pôde ser lido, a construção ou a
+
+@ 0 1 0 0b61021411d7b0371ded45f63275e4e4
++         No âmbito implícito por meio do objeto companheiro; nada precisa de ser importado.

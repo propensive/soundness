@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 08b55b2c6c3cc2de1bfc30a40e6f6cec
++ fazer. Um handle que recebeu `Read` não tem nenhum método que prepare um ficheiro para o commit,
+
+@ 0 2 0 0dc36010c00cbdc918f7d32c9cda278e
++ [Abrir um repositório](../../soundness/modules/git.md#opening-a-repository) descreve as duas
++ formas de handle, e os [âmbitos delimitados](../../philosophy/delimited-scopes.md) a ideia de um

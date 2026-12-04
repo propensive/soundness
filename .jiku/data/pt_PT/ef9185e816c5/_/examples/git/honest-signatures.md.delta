@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 133a2314640216c50ba25642d2afb644
++ Outros processos escrevem num repositório, então o histórico de um branch só é verdadeiro no
++ momento em que é lido. `log` devolve-o como um valor `Stale`, e o código que quer a lista precisa de
++ tirá-la com `value`, ciente desse facto.
+
+@ 0 1 0 17cc0e113b44333604c6afe25dde6795
++ [Inspecionar o histórico](../../soundness/modules/git.md#inspecting-history) diz quais leituras

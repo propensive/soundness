@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 3 0 1866d68f03265c6e05f5ce658f820e8e
++ # Índice legível por máquina dos itens do roadmap. Um registo `item` por item, ao longo dos
++ # nove ficheiros de trilha em doc/work/roadmap/. Este ficheiro é a única fonte do status:
++ # os ficheiros em prosa nunca declaram conclusão; eles apontam para cá.
+
+@ 0 2 0 1690e0053002a22705c3a7a52a687e15
++   baseline  1669 laços while, 993 readUnchecked, 514 charAt no core de lib (2026-10-21, depois de #2274 ter feito do Array congelado o único array imutável; 1606, 476, 507 em 2026-09-25)
++   criterion  nenhuma coleção expõe um apply indexado parcial (issue #1666); cada while restante tem uma forma que doc/work/standards/loops.md sanciona, com um comentário que nomeia o seu invariante
+
+@ 0 1 0 174aae532c03d7e908ce78dd642e0030
++   criterion  doc/work/standards/capabilities.md existe, define cada tag que o censo reconhece, e as secções de receitas de rep/DECISIONS.md apontam para ele
+
+@ 0 1 0 140f74cadde67b350ff7235e41fd9f1e
++   criterion  cada motivo de exclusão em etc/compatibility.tsv é inerente; uma verificação de vocabulário de motivos impõe-no na CI
+
+@ 0 1 0 076916d936af463e00f96beb8048374c
++   criterion  a tabela de renomeações em etc/api-nesting-proposal.md está totalmente aplicada, e a secção 'Remaining names by prefix family' de etc/api-reduction-candidates.md não lista nenhum nome fora de 'Reviewed items which should not be moved'
+
+@ 0 1 0 11ae7f4eaddc49f316d3cf9fbd08c045
++   criterion  a secção C2 de etc/api-reduction-candidates.md está vazia (C3 e C3b foram substituídas por etc/api-nesting-proposal.md e fechadas com ele)
+
+@ 0 1 0 123f714b5cf917f8113c377bb4430d88
++   criterion  etc/api-reduction-candidates.md já não existe
+
+@ 0 1 0 0c8ef32820ab32ea178b86a657733b83
++   baseline  a suíte DAP roteirizada para em breakpoints, avança e inspeciona valores por meio das suas instâncias Inspectable; tópico doc/work/soundness/modules/debugging.md (2026-10-21; objetos inspecionados como nomes de classes da JVM e nenhum tópico em 2026-09-25)
+
+@ 0 2 0 0b35885a82ef1f9309f5d555293cca5b
++   baseline  doc/work/migration.md e 0.65.0.md–0.73.0.md existem; a diretiva de migração em etc/release condiciona a release; nenhuma verificação de pull request (2026-10-21; notas até 0.68.0 em 2026-09-25)
++   criterion  doc/work/migration.md existe; a release (a diretiva de migração em etc/release) se recusa a criar a tag sem doc/work/migration/<version>.md; uma verificação de CI reprova cada pull request que altera lib/**/src sem tocar no doc/work/migration/<version>.md ainda não lançado
+
+@ 0 1 0 114730cf7bdbcfeb15ed43ea5c73e55c
++   baseline  lib/chatelaine: WebAuthn.registration/register e authentication/authenticate, atestação `none` e `packed`, com um componente `server`; as cerimónias de registo e de autenticação dos vetores de teste da especificação do W3C (§16.2–16.11) passam, assim como cerimônias roteirizadas contra um autenticador em software nos fontes de teste; nenhum autenticador virtual de navegador foi acionado; `↯/s.148.1`; doc/work/soundness/modules/webauthn.md (2026-11-20)

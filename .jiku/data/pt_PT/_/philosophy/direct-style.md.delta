@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 2 0 1c8189314bfc78f902f6ece5cec95772
++ O Soundness é escrito em estilo direto: o código lê-se como uma sequência simples de passos, e
++ não como uma cadeia de combinadores que conduz um valor através de uma mónada. Efeitos como
+
+@ 0 1 0 18cd669a0e83fdb3155d26b8fc799814
++ embrulhadores que precisam de ser combinados com map e flatMap. O resultado compõe-se como código
+
+@ 0 1 0 122bc2503f66a2e00813b11515f9c6d0
++ A diferença aparece na composição. Expressões em estilo direto aninham-se: uma chamada falível
+
+@ 0 2 0 1f4aa2ca50883f580ec16f918e06515f
++ ao passo que valores monádicos só se compõem por meio dos seus combinadores. A mesma linha, com a
++ falha como um tipo embrulhador, precisa de ser desenrolada em passos intermediários nomeados:
+
+@ 0 2 0 08f029de0bf7ab4e13d02f2bc297c5d1
++ não a restrição: um `for` só compõe valores de *uma* mónada, então misturar falha com assincronia
++ e com iteração exige pilhas de transformers ou encanamento manual, e o fluxo de controlo comum —
+
+@ 0 3 0 0cc89f9eb68520ca1ec2171b80e2ce80
++ contextuais, então combiná-los é ter as duas no âmbito, e não aninhar os seus tipos; toda a estrutura
++ de controlo da linguagem funciona sem mudanças; e a chamada falível, a assíncrona e a pura
++ parecem todas chamadas. Onde valores monádicos precisam de ser *sequenciados*, as expressões em
+
+@ 0 1 0 067c34603276c21b0b51caf85d3e0afa
++ ## O fluxo de controlo comum continua a funcionar
+
+@ 0 1 0 0cf77fe99b7ab6951678ae61febd3554
++ mónada o `for` percorre, porque ele não percorre nenhuma. Um laço `while`, um retorno
+
+@ 0 1 0 0c975e3c6e4d36b71ecdae6955ccbde8
++ ## Os efeitos continuam a aparecer nos tipos
+
+@ 0 1 0 09df28ff64118cb512468b0f2225fde6
++ O estilo direto não é um apagamento de efeitos. Aquilo de que uma operação precisa está na sua
+
+@ 0 1 0 1c5ad4c1693bce53161615398ea6271d
++ na forma do valor: o método devolve `Text`, então o seu resultado compõe-se com tudo o que aceita
+
+@ 0 2 0 0fc313aafd485d49091a41ac53ec843f
++ **As capabilities precisam de estar no âmbito, e isso propaga-se.** Um método que chama algo que
++ precisa de `Online` precisa de fornecê-la ou declará-la. É a mesma propagação que uma codificação
+
+@ 0 1 0 04b9e1dc5383824c1a73bbcbd5b08bbc
++ âmbito determina o que uma falha faz, e um given importado no topo de um ficheiro afeta código
+
+@ 0 1 0 1cfc53c22ec80f5a0b229875015f4822
++ **Alguns raciocínios são de facto mais fáceis com um valor explícito.** Um valor monádico pode ser
+
+@ 0 2 0 15064034aaecf19f017c62bd246564b0
++ guardar uma computação falível não aplicada onde uma delas é de facto desejada. Que isso precise
++ de algum mecanismo é uma admissão de que o embrulho tinha a sua utilidade.
+
+@ 0 2 0 0759e1a220211b7303bdd11c748e23f8
++ **Ele apoia-se em recursos mais novos da linguagem.** As funções de contexto, a verificação de
++ capturas e `transparent inline` fazem o trabalho, e a segunda delas ainda está a amadurecer. A
+
+@ 0 1 0 0d2c42c1650badef09302f4d27842345
++ Veja [âmbitos delimitados](delimited-scopes.md) para saber como uma capability é introduzida, e

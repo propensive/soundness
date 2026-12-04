@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 172f0ecb2ac5fe230588f778f2e37d37
++ O `Xml.Provider` do Xylophone verifica um documento contra o seu schema à medida que os campos de um
++ registo são lidos, e relata cada divergência pela `Tactic` do código que lê o campo, de modo que
++ um leitor validador possa recolher todas elas. A mensagem é `the XML did not conform to its schema because
+
+@ 0 2 0 1f883b054216ce581b66debce7ca4049
++ row  `↯/s.128.4.6`  `Absent`  Um elemento ou atributo obrigatório — com `minOccurs` de pelo menos um, ou `use="required"` — está em falta, ou o elemento que ele nomeia está no espaço de nomes errado.  `[↯/s.128.4.6] the XML did not conform to its schema because the element or attribute city is required`  Acrescente o elemento ou atributo, no espaço de nomes que o schema espera.
++ row  `↯/s.128.4.7`  `Malformed`  O texto de um valor não pode ser lido como o seu tipo — um texto `xs:int` que não é um número, por exemplo — ou o elemento não tem texto a ler.  `[↯/s.128.4.7] the XML did not conform to its schema because the text none is not a valid Double`  Dê ao elemento ou atributo um texto do tipo que o schema declara.

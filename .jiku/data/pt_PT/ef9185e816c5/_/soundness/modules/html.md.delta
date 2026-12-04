@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0c7c58b9f2f5e91a04c5d099ad0d54b1
++ Para um documento grande, ou para uma saída em fluxo, `source` fornece um `Document[Html]` como um
++ [`Stream[Text]`](streams.md) em blocos. O documento é escrito por uma tarefa que é executada de forma
++ concorrente, de modo que o fluxo é obtido e lido dentro de `supervise`, com o contexto de
++ [concorrência](concurrency.md) no âmbito:

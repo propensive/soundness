@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 1 0 1c85ceed457f22bc150d83ce50c6d8f9
++ A matemática numa página web é [MathML](https://www.w3.org/TR/MathML-Core/): uma árvore de
+
+@ 0 1 0 0d55b30f4dc962af1d4310e5edda9861
++ [schema XML](xml.md) para a leitura, e permitem que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 0d7ce479e6e2b9ed11c1cd123a02465c
++ no seu lugar:
+
+@ 0 2 0 1e3e75f080c65919089cfe5e7d8fed02
++ `html` incorpora uma expressão como um elemento estrangeiro numa árvore HTML, e
++ `Mathml.Reader.read` extrai-a novamente.
+
+@ 0 2 0 0b9c22bf24fe1e110f0bfe1776927a02
++ Uma expressão Ergo é delimitada por um par de delimitadores, e o **primeiro carácter** escolhe
++ qual par, `(`, `[`, `{` ou `⟨`, serve de agrupamento em toda a expressão. Qualquer *outro*
+
+@ 0 1 0 0f37b3ffbc6e68c1069ec77967fdfd9d
++ row  qualquer outro carácter  um operador, `<mo>`  `=`
+
+@ 0 1 0 17f1ad3fa9425a4609b2af69afae73dc
++ Índices e limites prendem-se ao átomo à sua esquerda, e uma fração liga com menos força do que
+
+@ 0 1 0 086a4163386d3ca61cbc966d14214bdf
++ Os três introdutores de tabela são, cada um, autodelimitados, e o seu corpo é um grupo cujos
+
+@ 0 1 0 17f782d65452a2b21ddcbde7ad167b69
++ row  `↘` e `↗`  ambos, numa base  `<msubsup>`  `x↘i↗2` é *xᵢ²*
+
+@ 0 1 0 131570f599348d5a0cb0fdc29f246a73
++ row  `↓` e `↑`  ambos, numa base  `<munderover>`  `∑↓(i = 1)↑n`
+
+@ 0 1 0 1b81ea96d28a37a0075f4ddd65b7464b
++ dá-lhe limites abaixo e acima:
+
+@ 0 1 0 19060ca16440cc40047e5678abd79059
++ Um glifo de operador sem um operando degrada-se para um operador literal, de modo que `(↗)`
+
+@ 0 2 0 10c10e7522ab90260a2dbaeea360e16c
++ *pós-fixas* e ligam-se ao átomo ou grupo entre delimitadores imediatamente à sua esquerda.
++ Várias delas simplesmente justapõem-se: `=◆⇿` define tanto `largeop` quanto `stretchy` no `=`.
+
+@ 0 1 0 0db6440cf7052a4918ddc081d1567203
++ inteiros, recebem o seu valor no delimitador de agrupamento ativo, lido literalmente. Com
+
+@ 0 1 0 0a9ff994b9607f70187bb33df503afe8
++ row  `⇿` / `↮`  `stretchy`  permite esticar até ao conteúdo ao redor
+
+@ 0 1 0 1ab013ac1e34543a18ff06086a390b0a
++ O âmbito é o MathML Core, então as famílias do MathML 3 que ele abandonou não têm glifos: os
+
+@ 0 1 0 1856c764d8bc49a81a55d694b7f83850
++ de tabela, mas não define nenhum desses; `<menclose>` e as suas notações; os atributos de aspas de
+
+@ 0 1 0 139bd4a0242ec6340c7c042859a4819f
++ ### Serializar de volta

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 4 0 13363cffffc096520fffb8882a4248d2
++     `/sys`, `/usr` e tudo abaixo dele, e para os diretórios por processo sob `/proc`. Os cinco
++     layouts de `Home` que a especificação XDG Base Directory permite ao utilizador mover seguem as suas
++     variáveis: `Home.Config` é `$HOME/.config`, a menos que `XDG_CONFIG_HOME` esteja definida como
++     um caminho absoluto, caso em que é esse caminho.
+
+@ 0 1 0 062392562ef683ba05b0274df6281608
++   entry #relocation   onde `#variable` põe o layout: o seu valor, se estiver definida como um caminho absoluto
+
+@ 0 1 0 195f818d6a50f4fc03b7b1d7d6821969
++       especificação XDG Base Directory permite ao utilizador mover, e cada um fica onde a sua variável
+
+@ 0 3 0 14a62972ccb8de940f10a0ccb354bff8
++   entry .Cache   o diretório de cache do utilizador, `$XDG_CACHE_HOME` ou `~/.cache`
++   entry .Config   o diretório de configuração do utilizador, `$XDG_CONFIG_HOME` ou `~/.config`
++   entry .Local   o prefixo de instalação local do utilizador, `~/.local`
+
+@ 0 6 0 171c015089b3d1541fead64eecf67d27
++         A contraparte por utilizador de `/usr`, que contém os programas, bibliotecas, dados e estado
++         do próprio utilizador.
++     entry .Bin   os executáveis do próprio utilizador, `$XDG_BIN_HOME` ou `~/.local/bin`
++     entry .Lib   as bibliotecas do próprio utilizador, `~/.local/lib`
++     entry .Share   os dados de aplicação do próprio utilizador, `$XDG_DATA_HOME` ou `~/.local/share`
++     entry .State   o estado de aplicação do utilizador, `$XDG_STATE_HOME` ou `~/.local/state`

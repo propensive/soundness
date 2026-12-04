@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 14c16b3fd3bc71a915358b85d07b1a6c
++     o motivo e aponta para o carácter culpado, _↯/s.34.1.1 the regular expression could not be
++     parsed because a capturing group was not closed_; um `$name` sem grupo depois dele é
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_. Sob

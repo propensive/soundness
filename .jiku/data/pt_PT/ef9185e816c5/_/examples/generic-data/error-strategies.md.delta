@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 180a2218f28c23ee1db7074b44083cc5
++ O descodificador de um `Pojo` não decide o que uma incompatibilidade provoca. Quem escolhe é o
+
+@ 0 1 0 1ba80ebde91cdb5e1ffdf41be56987e5
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) traz o

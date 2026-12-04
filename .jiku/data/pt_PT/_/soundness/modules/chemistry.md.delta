@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 00c0a1e2057bf32d1661833a67d5757f
++ símbolos. Os elementos combinam-se em moléculas, e as moléculas em fórmulas, com operadores
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 1743128317228e3e107b8ab06c635e98
++ Cada elemento é um valor em `PeriodicTable`, com o seu número atómico, o seu símbolo e o seu nome. Os
+
+@ 0 1 0 0222fbe257533d0716a59a6a6ea110e1
++ Os átomos são ligados numa molécula com `*`, e um átomo repetido recebe o seu número como
+
+@ 0 1 0 0e0c895c943976691b2c052ac2fdbd2c
++ fórmulas são unidas numa equação com uma seta de reação:
+
+@ 0 1 0 18dde6c8666d117b1e9226bb79298641
++ Uma equação sabe se os seus dois lados contêm os mesmos átomos:
+
+@ 0 1 0 153cb14b5a264ad80fcdb27b1d77205e
++ assim, informa a sua própria composição, como o número de cada elemento em todas as moléculas e
+
+@ 0 1 0 0101e40303519a9c02d6d2a3c073a54a
++ A seta que um químico escreve carrega informação, e a equação preserva-a.
+
+@ 0 2 0 103bf435e1488fcd0c0d26dbd9d7a110
++ Um ião tem a sua carga como parte da molécula. Uma espécie carregada é, portanto, um valor distinto
++ da sua contraparte neutra, e as duas não podem ser confundidas no balanceamento. Uma carga unitária
+
+@ 0 2 0 096646b99f1500661c9eb7d30da11a62
++ Estes são o catião sódio, o acetato e o ferro(III). As cargas somam-se quando as espécies se
++ combinam, então `+Na*(-Cl)` é neutro. É isso que faz um composto iónico sair correto, sem que a sua
+
+@ 0 1 0 0f638f067ad9189d05175c54a0d89472
++ Uma molécula também pode registar o seu estado físico. Há quatro estados, cada um escrito como
+
+@ 0 2 0 0aec94387644f93105ca9b44ec9be172
++ não pode ser inferido dos estados das suas partes. Um estado aplicado antes de formar uma ligação
++ é, portanto, descartado pela ligação, como mostra a última linha, e um estado precisa de ser aplicado
+
+@ 0 1 0 1327f6a8636ce78a1011ee23085ff60a
++ row  `+a`, `-a`  `Molecular`  a molécula com a sua carga aumentada ou diminuída num
+
+@ 0 1 0 0ea3077fd7dd21af1bf86176d0d9437f
++ row  `a.inState(state)`  `Molecular`  a molécula num estado físico

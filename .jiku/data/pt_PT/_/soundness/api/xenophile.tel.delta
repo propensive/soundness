@@ -1,0 +1,942 @@
+jiku 2 language
+
+@ 0 2 0 1c98400f2d2f98250f4e9d953f4344b1
++     WebAssembly, um ficheiro de declarações TypeScript, uma interface WebIDL ou o `@Metadata` que
++     um compilador Kotlin deixa num classfile — enquanto o código Scala compila, e verifica cada
+
+@ 0 1 0 07e55238558943e40491b2cfb24c0bf7
++     as suas definições. Uma `Interface` vincula um ecossistema a um ficheiro de definições no
+
+@ 0 2 0 0719e9cb6816c25806a49ca76d996732
++     cujo tipo refinado `Foreign of "Point" from Native` regista tanto o tipo estrangeiro
++     (`Topic`) quanto o ecossistema (`Origin`); os seus membros navegam como se as declarações
+
+@ 0 1 0 0a74a7eafed2ff1303ee3b95a0f02e83
++     C, os números dimensionados de `hypotenuse` (`U8`, `S32`, `U64`, …) para as suas larguras WIT —
+
+@ 0 1 0 179937f9a70c6b8406e1e281f64cacbd
++     import do Component Model num componente Wasm (`WasmInvoke`), uma chamada `js.Dynamic` no
+
+@ 0 2 0 0f9e69456093e2481554c016aecb0bc3
++     lido do membro `Emission` do ecossistema, de modo que `call` é um único método para cada
++     linguagem e cada plataforma, e um binding C escrito uma vez compila sem alterações para a JVM
+
+@ 0 2 0 094b4f6bb7ec303c14821021fa26a887
++       regista).
++     - `xenophile.cffi` — o front end C: o ecossistema `Native` com os seus marcadores
+
+@ 0 2 0 169f73ca08174cee0023b2e26df6d4bc
++       gerida manualmente), apoiadas no Panama.
++     - `xenophile.scalanative` — `NativeInvoke`, o backend Scala Native para C, com os gémeos
+
+@ 0 1 0 1daf9b98006ee222028d6ea5536a5192
++       `WasmInvoke`, a forma de marshalling `Wasm` com os seus codecs, e `Wasm.Handle`, `Wasm.Case`,
+
+@ 0 2 0 0598592b24191a101ef462e1ddad170a
++       `Typescript` e `WebIdl` com os seus dialetos, e `JsInvoke` com a forma `Js`, o backend
++       Scala.js partilhado por ambos.
+
+@ 0 1 0 0ba0eb817f6f850406703f5f95881b8c
++       classfiles no classpath de compilação em vez de um ficheiro, `KotlinInvoke`, e a `Facade`
+
+@ 0 2 0 1fea6fabeb5f7469197d96ccfc2968b1
++     `Native`, `Js` e `Wasm` e são resolvidos pelo âmbito implícito, e o único given que um
++     programa escreve ele mesmo é a sua `Interface`, vinculada localmente ou como um given no nível
+
+@ 0 1 0 1f37a74db50dc05201821ac4ab85538a
++ entry .Foreign   um valor de um tipo estrangeiro, navegado contra as declarações próprias da sua linguagem
+
+@ 0 1 0 0c497add1737e5f910d2919a06f4387d
++       Um `Foreign` representa um valor de um tipo estrangeiro. O seu tipo estático é refinado com o
+
+@ 0 1 0 06de2e84cb83dbaa011a490f30db8f00
++       âmbito onde a navegação começou, com o caminho das definições como `Locus`. Uma raiz é
+
+@ 0 3 0 1d46c6e20669386002e20b62225d51a2
++       Cada navegação constrói uma `Foreign.Expression` — `#expr` — e não executa nada. A expressão
++       é o que o tempo de execução de um ecossistema consome: o ecossistema do navegador
++       renderiza-a em JavaScript, e `call` entrega uma totalmente aplicada ao backend no classpath
+
+@ 0 1 0 199df0bd4fe8ef160e750d39c2475fa8
++       num `Foreign.Expression.Literal` no local da chamada. A macro então verifica o `Topic` de
+
+@ 0 1 0 071be4b92f3daa1f12c58694467a9268
++       path is in scope_ quando nada vincula o ecossistema a um ficheiro.
+
+@ 0 2 0 197e02ad7d7b3b3e0c4953a76c1a6f26
++       tipo estrangeiro de um recetor, lidos das definições que o `Locus` do tipo regista, de
++       modo que um tipo estrangeiro recebe sugestões de conclusão num editor como um tipo Scala.
+
+@ 0 2 0 0ee5a367331b9ebb19b66254b82c925f
++       Typescript`, com o caminho das definições registado como `Locus` quando há uma `Interface`
++       para o ecossistema no âmbito ali; uma raiz criada sem uma ainda navega (cada passo convoca a
+
+@ 0 1 0 1fa77d39356de900109198e74649ca82
++       fixa-a, para que as conversões de argumentos possam resolver o seu ecossistema.
+
+@ 0 1 0 03f38725d21ea7a5177d9d820280fc62
++       `Foreign.make(expression)` é o construtor simples que as macros inserem; o seu tipo de
+
+@ 0 2 0 117c892b314f07650a4266a14296ad8e
++   entry .completions   os membros do tipo estrangeiro de um recetor, para um mecanismo de conclusão
++       Invocado por reflexão por meio de `prophesy.Completable`: dados o `TypeRepr` do recetor e o
+
+@ 0 4 0 045b1510b2534971119ae5b1183e047b
++       definições no locus e lista cada membro como um termo ou um método com a sua assinatura
++       (`(string): Play`) renderizada simbolicamente. Um recetor com um tópico composto, ou cuja
++       raiz não registou nenhum `Locus`, não oferece nada.
++   entry .converter   um valor Scala com uma instância de `Interoperable` é convertido num literal `Foreign`
+
+@ 0 2 0 01312f85d1a63b001249bedcbb91da30
++       tipo estrangeiro é o `Topic` da instância. Fixar o ecossistema no `Origin` do recetor em
++       `#applyDynamic` é o que permite à conversão inferir os seus parâmetros de tipo, de modo que um
+
+@ 0 1 0 18ae9e38656c3bd4006b9d6693a74b55
++       `Select(target, member, owner)` é uma seleção de membro, que regista o tipo estrangeiro
+
+@ 0 1 0 0fc8fb01679b62d71927fb7471a49bbe
++         mapeiam esses casos para tipos: um `Named` para o seu tipo literal, uma `Union` para uma
+
+@ 0 1 0 1cabb4d17ea21a97018147c6628f7c7c
++       estrangeiro do recetor; o resultado é um `Foreign` do tipo declarado do membro, com
+
+@ 0 1 0 008b393cd74a492912e17209c392f1ab
++       `.converter` — e o seu `Topic` é verificado contra o tipo de parâmetro declarado por
+
+@ 0 1 0 07eabae6990e93af0c78adf4f910a66e
++       aqui. O tópico do recetor deve ser um dos construtores de array — `sequence` e
+
+@ 0 1 0 0863dabc77222f7c01cd5e270f951d2a
++       recetor é _xenophile: this foreign type is not an indexable array type_.
+
+@ 0 1 0 1a5c4b6dde61337f1ee431c99b83d4a8
++ entry .Interface   vincula um ecossistema a um ficheiro de definições no classpath do compilador, como um given
+
+@ 0 4 0 09272a560f27804d070cd7ccaac7e7e4
++       Uma `Interface in Typescript at "/xenophile/definitions.ts"` é um valor cujo tipo regista
++       o ecossistema (`Form`) e o caminho no classpath das suas definições (`Locus`, um tipo
++       literal string). As macros de navegação convocam a `Interface` para o `Origin` do recetor
++       e leem as definições a partir do seu `Locus`; o ficheiro é lido e analisado em tempo de
+
+@ 0 1 0 1ebe80a0bbc5ea6c084e26b9864b78bf
++       Uma única `Interface` por ecossistema é convocada, de modo que dois ficheiros de definições
+
+@ 0 1 0 1b0812fc4042342e09b2c42b8caf68f6
++       compilação, de modo que uma cadeia como `play.scene.play` analisa o seu ficheiro uma única vez.
+
+@ 0 1 0 082758a37e6fec741627b94dece0f2e6
++       vindo de `cp"…"`, que verifica que o ficheiro existe enquanto o código compila. A segunda
+
+@ 0 3 0 1e161deb94134b83116425e9c63698e7
++       Um `Dialect` transforma uma fonte de definições num `Map` do nome do tipo estrangeiro
++       para os seus membros, cada um um `Prototype`. As macros de navegação chamam `#parse` sobre o
++       texto do ficheiro da `Interface` ou, para um dialeto autorresolvido, `#resolve` para cada
+
+@ 0 1 0 0a534fb51c98cf5c1faf3d3bceffb57f
++       `Ecosystem` nomeia-o por tipo singleton.
+
+@ 0 5 0 0d2d187b9dc81ead198c6f8fac5c3d3f
++   entry #parse   as definições numa fonte, como um mapa do nome do tipo para os protótipos dos membros
++   entry #resolves   se este dialeto responde a `resolve` por tipo, em vez de analisar um ficheiro
++       `false` por omissão. Um dialeto cujas definições vivem em artefactos compilados no
++       classpath — `KotlinDialect`, que lê `@Metadata` de classfiles — devolve `true`, não precisa
++       de `Interface` (não há `Locus`) e não regista nenhum `Locus` nos tipos que produz.
+
+@ 0 1 0 1a906104bbd5e81400c2645df87538f9
++       `Unset` por omissão, e para um dialeto autorresolvido quando o tipo não está no classpath de
+
+@ 0 1 0 00da32374b509ca216f91cae3e7a08c8
++ entry .Prototype   a assinatura de um membro de um tipo estrangeiro: os seus parâmetros, resultado e endereçamento
+
+@ 0 1 0 069f7db252b2a4d61b25859c362251d9
++       (`Unset`); um método regista os tipos dos seus parâmetros, em ordem. `#result` é o tipo
+
+@ 0 1 0 0b9a4c3391240432016968792060d38c
++       precisam de ser endereçados no ponto da chamada: `#module` é o id do módulo WIT
+
+@ 0 1 0 146b224fd2129b181b519664c3b1c1f1
++       recurso, sem recetor.
+
+@ 0 2 0 01cf7d3e6f70bd6a17b43bff7a90211b
++       `Wasm.Handle` do recetor como o seu primeiro parâmetro.
++   entry #static   se um membro de recurso não recebe recetor: uma função `static` ou um `constructor` WIT
+
+@ 0 1 0 1501bd4054ea8dbf03f27194bdb2f181
++ entry .Interoperable   regista que um tipo Scala representa um tipo estrangeiro num ecossistema
+
+@ 0 2 0 073f3af2d04b4cf009b7f9cf34e3544a
++       navegação usa-o para verificar os tipos dos argumentos, e `Foreign.converter` usa-o para dar
++       a um valor Scala convertido o seu tipo `Foreign of Topic from Form`. Não carrega nenhuma
+
+@ 0 1 0 0a70619d2fd55cd21165d24bbadb5e38
++       As instâncias ficam nos objetos companheiros dos ecossistemas e são resolvidas pelo âmbito
+
+@ 0 1 0 17b41a232c9761400f6057b109f5ba56
++       definições do ecossistema — são partilhados; um `Materializer` recebe a navegação como
+
+@ 0 1 0 130a68a86d7978e004643ef1dae9bd3b
++       Um `Ecosystem` nomeia na sua `Emission` os que o servem, e `call` carrega aquele que o build
+
+@ 0 2 0 07e6be36ba1ea0da05c9b98453bac840
++     O terminal único para cada ecossistema e cada plataforma de destino. Uma extensão inline em
++     `Foreign`: lê o `Origin` do recetor, encontra o `Materializer` que a `Emission` do
+
+@ 0 1 0 152b0cab2fe059c81ca3dc05cc3d34a7
++     tipada como `Result`. Qual backend é esse decorre do build: uma navegação C torna-se um
+
+@ 0 1 0 1b3c1997dc14c7f70cc615754a556c6b
++     e navegado, já que o seu handle é recuperado da expressão em tempo de execução.
+
+@ 0 1 0 12037e2af4df555c1f5c6d4f864849f3
++     O tipo do resultado fica à escolha de quem chama, e cada backend verifica-o contra a
+
+@ 0 2 0 03c762f5e2fbb67400358da3e5ea1f78
++     como `Unit`; um resultado WIT por meio do seu codec `Decodable in Wasm`, um recurso como um
++     `Wasm.Handle of "name"`, um `result<…>` desembrulhado (o seu braço `err` lançado como
+
+@ 0 2 0 052d598702e74ef6057e4bb756499899
++       Não é para uso direto: o objeto abriga as macros de navegação e a maquinaria partilhada
++       que cada backend usa — recuperar o tipo estrangeiro, o membro e as árvores dos operandos de
+
+@ 0 3 0 19492b782618a5ec00f9b9ee74658a5a
++   entry .invoke   a macro por trás de `call`: encontra o materializador do recetor e deixa que ele emita a chamada
++   entry .definitions   as definições analisadas num caminho do classpath, para um ecossistema, em cache por execução da compilação
++       Lê o recurso por meio do classloader da macro e analisa-o com a `Grammar` do ecossistema;
+
+@ 0 1 0 146737db44ce4f290f7d69fcf7e143c6
++       está ausente. Um backend usa-o para ler o protótipo do membro que está a ser chamado.
+
+@ 0 1 0 1e2e7967028f7fb305fd600be448a040
++ entry .Address   um ponteiro C opaco: o endereço bruto como o qual cada `T*`, exceto `char*`, atravessa a fronteira
+
+@ 0 1 0 1d773daa7df21b1314ef79f87c52ff24
++       relação à plataforma para cada ponteiro que um header C declara além do caso especial
+
+@ 0 1 0 040364e9d58b86641829afe66a4a2bf9
++       OpenSSL, devolvido por uma chamada e passado à seguinte, ou um parâmetro de saída. Na JVM,
+
+@ 0 1 0 060c4a6a5db74f910dfa818b3c421c6d
++       convertido num `Ptr[Byte]`; um resultado de tipo ponteiro volta como um `Address`.
+
+@ 0 2 0 00614b4641f98580133581c7f3b769de
++       `ptr<T>`, e a macro de navegação aceita o tópico `pointer` para cada `ptr<T>`, de modo que a
++       verificação é exatamente tão forte quanto a do próprio C — aridade e o facto de ser ponteiro,
+
+@ 0 1 0 17df7faf89a014900efc1af2b3e75b8a
++       gerida manualmente; `ForeignBuffer` é dono dos blocos que um programa aloca ele mesmo.
+
+@ 0 1 0 0fa71d2e415929f91bca67be6878414c
++       Native — a sua `Emission` nomeia ambos, e `call` usa o backend do qual o build depende. O seu
+
+@ 0 2 0 06ed2361bd55901216a404d894b2c572
++       Cada protótipo de nível superior num header é um membro do tipo estrangeiro sintético
++       `library`; uma `struct` ou `union` é um tipo estrangeiro cujos membros são os seus campos; um
+
+@ 0 2 0 030b7a9a7eb52353196ffc55d2e46e55
++       chamada; qualquer outro ponteiro trafega como o seu `Address` bruto; um resultado `string` é
++       lido de volta da memória nativa, um resultado ponteiro torna-se um `Address`, e `void`
+
+@ 0 2 0 1b3086ff1dac4b3409abb9ddd53c21e5
++       bibliotecas que `ForeignLibrary.register` carregou e da busca predefinida do processo, de modo
++       que uma biblioteca ausente nos seus caminhos declarados falha ruidosamente no registo, e não
+
+@ 0 1 0 17e8419f4cae07791522b0afa5100194
++       tipo, mas uma função que recebe ou devolve uma por valor não pode receber `call`, e no
+
+@ 0 1 0 195e9ceaf4dfd1790696977593bbf86d
++       Também é a forma canónica de `unsigned int`, `int32_t`, `uint32_t` e de qualquer `enum`.
+
+@ 0 2 0 1f2750be1e3fd2ce188fc4f50ddba4b6
++       A macro de navegação aceita o tópico `pointer` para cada parâmetro `ptr<T>`, de modo que um
++       único tipo `Address` serve a qualquer valor apontado.
+
+@ 0 1 0 04cd40a389af4c07016f9441ef63b519
++ entry .CHeader   o front end de headers C: o seu modelo de declarações, o parser, o `Dialect` que o projeta e o seu erro
+
+@ 0 2 0 08ae4f8db5d8c61f042bf86025ec438f
++       com as suas grafias aritméticas exatas e a sua estrutura de ponteiros, typedefs, structs e unions
++       com os seus campos, e enumerações com os valores dos seus enumeradores. `.Dialect` é o `Dialect`
+
+@ 0 1 0 007f0a524e2e79a915f13358dee95c29
++         ou `union`, com os seus campos em ordem e `opaque` definido para uma declaração antecipada
+
+@ 0 3 0 0da954fef17a37db1a94b603537b870b
++         Os tipos mantêm a sua grafia: `unsigned long long` é `Named("unsigned-long-long")`,
++         `const char*` é `ptr<const<char>>`, `int values[4]` num campo é `array<int, 4>`, e um
++         parâmetro array degrada-se para um ponteiro, que é o que quem chama passa.
+
+@ 0 1 0 0382de6772cf93f213781c48bd600864
++   entry .Parser   analisa um header nas suas `Declaration`s, fielmente
+
+@ 0 1 0 0dfeb73307c49edb0621b6668fd826e9
++         vazia, `const` num tipo por valor desaparece enquanto `const` através de um ponteiro é
+
+@ 0 2 0 1d6856084e78aaa31996e30b7ca615da
++         pode usar: cada protótipo de nível superior torna-se um membro do tipo sintético
++         `.library`; cada `struct` e `union` torna-se um tipo estrangeiro cujos membros são os seus
+
+@ 0 1 0 1430a28f8f6b7a1e1140784cb2319b0f
++         transitivamente; as grafias de largura exata e com qualificador de sinal reduzem-se ao
+
+@ 0 2 0 1d20545cbd89c76e1dda43d01d089c66
++         `int64_t` para `long`; `unsigned char` para `char`); um `char*` simples torna-se `string`;
++         e qualquer outro ponteiro torna-se `ptr<T>` com profundidade um. Campos array, typedefs de
+
+@ 0 1 0 0242c7e6bc281bcb19502f932dace27c
++         `Foreign["library", Native]` é a raiz por meio da qual cada função C é chamada.
+
+@ 0 1 0 0527402c9a51e5481332f5c4acd74ef2
++         accepts_). Lançado por `CHeader.Parser.parse`; `CHeader.Dialect.parse` engole-o e não
+
+@ 0 1 0 1e6b68d9820af64616531722a1b768f9
++ entry .ForeignBuffer   um bloco de memória estrangeira gerido manualmente, igual na JVM e no Scala Native
+
+@ 0 1 0 131ec6efab77c3d01ad55145a791c155
++       superfície — na JVM (`xenophile.native`), um `MemorySegment` apoiado numa `Arena`; no
+
+@ 0 1 0 0d41c726d3da0c4a014fb87eb589ebfa
++       Na JVM, o bloco vem de uma nova `Arena` partilhada; no Scala Native, de `malloc`.
+
+@ 0 1 0 021b7637ba815eed0e0509f4363508ab
++       Aloque `ForeignBuffer(4)`, passe o seu `#pointer` e depois leia o valor que a função chamada
+
+@ 0 4 0 0d877767bb3390180e4054d623aa519c
++       O registo pertence ao inicializador do objeto que faz as chamadas, antes que qualquer
++       tarefa possa alcançá-las. Os símbolos são procurados primeiro nas bibliotecas registadas e
++       depois na busca predefinida do processo — a biblioteca padrão do C e o que quer que já esteja
++       carregado —, de modo que `strlen`, `getpid` ou `getenv` são resolvidos sem nada registado.
+
+@ 0 1 0 09d542b4bd422db80abccdae5582e427
++       `dlopen` com `RTLD_NOW` no Scala Native —, mantém o primeiro que carregar e acrescenta-o ao
+
+@ 0 3 0 02a8432100f0fa1106dbb16f3e605221
++       Uma biblioteca registada nunca é descarregada. Registe antes da primeira chamada, a partir
++       do inicializador do objeto fornecedor, para que nenhuma chamada concorrente dispute com o
++       registo.
+
+@ 0 1 0 0d0706b3533e83e01386c088fdd041cb
++       procurado na busca predefinida e em todas as bibliotecas registadas, vinculado ao
+
+@ 0 3 0 06895bfe5381c54515d980633a1b91fe
++   entry .apply   carrega o primeiro de `paths` numa `ForeignLibrary` sobre os protótipos analisados a partir de `header`
++       Só na JVM. A busca é vinculada à `Arena` no âmbito; as funções de nível superior do header
++       tornam-se as assinaturas a partir das quais `#handle` constrói descritores. Lança
+
+@ 0 1 0 0a731a2d315ebdce1f472c7d95d010f9
++   entry .system   uma `ForeignLibrary` sobre a busca predefinida de todo o processo, para símbolos da libc
+
+@ 0 1 0 1deba8584d1f64f3041eb5498acdf94c
++       chamar a biblioteca padrão do C sem nomear um ficheiro de biblioteca.
+
+@ 0 1 0 11af49434007c0c11bafb5c62e2d7b9d
++       `ValueLayout` de mesma largura; todo o resto — `string`, qualquer ponteiro, qualquer nome
+
+@ 0 1 0 1f7f613c22f3cee81d9823a0fefb12b6
++   entry .segment   copia bytes para memória nativa recém-alocada na `Arena` no âmbito
+
+@ 0 1 0 12aedbbf9364dd781dd2ba961dfb0ddc
++ entry .PanamaInvoke   o backend C para a JVM: uma chamada C navegada torna-se um downcall do Panama
+
+@ 0 1 0 04b703b657fad7341c4ce1d74c36e550
++       protótipo da função a partir do header que a `Interface` no âmbito nomeia, constrói o
+
+@ 0 1 0 1fa2177ecb91689b1b609083e3677408
++       execução a partir das bibliotecas registadas e da busca predefinida e põe em cache o
+
+@ 0 1 0 02cf73e8572f0a591177264e527d468d
++       (`Text`) é copiado para uma `Arena` confinada aberta para a chamada e fechada num
+
+@ 0 1 0 0915bd826ef8181e0251f994ae048d7c
++       de ponteiro torna-se um `Address`, um primitivo é desembrulhado e `void` dá `Unit`. A
+
+@ 0 2 0 02e4f5ff0423a0a20e4f4d56e9b6b9b7
++       Não é para uso direto: `call` alcança-o pelo nome. A mesma navegação é rebaixada por meio de
++       `NativeInvoke` quando `xenophile.scalanative` está no classpath no seu lugar.
+
+@ 0 1 0 013a849c583569a31d50ecf0cdc5f4a0
++ entry .NativeInvoke   o backend C para o Scala Native: uma chamada C navegada torna-se uma chamada por `dlsym`/`CFuncPtr`
+
+@ 0 2 0 1fa152222d21438e147d01945d23a242
++       resolvido em tempo de execução a partir das bibliotecas registadas e de `dlopen(null)`, e
++       entra em pânico em vez de devolver null quando não está vinculado.
+
+@ 0 1 0 0fd11964fcb1022d168c7a59565938c8
++       um `Address` torna-se um `Ptr[Byte]`; um resultado `string` é lido com `fromCString`; um
+
+@ 0 1 0 0d071143408fd1dc01c2b594b65c7fee
++       linkada no local de chamada `.native` a jusante. Não é para uso direto: `call` alcança-o
+
+@ 0 1 0 05401a0f335fa8110d55266ed2a0009b
++       Uma extensão sobre `Js`; um cast não verificado, de modo que o portador precisa de ser aquele
+
+@ 0 1 0 1d080000dcb7d6d119f2245ba93e71ae
++ entry .JsInvoke   o backend JavaScript: uma chamada WebIDL ou TypeScript navegada torna-se uma chamada dinâmica do Scala.js
+
+@ 0 3 0 06125be989920a0e0964e689d64e9eee
++       totalmente aplicada `Foreign["Math", WebIdl].random()` com `call[…]()` torna-se
++       `js.Dynamic.global.Math.random()`: o proprietário registado no `Select` da navegação é a
++       propriedade global a ler, e o membro é aplicado sobre ela. O resultado é descodificado pelo
+
+@ 0 1 0 1bcf73e5eba2fd060077b87c52bb02fb
++       navegação JavaScript só se materializa numa compilação `.js`.
+
+@ 0 1 0 16e62e4dab1d0fa700ef5dedbe764d89
++       `call` alcança-o pelo nome.
+
+@ 0 1 0 143d91c7ab236b0c1e1744a811d8025d
++       compilador scala-wasm aceita numa assinatura WIT, e um valor sem codec não pode cruzar, o
+
+@ 0 1 0 06868e5706c114520b6bff7272c5a875
++       com o tipo WIT como o seu tópico, de modo que passa como argumento e, no caso de um handle,
+
+@ 0 1 0 01642c720fd53746136015a0dd5e54cd
++       Uma extensão sobre `Wasm`; um cast não verificado, de modo que o portador precisa de ser aquele
+
+@ 0 1 0 1da1b7452fa6571b1756b3cbe0914068
++       puro sob a verificação de capturas, de modo que o codec continua a ser um valor puro.
+
+@ 0 1 0 006dd8bf21a1bca0046350e91a93e597
++   entry .Error   o braço `err` de um `result<…>` do WIT, lançado quando um `call` o devolve
+
+@ 0 2 0 162e3251902b4fdc159c9bb882e398d7
++         descodificador que `WasmInvoke` emite para um resultado `result<ok, err>` quando o import
++         devolve o braço `err`. O valor do erro (um caso do `error-code` de `wasi:filesystem`, por
+
+@ 0 2 0 15fd168c88b987a813213d2bcb14c620
++         lower-kebab-case. O `Topic` fantasma regista a variante, de modo que o valor é
++         `Interoperable in Wit of "ip-address-family"` e converte-se num argumento desse tipo
+
+@ 0 1 0 02b1f9d42caab91a1d95391845f72b3e
++         descodificador quando um resultado de variant é lido como um `Wasm.Case`.
+
+@ 0 1 0 05591937d4b4c2cf02d3d9df6c73894a
++         Um `Wasm.Handle of "tcp-socket"` é o que `call[Wasm.Handle of "tcp-socket"]()` devolve para
+
+@ 0 2 0 18caec86e5c20580119433482a870a45
++         (`Foreign["fields", Wit].constructor.call[Wasm.Handle of "fields"]()`) devolve. O valor
++         subjacente é mantido sem tipo; o `Topic` fantasma regista o tipo do resource, o que torna
+
+@ 0 1 0 16aaa60ef57c7245071e88fef0c664a7
++         vinculado como um `Foreign of "tcp-socket" from Wit` — navega até aos métodos do resource,
+
+@ 0 1 0 0d594c1744b47d521e7c563b6f431fee
++         recetor. Um recetor handle pode ser um `val`, ao contrário de outras navegações, já que o
+
+@ 0 2 0 1f1b84b18327829c0a5a62c7ee68ab3f
++         `WasmInvoke.dispose` — emite o import `[resource-drop]` do resource. Cada handle que um
++         programa obtém deve ser descartado quando ele termina de usá-lo, normalmente num
+
+@ 0 1 0 093b37e7d9494515071900cd3a9afb93
++         fantasma regista a variante, de modo que o valor é
+
+@ 0 1 0 19acfa7b10b0803a172abe501c5d0ef3
++ entry .WasmInvoke   o backend Wasm: uma chamada WIT navegada torna-se um import do Component Model
+
+@ 0 2 0 08b28db853896b590213f1118ba2ac55
++       aplicada — `Foreign["random", Wit]` selecionando `get-random-u64` — com `call[U64]()`
++       torna-se uma `witImportCall` do id de módulo da função (`wasi:random/random@0.2.0`, o `module`
+
+@ 0 2 0 061063454926e0da0455c5479fe49725
++       O tipo de resultado pedido conduz a descodificação, recursivamente pelo resultado WIT: um
++       `result<…>` é verificado e o seu `err` lançado como `Wasm.Error`; uma `option<T>` torna-se
+
+@ 0 1 0 17d88e4cd1b438400c119938e3b8fae3
++       ou um record pedido como uma tupla Scala é descodificado elemento a elemento; uma `list<T>`
+
+@ 0 1 0 024c1770744559ce07a4706045d80229
++       o nome do caso; uma função `unit` pedida como `Unit` não descodifica nada; e uma folha usa o
+
+@ 0 3 0 08bd2e0ce40b63a40401f36312a30230
++       Cada símbolo do scala-wasm é procurado pelo nome no classpath a jusante, de modo que o
++       módulo compila na JVM, onde a macro é executada, e a chamada só se materializa num local
++       de chamada linkado para Wasm. Não é para uso direto: `call` alcança-o pelo nome.
+
+@ 0 1 0 1651217940a8c946199c96d62ea93691
++       definições WIT que a `Interface in Wit` no âmbito nomeia e emite `[resource-drop]name` com
+
+@ 0 1 0 0a72511a91c0c33c0070e4dc2b9b908d
++       declarações Kotlin fossem do Scala. Cada acesso a membro é resolvido enquanto o código
+
+@ 0 1 0 0f911f94705ca20d04c0f38ba6a53333
++       `KotlinDialect`), e materializa-se imediatamente como uma chamada direta e estaticamente
+
+@ 0 1 0 0941ac6d6bdc7d0f0456347bf43ad481
++       padrão do Kotlin precisa de estar no classpath de compilação para que os metadados sejam lidos:
+
+@ 0 1 0 0e1286172f5949f50621af784d2a65c0
++       ausente onde o Kotlin devolveria null, e um primitivo anulável é desembrulhado para o seu
+
+@ 0 1 0 185a509da29c0574015ab03011b4ac4b
++       subjacente; um `Int` é alargado para um parâmetro `Long`, e uma `Conversion` no âmbito cobre
+
+@ 0 1 0 19ae2ce188008a4514266bd9ce2269b4
++       de elemento ele é atribuível. Parâmetros finais omitidos que declaram valores predefinidos do
+
+@ 0 2 0 070df2cfd5cad0301cc7e4b893e673fd
++       faltantes de novo recebendo os seus valores predefinidos. Os argumentos excedentes são reunidos
++       numa cauda `vararg`.
+
+@ 0 1 0 14d08e392f825c64040af8c3e6bdfb17
++       parâmetros de uma lambda precisam de ser escritos (`(m: Facade over MatchResult) => …`), já que
+
+@ 0 1 0 1f22a065f6fb00471c1e9f54f423dcaf
++       `setX(v)` escreve por meio da atribuição `x = v`, e um par `setX(SamInterface)` torna-se uma
+
+@ 0 1 0 01e603371c0bc52819db9a70a00d4fcf
++       modo que qualquer resultado de referência de uma classe Java é lido como definido.
+
+@ 0 3 0 1bd6719339262b661b665c10bf648bfe
++       `Facade[T](value)` é o único construtor: regista `T` como o `Transport` da facade e mantém
++       o valor como está. O código de utilizador raramente precisa dele, já que `make`, `companion`,
++       `singleton` e `enumEntry` constroem facades e cada resultado navegado chega embrulhado; é
+
+@ 0 1 0 0486dd9b351fde8a00f6c06bb5964f2f
++       O acessor que o código emitido lê; o código de utilizador prefere `#k`, que recupera o tipo
+
+@ 0 1 0 0a722101794195951c813290e77da143
++   entry #k   o valor subjacente no seu tipo Scala completo registado
+
+@ 0 1 0 10adcec54ba50edd0a9cd12f1c404948
++       alargados — e emite a chamada direta. Parâmetros finais com valores predefinidos do Kotlin podem
+
+@ 0 1 0 0d17d3c669aa93730506d25d51d791c1
++       atribuídas; uma posição deixada sem preencher precisa de declarar um valor predefinido do Kotlin.
+
+@ 0 1 0 14b4bc9c504ace9f0c99720b6097c83d
++       um ausente sem valor predefinido é nomeado no erro.
+
+@ 0 1 0 17760f170174140d072d700d8d91d1f0
++     âmbito — e devolve uma `Facade over T`. O construtor de uma classe genérica é tipado com os
+
+@ 0 1 0 11cf1e1b28bf498a0580221d3e540987
++     do seu campo estático. A classe precisa de declarar um objeto companheiro — uma classe sem um é
+
+@ 0 2 0 04a96cf092f2b9f21e097531675d14d7
++       `Kotlin` é o `Ecosystem` cujas definições não são um ficheiro de texto, mas a anotação
++       `@Metadata` que o compilador Kotlin escreve em cada classfile. A sua `#Grammar` é
+
+@ 0 1 0 066ac30b25dad3fe1c486f79f1ca9db4
++       âmbito implícito sem nenhum import. Uma classe ausente do classpath, um membro
+
+@ 0 1 0 0db4d60220e78b730db76b32030115dd
++         O Kotlin carrega os valores de argumentos predefinidos em métodos ponte sintéticos
+
+@ 0 2 0 102a4d5efaad32a7167172b84bdd023b
++         chamada que omite parâmetros com valor predefinido, portanto, resolve a ponte uma vez por forma
++         de chamada num `java.lang.invoke.MethodHandle` em cache e invoca-a por meio dele — a
+
+@ 0 1 0 018f7aebb277c1ff1463cfc82f89d3f3
++         funcional Java. Nada disso é chamado pelo código de utilizador; as macros de facade emitem as
+
+@ 0 1 0 121c14ac58d191961f9d2478364e61c3
++     entry .dispatch   desembrulha uma facade devolvida por uma lambda adaptada, para que o Kotlin ou o Java receba o valor bruto
+
+@ 0 1 0 0ac468017c763c291a46646a4c265d61
++     entry .invokeDefault   chama uma ponte `name$default` numa classe por meio de um `MethodHandle` em cache
+
+@ 0 1 0 0625b148161635a0158f6f5385e7bd87
++         recetor, cada parâmetro declarado com os ausentes preenchidos com zero, a máscara de bits
+
+@ 0 1 0 0974adb36b8e9ec41af9d1687184480e
++       kotlin-metadata-jvm e devolve os membros como `Prototype`s neutros quanto ao ecossistema:
+
+@ 0 1 0 1a667cc2d5ae7bc81ed79b873e143bdb
++       multificheiro são reunidos a partir das suas classes parciais; uma classe aninhada pode ser
+
+@ 0 1 0 1e9813930a3ce6f700b1ba8d0e132995
++       `Facade` resolve contra os argumentos de tipo do recetor. Uma classe sem metadados Kotlin —
+
+@ 0 1 0 0539da14d1d3d7c3081c26b3a781fc07
++       anulabilidade, de modo que qualquer tipo de referência é lido como definido.
+
+@ 0 2 0 1fb929f112f14405056f3958babdb8c9
++       O contrato de `Dialect` exige-o; uma definição Kotlin vive em classfiles, de modo que
++       `parse` devolve um `Map` vazio e `#resolve` faz o trabalho.
+
+@ 0 1 0 0229ca0818bb7332079357a9ab20edbb
++   entry .JvmMember   a identidade de um membro no nível da JVM: proprietário, nome, descritor, categoria e valores predefinidos
+
+@ 0 2 0 0bcfc78a25f416b401d424678a80429d
++         A entrada da tabela auxiliar a partir da qual os materializadores emitem. Ela regista a
++         classe declarante (`#owner`, que para uma facade multificheiro é a classe parcial), o
+
+@ 0 1 0 1e55552bec38630215d0df23efead217
++     entry #defaults   para cada parâmetro, se ele declara um valor predefinido
+
+@ 0 1 0 056384ae54e880f61e5ae7c69aae2f70
++ entry .KotlinInvoke   o materializador que transforma uma navegação `Foreign` de Kotlin numa chamada direta na JVM
+
+@ 0 1 0 12a220e20e7a98380af02d2159eae9a3
++       a sobrecarga cujo descritor os tipos Scala dos argumentos satisfazem (os primitivos precisam de
+
+@ 0 1 0 081ba32a54a03aa6091c6c6d69dd8984
++       de uma facade multificheiro são package-private na kotlin-stdlib, então uma chamada resolvida
+
+@ 0 1 0 0a1664a7c17fe01919c946b31c0e7f82
++ entry .Typescript   o ecossistema TypeScript: um ficheiro `.d.ts` lido enquanto o código compila, e tipos Scala mapeados para os seus tipos
+
+@ 0 1 0 1923a6d288395b810a68a2bfd786c58a
++       `Typescript` é o `Ecosystem` cujas definições são ficheiros de declaração TypeScript. Um
+
+@ 0 1 0 193c5acd323aa93a0950d5af5088dada
++       `#Grammar`, e uma navegação materializa-se pelo backend JS nomeado por `#Emission`
+
+@ 0 1 0 1d4f89dbde30959b1a57372ec5903045
++       Scala passa como argumento, no âmbito implícito, sem import:
+
+@ 0 1 0 01704424e30934b00be5bb07f7ba3a9c
++       Segundo, o modelo de declarações e o seu parser: `Typescript.Parser.parse` lê um código-fonte
+
+@ 0 3 0 0f243054d849f0d70de46a1fec1ee5d4
++       variáveis, com os seus membros e `Typescript.Type`s — com fidelidade suficiente para que uma
++       disciplina de compatibilidade calcule o seu hash, lançando `Typescript.Error` para qualquer
++       coisa fora da sua gramática, em vez de aproximá-la.
+
+@ 0 1 0 007d759f146f4da10936207f3f2b6f0a
++       Um membro que o ficheiro não declara é um erro de compilação, _xenophile: the foreign type
+
+@ 0 1 0 1bd01427bb5975c7039ef3b57db31a3b
++       Derivado da instância do próprio `T`: um `Optional[Text]` é aceite onde `string | undefined`
+
+@ 0 1 0 06e9fe3405da15d50c08594b4b7969b2
++   entry .Declared   o que todas as declarações têm em comum: um nome, um âmbito de namespace e se é exportada
+
+@ 0 1 0 04526d816b832006198963a5c044560c
++         O trait selado que cada caso de `Typescript.Declaration` implementa por meio dos seus
+
+@ 0 1 0 0a191fab5196865e07d6b7e9df6dfbb5
++   entry .Declaration   uma declaração de nível superior de um ficheiro `.d.ts`: interface, classe, alias, enum, função ou variável
+
+@ 0 5 0 04c8d0f52148becf0c0c2edcc392394a
++         Um enum das seis formas de declaração que um ficheiro de declarações pode conter, cada uma
++         com o seu `name`, o seu `scope` de namespace e se é `exported`. `Interface` regista os seus
++         parâmetros de tipo, a cláusula `extends` e os membros; `Class`, os seus parâmetros de tipo, a
++         classe base, a cláusula `implements`, os membros e se é abstrata; `Alias`, os seus parâmetros
++         de tipo e o tipo-alvo; `Enumeration`, os seus membros (nome e valor opcional) e se é um
+
+@ 0 2 0 18a2f64fd108a71108fb0601255a6f39
++         uma garantia materialmente diferente; `Function`, as suas assinaturas (várias quando é
++         sobrecarregada, na ordem de declaração); e `Variable`, o seu tipo e se é um `const`. Os três
+
+@ 0 3 0 1972f0b46a7b3c47063c87fda3b3fa7a
++         `exported` significa o que diz no momento em que uma declaração é lida: num módulo (um
++         ficheiro com qualquer `import` ou `export` de nível superior), apenas as declarações
++         exportadas são alcançáveis; num script global, todas são; e um namespace ambiente
+
+@ 0 1 0 12e6f1586e73e2a213acda8fe11bf8bc
++         `declare namespace a { namespace b { interface X {} } }` dá a `X` o âmbito
+
+@ 0 3 0 11ba6cc56931c64b1c254e1fa2d59253
++         contratos diferentes, então o âmbito faz parte de cada `key`.
++     entry .qualify   uma extensão sobre um `Scope`: um nome qualificado pelo âmbito, `a.b.X`
++         O âmbito vazio deixa o nome como está.
+
+@ 0 1 0 0997cd36b7ed04050a119d5c180fcb44
++     entry #key   o nome da declaração qualificado pelo âmbito, `a.b.X`
+
+@ 0 1 0 1a615a785fc5adab1f93d4b25409e390
++         chamada, assinatura de construção ou assinatura de índice), as suas `#signatures` — várias
+
+@ 0 1 0 09fc21ad283b8fa51b5c3812aca80707
++         contratos diferentes mesmo quando os seus tipos coincidem, e é por isso que a categoria faz
+
+@ 0 1 0 01ce94bfad472b3c0fa5aa50237ad634
++         A categoria decide como um consumidor pode referir-se ao membro: uma assinatura de
+
+@ 0 1 0 1d0a7780e72a0b941bcd5b20e451b267
++     entry #selector   a chave pela qual o membro é referido dentro da sua declaração
+
+@ 0 1 0 15e360a3fe63f36c11aed961d6416ba6
++         um tipo mapeado, um tipo template literal ou um binder `infer`, de modo que um ficheiro que
+
+@ 0 1 0 0a61a7088f0e79da1db942355bd6d040
++     entry .Parameter   um parâmetro de tipo: o seu nome, o seu limite `extends` e o seu valor predefinido
+
+@ 0 1 0 0da9ce992f560dca14a896aa919830e9
++       entry #default   o valor predefinido `T = U`, se houver
+
+@ 0 1 0 0c6d0af4e151033813b926ee0df71358
++           parâmetro com valor predefinido), que quem chama pode omitir; ambos mudam quais pontos de
+
+@ 0 1 0 1c7c85cbd882eec30161f946ab8a8a1b
++         codificação canónica cujo hash uma disciplina calcula é estrutural e fica com a disciplina.
+
+@ 0 1 0 0e5f5eaa674f4b90036f0ca470b1a40e
++         `Typescript.Error.Reason`: um erro `Syntax`, com o seu detalhe e o token perto do qual
+
+@ 0 1 0 15cc9a5eafa996a50dd44b4e97cf091e
++         algo saltado em silêncio, já que um ficheiro de declarações lido parcialmente é um contrato
+
+@ 0 2 0 0a68d387257ca9f60d2996cec5bd0c93
++         é declarado duas vezes num mesmo âmbito (interfaces e funções mesclam-se, então uma
++         interface repetida é aceite).
+
+@ 1 1 0 1df6f46ca78e84d8111080e1482d5f8f
++         Cada caso carrega o seu subnúmero de erro:
+
+@ 2 1 0 0968150dc671076714ee7bb849c5ddaa
++     entry .communicable   renderiza um motivo como a sua mensagem, conforme a tabela em `Reason`
+
+@ 0 1 0 0019981e6f8c649d11bfca7e484c5357
++   entry .Parser   um parser de ficheiros de declaração TypeScript
+
+@ 0 3 0 17e425cfe3e20f4c0d4c92ada726e875
++         Um parser de *declarações*, não um compilador TypeScript: ele lê as formas que um ficheiro
++         `.d.ts` pode conter e nada sobre expressões ou instruções. Dentro desse âmbito, cada
++         construção é ou entendida ou rejeitada com um `Typescript.Error` — nunca saltada, que é a
+
+@ 0 1 0 155be639636811490ccc28fc9b32737e
++         `declare module`/`global`), sobrecargas (reunidas num membro com várias assinaturas, em
+
+@ 0 1 0 1a1553b96548a694045a7b1eeae735b0
++         algum e são saltadas. Comentários são saltados, e o valor de um literal string é o seu token,
+
+@ 0 2 0 1ee351f838596c73090404d544010a50
++         O parser precisa de uma `Tactic[Typescript.Error]` em âmbito: `strategies.throwUnsafely`,
++         ou `safely` para ler um ficheiro ilegível como `Unset`.
+
+@ 0 1 0 1790adaafdf401df0534ac7505381005
++     entry .lex   os tokens de um código-fonte, lançando `Typescript.Error` para uma string não terminada ou um carácter avulso
+
+@ 0 1 0 0821c1a7d9b5626e1d881a0bb8b9a0f0
++         Se o ficheiro é um módulo (qualquer `import` ou `export` de nível superior) ou um script
+
+@ 0 2 0 194aad29fbd9c7cf0c69333218e6d005
++         `export` no fim de um ficheiro decide retroativamente o status de uma declaração no topo.
++         Um nome de classe, alias ou enum repetido num mesmo âmbito é um erro `Duplicate`.
+
+@ 0 3 0 015e4007be701d49141d9e1c685a751e
++       `#parse` lê um código-fonte `.d.ts` e projeta as suas interfaces e classes na forma plana que
++       uma navegação `Foreign` lê: um `Map` do nome de cada tipo, qualificado pelo âmbito, para os
++       `Prototype`s dos seus membros. A projeção tem perdas por design — um protótipo descreve
+
+@ 0 2 0 049f2bb4cf0d7f29036c0a547c976367
++       `extends` e `implements` de uma classe) é resolvido contra as declarações do mesmo ficheiro,
++       de modo que `B extends A` também oferece os membros de `A`. Uma base que o ficheiro não
+
+@ 0 2 0 020e69200a0defb30d45219e396e86d8
++       propriedade ou um getter projeta-se como campo; um método ou um setter, como função,
++       tomando a *primeira* assinatura declarada quando é sobrecarregado (um protótipo regista uma
+
+@ 0 2 0 0a42a79d0341ac620e0ed66adb4b5a9d
++       opcional torna-se a união com `undefined`; `T[]` torna-se `Array` aplicado a `T`; um tipo literal
++       torna-se um tipo nomeado com o seu valor; e `null` é lido como `undefined`.
+
+@ 0 2 0 1398d3afbac2d9b2026df283e1f683e8
++   entry .parse   cada interface e classe de um código-fonte `.d.ts`, por nome qualificado, com os protótipos dos seus membros
++       Total: um código-fonte ilegível resulta num `Map` vazio.
+
+@ 0 2 0 0b5def111efedd6c017b18fa0e579269
++       campos, operações aplicam-se com os seus argumentos verificados, e herança, mixins e partials
++       são resolvidos por `WebIdlDialect`, a `#Grammar`. Uma navegação materializa-se pelo backend
+
+@ 0 1 0 0fe76be74084af510c474c74719d0ed1
++       companheiro, então ficam no âmbito implícito sem import.
+
+@ 0 1 0 10030095e7924cdf129a23e0a4510c83
++       O companheiro também guarda o modelo de declarações e o seu parser: `WebIdl.Parser.parse` lê
+
+@ 0 1 0 1cdda3525da4b67e1d0be4c0cc635c86
++       os âmbitos `[Exposed]`, os membros obrigatórios ou opcionais de dicionários e os valores de
+
+@ 0 1 0 043e5da01073f768198fdf2c478488a4
++       — e lança `WebIdl.Error` para qualquer coisa fora da sua gramática. Um argumento com o tipo
+
+@ 0 1 0 1e52a61dd22ddcde04114cd1a2e85e3a
++         O seu `#name`, o seu tipo estrangeiro `#typed`, e se é `#optional`, `#variadic`
+
+@ 0 1 0 1d608cfabcb0f9c509e1cd3c610bb686
++         então apenas a sua presença é guardada.
+
+@ 0 1 0 1b6cf611f4f3587a0d97af43ec95e74d
++     entry #default   se o argumento declara um valor predefinido
+
+@ 0 4 0 173fb55a82e913280c4d985a92b5760c
++         A `#kind` de um membro, o seu `#name`, o seu tipo `#typed` (o tipo do atributo ou da
++         constante, ou o resultado de uma operação), os seus `#arguments`, e se é `#readonly` ou
++         `#static`; uma operação especial (`getter`, `setter`, `deleter`) regista a sua
++         palavra-chave como `#special` e pode ser anónima. O companheiro guarda `Kind`.
+
+@ 0 1 0 1f83eababa007c9a002383d02760224d
++     entry #name   o nome do membro; vazio para um construtor ou uma operação especial anónima
+
+@ 0 1 0 1f931c9bf8c9d3f601bb548c7e86e0b6
++     entry #selector   a chave do membro dentro do seu contentor
+
+@ 0 2 0 1b6a2e83fda04b8c087f5003ae3895da
++         setter ou deleter anónimo.
++   entry .Field   um membro de um dicionário: o seu nome, o seu tipo, e se é `required` ou tem um valor predefinido
+
+@ 0 2 0 10cc8f55348dee7814efa60ef40d7926
++         Um membro obrigatório incorpora-se à identidade do próprio dicionário — acrescentar um
++         quebra cada chamador que constrói o dicionário — enquanto um membro opcional fica por si.
+
+@ 0 1 0 0a9d2bd066abe689042c9ee3cb57ed65
++     entry #default   se o campo declara um valor predefinido
+
+@ 0 1 0 0ec9db77648a16031adaf8556ac64902
++         Um enum das formas de definição: `Interface` (com o seu pai, os âmbitos `[Exposed]`, os
+
+@ 0 1 0 1a25de9fbc017d161613eb6fcfb98280
++         partial), `Namespace`, `Enumeration` (os seus valores string), `Alias` (um `typedef`),
+
+@ 0 1 0 09d72e336d5c57ef1316838b9333fdcd
++         `WebIdl.Parser.parse`. O `#reason` é um `WebIdl.Error.Reason`: um erro `Syntax`, com o seu
+
+@ 0 2 0 099b4945ae36f0fa16d9f891461e7471
++         deliberadamente um erro e não algo saltado, já que um contrato de capability lido
++         parcialmente subestima o que o ficheiro declara — ou uma definição `Duplicate`.
+
+@ 1 1 0 021438d3acd027c802493d5b480cf28a
++         Cada caso carrega o seu subnúmero de erro:
+
+@ 2 1 0 0f7b2ca0e4badb6e0a37358f8e7adae6
++     entry .communicable   renderiza um motivo como a sua mensagem, conforme a tabela em `Reason`
+
+@ 0 1 0 120176441523fe2707565aaf00123b8d
++         typedefs, callback functions e instruções `includes`, com os seus atributos, constantes,
+
+@ 0 1 0 1815afcf6a37b5ab13b9a5acd0ed62fe
++         construtores, declarações intrínsecas e âmbitos `[Exposed]`. Qualquer outro atributo estendido
+
+@ 0 3 0 1ef4db85e9cdf9fd0aac43aad07ab77c
++         que os dois leitores de um mesmo ficheiro concordam sobre como um tipo se chama. Uma
++         construção fora do vocabulário lança `WebIdl.Error` em vez de ser saltada; uma definição
++         precisa de terminar com `};`.
+
+@ 0 1 0 1051279ee60f91eb156fb783635de781
++         O parser precisa de uma `Tactic[WebIdl.Error]` em âmbito: `strategies.throwUnsafely`, ou
+
+@ 0 5 0 007b6c9464e96d9f148b5843f0babb6d
++       fragmento e projeta-o na forma plana que uma navegação `Foreign` lê: um `Map` do nome de
++       cada tipo para os `Prototype`s dos seus membros. Uma `interface` (ou um `namespace`) torna-se um
++       tipo navegável cujos membros são os seus atributos, constantes e operações nomeadas; um
++       `dictionary`, um tipo cujos membros são os seus campos; um `enum` resolve-se para `string`.
++       Construtores, operações especiais anónimas e declarações intrínsecas não são navegáveis.
+
+@ 0 2 0 1a7e89bdb09436a118470213c82e42ad
++       corpo de uma `partial interface` mescla-se ao tipo que ela estende; e os aliases `typedef`
++       e `enum` resolvem-se transitivamente, de modo que um atributo de um
+
+@ 0 1 0 1fbaeb50ab0a6f710944b752165be676
++       Total: um fragmento ilegível resulta num `Map` vazio.
+
+@ 0 1 0 04ffee4542539df6139a227f47fcc77b
++       `Wit` é o `Ecosystem` cujas definições são ficheiros WIT (WebAssembly Interface Types), a
+
+@ 0 1 0 121adb42db08ac861b1c7862be8922a8
++       `invoke` materializa-a pelo backend Wasm nomeado por `#Emission` (`xenophile.WasmInvoke`, no
+
+@ 0 1 0 1f3f903b0ff0034c119b016a08bf4b53
++       backends WASI das bibliotecas de sistema de ficheiros, relógio, aleatoriedade, ambiente,
+
+@ 0 1 0 1c524414105097d902da3da0e8629067
++       argumento e um resultado é lido. Eles estão no companheiro, então ficam no âmbito implícito
+
+@ 0 1 0 1a8f83e43c3bda0a0db247792ae30146
++       row  `B8`, `B16`, `B32`, `B64`  `flags`, dimensionado para conter os seus membros
+
+@ 0 2 0 00980d55cf02d7ca0892a5321b7cbf3c
++       O companheiro também guarda o modelo de declarações e o seu parser: `Wit.Parser.parse` lê um
++       código-fonte num `Wit.Document` por secção `package`, cada um com as suas `Wit.Interface`s
+
+@ 0 1 0 053a60a29fe3e37111bfffdfbc13c7c4
++       `Wit.Item`s) e os seus `Wit.WorldModel`s, e lança `Wit.Error` para qualquer coisa fora da sua
+
+@ 0 1 0 09a689e3e70bb9c81f6bd3891fe4a97c
++       conter os seus membros: `b8` para até 8, `b16` para até 16, `b32` para até 32, e `b64` além
+
+@ 0 1 0 061664b0d206b95a199600eaf1e45ff5
++   entry .Function   uma função WIT: o seu nome, parâmetros nomeados, resultado opcional, e se é `static` ou um `constructor`
+
+@ 0 1 0 17df130310ff2d240112340d048bf914
++     entry #result   o tipo de resultado, ou `Unset` para uma função que não devolve nada
+
+@ 0 1 0 16edbc4e030763a41b2a6cf2cf5227ee
++         nomes dos seus casos), `Flags` (os nomes dos seus membros), `Resource` (os seus métodos,
+
+@ 0 1 0 1c622099c3ca1a0f0b8bc384df49631a
++   entry .Interface   uma interface WIT: o seu nome e os seus itens, em ordem
+
+@ 0 1 0 1981714ba6ff479807b68fd302681ec6
++   entry .WorldModel   uma declaração `world`: os seus imports e exports referenciados, e os seus itens inline
+
+@ 0 1 0 0e38820a30187f29062674a57cb3bf6b
++         escritos, `wasi:io/streams@0.2.0` ou um nome simples do mesmo pacote); os seus itens inline —
+
+@ 0 1 0 08cc21f321559709166b993e39b30ce2
++         nome pareado com a sua função, ausente no caso de uma interface inline. `WitDialect.worlds`
+
+@ 0 3 0 0308e5a2a7547a4b117ff5bb5afcb510
++     entry #inlineImports   os imports inline: cada nome com a sua função, ou `Unset` para uma interface inline
++     entry #inlineExports   os exports inline: cada nome com a sua função, ou `Unset` para uma interface inline
++   entry .Document   uma secção `package` de um código-fonte WIT: o seu id de pacote, versão, interfaces e worlds
+
+@ 0 1 0 12ce9c5e54f5d5890fdd3c63f81f3b20
++         Um ficheiro `.wit` curado pode conter vários pacotes (os subconjuntos do WASI que os
+
+@ 0 1 0 1cc2249ff292ef421acf70b2d312e7bf
++         `Syntax`, com o seu detalhe e os tokens perto dos quais ocorreu; uma construção
+
+@ 0 2 0 0f4d18a64a7dd3301ab6fcb23ab01f5a
++         um erro e não algo saltado, já que um contrato lido parcialmente é um contrato menor do que
++         o que o ficheiro declara, e um item instável num contrato publicado seria uma alegação
+
+@ 1 1 0 153c0691090f95fb1faa6bf781b510ee
++         Cada caso carrega o seu subnúmero de erro:
+
+@ 2 1 0 0ea1027b6ea8d3a218186c9ebd53874e
++     entry .communicable   renderiza um motivo como a sua mensagem, conforme a tabela em `Reason`
+
+@ 0 1 0 1940784332cf630e0c54ff25b88d8979
++         declarada: pacotes com as suas versões, interfaces com records, variants, enums, flags,
+
+@ 0 1 0 1b578d600a7a19a41c40ec89c775f7a2
++         cláusulas `use`, e worlds com os seus imports e exports, referenciados ou inline. Os
+
+@ 0 1 0 0268bdfb1b6425541c40df1894cb737a
++         `@since(…)` são consumidas, já que a linhagem já regista quando um item chegou, enquanto
+
+@ 0 1 0 1f97daf0481d00951e3e30f024ff7077
++         saltada.
+
+@ 0 1 0 148319ffacf52684175881536c06ab33
++         O parser precisa de uma `Tactic[Wit.Error]` em âmbito: `strategies.throwUnsafely`, ou
+
+@ 0 1 0 002299aa70e3a5b5067b29d572f56053
++     entry .parse   os documentos de um código-fonte WIT, um por secção `package`, lançando `Wit.Error` se ele não puder ser lido
+
+@ 0 3 0 19b258d55d0a308602fbeeb8720454a4
++       código-fonte e projeta-o na forma plana contra a qual o backend Wasm faz o marshalling: um
++       `Map` do nome de cada tipo para os `Prototype`s dos seus membros. As funções de uma
++       interface tornam-se membros de um tipo com o nome da interface, cada uma qualificada com o id
+
+@ 0 5 0 0a88c2a803b968050be896ea1a02377c
++       componente; os campos de um `record` tornam-se os membros de um tipo com o nome do record; os
++       métodos de um `resource` tornam-se os seus membros, registando o resource e se cada um é `static`
++       ou um construtor, para que uma invocação possa passar adiante o handle do recetor. Um
++       `enum` reduz-se ao discriminante sem sinal que contém os seus casos (`u8` até 256, `u16` até
++       65536, `u32` além disso), `flags` ao vetor de bits que contém os seus membros (`b8`, `b16`,
+
+@ 0 1 0 02b604d51fc8439a1d144d27d3a713ff
++       braços (os que faltam são preenchidos com `_`), e os aliases `type` resolvem-se
+
+@ 0 1 0 09efadab8706730e105756d26facf17e
++       regista o módulo que o define, de modo que uma função em outro lugar que o mencione se
+
+@ 0 1 0 01ae1f6b1b7b58da00060e51f9f3c077
++       o outro leitor: cada `world` de um código-fonte, com os seus imports e exports como ids do
+
+@ 0 1 0 14ee6ea037ffc87c0af7ca8aecc5adee
++       regista sobre um componente.
+
+@ 0 3 0 03320a017ca4352c1b4ccf8c0bfa639d
++   entry .parse   cada interface, record, resource e variant de um código-fonte, por nome, com os protótipos dos seus membros
++       Total: um código-fonte ilegível resulta num `Map` vazio.
++   entry .worlds   cada `world` de um código-fonte, por nome, com os seus imports e exports como ids do Component Model
+
+@ 0 1 0 0324b04ec024c82b08f4317629d09383
++       pacote) é qualificado com o id do pacote, de modo que cada id no resultado é um
+
+@ 0 1 0 1f4644b20fbfa3e8027153eb1a0cf6ed
++       `Wit.Error` se o código-fonte não puder ser lido, então quem chama e tolera um ficheiro que

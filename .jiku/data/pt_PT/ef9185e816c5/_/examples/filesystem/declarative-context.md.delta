@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 2 0 0d961436a0ce2ada0dd0713c7db2140d
++ Mover um ficheiro para um caminho já ocupado ou destrói o que está lá, ou se recusa a fazê-lo, e
++ nenhuma das duas opções serve para todos os programas. Por isso, `moveTo` não tem predefinição: ele não
+
+@ 0 3 0 04303faf6febedfc1c677b57017921a8
++ O exemplo é compilado, e não é executado, já que moveria um ficheiro.
++ [Copiar, mover e eliminar](../../soundness/modules/filesystem.md#copying-moving-and-deleting)
++ lista as cinco questões e as suas respostas, e

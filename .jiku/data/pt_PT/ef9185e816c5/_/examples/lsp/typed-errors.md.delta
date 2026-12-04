@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 08a2a817c2cc33f70394dbfd3a82cbaa
++ handler é emprestado um lugar onde levantá-lo, e o servidor transforma-o numa resposta de erro
++ JSON-RPC com o código de transmissão do motivo e o id do pedido. Nenhum handler constrói essa
+
+@ 0 2 0 17175ed25a918b7a17fbdc10c9c6676b
++ saída padrão. [Relatar erros](../../soundness/modules/lsp.md#reporting-errors) descreve o que
++ acontece com uma falha levantada para um pedido, e para uma notificação.

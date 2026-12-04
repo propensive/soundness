@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 141f11a8ae9b84330f67aa22f58dad72
++ Aparece um carácter que não é permitido num hostname DNS.
+
+@ 0 1 0 1c4ab94aa8d7dc050b9b4a5469cf51f5
++ **Resolução.** Remova ou substitua o carácter problemático.

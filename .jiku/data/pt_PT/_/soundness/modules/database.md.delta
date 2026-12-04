@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 1 0 1f2082dc35b34ee616e3ffea3e6fc76f
++ ## Bases de dados
+
+@ 0 2 0 1d40a9a8bf0dffb1028707e87abcb7e2
++ base de dados suporta são declaradas *no seu tipo*, de modo que relacionar duas entidades que o
++ schema não liga é um erro de compilação.
+
+@ 0 1 0 0f3221d210218ba9162adc47a48489b2
++ Ele tem a forma de uma base de dados relacional, com entidades, chaves estrangeiras e joins, para
+
+@ 0 2 0 1f62dff0b9c7ee9300817e810e96999e
++ Os modelos de dados em memória tendem a tornar-se mapas de mapas: entidades indexadas por id,
++ relações como `Map[Id, Set[Id]]`, e o schema, que diz que espécies de coisa podem relacionar-se
+
+@ 0 1 0 15511b65d28144be1d066ac9e5cdace4
++ Aqui as relações são um tipo. Uma base de dados é criada *da* sua tupla de relações, e cada
+
+@ 0 1 0 0a9e551102c222620abf5e5dd6e11fa3
++ imprimam os seus resultados:
+
+@ 0 1 0 1b3dc88a1ee5bc020bee72d9a9b3624b
++ ### Declarar uma base de dados
+
+@ 0 1 0 06f6ee1697e1e888109699f71ab2da91
++ As relações formam o tipo da base de dados. `A -< B` lê-se “um `A` pode ter `B`s”:
+
+@ 0 2 0 1428d19033d4deac1bfe74d6aa695595
++ `store` faz o interning de um valor e devolve a sua referência tipada. A referência é uma
++ `Ref of Box in db.type`, de modo que não pode ser confundida com uma referência de outra base de
+
+@ 0 1 0 1ff0b4c7b3e44aee04ebe8a980e9954d
++ Uma referência nem precisa de vir de um `store`. Quando uma entidade traz a sua própria chave, como um
+
+@ 0 2 0 1bac9faf70d010440e46cd7ec9287a89
++ a que se refere. Uma instância de `Resolvable` diz como uma chave encontra a sua entidade. Esta é
++ construída a partir de um conjunto de valores, e procura-os pelo campo marcado com `@primary`:
+
+@ 0 2 0 17175104226e562313389e763a04c00d
++ Com isso no âmbito, `ref` obtém a referência de um valor, que não guarda nada além da sua chave.
++ Aplicar a referência resolve-a de volta:
+
+@ 0 1 0 068bfd44ef5c55b11be2071171fdadbd
++ `lookup`. Cada uma só é válida para uma relação que o tipo da base de dados declara:
+
+@ 0 1 0 1f58812386c627da042b204a806411a2
++ Esse é o ponto. O schema não é documentação, mas um tipo, e uma operação fora dele nunca é executada,
+
+@ 0 1 0 110a38a7876d361e0cf43aab8f5da698
++ ele não está. É assim que um valor que chega de outro lugar é casado com o que a base de dados
+
+@ 0 1 0 0effe9831d01d8e01b5f3ab28267eacb
++ a identidade na base de dados é por valor, e não por alocação:
+
+@ 0 2 0 17873170a2f2132a0d2d1c2c4305f923
++ possa ver. Uma referência de uma base de dados não pode ser desreferenciada noutra. O tipo diz
++ a que base de dados ela pertence, e não há como construir uma que minta.
+
+@ 0 1 0 0cd70cd2c6c71ce507e214fe7ca1a0e4
++ não numa linguagem de consulta embutida em strings. O compilador a verifica como o resto do
+
+@ 0 2 0 113c9bb4052a7c2003c6f5f4c7f859bb
++ - [Registos](records.md) tipa dados cujo schema vem de uma base de dados real.
++ - [Servidor HTTP](http-server.md) serve os dados que uma base de dados guarda.

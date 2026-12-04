@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 08e5382c405541c117c97eecbbd02a21
++ O tipo de um campo precisa de ser, ele próprio, descodificável: um tipo com descodificador próprio,
++ outra case class, uma enumeração ou um sealed trait. Um tipo que não seja nenhum desses é um erro
++ de compilação, e a mensagem nomeia o campo, a case class a que ele pertence e o tipo que não pode
++ ser descodificado. Um `Vial(label: Text, contents: Poison)`, em que `Poison` é uma classe comum, é
++ recusado com:
+
+@ 0 2 0 06ca997eeb578efd112a4ded20943c9b
++ derivação pode falhar, e [Descodificação](decoding.md) descreve os descodificadores que transformam
++ um único valor de texto, como uma string JSON, num tipo próprio.

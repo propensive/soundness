@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 000dc3b9d260e401045ae41c78e8571a
++ # Um caminho que precisa de dizer como é dividido
+
+@ 0 1 0 019553dafbe854840da6e4e3428f2bf5
++ O primeiro carácter de um caminho TEL é o seu delimitador, e o resto é lido por ele. Um literal

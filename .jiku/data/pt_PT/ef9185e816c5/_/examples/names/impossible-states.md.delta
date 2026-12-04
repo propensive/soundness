@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 17029900883ae05914cb562eb683eb1b
++ próprio, então um nome que foi validado para um não é aceite onde o outro é exigido.
+
+@ 0 1 0 0c2e28adbf426aed19a09ab57f00706b
++ [Combinar regras](../../soundness/modules/names.md#combining-rules) diz por que os dois nunca

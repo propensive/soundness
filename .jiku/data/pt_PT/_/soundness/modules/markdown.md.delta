@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 021021a9152d89c70518d205cc2da058
++ comentários e documentação. Ele é analisado, segundo a especificação CommonMark, numa árvore
+
+@ 0 1 0 0858c4b02a54ba7910f950432368d2bb
++ ser confundidos. Cada um torna-se a categoria de [HTML](html.md#precise-types) que é válida no
+
+@ 0 1 0 1265fe9bd2e6e73b08ba9e4dc19a8d79
++ a estrutura do conteúdo inline é a enumeração `Prose`, e o tipo de um documento regista qual
+
+@ 0 1 0 1c2fd17c64639c1d010e159d8a69a3a2
++ exatamente o conteúdo que cada nó pode ser. Um documento analisado numa árvore tipada, e não
+
+@ 0 1 0 1941b1e9027b994f086cae58398de2d0
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus
+
+@ 0 1 0 0a6faf69a5ca23270041d2ff6423987f
++ `Parser.parse` lê texto Markdown num documento, que é um `Markdown of Layout`:
+
+@ 0 1 0 0345c9d28d18667b0735cd9c0077fed4
++ Toda a suíte de conformidade do CommonMark passa pela entrada de streaming, um carácter por
+
+@ 0 1 0 0e22f6006ecf53ac026683afd868a591
++ documento de blocos torna-se conteúdo de fluxo, e o conteúdo inline dentro dele torna-se
+
+@ 0 1 0 0c55bb41f2e7c45e05b2dce965d7bdf9
++ Os `children` de um documento são nós `Layout`, e cada um tem o seu conteúdo inline como `Prose`.
+
+@ 0 1 0 06601d330568df54009f3404de37bd80
++ row  `Heading`  um título, com o seu nível de 1 a 6
+
+@ 0 1 0 12a709985af1cdde18ce6c2a7e6fb79b
++ row  `CodeBlock`  um bloco de código, com a sua info string
+
+@ 0 2 0 0a68991b7468c4951b42ae3d2a56ef1c
++ row  `Link`  um link, com o seu destino e título opcional
++ row  `Image`  uma imagem, com o seu destino e título opcional
+
+@ 0 1 0 176b0868061cb9761f0357d1ea722641
++ ### Escrever o Markdown de volta
+
+@ 0 2 0 04ae000815f9397a15cb8385f42b6283
++ `show` escreve um documento de volta como texto CommonMark. Uma escolha de formatação no âmbito
++ pode quebrar a saída numa largura em colunas, para gerar Markdown legível:
+
+@ 0 1 0 161ca2d0a39b3877147ee3a91ade2451
++ Títulos, ênfase e código tornam-se estilos ANSI, para exibição numa consola com uma largura dada:
+
+@ 0 1 0 1cf100856f00df6701a0eb5a9ef89c61
++ - [Realce de sintaxe](syntax-highlighting.md) colore o código num bloco de código.
+
+@ 0 1 0 0cd80879a6bb448204015c81acdd491e
++ - [Páginas web](pages.md) contêm Markdown renderizado como o seu conteúdo.

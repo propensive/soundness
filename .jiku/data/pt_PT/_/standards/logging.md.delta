@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 1 0 08c99d6f2c1d9d26103ce222d5b5e30c
++ Este documento define quando, o que e como registar logs nas bibliotecas do Soundness. Ele
+
+@ 0 1 0 056d974808f2a15a168fb0a121d8b5e8
++ O logging é seguro em tipos: um método que regista logs declara essa exigência no seu tipo de
+
+@ 0 2 0 0c94bc855209342212daf526669ad360
++ strings brutas. Um `Logger` (um `Sink`) definido no âmbito de quem chama recebe os eventos; sem
++ nenhum logger no âmbito, o logging é silencioso e gratuito, de modo que uma declaração `logs` não
+
+@ 0 1 0 0fae55890ec4f88e17360176822101e5
++ ## 1. Quando registar logs
+
+@ 0 1 0 14670535cb18ac151e6bfd72c4611168
++ Um método deve registar logs se, e somente se, realiza um **efeito colateral observável com
+
+@ 0 2 0 173c3a0c814b9b4a02afb6ec94a1ea5a
++ row  Rede  ligar, vincular, escutar, aceitar, enviar, receber, fechar, fazer upgrade
++ row  Sistema de ficheiros  abrir, ler, escrever, criar, apagar, mover, criar link simbólico, observar
+
+@ 0 1 0 13da862efdd281b207502d1e34ada01f
++ row  Serviços externos  pedidos HTTP, protocolos de daemons, Docker, registos de pacotes, downloads e uploads
+
+@ 0 1 0 0bf1c39819dea27e10eb2b2e4777a465
++ Trabalho puro, limitado pela CPU ou em memória **não deve** registar logs: hashing, cifragem,
+
+@ 0 1 0 1be3b0f06ba9b695107477d5573def68
++ Um método adere nomeando o seu tipo de evento no tipo de retorno:
+
+@ 0 1 0 1aa19eefb85cb82c0aa3dbcba5431019
++ Um método pode registar mais de um tipo de evento por encadeamento:
+
+@ 0 2 0 1cc7d72c6206537b178bfbe4055eccbb
++ assinatura e quebra o override. Registe o log no método de extensão público que *chama* a classe
++ de tipos; essa também é a granularidade certa (uma entrada por operação no nível do utilizador, não
+
+@ 0 3 0 13883fc8b6a6f6590ab34454d8c1096f
++ row  `Fine`  detalhe de alta frequência, por unidade, útil apenas durante a depuração  cada quadro, pacote, abertura de ficheiro, pedido recebido, acerto de cache
++ row  `Info`  uma linha por operação lógica significativa ou marco do ciclo de vida  uma ligação estabelecida, um servidor a passar a escutar, um pedido enviado, um processo iniciado, um arquivo compactado aberto, um download concluído
++ row  `Warn`  uma condição recuperável, ou inesperada mas tratada  um kill forçado, uma ligação reiniciada ou uma nova tentativa, um stream quebrado, um timeout de inatividade, uma violação de protocolo tratada com elegância, um fallback adotado
+
+@ 0 1 0 0a4ff9ab6db36b111d2e2099c52a9723
++   cell  uma operação que falhou de forma irrecuperável, emitida junto com o `Error` que está a ser lançado; usado com moderação
+
+@ 0 1 0 148b12f29b60fbe31302c37e413b28a0
++ mesmo sendo “normal”, enquanto um vínculo único por ligação é `Info`.
+
+@ 0 1 0 0765f3f812758b0a17286cb5247e1b90
++ ## 3. O que registar
+
+@ 0 2 0 010089f24a90eb79139770597e3f61ca
++ - **Identifique o recurso**: endereço e porta, caminho, PID, URL, id do stream, nome do ficheiro
++   compactado ou da entrada, id do contentor.
+
+@ 0 2 0 0b59c224f328796d16c2c78ce2fcee6a
++ - **Nunca registe segredos**: credenciais, tokens, cookies, material de chave, cabeçalhos de
++   autorização, ou corpos inteiros de pedidos e respostas. Registe, em vez disso, uma versão
+
+@ 0 1 0 0e0ea845fb4544dc028ec8dc5645fa25
++ - **Limite o tamanho**: registe comprimentos e prévias, não payloads inteiros.
+
+@ 0 3 0 14fd7511f5ffa2fd02a1ec8bedd67c7f
++ `Log.fine`/`info`/`warn`/`fail` recebem o seu argumento **por nome**, e `Loggable.fanOut` consulta o
++ `accepts(level)` de cada sink *antes* de forçá-lo. Assim, quando nenhum sink está no âmbito, ou
++ nenhum aceita o nível, o valor do evento nunca é construído e os seus campos nunca são avaliados —
+
+@ 0 1 0 1540b169782a80ba1891b48203d60b5e
++ contexto existe, e ainda assim só quando o evento é de facto registado.
+
+@ 0 2 0 0ae4a109befb5c75138780f62f2390e7
++ Cada módulo que regista logs define um único `enum` chamado `Event`, aninhado no objeto que nomeia
++ o seu domínio (`Exec.Event`, `Http.Event`, `Io.Event`), com o `object` companheiro antes do `enum`
+
+@ 0 1 0 0a95ebece83b2ba91295aea37674ebad
++ ### Compor com `Exec.Event`
+
+@ 0 1 0 1687f9eee7d6f14518403ac500dd9411
++ Uma mensagem precisa de dizer algo específico: `m"a failure occurred"` não é aceitável — nomeie o que
+
+@ 0 2 0 003ea7aff0145b5e1bd10cd6bb11f66f
++ Um evento de ciclo de vida é registado uma vez, em `Info`; um evento por unidade (por quadro, por
++ ficheiro) é registado em `Fine`; uma anomalia tratada é registada em `Warn`.

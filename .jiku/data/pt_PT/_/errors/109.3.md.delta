@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 2 0 07e083172968fd8717c0387dbe3f9a1d
++ O instalador do Exoskeleton grava ficheiros de conclusão do shell e de launcher
++ no ambiente do utilizador. Este erro relata uma falha na etapa de
+
+@ 0 1 0 1d4ee78c0d16a5a108162616a3cae7a0
++ ambiente — por exemplo, falta uma variável de ambiente necessária ou um ficheiro
+
+@ 0 2 0 17b74b2a8f1abe850f312b4575ee46bf
++ **Resolução.** Execute o instalador num ambiente onde as
++ variáveis e os ficheiros de configuração esperados estejam disponíveis; consulte a
+
+@ 0 1 0 03843c17a44a53db0ce5d641e0b67fcb
++ Ocorreu um erro de E/S ao gravar um dos ficheiros de instalação.
+
+@ 0 1 0 0297078c7242c68b09b3e4e9deffc0a4
++ **Resolução.** Verifique as permissões do sistema de ficheiros e o espaço livre nos

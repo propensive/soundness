@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 1 0 0294d7f54b24b2971742d9ca5db20182
++ recebe duas sequências e devolve um `Diff`: um valor [imutável] que lista as inserções, as
+
+@ 0 1 0 05366bccd2d4ebe5105cdcf708460591
++ conhecido formato unix e lido de volta. Também pode ser refinado num diff *alinhado*, que
+
+@ 0 1 0 10c081245c3e823404b5452e7da68aad
++ Controlo de versão, sincronização e saída de testes dependem de diffs. Eles costumam ser vistos
+
+@ 0 1 0 0590ca13b5c754ca1b90cb9e7908211b
++ de qualquer sequência precisem de ser reconciliadas. Aqui, ele é um valor sobre elementos de
+
+@ 0 1 0 0a9e551102c222620abf5e5dd6e11fa3
++ imprimam os seus resultados:
+
+@ 0 1 0 07eae26945dacb3106bab33d5019cac5
++ `diff` compara duas sequências e devolve o script de edição:
+
+@ 0 1 0 1b17acfc0ff5b65c10a48e053a70e542
++ (`Diff.Par`), e guarda a sua posição na sequência da esquerda, na da direita ou em ambas. As edições
+
+@ 0 1 0 1a140ce9806f86fc0797e81ed1b37033
++ da esquerda na da direita. Os elementos podem ser caracteres, linhas de texto ou registos. Um
+
+@ 0 1 0 0854d3e01bffc5191afff45e03f6fc75
++ `flip` inverte um diff. Cada inserção torna-se uma remoção, e cada remoção uma inserção, de modo
+
+@ 0 1 0 08e6f28456aabd4016ed47ff282b0551
++ para comparar registos, é mais útil *emparelhar* as duas, e ver o novo elemento como uma
+
+@ 0 1 0 090f8b117b7eb15f14d0d6a88c7ed0bc
++ `Sub` onde uma remoção e uma inserção correspondem. Aqui, duas palavras são similares quando a sua
+
+@ 0 1 0 1ee6513291c6b53916bfb3dd1868d587
++ As palavras similares emparelham-se como substituições. Só um elemento que é realmente novo, ou que
+
+@ 0 1 0 030ae455af5d6fce1dacd178fcbc4797
++ column  Regista
+
+@ 0 1 0 1c342ac34d0a9eca1e6a31262b5a5059
++ row  `Sub`  um elemento da esquerda emparelhado com o seu substituto da direita  esquerda e direita  só `RDiff`
+
+@ 0 2 0 0c9f7d2a7acae92511a0f0ed581e0fd1
++ curta com números iguais de inserções e remoções torna-se substituições, diga o predicado o que
++ disser. Por omissão, isso se aplica a uma região com uma de cada. Nesse tamanho, a correspondência
+
+@ 0 1 0 1d3f81be4170d4860c4118ae8636a5cb
++ O mesmo formato é lido de volta para um `Diff`, então um ficheiro de patch é um dado legível:
+
+@ 0 2 0 1df62134df6e2be71ac4a4794f4066c9
++ O formato unix é exato. Um patch deve declarar o seu contexto e os seus números de linha corretamente,
++ ou não se aplica. Isso convém a um sistema de controlo de versão. Não convém a uma pessoa, ou a um
+
+@ 0 1 0 05fefcef8a87acb90d2564ee0cf58520
++ Linhas inalteradas ficam de fora, e o redraft encontra o lugar a que as suas linhas pertencem:

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0d556b0c90c305a908f98d86121b5e6a
++ O `Main-Class` de um manifesto de JAR precisa de nomear uma classe, e um manifesto que nomeia outra

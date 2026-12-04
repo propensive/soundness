@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1be62246c0a999ce007a22b724a7e9f5
++ # Um campo que não pode ser descodificado
+
+@ 0 1 0 159459aacdd069110da98f5134aebbac
++ Um descodificador é derivado campo a campo. Quando o tipo de um campo não tem descodificador, o

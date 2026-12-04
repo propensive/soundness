@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0fd4a1b6f1cbd0c917c7b1c435381527
++ variável: `case PortError(80)` responde apenas a uma falha da porta 80. O tratador recebe cada
++ erro do tipo, então outro caso, como `case PortError(port)`, precisa de casar com o resto, e sem

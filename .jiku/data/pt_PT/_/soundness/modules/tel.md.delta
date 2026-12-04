@@ -1,0 +1,265 @@
+jiku 2 language
+
+@ 0 1 0 039b6260c077eab70b2783d452622662
++ estruturada em árvore, escrita com indentação, que tem schemas. Soundness é a sua implementação de
+
+@ 0 2 0 1be77c9bf36682000c60f285ab481676
++ Um documento TEL é analisado num valor `Tel`, que preserva a sua apresentação: comentários,
++ layout e linhas em branco sobrevivem à leitura e à escrita. Ele é descodificado em case classes
+
+@ 0 1 0 106faae1195958db15a156afef2310c6
++ tipos a um documento e valida-o, e um documento tipado por um schema é navegado com o
+
+@ 0 2 0 0d65cdfa1b1220d210b2702393187af3
++ - preservadora da apresentação, para que um programa que modifica um ficheiro de configuração
++   não destrua os seus comentários e a sua formatação.
+
+@ 0 3 0 0aeba5f3ecf5170814a908563c4e526f
++ Um documento TEL é uma árvore de *compostos*. Um composto é uma palavra-chave, os seus *átomos*,
++ separados por espaços, e os seus filhos, indentados abaixo dele. O schema atribui um tipo a cada
++ composto, e essa tipagem é levada até ao Scala. Tipar um documento contra o seu schema em
+
+@ 0 1 0 1941b1e9027b994f086cae58398de2d0
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus
+
+@ 0 1 0 09d7178004d9fd06100f39315b772b9d
++ Cada linha é um composto: uma palavra-chave e, em seguida, os seus átomos. A indentação aninha um
+
+@ 0 1 0 05bb20f90ec9f76712ef6d0a34452e14
++ ### Análise e descodificação
+
+@ 0 1 0 11956240dc4e28381c3f816e427739f4
++ `read[Tel]` analisa texto num `Tel`, e `as` descodifica-o numa case class. Cada campo é lido
+
+@ 0 1 0 1a3fbf9ac19a88f01a9fca007631eb28
++ Um documento ao qual falta um campo, ou que contém um valor do tipo errado, não é descodificado:
+
+@ 0 1 0 1e5fc76f0ed5ed27143fe06238a15b19
++ escrito ou incorporado num documento maior. `show` escreve um `Tel` como texto:
+
+@ 0 1 0 05f4b4ccfba9d96318097068a3f3841c
++ escreve o mesmo texto como bytes, no `Codepage` no âmbito.
+
+@ 0 1 0 02c9ceafd0a6f5361519bfc7c2852e4b
++ `show` renderiza um `Tel` num único `Text`. Um documento grande não precisa de ser mantido na
+
+@ 0 1 0 0d9fadd13cca1b35118144e2dae20faf
++ As formas push servem para escrever num ficheiro, num [socket](sockets.md) ou num
+
+@ 0 1 0 1d885facef346b180809e1eaf2eca252
++ [Descodificação](decoding.md#policies-for-optional-fields) descreve:
+
+@ 0 1 0 1f2b79fec677999808bf0798d739094d
++ row  presente, mas rejeitada pelo descodificador interno  um erro  `lenientTelFaults` a leia como `Unset`
+
+@ 0 1 0 0b637c7543218c4c0ff15834b745dbf8
++ `verify` verifica um documento contra a forma de um tipo e dá-lhe esse tipo. Os seus campos são
+
+@ 0 1 0 05ec6d365109f2bd18a5406916da1a5c
++ Uma palavra-chave pode legitimamente repetir-se, o que um acessor para um único valor não
+
+@ 0 1 0 0b1c8cd4e2319d32062f35593aded746
++ Uma posição num documento é um `Telp`, um caminho TEL. O seu primeiro carácter escolhe o
+
+@ 0 1 0 0ab2cd3d037e5291090831d0fb96ac14
++ O caminho com que um erro de descodificação é marcado, como `/castle/city`, é ele próprio um
+
+@ 0 1 0 19e4c7907bdcbe6218c5e4aff476821d
++ ### Edição sem destruir o ficheiro
+
+@ 0 2 0 1945b693e1dd9c980db702618c560513
++ Um documento TEL mantém os seus comentários, linhas em branco e layout para que um programa possa
++ mudar um valor e gravar o ficheiro de volta, sem reformatar tudo o que uma pessoa escreveu.
+
+@ 0 1 0 161b4126307aa6df0c549f5cd386f674
++ `modify` substitui o composto de um campo, ou acrescenta-o onde o campo está ausente:
+
+@ 0 2 0 08cafc7bbae5565f0c1f14a63adf513c
++ O resultado é um documento, não uma string, então uma sequência de edições compõe-se, e o
++ ficheiro é gravado uma única vez no final.
+
+@ 0 1 0 0d6a48de367ad4730920ea715ae2db72
++ registos, escalares e selects, que se compõem em camadas. Um schema é derivado de um tipo
+
+@ 0 2 0 1c97785a73316b8f1a7f9ef1ae445a8f
++ Cada registo ou select num schema derivado recebe o nome simples do seu tipo. Onde dois tipos
++ diferentes alcançados a partir da raiz partilham um nome simples, como `Phrase.Code` e
+
+@ 0 2 0 0a6e7278516c591614042ed8c7317120
++ como erros tipados, cada um com um caminho até ao elemento problemático. Sob uma estratégia que
++ [acumula falhas](errors.md#accumulating-failures), todas as falhas de um documento são recolhidas
+
+@ 0 1 0 0a687d9da421edd30ea61f580fe3a455
++ refinam campos. É assim que um schema partilhado entre vários programas é estendido por um
+
+@ 0 1 0 0debd7fa1d3879b50cd47fb210e0df2e
++ Os valores dos campos são verificados por *validadores* nomeados. O registo embutido cobre as
+
+@ 0 2 0 1e442514a4c6bade03eda3f6ec9c079f
++ Numa linguagem estruturada por indentação é fácil errar um pouco, e um parser que desiste no
++ primeiro erro não ajuda uma pessoa que está a editar um ficheiro. Por isso a análise recupera-se,
+
+@ 0 1 0 0d8e37b72e991b091c7fb96891b84822
++ Os erros são relatados com a sua linha e coluna. Um documento cujas falhas foram recuperadas ainda
+
+@ 0 1 0 10e05e3dddf41a4b045b456d53688e6c
++ ### Registos tipados a partir de um schema
+
+@ 0 3 0 01bb60628485c8ba0ca409390b932dea
++ Onde o schema é a referência, um `Tel.Provider` lê-o em tempo de compilação e produz registos
++ tipados a partir de documentos correspondentes. O fornecedor é um objeto, declarado num ficheiro
++ próprio, que contém o schema. Cada campo é lido como o seu schema o declara:
+
+@ 0 1 0 09a08d6432760214115758e814e2b9db
++ row  um escalar  o tipo que o seu validador nomeia
+
+@ 0 1 0 1896a7481ae688be0162b88e6744c10f
++ row  um campo obrigatório  o seu valor, falhando com um `Tel.Provider.Error` quando ele falta
+
+@ 0 1 0 0e1305ed31be019a04e001b475b14a56
++ row  uma struct, ou uma referência a uma definição de registo  um registo aninhado
+
+@ 0 1 0 1b3fffb1134b98ab173d8f7f0930fc1c
++ row  `Sigil`  `sigil`  `Char`, falhando num átomo de mais de um carácter
+
+@ 0 1 0 0884f1b72e5dbb5400b271cdc7e0ba46
++ Um validador personalizado é lido por meio de um given com o mesmo rótulo, no âmbito onde
+
+@ 0 1 0 1ca1f16dd0930b590236e1153fee8f6e
++ Um fornecedor, e um registo lido por meio dele:
+
+@ 0 1 0 003614e16ba631eb107f19a8207605b7
++ [Registos](records.md) descreve os próprios registos.
+
+@ 0 1 0 0bfeedac5dfd9543159a9c5ec7f363f0
++ descodificado de volta. Um *hash de valor* tira a impressão digital do conteúdo, para verificações
+
+@ 0 1 0 10606f3cd483c3890262481207ff1305
++ O hash de valor é calculado sobre o conteúdo do documento, não sobre os seus bytes. Dois documentos
+
+@ 0 1 0 0a4a5d5c453c8eef0673db316ae407d2
++ para detetar uma mudança, onde o hash do ficheiro acusaria uma mudança sempre que alguém o
+
+@ 0 2 0 10790335ce541fad1741cb303615f0ca
++ Um quadro BinTEL *autocontido* leva o seu schema consigo, de modo que um documento pode viajar até
++ um leitor que nunca viu o seu schema e ainda assim ser descodificado:
+
+@ 0 1 0 174108715be93a881f40ea7dda15ab60
++ leitor pode confirmar que tem o schema certo antes de descodificar um único byte de dados. Um
+
+@ 0 5 0 027b9496b0bb456c014092fe7f4504ae
++ Os números em BinTEL são codificados num número variável de bytes, e os valores são tipados
++ pelo schema, não etiquetados no stream, e é daí que vem a compacidade. Cada documento enquadrado
++ também declara o seu próprio comprimento, logo após o número mágico. Um leitor pode, portanto,
++ delimitar, saltar ou repassar documentos sem ter o seu schema, e vários documentos podem
++ partilhar um mesmo stream:
+
+@ 0 1 0 05aa61d5e39bc6d5047de37f69df9045
++ row  `Bintel.decodeDocument`  um documento, informando onde começa a sua continuação
+
+@ 0 3 0 07791b89f82ccf851473d04ea36a7848
++ registo, com índices ordenados ao lado. Um programa que
++ [mapeia o ficheiro](filesystem.md#positional-access) encontra um registo tocando esse registo e
++ nada mais, e vários programas que o mapeiam partilham uma única cópia. É a forma para um
+
+@ 0 1 0 0b42060418565b8b0e87d04e680da105
++ Um schema diz como os seus registos são encontrados. O campo `key` de um registo dá aos registos
+
+@ 0 1 0 01ba21b9f30dd01e18627cc71cf7360a
++ ou mais caminhos dentro de cada registo. Um escalar com uma codificação padrão, como `u32`, é
+
+@ 0 1 0 05c0264dd26710751212558ae9f57e36
++ `ratel` codifica um documento sob o seu schema como um `Ratel`, uma imagem que leva o schema
+
+@ 0 1 0 0125eadbe479b83d06866b2cbc8a91ed
++ Um ficheiro é aberto como `Ratel`, como um ficheiro em qualquer outra forma. Ele é mapeado pela
+
+@ 0 2 0 022edb44d4919ccd18b9e29fe4f23259
++ como o resto é lido: o cabeçalho, o schema e a sua assinatura, e os diretórios de tabelas e de
++ índices. Os registos são então lidos à medida que são pedidos. `/` dá os registos de um campo
+
+@ 0 1 0 1959cc82a0536c2e19cfd7e140e80b45
++ os que têm um valor num caminho indexado:
+
+@ 0 1 0 0f1b1b9b209bb1d403a039ab9963f9d2
++ Um `Ratel.Row` lê os seus membros pela palavra-chave:
+
+@ 0 1 0 13a3fc3aa17b15320835740c268fcd5a
++ row  `text`  um escalar, como o seu texto, ou `Unset` se estiver ausente
+
+@ 0 1 0 175102d7f7da6070018226fcd452a621
++ row  `/`  os registos de uma struct repetível, como um `Ratel.Rows`
+
+@ 0 1 0 0949fb84dde09a5105faae5911ff292f
++ row  `as`  o registo inteiro, descodificado como um valor
+
+@ 0 3 0 1407ef9bc6bf71220ad4c63738d7bee5
++ `sorted`, que dá os seus registos na ordem das suas chaves. Uma linha é um valor simples que diz
++ onde um registo está, e é lida por meio do leitor que o seu bloco recebe, então só é lida
++ enquanto a sua imagem está aberta. O seu tipo, `Ratel.Row of brand`, carrega a marca desse leitor.
+
+@ 0 2 0 1fa5f176d5daac6b04cad3fe633c4d23
++ linha é lida pelo seu próprio leitor, e uma linha levada para onde o seu leitor não está no âmbito
++ não compila ali. `as` descodifica um registo, e o que quer que ele contenha, pelas mesmas
+
+@ 0 2 0 10d9199193e1923f0a186233f6aba48a
++ Um objeto que estende `Ratel.Provider` com um schema lê os registos de uma imagem sem uma case
++ class para cada um. Ele dá a raiz de uma imagem aberta como um registo cujos membros são os do
+
+@ 0 1 0 13d895e8f4e479080d084067b7c9c7ad
++ `Tel.Provider` é, cujos registos são lidos no contexto de uma imagem aberta. Um escalar é lido
+
+@ 0 1 0 18b8fac243dc2720048f26dca357aa79
++ validador se ele não tiver codificação: como `Text`, ou como `Int`, `Long` ou `Double` se a sua
+
+@ 0 1 0 0348d2b484228ff30b7fef3c76f7358d
++ uma flag repetível é o número `Long` de vezes que ela ocorre. Uma struct é um registo
+
+@ 0 3 0 0fba162f2129cc100ad9fdcd0d5f7cf0
++ `size`, o `each` e o `sorted` de um `Ratel.Rows` e é aplicada a uma chave ou a uma posição. O seu
++ `where` encontra registos por um índice secundário e nomeia o escalar indexado como uma
++ [lente](optics.md) nomeia o que atualiza, por um caminho que termina numa atribuição, como
+
+@ 0 1 0 1397d291141058d208bb3c3db7aca10b
++ registo, e o valor contra o tipo como o qual o seu membro é lido. Cada variante de um select é
+
+@ 0 2 0 1470a3665d39328a14bc5444f3301294
++ Um membro que o schema não declara não é membro do registo e não compila. O objeto do fornecedor
++ precisa de ser compilado antes do código que o usa, então é escrito num ficheiro próprio. Abrir
+
+@ 0 1 0 0e5da943285f0ca11327fbf42a5d50a6
++ Um leitor que abre um ficheiro que não escreveu não confia em nada nele: cada offset é verificado
+
+@ 0 2 0 1127bf57ffb2fc24033f83676225bf54
++ enquanto os outros registos continuam legíveis. O `verify` do leitor verifica a imagem inteira
++ de uma vez — os seus digests, os seus índices contra as suas linhas e o seu hash de valor —, e abrir com
+
+@ 0 1 0 12ecefd5009280530f8c136cf16a583b
++ está a transportar. Por completo:
+
+@ 0 1 0 055ce78ef787304f04fadca5d56c2fd8
++ Aqui `contact` é um `SchemaSignature.Lineage`: um schema base, com as suas camadas e os seus átomos e
+
+@ 0 1 0 11e508cbc3b5bd42019afbe323e0c6d8
++ escritor descodifica contra ele as assinaturas que um leitor envia.
+
+@ 0 3 0 145aa7ea8ddbe5fe136d303bf38b5e1a
++ row  registo  estende-a
++ row  select  estreita-a
++ row  escalar  restringe-a
+
+@ 0 1 0 03bdff7652590f3507d91dc752ca0df1
++ `Tels.Subtyping.subtype` decide-a, e `check` relata a primeira premissa que falha.
+
+@ 0 1 0 11d75926d58e25f212826556ab5fabce
++ obrigatórios de cada tipo formam a base que um leitor exige. Os seus campos opcionais são oferecidos
+
+@ 0 1 0 1c4e936c8f068ca11aecc02a0e289366
++ que os seus campos opcionais difiram.
+
+@ 0 1 0 0c9b8f5d9c0419ec1bf3ea545efac5ec
++ Uma tupla nomeia os tipos aceites, em ordem de preferência, e o que chega é descodificado na
+
+@ 0 2 0 170fc8861ebc948d1270cc0ee1586b27
++ `enum`, ou de um sealed trait, anotado com `@retract` continua a ser uma variante da base, e a
++ camada nomeada exclui-o. Um leitor que aceita essa camada diz, com isso, que nunca receberá o

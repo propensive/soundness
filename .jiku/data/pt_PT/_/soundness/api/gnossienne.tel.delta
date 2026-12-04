@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 1 0 08be22cf622c218414434260b67a7c11
++ info   referências tipadas a entidades, que guardam apenas as suas chaves e são resolvidas de volta por meio de um repositório
+
+@ 0 1 0 048349c8e2e55afb1a6dcfaaccc83373
++     O modo como uma chave encontra a sua entidade é uma instância da classe de tipos
+
+@ 0 3 0 18c7a2e621b36fe50da6af970376dd7d
++     `Resolvable(store)`, e procura-os pelo campo marcado com a anotação `@primary`. Com essa
++     instância no âmbito, a extensão `ref` obtém a referência de qualquer valor, e aplicar uma
++     referência resolve-a de volta, lançando um `Reference.Error` se nada no repositório tiver
+
+@ 0 1 0 0a74fbdef72994bf15c1670c8e04a5d0
++     Uma referência é codificada como a sua chave e descodificada a partir dela, de modo que pode ser
+
+@ 0 1 0 13726fe323c3a37d0c592aad75069cce
++     exportado para o guarda-chuva `soundness`. O tutorial de bases de dados mostra referências
+
+@ 0 1 0 1df621f2aa5f277709eeb6f3ed8a1455
++ entry .Reference   uma referência tipada a uma entidade, que guarda a sua chave e é resolvida por meio de um `Resolvable`
+
+@ 0 1 0 190a77e67d25f6a40aa8917edb0c9796
++       Uma `Reference` guarda a chave de uma entidade e, como o seu membro de tipo `#Result`, o
+
+@ 0 2 0 0a46a4e39caa2d04047d1c85ca629b9f
++       `Reference[Person](key)`; de qualquer forma, a sua `#key` é tipada como o `Operand` da
++       instância de `Resolvable` no âmbito.
+
+@ 0 1 0 06dcb86887f6e0c31c36863ee32f05a2
++       e devolve a entidade, lançando `Reference.Error` se não houver nenhuma. Uma referência
+
+@ 0 1 0 09c61b84ff0687b41d624cd9b01770b6
++       Uma referência é codificada como texto por meio de `.encodable` e descodificada por meio
+
+@ 0 1 0 1ad5cacc70d26de11c066d51a94bae0c
++       estar no âmbito. Nada é procurado: uma chave que não casa com nenhuma entidade cria uma
+
+@ 0 6 0 137516b0cd74b35309d9c5f341317a68
++   entry .encodable   codifica uma referência como texto: a codificação da sua chave
++       Disponível para `Reference to Entity` sempre que `Entity is Resolvable` e o seu tipo de
++       chave é `Encodable in Text`. Está no âmbito implícito.
++   entry .decodable   descodifica uma referência a partir de texto, descodificando a sua chave
++       Disponível para `Reference to Entity` sempre que `Entity is Resolvable` e o seu tipo de
++       chave é `Decodable in Text`. A referência descodificada não é conferida com o repositório
+
+@ 0 4 0 0f66618afd6324691dd38036015728ef
++       Exige `Result is Resolvable` no âmbito, o que fixa o tipo da chave.
++   entry #apply   resolve a referência para a sua entidade, lançando `Reference.Error` se não houver nenhuma
++       Exige `Result is Resolvable` no âmbito e uma `Tactic[Reference.Error]`. Cada aplicação
++       procura a chave de novo, de modo que uma referência criada antes da sua entidade ser
+
+@ 0 1 0 1b4bce41ff178ccf09086ce8764c236c
++       `ref` e `Reference#apply` precisam ambas de uma no âmbito.
+
+@ 0 1 0 192e25150360815907fba8933b85ec61
++       Um repositório de outro tipo — uma tabela de base de dados, um serviço remoto — pode
+
+@ 0 1 0 14f736ab388a24181a71d0a7dc0615d4
++   entry .apply   um `Resolvable` que procura num conjunto de valores pelo campo `@primary` deles
+
+@ 0 2 0 1d518867da7922770d79ca8131c501d7
++       O seu tipo de resultado é `raises Reference.Error`, então construir a instância exige uma
++       `Tactic[Reference.Error]` no âmbito (ou `unsafely(Resolvable(store))`), embora nada possa
+
+@ 0 2 0 0b50767d98d39be61b34f1ddd25b836a
++ entry .primary   marca o campo de uma case class que é a sua chave, para `Resolvable(store)`
++     Uma anotação num parâmetro de uma case class: `case class Person(@primary email:
+
+@ 0 1 0 02847c7a90d646540aeb077c5a59ec62
++     `Annotated by primary`, e usa o seu tipo como o tipo de chave de toda `Reference` à classe.
+
+@ 0 1 0 066103bb925975161449c9b17ac0e8e7
++ entry .ref   a referência a um valor: a sua chave, tipada como uma `Reference` ao tipo do valor
+
+@ 0 2 0 0f1950fc1558f2c81f2aff087e9f7028
++     (o marcado com `@primary`) e envolve-o como uma `Reference to Entity`. Nada é procurado,
++     então ela não precisa de tática; aplicar a referência depois resolve-a de volta.

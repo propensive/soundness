@@ -1,0 +1,250 @@
+jiku 2 language
+
+@ 0 1 0 164a0cde2547e0100f025b2f72b0f957
++     registado na figura, e não aplicado às suas coordenadas; e cada pequena linguagem é
+
+@ 0 1 0 1cdd04bc6b2829581a14083c4e6b8c67
++     provisão no âmbito, de modo que o `Svg` que leva o texto também leva o `@font-face` que
+
+@ 0 1 0 1a8083765e34727110a9c673bd7dcea5
++     um tipo de média `image/svg+xml`.
+
+@ 0 1 0 08fc412e908d62871df20aaba7f8cf71
++     converte-se num `Point` onde se espera um. Os ângulos são o `Angle` de geodesy. A
+
+@ 0 1 0 014a28eb1da1271318af36313e861d3d
++     para o guarda-chuva `soundness`, e o pacote `construables` funde-se com o do próprio
+
+@ 0 2 0 0b5336839e231a4104f1b33ca78bc524
++       utilizador quando ela não está definida; `#viewBox` é o retângulo do espaço do utilizador que o
++       viewport mostra, cujo valor predefinido é o próprio tamanho do viewport a partir da origem.
+
+@ 0 2 0 0f38f148a337970206e5b5cd4fb1f416
++       tipográfica que as suas inscrições nomeiam e depois cada definição, e as figuras —
++       envolvidas num único `<g transform="…">` se o próprio `Svg` tiver transformações.
+
+@ 0 3 0 0ea112fb1be2e5a50df0c2750631fcd0
++       Um `Svg` é `Documentary`, então `Document(svg, enc"UTF-8").show` é um ficheiro `.svg`
++       autónomo com a sua declaração XML; sendo XML por baixo, ele também se incorpora
++       diretamente numa página HTML. A análise é `text.read[Svg]` (o given `.aggregable`, que
+
+@ 0 2 0 1277d3f4c7d9d16c0b886375f1df5acb
++       `transform` e `style` são lidos em cada figura, e um elemento (`<image>`, por exemplo) ou
++       atributo desconhecido é ignorado. Uma figura escrita e lida de volta renderiza-se de modo
+
+@ 0 1 0 0c71af9671143a2611b85d97e567114d
++   entry .encodable   o elemento `<svg>` com as suas definições e figuras, como `svg.in[Xml]`
+
+@ 0 1 0 09b3147f32e2e352058a152d2725d7ab
++       Precisa de `Tactic[Parse.Error]`, `Tactic[Xml.Error]` e `Tactic[Svg.Error]` no âmbito. O
+
+@ 0 1 0 1819f2a3c61f391204e2b634f4e0a948
++       Precisa das mesmas três táticas. A codificação predefinida é UTF-8 quando nenhuma é declarada.
+
+@ 0 2 0 1aa76c5adb458fbc1abf6b64f9296d2f
++       Precisa das três táticas e de um `Buffering` no âmbito.
++   entry .showable   um `Document[Svg]` como ficheiro autónomo: a declaração XML, depois o elemento
+
+@ 0 1 0 176973e2dded2a2e04aa71355b6fac09
++       `unit = Unset` escreve números sem unidade, que o SVG lê como unidades de utilizador. Chama-se
+
+@ 0 1 0 0208c5effde69dc60265c88957e2c9c2
++   entry .ViewBox   o atributo `viewBox`: o retângulo do espaço do utilizador que o viewport mostra
+
+@ 0 1 0 0004fc3531f87286046a4a8d5fc89843
++         o seu próprio tamanho; uma lida de um texto é mantida e escrita de volta como estava, de
+
+@ 0 1 0 0fb0032bc3a2e6f5098dba71645f70e2
++     entry #x   a borda esquerda, em unidades de utilizador
+
+@ 0 1 0 1d27348317feb34109ea5cb99fb7dcda
++   entry .Parser   o leitor de SVG por baixo de `read[Svg]`: encontra o elemento `<svg>` e o descodifica
+
+@ 0 1 0 1b38ccb9e2f6d27b1cec247194da7e61
++         Normalmente não é chamado diretamente; `read[Svg]` e `load[Svg]` passam por ele. Os seus
+
+@ 0 1 0 0669e47588c258ef020aef23e80ae704
++         movimento; `H` e `V`, em qualquer das formas, tornam-se `Stroke.Draw`s relativos, já que não
+
+@ 0 1 0 03e79a2a6770cb591886b98efd5c06a1
++     entry .findSvg   o elemento `<svg>` numa lista de nós, ou `Svg.Error(NotAnSvg)` se não houver nenhum
+
+@ 0 1 0 11c653728b3509711e3afa0f7f3942e0
++     entry .decodeSvg   um elemento `<svg>` como um `Svg`, com as suas definições e figuras descodificadas
+
+@ 0 1 0 0a1394a49bbc88c20d0d3aa84686712b
++     entry .apply   `Svg.Id(text)`: um identificador a partir do seu texto
+
+@ 0 1 0 101a3d36d7b3d760173c1e99e74292ca
++     entry .inspectable   renderiza um identificador como `Svg.Id(t"…")`, nomeando o seu tipo
+
+@ 0 2 0 0326ac5f157223e806cfb564d559c0d3
++         Um sealed trait: os seus subtipos estão restritos ao próprio código-fonte de savagery. Uma
++         definição é referida pelo seu `Svg.Id` a partir do estilo de uma figura.
+
+@ 0 1 0 10a69d91894041b41333d848c95e3073
++   entry #width   a largura do viewport, em `#unit` ou em unidades de utilizador
+
+@ 0 1 0 138df55d28ce961903bfe63e8fa36e95
++   entry #transforms   transformações aplicadas ao desenho inteiro: as figuras são envolvidas num `<g>` que as leva
+
+@ 0 3 0 1fa97b16536f083a02dec1b86ab9488b
++   entry #unit   a unidade em que estão `#width` e `#height`, ou `Unset` para unidades de utilizador
++   entry #viewBox   o retângulo do espaço do utilizador mostrado, ou `Unset` para o tamanho do viewport a partir da origem
++   entry #Metadata   o que um `Document[Svg]` leva além do desenho: a sua `Encoding`
+
+@ 0 1 0 1d412d5a2fb2f44915bcf095413488fb
++   entry .Figure   a raiz selada de todos os elementos desenháveis: retângulo, contorno, elipse, grupo, polilinha, inscrição
+
+@ 0 1 0 11490342e4ccd16d1bcb802c45194b79
++         Cada figura se renderiza no seu elemento SVG como `figure.in[Xml]` por meio do
+
+@ 0 1 0 1ef281288f765efd1e7a6f6074ad98f4
++         modo que um `Svg` possa levar as suas regras `@font-face`.
+
+@ 0 1 0 06855f478ad5a83b02ff8be7c0f456b2
++     entry .encodable   o elemento SVG de uma figura, como `figure.in[Xml]`, para cada subtipo
+
+@ 0 1 0 1d964876aa25cb5b1a46b2b96696bf41
++         as operações do caminho não são comprimidas num único atributo `d`.
+
+@ 0 1 0 0eb359644bbca6790a3b04a03a820712
++         posição é o canto superior esquerdo; um par de números converte-se no `Point`.
+
+@ 0 1 0 1d03cd0d33c0b62c1cf4fd015a8896af
++     entry #width   a largura, em unidades de utilizador
+
+@ 0 1 0 046814de4a6ead621d47ff0ac851c15a
++         controlo, para uma continuação suave), um arco e um fechamento. Os métodos fluentes
+
+@ 0 1 0 1765166dac0f8a200c418194033c2029
++         gráfico de tarte faz para os seus arcos.
+
+@ 0 1 0 17595cbcd65df1dd0366254d53a7e643
++         `#lineUp`, `#lineDown`, `#lineLeft`, `#lineRight` e os seus gémeos `move…` recebem um
+
+@ 0 1 0 109f258c4c0e7f4b0273ba88d6b7be13
++     entry #curve   `c` ou `s`: uma curva cúbica relativa, com os dois pontos de controlo ou apenas o segundo
+
+@ 0 4 0 0046f892f61e93d70d1968240fc97a58
++         suavemente a partir da curva anterior, com o primeiro ponto de controlo refletido.
++     entry #curveTo   `C` ou `S`: uma curva cúbica absoluta, com os dois pontos de controlo ou apenas o segundo
++     entry #quadCurve   `q` ou `t`: uma curva quadrática relativa, com o seu ponto de controlo ou continuando suavemente
++     entry #quadCurveTo   `Q` ou `T`: uma curva quadrática absoluta, com o seu ponto de controlo ou continuando suavemente
+
+@ 0 1 0 197a670ae92af3860e3b1306880b651a
++   entry .Ellipse   uma `<ellipse>`, ou um `<circle>` quando os seus raios são iguais
+
+@ 0 1 0 144df33ec790c1561a8bb0aba67a09bd
++         substituída pelo seu identificador quando muda. As suas `fonts` são as das inscrições
+
+@ 0 2 0 0e560fdcf5210f6108b26019ad58f5c8
++     entry #transforms   as transformações, aplicadas a cada figura dentro dele
++     entry #fonts   as fontes de cada inscrição dentro dele, recursivamente
+
+@ 0 1 0 0cdadeab21429714020411a402e59168
++   entry .Lettering   um `<text>`: uma sequência de caracteres composta numa posição, ancorada no seu início, meio ou fim
+
+@ 0 1 0 0a96832878a6829c0f25a34ca51165d8
++         Unset, font = Unset, transforms = Nil)`. O nome diz o que ele é num desenho, já que
+
+@ 0 1 0 0e20ce4447761dab1e958f1f6d40da21
++         definida). O texto é escapado: `a < b` renderiza-se como `a &lt; b`.
+
+@ 0 2 0 04c707dacd948de313f778852b578f2b
++         A `#font` é um `Font in Web`: uma face combinada com uma provisão para a sua família
++         tipográfica, que só existe onde tal provisão está no âmbito, de modo que uma família
+
+@ 0 2 0 07974add3bd676a41b3cbb9fe14ead81
++         (`font-family`, `font-weight`, …) juntam-se ao estilo inline, e o `Svg` escreve nas suas
++         definições um `<style>` de regras `@font-face` para cada família tipográfica que as suas
+
+@ 0 1 0 1f086d8106bc4b0213421294b63664ee
++     entry #font   o `Font in Web`, ou `Unset` para o valor predefinido do renderizador
+
+@ 0 1 0 09a2fe3eded86d9b121fad2525fa7b98
++       primeiro ponto de controlo é `Optional`: `Unset` continua suavemente a partir da curva
+
+@ 0 1 0 0d07fea7f3194f671be04570d0130aa5
++       mesmo modo `T` / `t` quando o ponto de controlo não está definido),
+
+@ 0 2 0 03288b80bc0fe34308dc2d3771c6d293
++       `Svg.Outline` guarda uma lista deles, do mais recente para o mais antigo, e os seus métodos
++       fluentes criam-nos; as fatias de um gráfico de tarte são construídas diretamente a partir
+
+@ 0 1 0 055b9a60f27634070f108dbce8bf2e22
++   entry .inspectable   renderiza um traço pelo nome do caso com os seus campos, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
+
+@ 0 1 0 083af871cc3b5d87082c63c538762c91
++   entry .encodable   um traço como o seu texto de dados de caminho, como `stroke.encode`
+
+@ 0 1 0 0d17b293598f6c891d4cdb99249c8ca6
++       longo de um eixo), `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, as suas formas relativas em
+
+@ 0 1 0 1971ddb5fd961db70c0f597894d2a997
++       relativo é escrito com `A` e os componentes do seu deslocamento, como o código-fonte o
+
+@ 0 1 0 12bf73d25007101f1080951baaf06792
++     O segundo argumento de `Transform.Skew` e da extensão `skew`, cujo valor predefinido é
+
+@ 0 1 0 11634ed1eb5d258e1705008dfb642afe
++       separada por espaços, como o seu atributo `transform`, e o SVG aplica-as nessa ordem; as
+
+@ 0 1 0 0a0846f76052da87114e8fec7ea578d6
++   entry .inspectable   renderiza uma transformação pelo nome do caso com os seus campos
+
+@ 0 1 0 09618779c659dcef1e6389d72707d3e7
++   entry .encodable   uma transformação como o seu texto de atributo, como `transform.encode`
+
+@ 0 1 0 00fcd05ab63546630083d77019b26680
++       As duas funções são puras (`->`): a instância retém-nas, e uma função com capturas faria
+
+@ 0 1 0 1b38c558ca5209670162d5c1c8474863
++   entry .svg   as transformações de um `Svg`, que envolvem as suas figuras num `<g>`
+
+@ 0 1 0 05557b3bc9559bdd14423a4528b77ba1
++   entry #withTransforms   o valor com a sua lista de transformações substituída
+
+@ 0 1 0 009554bde517f97206f3ba9b423d43b4
++     precedência sobre a extensão `Affine#transform` de mosquito num `Affine` construído;
+
+@ 0 1 0 18d8aaf8182c58c304155e675ae5dfa0
++     As transformações compõem-se na ordem em que são aplicadas: aqui o retângulo é
+
+@ 0 1 0 0cca38164c0ff7ed04992c8d65ea93ee
++ entry .skew   acrescenta um cisalhamento por um `Angle`, horizontal por omissão: `figure.skew(angle, Orientation.Vertical)`
+
+@ 0 1 0 0982eed97120ea001bb447b11de4b6d5
++       tipo numérico converte-se num `Point` onde se espera um, de modo que
+
+@ 0 1 0 1160d63af880b0c917ca5bee48362192
++   entry .subtractableByPoint   `point - point`: o `Delta` do segundo até ao primeiro
+
+@ 0 2 0 0d85b28febc4011206b85af20647d163
++       `Delta(dx, dy)`, guardado como um `Vector[Float, 2]` de mosquito. Os deltas somam-se,
++       subtraem-se, negam-se e multiplicam-se por um `Int`, `Float` ou `Double` de qualquer dos
+
+@ 0 1 0 0c5a2716f355ce390bb313fd33ac8840
++       torna-se um delta com um `+` ou `-` unário.
+
+@ 0 1 0 09b02461a8ad70880943f818f0d06bd1
++   entry .encodable   um elemento `<stop>` com a sua cor como `#rrggbb`, como `stop.in[Xml]`
+
+@ 0 1 0 0e7938815ea0cb3c047629ff99babc9b
++ entry .Segment   um comando cru de dados de caminho: um símbolo e os seus parâmetros numéricos ou booleanos, como texto
+
+@ 0 1 0 1b01ef9924f4cb5f05525aeb639cabe2
++       `Segment(symbol, parameters*)` renderiza-se como o símbolo, um espaço e os parâmetros
+
+@ 0 1 0 06aa249db61ca33b1b6df5b721531883
++     ordem em que o `matrix(a, b, c, d, e, f)` do SVG as recebe; savagery usa-a com `Float`.
+
+@ 0 1 0 0a87c14a1acf65b50c45d71135bbbec9
++     dois nomes são superados pelo `transform` de savagery e pelo `andThen` das funções num
+
+@ 0 1 0 01029d384d6124d304cd7dae08468f8e
++ entry .construables   o given, importado por nome, que permite construir um `Svg` a partir do seu tipo de média
+
+@ 0 2 0 19c8a006fca7440d00b91ba5f6c4d33c
++       código — uma resposta HTTP, um ficheiro por tipo de média — que escolhem um tipo pelo tipo
++       de média. `import savagery.*` não o traz.

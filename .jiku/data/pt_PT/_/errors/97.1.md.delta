@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 13d8f9be1a4327861dd6192de61affb6
++ `MAJOR.MINOR.PATCH[-prerelease][+build]`. O construtor regista a `version` problemática e um
+
+@ 0 1 0 09c55584441e64c9155188f822786172
++ Um identificador de prerelease ou de build continha um carácter fora do conjunto permitido
+
+@ 0 1 0 05f1b28edc68f8b307b0ec8be9974267
++ **Resolução.** Remova o carácter inválido ou aplique escape a ele.

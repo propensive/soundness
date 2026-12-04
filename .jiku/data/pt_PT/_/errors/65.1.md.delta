@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0a904bbfd3fe1b6200e8e3b26cc00507
++ Corrija o caminho, ou declare a plataforma explicitamente — um caminho válido numa plataforma e
++ não na outra é aceite quando diz para qual delas é.

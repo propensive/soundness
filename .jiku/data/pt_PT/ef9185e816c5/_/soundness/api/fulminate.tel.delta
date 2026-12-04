@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 10 0 1775bcd43106acfd1a524028e5d884d1
++       Um erro é identificado por três números, que formam o seu código bolt. `module` é o
++       número da biblioteca em que o erro está, conforme registado no `s.tel` do registo
++       `bolt`; `number` é o número próprio do erro dentro dessa biblioteca, o próximo livre quando
++       o tipo de erro é escrito, e nunca é reutilizado (um número aposentado permanece no
++       registo, marcado como tal); e `variant` é o número do motivo do erro — o `number` do seu
++       caso de `Reason`, um enum que estende `Clarification` — ou 0 quando o erro não tem
++       motivos. O erro é documentado em `doc/work/errors/<module>.<number>.md` com a sua causa e as
++       soluções habituais, para que `↯/s.25.1` no relato de um utilizador possa ser consultado em
++       vez de adivinhado. Um erro escrito como `Error(message)` tem `module = 0`: nenhum código,
++       e `getMessage` é apenas a sua mensagem. O código é o `↯/s.25.1.2` com que começam `#labelled`, `getMessage` e a mensagem de um `halt` em tempo de compilação.
+
+@ 0 1 0 06fed8912702b358153b82e92d936903
++       superior para um erro do Soundness. Um stack trace nomeia-o junto com a classe do erro, para dizer de onde o erro veio; nenhuma mensagem o tem como prefixo.

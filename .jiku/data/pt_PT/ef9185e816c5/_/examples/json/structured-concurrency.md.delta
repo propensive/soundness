@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0208f1a8e8f9bcd419dad93c689d339b
++ # Um serializador que pertence ao seu âmbito
+
+@ 0 1 0 10ad039f1c1de43a044c6f49927bafca
++ `Json.emit` serializa um documento numa fibra, e entrega o texto por meio de um iterador à medida
+
+@ 0 1 0 16b72d608dd066eb18532a20c0688b31
++ bloco `supervise`, e o bloco não termina enquanto a fibra estiver em execução.

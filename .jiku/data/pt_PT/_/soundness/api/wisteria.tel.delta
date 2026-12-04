@@ -1,0 +1,228 @@
+jiku 2 language
+
+@ 0 1 0 0b4ffb7ac3246c5e12388be8f78077de
++     _Wisteria_ é o motor de derivação por trás de cada codec derivado em Soundness — os
+
+@ 0 1 0 06e7704513f613db11aacd9124cde0bd
++     **soma** escolhe entre as suas variantes), estendendo `Derivation`, e cada case class, tupla,
+
+@ 0 1 0 1aa2ca4f194a1cc31c2a5b721094ea16
++     escrito, `index` a sua posição, `default` (de vacuous) o valor predefinido declarado do campo ou
+
+@ 0 3 0 1e553fb25a0012e0057d27ff7819d0d0
++     object, ou um caso de enumeração sem parâmetros, que é um produto sem campos); os seus valores
++     são **campos**, com tipos fixos, uma ordem canónica e rótulos. Uma **soma** é uma enumeração
++     ou uma trait selada; as suas alternativas são **variantes**. O motor reconhece cada um através
+
+@ 0 1 0 0965e8806babbd6516ddcc51888c62e3
++     O motor deriva um **grafo** inteiro de uma vez: `derived[T]` visita cada tipo alcançável a
+
+@ 0 1 0 08918d0ffadea1991c7b05d9ab631ec0
++     reentrar na derivação. Ainda assim, o melhor é dar a um tipo recursivo a sua instância no
+
+@ 0 2 0 110fc511ce46b84d007da1a0b0b7e7d6
++     `derivation is Specific over typeclass` no âmbito, construído com `specifically`, fornece
++     uma instância diferente num caminho de campo nomeado, e cada combinador consulta-o.
+
+@ 0 1 0 15578b9c38ad48bb128f59b8ece398c4
++     `label` partilha o nome com o `Element#label()` de tarantula, então um ficheiro que
+
+@ 0 1 0 14035abf8bfff50815bb6934ae56310e
++       As duas regras são `inline`: elas expandem-se no local de uso, uma vez por tipo no grafo
+
+@ 0 1 0 0e4e56393e9a5bf71546cf13cb5e2fc8
++       O objeto não precisa de ser o objeto companheiro da classe de tipos. Definidas num objeto
+
+@ 0 3 0 0cf336453903e492148de4272087e6c7
++       uma instância derivada pode capturar honestamente as capabilities de que a sua resolução
++       precisou, como a tática de um descodificador, e a captura é apagada uma única vez, em
++       `derivedOne`. Uma derivação expande-se no módulo que a usa, então um erro de captura numa
+
+@ 0 1 0 0a8345700a9bec130b376c0298e96c29
++       a forma habitual sela-o dentro da instância com `provide[Tactic[Variant.Error]]`, para que
+
+@ 0 3 0 035a113c4c0b8ef90fd1f21b527002e1
++       símbolo do tipo, e estreita o resultado novo para `typeclass[derivation]`. Os seus campos e
++       variantes resolvem para instâncias irmãs; `derived` chama-o uma vez para cada tipo
++       distinto do grafo, e uma derivação alcança-o diretamente quando quer exatamente um nível.
+
+@ 0 1 0 1835c258c17123d4181b80afa696599e
++       `scala.deriving.Mirror`), é o given que a busca implícita encontra para cada tipo produto e
+
+@ 0 1 0 156d34581a5937fe1a3ecc043ca135df
++       de tipos alcançáveis a partir de `derivation` — cada tipo de campo e tipo de variante,
+
+@ 0 3 0 1810e95a49fa97c502dc5a1aaf8b1eb1
++       devolve a da raiz. Um campo cujo tipo tem um given escrito à mão, ou um codec como o de
++       `List[T]`, usa-o; um campo cujo tipo é outro produto ou soma do grafo usa a sua irmã; um
++       tipo que alcança a si mesmo resolve para o seu próprio vínculo. Um tipo de campo sem
+
+@ 0 1 0 13bd9bb7f72ea64b15d5989263ddf76c
++         A trait que cada `Derivation` e `ProductDerivation` incorpora. Ela declara a regra de
+
+@ 0 3 0 0963fcb3d67537541047267317ca4beb
++         escrita. Cada um recebe uma lambda polimórfica, `[field] => … => result`, e expande-a
++         uma vez por campo, com os valores contextuais do campo no âmbito: `contextual`, a
++         instância `typeclass[field]`; `label`, o nome do campo como `Text`; `index`, a sua
+
+@ 0 1 0 191b872d0c7288b3089c78b99d21e6b9
++         contém o valor predefinido declarado ou `Unset`; e, em `contexts`, `dereference`, uma função
+
+@ 0 1 0 14868ada51d9f03c070f962c2f84b3eb
++           valor de cada campo, e devolve os resultados como um `Array[result]` congelado. É o
+
+@ 0 2 0 122417ee68ce1438134655bdf0155b4e
++           é a instância do campo, e ela devolve o valor do campo. É o combinador do
++           **produtor**: um parser, um descodificador, um gerador. A construção passa pelo
+
+@ 0 2 0 12b32bf823e21d8e0f07632daa145cc4
++         Um fold convoca a classe de tipos para **cada** campo, então mesmo uma classe de tipos
++         cujas instâncias-folha são triviais (os rótulos de um `Text`, digamos) precisa de
+
+@ 0 1 0 108118fda57ef4dc094a8f66d0b9d179
++         (`dysasymptotics.linearAccess`) precisa de ser importada onde a derivação se expande. Sob
+
+@ 0 1 0 161912bea65ccaac0281235f411e996b
++         chamada uma vez por tipo produto num grafo derivado, com o mirror no âmbito, e devolve
+
+@ 0 1 0 11c588110b68803b108127b4bc16c57b
++         que a sua construção precisou; `Derivation#derivedOne` apaga a captura.
+
+@ 0 1 0 1dc694a689432af9049e3bd9aa819e2c
++       `conjunction` aplicada ao tipo, com o seu mirror convocado, e o resultado novo estreitado
+
+@ 1 1 0 0bd8b2fe645a55a2106b50f0b3908d3f
++       Como `Derivation#derived`: constrói o grafo de tipos alcançáveis e devolve a instância
+
+@ 0 1 0 1f28d620bddf72bc1ce0e921b2ebc59f
++       precisam de vir de outro lugar, via de regra de givens escritos à mão. O objeto implementa
+
+@ 0 1 0 0321eb1b80eac2880d030a2ad4b2a167
++         A trait que cada `Derivation` e `SumDerivation` incorpora. Ela declara a regra de soma
+
+@ 0 3 0 024c74ea33e12fd61f3afaa76f02c88a
++         `[variant <: derivation] => … => result` — o limite superior é obrigatório —, e
++         expande-a com os valores contextuais da variante no âmbito: `contextual`, a instância
++         `typeclass[variant]`; `label`, o nome da variante como `Text`; e `index`, a sua posição
+
+@ 0 3 0 1192c3e1fe85a70b1e95d2cb3a8ef545
++           descodificador cuja entrada carrega um discriminador. Um rótulo que não nomeia nenhuma
++           variante lança `Variant.Error`, então um `Tactic[Variant.Error]` precisa de estar no
++           âmbito onde a regra se expande — via de regra selado dentro da instância com
+
+@ 0 1 0 1708815f37e830a311b8e77522477dcf
++           dando à lambda a instância, o rótulo e o índice de cada variante, e devolve um
+
+@ 0 1 0 1ee0a6a5348ae688042da23729c1541d
++           para a variante atual, como um `Optional`, já que os dois não precisam de ser da mesma
+
+@ 0 1 0 00e369f2ed666e310fa2fb35afdaa59b
++         `choice[derivation]` informa, durante a compilação do código, se cada variante é um
+
+@ 0 1 0 0b1af8b26dba7f020a9cb2c33677db50
++         derivação que só faz sentido para essas enumerações rejeite as demais com a sua própria
+
+@ 0 1 0 1dbfc6e012b16025019d3137f844bce2
++         tipo soma num grafo derivado, com o mirror no âmbito, e devolve a instância,
+
+@ 0 1 0 1eca67721e996fef148bcef3ebe2c976
++     entry #choice   se cada variante da soma é um singleton, decidido durante a compilação do código
+
+@ 0 1 0 022bfb265d10731c00f36da4643baf8a
++       `disjunction` aplicada ao tipo, com o seu mirror convocado, e o resultado novo estreitado
+
+@ 1 1 0 11517e13e42189df0a77efa3fdeff63b
++       Como `Derivation#derived`: constrói o grafo de tipos alcançáveis e devolve a instância
+
+@ 0 1 0 095df6de4fd7b9620ddff3d8ce1295fe
++       precisa de ter uma instância própria, já que esta derivação não tem `conjunction`.
+
+@ 0 1 0 1d594d83ffbb004d19b1d94f136012b0
++       combinadores aplicam-se.
+
+@ 0 1 0 0c5f4486447bd8e00cbb0efcf0f6439b
++       `Duel is Specific over Display` no âmbito, construído como
+
+@ 0 1 0 0878ff30fc34eb5c0416b09dcd5f0723
++       exatamente nesse caminho e as instâncias predefinidas no resto.
+
+@ 0 2 0 1332e509e6c19552190d8e9143a65337
++     a derivação só para produtos de uma classe de tipos cujo sujeito é o seu membro de tipo
++     `Self`, com `conjunction` devolvendo `derivation is Typeclass`. Veja `Derivable` para a
+
+@ 0 2 0 0874f71864c31c5a047576072f441f6b
++     `Reflection[derivation]` é o `Mirror.Of[derivation]` do compilador, a evidência que cada
++     given `derived` recebe: ela existe para cada case class, tupla, enumeração, trait selada e
+
+@ 0 1 0 0b2495a9b27c43c21808b87713c0a170
++     carrega os rótulos e tipos dos campos do produto, e o seu `fromProduct` é como `build`
+
+@ 0 1 0 07c2ce006ba504ae093c0585ef6a065e
++     rótulos e tipos das variantes, e o seu `ordinal` é como `variant` encontra o caso real de um
+
+@ 0 3 0 01103e052e91f53e0739eccec7ad51f3
++     uma variante, o nome do caso. Um renderizador usa-o como chave, um parser compara-o com
++     um discriminador. No guarda-chuva `soundness`, o nome é partilhado com o
++     `Element#label()` de tarantula: um ficheiro que importa os dois e acha `label` ambíguo
+
+@ 0 2 0 10b0f7f3480616a61de6f6bbfb4cf981
++     `complement(product)` pode ler o mesmo campo de outro valor e tipá-lo corretamente. Ele
++     compara-se e faz aritmética como um `Int`, mas indexar uma `List` nativa com ele escreve-se
+
+@ 0 1 0 11248d0ac5fdac2f0fe6583c8f62a459
++     chegam à única instância `contextual` sem nunca perder o seu tipo.
+
+@ 0 2 0 0d709147fac25571145f320fafae10a3
++       `import soundness.*` não as traz — porque uma aritmética para cada case class é uma
++       escolha, não uma predefinição.
+
+@ 0 1 0 071a0c9e343ddfef0df521de82486c3e
++       Os objetos de derivação (`AddableDerivation` e os seus irmãos) são `ProductDerivation`s da
+
+@ 0 1 0 0b248b25538415da0e9e7645621b813c
++       O seu `conjunction` constrói a soma de dois produtos com `build`, somando cada par de
+
+@ 0 2 0 022c22d4c4c08f851393699d1e8effad
++       `AddableDerivation.derived[value]` para cada `value <: Product` com uma
++       `ProductReflection`; cada tipo de campo precisa do seu próprio `Addable`. Importado por
+
+@ 0 1 0 0333f6e011c9a30b1d988e84e3bb9640
++ entry .Discriminable   como a variante de uma soma é distinguida na transmissão, para o descodificador de um formato
+
+@ 0 1 0 12c568af69eadca6178d1a1e8645ca74
++       Um formato que codifica uma soma precisa de dizer qual variante um valor é, e um
+
+@ 0 1 0 0e2ae8b57011341b11e32c3f57f1b894
++       envelope `type`/`value`, cada um como given importado por nome. O descodificador derivado
+
+@ 0 1 0 1cf6442b7bbb6b3d0e11b64c872c3fbb
++     e devolvê-lo como `field`. O acessor `index` produz-na dentro da lambda de um combinador de
+
+@ 0 1 0 19636d1ac16423940059efd08b16159f
++       Não há um tipo `Variant`: uma variante é um caso da soma que está a ser derivada,
+
+@ 0 1 0 0e4820d5cdc4909609bcc1f3985fc0db
++         rótulo que recebem — geralmente um discriminador lido da entrada de um descodificador —
+
+@ 0 1 0 17f3562bafefd30c02a02b8e0b154772
++         qualquer dos dois combinadores precisa da tática no âmbito onde se expande:
+
+@ 0 2 0 0123e30116cffeb016a6791755eeea37
++         variante ao seu tipo. O acessor `index` produz-na dentro da lambda de um combinador de
++         soma, e `complement(sum)` usa-a para estreitar outro valor para a mesma variante.
+
+@ 0 1 0 13fde8442e4bb802037071423a158619
++   entry .default   o valor predefinido declarado de um campo, pelo seu índice, ou `Unset`
+
+@ 0 1 0 0b7f35d124e9419e1298045653e59bc7
++   entry .overridePaths   os caminhos de campo pontuados que um `Specific over typeclass` no âmbito substitui, ou `Nil`
+
+@ 0 2 0 0141def4bd962d411718bc4e56684ccf
++   entry .Reentrant   um given marcador durante uma sondagem de reentrada, para que um tipo que alcança a si mesmo resolva para a sua irmã
++   entry .reentrySentinel   o que uma sondagem de reentrada devolve; nunca é avaliado
+
+@ 0 1 0 1fd4eb7ece81d2a50b107de1eaf95612
++   entry .isChoice   a macro por trás de `choice`: se cada variante é um singleton
+
+@ 0 1 0 1328934a97b0cb761972ece0a3a670de
++   entry .getDefault   a macro por trás de `default`: lê o método sintético de argumento predefinido

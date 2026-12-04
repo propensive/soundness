@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 123ebcc4d45c759f1f73048913699cf2
++ Uma atribuição numa `lens` substitui um valor, e dentro dela `prior` é o valor que está a ser
+
+@ 0 1 0 123633bd38a52a8a1ffe9acf7120a29c
++ [Atualizar a partir do valor antigo](../../soundness/modules/optics.md#updating-from-the-old-value)

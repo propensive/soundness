@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0f31ca0ce906fcd208d19ad0d61230c4
++ # Um valor que atravessa sem a sua classe
+
+@ 0 2 0 103318b4be635b3119b76416b1bb982f
++ `pojo` transforma um valor em arrays, strings e primitivos com boxing, que todos os classloaders
++ partilham, e `as` converte-o de volta. As duas direções são derivadas da case class, então não
+
+@ 0 1 0 01e0383f955f3e9d0c6d1ec4d4942679
++ [Codificação e descodificação](../../soundness/modules/generic-data.md#encoding-and-decoding) traz

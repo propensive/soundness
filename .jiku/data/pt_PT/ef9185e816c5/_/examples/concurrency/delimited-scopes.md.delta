@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 02ee0d8b38d3d9b10a9a26b7c3b30cee
++ # Um laço em segundo plano que termina com o seu âmbito
+
+@ 0 2 0 06ba2b9983406d580ddc003de538fe74
++ Um daemon é um trabalho que é iniciado e deixado em execução. O âmbito que o iniciou não espera
++ por ele, e cancela-o ao sair, então um daemon é executado exatamente enquanto dura o seu âmbito, e
+
+@ 0 1 0 119b20a632c6f4b615a264dc52b7a364
++ o tratador de erros do seu pai, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) a

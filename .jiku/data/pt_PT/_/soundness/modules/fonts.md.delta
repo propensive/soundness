@@ -1,0 +1,154 @@
+jiku 2 language
+
+@ 0 1 0 0f6f5bf998d8061507c7f87af197ae94
++ Um ficheiro de fonte [TrueType ou OpenType](https://en.wikipedia.org/wiki/TrueType) é um dado
+
+@ 0 1 0 113f83d4b6c3a392061d1eb3376a8e52
++ Acima do ficheiro, uma `Typeface` nomeia uma família de fontes. Uma `Face` escolhe nela um peso, uma
+
+@ 0 1 0 063e5102202e49560441b85ae1f84c93
++ tipográfica traga o que o seu meio precisa para mostrá-la.
+
+@ 0 3 0 02a2e1d0bb7167a7040a55991394a058
++ O texto não tem largura. O texto *numa fonte* tem. Dispor um título, dimensionar um botão e
++ quebrar uma linha para caber numa medida exigem, cada um, as larguras de avanço que vivem dentro
++ do ficheiro de fonte, em tabelas indexadas por um mapeamento de caracteres para glifos. Chegar a
+
+@ 0 1 0 03bb8773b431d62c1eb70ecef4ab0ae6
++ tabelas num formato binário documentado.
+
+@ 0 2 0 0d03845d73f20c0a11d0ab9e9b29708f
++ Aqui o formato é analisado diretamente. A fonte é um valor, as suas tabelas são lidas de forma
++ preguiçosa e as suas métricas são chamadas de método comuns. Uma fonte analisada a partir das suas
+
+@ 0 1 0 174eded9a099cce501025b8e7ff631c2
++ Os exemplos desta página leem ficheiros de fonte que não acompanham a documentação, então eles são
+
+@ 0 1 0 14c6305bb8d2fe46154bde89b221369e
++ ### Carregar uma fonte
+
+@ 0 2 0 0532d530772ae6eb074a6bff14474de7
++ ficheiro, um recurso do classpath, uma URL. O nome é o do próprio formato. Um *sfnt* é o contentor
++ de tabelas que TrueType e OpenType partilham. As duas especializações distinguem-se pelas suas
+
+@ 0 1 0 1e84af9bfb5718f8059659dd9b8b9ed2
++ preguiçosa, então um ficheiro que não é uma fonte, ou ao qual falta uma tabela de que uma operação
+
+@ 0 1 0 079b7be4911623e91d022f1e6f847047
++ ### Medir texto
+
+@ 0 2 0 146d2b857a98e67515a4ed1a97e3bec6
++ As perguntas sobre caracteres passam pela maquinaria de glifos. Um carácter resolve-se no seu
++ glifo, e cada glifo traz a sua largura de avanço e o seu espaço lateral esquerdo, nas unidades de
+
+@ 0 1 0 1bfb30b03f1c661709de09de1318dc41
++ O mapeamento de caracteres para glifos cobre os formatos de subtabela `cmap` que as fontes de facto
+
+@ 0 1 0 0dbc0e09304610f71683b70385bcb298
++ Um carácter que a fonte não mapeia dá o glifo ausente, e não um erro ou um glifo errado.
+
+@ 0 1 0 00e770a03c15400319d3398f7ed4d31e
++ Uma fonte descreve-se nas suas tabelas `name`, `post` e `OS/2`, e essas descrições são lidas
+
+@ 0 1 0 03148fd66f1c5324182b2b12d3847200
++ não precisa de registá-los:
+
+@ 0 1 0 0908443a46841db21ba3e141797a9bb1
++ Os registos são descodificados tanto de UTF-16BE quanto das codificações Macintosh, com
+
+@ 0 2 0 0133bfea677c25a20780dacfd9d7d727
++ Um ficheiro de fonte é uma coisa. A família tipográfica que um documento *nomeia* é outra.
++ `Typeface["Inter"]` é uma família tipográfica pelo nome da família, que também é o seu tipo,
+
+@ 0 2 0 18bd2443aba43c8f0f666f1ce3ea8143
++ compila. Uma `Face` diz como a família tipográfica deve ser composta: o seu peso, a sua inclinação e
++ a sua largura, as suas posições em quaisquer outros eixos de uma fonte variável, e os recursos de layout
+
+@ 0 1 0 1b498b0112b76cc6029973fc121cb9b0
++ row  peso  1–1000, a escala que CSS e OpenType partilham, de `Weight.Thin` a `Weight.Black`  `thin` … `black`, `weighing(weight)`
+
+@ 0 2 0 14230657421f067a1f6c78fc36fb9722
++ row  largura  uma percentagem da largura normal  `condensed`, `expanded`, `stretched(stretch)`
++ row  variação  uma posição num eixo de uma fonte variável  `varying(axis, value)`
+
+@ 0 1 0 1072a6254a691f11176e0b17530f74a9
++ Os eixos registados de peso, largura e itálico de uma fonte variável são definidos pelos três
+
+@ 0 1 0 13555bda2242a66c1d4e9bfe9fb13f30
++ nomeados pelas suas tags OpenType. Os conjuntos estilísticos, `Face.Feature.stylisticSet(n)`, e as
+
+@ 0 1 0 0e26c65e52b0f4130015acf8f14da4a2
++ ### Fornecer uma família tipográfica
+
+@ 0 2 0 0ac9048c68c6470d0dc88f689cc10aba
++ a fonte recorre a outra, e um visualizador de PDF substitui-a. Uma provisão fecha essa lacuna. Ela
++ é uma instância de `Typesettable` para a família tipográfica *num meio*. Ela diz como esse meio
+
+@ 0 4 0 1682e643257f55391b81099d0a31c19e
++ Um ficheiro de fonte pode ser levado em qualquer documento, então uma provisão incorporada é
++ `in Medium`, o meio de todos os meios. A sua cobertura, que são os pesos, as inclinações e as
++ larguras que oferece, os eixos de uma fonte variável e os recursos que as suas tabelas `GSUB` e
++ `GPOS` implementam, é lida do ficheiro. Vários ficheiros, como regular, negrito e itálico, formam
+
+@ 0 1 0 13769e5ef83c564101e69092dfeb3026
++ ficheiro para ler:
+
+@ 0 2 0 15ca30745df1c4d71caf82278126af29
++ row  `Typesettable.embedded(files)`  `Medium`  os ficheiros, levados no documento  lida dos ficheiros
++ row  `Web.linked(url, coverage)`  `Web`  um ficheiro de fonte numa URL  declarada
+
+@ 0 1 0 10c5c10a107431e6000c69945aaf2448
++ Uma `Font` é uma face combinada com a provisão em âmbito para a sua família tipográfica, num meio:
+
+@ 0 1 0 0c989740d62bae1d118e95d0497ae06e
++ renderizador aceita uma fonte. Ela só pode ser criada onde há uma provisão em âmbito, de modo que um
+
+@ 0 1 0 17e02acf084f983d19c8278122fe4784
++ que a provisão cobre. Pedir itálicos a um ficheiro que só tem a versão reta, ou algarismos de
+
+@ 0 2 0 04b0f1781538061316705d257613a66b
++ column  O que faz com as suas fontes
++ row  SVG  escreve regras `@font-face` para as suas inscrições nas suas definições
+
+@ 0 1 0 02fceeb79889897a1df0aedd0add79bc
++ row  PDF  incorpora o ficheiro, ou nomeia uma das suas catorze fontes padrão
+
+@ 0 1 0 1db8185cef42d6b11e53a5e3c786f5c3
++ ### Verificar enquanto o código compila
+
+@ 0 2 0 0743000962ff6313116486faebd5cfc3
++ Um ficheiro de fonte no classpath pode ser verificado antes que qualquer coisa execute. Uma provisão
++ criada a partir de um recurso do classpath guarda o caminho do recurso como o seu `Locus`:
+
+@ 0 1 0 1377e1b1062fb6f51333416dba717a06
++ Uma face, por sua vez, regista no seu tipo o que o código pediu. `inter.bold.italic` tem o peso
+
+@ 0 4 0 1e3d63285e0b73b71d8708f0d95aca89
++ ficheiro, deriva a sua cobertura exatamente como o tempo de execução faria, e recusa a combinação com
++ a mesma mensagem se o ficheiro não puder compor a face: um peso que não tem, um itálico que lhe
++ falta, um recurso que as suas tabelas não implementam. O erro passa então a ser um erro de
++ compilação, com o ficheiro e o pedido nomeados, e não um fallback no navegador.
+
+@ 0 1 0 0ba467fb9b4366c5181f2a484e0d80cc
++ para a combinação em tempo de execução, que é sempre executada:
+
+@ 0 2 0 0cf0391ff4d232ff044ef9269b8b8259
++ row  uma face cujo tipo regista o seu pedido  uma face anotada como simples `Face of "Inter"`
++ row  uma provisão a partir de um ficheiro do classpath  qualquer outra provisão
+
+@ 0 1 0 0baddc38921447030b2fc35177202f14
++ composição. Ele é calculado a partir dos próprios contornos dos glifos, de modo que um carácter
+
+@ 0 1 0 068de01dfc7f1d090498618a1275d40f
++ Os glifos também não são renumerados. Os glifos descartados mantêm os seus números e ficam com
+
+@ 0 3 0 185fcbdecdb655000a5154d4418666f5
++ cada referência que um glifo faz a outro continuam válidos sem reescrita. Todas as outras tabelas
++ são levadas sem alteração. O resultado é um ficheiro de fonte completo e válido, checksums
++ incluídos, pronto para ser incorporado num [PDF](pdf.md).
+
+@ 0 1 0 0fdea1efa1024c110ad5695ce9f7087e
++ - [PDF](pdf.md) incorpora fontes e os seus subconjuntos em documentos.
+
+@ 0 1 0 049078a2796d9605152d553116b30677
++ - [Gráficos](charts.md) medem os seus rótulos com as métricas de uma fonte.

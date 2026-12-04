@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 1 0 02978a248dd0d28d1468e35be3980325
++     — e devolve o novo valor, reconstruindo apenas a estrutura nos caminhos que ele toca. Um
+
+@ 0 1 0 075aa67a438ddec40cf0f9ddd9b47300
++     específica; e duas lentes ou duas óticas combinam-se com `compose` numa só, que alcança
+
+@ 0 1 0 0f69ebf710d1729d051ba7df23a81505
++     opticals sobre o seu próprio tipo de valor no seu pacote `optics` — `jsonLens` e
+
+@ 0 2 0 178e9da98f296497092a7fa83363912c
++     As atualizações que partilham um prefixo são fundidas pela macro `lens`, de modo que a
++     estrutura partilhada é reconstruída uma vez; um caminho que a macro não consegue
+
+@ 0 1 0 11acf8e063ecdd6f091ed960be62825c
++ entry .lens   aplica a um valor atualizações escritas como atribuições a caminhos, devolvendo o novo valor
+
+@ 0 1 0 1847c03126292af00fe13c43040ffe03
++     que termina numa atribuição, e aplica-as em ordem:
+
+@ 0 1 0 1449ba92960f047a1d82330ce2e9246d
++     `Optic.deref` gera uma, e um formato fornece uma no seu pacote `optics`. Um passo entre
+
+@ 0 1 0 0b3539f71159197f0ad1ea6f9631f3f3
++     atribuição, `prior` é o valor que está a ser substituído. O lado direito pode ser de
+
+@ 0 1 0 118cef7a3bd7c6b210c2c156783c1521
++     uma `Conversion` no âmbito.
+
+@ 0 1 0 1553348af40300560652f0416eac9f3d
++     A macro agrupa as atualizações que partilham um prefixo de caminho, de modo que a
+
+@ 0 2 0 0df2e1a49b2036af0ee07d6e24f6b577
++     lente de `A` sobre `C` que lê lendo ambas e escreve reconstruindo ambas; duas óticas
++     combinam-se numa ótica da mesma maneira. É preciso um `Composable` para o par, que o objeto
+
+@ 0 1 0 07581555cbf8ac0712444163a8f5d2a8
++       As óticas estendem-se dinamicamente, e é assim que um caminho de `lens` é tipado:
+
+@ 0 1 0 0067614b2a4160a816a992dea553c0af
++       Uma `Optic` tem as suas capturas rastreadas (`Findable`): uma ótica construída sobre uma
+
+@ 0 1 0 05a2bd9c67b695cd14d7df8acd230a40
++       lente cujo `Target` é o tipo preciso do campo. Ela lê o campo e escreve-o por meio do
+
+@ 0 2 0 07122881fef3ab4215e12040b2ff4197
++   entry .identity   a ótica que incide sobre o valor inteiro: o início de qualquer caminho de `lens`
++   entry .apply   uma ótica a partir da sua função de modificação: como a origem é reconstruída a partir de uma transformação do alvo
+
+@ 0 1 0 1024b9b65e659c101520a31a30722106
++       até onde é usada. É assim que um given `Optical` cria as suas óticas.
+
+@ 0 1 0 1de87bc1fbcc51b50f80af268e3a938f
++       e devolve a origem reconstruída; um alvo que não está lá (uma chave ausente, um ordinal
+
+@ 0 1 0 063786500cb5ac4a172d981f015f6460
++       O valor pode referir-se a `prior`, o valor que ele substitui, e é convertido para o tipo
+
+@ 0 1 0 062a2ac65e91f47d067181632a874936
++   entry #update   `optic(traversal) = value`: a função que define cada alvo que a travessia alcança
+
+@ 0 3 0 13d751bdfac51ba41b8e7c0af7d5cffa
++       com `#update`, devolvendo uma nova origem. Uma lente sobre um campo de case class é gerada
++       pelo nome (`Optic.deref`) e um formato fornece uma para os seus próprios campos; qualquer
++       outra é construída a partir das suas duas funções com `Lens(get, set)`.
+
+@ 0 1 0 0025ea8b4add46df1ecac83a6925a232
++       Duas lentes combinam-se com `compose` numa lente através de ambas.
+
+@ 0 1 0 1419359b91e68107141f585aff22d1ae
++       origem e um novo alvo e devolve a origem reconstruída. A lente captura o que quer que as
+
+@ 0 2 0 0a31b5b6c71f17940da8b9526ca62597
++       - `filter`: um `Filter` sobre chaves escolhe cada valor de um `Map` cuja chave casa;
++       - `filter2`: um `Filter` sobre elementos escolhe cada elemento de uma `List` que casa.
+
+@ 0 1 0 0c0d53bed93cfd9f19f664d67cfeece7
++       `Each` tem o seu próprio no seu objeto companheiro, e um formato fornece os seus opticals no
+
+@ 0 3 0 18cc9ed4991a3ac1081b4c6c8649041c
++   entry .at              uma chave como a ótica sobre o seu valor num `Map`; uma chave ausente deixa o mapa inalterado
++   entry .filter          um `Filter` sobre chaves como a ótica sobre cada valor de um `Map` cuja chave casa
++   entry .filter2         um `Filter` sobre elementos como a ótica sobre cada elemento de uma `List` que casa
+
+@ 0 1 0 0d8dfe1593999aca05663abe0e7cedbf
++       os formatos fornecem os seus próprios para os seus arrays (`jsonEachOptical`,
+
+@ 0 2 0 1f199ff7f8a00ce7176b50aa23754936
++       Uma chamada de `lens` com um passo `Filter` não pode ser fundida, já que o seu operando não
++       é um singleton, de modo que as suas atualizações são aplicadas uma de cada vez; o resultado
+
+@ 0 1 0 1f0fc322bbdb5de7023754b0a01d8a7a
++   entry #predicate   o teste que um elemento, ou uma chave de mapa, precisa de passar para que se incida sobre ele
+
+@ 0 1 0 0058df6707f8413b04bed515e0ef0c6c
++       uma `Conversion` para o alvo no âmbito é convertido (`conversion`). Esta última é a forma
+
+@ 0 2 0 16885c5cb86bc2fa175b93e18960b457
++   entry .conversion   converte qualquer valor com uma `Conversion` para o tipo de alvo no âmbito
++   entry #Self     o tipo do valor que está a ser atribuído
+
+@ 0 1 0 0ac44f35eb439bed03f3a07942754354
++       dá uma ótica; o composto captura o que quer que as suas partes capturem.
+
+@ 0 1 0 0868abf2796978b61850aac918118976
++   entry .fuse   a macro por trás de `lens`: agrupa atualizações por prefixo partilhado e reconstrói cada prefixo uma vez

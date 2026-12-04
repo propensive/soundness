@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0b60755edba4445e1f5bbb4dfadd21fe
++ Lançado quando dados CBOR não podem ser descodificados.
+
+@ 0 1 0 0d221b0d9280a70d1b4b7be24d892e93
++ O Breviloquence descodifica CBOR de forma estrita, relatando o offset de byte em que uma falha foi

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1533f7a04e58ce650ac77ffcf0544648
++ Lançado quando dados de transmissão de Protocol Buffers não podem ser descodificados.
+
+@ 0 1 0 1fb3f0e21bcab48f1595bf6f93f10e63
++ O Locomotion descodifica diretamente o formato de transmissão do proto3. Este erro cobre uma

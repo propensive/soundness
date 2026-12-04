@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 14074cfdbd22716010e03628a48401dd
++ A compressão dá bytes, e uma codificação de base recebe-os. Nenhuma das bibliotecas conhece a
++ outra, e um valor pequeno o bastante para ser colado num ficheiro de configuração tem uma

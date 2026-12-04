@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 174a244724ae87db080ae7bef1b1b74b
++ Escrever um ficheiro, copiá-lo, movê-lo e lê-lo de volta são operações que podem falhar. Elas
+
+@ 0 1 0 0b71cefb741ceaca01123a4119021a7d
++ [Copiar, mover e eliminar](../../soundness/modules/filesystem.md#copying-moving-and-deleting)

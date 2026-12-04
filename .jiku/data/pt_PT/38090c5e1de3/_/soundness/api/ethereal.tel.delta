@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 0974ec65ffd7b6020f2cc82f46b8faba
++   entry .Composition   a base do esquema com algumas das suas camadas, e a assinatura que os documentos escritos sob ela carregam
+
+@ 0 1 0 1f4cfbfd0040e5161c9154c61550bd7b
++   entry .base   a composição apenas da base do esquema, sob a qual qualquer launcher pode escrever
+
+@ 0 1 0 05580460c59003641b22475299ab73d8
++   entry .acceptance   o que o daemon lê, para um launcher consultar antes de se ligar: a base, e cada camada que ele tem
+
+@ 0 7 0 04b9f2a7d2cea096119d86590bf29b80
++           `Resident#concealed` enviam-no.
++
++           `interrupts` só é transmitido sob a camada `interrupts` do esquema. No modo raw, ele deixa
++           Ctrl-C, Ctrl-\ e Ctrl-Z a gerar sinais, de modo que uma invocação que não está a ler o seu
++           teclado ainda possa ser interrompida por ele; as teclas passam a ser bytes em stdin quando
++           a invocação lê stdin pela primeira vez no modo raw, e não são devolvidas.
++       entry #canonical   modo canónico, ou raw quando falso

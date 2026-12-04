@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 05351fa0d3963c9519d2466e57aaf86c
++ # Um pedido à VM pode ser recusado
+
+@ 0 2 0 060ef43a0578ed861d23ec668eb33062
++ A VM pode responder a qualquer pedido com um erro: a thread morreu, o frame desapareceu, a ligação
++ caiu. Cada método de uma sessão tem `raises Debugger.Error`, então um método que pergunta algo à VM
+
+@ 0 1 0 03b413ac804f787c1b3b0d18ba95b934
++ frames](../../soundness/modules/debugging.md#threads-and-frames) traz os pedidos, e

@@ -1,0 +1,115 @@
+jiku 2 language
+
+@ 0 1 0 19f6ef6b867e0e3018c6d49ea164d6a9
++     partilham, sem que nenhum dos dois dependa do compilador. Um motor de conclusão como o
+
+@ 0 1 0 00d589acde1cd8b41f6857fb9579d4cc
++     os membros que o seu `selectDynamic` aceitaria dando ao seu objeto companheiro a interface
+
+@ 0 1 0 00419448743a06760dccbc1cd6b6b3dc
++     - `Completion` e `Completions` são um candidato e uma resposta a um pedido de conclusão.
+
+@ 0 2 0 15ad4d9039e1e823137d4482d2622ca4
++       podem vir a seguir num cursor, e que conteúdo que não é palavra-chave a gramática espera ali.
++     - `Elaboration` regista o que o typer acrescentou a uma chamada além do seu texto-fonte —
+
+@ 0 3 0 1e2b28d2be25aa7915d764e7e14da36e
++     linha de comando de mesmo nome de exoskeleton, então são acedidos como
++     `prophesy.Completion` e `prophesy.Completions` (e Harlequin reexporta-os no seu próprio
++     pacote). Os tipos de palavras-chave e de elaboração são acedidos por `import prophesy.*`.
+
+@ 0 2 0 0d9f1ddafb71be350beee169a605e5a8
++       implementação de `selectDynamic` ou `applyDynamic` aceitaria, mas um tipo recetor
++       refinado muitas vezes os determina por completo. Um tipo `Dynamic` oferece-os fazendo o seu
+
+@ 0 1 0 1a372a9396063ed4068aa7fe7c969e33
++       encontra o companheiro a partir do tipo do recetor no cursor, carrega-o por reflexão em
+
+@ 0 1 0 07152afe1daf6d490990e9036261dd89
++       refinado do recetor.
+
+@ 0 2 0 10a776b22972e16e02764d0b4ff0c09b
++       ele precisa de estar compilado e nesse classpath, e não apenas no código-fonte em edição. É
++       assim que um valor `Foreign` de xenophile oferece como conclusões os membros que as suas
+
+@ 0 2 0 083ca663e65b0ee2150e88b1b3d9a583
++   entry #completions   as conclusões para um tipo recetor e o nome de membro parcial digitado até agora
++       Recebe o `TypeRepr` do recetor e o `prefix` já digitado no cursor (possivelmente vazio),
+
+@ 0 1 0 03310dbcd3ff4ca10be1bcda8257e8ee
++ entry .Completion   um candidato de conclusão: o texto a inserir, a sua categoria, a sua assinatura e a sua documentação
+
+@ 0 1 0 0cffabd8ae71bd430593c13ff04c2969
++       `Completable` constrói-os para os membros de um tipo `Dynamic`.
+
+@ 0 1 0 1f69bb268de1ae2508f8c460b6ea1edd
++       `prophesy`. Harlequin reexporta-o como `harlequin.Completion`.
+
+@ 0 1 0 0a8c2048fb32c476065c693011fe7201
++ entry .Completions   a resposta a um pedido de conclusão: a região a substituir e os candidatos
+
+@ 0 1 0 1b91faac8327eeb306e350da49dfcc54
++       Como `Completion`, é acedido como `prophesy.Completions` (ou `harlequin.Completions`), e
+
+@ 0 2 0 11595f796c33ff991f76d3f24eebaabf
++       Regista, para uma chamada, o que o compilador acrescentou e o programador não escreveu: o
++       nome simples do método chamado como `#method`, os offsets do seu token no código-fonte como
+
+@ 0 1 0 0545e7306e8e57591facafd364286ae3
++       registado, de modo que um editor pode mostrar exatamente a elaboração que de outro modo
+
+@ 0 2 0 11bc5d3d3fe0a1f80f6f332de8b7d8b6
++       `.scan` encontra cada uma dessas chamadas numa árvore tipada. Harlequin usa-o para anexar
++       elaborações aos tokens do código-fonte realçado, indexadas pelos seus offsets.
+
+@ 0 1 0 01e7781f2a05106e09924af673802e66
++   entry .scan   todos os pontos de chamada elaborados numa árvore tipada, ordenados por posição
+
+@ 0 1 0 02437f9d1c62cc61093752d495e6255c
++       chamada. A varredura funciona igualmente numa execução ativa do typer e em árvores
+
+@ 0 1 0 0e1af38d2a6492e91896caae83db813d
++       Um nó `Inlined` contribui com a sua chamada original e não é percorrido por dentro, já que as
+
+@ 0 1 0 1638e405f4cf08321d34847cf77a030b
++       falha: um nó que não pode ser lido é saltado. O token de uma seleção é aproximado como os seus
+
+@ 0 1 0 19b5496df780ba681f2a3e0255adf88e
++       simbólico é significativo individualmente. Um tokenizador como o de Harlequin mapeia os seus
+
+@ 0 1 0 1030fd1183be49a81a55342a6f731b96
++       contexto consumido até ali; `#branches` refinam-no olhando um `Lexeme` mais para trás a
+
+@ 0 1 0 16f322a27baa31f00a9a74a249d606fd
++       resultado interior é o valor por omissão quando nenhum padrão mais profundo casa, e a árvore olha para
+
+@ 0 1 0 1f9a5fee35ab6f231b46acde1a251e66
++         qualquer token que termina uma expressão (um delimitador de fecho, um identificador
+
+@ 0 2 0 08cf9245f4137df50fb15b6d916030f6
++         identificador de tipo ou um `]` de fecho); `AnyOf(lexemes)` com qualquer um de um
++         conjunto; e `Any` com qualquer lexema.
+
+@ 0 1 0 09f448e77970d7a20da375d2bcbb0a9d
++       Um enum: `TermBinding`, onde um nome de termo novo está a ser escrito (depois de `val`,
+
+@ 0 1 0 1e60e7bc951911db16a4a0e712b3c384
++       `Keywords.empty` se nenhum nó desse caminho tem resultado. O contexto só é consumido até à
+
+@ 0 1 0 15855d96e242acb81769ca920c940f66
++       passar os seus últimos tokens.
+
+@ 0 1 0 18f66e1e466299231752a14d41cfd5ee
++ entry .Keywords   as palavras-chave plausíveis num cursor, e que outro conteúdo a gramática espera ali
+
+@ 0 1 0 106ed5a73a0018b21bce2964aaa50e0b
++       a única cópia partilhada pelo realce de Harlequin e por qualquer host que precise
+
+@ 0 1 0 147320edcc1b0c70060d26744d3fcff5
++       observadas depois de cada contexto de cursor invertido e quão para trás o contexto precisa de
+
+@ 0 1 0 1c7c03b03f781c791fdfbaaf58e2b808
++   entry .hard   as palavras-chave reservadas alfanuméricas do Scala 3, reservadas em toda a parte e, portanto, nunca identificadores
+
+@ 0 1 0 168bbf1d3c969a111193b3579ea298d3
++       palavras-chave onde o seu lookahead assim indica, e que um lexer sem esse lookahead marca

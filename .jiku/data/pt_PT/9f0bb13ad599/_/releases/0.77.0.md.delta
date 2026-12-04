@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 14b71ff319297841086c6c5b34954065
++ - As suites de teste são executadas no próprio daemon fume do utilizador, cada uma na sua própria JVM, o que fez uma execução completa das suites levar cerca de metade do tempo. ([#2529](https://github.com/propensive/soundness/pull/2529))
+
+@ 0 1 0 1afb35b18c90f0401fe13a26ef0a428e
++ - `Sha384` e `Sha512` do Gastronomy foram removidos, assim como os artefactos vazios `hallucination-ansi` e `punctuation-html`. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 02694ce817e5969a021e98f6cc6e0b3d
++ - O Polaris foi aposentado, e o Zephyrine deriva um [layout binário](../soundness/modules/binary-data.md) fixo a partir de uma case class como `Structural`, lendo um registo inteiro com uma única verificação de limites, em qualquer ordem de bytes, e também escrevendo-o. ([#2521](https://github.com/propensive/soundness/pull/2521))
+
+@ 0 4 0 1f93ed39913044090e840f8cf50afa2c
++ - Ficheiros e diretórios temporários são criados como empréstimos `Scratch`, que apagam o que criaram quando o seu âmbito termina, e os próprios ficheiros temporários do JDK são proibidos em todo o Soundness. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Caminhos no próprio [sistema de ficheiros](../soundness/modules/filesystem.md) do host são tipados como `Path on Local` em vez de `Path on Linux`, de modo que um caminho com raiz numa unidade pode ser passado às bibliotecas de build, staging, daemon e git. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` mapeia um ficheiro para alteração no lugar no Scala Native, como faz na JVM. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` respeita `createParents` quando ele está no âmbito, e `Home.Config` e outros quatro layouts seguem as variáveis XDG do [ambiente](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 1c0d99b8ef56389b184554d9ecadec7d
++ - Uma imagem [RaTEL](../soundness/modules/tel.md) segue o formato tal como agora especificado, é partilhada por meio de uma case class que tanto o publicador quanto os seus leitores declaram, e pode ser alterada no lugar. Uma imagem escrita pela 0.76.0 precisa de ser escrita novamente. ([#2518](https://github.com/propensive/soundness/pull/2518))
+
+@ 0 1 0 186299922f2574140e859c693ba5f502
++ - Um `Classfile` e o bytecode dos seus métodos levantam `Classfile.Error` em vez de lançar exceções. ([#2520](https://github.com/propensive/soundness/pull/2520))

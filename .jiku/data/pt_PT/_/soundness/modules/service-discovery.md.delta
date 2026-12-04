@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 1e813f73c55e418e07857d571a161b6a
++ pode ser encontrado sem que ninguém precise de ser informado do seu endereço.
+
+@ 0 1 0 05c20abd32b9bce91675238ab0e4c3ab
++ tipo de serviço, como `_fury._tcp`, e as suas instâncias, como `Elsinore._fury._tcp.local`.
+
+@ 0 1 0 0b1ec60f19e092200d1893d1328334a4
++ o seu host, a sua porta e os seus endereços, por meio de um `Discovery.Backend`. O backend fornecido
+
+@ 0 1 0 0a9e551102c222620abf5e5dd6e11fa3
++ imprimam os seus resultados:
+
+@ 0 1 0 137f6253fb73c1e80431a29acc36a2d6
++ Os exemplos que constroem nomes e registos são executados aqui. Os que acedem à rede são compilados,
+
+@ 0 2 0 0533d46299d79608053a69650b189d27
++ Um tipo de serviço é um nome registado de até quinze caracteres e um transporte. Uma instância
++ é um único rótulo UTF-8, com espaços e pontos incluídos, sob esse tipo. Ambos calculam os seus nomes
+
+@ 0 1 0 0252eed1bf62f63d170337c39675fb14
++ Uma instância diz mais sobre si num registo TXT: pares `key=value`, lidos sem distinguir
+
+@ 0 2 0 159aa00d0308a5331262b7981f84a9fe
++ as conhecidas no momento. Resolver uma instância dá o seu nome de host, a sua porta, o seu registo TXT
++ e os seus endereços, dentro de um timeout:
+
+@ 0 3 0 02e69cb352ccf1ec1d41da90263f84e0
++ porta, de modo que é executado ao lado do responder do próprio sistema. A intenção é um responder por
++ programa, então vincule o given uma vez, em vez de convocá-lo a cada uso. Ele abre os seus sockets
++ no primeiro empréstimo e fecha-os depois do último.
+
+@ 0 1 0 0bb0c24abbd5541d17da39fc2d8d681f
++ Cada um vê a sondagem do outro. O que propõe os registos lexicograficamente menores cede, e
+
+@ 0 2 0 1bb8aeca9b07ee77137e35ced163ea6a
++ renomeado. Um host que aparece depois, afirmando um nome que este responder já estabeleceu,
++ fá-lo sondar o nome de novo e renomear-se se a sondagem for respondida. É por isso que
+
+@ 0 4 0 05b4050b0772789a0f51ec23bec67995
++ procurar e resolver, é registado em log como eventos `Discovery.Activity` por meio do
++ `Loggable` no âmbito do empréstimo. Isso é silencioso, a menos que também haja
++ um [sink de log](logging.md). O seu trabalho em segundo plano entre empréstimos não é
++ registado.
+
+@ 0 2 0 0a30b970138246240e46b0b282bb2f91
++ mesmo bus ouvem uns aos outros e nada mais, de modo que o protocolo, com as suas sondagens,
++ renomeações e despedidas, é executado de forma determinística sem rede.

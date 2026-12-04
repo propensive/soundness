@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 1 0 179e5f4dd607e3bf08f7e49670ab4318
++ # registo, `<m>.<n>.md`, que descreve as suas variantes.
+
+@ 0 2 0 071e0207c83e51891df24c0473cb687a
++ # Este é o registo da letra `s` que o índice de códigos bolt, `projects.tel` em propensive/bolt,
++ # nomeia; o seu schema é o `bolt.tel` de lá. Um código, uma vez atribuído, é permanente: um número
+
+@ 0 1 0 0cadc925dbdb3f0f061f7997eeb1dcf3
++       summary  O limite inferior precisa de ser um literal singleton `Double`
+
+@ 0 1 0 03fac8dd49d5c9e40b0235be37de73cb
++       summary  O limite superior precisa de ser um literal singleton `Double`
+
+@ 0 1 0 1dad92aab446edab04618c1ebd74f065
++       summary  O valor excede o seu limite superior
+
+@ 0 1 0 092f7f22ef79da1509655ece1e145c02
++       summary  Falta um `Functor` para a derivação de mónada
+
+@ 0 1 0 0bb13eceb4b5c35316cc2a9475bc8149
++       summary  O argumento de `accrue` precisa de ser composto de casos de match
+
+@ 0 1 0 087313ef2184a36602c9b8c833417324
++       summary  Literal binário contém um carácter não binário
+
+@ 0 1 0 16c63f858c46653916ae30d3d1c45986
++       summary  O literal hexadecimal contém um carácter não hexadecimal
+
+@ 0 1 0 1b5bf58b864f23db0e8674e53f04d3f1
++       summary  O carácter Unicode não existe
+
+@ 0 1 0 0b8d21da9060915704211872a7ccc82a
++       summary  Literal de carácter ASCII inválido
+
+@ 0 1 0 00fc4d3af116c53b04bd3b068366caa9
++       summary  O nome não é válido em nenhum espaço de nomes no âmbito
+
+@ 0 1 0 00e832d371a7c5ec021d2ae6c9e669e9
++       summary  Literal de horário: os minutos precisam de ter dois dígitos
+
+@ 0 1 0 0e63ad675b7041971a6ed691861cda84
++       summary  O literal de tempo precisa de ser um `Double`
+
+@ 0 1 0 1e703650770781631f0dc50913b8da5a
++       summary  Um classpath não pode ser reduzido ao mundo fechado que os seus pontos de entrada atingem

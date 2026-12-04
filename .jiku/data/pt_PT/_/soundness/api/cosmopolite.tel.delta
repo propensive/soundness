@@ -1,0 +1,114 @@
+jiku 2 language
+
+@ 0 1 0 1adc478b95c239220a9ee5eb0f2523bb
++ info   valores multilíngues cujos tipos registam os seus idiomas, as localidades e a ordem de classificação de cada idioma
+
+@ 0 1 0 03fd8afe1e3feeaa162a1258faa37882
++     _Cosmopolite_ coloca as traduções de um programa no seu código e o conjunto de idiomas no
+
+@ 0 1 0 12fa6d170f5caf091c2c9e3ff46ecb10
++     tradução a um `Polyglot` de um só idioma, as alternativas combinam-se com `|`, e o tipo
+
+@ 0 1 0 197e9d256275b902001a8064fa83996d
++     fallback em tempo de execução diante do único utilizador que escolheu esse idioma.
+
+@ 0 1 0 17286c89e1cef44f15607b887d2dd416
++     configuração: um código de idioma é descodificado como `Locale[en & pl & fr & de & es]`,
+
+@ 0 2 0 086b78e6b8771d7b051e53f240314270
++     Cada idioma também tem uma ordem de classificação, a sua instância de `Collatable`, seguindo
++     o CLDR: o polaco e o espanhol adaptam a collation Unicode (ó depois de o, ñ depois de n),
+
+@ 0 1 0 066a0b7490ee8956035e0006004e17ba
++     `localeCollation` transforma o `Locale` em âmbito na `Collation` que a comparação de textos
+
+@ 0 1 0 14ba957e6243b7310da8071b432def65
++       `#code` de duas letras e um membro de tipo `#Code` que nomeia a sua tag de tipo fantasma (o
+
+@ 0 1 0 0bc46f37b0d5a2ce1a654a350423fc86
++       `type Code`, emparelhado com um trait que sirva como a sua tag.
+
+@ 0 1 0 09b5e0faa12fc8010f40548f88c7226f
++       idioma em âmbito, de modo que uma tradução que ordena ou formata texto o faz no seu
+
+@ 0 1 0 1cb01232fee1433214659312235c5d12
++ entry .Polyglot   um valor em vários idiomas, cujo tipo regista exatamente quais
+
+@ 0 1 0 0948c3ece061df790a5988c117f28d4a
++       `#apply()` lê o valor no idioma do `Locale` em âmbito, que deve ser um `Locale` dos
+
+@ 0 2 0 0de53982705a8ab904c49cbbc5afdac7
++   entry #|   combina traduções, ou escolhe uma imediatamente se houver em âmbito um `Locale` para ambas
++       `a | b` funde dois polyglots num cujo tipo de idioma é a interseção dos dois. É
+
+@ 0 1 0 144f2fa092daa7ba046eb91a686a8db0
++       em âmbito onde a expressão é escrita, ele lê imediatamente o valor dessa localidade, e o
+
+@ 0 1 0 0353054a09785d71014d2b9c68533f01
++   entry #apply   o valor no idioma do `Locale` em âmbito
+
+@ 0 1 0 074737864f8b46951343485fd66144f0
++ entry .Locale   o idioma que um programa está a falar, como valor contextual
+
+@ 0 1 0 03edb7b74602ffec0da7a2b2bed8713e
++       Um `Locale` contém uma `Language`, e o seu parâmetro de tipo declara quais idiomas ele pode
+
+@ 0 1 0 051f0097b8da14c005ab7ee8103c1f3a
++       Um `Locale` em âmbito também seleciona a ordem de classificação do seu idioma por meio de
+
+@ 0 1 0 1b415a2a986e9dd30d0edfa11251c79e
++   entry .encodable   escreve uma localidade como o código do seu idioma, como `t"fr"`
+
+@ 0 2 0 0c1f67c3ae7543661ac8eb2b519c5436
++       Descodifica como `Locale[en & pl & fr & de & es]`: `t"pl"`, `t"fr"`, `t"de"` e `t"es"` são
++       os seus idiomas, e qualquer outro texto — inclusive uma forma regional como `t"fr-CA"`, ou
+
+@ 0 1 0 01949cc7f4f24b9611d02e5716671a0d
++ entry .Collatable   uma classe de tipos que dá a um idioma a sua ordem de classificação, como uma `Collation`
+
+@ 0 4 0 1ff4345147eb506017cdb698b732ee8e
++       `pl is Collatable` fornece a `Collation` pela qual o texto em polaco é ordenado; o
++       sujeito é a tag fantasma do idioma. Cada objeto de idioma contém a sua própria instância
++       como `collatable`, de modo que ela está no âmbito implícito. O código normalmente não a
++       convoca: `localeCollation` transforma o `Locale` em âmbito na collation do seu idioma.
+
+@ 0 1 0 01bc13b5103e092f13b3a17b75963d26
++ entry .en   o inglês, o idioma de código `en`, e a sua tag de tipo fantasma
+
+@ 0 1 0 1ea7d3e1ea52df8516e2b972c2c0b165
++       mantém as letras acentuadas junto com as suas bases (`cafe < café < caff`, `año < anzuelo`).
+
+@ 0 1 0 0e5b57bcb3fceb27115d079fe7a03ba6
++ entry .fr   o francês, o idioma de código `fr`, e a sua tag de tipo fantasma
+
+@ 0 1 0 0c527e7ac4dbbac91d8070227189d15b
++       os acentos para trás do francês tradicional, hoje canadiano, não são usados.
+
+@ 0 1 0 19fa7998be509e811b22fe1d5e0619da
++ entry .de   o alemão, o idioma de código `de`, e a sua tag de tipo fantasma
+
+@ 0 2 0 1eb32bf462b20c2610e832c094df0bf3
++       as letras com trema diferem das suas bases apenas no nível secundário (`ab < äb`,
++       `äa < ab`), como faz o alemão padrão do CLDR; a ordem de lista telefónica DIN não é
+
+@ 0 1 0 03a61c5a4f60b25d0157c547ab78a19d
++ entry .es   o espanhol, o idioma de código `es`, e a sua tag de tipo fantasma
+
+@ 0 1 0 1deb7a380726a7651795673939c63a64
++ entry .pl   o polaco, o idioma de código `pl`, e a sua tag de tipo fantasma
+
+@ 0 5 0 0a0f72f6099cfcdd00a65939bd328057
++       valores e localidades em polaco. O polaco ordena as suas nove letras acentuadas — ą ć ę ł
++       ń ó ś ź ż — como letras próprias, cada uma depois da sua base, com ż depois de ź
++       (`z < ź < ż`) e cada maiúscula como variante terciária da sua minúscula.
++   entry .Code   a tag fantasma do polaco: `pl`
++   entry .collatable   a collation polaca: a do CLDR, com nove letras acentuadas ordenadas depois das suas bases
+
+@ 0 1 0 182ab42d1d27ae01075bce1a7a33e97d
++ entry .via   um valor calculado numa localidade: `Text via pl` é `Locale[pl] ?=> Text`
+
+@ 0 1 0 1a21667cf339e19c0f44a244f916e83b
++     `T via L` é avaliada com um `Locale[L]` em âmbito, de modo que o que quer que ela calcule —
+
+@ 0 1 0 0997230102d681580bef1397e61788ec
++ entry .localeCollation   a `Collation` do idioma do `Locale` em âmbito, para ordenar e comparar texto

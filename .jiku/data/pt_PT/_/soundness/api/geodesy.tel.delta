@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 1 0 125aff744e9fc86100bfe83f5daded0e
++     voltas, somada e escalada de forma modular, normalizada para um valor principal ou canónico —,
+
+@ 0 2 0 0e3355f28856b64e1e3deeaa0fd2d432
++     elas e o geohash da posição. Um rumo resolve-se num ponto de uma rosa dos ventos de 4, 8 ou 16
++     pontos, escolhida por um argumento de tipo, ou continua a ser um `Angle` medido a partir do
+
+@ 0 1 0 1238f15a5700a8540d765b90cf3720e2
++     nível superior, porque `Angle` fica num componente abaixo da pilha de texto e o seu objeto
+
+@ 0 1 0 191bfbe343c62b29141ee86039abd146
++     ângulo. Todo o resto — a aritmética sobre ângulos, a sua inspeção, os codecs de `Location` e
+
+@ 0 1 0 033833172a8d39c50a8f0a5fb5861005
++     - `geodesy.angle` — `Angle`, a sua aritmética, `Degree`, `ArcMinute`, `ArcSecond` e as
+
+@ 0 2 0 000c78b18e8113a313ca6195fecd2e17
++       confundido com um número simples nem com um comprimento, e a sua unidade nunca é uma questão
++       de convenção. Cria-se um por meio da sua unidade — `Angle.degrees(45)`, `45.deg`,
+
+@ 0 1 0 0b7dab09f141f4f10684ea0bf6d7631c
++       superior `angleShowable` e precisa de ser importado pelo nome, porque o componente
+
+@ 0 1 0 018ed55bbaba543e174418b174a712cd
++     extensão `deg` é o mesmo ângulo vezes o seu recetor.
+
+@ 0 1 0 03736db20436783d1c9c4dcfd0e0316e
++     O given `Showable` para `Angle`. É um given de nível superior, de modo que precisa de ser
+
+@ 0 1 0 1d158d312aee35fc15510c0e1d0528d5
++     componente `geodesy.angle`, abaixo da pilha de texto, e o seu objeto companheiro não pode
+
+@ 0 1 0 0784862b874e70720bd8d059a9e62d54
++ entry .angleInternal   o objeto que declara o tipo opaco `Angle` e as suas extensões
+
+@ 1 1 0 100c71efef0abe390c04d5c1faca0582
++       abaixo são encontradas pelo âmbito implícito do tipo opaco. A sua página no pacote `geodesy`
+
+@ 0 1 0 0e9119c58e0e92620fea3ab4892d0db9
++         O construtor do objeto companheiro; a extensão `degrees` sobre um ângulo lê-o de volta.
+
+@ 0 1 0 153da285d025b4860a3892de98984f00
++       A forma em que uma longitude é armazenada, para que uma longitude a oeste mantenha o seu
+
+@ 0 1 0 1c1cea0c23b79d4b07f5e48c65d5d3ba
++       volta com uma tolerância. A longitude é armazenada na sua faixa canónica, `[−180°, 180°)`, de
+
+@ 0 1 0 1bba90d7c17ce79d07ac5c968259e51b
++       As perguntas geográficas são métodos de extensão sobre `Location`, encontrados pelo âmbito
+
+@ 0 1 0 185f0f4456b23cdb02c5dd9378195a05
++       referência de coordenadas, ela torna-se uma `Geolocation`.
+
+@ 0 1 0 190daa592c9f617d195d27a7248e9070
++       esses com `HalfWind` para dezasseis. Como o número de pontos é um argumento de tipo, o tipo
+
+@ 0 1 0 03b5b91a4c2e24da13d6e43e74792c0c
++       pontos é exaustivo com quatro casos, e não dezasseis.
+
+@ 0 2 0 17ae005f2289d428071f72c8f98ba151
++       Um `Location#bearing` resolve-se numa rosa por meio de um given `Directional`, importado
++       pelo nome de `compassBearings`; os givens de quatro, oito e dezasseis pontos ali chamam
+
+@ 0 1 0 0a10ec4a3076e2b51dc1b802469beba1
++       `Showable`, de modo que um rumo de dezasseis pontos é exibido casando sobre ele.
+
+@ 0 1 0 03c26d9bb291449a1aeec7ee0184408d
++   entry .points16   os dezasseis ventos, no sentido horário a partir do norte
+
+@ 0 1 0 01e58af7ce73f69c0c732ca59a7090a9
++       Os pontos de uma rosa `Compass[4]`, e os pontos cardeais de cada rosa maior. Os casos são
+
+@ 0 1 0 17fcc83044c5874417ae6b3a4e37d55f
++       uma estação, uma fotografia. O seu único método, `location`, extrai-a, de modo que código
+
+@ 0 1 0 11863608def46fa1110c68a341a3cb90
++       Ela é descodificada a partir de texto `geo:` e codificada de volta para ele:
+
+@ 0 2 0 1f8f270978230b0b0cc962429285c1aa
++       A descodificação precisa de um `Tactic[Geolocation.Error]` e lança um erro cujo `Reason`
++       nomeia o defeito; sob uma tática que se recupera, é devolvida uma `Geolocation` parcial,
+
+@ 0 1 0 17a3c621f6eac44614003829053bb220
++       A codificação escreve cada número com seis casas decimais, de modo que uma URI descodificada
+
+@ 0 1 0 1d1f5a38c92fc0861acc87c046ff1ce4
++       precisa de um `Tactic[Geolocation.Error]` no âmbito. Um texto com outro esquema lança
+
+@ 0 1 0 1b68fa87018a753803dd75e09bcca44e
++         `Tactic[Geolocation.Error]` no âmbito.
+
+@ 0 1 0 0727f3de362a6dda0672233b7b485195
++         Cada `Reason` é numerado como um subcódigo de 420; os casos e as suas mensagens estão
+
+@ 0 1 0 1adfb21e0d7dcb931cfe937837673292
++     entry .Reason   por que uma URI `geo:` não pôde ser descodificada, numerado como um subcódigo do erro `↯/s.46.1`
+
+@ 0 1 0 09fa5108e10b570f1dc2b7be244a091b
++     entry #reason   por que a URI não pôde ser descodificada, um `Geolocation.Error.Reason`
+
+@ 0 1 0 02832988f2ed1dc01b17ff657f0e3ce5
++       número de pontos da rosa, ou um ângulo e o seu zero —, de modo que nenhum está no âmbito
+
+@ 0 1 0 06b67180c3fdad800754d1acc750f2fc
++       curinga não importa givens. O pacote funde-se com o `compassBearings` do próprio
+
+@ 0 1 0 157fcc004d6c280d0c6b535e961a7b74
++       angulares mantêm o rumo exato. Só deve haver um `Angle is Directional` no âmbito de cada vez, já
+
+@ 0 1 0 00032b1d692fb82e15938b662d5917d1
++   entry .sixteenPointCompassBearing   resolve um rumo no mais próximo dos dezasseis ventos, como `Compass[16]`
+
+@ 0 1 0 0f53ba7405f0fef306c3938594b9722b
++ entry .internal   o objeto que declara o tipo opaco `Location` e as suas extensões
+
+@ 1 1 0 1be956db5b1df07e093a241e9c59015d
++       abaixo são encontradas pelo âmbito implícito do tipo opaco. A sua página no pacote `geodesy`
+
+@ 0 1 0 03940e7a6130805e12ffe45da4ce7923
++         O tipo opaco `Location = Long`, com os seus construtores e codecs. A sua página no pacote
+
+@ 0 1 0 178feb8523d0c7d6151c54702baff885
++         são aceites: a longitude é reduzida a `[−180°, 180°)`, e a faixa de uma latitude não é
+
+@ 0 1 0 1da5aadaf21c0cf7060a803ec141fa35
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` é `t"u4pruydqqvj"`, o exemplo canónico.
+
+@ 0 2 0 0ac6356e31e55a870f169d462a39dcb1
++       partilhar um prefixo, embora duas, uma de cada lado da fronteira de uma célula, possam
++       não partilhar nenhum, de modo que o casamento de prefixos é um primeiro filtro de
+
+@ 0 2 0 160fc787b09b0f8a102c5382b16eb5f6
++       horário a partir do norte e normalizado para `[0°, 360°)`, e passa-o ao `T is Directional`
++       no âmbito: uma rosa dos ventos ou uma convenção angular de `compassBearings`, importada

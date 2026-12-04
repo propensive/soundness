@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 14eb36b775362cda1629d9a5c1c1248e
++ A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um âmbito que é o seu
++ dono, e esse âmbito não termina até que as suas tarefas terminem. Uma falha numa tarefa chega ao
++ código que a aguarda, em vez de desaparecer sem ser notada, e cancelar um âmbito cancela tudo o
++ que está abaixo dele. Os tempos de vida concorrentes aninham-se como os blocos de um código
++ comum, então o trabalho paralelo tem o mesmo começo e o mesmo fim claros que o trabalho
++ sequencial, e nenhuma tarefa sobrevive ao âmbito que a lançou.
+
+@ 0 4 0 137c620b82431e0c079e9c39d2b6a1db
++ a sua exceção é impressa, ou engolida, ou entregue a um handler que não faz ideia do que se estava
++ a tentar fazer. A falha de uma tarefa é entregue, com o seu tipo, ao código que a aguarda. Se isso
++ encerra o corpo do âmbito, o âmbito decide o destino das tarefas ainda em execução antes de
++ retornar, de modo que nada fica a trabalhar em nome de uma computação que já falhou.

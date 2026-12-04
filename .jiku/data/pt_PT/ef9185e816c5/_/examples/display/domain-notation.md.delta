@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1dd761e3f1003e611a1c1e381910eebf
++ `show` escreve um texto literalmente, e `inspect` escreve-o como ele apareceria num programa,
++ com as suas aspas e os seus escapes. Assim, uma quebra de linha pode ser distinguida de uma barra
+
+@ 0 1 0 1cbcd00c52d2dd64144f0cfd6847ddff
++ [Inspecionar](../../soundness/modules/display.md#inspecting) traz as formas dos outros tipos.

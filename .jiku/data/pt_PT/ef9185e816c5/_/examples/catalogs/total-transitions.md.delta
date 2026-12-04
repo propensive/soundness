@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1eb5a672937943ce048079f6c96ecdc6
++ `braid` combina dois catálogos entrada por entrada. Os dois precisam de ser catálogos do mesmo tipo,
+
+@ 0 1 0 0749b29904b990d302f3138527a75fd1
++ [Combinar catálogos](../../soundness/modules/catalogs.md#combining-catalogs) mostra as

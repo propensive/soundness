@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 1 0 029ddab50fef1cb309926f81e9f444db
++ valores contextuais *órfãos*: aqueles que um utilizador traz para o âmbito pelo nome, seja de um
+
+@ 0 1 0 14036f0aac7dcb870da85b30a9735dc5
++ ancorados num objeto companheiro, do nível superior de uma biblioteca
+
+@ 0 1 0 0b294e4f5d10143d1f3a06968e33aeca
++ fora deste padrão: eles são resolvidos pelo tipo e nunca são escritos num ponto de import.
+
+@ 0 1 0 0ff9d49e0ebf79e41dedca8d061c1087
++ Um pacote de escolhas recebe o nome do papel que os seus membros desempenham: um substantivo
+
+@ 0 2 0 0876a59c5f57292404b2b50b7c3e7f4b
++ nome de bibliotecas diferentes fundem-se no guarda-chuva `soundness` — então uma família precisa
++ de significar um único papel em toda a parte.
+
+@ 0 1 0 05146913941ac39e1d9207160ff071d3
++ `package <family>:` de nível superior, e o guarda-chuva espelha-o sob o mesmo nome, de modo que
+
+@ 0 1 0 177cfa91df9def780af11e0f2e15e2de
++ ficaria dentro de outra recebe, em vez disso, a palavra da sua mãe como prefixo
+
+@ 0 1 0 1a5c975929af8e31055c1b09c8388fc5
++ O sufixo é a própria palavra do papel (`…Probate`, `…Stdio`, `…Formatting`), e não um sinónimo
+
+@ 0 2 0 116efb7b8b57d6250c5e5f95858b84b0
++ Cada given órfão é único em todo o Soundness, julgado como se o pacote não estivesse lá. Todos
++ eles são exportados para `soundness`, e quaisquer dois podem ter de coexistir num âmbito,
+
+@ 0 1 0 14d4a7d0b648b10f083cc574d1f15b67
++ habilita leem-se com as mesmas palavras: `cancelProbate` seleciona um `Probate`;
+
+@ 0 1 0 170b1258dd488e6a1af2a5079fe7f984
++ `Keyboard.Standard`; os alfabetos da RFC 4648 são chamados de “standard” pela sua especificação).
+
+@ 0 1 0 15bfda4909bfdd5703ceaea07cb5ea09
++ Numerais só entram num nome quando fazem parte da escolha (`sha256Signature`,
+
+@ 0 1 0 110dd78ac54e25c60623f653fcf5ea68
++ vem. Uma palavra para cada origem, usada da mesma forma em toda a parte:
+
+@ 0 1 0 151d252a5beaf96319f775643e9129df
++ nome diz como (`fileDescriptorStdio` embrulha os descritores de ficheiro do processo;
+
+@ 0 1 0 069de7d3b1418a250eecce548912e4fe
++ conceito do próprio Java continuam a ser do Java onde nomeiam o conceito, e não a origem:
+
+@ 0 1 0 0026139973840c2a1cb21e1bde8a5923
++ ### 6. Os órfãos de nível superior recebem o nome da sua biblioteca
+
+@ 0 1 0 03e63c0bb31da5a114a41c1ee8e23bed
++ Um given que não pode morar num objeto companheiro (o seu sujeito pertence a outro lugar, ou é
+
+@ 0 1 0 1177d72e603548f701bc49b98d2b5285
++ propósito: `tarPathOpenable`, `terminalStdio`, `collationComparable`. Ele nunca é anónimo, já
+
+@ 0 1 0 0ad28b65a9ec21aa1a42bddd25de82f8
++ bibliotecas e os seus espelhos de exportação `soundness_*` e falha diante de um nome duplicado ou de
+
+@ 0 1 0 027d764ed386d31b1431b5b5802167c2
++ é acrescentado, e não quando um utilizador se depara com o conflito.

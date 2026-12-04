@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 0afb06bf1fb5f4080a8e8bbcfffcc241
++ compõe uma mensagem qualquer que seja o serviço de entrega no âmbito.
+
+@ 0 1 0 0b8e5ad84af30a8114e247fecc48c8d6
++ pedem, cada um, um tipo multipart diferente, e aninham-se. Uma API que expõe essa estrutura
+
+@ 0 1 0 0853136e68746fd8080976e4bda24695
++ ambos, com anexos ou sem. O seu tipo de conteúdo decorre disso. Enviá-la é um único método, cujos
+
+@ 0 1 0 149989e72c3ef4d50833b874a0912c5d
++ com os seus endereços validados enquanto o código compila, é
+
+@ 0 1 0 18a14e87b06f18251ebe35836a2e55ac
++ Tudo vem do pacote `soundness`. Um courier e um remetente estão no âmbito:
+
+@ 0 1 0 0ad329abda902c760a94c34556d26e0c
++ Uma mensagem mais rica é construída como um `Email`. O seu corpo é texto, HTML ou ambos. A forma
+
+@ 0 1 0 17357940eb1c96110eaa0fe2797fc0e1
++ de bytes nomeada e tipada, que carrega o seu nome de ficheiro e o seu [tipo de média](media-types.md):
+
+@ 0 2 0 0f81c7a999919f58094a30b5e76b6d97
++ Um texto simples é ele mesmo enviável, então `Email(t"hello")` é a forma numa linha. Um e-mail
++ informa de volta os seus `text`, `html`, `attachments` e `inlines`, de modo que uma mensagem
+
+@ 0 2 0 10c673892df7da281fc983cee1107845
++ pela API HTTP do [Resend](https://resend.com/) e devolve um recibo com o id que o fornecedor deu à
++ mensagem. Outro serviço de entrega é ligado implementando o trait `Courier`, que tem um único
+
+@ 0 1 0 09cf68b86638d8911be351a463e8a159
++ - [Cliente HTTP](http-client.md) leva o pedido ao serviço de entrega.

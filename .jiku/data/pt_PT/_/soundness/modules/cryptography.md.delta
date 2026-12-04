@@ -1,0 +1,113 @@
+jiku 2 language
+
+@ 0 2 0 1b1fec6a6486d5f416df2c7695e8a388
++ Cifragem, assinatura e autenticação de mensagens são operações tipadas. As suas *escolhas*
++ também são tipos: o algoritmo, o tamanho da chave, o modo de uma cifra de bloco e o seu
+
+@ 0 1 0 0ff952353f03d8221fa6d8724b227f79
++ DES, chaves RSA pequenas e modos sem autenticação, exigem uma permissão explícita em âmbito
+
+@ 0 1 0 12118a2d9bfb54ef09d7cbef9bd57ecc
++ Uma chave é tipada pela sua cifra. Os bytes de uma chave privada só podem ser alcançados dentro
+
+@ 0 1 0 0b4975c00b18a9a609fd0ab306ef911a
++ As APIs criptográficas tradicionalmente recebem os seus parâmetros como strings, como em
+
+@ 0 1 0 05b39fa1430ca24e0dd8ae25116883c9
++ - Modos e preenchimentos são tipos, e só as suas combinações válidas compilam.
+
+@ 0 2 0 0cf6f2d1bc5e3b4319fc5021b9c9bd82
++ Tudo vem do pacote `soundness`. Um fornecedor de algoritmos está em âmbito, e o último import
++ permite que os exemplos imprimam os seus resultados:
+
+@ 0 2 0 128a7f96cbb44988129a9480f3cb920b
++ Não há, de propósito, nenhum `Cloak` predefinido. Construir qualquer valor secreto, seja uma palavra-passe,
++ uma chave simétrica ou uma chave privada, exige um em âmbito, de modo que a decisão sobre o
+
+@ 0 2 0 1818df71983ffd7716982a556ea2073e
++ column  Chave efémera
++ row  `heapCloak`  em texto puro, num array de bytes privado no heap
+
+@ 0 1 0 08a12aeab6785c12059de1e39adb7c54
++ puro pode ser alcançado a partir de um heap dump ou de um ficheiro core.
+
+@ 0 1 0 0354f3e872d1b4601fc304610fd2e661
++ Uma chave simétrica é gerada para a sua cifra. O algoritmo e o tamanho da chave estão no tipo, e
+
+@ 0 2 0 081e4a85dc709ce6177b8b16bd443f42
++ `uncloak` é um [âmbito delimitado](../../philosophy/delimited-scopes.md). Ele empresta a chave
++ ao seu bloco, como uma capability `Encryptor` e uma `Decryptor`, e a verificação de capturas
+
+@ 0 1 0 019d39df6e4aa5b008780f5aedd1ae49
++ o compilador, e não uma convenção, que mantém o uso da chave dentro do seu âmbito. Fora do
+
+@ 0 1 0 0aee8fdbff43ff341852e5e7ead3e5ba
++ ### Palavras-passe
+
+@ 0 2 0 11b4c30ebcfde7161db352f354b957c7
++ Uma `Password` é um segredo com cloak, como uma chave, mas sem cifra associada. O seu texto puro
++ só pode ser alcançado dentro de `uncloak`, como uma capability `Cleartext`, e a sua forma
+
+@ 0 1 0 1c860bd562efa2521c742f4773e5d3e4
++ `hmac` autentica uma mensagem sob um segredo partilhado, com qualquer um dos
+
+@ 0 1 0 0180fe03ce399d4406007f93b7cdb491
++ partilhado, com X25519 ou ECDH. O segredo é emprestado a um bloco e zerado depois, já que
+
+@ 0 2 0 031b78dd91d86d010e4a1c6eb048a1da
++ mensagem sob um *nonce*, que nunca se deve repetir com a mesma chave, junto com dados
++ associados, que são autenticados mas não cifrados. Ele recusa-se a abrir qualquer coisa que
+
+@ 0 1 0 095640f780997db901035d13a90fed2f
++ `Pem` tem um rótulo e os seus bytes, e é serializado no conhecido texto com armadura ASCII:
+
+@ 0 1 0 1ed7d384682724320fa615c2889d7769
++ certificados ou um pacote de chaves, entrega-os um de cada vez, de forma preguiçosa, e não como
+
+@ 0 2 0 050881dd4452ebd50034efd2b4b18e6e
++ Uma chave que já existe, em `~/.ssh` ou escrita pelo `openssl`, é lida numa `PrivateKey` da
++ cifra nomeada, a partir de qualquer uma das formas que um ficheiro de chave assume:
+
+@ 0 1 0 04bd7f789163aaa30de7cac000dd5e59
++ row  o contentor próprio do OpenSSH  `OPENSSH PRIVATE KEY`  `Pem.Label.OpensshPrivateKey`
+
+@ 0 1 0 1ad14caf4e62aa9201be2885ae16614a
++ Um `Cloak` deve estar em âmbito, como para qualquer segredo:
+
+@ 0 1 0 0a01283e2be654b91d1c2bee4bba30e0
++ O [SSH](ssh.md) usa essas chaves para autenticar uma ligação.
+
+@ 0 1 0 0e8fea1fe77fa4b70c5cc7eb2afb68a2
++ O DER é canónico, então um documento tem exatamente uma codificação válida, e o codec impõe
+
+@ 0 3 0 19d9595d83a5e6821e0ed76d24cfee08
++ A descodificação nunca falha por falta de um tipo. Uma tag que esta camada não modela, como
++ `T61String`, `BMPString`, `ENUMERATED` ou um valor com tag implícita, é descodificada como
++ `Asn1.Unknown`, que guarda os seus bytes de conteúdo literalmente. Descodificar e codificar de novo
+
+@ 0 1 0 0891d044940bfc831d9107d974cab053
++ *nome distinto*, por um período de validade, e é assinado pelo seu emissor. Um certificado
+
+@ 0 1 0 0cdbce73ce9490f9055b1297f45916d8
++ Um certificado é, por baixo, um valor `Asn1`, então os seus campos podem ser lidos pela mesma
+
+@ 0 1 0 15897b339a5cef850c9069725b483f2d
++ o assinou. É assim que um verificador encontra a raiz numa cadeia. Um
+
+@ 0 4 0 057b91bd7962611719972ec812a02ebb
++ Um keystore [PKCS#12](https://en.wikipedia.org/wiki/PKCS_12) é aberto durante um âmbito. A
++ palavra-passe é dada como uma `Password` opaca, de modo que o seu texto puro só é alcançado pela
++ capability `Cleartext` com âmbito, e o array de caracteres de que a plataforma precisa é zerado
++ assim que o repositório é carregado. Dentro do âmbito, `keystore` é o repositório aberto:
+
+@ 0 1 0 0b469d73aead2ff50976d72904903d30
++ Um alias que o repositório não contém dá `Unset`. Uma palavra-passe errada e um repositório corrompido
+
+@ 0 1 0 08230ebf8972772c1bbe7f13596f87b4
++ diria a quem estivesse a tentar adivinhar qual dos dois correu mal.
+
+@ 0 1 0 016e8be4a86254a81f482045603676fb
++ exige uma permissão do pacote `cryptoPermits` em âmbito. São as mesmas
+
+@ 0 1 0 1b551770d87364e613dc0cc4894ea25f
++ legada é, assim, uma decisão explícita que pode ser auditada, e não uma predefinição. As autorizações

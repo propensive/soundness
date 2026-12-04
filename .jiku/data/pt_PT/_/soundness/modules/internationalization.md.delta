@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 006475e56f61ce9001db8460d738e2c4
++ Um programa que fala vários idiomas precisa de fornecer uma tradução de cada mensagem, em cada idioma
+
+@ 0 1 0 025b02be25e5d8471abb284e5cc063db
++ utilizador francês.
+
+@ 0 1 0 07e6c41366fa27671eb2e3172ab178c4
++ [tempo de execução]. Um valor multilíngue é um `Polyglot`, cujo parâmetro de tipo regista
+
+@ 0 1 0 0e3b0659125391a6050fa76b56903e07
++ A abordagem usual da tradução é um resource bundle: um ficheiro de strings com chaves para cada
+
+@ 0 1 0 16b89151c0f8a9df0bf754559d8cee6b
++ ficheiros. Uma tradução que falta, uma chave digitada errado ou um ficheiro de um idioma que fica
+
+@ 0 1 0 1742a85ac7122f2a1484055391a3465e
++ diante do único utilizador que escolheu aquele idioma.
+
+@ 0 1 0 101b5b84cb664cf90aa806c459d5be01
++ - As alternativas são combinadas com `|`, e o tipo combinado regista todos os idiomas que foram
+
+@ 0 1 0 071f93e5a702a97f183968bbced1eadf
++ - O código que exige um conjunto específico de idiomas declara-o num tipo, e só uma tradução
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 023dea247d24ebf814d7675a5b99f7af
++ ### Fornecer traduções
+
+@ 0 1 0 0a4dda3cc1e98a670b1d0ceb705c3496
++ traduções são combinadas com `|`, e o tipo regista o que foi fornecido:
+
+@ 0 1 0 19a40a301826caf502ef6740a5f90edc
++ é imposta onde o valor é escrito, e não descoberta por um utilizador francês.
+
+@ 0 1 0 179e2c08343cbdda154b96db15c9ba4b
++ ### Selecionar um idioma
+
+@ 0 1 0 09118b590e1bad38003fb945e12b156c
++ Uma `Locale` nomeia o idioma a ler. Aplicar o polyglot, com uma localidade no âmbito, dá o valor
+
+@ 0 1 0 1e1b7bec8467f45d122e13a5f4da76c5
++ O tipo da localidade precisa de cobrir idiomas que o polyglot tem, então pedir a um valor um idioma
+
+@ 0 1 0 19a929cc03d92c6a01690765b608a428
++ O idioma do utilizador costuma chegar em tempo de execução, de um cabeçalho HTTP, de uma
+
+@ 0 1 0 03c08471df7c4af9044a2144c79f34fe
++ [descodificado](decoding.md#decoding-a-value) para uma `Locale`, e um código não reconhecido recai
+
+@ 0 1 0 08048b46d1170b9219c52eecb8d887d9
++ Com essa localidade no âmbito, cada polyglot que cobre esses idiomas é lido no idioma do utilizador,
+
+@ 0 1 0 0c3a09ba891ffd071becf36dc100e5fb
++ com a mesma garantia de que nenhum idioma suportado está em falta. [Tempo](time.md#describing-recurrences)
+
+@ 0 1 0 1a0b5bfbc84dbd3c148421e725c80ec9
++ as traduções em ficheiros onde isso se deseja.

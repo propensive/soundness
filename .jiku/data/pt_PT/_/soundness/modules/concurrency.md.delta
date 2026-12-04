@@ -1,0 +1,179 @@
+jiku 2 language
+
+@ 0 2 0 0074b39023a9868808073bce9fa2e888
++ A concorrência é estruturada. Uma tarefa é criada dentro de um âmbito supervisionado, que é o seu
++ dono, e o âmbito não termina até que as suas tarefas tenham terminado:
+
+@ 0 2 0 0db7604ce30c8de90d962fc5961aa9d0
++ - Uma falha numa tarefa propaga-se para o âmbito. Ela não desaparece.
++ - Cancelar um âmbito cancela tudo o que está abaixo dele.
+
+@ 0 2 0 12e0334c5c6a18530d03081d309d2e9e
++ Se as tarefas são executadas nas threads de plataforma da JVM ou nas suas threads virtuais leves é uma
++ escolha feita no âmbito.
+
+@ 0 4 0 0f71ca5afb1cb8b8006a1a1519f1467f
++ Aqui o trabalho concorrente tem o mesmo formato que os blocos comuns. Cada tarefa é filha do
++ âmbito que a criou, e um âmbito espera os seus filhos antes de terminar, de modo que nenhuma tarefa
++ sobrevive ao seu âmbito. Uma falha sobe até ao âmbito, e cancelar o âmbito cancela os seus filhos.
++ Um programa concorrente, portanto, aninha-se, e a sua estrutura é visível.
+
+@ 0 1 0 00b04a9b4fa5f7d00d877d6935463a0f
++ estão em âmbito, e o último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 18afcb7fc5459eb00f38b4f98252c9f3
++ ### Um âmbito supervisionado
+
+@ 0 3 0 144ea9f0d683eed4166901da65072741
++ `supervise` abre um âmbito, que é dono das tarefas criadas dentro dele. Ele não retorna até que
++ essas tarefas se tenham resolvido, de modo que o trabalho concorrente tem uma fronteira clara.
++ Fora de um âmbito assim, nenhuma tarefa pode ser criada:
+
+@ 0 1 0 193956ed70dfe3d101bc1b0e56d2d9ff
++ o seu resultado:
+
+@ 0 1 0 0bcb7d91f73c69ea148659f67a9493c2
++ A tarefa pertence ao âmbito envolvente, de modo que o âmbito dá conta dela, seja ela aguardada
+
+@ 0 5 0 102d3bf848af59b4143d0049ce925951
++ um nos seus corpos, mas `async` também *consome* um, e `supervise` não. É isso que faz de
++ `supervise` a raiz de uma hierarquia, e de `async` um ramo abaixo dela, e é por isso que cada
++ `async` precisa, em última instância, de descender de um `supervise`. Onde vários monitores estão em
++ âmbito, o mais interno vence, de modo que uma tarefa aninhada três níveis abaixo é filha da tarefa
++ que a envolve imediatamente, não do âmbito no topo.
+
+@ 0 1 0 1fa4981ed668f3131b403fb34b6fe858
++ Uma tarefa não pode terminar, seja produzindo um resultado, seja ao ser cancelada, até que os seus
+
+@ 0 2 0 0b5065f4d620c4d30c09e98ac866028c
++ um pai que retorna quase imediatamente, enquanto um filho continua a contar. O que acontece com o
++ filho é decidido pela [sucessão](#cancellation-in-both-directions) em âmbito, e, sob
+
+@ 0 3 0 1819515f7b4989a517e4b847b62f4bec
++ Nada se interpõe entre o pai e o seu resultado. Se `await` retornasse de imediato, `written` seria
++ lido enquanto o filho ainda estivesse a contar. Em vez disso, `parent.await()` não retorna até que
++ o filho se tenha resolvido. Sob `awaitProbate`, isso significa que todos os onze incrementos foram
+
+@ 0 2 0 0eb0ab659e0100a413a633fa0ec5f76b
++ Esse é o invariante em geral. Depois de uma tarefa ter sido aguardada, nenhuma execução adicional pode
++ ocorrer sobre os recursos capturados no seu corpo, incluindo qualquer um que tenha escapado por
+
+@ 0 1 0 1fbf59982d8fd6381b7b554413264751
++ As tarefas compõem-se. Uma coleção de tarefas é aguardada em conjunto com `sequence`. A primeira a
+
+@ 0 1 0 1207486e34a9c50517dbb088f084a3ec
++ `sequence` executa as suas tarefas em paralelo e reúne os resultados *em ordem*, de modo que a ordem
+
+@ 0 1 0 1c146b17b9c99907054810fc30eec855
++ primeira a terminar, e as demais são canceladas, já que os seus resultados não eram desejados.
+
+@ 0 3 0 0e723dcdfdbfadd30b33a5623fbb8c37
++ baratos não devem tornar-se mil tarefas. `concurrently` executa trabalhos numerados ao longo de um
++ número fixo de tarefas. Cada tarefa obtém o próximo trabalho de um contador partilhado, e os
++ resultados são devolvidos na ordem dos trabalhos, quando todas as tarefas tiverem terminado:
+
+@ 0 2 0 14ee5a5adae20aa5041a9d21ebab8777
++ ocupa a sua tarefa, enquanto as outras seguem pelo restante. Uma exceção num trabalho faz falhar a
++ tarefa em que ele foi executado, e é lançada de novo quando as tarefas recebem join.
+
+@ 0 1 0 19d89dfc72a1dd560d34bdacbf365339
++ numa hierarquia que espelha a árvore de âmbitos. Dentro da tarefa, `monitor.name` é o próprio nome
+
+@ 0 1 0 0d147a676963076f0b1f027fc621ff8c
++ número anónimo de thread.
+
+@ 0 1 0 0726254bcd1987d71caf14d2992a0a0e
++ está a dormir num deles acorda com o seu cancelamento e não continua:
+
+@ 0 2 0 12410bf2c575d11a1ee4d30919423c72
++ Um trabalho que não pausa precisa de oferecer os seus próprios pontos de cancelamento. `relent()` é um
++ desses pontos. Enquanto a tarefa é executada normalmente, ele não faz nada. Se a tarefa tiver sido
+
+@ 0 1 0 0acfaecac769fc28076d80152d98cd5a
++ nunca pausa, não pode ser cancelada de forma alguma, e precisa de ser executada até ao fim.
+
+@ 0 1 0 0102a0856bd4a559020875535a7c9ec8
++ próxima secção.
+
+@ 0 1 0 179b62c38f976b75062e6be25ceed5a0
++ até ao fim.
+
+@ 0 1 0 0623f72f385440220ed048038936c3bd
++ O limite que ambos partilham é `Schedulable`, que qualquer tipo que seja
+
+@ 0 3 0 0a3552599a8404921f85e66820baaac5
++ As três leituras como duração partilham um tipo, de modo que exatamente uma delas pode ser
++ importada num ficheiro. O pacote `instantiables` espelha as quatro, para a direção oposta. Uma
++ leitura como duração e a leitura como instante não podem estar ambas em âmbito onde um `Long`
+
+@ 0 1 0 096ddc842ad19e020e2ba833f3f73c61
++ sob a `Tenacity` em âmbito, que decide quanto esperar antes de cada tentativa e quando parar. O
+
+@ 0 1 0 1d279868f8ad53b9076a90130194373d
++ aguarda e o outro cumpre-a, e é assim que um trabalho que é executado noutro lugar devolve um
+
+@ 0 2 0 1a202e7b624de0c507b666dd0cb6f19b
++ listener. O âmbito não espera por ele e cancela-o quando termina. Ele é executado durante a vida do seu
++ âmbito, e não mais.
+
+@ 0 1 0 0c5913a00ebf6350153cb33bafbf58f6
++ O corpo de um daemon é *higiénico*: ele não pode capturar um handler de erros do código que o
+
+@ 0 2 0 11aa6230cd340dce1b71bc7a3b48fd19
++ Cancelar um âmbito cancela os seus filhos. A *sucessão* decide o que acontece com um filho que ainda
++ está em execução quando o corpo do seu pai termina:
+
+@ 0 1 0 125d8a1bd95befa90ac3d0a4d040bae1
++ - Um trabalho que altera estado pede `awaitProbate`, para que cada filho seja executado até ao fim. Gravar
+
+@ 0 1 0 140712e6ed6462c417aedca5fac8cd03
++ - Um código cujo design é aguardar cada tarefa que cria quer que um `await` esquecido seja um
+
+@ 0 3 0 05588f54e2930a7a1ceada9758477465
++ O cancelamento também corre para cima. Uma tarefa que falha propaga a sua falha para o âmbito que é
++ o seu dono, e o âmbito cancela os seus outros filhos. Um trabalho que perdeu o sentido, portanto, para,
++ e não continua a consumir recursos em nome de uma computação que já falhou.
+
+@ 0 1 0 1bdf66335be1bb801afd927daa63f55d
++ `adaptiveThreads` é o que uma aplicação que não pode impor a sua JVM deve importar. Sob
+
+@ 0 1 0 0dcd983cdb93a34d116018ed032a8603
++ `await`, é executado sem alterações.
+
+@ 0 1 0 15d9207a4681ddf20c286584efc46574
++ laço. Uma tarefa que bloqueia mantém a sua portadora, e o pool cresce, de modo que nunca pode passar
+
+@ 0 2 0 0b6575a63215bed20ed7c495a8c5c2e1
++ Alguns eventos não pertencem a nenhum âmbito: o desligamento da VM, uma exceção a escapar de uma
++ thread que não tem dono, a execução do recoletor de lixo. Eles são interceptados em `Vm`, que
+
+@ 0 1 0 0a87ab8b586761b60c5c35d2d56008ff
++ o `Hook` devolvido seja cancelado:
+
+@ 0 1 0 00b29d9cd27867cb1dba9b0bb1626200
++ `Vm.intercept[Shutdown]` executa a sua ação uma vez, quando a VM sai, seja por `System.exit`, pelo
+
+@ 0 3 0 0118eb63e1c9eb4b11f0168431f64e7c
++ remove o ficheiro de socket em que escutava, para que um ficheiro obsoleto nunca receba o próximo
++ processo. As ações de desligamento são executadas em threads próprias, de forma concorrente e sem ordem
++ específica. Uma exceção numa delas é engolida, para que não possa impedir as outras de ser executadas:
+
+@ 0 1 0 031a8ee55dd08266000220349b68f35f
++ [Ambiente](environment.md#the-machine) descreve os outros factos sobre a máquina.
+
+@ 0 2 0 10682a6480ee95c110b4c9bdce8fcbbc
++ âmbito. Um método que pode bloquear, portanto, di-lo na sua assinatura, exatamente como um método
++ que pode falhar di-lo com [`raises`][raises].
+
+@ 0 2 0 1ef9e752662861be021caf56b3d277dd
++ O que deu ao bloqueio a sua reputação foi o custo. Uma thread de plataforma que está à espera é uma
++ thread que não está a trabalhar, e uma aplicação que mantém milhares delas gasta mais da sua
+
+@ 0 1 0 1aba1684a89270441994517cca8471f4
++ sobre threads, como um event loop sobre os waitable sets do WebAssembly, é, portanto, ligado
+
+@ 0 1 0 0750b72601f44710154be36be4354166
++ - [Servidor HTTP](http-server.md) trata cada ligação numa tarefa.
+
+@ 0 1 0 0872ab3b0403295f1655b268a0448138
++ - [Daemons](daemons.md) mantém um programa a ser executado como serviço.

@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 1 0 081611979a9a6bd703bc84e00fad3bbf
++ info   Scala com quote compilado em tempo de execução e executado noutro lugar: numa JVM nova ou num classloader isolado
+
+@ 0 2 0 088c167e2ffeb4e20749ce0563b5e8a9
++     um bloco com quote, insere por splice valores do âmbito envolvente, compila o bloco em
++     tempo de execução (uma vez por ponto de chamada e por árvore), despacha-o, executa-o e
+
+@ 0 1 0 135712762c5e8ae00a5b44e41239c59e
++     precisa de um `System` e de um `TemporaryDirectory` no âmbito, e lança `Compiler.Error` (o
+
+@ 0 2 0 0008793d336888701e0fdde0420262c2
++     Tudo é exportado para o guarda-chuva `soundness`, e o pacote de escolhas `embeddings`
++     funde-se com o do próprio guarda-chuva. `apoplexy.Executor` deliberadamente não é exportado,
+
+@ 0 1 0 01d31522c61b438a1e7aaae817a127c6
++   entry #dispatch   compila um bloco com quote, executa-o no ambiente deste rig e devolve o seu resultado
+
+@ 0 1 0 1d2e16d969687c0c0e0163113d36d42d
++       da estrutura da árvore em estágios: um ponto de chamada inline pode expandir-se numa
+
+@ 0 1 0 021d887ee72a1d4a1fb55b124c31ccb4
++       diferem apenas nos dados que inserem por splice partilham uma compilação. Um valor
+
+@ 0 1 0 16e05f5510cf50c811d4ad06168fc915
++       que a instância extraída é partilhada entre avaliações.
+
+@ 0 1 0 09153d2204eb24590c6f3a1419512441
++       prefixos estáticos: todo o resto precisa de atravessar por um splice.
+
+@ 0 1 0 004d4fc4cd32197709e91a4a0dfbbc5a
++       precisa de implantá-lo. Uma falha é um `Rig.Error`.
+
+@ 0 1 0 1119ecb16debea8300330fc2ee0e1c74
++   entry #Result   o que `dispatch` devolve para um tipo de saída: a própria saída, ou um invólucro dela
+
+@ 0 1 0 15d6460a2248a1c90ca209e7de3a395d
++         row  `Unknown`  3  _of an unknown reason_  lançado quando um resultado não é descodificado
+
+@ 0 1 0 02a2b716cfbe5493118eba77778a148b
++     em estágios partilha a JVM, o seu heap e as suas threads.
+
+@ 0 2 0 0cd4a1d5a9bb02ff1311ca470fda5ad1
++       função da entrada codificada para a saída codificada — a parte que de facto executa o
++       código no ambiente — e que faz a codificação e a descodificação de cada lado dela.
+
+@ 0 1 0 19e7ed4ead31938f028f503843b75836
++       enviada, `#deserialize` lê uma de volta, e `#extract` descodifica um valor `Transport` para
+
+@ 0 1 0 007a6f3fa2e9dec9138267fd5edc4131
++   entry #extract   descodifica um valor transportado para o seu tipo, por meio da sua instância `Decodable`
+
+@ 0 1 0 1f78d65828b6cc4e1801c3c2be84ef0b
++       é descodificado, com o motivo `Unknown`. Cada valor precisa de um `Encodable in Json` e de
+
+@ 0 1 0 177c56a72c34c41d1d11964ffe9fb5ec
++       `embeddings.automaticEmbedding` nas `References` do âmbito, que lhe atribuem um slot; o
+
+@ 0 1 0 0120f5b943166db21f404ac554d0ab97
++         seu valor descodificado, de modo que um splice lido num laço é descodificado uma vez por
+
+@ 0 1 0 1b47456642ac96261e339fa14012c64e
++     entry #value   o valor descodificado
+
+@ 0 1 0 1689e95a2d5186eb0b88d87293fede5d
++   entry #allocate   adiciona um valor transportado, devolvendo o número do seu slot
+
+@ 0 2 0 1b0810634601ea73121a02bd903670c2
++       por meio do `Stageable`, aloca-lhe um slot e devolve código que lê o slot e o descodifica
++       no primeiro uso, memoizando o valor descodificado como um `References.Boxed`.
+
+@ 0 1 0 0f3d0199cb028e7717d7d74c9a49adc1
++     Os rigs usam-no para o diretório de saída de cada compilação. Um único shutdown hook esgota
+
+@ 0 1 0 076a266402f9ceef04f1ffdb5a507615
++     muitos despachos não pode esgotar o limite de descritores de ficheiro enquanto faz a
+
+@ 0 1 0 048e4efb0f11990605ab4c832ac6c6f6
++   entry .run   aplica o código em estágios a uma entrada codificada, devolvendo a saída codificada

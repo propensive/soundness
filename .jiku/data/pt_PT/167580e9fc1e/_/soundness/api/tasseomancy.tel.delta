@@ -1,0 +1,170 @@
+jiku 2 language
+
+@ 0 1 0 029875ab18809355120773a2b57dd6c1
++ info   gráficos SVG a partir de dados tipados: barras, linhas, dispersão, gráficos circulares, histograma, box plots e anéis
+
+@ 0 3 0 0415590a385947041bfeeaf78024c35a
++       `Histogram()`, `Boxes()` ou `Annulus()` — e `data.chart(kind)` só compila onde uma instância
++       de `Plottable` diz que a espécie pode desenhar a forma dos dados: um gráfico circular de três séries ou
++       uma linha passando por rótulos de categoria é um erro de compilação.
+
+@ 0 3 0 0b3b2d32012b6af3133206c50911c739
++       `Calibration` indexada pelo tipo de valor do eixo, e sobrescrito por um given em âmbito, por
++       uma importação de `calibrations` ou por um argumento da espécie. O resultado é uma `Scale` ou
++       `Bands`: dados simples, que é o que permite a um gráfico dizer se novos dados ainda cabem nos
+
+@ 0 2 0 13e507508a54c9c01c3b47d5a90d64f3
++       Um `Chart[data, form, fit, style]` guarda os seus `#data`, a sua espécie (`#form`), o `#fit` que a
++       espécie calculou a partir dos dados e a instância de `Plottable` que os combina. Ele é criado
+
+@ 0 3 0 0458cf9e87fe471d0f29b4f0030b9a0d
++       `Bars.Fit` com `bands` e `ordinate`, `Lines.Fit` com duas escalas, `Annulus.Fit[node]` com
++       as suas faixas — e o tipo do estilo é o trait de estilo da espécie, de modo que um gráfico de
++       barras é renderizado com um `Bars.Style` e um gráfico circular com um `Pie.Style`; `Chart.Standard`
+
+@ 0 8 0 1bc90b78d85df38f18397dad25907058
++       lado da área do gráfico, `Bottom` os distribui ao longo da parte de baixo numa só linha, e
++       `Hidden` não desenha legenda nem reserva espaço para uma. Um anel não tem legenda, qualquer
++       que seja a configuração.
++   entry .Axis   qual eixo um gancho de estilo cartesiano está a desenhar: `Abscissa` ou `Ordinate`
++       Passado a `axisLine`, `tick`, `tickLabel`, `gridLine`, `axisTitle`, `arrowhead`, `axisBreak`
++       e `labelRoom` de `Chart.Cartesian`, para que uma sobrescrita possa tratar o eixo horizontal de
++       modo diferente do vertical.
++   entry .Anchoring   onde um texto é posto, conforme o arranjo decidiu: ponto e alinhamento
+
+@ 0 1 0 139f455d55edf74217483b37fdf688cb
++         oeste termina nele; um texto ao norte apoia-se nele (linha de base alfabética) e um texto ao
+
+@ 0 2 0 19a94664d5b51eb40ca6c919d5ede828
++     entry #baseline   a `dominant-baseline`: qual linha dos glifos fica sobre o ponto
++   entry .Style   o que cada espécie de gráfico partilha: canvas, fonte, legenda e como os componentes comuns são desenhados
+
+@ 0 7 0 051a32d750fe529b1e534848b95288ef
++         A raiz da hierarquia de estilos. Uma espécie de gráfico calcula a geometria — onde um
++         rótulo fica, qual a altura de uma barra — e chama um método do estilo para cada componente,
++         que devolve as `Figure`s a desenhar; um estilo sobrescreve os métodos que quer desenhados de
++         outro modo e herda o resto. `Chart.Cartesian` acrescenta os eixos, e cada espécie acrescenta
++         o seu próprio trait (`Bars.Style`, `Lines.Style`, `Pie.Style`, …); `Chart.Standard`
++         implementa todos eles e é a predefinição do objeto companheiro, de modo que um gráfico é
++         renderizado sem nenhum estilo em âmbito.
+
+@ 0 1 0 01344fd6c6617d99003d1bf5ff60b896
++     entry .standard   o estilo predefinido sem importação: `Chart.Standard()`
+
+@ 0 3 0 192a80006724195f10072b8b6b18fcc9
++     entry #font   a fonte em que todo o texto é composto, uma `Font in Web`
++     entry #fontSize   o corpo da letra, em pixels, do qual deriva o espaçamento dos componentes
++     entry #legend   onde a legenda fica, uma `Chart.Legend`
+
+@ 0 2 0 06493376d6185af11f4d07f5963fb83e
++     entry #fontStyle   o CSS para um texto numa cor: `font-size` e `fill`
++         A face em si não está aqui; ela é a `font` da inscrição. Uma sobrescrita pode acrescentar
+
+@ 0 2 0 11a0c4cde527acdb048475c17c9e2e2d
++     entry #lettering   põe um texto num ponto: cada rótulo, título e entrada da legenda passa por aqui
++         Cria uma `Lettering` de savagery na posição, com a âncora, a linha de base, o `#fontStyle`
+
+@ 0 2 0 1f35c8941bc3c0040489eb63c82f56fa
++         o texto de um gráfico de uma vez; os ganchos mais específicos (`tickLabel`, `legendLabel`,
++         …) chamam-no.
+
+@ 0 2 0 1a4e0275fa1ec2bb03d9a83811222733
++         Desenhado primeiro, como a parte `backdrop`, para que as inscrições de uma paleta escura não
++         sejam postas sobre o branco da página. Sobrescreva-o para devolver `Nil` para um gráfico
+
+@ 0 2 0 12598d53fc2e121e1a2457626c3bdf1a
++     entry #swatch   a amostra de cor ao lado do nome de uma entrada da legenda: um quadrado preenchido por omissão
++         Recebe o canto superior esquerdo da amostra, a cor da série e o seu índice, de modo que um
+
+@ 0 5 0 0152eed3cf9c60ac02ff892dfca4be8f
++     entry #legendLabel   o nome de uma entrada da legenda, posto à direita da sua amostra de cor
++     entry #leader   a linha que liga um rótulo que precisou de se afastar do seu ponto de volta a esse ponto
++         Por omissão, uma polilinha traçada com um pixel. A nota de um ponto, ou a percentagem de uma
++         fatia de gráfico circular, é afastada com uma linha de chamada quando todos os lados do seu ponto estão
++         ocupados; sobrescreva isto para estilizar ou suprimir a linha.
+
+@ 0 8 0 052fdd61bde24b7315ecab853cbe1c73
++     entry #arrowhead   uma marca na ponta mais distante de um eixo; nada por omissão
++     entry #axisBreak   uma marca na ponta da origem de um eixo linear cujo intervalo exclui o zero; nada por omissão
++         Chamado só para uma escala linear que começa acima do zero ou termina abaixo dele, que é
++         onde um leitor poderia, do contrário, supor que o eixo começa no zero.
++     entry #gridLine   uma linha de grelha que atravessa a área do gráfico numa graduação principal, se `#grid` estiver definido
++     entry #tick   uma marca de escala numa graduação: para baixo a partir de uma abscissa, para a esquerda a partir de uma ordenada
++         `major` é falso para uma graduação secundária sem rótulo, como os múltiplos de `2` a `9` em
++         um eixo logarítmico.
+
+@ 0 4 0 1886c4130a16a85c13b1bd3fff1c2a6d
++         Posto além da sua marca de escala a `tickLength + gap`: abaixo da de uma abscissa, ao lado
++         da de uma ordenada. Um rótulo que se sobreporia ao vizinho é ocultado em vez de desenhado.
++         Uma sobrescrita que gira ou move rótulos precisa também de sobrescrever `#labelRoom`, para que
++         o layout reserve o espaço certo.
+
+@ 0 2 0 06316e4e4b27b5d306a288c59c4deb26
++         marca de escala, o espaçamento e o rótulo mais largo, conforme a `FontMetric` em âmbito o
++         mede.
+
+@ 0 2 0 08f9e0939ac236ac0d19fbba8d6bc3ef
++         À direita por omissão, ou em qualquer lado que o arranjo tenha encontrado livre de outros
++         rótulos, marcadores e linhas, na `Chart.Anchoring` dada.
+
+@ 0 9 0 08bfd51b70d7cedd025b853fe4ca9e94
++         Implementa de uma vez `Bars.Style`, `StackedBars.Style`, `Histogram.Style`, `Lines.Style`,
++         `Scatter.Style`, `Boxes.Style`, `Pie.Style` e `Annulus.Style`, de modo que um único valor
++         em âmbito estiliza qualquer gráfico. Cada parâmetro tem um valor predefinido: `width = 640.0`,
++         `height = 400.0`, `inset = 12.0`, `font = Web.sansSerifFont`, `fontSize = 12.0`,
++         `legend = Legend.Right`, `pitch = 60.0`, `tickLength = 5.0`, `grid = true`,
++         `abscissaTitle` e `ordinateTitle` não definidos, `strokeWidth = 2.0`, `markerRadius = 3.5`,
++         `markers = false`, `smoothing = 0.0`, `barGap = 0.25`, `boxGap = 0.25`, `hole = 0.0`,
++         `sectorGap = 2.0` e `bandGap = 2.0`. A renderização de qualquer componente é uma
++         sobrescrita numa subclasse anónima:
+
+@ 0 2 0 17379927a4bbd29f1fc504130688433e
++         Um auxiliar que renderiza gráficos deve receber o estilo como parâmetro `using`; um que não o
++         recebe renderiza silenciosamente com as predefinições do objeto companheiro.
+
+@ 0 3 0 046d86bfcf24b4171323ab37d9bcb984
++       Precisa do tipo de estilo próprio do gráfico (`Bars.Style` para um gráfico de barras;
++       `Chart.Standard` satisfaz todas as espécies), de uma `ChartPalette`, de uma `FontMetric` e de
++       um `Arranger` em âmbito, todos com predefinições no objeto companheiro.
+
+@ 0 3 0 17604be7829dd56008d1b3317b731c3d
++   entry #fit   o ajuste dos dados à espécie: o tipo de ajuste próprio da espécie, com os seus eixos visíveis
++       `chart.fit.ordinate.transform` num gráfico de linhas, `chart.fit.bands.categories` num
++       de barras, `chart.fit.edges` num histograma, `chart.fit.total` num gráfico circular.
+
+@ 0 3 0 0d1f51e195bf995b08b86f6c3f9f1968
++       um `Chart.Revision.Replace`; caso contrário, os dados são reajustados e a única revisão é um
++       `Chart.Revision.Redraw` do novo SVG. Os novos dados precisam de ter o mesmo tipo: um gráfico de
++       `Series[Double, Double]` é revisado com outra série desse tipo, tipicamente
+
+@ 0 1 0 1b70991e1db8e841097e564eac6c088c
++       um gráfico circular precisa de uma série categórica, uma linha precisa de eixos numéricos, um anel, de
+
+@ 0 6 0 052e7596b56bc7fa064fecbbeaffc047
++       que o ajuste de um gráfico é o da própria espécie, com os seus eixos visíveis), e o estilo o
++       `Operand`, limitado por `Chart.Style`. As instâncias predefinidas ficam no objeto companheiro de cada
++       espécie — `Bars.series`, `Bars.traversable`, `Lines.series`, `Histogram.samples`,
++       `Annulus.dag`, … —, de modo que são encontradas sem importação; uma instância `traversable`
++       cobre qualquer coleção de séries ou de amostras (uma `List`, um `Set` ou uma `Sequence`), com
++       a sua evidência de travessia resolvida antes das classes de tipos dos tipos dos elementos.
+
+@ 0 4 0 17e46e3a2d3b2f1901c52f3f6243d286
++       Para uma espécie cartesiana, cada posição e cada intervalo ficam dentro das escalas e cada
++       categoria é uma faixa conhecida; para um gráfico circular, as categorias não mudaram; para um anel, a
++       forma e os pesos do grafo não mudaram.
++   entry #draw   renderiza os dados segundo um ajuste como um `Chart.Drawing`
+
+@ 0 4 0 15f2ef008af176d01a765da747a01146
++ entry .Weighted   a abrangência do nó de um anel: a sua parcela do ângulo da sua camada e da espessura da faixa
++     `node is Weighted` fornece `weight(node): Double`. Num `Annulus`, o setor de um nó percorre a
++     parcela da volta da sua faixa que o seu peso representa no total da camada, e uma faixa é tão
++     espessa quanto a parcela da sua camada no peso do grafo inteiro. Um peso negativo conta como
+
+@ 0 4 0 0aeaeb57c5ec1c9606ffe392e763859a
++ entry .Progressive   quanto o nó de um anel avançou, de 0 (não começado) a 1 (concluído)
++     `node is Progressive` fornece `completion(node): Double`, limitado a `[0, 1]` ao ser desenhado.
++     Um nó carrega o seu próprio progresso, de modo que um anel é revisado como qualquer gráfico, com
++     um novo `Dag` da mesma forma cujos nós avançaram mais, e só as faixas cujos setores se
+
+@ 0 1 0 1f85ae5b78de8ad7143396a1f383356d
++         `x` e `y` vão de -1 à esquerda ou em baixo do anel até 1 à direita ou em cima: o matiz

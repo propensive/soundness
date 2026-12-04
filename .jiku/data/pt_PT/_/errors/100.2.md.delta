@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 194173878f927cd004efc7838af62d81
++ row  `↯/s.100.2.5`  `Ipv6GroupNotHex`  Um grupo IPv6 contém um carácter não hexadecimal.  `[↯/s.100.2.5] the IP address is not valid because the group 'xyz1' is not a hexadecimal number`  Use apenas `0`-`9` e `a`-`f`/`A`-`F` nos grupos IPv6.
+
+@ 0 1 0 18fb88aa630e26611f816548534d3333
++ row  `↯/s.100.2.11`  `SubnetPrefixNotNumeric`  O texto depois da `/` numa sub-rede não é um número.  `[↯/s.100.2.11] the prefix length ab is not a number`  Escreva o comprimento de prefixo em decimal, como em `192.168.0.0/24`.
+
+@ 0 2 0 1162a40baf523f1b14efc5af5f6b51e4
++ row  `↯/s.100.2.13`  `Ipv4WrongNumberOfBytes`  Os dados descodificados como `Ipv4` (`data.as[Ipv4]`) não têm exatamente quatro bytes.  `[↯/s.100.2.13] the address is 16 bytes long instead of 4`  Descodifique dados de dezasseis bytes como `Ipv6`; verifique o comprimento antes de escolher, já que `java.net.InetAddress#getAddress` produz qualquer um dos dois.
++ row  `↯/s.100.2.14`  `Ipv6WrongNumberOfBytes`  Os dados descodificados como `Ipv6` (`data.as[Ipv6]`) não têm exatamente dezasseis bytes.  `[↯/s.100.2.14] the address is 4 bytes long instead of 16`  Descodifique dados de quatro bytes como `Ipv4`.

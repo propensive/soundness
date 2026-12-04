@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1016184e4cd616bd18edfe137ca6388d
++ # Registos a partir de um stream, sem linhas no meio
+
+@ 0 1 0 1cca06f7211d23a91243d6dc3ed23459
++ Um ficheiro grande demais para ser mantido em memória é lido a partir de uma fonte, um registo de
+
+@ 0 1 0 1eec9aa4b5cb74910150fd006d5e4107
++ [Analisar diretamente num tipo](../../soundness/modules/csv.md#parsing-directly-to-a-type)

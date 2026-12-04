@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 01cc7fa4f21d69ed1201fbb7c7ef6950
++ `Content-Type`. Cada parte tem os seus próprios cabeçalhos e o seu próprio corpo. Este erro relata um
+
+@ 0 1 0 0ee3086cdf2648e20d2ca3f81051bf99
++ Esperava-se um carácter específico na posição do parser, mas outro foi encontrado.
+
+@ 0 1 0 18e5e508d4dd8e730ce8cd2bd00ddc87
++ **Resolução.** Confirme que o produtor está a emitir dados multipart válidos; procure CRLFs ou
+
+@ 0 1 0 0974b02c8ef6c179093db8100f1035b4
++ Apareceram bytes depois do boundary de fecho.
+
+@ 0 1 0 01c8903cb0da299102735f6b4dd8f227
++ **Resolução.** Trunque o corpo no boundary de fecho, ou pare de emitir bytes depois dele.
+
+@ 0 1 0 0fed1cfce297384214f14b42ddadf864
++ **Resolução.** Os boundaries precisam de ser seguidos por `\r\n` (início da parte seguinte) ou por
+
+@ 0 1 0 17f1da07d1e9581e17dff31e9c96238e
++ O cabeçalho `Content-Type` de uma parte não é um tipo de média válido.
+
+@ 0 1 0 0bf8e73bf4bba81f1ea8e207ce8b8a56
++ **Resolução.** Veja `↯/s.81.1` para as regras dos tipos de média.

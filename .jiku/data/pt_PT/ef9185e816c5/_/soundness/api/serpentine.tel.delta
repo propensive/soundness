@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 1 0 085fbad99a973b930293a2f21ade9b78
++     uma `Tactic[Path.Error]` precisa de estar no âmbito.
+
+@ 0 7 0 02b1756f6521f9b80452a2369eb262b8
++       Um `Path of …` com um `Topic` conhecido é convertido implicitamente para o mesmo caminho num
++       plano (`.convert`), verificando os seus nomes, de modo que um caminho literal pode ser passado
++       onde se quer um `Path on Linux`. Um texto só é descodificado para um caminho quando o plano é
++       nomeado (`as[Path on Linux]`), já que o plano decide o separador e as regras; a raiz é lida
++       pelo `Eradicable` do plano, que lança `Path.Error` com motivo `InvalidRoot` por meio da
++       `Tactic[Path.Error]` no âmbito. Um separador final é ignorado. Cada nome é verificado contra
++       as regras do plano, como `/` o verifica.
+
+@ 0 8 0 09a8dd8a6290e4b605b38afc7449add2
++       Precisa do `Filesystem` do plano, e de um `Radical` e um `Eradicable` para o seu tipo de raiz.
++       A raiz é lida pelo `Eradicable`, o resto é dividido pelo separador, um nome vazio final é
++       descartado e cada nome tem o escape desfeito. Cada nome é então verificado com o `Admissible`
++       do plano para `Text`, de modo que um nome que o plano proíbe, como `..` ou o nome vazio entre
++       dois separadores, é recusado como `/` o recusa; a instância retém o `Eradicable` e o
++       `Admissible` e, com eles, as táticas que tiverem recebido, de modo que um plano cuja raiz não
++       pode ser malformada e que admite qualquer nome (a web) dá um descodificador que não precisa de
++       tática.
+
+@ 0 7 0 103d2205f6512f7b0f36a6d5a0114923
++       Um caminho sem nomes não casa. Um caminho de um nome casa como `root /: name`, e um de mais
++       nomes como `root /: relative`, em que o `Relative` casa de novo com `/:`, destacando o nome do
++       topo a cada vez. A raiz é descodificada com o `Eradicable` do plano. Quando o `Limit` do
++       caminho é conhecido (`Path on Linux under %.type`), a raiz tem esse tipo, e uma raiz que pode
++       ser malformada precisa de uma `Tactic[Path.Error]`; um caminho cujo tipo nomeia apenas o seu
++       plano (`Path on Linux`) casa por meio de `.quotient2`, que toma do plano o tipo da raiz e não
++       precisa de tática.
+
+@ 0 4 0 11e325e16c2c24cb1a2eb7678579f821
++         Ele é lançado pelo `Eradicable` de um plano quando um texto é descodificado como caminho, e
++         por `Path#resolve`. Um nome que viola as regras de um plano, seja ao ser acrescentado a um
++         caminho, seja ao ser lido como parte de um, também o lança, com o motivo `InvalidName` e o
++         nome como caminho.
+
+@ 0 1 0 1a8b976a5f6e13331e55bbf0ca1bcf44
++       `RootParent`, por meio da `Tactic[Path.Error]` que então precisa de estar no âmbito.
+
+@ 0 2 0 087ab91bb9e3922816a420dc649cd48c
++       execução é verificado quando é acrescentado, lançando `Path.Error` por meio da
++       `Tactic[Path.Error]` no âmbito (`.text`), a menos que já seja um `Name` do plano.

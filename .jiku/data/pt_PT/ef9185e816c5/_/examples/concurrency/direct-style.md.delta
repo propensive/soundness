@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 19f984900112f7d10b24945bc4837df1
++ # O código paralelo mantém a sua forma
+
+@ 0 2 0 1584d3322d9b710813b73bbdce85cf05
++ embrulhada em `async` e o seu resultado é pedido com `await`. A expressão que as combina não muda,
++ e nenhum `Future` precisa de ser mapeado para chegar a ela.
+
+@ 0 1 0 117994bfdd62ac860655601153239163
++ [Criar uma tarefa](../../soundness/modules/concurrency.md#spawning-a-task) descreve `async` e

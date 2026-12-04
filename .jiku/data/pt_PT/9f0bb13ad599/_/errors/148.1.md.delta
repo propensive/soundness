@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 1 0 03cc4062179876ca0f3a90b3ff247a31
++ Lançado quando a resposta a uma cerimónia WebAuthn não é aceite.
+
+@ 0 2 0 1930cd9e251300df1c3a93a0724ed464
++ navegador, envia de volta: uma nova credencial numa cerimónia de registo, ou uma assinatura
++ de uma credencial existente numa cerimónia de autenticação. Este erro cobre uma resposta que
+
+@ 0 1 0 07669573775d225e01393d353d9c9b6f
++ cerimónia, uma da qual o utilizador não participou, uma atestação que não se sustenta e uma
+
+@ 0 2 0 19d4a0eb2ed163460763cdd26ca5b555
++ Nenhum deles deve ser recuperado dentro da cerimónia: o utilizador não fica registado, ou não
++ faz login, e uma nova cerimónia começa com um novo desafio.
+
+@ 0 1 0 0ad9dd2c346a5efe0e0c86c7d4b5b0fc
++ confiante que não examina a atestação deve pedir `none`, que é o valor por omissão.

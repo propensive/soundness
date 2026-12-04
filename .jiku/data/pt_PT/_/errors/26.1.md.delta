@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1d66bd56f524e17a1303f57795b55320
++ Lançado quando uma operação de base de dados do Anamnesis não pode prosseguir.
+
+@ 0 1 0 18ef173b4b50f12b168d5ee98dcdf427
++ anteriormente, então nenhum `Ref` pode ser devolvido para ele.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 03c8dd9fa32ad6581fd238a9c4c2c2ff
++ Uma toolchain é um grafo de formatos, e produzir um artefacto é procurar um caminho por ele. A procura
+
+@ 0 1 0 1e5e1641625af0d808cc6b80eb01e626
++ Um `Apk` fica a duas arestas dos classfiles, e nada no pedido diz isso.
+
+@ 0 1 0 0d5da8fe4bcb98c603d4adbb33b5b466
++ procura, e [tratamento de erros](../../philosophy/error-handling.md) a declaração.

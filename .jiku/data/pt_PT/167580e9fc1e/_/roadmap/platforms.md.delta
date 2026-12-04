@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 098e77a3ba2841c5060788e38159e1d1
++ `etc/compatibility.tsv` regista a matriz, e `etc/check-compatibility.py` (executado por `make
++ build`) regenera as suas colunas de plataforma a partir de `build.mill` — as flags
+
+@ 0 1 0 1c99db83341e878802b462d7585baf4c
++ Concluído quando: cada motivo de exclusão em `etc/compatibility.tsv` descrever uma limitação

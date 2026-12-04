@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 0490758ad6c9e99e10b5520bc09a4706
++ Uma tarefa não termina até que os seus filhos tenham terminado, então um pai que retorna cedo deixa
++ uma pergunta: o que deve acontecer com um filho que ainda está em execução? A sucessão no âmbito
++ responde, para cada tarefa abaixo do import.
+
+@ 0 1 0 1ca9c61770e1d3c81d67611291dd1975
++ retorna quando o filho se tiver resolvido.

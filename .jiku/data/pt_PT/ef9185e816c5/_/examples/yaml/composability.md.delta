@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1ec16a251c63d159053cfcd0d2ec39f3
++ # Um ficheiro de configuração com campos tipados
+
+@ 0 1 0 1b3c85439ed9364502238cf78024cebb
++ ficheiro de configuração é descodificado diretamente para eles.
+
+@ 0 1 0 0b7771dcc47797c21c11c4c438074bab
++ [Descodificação](../../soundness/modules/decoding.md) diz como um tipo se torna legível a partir de
+
+@ 0 1 0 0e270b811a9c06c2074c04043f6f4ee2
++ descodificado.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0f712f00cee55c071ab63ee356666a9b
++ Lançado quando um classfile da JVM não pode ser lido ou o seu bytecode não pode ser extraído.
+
+@ 0 1 0 00e2afd3ba7f40e30d0445e5d27c943d
++ O Mandible analisa classfiles para expor métodos e as suas instruções. Este erro cobre um classfile
+
+@ 0 1 0 119eb3c8cce1d0f4007e73d6a55eccdf
++ qual o código foi compilado. Uma falha de análise significa que o ficheiro está truncado, ou usa

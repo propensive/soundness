@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1284e983f477ecc314176566058b8a6e
++ Procurar uma entrada pelo seu caminho pode falhar, e o tipo de `entry` di-lo. Um método que o chama
++ precisa de declarar o erro, ou decidir o que uma entrada ausente significa.

@@ -1,0 +1,43 @@
+jiku 2 language
+
+% 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
+
+@ 0 1 0 10329075b34b7eb317b8fa04e1821f7d
++   entry #Revision   um registo componível de edições, aplicado a um documento uma operação de cada vez
+
+@ 0 1 0 083bd357de80342f1a86e52eeb454af3
++         construção, e é isso que permite a um programa alterar um valor num ficheiro escrito por
+
+@ 0 1 0 1eeed7dfe9e95de819e74cfd6f85ed67
++         tipada — estão fora do âmbito, como na implementação de referência: uma camada ciente do
+
+@ 0 1 0 1e59c5a3d711dd301da6927f3008b38d
++         sequência inline, como faz um membro escalar ausente, porque a fase de átomos nunca salta
+
+@ 0 1 0 010bab8480b7a7e70df497a0a61ba344
++         lado do alvo, num novo bloco quando o bloco do alvo é tabulado, para que o novo composto
+
+@ 0 1 0 0be72fa35000d0ec07b68068e44d86d9
++         As operações endereçadas ao pai, cujo ponteiro nomeia o contentor (`Tel.Pointer.Empty`
+
+@ 0 1 0 0db38ed3212776c912d6e6f5d16d5627
++         depois do último composto da mesma palavra-chave, ou num novo bloco final;
+
+@ 0 1 0 117e362457c107e91a94f1dcde09152c
++         acomodar as suas linhas e quaisquer linhas planeadas, repreenchendo todas as linhas. A
+
+@ 0 1 0 122754f656118d7d0286eb2db04e1e07
++         sigil do documento (do seu pragma, `#` por omissão) alimenta o teste de segurança inline,
+
+@ 0 2 0 178173a8046e1a43047efb4b5ea86912
++         de apresentação canónica sobre uma lista de `Member`: os escalares e as flags iniciais de
++         ocorrência única e seguros para inline tornam-se átomos inline; um escalar repetível fica
+
+@ 0 1 0 1f184f5b452f71f0054257b53a154086
++         ocorrência torna-se um filho; e todos os membros restantes são filhos num único bloco,
+
+@ 0 1 0 0d292f4b9105e9a6062668ed16732393
++         espaço suave até ao primeiro valor que contém um espaço, e por espaço rígido a partir daí,
+
+@ 0 1 0 19903b2adc638e890fc6e98899bd04fb
++ entry .width   `@width(bytes)`: promete que cada valor de um campo escalar codificado tem essa quantidade de bytes, para que RaTEL o armazene no seu registo

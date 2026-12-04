@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0a8e519883930f010d4b50cc5cccffb8
++ # Quão certa é uma deteção
+
+@ 0 1 0 15bae1f6a3872ba5186c7dda1b3ee443
++ Uns poucos bytes iniciais raramente provam o que um fluxo contém, e uma deteção diz no seu tipo o
+
+@ 0 1 0 1d52f0ffa1dbe5a309d1b4bf7d1d146c
++ exige mais do detetor de JSON não compila.
+
+@ 0 1 0 1acc3c5a57eea74501dc773f51a6b905
++ [Quão certa é uma deteção](../../soundness/modules/media-types.md#how-certain-a-detection-is)

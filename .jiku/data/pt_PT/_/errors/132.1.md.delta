@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0dbe354236af5b1d027214872e09b74e
++ Lançado quando o Yossarian encontra, num stream de PTY, um código de escape ANSI que não consegue
+
+@ 0 1 0 1ccb54b7f1db38b61a956cabb9101c98
++ O Yossarian descodifica sequências de escape de terminal enquanto processa um stream de PTY. Quando
+
+@ 0 3 0 1163999686974403097500840645e9a5
++ row  `↯/s.132.1.6`  `BadCsiCommand`  O carácter final de uma sequência CSI não é um comando CSI reconhecido para os parâmetros dados.  `[↯/s.132.1.6] an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  Use um byte final CSI documentado para o conjunto de parâmetros em questão.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  Apareceu dentro de uma sequência CSI um carácter que não é permitido ali.  `[↯/s.132.1.7] an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  As sequências CSI só permitem os bytes intermediários e de parâmetro documentados; revise quem as produziu.
++ row  `↯/s.132.1.8`  `BadFeEscape`  O carácter que segue `ESC` não é um escape Fe (C1) válido.  `[↯/s.132.1.8] an ANSI escape code could not be handled because Q is not a valid Fe escape`  Use um introdutor C1 documentado (`[`, `]`, `P` etc.) depois de `ESC`.

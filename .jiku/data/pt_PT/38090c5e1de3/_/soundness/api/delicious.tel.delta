@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 1 0 0c54dbc26e58db910932d67eb24786de
++       row  `Node(role, name, note, repeated, children)`  um nó dessa árvore: o seu `Role`, o `name` do que foi procurado, encontrado ou proposto, uma `note` sobre ele, e se a sua subárvore já foi mostrada antes e está omitida aqui
+
+@ 0 1 0 0ffe6353061d58bd0113327f933c5bec
++       Os filhos de um `Tree` ou de um `Node` são os seus `Node` filhos, intercalados com os `Textual` —
+
+@ 0 11 0 00acfe038ea1fc3e0b35e8f2ec11f979
++       Um carácter da faixa de uso privado de `U+E000` a `U+E003`.
++   entry .parse   analisa texto marcado numa lista de nós, como o próprio parser do compilador faria
++       Segue exatamente o `DiagnosticMarkup.parse` do compilador: um marcador abre com um carácter
++       de início, a sua categoria, um separador de atributos, atributos `key=value` (com codificação
++       percentual quando um valor contém um carácter reservado, descodificados aqui) e um separador
++       de texto, e fecha com um carácter de fim. Tudo o que não forma um marcador completo é
++       descartado e o conteúdo ao redor é mantido como texto — um carácter de início ou de fim
++       avulso desaparece, um cabeçalho truncado é lido como texto comum — e os filhos de um marcador
++       nunca fechado são inseridos no seu pai, de modo que uma mensagem cortada ainda é analisada. A
++       categoria decide o nó: `type`, `sym`, `name`, `code` e `tree` têm casos próprios, assim como
++       um `node` cujo `role` é um dos de `.Role`, e qualquer outra categoria é `Spanned`.
+
+@ 0 2 0 0340593b442ee94718f14d9af208be74
++   entry .wrap   envolve um texto num marcador de uma categoria, com atributos, como o próprio compilador faz
++       Para uma macro cuja mensagem deve manter a sua estrutura: com `-Zsemantic-diagnostics` o
+
+@ 0 1 0 13bd7da0437bd0071ba960e7f45fb7ee
++   entry .Role   o papel que um `Node` desempenha numa árvore: `Resolving`, `Candidate`, `Requires`, `Propose`, `Prohibits` ou `Found`

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1bab23a14db6298515aeddc0b0fa0951
++   entry .bits   as flags como os seus bits subjacentes, um `B64`: o caso de índice `n` é dono do bit `n`
++       Não precisa de `Enumerable`. Um `B64` é convertido num `Long` com `.long`.

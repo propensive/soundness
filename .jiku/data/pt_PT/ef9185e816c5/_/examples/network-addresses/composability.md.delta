@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1423c333bd5b811f0f36e91f7fe00308
++ # Endereços num documento JSON
+
+@ 0 2 0 0b11252e6e707e0815d201383332d6ca
++ Um nome de host, um endereço IP e um endereço MAC são descodificados a partir de texto, e isso é
++ tudo o que o JSON precisa de saber. Uma case class com campos desses tipos é lida de um documento
+
+@ 0 1 0 137377e3c479aa461da8d68e6e417dbc
++ diz como cada tipo é descodificado, e [JSON](../../soundness/modules/json.md) como uma case class

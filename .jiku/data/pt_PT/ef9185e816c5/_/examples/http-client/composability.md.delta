@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 138405b570bc04aa090041a19fb82ffc
++ # Um valor JSON é um corpo de pedido
+
+@ 0 2 0 012009c3fe0236760c08082dfc5e8e33
++ O corpo de um pedido é um valor tipado, e o seu tipo fornece o `Content-Type`. O cliente
++ HTTP nada sabe de JSON, e o JSON nada sabe de HTTP. Um import apresenta-os um ao outro, e uma case
+
+@ 0 1 0 1639e66dbf0ce6a110866f6069844ab5
++ [Enviar um corpo](../../soundness/modules/http-client.md#posting-a-body) descreve `submit`, e

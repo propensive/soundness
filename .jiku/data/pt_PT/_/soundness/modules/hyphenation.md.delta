@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 0090484ab4ae32281822913c3a26e1a2
++ hifenizadas com o mesmo algoritmo, e os mesmos ficheiros de padrões, do
+
+@ 0 2 0 0f03b87cbfd6ccfa1a7cc22d2f012a0b
++ palavra ganha os seus pontos de quebra permitidos, é hifenizada com um carácter escolhido, ou é
++ dividida nas suas sílabas.
+
+@ 0 1 0 19e8008f872b3b8f19eb01e8c7ec7a49
++ padrões pode ser estendido, ou substituído a partir de qualquer ficheiro de padrões do TeX, quando
+
+@ 0 2 0 0c4f99c3b5d3089c0324c54fcce96a32
++ Onde uma palavra pode quebrar-se não é algo que um algoritmo consiga ler da sua grafia.
++ *hy-phen-ation* quebra-se entre sílabas que nenhuma regra simples identifica. O algoritmo de
+
+@ 0 2 0 0a4fbb07d140b045152e04458a92dc4c
++ de pontuação, derivados de dicionários reais de hifenização. Ele continua a ser o padrão, porque é
++ preciso e rápido, e os seus ficheiros de padrões existem para muitas línguas.
+
+@ 0 1 0 1892339961939829148b638cd5f3eaed
++ Esse algoritmo é implementado aqui, sobre os ficheiros de padrões comuns, e é oferecido como três
+
+@ 0 1 0 0ebb7e618546c3560ba82cf2be699171
++ column  Devolve
+
+@ 0 1 0 072cc9a375a267da14597f787f410d38
++ row  `hyphenate`  o `Text` com um carácter de hífen em cada quebra permitida  texto a ser composto em linhas
+
+@ 0 1 0 13191d7115e77f441d05310e58877e2a
++ Quebrar o texto nos pontos certos é uma função pura dos padrões da língua, e continua a sê-lo, o que
+
+@ 0 2 0 04289988ecd2603d1906558299477128
++ Tudo vem do pacote `soundness`, com os padrões do inglês em âmbito. O último import permite que os
++ exemplos imprimam os seus resultados:
+
+@ 0 1 0 016869e5d3adc1701c1c8e835dde29eb
++ ### Hifenizar
+
+@ 0 1 0 0eaf3a12e79775db1e8b1548c9456817
++ `hyphenate` insere um carácter de hífen em cada quebra permitida. A predefinição é o
+
+@ 0 1 0 08168f0d4d067d1d1d34856ae2b7f8bf
++ uma linha realmente se quebre ali. Passar um carácter visível mostra os pontos de quebra:
+
+@ 0 1 0 14a2b2bf2922c5db0e57653da4e9252f
++ `syllables` divide o texto nas suas partes. Cada sílaba é um segmento, e cada sequência de
+
+@ 0 1 0 154535d66b6f4b6a132cd88228bf5928
++ `breakPoints` dá as posições brutas em que uma palavra pode quebrar-se. É para código que posiciona
+
+@ 0 1 0 1f5ebd52b7f83f500bcdf2e4244dce57
++ A hifenização aplica-se a letras, e o texto raramente é só letras. Cada sequência de letras é
+
+@ 0 1 0 0c1fab546e8707730d3a5c9f9f9c8a40
++ ### Estender os padrões
+
+@ 0 2 0 19d11ae152f5b227106d124bd90fcabe
++ O conjunto comum do inglês já tem a lista de exceções que o TeX distribui, então `associate`
++ quebra-se como `as-so-ciate`, e `table` como `ta-ble`, onde os padrões sozinhos não o fariam.
+
+@ 0 2 0 09461e4157155e3e06a5857dc68b5c62
++ Uma língua inteira é fornecida da mesma forma. `Hyphenation.fromTex` lê qualquer ficheiro de padrões
++ do TeX, de modo que as línguas publicadas para o TeX ficam disponíveis carregando os seus padrões.

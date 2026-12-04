@@ -1,0 +1,177 @@
+jiku 2 language
+
+@ 0 1 0 0e7e688cc4fffd6c16fed4324a9b9c20
++ info   JARs de aplicação enxutos: dependências nomeadas por hash do conteúdo, descarregadas, verificadas e postas em cache na inicialização
+
+@ 0 1 0 0acc2d64cbb119901c7a8827b1ca9b62
++     carregador de bootstrap descarrega-as, verifica e põe em cache quando a aplicação inicia.
+
+@ 0 1 0 0becf07fcd942a100bbabb311bbbcbe0
++     - **em tempo de compilação**, `externalize` envolve o ponto de entrada da aplicação; a sua macro
+
+@ 0 2 0 0f947adef1de9aaa124a80d2961fda1b
++     - **na inicialização**, `Bootstrap`, a única classe que o JAR reempacotado acrescenta, descarrega
++       cada requisito que ainda não está em cache, confere cada um contra o seu hash e inicia a
+
+@ 0 1 0 062680df62cdce361b77b763ad647838
++     diretório sob o home do utilizador; o bootstrap respeita `XDG_CACHE_HOME`, usando
+
+@ 0 1 0 1ea7a36dcecafe330de45717f0f85a0b
++     descarrega de novo todos os requisitos, e o diretório antigo pode ser apagado.
+
+@ 0 1 0 14dce715c94683d608afb3c23338b22c
++     Como uma referência nomeia bytes exatos, vale o invariante de completude: cada dependência é
+
+@ 0 1 0 1118535dea2f8f77059ab93337b0dc74
++     `Repackager` e os seus resolvedores, que é exportado para o módulo guarda-chuva `soundness`
+
+@ 0 2 0 1d9d759a0af395b60aa3c0c318f05d99
++     única classe Java `Bootstrap`, que não depende de nada além do JDK, para poder ser executada antes que
++     qualquer dependência tenha sido descarregada.
+
+@ 0 2 0 1453375cfb60771e12fe35d0ac4a0570
++ entry .externalize   envolve o ponto de entrada de uma aplicação para que o Burdock possa externalizar as suas dependências
++     `externalize(block)` devolve `block` inalterado em tempo de execução. A sua macro, enquanto o
+
+@ 0 1 0 11cbe9122775e28018deaef71c19caba
++     (copiando quando o cache está em outro sistema de ficheiros) e escreve os hashes, um por
+
+@ 0 1 0 1fdaab73ead349360184589803d2dd0c
++     links ficam na máquina de build, então um JAR com dependências não publicadas precisa de ser
+
+@ 0 1 0 144956f6aed64e2f0e29f6315cd93b0c
++ entry .repackage   reescreve no lugar o JAR da aplicação em execução, externalizando as suas dependências publicadas
+
+@ 0 1 0 0857dfe858ba6a95022714c9ddc52a17
++       `Repackager.repackage` gravando num ficheiro temporário irmão, que então substitui
+
+@ 0 1 0 116b8c236c15c60a1bbb6008b5f5ab0c
++       Só são aceites argumentos da forma `--github owner/repo`, `--github=owner/repo` ou uma
+
+@ 0 1 0 12e677acb4aa0e4a0c2a0dc3a518e247
++     guarda-chuva `soundness`, então é acedido como `burdock.parseArguments`.
+
+@ 0 1 0 09a49018f17572210b4ec506ba3354c0
++       lógica é testável sem a rede nem o sistema de ficheiros:
+
+@ 0 1 0 184e2aff9455743014c4018c0bb0e2e8
++       continua Stored e uma Deflated mantém o seu CRC e o seu tamanho comprimido; apenas o novo
+
+@ 0 1 0 0e3e03b4413043b11a1b932f415bddb4
++       numa URL torna-se um `Requirement`, um que `cached` encontra contribui com as suas entradas, e
+
+@ 0 2 0 0aa26112cf575d75059ad32ea66f67b1
++       _dependency `hash` is neither published nor cached_. As consultas são executadas concorrentemente em
++       threads virtuais, dezasseis de cada vez, e `progress` é chamado com `(completed, total)` depois
+
+@ 0 3 0 164fdca27203f3680b226da2ca9cd0b1
++       ficheiros, de stream ou de arquivo ZIP. As dependências publicadas encontradas no
++       cache têm as suas entradas empacotadas removidas; uma ausente do cache não pode ser
++       identificada, então as suas entradas continuam empacotadas: ainda correto, apenas não enxuto.
+
+@ 0 2 0 0669de64aa2cac90066fbaff0e29af24
++   entry .Progress   um callback que recebe `(completed, total)` depois de cada grupo de dependências ser classificado
++   entry .CacheReader   procura o hash de uma dependência no cache local, dando as suas entradas ou `Unset`
+
+@ 0 2 0 0487ae6cd709a5ae054720a3f1ded0a6
++   entry .Requirement   uma dependência externalizada: a sua URL e o SHA-256 com o qual precisa conferir
++     entry #url   de onde o bootstrap descarrega a dependência
+
+@ 0 1 0 1ccfc911150a1a8c02d60f250c6c20ba
++         Burdock (no META-INF/burdock.deps)_), um que é um diretório em vez de um ficheiro, um
+
+@ 0 1 0 1c93c99a93d4a0450050a315bed22a94
++         cache, ou uma falha de sistema de ficheiros, de stream, de arquivo ZIP ou de
+
+@ 0 1 0 0b48a74ff216f0fc1179d3e27f33ae44
++       Um de `silent`, `error` (a predefinição), `info` ou `debug`; o reempacotador escreve `silent`.
+
+@ 0 1 0 1f57d7e6ea326a261dfdc125e3ed8410
++ entry .Bootstrap   o ponto de entrada em tempo de execução de um JAR reempacotado: descarrega, verifica e carrega as suas dependências
+
+@ 0 2 0 0ba267ebdd73f7090bd81dc4f9868928
++       precisa de ser executada antes que qualquer dependência esteja presente, então usa apenas o JDK e
++       compila para um único ficheiro de classe. `java -jar app.jar` a inicia como o `Main-Class`
+
+@ 0 1 0 1b44897e8d89071f1ab3e692f6221aa7
++       Ela lê `Burdock-Require`, descarrega cada requisito que ainda não está no cache —
+
+@ 0 2 0 00a4af734b1456071c042fae12895500
++       `~/.cache/soundness/jars` —, até oito de cada vez, com timeouts de ligação e de leitura, e
++       confere o SHA-256 de cada download contra o hash do manifesto (e também o de um ficheiro em
+
+@ 0 1 0 17d48a3f0cd225a10c2693a3ff955863
++       propriedade de sistema `burdock.progress` como o caminho de um ficheiro: durante os downloads,
+
+@ 0 1 0 148d0b2bdac799fa12954fead7ff3363
++   entry .main   inicia a aplicação nomeada por `Burdock-Main`, depois de descarregar os seus requisitos
+
+@ 0 3 0 040d1e29cf9c831809d92a52e6e2f77d
++       O deps.dev ("Open Source Insights") indexa artefactos publicados por hash do conteúdo.
++       `.mavenUrl` pergunta à sua API de consulta qual artefacto Maven tem um hash e constrói a URL
++       do artefacto em repo1.maven.org; qualquer coisa que o deps.dev não conheça como artefacto
+
+@ 0 3 0 13f47c8aefe391e81f15683a69f39a0b
++       primeiro resultado cujo sistema seja `MAVEN`. Ele regista `DepsEvent.Querying` em `fine` e
++       `DepsEvent.Resolved` em `info`, então precisa de um `DepsEvent is Loggable` no âmbito. Toda
++       falha — a rede, uma resposta inesperada, um artefacto desconhecido — dá `Unset`.
+
+@ 0 1 0 07714a913c408c931037c59ad0c718c2
++   entry .Unresolved   um hash que não é um artefacto Maven conhecido
+
+@ 0 1 0 0ed8c0f9050b44081d19fd69aad3fa5b
++   entry .VersionKey   a identidade de um artefacto numa resposta do deps.dev
+
+@ 0 2 0 1f1a47fa4907168809289b60b6cf9bad
++     entry #name   o nome do artefacto, `group:artifact` para o Maven
++     entry #version   a versão do artefacto
+
+@ 0 1 0 043ad5c4ebea18b21b7c043ad1a9b1dd
++     entry #results   todas as versões de artefacto com o hash
+
+@ 0 1 0 1f8c939b5222a7cc145d841361a2bea7
++       O GitHub não mantém um índice global por hash, mas a sua API REST lista as releases de um
+
+@ 0 1 0 1954f75d37f45d450d5190677687762b
++       nomeados com `--github` são indexados de antemão — alguns pedidos cada, em vez de uma
+
+@ 0 1 0 0cdc0a0ecac873f4052c5c4f2931a544
++       utilizador nomeou deve ter precedência.
+
+@ 0 1 0 05910879e191dec21fa0885be6c1b5f2
++     entry #owner   o utilizador ou a organização proprietária do repositório
+
+@ 0 1 0 1ba092dffbb418211f45d7098b129d6e
++     entry #name   o nome do ficheiro do asset
+
+@ 0 1 0 1019f51eb6a0483e094aca671f71c9a5
++   entry .Release   uma release de um repositório, com os seus assets
+
+@ 0 1 0 0702458cccf64a351c442c0255461dbe
++       Pura, então não precisa de rede. Cada asset cujo nome termina em .jar e cujo digest é um
+
+@ 0 3 0 0958bd0476aad77f061bfc309ba59fc2
++       Pagina pela API cem releases de cada vez até que uma página volte vazia. Um token opcional é
++       enviado como bearer token. Ele regista `DepsEvent.Indexing` e lança
++       `Repackager.UserError` para um erro HTTP, uma falha de ligação ou uma resposta que não seja
+
+@ 0 1 0 067b2f58d4813fab0cf592995feb46a0
++       Lista e indexa cada repositório de cada vez, registando `DepsEvent.Indexed` com o número de
+
+@ 0 1 0 114fc9a84355cd80155da20216c7292f
++ entry .DepsEvent   o que o Burdock regista ao resolver dependências
+
+@ 0 4 0 01f423724d5d7d570d1d253b992c67be
++       Cada evento é marcado com `Log.Dependency`, e os dois que fazem pedidos também com
++       `Log.Network`. `DepsDev.mavenUrl` regista `Querying` em `fine` e `Resolved` em `info`;
++       `GitHub.releases` regista `Indexing` em `fine`, e `GitHub.index` regista `Indexed` em
++       `info`. Um `DepsEvent is Loggable` precisa de estar no âmbito; `logging.silentLogging` os
+
+@ 0 1 0 0160e6fc8e76b10b1bd8a13eaaf3ad5b
++   entry .Indexing   as releases de um repositório estão a ser listadas: _listing the GitHub releases of `repository`_
+
+@ 0 1 0 0512fdd473a149b40a1d46429e73f118
++       JDK, já que é executada na JVM do compilador.
+
+@ 0 1 0 1175e2d2a8f0a6900f668f00fde3d660
++   entry .externalize   a macro: calcula os hashes dos JARs do classpath e põe-nos em cache, escreve o recurso, devolve o bloco

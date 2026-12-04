@@ -1,0 +1,210 @@
+jiku 2 language
+
+@ 0 1 0 0a1e75e3b8c78b0b0596f10f095d8b49
++ Texto [XML](https://en.wikipedia.org/wiki/XML) é analisado e torna-se um valor `Xml`. Uma case class
+
+@ 0 2 0 16711e1a7f2d2ecc0d4d2f25209f2fcf
++ Aqui, a conversão entre XML e um tipo Scala é derivada do tipo. Uma case class torna-se um
++ elemento com um filho para cada campo, e uma enumeração torna-se um elemento com o nome do seu
+
+@ 0 1 0 1bb9460dca5e4fb30b8f7b51c52fd1d6
++ cada edição produz um novo valor, de acordo com a
+
+@ 0 2 0 0ea9e859f6cb4dd51ed1cafbf171d9f4
++ Tudo vem do pacote `soundness`. Um schema e uma [estratégia] de erro estão no âmbito, e o último
++ import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 03417682ccecb8da03276061e501fe39
++ `read[Xml]` analisa texto e produz um valor `Xml`, e `show` escreve-o de volta:
+
+@ 0 2 0 1b22df11896c58851ceb293a3a0c6f8f
++ [ficheiro](filesystem.md), o corpo de uma [resposta HTTP](http-client.md), um recurso do
++ [classpath](classpath.md). Os bytes são analisados diretamente, sem nenhum `Charset` no âmbito,
+
+@ 0 1 0 1b9b095e1974bfbe1ef400a458e16a6e
++ row  `Xml.Cdata`  uma secção `<![CDATA[…]]>`, mantida como secção
+
+@ 0 1 0 124f803ac2f600a9035ff00520485d4b
++ row  `Xml.ProcessingInstruction`  um alvo e os seus dados, incluindo o caso de dados vazios `<?target?>`
+
+@ 0 1 0 1e35d0e54316ccf20d44e7b64a2728b4
++ Uma secção CDATA continua a ser uma secção, então um texto que contém `<not a tag>` sobrevive à
+
+@ 0 1 0 03fef3fb35b574640ca34a62306f864a
++ column  Carácter
+
+@ 0 1 0 0ff388656d2c0ff505c817a2b6df2894
++ row  `&#NNN;`, `&#xHHH;`  o carácter com esse codepoint
+
+@ 0 2 0 1d3422f0ee8e036301a0e83819df5613
++ Uma case class participa do XML como ela é. O seu encoder e o seu decoder são derivados dos seus
++ campos. O valor torna-se um elemento com o nome do tipo, com um elemento filho para cada campo,
+
+@ 0 1 0 177ef1d8396dd95614746e80b48fa6a1
++ estiver no âmbito.
+
+@ 0 1 0 18c241213e9483e209739e525a987e0f
++ Um campo marcado com `@attribute` torna-se um atributo em vez de um elemento filho, e é lido de
+
+@ 0 2 0 07a52191050cd0d00776af035bf744a2
++ Um tipo soma é descodificado pelo nome do seu elemento, que seleciona a variante. Um nome que não
++ corresponde a nenhuma variante lança um `Xml.Error`, e nunca cai num valor predefinido.
+
+@ 0 3 0 19f0aa7742dc23a11cec2789981b56ee
++ campo `@attribute`, não há atributo. Um documento sem o elemento descodifica o campo como `Unset`.
++ Um campo `Map` torna-se um elemento filho para cada entrada, contendo um `<key>` e um `<value>`,
++ então uma chave não precisa de ser um nome de elemento válido, e pode ser de qualquer tipo que possa
+
+@ 0 1 0 1e147ce16b24b320010fc81ff8680a6d
++ ### O que a descodificação tolera
+
+@ 0 1 0 0ed68149f2456948116a13c2b2cbe88f
++ ignorados. Um documento com prosa entre os seus campos é descodificado como se a prosa não
+
+@ 0 2 0 03e4a05cdd827b1611a63c265c480254
++ As entidades no texto são expandidas à medida que são lidas. Elementos repetidos reúnem-se num
++ campo de coleção, na ordem do documento, e não precisam de estar lado a lado: um `<songs>` antes do
+
+@ 0 1 0 161d65c14706e9da010a0160a7330240
++ é codificada e descodificada sem um codec escrito à mão.
+
+@ 0 2 0 1ed27da44cca51700ec3f07f116cc2ea
++ seria uma cascata de erros sobre os seus campos num único erro, no ponto onde o valor deveria
++ estar. O valor predefinido é usado para seguir adiante, que é o que deseja uma passada de validação
+
+@ 0 1 0 0a1aa16ebfab559c0452aedb6db57a58
++ descrito em [Descodificação](decoding.md#policies-for-optional-fields):
+
+@ 0 1 0 05384eca4d8fbfdf1d82c9e500d6833a
++ ### Escrever XML literalmente
+
+@ 0 1 0 0ddd9351a7138a9c09446ed0073359fd
++ O interpolador `x"…"` escreve XML diretamente e verifica-o em tempo de compilação. Os valores são
+
+@ 0 1 0 07150094221a6b010dd04800407fa52c
++ passos encadeiam-se. Um índice escolhe entre elementos repetidos:
+
+@ 0 1 0 0fdb1d03a2f5b9f115e52e50875e811d
++ O import concede a permissão `Xml is Dynamical` ao restante do seu âmbito. `dynamically[Xml]:` a
+
+@ 0 1 0 11c0c6b08bffff4e0f31b9de92cb8f45
++ O valor à direita do `=` não precisa de já ser XML. Qualquer coisa que possa ser codificada em XML,
+
+@ 0 1 0 0423afbd7169b92319a9ab25baa5b7c8
++ interpolador `xp"…"` escreve um, e verifica-o em tempo de compilação. Um passo sem posição
+
+@ 0 1 0 048de214b0953a690ecb513b3575a1b2
++ Posições e erros acumulados são reportados como caminhos, então um erro vindo da descodificação
+
+@ 0 1 0 16b9c102501b9ed2181319bf63e4063b
++ e um documento responde-a:
+
+@ 0 1 0 0ebb7e618546c3560ba82cf2be699171
++ column  Devolve
+
+@ 0 1 0 13c7378e877c9948122a97449a342630
++ ou uma busca num ficheiro de configuração:
+
+@ 0 1 0 07c58e0845a7efef1e53358c9221fb07
++ declaração também vincula o prefixo para o elemento e os seus descendentes. Cada `Xml.Element` leva
+
+@ 0 1 0 01cef6201a76397400363213fb4c361b
++ por um `Xml.Scope` fornecido no âmbito. O prefixo que o código usa, portanto, não precisa de ser o
+
+@ 0 1 0 1c1169252d733732127288f94c8fba29
++ prefixo que não declara toma o vínculo dos givens no âmbito. Um caminho `xp"…"` faz o mesmo para
+
+@ 0 2 0 193fbde6cc237847184283902729b33e
++ Quando uma árvore `Xml` é escrita, um elemento pode usar um prefixo, ou um espaço de nomes predefinido,
++ que o seu âmbito vincula mas que nada acima dele declarou. A declaração é então escrita para ele.
+
+@ 0 1 0 01bdeacc3d092ac819ef262571e392d4
++ escrita com todos os espaços de nomes de que precisa. O âmbito não participa da igualdade: um
+
+@ 0 1 0 028a066d2a8d549306c19f837a13fc8f
++ Um codec derivado coloca uma case class num espaço de nomes com uma anotação:
+
+@ 0 1 0 0b4920bf8ce61a76058379f7b417382c
++ row  `@unqualified` num campo  o elemento desse campo não fica em nenhum espaço de nomes
+
+@ 0 1 0 1d67d1de19c57ded03361431b403f9ea
++ O formato de saída é um given no âmbito. A formatação compacta omite os espaços em branco, e a
+
+@ 0 1 0 1af504c9d30bf2ee0ddd0c59385f5bcf
++ `show` renderiza o nó inteiro num único `Text`. Um documento grande não precisa de ser mantido em
+
+@ 0 2 0 076056cf2b3a5814147a105d49f1eb29
++ bloco à medida que ele se enche. Isso é adequado para escrever num ficheiro, num
++ [socket](sockets.md) ou num `OutputStream`:
+
+@ 0 1 0 0f0e8583c195cc1f0f075448e9555a68
++ buffer do escritor como uma `Region`, junto com um intervalo que prova que cada índice nele está
+
+@ 0 1 0 04d19f4803ba9ab1118a6073eb9423a1
++ `Document[Xml]` serializam numa fibra, dentro de um bloco [`supervise`](concurrency.md):
+
+@ 0 1 0 0adddee84560ecbc10eebf3742572da4
++ ### Saltar a árvore
+
+@ 0 1 0 1068d9802747856f0105acf60f32397a
++ Um registo com uma instância `Xml.Printable` é escrito diretamente, sem construir nenhuma árvore,
+
+@ 0 1 0 18e97b1e9ef13eaf0f7dc424d5d9904c
++ printer é derivado em tempo de compilação, para um registo sem anotações `@name` ou `@attribute`
+
+@ 0 4 0 132fda30dba0fe5f198045963eb1abdd
++ `Xml.Printable.emit` escreve o texto um bloco de cada vez, entregando cada bloco a uma função à
++ medida que ele se enche. Um registo pode gerar ao mesmo tempo um parser e um printer, no seu
++ objeto companheiro, com `derives Xml.Direct`. Um único import seleciona então o caminho para cada
++ registo no âmbito, como faz para [JSON](json.md#skipping-the-tree):
+
+@ 0 1 0 16b88b04f37f2f41124d4d5814a64c88
++ column  Para um registo
+
+@ 0 1 0 10bd0a55205558351dc11fb63c64e3d3
++ row  `codecs.derived`  os codecs derivados, mesmo onde há uma instância direta no âmbito  os codecs derivados, por meio da árvore
+
+@ 0 1 0 177f715f60bfacda1770cd9fe8193579
++ ### Registos tipados a partir de um XML Schema
+
+@ 0 2 0 08c1a6fa571c63b505c96a957ad9bb90
++ `Xml.Provider` lê o schema em tempo de compilação e produz registos tipados a partir do XML que
++ corresponde a ele. Um objeto fornecedor contém o schema:
+
+@ 0 1 0 1afecd15e97553000db4d937060d55e4
++ O seu método `record` transforma um valor `Xml` num registo. O registo tem um membro para
+
+@ 0 1 0 097fc1bfec56085b10a55735faabb4e6
++ Elementos filhos e atributos tornam-se campos, pelo nome local, moldados pelo schema:
+
+@ 0 1 0 11111f66f1ae0faa0db092a970add097
++ row  um atributo que partilha o nome com um elemento filho  alcançado como `` `@name` ``
+
+@ 0 1 0 157dba17c4e78e1d1ac526ad5873cbec
++ row  `xs:dateTime`, `xs:date`, `xs:time`, `xs:duration`, `xs:anyURI`  o tipo que uma interface no âmbito instancia, senão `Text`
+
+@ 0 1 0 18660e191ca2438512cfcfd214833b9e
++ obrigatório ausente, ou um valor que o seu tipo não consegue ler. Cada erro é lançado por meio da
+
+@ 0 1 0 06c82850cb9cad000a7df23276555452
++ O fornecedor casa os elementos de um documento pelo nome resolvido. Um filho é esperado no espaço
+
+@ 0 2 0 1799623535a40e6d1180591ad713b7fc
++ schema os declara sem eles. Um `import` ou `include` é registado no `Xsd`, mas não é buscado,
++ então um tipo de outro schema é lido como `Xml` bruto. O fornecedor não valida documentos: ele
+
+@ 0 1 0 015f6af6da54fabe18982bd587624037
++ para JSON Schema, e [Registos](records.md) descreve os próprios registos.
+
+@ 0 1 0 07d9c1b18d1acd1d0d74fcb60929994d
++ As posições do conteúdo *bem-formado* são registadas a pedido, da mesma forma que para
+
+@ 0 2 0 0fbccd07a9e008f215a20fe876c94ac8
++ Sob uma estratégia que [acumula falhas](errors.md#accumulating-failures), a descodificação reporta
++ todas as falhas do documento de uma só vez, cada uma com o caminho até ao elemento que falhou, em
+
+@ 0 1 0 023a541fb987cc2e024ae8e33c851e71
++ Um valor `Xml` é um corpo de pedido ou um corpo de resposta, com o tipo de média
+
+@ 0 1 0 0043d6316541da8313b41a7c12a4076f
++ - [JSON](json.md) e [YAML](yaml.md) partilham o vocabulário de `read`, `as` e `in`.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 0442d88743d4356a02cd1af779a0c309
++ entry .capture   executa um bloco que se espera que falhe e devolve o erro que ele lançou
++     `capture[error](block)` avalia o bloco com uma `EitherTactic` e devolve o `error` que ele
++     registou ou com que abortou. Um bloco que tem sucesso é ele próprio uma falha — o teste
++     estava a verificar a coisa errada — e aborta com `Expectation.Error` carregando o valor
++     produzido: por meio da `Tactic[Expectation.Error[success]]` no âmbito, se houver uma, e,
++     caso contrário, lançando-o como exceção. Nada precisa de ser importado para o próprio
++     `capture`: sem um `Diagnostics` no âmbito, os seus erros não têm stack trace. Uma exceção do

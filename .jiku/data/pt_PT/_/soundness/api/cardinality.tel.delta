@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 17a3fd3ac6e0b5f208a94926346e5f3c
++     intervalo que inclui o zero alarga-se até aos infinitos. Um operando que é um `Double` simples,
+
+@ 0 1 0 0c40f4c2b041a6b60c21e2d010935ef8
++         é um `Double` sem boxing; `.double` lê-o de volta.
+
+@ 0 1 0 195eb1f6d94a8ded11e1b8854a262a8e
++         O intervalo inferido compõe-se ao longo de uma expressão inteira:
+
+@ 0 1 0 049e15bdcb7ab00919a7c668bcd4aa52
++         cada um: ele casa quando `min <= value <= max`. Ele está no âmbito implícito, de modo que
+
+@ 0 1 0 136a61e131ca8f0b190ba2b44cfa5541
++           given sobrescreve-o com a verificação em tempo de compilação.

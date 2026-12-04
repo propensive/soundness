@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 2 0 11d53b8f42c22bab1afa93e31fb07262
++ O tempo de execução MCP do Synesthesia despacha os pedidos recebidos para ferramentas,
++ prompts e recursos definidos pelo utilizador. Quando o despacho ou o vínculo dos parâmetros falha,
+
+@ 0 1 0 18dfcca062b4dfe4172d9ca8155c12d1
++ O nome do método no pedido não correspondeu a nenhuma ferramenta ou prompt registado: é o
+
+@ 0 1 0 16e7a0d1e37611680172e731cb75e9b0
++ O URI num pedido de recurso não correspondeu a nenhum dos padrões de URI declarados pela
+
+@ 0 2 0 1360597ebca7ece40489f2a8debefecc
++ Um parâmetro obrigatório de um método de ferramenta não estava presente no mapa de entrada do
++ pedido.

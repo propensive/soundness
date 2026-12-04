@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 2 0 037fed5dfb2052d61e83af42ac214b69
++ Alguns programas comportam-se de outra forma quando a sua saída é um terminal. `pty` descreve um
++ comando num pseudoterminal, e `session` aloca um, empresta o comando em execução a um bloco e
+
+@ 0 3 0 01324a8653cc15dc1e3bd0ba13775a0f
++ O exemplo é compilado, e não é executado, já que iniciaria um processo num terminal.
++ [Num terminal](../../soundness/modules/processes.md#on-a-terminal) descreve as sessões, e
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) o motivo do empréstimo.

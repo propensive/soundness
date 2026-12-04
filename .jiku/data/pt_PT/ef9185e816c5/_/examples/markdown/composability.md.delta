@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1c84191430d41a3a1256ba8e5c4ea21f
++ # Markdown que se torna HTML tipado
+
+@ 0 2 0 00849ee4a902a2091da45fb59643b6af
++ HTML. Blocos tornam-se conteúdo de fluxo e conteúdo inline torna-se conteúdo de frase, então a página está
++ bem formada antes que um carácter dela seja escrito.
+
+@ 0 1 0 108cf538bbda7dee114b57a14f30b05d
++ [Renderizar para HTML](../../soundness/modules/markdown.md#rendering-to-html) traz os detalhes, e

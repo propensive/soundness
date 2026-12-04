@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 045b2ffa481c07ee1365cb39fdb667d3
++ Um caminho torna-se texto com `encode`, e um texto torna-se um caminho com `as`, os métodos que

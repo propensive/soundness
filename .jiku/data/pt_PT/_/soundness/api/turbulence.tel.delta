@@ -1,0 +1,554 @@
+jiku 2 language
+
+@ 0 1 0 02474997f9ffcaf510a5f94972536cb0
++ info   streams de bytes e de texto: um único `read`, `writeTo` e `source` sobre cada origem e cada sink, com linhas, stdio e bombas assíncronas
+
+@ 0 2 0 08feec933c0d78950d9ff1a6be081a81
++     coisas que os consomem. Três verbos cobrem cada origem e cada sink: `read[T]` lê uma origem
++     por inteiro como o tipo nomeado, `writeTo` esgota um valor num destino, e
+
+@ 0 1 0 101d1953937eb6820b66cf23d7f56fa5
++     que um novo tipo de ficheiro, socket ou processo se junta aos mesmos três verbos que todo o
+
+@ 0 1 0 1da57c2e16a256461fd9983aaa8e1cba
++       `Charset` ou do `Codepage` no âmbito quando a origem e o resultado divergem;
+
+@ 0 2 0 084d8b28923228451e22db47b083e35d
++     chamada, e cada stream é uma capability exclusiva que o verificador de capturas não deixa ser
++     lida duas vezes nem partilhada. `Buffering` (do zephyrine) é a única política que cada
+
+@ 0 1 0 13055bc5dd1574f716097bbcaf438ec6
++     num stream de registos com as suas linhas, segundo a `LineSeparation` dada no âmbito,
+
+@ 0 1 0 14af4e0797bdb8d81d3067cf1c3faf43
++     `Err` e `In` escrevem e leem por meio do `Stdio` no âmbito, escolhido no pacote `stdios`, e
+
+@ 0 2 0 15c39004766585361789f547d26de77c
++     reúne qualquer número de produtores num único leitor; `Confluence` mescla streams,
++     `Divergence` replica um, e `convey` bombeia um stream para um intake na sua própria tarefa.
+
+@ 0 2 0 10acb2e8dda554990941fb40e3b7be2a
++     `lineSeparation`, `stdios` e `wasiApis` mesclam-se com os do próprio módulo guarda-chuva.
++     Os seus givens são importados pelo nome, já que `import soundness.*` não importa givens; os
+
+@ 0 1 0 01fe5a3dea1435b2042a5cedadb22433
++     `Writable.outputStreamData`, …) são resolvidos pelo âmbito implícito, sem nenhum import.
+
+@ 0 1 0 0c9da28ece1e67791e3375bd67b43bac
++       um contexto de erro recebe-a como parâmetro contextual do given e captura-a, e é por isso
+
+@ 0 1 0 004130e3683da47309e2348b8eb87349
++       âmbito), uma `Chain[Data]` ou `Chain[Text]` de chunks, um `HttpStreams.Body`, uma
+
+@ 0 2 0 169d62a3549d0dce1e1739e9e5743722
++       Cada tipo que faz stream por `Data` também é lido como `Text`, e vice-versa: `Readable` faz
++       a ponte por meio do `Charset` ou do `Codepage` no âmbito, de modo que uma única instância de
+
+@ 0 1 0 122fa0ade2c251dd0d892707756f28e1
++       ser transformado num que já tem uma instância.
+
+@ 1 1 0 1f75ce6215d4820c07b819bf1aeeab1e
++   entry #contramap   uma instância para `self2`, transformando-o primeiro num `Self`
+
+@ 0 1 0 179f4b15fb5302a0138dc5ef3d592dfb
++   entry .bytes   um `Data` faz stream de si mesmo, numa única janela
+
+@ 0 2 0 0c06a9bc40a14803128085fe3f1b2841
++       única janela é o próprio array, partilhado por referência e nunca copiado.
++   entry .sizedBytes   um `Data & Sized[length]` faz stream dos seus bytes
+
+@ 0 2 0 08041a900ed2dd1c06bf38f12a7feb8c
++   entry .text   um `Text` (ou qualquer subtipo) faz stream de si mesmo, numa única janela
++       `textual is Streamable by Text over Credit` para cada `textual <: Text`, de modo que um
+
+@ 0 1 0 04a4a12d7d0c15fd14406363a8a117f0
++   entry .textData   um `Text` faz stream como bytes, codificado por meio do `Codepage` no âmbito
+
+@ 0 1 0 029800bbff068b9c1d0a0ed36e981d16
++       codificação inteira de uma vez. Com um `Codepage` no âmbito, `load` prefere essa rota de
+
+@ 0 1 0 01fce6c5ec9a0d2a0071192fcacca5b6
++       Cada chunk torna-se uma janela. A produção da cadeia está fora do controlo de demanda do
+
+@ 0 1 0 075e21e487fad165052b30f9dbdf7e0a
++       bloco, de modo que o corpo de um pedido ou resposta é lido com `read` diretamente, sem
+
+@ 0 1 0 05eeb6c7331daf3d002eb9aa21f1790e
++       spring lança-a quando a origem é cortada, de modo que um corpo de pedido ou uma parte
+
+@ 0 1 0 1a1df9064ae3a1290f6b402233da3249
++       `InputStream`; uma `IOException` no meio da leitura fecha-o e aborta com
+
+@ 0 1 0 1a54ca89240dce721031a5ca4be085c0
++       mão: o objeto companheiro de `Readable` compõe-no a partir de uma instância de `Streamable`
+
+@ 0 1 0 15afa3ffc77d43450ee9213ec4053ba9
++       bytes e texto por meio do `Charset` ou do `Codepage` no âmbito quando os dois divergem. Os
+
+@ 0 1 0 0258f4af1a3664860d65904c26e285a4
++       row  bytes  `dataToData`  `dataToText`, descodificado por meio de um `Charset`; precisa de um `Buffering`
+
+@ 0 3 0 0b4d4cea0dcbab7218fb5588135a2bfd
++       Um `Data` inteiro em mãos tem instâncias diretas (`.dataData`, `.dataText`) que descodificam
++       num único passo, em vez de por meio de um stream de uma janela só, e é isso que torna o
++       `path.read[Text]` de um ficheiro uma leitura genuinamente direta. Os pipelines com ponte
+
+@ 0 1 0 07a6de7ded85eff7084829ebcd62d530
++   entry .dataText   um `Data` é lido como `Text`, descodificado por inteiro por meio do `Charset` no âmbito
+
+@ 0 1 0 176e70bff60b5a4003eb96218946a971
++   entry .sizedDataText   um `Data & Sized[length]` é lido como `Text` por meio do `Charset` no âmbito
+
+@ 0 1 0 1e2e88bcda81d16e0cf1de9d082d875a
++ entry .Readable2   o pipeline `read` de terceira prioridade: uma origem de bytes descodificada para um resultado de texto
+
+@ 0 1 0 0cef32046fd5885106bd2c9e5e1f16cc
++       Precisa de um `Charset` e de um `Buffering`: os bytes são descodificados incrementalmente
+
+@ 0 1 0 09c24e1ebfe7348205bba74c6e46679d
++       descodificação inteira de uma vez.
+
+@ 0 2 0 1839d51c75a45ede0171de0db3a04503
++       o seu próprio meio (`.bytesData`, `.textText`), `Text` também por `Data` por meio do
++       `Charset` no âmbito (`.bytesText`), e uma `Chain[element]` de qualquer coisa agregável é
+
+@ 0 1 0 087323f12472751f08c6a5f49d8b5d21
++       chunks; `#accept` recebe um endpoint pull e, por omissão, materializa um chunk a cada
+
+@ 0 1 0 0bd4689172f07a4118c2d476c74e4cc8
++       Por omissão, reabastece com crédito ilimitado, materializa cada janela como um chunk e entrega
+
+@ 0 1 0 0ba7132290ee0b78005e00e0778de7e0
++   entry .bytesData   um stream de `Data` é agregado num único `Data`
+
+@ 0 1 0 1979f99247bd8ec51fdb7483f1c952bd
++   entry .bytesText   um stream de `Data` é agregado em `Text`, descodificado por meio do `Charset` no âmbito
+
+@ 0 2 0 0df130eb3294c0320d720f8f50301f30
++       descodificados num único passo.
++   entry .textText   um stream de `Text` é agregado num único `Text`
+
+@ 0 1 0 0c93eabf53c61dce084bb751a228d582
++       um único método, `#write`, que recebe o destino e um endpoint pull e o esgota até ao fim. O
+
+@ 0 1 0 1534fd0846f90f9a0c8a40f48160b8cd
++       por `Text`, por meio do `Codepage` no âmbito), e um par de adaptadores torna cada `Writable
+
+@ 0 1 0 149374d395b454d30662f2623af93a6b
++       consumidora atravessa-o como uma referência neutra, como faz o exemplo.
+
+@ 0 2 0 17cd09294b208ee51ae0a8d1237d3e14
++   entry #write   esgota o stream no destino, até ao fim
++   entry #contramap   uma instância para `self2`, transformando-o primeiro num `Self`
+
+@ 0 1 0 049bf86d0116243616a6eccce8cf4725
++   entry .outputStreamText   um `java.io.OutputStream` é writable por `Text`, codificado por meio do `Codepage` no âmbito
+
+@ 0 2 0 17c3ccf60b38348e16ff09d7f210b130
++   entry .decodingAdapter   um destino writable por `Text` é writable por `Data`, por meio do `Charset` no âmbito
++       Os bytes são descodificados incrementalmente pelo duct do charset antes de chegar ao escritor
+
+@ 0 1 0 0f8a12eadf435dfd08f1f3add109bbaa
++   entry .encodingAdapter   um destino writable por `Data` é writable por `Text`, por meio do `Codepage` no âmbito
+
+@ 0 2 0 064ace97ddc3cadd08b33bff0b5bdea8
++   entry .chunked   um destino writable por um meio é writable por um stream de registos com chunks desse meio
++       `writable is Writable by (Array[medium]^{})`: cada registo do stream é um chunk, escrito
+
+@ 0 1 0 1e6b7ed80634949c106dc03336aa5f2f
++       um stream é bombeado com `pump` ou, na sua própria tarefa, com `convey`. `finish` fecha o
+
+@ 0 2 0 028ed0c6333c8a1a08a8174d3bd4c2b9
++   entry #contramap   uma instância para `self2`, transformando-o primeiro num `Self`
++   entry .outputStream   qualquer `java.io.OutputStream` abre-se como um intake de bytes
+
+@ 0 1 0 1828f65eae6bb0c51a340735e6af0eef
++       marca o intake como quebrado — a sua demanda passa a zero — e lança `Truncation.Error` com
+
+@ 0 1 0 02fe02fc1c53c366161e4a5694386c1f
++   entry .channel   um `java.nio.channels.WritableByteChannel` abre-se como um intake de bytes
+
+@ 0 1 0 1ab23916196e28671b16853f16fe8e6c
++       `Sink.buffered(target, write)` recebe um `(target, Chain[medium]) => Unit` e devolve um
+
+@ 0 2 0 08bf214f388c1ddf0545c46425e455d4
++       `Buffering`, cada bloco cheio torna-se um chunk, e `finish` chama `write` uma única vez com
++       todos os chunks em ordem. A sua demanda é honestamente ilimitada, já que ele guarda tudo até
+
+@ 0 1 0 0a364ebb69370a45127b4a55d1c4b948
++ entry .Loadable   um tipo de documento que é analisado a partir de um stream de `Data` ou `Text`, mantendo os seus metadados
+
+@ 0 1 0 0c00135f5052c6b501360cce81ac4cda
++       `#load` recebe um endpoint pull e devolve um `Document[result]`, a raiz analisada junto com
+
+@ 0 2 0 02fc948b873952010ee6ed600343636b
++       são os seus metadados. Formatos como `Xml`, `Html`, `Tel` e `Math` fornecem instâncias,
++       geralmente uma por `Text` e uma por `Data`, cada uma capturando a `Tactic` para o seu próprio
+
+@ 0 1 0 1a5e2abad58bf0901ff694209441174b
++       `Charset` ou do `Codepage` no âmbito; `.fromData` e `.fromText` são as duas metades desse
+
+@ 0 2 0 176175a5f9ccbba413567eb588f2d579
++   entry #load   analisa o stream num `Document[Self]`
++   entry .fromData   carrega um documento a partir de um stream de bytes, descodificando por meio de um `Charset` se o carregador quiser texto
+
+@ 0 1 0 0a0a56df0bfaa8770bcd48b90f681adc
++       âmbito; e, sem nenhum dos dois, não compila, com _turbulence: the result type has no
+
+@ 0 2 0 0208d6bcaffe762615fac54682f2f2dd
++       O gémeo de texto de `.fromData`: primeiro um `Loadable by Text`, senão `Loadable by Data`
++       por meio do `Codepage` e do `Buffering` no âmbito.
+
+@ 0 1 0 0a1d8d26454b928708a74ec6fd151182
++       `Loadable.whole(source)` lê a origem com a sua instância `Readable to Data` e envolve o
+
+@ 0 1 0 003c783f2048d5960d53b7907a493811
++       streamable, mas pode ser lida por inteiro, como um caminho do sistema de ficheiros.
+
+@ 0 1 0 0b02fc5c1ac25b0c02e83dc0308a9db3
++ entry .Document   um documento analisado: o seu valor raiz junto com os metadados que a análise descobriu
+
+@ 0 1 0 1ff7383b1cdcf5231e16f6fe118512f7
++       `Document[content]` é o que `load[content]` devolve. `#root` (também `#apply`) é o valor
+
+@ 0 1 0 0a3a01782f7378b10f33c6dceec465dc
++ entry .Documentary   um tipo que pode ser o conteúdo de um `Document`, declarando o seu tipo de metadados
+
+@ 0 2 0 1e317aafe817d41909e289c35fb83e61
++       descobre junto com o conteúdo, e `Document[content]` expõe-no como `root.Metadata`. `Xml`,
++       `Html`, `Tel`, `Email` e `Math` são documentaries; um novo formato estende-o e fornece uma
+
+@ 0 1 0 0f0079b943d7bc4b13b1049ae26252a7
++   entry #Metadata   o que uma análise deste tipo descobre junto com o seu conteúdo
+
+@ 0 1 0 197201260a631090002dd8ca3595ddb8
++ entry .Eof   um ficheiro nomeado para acréscimo: `Eof(file)` é o fim do ficheiro
+
+@ 0 2 0 16bc4578d943c8280c59e74a203c0b74
++       `Eof(path)` envolve um caminho de modo que abri-lo signifique abrir o ficheiro para
++       acréscimo. A biblioteca de sistema de ficheiros torna `Eof[file]` abrível onde quer que
+
+@ 0 2 0 07afb7a5d3eaf5f308d1cd9d4ab65805
++       `path.open(...)` sobrescreveria. O wrapper em si é apenas a case class com o seu único campo.
++   entry #file   o ficheiro envolvido
+
+@ 0 1 0 0d6397d75ce4fe8a05584d9b7f1990a5
++ entry .Line   uma linha de texto, que é renderizada com a quebra de linha que a `LineSeparation` no âmbito usa
+
+@ 0 2 0 10b44e7dcb0b21111d268c3be9cdbc7b
++       `Line(content)` contém uma linha sem o seu terminador; `line()` acrescenta a sequência de
++       quebra de linha da `LineSeparation` dada no âmbito, de modo que um mesmo valor é
+
+@ 0 1 0 067041f9f54abcfe0fd6f85d21b0786e
++       texto como carácter (`Cr`, `Lf`), ser descartado (`Skip`), ou terminar uma linha e manter
+
+@ 0 1 0 0413afc8251b191407180ceb89c854c1
++       produzindo um stream de registos com um `Text` por linha, sem o seu terminador. Uma linha
+
+@ 0 2 0 1c321380684168a00c0d60ab60462ae2
++       bytes brutos por `.byteLines`, com cada linha descodificada por inteiro num único passo, o
++       que `delineate` escolhe verificando o `Charset`; qualquer outra codificação descodifica
+
+@ 0 4 0 0367427231cd19b406bf8baf7cce1ebb
++       Um enum de nove ações: `Nl` termina a linha; `Cr` e `Lf` mantêm o carácter no texto da
++       linha; `Skip` descarta-o; `NlCr` e `NlLf` terminam a linha e começam a seguinte com o
++       carácter; `CrNl` e `LfNl` acrescentam o carácter e depois terminam a linha; e `NlNl`
++       termina duas linhas. Uma `LineSeparation` nomeia uma para cada um dos seus campos `cr`,
+
+@ 0 1 0 05de0a2048793d7f04e509d557e92570
++       `Stream[Array[Text]^{}]` — um stream de registos com um `Text` por linha — e traduzindo
+
+@ 0 2 0 070f30402940306918c8dff7baba69f7
++       mesmo, com a política tomada do âmbito. Precisa de um `Buffering`.
++   entry .asciiTransparent   se um byte `0x0A` ou `0x0D` num charset só pode ser um terminador de linha
+
+@ 0 1 0 163f4788e92ccb730468ec96d643a5b7
++       esses bytes, de modo que as linhas podem ser encontradas antes da descodificação. Falso para
+
+@ 0 2 0 193dfdfda65ba290036aed4fe5de7a63
++       encontra os terminadores nos bytes brutos e descodifica cada linha completa numa única
++       chamada fundida, sem estágio de descodificação separado; um carácter multibyte cortado por
+
+@ 0 1 0 18a7b1b0ab3d2da9075479fd5086cb16
++       Quais caracteres terminam uma linha é decidido pela `LineSeparation` dada no âmbito, e a
+
+@ 0 1 0 15264fc0225601630021d456f79298ef
++       percorre com cada fragmentação da sua entrada.
+
+@ 0 1 0 0e3057258c14fc8e1ddb409c54e228f7
++       estritas são para formatos em que um carácter isolado do outro tipo é dado, e
+
+@ 0 1 0 0ec4e65191ab4cbe105e829d5b0712b7
++       Cada sequência é uma quebra de linha, de modo que `a\n\nb` são três linhas (`a`, uma linha
+
+@ 0 1 0 1eb45fef08f94aba0575ff3143589c60
++       modos, como `Text` é com um `Codepage` no âmbito.
+
+@ 0 2 0 0be7b9a281dc82121de14c47eeb552e9
++       `Aggregable`, com o `Charset` ou o `Codepage` no âmbito fazendo a ponte entre bytes e texto.
++       Um ficheiro, uma URL, a saída de um processo e um recurso do classpath são todos lidos com
+
+@ 0 1 0 01256f71bf297d610af64dc906bf9805
++       Uma origem do JDK lança `Truncation.Error` por meio da `Tactic` que o seu given `Streamable`
+
+@ 0 1 0 0a9a0a0eebbafbeb1a1bf60d5cfb64f5
++ entry .writeTo   esgota um valor num destino: `value.writeTo(target)`
+
+@ 0 1 0 185a6a8df4ad12820d76280c31232719
++       o stream do valor e entrega o stream ao escritor do destino, que o esgota até ao fim e fecha
+
+@ 0 2 0 02a110ef6b5fd0b914e996c4e937dde2
++       meio da codificação no âmbito. Um destino do JDK relata um corte com `Truncation.Error` por
++       meio do seu `Emit`.
+
+@ 0 1 0 0d5ad96cdacb4367198b363aa009c7e4
++       Uma extensão inline sobre qualquer valor: `value.load[result]` devolve um
+
+@ 0 2 0 15c56ee96d82bd9c0697eea4d8e18e99
++       Resolve as suas instâncias no local da chamada, nesta ordem: uma origem streamable por bytes
++       com um carregador de bytes, senão um carregador de texto por meio do `Charset` no âmbito;
+
+@ 0 4 0 0be800094a4b985f0abffe12fbfd6dbd
++       por meio do `Codepage` no âmbito; e, por fim, uma origem que não é streamable, mas é
++       `Readable to Data` (um caminho do sistema de ficheiros), lida por inteiro. Um `Text` com um
++       `Codepage` no âmbito, portanto, segue a rota de bytes, como faz `read`. Cada carregador
++       captura a `Tactic` para o seu próprio erro de análise, que deve estar no âmbito.
+
+@ 0 1 0 04ccd56107af4fd71b6c9ff8fd68f3bc
++ entry .delineate   divide texto ou bytes em linhas segundo a `LineSeparation` no âmbito
+
+@ 0 1 0 1a810e4aa882c5be0c8d3db3a5579fd9
++       stream de registos com um `Text` por linha, sem o seu terminador — para esgotar com
+
+@ 0 5 0 0971cdb17a9dfbf71b930733272a5b4c
++       Latin-1), os separadores são encontrados nos bytes brutos e cada linha é descodificada por
++       inteiro, numa única chamada fundida; sob qualquer outra codificação, o stream é
++       descodificado primeiro e os caracteres são divididos. Sobre um `Text` ou `Data` inteiro,
++       conduz o mesmo duct sobre o valor como uma única janela e devolve um `Array[Text]^{}`
++       diretamente. Cada forma precisa de uma `LineSeparation` (importada pelo nome de
+
+@ 0 2 0 1397e4224c9487661ec555e282538a32
++     percorre os chunks da cadeia; o seu `close` não faz nada. Ambas são a ponte para uma biblioteca
++     Java que insiste num `InputStream`.
+
+@ 0 1 0 0c086f28e49219b90de68b7b4dca3ea9
++     reabastece o stream com `limit` de crédito e materializa a região entregue, e devolve `null`
+
+@ 0 1 0 0c7d846428970df615a385434a1b36ee
++ entry .stream   um `HttpStreams.Body` como um endpoint pull, um chunk por pedido do tamanho de um bloco
+
+@ 0 2 0 0aec9c108924e6881280f6b423554973
++ entry .strict   força uma cadeia preguiçosa até ao fim e devolve-a
++     Avalia cada elemento da cadeia (tomando o seu tamanho) e devolve a mesma cadeia, agora
+
+@ 0 1 0 0a1b2193ec0c797718a2a8519af58b90
++     inteiros dentro da contagem são saltados e o chunk que atravessa a fronteira é cortado, de modo
+
+@ 0 1 0 1f52e623d90dda8c03a585d111af3588
++     amostra uma distribuição para produzir cada fragmentação a que um parser precisa sobreviver:
+
+@ 0 1 0 1a042f3399b62d5f12aa4405bac98012
++ entry .Relay   um barramento de qualquer número de threads produtoras para um leitor de registos
+
+@ 0 3 0 04963004e239ca0a1d84c7f438e9bb79
++       Um `Relay[record]` é a ponte do lado push para tráfego com granularidade de registo —
++       eventos, notificações, mensagens: os produtores fazem `#put` dos registos à medida que
++       surgem, um deles acaba por chamar `#stop`, e um único leitor esgota-os por `#stream`, `#chain`
+
+@ 0 1 0 1f3acfeeeed03c2919d52f092c651ac2
++       barramento que afunila muitos escritores num único dreno (o multiplexador de quadros de
+
+@ 0 3 0 0a6283ec46a323ed0c5cf697c3f1a3bb
++       O leitor bloqueia à espera do primeiro registo e então pega tudo o que já tiver chegado na
++       mesma janela, de modo que os registos se agrupam ao atravessar a fronteira entre threads em
++       vez de custarem uma passagem cada um. Registos incluídos depois de `stop` nunca são
+
+@ 0 3 0 0604a53d8c589971137c108c9a1911bf
++   entry #put   acrescenta um registo; nunca bloqueia
++   entry #stop   encerra o relay: o leitor vê o fim assim que cada registo incluído antes dele for esgotado
++   entry #stream   o endpoint pull sobre os registos, como um stream de registos: de dono único, criado uma vez
+
+@ 0 3 0 178aba0a3bb65cb61aab71872da4815c
++       registos (a instância genérica em caixa serve para qualquer tipo de referência) e de um
++       `Buffering`. Um refill bloqueia à espera de um primeiro registo e então esgota cada
++       registo já enfileirado na mesma janela, até à sua capacidade; um stop encontrado no meio do
+
+@ 0 3 0 0a7327ab068fee591d382be27363e9ce
++   entry #chain   os registos como um `Chain` preguiçoso, uma célula cons por registo
++       Não precisa de `Addressable`, então funciona para qualquer tipo de registo, inclusive um
++       abstrato, ao custo de uma célula por registo: a forma para entrega de baixa taxa, como
+
+@ 0 1 0 19cdb7e98cd8ab201bf0db3bd1ea1ff4
++   entry #batches   os registos reunidos em lotes por um período de silêncio
+
+@ 0 2 0 0f74b3d703f520c30c429b45001c1c9e
++       `abstractables.millisecondsAbstractable`, ou uma duração do aviation) e devolve um
++       `Chain[List[record]]` preguiçoso. O leitor bloqueia à espera de um primeiro registo; cada
+
+@ 0 1 0 021b3269142ec71e093aa5ba2810a7db
++       registos reunidos até então formam um lote, do mais antigo para o mais novo, e o leitor
+
+@ 0 1 0 02cb767be4234d800f8a2285f9093120
++       Para uma API Java que só consegue escrever num `OutputStream`: entregue-lhe um
+
+@ 0 1 0 0390f29edb441be011c2140e0725283c
++       até ao próximo chunk ou ao fecho.
+
+@ 0 1 0 04e8ff6911c41fa20798b024328d40fe
++   entry #write   escreve um byte (em buffer até ao `flush`), ou um array, copiado e repassado como um chunk
+
+@ 0 1 0 15e040998a4a005302743bd7023c36ef
++       `Writable` e `Sink` para destinos do JDK lançam-no com `raise` por meio de um `Emit`, já que
+
+@ 0 1 0 0cecec0ae5bea85f096322e1c6e63387
++       `Stream` e `Spring`; esta exportação faz com que `import turbulence.*` continue a bastar para
+
+@ 0 1 0 032e0af97b63c52a077595faccd743d2
++       âmbito, de modo que um daemon que atende vários clientes, um teste que captura a saída ou um
+
+@ 0 1 0 00c3fe5ed0a00dfa1d4418d75a67fea0
++       como uma invocação de CLI, que `.provided` transforma num `Stdio` onde quer que a
+
+@ 0 1 0 134d784e6f2a92711acfb65323e832da
++       tempo sem que ela se cruze; `.capture` é o mesmo, com a saída recolhida como texto.
+
+@ 0 1 0 0dc8097415727219143144ef1766d1dc
++   entry .Provider   algo que carrega um `Stdio` canónico: uma invocação de CLI
+
+@ 0 1 0 0b3d1d573e02ddda085e6f4a23412ffe
++         convocável onde quer que haja um `Provider^` no âmbito, que é como `Out.println`, dentro
+
+@ 0 2 0 0fc3ff46c000e43d06f2a19687c91611
++     entry #stdio   os streams padrão do fornecedor
++   entry .provided   o `Stdio` de qualquer `Stdio.Provider` que esteja no âmbito
+
+@ 0 1 0 0a5a9a5ef82419470d09b7d042ffa834
++       `Provider^` (uma capability rastreada, como uma invocação) no âmbito fornece o seu `stdio`,
+
+@ 0 1 0 04553c103061153c14c41b6f0cbb3b3f
++   entry .MuteOutputStream   um `OutputStream` que descarta cada escrita
+
+@ 0 2 0 06e25d55eb7447241f7ab8f0d5ebfb65
++         `Stdio.capture` devolve `Capture(result, out, err)`: o valor do bloco, e o que chegou a
++         `System.out` e `System.err` nesse meio-tempo, descodificado como UTF-8, a codificação em que
+
+@ 0 1 0 14aa255f53db996f0ecf6b112da4b24c
++       O que uma tarefa leva para a thread em que é executada. `Unset` numa thread sem desvio em
+
+@ 0 1 0 189896c4b4353be9050389f738f6a440
++       não foi. Uma thread iniciada sob um desvio herda-o, e uma tarefa parasite é executada sob o desvio
+
+@ 0 1 0 063d2d655069bde7060e3f14308350b6
++       flush e o desvio anterior é restaurado, num `finally`. O próprio `println` do Scala já é
+
+@ 0 2 0 18ee08c5a1fae8fa039662aad0ba4665
++   entry .capture   executa um bloco com a sua saída em `System.out` e `System.err` recolhida como texto
++       `Stdio.capture(block)` é `.divert` para um par de streams UTF-8 em memória, devolvendo uma
+
+@ 0 3 0 0a051c55603e81b0177ee39a1024501c
++   entry #ready   se um carácter pode ser lido de `in` sem bloquear
++       Consulta o leitor de caracteres partilhado sobre `in`, de modo que os caracteres já em
++       buffer dentro do seu descodificador contam, o que uma verificação com `available()` sobre o
+
+@ 0 3 0 0aca8d77a09580220f2e4c89f1d627be
++   entry #readChar   lê um carácter do leitor partilhado, ou `-1` no fim da entrada
++       O complemento de `#ready`, para consumidores de um carácter de cada vez, como um terminal. O
++       leitor é partilhado com a sobrecarga `read(array: Array[Char])`.
+
+@ 0 1 0 00b8791ae3fdefdb16210e3bda392313
++   entry #read   preenche um array de bytes a partir de `in`, ou um array de chars a partir do leitor partilhado, devolvendo a contagem
+
+@ 0 1 0 0f2ac175bf9ec93c1c21f78c7c6a9572
++ entry .Out   a saída padrão, pelo `Stdio` no âmbito
+
+@ 0 1 0 0b30ae4b80c9f03f19f48f4f4d8239c1
++       modo que cor e estilo só são emitidos onde o terminal pode mostrá-los, e escrevem-no no `out`
+
+@ 0 1 0 08ae3a25b802a52a1f4af6f0b3a6eb53
++       linhas e escreve-as sob um lock, de modo que as linhas de escritores concorrentes não se
+
+@ 0 2 0 05c1a00e416d73cb1c95e71975a669bf
++       Num daemon ou numa CLI, o `Stdio` é o do cliente, então esta é a única saída que chega
++       ao utilizador; o `println` do Scala escreve no próprio `System.out` do processo do daemon.
+
+@ 0 1 0 1d66e19c498c385315235f38c8619836
++   entry .print   renderiza um valor `Printable` sob o `Termcap` do terminal e escreve-o, sem quebra de linha
+
+@ 0 1 0 11219fed16d8ab6e14e722ad43f4065a
++ entry .Err   a saída de erro padrão, pelo `Stdio` no âmbito
+
+@ 0 3 0 1b9137592c0f64e0115b5082ecedac2d
++       O gémeo de `Out` sobre o stream `err` do `Stdio`: `Err.print` e `Err.println`
++       renderizam um valor `Printable` sob o `Termcap` do terminal e escrevem-no, e
++       `Err.write` escreve bytes. `println` com várias linhas escreve-as sob um lock.
+
+@ 0 1 0 170d8d1789b420c30281005a99168f1e
++   entry .print   renderiza um valor `Printable` sob o `Termcap` do terminal e escreve-o na saída de erro padrão
+
+@ 0 1 0 10d6d8378e9f41f206a6d37c3e15a909
++ entry .In   a entrada padrão, pelo `Stdio` no âmbito
+
+@ 0 3 0 125163f49b5b7fa61cd59af815d97696
++       `In.read(array)` preenche um array de bytes a partir do `in` do `Stdio` e devolve a
++       contagem lida (ou `-1` no fim da entrada), e `In.close()` fecha-o. A leitura em nível de
++       carácter passa por `Stdio#readChar` e `Stdio#ready`; uma linha inteira, por um leitor sobre
+
+@ 0 1 0 17ad9154d7d390321a309395402f67ad
++   entry .read   preenche um array de bytes a partir da entrada padrão, devolvendo a contagem ou `-1` no fim
+
+@ 0 1 0 1d2aa5827d9cd31911b53db4cf82f097
++       Quais streams `Out`, `Err` e `In` usam é decidido pelo given `Stdio` no âmbito, e a escolha
+
+@ 0 1 0 077fa867338cffa4100fd88825b0e28b
++       Todos, exceto `muteStdio`, também precisam de um `Termcap` no âmbito, escolhido em
+
+@ 0 1 0 0758ceb473cb728410710d097235475c
++   entry .javaLangSystemStdio   o `System.out`, o `System.err` e o `System.in` da JVM, com o `Termcap` no âmbito
+
+@ 0 1 0 0d209ce7df16a70e1b088574ae699334
++   entry .fileDescriptorStdio   os próprios descritores de ficheiro 0, 1 e 2 do processo, com o `Termcap` no âmbito
+
+@ 0 1 0 0e8b733654a1f46618059da551ebb0da
++       streams tal como o sistema operativo os entregou ao processo, contornando qualquer coisa
+
+@ 0 1 0 04fe023d01c6e43807f6de2ee8671b42
++       Em `turbulence.wasi`, com o `Termcap` no âmbito. Cada escrita obtém o handle do stream
+
+@ 0 2 0 11d116b0b263eb5f08e3dee0284e5d05
++       `inline`, então os imports do WASI materializam-se no local que o convoca, que também
++       precisa de ver `wasiApis.wasiCliApi`; convoque-o uma vez, no ponto de entrada do
+
+@ 0 1 0 13e2edc5832cba220491c054a0ed63d6
++ entry .Confluence   funde vários endpoints pull num só, na ordem de chegada
+
+@ 0 1 0 1dc7ebcba5d4202b05085f88961b71be
++       partilhada — uma fila cheia estaciona as bombas, de modo que um consumo lento aplica
+
+@ 0 2 0 0ec3e453391908750dea32d1dae53da3
++       e uma `Probate` do parasite, então executa-se dentro de `supervise`. As bombas são filhas do
++       âmbito envolvente, e cancelá-lo liberta as bombas estacionadas numa fusão que ninguém está
+
+@ 0 1 0 07c8d98d87115d2810cb84ae07767051
++       Uma origem estável quanto à região (um buffer fixo em memória) é partilhada por
+
+@ 0 1 0 04a4e009740029c10c6e90cc0447c610
++ entry .Divergence   entrega um endpoint pull a vários assinantes, com cada chunk partilhado
+
+@ 0 1 0 1eab22c6c6050fbc015e4fc54cf6e332
++       Os chunks são materializados uma vez e partilhados somente para leitura entre os
+
+@ 0 1 0 112d20a897aaf0c00691a04c2d5ff103
++       fecha o seu anel, libertando a bomba e descartando entregas posteriores, de modo que um
+
+@ 0 1 0 0bb47d02db1a6f251bce0fc90560b8a9
++       então executa-se dentro de `supervise`; a origem é consumida.
+
+@ 0 2 0 1bb44041b54e1bef0d76a8f373920568
++       `stream.convey(intake)` é `stream.pump(intake)` executado numa tarefa do parasite,
++       devolvendo a `Task[Unit]`, para transferências fire-and-forget e para pipelines com uma
+
+@ 0 1 0 1bf533735c77ca0a07a80fe7e2a9667c
++       então executa-se dentro de `supervise`, e cancelar o âmbito liberta uma bomba bloqueada num
+
+@ 0 1 0 0ac1e85f953ae9931ea100d3969653b0
++       Em `turbulence.wasi`. Um componente Wasm que convoca `stdios.wasiStdio` precisa de ter

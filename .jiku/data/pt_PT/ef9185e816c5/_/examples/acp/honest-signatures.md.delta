@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 168f5980031387e1052a42a9599f380f
++ # Um handler recebe emprestado o que o seu pedido carrega
+
+@ 0 3 0 17d6e274f42357400c99b4515cd17e6e
++ Cada pedido que um agente faz tem o seu próprio payload, alcançado dentro do handler por meio
++ de acessores em `Acp`. Um pedido para ler um ficheiro carrega um caminho, uma linha e um
++ limite. Ele não carrega conteúdo algum, então `Acp.content` num handler `readFile` não compila.
+
+@ 0 2 0 1cf3b5996d555e7f1b1daae61e9714a5
++ O exemplo é compilado, e não é executado, já que o handler atende um agente noutro processo.
++ [Atualizações](../../soundness/modules/acp.md#updates) traz a tabela de handlers e os seus

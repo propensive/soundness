@@ -1,0 +1,210 @@
+jiku 2 language
+
+@ 0 2 0 0c02059a8438721013bd659d679b1f70
++     _Dendrology_ desenha hierarquias no terminal — uma listagem de ficheiros, um grafo de
++     dependências, uma hierarquia de classes, um histórico de controlo de versões — com os
+
+@ 0 1 0 1c7c66e406f4a91201e7c0515e348a9b
++     ligação a atravessam) e o nó a que a linha corresponde. Um **estilo** mapeia ladrilhos para
+
+@ 0 3 0 0ece93adc52ecb81019b42801d46d073
++     Os três layouts de grafo respondem a perguntas diferentes. `DagDiagram` é denso: cada aresta
++     é desenhada numa grade de ladrilhos de ligação, uma linha por nó, o que convém a um grafo
++     pequeno com arestas complicadas. `LaneDagDiagram` coloca cada nó como um círculo numa raia
+
+@ 0 1 0 110fed9220fed1a305c7b4bbb6697ea5
++     de linhas de ligação se cruzem, o que convém a mostrar o que depende de quê, e não o que
+
+@ 0 1 0 19456868f2a4535e1e568df7d2afa924
++     também precisam de um `Text is Measurable` no âmbito, como `textMetrics.uniformMetric`. Cada
+
+@ 0 1 0 1d87250ed6e8c0b8061f392a32c28828
++     renderizado diretamente em texto de terminal estilizado, com a estrutura numa cor e os
+
+@ 0 1 0 1658e134ded1a150112386d77b63e692
++     `DagDiagram.Style`, `LaneDagDiagram.Style`, as suas implementações `Textual…` e os pacotes
+
+@ 0 1 0 1872b2c4debbf99814b61841dbe5ac75
++       renderizado com uma função do nó para o rótulo e o `Style` no âmbito.
+
+@ 0 1 0 1e33e2759390ce460d8315a193ac41d1
++       no âmbito e um nó `Showable`), de modo que pode ser escrito em `Out` diretamente, com cada
+
+@ 0 1 0 14539e99b1ac4efd01f0eea8d450cb92
++       de ficheiros, uma dependência, um nó de sintaxe.
+
+@ 0 2 0 15a61f7f608ecff40d860497544ae915
++   entry .printable   escreve um diagrama num terminal, com cada nó mostrado como `▪ node`
++       Requer um `Style[Text]` no âmbito (um dos `treeStyles`) e um tipo de nó `Showable`; as
+
+@ 0 1 0 1a437a7229f8d85c0b36f236331de028
++   entry #render   as linhas como texto renderizado: o rótulo de cada nó, precedido pelos seus ladrilhos por meio do `TreeDiagram.Style` no âmbito
+
+@ 0 1 0 0e2d02f20a0379531881566da903f406
++   entry #flow   as linhas com cada rótulo quebrado numa largura, com as linhas de continuação recebendo os ladrilhos de continuação do estilo
+
+@ 0 1 0 1f91889c8692ade511d1acf2346fd83c
++       que `width`, incluindo o seu prefixo de ladrilhos, e as linhas de continuação recebem os
+
+@ 0 1 0 0216acc6dd747aaf1699abb289ee5177
++       `Hyphenation` no âmbito, e um tipo de rótulo que seja `Textual` sobre caracteres.
+
+@ 0 1 0 03fc22f6d003e04f1bd898e03878d899
++   entry .Style   a classe de tipos que renderiza uma linha de ladrilhos de árvore e um rótulo numa só linha
+
+@ 0 2 0 03b99373fc4e6b010bcd84badf363e62
++         `Style[line]` transforma uma `List[Tile]` e o rótulo de um nó, do tipo `line`, numa
++         linha renderizada, e é o que `TreeDiagram#render` e `#flow` obtêm do âmbito. Ele é
+
+@ 0 1 0 0eabc1f97ec77aa70e4d77987bce1d52
++         `Text` quanto em saída de terminal estilizada. `TextualStyle` implementa-o para qualquer
+
+@ 0 1 0 081fb503551853dd1e3b86e14a346ae8
++         modo que a instância `Printable` de um diagrama o encontra no âmbito.
+
+@ 0 1 0 1a71e7e91cf2674f1f28e7b1992cd12c
++         um extensor continua, e o ramo de um último filho dá lugar a um espaço. Por omissão, repete
+
+@ 0 1 0 07a821dad85481ae099bb6cc1fce8568
++         caracteres de largura, para que as colunas se alinhem, mas não precisam de ter.
+
+@ 0 1 0 1edc82aa62b6ca300315b8a8ba83e2ed
++         Numa linha de continuação, `branch` é renderizado como `extender` e `last` como
+
+@ 0 1 0 01dbfdb7357e80cd11ca2d9137c3caa5
++     entry #followOnText   o texto de um ladrilho numa linha de continuação: `extender` para um ramo, `space` para um último
+
+@ 0 1 0 0c0824f82b2f0f421e4c6380afec5022
++ entry .Expandable   a classe de tipos de um tipo de nó que conhece os seus próprios filhos
+
+@ 0 1 0 1c3e8e986e5f67c4127d06725c6ffd0d
++   entry .asciiTreeStyle   `|-`, `+-` e `| `: apenas ASCII, para uma saída que precisa de sobreviver a qualquer terminal
+
+@ 0 1 0 0767400946757a810e8727e6f4a0a50c
++ entry .DagDiagram   o desenho denso de um grafo: uma linha por nó, cada aresta numa grade de ladrilhos de ligação
+
+@ 0 1 0 1cf473c3ce4b83f21dcdf76eaad71c39
++       `acyclic` o tenha convertido. Ele é renderizado por meio do `Style` no âmbito, do pacote
+
+@ 0 1 0 1250a048c75a8fc6043bb983d5c2c720
++       diagrama é `Printable` com um `Style[Text]` no âmbito e um nó `Showable`.
+
+@ 0 1 0 176e5df190a55cc4085a6656b6f5910f
++       Obtém do âmbito as instâncias `Nodal` e `Topological` do grafo, que um `Dag`, uma
+
+@ 1 1 0 0ec629283f589e511de9f5091efc4b53
++   entry .printable   escreve um diagrama num terminal, com cada nó mostrado como `▪ node`
+
+@ 0 1 0 0f6efb1ed3d907a21ac59a6fafadeeac
++   entry #render   as linhas como texto renderizado, com o rótulo de cada nó depois dos seus ladrilhos, por meio do `DagDiagram.Style` no âmbito
+
+@ 0 1 0 12f511edb0163a32067dc6898fbf7eb1
++       encontram vindas dos quatro lados; e `Node`, o círculo de um nó num diagrama de raias.
+
+@ 0 3 0 0f373c1cc1bfaf89121ee278833792de
++         `Style[line]` transforma a `List[Tile]` de uma linha e o rótulo de um nó numa linha
++         renderizada do tipo `line`, e é o que `DagDiagram#render` obtém do âmbito.
++         `TextualStyle` implementa-o para qualquer tipo de linha `Textual` a partir de oito
+
+@ 0 1 0 0d7a5b7272512c0f14df1bfea627d7ab
++     entry #followOnText   o texto de um ladrilho numa linha de continuação: uma raia continua, qualquer outra coisa é espaço
+
+@ 0 1 0 196f77f865f01dac1cfc37c0d9434c8e
++       controlo de versões: cada nó é um ladrilho `Node` numa de algumas raias verticais, em
+
+@ 0 1 0 1e8827419cddc5231254496945d7c85c
++       uma linha de ligação leva cada aresta para baixo pela sua raia, curvando-se até à coluna
+
+@ 0 1 0 012f978f3c534fed0249af371f4de8cb
++       células de exibição, de modo que um carácter largo é disposto corretamente:
+
+@ 0 1 0 19db9f294c403eab1447258634366c5a
++       convertido. Ele é renderizado por meio do `Style` no âmbito, do pacote `laneDagStyles`, que
+
+@ 0 1 0 13a6e628be19b3891c2706ae17eca51c
++       âmbito e um nó `Showable`, com cada nó rotulado como ` node`.
+
+@ 0 3 0 053d5feec8572aad1416a9c2677b70bd
++       Obtém do âmbito as instâncias `Nodal` e `Topological` do grafo; um `Dag`, uma `Topology`
++       congelada e um `Hasse` fornecem-nas sem import. Um grafo vazio não tem linhas.
++   entry .printable   escreve um diagrama num terminal, com cada nó rotulado como ` node`
+
+@ 0 2 0 1f8a9e25317ea77819140c9d759a260a
++   entry #lines   os ladrilhos de cada linha e, para uma linha de nó, o seu nó; `Unset` para uma linha de ligação
++   entry #size   quantas linhas existem, contando juntas as linhas de nós e as de ligação
+
+@ 0 1 0 1f75e5745246be6705001b5dc8fbcdc7
++       `render(label)` desenha cada nó com o glifo `node` do estilo (`● ` no estilo de desenho
+
+@ 0 5 0 1957b36c57e6c4561d966c81e7e33361
++       com `glyph(node)`, alargando a coluna do nó até ao glifo mais largo nela, medido em células
++       de exibição pelo `width` do estilo, de modo que as linhas de ligação permanecem alinhadas.
++   entry #compact   o diagrama sem as suas linhas de ligação de pura passagem
++       Uma linha de ligação feita apenas de raias `Vertical` (mais de uma) e espaços não diz
++       nada que as linhas vizinhas não digam, por isso `compact` remove-a; uma linha com
+
+@ 1 1 0 035e5c991324bdc7144b6dbe62897ff5
++   entry #tiles   os ladrilhos de todas as linhas, incluindo as de ligação
+
+@ 0 1 0 035d44754a3ba71c1f6951fb9e12567a
++         colunas específicas, a largura de cada coluna e um rótulo opcional numa linha
+
+@ 0 1 0 0e29c9ff1995f7441631a2155b396bb1
++         possam ser dimensionadas para caber. `TextualStyle` implementa-o para qualquer tipo de
+
+@ 0 2 0 1a2e8d49ee07a33a18e8455133b69211
++     entry #serialize   os ladrilhos de uma linha, os seus glifos por coluna, as larguras das colunas e um rótulo opcional como uma só linha
++     entry #width   a largura de exibição de um glifo, para dimensionar a sua coluna
+
+@ 0 1 0 0005b67493dd24841c3bb80c585724ee
++         repetido para preencher a coluna até à sua largura, de modo que uma horizontal `──` se
+
+@ 0 1 0 1552c62f711a08620e9319f1a542138e
++     entry #node   o texto de um ladrilho `Node`: o círculo predefinido, usado quando nenhum glifo é dado para o nó
+
+@ 0 1 0 167f7d3fce2fad300f63df95941f06d4
++     entry #serialize   a célula de cada ladrilho preenchida até à largura da sua coluna, um glifo no lugar do círculo de um nó, e depois o rótulo
+
+@ 0 3 0 17a5636f525f4fe70a926b57e3b2a7da
++       Cada um requer um `Text is Measurable` no âmbito para ser resolvido, como
++       `textMetrics.uniformMetric` (uma célula por carácter) ou
++       `textMetrics.wideCharacterWidthMetric` (duas para um carácter largo do leste asiático).
+
+@ 0 1 0 12fee17645f83e05089cdb47477269de
++   entry .asciiLaneDagStyle   apenas ASCII: `| `, `--`, `+ ` para cada canto e tê, e `* ` para um nó
+
+@ 0 1 0 16a150c9cfbcccbc0d738d3c7d2baea2
++       cada nó num nível, dependências acima dos dependentes, os nós dentro de um nível
+
+@ 0 1 0 067aa07acba6defa0688c22576023073
++       entre os níveis uma linha de ligação curva cada aresta da sua coluna superior para a
+
+@ 0 2 0 17188303ba3de46c1b15c090b175d0bf
++       O `Ranking` no âmbito decide os níveis: por omissão, um nó fica um nível abaixo da sua
++       dependência mais profunda, de modo que cada nó que não depende de nada partilha a
+
+@ 0 1 0 0bfb8f8401fcd2151d2dc8c862b212df
++       baixo, até ao nível acima do seu dependente mais raso, o que encurta uma aresta longa de uma
+
+@ 0 2 0 147a44484f9939630a0b7ec50975a771
++       armazenada precisa de ser regenerada quando qualquer um deles muda. Ele é renderizado por meio
++       do `LaneDagDiagram.Style` no âmbito, como `LaneDagDiagram`, e é `Printable` com um
+
+@ 0 1 0 1bb108e52179982f167286d4d5ca63d4
++   entry .apply   o layout em camadas de qualquer grafo `Nodal` e `Topological`, pelo `Ranking` no âmbito
+
+@ 0 1 0 0da04b2b2e4a5d4b0c91781db5e7b6d4
++   entry .printable   escreve um diagrama num terminal, com cada nó mostrado como `● node`
+
+@ 0 2 0 1e20a3992169edbc04f625c54b7754ac
++   entry #rows   os ladrilhos de cada linha e os nós nas suas colunas; uma linha de ligação não tem nenhum
++   entry #size   quantas linhas existem, contando juntas as linhas de níveis e as de ligação
+
+@ 0 1 0 0a587bb2e21cef971e3f30b32ea04a9d
++       `render(glyph)`: cada nó é desenhado como `glyph(node)` na sua coluna, e cada coluna é tão
+
+@ 0 4 0 1b03f889702727f01105b7b2045aa622
++       estilo, de modo que as linhas de ligação permanecem alinhadas. Não há rótulo separado: um
++       glifo como `t"● $node  "` carrega-o.
++   entry #tiles   os ladrilhos de todas as linhas, incluindo as de ligação
++   entry #nodesAt   para cada linha, os nós por coluna; vazio para uma linha de ligação

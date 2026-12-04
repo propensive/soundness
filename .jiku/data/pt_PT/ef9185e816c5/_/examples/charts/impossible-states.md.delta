@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 0991bd833b45302e0a299b0b113a2fba
++ # Um gráfico circular de duas séries
+
+@ 0 2 0 1552330ac648668e0b01e3a25a113beb
++ Um tipo de gráfico desenha dados de uma única forma. Um gráfico circular são as partes de um único todo,
++ então ele recebe uma série, e uma lista de duas é recusada pelo compilador, e não descoberta na

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1866a25619284b0e062c405db732b056
++ # Um rearranjo que precisa de ser um
+
+@ 0 2 0 0c9de12d8f0f97d21d8543924ad88286
++ Uma permutação é construída a partir de uma sequência de índices, e nem todas as sequências são uma
++ permutação: um índice pode estar repetido, ou em falta. Construir uma pode, portanto, falhar, e

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 116738f75b0fa42a07c795eaf2517651
++ Lançado quando um valor não pode ser analisado como um tipo de média válido
+
+@ 0 1 0 16914c873e62734414a15e561f6d7078
++ O Gesticulate analisa tipos de média da forma `type/subtype[+suffix]
+
+@ 0 1 0 0d7a88b18b68f1be06898a50fa8a156f
++ O tipo de nível superior não é um dos grupos registados (por exemplo,
+
+@ 0 1 0 0bedb8f6f15733100958690070875eca
++ **Resolução.** Escolha um tipo de nível superior registado.
+
+@ 0 1 0 1d708b6553f18bd61a90c7c89924c1d2
++ Aparece um carácter que não é permitido em tokens de tipos de média.
+
+@ 0 1 0 13178599428cefbb11d7dd257d11e76d
++ **Resolução.** Remova o carácter problemático; os tokens não podem conter

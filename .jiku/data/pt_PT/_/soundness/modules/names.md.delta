@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 3 0 1cc84b9b509ad4bb0ec5300acfc7056b
++ Um nome de ficheiro, um id do DOM, uma classe CSS, um branch do Git: cada um é texto, mas não
++ qualquer texto. Cada um vive num espaço de nomes, com as suas próprias regras sobre como é um nome
++ válido. Um nome assim é representado como um `Name`, cujas regras fazem parte do seu tipo.
+
+@ 0 1 0 13a376dbd24b04f3152546af26e0d14e
++ Espaços de nomes discordam sobre validade. Um nome de ficheiro POSIX não pode conter uma barra. Um
+
+@ 0 2 0 02c7889f8606a8641b011698db254076
++ inválido no seu espaço de nomes viaja até que algo externo o rejeite, como um sistema de
++ ficheiros, um navegador ou um servidor, longe do erro.
+
+@ 0 1 0 16ab4e28843f83db108fdfb7634467b9
++ as suas regras como um tipo. Um `Name` para esse plano só existe se o seu texto as satisfaz, o que é
+
+@ 0 1 0 14d70f274d2ae7ea0c7a2cddcae20b05
++ permite que imprimam os seus resultados:
+
+@ 0 1 0 0043d6759bfab38517f994ca5b099198
++ Um plano é um tipo marcador, com um given `Nominative` que declara as suas regras como uma
+
+@ 0 1 0 065b30ad2048542304fe7dde90a193e8
++ factos são carregados pelo tipo, e não precisam de ser verificados novamente por cada consumidor.
+
+@ 0 2 0 0d10fc0951aa449115d7780e2d052288
++ O [interpolador] `n"…"` escreve um nome e verifica-o em tempo de compilação contra os planos em
++ âmbito. O nome recebe o tipo de cada plano cujas regras ele satisfaz, de modo que um único
+
+@ 0 1 0 0554aa836c81895f14d36f4ffb4d4680
++ Texto vindo de fora torna-se um nome pelas mesmas regras. Uma falha lança um `Name.Error`, que
+
+@ 0 1 0 02c98f99541637530dca346418829c99
++ A precisão do erro importa. Um utilizador a quem se diz *qual* regra a sua entrada violou pode
+
+@ 0 1 0 0c51c8bc6395bfed009d92fd4481998b
++ Os [caminhos](paths.md) do sistema de ficheiros de cada plataforma definem as regras para os seus
+
+@ 0 1 0 02242d40d9023fae105571d6d89d308e
++ que as mensagens de erro, e os erros de compilação, tiram as suas palavras:
+
+@ 0 1 0 06bb214d00a78839168117e8288b7c84
++ mau e o erro em tempo de execução para uma entrada má, portanto, dizem a mesma coisa, com as
+
+@ 0 1 0 06b3155de0945b691eecfae682d59cdf
++ comparar. O seu parâmetro é a *descrição*, e ela verifica contra um predicado próprio. Um espaço de
+
+@ 0 1 0 08fd9a7b042c392a0b036771abbf26c8
++ de tudo o que está errado. Escrever um plano é, portanto, declarar as suas regras na ordem em que
+
+@ 0 3 0 000086d540e548e20e3c274ba6477fe0
++ Um `Nominative` carrega um `Limit` ao lado do seu `Self`, e é assim que um plano declara um
++ comprimento máximo: um sistema de ficheiros cujos nomes não podem exceder 255 bytes, um campo de
++ protocolo de largura fixa, uma coluna de base de dados. O limite faz parte do tipo do plano,
+
+@ 0 2 0 083c80734eb061571d1c4ca1d87f4f2c
++ - [Caminhos](paths.md) constrói caminhos do sistema de ficheiros a partir de nomes que são válidos
++   numa plataforma específica.
+
+@ 0 1 0 0e43dd440f935c6f06aa944b5245013b
++ - [Formulários](forms.md) nomeia os seus campos, e [concorrência](concurrency.md) as suas tarefas, com

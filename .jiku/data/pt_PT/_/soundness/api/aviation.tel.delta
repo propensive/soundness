@@ -1,0 +1,1306 @@
+jiku 2 language
+
+@ 0 4 0 10a9aa411325ecd0059a8bd9e829403b
++     _Aviation_ representa o tempo em cinco tipos distintos de valor, cada um com o seu próprio
++     tipo, de modo que os erros que vêm de confundi-los não podem ser escritos: uma **data** num
++     calendário (`Date`, um `Timestamp` com precisão de dia), uma **hora do dia** num relógio
++     (`Clockface`), um **instante** numa linha do tempo física (`Instant over Unix`,
+
+@ 0 1 0 135a27c66ef302e517dda6ccefbeaa89
++     horas e minutos — e um **momento**, uma leitura de relógio de parede num `Timezone`
+
+@ 0 1 0 09f2559085245a9e12f38d56c1c66d8f
++     operador `monthstampSubtraction` contra o `RomanCalendar` no âmbito — o calendário
+
+@ 0 1 0 042df284061691a601b825892d34a743
++     produzindo um `Year`, `Monthstamp`, `Date`, `Timestamp` ou `Moment` de acordo com a sua
+
+@ 0 1 0 11f66884529911e71523e68f24fdf58c
++     Toda a data, em todo o calendário, é a mesma coisa por baixo: um número do dia juliano. Um
+
+@ 0 4 0 0f1497fc47c17ed2198c430f05c278ae
++     importando um given pelo nome em vez de assumidas silenciosamente como predefinição: o que
++     `2024-Jan-31 + 1*Month` significa (`monthEnds`, sem predefinição alguma), o que é o dia 29 de
++     fevereiro num ano comum (`nonexistentLeapDays`), o que fazer com uma leitura de relógio de
++     parede dentro de uma lacuna de adiantamento dos relógios (`gapPolicies`, com predefinição
+
+@ 0 1 0 1121ef83b287127d08a139d35afe3d78
++     (`leapModes`, com predefinição `LeapMode.lenient`), e em qual linha do tempo um `Instant(…)`
+
+@ 0 1 0 114dc3d81cb9a6e714b4237b39a8faee
++     das suas partes independentes, `dateEndianness`, `dateNumerics`, `dateSeparators` e
+
+@ 0 1 0 0169f44ffd36d108099e109b29e8edbf
++     instantes e durações de volta a partir de texto. Nenhum deles está no âmbito apenas após
+
+@ 0 1 0 03f85893745fa4f81efeb2e046f3ef84
++     A hora atual é lida por meio de um `Clock` (`now()`, `today()`), cuja predefinição no objeto
+
+@ 0 1 0 169398cf1a3f511e160bfcf9ee075dff
++       próprios ficheiros-fonte da base de dados da IANA para regras mais novas que as da
+
+@ 0 1 0 18e75f77e74bd60416db0cb388bb2a95
++     Tudo é exportado para o guarda-chuva `soundness`, e todo o pacote de escolhas daqui funde-se
+
+@ 0 3 0 165dae50bf761c3718163247db1f73b0
++     timestamp seja, e toda a extensão de `Timestamp` (`jdn`, `year`, `month`, `day`, `weekday`,
++     `yearDay`, `anniversary`, `monthstamp`, `in`, `addDays` e as comparações) aplica-se a ela.
++     O objeto `Date` é declarado no `timestampInternal` oculto, que lista os seus membros.
+
+@ 0 1 0 1da99c326911a7c91bf1a6694e68fcaa
++     precisa de ter o dia, no `RomanCalendar` no âmbito ou no calendário gregoriano quando não há
+
+@ 0 1 0 0ac148ac6a4e9dc01915c0881bccb368
++     Os operandos precisam de ser literais (ou, para o calendário, um de
+
+@ 0 2 0 13eea4724788d29b19910d70db960451
++     `Tactic[Moment.Error]` quando a data não existe no `Calendar` no âmbito.
++     `Date.julianDay(n)` cria uma data diretamente a partir do seu número do dia juliano, sem
+
+@ 0 1 0 117fad17bb1b471a11c3e1967596ebdc
++     Texto: `t"2011-12-13".as[Date]` descodifica um `year-month-day` de dígitos (um ou dois
+
+@ 0 1 0 03513aef9fc97628054c552c4ef74915
++     de `dateFormats` que reúne os quatro; e uma data é inspecionada como a sua forma gregoriana
+
+@ 0 2 0 1de64b1e1ac79fbe12f9dc231af47535
++     horário numa grelha de milissegundos, compactado num único `Long` como o número do dia
++     juliano vezes os milissegundos de um dia mais o milissegundo do dia. A sua precisão é o membro
+
+@ 0 2 0 1d61d7f26cca41d41b8194bd31f06704
++     `Timestamp in Month`, então uma data ou um mês é um timestamp e toda a extensão de timestamp
++     aplica-se a ele. Um `Timestamp` não carrega fuso horário nem significa um instante; ancorá-lo
+
+@ 0 1 0 06e1756d5b40c642121212028d6f3075
++     `timestamp.instant` com um `Timezone`, um `RomanCalendar` e uma `GapPolicy` no âmbito).
+
+@ 0 2 0 09db3d276b6aa0430222066b9e52af81
++     renderiza "hora, data" a partir dos `Clockface is Showable` e `Date is Showable` no âmbito.
++     Um timestamp é inspecionado como a sua forma gregoriana ISO, `2023-05-28T14:30:59`, com
+
+@ 0 1 0 08e65d8d6b15f0b01ca77f84ce6c8c09
++     Os givens do objeto companheiro — o descodificador, os showables, a aritmética de datas e de
+
+@ 0 1 0 1d7b71f1079d38fe022fcca2b2bbf8ba
++ entry .Instant   um ponto no tempo físico, numa linha do tempo nomeada pelo seu tipo: `Instant over Unix`
+
+@ 0 1 0 151afb48294a3ba307e060c777957642
++     Atómico Internacional; `Instant over Monotonic` conta nanossegundos do relógio monotónico do
+
+@ 0 1 0 17b28fa2c44b3fd810dc4d6d0a9c5e75
++     `Instant(millis)` toma a sua linha do tempo do `Chronometry.Ambient` no âmbito, e é por isso
+
+@ 0 2 0 12f7713d9c8a57171a9de1d51f31521d
++     `in(timezone)` situa um instante num fuso como um `Moment`, e `timestamp` faz o mesmo com o
++     `Timezone` no âmbito. `Instant.Min` e `Instant.Max` são as extremidades de uma linha do
+
+@ 0 1 0 150b0b7f7adb2b7e16ffcfc1562fbe18
++     quantitativa, exportada aqui. É o tempo decorrido entre dois instantes, o mesmo em todo o lado
+
+@ 0 1 0 0f2ba0362c5727931c43a84f5c396a7c
++     milissegundos, e `duration.value` são os seus segundos; `duration.from(instant)` é o `Period`
+
+@ 0 1 0 14dc42430e8c2fd71d0ef6e0441d1a41
++     duração como `1h 0m 5s`. O alias, o objeto companheiro e o seu `Error` estão sob o
+
+@ 0 2 0 0eaf3d85b47f3cee10ea80fe9b55b77b
++     número de volta. Anos somam e subtraem quantidades inteiras (`Year(2024) + 5`), ordenam-se
++     (`Year(1999) < Year(2000)`), são descodificados a partir de texto (`t"2024".as[Year]`), são
+
+@ 0 1 0 018e2e3bec4a72d71fbfdf6d562a00ab
++     de volta; ele é descodificado a partir de texto, exibido como o número e inspecionado como
+
+@ 0 2 0 0685ef5f6d7ecfa801fb82a139bfce70
++     de uma política `Anniversary.NonexistentLeapDay` no âmbito para o único aniversário que não
++     existe todos os anos, o dia 29 de fevereiro: `nonexistentLeapDays.roundDownLeapDay` cai no dia
+
+@ 0 1 0 1e12d555a509721d0126be2026a41167
++     política não tem predefinição.
+
+@ 0 1 0 1b9e2128209fe05a0487d7166a43f9e6
++     Um aniversário é exibido com os `Endianness`, `Months` e `Date.Separation` no âmbito
+
+@ 0 2 0 06d29d352317a1f0129c62d7059f4720
++     quantidade de dias que não são nem dias de fim de semana — conforme o `Hebdomad` no âmbito os
++     define — nem feriados no `Holidays` no âmbito, caindo num dia útil; os dois givens são
+
+@ 0 1 0 0745e09dc2a08be41f8be3f06a9bd39a
++     Um given de nível superior: com um extrator de `Int` a partir de texto no âmbito,
+
+@ 0 1 0 0f4a6dce423fedbc042a7d17874c092e
++     `FrenchRepublicanMonth` estendem-no. Um `Timespan of IslamicMonth.type` é um período contado
+
+@ 0 1 0 051b345ace5a00eb0bd43a6d95718721
++       hora. O given `Multiplicable` está no seu objeto companheiro.
+
+@ 0 1 0 08ed93229a94874d166b7aacef58627d
++     um tipo a nomear. O radix dos segundos num período é a unidade `Second` do quantitative,
+
+@ 0 3 0 04960ff0e7ca1b3d1bb05dc0abc61b43
++ entry .Tai   o marcador do Tempo Atómico Internacional: `Instant over Tai`
++     Um trait marcador apagado que nomeia a linha do tempo TAI, que conta cada segundo do SI sem
++     descontinuidade. `Chronometry.tai` é a sua cronometria (identidade) e `Resolution.tai` a sua
+
+@ 0 1 0 05f461c633f2e4fa1ff340c05a73e14a
++     os segundos bissextos que se haviam acumulado até aquele instante.
+
+@ 0 3 0 18ad378b26bee0c91adba8ebce586af9
++     1970-01-01T00:00:00Z, ignorando segundos bissextos, que é o que todo o relógio de parede de
++     sistema lê. `Chronometry.unix` converte-a de e para TAI por meio de `LeapSeconds`,
++     `Resolution.unix` é a sua resolução de milissegundos, um `Clock` produz instantes nela, e
+
+@ 0 1 0 09377b4ccc8c69b011af705b6934792f
++ entry .Monotonic   o marcador do relógio monotónico do sistema: `Instant over Monotonic`
+
+@ 0 1 0 06289abb9ad5dc6e0d5b5e1aa47f299d
++     mas nunca situado num fuso horário nem convertido para outra linha do tempo;
+
+@ 0 1 0 028a5ea89ea02515107660187a2f3ad5
++ entry .Occurrence   qual das ocorrências de uma hora de relógio de parede repetida um `Moment` significa, numa sobreposição de atraso dos relógios
+
+@ 0 1 0 118a416f3c09c3000a016d9590292423
++     a ocorrência para uma hora que acontece uma única vez, e `instant.in(timezone)` regista
+
+@ 0 1 0 1dacf3e490b0df78042b24710052577a
++     como `23:59:59` com o `leap` do momento definido como `Inserted`; `None` é qualquer outro
+
+@ 0 1 0 0ed56c1cad15646919a505d75359090d
++     é meia-noite e `0.00.am` também. O literal precisa de ter exatamente dois dígitos após o ponto
+
+@ 0 1 0 01a0a95776ac7ea60cfcf7fd32f36066
++     `7.88.am` e `13.00.am` são erros de compilação, cada um com a sua própria mensagem. A hora é
+
+@ 0 2 0 00388c92d919a1c81e31acc6b6e6a773
++ entry .now   o instante atual, lido do `Clock` no âmbito
++     `now()` é `Instant over Unix`, a leitura do given `Clock` no âmbito. `Clock.current`, no
+
+@ 0 2 0 1d353be5163e40690cc93be022281ca6
++ entry .monotonic   uma leitura do relógio monotónico, para medir tempo decorrido
++     `monotonic()` é `Instant over Monotonic`, a leitura do given `MonotonicClock` no âmbito:
+
+@ 0 1 0 0d412938f76424691f110abf946602c4
++     `clocks.wasiMonotonicClock` lê o relógio monotónico de um componente Wasm. A leitura tem
+
+@ 0 1 0 072ae856f45f3c9d04cf823118588c8c
++     subtraída de outra, dando uma `Duration`; não pode ser situada num fuso horário.
+
+@ 0 3 0 16365eee454c795213852726530f6b80
++ entry .today   a data atual, no `Timezone` e no `RomanCalendar` no âmbito
++     `today()` lê `now()` do `Clock` no âmbito, situa-o no `Timezone` no âmbito e toma a data,
++     lida no `RomanCalendar` no âmbito: os três são obrigatórios.
+
+@ 0 2 0 0a36b009ddde91dc00c4efe55bb9c73a
++ entry .tz   o interpolador `tz"…"`: um `Timezone`, verificado contra o base de dados enquanto o código compila
++     `tz"Europe/London"` é um `Timezone` cujo nome o compilador confirmou ser um fuso que a base
+
+@ 0 2 0 1d2839fd3b7ce8d80079682a7e2a6a1a
++ entry .ts   o interpolador `ts"…"`: um literal de ano, mês, data, timestamp ou momento, conforme a sua precisão
++     `ts"…"` analisa um literal ISO 8601 ou RFC 1123 enquanto o código compila, e o seu tipo de
+
+@ 0 1 0 0d9140c62ef242b51169f221617cb9cd
++     (`25:00` falha), e o fuso contra o `java.time`. Segundos fracionários são mantidos até ao
+
+@ 0 1 0 10f1b3d68e5f8a1801de1430dfc53c3a
++     aceite com um fuso (ele só existe em relação ao UTC), dando um `Moment` cujo `leap` é
+
+@ 0 1 0 1e8af055a7a2311505a94f7b7d997500
++     por `/`. O início é analisado como `ts"…"` o analisa e precisa de ser uma data ou uma data e
+
+@ 0 1 0 1c25af4cca5bf1b101747ba4e97c6e50
++     Ele está no âmbito implícito do tipo união, então `ts"…"` não precisa de import além do
+
+@ 0 1 0 1b8f8517295f9f7e1726c7d8eb6a1fbc
++     `Rrule`, um `RecurrenceSet` — que fornece o seu stream ordenado de pontos de ocorrência. A
+
+@ 0 1 0 087a0e6b3b1e395b1c6a0462b46a2837
++     `sequence.within(period)` salta as ocorrências anteriores ao início do período e mantém as
+
+@ 0 1 0 1160cfcaba070f4e0187cf7928e2c125
++     sequência termina antes. As ocorrências anteriores a ela são saltadas de forma preguiçosa,
+
+@ 0 1 0 0e459dfeccbc23931d54a7396942e946
++     semana, é o `Hebdomad` no âmbito.
+
+@ 0 1 0 1974bf618b926a4f1f737160deb26e89
++       Toda a data é um número do dia juliano, e um calendário é uma forma de lê-lo como um ano, um
+
+@ 0 1 0 01ebf0d39ed673a30e4a542b8d85c034
++       aritmética de meses tomam cada um o given `Calendar` (ou `RomanCalendar`) no âmbito. A
+
+@ 0 2 0 1d4aec30eb2c838c13cc1dad76b0f2b3
++       data com os seus próprios nomes de meses (`24 Ramadan 1420`), e
++       `calendar.jdn(year, month, day)` constrói uma data a partir das suas partes, lançando
+
+@ 0 1 0 0cb0219306d5de9a0c839b0ccb6c1381
++       âmbito.
+
+@ 0 1 0 121147c858783b810cfbd2cd1f9465fa
++       outro `RomanCalendar` está no âmbito.
+
+@ 0 2 0 02c3fd209957bc8916dbb4957e350460
++       Um `RomanCalendar` chamado `Julian`: todo o ano divisível por 4 é bissexto, então ele
++       afasta-se do calendário gregoriano três dias a cada quatro séculos, e `1900-Mar-10` sob ele é
+
+@ 0 1 0 0b7475f706d621e309e9a843aa7f320d
++       Um `EthiopianCalendar`: a estrutura copta com a sua própria época e `EthiopianMonth`s.
+
+@ 0 2 0 0effbaf09cdcce1b1ab39f187ba078a8
++       de março num ano bissexto gregoriano), com `IndianMonth`s.
++   entry .hebrewCalendar   o calendário hebraico, lunissolar, com treze meses num ano bissexto
+
+@ 0 1 0 1a6f26a3b7c906be19f1a8ffa333a6ac
++       nos sete anos bissextos de cada dezanove, e anos de 353 a 385 dias.
+
+@ 0 2 0 0fe47717125dbc121d15e82c3b1e14fe
++       Um `Regime` chamado `British`: juliano até ao dia juliano 2361222, gregoriano a partir
++       dele, como a Grã-Bretanha e as suas colónias adotaram a reforma, com onze dias suprimidos.
+
+@ 0 1 0 026b53ad97eb69491d04e33d36b03219
++ entry .nonexistentLeapDays   o que é o dia 29 de fevereiro num ano comum, um given a importar pelo nome
+
+@ 0 2 0 06ef3817bc2837e003ae614c3a4175dd
++       `Anniversary.NonexistentLeapDay` no âmbito para o único aniversário que falta a um ano
++       comum. Não há predefinição; um destes três é importado pelo nome, e só é consultado quando a data
+
+@ 0 3 0 10801353f28d37bf182dda81d0f27ca2
++   entry .roundUpLeapDay   o dia 29 de fevereiro torna-se o dia 1º de março
++   entry .roundDownLeapDay   o dia 29 de fevereiro torna-se o dia 28
++   entry .raiseErrorsLeapDay   o dia 29 de fevereiro lança `Moment.Error` num ano comum
+
+@ 0 2 0 0ee56903a9680fcc0e8089ee82f1631b
++       fevereiro de 2025, e nenhum dos dois existe. A `Disambiguation` no âmbito decide, e
++       deliberadamente não há predefinição, então a aritmética de meses ou anos sobre uma data é um erro
+
+@ 0 1 0 172e39324d78d1ef110ee67774b12a47
++   entry .clampMonthEnd   um dia além do fim do mês torna-se o último dia dele
+
+@ 0 3 0 1c30f5cb161bac510dd26ffa8e42d8d5
++       precisa de ser ancorado de alguma forma. A `GapPolicy` no âmbito decide;
++       `GapPolicy.pushForward`, a predefinição do objeto companheiro, mantém o deslocamento antigo e
++       assim cai logo após a lacuna, como o `java.time` faz, e estes dois sobrepõem-no.
+
+@ 0 1 0 14221bd57cad2a3d0dda20b5603240f8
++       `moment + 2*Hour` sob a predefinição `LeapMode.lenient` soma duas horas de tempo de relógio de
+
+@ 0 4 0 1d3854d43358ab19188e772ef100d509
++       `Instant(millis)`, e todo o descodificador que cria um instante a partir de um `Long`, toma
++       a sua linha do tempo do `Chronometry.Ambient` no âmbito, que nomeia o `Transport` do
++       resultado. Não há predefinição: um programa importa um, quase sempre `unixChronometry`, já que é
++       o que todo o relógio de parede lê; `instant.over[Tai]` converte depois.
+
+@ 0 1 0 09ed50cae27fd60a106ac27154cf598e
++   entry .taiChronometry   instantes simples são `Instant over Tai`: milissegundos de tempo atómico
+
+@ 0 1 0 1b36b2be1c8da84b14c959ab466748ab
++       predefinição; importa-se um destes por nome, ou define-se um `Hebdomad` localmente.
+
+@ 0 1 0 07eb0c4ce93f04b2125f79890a5cd869
++       `Endianness`, um `Date.Numerics`, um `Date.Separation` e um `Years` numa convenção. Para
+
+@ 0 1 0 04c29ae45c7f048806a287b294911750
++       qualquer que seja o calendário em âmbito.
+
+@ 0 1 0 12bb382baee2a26c0db3832be4dee2df
++       por nome, ou incluído num given de `dateFormats`.
+
+@ 0 1 0 0026608fce9826770fa4689e040cddde
++       Importado por nome, ou incluído num given de `dateFormats`.
+
+@ 0 1 0 0ba16875ff62b46e09e2c5c45a611d20
++ entry .dateSeparators   o carácter entre os campos de uma data exibida, um given a importar por nome
+
+@ 0 1 0 1d7a600cee96f0f60934afec92133ea7
++       incluído num given de `dateFormats`.
+
+@ 0 1 0 097d66b560bd2b1110d05b5c5f5868fb
++       `Timestamp.monthShowable`. Importado por nome, ou incluído num given de `dateFormats`.
+
+@ 0 1 0 0bcd095316df9604053979b6f085481b
++ entry .weekdays   os nomes dos dias da semana, num idioma e um comprimento, um given a importar por nome
+
+@ 0 1 0 0697378b12ae94c9021500b5f3de78df
++ entry .monthFormats   os nomes dos meses, num idioma e um comprimento, um given a importar por nome
+
+@ 0 1 0 0ba80620806ecf751d25704ee3d588e9
++       Um `Clockface.Format`: se a hora está num relógio de doze horas, se os segundos são
+
+@ 0 2 0 15cc0c6279e8e51300f56889dda5a1c7
++       precisa de um `Meridiem is Showable` de `timeMeridiems` em âmbito). Uma das quatro partes
++       de uma renderização de hora composta; importado por nome, ou incluído num given de
+
+@ 0 1 0 1028f09e8f50b30b1d7a5be2304f0d18
++       Observe que, como está declarado, ele também não exibe segundos: o seu `seconds` é
+
+@ 0 1 0 1724b1c3870569b3180598a9febb5952
++ entry .timeSpecificities   se uma hora exibida vai até aos minutos ou até aos segundos, um given a importar por nome
+
+@ 0 2 0 0761c496c19bf7510eaf271323e8a35f
++       Um `Clockface.Specificity`, exigido por `Clockface.showable` como uma das suas quatro
++       partes. Se os segundos são de facto escritos é decidido pelo `seconds` do
+
+@ 0 2 0 07fb474989d7d8ac01c2a2e8c27bffc0
++   entry .minutesSpecificity   até ao minuto
++   entry .secondsSpecificity   até ao segundo
+
+@ 0 1 0 026d8ad0b35b776f010410c8c825f2ce
++ entry .timeSeparators   o carácter entre as horas e os minutos de um horário exibido, um given a importar por nome
+
+@ 0 1 0 121f6201561a173509ec5a2424507e18
++       A unidade mais grossa presente primeiro, e todas as unidades depois dela até aos segundos,
+
+@ 0 1 0 07cbcbef7a470dbd173ba3ca8322016e
++ entry .timespanFormats   como um `Timespan` é exibido em relação ao agora, num idioma, um given a importar por nome
+
+@ 0 1 0 172c0f3cf26698ea0462931e2243d243
++       ou de passado conforme o sinal. Cada given precisa de um `Locale` do seu idioma em âmbito
+
+@ 0 1 0 1d3221a78fc6f95d085d356ec869e9fa
++       Um `Calendar` rotula datas. Toda `Date` é um número de dia juliano, o mesmo em todo o
+
+@ 0 1 0 0c535bdf2a5c55cf0fd67643cf0536ed
++       tem. As extensões `year`, `month` e `day` de `Date` recebem o `Calendar` em âmbito e
+
+@ 0 1 0 15d6b5e884ad733c11eec892abcde11f
++       calendário próprio estende `Calendar` (ou `Enumerated`, quando os seus meses são um enum, ou
+
+@ 0 1 0 194a56337c3b2528192b1b92885c8b09
++       `Showable` para o seu tipo de mês. Os meses são numerados por `#monthOrdinal` e
+
+@ 0 1 0 1587d7f42d657e2a13ef64f73a1ed811
++       lunissolar muda num ano bissexto.
+
+@ 0 1 0 0e40e83bd408416600fa18bd52dca448
++   entry #Mensual   o tipo de mês do calendário, que precisa de ser `Showable`
+
+@ 0 1 0 05e60e9a986233db0160be39124f51b0
++       enumeração do spectacular, que renderiza o nome do seu caso, a menos que o seu companheiro
+
+@ 0 1 0 1c2ff1e4be62464f0ff67eccbc9096af
++   entry #MonthUnit   a `MonthRadix` do calendário, a radix de um período dos seus meses
+
+@ 0 5 0 1e1e2231a8dde7890f0ebc7399ed723f
++   entry #daysInMonth   quantos dias um mês tem num ano
++   entry #monthOrdinal   a posição de um mês num ano, a partir de zero
++       Depende do ano no calendário hebraico, em que `Nisan` é o sétimo mês num ano bissexto
++       e o sexto num ano comum; é constante em todos os outros calendários.
++   entry #monthOfOrdinal   o mês numa posição de um ano, a partir de zero: o inverso de `#monthOrdinal`
+
+@ 0 2 0 19a90f6f7be30f000b7ad9a0ff14e871
++       A predefinição verifica o dia contra `#daysInMonth`; um `Regime` substitui-o para rejeitar as
++       datas no salto da sua transição.
+
+@ 0 1 0 0b6bcee005d341e8054fce56c76ebf4d
++       _`2024-2-30` does not exist in the calendar Gregorian_) e devolve a data de
+
+@ 0 1 0 1443e38db7144e1014ce68eb20d04a98
++   entry #monthName   o nome de exibição de um mês: a sua renderização `Showable`
+
+@ 0 1 0 02aa2da7a4bef4b41c77afca62dac26d
++ entry .Enumerated   um calendário cujos meses são os casos de um enum, numerados da mesma forma em todos os anos
+
+@ 0 2 0 01f844da40d4af23112ea78d41a3bb46
++       `IndianCalendar`, `PersianCalendar` e os calendários alexandrinos estendem-no;
++       `HebrewCalendar` não, já que a sua numeração muda num ano bissexto.
+
+@ 0 1 0 1821e49ae77de4260c1028a0a5620f56
++   entry #monthOfOrdinal   o caso do enum num ordinal, qualquer que seja o ano
+
+@ 0 1 0 14a60056bec3b8150d77c751dd619909
++       Doze meses de trinta dias, um décimo terceiro mês curto de cinco dias (seis num ano
+
+@ 0 2 0 09e074b5b43d651817411c355b6a910f
++       calendário com esta forma fornece apenas `#epoch`, o número de dia juliano do seu
++       primeiro dia, e o seu nome e o seu tipo de mês: `CopticCalendar`, `EthiopianCalendar` e
+
+@ 1 1 0 04a3a888e6b324471282881e82309a48
++   entry #daysInYear   366 num ano bissexto, senão 365
+
+@ 0 1 0 17ab6aa0201912bf0bfff06fdd54cec4
++       o `CopticCalendar` (com uma `Disambiguation` de `monthEnds` em âmbito). Um mês é exibido
+
+@ 0 1 0 0bcdc926daa23e021abca2122e41db0c
++       época é 22 de setembro de 1792. A sua regra de anos bissextos é a aritmética (anos cujo
+
+@ 0 1 0 19586c5262348c680339173fe8018a68
++       `(11*year + 14) % 30 < 11`). A sua época civil é 16 de julho de 622 d.C. no calendário
+
+@ 0 1 0 15d5d00e7cfe6533100ff1df2807bb4a
++       avistamentos da lua, pode diferir num dia. `calendars.islamicCalendar` é o given.
+
+@ 0 2 0 06224cafe35a05b6130d8ee8ed43e51a
++   entry #daysInYear   355 num ano bissexto, senão 354
++   entry #daysInMonth   trinta para os meses ímpares, vinte e nove para os pares, trinta para o décimo segundo num ano bissexto
+
+@ 0 2 0 0a29ac9b495e9fda1a4359c662d0c720
++       `IslamicCalendar`) e fornece o `Showable` que renderiza os nomes com o seu espaçamento e
++       os seus numerais convencionais: `Rabi I`, `Jumada II`, `Dhu al-Hijjah`.
+
+@ 0 3 0 11325b92e171d03b0a248b64fa34d7e3
++       quando o ano gregoriano é bissexto; Chaitra tem então trinta dias (trinta e um num ano
++       bissexto), os cinco meses seguintes, trinta e um, e os seis últimos, trinta. A Índia
++       adotou-o em 1957, quando 1 Chaitra 1879 caiu em 22 de março. `calendars.indianCalendar` é
+
+@ 1 1 0 175b1837cdeca11500ab2287aa2c02bb
++   entry #daysInYear   366 num ano bissexto, senão 365
+
+@ 0 1 0 010127b91d6ee22c1c1ff82d4f6853d7
++ entry .HebrewCalendar   o calendário hebraico: lunissolar, com um décimo terceiro mês em sete anos de cada dezanove
+
+@ 0 3 0 141189156bccdc011e1fbce685aa93b9
++       355 dias — 383, 384 ou 385 num ano bissexto —, com Cheshvan e Kislev absorvendo a
++       variação. Os anos bissextos, que inserem Adar I antes de Adar II, seguem o ciclo metónico
++       de dezanove anos. Ele não é `Enumerated`: a posição de um mês no ano depende de o ano ser
+
+@ 0 4 0 1594dd79a569d2c305e8bb13f0f8e2ac
++   entry #leapYear   se um ano tem treze meses: sete a cada dezanove
++   entry #monthsInYear   treze num ano bissexto, senão doze
++   entry #monthOrdinal   a posição de um mês no ano, com `Nisan` e os seguintes uma posição abaixo num ano comum
++   entry #monthOfOrdinal   o mês numa posição, saltando `AdarSheni` num ano comum
+
+@ 0 3 0 06a44b86078b140608f1b47f7eb507f4
++       `Shevat`, `Adar`, `AdarSheni`, `Nisan`, `Iyar`, `Sivan`, `Tammuz`, `Av` e `Elul`. Num
++       ano comum, `AdarSheni` não ocorre e `Adar` é o único Adar; num ano bissexto, `Adar` é
++       Adar I e `AdarSheni` é Adar II. O companheiro é uma `MonthRadix`, e o seu `Showable`
+
+@ 0 1 0 0e1dabfe03d4626b1bfbf77e669f58b7
++       `now()` e `today()` leem o `Clock` dado em âmbito. `Clock.current`, no companheiro, lê
+
+@ 0 1 0 0fec8eb4dffe8e0a170ef416cf12259d
++   entry .current   o relógio de parede do sistema, `System.currentTimeMillis`; a predefinição
+
+@ 0 1 0 0a319d29c092a6b7043f57527faf15bf
++       `Clockface(hour, minute, second, nanos)` é um horário num relógio de vinte e quatro
+
+@ 0 1 0 127619699af5603f0179864432cea1cc
++       `Clockface(14, 60, 0)` não; os segundos têm 0 como valor predefinido, assim como os nanossegundos.
+
+@ 0 2 0 0886fa957d2c70c403cc55adf9c794f3
++       `time on date` junta-o a uma data como um `Timestamp` (precisando de um `Calendar`), e
++       `timestamp.time` lê-o de volta.
+
+@ 0 2 0 16119d1ba89a804013dfa13ad212fbe4
++       `time.show` renderiza-o com o `Clockface.Format`, o `Numerics`, o `Separation` e o
++       `Specificity` em âmbito — quatro givens, reunidos por cada um dos givens de
+
+@ 0 1 0 178d94ea0184b9fc044c7808aefa2e40
++   entry .showable   renderiza um clockface a partir do `Format`, do `Numerics`, do `Separation` e do `Specificity` em âmbito
+
+@ 0 1 0 15fa0df31caca551116a28058dd9c400
++   entry .Specificity   se um horário é dado até ao minuto ou até ao segundo: `Minutes` ou `Seconds`
+
+@ 0 2 0 181be97477a9c67f1ceebeec747ecfe1
++   entry #on   este horário numa data, como um `Timestamp`: `5.25.pm on 2018-Aug-11`
++       Precisa de um `Calendar` em âmbito. O resultado é `Timestamp(date, this)`.
+
+@ 0 1 0 17e5c072afb70ce70885043e41bcbbbb
++ entry .Chronometry   como o `Long` de um `Instant over X` se relaciona com o tempo atómico: o significado de uma linha do tempo
+
+@ 0 1 0 19f443e01a1503461c18bf1a4947bf29
++       `Unix`) que converte os ticks da linha do tempo de e para TAI, o Tempo Atómico
+
+@ 0 1 0 10db4e0ecfaa88f40418e31289c9dc56
++       linhas do tempo convertem-se por meio do TAI, e é assim que `instant.over[Tai]` funciona.
+
+@ 0 2 0 15981749d65376a00113f0218ec69af0
++       monotónico não tem uma relação fixa com o horário do relógio de parede, e por isso um
++       instante `Monotonic` não pode ser convertido nem colocado numa zona.
+
+@ 0 2 0 1af8550ba72c55180d360e1cfa9beb65
++         `Instant(millis)` e os descodificadores de instantes precisam de uma
++         `Chronometry.Ambient` em âmbito, cujo `#Transport` é o tipo marcador sobre o qual
+
+@ 0 1 0 03fc1fbef992e4f61598d6588cc1b8b6
++         Não há predefinição; importa-se por nome `chronometries.unixChronometry` ou
+
+@ 0 1 0 1a8d765aae1b5e230522e95fe8daa235
++       ignora-os, de modo que o tempo POSIX decorrido entre dois instantes fica curto pelos
+
+@ 0 1 0 08fcd38192e8850c12b3c9789380bb0d
++       o seu valor final, trinta e sete segundos.
+
+@ 0 1 0 0bfdd80f74acd715186f997a86c3630c
++   entry .addLeapSecond   regista um segundo bissexto recém-anunciado, no fim de junho ou de dezembro de um ano
+
+@ 0 1 0 0c5846f72b20ba6019e5e5c1a6549800
++       registadas: um segundo bissexto negativo nunca ocorreu e não tem codificação.
+
+@ 0 1 0 0b780c6939f02a4a0895f05c6273ff68
++ entry .LeapMode   se a aritmética abaixo de um dia num `Moment` conta segundos bissextos: `Lenient` ou `Exact`
+
+@ 0 1 0 046cb4e226fae9c013680ee44ce993c3
++       no meio; `Exact` soma-o como segundos SI reais por meio do TAI, de modo que um segundo
+
+@ 0 1 0 10a62ddcaaa18685113a211e99d19595
++       `LeapMode.lenient`, no companheiro, é a predefinição; importa-se `leapModes.exactLeapMode` por
+
+@ 0 1 0 101ffbabffc2a5fb07ab070fef9fcd1a
++   entry .lenient   `LeapMode.Lenient`, a predefinição: os segundos bissextos são saltados
+
+@ 0 1 0 0b39783c149f582308f715e98b3f1035
++       acontece, e ancorar um `Moment` dentro dele num `Instant` tem dois candidatos:
+
+@ 0 1 0 09c9b3ee53b5aa211dcf489c39a09fbc
++       `#resolve` escolhe um, ou lança um erro. `GapPolicy.pushForward`, a predefinição do
+
+@ 0 1 0 188f10cd2944c6a30fcda318e6fbeb63
++   entry .pushForward   a predefinição: um horário dentro do salto cai logo depois dele
+
+@ 0 1 0 17c71f3ed1331f6001a974a77f737adc
++       devolve uma `Date` real: o último dia do mês (`monthEnds.clampMonthEnd`), o dia do mês
+
+@ 0 1 0 084b3812a0e0bc1600ec473570ebc99e
++       (`raiseMonthEnd`). Não há predefinição, de propósito: a aritmética de meses ou anos numa data
+
+@ 0 1 0 10cf6f2e955914831054459dc665f111
++   entry #resolve   uma data real para um ano, um mês e um dia que talvez transborde, num calendário
+
+@ 0 1 0 1c52fccdf86abcae077a1827a67c0937
++     as frequências abaixo de um dia aplicam-se a uma regra sobre um `Timestamp`, em que
+
+@ 0 1 0 12f090cc34d36a3719e2462c28a77a8d
++       partir deles, numera os dias: `#weekday(ordinal)` é o dia numa posição a partir do
+
+@ 0 1 0 13479d1c9a5f45040366eed2da2232e0
++       de dias úteis `date + WorkingDays(n)`, e não tem predefinição: importa-se por nome
+
+@ 0 1 0 05654fad5aa529ea1924815b10b6c8d1
++   entry #weekday   o dia da semana numa posição `Ordinal` a partir do início da semana
+
+@ 0 1 0 083c19c767e010df056771d85af74c42
++       deles forma um `Holidays`, e os feriados comparam-se pela data.
+
+@ 0 1 0 1194acd6b03c63f70230499e796d492a
++ entry .Holidays   o conjunto de feriados que um cálculo de dias úteis salta
+
+@ 0 2 0 196f10444bf47a251371b84c40b2646e
++       `Holidays(List(Holiday(…), …))` recebe qualquer coleção `Traversable by Holiday` e
++       indexa-a pela data, de modo que `#holiday(date)` encontra o feriado numa data,
+
+@ 0 2 0 15afbc39c799e464123e9bffc4c08360
++       Um feriado que cai num fim de semana não é contado duas vezes; a aritmética de dias
++       úteis salta o dia uma única vez.
+
+@ 0 1 0 15ee1fd47b8598af0f8ef755ebd7d92c
++   entry #holiday   o feriado numa data, ou `Unset`
+
+@ 0 1 0 1101eed988778c611fee7b3ffcd1c57a
++       Um segundo bissexto `23:59:60` é aceite e cai no segundo seguinte, já que a linha do tempo
+
+@ 0 1 0 09f5afa295f2872b12df2ae3168dd8ee
++       `Expect(char)` (um carácter específico, como `-` depois de um número de semana), `Digit`,
+
+@ 0 1 0 1b5f3b674a684023147804e286e108b2
++       deslocamento no fim). Cada um é `Communicable` por meio do given anónimo no objeto, como
+
+@ 0 1 0 00f5e1b7131207060537c978191680d2
++       Não é para uso direto: o objeto existe para que os seus tipos opacos tenham uma sede estável
+
+@ 0 1 0 0dfcabe5e1f28e540c4d519432b9596c
++       exportados daqui para o pacote `aviation`, e as suas páginas lá têm a descrição completa; os
+
+@ 0 1 0 11c8d8863ea13fc106870f96c404a7b1
++     entry .decodable   `t"2024".as[Year]`, por meio do descodificador de `Int` em âmbito
+
+@ 0 1 0 1207e9e301405c67166b33182c227ea2
++     entry .decodable   `t"15".as[Day]`, por meio do descodificador de `Int` em âmbito
+
+@ 0 1 0 0e75dee50a9736491df38b640ac8c6ba
++         `anniversary.day` leem-no, e `anniversary(year)` é a data naquele ano, o que exige um
+
+@ 0 1 0 0ac452876595c8b61ff73e1bb1130b56
++     entry .NonexistentLeapDay   o que o 29 de fevereiro é num ano comum
+
+@ 0 2 0 173200abe627be41121f395df10129ba
++           `nonexistentLeapDays`, e não há predefinição.
++       entry #round   a data que substitui o 29 de fevereiro num ano que não o tem
+
+@ 0 1 0 034382f70d69190b110a3026f0456b5b
++     entry .showable   `14 March` ou `March 14`, a partir do `Endianness`, dos `Months` e do `Date.Separation` em âmbito
+
+@ 0 1 0 0da4215903754d3e0158052d62f12bf9
++       `Anniversary.NonexistentLeapDay` em âmbito.
+
+@ 0 1 0 0404c30d104cf13102b00198fa6d268a
++       Analisa a ISO 8601 canónica (um ano de quatro dígitos, seguido opcionalmente de mês, dia,
+
+@ 0 1 0 1a42dbcfc536b6341aa82b41c218a005
++   entry .parseDuration   o parser de durações ISO 8601 partilhado por `dur"…"` e pelo descodificador de `Timespan`
+
+@ 0 2 0 111c2d6aa0ad5d090c49894c051013b7
++       Segue os operandos expandidos inline até aos seus literais, identifica o `RomanCalendar` em
++       âmbito como um dos padrão (por meio de um alias local, se for preciso), valida a data e
+
+@ 0 1 0 11580d2f00baae3a06c5de7d04cb9536
++       cada um com o seu próprio erro, e soma doze horas para `pm` (e para `12.xx.am`, nenhuma para
+
+@ 0 1 0 07ad877830cae3e50af342e63d66c289
++       os seus objetos companheiros e extensões, exportados daqui para o pacote `aviation`, cujas
+
+@ 0 1 0 0db2bb89576154250cb7c8b30f7f4f1b
++         Uma inspeção precisa de estar disponível sem nenhum contexto, e o que os ticks significam
+
+@ 0 2 0 091a8d77210385351800e0565e50b23c
++     entry .of   `Instant.of[Unix](millis)`: um instante numa linha do tempo nomeada, a partir dos seus ticks
++     entry .apply   `Instant(millis)`: um instante na linha do tempo `Chronometry.Ambient` em âmbito
+
+@ 0 1 0 1a69ba765551dc6809c7b1b3ef693eaa
++         O `Abstractable` e o `Instantiable` para toda a `Quantity[units]` normalizável para
+
+@ 0 1 0 1f328cf7ec35ba4b1302eecf30fc453b
++   entry .over   `instant.over[Tai]`: o mesmo instante noutra linha do tempo, por meio do TAI
+
+@ 0 1 0 12dabad1a3334f711cda3c374896717f
++   entry .in   `instant.in(timezone)`: o instante como um `Moment` numa zona
+
+@ 0 2 0 0d9d7c11aa525c911c00d27c90d5ed8e
++   entry .timestamp   `instant.timestamp`: o instante como um `Timestamp` sem fuso no `Timezone` em âmbito
++   entry .from   `duration.from(instant)`: o `Period` que começa num instante e dura a duração
+
+@ 0 1 0 195d33e5e0a32e201d47ccc5508990c3
++       `Date = Timestamp in Day` e `Monthstamp = Timestamp in Month`, os seus objetos companheiros,
+
+@ 0 2 0 1290c5ff4b71614511fc0480c562071d
++       âmbito implícito do único tipo subjacente) e as extensões. Ele é separado de `internal`
++       para que os seus acessores não colidam, depois do apagamento, com os de `Year` e `Day`. As
+
+@ 0 1 0 13e8d28df59edf1f0a0017f00bd7300d
++         Cobre também `Date` e `Monthstamp`, que mostram o seu horário do dia zerado; os
+
+@ 0 1 0 1b9882d6af7874361385095616b78e85
++     entry .timestampShowable   `time, date`, a partir do `Clockface is Showable` e do `Date is Showable` em âmbito
+
+@ 0 1 0 1207ba397f6518a304dfc80e999bf707
++         A diferença civil, por divisão truncada, sem calendário; o seu tipo é `.Difference`.
+
+@ 0 4 0 013e3c0578e9cc8f0e75a08641697638
++     entry .dateShowable   `date.show` a partir do `Endianness`, do `Date.Numerics`, do `Date.Separation` e dos `Years` em âmbito
++         Lê os campos no calendário gregoriano, qualquer que seja o calendário em âmbito,
++         ordena-os pelo endianness, preenche o mês e o dia com `FixedWidth` e o ano com dois dígitos
++         com `TwoDigitYear`, e une-os com o separador. Os givens de `dateFormats` reúnem os quatro.
+
+@ 0 1 0 09c3b3f8f2852a5e051a84eaef8fdf65
++     entry .dateEncodable   `date.encode`: `2024-01-15`, no `RomanCalendar` em âmbito
+
+@ 0 1 0 1cd9ab573c64ffe312b47afc8e95af2a
++     entry .timestampComparable   ordena os timestamps na grelha de milissegundos
+
+@ 0 1 0 116cc2ab368762a003952e07f9e80da3
++         feriados, caindo num dia útil mesmo para `WorkingDays(0)`.
+
+@ 0 1 0 0e654b1ff13705be17796dce7ae1a0aa
++     entry .monthShowable   `monthstamp.show`: o mês e o ano a partir dos `Months`, do `Date.Separation`, do `Endianness` e dos `Years` em âmbito
+
+@ 0 1 0 012928c83c93c3500bebb9c1cc8687b0
++       entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 1dcc1357d1a1e71219a727d30557c98f
++     entry .apply   `Date(year, month, day)` no `Calendar` em âmbito, lançando `Moment.Error` se ela não existir
+
+@ 0 1 0 1bd742fddcc9269b1abff75c8a8c5540
++         mês precisa de ser do tipo de mês do calendário.
+
+@ 0 1 0 15d691a5a62a125f05c278d5168ba38f
++           `Iso8601` e `Rfc1123` estendem-no, cada um com o seu próprio tipo `#Issue`, que diz o que
+
+@ 0 1 0 034194e87b31b9201153f8423e3f470e
++       entry #Issue   o tipo de objeção do formato, que precisa de ser `Communicable`
+
+@ 0 1 0 0ee25e945380b7001d87b10783d2f66b
++       Só o tipo vive aqui, ao lado de `Date`, para que os seus givens (`Timestamp.monthShowable`,
+
+@ 0 1 0 188db8b5c264a89c0ccdf324d4924297
++       `monthstampTimespanSubtractable`) estejam no âmbito implícito do `Timestamp` subjacente;
+
+@ 0 1 0 091ff3a153f8347716255d56f466f01c
++   entry .year   o ano de um timestamp no `Calendar` em âmbito; de um `Monthstamp`, no calendário gregoriano, sem nenhum calendário
+
+@ 0 1 0 034f61e66ba961c91338506d33e21377
++       `calendar.annual(date)` para o `Calendar` em âmbito; em `Monthstamp`, o ano gregoriano,
+
+@ 0 2 0 0b218659798e759915d2510d124b5d3d
++   entry .month   o mês de um timestamp no `Calendar` em âmbito; de um `Monthstamp`, o `Month` gregoriano
++       Como `.year`: `calendar.mensual(date)` num `Timestamp`, e o mês gregoriano num
+
+@ 0 1 0 1c0b5188290a8fa61a64243986eba4e6
++   entry .day   o dia do mês de um timestamp, no `Calendar` em âmbito
+
+@ 0 1 0 080d7ac9cc35bba00970b692b8543e43
++   entry .weekend   se a data de um timestamp é um dia de fim de semana, pelo `Hebdomad` em âmbito
+
+@ 0 2 0 1355e38f938f64751fb98d62fcd85ac0
++   entry .monthstamp   o mês de um timestamp, como um `Monthstamp`, no `RomanCalendar` em âmbito
++   entry .yearDay   o dia do ano, a partir de 1, no `Calendar` em âmbito
+
+@ 0 3 0 09eb65cdc5cd70431648aa712cdae171
++   entry .in   `timestamp.in(timezone)`: o timestamp como um `Moment` numa zona
++   entry .stdlib   o timestamp como um `java.time.LocalDateTime`, no `RomanCalendar` em âmbito
++   entry .instant   `timestamp.instant`: ancorado no `Timezone` em âmbito, por meio de um `Moment`
+
+@ 0 1 0 15a63a8fa256ad7e130be111b667458d
++       sobreposição, ele ancora-se no deslocamento anterior, `Occurrence.First`.
+
+@ 0 1 0 17f53df5d05af9e510dc253cd6ceb6e4
++       para importar pelo nome em vez disso, e `hourFormats.twelveHourClock` obtém-nos do âmbito.
+
+@ 0 1 0 0f54353913b6e42713d55df639990ee8
++   entry .showable   renderiza o meridiano como `AM` ou `PM`, no âmbito implícito
+
+@ 0 1 0 0a213b6cf8f64b481ee56af69763ede5
++ entry .Moment   uma leitura de relógio de parede num fuso horário: uma data, um horário, uma zona e como uma sobreposição de horário de verão ou um segundo bissexto se resolve
+
+@ 0 4 0 01301e50ddea6b1b142798219616798a
++       Um `Moment` é um `Timestamp` ancorado num `Timezone` — uma leitura específica de um
++       relógio num lugar específico. Enquanto um `Timestamp` não tem fuso e um `Instant` é um
++       ponto numa linha do tempo física, um `Moment` é a ponte entre os dois: `#instant`
++       ancora-o na linha do tempo `Unix` por meio das regras da zona, e `Instant#in(timezone)` e
+
+@ 0 3 0 114516fa085cce32161aa8ccbe292659
++       campo para cada uma. Quando os relógios são atrasados, uma hora repete-se, e `#occurrence`
++       diz se a leitura é a ocorrência `Occurrence.First` (o deslocamento anterior, a predefinição) ou
++       a `Occurrence.Second` daquela hora; `Instant#in` define-a corretamente para um instante na
+
+@ 0 3 0 1fec0ab968bd2238100bc0498b31dbff
++       e ancora-se no segundo seguinte. Uma leitura que nunca aconteceu — uma na hora que os
++       relógios saltam na primavera — não é um campo do momento, mas uma `GapPolicy` contextual:
++       `GapPolicy.pushForward` é a predefinição, `gapPolicies.pushBackwardGapPolicy` mantém o
+
+@ 0 1 0 03dbf261bf936bb00dec1b8bf96deb8f
++       Os momentos ordenam-se, comparam-se e subtraem-se (`.orderable`, `.comparable`,
+
+@ 0 3 0 19b133956c454784125aa1f61ccbf648
++       próprio `#instant`, precisa de um `RomanCalendar` e de uma `GapPolicy` em âmbito. Um
++       `Timespan` somado a um momento (`Timespan.momentAdd`) aplica os seus dias e meses ao relógio
++       de parede e as suas horas, minutos e segundos fisicamente, de modo que `+ 1*Day` mantém o
+
+@ 0 3 0 16f43496b6db111711f7fdbfbf3b30b3
++       precisa de um `RomanCalendar` em âmbito (e usa a `GapPolicy` predefinida).
++   entry .orderable   os momentos ordenam-se pelo seu instante ancorado
++       Precisa de um `RomanCalendar` e de uma `GapPolicy` em âmbito, já que a comparação ancora
+
+@ 0 1 0 1a900d1a7e535c1412ea707ed0bc58f3
++       momentos em zonas diferentes comparam-se pelo tempo absoluto, e não pelos seus campos de
+
+@ 0 1 0 1140360eee34047c0142b44eb501f30b
++       `Period[Moment]`; precisa de um `RomanCalendar` e de uma `GapPolicy` em âmbito.
+
+@ 0 1 0 0d3bff4325a3dc0904e8f534ef5e0064
++       horário de verão (uma hora que os relógios saltaram não é contada) e, na interpretação de
+
+@ 0 1 0 09973fd905b2d9560f235c6b0218f220
++       segundo, `:60`. Precisa de um `RomanCalendar` e de uma `GapPolicy` em âmbito para
+
+@ 0 2 0 020199289665159e0260d7af661b436b
++         `OrdinalCalendar(year, dayOfYear)`, `Rfc1123.parse` e o descodificador de instantes ISO
++         8601 lançam-no, e um `Monthstamp - day` calculado em tempo de execução passa por
+
+@ 0 3 0 1739f5da9885f34f0032b3fff0eb2130
++   entry #occurrence   qual ocorrência de uma hora repetida é esta: `Occurrence.First` (predefinição) ou `Second`
++       Só tem sentido numa sobreposição de atraso do relógio, quando a mesma hora do relógio de
++       parede ocorre duas vezes. `Instant#in` define-a como `Second` para um instante no
+
+@ 0 1 0 1c7ef26ed51ca52f0b39e61d8cc31fd3
++   entry #leap   se a leitura é um segundo bissexto inserido: `Leap.None` (predefinição) ou `Leap.Inserted`
+
+@ 0 1 0 1accb685793f4f470bcd371fdcae78a1
++       antes do segundo seguinte. O interpolador `ts"…"` define-a para um literal `:60`.
+
+@ 0 3 0 02e3dfebd150ce8d0a1c88df64c490a8
++       Precisa de um `RomanCalendar` e de uma `GapPolicy` em âmbito. Uma leitura numa
++       sobreposição de atraso do relógio é resolvida por `#occurrence`; uma num salto de
++       adiantamento do horário de verão, pela `GapPolicy` — para a frente por omissão (mantendo o
+
+@ 0 1 0 1a153f665c594d5a1626831806804919
++       `gapPolicies.rejectGapPolicy`. Um segundo bissexto inserido ancora-se no segundo que o
+
+@ 0 1 0 048ec1d2ba644ca40fa840d84272699c
++   entry #tai   ancora a leitura na linha do tempo atómica `Tai`, contando os segundos bissextos
+
+@ 0 1 0 10e66ec39479977b1c4ed84a969d9b48
++       exatamente um segundo SI antes do segundo seguinte, em vez de partilhar o seu instante.
+
+@ 0 1 0 1f0c582fbd5239511751cc05e2376f60
++   entry #timestamp   a leitura sem a sua zona, como um `Timestamp`
+
+@ 0 1 0 02fd0323c8d0d24b197b18b95d03cd0f
++       Um `MonotonicClock` lê o relógio monotónico do sistema, cujas leituras são
+
+@ 0 3 0 156af278a145996d0b179b967bf2184d
++       ser subtraídas, dando uma `Duration`, ou ordenadas, mas nunca convertidas numa data nem
++       colocadas numa zona. `monotonic()` lê o given `MonotonicClock` em âmbito; `.current` (o
++       `System.nanoTime` da JVM) está no âmbito implícito, e um programa Wasm importa
+
+@ 0 1 0 07dd9be62f02514c1c519bd3ad313d9b
++   entry .current   o relógio monotónico da JVM, `System.nanoTime`, no âmbito implícito
+
+@ 0 2 0 0d8b0876bce73c770b422b82daf99c2b
++       tipo de mês de todo o `RomanCalendar` (juliano, gregoriano, os regimes de transição) e de um
++       `OffsetCalendar`; os outros calendários têm os seus próprios enums de meses.
+
+@ 0 1 0 12afb1cff4e2a3771f37323b17f26a5a
++       com uma `Disambiguation` em âmbito para o excesso do dia do mês. Um mês também constrói
+
+@ 0 1 0 1655175aa806eb611eb0f7c4ed70cc31
++       Como um mês é *mostrado* é uma escolha: `.showable` precisa de um `Months` em âmbito,
+
+@ 0 1 0 1b5c0f9b5c15ed4e0a27463eca9343f3
++   entry .apply   o mês num índice a partir de 1, ou pelo seu nome de três letras
+
+@ 0 1 0 054373352ce30fb808ea792641dda8b5
++       O given `Int is Multiplicable by Month.type`, no âmbito implícito, que faz de `3*Month`
+
+@ 0 1 0 1fd1a6905ad359f4109c7a1cb4f35996
++       mês. O próprio operador expande-se por meio de `.monthOfYearOp`, para que
+
+@ 0 1 0 1152b4ca6fcbf925162b89976622ba8b
++       Normalmente não é nomeada: `.monthOfYearOp` fornece-a. Depois da expansão inline,
+
+@ 0 2 0 0ea451cef9b764e3113a2fbc23ff435d
++   entry .showable   renderiza um mês pelo `Months` em âmbito
++       Precisa de um `Months`, importado pelo nome de `monthFormats`; não há predefinição, então um
+
+@ 0 2 0 06f6cd01204bb6fa124ff622ae6bd3d3
++   entry #offset   os dias do ano antes do início deste mês, num ano comum ou bissexto
++       `Feb.offset(false)` é 31; `Mar.offset(true)` é 60. Os calendários usam-no para calcular um
+
+@ 0 1 0 15005c62d76169800cd1c29df80fa0db
++       formatos de data precisam. Nenhum está no âmbito implícito: um é importado pelo nome do
+
+@ 0 2 0 05e72e60e8c670580369948f6ee45451
++       `2024-Jan-15` é `(2024 - Jan) - 15`. Os seus `year` e `month` são lidos de volta sem um
++       calendário em âmbito, e `Date#monthstamp` recupera um a partir de uma data.
+
+@ 0 1 0 04a5ec9b4c928b4110bfc1c889e6906e
++       Subtrair um dia do mês dá o `Date` desse dia, e o operador verifica-o enquanto o código
+
+@ 0 2 0 0d01043b3f4e871218136c6e7d0adf04
++       ano, o mês e o dia precisam de ser todos literais (ou um alias `val` ou `given` local de um
++       literal), e o `RomanCalendar` em âmbito precisa de ser um de `calendars.gregorianCalendar`,
+
+@ 0 2 0 1872358a2ed8495011d7d411f9bbf87b
++       `Endianness` e um `Years` em âmbito) como `Mar.2024` ou `2024.Mar`, conforme o endianness.
++       Esses givens vivem com os de `Timestamp`, no âmbito implícito do tipo subjacente.
+
+@ 0 4 0 0a3068884a8a83940b9886fb1048dd79
++   entry .MonthstampSubtraction   o `-` inline que transforma `monthstamp - day` num `Date`, verificado em tempo de compilação
++       Normalmente não é nomeado: o given `monthstampSubtraction` fornece-o. O seu `op` é uma macro
++       que, quando o ano, o mês e o dia são literais e o `RomanCalendar` em âmbito é um
++       conhecido, valida a data enquanto o código compila e interrompe a compilação numa data
+
+@ 0 1 0 0a76b0055c9b72e916379aa13e493e9c
++       `Subtractable` simples, entra em pânico em vez de lançar um erro se o seu `subtract` for
+
+@ 0 1 0 1abbfb14cf39d6851eee5a376f346abc
++ entry .OffsetCalendar   um calendário que partilha os meses e os dias de um calendário romano, mas numera os seus anos com um deslocamento
+
+@ 0 2 0 051563f1d82dc72f097001de63e5527b
++       Ele é `Enumerated[Month]`, então o seu `Mensual` é `Month` e o seu `MonthUnit` é
++       `Month.type`: um `Timespan of Month.type` soma-se a uma data sob ele. Toda a operação de
+
+@ 0 1 0 0eb72d071b7db65b0be4114f0be50698
++       Os seus `Mensual` e `MonthUnit` são ambos `Annus.type`, de modo que nenhum período de meses se
+
+@ 0 1 0 1d29a9633164c6b102ea7be7155c5af0
++       Um objeto `MonthRadix`; o seu `.annusShowable` renderiza-o como `Annus`.
+
+@ 0 1 0 09e0d33aec25983e1df4609ff5488909
++       Lança `Moment.Error` com motivo `Invalid` quando o dia está fora do intervalo de 1 até ao
+
+@ 0 1 0 1cefca3cb69dfa99135f38440ba6f6d3
++       ser semiaberto, intervalos consecutivos cobrem uma linha do tempo sem partilhar um
+
+@ 0 1 0 170a562a580c98e91bf6bc3f928e22d8
++       `Comparable` de tempo de execução do ponto, que todo o ponto de aviation tem no seu objeto
+
+@ 0 1 0 1fbdc59324f9cd7312d1e0b19cceb2ea
++       `start`, avançando de `length` em `length` até `finish`; `partial` (verdadeiro por omissão)
+
+@ 0 1 0 0a0c19efc06b42d91016247f28a505d5
++       exatamente, e `partial = false` descarta-o. O passo é qualquer coisa que o ponto soma
+
+@ 0 1 0 173beac80670423b065b73352942442f
++       modo que um intervalo de anos amostrado dia a dia não custa nada até que os seus valores
+
+@ 0 1 0 041236c51919980d14a8f8f20c8c37bb
++       um `RomanCalendar` e uma `GapPolicy` em âmbito.
+
+@ 0 1 0 1064419e93f2b47b1b176b7f81a14336
++       Precisa do `Comparable` do ponto. Intervalos que se sobrepõem fundem-se em
+
+@ 0 1 0 0bd9bc17019a68861fed3a7380fdcf86
++       seguintes de 30, e Esfand de 29, ou de 30 num ano bissexto. A sua época, 1 Farvardin 1, é o
+
+@ 0 1 0 1c799e8625a581c011024ed7e2caa6f3
++       baseado em observação (o equinócio vernal verdadeiro a 52,5° L) e pode diferir dele num
+
+@ 0 1 0 1b3e141872305d05051944496b07952d
++       O seu `MonthUnit` é `PersianMonth.type`, de modo que `n*PersianMonth` se soma a uma data sob
+
+@ 0 1 0 06ff5b068e2cfc28074c470b39ce5bea
++       sempre quando `repetitions` é `Unset` (o `R/` simples da ISO). A periodicidade mantém o seu
+
+@ 0 1 0 104905cb95df45b41aabadffae407ca9
++       calendário (e por isso precisa de um `Calendar` e de uma `Disambiguation` em âmbito para
+
+@ 0 2 0 0fdd944b3034821517716d4aecad869b
++       Ela é `Recurrent` (`.recurrent`), então `occurrences`, `until`, `within` e `following`
++       aplicam-se a ela. Atenção ao comportamento no fim do mês: uma recorrência mensal a partir do
+
+@ 0 1 0 035b6dde8b80fcc01031b68820a0c948
++       início e salta os meses que não o têm. Formas textuais: `#encode` e `.decodable` são a forma
+
+@ 0 1 0 1e0c2e05d17ddf7a1592c934179a24ad
++       compila, e `show` descreve a recorrência num idioma escolhido pelo `Locale` em âmbito.
+
+@ 0 1 0 1df35f51bd8ea0d5176974e927592069
++       A análise apaga em qual radix a periodicidade estava, então quem chama nomeia-o no tipo:
+
+@ 0 1 0 1971c61f56a307611c5c579f896bd21c
++       Precisa de um `Locale[en]` em âmbito e de que o tipo do início seja `Showable` (um `Date`
+
+@ 0 1 0 05b04ff5608a00660cec057bad197cb1
++       significa um `Calendar` e uma `Disambiguation` em âmbito. O stream é infinito quando
+
+@ 0 1 0 1a8766d2faa702280a4db9b7ab469bf5
++       os seus componentes de calendário se somem corretamente a cada tipo de início; o interpolador
+
+@ 0 2 0 1ccbb1f476afba6f02a7b7e7d87f9b7e
++       `Recurrent`, então as suas `occurrences` são uma única `Chain` crescente e sem duplicados, e
++       ele compõe-se com qualquer outro `Recurrent`.
+
+@ 0 2 0 0cc6ff972625cfb20d028464251a630c
++       infinitas podem ser incluídas e limitadas depois com `until` ou `within`. Cada stream
++       incluído já precisa de estar em ordem crescente.
+
+@ 0 2 0 018ac917e16cbdbc002103e714e266fb
++   entry .recurrent   funde os streams incluídos e as `rdates`, descarta os duplicados e as `exdates`
++       Precisa do `Comparable` do ponto, que todo o ponto de aviation tem no seu objeto
+
+@ 0 2 0 0580daf15c1b721c11359318dce294a6
++       da ISO 8601), `Rrule` (regras da RFC 5545) e `RecurrenceSet` (as suas uniões). Cada um gera
++       as suas ocorrências de uma maneira diferente e precisa de um contexto diferente para isso — um
+
+@ 0 1 0 0ddc4d93d5c869e91fca9a10ab53bca3
++       esta é uma classe de tipos carregada num given, e não um trait base: a instância captura
+
+@ 0 1 0 1c71406949a5601f0add250a9f8ae176
++       O seu `Topic` é o tipo de ponto do stream: `Date`, `Timestamp` ou `Moment`.
+
+@ 0 1 0 179491b21108102d0be2aa48539c8b7d
++       em vez de ser convertida de uma vez numa `List`.
+
+@ 0 2 0 108b83f312b3254e1d9f96eeba9a7831
++         `Date`, comparado pelo número de dia juliano) até ao `from` do próximo segmento. O último
++         dia de um calendário e o primeiro do seguinte partilham um dia juliano, de modo que o
+
+@ 0 1 0 1aefaaf51d31258d0c5e212488f7477d
++   entry #validDate   se uma data existe: ela precisa de ser localizada por algum segmento, então as datas do salto de uma transição não são válidas
+
+@ 0 1 0 107e5e84e737ec340f55f5cdf3b23f66
++       Cada linha do tempo guarda os seus instantes como um `Long` de ticks, e `Resolution` diz o que
+
+@ 0 1 0 05bd91744196eed018273ca77e539a1b
++       certa em qualquer linha do tempo. Os três givens estão no âmbito implícito; uma nova linha
+
+@ 0 1 0 0a76e5f75a6131c41162f3e948898af9
++       `instantDecodables.rfc1123InstantDecodable` torna-o o descodificador por trás de
+
+@ 0 1 0 0bd059749b33493419f000f3579537dc
++       descodificador ISO 8601).
+
+@ 0 1 0 1cfb38f1d85c51081e51665e57ca9d08
++       largura fixa. A grafia do dia da semana é verificada, mas não a sua concordância com a data.
+
+@ 0 1 0 10fdade32622f4af115b8652903e0034
++   entry .Issue   o que deu errado numa posição do texto
+
+@ 0 1 0 0256ce654ec767af143755f257e38cf9
++ entry .RomanCalendar   a família de calendários com os doze meses romanos: juliano, gregoriano e os seus regimes de transição
+
+@ 0 1 0 1c3b3865dd530b0f02be58566de9227a
++       em âmbito por omissão: um literal de data gregoriana precisa de
+
+@ 0 1 0 0d5bc89237a07afc0afaf60091d413fe
++       `Instant#in` funcionam todos num calendário com `Month`s. Um novo é escrito estendendo a
+
+@ 1 1 0 1f50823e94bc6d7c0f4e7805caa95772
++   entry #daysInYear   366 num ano bissexto, senão 365
+
+@ 0 1 0 035ac0573f5f94e81185fc20966becdd
++ entry .Rrule   uma regra de recorrência do iCalendar (`RRULE` da RFC 5545) com o seu início: “a terceira segunda-feira de todos os meses”
+
+@ 0 1 0 0aadec750ab99dbd025c1dc0ca65f260
++       Uma `Rrule[point]` é uma regra de recorrência e o seu `DTSTART` como um único valor: um
+
+@ 0 1 0 1714d5405cb141521b9e020c3ed054b2
++       `frequency`×`interval` é expandido, os campos `by*` selecionam os seus candidatos, e
+
+@ 0 1 0 0568ff70e8942bce16356b93e9ddc678
++       todos os dias úteis — são regras.
+
+@ 0 1 0 0adec93fc4596d25165248084f189662
++       expandindo cada dia (com o horário do início como valor predefinido) e as frequências menores que um
+
+@ 0 1 0 0f91206c608f8abd121a89ee05e3141d
++       calendário em âmbito.
+
+@ 0 1 0 0ec364c851ec99f2188591f9d894a802
++       Uma data que o mês não tem é saltada, e o dia reancora-se no início: `Monthly` a partir de
+
+@ 0 1 0 014dd2d67661a22c0cf00cb7f8a284f3
++       `.parse` lê o texto RFC 5545 de uma regra e reanexa um início; `encode` escreve-o (sem o
+
+@ 0 1 0 08651a53058c56b610f456316808e173
++       em âmbito, que também precisa dos `Months` e dos `Weekdays` desse idioma.
+
+@ 0 1 0 1b518999590d54ff144a54e01460bae8
++       Precisa de um `RomanCalendar` em âmbito (e do `Comparable` de `Date`, que está no âmbito
+
+@ 0 1 0 1d5d4d0b008e8c7a0cf932383e20dbd8
++       Precisa de um `RomanCalendar` e, para comparar momentos, de uma `GapPolicy` (a predefinida,
+
+@ 0 1 0 07055b23d6b183640e5e70180dde4709
++       mantém o seu horário de relógio de parede através de uma mudança de horário de verão.
+
+@ 0 1 0 0c395bd960073a9408f6510a60ae7d73
++       Só os campos que diferem dos seus valores predefinidos são escritos (`INTERVAL` quando não é 1, `WKST`
+
+@ 0 2 0 1f5fb089060a3bb9148c36ae39e43bf0
++       ponto, então o tipo de ponto precisa de ser `Encodable in Text`. O início não faz parte do
++       texto, já que o iCalendar carrega `DTSTART` separadamente: `.parse` recebe-o de volta como
+
+@ 0 1 0 1526e1c57b6fccbf1e1aabc462893cb4
++   entry .inspectable   a regra com o seu início, `Rrule(2024-Jan-1 ╱ FREQ=MONTHLY;BYDAY=3MO)`
+
+@ 0 1 0 1fd457fab2463c5c133cc20eff68b687
++       decide o da regra, e um valor `UNTIL` é descodificado como esse tipo. As chaves não
+
+@ 0 1 0 0ce0cfdc08b5755412fd43c4fc8b0d5d
++       Precisa de um `Locale[en]`, de um `Months` e de um `Weekdays` em âmbito — todos importados
+
+@ 0 1 0 1fd4d2c2c337123d0274f7a833a3dd46
++       `given Locale[en] = Locale(en)`) —, de modo que uma regra não pode ser descrita num
+
+@ 0 1 0 0202923c73db527516e6d4c8651bb558
++       Precisa também de `monthFormats.frenchMonths` e `weekdays.frenchWeekdays` em âmbito.
+
+@ 0 1 0 0ec691814635d4611445cb85e3ea39e0
++       Precisa também de `monthFormats.germanMonths` e `weekdays.germanWeekdays` em âmbito.
+
+@ 0 1 0 14344f031b3bf782193908d99aa6488e
++       Precisa também de `monthFormats.spanishMonths` e `weekdays.spanishWeekdays` em âmbito.
+
+@ 0 1 0 09d0f95aef4d27d617814d8527ccf2d7
++   entry #interval   quantos ciclos entre as ocorrências, 1 por omissão
+
+@ 0 1 0 08458a3dc4f3f9ad1fb6f7041c1cb05d
++   entry #weekStart   o dia da semana em que um ciclo `Weekly` começa, `Mon` por omissão (`WKST` da RFC 5545)
+
+@ 0 1 0 1ba14d62a660391f03582eb5278746ad
++       mas nenhum mês ou ano — é uma duração física definida, então ele soma-se a um `Instant` em
+
+@ 0 1 0 0dfc6486cd5136831da2694d9aaff6c3
++       Somado a um `Moment`, um período divide-se no dia: os seus anos, meses, semanas e dias movem
+
+@ 0 1 0 0ad02ce7377b13f508949ff17f8c2ad8
++       que os relógios tenham feito durante a noite, enquanto as suas horas, minutos e segundos são
+
+@ 0 1 0 0e63d5bbec1f172e142b47f3766fa037
++       do horário de verão é uma hora mais tarde no relógio de parede. O `LeapMode` em âmbito diz
+
+@ 0 1 0 004eb7ce81aa140e018ea6f551db5c59
++       — por adesão, importando `timespanFormats.englishRelativeTimespan` ou os seus irmãos em
+
+@ 0 1 0 0f0edc2a5ccfe76e1b11ae19db6461f5
++       `hours`, `minutes` e `seconds` pelo nome, com zero como valor predefinido. `Timespan(Month, 3)` é o
+
+@ 0 1 0 14eaa6525d8ad5890c6e2dc63ec7dadf
++       fevereiro) por meio da `Disambiguation` em âmbito; depois soma os dias e as semanas.
+
+@ 0 1 0 119bcc4366f489ae096a733d13e167cd
++       Precisa de um `Calendar` em âmbito cujo `MonthUnit` seja o radix de mês do período — de
+
+@ 0 1 0 184fa214f9cefb2b16e7d2aa88dd7c17
++       O período são os seus segundos físicos (semanas e dias a 86 400 cada), convertidos para os
+
+@ 0 1 0 1885af0f832ba4c514daa7b95015ff61
++       (`LeapMode.lenient` está no âmbito implícito; `leapModes.exactLeapMode` conta os segundos
+
+@ 0 2 0 01d67ab5bade36a50ad43a6e091562f1
++       de verão mantém o seu horário local, vinte e quatro horas não, e um dia que cai num salto
++       de adiantamento do horário de verão é resolvido pela `GapPolicy` em âmbito.
+
+@ 0 1 0 091bf14f263e73170816967526e68b8a
++       Um dia que cai no salto é empurrado para a frente por omissão, recuado com o deslocamento
+
+@ 0 1 0 030251ebfc20bd4c0662e7e8ccf1db8d
++   entry #months   a contagem de meses, no radix de mês que o tipo regista
+
+@ 0 1 0 1d04654dd74e093c1871d6c3a76d3d05
++ entry .Timezone   uma zona nomeada da base de dados tz, `Europe/London`, verificada por `tz"…"` quando o código compila
+
+@ 0 1 0 1193aae0c2c0446a0f7bcad390de9639
++       Um `Timezone` são as regras de um lugar para a hora civil, nomeado como a base de dados tz
+
+@ 0 1 0 15a899050b961fc604d3f5c054c50653
++       execução, lançando `Timezone.Error` para um nome que a base de dados não tem.
+
+@ 0 2 0 0ae6bfd1577d6e9005742c6975e9a53d
++       As regras da zona são as da base de dados de zonas `java.time` da plataforma; `Tzdb`
++       analisa os próprios ficheiros-fonte da base de dados para programas que precisam de um mais
+
+@ 0 2 0 072e5fcdf8f3bb0d1dc49da4ad2defac
++   entry .interpolable   o literal `tz"Europe/London"`, verificado contra a base de dados de zonas enquanto o código compila
++       Alcançado pela extensão `tz` sobre `StringContext`; o nome precisa de ser um literal sem
+
+@ 0 1 0 06ddd7cef4b38eb7133ee12b8b2356b3
++   entry .Error   lançado para um nome que não é uma zona da base de dados
+
+@ 0 1 0 0c3989a4e49adbc517afa9a62f35f416
++   entry #name   o nome da zona na base de dados tz, como texto
+
+@ 0 1 0 0d1978520c30362f06aa459eafd99f75
++ entry .Tzdb   um parser dos próprios ficheiros-fonte da base de dados tz: linhas `Rule`, `Zone`, `Link` e `Leap`
+
+@ 0 7 0 0d69f46a572ab72202e9dab8f9419f73
++       As regras por trás de cada `Timezone` vêm da base de dados tz da IANA, e `Tzdb` lê os seus
++       ficheiros-fonte (`europe`, `northamerica`, …) diretamente, e não por uma API da plataforma,
++       de modo que uma base de dados mais nova que o da plataforma pode ser carregado quando um
++       governo muda as suas regras em cima da hora. `.parse` recebe as linhas de um ficheiro e devolve
++       os seus `.Entry`s: um `Rule` com os seus anos `from`/`to`, `MonthDate` (`lastSun`, `Sun>=8`,
++       `15`), horário da mudança, `save` e `letters`; um `Zone` com a sua sequência de períodos
++       `ZoneInfo`; um alias `Link`; e um segundo bissexto `Leap`. `.parseFile` lê um ficheiro
+
+@ 0 1 0 06b592b348b69e801ec734ee345d46ac
++       linha, em vez de produzir uma zona com as regras erradas; a análise regista `Tzdb.Event`
+
+@ 0 1 0 12b74cbe7f48adf119540e4522d976f5
++   entry .Time   um horário do dia numa linha tz: horas, minutos, segundos e um sufixo opcional
+
+@ 0 2 0 12eafce66c0b777109615311ebd20002
++         um `Leap`. O sufixo, se houver, é `s` para a hora padrão local ou `u` para UT, como a
++         base de dados escreve `2:00s` e `1:00u`; sem ele, o horário é o do relógio de parede
+
+@ 0 1 0 01628763af413ca21497b9f6111f959b
++   entry .Duration   um deslocamento com sinal numa linha tz: o `STDOFF` de uma zona ou o `SAVE` de uma regra
+
+@ 0 1 0 17a27ec3c897427d025e3308f7f836cd
++         negativo, e o sinal aplica-se a todos os componentes, de modo que `-0:30` é
+
+@ 0 1 0 188c4b60545e8d59132afb9e2770f1bc
++   entry .ZoneInfo   um período da história de uma zona: o seu deslocamento padrão, regras, formato e fim
+
+@ 0 1 0 0dc823a77870ef690bab0d31337fce00
++         Um enum das formas do campo `ON` da base de dados: `Exact(month, day)` para `15`;
+
+@ 0 1 0 1e0eb42ea4f38ad50b62b6cb7d639ef1
++   entry .Entry   uma linha de um ficheiro-fonte tz: um `Rule`, um `Zone`, um `Link` ou um `Leap`
+
+@ 0 2 0 1c53dab7899d17e414b7efd3114b2a04
++         O enum de que `.parse` devolve uma `List`. Um `Zone` reúne as suas linhas de continuação
++         numa só entrada; os demais ocupam uma linha cada.
+
+@ 0 1 0 0419f126b19ed7f615acb2a814fd8b9c
++     entry .Leap   um segundo bissexto: a sua data, horário e se foi acrescentado ou removido
+
+@ 0 1 0 0176e869629e4834192b69db7882bd96
++   entry .parseFile   analisa um ficheiro-fonte tz empacotado no classpath sob `aviation/tzdb/`
+
+@ 0 1 0 02327de94b28d52a1e71980a0b313dd2
++       classloader da classe e analisa-o com `.parse`. Precisa de uma `Tactic[Tzdb.Error]` —
+
+@ 0 2 0 1ccb342daa10e29e19f449ab2086f341
++   entry .parse   analisa as linhas de um ficheiro-fonte tz em entradas
++       `Tzdb.parse(name, lines)` recebe o nome do ficheiro (para o log) e as suas linhas como uma
+
+@ 0 1 0 0234a1a09b58ca8c0ef62d05e9a52be0
++       as suas linhas de continuação indentadas estendem. Precisa de uma `Tactic[Tzdb.Error]`,
+
+@ 0 1 0 1d730da68470785a02be4bfd65a793d9
++   entry .Error   lançado quando uma linha da base de dados não pode ser analisada
+
+@ 0 1 0 0454d061c23a637f05889d8733471b14
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 14d4f05cca39422e086f774d0f78eda3
++   entry .Event   o que a análise regista no log
+
+@ 0 1 0 0326f76f8a6669f802f613d0c4b29882
++         `ParseTzdb(name)`, _parsing the timezone database file `name`_, registado no nível
+
+@ 0 3 0 1a696eeb93d28af4171a47c065d68c5d
++     entry .communicable   renderiza o evento como a sua mensagem
++     entry .ParseTzdb   um ficheiro da base de dados está a ser analisado
++       entry #name   o nome do ficheiro
+
+@ 0 1 0 044206201c09fb9f1bb461864239619e
++     `Vernacular` nomeia-as no seu idioma — `Vernacular.components(span)` é um período como
+
+@ 0 1 0 1e3031b8319a4c021d9f1db5b130dd72
++       Um `Vernacular` transforma um `Timespan`, uma `Recurrence` ou um `Rrule` numa frase:
+
+@ 0 1 0 1406b79a01b330ea17b939f324c47957
++       Monday_. A estrutura — quais cláusulas se aplicam e em que ordem — é partilhada, nos
+
+@ 0 1 0 140d5905f65308d0046d4f2a15665ea2
++   entry #relativeTimespan   um período relativo a agora, para a frente ou para trás conforme o sinal; a montagem partilhada
+
+@ 0 1 0 005ade4ed879bf4c15bcc9c72124c76f
++       Precisa de um `Months` e de um `Weekdays` no âmbito para nomear os meses e os dias da
+
+@ 1 1 0 1557d1bd4c78955d1ad5d143029326ee
++       Precisa de um `RomanCalendar` no âmbito.
+
+@ 1 1 0 115a3c59c78f4cc41444075eb4435992
++       Precisa de um `RomanCalendar` no âmbito.
+
+@ 0 1 0 1d73a58c0ae5646b1d1bf269eecf6358
++       `Tzdb.MonthDate` usa-os nas formas `lastSun` da base de dados tz.
+
+@ 0 1 0 02089915bb833dda1580e2cc19b01c78
++   entry .apply   o dia da semana numa posição ordinal da semana, sob o `Hebdomad` no âmbito
+
+@ 0 3 0 069ad615dc6631ee136ad85cbd597fec
++   entry .showable   renderiza um dia da semana pelo `Weekdays` no âmbito
++       Precisa de um `Weekdays`, importado pelo nome do pacote `weekdays`; não há predefinição.
++   entry .count   quantos de um dado dia da semana caem num intervalo semiaberto de datas
+
+@ 0 2 0 0b849509aef3658f19aa604a02b6d50e
++   entry #weekend   se o dia faz parte do fim de semana sob o `Hebdomad` no âmbito
++   entry #number   a posição do dia na semana, contada a partir de um, sob o `Hebdomad` no âmbito, como um `Ordinal`
+
+@ 0 1 0 1413d1d907ed30ac0d700e9473579e2c
++       precisa e que as descrições de `Rrule` usam. Nenhum está no âmbito implícito: um deles é
+
+@ 0 1 0 1d28a7d98c21984616e7f8d654426e57
++ entry .Years   como um ano é escrito numa data: com dois dígitos ou com quatro
+
+@ 0 1 0 02b2b27b0fcb284e072dfd663430b653
++     `Monthstamp` tomam do âmbito. `yearFormats.fullYears` e `yearFormats.twoDigitsYears` são os
+
+@ 0 1 0 0e269cf330073e7d006f287b9a686fa0
++     outro (com um `Months`, um `Date.Separation` e um `Endianness` também no âmbito).
+
+@ 0 1 0 10eac9f4155dbc9110ed2689a3508f6f
++     `wasiApis.wasiClockApi` é o seu único valor. Faz parte de `aviation.wasi`.
+
+@ 0 2 0 13a2a5ddb99d3266025d9e20b7dfed5d
++       `/aviation/clocks.wit` empacotado com o módulo precisa de estar no classpath nesse local. O
++       local da convocação precisa de ser compilado para um alvo Wasm, já que o given inline se
+
+@ 0 2 0 0dbff7a181883867144682c87c3f24f2
++       Em `aviation.wasi`. Na JVM, as predefinições `Clock.current` e `MonotonicClock.current` estão no
++       âmbito implícito e nada precisa de ser importado; um componente Wasm não tem
+
+@ 0 2 0 0d8020de83100ff50718dc71e30ed9ae
++       materializa no local que importa, que precisa ele próprio de ser compilado para um alvo Wasm;
++       o aviso do compilador de que a classe anónima é duplicada em cada local de expansão inline
+
+@ 0 2 0 1fcbd2ebb284e4c80d5abb59692ad197
++       O registo `datetime` de segundos e nanossegundos do host é convertido nos ticks de
++       milissegundo da linha do tempo `Unix`. Precisa de `wasiApis.wasiClockApi` no âmbito onde
+
+@ 0 1 0 018a70f001d7b94115795e84610dfece
++       O contador de nanossegundos do host torna-se diretamente um `Instant over Monotonic`, já
+
+@ 0 1 0 02948f7a51f7e90a1c717104df24edac
++       âmbito onde é convocado.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 052bed3fe0c564de1db7f0952c30307f
++ # Um ficheiro de declarações TypeScript, lido pelo compilador Scala
+
+@ 0 2 0 04bb488b2da75f34097424120ad4f49d
++ Uma `Interface` nomeia um ficheiro de declarações externas, que é lido enquanto o código compila.
++ Os membros de um valor `Foreign` são então os membros que o ficheiro declara: aqui, uma interface
+
+@ 0 1 0 0b21a31b90f5619e1707efd499172c44
++ [Navegar por tipos externos](../../soundness/modules/foreign-interop.md#navigating-foreign-types)

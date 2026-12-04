@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 1e58ec1aa1c3019701cde5b56da5a020
++ # Um terminal em modo canónico, por um bloco
+
+@ 0 1 0 104727bac8ef878102a1323b297b26fb
++ linha de entrada com eco e Backspace. `cooked` pede o modo canónico enquanto dura um bloco, e o modo
+
+@ 0 3 0 05181697b6aebb370b511d674d7c08a9
++ O exemplo é compilado, e não é executado, já que define um programa inteiro. [Pedir um terminal em
++ modo canónico](../../soundness/modules/daemons.md#asking-for-a-cooked-terminal) lê a resposta, e
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) explica por que o modo é emprestado a um

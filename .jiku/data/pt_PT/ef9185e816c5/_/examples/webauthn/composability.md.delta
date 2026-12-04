@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 027b466859cb1d8a1d0a7e5561426c54
++ As opções de uma cerimónia são um valor `Json`, sem nada de WebAuthn no seu tipo. Tudo o que lê,
+
+@ 0 1 0 0cb6fe03db5cd10117a4edfaaf8bfa11
++ [Registo](../../soundness/modules/webauthn.md#registration) diz o que uma página faz com as

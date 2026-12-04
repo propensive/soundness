@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 034ec2bc3e759b700b279e6a99501315
++ info   WebAuthn para partes confiantes: cerimónias de registo e de autenticação para passkeys e chaves de segurança
+
+@ 0 1 0 092ba8843092c5fe08a8bd1cb8274665
++     [Web Authentication](https://www.w3.org/TR/webauthn-2/): login sem palavra-passe com um par de
+
+@ 0 1 0 1c081e5fcbc8b2a817794b1409179e48
++     Cada uma das duas cerimónias é uma chamada para criar as opções que uma página dá ao
+
+@ 0 1 0 08c56e46eab2e9471c129a3aaee78a99
++       solicitações de uma cerimónia.
+
+@ 0 1 0 11580097f5de3c461c603a3ad2481b37
++     as cerimônias precisam de um fornecedor `Crypto` (`providers.javaBaseProvider`), e o registo,
+
+@ 0 1 0 115dd54d04249946116b1983cb65bab2
++       `WebAuthn.registration` e `WebAuthn.authentication` criam as opções de uma cerimónia

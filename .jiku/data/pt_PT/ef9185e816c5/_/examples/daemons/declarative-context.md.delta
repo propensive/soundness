@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 18d72d5323800af8095fae2fa81fd539
++ Um programa de linha de comando torna-se um daemon quando o seu corpo é envolvido em `cli`, e não em
+
+@ 0 1 0 093a67c54ee2a9461f35d083515f4e2c
++ qualquer que seja a invocação no âmbito, e agora há muitas.

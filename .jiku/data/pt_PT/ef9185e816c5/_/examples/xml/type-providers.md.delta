@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0515e2630b6c16091be08b3373509667
++ lido como um registo cujos membros são os elementos do esquema, cada um com o tipo que o esquema
+
+@ 0 1 0 01643d99919dab590879d4bf8cade6ce
++ [Registos tipados a partir de um XML Schema](../../soundness/modules/xml.md#typed-records-from-an-xml-schema)

@@ -1,0 +1,192 @@
+jiku 2 language
+
+@ 0 1 0 1d007855d65411f4037825c912abae06
++ info   observação de diretórios e ficheiros em busca de mudanças, como um stream de eventos tipados com âmbito
+
+@ 0 1 0 093d27c7a0c6a38814b60c3dd45fbc4d
++     O _Surveillance_ observa o sistema de ficheiros. Um caminho, ou uma coleção de caminhos, é
+
+@ 0 4 0 0122f83d283c187d19dc7d43802b0f59
++     acontecem — um ficheiro criado, modificado ou removido, um diretório criado — como uma `Chain`
++     preguiçosa de `Watch.Event`s, ou agrupadas em `Watch.Batch`es depois de a árvore ficar
++     quieta por um tempo. O registo no sistema operativo dura exatamente o mesmo que o bloco, e
++     a verificação de capturas confina o handle e os seus streams a ele.
+
+@ 0 1 0 187a8cbed71f64fa1b900e2c849e85be
++     A deteção de mudanças é delegada a um backend `Watcher`. Sem nenhum import, vale
+
+@ 0 2 0 1ef09f268aa0351a19ba8da6ca1258e2
++     operativo (`java.nio.file.WatchService`). Onde ele não está disponível ou não é confiável —
++     alguns sistemas de ficheiros de rede ou de contentor —, um `PollingWatcher`, criado por
+
+@ 0 2 0 0a0475391fbf0dac0c83d81b01a0b42d
++     caminho que nomeia um ficheiro observa o diretório pai, filtrado para aquele único nome. Vários
++     caminhos abertos juntos partilham um único stream de eventos.
+
+@ 0 1 0 101b6ac99fa98cb7196a7e9eee5dc090
++     guarda-chuva `soundness`, com o objeto `watchers` espelhado como pacote; o seu given
+
+@ 0 1 0 16db088ba04c2e4b104d3ecaa0c43881
++ entry .Watch   um registo de caminhos observados, os seus eventos e a forma `open[Watch]`
+
+@ 0 1 0 059705288c47f92a10332c58d4935456
++       `Watch` é a forma como um caminho é aberto para ser observado, e o tipo de um registo
+
+@ 0 2 0 0271541648d7a6ef0050ed7600ef4cd8
++       `.openable` (ou `.allOpenable` para uma coleção de caminhos), que regista os caminhos,
++       empresta um `Watch.Handle` ao bloco e cancela o registo quando o bloco termina, seja
+
+@ 0 1 0 0af8a3834f7a94b109fb72429da43cac
++       âmbito; nesse caso é preciso chamar `#unregister` para cancelar o registo e encerrar
+
+@ 0 1 0 0db7b1bce136726408b19db93302ed24
++       predefinido, `Read`, é o que melhor o descreve. Não há flags.
+
+@ 0 3 0 17e30f61e9cc0094090c6792909f113e
++       O registo lança `Watch.Error` quando um caminho não existe, não é um diretório, não pode
++       ser observado por este utilizador ou excederia o limite de observações do sistema
++       operativo.
+
+@ 0 1 0 1c8acfcc129433100bd718a33ce439f1
++   entry .apply   regista qualquer coleção de caminhos com o `Watcher` no âmbito, devolvendo um `Watch` ativo
+
+@ 0 3 0 1c3c54f26db79b671c168704befe56eb
++       observado por inteiro; cada outro caminho observa o seu diretório pai, filtrado para o seu
++       próprio nome; e caminhos no mesmo diretório partilham um único registo. O resultado
++       captura o watcher, e o seu registo precisa de ser cancelado com `Watch#unregister`;
+
+@ 0 1 0 17118d9f94b0f28a1907bc18cd5907de
++       objeto companheiro e, portanto, no âmbito implícito. Ele precisa de um `Watcher` (o predefinido
+
+@ 0 1 0 1fa08ce18109c2e710f2a57040384014
++       registo quando o bloco termina.
+
+@ 0 1 0 04783a6bbfc26fab094be56342731757
++       como o seu handle. Tem nome em vez de ser anónima, já que uma instância anónima renova o
+
+@ 0 2 0 0f0839a11bb91ce80e14b6d410e19dcd
++       Como `Watch.Openable`, com uma coleção de caminhos como o seu `Self`.
++   entry .Handle   a capability com âmbito que um bloco `open[Watch]` recebe, com os streams da observação
+
+@ 0 2 0 10ef8f31349baa930cb0b01010733317
++         bloco, então nem ele nem um stream derivado dele pode sobreviver ao registo. Dentro do
++         bloco, ele é o parâmetro contextual, e o `watch` de nível superior fornece-o pelo
+
+@ 0 1 0 0acf95c4ecee99041bb85c083dd95832
++         termina quando o registo é cancelado. É uma drenagem de proprietário único da fila de
+
+@ 0 1 0 01cb20cb7808f7f91aeb898c9255ce41
++     entry #batches   eventos agrupados num único `Watch.Batch` sempre que a árvore fica quieta por um tempo
+
+@ 0 2 0 1752ce4f3c950c7c039462dae9487142
++         gravações de um editor é relatada uma única vez, depois de se assentar.
++   entry .Event   uma mudança num diretório observado: um ficheiro criado, modificado ou removido, ou um diretório criado
+
+@ 0 1 0 1260190ec82e5c8e165eb3adab82f84e
++         Cada evento regista o diretório observado, `#dir`, como texto, e o nome da entrada
+
+@ 0 2 0 196234bc0f25780d1f80b566f17e670e
++         O backend do sistema operativo relata uma modificação da forma como a plataforma o
++         faz, o que pode ser vários eventos para uma única gravação; o backend de polling relata
+
+@ 0 1 0 1fba7b7430cfd9fa0b38d82d09633b70
++     entry .NewFile   um ficheiro, ou qualquer coisa que não seja um diretório, foi criado num diretório observado
+
+@ 0 1 0 0d2cdbae445fe03c03a99582d77ff052
++     entry .NewDirectory   um diretório foi criado num diretório observado
+
+@ 0 1 0 0144f01d8671faea0a6fe3e2c2820f88
++     entry .Modify   um ficheiro num diretório observado foi modificado
+
+@ 0 1 0 06650bf1701667da0d09c22af5658aa3
++       entry #file   o nome do ficheiro modificado dentro do diretório
+
+@ 0 2 0 147198191ac2f28a11bd535d1979a684
++         é um ficheiro comum) e `PermissionDenied` (_the user does not have permission to watch
++         the path_). Lançado por `Watch(paths)` e por `open[Watch]` no momento em que o registo
+
+@ 0 1 0 0cd9cc777f139baf1ca4d5e91a4ea16a
++   entry #stream   cada evento, um de cada vez, até que o registo da observação seja cancelado
+
+@ 0 2 0 123cd342f4e9efc31135d251c9369a1f
++   entry #batches   eventos agrupados num `Watch.Batch` após cada período de quietude da duração dada
++   entry #unregister   cancela o registo e encerra os streams de eventos
+
+@ 0 1 0 01db04fb7e08190c0ac73a08d88a4c67
++       `#stream` e `#batches`. `open[Watch]` chama-o quando o seu bloco termina.
+
+@ 0 1 0 16eccd8e947fbc621a56315ee576ce7d
++ entry .Watcher   o backend que deteta mudanças no sistema de ficheiros: o serviço do sistema operativo, ou polling
+
+@ 0 2 0 08745349c1b3cd6018971b950e1becc8
++       Um `Watcher` transforma um conjunto de diretórios num `Watcher.Registration` que coloca
++       eventos num relay à medida que acontecem. É uma capability, já que um backend executa
+
+@ 0 1 0 05cb4d8d2a00fd8c1c5b059504eb8af1
++       `JavaBaseWatcher`, o serviço de notificação do sistema operativo —; um backend diferente
+
+@ 0 1 0 1d4f6b4c580588851f7a2a88391e2806
++       Como o given predefinido é uma capability, o código que o alcança captura-o; um corpo de teste
+
+@ 0 2 0 0bbf16a0136b2e5100aecbadc93b255a
++   entry .default   `JavaBaseWatcher`, o backend usado quando nenhum outro `Watcher` está no âmbito
++       No objeto companheiro, portanto no âmbito implícito sem nenhum import; um given local ou
+
+@ 0 1 0 00e0735e73be70940f4d611224e1156a
++   entry .Registration   um registo no backend, que `#cancel` encerra
+
+@ 0 3 0 147812b4b5a68fde0e404b5e93352fcb
++         diretórios registados naquela chamada. `Watch#unregister` cancela-o.
++     entry #cancel   para de entregar eventos para os diretórios registados
++   entry #watch   regista diretórios, cada um com um filtro sobre nomes de entradas, entregando eventos a um relay
+
+@ 0 3 0 192d78f37b029cff076d6545d790ff10
++       das suas entradas, e os eventos de nomes que casam são colocados no `Relay`. Lança
++       `Watch.Error` se um diretório não puder ser registado. `Watch(paths)` constrói os filtros
++       e chama-o; um utilizador raramente o chama diretamente.
+
+@ 0 1 0 067af731a091a7e71261527f0797a1a6
++ entry .JavaBaseWatcher   o `Watcher` sobre o serviço de notificação do sistema operativo, o predefinido
+
+@ 0 4 0 194ad2672d7aa56207a5bf2c19782993
++     outros lugares). Um único serviço e uma única tarefa de polling são partilhados por todos
++     os registos do processo, e o serviço é fechado quando nada está a ser observado. Um
++     diretório observado que é removido sai do registo. As falhas de registo correspondem a
++     `Watch.Error`: um caminho ausente a `Nonexistent`, um ficheiro a `NotDirectory`, um acesso
+
+@ 0 1 0 043fbfcb14b0af87069ca93644584fa9
++     `watchers.javaBaseWatcher` nomeia-o.
+
+@ 0 1 0 0ad4a4499b6f984500729139b1d73d86
++ entry .PollingWatcher   um `Watcher` que compara retratos de cada diretório num intervalo fixo
+
+@ 0 1 0 10bdedd137fdb46f172d93c3d23380ab
++     qualquer valor de duração. A cada intervalo, ele lista cada diretório observado, regista a
+
+@ 0 3 0 0275601ddba8cfa11eb0a890869e7a17
++     operativo, ao custo de uma latência limitada pelo intervalo e da cegueira a uma mudança
++     que deixa o tamanho e o horário de modificação como estavam. Cada registo tem a sua própria
++     tarefa em segundo plano, interrompida quando ele é cancelado; o registo lança `Watch.Error`
+
+@ 0 3 0 0a9183685f7ec789001e6305ba54fd12
++ entry .watch   o `Watch.Handle` no âmbito, dentro de um bloco `open[Watch]`
++     `watch` devolve o handle contextual com o seu tipo de captura preciso, então um bloco pode
++     deixar o seu parâmetro de handle sem nome, à maneira do `file` do galilei:
+
+@ 0 1 0 0ad4d7509311f7bc11836b127c63cda7
++ entry .NewFile   `Watch.Event.NewFile`, exportado para casamento: um ficheiro foi criado num diretório observado
+
+@ 0 1 0 04dac1e303043b1d1441898e6b196fac
++ entry .Modify   `Watch.Event.Modify`, exportado para casamento: um ficheiro num diretório observado foi modificado
+
+@ 0 1 0 0ca7d9f86d8b5c0202d19e0ac469585c
++       Qual backend deteta as mudanças é decidido pelo given `Watcher` no âmbito; sem nenhum,
+
+@ 0 1 0 01c1071dceafe46906cf6cc842734d45
++       contém as alternativas: `javaBaseWatcher`, para nomear o predefinido explicitamente, e
+
+@ 0 1 0 1176fe19ccae30e31ad609bcf62a239a
++       `javaBaseWatcher` é um given, então precisa de ser importado pelo nome: `import watchers.*`
+
+@ 0 1 0 138875c1269fe89b12db17b8d8778639
++   entry .javaBaseWatcher   o serviço de notificação do sistema operativo, `JavaBaseWatcher`, como um given

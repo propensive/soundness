@@ -1,0 +1,49 @@
+jiku 2 language
+
+% 0 1 0 1c50e3d482a564c513f51abff3328996
+
+@ 0 1 0 115bf8edcb8e12e81d071211a48188ea
++       da codificação, `?` para ASCII) por omissão. Sob
+
+@ 0 1 0 1769b2c4aa7533a501feaf261e8460b3
++       `EncodingSanitizer` no âmbito onde o codepage é convocado decide. Codificar um stream é
+
+@ 0 3 0 0b218b9218d0ba1f0aa5825af530ef0a
++         tipo de erro para um carácter fora do repertório de uma codificação.
++         `Codepage#encoded` o lança sob `encodingSanitizers.strictEncodingSanitizer`; por omissão,
++         um carácter não mapeável é substituído, como `String#getBytes` o substitui.
+
+@ 0 1 0 172cccc737ea10bc1ab489b1a291bdad
++   entry #sanitizer   o `EncodingSanitizer` consultado a cada carácter que não pode ser codificado
+
+% 0 1 0 0083b97e2c77f1431c2d42ee5284d589
+
+@ 0 3 0 059c933a179fa3230da3dacfcf0cb943
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), com o sanitizador no âmbito
++       Cada byte é um carácter Latin-1 válido, então o sanitizador nunca é consultado, mas um
++       deve estar no âmbito, como para os outros charsets.
+
+@ 0 3 0 06367d0d3476ddd41f19b8620f713327
++       Um `Codepage` consulta o `EncodingSanitizer` no âmbito onde ele é convocado para cada
++       carácter que a sua codificação não consegue representar. Diferentemente de um
++       `TextSanitizer`, sempre há um disponível: o predefinido, no objeto companheiro de
+
+@ 0 2 0 1226fa83edd9dfe418b7af3b3f55bc6d
++   entry .strictEncodingSanitizer   um carácter não codificável lança `Codepage.Error`; precisa de uma `Tactic[Codepage.Error]`
++   entry .substituteEncodingSanitizer   um carácter não codificável é escrito como o substituto da codificação: o predefinido, pelo nome
+
+@ 0 1 0 171da9c8717d72c31fc54e385dba9400
++ entry .EncodingSanitizer   o que um `Codepage` faz com um carácter que a sua codificação não consegue representar
+
+@ 0 2 0 12b173d31cd402020956583fd740044c
++       com cada carácter que não consegue codificar; se essa chamada retorna, o substituto da
++       codificação é escrito no lugar do carácter. Uma instância cujo `#substitutes` é `true`
+
+@ 0 1 0 096d5ceca2f5d249146fd8ff13fc19a0
++       rápido que o predefinido toma.
+
+@ 0 1 0 10de5e289d6728100edeec44dfdbe2a9
++   entry .substitute   o predefinido: substituir silenciosamente
+
+@ 0 1 0 02afed082c04e1641d641cf5655ae3cc
++   entry #unmappable   chamado com cada carácter que não pode ser codificado, e a codificação

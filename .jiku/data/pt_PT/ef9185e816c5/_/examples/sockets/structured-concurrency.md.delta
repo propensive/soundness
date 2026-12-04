@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 10d7a7daf3035acc127e30e48b98dcc6
++ `listen` executa um handler numa tarefa própria para cada ligação. Essas tarefas precisam de pertencer a
+
+@ 0 1 0 1184118230fd928f0e8bec8f8eb9294b
++ [Servir](../../soundness/modules/sockets.md#serving) descreve `listen`, e [concorrência

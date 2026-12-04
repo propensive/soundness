@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 1 0 19000856ad11ffd8089426607d723c52
++     `Double` é uma `Distribution` no âmbito.
+
+@ 0 1 0 15d451d4de813dcc0b3a66fb5d184bf6
++     âmbito com um.
+
+@ 0 1 0 05fa0fb4d7ed8d63000fabfc38b8a82f
++     `randomTexts` (uma origem de strings incómodas). A escolha fica sempre escrita no import,
+
+@ 0 1 0 0bee9c974c2c6e6e003a2d487dff1ed0
++ entry .stochastic   executa um bloco com um `Random` novo, a partir da `Randomization` no âmbito
+
+@ 0 1 0 09547625387e8cb3120a37580478c3b7
++     `Random` contextual. Sob `seededRandomization`, com uma `Seed` no âmbito, o bloco inteiro
+
+@ 0 1 0 0a712e547873fb240843d2e613c4aca6
++     fornecendo de novo a mesma semente; `Seed#stochastic` é o mesmo, com a sua semente já
+
+@ 0 1 0 02514539e77c9fae04531058e3c2d39f
++ entry .arbitrary   um valor aleatório de qualquer tipo `Randomizable`, a partir do `Random` no âmbito
+
+@ 0 1 0 06f0c2eb5951c7cf0561d0ebae01cf47
++     que `stochastic` fornece. Um `Double` precisa de uma `Distribution` no âmbito, e uma
+
+@ 0 1 0 0262ece015913b9202683729995b4168
++ entry .random   um valor aleatório de qualquer tipo `Randomizable`, a partir do gerador global partilhado
+
+@ 0 2 0 1fa816f24c9f60560e9e057bc7118bd7
++     `Seed` no âmbito. Serve para scripts e valores avulsos: o gerador global não tem semente e
++     é partilhado, então nada do que se sorteia dele pode ser reproduzido. Código que deve
+
+@ 0 2 0 04e5a7dba01b974502f7066058d7dc18
++     `toss()` precisa de um `Random` no âmbito, como sinal de que o código é estocástico, mas
++     sorteia de `scala.math.random`, o gerador partilhado do JDK, e não desse `Random`: um
+
+@ 0 1 0 1a11d89f820730020b8ad84da92a3a94
++       código que sorteia dele carrega-o no seu conjunto de captura, e é um `Findable`, então é
+
+@ 0 1 0 140d89ce274687401d4915de70fc679c
++       da `Randomization` no âmbito, ou alcançado diretamente como `Random.global`.
+
+@ 0 1 0 07f00e15e6c96cc017495e91b3422771
++   entry .global   um `Random` sobre um único gerador partilhado e sem semente, para uso sem âmbito
+
+@ 0 2 0 048ac179be1ff3b114e5b29ac37878af
++       `random` usa-o.
++   entry .apply   um novo `Random` a partir da `Randomization` no âmbito
+
+@ 0 1 0 1a55fe5eca4ccb6714e5dc3e53d211ad
++       `seed` não é passado a ela: um gerador com semente toma a sua semente do given `Seed` que o
+
+@ 0 1 0 15ab4b49dda6f9880ea82d6942ab79ba
++       semente a um âmbito.
+
+@ 0 1 0 19fe3cd416c22a8d1b8a9c886930237a
++   entry #shuffle   uma `List` com os seus elementos em ordem aleatória, sorteada deste gerador
+
+@ 0 2 0 13f24e6eaa24f421092c8d67a586417d
++       `Double` (com a forma dada pela `Distribution` no âmbito), `List`, `Set` e arrays
++       congelados (com o tamanho dado pelo `Random.Size` no âmbito), e uma derivação: uma case
+
+@ 0 1 0 1f884c8de20ae04a08b68a5716ebd9f0
++       escolhe uniformemente uma das suas variantes e sorteia-a. Um tipo cujos valores exigem
+
+@ 0 1 0 1b831481c8b6654e12b7e57b98989ac7
++       Uma instância derivada sorteia os seus campos não do `Random` que recebe, mas de um novo
+
+@ 0 1 0 0484a631e36fd7991c8898d6d072014d
++   entry .short   sorteia um `Short`, os dezasseis bits baixos de um `Long` aleatório
+
+@ 0 2 0 08627431dc91ee961277766fcafd7b4c
++   entry .char   sorteia um `Char`, os dezasseis bits baixos de um `Long` aleatório
++       Qualquer unidade de código UTF-16, incluindo substitutos sem par e caracteres de controlo.
+
+@ 0 3 0 16f165ee407adc1b0c830c066e7ed3cf
++   entry .list   sorteia uma `List` cujo tamanho vem do `Random.Size` no âmbito
++   entry .set   sorteia um `Set` de até ao `Random.Size` no âmbito, com os duplicados a fundir-se
++   entry .frozenArray   sorteia um `Array[element]^{}` congelado com o tamanho dado pelo `Random.Size` no âmbito
+
+@ 0 2 0 1d0f35d22b9ff6cd0e9bbc7b460d12b4
++   entry .double   sorteia um `Double` pela `Distribution` no âmbito
++       Não há distribuição predefinida: um `Double` não pode ser sorteado até que o código diga que
+
+@ 0 1 0 16b5745dfcffb9480fb5109a39ec6709
++   entry .conjunction   a instância derivada de um produto: cada campo sorteado de cada vez
+
+@ 0 2 0 03930b0fa3262d871a24695a173a0488
++       `stochastic` precisa de um no âmbito, e os givens do pacote `randomization` são as
++       escolhas predefinidas, cada um importado por nome. É um `Findable`, então é alcançado como
+
+@ 0 1 0 1c08c31ec39c83530ce8efb9b91ce7e9
++       oito bytes de um `Long`. Uma `Seed` no âmbito é aquilo a partir do que
+
+@ 0 1 0 0b8a81f62a921bf612d643931a7e3e2b
++       inicializam os seus geradores.
+
+@ 0 1 0 1fe322c673f590bc1721bc92b657fd30
++       semente ainda precisa de estar no âmbito, como `randomization.seededRandomization`.
+
+@ 0 1 0 1a8f4aca8a8df2fb01929f7f25a8e95d
++       Um `Double` aleatório precisa de uma no âmbito (`Randomizable.double`). `Gaussian`,
+
+@ 0 1 0 0ade17d79310845b0b77c698d5f8c5cb
++       Uma case class com `mean` (0 por omissão) e `std` (1 por omissão), que sorteia dois valores
+
+@ 0 1 0 0a7a85fe111d726f039d5a1eaf12753f
++       Uma case class com `mean` (0 por omissão) e `std` (1 por omissão). O método polar de Marsaglia
+
+@ 0 1 0 0d383529c1783c2a1c1cd9fa74bfd045
++       Uma case class com `start` e `end`: cada valor do intervalo é igualmente provável.
+
+@ 0 1 0 197dcca5df7284331a531d44d093070e
++ entry .randomization   as origens predefinidas de aleatoriedade, cada uma um given a importar por nome
+
+@ 0 1 0 1c497d5d79c42ae1142d06a87108796b
++       `stochastic` precisa de uma `Randomization` no âmbito, e não há nenhuma por omissão: a
+
+@ 0 2 0 0bad4d2d722502700bf174a6b5ecd643
++   entry .seededRandomization   um `java.util.Random` semeado a partir da `Seed` no âmbito: totalmente reproduzível
++       Precisa de um given `Seed`. Cada gerador que ele inicializa começa da mesma semente,
+
+@ 0 2 0 03a8e06db39d13a61fabf55b68c33381
++   entry .secureSeededRandomization   um `SecureRandom` semeado a partir da `Seed` no âmbito
++       Precisa de um given `Seed`. Um `SecureRandom` pode misturar a semente com a sua própria
+
+@ 0 1 0 1f019003e86e69bc1755ab98fc449786
++       âmbito e só funciona em código compilado para um alvo Wasm.
+
+@ 0 1 0 03f7b892cb33ab9b1e425181881d9a5b
++       Um `Double` aleatório precisa de uma `Distribution` no âmbito. Estas cobrem os casos
+
+@ 0 1 0 16219c7ba4e728da02af7d6822fa3490
++       âmbito. Cada um destes sorteia um tamanho uniformemente de zero até ao seu limite, sem
+
+@ 0 1 0 07063921fa1e0fa01717cfe381bcc37a
++       Não há um `Text is Randomizable` predefinido, já que nenhuma distribuição de strings serve a
+
+@ 0 1 0 04fe9b89c300bc2f178aeea3abd99ea4
++     Em `capricious.wasi`. `WasiRandom(entropy)` adapta uma função que devolve `Long`s
+
+@ 0 1 0 0db1b7530c86d54019f72506116ef0c9
++     A sua semente herdada nunca é usada. `randomization.wasiRandomization` é construído sobre
+
+@ 0 1 0 1347bf441b2b841b150d1e5023dc27ac
++     `/capricious/random.wit`, pela qual `randomization.wasiRandomization` faz as suas chamadas. O

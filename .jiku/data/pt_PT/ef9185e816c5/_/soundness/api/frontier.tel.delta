@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04123315890693310856c20903429da7
++     O compilador só trata a anotação assim sob a sua opção `-Zdiagnostic-givens`, então um
++     programa que tenha o catch-all em âmbito, como cada programa que importa `soundness.*`,
++     precisa de ser compilado com essa opção. Sem ela, o catch-all é um candidato comum. No corpo

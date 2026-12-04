@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 157d30453fd7a0bf0927671c6d6dfe54
++ Um valor substituído num literal `url"…"` é inserido conforme o seu tipo: um texto é
++ codificado para URL, e um número é uma porta. As partes em volta dele continuam a ser verificadas

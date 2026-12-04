@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 14e3519dc06710820ab5ae74951cca24
++ `application/json`, e uma case class torna-se um com `in[Json]`.
+
+@ 0 1 0 05ba8cec953b938802f0e482b9d960b7
++ [Respostas](../../soundness/modules/http-server.md#responses) lista o tipo de média de cada tipo de

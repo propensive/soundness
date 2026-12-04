@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 193bc3832182d13005c51bd7de22a680
++ Internamente, uma permutação é armazenada como a sua
++ [tabela de inversões](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)) em forma
++ de base fatorial, que é um único inteiro que a identifica de modo único. Isso torna as
++ permutações compactas para armazenar e para enumerar: `Permutation.bySize(n)` dá todas as `n!`,
++ como uma [cadeia](collections.md#lazy-chains) preguiçosa. Uma permutação de *n* elementos ocupa
++ espaço O(*n* log *n*), que é o mínimo possível, já que há *n*! delas a distinguir.
+
+@ 0 4 0 02b3e21e9a39614317f66c855f48fba1
++ Uma permutação deixa intacta cada posição depois da última que ela move, então `shuffle`, cujo
++ sexto índice fica no lugar, é uma permutação de cinco. Aplicá-la a uma sequência mais longa,
++ portanto, não é um erro: ela rearranja as posições iniciais que cobre e deixa o resto onde
++ estava. Um único índice é mapeado da mesma forma, com `shuffle(3)`.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 094a58a4f5ced8c40c251521f118878b
++ de métodos, então não existe `sendToAll`, e um único endereço nunca é embrulhado numa lista.
+
+@ 0 1 0 1797daa3bfd3616e188c406ed5dd783c
++ [Enviar](../../soundness/modules/email.md#sending) lista os campos do envelope.

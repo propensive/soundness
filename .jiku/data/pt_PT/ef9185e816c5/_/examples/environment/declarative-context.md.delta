@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 196716744e4d217106a5265636b41a3e
++ O exemplo é compilado, e não é executado, já que o primeiro separador lê a máquina em que é executado.
++ [Substituir para um bloco](../../soundness/modules/environment.md#overriding-for-a-block) traz os

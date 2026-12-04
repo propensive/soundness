@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 1472efd96748db141730d596ba7dd3e5
++ Um servidor de linguagem diz ao editor o que pode fazer, e depois precisa de fazê-lo. Aqui não há um
++ registo de capabilities a preencher. Registar um handler é o que anuncia a sua capability, então
++ um servidor não pode alegar um recurso que não tem, nem implementar um que se esqueceu de anunciar.
+
+@ 0 1 0 1a3adb1227960fbf1c2a591642917c75
++ saída padrão. [Definir um servidor](../../soundness/modules/lsp.md#defining-a-server) traz um

@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 2 0 19bd07a733f3675116fb632ac56aacb1
++ Dentro de uma mesma moeda, as quantias somam-se, subtraem-se, são escaladas, divididas e
++ comparadas. Uma quantia divide-se em partes iguais sem perder um cêntimo, e um preço carrega o seu
+
+@ 0 1 0 1c6a075206df0215114b5d9da0da2822
++ escrita com o seu símbolo ou com o seu código ISO, conforme decide um estilo no âmbito.
+
+@ 0 1 0 197c30121f48ab5519e202c1f514aed6
++ Uma quantia sem a sua moeda é um número fingindo ser dinheiro. Um programa que soma um valor em
+
+@ 0 1 0 1f5523c6fb5a3a231f9097799e5b72b0
++ Aqui uma quantia é armazenada como um número inteiro de *unidades menores*, como cêntimos ou
+
+@ 0 1 0 0ccd03411ccb88ec1bbcb84322be197a
++ permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1175a29b06de24871dc7cc75d9952c7b
++ mais próxima. O tipo regista a moeda:
+
+@ 0 1 0 14c27c55af1aca9a105d899c279c24e2
++ Quantias de uma mesma moeda combinam-se com os operadores usuais. Multiplicar ou dividir por um
+
+@ 0 1 0 1666fc0491eab2dd15cf480920446e35
++ Por baixo, uma quantia é um `Long` de unidades menores, então o seu `toString` é o de um `Long`: a
+
+@ 0 2 0 113c174e633d65df1fe986cc968d468c
++ Uma moeda que não está entre as fornecidas é definida numa linha, que dá o seu código ISO, o seu
++ nome, o seu símbolo e o número de unidades menores numa unidade maior:
+
+@ 0 1 0 01783851d58b001216e0e1583b9a8d62
++ Cada parte do tipo tem o seu lugar:
+
+@ 0 1 0 059ab7f8dc10449c1b2e538cf3b6ef3e
++ row  depois de `over`  as unidades menores numa maior  `100`
+
+@ 0 1 0 162026724240addd159dee4425197a63
++ `share` divide uma quantia num número de partes que somam exatamente o todo. Qualquer resto é
+
+@ 0 1 0 1ec01af34968d31f0d271e9e24829a4b
++ erra: três partes iguais de €3,01 perderiam um cêntimo.
+
+@ 0 1 0 1771c7c31dab9fa619752763e6740cef
++ column  Importa-se com
+
+@ 0 2 0 0da9a5225db1cbb6176f021d4e5de7e8
++ Guarde os três num único tipo, e fica fácil acrescentar imposto a um valor que já o tinha, ou
++ relatar o errado. A aritmética não consegue detetar esse erro, porque cada um desses números é
+
+@ 0 1 0 0a1a0690dd3c061d0e3acfae1c78788a
++ que qualquer um deles está disponível com exatidão e não precisa de ser reconstruído por divisão.
+
+@ 0 1 0 126370f90df96ec114a4a5864045e5ae
++ O imposto é arredondado *para cima* até à unidade menor. É isso que as autoridades fiscais
+
+@ 0 2 0 125bf95722f87f9a090d9e7a723387f1
++ Uma quantia é exibida por meio do estilo de moeda no âmbito. O estilo local usa o símbolo da
++ moeda, e o estilo genérico, o seu código ISO:
+
+@ 0 1 0 0349b6b469e3cc121ec916beb2adcc74
++ [tempo de compilação], incluindo o seu dígito verificador, e `Isin(…)` faz o mesmo em tempo de
+
+@ 0 2 0 0441aa9751338a8a1e232fdac9781c12
++ row  `InvalidCharacter`  cada carácter é um dígito ou uma letra maiúscula
++ row  `LuhnCheck`  o seu último dígito passa na verificação de Luhn

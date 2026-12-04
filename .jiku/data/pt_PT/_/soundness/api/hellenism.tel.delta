@@ -1,0 +1,211 @@
+jiku 2 language
+
+@ 0 1 0 0be27e9ccc2bf131177d0a3e53ff451f
++     - `hellenism.jvm` — `LocalClasspath` e tudo o que se apoia no sistema de ficheiros:
+
+@ 0 1 0 1c364ee4055d97e30585beff8c3f570f
++     funde com o do próprio guarda-chuva, de modo que o utilizador escreve `import soundness.*` e
+
+@ 0 1 0 105a9ff96baf9c200284c417babc8016
++ entry .Classloader   um `ClassLoader` Java como valor: resolve nomes, lê recursos, delimita o próprio âmbito
+
+@ 0 1 0 07568fee5e2890df18b3e822005c9e2e
++       contexto contra o qual cada leitura de recurso é resolvida — os givens `Streamable` para
+
+@ 0 1 0 0a92e9e61c20feda1bb236bf2f90e8a5
++       valor ou um given nomeado em âmbito.
+
+@ 0 1 0 1dc1131a0282472216eccba14827b311
++       O classloader que `Thread.currentThread.getContextClassLoader` devolve no momento da
+
+@ 0 1 0 18410b5f37b034531c59353cf44ff826
++       devolve o classloader que a carregou. É assim que o próprio classloader de um plugin é
+
+@ 0 1 0 186cebbd1c1044a71420270725c181b9
++       aplicado, e pode estar aninhado num objeto ou numa classe: a macro resolve-o para o
+
+@ 0 1 0 152c77cf20e7b0b909f6e8fc4f48c259
++         isola as versões das bibliotecas partilhadas de um plugin das do seu host. A escolha é
+
+@ 0 1 0 0da1ecbec34771f90ca357e71470d6cb
++         delas é a certa para cada uso.
+
+@ 0 1 0 07a844ca4966a662078d50a1ad6f5cd0
++         `Deferential` é pai primeiro, a ordem predefinida da JVM: o loader pede ao seu pai cada nome
+
+@ 0 2 0 131349b7f2e8f8f30b14b92782cfdfce
++         modo que uma classe que o pai consegue carregar é partilhada com o código que está
++         a ser carregado. `Preferential` é filho primeiro: o loader procura primeiro nas próprias
+
+@ 0 1 0 1e43cf31dc055f3b0cf530042da56a58
++         as versões das bibliotecas partilhadas do classpath sombreiam as do pai. Um loader
+
+@ 0 1 0 1e7f8431da32e7d30268da659d5e4020
++         solicitação pelo mesmo nome, ou duas threads disputando por ele, nunca chegam a
+
+@ 0 1 0 171e6afec2d475621838ecc541527ee3
++       Cada classloader da JVM, exceto o loader de bootstrap, tem um pai ao qual delega; isto
+
+@ 0 1 0 1de0a59740cb9fe013812797d8216d99
++       restaura o anterior num `finally`, de modo que uma troca de classloader fica restrita
+
+@ 0 1 0 1c500896db4747be030191b0141bb58c
++       mesma leitura com o resultado registado no log.
+
+@ 0 3 0 092adf7c0a750688101ae68498c15369
++   entry #apply   os bytes de um recurso, registados no log como um `Classpath.Event` quando encontrado
++       Como `#resource`, e regista `Classpath.Event.ResourceLoaded` no nível `fine` quando o
++       recurso está presente. Precisa de um `Classpath.Event is Loggable` em âmbito, como
+
+@ 0 1 0 1287fda50d962fa21fbbdf3714cd365c
++       `Classpath` são duas coisas que partilham um nome. Como **tipo**, é um classpath: uma
+
+@ 0 1 0 1a64209e788297330d4c76a85f1b1309
++       dígitos, `_`, `$` e `.`. O caminho é lido por meio do given `Classloader` em âmbito
+
+@ 0 1 0 077a823b77b468401ed1df741685397b
++       classpath e enumeram os seus fornecedores de serviço; `Classpath.of` lê um classpath de volta
+
+@ 0 3 0 0d26874409f35b731dbebc45d8acdc95
++       Um segmento não pode conter `/`, não pode começar com um dígito e tem de casar com
++       `[a-zA-Z0-9_$.]+`: os caracteres que o nome de um ficheiro de classe ou de um diretório de
++       pacote pode usar. Um caminho que viola uma regra falha na descodificação com um
+
+@ 0 1 0 07c86c2b5f37327f18e64e4b4534c136
++       `/scala/Option.class`; a descodificação aceita apenas texto que começa com `/`, e falha com
+
+@ 0 1 0 0aedcd78b9ae130819ff7a50e68e03d2
++   entry .streamable   lê um `Path on Classpath` como bytes, por meio do `Classloader` em âmbito
+
+@ 0 1 0 029673a1092c56ae09971d25530c5aed
++       `read[Text]`, ou como qualquer tipo descodificável a partir de um stream). Precisa de um
+
+@ 0 1 0 0ab87ff3e0a8c9541cb7fb1322a57a30
++       Como `.streamable`, com um `Buffering` em âmbito, para ler o recurso de forma preguiçosa,
+
+@ 0 1 0 0bb5f8fd432d80dc151883a928604c98
++         que um match sobre as suas entradas não precisa de tratar `Url`; um `OnlineClasspath` pode
+
+@ 0 1 0 18a41b75d24b9aa71d73dad4f1f9bab8
++     entry .Directory   um diretório de ficheiros de classe e recursos, pelo seu caminho
+
+@ 0 1 0 15cad06a7f18e1c11456463ceef13fce
++     entry .JavaRuntime   os próprios módulos do JDK, o sistema de ficheiros `jrt:/`
+
+@ 0 1 0 0ba88b1e1a99266b14b406637a766910
++         omite e conta com o loader de plataforma na raiz de cada cadeia de pais, e
+
+@ 0 1 0 06ca00a77f2fcdb602adfcd0a8a593f9
++         `Streamable` para `Resource` e `Path on Classpath` quando o `Classloader` em âmbito não
+
+@ 0 1 0 19e6b02ce947bbd214bdd0b00e4414c1
++   entry .Event   o que um classloader regista no log à medida que lê recursos
+
+@ 0 4 0 179a16876a4d159e14ee22754715b382
++         logging pode selecioná-los ou silenciá-los por tag. `Classloader#apply` regista
++         `ResourceLoaded` em `fine`, e uma leitura que falha regista `ResourceMissing` como aviso
++         antes de lançar `Classpath.Error`. Um `Classpath.Event is Loggable` precisa de estar em
++         âmbito para as leituras registadas no log; `logging.silentLogging` as descarta.
+
+@ 0 1 0 1911332d072e69bc0dbc0d2eecb4850d
++       Um recurso é lido como qualquer outra origem, por meio do given `Classloader` em âmbito:
+
+@ 0 1 0 0903e6db7e4cbf261091e89d6f35b656
++   entry .streamable   lê um `Resource` como bytes, por meio do `Classloader` em âmbito
+
+@ 0 2 0 0546d64b371ef7b60d8a8c3d45284e40
++       qualquer tipo descodificável a partir de um stream. O `Classpath.Error` para um recurso
++       ausente é lançado como exceção sem âmbito, em vez de ser lançado por meio de uma tática,
+
+@ 0 1 0 0ab87ff3e0a8c9561cb7fb1322a57a32
++       Como `.streamable`, com um `Buffering` em âmbito, para ler o recurso de forma preguiçosa.
+
+@ 0 2 0 09e8215313e814f71b44d24f7de42394
++     tolera um sem ela, mas o plano `Classpath` não descodifica esse texto. O interpolador não
++     aceita substituições com `$`: o caminho tem de ser um literal, já que é verificado em
+
+@ 0 1 0 0dea9343e88b58cd1f4c46f714cfccb6
++       O classloader que resolve um recurso é decidido pelo given `Classloader` em âmbito, e a
+
+@ 0 1 0 038338df584b13101fdbabaa2008e1c7
++       `ClassLoader.getPlatformClassLoader`: o loader dos próprios módulos do JDK, e o pai predefinido
+
+@ 0 1 0 082793f7a67590e61768da24f4883a33
++       aplicação num processo `java -cp` simples e o do host sob um sistema de plugins.
+
+@ 0 1 0 05b57e468df55bff13a15341bdfd815f
++     aninhado num objeto ou numa classe é resolvido para o seu nome binário
+
+@ 0 1 0 162cac84f77aa79013d3e2482d45316c
++     Um `ClassRef` é uma `Class[?]`, de modo que cada método Java de uma classe está disponível
+
+@ 0 1 0 0628e31cb48644fd111ec11b45a1ece3
++       Lê a única parte literal do interpolador, descodifica-a como um `Path on Classpath`,
+
+@ 0 1 0 1034d9a81ba01d3308e7525854dbb682
++       partir de `jrt:/` e o loader de plataforma na raiz de cada cadeia fornece o JDK de
+
+@ 0 1 0 1da0471fa69eb2b40641ce56e646542d
++       A delegação é obrigatória: `Deferential` é a ordem pai primeiro da JVM, que partilha
+
+@ 0 1 0 1cc686c53ea8c27d027d512862fadfd2
++ entry .services   os fornecedores de uma interface de serviço declarados num classpath
+
+@ 0 1 0 1d8be366fb4a39fb15f14127160c9e18
++       encontra cada implementação de `Service` registada sob `META-INF/services/<Service>` nas
+
+@ 0 1 0 1a652ef9cb0ee9b708daaa052cacbdac
++       devolve como um `Set` tipado com o serviço. A busca usa um novo `URLClassLoader` sobre as
+
+@ 0 2 0 03f28213a7bee8691cde31b29469ed24
++       uma interface do JDK), de modo que um fornecedor é linkado contra o mesmo `Service` que quem
++       chama nomeou; os fornecedores são deduplicados pela sua classe.
+
+@ 0 1 0 0309c6a0e5bf7ad419a4f01134c5e56b
++       O `Set` não tem ordem: um serviço cujos fornecedores precisam de ser classificados precisa de
+
+@ 0 1 0 0424f820db77e7511a35f93779866d6a
++     código do domínio de proteção da classe e classifica-a como uma `Classpath.Entry`: uma URL
+
+@ 0 1 0 1dcfe4a04e16dd7d10ca51a643f8a6bf
++ entry .classpathSubstantiable   testa se um `Path on Classpath` existe, por meio do `Classloader` em âmbito
+
+@ 0 1 0 08634cbd9bf6ce9d106dca2657120a11
++     diz se o classloader em âmbito tem um recurso nesse caminho, de modo que um programa pode
+
+@ 0 1 0 1575fd52cb09019e0fb24c7f12506b3b
++     given de nível superior, de modo que precisa de ser importado por nome:
+
+@ 0 2 0 1d8f5790c4da94de030c8a215b82eb23
++     executor de testes, que isola cada suíte num `URLClassLoader` próprio, este é o classpath
++     de onde as classes da suíte de facto vieram, enquanto a propriedade `java.class.path` nomeia
+
+@ 0 1 0 0a1397e6a6a99d470592bbb4d6239c9c
++     Uma extensão sobre o objeto `Classpath`, em `hellenism.jvm`. Cada URL torna-se uma
+
+@ 0 1 0 1eb096eeae1bd9ca1560cff7c62273c7
++       `Directory | Jar | JavaRuntime`, de modo que um match sobre elas não precisa de tratar `Url`,
+
+@ 0 1 0 1643a87f26d798d41a5f09f2c64bee6e
++       o separador de caminhos da plataforma e, portanto, precisando de um `System` em âmbito.
+
+@ 0 1 0 0ba76a289fdc14c21f9f8603d5e5655e
++       então constroem um loader sobre ele ou enumeram os seus fornecedores.
+
+@ 1 1 0 12a2f4136e661dd50d0ec1e3f70a769f
++       Precisa de um `System` em âmbito para a propriedade `path.separator`. As entradas
+
+@ 0 1 0 14e09ce46a73c6080c6c23cf395ff790
++       executor de testes, que isola cada suíte num `URLClassLoader`, a propriedade nomeia os
+
+@ 0 1 0 0d482e950ca80b8c1577545bce06b796
++       como um `Path on Linux` e verificado no disco: um diretório torna-se uma entrada
+
+@ 0 1 0 1b32b7d2040efad60b594da9eb54f8a5
++       política `DereferenceSymlinks` em âmbito.
+
+@ 0 1 0 006540cf0def27a60605d3d0fd1322ae
++   entry #entrySet   as entradas como um conjunto, para a verificação de pertença que `+ path` faz
+
+@ 1 1 0 081cb07b09281ab006f1f9e4bea9311f
++       Precisa de um `System` em âmbito para a propriedade `path.separator`. As entradas

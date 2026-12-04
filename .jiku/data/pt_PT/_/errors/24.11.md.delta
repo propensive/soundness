@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0bbbe89917f6d38c103841417cfa052f
++ Lançado em tempo de compilação quando um código falível é usado sem nenhuma estratégia no âmbito
+
+@ 0 1 0 1be5f9cb8dde975b1a1cc89a3c340e65
++ Uma cláusula `raises` é satisfeita por uma `Tactic` no âmbito. Sem uma, o compilador não

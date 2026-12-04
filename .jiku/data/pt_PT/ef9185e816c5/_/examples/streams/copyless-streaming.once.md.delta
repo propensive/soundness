@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0b7ef8f830dca6ca0c3ead4afdb472e8
++ seguro enquanto houver um único consumidor. Cada operação terminal, portanto, consome o stream, e
+
+@ 0 1 0 015c2393cac7a35b001c2ab4ab295cd9
++ duas vezes, `memoize` drena o stream uma vez num valor imutável, que pode ser partilhado.

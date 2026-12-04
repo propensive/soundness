@@ -1,0 +1,276 @@
+jiku 2 language
+
+@ 0 1 0 1bb4fe12bec1eab914d929af163e3bc6
++     `stackTrace`: a sua classe de exceção, a sua mensagem, uma lista de `StackTrace.Frame`s e a sua
+
+@ 0 2 0 0a84bb8355db15f21f935d1db87fe899
++     **demangle**, da codificação do compilador para o Scala que os produziu — `$plus` torna-se
++     `+`, `$anonfun$3` torna-se `λ₃`, `<init>` torna-se `ⲛ` — e um `StackTrace.Resolver`, quando
+
+@ 0 1 0 1eba7b3c51a306aa15e4d1ff707b39fd
++     um `Codepoint`, o ficheiro-fonte e a linha de um ponto de chamada, capturado como given onde
+
+@ 0 1 0 17a4bf298a3f66a21bbe204d646a6e84
++     frame descobre onde as suas linhas expandidas inline foram escritas.
+
+@ 0 1 0 0a365841eeebcfc801a5b81d83a19760
++       ficheiros, então compila para todas as plataformas; o `StackTrace.Resolver` predefinido não faz
+
+@ 0 2 0 1d94cf32f34428c9084702472a0200c8
++     Tudo é exportado para o guarda-chuva `soundness`, e o pacote de escolhas `teletypeables`
++     funde-se com o do próprio guarda-chuva. Os seus givens são importados pelo nome, já que `import
+
+@ 0 1 0 1f01e1048be5b7431cab5f8723a1eab0
++ entry .stackTrace   o stack trace de um `Throwable`, como um valor `StackTrace`, resolvido pelo resolvedor em âmbito
+
+@ 0 2 0 09a84f0c7f83d972055f71da7689cdef
++     pelo `StackTrace.Resolver` no âmbito *de quem chama*. Sem nenhum importado, aplica-se o
++     `StackTrace.Resolver.none` do companheiro, e os frames carregam apenas os seus nomes após o
+
+@ 0 2 0 08d775558bbabb541b43b3b71fa61315
++     carreguem as suas definições no código-fonte. O resolvedor é obtido aqui, e não mais fundo,
++     porque um resolvedor convocado dentro de `StackTrace` só encontraria o predefinido.
+
+@ 0 2 0 0d49a3fd3ee0474d045bff9b6e93d463
++     `idempotent { … }` recebe o `Codepoint` do seu ponto de chamada, capturado automaticamente, e
++     executa o bloco na primeira vez que a execução chega a esse ponto; cada visita posterior não
+
+@ 0 1 0 1101d3166fbeadc113410a93f0a63c41
++     escrita inline. O registo é global e thread-safe, e duas chamadas em linhas diferentes são
+
+@ 0 1 0 0fde37d92365cfed1235f3d57499609b
++ entry .Codepoint   o ficheiro-fonte e a linha de um ponto de chamada, capturados automaticamente como given
+
+@ 0 1 0 07e6da03f9d03de71cc11bad202b2ead
++       Um `Codepoint` é uma case class, de modo que dois são iguais quando nomeiam o mesmo ficheiro
+
+@ 0 1 0 073fc0839bee7b6b0b254e3b59f449f9
++   entry #source   o caminho completo do ficheiro-fonte, como o compilador o viu
+
+@ 0 1 0 1ae6b0624214c7651a6660bfb7a94453
++   entry #text   o último segmento do caminho do ficheiro e a linha, como `app.scala:42`
+
+@ 0 1 0 0bbfdd0838f74b6d0be86f532f49c48b
++       Um `Fqcn` é um nome de classe que poderia pelo menos nomear uma classe: cada uma das suas
+
+@ 0 1 0 12c6db73155a33d4139bfa4c1e051071
++       `Fqcn.Error`, por `fqcn"…"` em tempo de compilação, ou descodificado a partir de texto com
+
+@ 0 2 0 0753dec449295f421a808b71ee4839a0
++       em âmbito: `EmptyName` para um segmento vazio (`com..Main`), `JavaKeyword` para um como
++       `class`, `InvalidChar` para um carácter fora do conjunto permitido, e `InvalidStart` para
+
+@ 0 2 0 0bdbab7b7b3d21a30e3ad14206e56e00
++   entry .valid   se um carácter pode aparecer num segmento: uma letra ASCII, um dígito, `_` ou `$`
++   entry .decodable   descodifica texto como um `Fqcn`, lançando `Fqcn.Error` por meio da tática que captura
+
+@ 0 2 0 08310f9cb8200313043f864ddc9352f6
++   entry .encodable   codifica um `Fqcn` como o seu texto com pontos
++   entry .Error   lançado quando o texto não é um nome de classe válido: um segmento vazio, uma palavra-chave ou um carácter inválido
+
+@ 0 1 0 0866cd304e3a55f00530888e3b5efcdd
++         `Fqcn.apply` e ao descodificar texto `as[Fqcn]`; `fqcn"…"` relata os mesmos motivos como
+
+@ 0 1 0 16ae746e5fb0f71f08ec4b263f8e8114
++   entry #packageName   todos os segmentos exceto o último, com pontos: o pacote, ou vazio para o pacote predefinido
+
+@ 0 2 0 011f9034940a03941fa8be8c49b29cd4
++       imutável: o pacote da sua exceção (`#component`) e o nome simples da classe
++       (`#className`), a sua `#message`, os seus `#frames` do topo da pilha para baixo, e a sua `#cause`
+
+@ 0 1 0 10ec7a4c81e93cc0118316a068c67ec1
++       estruturada com que ele foi lançado; a de qualquer outra exceção é o seu texto.
+
+@ 0 1 0 0107997cba6631ee15b936e8cd0a620d
++       frame passa pelo `StackTrace.Resolver` que quem chama tem em âmbito, o qual por omissão não
+
+@ 0 1 0 135135f54eb6c7bd13eabd051ab905a6
++       um stack trace é decidido pelo given `Diagnostics` em âmbito.
+
+@ 0 1 0 0c9228f5e190c4a11aa4f5bf52dde8ee
++       ficheiro ausente é `———` e uma linha ausente é `Unset`. A causa é capturada por sua vez. A
+
+@ 0 3 0 1248792e1d9a08770db85af23a9aad33
++       Os operadores recuperam os seus símbolos (`$plus$plus` é `++`), os escapes `$uXXXX` tornam-se
++       os seus caracteres, e os marcadores sintéticos do compilador, `.Marker.all`, tornam-se glifos,
++       listados em `.legend`: `λ` uma lambda, `Λ` uma lambda adaptada, `α` uma classe anónima,
+
+@ 0 3 0 08acf0db719a246616e91fa8c5133986
++       `δ` um argumento por omissão, `⊡` um corpo inline retido, `⊙` uma referência externa, `Σ` um
++       método especializado com a sua assinatura, com qualquer número seguinte em subscrito. Uma
++       module class `globe.Play$` torna-se `globe.ΞPlay` e a classe de um package object é
+
+@ 0 1 0 193544b4e9b8df031f6fa2e19112a1a4
++   entry .Marker   um nome que o compilador cria depois de os nomes do próprio programa estarem fixados, e o seu glifo
+
+@ 0 1 0 184eac60edeec7271f8a5b148a8095b6
++       `$lzyINIT`), o `glyph` com que é exibido, o seu `meaning` para a legenda, e o `Frame.Kind`
+
+@ 0 1 0 0db4b0dbd2abff3a11ccf4008a46a769
++       compilador os definem; `Marker.operators` emparelha cada carácter de operador com a sua
+
+@ 0 1 0 045c69c062ab32890766c364b00b2151
++   entry .showable   renderiza um stack trace como texto puro: a exceção, depois uma linha `at` alinhada por frame, depois as suas causas
+
+@ 0 2 0 16b737d34cb3b1d6140a2ae027b5ccb4
++       ficheiro e a linha; a linha do código-fonte citada de um frame resolvido vem depois dela, e
++       cada nível de expansão inline que o SMAP de um frame registou é uma linha `↳ inlined from`
+
+@ 0 1 0 0dc57a097fcba93419db512c315b8ded
++   entry .Method   um nome de classe e um nome de método após o demangle, como um frame os regista
+
+@ 0 1 0 0ac6a634d4055db6176056fa2d010e74
++     entry #className   o nome de classe após o demangle, com o seu pacote
+
+@ 0 2 0 05e0978099bfb32419cd533b8b1f8011
++     entry #prefix   o nome de classe sem o seu último segmento: o seu pacote e as classes que o envolvem
++   entry .Frame   um frame de um stack trace: o seu método, ficheiro e linha, os seus nomes compilados, e o seu código-fonte se resolvido
+
+@ 0 1 0 0aa9b6401918cca206a22be4f5281b00
++         Um frame regista o seu `#method` após o demangle, o `#file` e a `#line` que relata, se é
+
+@ 0 1 0 1bea4577decf2bfc0a80e90a1c02dcc7
++         `#source` de onde ele veio e as origens `#inlined` da sua linha.
+
+@ 0 1 0 180d86b188241ad702bf446456e2b375
++           argumento por omissão) são escritos no código-fonte; `Bridge`, `Forwarder`, `Initializer`,
+
+@ 0 3 0 072cb4d3e6fa4bf714d38f034d87496d
++           A definição de um frame resolvido: o `#path` completo do seu ficheiro-fonte (onde um
++           stack trace regista apenas o último segmento), o seu `#owner`, a cadeia de definições
++           que o envolvem, o seu próprio `#name` no código-fonte, o seu `#kind` e, opcionalmente, o
+
+@ 1 1 0 0c0480498b993267194a16636080257d
++       entry #path   o caminho completo do ficheiro-fonte
+
+@ 0 1 0 167d6e31c73dc6eb08754b6e5d4a3cd7
++     entry .Inlined   um nível de expansão inline que a linha de um frame representa: o ficheiro e a linha em que foi escrito
+
+@ 0 1 0 003e069b2945d25619d706b09fd37a5f
++           Quando o SMAP de um classfile regista que a linha de um frame foi expandida inline a
+
+@ 0 1 0 03344cdd09e673d1108c7365c5cc8430
++           nome do `#file`, o seu `#path` completo e a `#line` e, onde um resolvedor a encontrou, a
+
+@ 0 2 0 132ff500af567e3c1c7f15d4a0e07381
++       entry #file   o nome do ficheiro-fonte, o último segmento do seu caminho
++       entry #path   o caminho completo do ficheiro-fonte
+
+@ 0 2 0 0cf0bda84e22699d14bc7fbf856b945b
++     entry #file   o nome do ficheiro-fonte, como o classfile o regista, ou `———` se não houver
++     entry #line   o número da linha, ou `Unset` se nenhum for registado
+
+@ 0 3 0 134878880ca9d86b176802f64d08c52a
++     entry #displayClass   o que exibir como proprietário do frame: o seu proprietário no código-fonte se resolvido, senão a classe após o demangle
++     entry #displayMethod   o que exibir como método do frame: o seu nome no código-fonte se resolvido, senão o método após o demangle
++     entry #displayPrefix   `#displayClass` sem o seu último segmento
+
+@ 0 1 0 0118c2168c6680130dccdaea237232c8
++   entry .Resolver   mapeia um frame para a sua definição no nível do código-fonte, escolhida pelo given no âmbito de quem chama
+
+@ 0 1 0 1e0b5788e20555921a2bfc37b6e45e1f
++         classpath — então o predefinido, `.none`, devolve cada frame inalterado, e uma implementação é
+
+@ 0 1 0 1538b8392d9a2326086909f22c90c577
++         hyperbole, lê o TASTy de cada classe de nível superior (uma leitura de ficheiro por classe
+
+@ 0 1 0 1fff157ef77926e912701b79363e4956
++         funcionem sem mudanças num navegador, num binário nativo ou num componente
+
+@ 0 2 0 1cab56acc8c0a27b18a630036df6339f
++     entry .none   o resolvedor predefinido, que deixa cada frame como foi capturado
++     entry #resolve   o frame com o que quer que a sua definição no código-fonte acrescente: `#source`, `#inlined`
+
+@ 0 2 0 1ba82d22c7c275db11fcab297c4a3294
++   entry #crop   este stack trace sem os frames de um método, nomeado pela sua classe e pelo seu método após o demangle
++       `trace.crop(className, method)` remove cada frame cujo `Method` tenha esse nome de classe e
+
+@ 0 2 0 18503a2a3567034b064a6baea42a9d4b
++   entry #drop   este stack trace sem os seus `n` frames do topo
++   entry #dropRight   este stack trace sem os seus `n` frames da base
+
+@ 0 3 0 1e05b85689231d06048f14ea1af0d018
++       linhas do seu próprio ficheiro, então ela regista números de linha sintéticos e um atributo
++       `SourceDebugExtension` — um SMAP — que os mapeia de volta. `Smap.parse` lê um: o nome
++       do seu ficheiro `#generated`, o seu stratum `#default` e os seus `#strata` por nome. `#expand`
+
+@ 0 1 0 1fbbf963c72ea5331021c931050a3747
++       primeiro, e na linha real do ponto de chamada a que ela leva de volta; `#sites` é o seu
+
+@ 0 1 0 1e9e608f9b46bb2004175c500f672c8a
++       linha sintética para o seu ponto de chamada inline, de modo que `#expand` o segue nível por
+
+@ 0 1 0 0daf95b520a860150b5870b3b23ceb59
++   entry .parse   analisa o texto de um SMAP, ou `Unset` se o seu cabeçalho for ilegível
+
+@ 0 1 0 0e99f17d2105c664026c30c2ea4606fe
++       secção, qualquer coisa malformada é ignorada, já que um SMAP é sempre apenas uma fonte de
+
+@ 0 4 0 125f85a74ceb0a841be77365237b3512
++   entry .File   um ficheiro na tabela de ficheiros de um stratum: o nome que um stack trace regista e o seu caminho completo
++     entry #name   o nome do ficheiro, como um stack trace o regista
++     entry #path   o caminho completo do ficheiro, ou o nome novamente se o SMAP não deu nenhum
++   entry .Entry   uma entrada de mapeamento de linhas: uma sequência de linhas de entrada num ficheiro, mapeada para uma sequência de linhas de saída
+
+@ 0 1 0 16ed9a475edd8e860878dbc0e521407d
++         `repeat` linhas de entrada a partir de `inputLine` do ficheiro `fileId` são mapeadas para
+
+@ 0 1 0 0c3c83725360cf110c8235eff018b689
++     entry #fileId   o ficheiro em que as linhas de entrada estão, pelo seu id na tabela de ficheiros
+
+@ 0 2 0 10a7f714583055d714d82a094e6d61e2
++   entry .Stratum   um stratum de um SMAP: a sua tabela de ficheiros e as suas entradas de linha
++     entry #files   a tabela de ficheiros, por id de ficheiro
+
+@ 0 5 0 149cb470ea83ed8619533357e7aefc6d
++     entry #apply   o id de ficheiro e a linha de entrada para os quais uma linha de saída é mapeada, a partir da primeira entrada que a cobre
++     entry #origin   o ficheiro e a linha de entrada para os quais uma linha de saída é mapeada, quando a tabela de ficheiros conhece o ficheiro
++   entry .Origin   onde uma linha de código expandido inline foi escrita: ficheiro, caminho, linha e a classe em que está
++     entry #file   o nome do ficheiro-fonte
++     entry #path   o caminho completo do ficheiro-fonte
+
+@ 0 1 0 1ccfd61ecebaf44b031c88c456c61447
++   entry .Expansion   o que uma linha sintética representa: as suas origens inline, a mais interna primeiro, e a linha real
+
+@ 0 3 0 034f9e0441c14c4b14a6e89497752fc5
++     entry #line   a linha real do próprio ficheiro do frame à qual a cadeia leva de volta, ou `Unset` se ela se esgotou
++   entry #generated   o nome do ficheiro gerado ao qual o SMAP pertence
++   entry #default   o nome do stratum predefinido, como `Scala`
+
+@ 0 1 0 01a4cdd9750f61b611e123dfb03f251f
++   entry #path   o caminho completo do ficheiro gerado, se a sua tabela de ficheiros registar um
+
+@ 0 3 0 080aa8ad85eabcbd0f0fc5d4468cc6b7
++   entry #sites   os intervalos de linhas `[start, end)` gerados nos quais a linha de um ficheiro-fonte foi expandida inline
++       Um intervalo por ponto, excluindo a ocorrência natural da linha no próprio ficheiro gerado;
++       vazio para um ficheiro estranho ao SMAP. Uma linha expandida inline em vários pontos dá
+
+@ 0 1 0 1b5c15527ef6c12b159546c80d3db9b0
++ entry .StackTracePalette   as cores em que um stack trace de terminal é desenhado: mensagem, ficheiro, método, linha e acentos
+
+@ 0 2 0 146cc395a018896b1045b5daba3b944e
++       que frames de um mesmo pacote partilham uma cor. O `.default` do companheiro está no
++       âmbito implícito; um given próprio sobrepõe-no.
+
+@ 0 1 0 1cc2a1362adad723071bd130e9ec40bb
++   entry .default   texto branco sobre preto, com ficheiros e linhas em azul-petróleo e acentos quentes
+
+@ 0 1 0 0a9438515da39d091e9fb90b199ec8a2
++   entry #file   a cor dos nomes de ficheiro
+
+@ 0 1 0 155d7c4d7a13833b0ed9948253e039a7
++       No componente `digression.ansi`. Cada given torna o seu sujeito `Teletypeable`, de modo que
+
+@ 0 2 0 01ab47f38d6a674000eded76b7565408
++       is Measurable` em âmbito (como `textMetrics.uniformMetric`) para as larguras das colunas, e
++       as renderizações usam a `StackTracePalette` em âmbito. `import teletypeables.*` não importa
+
+@ 0 1 0 0a70ead7cf9482fd0f296797d3c376a5
++       alinhada, o ficheiro e a linha como outra, e o código-fonte citado de um frame resolvido,
+
+@ 0 1 0 1f8471dc67bd1cb61618e0d21cc16a4f
++   entry .exceptionTeletype   uma `Exception` renderizada como o seu stack trace, capturado com o resolvedor em âmbito
+
+@ 0 2 0 1b21f269ed5969011b5a09f036e3c1b7
++   entry .frameTeletype   um frame numa linha: classe e método ajustados a quarenta colunas, depois ficheiro e linha
++   entry .methodTeletype   um `StackTrace.Method` como a sua classe e o seu método, separados por `⌗`

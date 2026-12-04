@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 13a23baab9b6580a01ab716833304002
++ `exec` dá o seu resultado como qualquer tipo que seja `Computable`. Um novo tipo entra mapeando
++ um que já é, e o given que diz isso lê-se como uma frase: um `Int` é computável, a partir do
+
+@ 0 1 0 17c50275fcb722411ffc40a86e2eeb64
++ [Executar um comando](../../soundness/modules/processes.md#running-a-command) lista os tipos

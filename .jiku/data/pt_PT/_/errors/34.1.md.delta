@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0bfa616bf4afbd4a19fb00b6c73b659e
++ o `index` do carácter em que o problema foi detetado e um `Reason` que
+
+@ 0 1 0 1317ff2d117371891331cc4e47677222
++ row  `↯/s.34.1.5`  `UnexpectedChar`  Foi encontrado um carácter que não pertence a um intervalo de repetição.  `[↯/s.34.1.5] the regular expression could not be parsed because the repetition range contained an unexpected character at 9`  Use apenas dígitos e uma única vírgula entre `{` e `}`.
+
+@ 0 2 0 1f287f918697d4cd02b0e9f649a49817
++ row  `↯/s.34.1.9`  `UnclosedEscape`  O padrão termina com uma `\` que não tem nada a que aplicar escape.  `` [↯/s.34.1.9] the regular expression could not be parsed because nothing followed the escape character `\` at 12 ``  Remova a barra invertida final, ou aplique escape ao carácter que deveria segui-la.
++ row  `↯/s.34.1.10`  `EmptyCharClass`  Uma classe de caracteres `[…]` não continha nenhum carácter.  `[↯/s.34.1.10] the regular expression could not be parsed because the character class is empty at 2`  Acrescente pelo menos um carácter à classe, ou remova o `[]` vazio.

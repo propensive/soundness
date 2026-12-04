@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0624ebeac85705531a88dfa54bd253a5
++ # As permissões de cada ficheiro criado num âmbito
+
+@ 0 2 0 05331ec7003a99491a6b234c48eebde4
++ Um ficheiro é criado sob uma máscara, que retira permissões dele. A máscara é um given, então uma
++ linha torna privado cada ficheiro criado abaixo dela, e cada ficheiro é criado com as suas permissões
+
+@ 0 1 0 0adfc9fe1662599d18f10fea20cdf479
++ O exemplo é compilado, e não é executado, já que criaria um ficheiro.

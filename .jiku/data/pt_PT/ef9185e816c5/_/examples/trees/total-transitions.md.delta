@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 09e95da2c7750253044f5eec7b0f90b6
++ Um grafo é desenhado na ordem das suas dependências, e um grafo com um ciclo não tem tal ordem.
+
+@ 0 1 0 0103abe99b3dde4600324b87d6e7bb12
++ [Escolher um layout de grafo](../../soundness/modules/trees.md#choosing-a-graph-layout) diz

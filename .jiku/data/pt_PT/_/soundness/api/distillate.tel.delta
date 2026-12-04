@@ -1,0 +1,247 @@
+jiku 2 language
+
+@ 0 1 0 139ee55afeeab5721246f15bc915e733
++     A superfície do dia a dia são dois nomes: a extensão `as`, que descodifica, e o extrator
+
+@ 0 2 0 12cdbf45698d9f4202a56ce984718a92
++     A biblioteca também traz as peças que todos os formatos de dados partilham: `Enumerable`, a
++     descrição derivada de um `enum` que os codecs de cada formato usam para nomear os seus
+
+@ 0 3 0 0b99109c7b76c35d08c3ce4c56012e75
++     Dois pacotes de escolhas contêm givens que precisam de ser importados por nome, porque
++     `import pkg.*` não importa givens: `truths`, cujas grafias de `Truth` são aceites pelo
++     descodificador de `Boolean` ao lado de `true`/`false`, e `codecs`, cujos três modos escolhem
+
+@ 0 1 0 102761bef7e904121d19f49c49b70896
++     exportado para o guarda-chuva `soundness`, e os pacotes `truths` e `codecs` fundem-se com
+
+@ 0 1 0 013534b3164a6e2b1ac54f8fcb96a7cf
++ entry .as   descodifica um valor como `T` com o `T is Decodable in` da sua forma, ou converte-o com um `Irrefutable` dado
+
+@ 0 1 0 03c99177eb3279541b2a78813eb0b1b8
++     aplica-o. Um descodificador construído a partir de uma `Tactic` (os descodificadores de
+
+@ 0 2 0 086046f7e76c2bed182de4a04450563a
++     lança por meio dela, de modo que a estratégia em âmbito decide se uma descodificação que
++     falhou lança uma exceção, produz `Unset` sob `safely`, ou acumula. Nada do descodificador é
+
+@ 0 1 0 0b1d76477305678016ba698bbbe06e46
++     como argumento comum e não contextual, e aplica-o; ela não pode falhar.
+
+@ 0 1 0 1b5d6df61c45b4631d84d098755d9e88
++ entry .As   o extrator `As[T]`, que casa com um valor examinado que produz um `T` e vincula-o
+
+@ 0 1 0 1cdae60685c1365b039065d2c0d79eca
++       comum, ele aninha-se em qualquer padrão: nos grupos de um padrão `r"…"`, dentro de um
+
+@ 0 1 0 0fdb2310adaf550402ef82199e511ac5
++         Extractable to Int` em âmbito, inferindo o tipo do valor examinado a partir do valor
+
+@ 0 1 0 1d8800f8cc0d1149144f309586474afa
++         Extractable to Boolean` em âmbito; para texto, o que for exatamente `true` ou `false`.
+
+@ 0 1 0 0b8732539e4a4245100c593dd9b97b84
++       aplica, e aquilo sobre o que os codecs de cada formato de dados se constroem: `Person is
+
+@ 0 1 0 122d6ba92e6f5b1f09a3bbd725799e1d
++       O objeto companheiro contém os descodificadores a partir de `Text` para os tipos
+
+@ 0 1 0 0d7d137fef9fa9661ffdb31dfc171e64
++       mais baixa descodifica qualquer valor na sua própria forma como ele mesmo.
+
+@ 0 1 0 15917859ac11960619d34c90b7232997
++   entry .int   descodifica um `Int` a partir de texto decimal, lançando `Number.Error` se não puder ser analisado
+
+@ 0 1 0 1176ca2e9b9fd2780648db99e215cbe2
++       precisa de ser um inteiro decimal opcionalmente com sinal, sem espaço ao redor; qualquer
+
+@ 0 1 0 13c218b4f2d635af1327ae4cc7ae88d2
++   entry .byte   descodifica um `Byte` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
+
+@ 0 2 0 155c9d10cc4397d10de2091121bf109a
++       `Reason.Unparseable`; um inteiro fora de −128 a 127 lança-o com `Reason.OutOfRange`.
++   entry .short   descodifica um `Short` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
+
+@ 0 1 0 03b29fb8111c6a9d1e0e2f6a960ff9d1
++       `Reason.Unparseable`; um inteiro fora do intervalo de um `Short` lança-o com
+
+@ 0 1 0 022a8579e47f84c5167e35724c1afc99
++   entry .long   descodifica um `Long` a partir de texto decimal, lançando `Number.Error` se não puder ser analisado
+
+@ 0 1 0 16a5ad330ebe4c350904310970696ee0
++   entry .double   descodifica um `Double` a partir de texto, lançando `Number.Error` se não puder ser analisado
+
+@ 0 2 0 1ca5a5137fe56d0105d905f7b5c046ba
++       expoentes, `NaN` e `Infinity` são aceites como o Java os aceita.
++   entry .float   descodifica um `Float` a partir de texto, lançando `Number.Error` se não puder ser analisado
+
+@ 0 2 0 1bc2c48d8997a48c0da2d5eaa03d3d52
++   entry .char   descodifica um `Char` como o primeiro carácter do texto
++       Não precisa de tática. Qualquer texto além do primeiro carácter é ignorado, e o texto
+
+@ 0 4 0 000f2e22afe581601f4c775187353d16
++       carácter.
++   entry .boolean   descodifica um `Boolean` a partir de qualquer grafia de `Truth` em âmbito, sem distinção de maiúsculas, lançando `Truth.Error`
++       Precisa de uma `Tactic[Truth.Error]` e reúne toda `Truth` em âmbito (`Every[Truth]`). O
++       texto é aparado e convertido para minúsculas, e então oferecido a cada grafia de cada vez;
+
+@ 0 1 0 016b8a47279bd04819aace051ca260da
++       de `Truth`, está sempre em âmbito, e cada given de `truths` importado acrescenta uma grafia
+
+@ 0 1 0 1fa94b93ce3060be19fcfac090050fa1
++   entry .enumeration   descodifica um caso de `enum` a partir do seu nome, lançando `Enumerable.Error` se ele não nomear nenhum
+
+@ 0 1 0 191282ab5263ccff05ce990cd3584929
++       âmbito, e uma `Tactic[Enumerable.Error]`. O texto é primeiro mapeado pelo `#decode` do
+
+@ 0 2 0 155ff5332351f7c918ad4d0f2f26308e
++         cada formato que descodifica um campo `Optional` ou `Option`. O predefinido, `.default`, é
++         tolerante para qualquer formato: uma chave omitida é lida como `Unset` (ou `None`). O pacote
+
+@ 0 1 0 040202418e5f0f450288399684214755
++         (`strictJsonAbsence`), importado por nome, que tem precedência sobre o predefinido; também é
+
+@ 1 1 0 08875bb535a0d5d80114c0d4163348c4
++     entry .default   o predefinido do objeto companheiro para qualquer forma: tolerante
+
+@ 0 1 0 1e2c5b594aac42f80795c53004e0ccbc
++         por formatos que têm um literal null. O predefinido, `.default`, é tolerante: um null é lido
+
+@ 0 1 0 1c2262b94b0a985c08f8fa658898aca8
++         precedência sobre o predefinido.
+
+@ 1 1 0 194d7b8765f6f1050e08a92feae5155e
++     entry .default   o predefinido do objeto companheiro para qualquer forma: tolerante
+
+@ 0 1 0 02fe013b974c2ba1085257a1ad8c312c
++   entry .Fault   a política para um valor presente que o descodificador interno rejeita: a estrita lança um erro, a tolerante produz `Unset`
+
+@ 0 2 0 0a36cda626bb10800c1eb20b33cda8af
++         Uma política indexada pelo seu formato (`Decodable.Fault in Json`). O predefinido,
++         `.default`, é estrito: o erro do descodificador interno passa adiante. O pacote
+
+@ 0 1 0 1e2f53074032524806cd14727760401e
++         (`lenientYamlFaults`), importado por nome; sob ele, um valor rejeitado é descodificado
+
+@ 0 1 0 1945708871f2a6630bbbacca3294aacd
++     entry .default   o predefinido do objeto companheiro para qualquer forma: estrita
+
+@ 0 1 0 0a9b9d9b99816307140e1eb11caa0089
++   entry #decoded   descodifica um valor da forma como `Self`
+
+@ 0 7 0 13b5217263e9012c0da61160eb848273
++   entry #position   enriquece um foco posicional com o que se sabe da forma descodificada
++       Identidade por omissão. Um formato cujos descodificadores rastreiam em que ponto de um
++       documento um valor foi encontrado (o `Json.Decodable` do Jacinta) sobrescreve-o para
++       refinar um foco com informações derivadas da `Form` após a descodificação.
++   entry #map   um descodificador na mesma forma para um novo tipo, aplicando uma função após a descodificação
++       `summon[Int is Decodable in Text].map(Percent(_))` descodifica um `Int` e embrulha-o. O
++       resultado captura tanto este descodificador quanto a função.
+
+@ 0 3 0 095ea00937e5bd481562396d47a93a43
++       fique abaixo de cada given declarado no próprio companheiro.
++   entry #generic   descodifica qualquer valor na sua própria forma como ele mesmo: `T is Decodable in T`
++       O descodificador identidade, de modo que `json.as[Json]` ou `text.as[Text]` não precisa de
+
+@ 0 2 0 01ccef1c566ee64714350764f5c9a3ba
++       `Decodable in Text` que executa o descodificador sob `safely`. Essa ponte é o motivo pelo
++       qual `As[EmailAddress]` ou `As[Uuid]` funcionam para qualquer tipo que pode ser descodificado a
+
+@ 0 3 0 0fb4f0e751f7d0b7092b5b9e087bd796
++   entry .decodable   extrai qualquer tipo com um `Decodable in Text`, produzindo `Unset` onde o descodificador lança
++       A ponte de `Decodable` para `Extractable`: o descodificador é aplicado sob `safely`, de
++       modo que qualquer erro que ele lance torna-se `Unset`. Ela torna cada tipo descodificável a
+
+@ 0 1 0 1332017d5f82468c07932533214101c6
++   entry .textChar   extrai um `Char` de um texto de exatamente um carácter
+
+@ 0 2 0 08cd8fd4cc28e8121e67425187d2e472
++       Ao contrário do descodificador de `Boolean`, que apara, converte para minúsculas e
++       consulta toda `Truth` em âmbito, `As[Boolean]` casa apenas com as duas palavras exatas.
+
+@ 0 1 0 0f31705ca9ed089d17d1769dd051d95c
++       `t"North"` sem nenhuma instância escrita. O nome precisa de corresponder exatamente ao nome do
+
+@ 0 1 0 116a70bf009aecf80e9c3fd94fcc64ad
++       contém as conversões entre `String` e `Text`, a identidade e cada alargamento entre os
+
+@ 0 3 0 1a4aa88f3c1e68111d586e0e5165a798
++       dois sentidos, cada uma devolvendo `Optional` em vez de lançar, já que nem um nome nem um
++       ordinal têm garantia de corresponder a um caso. Os codecs derivados de cada formato
++       usam-no para nomear os casos de um enum, de modo que todos concordam.
+
+@ 0 1 0 068b0a92edb867a40c4fab90050134cd
++   entry .Error   texto descodificado como um enum que não nomeia nenhum dos seus casos
+
+@ 0 1 0 00b0036eb39a63e71e94025b19a5566c
++         (`validVariants`) of the enumeration `sum`_. Lançado pelo descodificador
+
+@ 0 1 0 02701e3b99a3aad218922c80c81f7ef4
++     entry #validVariants   os nomes de todos os casos, como o descodificador os aceitaria
+
+@ 0 2 0 15b1024824f79e7904cf92b16c492aa7
++       convenção, e `#decode` converte de volta. O descodificador `Decodable.enumeration`
++       descodifica por meio dele antes de procurar um caso, e relata os nomes válidos codificados
+
+@ 0 2 0 0a8c70e29c587c3e1858d2ffccde464c
++       partilhada livremente.
++   entry .apply   um `Identifiable` a partir de uma função de codificação e uma função de descodificação
+
+@ 0 1 0 0747ca592e1559830c9b1c14a6c15f82
++       subtrait de cada formato fixa o `#Reader` (o `Json.Parsable` do Jacinta define-o como
+
+@ 0 2 0 0f636dcd981ba115184aad17395ceeee
++       `#parse` não declara nenhum erro. Os utilizadores raramente escrevem um à mão: cada formato
++       deriva-os (`derives Json.Direct`), e o pacote `codecs` escolhe quando são usados.
+
+@ 0 1 0 01809648a6f032230313cc17c680876e
++ entry .Number   a sede de `Number.Error`, lançado quando um texto não pode ser descodificado como número
+
+@ 0 1 0 11b57ef18d230e1a1c3653b3da63a651
++   entry .Error   texto que não pôde ser descodificado como número, ou cujo número estava fora do intervalo
+
+@ 0 1 0 0892e522b084545803a3e7eda1cb676d
++         `specializable` because `reason`_. Lançado pelos descodificadores de números no objeto
+
+@ 0 1 0 123333d6f0913dbb17ef70440dbe117c
++     entry .Reason   por que o número não pôde ser descodificado: `Unparseable` ou `OutOfRange`
+
+@ 0 3 0 0938a9dac62ddd5201fde59e440fe1bf
++     entry #text   o texto que não pôde ser descodificado
++     entry #specializable   o tipo numérico como o qual o texto foi descodificado
++     entry #reason   por que ele não pôde ser descodificado, como um `Number.Error.Reason`
+
+@ 0 1 0 08ec3b4d589b4b820d6c6b37e9ad5c5e
++ entry .Truth   uma grafia de verdadeiro e falso, aceite pelo descodificador de `Boolean` quando em âmbito
+
+@ 0 3 0 1fdb06c0378e606d1cf7c7ea50ffe906
++       Uma `Truth` é um par de palavras, `#affirmative` e `#negative`. O descodificador de
++       `Boolean` reúne toda `Truth` em âmbito e aceita qualquer uma das suas grafias, depois de
++       aparar o texto e convertê-lo para minúsculas, de modo que várias podem estar em âmbito
+
+@ 0 2 0 0a046a841308cada1a0690c757889dc8
++   entry .trueFalse   a grafia `true`/`false`, sempre em âmbito por meio do objeto companheiro
++   entry .Error   texto que nenhuma `Truth` em âmbito reconhece como um `Boolean`
+
+@ 0 1 0 1e020c05f8f46d5b1c63610825f3d477
++         Erro `↯/s.25.2`: _`text` is not a recognized Boolean_. Lançado pelo descodificador de
+
+@ 0 1 0 1e7ea5e2ed53246b0d8e0845eba2cd56
++       Compara exatamente: o descodificador de `Boolean` apara e converte para minúsculas antes
+
+@ 0 1 0 096c2edf0c9775b81596ffea06e5b982
++ entry .truths   outras grafias de um `Boolean`, cada uma aceite ao lado de `true`/`false` quando importada
+
+@ 0 1 0 0b588105f255d073140a6f2f79a8fa79
++       descodificador de `Boolean` reúne cada `Truth` em âmbito, de modo que cada import
+
+@ 0 2 0 111072681df42cf50e44ce6dbd29026d
++       Cada formato com codecs gerados (“diretos”) oferece dois caminhos até um valor tipado: o
++       derivado, que constrói a árvore sintática do formato e a descodifica (ou codifica para
+
+@ 0 1 0 17dff2969f378f9a0607f67b697edceb
++       caminho para todos os formatos de uma vez. Sem nenhum em âmbito, um tipo segue o caminho
+
+@ 0 2 0 18afc53a5bb0b26a05bca62bb7ffc068
++   entry .direct   escolhe codecs gerados onde quer que um tipo possa ser expandido inline, para qualquer formato
++   entry .derived   escolhe os codecs derivados, mesmo onde há uma instância direta em âmbito

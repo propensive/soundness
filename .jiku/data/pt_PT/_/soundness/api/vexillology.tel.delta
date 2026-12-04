@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 003dbb0e496d918c08a0a0589ce8d0f9
++     único `Long`, e cada caso é dono do bit do seu ordinal. Uma flag é testada e ligada
+
+@ 0 2 0 009a6ea2ec937e5703d2c94423767631
++     coisa, ou nada, não pode ser alcançado; e o valor continua a ser uma única palavra de
++     máquina — de cópia gratuita, barato de armazenar, natural num formato binário — onde um
+
+@ 0 1 0 17a232f86038315805e7ebb7c214f263
++     enumeração seja `Enumerable`, o que cada `enum` do Scala 3 com casos singleton é.
+
+@ 0 1 0 1bec2b18240da2c21264d276daf786c2
++ entry .Flags   um conjunto de casos de uma enumeração, compactados como bits num único `Long`
+
+@ 0 2 0 0a42c0d8e18dee9508d9f0d1eb3d4a96
++       conjunto. `Flags[Color]()` é o conjunto vazio, e três métodos de extensão, no âmbito
++       implícito sem nenhuma importação, usam-no:
+
+@ 0 1 0 1afdbdc20b01e3610d4f7a40774840ec
++       de bit de um caso dá a volta, e ele partilha um bit com um caso inferior: não há
+
+@ 0 1 0 1d150dcdb506d21f14c5426e50366001
++ entry .internal   a sede do tipo opaco `Flags` e das suas operações
+
+@ 0 2 0 08af27a7fee4bf4c1a8b65f510eb7258
++       extensão sobre ele, que estão no âmbito implícito onde quer que haja um `Flags`, já que
++       partilham o seu objeto envolvente. `Flags` é exportado daqui para o pacote
+
+@ 0 1 0 03b8ffd234e69c450c9d933b48283d5a
++   entry .Flags   um conjunto de casos de uma enumeração compactados num `Long`; veja `vexillology.Flags`
+
+@ 0 1 0 1df7e43a1232f9850f322d615654a67a
++         O tipo opaco sobre `Long`. A sua página sob o pacote `vexillology` tem a descrição
+
+@ 0 1 0 0d58ae143a1bf70d150bc1e65c9cc432
++       Devolve o novo `Flags` em vez de alterar o recetor, então uma variável que guarda as

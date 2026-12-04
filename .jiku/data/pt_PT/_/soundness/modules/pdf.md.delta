@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 2 0 0ad8c526db6d9b6f1a40fd4fde2eab3b
++ Um documento [PDF](https://en.wikipedia.org/wiki/PDF) é lido como um valor tipado: as suas páginas
++ e a geometria delas, o texto disposto nelas, as fontes que usam, os seus metadados, marcadores,
+
+@ 0 1 0 12ee9057a0450b6811c9eebda876af5d
++ acrescentada ao ficheiro em vez de reescrevê-lo, então os bytes originais sobrevivem intactos.
+
+@ 0 2 0 1c3bdcfa5be18df3098e3cc3ca02b547
++ de referências cruzadas no fim do ficheiro. A sua camada interna é um content stream: uma máquina
++ de pilha cujos operadores posicionam glifos numa página. Nenhuma das camadas é difícil, e ambas
+
+@ 0 1 0 03ea0bd25c56114501c19cfcad15b702
++ declarado de um stream pode discordar do seu conteúdo. Um objeto pode estar presente numa
+
+@ 0 8 0 09ec0db0298f9db71f67161a13bb1327
++ Ler bem um formato assim significa nunca supor que o ficheiro está bem formado, e nunca guardar
++ dele mais do que o necessário. Um documento é *aberto*, o que mapeia o ficheiro e lê a sua tabela de
++ referências cruzadas. Páginas, metadados e texto são lidos por meio desse âmbito. O payload de um
++ stream é puxado de forma preguiçosa, descodificado pela sua cadeia de filtros, e não é materializado
++ na chegada. Onde um documento está danificado a ponto de a sua tabela de referências cruzadas já não
++ ser confiável, ele é recuperado varrendo o ficheiro diretamente em busca de objetos. Ler um
++ documento de forma preguiçosa por meio de um âmbito que possui o ficheiro é a forma descrita em
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md).
+
+@ 0 1 0 098f7e250d4528f215db4e6cf7500388
++ o conteúdo que será escrito, e as importações que permitem que os exemplos imprimam os seus
+
+@ 0 1 0 02024836d390c7d0014e26e44d083574
++ Um documento é criado num caminho e escrito dentro do âmbito do bloco. Um documento novo tem um
+
+@ 0 2 0 174d91076efb66df1941cb38a2551d86
++ O ficheiro é escrito inteiro num ficheiro temporário irmão e movido para o destino de forma
++ atómica, então uma falha no meio do caminho não deixa nada para trás.
+
+@ 0 1 0 019234c21e202c3405631a32ef04b332
++ Um documento é aberto a partir de um caminho ou de bytes, e lido dentro do âmbito do bloco. O
+
+@ 0 3 0 0d6e5af4791ca1900cbad650602336ab
++ Um documento cifrado é aberto fornecendo a sua palavra-passe, que é verificada quando o documento é aberto,
++ e não quando uma string é decifrada pela primeira vez. Uma palavra-passe é um segredo, então um
++ [`Cloak`](cryptography.md) precisa de estar no âmbito para dizer onde ela é armazenada:
+
+@ 0 1 0 029266b474fe83101de695df1b73396f
++ A árvore de páginas achata-se numa sequência, indexada por [ordinal](numbers.md), então `Prim`
+
+@ 0 1 0 1cb7a6ba315b28240f43a2170091a9af
++ formato permite, então uma media box declarada na raiz da árvore aplica-se a todas as páginas
+
+@ 0 1 0 13244dd9dc52cd421fc09d63ecdaa94c
++ row  `mediaBox`  sim  um `Pdf.Error`, já que uma página precisa de ter uma
+
+@ 0 1 0 19b682b28b3afb4f0fa1d092722d3ed5
++ A `width` e a `height` de uma página levam em conta a sua rotação, e é por isso que a página girada
+
+@ 0 1 0 0efb7d0319e681be1f7b0fcf31d0c965
++ O `text` de uma página executa o seu content stream e reconstrói a ordem de leitura a partir das
+
+@ 0 1 0 1a64da0d43f7994405db638f7e9022a9
++ row  nada: elas são adjacentes  nada, então juntam-se
+
+@ 0 1 0 1aeb846f9d44344b13d2382e513ba506
++ A página ainda não tem conteúdo, então o seu texto está vazio. Segmentos posicionados também estão
+
+@ 0 2 0 115a8b2e4c26db44106cd00332326c08
++ O dicionário de informações do documento é lido como um `Pdf.Info`, com as suas datas analisadas a
++ partir do formato `D:` do PDF, incluindo o seu deslocamento de fuso quando há um. Uma data
+
+@ 0 2 0 0a04dcfac766dfb81142f5844caf2686
++ row  `attachments`  os ficheiros incorporados
++ row  `annotations`, numa página  as anotações da página, como uma `List[Annotation]`
+
+@ 0 2 0 14f4c5d6ac7956c20f26ffaa6650391c
++ Uma anotação é um caso tipado, como `Annotation.Link` com o seu retângulo e a sua URI, ou
++ `Annotation.Note` com o seu conteúdo, e não um dicionário a ser inspecionado por chave.
+
+@ 0 1 0 065a8a070d5d7eb9006452b64380beb9
++ As operações de edição são executadas dentro de um âmbito de escrita e confirmadas como uma
+
+@ 0 1 0 105c7a2596ba1b661ce42ce58b5c8776
++ acrescentados com uma nova secção de referências cruzadas. Um leitor que só entende o ficheiro
+
+@ 0 1 0 1fb1b5b05ad9ddca148ba73daa15f415
++ `addResource` nomeia a fonte numa página, para que o conteúdo possa selecioná-la. Aqui a fonte
+
+@ 0 1 0 18f1b246d84ee1991ad2c45f4276453f
++ são o fim da cadeia. A descodificação para antes deles, e a imagem ainda codificada chega no lugar:
+
+@ 0 3 0 0d5e2470c5213c1f1fec27402dd75825
++ row  `ASCII85Decode`, `ASCIIHexDecode`  os bytes descodificados
++ row  `RunLengthDecode`  os bytes descodificados
++ row  `DCTDecode`, `JPXDecode`, `CCITTFaxDecode`, `JBIG2Decode`  a imagem codificada, sem descodificar
+
+@ 0 1 0 1de29e496eb9e758189d1c013b7445c5
++ O payload chega como um [stream](streams.md) de bytes, então um ficheiro ou uma imagem incorporada
+
+@ 0 2 0 0c99f30f2bc2f2e01218891a218ea667
++ Onde uma tabela de referências cruzadas está em falta ou errada, como após um download truncado
++ ou um reparo por outra ferramenta, a tabela é reconstruída em vez de receber confiança. O ficheiro
+
+@ 0 1 0 18f289d5734e31421007b02e7df80808
++ - [Fontes](fonts.md) descreve o `Sfnt` que é incorporado num documento, e a sua redução a um
+
+@ 0 2 0 0e6a5dd8a22c81da184bdf07a091774d
++ - [Sistema de ficheiros](filesystem.md) descreve os caminhos e os âmbitos `create` e `open`.
++ - [Criptografia](cryptography.md) descreve o `Cloak` que guarda uma palavra-passe.
+
+@ 0 1 0 196ad5b350eea16f113ed7163b3f332b
++ - [Compressão](compression.md) descreve o Flate e o LZW que os filtros de stream descodificam.

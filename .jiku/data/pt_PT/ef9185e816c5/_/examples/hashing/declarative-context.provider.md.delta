@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 11f0163fe4b39e4e169856722a52c9ac
++ # O fornecedor decide quais algoritmos existem
+
+@ 0 2 0 1a37fb8d3d51ae7d09c936b174d5e942
++ Os algoritmos vêm de um fornecedor, que é escolhido por um import. O JDK não tem BLAKE3, então, sob
++ o seu fornecedor, um digest BLAKE3 não é uma falha em tempo de execução, mas um erro de compilação.
+
+@ 0 1 0 122269ed73e61c4f1f82578970586563
++ fornecedores, e [BLAKE3](../../soundness/modules/hashing.md#blake3) os modos deste.

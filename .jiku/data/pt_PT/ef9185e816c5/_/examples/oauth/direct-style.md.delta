@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0ce335bbe3f0faae0f94d66905814200
++ # Um token, obtido numa linha
+
+@ 0 1 0 0ad72d06689704ea0035b4031473ce2b
++ A concessão client-credentials é um pedido a um servidor de autorização e uma resposta a
+
+@ 0 2 0 1e76f09754c0d5ba14bd5da2b95b421a
++ O exemplo é compilado, e não é executado, já que contactaria um servidor de autorização.
++ [Obter um token](../../soundness/modules/oauth.md#obtaining-a-token) traz as outras concessões,

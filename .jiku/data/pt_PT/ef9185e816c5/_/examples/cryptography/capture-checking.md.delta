@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 092ca05abbda971d13f160acb2710e22
++ feito no bloco é um dado e pode sair dele. Uma função que continuaria a cifrar depois carrega a
++ capability consigo, e o compilador barra-a na fronteira do bloco.
+
+@ 0 1 0 03fd012cb02b3a5115358f360608254c
++ chaves, modos e preenchimentos, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) a

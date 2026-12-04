@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 2 0 1e28b4580df662a40ed9dbc67fcadb96
++     _Polaris_ lê dados binários estruturados — os registos de largura fixa de cabeçalhos de
++     ficheiro, pacotes de rede e protocolos de dispositivos — mapeando bytes para tipos Scala. Uma
+
+@ 0 1 0 015e63345fdc590411008088f73f8be4
++     layout binário: o tipo de cada campo declara a sua largura e a sua interpretação, e a derivação
+
+@ 0 1 0 04bb2b150645d2080433ecb1b734f9e3
++     `Debufferable` é a classe de tipos de leitura, com instâncias para os dezasseis tipos
+
+@ 0 1 0 0739924d62b50962176264ae693f24bd
++ entry .Sextant   uma posição de leitura num array de bytes: a capability mutável que `unpack`s sucessivos avançam
+
+@ 0 1 0 0336b2832aaf3c0e049f3921024341d3
++       exclusiva (`Sextant^`) pode avançá-lo. Dois leitores partilhando uma posição
+
+@ 0 1 0 13097d9a727e13ed06779732a3a1cd6d
++       no deslocamento 0 e passa-o como valor contextual ao bloco, onde `unpack` o encontra:
+
+@ 0 2 0 190be219ef9df4a00369addc7bbbae14
++       (por omissão, 0). Ele é `Findable`, então buscas em tempo de compilação por capabilities no
++       âmbito conseguem vê-lo.
+
+@ 0 2 0 13643214d73bf3b803d13a5db0ae1f9f
++       Cada `unpack` avança-o pela largura do valor lido, então ele diz onde a próxima leitura
++       vai começar, para um formato que regista onde uma secção começa.
+
+@ 0 1 0 1f78aa9a799f52ef0aef69393a6a64eb
++       Um método `update`, então precisa de uma referência exclusiva ao sextant: ele salta
+
+@ 0 1 0 1dee0cf70419121109a9136c9af36ee3
++     valor e avança além dele. O resultado do bloco é devolvido; o sextant não escapa dele.
+
+@ 0 1 0 1dc40eedaa952ef90a8248ca89a595af
++ entry .unpack   lê o próximo valor de um tipo a partir do `Sextant` no âmbito e avança além dele
+
+@ 0 1 0 07aa1909accb23ad0f75fb478a220b15
++     `Debufferable`, o resultado é o valor, e o sextant avança pela sua largura; para um array
+
+@ 0 1 0 12b9ce2f4adc9a1102c5c4339c8491b1
++ entry .unpackFrom   lê um valor de um tipo escolhido a partir de bytes num deslocamento
+
+@ 0 1 0 091fb23315d9bf7f17037da808658a46
++     seria cerimónia. Como com `unpack`, um tipo array dá uma função de uma contagem para o
+
+@ 0 1 0 02315e74fb10851e0fb4a87b2c364cfd
++     soma das larguras dos seus campos para um produto derivado, incluindo registos aninhados.
+
+@ 0 1 0 02d0c42a74c081b704cd029ac466a31e
++       `#debuffer`, que lê um a partir de um `Sextant` e avança-o por essa largura. O objeto
+
+@ 0 2 0 06db07725bcbe69001ff0aa862280de1
++       Uma case class deriva a sua instância das dos seus campos, que são lidos na ordem de
++       declaração; um campo cujo tipo é ele próprio um registo derivado contribui com toda a sua
+
+@ 0 1 0 0e4032d20d311aeb146a247e97b6213c
++       exemplo, ou um tipo com a sua própria interpretação de alguns bytes — define uma instância
+
+@ 0 1 0 0c0504229a82a9e408ac134969921c87
++       binário não tem tag predefinida.
+
+@ 0 3 0 1cc8a41c0127ae780e303fa3be39e5fa
++         Construída por `.conjunction`, que `Debufferable.derived` chama para uma case class: a sua
++         largura é a soma das larguras dos campos, e o seu leitor lê cada campo de cada vez pelo mesmo
++         sextant e constrói o produto. Normalmente não é nomeada pelo código do utilizador.
+
+@ 2 1 0 0679583b361c918614916fa4bd9ee90e
++   entry .conjunction   deriva uma instância para um produto a partir das instâncias dos seus campos
+
+@ 0 1 0 19d8aa4629c97d3f158c9ae774ba2d15
++       o código do utilizador escreve `Debufferable.derived` em vez de chamar isto.
+
+@ 0 3 0 083b402e5b913ac012a3f78c2153ea23
++   entry #debuffer   lê um valor a partir de um `Sextant` e avança-o por `#width`
++       Recebe um `Sextant^` exclusivo, já que a leitura move a sua posição. Uma instância escrita à
++       mão deve declarar o seu parâmetro como `Sextant^`.
+
+@ 0 2 0 1bb4baca2e5866891317fe6db4923649
++       função de uma contagem para o array (`.frozenArray`). O segundo é como uma secção prefixada
++       por contagem é lida numa única chamada, com a contagem fornecida assim que é conhecida:
+
+@ 0 1 0 022dddba0f5525e41cc8677421173bcc
++       `ClassTag`. O seu resultado regista os dados e o deslocamento inicial e cria um sextant novo
+
+@ 0 2 0 01b783954381864915936ac361201966
++       ocupa e `#sextant`, que escreve um por meio de um `Sextant`. Os produtos derivam as suas
++       instâncias das dos seus campos com `Bufferable.derived`, como faz `Debufferable`, então um
+
+@ 0 3 0 12888e52c3388e6617ba5443a6c06168
++         Construída por `.conjunction`, que `Bufferable.derived` chama para uma case class: a sua
++         largura é a soma das larguras dos campos, e o seu escritor escreve cada campo de cada vez pelo
++         mesmo sextant. Normalmente não é nomeada pelo código do utilizador.
+
+@ 2 1 0 17b98c8e9d55166f1e152b0e443c7aa6
++   entry .conjunction   deriva uma instância para um produto a partir das instâncias dos seus campos
+
+@ 0 1 0 1f27ba799974c7761fd9ba7ed1a3382f
++       Recebe um `Sextant^` exclusivo; uma instância escrita à mão deve declarar o seu parâmetro

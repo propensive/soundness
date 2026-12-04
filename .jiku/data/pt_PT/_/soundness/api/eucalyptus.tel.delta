@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 2 0 076f24772440ddd01c3e0126c0e9c398
++     `LogSink`, vivem em `anticipation`, abaixo de cada biblioteca que faz log. Eucalyptus fornece
++     o que uma *aplicação* acrescenta: um `Logger`, que é um `LogSink` posto em âmbito como given,
+
+@ 0 4 0 1facd0dfde76dfd413eab4b3a4d72f6f
++     Cada `Logger` em âmbito recebe cada evento que admite, de modo que o roteamento é uma questão
++     de quais loggers estão em âmbito, cada um com o seu próprio limiar, as suas categorias, o seu formato
++     e o seu destino. Sem nenhum em âmbito, o logging é silencioso e gratuito: o argumento de todo
++     método de `Log` é por nome, e nunca é avaliado a menos que algum logger aceite o seu nível.
+
+@ 0 1 0 0a6e235be0e272a2079cf8750e9b19ba
++     Um `Logger` escreve num daemon de segundo plano, então precisa do `Monitor` que
+
+@ 0 2 0 01dfdf7393f5c0fb1551db377163eb2c
++     no fim da supervisão, e de um `Writable` para o seu destino. O seu formato é escolhido importando
++     pelo nome um given de `logFormats`, e `logging.silentLogging` silencia um ficheiro inteiro;
+
+@ 0 1 0 1d1c584b4671adb01a24d24208af96df
++     `logging` fundem-se com os do próprio guarda-chuva.
+
+@ 0 1 0 037435b3ab58e6651f8cfcc9a53d5297
++ entry .Logger   um sink de log que renderiza cada evento por meio de um formato e escreve-o num destino
+
+@ 0 2 0 049206524a44922d15bacdadd8fe4770
++       Um `Logger[Event, Form]` é um `LogSink`: posto em âmbito como given, recebe cada evento do
++       tipo `Event` (ou de um subtipo) registado nesse âmbito, no seu nível limiar ou acima dele.
+
+@ 0 1 0 136d1c130669e8f7086d3e2824b3d589
++       `Message`, em que cada evento `Communicable` se converte.
+
+@ 0 1 0 09c2c9d41fdd2d54148a61de32f3a3dc
++       Vários loggers podem estar em âmbito ao mesmo tempo, e `Loggable.fanOut` entrega cada
+
+@ 0 2 0 129dddfc88c01dce197fda74b8bdbd26
++       A formatação acontece na thread que faz o log, e a escrita num daemon: cada evento torna-se
++       um registo numa fila, que o daemon envia como stream ao destino. Uma escrita que falha
+
+@ 0 2 0 00ea12ba09be31f2066f95faa1f55e8b
++   entry .apply   cria um logger que escreve num destino, com um nível limiar e categorias opcionais
++       `Logger(destination, level, name, categories)`. O `level` tem como predefinição
+
+@ 0 2 0 18227dd87b48c632163c66c3c6cfe765
++       admite apenas eventos cujo tipo em tempo de execução mistura um dos seus traits marcadores.
++       `name` é aceite, mas ainda não é usado.
+
+@ 0 1 0 0d431b64411c154603dd611be101a443
++       Ele precisa de ter em âmbito um formato, `Form is Inscribable in Format` para o portador do
+
+@ 0 1 0 01ba0e9e1a1084680cbbfd8d0d0496c0
++       mesma posição do código-fonte partilha um só, de modo que um given reavaliado a cada
+
+@ 0 1 0 0bcb6ad4ccf663bf0a90d99829b086dd
++   entry #accepts   se o logger regista eventos de um nível: no seu limiar ou acima
+
+@ 0 2 0 08c88cb6fd9a8cb91e854c6410dd7b8d
++       Chamado por `Loggable.fanOut` depois de `#accepts` e `admits` passarem; o evento é
++       formatado na thread que chama e o seu registo é enfileirado para o daemon escritor. Em
+
+@ 0 1 0 18cf78cf9eedb98710f55d821dd8fe8f
++ entry .Inscribable   um formato de log: como um valor é renderizado, com o seu nível e o seu carimbo de tempo, como um registo
+
+@ 0 2 0 0cf8d7d3fceb382411175dd8d613d456
++       valor, o seu `Log.Level` e o seu carimbo de tempo (milissegundos desde a época) num registo
++       do tipo `Form`. Um `Logger` usa o que estiver em âmbito para o seu tipo portador; os predefinidos
+
+@ 0 2 0 04b14e4fe719870313d91f2ac97eaec0
++       Um formato de texto deve terminar cada registo com uma quebra de linha, já que um destino
++       escreve os registos um depois do outro.
+
+@ 0 1 0 1ca05b041972caa2023273b965ac6b34
++   entry #formatter   renderiza um valor com o seu nível e o seu carimbo de tempo como um registo
+
+@ 0 1 0 1e027d3ad67eab041a9f68dd3d29243f
++   entry #format   renderiza um valor como um registo, como método de extensão sobre o valor
+
+@ 0 5 0 09dd3e2118a3aff31f397c2a5f9da848
++ entry .mute   executa um bloco com o log de um tipo de evento suprimido, quaisquer que sejam os loggers em âmbito
++     `mute[Event]:` avalia o seu bloco com um given `Event is Loggable` silencioso, que tem
++     precedência sobre o `Loggable.fanOut` que os loggers em âmbito forneceriam, de modo que os
++     eventos exatamente desse tipo são descartados dentro do bloco, enquanto qualquer outro evento é
++     registado normalmente. Eventos transcritos para outro tipo antes de serem registados não
+
+@ 0 1 0 0b81f9bae4ae37bf14c181994c0d8e07
++     Um `java.text.SimpleDateFormat` para `yyyy-MMM-dd HH:mm:ss.SSS` no fuso horário predefinido da
+
+@ 0 1 0 18bac52e4ac9bfd50bdce5e1a0e83de7
++       `Syslog(tag)` é um destino para um `Logger` com formato `Text`: os seus registos são
+
+@ 0 1 0 059b4973ab8745cb18ce01f527b09300
++       é registada em log.
+
+@ 0 1 0 057735885f80372c12d5b77b68ca2f4a
++       comando `logger` precisa de estar no path: isto é para sistemas do tipo Unix.
+
+@ 0 2 0 12608f5b7be841091bcc4288e25949ec
++       Precisa de um `Monitor` em âmbito, que o bloco `supervise` do `Logger` fornece. O texto é
++       codificado na página de código predefinida do sistema.
+
+@ 0 1 0 14d5737693eeb21d0338308af584a930
++ entry .logFormats   os formatos de log predefinidos, cada um um given a importar pelo nome
+
+@ 0 2 0 13134a2b821ed9270640542581f4f4aa
++       Um `Logger` renderiza cada evento por meio do given `Inscribable` em âmbito para o seu
++       portador, e nenhum está no âmbito implícito: importa-se um pelo nome, já que `import
+
+@ 0 1 0 12fd51476079b65f04b9a099d4be4da4
++       qual um `Logger[…, Message]` transcreve cada evento. `textLevelLogFormat` e
+
+@ 0 1 0 0fe2d5836f1309bc170c924c51e37d44
++       `Communicable`. Adequado a um destino que acrescenta o seu próprio carimbo de tempo, como
+
+@ 0 1 0 14ab1da335a3261013e749caa9258a81
++       uma `LogPalette` em âmbito para as suas cores. As mensagens são cortadas em linhas de no
+
+@ 0 1 0 173ce4d5ba2a92c113f745f272d609a3
++       Os registos não trazem quebra de linha no final, então eventos consecutivos escritos em
+
+@ 0 1 0 1ef3286348abf3ca0847cce6db2a79ee
++   entry .teletypeableLogFormat   renderiza um `Log.Level` como um rótulo em negrito sobre a cor da `LogPalette` para o seu nível
+
+@ 0 3 0 0449a94962f25d211de06566177c595e
++       Google Cloud lê da saída padrão de um contentor. Os níveis são mapeados para `DEBUG`,
++       `INFO`, `WARNING` e `ERROR`; a mensagem é o seu texto puro, sem estilo. Nenhum carimbo de
++       tempo é escrito, já que o agente regista o seu, e o registo não tem quebra de linha no
+
+@ 0 1 0 1c69976bee0c610713807c615277b7c4
++ entry .logging   loggers a importar pelo nome, que se sobrepõem aos que estão em âmbito
+
+@ 0 5 0 0bc8575b25188cb60c7f1e0f3f84fb24
++       nome tem precedência sobre o `Loggable.fanOut` do âmbito do companheiro que os loggers em
++       âmbito fornecem.
++   entry .silentLogging   descarta cada evento, em todo o âmbito para o qual é importado
++       `import logging.silentLogging` fornece um `Loggable` silencioso para qualquer tipo de evento,
++       de modo que nada registado no ficheiro chega a qualquer `Logger`, e nenhum evento chega a

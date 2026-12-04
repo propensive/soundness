@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 1d84c37dc22868141a3b3c7280eb85a4
++ Um keystore é aberto durante um âmbito, com a sua palavra-passe fornecida como flag. Este erro cobre um
+
+@ 0 3 0 05bb43aa31180f5b0c4fc1359a291f15
++ Uma palavra-passe errada e um keystore corrompido são deliberadamente indistinguíveis — ambos são
++ `Unreadable` —, já que distingui-los revelaria a quem tenta adivinhar qual dos dois correu mal.
++ A escrita num keystore ainda não é suportada.

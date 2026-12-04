@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 00d7d3d357ed067e0f7db6b9e5fe2840
++ `System.properties.os.name()`. Cada uma é descodificada para o tipo que se sabe que ela contém, então

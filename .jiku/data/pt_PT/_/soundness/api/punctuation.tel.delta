@@ -1,0 +1,372 @@
+jiku 2 language
+
+@ 0 1 0 0cd2dcdb9fde462c048331b152756fec
++     texto puro de readmes, comentários e documentação — numa árvore sintática tipada, e
+
+@ 0 1 0 1498e57492a37edb1f9ca4ef6860fc2c
++     texto chega como um stream, um carácter de cada vez.
+
+@ 0 1 0 1655b4fba2e625b41b763e051ad35c45
++     `Prose`. Um valor `Markdown` regista qual das duas ele contém como o seu `Topic`: um
+
+@ 0 1 0 098e87bf6031404d016f014e93cc9d3b
++     válido no seu lugar: conteúdo de fluxo para um documento, conteúdo de frase para a prosa.
+
+@ 0 1 0 035b819597e1442b1f6bd17a2a7ed996
++     `read[Markdown of Layout]`. A análise é total: não existe erro de parsing, já que qualquer texto
+
+@ 0 1 0 13cf1ac02404070a1f86d3bb9d8b5093
++     `MarkdownPalette.default`, ficam em objetos companheiros e são resolvidos pelo âmbito
+
+@ 0 1 0 145d2243348516a21a961cda793318e3
++     código-fonte (`show`) quebra os parágrafos na largura do `Markdown.Formatting` no âmbito, que
+
+@ 0 1 0 1871cd6533e1f425118e602053633130
++     `Hyphenation` no âmbito, que não hifeniza nada a menos que uma como
+
+@ 0 1 0 0e309455dee7ef860f09edfb9db90a00
++       que o parser já resolveu nos links que as usavam. O seu membro de tipo `#Topic` diz que tipo
+
+@ 0 1 0 13a6fed5c0bf648b05ab1d1c068d59ce
++       `Html of Phrasing` para a prosa, de modo que cada um é bem formado no seu lugar; `show`
+
+@ 0 1 0 02eb5461137afe241dec01ba533e733b
++       novo, dá uma árvore igual, quebrado na largura do `Markdown.Formatting` no âmbito; e
+
+@ 0 1 0 0cebc3310bed46c802df5ad0bc0fd382
++       Dois valores `Markdown` são iguais quando os seus filhos são iguais: as referências de link
+
+@ 0 1 0 0be99e324306c8db0a2599a50d11d09d
++         O valor contextual que `show` consulta num `Markdown`. O seu único ajuste é `#width`, a
+
+@ 0 2 0 1f281d272c45bd3a1c2f6b64f67060ae
++         cada parágrafo numa única linha. O given `.unbounded` do objeto companheiro é o
++         predefinido, no âmbito implícito, então `show` funciona sem import; uma formatação limitada,
+
+@ 0 2 0 0ebb54e021fe97c20e731e008a0bae9a
++         saída quebrada. O mesmo valor por omissão é `formatting.unboundedMarkdownFormatting`, para ser
++         importado pelo nome e sobrepor uma formatação limitada num âmbito envolvente.
+
+@ 0 1 0 12b7e24e88196c1514026d341940ad9b
++         mesma árvore que o seu código-fonte sem quebras. `Markdown.Formatting` é um `Formatting`
+
+@ 0 3 0 142b0a59871738be0e7e790fccf7441f
++     entry .bounded   uma formatação que quebra os parágrafos numa coluna: `Markdown.Formatting.bounded(80)`
++     entry .unbounded   o given de formatação predefinida: os parágrafos ficam numa linha
++         No âmbito implícito por meio do objeto companheiro, então `markdown.show` não exige
+
+@ 0 1 0 10c5890ce54f27050befcd22232b4792
++         pelo nome e sobrepor uma formatação limitada num âmbito envolvente.
+
+@ 0 1 0 1f1c44ebb569c437153ae16ab5a41966
++         definições que um documento declara são mantidas em `Markdown#linkRefs` quando os
+
+@ 0 2 0 08bc5f8859bf118a0e7e1f393f430d02
++         a sua definição, e é por isso que um documento em stream só está completo no fim da sua
++         entrada —, e `show` escreve-as de volta no fim do documento.
+
+@ 0 1 0 15768c26dd1fd8781b83b8335972957b
++       O given `Aggregable by Text` que permite ler um documento de um ficheiro, de um recurso ou
+
+@ 0 1 0 1a06fc1305402a81023aad8ef1d31e4a
++       total, e o seu caminho de streaming analisa os chunks conforme chegam, retendo apenas a
+
+@ 0 1 0 113c2e09f2d5ff8114f913ecb75f21af
++       invertida antes de qualquer carácter que de outro modo pudesse abrir uma construção
+
+@ 0 2 0 0da26934c8af881410e6c6a1f74e8532
++       é quebrado na `#width` do `Markdown.Formatting` no âmbito, ilimitada por omissão, e as
++       referências de link são escritas depois dos blocos. Está no âmbito implícito por meio do
+
+@ 0 1 0 0c603dd15544e86d069d024853d25e42
++   entry .inspectable   mostra um `Markdown` como a sua árvore, nó por nó, com a linha de cada bloco
+
+@ 0 1 0 005494d0528b7b150321c11b856ef892
++       do seu case, com os seus campos separados por `╱`, um `Optional` ausente como `○`, e cada
+
+@ 0 1 0 1c1bd285bf207a30049701d14b2c97fd
++       O given `Renderable` que dá `prose.html` como um `Html of Phrasing`. O texto torna-se um
+
+@ 0 2 0 0e6bf0b77dbb814c18c36d439184a379
++       com o seu `href` (e `title`, se tiver um), `Image` um `img` com os seus `src`, `alt` (o texto
++       puro do seu conteúdo) e `title`, `Linebreak` um `br`, `Softbreak` uma nova linha, e
+
+@ 0 3 0 0346df08cc4d232b02bb76fd86d63e3b
++       percentagem, como exige a especificação CommonMark.
++   entry .layout   renderiza um `Markdown of Layout` como conteúdo de fluxo HTML, com os blocos de código formatados pelos `Formattable`s no âmbito
++       O given `Renderable` que dá `document.html` como um `Html of Flow`. Os títulos tornam-se
+
+@ 0 1 0 08918255743d5620189be5e1809f2ac8
++       conteúdo de frase dos seus parágrafos, sem elementos `p`; os de uma lista espaçada os
+
+@ 0 2 0 0eb772e0562a11b7156af0f539d96c23
++       local da chamada (convocados juntos como um `Every[Formattable]`), até que um aceite a sua
++       info string; sem nenhum, ou sem nenhum que aceite, ele torna-se `pre` e `code`, com uma
+
+@ 0 1 0 1bcd2ada3442c4f700bae3cd25431462
++       os predefinidos, e são importados pelo nome.
+
+@ 0 1 0 0234a3afaa65c0ec1c58ca82cbe85510
++       que reconstrói um documento analisado a partir dos seus `#children`.
+
+@ 0 1 0 1332b79600ba9c9f0d180a7f2446b699
++   entry .sections   divide um documento nas suas quebras temáticas, numa lista de documentos
+
+@ 0 2 0 15faa82492ff700d01f68ce944e57527
++       seguinte tornam-se um documento próprio, sem a quebra; o resultado tem um documento por
++       secção, cada um sem referências de link próprias. Um documento sem quebras é uma secção.
+
+@ 0 1 0 1e9536387b30cbf601bededef9b8adba
++       links que as usavam. `show` escreve-as de volta no fim do documento; um
+
+@ 0 1 0 162fb8c2825dd470066e04dc908281d1
++       contém conteúdo inline, ele contém-no como nós `Prose`; onde contém outros blocos, como
+
+@ 0 2 0 02c33e65f138aa331afba8c8ba863d99
++       (por meio de `Markdown.layout`); dentro do seu documento, ele é inspecionado como o nome
++       do seu case e os seus campos.
+
+@ 0 1 0 172eb84becfed8cf096c1c07d084ff53
++       é mantido como parte da linha. Duas árvores que diferem apenas nas suas linhas são iguais,
+
+@ 0 1 0 05d83469b17b87e31479b26a93d5b20c
++       Um `Paragraph` ou `Heading` dá a sua própria `Prose`; um `BlockQuote` dá o conteúdo inline
+
+@ 0 1 0 0afc647e163aa79f154747bfb6e99f57
++       bloco HTML dá `Nil`, já que o seu conteúdo ou são blocos ou nem é prosa.
+
+@ 0 1 0 195513c8d2d883d90935c6fd6456787d
++       `Layout.Heading` contém e um `Markdown of Prose` lista. Os seus cases são:
+
+@ 0 2 0 04935a8217edccc80b3bd62a1f100418
++       row  `Textual(text)`  texto puro  escapes e referências de entidade já descodificados, então `\*` é `*` e `&amp;` é `&`
++       row  `Softbreak`  um fim de linha dentro de um parágrafo  renderizado como nova linha em HTML e como espaço num terminal
+
+@ 0 2 0 0ac03ffa973355b11c36df7706cbeeb3
++       row  `Link(destination, title, prose*)`  um link inline, de referência ou automático  a referência já resolvida no seu destino e título opcional
++       row  `Image(destination, title, prose*)`  `![alt](src "title")`  o seu conteúdo é o texto alternativo
+
+@ 0 2 0 11970fc3def0052202fd075a019e605e
++       Apenas `Link` e `Image` expõem o seu conteúdo aqui: `Emphasis` e `Strong` contêm o seu como
++       o seu campo varargs, casado como `Prose.Emphasis(prose*)`.
+
+@ 0 1 0 0c0d29933590d2d317be5603a2379ab7
++       é total — qualquer texto é algum documento —, então nada é lançado, e nenhuma `Tactic` é
+
+@ 0 1 0 15670a57157afe520d34db0c04b4feac
++       As formas em chunks consomem a sua entrada incrementalmente, linha por linha, retendo apenas
+
+@ 0 1 0 1e0f9db31d7a601506c9dd86980114ca
++       streaming com um carácter por chunk, de modo que um documento dividido em qualquer ponto
+
+@ 0 1 0 1962e503ccd4bd221dc8a1d3ea3f1662
++       contam como avanço até ao próximo limite de quatro colunas na indentação, como diz a
+
+@ 0 1 0 0a2824e43a3517b0020ecfa5ac7ed5c6
++   entry .parse   analisa Markdown num `Markdown of Layout`, a partir de texto ou de chunks
+
+@ 0 1 0 12bf7f3baabe1d440340cbb311b7ae4c
++       a última das quais consome o seu stream. A forma de texto faz a varredura com a busca de
+
+@ 0 6 0 185f1fc3ab8c9e9d0a97415c2c9521c1
++       `Markdown of Layout` é renderizado (`Markdown.layout`), cada given `Formattable` visível
++       no local da chamada é coletado num `Every[Formattable]`, e cada `Layout.CodeBlock` é
++       oferecido a eles de cada vez: `#format` recebe a info string do bloco (cortada nos espaços em
++       branco) e o seu conteúdo, e devolve o HTML a usar ou `Unset` para recusar, caso em que o
++       próximo é consultado, e por fim o bloco torna-se um `pre` e `code` simples. `Self` é o
++       tipo rótulo da linguagem, então um given lê-se como `"scala" is Formattable`.
+
+@ 0 1 0 0b4f9deb41caec8207c72faacf3bbdb8
++       As instâncias predefinidas estão no pacote `formattables`, contribuído por `harlequin.md`:
+
+@ 0 1 0 1e5b2c4be4b4b40c1c090bdcd1e4e482
++       deste trait no âmbito onde `html` é chamado.
+
+@ 0 1 0 0cf089af1c45bbc508f8ad77b06b4af3
++       é o código, com a sua nova linha final. Uma implementação verifica a primeira palavra e
+
+@ 0 1 0 12b01531695b43e8198179eaf21cdba0
++       (`#phrasing`). Nada na biblioteca a chama: a renderização HTML predefinida são os givens
+
+@ 0 1 0 0f33f45d3b6bfdcb198c8607595e4b4b
++       O pacote de escolhas para `show` sobre um `Markdown`. O seu único membro reafirma o valor predefinido
+
+@ 0 1 0 113ce22a71f77e80107d6f096bbf5dbd
++       limitada que um âmbito envolvente definiu. Uma largura limitada não é membro do pacote:
+
+@ 0 2 0 1840c48c9908402e1445b011b9fb4a73
++   entry .unboundedMarkdownFormatting   os parágrafos são escritos numa linha cada, por mais longos que sejam
++       O mesmo valor que `Markdown.Formatting.unbounded`, que já está no âmbito implícito; este
+
+@ 0 1 0 0e5176b1d711e21a0ae2463acff1027b
++ entry .construables   o mapeamento de tipos de média que faz das respostas `text/markdown` um `Markdown of Layout`
+
+@ 0 3 0 0dccf05d65a3d0ab160910a91750e52a
++       descodificam o corpo de uma resposta pelo seu tipo de média por meio dos givens
++       `Construable` no âmbito. Importar `markdownConstruable` pelo nome mapeia `text/markdown`
++       num documento, lido por meio de `Markdown.aggregable`.
+
+@ 0 1 0 1b093db6ca78b2db104f2c5934b8920f
++       `markdownPrintable` acionam. Ele transforma um `Markdown of Layout` num `Teletype` da
+
+@ 0 3 0 10601727b3cbf0321b6b7f5f01156f95
++       `Hyphenation` no âmbito; a ênfase fica em itálico e a ênfase forte em negrito; um trecho
++       de código é colorido sobre um fundo; um link é sublinhado, colorido e envolvido num
++       hyperlink OSC 8 para o seu destino, assim como uma imagem, mostrada como o seu texto
+
+@ 0 1 0 14bb7b6d200ccf0d19a55d29730205ca
++       itens de lista pendem de um `•` ou do seu número; uma quebra temática é uma linha `─` de
+
+@ 0 1 0 035921e75088d806142712e845c8b30f
++       pelo primeiro `TeletypeFormattable` no âmbito que aceite a sua linguagem, ou atenuado se
+
+@ 0 1 0 169913b03c2221020a6a10d139872c4c
++       As cores vêm da `MarkdownPalette` no âmbito, cujo valor predefinido no objeto companheiro serve a um
+
+@ 0 1 0 1a46ea9e7f45d13506e29aa8a571ff21
++       `teletypeFormattables.javaTeletypeFormattable` os dois predefinidos.
+
+@ 0 1 0 0acd4554cb442248051172bc9ba78131
++   entry .render   um documento como um `Teletype` da largura dada, com a paleta, a hifenização e os formattables no âmbito
+
+@ 0 1 0 05bb1e6a126b6e4c1e7e3529484fed82
++       lista é quebrado no que resta depois da sua barra ou marcador. O resultado é um
+
+@ 0 1 0 0604e499ebd3576e10577e01530f27f8
++       mostrar um documento numa consola: `Renderer.render` com a largura predefinida de 80 colunas.
+
+@ 0 1 0 18fbc78484e248361048ae6b38fa1f17
++       predefinição no objeto companheiro) e os `TeletypeFormattable`s no âmbito para os blocos de
+
+@ 0 1 0 13d296ed02428b010aa6e52baab6a6d3
++ entry .markdownPrintable   imprime um documento num terminal na largura que o seu `Termcap` informa
+
+@ 0 3 0 194d9b9aaeb9fc7b1a306c76be99b564
++       um documento diretamente num `Out` de terminal, renderizado pelo `Renderer` na largura
++       do `Termcap` no âmbito e convertido em escapes ANSI pelo `Teletype is Printable` da
++       escapade. Um termcap que não conhece a sua largura (os `termcapDefinitions` embutidos
+
+@ 0 2 0 122e4f8ed83957be09d733168c3c8d9a
++       É um given de nível superior, e não um membro de objeto companheiro, porque o seu sujeito,
++       `Printable`, e o seu tópico pertencem ambos a outros lugares, então é importado pelo nome:
+
+@ 0 1 0 19f24751472cba7d1744325574ffae31
++ entry .MarkdownPalette   as cores que o renderizador para terminal usa, como uma case class com uma predefinição
+
+@ 0 2 0 185f6c0e3a0fb0b01e5708fa613c6de2
++       Sete cores `Chroma` de 24 bits, cada uma um campo com um valor predefinido escolhido para ser legível
++       tanto em fundos claros quanto escuros num terminal true-color:
+
+@ 0 1 0 07afe9a900f7cd110e9353fe02d7f712
++       column  Predefinido
+
+@ 0 2 0 1612b6c38830620c0c62735f486e8271
++       O given `.default` do objeto companheiro está no âmbito implícito, então `terminal` não
++       exige import de paleta; outra é vinculada como given local, em geral copiando a predefinida
+
+@ 0 1 0 0f1aa64d910fa55a156daf09e70986de
++   entry .default   a paleta predefinida, no âmbito implícito
+
+@ 0 2 0 108e94cb629925c100d9ad542d87516d
++       `Layout.CodeBlock`, cada given `TeletypeFormattable` visível no local da chamada é
++       coletado num `Every[TeletypeFormattable]`, e a cada um é oferecida de cada vez a info
+
+@ 0 1 0 1644f86da9835bdd073fcc49ebd4a15b
++       `Self` é o tipo rótulo da linguagem, então um given lê-se como
+
+@ 0 1 0 1cd04a4be225b4e612ef0d5f5eaffc14
++       As instâncias predefinidas são `teletypeFormattables.scalaTeletypeFormattable` e
+
+@ 0 1 0 07665034e9e292b004ae0d9fe29e1960
++       exigem uma `ScalaSyntaxPalette` no âmbito; são importadas pelo nome.
+
+@ 0 1 0 0c41239a10ddc6471b74d8419902844c
++       indentado) e `content` é o código com a sua nova linha final. Uma implementação verifica a
+
+@ 0 2 0 0c7d0f3d0f0afaa00f603869ac54d676
++       no âmbito — uma `Palette` da iridescence com uma cor para cada acento (`scalaKeyword`,
++       `scalaString`, `scalaType`, …) —, então uma paleta precisa de ser fornecida junto com o
+
+@ 0 1 0 1d61c9f296186c961b4167ce1b3d205b
++       Nenhum given `ScalaSyntaxPalette` predefinido acompanha a biblioteca, então a paleta é sempre
+
+@ 0 1 0 1c675bf4dc1073b409e7c3cfb0b909ee
++   entry .scalaTeletypeFormattable   realça um bloco de código `scala` com a harlequin, colorido pela `ScalaSyntaxPalette` no âmbito
+
+@ 0 1 0 0f235dbf2df0adb80cb41ba327f6e46f
++   entry .javaTeletypeFormattable   realça um bloco de código `java` com a harlequin, colorido pela `ScalaSyntaxPalette` no âmbito
+
+@ 0 2 0 1d20fd0bf7a53695082fc72e138b7276
++       `span.line` por linha, cada token um elemento `code` cujas classes nomeiam o seu acento
++       (`keyword`, `string`, `type`, …) e, para um termo ou tipo, o seu papel (`binding` ou
+
+@ 0 1 0 15a19499af1c7cbc03da70a850ed8d67
++       as linhas de um bloco folha e finaliza-o num `Layout`. O seu `finish` resolve o bloco
+
+@ 0 1 0 1cb687697e8afa3e0fd6e6538f087db4
++       e `IndentedCodeBlockBuilder` são os seus cases.
+
+@ 0 1 0 18f3232ee2d921e00ffd8f8b6c82762e
++       finalizados; `tryContinue` decide se uma linha continua o contentor e remove o seu
+
+@ 0 1 0 0b9b6fc187916c3e1b0d8d16dadfde56
++ entry .DocumentBuilder   o contentor raiz interno do parser, aberto até ao fim da entrada
+
+@ 0 1 0 1c55c4f93b405f311c25148fe7a5e5d1
++       Não é para uso direto. Continua em cada linha e não se finaliza em nada: os seus filhos são
+
+@ 0 2 0 1bd69072104db0bb18da9865a0832e65
++       Não é para uso direto. Continua numa linha que começa com até três espaços e `>`,
++       removendo o marcador e um espaço seguinte, e finaliza-se num `Layout.BlockQuote` de
+
+@ 0 3 0 0c79f6e86f80967f18b14b622c0f6272
++       Não é para uso direto. Continua numa linha indentada pelo menos até à coluna de
++       conteúdo do item (`indent`), ou numa linha em branco; `hadBlank` regista uma linha em
++       branco depois da qual um item vazio se fecha. O seu `finish` é um marcador provisório: o
+
+@ 0 2 0 1317e3ba0f0edc52130a11de6ec65762
++       único carácter `marker` (`-`, `*` ou `+`); `loose` é definido quando uma linha em branco
++       separa itens, e `pendingBlank` enquanto isso está a ser decidido. Finaliza-se num
+
+@ 0 1 0 0d722446767b7d1707b7df5ef8df10ce
++       `start` e um `delimiter` `.` ou `)`. Finaliza-se num `Layout.OrderedList`.
+
+@ 0 1 0 0f0f820afb08ae64144ca563b0cf1c40
++       referência de link do início do seu texto, acrescentando-as às referências do documento,
+
+@ 0 2 0 1e680067fa3cbf6b18985a331bc825b6
++       Não é para uso direto. Lembra o carácter, o comprimento e a indentação da cerca, e a
++       info string cortada nos espaços em branco, coleta linhas com `addLine` e finaliza-se em
+
+@ 0 1 0 175cc10899ec77811ec3f4ceca33438d
++       parser inline tokeniza um parágrafo numa lista duplamente encadeada de `InlineNode`s,
+
+@ 0 1 0 11b9946940e4171910b5f85732d0271f
++       os seus cases.
+
+@ 0 1 0 0a6aa2f88b664536093fb0483dc8ed1e
++ entry .LinkData   interno do parser: um link resolvido, com o seu destino, título e nós de conteúdo
+
+@ 0 1 0 1ef9cab5658326631f3f03207a8218c1
++ entry .ImageData   interno do parser: uma imagem resolvida, com o seu destino, título e nós de conteúdo
+
+@ 0 1 0 0788b234840aa92512620e381050ae8d
++ entry .BracketData   interno do parser: um marcador `[` ou `![` à espera do seu colchete de fechamento
+
+@ 0 1 0 0987a8484858d3e9028f6cd796f6056a
++ entry .DelimData   interno do parser: uma sequência de delimitadores `*` ou `_`, com o seu flanqueamento
+
+@ 0 1 0 0245fe1abb15a5680d464c8949b2a18d
++       Não é para uso direto. `first` e `last` são as suas pontas; `append` acrescenta um nó que
+
+@ 0 1 0 0449e9f219bdabd71cab3b652311f878
++ entry .BulletMarker   interno do parser: um marcador de lista com marcadores reconhecido numa linha
+
+@ 0 1 0 1851e7596505f4b51855c7c98a9d1f1c
++ entry .OrderedMarker   interno do parser: um marcador de lista ordenada reconhecido numa linha
+
+@ 0 1 0 1d39fc128be0f09508a05acb182cb999
++ entry .EntityMatch   interno do parser: uma entidade HTML descodificada ou uma referência numérica de carácter
+
+@ 0 1 0 0a750dcf8e71167118a095dfa2ba5933
++       Não é para uso direto. O texto descodificado (`decoded`) e o deslocamento `end` depois da

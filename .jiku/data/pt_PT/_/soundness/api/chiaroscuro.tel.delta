@@ -1,0 +1,129 @@
+jiku 2 language
+
+@ 0 1 0 173b28450c4e686d0fa295c51ad66a6f
++     Três classes de tipos fazem o trabalho. `Decomposable` transforma um valor numa
+
+@ 0 2 0 1de4870679ad4e4a0adf438c43ac65b6
++     de elementos ou uma `Sum` envolvendo a sua variante — e é derivada para qualquer case class,
++     enum, coleção ou opcional, com cada folha restante renderizada por meio de `Inspectable`,
+
+@ 0 1 0 02899568018944fc0e0f29d270289c02
++     dois valores numa `Juxtaposition` — `Same`, `Different` (com uma diferença opcional,
+
+@ 0 1 0 0a9b88cb670ca6341747938df26961ed
++     detalhada até ao campo que mudou. `Similarity` é a noção plugável de "parecido o bastante
+
+@ 0 3 0 19780b3c9702c5f61344556ce1e018e4
++     lados de uma igualdade que falhou, quando um host pede um, regista a `Juxtaposition` como
++     um `Verdict.Detail.Compare` e achata-a em `TestEvent.CompareRow`s para um host;
++     `Harness#capture` regista um valor passado por `decompose`.
+
+@ 0 2 0 0f47639b70bf8b73098c645095863b22
++     exportado para o guarda-chuva `soundness`; o pacote de escolhas `teletypeables` funde-se
++     com o do próprio guarda-chuva, e o seu given é importado pelo nome, já que
+
+@ 0 1 0 1241b195cb976a490dfec105cd4792c0
++ entry .Contrastable   como dois valores de um tipo são justapostos numa `Juxtaposition` das suas diferenças
+
+@ 0 1 0 1a6361092ca7d5b208e140ab58e42267
++       A classe de tipos por trás de `contrast`. O seu given `.derived` é resolvido nesta ordem:
+
+@ 0 1 0 0a2d885c501a217501a10799b897fd63
++       que justapõe campo a campo numa `Collation` rotulada pelo nome do campo; uma derivação
+
+@ 0 1 0 1bdce4d04a4b9172156eeed9c1eccc7d
++   entry .derived   o given inline que deriva um `Contrastable` para qualquer tipo, no âmbito implícito
+
+@ 0 1 0 1f9edc96108d76771624c76c912a4a7f
++         companheiro. Como **objeto**, ele guarda as bases predefinidas, cada uma no âmbito
+
+@ 0 1 0 08e7cba15b11ce260fd4cef410fc7d40
++         A diferença lê-se `+{4}` para elementos só da direita, `-{1}` para os só da esquerda,
+
+@ 0 1 0 1209a4d09644ddb102773bf103733e95
++     entry .exception   duas `Exception`s: iguais quando as suas classes e mensagens o são
+
+@ 0 1 0 0d6f07355a5daced193572d6fe2e57d0
++     entry .text   dois `Text`s, carácter a carácter
+
+@ 0 1 0 02e775ab1136a23819e916c387fc60fd
++         remoção aparece como uma só, e não como se cada carácter posterior divergisse; o
+
+@ 0 1 0 1910fc8478a8dad30673c347b0fa68e0
++         `Contrastable.Foundation` herda `showable` daqui, de modo que cada base tem precedência sobre ele.
+
+@ 0 1 0 050ec1e0d9a3b5901fca084127530b65
++   entry .nothing   um `Contrastable` que informa cada par como `Same`, mostrando a decomposição do valor da esquerda
+
+@ 0 1 0 16099a60826b973c09facacc35899139
++       vazio; duas `Sum`s comparam as suas variantes (nomeando ambos os tipos, `Circle/Square`,
+
+@ 0 1 0 05c04386cd15bd211a63e2ce07e02b2f
++       recursivamente, de modo que um registo com um campo alterado aparece como a diferença
+
+@ 0 1 0 172aa9e38a5b72190edd0d76a7a6f730
++ entry .Decomposable   como um valor é desmontado numa `Decomposition` para exibição
+
+@ 0 1 0 0094544e42ffc10d126b5fb1134e9fcf
++       asserção usam para renderizar os dois lados de uma falha. O seu given `derived` é
+
+@ 0 2 0 1eabfdec4632ee48074af4ffb259699a
++       `Decomposition`); uma derivação de case class num `Product` de campos nomeados; uma
++       derivação de enum numa `Sum`; `Any`, `AnyRef` e `Matchable` como uma folha `Any`; um
+
+@ 0 1 0 1aa1d25062a94e30040fa04319a587d4
++       como `∅`; e cada folha restante por meio de `Inspectable`, cuja própria derivação sempre
+
+@ 0 1 0 0aa72725c9c1ae0717a225f7180852cb
++       arredondado por um `Decimalizer` no âmbito, e um tipo sem nenhum dos dois cai no
+
+@ 0 1 0 18910906f70adfde083c3fc3ceb8e87c
++         qualquer derivação; como **objeto**, ele guarda as folhas predefinidas.
+
+@ 0 1 0 0869cab4bf31f2d40685fd657bd514a1
++       Uma camada de prioridade: os seus membros são alcançados como `Decomposable.derived`,
+
+@ 0 1 0 10c73eba31bbd434098cf6d69a862a40
++   entry #derived   o given inline que deriva um `Decomposable` para qualquer tipo, no âmbito implícito
+
+@ 0 2 0 0d11947cfa42f1a81fb73e4f4783723b
++   entry #primitive   um `Decomposable` que renderiza cada valor como um `Primitive` do nome de tipo dado, por `toString`
++   entry #any   um `Decomposable` que renderiza cada valor como um `Primitive` chamado `Any`, por `toString`
+
+@ 0 2 0 16d7b88a2dacf72f188e0160e7a954bf
++       Os quatro casos: `Primitive(typeName, value, ref)` é uma folha com o seu texto
++       renderizado; `Product(name, values, ref)` uma case class com os seus campos por rótulo;
+
+@ 0 1 0 12c1916865711a3a078a6dd600844512
++       enum ou um `Optional` envolvendo a sua variante. Cada um guarda o valor original como
+
+@ 0 1 0 17d6f0de4799d09b115a7fd1099f19c5
++       indentação; `#short` é um resumo numa linha (`[..3..]` para uma sequência, o nome do
+
+@ 0 2 0 078033707c882deb08100b5618d14d41
++   entry .inspectable   renderiza uma decomposição como o seu `#text`
++       Escrita à mão em vez de derivada: a classe anónima da instância derivada é rejeitada
+
+@ 0 1 0 0bef121f588df3a008cca277c6b83c30
++       Os campos de um produto aparecem como `name:` com os seus valores abaixo; os elementos de
+
+@ 0 3 0 1d37ca65a7d36d701e365389e99e2b96
++   entry #text2   uma renderização numa linha: `Name(field: value, …)`, `[a, b]`, `Name:value`
++   entry #short   um resumo numa linha: o texto de uma folha, `[..n..]` para uma sequência, o nome de um produto
++   entry #multiline   acrescenta a renderização em várias linhas ao `TextBuilder` no âmbito, com uma indentação
+
+@ 0 1 0 06180f4aa888a99f1fcee2a792023e97
++       sequência, um por carácter para texto — com os textos inteiros dos dois lados. Uma
+
+@ 0 1 0 07a592e653f4962600153d8c33b4ade9
++   entry #singleChar   se os dois lados têm no máximo um carácter: a forma dos filhos de uma comparação de texto
+
+@ 0 2 0 143b964d607fbf3e160e3228e1f1d138
++       elemento removido e um acrescentado — um registo com o mesmo identificador e um campo
++       alterado — para que os dois sejam mostrados como uma única substituição detalhada até ao
+
+@ 0 1 0 1cf58c016e2424151bee3446ee19379e
++       Em `chiaroscuro.render`. O given não está no âmbito implícito de `Juxtaposition`, e
+
+@ 0 1 0 04ec3ae43fd06e4117b72d53f4368a78
++       deixa de importá-lo degrada-se silenciosamente — imprimindo `Collation(Text,List(…))` —

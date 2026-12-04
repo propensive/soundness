@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 096525b61e7ffba81db6363ee6c1cae1
++ Um valor de fornecedor guarda o modelo, a chave e os ajustes. Cada método de ajuste devolve um novo
+
+@ 0 1 0 1e99555f9ef1f96e118f01e2956b32a8
++ configurações, partilhado livremente entre elas.
+
+@ 0 2 0 0cc92ace8e0fbb6006dd42f64c65db6b
++ [Fornecedores e modelos](../../soundness/modules/llm.md#providers-and-models) lista os métodos de
++ ajuste, e [imutabilidade](../../philosophy/immutability.md) quanto custa partilhar um valor.

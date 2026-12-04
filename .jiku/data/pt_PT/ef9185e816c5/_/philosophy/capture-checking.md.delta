@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 071cafd5c9b82fec17f847c6fe052808
++ A garantia cobre o que o tipo regista, e há um tipo que não regista nada. Uma `Chain` é uma
+
+@ 0 1 0 0d7505c3790b6bb8066935ad67375999
++ um `Iterator`, cujo tipo carrega o que as suas funções capturam.
+
+@ 0 1 0 0bee882bf415bd8c065b9b5f40b453d1
++ depois de um deles o ter consumido é. A verificação é feita no código que usa o stream, de modo que

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 12e88bf5fa6d61ea19cf3436aff5b1d3
++ Entrar num documento é definido para cada chave, presente ou não. Um campo ausente dá um valor
+
+@ 0 1 0 09f47e78896cd3ce14af16e82cce6b30
++ [Navegar](../../soundness/modules/json.md#navigating) mostra o erro que um tipo obrigatório dá, e

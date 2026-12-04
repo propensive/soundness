@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 2 0 19ce6774313311f61ba424052f2ffac2
++ Todos eles partilham um único vocabulário por meio da [classe de tipos] `Nodal`, então as mesmas
++ operações aplicam-se a cada um. O mesmo vale para qualquer outra coisa com a forma de um grafo,
+
+@ 0 2 0 1e20c414547c5818032a15bdd07d66eb
++ Com mais frequência, um projeto escreve a sua própria ordenação topológica sobre um `Map`, e herda
++ os seus casos extremos.
+
+@ 0 1 0 065aa2efa45af16018fdee1907ea27ac
++ [estratégia](errors.md#choosing-a-strategy) para os erros, e permitem que os exemplos imprimam os seus
+
+@ 0 1 0 1c36dad35db8ea3c0fe512e23a340651
++ ### Construir um grafo
+
+@ 0 1 0 1c2732a28fc8de72153fc255ce5d6d50
++ Um `Dag` é construído a partir de nós com os seus conjuntos de dependências:
+
+@ 0 1 0 1d9a6dff76709f8f0b46cf49a5309d26
++ `linearized` dá uma [ordem topológica](https://en.wikipedia.org/wiki/Topological_sorting). Cada nó
+
+@ 0 2 0 078c8535cfbf88b704e4176be28680ba
++ `reachable` lança um `Dag.Error` para um nó que o grafo não tem. Ele é definido tanto num `Dag`
++ quanto num `Digraph`, já que a alcançabilidade é bem definida haja ou não um ciclo:
+
+@ 0 1 0 1d7a2a60bec5efea13159d9b9eb08553
++ column  Num `Dag`
+
+@ 0 1 0 15b7952e9660110f190ebb0bfa85e01a
++ [coleções](collections.md) aplica-se por meio das classes de tipos habituais:
+
+@ 0 1 0 073a3a62dfcbf14f1536b64397789d43
++ uma restrição de versão passada adiante, um conjunto transitivo recolhido. Uma travessia expressa-o
+
+@ 0 1 0 17ec84b386286d641f51df4df67047ac
++ transitiva remove cada aresta que um caminho já implica. A redução é o menor grafo com a mesma
+
+@ 0 1 0 0a69d471dc1a2fc30f654dcd675b9b00
++ próxima secção descreve. Um grafo consultado assim mais de uma vez fica melhor congelado uma única
+
+@ 0 1 0 16e3251a3ff63e781516031a9b256e92
++ densos, e mantém as suas origens e os seus sumidouros. Ela constrói uma matriz de bits de alcançabilidade
+
+@ 0 1 0 0755347a8478f5c51b00ea9f52a54575
++ Uma edição num `Dag` dá um novo `Dag` onde a edição não pode criar um ciclo, e um `Digraph` onde
+
+@ 0 1 0 07045e92c548699f156f939556401586
++ `+` acrescenta a mesma aresta sem reclamar, porque o seu resultado é um `Digraph`:
+
+@ 0 1 0 1a6e7bd55fbaa3c111c327d0a385e2e8
++ dependências. Cada caminho que passa pelo nó sobrevive. `-` descarta o nó e as suas arestas, e os
+
+@ 0 1 0 09d937cd041d15431ea17829c5fc0faf
++ tarefas ou um agendador aceita trabalhos. Um `Topology` mantém a sua ordem topológica válida à medida
+
+@ 0 1 0 18be571619fc76bf12c07dd690cb2e36
++ num `Topology` com `thaw`, e `snapshot` toma um `Dag` sem entregar o handle.
+
+@ 0 1 0 0322a01b83104c8d06e92e2ab550a019
++ para cada elemento, os elementos imediatamente acima e abaixo dele, com cada comparação implícita
+
+@ 0 1 0 11e8026650eb356e05fbec9f7d042607
++ cobre. Lineariza-se da sua base até ao seu topo, e `divisors.dag` é a mesma relação como um
+
+@ 0 1 0 037098b221d663401abc4b3e4442f858
++ de modo que cada ligação une camadas adjacentes.
+
+@ 0 2 0 03382f02d05ffab405f23d85fced882e
++ Por omissão, um nó fica uma camada abaixo da sua dependência mais profunda, então cada nó sem
++ dependências partilha a primeira camada:
+
+@ 0 1 0 1d0a9e18dda899650af44da31cd120b0
++ `rankings.balancedRanking`, em vez disso, puxa cada nó que tem dependentes para baixo, até à camada
+
+@ 0 1 0 103324ceb381c63c1d293a6f809211f6
++ algo profundo. O nó `5` alimenta apenas o nó `3`, duas camadas abaixo, então ele desce até à
+
+@ 0 1 0 185ee1b1589a72a01960ef57fa1119a6
++ [Árvores](trees.md#graphs) desenha um grafo como texto, em raias, em camadas ou como uma grelha
+
+@ 0 1 0 11ff55e734a6ee3816f9637a60d7176d
++ - [Coleções](collections.md) descreve o vocabulário que um grafo partilha, e os reconhecimentos

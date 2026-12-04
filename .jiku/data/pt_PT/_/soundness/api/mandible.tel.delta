@@ -1,0 +1,344 @@
+jiku 2 language
+
+@ 0 1 0 1b458ef658ca874e1db1ea6369942a9d
++ info   ficheiros de classe da JVM como valores: métodos, bytecode com pilhas simuladas, superfícies de declaração e fechos de supertipos
+
+@ 0 1 0 0da64dd379c569db129e3c0a8494a90a
++     _Mandible_ lê ficheiros de classe da JVM — a saída `.class` de `scalac` ou de `javac` — em
+
+@ 0 1 0 1a1cbcb35025f25f11f0cbc1908ce9e6
++     otimizador de facto produziram, em vez de presumi-lo. Ela lê os ficheiros por meio da
+
+@ 0 2 0 1b815f43e2c1abe105568ed288810abc
++     - `Classfile` é a visão do **bytecode**: os métodos de uma classe, cada um com o seu
++       `Bytecode`, uma lista de `Bytecode.Instruction`s descodificadas num `Bytecode.Opcode`
+
+@ 0 2 0 02a342bb8445d0ad1e68b9ee454892ff
++       operandos depois da sua execução. Ela renderiza-se como uma tabela colorida num
++       terminal, e `disassemble` compila um bloco citado e lê o seu bytecode de volta na hora.
+
+@ 0 1 0 06f71dc187c8da0705bba0fe3b180f7b
++     - `ClasspathIndex` resolve nomes internos de classes da JVM nos seus `ClassSurface`s sobre
+
+@ 0 1 0 06c8dc53fe1a331e1c747d13c9d77a54
++     Um ficheiro de classe é encontrado por meio do given `Classloader` no âmbito, escolhido por
+
+@ 0 1 0 1c8dc5df8bd4c92c16e70aebdf72c22e
++     Renderizar `Bytecode` num terminal exige um `BytecodePalette` no âmbito, uma `Palette`
+
+@ 0 1 0 1b45bf39dbb37b690a4649fa2b917162
++     contorno da pilha; nenhuma paleta predefinida é fornecida, então cada programa define a sua.
+
+@ 0 1 0 0585cea64e2b2233093ef7561a156566
++ entry .Classfile   um ficheiro de classe da JVM analisado: os seus métodos, o bytecode deles e os seus atributos de código-fonte
+
+@ 0 1 0 0719c557218e64f300e52ee349490fed
++       Um `Classfile` envolve os bytes de um ficheiro `.class`, analisados no primeiro uso por
+
+@ 0 2 0 11bdc65a2ba2653a0f2dc96db65dc43e
++       tipo, por meio do given `Classloader` no âmbito, ou lido de qualquer origem de bytes — um
++       ficheiro, um recurso, um stream — com `read[Classfile]`, já que é `Aggregable by Data`.
+
+@ 0 2 0 15d99e61dbde60de07bc1e5cb83ec79d
++       Os seus membros são as partes de que um desassemblador e um resolvedor de stack traces
++       precisam: `#methods`, cada um um `Classfile.Method` cujo `bytecode` é descodificado sob
+
+@ 0 2 0 1a7ed7e2944a768d1b80b0717502c086
++       Um `Classfile` não guarda nenhuma capability: os seus bytes são copiados na construção, de
++       modo que o valor pode ser mantido, partilhado e passado livremente.
+
+@ 0 1 0 0302fb2b2711591917df49e03e641ac1
++   entry .Error   lançado quando um ficheiro de classe não pode ser lido
+
+@ 0 1 0 15e6f1a1bc5cecca06bd72da92c65f06
++       leitores de ficheiros de classe o lancem; o próprio construtor de `Classfile` adia a
+
+@ 0 1 0 0ad4f20894d04a42120b5f1e210ffb03
++       O given `Aggregable by Data` que permite ler como ficheiro de classe um ficheiro, um
+
+@ 0 4 0 10edcc45fa5046ba10ac5c74890c3d63
++   entry .apply   o ficheiro de classe de um nome de recurso, ou de um tipo, por meio do `Classloader` no âmbito
++       `Classfile(name)` lê o recurso do classpath em `name` — um nome interno da JVM com a sua
++       extensão, `scala/Option.class` — por meio do given `Classloader` no âmbito, e
++       `Classfile[T]` encontra a classe de `T` pela sua `ClassTag` e lê o recurso que o seu nome
+
+@ 0 4 0 0f23115a9ff4fdee161df0c51a8ea0e4
++       Apenas o nome do ficheiro, `Option.scala`, sem diretório, tal como o compilador o
++       regista; ou `Unset` quando o ficheiro de classe não traz esse atributo, como algumas
++       classes geradas não trazem. É o nome de ficheiro que uma stack trace relata, e
++       `Bytecode#sourceFile` leva-o adiante até à listagem renderizada.
+
+@ 0 1 0 12059eb93997dd3805f4cc06cd1ff957
++       sintéticos que o compilador atribui ao código expandido inline de volta para o ficheiro e
+
+@ 0 3 0 05383fdc467c6d0110d0859c409878c0
++       inline. Um resolvedor de stack traces lê-o para dar a um quadro expandido inline a sua
++       linha real no ponto de chamada; `Smap.parse`, em digression, descodifica o texto.
++   entry #methods   os métodos da classe, na ordem do ficheiro de classe, cada um um `Classfile.Method`
+
+@ 0 2 0 0256438ab9edf3000ed06234b52a3ce6
++       métodos sintéticos do compilador — corpos de lambdas, pontes, getters de valores predefinidos
++       — sob os seus nomes compilados. A lista é calculada uma vez, no primeiro uso, e a análise
+
+@ 0 1 0 0c0bf98cf1b6b47d0daff9f01d45d0de
++   entry #Method   um método de um ficheiro de classe, com o seu nome e o seu bytecode descodificado
+
+@ 0 2 0 1a073c01466be23a1beabe905bd5b6d4
++         O seu `#name` é o nome compilado do método, e `#bytecode` descodifica o seu atributo `Code`
++         num valor `Bytecode`: cada instrução com o seu deslocamento, a linha do código-fonte a
+
+@ 0 1 0 03d112e8043945b4129b8efd5958b5d6
++     entry #name   o nome do método tal como o ficheiro de classe o escreve
+
+@ 0 1 0 1c62846fb50ba99d1e763e72b8e749d3
++         digression, converte um nome assim de volta para algo próximo da sua grafia no
+
+@ 0 2 0 1aa71eddb516a7081a4b47ff5d7050ac
++     entry #bytecode   o atributo `Code` do método descodificado num `Bytecode`, ou `Unset` para um método abstrato
++         Descodifica cada instrução do método num `Bytecode.Opcode`, resolvendo os alvos de
+
+@ 0 1 0 04bfa9b82f5d3021124365a4bd96c3dc
++         a pilha num alvo de desvio é o que o verificador regista, e não o que o caminho
+
+@ 0 1 0 15d365725f5816f10573f3859a2fa68d
++ entry .Bytecode   as instruções de um método, cada uma descodificada, situada na sua linha do código-fonte, com a sua pilha de operandos simulada
+
+@ 0 2 0 09993f5197760c7c0ee1cf0126044fbc
++       Um `Bytecode` é o atributo `Code` descodificado de um método: as suas `#instructions`, cada
++       uma uma `Bytecode.Instruction` que combina um `Bytecode.Opcode` tipado com o seu `offset`
+
+@ 0 1 0 08c65816d09449e80fc505ed57cc7522
++       `Bytecode.Frame`s — tal como fica depois de a instrução executar; além do `#maxStack` e do
+
+@ 0 1 0 1b4bb2c8fcc8db7c04c37f4092eef27c
++       método reinicia-a em cada alvo de desvio. Uma referência na pilha é um
+
+@ 0 1 0 0844ac4b764333720f5f64245547ad12
++       A renderização exige um `BytecodePalette` no âmbito: `bytecode.teletype` é uma tabela de
+
+@ 0 1 0 1dc5e25f68a219301a5a4af658359956
++       `Opcode#cost`) e pilha, e `bytecode.printable` imprime-a. `#linearize` segue as chamadas
+
+@ 0 1 0 04c21a47ebc777ba05575bbd2f5aefc7
++       um caminho crítico é vista numa única listagem.
+
+@ 0 1 0 019d198f379536b91d5b836b794c9bea
++       ficheiro e a linha do código-fonte (nas cores `bytecode` e `sourceCode` da paleta) onde a
+
+@ 0 1 0 03744cbb9c255d1909f86020c7666d50
++       pelo seu `Opcode#cost`, e a pilha simulada, contornada na cor `outline` da paleta. A
+
+@ 0 1 0 0630d7fe4f51699b0fe9365a975f874b
++   entry .stack   renderiza uma pilha de operandos simulada, uma `List[Bytecode.Frame]`, numa linha
+
+@ 0 1 0 0770088c3d2ecabc1d1b0f67b5e5454b
++         com `L(name)` para uma referência a uma classe, pelo seu nome binário
+
+@ 0 1 0 0ef6448e19f8cdc50817270e5332369b
++         Um `Frame` é mostrado como a sua letra, como `*name` para uma referência e `[frame]` para
+
+@ 0 3 0 0236a68bdd370c2e105a61b6035bb074
++     entry .parseOne   lê um tipo de um descritor numa posição, dando o elemento e a posição depois dele
++         `Frame.parseOne(descriptor, cursor)` descodifica o tipo cujo descritor começa em
++         `cursor` — uma letra, um array prefixado com `[` ou uma classe `L…;` — e devolve-o com
+
+@ 0 2 0 1d2d3d3a63afb5e21f2f21d6625f21eb
++         descritor de método. Um carácter inesperado provoca pânico, já que um descritor vindo
++         de um ficheiro de classe é bem formado.
+
+@ 0 1 0 029a6f0022225ff41d407ca18dcae620
++         Descodifica um descritor de campo inteiro num único `Frame`, com `/` num nome de
+
+@ 0 2 0 044f816f5c42bc0809d8d13d8dabe824
++         Mapeia o `VerificationTypeInfo` do JDK num `Frame`: os tipos simples nos seus
++         primitivos, um tipo de objeto em `L(name)` (ou num elemento de array quando a classe é
+
+@ 0 1 0 1165f02188cc55b30147708952fd29ab
++   entry .Descriptor   um descritor de método analisado nos seus elementos de parâmetro e no seu resultado
+
+@ 0 1 0 03556bd6e73de38e0e7ad0c76571f3a2
++         `V` é void. O descodificador de instruções usa-o para saber quantos operandos uma
+
+@ 0 2 0 044a0e25e603bd8a079d21a801e85ca2
++     entry .parse   lê um descritor de método `(…)R` num `Descriptor`
++         O texto deve começar com `(`; os tipos de parâmetro até `)` tornam-se `#args`, e o tipo
+
+@ 0 1 0 15e00b9eedd063ef1cf2b0b169223b70
++   entry .Instruction   uma instrução descodificada: o seu opcode, a sua linha do código-fonte, a pilha resultante e o seu deslocamento
+
+@ 0 1 0 1db93ef84ec0fb6b0092703aab782d36
++   entry .Linearized   uma instrução de uma listagem linearizada, com a sua profundidade de expansão e o método de onde veio
+
+@ 0 2 0 0d41f09db63a9b1d139a280456d643a1
++         profundidade `0`; `#instruction` é a própria instrução. Uma `List[Linearized]`
++         renderiza-se, com um `BytecodePalette`, como uma listagem indentada.
+
+@ 0 1 0 1fd55af0c6e11289197b57a0b9c26ce0
++         `BytecodePalette`: cada linha é indentada conforme a sua profundidade, prefixada com o seu
+
+@ 0 1 0 1cb229ee8b4e87271af122104b075524
++   entry .Opcode   cada instrução da JVM como um caso de enum, com os seus operandos descodificados
+
+@ 0 1 0 1c4afd230624353c191f6eded875a595
++         `ordinal` de um caso é o número do seu opcode: de `Nop` (0) até `Jsr`, `GotoW` (200) e
+
+@ 0 5 0 1b4d65035936593817e8ffdef37bd55b
++         `OpCb` … `OpFd` preenchendo as lacunas. Os operandos são descodificados em campos: um load
++         ou store leva o seu `slot`; `Bipush`, `Sipush`, `Ldc`, `LdcW` e `Ldc2W`, o seu `value`; todo
++         desvio, o seu `target` como deslocamento em bytes; `Tableswitch` e `Lookupswitch`, as suas
++         tabelas; uma instrução de campo, o seu `owner`, `field` e `descriptor`; uma invocação, o seu
++         `owner`, `method` e `descriptor` (`Invokeinterface` também o seu `count`, e
+
+@ 0 2 0 1baaa9387403a48a1e330ab89c08cb64
++         `Anewarray`, a sua classe; `Newarray`, o seu `Frame` de elemento; `Multianewarray`, a sua
++         classe e as suas `dimensions`; `Iinc`, o seu `slot` e o seu `const`.
+
+@ 0 1 0 08daeb2e51a4942608c5a01a88390c82
++         Um opcode é `Showable` como o seu mnemónico, escrito com `·` entre as partes de um nome
+
+@ 0 3 0 192be103bbc4669c1d041e4d9d23dc97
++         seguido dos seus operandos; e `Teletypeable`, que colore o mnemónico conforme `#cost` e
++         põe os operandos em itálico. Os dois givens são anónimos, no objeto companheiro, de modo
++         que estão sempre no âmbito. Um `Opcode` é lido a partir do modelo de instruções do JDK
+
+@ 0 3 0 0459d97a777b64e1030f9f532f6900ff
++     entry .apply   descodifica uma `java.lang.classfile.Instruction` num `Opcode`
++         `Opcode(instruction, labels)` mapeia o objeto de instrução do JDK no caso de enum do seu
++         opcode, descodificando os seus operandos. `labels` mapeia os `Label`s do código em
+
+@ 0 1 0 0643c4f78728745e0d8a0636a919eb4a
++         instrução cujo rótulo não está no mapa recebe `0`. Um opcode que o descodificador não
+
+@ 0 4 0 1e5a41efc40beea307876d8cf9071e19
++         nomear, e o elemento de retorno de um método para uma invocação (analisado a partir do
++         seu descritor). A pilha tem o topo primeiro. Um `Dup` numa pilha vazia falha; um
++         rearranjo numa pilha mais curta do que precisa deixa a pilha como estava.
++   entry .Error   lançado por `disassemble` quando o ficheiro de classe compilado não pode ser aberto ou lido
+
+@ 0 1 0 16f965cc39aca31017c7a8622bac1ef2
++         compilador de execução em estágios não deixou ficheiro de classe para ler, e
+
+@ 0 2 0 1593a91f80d565e31dd5b38bdf0a3ea1
++         ficheiro estava truncado ou o método gerado não foi encontrado nele. `disassemble`
++         precisa de uma `Tactic[Bytecode.Error]` no âmbito.
+
+@ 0 1 0 03d8f1729e0d018f09ba14fdda0d5d22
++   entry #sourceFile   o nome do ficheiro de código-fonte a partir do qual a classe do método foi compilada, se registado
+
+@ 0 2 0 101b6190e24691df04b43983d82a6b10
++       codepoint. `disassemble` usa-o para que o bytecode de um bloco compilado num ficheiro
++       temporário seja relatado em relação ao ficheiro e à linha em que o bloco foi escrito.
+
+@ 0 1 0 1a8e0d1b8406bba5132767c459d99dbb
++       `resolver(owner, method, descriptor)` o `Bytecode` do método chamado e lista as suas
+
+@ 0 1 0 0d23c62c4e0ba4000e20b9c87d3bed8c
++       sozinha. `maxDepth` (por omissão `3`) limita o aninhamento e `maxInstructions` (por omissão
+
+@ 0 4 0 1e545eb7f29690be1abb17df5d1baa53
++       Um resolvedor sobre o classpath escreve-se com `Classfile`: encontrar o ficheiro de classe
++       do proprietário, buscar o método pelo nome e tomar o seu `bytecode`.
++   entry #effectivelyStaticCalls   os deslocamentos das chamadas virtuais e de interface cujo recetor é um singleton conhecido
++       Uma chamada por `invokevirtual` ou `invokeinterface` cujo recetor, na pilha simulada
+
+@ 0 1 0 11503bf64d96032b11ba4a332325bc5a
++       conjunto dos deslocamentos em bytes dessas chamadas; um recetor de classe desconhecida
+
+@ 0 1 0 097646a0a21d23d8174bea29295e827a
++       rasa demais para conter o seu recetor.
+
+@ 0 3 0 02706629542b3b620d179adac3a62205
++       Um `ClassSurface` é um ficheiro de classe reduzido à sua **superfície de linkagem**: o seu
++       `#name` interno, as suas `#flags` de acesso, `#superclass`, `#interfaces`, `#signature`
++       genérica e os seus `#members` — campos e métodos como `ClassSurface.Member`s, cada um com
+
+@ 0 2 0 1647f51e469a1915176ac6bac98d2123
++       interfaces e exceções pelo nome, em vez de mantidos na ordem do ficheiro, que é um
++       artefacto da compilação.
+
+@ 0 2 0 11e99050852adc9f02ba34feac7b920e
++       Os nomes são nomes internos da JVM, `java/lang/String`, como qualquer referência dentro de um
++       ficheiro de classe os escreve. A acessibilidade de uma classe aninhada é lida do atributo
+
+@ 0 4 0 0cdb5801d66a805d01cf687eb174681d
++         Um membro tem um `#kind`, o seu `#name`, o seu `#descriptor` (como `(I)V` ou
++         `Ljava/lang/String;`), as suas `#flags` de acesso, uma `#signature` genérica opcional, os
++         nomes internos ordenados das suas `#exceptions` declaradas (apenas métodos) e, para um
++         campo `static final`, a `#constant` que o seu atributo `ConstantValue` leva. Os
+
+@ 0 1 0 16a3c43d8a09720714b3b7155ae1913b
++         A classe da constante é incorporada junto com o seu valor, já que `1` como `Integer` e
+
+@ 0 1 0 1a8e94902a0cc629111a230d2f54ad9c
++     entry #selector   a chave do membro dentro da sua classe: o nome e o descritor, prefixados com `#` para um método ou `.` para um campo
+
+@ 0 2 0 1714dc1381455a370d083cb8d895198c
++     entry #visible   se o membro é `public` ou `protected`: linkável de fora do seu pacote
++     entry #inlinable   se o compilador de um consumidor pode já ter copiado o valor deste campo para o seu próprio pool de constantes
+
+@ 0 1 0 03641191d6ae10d318eceef6e6c67991
++         uso, de modo que mudar o seu valor não quebra a linkagem, mas muda o comportamento dos
+
+@ 0 4 0 01dfcb0657c728cd0d5337509760d2c2
++   entry .apply   analisa os bytes de um ficheiro de classe no seu `ClassSurface`
++       `ClassSurface(data)` lê o ficheiro de classe por meio de `java.lang.classfile` e mantém
++       apenas a superfície de linkagem. Os campos são lidos com a sua assinatura e a sua constante,
++       os métodos com a sua assinatura e as suas exceções; os membros são ordenados por
+
+@ 0 1 0 0a7e3f1b1c52565501f00435f082b002
++   entry #flags   a máscara de bits `access_flags` da classe, tal como o ficheiro de classe a regista
+
+@ 0 1 0 06fe72f40702661c0a6d2a1e7c764b54
++   entry #innerFlags   as flags que o atributo `InnerClasses` regista para esta classe, se ela for aninhada
+
+@ 0 1 0 001dc8c118a0468a1b260b14fa5afb3f
++       classe membro `protected` não é nem pública nem protegida; a sua acessibilidade real está
+
+@ 0 1 0 145e8a96a3e615f30bbce33d930c2936
++   entry #visible   se a classe é `public` ou `protected` segundo as suas flags `#access`
+
+@ 0 1 0 0e9f9c622316d61b09ca8bcb6bcd0b63
++ entry .ClasspathIndex   resolve nomes internos de classes nas suas superfícies, sobre classes em memória mais um classpath
+
+@ 0 1 0 14d1cf3cb7aef5e40a66dc9a448935b4
++       Um `ClasspathIndex` responde “o que a classe `name` declara?” para qualquer classe a que um
+
+@ 0 1 0 1e93897e8c96703a0e5ff35bda56b985
++       que recebe — as de um release, que são as que estão a ser examinadas — e resolve todo o
+
+@ 0 1 0 10389c46e68901320de61bd2194aa1a0
++       também se resolvam. Cada resolução, inclusive uma que falhou, é memoizada, o que mantém
+
+@ 0 1 0 052a9940ee7e09a507e3f55b1e23ec7f
++       precisa de existir no disco para que o loader o trate como tal. Uma entrada que não existe
+
+@ 0 1 0 076d79d1132539071e7b2cf16707b22a
++       Procura primeiro no mapa em memória, depois lê o ficheiro de classe do classpath,
+
+@ 0 1 0 11e7576f65d093df0cc9b9a27c449335
++ entry .disassemble   compila um bloco citado com o compilador de execução em estágios e lê o seu bytecode de volta
+
+@ 0 4 0 032bc5ca37654c5f16f0159be5cc9a00
++       `'{…}` —, envolve-o num método, compila-o com o compilador de execução em estágios em
++       um diretório temporário, lê o ficheiro de classe resultante e devolve o `Bytecode` do
++       método, com os seus números de linha deslocados por `Bytecode#embed` para o `Codepoint` do
++       ponto de chamada, de modo que a listagem se lê em relação ao ficheiro em que o bloco foi
+
+@ 0 1 0 08a8194935bcf23807591f2b445cbbef
++       relação ao qual o compilador carrega (a sua instância `java` é entregue ao compilador de
+
+@ 0 1 0 089574e3d6b9fa090ceed79ad235c42b
++       quando nenhum ficheiro de classe aparece e como `ClassfileUnreadable` quando ele não pode
+
+@ 0 1 0 0e75b034be249fa30dedd6e166dd81f6
++       então esta é uma ferramenta para examinar o que o compilador e o seu otimizador produzem,
+
+@ 0 2 0 1afb4a4fceef70c318484ea63f03e6d3
++     Uma `Palette` em sRGB com, além do `background` e do `foreground` que todas as paletas têm, três
++     cores: `bytecode`, para a referência ao ficheiro de código-fonte e para o método de onde veio
+
+@ 0 1 0 0e0178a15a4a869711c18fb32197e944
++     moldura da coluna da pilha. Um `BytecodePalette` precisa de estar no âmbito para renderizar um
+
+@ 0 1 0 000df3db5d902a39172515bd36ee0857
++     `Teletype`; a biblioteca não fornece um predefinido, então cada programa define o seu. As cores

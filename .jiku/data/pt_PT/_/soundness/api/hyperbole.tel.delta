@@ -1,0 +1,199 @@
+jiku 2 language
+
+@ 0 1 0 0d82a5915c1b184009aef238c0250518
++     _Hyperbole_ lê o que o compilador Scala sabe sobre um programa — o seu **TASTy** — e torna-o
+
+@ 0 1 0 11691f6ee72588711924cb010d6d06a7
++     da definição envolvente — como um `Tasty.Symbol` com as suas flags, propriedades e membros.
+
+@ 0 1 0 00ebd1a85ac46163022d9615215835d2
++     compilador regista a extensão de cada definição no TASTy que grava ao lado de cada ficheiro de
+
+@ 0 3 0 141676f3524a01e90f6fd1402d377715
++     faz com que todo `StackTrace` capturado no âmbito carregue um `StackTrace.Frame.Source` que
++     nomeia o ficheiro, a cadeia de definições envolventes, o nome da definição no código-fonte e
++     o seu `Kind`; `resolved` faz o mesmo com um trace já em mãos.
+
+@ 0 2 0 1db3dabcc4d9213708947ab370785f5f
++       `Tasty.parse`, que lê as definições de um ficheiro `.tasty` a partir de bytes crus apenas por
++       meio de `tasty-core`: sem compilador, sem classpath, sem sistema de ficheiros. Ele compila
+
+@ 0 1 0 07828197509ff3f8176d443006a914c5
++       uma ligação.
+
+@ 0 2 0 19587098130e14e616d60431a9f466b2
++       `resolved`. Apenas JVM: lê TASTy e ficheiros de classe por meio do given `Classloader` em
++       âmbito, e ficheiros de código-fonte do disco.
+
+@ 0 1 0 148443aeb8c599f61b55550969a591aa
++     `soundness`, e `stackResolutions` funde-se com o pacote homónimo do próprio guarda-chuva.
+
+@ 0 1 0 12d9855aa5788d351db39e935f2535fd
++       uma `TastyPalette` em âmbito.
+
+@ 0 3 0 0cadce73ee79bc271605d9416a6c61d6
++       tipada, e a sua árvore é serializada numa `Tasty.Tree` cujos nós carregam a tag, a categoria
++       do nó (`Apply`, `Ident`, `Literal`, …), o seu tipo, o código-fonte de onde veio e os seus
++       filhos. Com `inlining = true` (por omissão é `false`), a árvore é a obtida depois da expansão
+
+@ 0 1 0 1a2a884e4d6df9d4173b1b17e4b6a89c
++       (com a tag `a`, do tipo `"hello world"`) como os seus `nodes`.
+
+@ 0 1 0 015e7f2435e001681e7f38b2df547186
++       Cada `Tasty.Symbol` regista o nome completo do símbolo dividido em `prefix` e `name`, cada
+
+@ 0 1 0 1ad351062c98ab021ec0da4815054b45
++       detalhes como o seu proprietário, posição, membros e anotações.
+
+@ 0 1 0 17f2c62913a434fc1dd40e5448ac1099
++     expansão inline. Renderizada com `tastyTreeTeletypeable` e uma `TastyPalette`, lê-se
+
+@ 0 1 0 15fafef2f3b62f951c8faa07ff12848b
++     a um valor com as suas flags, propriedades e detalhes, que uma macro pode inspecionar, comparar
+
+@ 0 1 0 04e90112ad371cc61809ead6f3bc4cb1
++     Uma `Palette` em sRGB com, além do `background` e do `foreground` que cada paleta tem:
+
+@ 0 2 0 00de8eaf12cf83f016a53885f32fbf0e
++     valores de detalhe, e `accented` para nomes de parâmetros. Uma `TastyPalette` precisa de estar
++     em âmbito para renderizar uma `Tasty.Tree` ou um `Tasty.Symbol` como `Teletype`; a biblioteca
+
+@ 0 1 0 08100897ccbb44621e524a199351faac
++ entry .tastySymbolTeletypeable   renderiza um `Tasty.Symbol` como uma tabela de duas colunas com as suas propriedades
+
+@ 0 2 0 181a9a6bc89bc5b415dfedc32fcebc80
++     tag), o seu nome colorido como definição ou referência de termo ou de tipo, e um nome de
++     parâmetro na cor `accented`; depois o seu tipo, após o demangle com `StackTrace.rewrite`;
+
+@ 0 1 0 15744761f7637fc5002896f3c4dc833d
++ entry .Tasty   o modelo de dados de TASTy: árvores, símbolos, definições e ficheiros, legíveis a partir de bytes crus
+
+@ 0 3 0 1c19cc01258e0bf7070ea6c02604e21e
++       `Tasty.parse` lê dos bytes de um ficheiro `.tasty`: as definições que o compilador registou
++       para uma classe de nível superior, cada uma com o seu nome, a sua cadeia de proprietários, o seu
++       `Kind` e as linhas que abrange, e o caminho do ficheiro de código-fonte a partir do qual foi
+
+@ 0 1 0 10d48f66c7faece40011071937d3fcfe
++       formato, de modo que este componente é executado na JVM, em Scala.js e em Scala Native.
+
+@ 0 1 0 0753bbd65fe722101e78558924605105
++       classe aninhada, anónima ou de módulo são encontradas no ficheiro da classe mais externa que
+
+@ 0 3 0 0e4826ac6995386019ecbe5b29b3b92a
++   entry .parse   lê as definições de um ficheiro `.tasty` a partir dos seus bytes, ou `Unset` se não conseguir
++       Qualquer coisa inesperada — uma versão de TASTy que este leitor não entende, um ficheiro
++       truncado, uma secção ausente — dá `Unset` em vez de um erro, já que o TASTy é sempre apenas
+
+@ 0 2 0 159b416608d5a3fa059bb20bef7add0f
++       que o compilador registou (relativo ao seu `-sourceroot`, se houver um) e cada definição
++       com a sua extensão. Os nomes que o compilador derivou são renderizados como ele os grafa:
+
+@ 0 1 0 1f3cd0ba2679661603687b801e3a7e12
++   entry .Symbol   um símbolo do compilador reduzido ao seu nome, flags, propriedades e detalhes
+
+@ 0 1 0 015543a2133cd4ad10a2bd26c033ab07
++     entry #prefix   o nome completo até ao último segmento, com o `.` final
+
+@ 0 1 0 1a1e2ca9e159f82d067dc6f0ba1219bf
++   entry .Tree   um nó de uma árvore tipada, com a sua tag, categoria, tipo, código-fonte e filhos
+
+@ 0 1 0 17a5988086719e4701837b3f68a841e0
++         `Select`, `Ident`, `Literal`, `DefDef`, …); `#typeName`, o seu tipo, quando tem um;
+
+@ 0 1 0 130e9d155928892e1ddc7b81ac3e7619
++         foi analisado; `#tag`, um marcador de um carácter para o papel de um filho no seu pai
+
+@ 0 1 0 0d49273a590342b3189d46b642c19131
++     entry #tag   um marcador de um carácter para o papel do nó no seu pai; `' '` para nenhum
+
+@ 0 1 0 1841c2495f98c05701c6dde559918e3d
++     entry #param   o nome do parâmetro que este nó preenche no seu pai, se houver
+
+@ 0 1 0 0e59173852e3a8ac000fd5fa36102ced
++   entry .Definition   uma definição que o compilador registou: o seu nome, proprietários, categoria e extensão no código-fonte
+
+@ 0 1 0 1b63eebc6785da3c1780f4d0cf928fbb
++         `#start` e `#end`, os deslocamentos em caracteres da sua extensão, e `#firstLine` e
+
+@ 0 3 0 087b4a3eb61b4db709ee3b097184ccf4
++         O que `Tasty.parse` devolve. `#path` é o caminho de código-fonte tal como o compilador o
++         registou — o caminho completo, ou um relativo a `-sourceroot` — ou `Unset` se o ficheiro
++         não traz nenhum atributo de código-fonte; `#definitions` é cada definição do ficheiro.
+
+@ 0 3 0 0618ebfc3916d0a410056866acddd81e
++     entry #path   o caminho de código-fonte que o compilador registou, se houver
++     entry #definitions   cada definição que o ficheiro regista
++     entry #compiledFrom   se este ficheiro foi compilado a partir de um dado caminho de código-fonte
+
+@ 0 2 0 060fe71ad4c0bb890ea0c9a4dbb63c4f
++         um build com `-sourceroot` regista os seus caminhos de forma relativa, enquanto um SMAP
++         gravado na mesma compilação pode nomear o mesmo ficheiro de forma absoluta.
+
+@ 0 2 0 1f9441adb54ddca108abcbe7df609ff4
++       Um `StackResolver` é um `StackTrace.Resolver` que, para cada frame, encontra o ficheiro TASTy
++       da classe de nível superior do frame por meio do `Classloader` em âmbito, busca as
+
+@ 0 4 0 15ba4a5baff7405e0cee5e6198d33a0d
++       compilado concorda e anexa um `StackTrace.Frame.Source` que nomeia o ficheiro, a cadeia de
++       definições envolventes, o nome da definição no código-fonte, o seu `Kind` e a própria linha de
++       código-fonte, quando o ficheiro pode ser lido. Um frame cuja classe não tem TASTy, ou cujo
++       ficheiro não tem uma linha para ele, é devolvido como estava.
+
+@ 0 2 0 01969fba73a8c4350448aa6b99c286a6
++       Sem um resolvedor, um trace tem apenas os nomes compilados, após o demangle, mas anónimos;
++       com um importado, cada trace capturado no seu âmbito nomeia as suas definições; e um trace já
+
+@ 0 2 0 00ea58e8ba756d0804e9d74d41ac74f8
++       código-fonte que o TASTy regista de forma relativa a `-sourceroot`: ele precisa de ser o
++       diretório sob o qual o código foi compilado, ou o frame mantém tudo, menos a sua linha de
+
+@ 0 3 0 1ffb4894ff2740ef0fb36c5ac0637be2
++       expandido inline é primeiro expandido por meio do SMAP do ficheiro de classe (lido com
++       `Classfile#sourceDebugExtension` de mandible): o frame recebe a sua verdadeira linha do ponto
++       de chamada, e a sua lista `inlined`, os níveis de expansão inline abaixo dele, cada um
+
+@ 0 1 0 0a5d1676b4c9671207ddcc0f59544a7b
++       Os ficheiros TASTy e de código-fonte são lidos uma vez por classe e guardados em cache no
+
+@ 0 2 0 1db82ccfe4489bcc0a49ba344535302c
++       `stackResolutions.tastyStackResolution` constrói um por âmbito. A resolução custa uma
++       leitura de ficheiro por classe de nível superior nomeada num trace, e é por isso que é
+
+@ 0 1 0 1ace204ba8638289150a1e65e1232663
++       gravado, tal como `StackTrace.Marker.all` de digression os lista com as suas categorias:
+
+@ 0 2 0 04028fb7f36a7d6a0ae8f93fc66e19aa
++       Com uma dica `Constructor`, a definição precisa de ser `<init>`; com uma dica `Lambda`, a sua
++       categoria precisa de ser `Lambda`; caso contrário, o seu nome no código-fonte precisa de ser igual
+
+@ 0 1 0 13f15ff2f9f3bdcf1a3a4eed78b9d133
++       — uma função anónima, um getter de valor predefinido, um ficheiro de pacote — passa por
+
+@ 0 1 0 0f7e2d3fa252290f034fe8aa418bb3e7
++   entry #resolve   o frame com o seu `source` preenchido, ou inalterado se nada puder ser encontrado
+
+@ 0 1 0 0c3d6a4c91b4be2816c2166933d2c021
++       Qual `StackTrace.Resolver` um trace capturado usa é decidido pelo given em âmbito: o predefinido,
+
+@ 0 3 0 068eeca766acf7791dddc18a9c64bc49
++       pacote pelo nome faz com que todo `StackTrace` capturado no âmbito envolvente — todo
++       `error.stackTrace`, e os diagnósticos de cada erro de Soundness — carregue as definições de
++       código-fonte dos seus frames.
+
+@ 0 4 0 1568878ce1a44c391bc5845a61f4859b
++       O given é uma função de contexto, por isso precisa de ser importado onde os seus próprios givens
++       — um `Classloader` e um `WorkingDirectory` — também estejam em âmbito; o
++       `soundness.stackResolutions` do guarda-chuva reexporta-o por esse motivo.
++   entry .tastyStackResolution   resolve frames contra o TASTy ao lado dos ficheiros de classe, por meio do classloader em âmbito
+
+@ 0 1 0 01b2f6f79a88347d136f8ab619d0722f
++       `StackResolver` sobre os dois givens. Cada trace capturado no âmbito lê um ficheiro TASTy
+
+@ 0 1 0 14b8936aef2bdf3401ede5c2c09153e2
++       código-fonte registado de forma relativa a `-sourceroot` é lido a partir do
+
+@ 0 1 0 0622edb7dd285a101f14ce31343f7a3a
++ entry .resolved   um stack trace com cada frame resolvido contra o TASTy, incluindo as suas causas
+
+@ 0 1 0 0599e489528cffb000d6ffb327ce72ab
++     e prefere pedir explicitamente a importar `stackResolutions.tastyStackResolution` no âmbito

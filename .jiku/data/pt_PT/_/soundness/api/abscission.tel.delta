@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 1 0 17d0de6f13ca778d0638935eb0c27b44
++ info   Reduz um classpath ao mundo fechado que os seus pontos de entrada alcançam, recompilando-o a partir do TASTy
+
+@ 0 1 0 09f28aabd885ffde055f71a6cb25a989
++     análise descobre que precisa delas, de modo que uma unidade que nada alcança nunca é lida e as suas
+
+@ 0 2 0 03f26706d13e923719e96d2478e14d2f
++     compilou e que só é nomeada como tipo, numa assinatura, um cast ou um teste, é escrita como
++     uma casca: o seu nome, as suas flags e os seus pais. Qualquer outra classe, de Java, de Kotlin ou da
+
+@ 0 1 0 15563f823fa94ee0038a9f158422f706
++     O que só a reflexão alcança precisa de ser declarado, com `keep` e `pin`. O mundo fechado é
+
+@ 0 3 0 10cd9b15402cd0b017e83394f4d8f72b
++       Num padrão, `*` representa parte de um nome e `**` qualquer número de pacotes; assim,
++       `com.example.plugins.**` casa com cada classe abaixo desse pacote e
++       `com.example.*Codec` com cada classe de `com.example` cujo nome termina em `Codec`. Um
+
+@ 0 1 0 0e2d91ab0dfa51dd12d190106d3ccd0c
++       Os pontos de entrada são classes com um método `main`. Cada implementação que um ficheiro
+
+@ 0 1 0 02f5f596ce6b1f610456e49e6e540843
++       passou pela verificação de capturas é lido do seu TASTy, e não precisa de ser declarado.
+
+@ 0 1 0 0e5d82f929acb3a6007b0825203389d3
++       Uma unidade que casa não é recompilada. As suas classes são copiadas inteiras, e tudo o que o
+
+@ 0 2 0 080f94f46b43b6b20544a331e524c1d8
++   entry #services   se cada implementação que um ficheiro `META-INF/services` nomeia é um ponto de entrada
++       `true`, a menos que seja alterado. Os ficheiros são mesclados ao longo do classpath e escritos
+
+@ 0 5 0 0ee01e11b00a87c40a7ef0746b4ff0ca
++   entry #fine   se uma biblioteca sem TASTy é tomada uma classe de cada vez
++       Uma biblioteca de Scala é sempre tomada uma classe de cada vez. Uma sem TASTy, de Java ou
++       Kotlin, é tomada inteira assim que uma das suas classes é alcançada, pois tal biblioteca pode
++       carregar as suas próprias classes pelo nome; com `fine`, ela também é tomada uma classe de cada vez.
++   entry #apply   escreve o mundo fechado de um classpath num diretório e relata o que foi feito
+
+@ 0 1 0 114db9be7e077c4602c4e6b0fda0cad0
++         um nome e os seus pais, e `copied` estão como estavam. `members` e `removed` contam os
+
+@ 0 1 0 13df40597ba11a3a09dcf156919abe74
++         últimas. `packages` são os pacotes do classpath, na ordem dos seus nomes.
+
+@ 0 1 0 151513181dcf4b9512b6a40d02b41ca5
++   entry .Package   um pacote do classpath, com as suas classes nele e no mundo fechado
+
+@ 0 1 0 0fcd140dd66f63ff0cdff04bcaee4bdb
++       `shrinkEdges(scalac)` regista duas arestas: de `Toolchain.Universe.Classfile` para
+
+@ 0 1 0 1866e6c82ae4a8aa139ae3c296965001
++       um classpath, com no máximo um ponto de entrada como o seu `Main-Class`.
+
+@ 0 2 0 1295a988f8f83812022fab6e908ba70b
++   entry .services   se cada implementação que um ficheiro `META-INF/services` nomeia é um ponto de entrada
++   entry .fine   se uma biblioteca sem TASTy é tomada uma classe de cada vez
+
+@ 0 1 0 10833d48a2c3d2e51fe2e49acea62a79
++       O valor predefinido é `main.jar`.
+
+@ 0 1 0 00e53db1871bc7961a55d5df3ab8121d
++   entry .shrink   reduz um classpath, informando a `progress` o que está a ser feito à medida que começa
+
+@ 0 2 0 009c5a8668a4881512e12ab9805c84a3
++       `Shaker.shake` recompila, num diretório, o que um conjunto de `Shaker.Root`s alcança,
++       dentre as unidades que lhe é dito que pode ler; `Shaker.recompile` recompila cada unidade
+
+@ 0 1 0 1f8a5337b4b7eb1d08e2914888ac8a1a
++   entry .compiler   o compilador que este é, conforme um ficheiro TASTy regista aquele que o escreveu

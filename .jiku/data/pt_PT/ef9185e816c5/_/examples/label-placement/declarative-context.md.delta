@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 06e045340288ee13176a377e6d7bd42a
++ O algoritmo que arranja os rótulos é o `Arranger` no âmbito. O código que descreve os rótulos
+
+@ 0 1 0 1812aa6076b1aa1f1ccc1dafd5927566
++ [Escolher um arranjador](../../soundness/modules/label-placement.md#choosing-an-arranger) traz

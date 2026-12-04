@@ -1,0 +1,194 @@
+jiku 2 language
+
+@ 0 1 0 132310974f10b51510801adedf698aca
++ info   OAuth 2 para clientes e aplicações web: concessões, PKCE, tokens com âmbitos e credenciais tipadas
+
+@ 0 2 0 1e670b7d6d9268fe1c7f8e85840046e2
++     cada pedido, em nome de um utilizador ou em nome próprio. Um token é mais do que uma string — ele
++     concede âmbitos específicos, expira e pode vir com um token de refresh —, então é uma
+
+@ 0 1 0 0ee6a5649bd863d718e3db7a8765950c
++     dele que envia um pedido POST ao endpoint de token por meio do `Http.Client` no âmbito e
+
+@ 0 1 0 0dc1bc3dcbd0151c0a1ec047ff8dce3f
++     utilizador é enviado, com um desafio `Pkce`, e `Issuer#exchangeCode` troca o código que ele traz de
+
+@ 0 2 0 0837f22d2a1488221c4e4e4417011d65
++       autorização, `#init`, e a URI de `#redirect` registada para o cliente. Os seus métodos de
++       concessão são o lado do cliente da RFC 6749: cada um envia um pedido POST ao endpoint de
+
+@ 0 1 0 18e22b13827e37dd1bb7ceb095a0ae8b
++       `client_secret_post` da RFC 6749 §2.3.1), e lê a `Authorization` que o servidor devolve.
+
+@ 0 1 0 059e774fe8951d7d1eb260df239f3251
++       Cada concessão precisa de um token `Online`, de um `Http.Event is Loggable`, de um
+
+@ 0 1 0 0352bd9ce943008d0947aa6c85d701c5
++       token é `OAuth.Error.Reason.Unauthorized`, uma falha de ligação é `Connection`, uma resposta que
+
+@ 0 1 0 18c63b527ff29292101b62d9b503249c
++   entry .Context   evidência, num handler de pedido, de que ele é executado dentro do middleware `oauth` de um issuer
+
+@ 0 2 0 0d7cf214f9c65b570f0dcad27fef032b
++         exigido por `Issuer#require`, para que o redirecionamento ao qual `require` envia um utilizador
++         seja um que o `oauth` do mesmo issuer tratará quando o utilizador voltar. Não carrega nada além
+
+@ 0 1 0 02d2943ebe85615a1524a2dacb438058
++   entry #exchange   o endpoint de token, ao qual cada concessão envia o seu pedido POST
+
+@ 0 4 0 0561b94086d5987007608d61fed5ec1f
++   entry #init   o endpoint de autorização para o qual um utilizador é enviado, ou `Unset` se o fluxo de código de autorização não é usado
++   entry #redirect   a URI de redirecionamento registada para o cliente, ou `Unset` se o fluxo de código de autorização não é usado
++   entry #grant   envia um pedido de token com parâmetros de concessão arbitrários e lê a `Authorization`
++       O passo comum a todas as concessões: a `Query` de parâmetros dada é enviada a `#exchange` com
+
+@ 0 3 0 10e9a2933690e9ca0e92ad281ed6f6fa
++   entry #clientCredentials   a concessão client-credentials: a autorização do próprio cliente, para os âmbitos dados
++       RFC 6749 §4.4. Os âmbitos são enviados separados por espaços como `scope`, e omitidos quando
++       nenhum é dado, caso em que o servidor concede os âmbitos predefinidos.
+
+@ 0 1 0 08d1a8bc20a9fa4c1134470a415aef65
++       `OAuth.Error.Reason.Unauthorized` sem contactar o servidor.
+
+@ 0 2 0 1d3c2953463741771f824cccefe2ee6a
++       RFC 6749 §4.1.3. Envia o `code` que o utilizador trouxe de volta a `#redirect` com a URI de
++       redirecionamento e, quando um `Pkce` é passado, o seu verificador (RFC 7636), que precisa de ser o
+
+@ 0 1 0 006043e0e18880e30b73b314d7c6a4a7
++   entry #authorizationUrl   a URL para a qual um utilizador é enviado, para autorizar o cliente para alguns âmbitos
+
+@ 0 3 0 16cf09171da1ce23053aa9f99f59942b
++         `state` (que o redirecionamento de volta precisa de repetir, e que a aplicação deve verificar),
++         os âmbitos separados por espaços e, quando um `Pkce` é passado, o seu desafio `S256`. Não
++         faz nenhum pedido, então precisa apenas de uma `Tactic[OAuth.Error]`, lançada como
+
+@ 0 1 0 07807ea8d575cece188f4c48ddb7a642
++ entry .Authorization   um token de acesso e o que ele concede: os seus âmbitos, a sua expiração e um token de refresh
+
+@ 0 1 0 03ee7d473d7554ef1079d9be24964648
++       concessão de `Issuer` devolve uma, e `.parse` lê uma a partir do JSON de uma resposta de token.
+
+@ 0 1 0 1d6a39d3b496629918d83e3b580fd265
++       Uma `Authorization` é passada diretamente como o cabeçalho `authorization` de um pedido
+
+@ 0 2 0 02e060c2c76639341af9738c61fa503c
++       Um token cuja resposta não nomeou âmbitos é considerado como concedendo exatamente os
++       solicitados, como diz a RFC 6749 §5.1, então `#grants` é `true` para quaisquer âmbitos quando
+
+@ 0 1 0 163bf5fde0d2e7cb03bb86cd4afd94a9
++   entry .authorization   define o cabeçalho `authorization` de um pedido a partir de uma `Authorization`, como `Bearer <key>`
+
+@ 0 1 0 1ac89f9f39e4f0c902f6d44891b72022
++       no objeto companheiro e, portanto, no âmbito implícito.
+
+@ 0 1 0 0519295058d5d46d09f4ec35eecccbf7
++       `expires_in` (segundos, convertidos num instante em milissegundos a partir de agora) e
+
+@ 0 1 0 1049bf96039a2c5e0f447a8c510248f6
++       `OAuth.Error.Reason.InvalidJsonResponse` por meio da `Tactic[OAuth.Error]` no âmbito.
+
+@ 0 1 0 196e7059c3ad7f31142a7e1b5c1d784a
++   entry #scopes   os âmbitos concedidos, ou `Nil` se a resposta não os nomeou
+
+@ 0 1 0 1c68aea5e2beef601ab8539d60f637fc
++   entry #grants   se o token concede cada um dos âmbitos dados
+
+@ 0 1 0 1f03804e7333f43214b357df63d46d3d
++       uma resposta que não nomeou âmbitos concedeu os solicitados.
+
+@ 0 1 0 1b936b14aa84caf11f98a8e627c27c46
++       público — um sem segredo, como uma ferramenta de linha de comando ou um aplicação móvel — deve
+
+@ 0 1 0 124a163841426f5c03a72fbfb17f0724
++       O mesmo `Pkce` precisa de ser guardado entre os dois passos do fluxo.
+
+@ 0 1 0 086882bdb585117f069ce8ab853dbe99
++   entry #challenge   o desafio `S256` enviado com o pedido de autorização: o SHA-256 do verificador, em base 64 segura para URL
+
+@ 0 1 0 12a2291c246c686c0bdf3f0ad733cf84
++       operação exige, verifica se o seu resultado se ajusta à categoria do esquema e apresenta-a como
+
+@ 0 2 0 0ac795f60ae3729304ea00df4f7eade4
++       Dê nomes a esses givens: dois givens anónimos de tipos de credencial diferentes num mesmo
++       âmbito são sintetizados com o mesmo nome e entram em conflito. Uma credencial é indexada apenas
+
+@ 0 1 0 1c6a09b7244eacc61d59c9151ea21d65
++       precisam de receber as suas credenciais em âmbitos separados.
+
+@ 0 2 0 110022dc901418f014004a99ebc4e47b
++         Cada concessão de `Issuer`, `Authorization.parse`, `Scope#apply` e o middleware do servidor o
++         lançam, cada um por meio da `Tactic[OAuth.Error]` no âmbito; falhas de rede, de análise e de
+
+@ 0 1 0 18e4748e948db1551a8efd88a6d02a49
++   entry .Scope   um conjunto nomeado de âmbitos OAuth, que verifica se uma autorização os concede
+
+@ 0 2 0 011f98363527bd4b06a0f0c5a675aff0
++         Um `Scope(t"read", t"write")` nomeia os âmbitos de que uma operação precisa. Aplicado com
++         `()`, verifica a `Authorization of …` given no âmbito e devolve-a refinada como
+
+@ 0 1 0 055f05c0a4534c510b82185fbb06e4f1
++         alcançado depois de a verificação ter passado. Cada âmbito que falta é lançado como
+
+@ 0 1 0 0374ed22f51a97a2043b5256bc340453
++         verificar os seus âmbitos; dentro dele, `read()` verifica e estreita para
+
+@ 0 2 0 091f16d1e943b2b10fbf5ab3c020c630
++         Um âmbito deve ser um valor estável (um `val` ou um `object`), já que o seu tipo singleton é
++         o que o refinamento regista; `Issuer#require` recebe âmbitos dessa forma.
+
+@ 0 4 0 13992d9040a7b14f0f7fb2ccc7445695
++     entry #names   os nomes dos âmbitos, tal como o issuer os escreve
++     entry #apply   verifica se a autorização given concede todos os âmbitos, e devolve-a refinada para este âmbito
++         Exige uma `Authorization of (? >: this.type)` no âmbito — uma autorização refinada para este
++         âmbito ou para uma união que o inclua, como a que `Issuer#require` fornece; uma
+
+@ 0 2 0 07cffe0d31205ed903a6d2880a9c2605
++         sem âmbitos nomeados não passa na verificação.
++     entry #Check   o tipo de uma autorização que este âmbito pode verificar: `Authorization of (? >: this.type)`
+
+@ 0 1 0 157cba7db6bbd8f80b3dedcf5de7a3be
++ entry .Authorizations   o repositório, numa aplicação web, do estado do fluxo de código de autorização de cada sessão
+
+@ 0 1 0 0be93fb2e4c09acd023c54a24ee1d699
++       `Session`, em `orthodoxy.server`. É um mapa thread-safe mantido em memória, então perde-se
+
+@ 0 1 0 098b955ec4ff8e9619c0465be8558685
++   entry .State   o ponto do fluxo em que uma sessão está: para onde o utilizador ia, o `state` a verificar, o token
+
+@ 0 3 0 1f865a7763a4a57c1fe263104a5c4781
++         Criado por `Issuer#require` quando envia um utilizador ao issuer, e completado por
++         `Issuer#oauth` quando o utilizador volta com um código.
++     entry #redirect   o caminho que o utilizador pediu, para o qual ele é enviado de volta depois de autorizado
+
+@ 0 2 0 12f6726f9da176ae0dca7298c4f1c8c4
++   entry #update   regista o estado de uma sessão, como `store(session) = state`
++   entry #apply   o estado registado para uma sessão, ou `Unset`
+
+@ 0 3 0 0891ec2214682a150cab20b3b7860ebc
++       pedido: um pedido para qualquer caminho exceto o `#redirect` do issuer executa o
++       handler, com um `Issuer.Context of issuer.type` no âmbito para `require`. Um pedido para o
++       caminho de redirecionamento é o utilizador voltando do issuer: o seu parâmetro `state` é
+
+@ 0 1 0 1ea72199dd533d801fd4ffab0b6e655e
++       vez disso), o resultado é armazenado e o utilizador é redirecionado para o caminho que pediu
+
+@ 0 1 0 152c3c7cc0809cb606815e4474974a2c
++       `Authorizations`, da `Session` do pedido e de uma `Tactic[OAuth.Error]`. Um `state` que não
+
+@ 0 3 0 176cfbdadb5722ec1b9a4cd8fc916716
++       malformado; um issuer sem `#redirect` lança `Misconfigured`. O pedido de token é feito com
++       o backend `java.net.http`, qualquer que seja o backend HTTP no âmbito. Um redirecionamento para
++       uma sessão sem estado registado executa o handler.
+
+@ 0 1 0 06368f27c8eb3ccf1c892eede1849d63
++ entry .require   middleware de scintillate que envia ao issuer um utilizador sem autorização
+
+@ 0 3 0 140e51c0816d7d5b110b1cc7eba5da26
++       com uma `Authorization of scope` no âmbito quando a sessão já guarda uma autorização; caso
++       contrário, regista um `Authorizations.State` para o caminho do pedido e responde com um
++       redirecionamento para `Issuer#authorizationUrl`, pedindo os nomes de todos os âmbitos, com o
+
+@ 0 3 0 118d93f75ffcbbcd10c3d3db5a15d12f
++       Os âmbitos precisam de ser valores estáveis, como `val`s, já que os seus tipos singleton refinam a
++       autorização. A autorização guardada é refinada para os âmbitos sem verificá-los contra os seus
++       `#scopes`; um handler que precise de ter a certeza chama `OAuth.Scope#apply`. Nenhum desafio PKCE é

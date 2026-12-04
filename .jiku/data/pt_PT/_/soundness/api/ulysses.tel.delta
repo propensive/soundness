@@ -1,0 +1,127 @@
+jiku 2 language
+
+@ 0 1 0 04d16969224668f41b3aa24d3c8e8ab2
++ info   filtros de Bloom dimensionados pela intenção, e palimpsestos: sequências compactas de hashes de uma biblioteca partilhada
+
+@ 0 1 0 135e14a90c750de20459376c302d34eb
++     deles o tamanho do seu array de bits e o número de posições de hash. Qualquer valor
+
+@ 0 3 0 11ccdb283c4063b10ff8151da37b7a5d
++     Um filtro recém-saído de `BloomFilter(…)` é *exclusivo*: o código que o criou preenche-o no
++     lugar com `add` e `addAll`, sem cópia, e depois `BloomFilter.freeze` consome-o para dar um
++     filtro congelado, que pode ser partilhado e consultado em qualquer lugar, mas nunca
+
+@ 0 1 0 1893e29f4fea07e90b1eb9a296646f1d
++     em vez de `H·n`. A descodificação (`Palimpsest#resolve`) busca, numa `Bibliography` dos
+
+@ 0 1 0 082d834bdff2fcd104cf324f52e686db
++     escolhido pelo tipo, com um given `Hash` no âmbito (`Blake3.hash`, ou um fornecedor como
+
+@ 0 1 0 068a0193e21a7d941bedca8e5d2fffe6
++       bits. Cada elemento passa uma vez pelo digest de `algorithm`, e as suas duas primeiras
+
+@ 0 3 0 13e42d061ceb521219e53b7ed805dcee
++       usa); um algoritmo cujo digest é menor que dezasseis bytes, como um CRC, é reaplicado sob
++       um contador até que bytes suficientes sejam reunidos. Adicionar um elemento liga as suas
++       posições; `#hits` verifica-as.
+
+@ 0 1 0 0c6a5e02a55f4cdb050b78da1c9cbdbc
++       concordarem quanto ao algoritmo, e um filtro cujos bits são guardados precisa de ser
+
+@ 0 1 0 1c9260a2210b329a0ca83c7e781c1410
++       `#addAll` ligam bits no lugar; `.freeze` consome-o e dá a forma congelada
+
+@ 0 2 0 058c9712c6d14ca003a193666d2864c4
++       `add` num filtro congelado não compila. Dois filtros são iguais quando os seus tamanhos,
++       as suas contagens de hashes e os seus bits são iguais.
+
+@ 0 1 0 11572825baca197b0097ac6207ee9917
++       continua a funcionar, mas a sua taxa de falsos positivos sobe acima da pedida: a taxa é uma
+
+@ 0 1 0 13f9dd6775789fea1db6afad5bcbb073
++       `Hash` no âmbito quando omitida. Ele precisa de um `Hash in algorithm` e de uma
+
+@ 0 1 0 1ea72391fe1e03cd1693879056dbf96b
++       lugar, mas não ter aliases, de modo que um filtro usado em vários lugares precisa primeiro de
+
+@ 0 1 0 1352306e9cb4684a09af8fb085169fc5
++   entry .freeze   consome um filtro exclusivo e produz a sua forma congelada, somente leitura, sem cópia
+
+@ 0 1 0 1e2c47217842c28705597f6c4c60baea
++       e devolve os mesmos bits como um `BloomFilter[element, algorithm]^{}`, que qualquer
+
+@ 0 1 0 18fad052d411fc8513feb188d48f077b
++       `+` sobre muitos elementos copia os bits uma vez por elemento; `#++` copia-os uma vez
+
+@ 0 1 0 1f7e54209e92ba4f13ececa26c2d300f
++       Uma `Cadence(initial, regular, hashSize)` fixa como um `Palimpsest` dispõe os seus hashes uns
+
+@ 0 2 0 1cfca0b2941a1a1a19545872a40be0ea
++       regular_ `k_r`). `regular` precisa de estar entre 1 e 4, `initial` entre `regular` e
++       `regular + 3`, e `hashSize` precisa de ser um dos `.hashSizes` (8, 10, 12, 16, 20, 24, 28,
+
+@ 0 3 0 1a633e802c8a77ed04d47ac1eec1f2b0
++       Os três parâmetros são compactados num byte, `#byte`, que fecha cada palimpsesto, de modo
++       que um descodificador recupera a cadência a partir dos próprios dados. `Palimpsest.apply`
++       recebe a cadência como valor contextual, e `.default` está no âmbito implícito:
+
+@ 0 2 0 09234402a44d6c0b0684df43fbd4be93
++       distintos da biblioteca partilhem um prefixo, o que torna a descodificação ambígua: o
++       hash predefinido de 12 bytes serve apenas para uma biblioteca pequena e fechada, e onde uma
+
+@ 0 3 0 1ba7df2e1876a493086a28148c6493c9
++   entry .default   a cadência predefinida: hashes de 12 bytes, uma cadência inicial de 4 e uma cadência regular de 1
++       No âmbito implícito, de modo que `Palimpsest(hashes)` a usa quando nenhuma outra
++       `Cadence` é dada. Os seus hashes de 96 bits servem apenas para uma biblioteca pequena e
+
+@ 0 1 0 16ad509328edcf5412c081fb17c0e717
++   entry #totalLength   o comprimento total de um palimpsesto de `n` hashes, incluindo o seu byte de cadência
+
+@ 0 1 0 0ba1f25652d05e041c39b0a57a7605f2
++ entry .Bibliography   a biblioteca de hashes conhecidos contra a qual um palimpsesto é descodificado, indexada por prefixo
+
+@ 0 1 0 1edd0c16502a700a17212045546c62c6
++       Uma `Bibliography` contém cada hash que um destinatário conhece, para que
+
+@ 0 3 0 1e2d0897977c267c1910fb2d4d0f73d3
++       de modo que cada hash com um dado prefixo fica numa única sequência, encontrada por busca
++       binária; uma única ordenação serve para qualquer comprimento de prefixo, de modo que a
++       bibliografia não precisa de conhecer a `Cadence`.
+
+@ 0 2 0 019b79b2efce1a5704ee443893813df8
++   entry #lookup   cada hash que começa com um prefixo, em ordem lexicográfica de bytes sem sinal
++       Retorna um `Iterator[Data]` do `murmuration`. Um prefixo vazio casa com qualquer hash, e um
+
+@ 0 1 0 173e16785a7e15f0157d4e6e41cded20
++ entry .Palimpsest   uma sequência ordenada de hashes de uma biblioteca partilhada, sobrepostos por XOR em poucos bytes
+
+@ 0 1 0 19ba5bb14ed9bffe13a9747522375399
++       deslocamento que a sua `Cadence` dá, de modo que cada um sobrescreve parte dos seus
+
+@ 0 2 0 0bb778c232aed5311af44eb11dbdcc13
++       hash é procurado pelos seus primeiros `initial` bytes, cada um dos seguintes por `regular`
++       bytes no seu deslocamento, removido por XOR, e a busca retrocede quando uma escolha não
+
+@ 0 3 0 179844af2f00c1e908c6d70a4e1e96ff
++   entry .searchLimit   o limite predefinido de tentativas de candidatos numa busca de descodificação: 100.000
++       Um descodificador que aceita palimpsestos de uma origem não confiável precisa de limitar o
++       trabalho da sua busca com retrocesso, de modo que `#resolve` desiste com `Unset` depois
+
+@ 0 1 0 179fee73ca2c286402ca292294cf1dcd
++   entry .apply   codifica uma sequência não vazia de hashes como um palimpsesto, sob a `Cadence` no âmbito
+
+@ 0 1 0 0870442669a365540b1819e67b120cf0
++       (`Cadence.default` quando nenhuma outra é dada). Cada hash precisa de ter exatamente
+
+@ 0 1 0 1d8c8961e3c536900636338ca44cf337
++       Uma sequência de digests BLAKE3 sob a cadência predefinida de 12 bytes precisa, portanto, de ser
+
+@ 0 1 0 05b383c52313672a16cbbfa030e70879
++   entry #resolve   os hashes que um palimpsesto sobrepõe, encontrados na `Bibliography` no âmbito, ou `Unset`
+
+@ 0 1 0 0c45ce9992d75c220e1c7009af03abd0
++       nenhuma combinação dos hashes da biblioteca anular o corpo, ou se a busca exceder o seu
+
+@ 0 2 0 061b3df2044962f217382bcd4356443b
++       Onde dois hashes da biblioteca partilham os prefixos que a busca examina, um
++       palimpsesto pode ser descodificado numa sequência diferente da codificada; os candidatos

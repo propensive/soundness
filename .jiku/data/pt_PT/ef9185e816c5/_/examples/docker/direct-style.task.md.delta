@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 14a120785393a7200e6ee9e0743de1e0
++ Um contentor é uma definição, e uma tarefa é uma instância dele em execução. Criá-la, iniciá-la,
++ esperar por ela e pará-la são quatro pedidos a um daemon, escritos como quatro instruções na

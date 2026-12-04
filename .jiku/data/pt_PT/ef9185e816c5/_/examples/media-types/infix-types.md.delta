@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1c856caf9ae708b7144091e244128a4d
++ # Um detetor, descrito pelo seu tipo
+
+@ 0 2 0 0d79f99f2e60a97b15a88c3db1e0b377
++ Um detetor para um novo formato é um given, e o seu tipo é uma frase: qual tipo de média ele
++ deteta, quão certa é uma correspondência, de onde ele lê, e como o conteúdo é lido.
+
+@ 0 1 0 0a2dbfcd7a0f2ccd1c170d686b95352d
++ [Escrever um detetor](../../soundness/modules/media-types.md#writing-a-detector) trata dos

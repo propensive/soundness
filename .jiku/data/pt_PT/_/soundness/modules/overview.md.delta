@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 1708d32ffd48d7ce151a2551c53cbf58
++ assunto. Eles estão agrupados aqui pelo que um leitor provavelmente está a fazer.
+
+@ 0 1 0 1af22fe5ead613d00c1fdb3c0f9874e8
++ Cada tutorial constrói os seus exemplos em ordem, e a saída de um exemplo é mostrada abaixo dele, tal
+
+@ 0 2 0 0ca6ed59703af533151c356d96bf18b4
++ [estratégia], é definida no glossário, que aparece onde a palavra é usada. Cada tutorial termina
++ com uma lista dos tutoriais relacionados, e a maioria aponta para a filosofia por trás do seu
+
+@ 0 1 0 1d945fea3705bc9a0f805fedebb46358
++ - [Erros](errors.md) — declarar que um código pode falhar, escolher uma estratégia e recuperar-se
+
+@ 0 1 0 161c2bff6a1caa010d070c1a40720aba
++ - [Descodificação](decoding.md) — transformar texto em valores tipados e extraí-los em padrões
+
+@ 0 2 0 0b19bee33266225816453739eee9ee48
++ - [Dados genéricos](generic-data.md) — uma representação pela qual cada formato pode ser convertido
++ - [Registos](records.md) — registos tipados a partir de uma especificação
+
+@ 0 2 0 1bd8cc39e4821e0108f0006544b39b91
++ - [CSV](csv.md) — linhas, cabeçalhos e formatos, descodificados para case classes
++ - [TEL](tel.md) — a linguagem de dados baseada em indentação, os seus schemas e a sua edição
+
+@ 0 1 0 1c5c9f7de8d600240bd51745948378b0
++ - [Tipos de média](media-types.md) — tipos de média, e tipos que conhecem o seu
+
+@ 0 1 0 0fb4562de11a786706f570d8d4b3725a
++ ### Sistema de ficheiros, processos e o ambiente
+
+@ 0 1 0 05434d44cdeb96781f27a0242c3c9df2
++ - [Sistema de ficheiros](filesystem.md) — ficheiros, diretórios, acesso e observação
+
+@ 0 1 0 1bfadcb85c67b6a71d73f340c1598e0c
++ - [Contentores](docker.md) — construir e ler imagens, e conversar com um daemon
+
+@ 0 1 0 1f61f2701559e8eb1151f89cb1eff27f
++ - [Bases de dados](database.md) — declarar, armazenar e consultar
+
+@ 0 1 0 19c9a2ab0a93c4a21ca0b8b849fa6a0d
++ - [Cliente HTTP](http-client.md) — pedidos, cabeçalhos, corpos e sessões
+
+@ 0 1 0 1bbf4d4c9aee66ce090a6373751546a5
++ - [Posicionamento de rótulos](label-placement.md) — legendas que evitam os seus obstáculos
+
+@ 0 1 0 1d15c9520853b7fa1cc882ecb2f67bed
++ - [Compilação](compiler.md) — configurar e executar compiladores, e produzir artefactos

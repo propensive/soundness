@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 02fd5860b8abc365117bbdf17dedf22a
++ row  `↯/s.128.1.1`  `Malformed`  O elemento tinha texto, mas ele não representava um valor do tipo esperado.  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  Corrija o conteúdo, ou leia o campo num tipo que o admita.
+
+@ 0 1 0 1a661f5890a997af0e1278807a6c2d69
++ row  `↯/s.128.1.6`  `UnknownVariant`  O atributo discriminante não nomeava nenhuma variante da soma que está a ser lida.  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  Use um dos nomes de variante da soma, ou renomeie o rótulo da variante.

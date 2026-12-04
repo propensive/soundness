@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 124968794b1218a61f857dbe664a1762
++ # Um servidor pertence a um âmbito
+
+@ 0 1 0 13b2452df2657fe512805deefc6f400b
++ Um servidor trata cada ligação numa tarefa própria, e essas tarefas precisam de um supervisor. Um
+
+@ 0 1 0 0fa3b5c5c461776f0520ac2665035c90
++ [concorrência estruturada](../../philosophy/structured-concurrency.md) por que ele precisa de ser

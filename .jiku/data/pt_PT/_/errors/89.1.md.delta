@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 05277f66055469e501c13637375fd9df
++ Lançado quando o Phoenicia não consegue ler um ficheiro de fonte, ou quando uma face é solicitada
+
+@ 0 2 0 0fc5738bc80bd011083f7bf8220d0b16
++ O Phoenicia analisa ficheiros de fonte (normalmente TrueType/OpenType) e relata este erro quando
++ o ficheiro não tem tabelas obrigatórias, usa um formato desconhecido ou falha na verificação do
+
+@ 0 3 0 17542169fa9999140a8268db52d141a3
++ row  `↯/s.89.1.1`  `MissingTable`  Uma tabela obrigatória, identificada por `tag`, não foi encontrada no ficheiro de fonte.  `[↯/s.89.1.1] the font could not be used because the table cmap was not found`  Use uma fonte que contenha as tabelas obrigatórias; muitas ferramentas de redução de fontes a um subconjunto podem remover tabelas obrigatórias.
++ row  `↯/s.89.1.2`  `UnknownFormat`  Uma tabela foi localizada, mas o seu conteúdo não corresponde a nenhuma versão do formato que o Phoenicia sabe ler.  `[↯/s.89.1.2] the font could not be used because the table contains data in an unknown format`  Use uma fonte que siga uma versão suportada da especificação OpenType/TrueType.
++ row  `↯/s.89.1.3`  `MagicNumber`  Os bytes iniciais da fonte não corresponderam ao número mágico esperado, o que indica que o ficheiro não é uma fonte que o Phoenicia reconheça.  `[↯/s.89.1.3] the font could not be used because the font did not contain expected check data`  Confirme que o ficheiro é uma fonte TrueType ou OpenType e que não está corrompido; verifique se o ficheiro foi aberto em modo binário.
+
+@ 0 4 0 0ce7219a068294931b8dc9354ead0563
++ row  `↯/s.89.1.5`  `UncoveredWeight`  A provisão não oferece nenhuma face no peso solicitado.  `[↯/s.89.1.5] the font could not be used because Inter is not provided at weight 700`  Incorpore um ficheiro nesse peso (ou uma fonte variável cujo eixo `wght` o abranja), declare o peso na cobertura de uma provisão vinculada ou peça um peso que a provisão tenha.
++ row  `↯/s.89.1.6`  `UncoveredSlant`  A provisão não tem nenhuma face itálica (ou nenhuma reta).  `[↯/s.89.1.6] the font could not be used because Inter is not provided in an italic face`  Acrescente o ficheiro itálico à provisão, ou componha a face reta.
++ row  `↯/s.89.1.7`  `UncoveredStretch`  A provisão não oferece nenhuma face na largura solicitada.  `[↯/s.89.1.7] the font could not be used because Inter is not provided at a stretch of 75.0%`  Acrescente um ficheiro condensado ou expandido, ou use a largura normal.
++ row  `↯/s.89.1.8`  `UnknownAxis`  A face varia um eixo que a fonte não tem.  `[↯/s.89.1.8] the font could not be used because Inter has no variation axis opsz`  Consulte a tabela `fvar` da fonte para ver os eixos que ela define; `Sfnt.fvar` lista-os.
+
+@ 0 1 0 07201a51bfaa607602dcef4c54761771
++ row  `↯/s.89.1.10`  `MissingFeature`  A face habilita um recurso de layout que as tabelas `GSUB` e `GPOS` da fonte não implementam.  `[↯/s.89.1.10] the font could not be used because Inter does not implement the layout feature onum`  Use uma fonte que implemente o recurso, ou remova a configuração; `Sfnt.features` lista o que um ficheiro implementa.

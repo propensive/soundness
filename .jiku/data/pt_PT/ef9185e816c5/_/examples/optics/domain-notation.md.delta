@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 173a64308c71916000cff9c3447ab446
++ entra numa coleção: um elemento, todos os elementos, ou os que satisfazem um predicado. A
++ atualização continua a ser uma atribuição.
+
+@ 0 1 0 129d3e0432e94f3f1f5314b42c8b845f
++ [Entrar em coleções](../../soundness/modules/optics.md#reaching-into-collections) lista os

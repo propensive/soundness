@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 124321472b5ac515063ef9932e65ee9f
++ [Descodificar um valor](../../soundness/modules/decoding.md#decoding-a-value) descreve o erro, e
++ [erros expressivos](../../philosophy/expressive-errors.md) por que o seu motivo é tipado.

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1638448abf3b8612138594ea934e300e
++ A especificação dá um tipo a cada parâmetro de caminho, e o cliente recebe-o nesse tipo. Um animal é

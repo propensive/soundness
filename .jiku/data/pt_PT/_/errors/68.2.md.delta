@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19e808390f56f8fd12ec2438a1eda70c
++ de benchmark, um campo de schema. A sua sintaxe é restrita para que ele possa aparecer sem aspas
++ numa linha de comando e num relatório.

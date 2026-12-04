@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1b2115036eebaf390531ab6b5f4bac07
++ Um literal `tel"…"` constrói um documento a partir dos valores substituídos nele. Escrito num
+
+@ 0 1 0 17b422a8832b79a50ca7ee34183cfb39
++ [Escrever TEL literalmente](../../soundness/modules/tel.md#writing-tel-literally) tem o resto.

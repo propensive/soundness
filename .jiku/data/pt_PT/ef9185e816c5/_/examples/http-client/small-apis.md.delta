@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1f068107bd061a211c85201639e1e892
++ # Um único método lê todo o tipo de corpo
+
+@ 0 1 0 0b54acf3d115e6b815d192f08f42ebf3
++ [Ler a resposta](../../soundness/modules/http-client.md#reading-the-response) traz mais, e as

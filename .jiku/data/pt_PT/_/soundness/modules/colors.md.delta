@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 2 0 15aae803c95983800a04ed7cb1155b98
++ para descrevê-las e são convertidas entre esses modelos. Uma cor escrita num modelo se
++ converte em qualquer outro com um único método: sRGB para um ecrã, CIELAB para distância
+
+@ 0 1 0 0c6172519c94bf131cd46e95a4e76c82
++ sob uma lâmpada de tungsténio, as condições são fornecidas como um perfil de cor no âmbito.
+
+@ 0 2 0 0cd075a2ee7a2dab19743fab2b9434ee
++ A maioria das bibliotecas fixa-se num modelo, geralmente RGB, e deixa o resto para o
++ programador. Aqui cada modelo tem o seu próprio tipo, e uma única operação converte entre eles.
+
+@ 0 1 0 119e8f2b444c7d320d6556a1d090a7f0
++ pode ser escrita sem um. O espaço de uma cor estar no seu tipo é um pequeno exemplo de
+
+@ 0 1 0 08cfe96efe6c0a380ea4227f653e891c
++ Os perfis existem porque alguns modelos estão ancorados na perceção humana, não num
+
+@ 0 1 0 0548839ecbd2cc761519b3b67bcea4f4
++ difere entre a luz do dia, uma lâmpada de tungsténio e um tubo fluorescente. A mesma superfície
+
+@ 0 1 0 0b7457c7e81971a81b0ae6d4b6a0651d
++ esses modelos ou a partir deles precisa de saber quais condições pressupõe.
+
+@ 0 2 0 1e80292490de4c140faed064ec4b6f7d
++ Tudo vem do pacote `soundness`. Um perfil de cor é escolhido no âmbito, e os outros imports
++ permitem que os exemplos imprimam os seus resultados:
+
+@ 0 2 0 1f0c4cdc0f3165eb050c102f9a16b206
++ Cada modelo é um tipo cujos campos são as suas coordenadas. Elas são dadas como frações entre 0 e
++ 1, exceto o matiz, que é um ponto num círculo e é dado como um `Angle`. Uma cor é construída
+
+@ 0 1 0 1a6241a41b32ec331bf9cd1789e693dc
++ row  `Srgb`  `red`, `green`, `blue`  um ecrã
+
+@ 0 1 0 1976f30e52e97b360f8ad64eb1b1c4d3
++ As conversões compõem-se. Uma cor chega a qualquer modelo a partir de qualquer outro, passando
+
+@ 0 1 0 0545e4f9d51fee31091210345564b485
++ CIELAB ou XYZ recorre à `Colorimetry` no âmbito, já que esses modelos são definidos em relação a
+
+@ 0 1 0 1469bc8f4aaa37a6065e06fbc18f0e0a
++ Duas cores misturam-se numa. Por omissão, o resultado fica no meio do caminho entre elas, e
+
+@ 0 1 0 077736bf7b75cfb214f8a96f789009cb
++ Misturar em sRGB combina os valores no ecrã. Misturar em CIELAB combina o que o olho percebe, o
+
+@ 0 1 0 12e92b12e32eab5c1ad0dfd8b9fa0988
++ `mix` recebe duas cores de cada vez. Para combinar várias, multiplique cada uma pelo número de
+
+@ 0 1 0 0523b56e1cac86ae1840083b7fa6256a
++ `5*Red` é uma `Daub`: uma quantidade de uma cor, que continua a ser essa cor. Uma parte de
+
+@ 0 1 0 13b18cacc95ddd4c0451b5198f4ccc97
++ terceira pincelada é ponderada contra o total até ali, não contra a sua vizinha, então a última
+
+@ 0 1 0 01895bd8b6e68fce084dfca32bc14cdf
++ column  Cada canal torna-se
+
+@ 0 1 0 19d1b2cd798e4654008788f5a762d2b0
++ A fração do total de partes que cabe a uma pincelada age como a sua opacidade. O modo é aplicado
+
+@ 0 1 0 0a3987b5969842381698a5a0124abf25
++ controlo de opacidade de uma camada. Apenas a mistura proporcional é, portanto, comutativa. Em
+
+@ 0 1 0 0f66398de75c609c1f0af7bfb8a68799
++ Cada modo, exceto o proporcional, lê as coordenadas como frações da intensidade total, então
+
+@ 0 2 0 184da51e41f68b7e16bfc6845f587876
++ As três são a cor complementar, uma cor a um quinto do caminho em direção ao branco e um cinzento
++ da mesma luminosidade.
+
+@ 0 1 0 17b36aab4a839db81becfec316150f14
++ row  `mix(other, ratio)`  `Srgb`, `Cielab`  uma combinação de duas cores, no meio do caminho por omissão
+
+@ 0 1 0 14b1b6ca007cba490cc350b794ff01b9
++ Um matiz é um ponto num círculo, não uma grandeza, então uma rotação sempre volta a cair no
+
+@ 0 2 0 0029743b85663dd60e90e42037c3c07a
++ `color` converte no sentido inverso, para a `Color in Srgb` que cada conversão perceptual, cada
++ papel de `Palette` e cada `Daub` aceitam. Um literal hexadecimal é, portanto, um ponto de
+
+@ 0 2 0 01bd7246e43997b915a07ac2b171c650
++ ecrã. Outros modelam a luz incandescente e a fluorescente, e os iluminantes padrão. O perfil é
++ um [given], então cada conversão dentro do seu âmbito usa-o, e nenhuma precisa de nomeá-lo:
+
+@ 0 1 0 047eb116c03355cf13085e5f08a511fa
++ A mesma cor tem coordenadas CIELAB diferentes sob a luz do dia e sob a luz de tungsténio.
+
+@ 0 1 0 0813e7ecf329a9c91562533139d8023a
++ O pacote `colorimetry` nomeia cada perfil a partir do seu iluminante padrão da CIE, ou de uma
+
+@ 0 1 0 018ffe67596ed0db12171c1127aa020e
++ Uma cor num ecrã normalmente não é uma tripla de doubles, mas um inteiro compactado, e a
+
+@ 0 1 0 1ceddcf62ad95fe71148564027df1b4b
++ de cinzentos. Um *layout* declara essa compactação como uma tupla de tipos de canal, com o mais
+
+@ 0 1 0 1cfa5e86bc44261b1f0d28399b1c47ba
++ `Rgb` ocupa 24 bits, e os tipos mais estreitos que comportam um `Rgb565` e um cinzento de oito bits
+
+@ 0 1 0 0ae27149ee5d818904de2a35635c8f1f
++ `Channel` é acedido aqui pelo pacote da sua biblioteca, porque `import soundness.*` já fornece
+
+@ 0 1 0 1cd3f96a278236a20029b8eebb909319
++ O deslocamento e a máscara de cada canal decorrem da sua posição na tupla e são calculados
+
+@ 0 2 0 12346f3b8af32c6f13331e58ae75c04a
++ sem boxing que contém o valor compactado. Converte-se de e para `Chroma`, `Srgb` e `Cmyk`
++ exatamente onde o seu layout permite: um layout sem canal alfa não tem alfa para ler.
+
+@ 0 2 0 00c7c74376a708fc06d1f7cae08aaa2e
++ As [imagens](images.md) usam isso para dar a um raster acesso tipado aos seus pixels, e é aí que
++ uma cor calculada num dos espaços perceptuais acima vai parar quando chega a um ecrã.
+
+@ 0 1 0 14286e2c66a9c08c1fed46a496269abb
++ - [Indicadores](gauges.md) e [realce de sintaxe](syntax-highlighting.md) colorem a sua saída, e [geografia](geography.md) gira matizes pelos seus ângulos.

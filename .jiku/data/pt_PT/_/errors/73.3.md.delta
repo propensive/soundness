@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 112475dfaa59b6390d18773e1549a7d3
++ por cada operação que constrói um: analisar um texto segundo um formato, construir uma data em
+
+@ 0 1 0 0bf5201ce6d19898098aa77ed87e649e
++ A entrada não correspondeu ao formato de data que estava a ser analisado.
+
+@ 0 2 0 137697f456a00f6e19cc85d595e5b207
++ **Resolução.** Escolha uma `GapPolicy`: a predefinida empurra o horário para a frente, para além do
++ salto, e as outras empurram-no para trás ou lançam este erro. Importe a política adequada à

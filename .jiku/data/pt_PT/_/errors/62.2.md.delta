@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0f1b0e23ea24647a10a0bc60ff7f51a6
++ nomeada estiver ausente — isto é, se `System.getenv` não devolver valor algum —, este erro é
+
+@ 0 1 0 08f5870e9c9efef01a7123ba26117b0f
++ Defina a variável de ambiente antes de executar o programa, ou forneça um valor predefinido usando

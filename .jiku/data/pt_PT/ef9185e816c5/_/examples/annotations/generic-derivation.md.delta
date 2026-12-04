@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0f0185b7b4c18d4e1afec02c1e262bd4
++ Um renderizador que quer todos os números de um registo não precisa de conhecer o registo.
+
+@ 0 1 0 010b4f5e0ca8c97d1cfd776fa5a05424
++ [Alcançar campos pelo nome](../../soundness/modules/annotations.md#reaching-fields-by-name)

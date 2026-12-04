@@ -1,0 +1,161 @@
+jiku 2 language
+
+@ 0 1 0 04cecfecf498165705777df8690125aa
++ info   páginas web compostas a partir de traits de arquétipo: cada uma acrescenta um recurso, o seu CSS e os seus metadados
+
+@ 0 2 0 074ce9d2a664f1f404aa04de3e033f4f
++     `Favicon` no head — e cumpre a sua única obrigação, `content`, a matéria central. Cada trait de
++     recurso contribui com a sua própria marcação, as suas próprias regras CSS e os seus próprios metadados
+
+@ 0 1 0 181387b4d28fd11f084b536505512240
++     Como a página é uma classe, o compilador vê a sua estrutura: uma página sem `content` não
+
+@ 0 1 0 1789a421a64a3064049af2f80e2ca92e
++     `super`. Cada layout usa apenas propriedades CSS lógicas, então definir `direction` como
+
+@ 0 1 0 052f9b0fae6f33150219aa2bade39aa7
++     âmbito (`import htmlDoms.whatwg.*`) e, para renderizar a sua folha de estilo, de uma escolha de
+
+@ 0 1 0 180a08e924b961bf1fef5700ca7587e8
++ entry .Archetype   a base de cada página: o seu conteúdo, título, direção, folha de estilo e as costuras pelas quais os recursos se compõem
+
+@ 0 1 0 137a04c260ff8e40167354213375e71c
++       `#content`. As traits compõem-se por três costuras protegidas: `#frame`, a pipeline de
+
+@ 0 1 0 02fc21e3da2816bc118905fa90a0d743
++       os seus próprios ganchos.
+
+@ 0 1 0 1a6d0378694a4602052c3bef2096788c
++       silenciosamente a sua folha de estilo ou a sua direção; `#css` é só a folha de estilo, para ser
+
+@ 0 4 0 15d3aa566b13e3e61a02a2c984bf7263
++       Uma página também é, por si só, um corpo de resposta: ela declara o tipo de média
++       `text/html` (`.media`) e envia como stream o seu documento renderizado (`.streamable`), então
++       um handler HTTP devolve-a diretamente e o cabeçalho `Content-Type` decorre do valor. Um valor
++       `Css` é servido da mesma forma, como `text/css`, que é tudo de que uma folha de estilo
+
+@ 0 2 0 0d49ac2a50f4b49911583ab97a3cac6b
++   entry .media   o tipo de média de cada página: `text/html; charset=UTF-8`
++       O given `Media` para qualquer `page <: Archetype`, no âmbito implícito, a partir do qual um
+
+@ 0 4 0 0fa24060e3ebc27a0a95b740d7527baf
++   entry .renderable   renderiza qualquer página como o seu elemento `<html>` completo
++       O given `Renderable in "html"` para qualquer `page <: Archetype`, no âmbito implícito: é o que
++       a extensão `page.html` do honeycomb chama, dando o elemento `<html>` com o seu `<head>`
++       (título, folha de estilo, metadados) e `<body dir="…">`. Uma página que define o seu próprio
+
+@ 0 2 0 1ddd3d6e1e6644bb1a6babff72867b5d
++       de uma `Probate` no âmbito: o `document` da página é renderizado à medida que é enviado,
++       dentro do âmbito supervisor sob o qual um servidor é executado, sem nada em buffer. `page.read[Text]`
+
+@ 0 1 0 00473f347d6f30e60c22cd3bccf85fd5
++   entry #content   a matéria central da página; o único membro que uma página concreta precisa de definir
+
+@ 0 1 0 057d7fea7c9e63960f4c5a48e68593d6
++   entry #direction   a direção da escrita, `HDir.Ltr` por omissão
+
+@ 0 1 0 05051a2d19ab964710ac33b504120525
++       `content` na base. Uma trait de layout sobrescreve-o como uma decoração de `super.frame`,
+
+@ 0 1 0 0ba6b7c9d36daf341c25530a560e4b9f
++       Vazio na base; cada recurso sobrescreve-o como `super.styles + ownRules`. `css` é o seu valor
+
+@ 0 1 0 1d0b4e3f37d4de351c7342327408eaeb
++       Um fragmento vazio na base; uma trait de metadados sobrescreve-o como um fragmento do seu
+
+@ 0 1 0 0c24f85e269b99de1362476e8a11e2b4
++       `Unset` por omissão, de modo que a folha de estilo é incorporada num elemento `<style>` e a
+
+@ 0 1 0 119dd5bf62b8cdc11a707e34e2fd6345
++   entry #headlineStyles   as regras deste recurso, uma margem abaixo do título; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 1807b487239b0823153fd40856883429
++   entry #menuGap   o espaçamento entre os itens, `1rem` por omissão
+
+@ 0 1 0 0c7bf731688834e406f0f73690e350a4
++   entry #menuStyles   as regras deste recurso, uma linha flex com `menuGap`; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 2 0 0e9a18704ade4ba90d3b6a3b61c66e7f
++       `#verso` são postos numa grelha de duas colunas cuja ordem no código-fonte é painel e depois
++       conteúdo, de modo que a grelha segue a direção da escrita e `direction = HDir.Rtl` a espelha
+
+@ 0 1 0 11c79c83ae492b01091370011a112e73
++   entry .layoutClass   a classe CSS do contentor da grelha: `graffiti-verso-layout`
+
+@ 0 4 0 108a6105d565c41a0c46dcaf25e409c3
++   entry #versoWidth   o tamanho inline do painel, `16rem` por omissão
++   entry #versoGap   o espaço entre o painel e o conteúdo, `1rem` por omissão
++   entry #versoArrangement   como o painel e o conteúdo são dispostos, um `<div>` de grelha; protegido, sobrescreva para mudar o contentor
++   entry #versoStyles   as regras deste recurso, a grelha e a largura do painel; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 02c1a3b750e399871ddb257e61ce7230
++       `#recto` são postos numa grelha de duas colunas cuja ordem no código-fonte é conteúdo e depois
+
+@ 0 1 0 0249b76c44f9521e1077da61b6a7e38a
++       `FoldableRectoPanel` refina-o com um recolhimento.
+
+@ 0 1 0 0d2df9920114273a0b00178a9ab6d045
++   entry .layoutClass   a classe CSS do contentor da grelha: `graffiti-recto-layout`
+
+@ 0 4 0 1be89b614ec4147e08b6a72ce65d3d27
++   entry #rectoWidth   o tamanho inline do painel, `16rem` por omissão
++   entry #rectoGap   o espaço entre o conteúdo e o painel, `1rem` por omissão
++   entry #rectoArrangement   como o conteúdo e o painel são dispostos, um `<div>` de grelha; protegido, sobrescreva para mudar o contentor
++   entry #rectoStyles   as regras deste recurso, a grelha e a largura do painel; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 05c1e22748650b9b0017e4585887d0f8
++       cortando o overflow do painel e limitando o seu tamanho inline a `#maxRectoWidth` com uma
+
+@ 0 1 0 1c911b5c9caffb1505961262bd8698a3
++   entry #maxRectoWidth   o tamanho inline a partir do qual o painel se recolhe, `16rem` por omissão
+
+@ 0 1 0 191e2c2ce5886399158ae4236b5e6ce6
++   entry #breadcrumbStyles   as regras deste recurso, uma linha flex; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 1cfa165b85a43f2c10a3807f083a69fa
++   entry #logoStyles   as regras deste recurso, texto em negrito; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 094932ad1fb4d6471c431af99fa937a1
++   entry #mastheadStyles   as regras deste recurso, uma linha flex com um espaçamento; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 0a34e04d12ccc4a10338ccf3d64b7642
++       mapa do site, uma linha de copyright, dados de contacto — depois do que quer que os recursos
+
+@ 0 1 0 017041b8d3fcb6a81eb7b9562847cca9
++   entry #colophonStyles   as regras deste recurso, a margem e o preenchimento; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 1edcd4baf873fd9614e73e259d91ee60
++       com o título e o que quer que o slot `#hero` forneça abaixo dele, centrado e com amplo
+
+@ 0 1 0 02507683e11bf13e12d683062ce5ef60
++   entry #heroStyles   as regras deste recurso, preenchimento e texto centrado; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 0d830cab534a15531d77c361514cd09d
++   entry #viewport   a diretiva de viewport, `width=device-width, initial-scale=1` por omissão
+
+@ 0 1 0 0dee8ec15ddd5dd7144a7c62b26d73d8
++     `Canonical(href)` recebe o endereço canónico como `Text`, por meio do given `urlText`.
+
+@ 0 1 0 1f6ff7fd7509c40706ef3b8afaf19e1f
++ entry .StandardMetadata   os metadados que quase todas as páginas querem: uma descrição e um viewport responsivo
+
+@ 0 1 0 1f93636571c6dcee14a86ecaf748a7d0
++ entry .Dashboard   uma visão de dashboard: uma marca no masthead e cartões numa grelha responsiva
+
+@ 0 1 0 08535fbb447848ec021004e845aabf9b
++       `#brand`, mostra a marca no masthead e dispõe `#cards` como o conteúdo numa grelha de blocos
+
+@ 0 1 0 0e32297357994b2707f3a8a36921a8c7
++   entry .gridClass   a classe CSS da grelha: `graffiti-dashboard`
+
+@ 0 1 0 07bce223d76fb0e41bcf28dbcfa2c2a1
++   entry .Card   um bloco de um dashboard: um título e o seu próprio conteúdo de fluxo
+
+@ 0 1 0 1e20efbd9ada02780a5a2b14fb715036
++   entry #dashboardStyles   as regras desta visão, a grelha e as bordas dos blocos; protegido, sobrescreva para mudar o seu estilo
+
+@ 0 1 0 1e5e7defa53c519e1b344d9159025bd6
++     `HttpUrl` ou qualquer coisa abstraível para uma, mas um endereço de favicon ou canónico é
+
+@ 0 1 0 04b6f46ce5aaa04e1be8cd9b078678c8
++     `Text` e este given repassa-o inalterado. Ele está no âmbito com `import soundness.*`; fora do

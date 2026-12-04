@@ -1,0 +1,88 @@
+jiku 2 language
+
+@ 0 1 0 1d1a02f7d437fb5d1d588373cc22c58b
++ entry .Terrain   um `Expanse` cujos bytes estão na memória e são lidos onde estão: um ficheiro mapeado, ou bytes no heap
+
+@ 0 3 0 1e2d12d4db8222d31f1b421f08178ab5
++       `slice` é uma visão mais estreita da mesma memória. Um terrain pertence a um âmbito -- um
++       ficheiro é mapeado durante um bloco -- por isso é emprestado como um `Terrain^` rastreado, e
++       nada carrega de memória que já não está mapeada. `Terrain(data)` é um sobre bytes que já
+
+@ 0 7 0 09bb544c03ac792b150fb5971bcc8ccf
++   entry #u8   o byte sem sinal num deslocamento, como um `Int`
++   entry #u16   o inteiro de 16 bits sem sinal num deslocamento, como um `Int`
++   entry #u32   o inteiro de 32 bits sem sinal num deslocamento, como um `Long`
++   entry #u64   o inteiro de 64 bits num deslocamento, como um `Long`
++   entry #i32   os 32 bits num deslocamento como um `Int` com sinal
++   entry #slice   uma visão de parte da memória, partilhando-a e partilhando o seu tempo de vida
++   entry #same   se os bytes num deslocamento são os de algum `Data`, comparados no lugar
+
+@ 0 1 0 1caf44f439455a55017421ef95b7028c
++ entry .Structural   a classe de tipos de um tipo com layout fixo em bytes: um registo de inteiros com tamanho, lido por `unpack` e escrito por `pack`
+
+@ 0 2 0 04b16abbe3d897f410e534507947a454
++       `Byte`, `Short`, `Int` e `Long`) *é* um layout binário: o tipo de cada campo declara a sua
++       largura e a sua interpretação, e `Structural.derived` os compõe na ordem de declaração,
+
+@ 0 1 0 1592f52c200cecb10b49588e094489be
++       pertence ao formato, por isso um dos givens de `byteOrders` precisa de estar no âmbito na
+
+@ 0 2 0 0b3cb8ac65f865f31422e18302f15753
++       A derivação expande-se numa carga (e um armazenamento) por campo no seu deslocamento,
++       então ler um registo é uma verificação de limites e tantas cargas quantos forem os campos.
+
+@ 0 1 0 0457372e45f5856507eb8598da52b3da
++       registos aninham-se, cada um mantendo a ordem de bytes com que foi declarado, e é assim que
+
+@ 0 1 0 013337a9b02522e301324dac944f0f46
++   entry .derived   o layout de uma case class, na ordem de bytes do âmbito; não compila sem uma, nem para um campo sem layout fixo
+
+@ 0 2 0 15909a850623cbe110a87d6aa879b47d
++   entry .Error   um registo foi pedido num deslocamento onde a sua largura inteira não está presente
++       Carrega o `offset`, a `width` do registo e o `size` dos dados ou do expanse.
+
+@ 0 2 0 0923a6476469276603fdfd05a6c281ab
++   entry #load   o valor disposto num deslocamento, sem verificação: `unpack` é o ponto de entrada verificado
++   entry #store   dispõe um valor num array de bytes num deslocamento, sem verificação: `pack` é o ponto de entrada verificado
+
+@ 0 5 0 046813014326637a1a3e0dfe4ff21740
++ entry .unpack   lê um registo de layout fixo de `Data`, ou de um `Expanse`, num deslocamento
++     `data.unpack[T](offset)` verifica uma vez que o registo inteiro está presente, lançando
++     `Structural.Error` se não estiver, e então carrega-o. `data.unpack[T](offset, count)` lê uma
++     secção repetida de `count` registos como um array. Num `Expanse`, como um `Terrain` de
++     memória mapeada, o deslocamento é um `Long`, e apenas os bytes do próprio registo são lidos.
+
+@ 0 1 0 18ee589ef7dee979199cdf733ad318dc
++   entry .bigEndianByteOrder   o byte mais significativo primeiro, como em formatos de rede e ficheiros de fontes
+
+@ 0 1 0 0b54947b4bdb5de81ce25dde45fac33c
++ entry .Holding   um `Terrain` que pode ser alterado onde está: gravado num deslocamento, e expandido
+
+@ 0 3 0 0ef508a5c407f9d807913b6cd482ec56
++       Aquilo por meio do qual se altera um formato que é mantido e alterado no lugar: um ficheiro
++       mapeado para escrita pelo único processo que é o seu proprietário (o `hold` do galilei), ou
++       bytes no heap (`Holding(size)`, `Holding(data)`). Cada armazenamento é feito num
+
+@ 0 4 0 193d993da67157991c290e93b8b96dee
++   entry #set8   armazena um byte num deslocamento
++   entry #set16   armazena um inteiro de 16 bits num deslocamento, em little-endian
++   entry #set32   armazena um inteiro de 32 bits num deslocamento, em little-endian
++   entry #set64   armazena um inteiro de 64 bits num deslocamento, em little-endian
+
+@ 0 1 0 14ce72f9c684614f05aa30342d36bca1
++   entry #move   copia um intervalo para outro deslocamento, com o qual se pode sobrepor
+
+@ 0 1 0 0aea34e969cd42d51252b61d077df23e
++   entry #flush   torna durável o que foi armazenado, onde há um ficheiro em que isso possa ser durável
+
+@ 0 1 0 1320ee54f6a65e8b1c5756bd23bfd3a2
++       Um caminho é `Viewable`, com o seu ficheiro mapeado durante o bloco; também o são uma imagem
+
+@ 0 1 0 0e659640ee59cf7b0f08d0df851edb8e
++       Um ficheiro é mapeado para escrita sob um lock exclusivo, e um holding em mãos é emprestado
+
+@ 0 4 0 1554492dd63d499518fc47089d663dbd
++       antes do fim é relatada), uma lambda não se converte num. `Spring(expression)` cria um
++       spring que avalia a expressão de novo a cada `apply()`; dê o argumento de tipo, como
++       `Spring[Data](…)`, onde o tipo esperado sozinho não o fixa. Uma classe anónima também
++       funciona.

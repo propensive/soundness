@@ -1,0 +1,360 @@
+jiku 2 language
+
+@ 0 1 0 1062d9f3d7aa325319f6620394c52dc4
++ Texto [JSON](https://en.wikipedia.org/wiki/JSON) é analisado num valor `Json`, e um valor `Json`
+
+@ 0 1 0 08a80456cc5e7c1206e2ad2ef145eb37
++ escrito à mão: o seu codificador e o seu descodificador são [derivados][derivação] dos seus campos.
+
+@ 0 1 0 087059c692571eae178bf5e21c89a5a2
++ Cada conversão é verificada. Pedir uma string a um número, ou a um documento um campo que ele não
+
+@ 0 1 0 02e6fec3cf703e130ba5626b67a7f41c
++ predefinido ou uma resposta errada.
+
+@ 0 1 0 0668f2880185682310365bd031673961
++ validado, os seus campos podem ser navegados com o compilador a verificar cada passo.
+
+@ 0 1 0 102f2dc033a2b33115e61b0baae3b49f
++ espera, a incompatibilidade aparece como um `null`, um cast que falha ou um valor predefinido
+
+@ 0 1 0 00c945d935e8ce161925d0bf266a10ff
++ - A análise produz um valor `Json`, que é [imutável]: cada operação sobre ele devolve um novo
+
+@ 0 2 0 10cbc9a7636da9f91344f2d5d75c70f1
++ - A conversão entre `Json` e um tipo Scala é feita por um codificador ou descodificador que o
++   compilador deriva da forma do tipo. Uma case class torna-se um objeto, e uma enumeração torna-se
+
+@ 0 1 0 0ec15914e3e5e98f099da612d4966f53
++ - Uma conversão que não pode ser feita lança um `Json.Error`. O erro nomeia o seu motivo e, quando
+
+@ 0 1 0 1378cfd8b2be4c481a5315cdb2e57b4b
++   com o compilador a rejeitar qualquer caminho que o schema não permita.
+
+@ 0 1 0 1bd31826f58c892006b4e3803b971472
++ As secções abaixo começam pelo trabalho quotidiano de analisar, descodificar e codificar. Schemas,
+
+@ 0 1 0 1e0294d3b8bf395910a9a6e50c2f6d38
++ row  `errorDiagnostics.stackTracesDiagnostics`  que um erro regista um stack trace
+
+@ 0 1 0 065caf0cab2b77330c60b8c5d192f21e
++ row  `stdios.javaLangSystemStdio`  onde os exemplos imprimem os seus resultados
+
+@ 0 1 0 0c79950c37036fdf1f0d8f542d167a54
++ `read[Json]` analisa qualquer origem de texto num valor `Json`:
+
+@ 0 1 0 0796a92e813dbecf089c3ece15b0ef62
++ `show` escreve um valor `Json` de volta como texto, na formatação no âmbito:
+
+@ 0 1 0 1818f174e3e0d9ec0439ca9bf19f532b
++ A análise falha com uma entrada malformada, e a falha vai para a [estratégia] no âmbito. Sob
+
+@ 0 1 0 02f80091b3d7fb941ae9f3c878184137
++ `as` converte um valor `Json` num tipo Scala. Tipos primitivos, coleções e mapas são todos lidos
+
+@ 0 2 0 0c6412c9d79664c1049c67daf73c92b1
++ Uma case class participa do JSON tal como é. O seu descodificador é derivado dos seus campos, de modo
++ que um objeto é lido num valor:
+
+@ 0 1 0 0a9d1f56a8b6b14901977ab38f5a8038
++ O seu codificador é derivado da mesma maneira. `in[Json]` codifica um valor como `Json`:
+
+@ 0 1 0 1b2157af667794e40383794dc880711a
++ inteira é convertida num único passo:
+
+@ 0 2 0 1d955b5b7610d5ce0597d04c7bcba4de
++ `read[Troupe in Json]` analisa e descodifica de uma vez. `in`, `as` e `read` são o mesmo
++ vocabulário para cada formato, e juntos oferecem cada rota entre texto, `Json` e um tipo Scala:
+
+@ 0 1 0 1aef1e4860e96b921eff8e197bff952f
++ row  `json.as[Type]`  descodifica um valor `Json`  `Type`
+
+@ 0 1 0 11459b61601e4fac14cab5bf39fe0b7f
++ row  `text.read[Type in Json]`  analisa e descodifica num único passo  `Type`
+
+@ 0 2 0 121510c8d66506fd0753acfe190c0aba
++ `in[Text over Json]` escreve na `Json.Formatting` no âmbito, exatamente como `show`, e
++ `in[Data over Json]` escreve o mesmo texto em bytes no `Codepage` no âmbito:
+
+@ 0 3 0 0193b02f88d2df7d0fd09c3459cd3812
++ não tem descodificador, e
++ [Descodificação](decoding.md) descreve os descodificadores que transformam um único valor de texto,
++ como uma string JSON, num tipo próprio.
+
+@ 0 1 0 121ec8bff95501610a630d28968d17be
++ ### Campos opcionais e valores predefinidos
+
+@ 0 1 0 0643364da514a81f1b63126f8613e1e6
++ `Unset` quando o documento o omite. `Option` comporta-se da mesma maneira, com `None`:
+
+@ 0 1 0 113e3c3efd795632067a02a2716accf7
++ Um campo com um valor predefinido assume esse valor quando o documento o omite:
+
+@ 0 2 0 04311cc2d5ff8c7b0fd6076ab05d38c4
++ Um campo que não é opcional nem tem valor predefinido é obrigatório. Um documento sem ele não é
++ descodificado:
+
+@ 0 1 0 1435f4272d43bf4006213374e0206a00
++ #### Controlo da opcionalidade
+
+@ 0 1 0 1d66165a05269d5f14898208f445d88a
++ Um campo `Optional` responde a três perguntas. Cada resposta tem uma predefinição, que um given do pacote
+
+@ 0 2 0 0f8f13b5bb3ce27119650d33a65ff581
++ row  explicitamente nula  `Unset`  `strictJsonNulls` a entregue ao descodificador interno
++ row  presente, mas rejeitada pelo descodificador interno  um erro  `lenientJsonFaults` a leia como `Unset`
+
+@ 0 1 0 1af07fb6cfe4c9cd116c86ca43350681
++ Uma ausência estrita lança o motivo `Absent`. Um nulo estrito é rejeitado pelo descodificador
+
+@ 0 2 0 08b92d41daff009f0154d7fd9ffd3552
++ Os campos `Option` seguem as mesmas três políticas e dão `None`. Uma predefinição declarada de `Unset`
++ não pode ser distinguido da ausência de predefinição, de modo que não satisfaz uma ausência estrita.
+
+@ 0 1 0 09bf57b0b3df6c7b0897aaa4a505b5af
++ saltá-lo por inteiro. Um valor da categoria certa que falha no meio do caminho, como um número
+
+@ 0 1 0 04782325b7bcca6b13e123bad93aa331
++ O nome de um campo em Scala não precisa de coincidir com a sua chave em JSON. A anotação `@name` dá a
+
+@ 0 1 0 16acbfa2a683b3ac1cf174ca00b6dbb5
++ A descodificação lê o discriminador e constrói o caso certo:
+
+@ 0 1 0 0d88907c2c4124b21b0221183736c27c
++ direto não precisa que a tag venha primeiro: um documento cujo campo `type` vem depois do seu
+
+@ 0 1 0 01312b3e163d53ae06ca88e05cbe0c44
++ O [interpolador] `j"…"` escreve JSON literalmente, e a sua sintaxe é verificada em [tempo de
+
+@ 0 1 0 0205ef4d78a121c60cc42401fc8d1400
++ uma coleção num array, e uma no lugar de um campo mescla um mapa de campos num objeto:
+
+@ 0 1 0 185d042fd5e3d6251ef12e675cfe42e2
++ Um literal malformado é rejeitado onde é escrito. O erro aponta para o carácter em falta, não
+
+@ 0 2 0 1f293cec56e368ad02f7e66ccf6679b8
++ O mesmo interpolador `j"…"` é um padrão. Num `match`, ele desmonta um documento, vinculando cada
++ substituição ao pedaço encontrado no seu lugar. Um documento de outra forma passa para o caso
+
+@ 0 2 0 1124500770792f3210ec8cc87b157ce7
++ column  Numa expressão
++ column  Num padrão
+
+@ 0 1 0 0d8700ace3582eb7149408d58d37ae6c
++ de array. Os passos encadeiam-se:
+
+@ 0 1 0 0c076254b96c79e619fef1f0ce016a54
++ descodificado como `Unset` quando se pede um tipo opcional, e só lança erro quando um valor é
+
+@ 0 1 0 1f69ef32159a34f412b305693948f73b
++ isso não está disponível por omissão:
+
+@ 0 1 0 0562588c34ed509216334b52f63f7ea2
++ Importar `dynamicAccess.dynamicJson` permite-a pelo resto do âmbito:
+
+@ 0 1 0 084cbd187a06a8d90d53781d43d6a43e
++ row  `dynamically`  cada formato com acesso dinâmico
+
+@ 0 1 0 0180fc838fdc03d01c2ba99a03e84b8e
++ Os seus campos passam então a ser membros que o compilador verifica.
+
+@ 0 1 0 08519e3485050df30026d1ffe2568176
++ O formato de saída é um given no âmbito. A formatação compacta omite todo o espaço em branco, e a
+
+@ 0 2 0 1157d8fbfaf9da4219712439d53ea779
++ `show` renderiza o documento inteiro num único `Text`. Um documento grande não precisa de ser
++ mantido na memória antes de ser enviado, e as outras formas de saída entregam-no um bloco de cada
+
+@ 0 1 0 0c2af3ced5102b2717fbe5dc177d5e64
++ para escrever num ficheiro, um [socket](sockets.md) ou um `OutputStream`:
+
+@ 0 2 0 0ee63f7d7b6312ed1f1f9f64536b2c76
++ `Json.lend` evita até à cópia para cada bloco `Data`. Ele empresta ao consumidor o buffer do
++ próprio escritor como uma `Region`, junto com um intervalo que prova que cada índice nele está
+
+@ 0 1 0 045f9849be86b4e608f547512cafa1cf
++ Onde, em vez disso, o consumidor puxa, `Json.emit(json)` serializa numa fibra e entrega o texto
+
+@ 0 1 0 0510d68309385dc014d4985844f14da8
++ `capture` executa uma expressão que se espera que falhe e dá o seu erro, para que o motivo possa ser
+
+@ 0 1 0 04040ceae242d3a4016b74c2ca17325c
++ #### Recolha de todos os erros
+
+@ 0 2 0 16da65e838be6796111e74e15326541a
++ Sob uma estratégia que [acumula falhas](errors.md#accumulating-failures), a descodificação não para
++ no primeiro erro. Cada erro é recolhido, e cada um é etiquetado com um
+
+@ 0 2 0 1f6ca8e06a8e86fc11b9eeac1e7f901e
++ O ponteiro vem de um *foco*, que o descodificador mantém enquanto desce e que a estratégia lê por
++ meio de `prior`. Este contacto tem uma pessoa e um endereço que estão errados em dois lugares cada:
+
+@ 0 1 0 1a38dc99d6de56500f5241682f9bcc1e
++ A descodificação produz quatro erros, um para cada falha:
+
+@ 0 2 0 10346e85082ec11e0a5f70499ff863cd
++ Campos ausentes e campos do tipo errado acumulam-se juntos. Um campo ausente contribui com
++ exatamente um erro, não importa quantas vezes o descodificador tente lê-lo.
+
+@ 0 2 0 1ff31efa83a70ed501ce044452e3da24
++ *modo numérico* no âmbito decide o que acontece com um número longo demais para o caminho rápido
++ do parser, que comporta cerca de quinze dígitos. Um número mais curto é descodificado de forma
+
+@ 0 1 0 05db473cfc7264341e48b8874469da8c
++ `fullNumberMode` é a predefinição, porque perder dígitos silenciosamente é a coisa errada a fazer sem
+
+@ 0 1 0 082b19e605a275a807cde8f7de3662ca
++ comparação de velocidade em pé de igualdade, ou para dados que se sabe caberem num `Double`. O
+
+@ 0 1 0 0963fa5fd73564491563becf6d32f3d1
++ [Números](numbers.md) trata dos tipos numéricos para os quais um valor pode ser descodificado.
+
+@ 0 1 0 196f96b52f7fd54618233a30c0250d65
++ uma [origem](streams.md#records) em registos nas suas fronteiras de linha, e cada registo é lido
+
+@ 0 2 0 16123543a8f7d21c1dcbd9ec8c51d453
++ Cada linha é lida de forma independente, de modo que os documentos não precisam de partilhar uma
++ forma. Um log de registos mistos é lido tão bem quanto um uniforme.
+
+@ 0 1 0 07214648380944211831655a056b5600
++ documento. O interpolador `jp"…"` escreve um e verifica-o em tempo de compilação. Um ponteiro
+
+@ 0 1 0 1d7581d90ed281d41befe550e6890d8f
++ ponteiro malformado não compila, e o erro aponta para o carácter em falta:
+
+@ 0 1 0 1151e95edd6a108d0843b2ee67e8e4b2
++ A análise comum não guarda registo de onde cada valor estava no texto, já que a maioria dos
+
+@ 0 1 0 15c1edcecffbc17b03d16821e8353f2f
++ traz `parsing.trackPositions` para o âmbito. `read` então regista as posições, e `locate` dá a
+
+@ 0 3 0 188e27b81497652f0911ea44fb67899e
++ Uma posição cobre a totalidade do valor que nomeia. A extensão de um número negativo inclui o seu
++ sinal de menos, e um objeto ou array vai do seu colchete de abertura até ao de fechamento.
++ `locateKey` dá a posição da *chave* que corresponde ao último segmento do ponteiro, não do seu
+
+@ 0 1 0 007253ad1eb1474d06f0859d5b03bf06
++ seguro. Na análise comum, sem rastreamento, cada `locate` dá `Unset`, e um programa que não quer
+
+@ 0 1 0 19e6ef27109856e81fbba40721dbc973
++ A anotação `@memo` num campo dá-lhe uma descrição no schema gerado. Formatos de string como
+
+@ 0 1 0 0c8ea48980fe1b901a3af2acb4afff59
++ O documento verificado carrega a estrutura do schema no seu tipo, de modo que os seus campos são
+
+@ 0 4 0 1a603ff5b018b9c902db346460ac4285
++ Um codificador derivado usa, para cada campo, a instância que estiver no âmbito para o tipo desse
++ campo. Um given diferente no âmbito mudaria todos os campos desse tipo de uma vez, o que raramente
++ é o que um campo problemático pede. Um `Specific` nomeia um caminho em vez disso, e a sua
++ substituição aplica-se ao longo desse caminho e em nenhum outro lugar:
+
+@ 0 1 0 0944c196084a29e903b6bf95bfa630c0
++ Com o given `Specific` no âmbito, só o nome do oponente muda:
+
+@ 0 3 0 02e2f4c0a5d2b00316cb6e9d88380205
++ Um caminho que termina numa coleção recebe um codificador para a coleção. Derivar esse
++ codificador novamente, com um given local no âmbito, muda como os membros daquela única lista são
++ escritos sem mudar a codificação do seu tipo em todo o lado:
+
+@ 0 1 0 1a851bec068ef62c0b94156af7e48710
++ ### Dispensar a árvore
+
+@ 0 1 0 19a9c7f62a2d706c13606cc3a5738675
++ `read[Person in Json]` normalmente analisa o texto numa árvore `Json` e depois descodifica a
+
+@ 0 3 0 1c3a45998295e7ac0729beb0f9e48cf6
++ O seu parser é composto para esse tipo em tempo de compilação e toma os campos do texto à medida que
++ chegam, de modo que nenhuma árvore é construída. A economia é toda a estrutura intermediária: a sua
++ alocação, o seu boxing e uma segunda travessia.
+
+@ 0 2 0 172db4efa857fa4d1d9f61e447312079
++ Um registo pode gerar as duas instâncias de uma vez, no seu objeto companheiro, com
++ `derives Json.Direct`. Um único import então seleciona a rota para todos os registos no âmbito:
+
+@ 0 1 0 16b88b04f37f2f41124d4d5814a64c88
++ column  Para um registo
+
+@ 0 1 0 11e17dfdbbceac671f21a55e714aee73
++ row  `codecs.direct`  um parser e um printer gerados  a sua própria instância direta, senão a árvore
+
+@ 0 1 0 1699c8a3dc1165660af5f31dd22ec2f7
++ row  `codecs.strict`  um parser e um printer gerados  a sua própria instância direta, senão um erro de compilação que nomeia o tipo
+
+@ 0 1 0 134d802087be5659147d7028f9a38d53
++ A árvore continua a ser a rota certa para um documento cuja forma não é conhecida de antemão, e
+
+@ 0 1 0 10e05e3dddf41a4b045b456d53688e6c
++ ### Registos tipados a partir de um schema
+
+@ 0 3 0 136a1bb5591755fc0ac8612e19d870e5
++ lê esse schema em tempo de compilação e produz registos tipados a partir de JSON que corresponda
++ a ele. Um objeto fornecedor, aqui `Catalogue`, contém o schema, e o seu método `record` transforma um
++ valor `Json` num registo. Cada campo do registo tem o tipo que o schema declara, e um campo que
+
+@ 0 1 0 1929dfbe653ac0c40dbe4a043d2c5d96
++ O fornecedor recebe o seu schema como qualquer coisa que possa ser lida como JSON. Um schema guardado
+
+@ 0 1 0 1ac5de21ef41175502f4c383e3873777
++ `classloaders.threadContextClassloader` no âmbito, e é lido enquanto o código compila.
+
+@ 0 1 0 1b200b98ec1f702119f50e9f0b5faf65
++ row  uma propriedade na lista `required`  o seu tipo, com um `Json.Provider.Error` onde o documento a omite
+
+@ 0 1 0 066868de1af08b7c1db9e9456c182b8f
++ row  um `object` com `properties`  um registo aninhado
+
+@ 0 2 0 059600ba30a7981e1d7518825c09a13e
++ row  um `allOf` de objetos  um único registo com todas as suas propriedades
++ row  um `enum` (ou `const`) sem `type`  o tipo dos seus valores
+
+@ 0 1 0 0bc158083b9db0770ab477ee6f4148a2
++ row  uma propriedade que admite vários tipos  a união das suas leituras, escolhida pela categoria do valor encontrado
+
+@ 0 1 0 1ccc9d2b2ffd694d1b86b9d8ff7525eb
++ `Text | List[Text]`, e cada alternativa mantém as suas próprias verificações. Um dicionário aninha-se
+
+@ 0 2 0 053772ef7addb08c15fa7a5368cdd10a
++ Os limites exclusivos são aceites na forma booleana do draft 4 e na forma numérica posterior. Uma
++ verificação que falha lança um `Json.Provider.Error`. Cada erro é lançado por meio da [tática] do
+
+@ 0 1 0 1d388d5fbf30c1d316ae600fc68f40d1
++ [recolhe todos os problemas](errors.md#ventures-and-guards) de um documento.
+
+@ 0 1 0 0c048edc8317688710fc7930a1253ff9
++ - alternativas que a categoria do valor não consegue distinguir, como duas formas de objeto num
+
+@ 0 1 0 0bf1b68cc741a6da0a65a88e233ecdbd
++ - uma referência recursiva, no ponto da recursão, já que um tipo de registo não pode conter a si
+
+@ 0 1 0 1cdd843bd807b52a03da403a57da3091
++ alternativas, e uma delas é um objeto assim, o fornecedor lê essa.
+
+@ 0 1 0 18d570e4ffe755460745eb9a7faf303f
++ Uma propriedade cujo nome é um método de todos os objetos da JVM, como `notify`, `wait`, `toString` ou
+
+@ 0 1 0 0d45e1ab183e07db16726f655a5325e1
++ `Record.Field[T, Json.Provider.Error]`, e ela é aplicada à `Tactic` no âmbito.
+
+@ 0 1 0 16637444d47c7ebb109995833c558c56
++ domínio onde o registo é usado, escolhido importando a sua interface:
+
+@ 0 1 0 1a21c335777002091eb066b92c8a04a9
++ Um fornecedor pode igualmente produzir uma tupla nomeada, `(name: Text, children: List[(weight:
+
+@ 0 1 0 1211dcdc82ba17e91eb9d77a9ed2d150
++ ao lado de `record`. [Registos](records.md) descreve as duas formas e como diferem.
+
+@ 0 3 0 1ada3141db4a4b821f42aaf2fea637c9
++ Um valor `Json` é um corpo de pedido e um corpo de resposta, enviado como `application/json`.
++ O [cliente HTTP](http-client.md#posting-a-body) envia um com POST depois de
++ `postables.jsonPostable` ser importado, e o texto da resposta é lido de volta como `Json`:
+
+@ 0 2 0 0a0b264907fdf6421a3320dc8c1f887f
++ um pedido com um valor `Json` da mesma maneira. Não é preciso nenhuma cola entre as duas
++ camadas: os codificadores e descodificadores descritos acima levam os valores de um lado a outro.
+
+@ 0 1 0 0552f7be612b5a601c91d8ecc7a731a7
++ - [Descodificação](decoding.md) trata da leitura de um único valor de texto como um tipo.
+
+@ 0 1 0 08097d68381536831e3e03303c38b5ce
++ - [Registos](records.md) trata dos registos tipados que um schema fornece.

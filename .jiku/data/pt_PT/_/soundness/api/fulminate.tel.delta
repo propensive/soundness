@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 1 0 182e84ec96166c1909293e48d349ad0e
++     _Fulminate_ é o vocabulário de falha que todas as bibliotecas do Soundness partilham. Um
+
+@ 0 1 0 06930ea73c89c2130de2403b5ebb7064
++     que explicam o que correu mal e uma **mensagem** construída a partir deles; uma `Message`
+
+@ 0 2 0 06890919415bab2c011e73744012d3b5
++     Cada erro é um `Hazard` — uma `Exception` que é `caps.Pure` —, de modo que nunca pode
++     levar uma capability ativa para fora do âmbito que a confinava: um erro guarda o caminho
+
+@ 0 2 0 02bf2b3f73ba2c4d13560a58048fbaf2
++     regista um, e `errorDiagnostics.emptyDiagnostics` omite-o, e é por isso que o construtor
++     de cada erro recebe `(using Diagnostics)`, e por isso que um erro esperado e tratado não
+
+@ 0 1 0 069da1d9659c82cc166a20c76530d322
++     `printables` fundem-se com os do próprio guarda-chuva, de modo que os seus givens são
+
+@ 0 1 0 11a021e994b57e2f1291cd2d0f9881d0
++ entry .Error   a base de cada erro do Soundness: um número, uma mensagem estruturada e diagnósticos opcionais
+
+@ 0 1 0 1abbcaeb6ec23ba50abece1bd523e3f4
++       número da biblioteca em que o erro está, conforme registado no `s.tel` do registo
+
+@ 0 1 0 1bb80d9ec5500b4a12b1692cf4abf8ac
++       registo, marcado como tal); e `variant` é o número do motivo do erro — o `number` do seu
+
+@ 0 1 0 0a9402cec00edd88046fc2006177ebca
++       soluções habituais, para que `↯/s.25.1` no relato de um utilizador possa ser consultado em
+
+@ 0 1 0 0ed9aa1c28b0c1ea1d76be19a12dafb3
++       âmbito chega com as suas capturas apagadas. O given `Diagnostics` decide se o construtor
+
+@ 0 2 0 036a0c6dc3def85516d010ca56fe016f
++       que é a única cerimónia que definir um erro impõe. O texto da mensagem também é o
++       `getMessage` da exceção, de modo que um erro que de facto escapa como uma exceção lançada
+
+@ 0 1 0 008dfd979aa77d840ec524060649988c
++       `Throwable` num `Error.Unchecked`, que guarda a sua mensagem e o seu stack trace. É
+
+@ 0 1 0 1a68587fbd16f6e003b21cb29e2ad391
++       Um código bolt nomeia um diagnóstico de um dos projetos da Propensive numa única forma,
+
+@ 0 1 0 07165f453f9ce2df1a5f78d3fccf3ef0
++       O registo do que cada código significa é o repositório
+
+@ 0 1 0 0ba416f9379d06730d345d076c6bcd12
++   entry #coded   se este é de facto um código: falso apenas para `Uncoded`
+
+@ 0 1 0 04e42a0fcc245dc70d2f31538ed9c955
++   entry #carrying   este código carregando outro, que fica mais ao fundo num composto
+
+@ 0 2 0 0d3ad95d03e018eb17cf0328c06ffded
++     `type Hazard = Exception & caps.Pure`. `Error` é puro por herança, de modo que cada erro do
++     Soundness é um `Hazard`; uma exceção do JDK precisa de ser envolvida (por `Error(throwable)`,
+
+@ 0 2 0 00b8f64add0adc4207f6bc0aee2a6703
++       variáveis de uma mensagem sobrevive até ao momento da renderização. `m"…"` constrói uma;
++       `#text` achata-a em texto puro; `#colorText` renderiza as partes embutidas em itálico num
+
+@ 0 2 0 1a6d48e04ada68b307fd34328e1a845c
++       No próprio companheiro de `Message`, para que esteja no âmbito implícito para `Message is
++       Transcribable to Message`, que é como um logger pode registar uma mensagem simples.
+
+@ 0 1 0 1b577fe1bb000a040d47a22d07ea6647
++   entry #+   `left + right`: concatenação, com os textos da junção fundidos num único pedaço
+
+@ 0 1 0 162b03f549c1d4721cdfae54909b0467
++       e uma linha em branco torna-se uma quebra de linha, de modo que uma mensagem pode ser
+
+@ 0 1 0 0471f0429c0868870c7ac63778c84f10
++       profundidade 2 ou mais em itálico negrito. O `halt` de uma macro usa-o quando a
+
+@ 0 1 0 1b08946af35073e505fae10ec1cfe94a
++     espaços nas pontas), os primitivos como o seu texto decimal ou de carácter, qualquer
+
+@ 0 1 0 18c95109cf3de6690c9f61b6aab975b7
++     O texto entre um par de crases torna-se uma parte embutida — uma mensagem própria, que pode
+
+@ 0 1 0 0cce694939120c170ba7779302a425c0
++     prosa pode ser distinguido das palavras ao seu redor, e é renderizado em itálico num
+
+@ 0 1 0 07471498bbcbce761d9573a2f9e029d9
++     `\\`, `\"`, `\'` e `\uXXXX` são descodificados em tempo de compilação, e qualquer outro
+
+@ 0 1 0 0d1c3b8d58b21ac3038caf5841753ef8
++     linhas; `Message#text` desembrulha-as.
+
+@ 0 1 0 18be84bf2e603d9b10275f0bdc8234a1
++       `value is Communicable` converte um valor numa `Message`, e é o que `m"…"` pede de cada
+
+@ 0 1 0 1cfd6521f5be86660fbf9f785813cf46
++       nomeiam um tipo primitivo) e — dentro de uma macro, com `Quotes` em âmbito — um `Term` ou
+
+@ 0 3 0 01e227b36acfc377119c1a3b537877d3
++       Um `Communicable` é um `Transcribable to Message`: converter um valor numa mensagem é
++       exatamente como um evento registável no log é transcrito para o portador de um log, que
++       é o que permite a um logger registar qualquer evento `Communicable` sem nenhuma ponte
+
+@ 0 1 0 0e97f5c898d1db2312c1a472e8cf7f33
++   entry .char   um `Char` como o carácter
+
+@ 0 2 0 1ff012d5178cf05c07c2561009a29d3d
++   entry .term   um `quotes.reflect.Term`, como o compilador o mostra; para macros, com `Quotes` em âmbito
++   entry .expr   uma `Expr[T]`, como o compilador a mostra; para macros, com `Quotes` em âmbito
+
+@ 0 1 0 1a094daa3d6d341717c5efac6aee25b4
++     cada um tem uma subsecção da página do erro em `doc/errors`. Um `Reason` carrega dados
+
+@ 0 1 0 1d607f8054e2a61c03ae0f0e82efbdfb
++       `Diagnostics` em âmbito; uma tática que lança exceções usa `capture`.
+
+@ 0 1 0 12c81ca13544b77a12d2055cf85cfd7d
++     anterior garantiu. Não é um erro a tratar, e não é declarado numa assinatura.
+
+@ 0 1 0 0674bb62d09e813810376ae5640ca999
++     Para implementações de macros, com `Quotes` em âmbito. `halt(message)` informa o texto da
+
+@ 0 1 0 1d0af4f9bed4ec1804e1becd383d283e
++     que não é uma `quotes.reflect.Position` (ou `null`) informa sem posição. Cada código
+
+@ 0 1 0 0cb852b3237981561e9e49c720482960
++     `HaltTactic`, do `contingency`, transforma um `Error` lançado num `halt` da sua mensagem
+
+@ 0 1 0 0971a34ca314f9e30341ba6709b83629
++     Para implementações de macros, com `Quotes` em âmbito. As mesmas sobrecargas de `halt` —
+
+@ 0 1 0 1a124a16ca90968e02fb82803fc83adb
++ entry .TextEscapes   descodifica as sequências de escape padrão em texto: `\n`, `\t`, `\uXXXX`…
+
+@ 0 1 0 1e04ef0331c7fb5b028db0596048265e
++       As regras de escape que `m"…"` e os outros interpoladores partilham, como funções de
+
+@ 0 1 0 1961cd33cb32bfe90afa30a8d152343a
++       descodifica todos os escapes de um texto; `standardEscape` é um passo desse laço. Os
+
+@ 0 1 0 0dfdf170ea3876fb071be0331188fcef
++       `unsafeExceptions.canThrowAny` em âmbito.
+
+@ 0 3 0 0747cf26f6465ee2120991bb93081fcf
++   entry .standardEscape   descodifica um carácter numa posição: o carácter (ou -1), a próxima posição e se um escape está aberto
++       `standardEscape(text, cursor, escaping)` lê o carácter em `cursor` no estado que
++       `escaping` indica, e devolve o carácter descodificado (`-1` quando o carácter abriu um
+
+@ 0 1 0 0229dd5e1022e57c0ee72e13b3ad4511
++   entry .escape   descodifica todos os escapes de um texto
+
+@ 0 2 0 19a800fb6e69b582147e8d10021d75b5
++       módulo depende não dependa também da impressão. A partir dali, o given não está no âmbito
++       implícito de `Message`, de modo que precisa de ser importado; `Printable` não tem fallback
+
+@ 0 2 0 1a794031c8953a220ce6f61e03b74d2c
++     entry .capture   os erros registam o seu stack trace
++     entry .omit   os erros não registam stack trace
+
+@ 0 1 0 0ae8163605680d3a07304887b9a4fe03
++   entry .mMacro   a macro por trás de `m"…"`: descodifica escapes, divide nas crases e insere uma `Message`

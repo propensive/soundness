@@ -1,0 +1,185 @@
+jiku 2 language
+
+@ 0 1 0 1566c27d060619d8075585208d28d8c0
++ os seus argumentos, uma interpretação desses argumentos como subcomandos, flags e operandos, e
+
+@ 0 1 0 1cc097b47e1845e911fe3474779e30a7
++ não podem afastar-se do que o programa realmente faz. Nem o texto de ajuda, nem a manpage, nem
+
+@ 0 2 0 07f7cae6d63c4d040c46425808da6c1b
++ Os argumentos que um shell passa são uma lista plana de texto. Cada programa de linha de comando
++ precisa de recuperar a sua estrutura antes de começar qualquer trabalho real: quais palavras são
+
+@ 0 1 0 0ea89bd0a96e8bfe159bab27dca3599f
++ implementam essa mesma interpretação de novo, à mão, para cada shell, e afastam-se do programa
+
+@ 0 1 0 14d8a32a856e348414f3d722a6817204
++ flag lida como `Int`, um operando [descodificado](decoding.md) como caminho. Regista-se o
+
+@ 0 1 0 10cba302d32f47dd1d7cddf365631178
++ Cada parâmetro, e a forma como é analisado, é declarado onde o comando é definido, que é o estilo
+
+@ 0 1 0 0739db06c45415b60d2e9dd8e62a7790
++ As secções abaixo começam com um ponto de entrada mínimo e avançam por subcomandos e flags até
+
+@ 0 1 0 19f5591320cfefd000dee7e3b9e3f65a
++ row  `executives.directExecutive`  o que o corpo do ponto de entrada devolve; [Conclusões com tab](#tab-completions) usa outro
+
+@ 0 1 0 0a36bf179ace7b41070096965dd701c9
++ informa falha. O status precisa de ser devolvido e nunca fica implícito.
+
+@ 0 1 0 08c74d7bdef8c0c01586afb1a9620d70
++ `Argument`, e aplicá-lo dá o seu `Text`:
+
+@ 0 2 0 1c0aa274f06c4b7f1818c0a2c24456ad
++ Um `Argument` é mais do que o seu texto. Ele lembra a sua posição na linha de comando, e é isso que
++ mais tarde permite que uma conclusão saiba qual argumento está a concluir. As posições são
+
+@ 0 1 0 17264384c550aea01c1817ec77cfee51
++ `pattern`. Os seus parâmetros são “buscar recursivamente”, “mostrar quatro linhas de contexto
+
+@ 0 1 0 11cdf2f9b12d009208f3e89b60649a5f
++ O interpretador em âmbito é o que transforma os primeiros nos segundos, e por isso é escolhido
+
+@ 0 1 0 0e81c705233906311ad32e6a94ec86ab
++ row  `simpleInterpreter`  cada argumento como operando, e nenhuma flag
+
+@ 0 1 0 04b35350ba112dff17ce2126a18c2bbb
++ dá uma árvore de comandos, cada um com as suas próprias flags. Um subcomando pode ser
+
+@ 0 1 0 17e2219b7b95d0590e34836ff376fa3a
++ Uma `Flag` é um argumento que começa com `-` ou `--`. Declarar uma e aplicá-la lê o seu valor da
+
+@ 0 2 0 1dee7e7b0d1fc7c9083151fbad01f19d
++ ausente. O tipo de uma flag é aquele para o qual o seu valor deve ser descodificado, e qualquer tipo
++ que possa ser lido de texto funciona sem mais cerimónia:
+
+@ 0 1 0 0489cac385b063d20abe9ba7ae2be379
++ column  Predefinição
+
+@ 0 1 0 0a61e871b68d452018b6e47997c25151
++ lançar um erro. Contar uma `List` percorre-a, por isso `size` pede o
+
+@ 0 1 0 1ffb2d998340835210fe3a9b4015d5b8
++ [variável de ambiente](environment.md), uma propriedade do sistema ou um ficheiro de configuração,
+
+@ 0 2 0 04219c53b3202176172dbc68b5079326
++ canónico em camel case, e cada origem deriva seu próprio nome para ela por convenção. Declarar a
++ identidade de uma aplicação, como um `Configurator.Prefix`, ativa a cascata predefinida:
+
+@ 0 1 0 04cc2897b3aa189414570f4060dbba8a
++ Ler `LogLevel()` dentro do corpo consulta as suas origens em ordem, e a primeira que tiver um valor
+
+@ 0 1 0 1734d9642c246baa061d59171202cfad
++ O resultado é `Optional`, então um valor predefinido é dado da forma usual, como
+
+@ 0 1 0 1656bf772c1586291dbd60a20f570592
++ segue a convenção. Ler uma configuração regista a sua flag para a conclusão com tab, exatamente
+
+@ 0 1 0 1137c066f4ad7a8109910ee22d3c217a
++ Cada origem é um `Configurator`, que tem um único método abstrato, do nome canónico de uma
+
+@ 0 1 0 1b4af80fa11a28ea1c889a787280beaa
++ lado esquerdo tem prioridade. Nenhum formato de ficheiro de configuração é prescrito, mas qualquer
+
+@ 0 1 0 1c10b05781ff647e159909fb2c3fd657
++ substitui a cascata predefinida, embora a flag de linha de comando sempre tenha prioridade:
+
+@ 0 2 0 0e511a87572615fb183cf5fbd3cac5d9
++ O corpo devolve um `Exit`: `Exit.Ok`, ou `Exit.Fail(code)` para uma falha. Um
++ [erro](errors.md) que escapa do corpo é capturado pelo *backstop* em âmbito, que o transforma num
+
+@ 0 1 0 0158a536a93ce10c032edabc431206ee
++ Um código de saída sozinho diz pouco ao utilizador. Uma falha que o programa prevê é melhor
+
+@ 0 3 0 0f910038b8330109160af97b4859173f
++ Um `Status` é devolvido onde quer que um `Exit` seja. Sob o executivo de conclusões, abaixo, os
++ status que um comando pode devolver são descobertos a partir do seu código, e aparecem na sua
++ ajuda e na sua manpage sem estarem listados em nenhum outro lugar.
+
+@ 0 1 0 14483bc3e206cdff1111ab8982e2e203
++ permite que o utilizador descubra recursos, veja quais flags e valores estão disponíveis e evite de
+
+@ 0 1 0 19ae1180edc1bf280044cd37508592dd
++ comando listando os seus subcomandos e flags, e às vezes vai além, para manter flags mutuamente
+
+@ 0 1 0 04b04364498e22f31ba950f904efa4fc
++ do shell, e entregam-nos à aplicação no modo de conclusões.
+
+@ 0 1 0 11c0143c33f72ec6091e953f05d2022f
++ Ativar as conclusões substitui o executivo predefinido pelo executivo de conclusões. Ele é importado
+
+@ 0 1 0 1877a9db96fb09500d6a1657cf374552
++ âmbito para aquele programa:
+
+@ 0 1 0 07e82d3e68513a4c1215b60c8f3d10a4
++ Sob esse executivo, o corpo devolve uma `Execution`, e a única forma de construir uma é um bloco
+
+@ 0 1 0 1bc240de779ed89c19aa861bc9dc65a3
++ utilizador pressiona `tab`. Depois de `mytool `, o shell oferece `build`, e depois de
+
+@ 0 1 0 184821c54db44e2a1b1ff29b815ebfa9
++ prelúdio que regista uma conclusão é exatamente o prelúdio que lê o valor, de modo que conclusão
+
+@ 0 1 0 07c832c92072a4391aced32da00f5a78
++ Uma flag lida no prelúdio dá um handle `Prospective`, não o próprio valor. Os seus `present` e
+
+@ 0 1 0 0c0f516b2358f64206ecea62177e9930
++ Uma flag cujo tipo é uma [enumeração] lê o seu valor pelo nome, no estilo que o given
+
+@ 0 2 0 0818024eb924c1060ba696777ff1ade6
++ outro `inline def`, ele não é expandido quando esse corpo é tipado, de modo que o seu resultado não
++ é estreitado para um `Prospective`, e `.present` sobre ele responderia `true` para cada flag. Um
+
+@ 0 2 0 02d1cc4c8b83bb73139c9d1fb94e7d80
++ Uma flag que precisa de estar presente é lida com `require()` em vez de `()`, e uma cujo valor
++ também precisa de ser descodificado corretamente é lida com `validate()`. No prelúdio, cada uma dá um
+
+@ 0 1 0 0f03b91e7ad7b5611eb73b1b0f7d5f45
++ Cada flag desse tipo é verificada antes de o bloco começar. O utilizador fica sabendo, portanto, de
+
+@ 0 1 0 0252c3cc88900cb507f38afe61335b6c
++ column  O corpo devolve
+
+@ 0 1 0 0f412ffcf16feeeb179c74c2518f4829
++ API do ponto de entrada permaneça uniforme, ao mesmo tempo que impõe exigências realmente
+
+@ 0 1 0 11b247ba615c7b471f392001be24121d
++ Um bloco `execute` também fornece um `Effectful` apagado. Nada o consome internamente. O seu
+
+@ 0 1 0 1c84bcae4ab572ea110de61615093494
++ pode ser executado enquanto o utilizador apenas pressiona `tab`. Marcar dessa forma as operações
+
+@ 0 1 0 0df11addc2e56abb040efd8445479961
++ Uma flag conclui os seus próprios valores quando o seu tipo consegue descrevê-los. Diz-se a um tipo
+
+@ 0 1 0 0ed067febbb4de8d0a016b61aded9551
++ Com esses no âmbito, `mytool build --mode ` oferece `debug` e `release`. Uma `Suggestion` pode ter
+
+@ 0 2 0 14e7c5564f9af8d00f91a58b2b0a8a86
++ para concluir um valor um segmento de cada vez, como no caso de um caminho de ficheiro. Uma flag cujo
++ tipo é `Pathname` conclui [caminhos do sistema de ficheiros](paths.md) dessa forma, sem mais
+
+@ 0 2 0 1e330435232d45bd1a751b8a869f247b
++ O prelúdio descreve toda a interface: os subcomandos, as flags, as suas descrições, quais flags são
++ obrigatórias e quais status cada comando pode devolver. A ajuda, portanto, não precisa de uma
+
+@ 0 1 0 134a56ab9bb63cda029a04d2722b5037
++ executando o prelúdio de novo com prefixos de argumentos sintetizados, e dispõe-na, alinhada, no
+
+@ 0 2 0 0a9423e2f6a297f7075f42f441484dfe
++ [manpage](https://en.wikipedia.org/wiki/Man_page) em roff, com `roff`, e `Manpages.install`
++ grava-a no lugar.
+
+@ 0 1 0 1d8560b4d6bf23370a9f6b0afb42c2ae
++ Tudo o que é descoberto é documentado. Um `Status` devolvido de um bloco `execute` aparece em
+
+@ 0 1 0 1adc9e8a8463fd921c729efd6569a6a4
++ Dentro de um comando, `explain` anexa um parágrafo de ajuda local à secção do subcomando atual, de
+
+@ 0 2 0 0409a403bc7083131daf304a911346ea
++ Um comando invocado para conclusão precisa de iniciar rapidamente, ou o shell parece lento. Executar
++ a aplicação como um [daemon](daemons.md) remove o custo de inicialização da JVM de cada
+
+@ 0 1 0 0b4f982e4da700611eafea39aec133c8
++ - [Descodificação](decoding.md) lê o valor de uma flag como um tipo.

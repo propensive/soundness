@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 1a2f6a149e8f1f17069bea2309cbb164
++ # Linhas de um stream, descodificadas como números
+
+@ 0 2 0 03ad2f876c13fdfe1719a7910936bc11
++ Um stream de texto é dividido em linhas, e cada linha é um registo. Descodificar um registo é o
++ `as` de qualquer outro texto, então o stream torna-se uma lista de números sem nenhum parser
+
+@ 0 2 0 0a0daf33b0e213cd1d03f6ca1dcf873c
++ [Registos](../../soundness/modules/streams.md#records) descreve o streaming por registo, e
++ [Descodificação](../../soundness/modules/decoding.md) o método que lê cada um.

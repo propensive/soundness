@@ -1,0 +1,120 @@
+jiku 2 language
+
+@ 0 1 0 1afb45e317e531090b60fc3c7bd7af72
++ que partilham a sua filosofia — totais, honestas, com sensação de nativas — e não com uma
+
+@ 0 1 0 038d57266180d753147d1884aea42c39
++ um programador, humano ou agente, que nunca sai do ecossistema: flame para explorar, fury para
+
+@ 0 1 0 02be3c71d58eb6931b34271a6c8b8852
++ vivem em outro lugar, esta trilha regista só o que o Soundness deve a cada uma delas, nunca o
+
+@ 0 4 0 165f5226124653d31ecdc938729f9052
++ row  flame  exploração (o REPL)  o seu próprio repositório  fixada em `etc/tools` (0.8.0), configurada sob `.pyrocosm/`
++ row  fury  build  o seu próprio repositório  ainda não consegue construir este repositório
++ row  fume  testes  o seu próprio repositório  fixada em `etc/tools` (0.8.3), configurada sob `.pyrocosm/`; executa as suítes deste repositório
++ row  fluence  encontrar APIs  o seu próprio repositório  não iniciada
+
+@ 0 1 0 04914da62e5c00e31dc33b56f191726a
++ O fume é um frontend e executor sobre o framework probably, que continua a ser a biblioteca. O TEL
+
+@ 0 1 0 04f5cb8a5933e347188497ad941b4650
++ implementado, com o stratiform como a sua implementação de referência. O teste de bootstrap de toda
+
+@ 0 1 0 0ed187e7e065ce36185c33417414cf62
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista
+
+@ 0 1 0 0e30a474484f876b0f06f29760e6d9a2
++ row  tool-9  TEL em toda a parte  longo
+
+@ 0 1 0 08960f55cd4e82c305b1818cf84dbad8
++ row  tool-12  benchmarks em cada commit  médio  tool-2
+
+@ 0 2 0 1e2d06d54510737403b323df389b07a2
++ construído contra cada release à medida que ela sai, e manter-se atualizado torna-se uma
++ propriedade verificada, e não uma intenção. Desde #2044 o flame é uma ferramenta fixada com o seu
+
+@ 0 1 0 01f31760fd995cf10d8a6d79dac505a1
++ Concluído quando: a CI do flame constrói-o contra cada nova release do Soundness, e uma release não
+
+@ 0 2 0 19c83ebe67d893780d920cbf64c488b2
++ atualizações ao vivo no terminal e resultados registados como git notes junto das notas de
++ atestado existentes. O seu primeiro marco — executar as próprias suítes deste repositório na CI —
+
+@ 0 1 0 0153e0b7c0145a4b1078efcd879a160d
++ `.pyrocosm/fume/config.tel`, e o probably já não renderiza relatórios próprios. Nenhuma suíte
+
+@ 0 1 0 18ad38d7a4c57997043b5ebb556a16ad
++ O bootstrap é o critério: `fury build` produz os mesmos artefactos que o build Mill, verificados
+
+@ 0 1 0 1de5a6ed33585a560d6ae7ca681deca9
++ build precisa das próprias bibliotecas deste repositório, cada uma registada como uma issue:
+
+@ 0 2 0 014d00fcdef0229015de92c17089aae7
++ row  o registo `source` do manifesto  #2022
++ row  registos `Tool` com âmbito de secção e `Setting`  #2023
+
+@ 0 1 0 0c873c93669bd19f127261a7713e1c96
++ row  registos `Tel.Provider` sobre validadores personalizados (compostos aninhados e repetíveis estão prontos)  #2030
+
+@ 0 1 0 12ceaf081a769e4919c3724c4a937ce7
++ agente nunca deveria precisar de clonar o repositório para responder "o que significa ↯/s.42.1?".
+
+@ 0 2 0 08711f73860ac01713fc0ce45e6ed447
++ Concluído quando: uma sessão MCP roteirizada resolve um código bolt na sua página, um módulo em
++ seu guia de tópico e um item do roadmap no seu status, na CI.
+
+@ 0 1 0 1656379cb18eaeca0ff3667ba3249355
++ passam a ser distribuídos no probably. Qualquer um dos dois artefactos fecha o item; o que não é
+
+@ 0 2 0 019ebb5402df7e6f07a9efe742971fb1
++ Concluído quando: uma execução do fume pode ser acompanhada ao vivo num navegador, e o relatório
++ registado na git note corresponde ao que foi transmitido.
+
+@ 0 1 0 130e5822db591069161390854dd6e954
++ ## tool-9: TEL em toda a parte
+
+@ 0 1 0 0133ad2d07f91184109cfe1d6781216c
++ Cada ferramenta do ecossistema que precisa de configuração lê TEL, com o stratiform como
+
+@ 0 1 0 1f77a4563e2ce70801ce2654bbd50646
++ A linha de base era um núcleo JDWP, um avaliador de expressões e um servidor DAP cuja suíte conduzia uma sessão ativa de ponta a ponta, com um objeto inspecionado como o nome da sua classe JVM e nenhum tópico (medido em 2026-09-25)
+
+@ 0 1 0 1a96620d3ea5068c1df6d4814addba8b
++ Depurar uma aplicação em execução deveria parecer nativo, e não alojado: breakpoints, passos e
+
+@ 0 1 0 170a55badd70e4360d812d9fdefa3819
++ renderizados como os seus tipos Soundness — a mesma disciplina sem codificações Java que `core-5`
+
+@ 0 2 0 1654fc7c535366d409a6e77986448b3d
++ `vivisection.DapServer` trata o conjunto de pedidos (launch, attach, breakpoints, threads,
++ stack traces, âmbitos, variáveis, evaluate, passos), e o `DapClient` da sua suíte conduz um
+
+@ 0 2 0 0769d4b276d398361e5930f44ff89ece
++ cada variável local renderizada por meio da sua instância de `Inspectable` e um retrato de objeto
++ mostrado pelo seu nome simples e pela sua identidade, e não por um nome de classe JVM. O tópico é
+
+@ 0 1 0 14fee8016a642e4d0d8b2dc66bf54f7a
++ O próprio leitor de scoverage do probably foi embora com o seu renderizador de relatórios quando o
+
+@ 0 1 0 06ab6f67e108790c0854e177f99dfef8
++ acompanhada, e não um relatório avulso: a cobertura dos testes unitários registada para todo
+
+@ 0 1 0 0a95d6bd01a5c0a4085f51b134a85a4f
++ (`safety-7`) já mantém o seu registo dessa forma, e é o padrão a seguir.
+
+@ 0 1 0 0249e3f75eb6e2ba10917a4074bf3e83
++ Concluído quando: cada execução da CI regista a cobertura numa git note, e um único comando
+
+@ 0 1 0 0c8a8b09f9851a2103c11788b002c641
++ ## tool-12: benchmarks em cada commit
+
+@ 0 1 0 02ab4bf5739e4262136381988c728c3f
++ As suítes de benchmark são executadas para cada commit, com os resultados guardados em git notes
+
+@ 0 2 0 0727e1e47f74c16301cbf8bc2682467a
++ desempenho viaja com o repositório e as regressões são apanhadas quando são incorporadas, e não quando
++ os utilizadores notam.
+
+@ 0 1 0 07ccef136651cf220607fdc5ea844872
++ Concluído quando: cada commit no branch principal carrega uma git note de benchmark, e um único

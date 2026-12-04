@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0a6d2764524e829b1b5180c1dfb9055f
++ descodificado. A mensagem é `could not parse PEM content
+
+@ 0 1 0 05aaf570eac4af4c1f960010f4dcd700
++ O corpo entre BEGIN e END não pôde ser descodificado como Base64.
+
+@ 0 1 0 1cd22b94a833136e0e04da5e0d04ad76
++ **Resolução.** Forneça um ficheiro PEM não vazio.

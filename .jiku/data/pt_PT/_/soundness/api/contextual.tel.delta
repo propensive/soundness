@@ -1,0 +1,143 @@
+jiku 2 language
+
+@ 0 1 0 012853d2d0d5d36b100a455c6c295b7c
++     _Contextual_ é o único mecanismo por trás de cada literal verificado do Soundness — `url"…"`,
+
+@ 0 2 0 16efb889bf57b61f06391ee10b214bbd
++     definido com ele valida as suas partes literais enquanto o código compila, relata uma falha no
++     carácter exato que a causou e só aceita substituições dos tipos que declara, cada uma
+
+@ 0 1 0 0a05190f193aa4f101f62fd5b392eef4
++     infraestrutura: capturar as partes literais e as suas posições no ficheiro-fonte é feito uma
+
+@ 0 1 0 1ba9df0f19c552811a3db5ceca725b83
++     `interpolation[Target](context)` e devolve a sua `Interpolation`; uma instância de
+
+@ 0 1 0 1bb4f1ee3e27327c03ce5676e9c7e541
++     uma tupla de tipos literais de string, e as suas posições no código-fonte como `origins`, de
+
+@ 0 3 0 035e454f70e6604d1123420b1d11f177
++     interpolador pode devolver um tipo mais preciso que o seu alvo: um caminho numa plataforma
++     específica, um nome comprovadamente válido, um documento tipado pelo seu schema. A convenção
++     em todo o Soundness é emparelhar cada interpolador com um parser em tempo de execução que executa o
+
+@ 0 1 0 189e547b4735ff940da6eb2539a99fd6
++     escolhas: os seus givens vivem em objetos companheiros e são resolvidos pelo âmbito implícito.
+
+@ 0 1 0 04b020ee7438e0761474ab5c9d123aa4
++ entry .interpolation   a macro por trás do método de prefixo de cada interpolador: captura as partes e as posições de um literal
+
+@ 0 1 0 196eb435b687d95e02f21d3a6a0f0d9b
++     ser um literal conhecido pelo compilador, e devolve uma `Interpolation` cujo `Topic` é
+
+@ 0 1 0 0c53bc6d01b7af76028a4567dc35ceab
++     as suas posições no código-fonte. Um método de prefixo é escrito como uma extensão
+
+@ 0 1 0 1042a343513b78a507f68c2cd2d379f3
++ entry .Interpolation   um literal interpolado, com o seu alvo, as suas partes e as posições delas como tipos
+
+@ 0 1 0 0de24099969e591b19247767fa6fe23e
++       Uma `Interpolation` é o que um método de prefixo devolve: um valor puro que carrega, como
+
+@ 0 1 0 1ff6a30b0895d6110dfb8f686dc27243
++       as suas posições no código-fonte (`#Origins`). Chamá-la (`#apply`) constrói um valor do
+
+@ 0 1 0 16301c11488510390906a95c115ee4e1
++       `List("c", "b", "a")`. Cada parte está presente, inclusive as vazias, de modo que um
+
+@ 0 1 0 16eb5a8bc2d9bfc11dfa5b3443cc84d5
++       falha no carácter certo.
+
+@ 0 3 0 048d1e25c57bbad11d9a575bfa612d0f
++       Não é chamada diretamente: `interpolation[topic](context)` insere-a. Ela lê as partes do
++       `StringContext`, encontra o início e o fim de cada parte no ficheiro-fonte e codifica ambos
++       como tipos de tupla numa nova `Interpolation`.
+
+@ 0 2 0 081926215a249dcf00c5332e978ec4ad
++       `Interpolation.decodeOrigins[origins]` devolve os pares na ordem do código-fonte; um
++       elemento que ela não consegue ler é descodificado como `(0, 0)`, o marcador de uma origem
+
+@ 0 1 0 13e195df3a8595460728340a56c8769c
++   entry .literalOrigins   o `(start, end)` no código-fonte de cada literal de string numa árvore de `StringContext`
+
+@ 0 3 0 0c58c1aaaba76c371c1523a6013bb037
++       difere da contagem esperada, cada parte é `(0, 0)`, para que os erros recaiam sobre a
++       expressão inteira em vez de num carácter errado.
++   entry .sourcePosition   a posição no ficheiro-fonte de um offset do parser no texto montado de um literal
+
+@ 0 2 0 031611f6de6f70b60457d20916f45615
++       `substitutionWidth` caracteres no lugar de cada lacuna — e devolve a `Position` no
++       ficheiro-fonte do carácter com falha, com pelo menos um carácter de comprimento, para que
+
+@ 0 1 0 1f5544df524a824c19e476ae80b1a285
++       (`$$` e `\uHHHH`) são compensados. Um offset que cai numa lacuna, ou numa parte cuja
+
+@ 0 1 0 1a1209b5f28737571272a7dd73bf6a54
++   entry .buildMapping   mapeia cada índice de carácter do valor de uma parte literal para o seu índice no texto-fonte
+
+@ 0 1 0 0409ca0fe06090e30a968a5780b924da
++   entry #apply   constrói o valor-alvo a partir do literal e dos seus valores substituídos
+
+@ 0 2 0 126e2e6b31cb51fe07c22cfe896d9547
++       como `insertions`. Precisa de um `Topic is Interpolable` em âmbito (normalmente no objeto
++       companheiro do alvo) e devolve o que o `interpolate` dessa instância devolver; por ser
+
+@ 0 1 0 184cd36a1282d7e51933d71977ae874d
++       âmbito, e devolve a `Extrapolation` da instância.
+
+@ 0 1 0 0318d92bb3fc53970f1af2b98429dacf
++ entry .Interpolable   uma classe de tipos que constrói um valor do seu tipo a partir das partes e lacunas de um literal interpolado
+
+@ 0 1 0 1ce0d575d52899001c7be6791c83c794
++       `T is Interpolable` é o que `Interpolation#apply` procura. O seu único método,
+
+@ 0 1 0 0ee68bb9f9dd1c311e8c45192bf2d4f4
++       que as descodifica com `Interpolation.decodeParts`, as analisa e para em
+
+@ 0 1 0 0d8082d215dd3f251f074c15d40e5eed
++       Um interpolador de produção coloca a análise numa macro, para que o mesmo parser sirva
+
+@ 0 1 0 08dd48ad4f0690d418c648f1122a845e
++   entry #interpolate   constrói o valor-alvo a partir das partes do literal (em nível de tipo, invertidas) e dos seus valores substituídos
+
+@ 0 1 0 1cf0aca004e9125c17c8217b2bb2cab7
++       inversa à do código-fonte, `origins` as suas posições no código-fonte da mesma forma, e
+
+@ 0 1 0 0a254215a4d4fbbc0eaf3d80c6275e50
++       e o seu tipo, e pode resolver uma `Insertion` ou `Substitution` para cada uma.
+
+@ 0 1 0 1c7c5c0468c80b7a1620377d21036476
++ entry .Extrapolable   uma classe de tipos que casa um valor do seu tipo contra um literal interpolado, como padrão
+
+@ 0 1 0 05fe09f385d211ad197f7e18928b5ebb
++       `Interpolable#interpolate`, e o valor que está a ser casado. Retorna um `Boolean` para um
+
+@ 0 1 0 060de0a788d2e84413bfbb958ae41306
++ entry .Extrapolation   o que um casamento de `Extrapolable` devolve: um `Boolean`, ou um `Option` dos valores vinculados
+
+@ 0 1 0 1863818e85aca9b20bb5a9ab982647c3
++       `Insertion[input, value]` transforma um `value` substituído numa lacuna no próprio tipo
+
+@ 0 1 0 1923c68a0abb9b270008e9fe7f5e67fe
++       tipo torna-se substituível com uma instância, sem mexer no interpolador.
+
+@ 0 1 0 0cdafb82b1d639471e30ac557b5c13d5
++       `value` é contravariante, então uma instância para um supertipo serve aos seus subtipos.
+
+@ 0 1 0 06aa94ac703978511155236cceadc8f6
++   entry .embeddable   uma `Substitution` para qualquer tipo `Embeddable`, com o rótulo `"x"`, no âmbito implícito
+
+@ 0 1 0 0fb24829fec008bd175b99028416cec7
++       substituições encontra uma para cada tipo incorporável, sem uma instância própria.
+
+@ 0 1 0 035c8bbaed454c8e04c8bebf3ec0585b
++     `Substitution[input, value, label]` comporta-se em tempo de execução exatamente como
+
+@ 0 1 0 16c0c0f097d1002919a376ad06071a49
++     número, o seu caminho recebe texto), é o rótulo que as distingue.
+
+@ 0 1 0 031702a119b40d250099c127bc6fef10
++       `T is Embeddable by Operand in Form` diz que um `T` pode ser substituído num
+
+@ 0 1 0 0545fb47b5925eea1d8a97d4a3df1cfb
++       Slug`, que incorpora um `Int` transformando-o primeiro num `Tag`. O resultado captura

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 08ccf73e5466232e0ae9542895967681
++ # Um handler vê o payload do seu próprio pedido
+
+@ 0 3 0 11719317b61ed0a715312b0bef385ecb
++ Dentro de um handler, o payload do pedido é ambiente: `document`, `position`, `newName`. Cada
++ registo empresta apenas o que o seu pedido traz. Abrir um documento não diz respeito a uma
++ posição, então `position` num handler `opened` não compila.
+
+@ 0 1 0 1d4311f61bf795b317216cb9ec6f45f5
++ saída padrão. [Definir um servidor](../../soundness/modules/lsp.md#defining-a-server) traz a

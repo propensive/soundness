@@ -1,0 +1,247 @@
+jiku 2 language
+
+@ 0 2 0 0faed6d14e97ebf10c5346bbdb4f0d0f
++ O tempo é representado e manipulado em todas as suas formas: datas num calendário, horas em
++ um relógio, instantes absolutos numa linha do tempo física, os intervalos entre eles, os
+
+@ 0 1 0 067188d8218b6ca51d5de46b1a32abe0
++ em que quase todos os valores têm uma regra.
+
+@ 0 1 0 0384c46277ec9fbe1392d14de7ac2220
++ Um instante físico, como a badalada de um sino ou a chegada de um fotão, pode ser ordenado
+
+@ 0 1 0 09411b3ca60a8b1e0715db7d6e0dd1cc
++ escolhidos porque se dividem bem, muito antes de qualquer coisa precisar de ser dividida por dez.
+
+@ 0 1 0 080a3aca5386af051e59c4a665c54776
++ medido. Um momento sabe o seu fuso. E os casos difíceis são resolvidos por políticas escolhidas
+
+@ 0 1 0 13351fe028db218b1ed8861e905918ae
++ que a maioria dos anos não tem e uma leitura de relógio que cai numa lacuna do horário de
+
+@ 0 1 0 0572557155a02feb1c6772374488c52c
++ As secções abaixo começam pelos tipos do dia a dia e avançam até aos raros:
+
+@ 0 1 0 013ac22a87599777053ef7bc660ffe7a
++ row  `Date`  um dia num calendário
+
+@ 0 1 0 042b86495897ff610ba8c013f244bdcd
++ row  `Anniversary`  um mês e um dia, que se repetem todos os anos
+
+@ 0 1 0 0c8d941067ebd2200dda0a4907480838
++ row  `Instant`  um momento no tempo físico, numa linha do tempo
+
+@ 0 1 0 11a64c21eb97c58d158c00338ff19f96
++ row  `stdios`, `termcapDefinitions`  onde os exemplos imprimem os seus resultados
+
+@ 0 2 0 138073a148e92a400f547f6ba0b53717
++ vinte e nove de fevereiro num ano que não é bissexto são todos rejeitados antes de o
++ programa ser executado:
+
+@ 0 1 0 041bb7c3035c05150ef86b29db520440
++ Detetar esses erros em tempo de compilação, em vez de confiar que uma data é válida porque
+
+@ 0 1 0 09f9cc6eebe4c0de0a436c18414e229b
++ faz o mesmo para um literal conhecido em tempo de compilação e valida os seus dígitos tal como a
+
+@ 0 1 0 1e322711e8026c1c1afa17f671f4274c
++ o seu dia da semana e a sua posição no ano. As datas comparam-se e deslocam-se em dias inteiros:
+
+@ 0 1 0 10b448f20dfd712400af624210b1143a
++ Um `Date` é um `Timestamp` com precisão de um dia. Os dois distinguem-se por um parâmetro de
+
+@ 0 1 0 1ac7c40d52b4f74f1c5d4cfed3fada2e
++ Um `Timestamp` combina uma data com uma hora do dia. O operador `on` une os dois e lê-se
+
+@ 0 1 0 0ab2efd2a42540da1db77373252ce58b
++ Os seus campos são lidos de volta individualmente:
+
+@ 0 1 0 073afb4e98e98273013424ca11838944
++ Os meses são uma enumeração, de `Jan` a `Dec`. Um mês converte-se de e para o seu texto e o seu
+
+@ 0 1 0 1933916cd687b0c912452ff02d6b8a71
++ uma data. Somar meses e anos move-o pelo calendário, atravessando as fronteiras dos anos
+
+@ 0 1 0 0d6e817b4450280714582af2e4127442
++ repete todos os anos. Aplicá-lo a um ano dá a data daquele ano:
+
+@ 0 1 0 139c52c2df6754791c0752789ba0ae6f
++ pelo que está no âmbito, e não é passada a cada chamada. Arredondar para baixo cai no dia vinte
+
+@ 0 2 0 1b717d1ad23e500d00da0f5c8a374215
++ Um `Duration` é uma grandeza física de segundos, a mesma em toda a parte e sempre. Um `Timespan`
++ é uma grandeza do calendário, de anos, meses, semanas, dias, horas e minutos. O seu significado
+
+@ 0 1 0 109cc8a632bad0f807b5a707d6c19ae7
++ row  Significa  o mesmo em toda a parte e sempre  o que a sua âncora faz dele
+
+@ 0 1 0 0657a04484e2a4711a339e614ce37ff0
++ milissegundos informa o seu comprimento em segundos:
+
+@ 0 2 0 11189621f811658a05b36706427483a7
++ Um período é construído multiplicando um número por uma unidade, e várias unidades combinam-se
++ num só período. Os seus componentes são lidos de volta pelo nome:
+
+@ 0 3 0 07cbfb5c5e53be971db9f74148836fa3
++ Uma ferramenta lê uma duração de uma [flag](cli.md) e mostra uma num relatório, e ambos têm
++ uma forma compacta. Com `durationDecodables.compactDurationDecodable` no âmbito, um número
++ seguido de uma unidade é descodificado para um `Duration`:
+
+@ 0 1 0 03ff391710fa6c210d6d456869aa9923
++ seguida de cada unidade até aos segundos, para que uma coluna delas fique alinhada. Abaixo de um
+
+@ 0 1 0 123877026e34b2c013c76c0373fe15ea
++ Somar um período a uma data move-a para a frente. Dias e semanas são regulares. Não precisam
+
+@ 0 1 0 120f3aa8969bf9591cf9744ceb22db9c
++ escolhida silenciosamente. Sem uma no âmbito, a soma não compila:
+
+@ 0 2 0 082efa7337731bfc042aafb28d1c2af7
++ Os dias da semana podem ser contados numa faixa, o que responde a perguntas como
++ quantos sábados caem num mês:
+
+@ 0 1 0 14d9a0ed15b52aeb1bb3670df51cedcd
++ A aritmética em dias úteis salta fins de semana e feriados. Ela precisa de saber quais dias formam
+
+@ 0 1 0 102fe462d5be79e8040611657a99f8c5
++ A primeira salta um fim de semana, e a segunda salta os dois feriados e o fim de semana que vem
+
+@ 0 1 0 14555279bf548c7c0eb16a38c0fa4c2a
++ O instante atual vem de um relógio no âmbito:
+
+@ 0 1 0 02dccecaec440ad8073818227e54c6ce
++ Os instantes movem-se por grandezas físicas, e um subtraído de outro dá uma duração, em segundos:
+
+@ 0 1 0 03f8953e7fc1bbbc1802ecd4998f96b8
++ o seu início está incluído, e o seu fim não. Intervalos consecutivos, portanto, cobrem uma linha do
+
+@ 0 1 0 0ca93f9c387a67c70ca035f05e1d4bd8
++ Um intervalo informa a sua duração e testa se um ponto está dentro dele:
+
+@ 0 1 0 09261c80c0d29e851524ac7549aab558
++ `by` percorre um intervalo a um passo e dá cada ponto. `segments` divide-o em subintervalos em
+
+@ 0 1 0 14dbab8546fb144d0ce2c594dccbccc1
++ Um passo que não divide o intervalo exatamente descarta o resto por omissão, ou mantém-no como um
+
+@ 0 1 0 0d5f4fdc4a1a2cdb19cf032e5de4222b
++ os seus valores sejam requisitados:
+
+@ 0 1 0 04ac04dbe38cbf030b3905590fa7252f
++ Um intervalo é genérico no tipo dos seus pontos. As mesmas operações servem a instantes, datas e
+
+@ 0 1 0 19b307d85e0f867518cc922ea2abf758
++ [base de dados de fusos horários](https://en.wikipedia.org/wiki/Tz_database). Um fuso escrito
+
+@ 0 2 0 11b698c6503abd7f1619cae1477b2e37
++ algum lugar específico. `instant` resolve-o para o tempo físico, e `in` coloca qualquer
++ instante num fuso:
+
+@ 0 1 0 08718d64814d1675046fe880b2686cf6
++ column  Por omissão
+
+@ 0 2 0 0807159b399871111c7ba3ed7b675a40
++ row  os relógios adiantam-se  cai numa *lacuna* e nunca acontece  é empurrada para a frente  `gapPolicies.pushBackwardGapPolicy` empurra-a para trás; `gapPolicies.rejectGapPolicy` lança um `Moment.Error`
++ row  os relógios atrasam-se  cai numa *sobreposição* e nomeia dois instantes  é a primeira ocorrência  `Occurrence.Second` nomeia a posterior
+
+@ 0 2 0 1062e9e2eab672c1018cfab697a8afaf
++ Um momento na lacuna é empurrado para a frente por omissão. Em 31 de março de 2024, os relógios
++ de Londres passaram de 01:00 diretamente para 02:00, então 01:30 nunca aconteceu:
+
+@ 0 1 0 164f8bbd9e33843d0fb31c6bb6417721
++ Quando os relógios se atrasam, uma hora repete-se. Os dois instantes que uma leitura na
+
+@ 0 1 0 07bb9611496de90913a6fb919a2609aa
++ ### A base de dados de fusos
+
+@ 0 2 0 1e687cb214a1c48e15f2b789692fbe1c
++ As regras por trás de tudo isso vêm da [base de dados tz](https://www.iana.org/time-zones).
++ Os seus ficheiros-fonte são analisados diretamente, e não acedidos por meio da API de uma
+
+@ 0 3 0 0adddd0ee1af680f0edd0b4ad6e85380
++ especificações de dia como `Sun>=8`, linhas `Zone`, com os seus deslocamentos e formatos, e
++ aliases `Link`. Uma base de dados mais nova que a da própria plataforma pode, portanto, ser
++ carregada, o que importa quando um governo muda as suas regras em cima da hora:
+
+@ 0 1 0 1fc54efa11b59c45107a2ba974a73806
++ Um ficheiro que não existe, ou uma linha que o formato não permite, lança um `Tzdb.Error` que
+
+@ 0 1 0 0678aac3b5f4efb41ac353352f6ca641
++ são suportados, e um literal de data é interpretado pelo calendário que estiver no âmbito. A
+
+@ 0 1 0 0011f43199637ee91833ad1d6c6e12e9
++ Um calendário lê o ano, o mês e o dia de uma data nos seus próprios termos. Converter uma data
+
+@ 0 1 0 0757629f2bead4980625fbd9a4b8fa4d
++ Um calendário formata uma data com os seus próprios nomes para os meses:
+
+@ 0 1 0 1e1de2e919401c850dde749215885e6f
++ um ano numerado por semanas, que não precisa de coincidir com o seu ano do calendário. O primeiro
+
+@ 0 1 0 1e71184d281384501164f57d22dec466
++ periodicidade e um número opcional de repetições. As suas ocorrências formam uma
+
+@ 0 1 0 096943fbfa9a8346032e3dad8dfc76ee
++ Uma recorrência é codificada para a sua forma ISO 8601 e descodificada a partir dela, e o
+
+@ 0 1 0 1d1ffa4001764222054b8730a43b2ffd
++ Os padrões do calendário de que a maior parte do software precisa não cabem num intervalo
+
+@ 0 1 0 0489cac385b063d20abe9ba7ae2be379
++ column  Por omissão
+
+@ 0 1 0 01ccfa2695e43b92134536626f773e23
++ row  `start`  o tipo do ponto  nenhum  o primeiro ponto, cujos campos as ocorrências assumem por omissão
+
+@ 0 1 0 0b524fa6b47cdd5b160313dc885ffd0a
++ A regra mais simples repete-se na sua frequência e toma o dia do seu início:
+
+@ 0 1 0 1d2d917f93e6e82b096ccbc5aa45faa0
++ Os campos combinam-se. A quarta quinta-feira de novembro é uma regra anual, restrita a um mês e
+
+@ 0 1 0 0011736931e4592d1cd3dd31ed411ffc
++ Frequências abaixo de um dia aplicam-se a carimbos de tempo, nos quais `byHour` e `byMinute` se
+
+@ 0 2 0 0899f18acd73f1370269348b4bb236fd
++ Várias regras, e datas individuais, combinam-se num `RecurrenceSet`. Ele mescla as suas origens
++ numa única sequência ascendente, acrescenta datas explícitas e remove exceções:
+
+@ 0 2 0 12008410e703428201489fd8772eda3c
++ Uma regra, uma recorrência ou um período descreve-se em palavras. A descrição é localizada, e o
++ idioma é imposto pelos tipos. Ela requer um `Locale` no âmbito, e os nomes dos meses e dos dias
+
+@ 0 1 0 0c63c5a3bb9797590b695b8ea88432d5
++ Outro idioma decorre de uma localidade diferente, e dos seus nomes:
+
+@ 0 2 0 0c8c00400fd8c3a210e2130f4470bbe3
++ Um período descreve-se em relação ao agora, e lê-se para a frente ou para trás de acordo com
++ o seu sinal:
+
+@ 0 1 0 0c1ea94dcfdbb354040f098cedccfd11
++ nomeados fixa a convenção para um âmbito inteiro:
+
+@ 0 1 0 051fed35492468c300048d47a27faa6d
++ Para um controlo mais fino, um formato é composto a partir de escolhas independentes, cada uma
+
+@ 0 1 0 0a2b6e55ac882b4804cbc80590d52e80
++ à esquerda e os quatro dígitos do ano. Um formato nomeado no âmbito, como `iso8601DateFormat`,
+
+@ 0 1 0 140592e5a399356d154ea781c68113d2
++ ### Segundos bissextos e tempo atómico
+
+@ 0 1 0 15da2c6577db6f01175974337873bf05
++ relógios alinhados com a rotação cada vez mais lenta da Terra. Um instante `Unix` ignora-os,
+
+@ 0 1 0 02cd81f7f0107c2a1859447977c97a55
++ O [Tempo Atómico Internacional](https://en.wikipedia.org/wiki/International_Atomic_Time) (TAI)
+
+@ 0 2 0 138070610a48dceb07114fab97d7e32b
++ Por omissão, a aritmética com momentos é tolerante. Ela trabalha no tempo civil e passa por cima
++ dos segundos bissextos como se eles não existissem. Escolher o modo exato conta-os. Somar duas
+
+@ 0 2 0 002619d3ab9c9ffb0752f931daccd4a2
++ O segundo bissexto em si é a leitura rara `23:59:60`. Um literal `ts` com um fuso aceita-a,
++ marca o momento como tendo um segundo inserido e resolve-o para o segundo seguinte:
+
+@ 0 1 0 0cc6ce4f783d714712ead4943661bd76
++ - [Descodificação](decoding.md) lê uma data de um argumento de linha de comando ou de um ficheiro

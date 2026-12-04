@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 0cea3cf900d699721374a67953b3c81d
++     `Q64` ou uma grandeza, de modo que uma impedância ou uma velocidade complexa mantém as suas
+
+@ 0 2 0 00a755603727124310addfcc6d00e4ce
++     uma soma de polegadas e pés é um comprimento complexo em metros. Cada given está no âmbito
++     implícito, então nada precisa de ser importado além de `soundness.*`.
+
+@ 0 1 0 130580cc7ff07907184ec497b4a4a4cd
++     plataformas, e os seus dois nomes são exportados para o módulo guarda-chuva `soundness`.
+
+@ 0 1 0 0908523381746595122bb37b3d0960a8
++       concordam sobre ela; um utilizador nunca precisa nomear nenhuma das subclasses.
+
+@ 0 2 0 08e8b6ffcc67dbf91bbfcabd3f12cee8
++       de qualquer um dos lados. Cada um exige apenas o que a sua fórmula precisa dos componentes,
++       e os tipos dos componentes podem diferir, desde que as suas operações estejam definidas:
+
+@ 0 1 0 01c30dca10b2bf0d0de7daa60bcc7c4f
++   entry .apply   um número complexo a partir das suas partes real e imaginária, ou de um módulo e um `Angle`
+
+@ 0 1 0 0607d34d74f88ac41b938250211e3b22
++   entry .unapply   desestrutura um número complexo nas suas partes real e imaginária
+
+@ 0 1 0 1e28e98591ee1eda1f6ba340c4e00ea1
++   entry .real   a parte real de um número complexo, no tipo do seu componente
+
+@ 0 1 0 041a4327c0ad54ce0410bbb4a13db2f1
++   entry .imaginary   a parte imaginária de um número complexo, no tipo do seu componente
+
+@ 0 1 0 1449a4ddf86c5a9a0db0be76528972ca
++       produto seja `Addable` a si mesmo e que a soma seja `Rootable[2]`, e o seu tipo é o
+
+@ 0 1 0 1870427cef42a74b0d162dadbf55fb64
++   entry .sqrt   a raiz quadrada principal de um número complexo, a partir da sua forma polar
+
+@ 0 1 0 151c8e86183ab75f15b907f7b737618f
++       `Quanta` de unidades mistas, como pés e polegadas — tem as suas partes exibidas juntas
+
+@ 0 1 0 07fe4b118f9042201712eb7bc0558c5b
++       componente `Double` exige um `Decimalizer` no âmbito.
+
+@ 0 1 0 0e1d646f893bf775181e9f6a027d6566
++   entry .addable   soma dois números complexos parte a parte, quando os seus componentes podem ser somados
+
+@ 0 2 0 10cade978f60e8481f42b0ffad1f5d13
++       têm) é preferido em relação ao seu `Addable`.
++   entry .subtractable   subtrai dois números complexos parte a parte, quando os seus componentes podem ser subtraídos

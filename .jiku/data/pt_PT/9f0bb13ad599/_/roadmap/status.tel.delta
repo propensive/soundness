@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1b3e1f57fda21ecb09cd070715daaeab
++   baseline  lib/chatelaine: WebAuthn.registration/register e authentication/authenticate, atestação `none` e `packed`, com um componente `server`; as cerimónias de registo e de autenticação dos vetores de teste da especificação do W3C (§16.2–16.11) passam, assim como cerimónias roteirizadas contra um autenticador em software nos fontes de teste; nenhum autenticador virtual de navegador foi acionado; `↯/s.148.1`; doc/en/modules/webauthn.md (2026-11-20)

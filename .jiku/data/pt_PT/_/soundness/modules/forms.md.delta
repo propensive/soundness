@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 0d1663d7f559e39e0a7d0f28c58ebd50
++ Um formulário HTML é uma interface de utilizador para um tipo de dados, e aqui ele é gerado a
+
+@ 0 1 0 1104c62e1f3fc0500f9f95c3acfbc8f6
++ campo e um widget escolhido pelo tipo do campo. Um envio é descodificado de volta na case class,
+
+@ 0 1 0 00dc001a867e06de0f7516748ba22e95
++ tornam-se fieldsets aninhados, de modo que o formulário espelha a estrutura dos dados.
+
+@ 0 2 0 16d32a050a91a6cb1d252fa6d177f629
++ mão. Cada mudança nos dados, como um campo novo, um campo renomeado ou um tipo mais estrito,
++ precisa de ser feita nas duas, ou o formulário afasta-se dos dados que diz recolher.
+
+@ 0 1 0 0628961aa5466ea01b9905a3c52f6c47
++ campos existem e o que cada um aceita. Os widgets decorrem dos tipos dos campos. Descodificar um
+
+@ 0 1 0 1941b1e9027b994f086cae58398de2d0
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus
+
+@ 0 1 0 1307fdbe2ef9e2be039965514338374e
++ ### Renderizar um formulário
+
+@ 0 1 0 1f15b611b52579320664399275bfe2e7
++ renderiza-o preenchido a partir de um valor existente:
+
+@ 0 2 0 0635113b60caa4c11f2e8b25e33aff7b
++ Cada campo aparece com um rótulo derivado do seu nome, então `leader` torna-se “Leader”. Uma case
++ class aninhada torna-se um `<fieldset>` com uma legenda, de modo que a estrutura do formulário se
+
+@ 0 1 0 06a135a7e78d052d015d30a88846b2ad
++ row  uma case class  nenhum  um `<fieldset>` dos seus campos
+
+@ 0 1 0 14c82ffb706cc36b0e82df0f81867f35
++ os campos aninhados são separados por pontos, como em `leader.name`. `as` descodifica-o no tipo:
+
+@ 0 4 0 18b014d47649a1a41ccfc06ab1b21164
++ Os campos são descodificados pelos mesmos tipos usados em toda a parte. Um
++ [`EmailAddress`](network-addresses.md#email-addresses) precisa de ser analisável, e um
++ [`Name`](names.md) precisa de satisfazer as suas regras. A validação de um formulário, portanto, não é
++ um conjunto separado de regras. É o sistema de tipos a fazer o seu trabalho habitual na fronteira,
+
+@ 0 1 0 16cd0a40f146e2bb185b2c901909d16e
++ [Descodificação](decoding.md#requiring-a-value) explica como o tipo de um campo decide se o campo
+
+@ 0 1 0 08120c7ccd4a63ed028c321421f777b6
++ Um handler de [servidor](http-server.md#responses) executa o laço, descodificando em caso de
+
+@ 0 1 0 1761b1bc2ade0bf81ed32ca2abac4d33
++ pedidos. O [cliente HTTP](http-client.md#posting-a-body) envia uma `Query` por post como um
+
+@ 0 1 0 1aa335fc9e3612130890c6e93a48bfc0
++ ### Personalizar a aparência
+
+@ 0 1 0 03c8e364fa2445f3195accc4d225bd23
++ A forma como um formulário e as suas linhas são renderizados é uma `Formulation`: a moldura em
+
+@ 0 1 0 11cff61ec8b0870b0d6867e0f2e96b18
++ uma renderização simples, sem estilo. Uma aplicação fornece a sua própria, para combinar com o seu

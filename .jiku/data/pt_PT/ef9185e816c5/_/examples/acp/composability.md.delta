@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 1b5727876d6ba3df18ae0e26b913b6c7
++ # Os pedidos de ficheiros de um agente, atendidos pelo sistema de ficheiros
+
+@ 0 3 0 16dd86aac4423254003d60c790d8f9cd
++ Um agente pede ao seu cliente que leia e escreva ficheiros, e os nomeia por um caminho enviado
++ como texto. Responder não exige nada feito para esse fim: o texto é descodificado num `Path`, e
++ o ficheiro é aberto, lido e escrito como qualquer outro.
+
+@ 0 3 0 0d51d046460b76610af697f18f4d7a55
++ O exemplo é compilado, e não é executado, já que os handlers atendem um agente noutro processo.
++ [Sistema de ficheiros e terminais](../../soundness/modules/acp.md#filesystem-and-terminals)
++ descreve os pedidos, e [sistema de ficheiros](../../soundness/modules/filesystem.md) as

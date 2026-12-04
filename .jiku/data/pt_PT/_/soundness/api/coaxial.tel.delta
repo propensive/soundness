@@ -1,0 +1,882 @@
+jiku 2 language
+
+@ 0 1 0 12e2e21e2315bcc1123c712b203cb4fb
++     `listen`; um `Endpoint[Tcp.Port]`, um `Uds` e um `SecureEndpoint` recebem ligações com os
+
+@ 0 1 0 1119247b2434727a040b1e6195834735
++     pedido/resposta, `Connectable` para um `Duplex` bidirecional persistente, `Routable`
+
+@ 0 2 0 0396e5e66654bf84136677c63f581449
++     na sua própria tarefa supervisionada, empresta o servidor em execução a um bloco como um
++     `Socket.Service` e encerra-o quando o bloco termina. Um cliente é uma mensagem que sai e um
+
+@ 0 2 0 140a620424d8b1b31adb831b20c3df80
++     vincular e aceitar, ligar e conversar, receber e responder, despachar um datagrama,
++     entrar num grupo — estão reunidas em `Socket.Backend`, escolhido importando por nome um
+
+@ 0 1 0 0ef73914f6f1e9ca14ff460108fd1c08
++     também são givens, importados por nome de `socketOptions` e reunidos por tipo de ligação
+
+@ 0 2 0 1815f0525f35a9cb0f8980feb7d13c49
++     - `coaxial.core` — toda a API neutra quanto à plataforma: `Socket` (o seu `Backend`, as suas
++       `Option`s, os seus `Event`s, o seu `Service` e o seu `Error`), `Bind`, as classes de tipos
+
+@ 0 1 0 0e2e53dc072b523d078978ab41a55d84
++       servidores, com ALPN e autenticação mútua), a `Connection` de stream bruto com o seu
+
+@ 0 1 0 1ed1c196761bbe9e173e02f08ab9454b
++       sobre o OpenSSL por meio da sua API em C: um cliente TLS com verificação, mas sem ALPN,
+
+@ 0 2 0 1fb0e4c4a97479c90c59c4bfeb6c0769
++     - `coaxial.dns` — `query` num `Endpoint[Udp.Port]`: uma mensagem DNS para um servidor de
++       nomes e a sua resposta, sobre a troca de datagrama de uso único do backend.
+
+@ 0 3 0 13a494cb7296227e15d3dc55fd335972
++     ao ligar, por recusa, na resolução de nomes ou por um tipo de socket não suportado. Toda
++     operação que liga precisa de uma `Tactic[Socket.Error]`; `listen` precisa de uma
++     `Tactic[Bind.Error]`; ligações com um host remoto precisam de `Online`
+
+@ 0 2 0 18bfefc87caa75e10f15652acea873e5
++     `socketBackends`, `socketOptions` e `wasiApis` fundem-se com os do próprio guarda-chuva, de
++     modo que o utilizador escreve `import soundness.*` e depois importa por nome um backend e
+
+@ 0 1 0 1e22fbe75cf1887b0949eccd7ff220d7
++ entry .listen   serve um socket enquanto dura um bloco: um handler por chegada, cada um na sua própria tarefa
+
+@ 0 1 0 0a00d9e8cfc7c8670dff626a7d2b3583
++       dele (é por isso que `listen` é um empréstimo, e não um método que devolve um servidor).
+
+@ 0 3 0 1918d892404e3ac9145371720d4e210b
++       `Bindable#Output`: um handler TCP ou de domínio Unix é `Duplex => Data` (lê o pedido
++       de `Duplex#source` e devolve a resposta inteira), um handler UDP é
++       `Packet => UdpResponse` (o datagrama com o seu remetente; responder ou ignorar), e um handler
+
+@ 0 4 0 0d3f9408da3b084313ff396d1074e266
++       Cada ligação aceite é servida pela sua própria tarefa `async` supervisionada, de modo que as
++       ligações são tratadas de forma concorrente; uma falha do handler, um cliente que cai ou uma
++       resposta que falha encerra apenas a tarefa daquela ligação (a ligação é sempre fechada),
++       enquanto o laço de aceitação continua a executar, e uma falha ao aceitar salta uma iteração. O
+
+@ 0 1 0 1aef1905fab2675a0021586d1a09a93e
++       `Bind.Error` quando o socket não pode ser vinculado e regista `Socket.Event.Listening`
+
+@ 0 1 0 11b878e944c7d47717d21386e7175008
++     `listen`). Uma porta TCP é vinculada ao endereço da interface (o seu endereço IPv4, quando ela
+
+@ 0 1 0 1ed6223286d83f070148723ca85faf75
++     nome próprio porque um argumento por omissão não pode ser combinado com os tipos dependentes de
+
+@ 0 1 0 1d019c971bdb442e1c716d049114d40c
++ entry .subscribe   entra num grupo multicast enquanto dura um bloco, com um handler por datagrama
+
+@ 0 1 0 1b786cf512b6ec361e43ebf2755ae4aa
++       `group.subscribe(handler)(block)` entra num grupo `Multicast` em todas as interfaces que
+
+@ 0 1 0 04687aa1411858e002dcc5044af18fc0
++       que o grupo entrega — cada um na sua própria tarefa — e empresta uma
+
+@ 0 1 0 131f69c9e757ceed1f1af9432720a27e
++       um anúncio, uma despedida. `listen` num grupo (por meio de `Multicast.bindable`) só pode
+
+@ 0 1 0 1d9177c3c7a9bf641bf905a7a7d3fa0b
++       norma do multicast, para que cada membro conheça a resposta), `Unicast(data)` apenas ao
+
+@ 0 1 0 0c71135c43a692530c3e752b87e2d26c
++       e de porta, de modo que vários programas num mesmo host se inscrevem lado a lado. A
+
+@ 0 1 0 1b7248621d1f2ace1bd908db365a0656
++       No Scala Native, um envio ao grupo sai uma única vez pela rota multicast predefinida do kernel,
+
+@ 0 2 0 07f4ab0c93c13e580a124ed780185c19
++         local) ou um `Uds` —, `endpoint.transmit(message)` liga-se, envia em stream a mensagem
++         serializada e faz o half-close da sua saída, e então devolve a resposta como um
+
+@ 0 1 0 178ab2ce6e0335bc11d1d2a3cb3f3d7a
++         stream toma a ligação emprestada, então é lido (ou passado por `memoize`) dentro do âmbito que o
+
+@ 0 1 0 0b209800e389bd181ea0856fd0291c31
++         mensagem como um único datagrama e devolve `Unit`; nada é aguardado.
+
+@ 0 2 0 1cbd42d9ac90ab4c1e1c2f21bd5f7f6c
++       âmbito), um `Chain[Data]`, ou qualquer coisa `Encodable in Text`. As duas sobrecargas
++       precisam de uma `Tactic[Socket.Error]`; o erro é lançado quando a ligação não pode ser feita
+
+@ 0 1 0 1aa525bcd47727c218ce92ff556c7471
++       também precisa de `Online`. Cada uma regista `Socket.Event.Connected`. Como o descarte de
+
+@ 0 1 0 10b97db44aeecd9b03a411c1c2efec34
++       `endpoint.react(initialState)[message](handle)` liga-se a um endpoint `Serviceable` e
+
+@ 0 1 0 1d116b81daf769be0527594151c2306c
++       resposta, descodificada por meio do `Ingressive` de `message` — é passada a `handle`, que vê
+
+@ 0 2 0 0b95f68dc923fabe01cdbcbb39542cd8
++       state)` envia uma resposta e para, e `Terminate` para. O estado final é devolvido, e a
++       ligação é fechada, seja qual for a forma como o laço termina.
+
+@ 0 2 0 1aa895a18c864670067d3e8c11074c4d
++       Escrever um protocolo dessa forma mantém os seus estados explícitos, em vez de implícitos no
++       ponto em que o controlo por acaso está numa sequência de leituras e escritas
+
+@ 0 1 0 086595373592bdd20885deea1619fdc8
++       `receive`, sem nunca fazer half-close. Assim que a ligação se abre, e antes de o laço de
+
+@ 0 1 0 1d9d605cdbc165dd11c7a5b9b24e8438
++       `handle` continua a responder por meio de `Control`. O tipo da mensagem é fixado pelo
+
+@ 0 1 0 04b4f6591c4b35ba0219e2ec97962222
++       simples de pedido/resposta encerra a sua saída depois de transmitir); um cliente
+
+@ 0 1 0 1472755fad939033138f6d3c42bac705
++ entry .duplex   empresta a um bloco uma ligação `Duplex` bidirecional persistente, e fecha-a depois
+
+@ 0 1 0 1693fe4e70e7a61818f74ea5e8531d21
++       `endpoint.duplex(lambda)` liga-se a qualquer endpoint `Connectable` — um
+
+@ 0 1 0 19a6c89a65139e810473ef64c140ba57
++       `transmit` de pedido/resposta, a ligação nunca sofre half-close: leituras e escritas são
+
+@ 0 2 0 086934750b2a041d0e94e80f2546bfc6
++       Uma ligação de longa duração que precisa de sobreviver a qualquer bloco individual mantém a
++       lambda em execução — estacionada no seu supervisor, por exemplo — até ao âmbito envolvente
+
+@ 0 1 0 15215ef08547f4e313413db40b25a46b
++       remoto; regista `Connected` na abertura e `Closed` no fechamento.
+
+@ 0 2 0 1fb4939558b5f4e916c71c88a75c7f44
++     Qualquer endpoint `Connectable` aloja uma sessão no nível do transporte:
++     `endpoint.session { duplex ?=> … }` abre a ligação, empresta-a como valor de contexto e a
+
+@ 0 1 0 0ebac75f0a37a8270d8ffc33006878e9
++     do bloco, de modo que um valor que ainda toma emprestada a ligação ativa não pode escapar
+
+@ 0 2 0 170d378e542045890729c77cc171571a
++     não conhece transportes, então este given fica no nível superior de `coaxial`, e não num
++     companheiro — `import coaxial.*` (ou `soundness.*`) traz-o. Ele captura o
+
+@ 0 1 0 0e0ce59235fefd3c0a550df55e2542fb
++     `Sessional` (e o seu empréstimo `session`) passou de coaxial para `aperture`, já que sessões
+
+@ 0 1 0 041a969c9a38c7941b223b4e971f5626
++     instância do coaxial, para cada endpoint `Connectable`.
+
+@ 0 3 0 00f283404a6a8bda07ed635746338a7d
++       então `Socket` é um namespace para o vocabulário que cada transporte partilha:
++       `.Backend`, a implementação por plataforma em termos da qual cada instância de classe de
++       tipos é definida; `.Option`, as opções de socket com que uma ligação é aberta, cada uma
+
+@ 0 2 0 159b6f35be0c4067057f8b0d858f725b
++       regista no log; `.Service`, o handle de um servidor em execução que `listen` empresta; e
++       `.Error`, com o seu `Reason`, para tudo o que dá errado depois de uma vinculação bem-sucedida.
+
+@ 0 1 0 0e633661338ab2cb1dc99f9850118157
++         `exchange`, `duplex`, `subscribe`) passam então a executar sobre ele sem mudanças.
+
+@ 0 1 0 1b06b23d7857cd5a191dfa58772f52ec
++         porque cada um tem a sua própria disciplina de transferência de bytes: um *servidor* de
+
+@ 0 1 0 0963041cb29b0a211d996d356530572e
++         uma resposta inteira em cada ligação; um *servidor* de datagramas (`#listenUdp`,
+
+@ 0 3 0 13cf08f8dc418f7f03d7e3843dd81d00
++         `#sendTo`, `#leaveMulticast`); uma *troca* de pedido/resposta (`#dialTcp`,
++         `#dialTcpPort`, `#dialDomain`, `#request`, `#response`, `#hangUp`) envia um pedido
++         em stream fazendo half-close e depois lê até ao half-close do par; um *duplex*
+
+@ 0 2 0 0f98fcbed33dcded0a20e8ed5ed5a563
++     entry #MulticastSocket   o handle de um socket que entrou num grupo multicast em cada uma das suas interfaces
++     entry #Exchange   o handle de uma ligação de cliente de pedido/resposta
+
+@ 0 1 0 05db0e1f26f48820018cd0f43594ae1c
++     entry #listenTcp   vincula uma porta TCP, numa interface ou em todas, com as opções dadas
+
+@ 0 1 0 0cd6120b6e8d523416af3b0a01beac13
++         plataforma — e devolve o `#ServerSocket` que `#accept` recebe. Os backends da JVM e do
+
+@ 0 1 0 1a4b076e1c7b062710c13b7dd6fd2550
++     entry #listenDomain   vincula um socket de domínio Unix num caminho, com as opções dadas
+
+@ 0 1 0 07216163ac153e7b0c230105a79623cd
++         domínio Unix. Na JVM, o ficheiro do socket é criado no caminho do `Uds` e não pode
+
+@ 0 2 0 031e85e294160dcd0e15cc1f2a3be9e2
++     entry #accept   bloqueia até à próxima ligação recebida, como um `Duplex`
++         O handler lê o pedido do `source` do duplex, e o laço de aceitação escreve a
+
+@ 0 1 0 1a498dff98023e080d4b21426afe26a6
++     entry #shutdown   fecha um socket de stream que está a escutar, desbloqueando um `#accept` pendente
+
+@ 0 1 0 11949ff6de6379f0033e2ac94e84d2e1
++         tenham efeito. A interface, quando dada, torna-se a interface multicast de saída do
+
+@ 0 1 0 06e2609d3e515ecc0ab268f0db1e1460
++         bytes, se não for definida). Devolve um handle unitário no WASI, onde cada operação de
+
+@ 0 1 0 1265330a46679409106142a8c15b2abe
++     entry #receive   bloqueia até ao próximo datagrama num socket UDP vinculado, como um `Packet`
+
+@ 0 1 0 1bb2b838c286dc47096752c579fff359
++         `Socket.Error(Timeout)`; a resposta traz o seu remetente, para que quem chama possa
+
+@ 0 3 0 1eb0bce4627aeac316e59a96340e4f74
++         `SO_REUSEPORT` (por design, não como opção: vários assinantes num mesmo host
++         partilham a porta), depois entra no grupo em cada uma das interfaces que tem um
++         endereço da família do grupo — uma que o sistema operativo recusa fica de fora — e
+
+@ 0 1 0 07d46b8ecda907280aaf12532db6221c
++     entry #receiveMulticast   bloqueia até ao próximo datagrama que o grupo entrega, como um `Packet`
+
+@ 0 1 0 0829856782f173a80bd210533679ee71
++         interface como o seu âmbito); no Scala Native, uma vez pela rota multicast predefinida do
+
+@ 0 2 0 16d0fe6f8b9145ba1c66e9a29be05fa6
++     entry #leaveMulticast   fecha o socket do grupo, abandonando as suas participações e desbloqueando um receção pendente
++     entry #dialTcp   liga-se a um endpoint TCP remoto para uma troca de pedido/resposta
+
+@ 0 1 0 055ebaffcd1bbf1207b2c71a1439c900
++         `Timeout` ou `Connect`. No WASI, o host precisa de ser um literal IPv4 (não há resolvedor);
+
+@ 0 2 0 12ce08f6dd0dad02018896e6504a11d6
++     entry #dialTcpPort   liga-se a uma porta TCP no host local para uma troca de pedido/resposta
++     entry #dialDomain   liga-se a um socket de domínio Unix para uma troca de pedido/resposta
+
+@ 0 2 0 13e8be47da505f8204136e01ea2a5ec2
++     entry #request   envia o pedido em stream e faz o half-close do lado de saída
++         Recebe o stream do pedido como um parâmetro `consume`: ele é esgotado e fechado
+
+@ 0 2 0 04b5fe46d7084bab00b6d80134a09aa3
++     entry #hangUp   fecha uma ligação de pedido/resposta
++     entry #duplexTcp   liga-se a um endpoint TCP remoto como um `Duplex` persistente
+
+@ 0 2 0 19577c497c17c8a5015229328c868e7f
++         vinculação local) são aplicadas antes de ligar. Lança `Socket.Error` como `#dialTcp`.
++     entry #duplexDomain   liga-se a um socket de domínio Unix como um `Duplex` persistente
+
+@ 0 2 0 058bc598776f487e000adec8383ee19f
++         O stream é memoizado num único datagrama, então precisa de caber num.
++   entry .Event   o que um socket regista no log: escuta, ligação e fechamento, cada um com a tag `Log.Network`
+
+@ 0 1 0 001a15d44418eb110e9f85d068f7f12d
++         selecioná-los ou silenciá-los pela tag. `listen` e `subscribe` registam `Listening` em
+
+@ 0 3 0 1dbfd980bdbf7ea00756ad3f2a493f6c
++         e `exchange` registam `Connected` em `fine`; `duplex` regista `Connected` em `info` e
++         `Closed` em `fine`. Cada empréstimo recebe um `Socket.Event is Loggable`;
++         `logging.silentLogging` descarta-os. Cada evento traz a renderização do endpoint como
+
+@ 0 1 0 09ca6eb6392d4e390532224a5bb72c81
++     entry .Listening   um servidor começou a escutar num socket
+
+@ 0 1 0 0ec5470295f8db8e1db888d66f406fc8
++     entry .Connected   um cliente ligou-se a um endpoint
+
+@ 0 1 0 166604a588db6a47004bf0c35c50f3ea
++     entry .Closed   uma ligação ou um servidor foi fechado
+
+@ 0 1 0 0598a7948f7da996113729e3e80ba99d
++   entry .Option   uma opção de socket, tipada pelos transportes para os quais é válida, recolhida do âmbito a cada ligação
+
+@ 0 1 0 10194048ae2b5058069fd9d11b2f6300
++         ou ligado. Cada opção concreta estende as traits marcadoras dos transportes aos quais
+
+@ 0 1 0 092869abd061998619f051174cfa9771
++         ligação recolhe `Every[Socket.Option.Tcp]` (ou `.Udp`, `.Domain`) dos givens em âmbito,
+
+@ 0 3 0 0eae5657a62780a11d014711b48745ba
++         Opções do tipo flag, que apenas ativam um recurso, são objetos sem parâmetros
++         (`ReuseAddress`, `ReusePort`, `NoDelay`, `KeepAlive`, `Broadcast`, `MulticastLoop`): a sua
++         presença é um desvio da base, em que tudo vem desligado por omissão. Opções que carregam
+
+@ 0 1 0 15f9481d0c00213f141d655c1cceee72
++         Um backend aplica cada opção nos termos da sua plataforma e ignora silenciosamente uma
+
+@ 0 1 0 10e278223b155a930259f3789faaa443
++         receção do backend, em vez de ser definida no socket.
+
+@ 0 1 0 1cecb82a632c86a612a8d5774bcc9393
++     entry .Tcp   o marcador de uma opção válida para um socket TCP; `Every[Socket.Option.Tcp]` recolhe-as
+
+@ 0 2 0 0fbafe74b0bc053805b1910d8f37dee8
++         Para um servidor que precisa de reiniciar sem esperar o fim do `TIME_WAIT`, e para vários
++         sockets UDP que partilham uma porta. `socketOptions.reuseAddressSocketOption` é o seu
+
+@ 0 4 0 1debc12804d624230a73f09d349e67c5
++     entry .ReusePort   `SO_REUSEPORT`: vários sockets vinculados a uma porta; TCP e UDP, dependente do sistema operativo
++         Ignorada onde a plataforma não a tem (e em todo o lado no Scala Native).
++         `socketOptions.reusePortSocketOption` é o seu given.
++     entry .ReceiveBuffer   `SO_RCVBUF`: o tamanho do buffer de receção em bytes; TCP, UDP e domínio
+
+@ 0 1 0 1076531043aa05c909cd977912bd5e7b
++     entry .Timeout   `SO_TIMEOUT`: quanto tempo uma leitura ou uma receção bloqueante espera, em milissegundos; todos os transportes
+
+@ 0 1 0 00b81e124bab0a5109f847f5be68195e
++           Uma receção num socket de datagramas que expira lança `Socket.Error(Timeout)`;
+
+@ 0 1 0 10c0adf43777d68d0e9fa6db9f09e11d
++           âmbito. Não tem sentido para um canal selecionável, onde é ignorada. Criada com
+
+@ 0 4 0 0648806a2095179c09a0b0a28ab46436
++         `socketOptions.noDelaySocketOption` é o seu given.
++     entry .KeepAlive   `SO_KEEPALIVE`: sondar uma ligação ociosa para que um par morto seja percebido; TCP
++         `socketOptions.keepAliveSocketOption` é o seu given.
++     entry .Linger   `SO_LINGER`: quanto tempo `close` bloqueia para enviar os dados pendentes, em segundos, ou `Unset` para desativar; TCP e domínio
+
+@ 0 1 0 0455187cf925c3f602666590659c337f
++       entry #seconds   o intervalo de linger, ou `Unset` para o comportamento predefinido
+
+@ 0 6 0 16b6ffd396f45950169cf70ce1416bed
++         `socketOptions.broadcastSocketOption` é o seu given.
++     entry .MulticastLoop   `IP_MULTICAST_LOOP`: entregar de volta a um programa os seus próprios envios multicast; UDP
++         No Linux, o loopback não transporta multicast, então um assinante que quer ver os seus
++         próprios anúncios define esta opção. Não é aplicada no Scala Native (cujo valor por omissão do
++         kernel é ligado). `socketOptions.multicastLoopSocketOption` é o seu given.
++     entry .MulticastHops   `IP_MULTICAST_TTL`: quantos routers um datagrama multicast pode atravessar; UDP
+
+@ 0 1 0 1169d9220754b2f11b4c5e3fc69ea8a0
++           Não é aplicada no Scala Native (o valor por omissão do kernel é um salto). Criada com
+
+@ 0 1 0 1dd9430d34333c750ae75d458255d1d2
++           pela receção do backend, em vez de ser definida no socket. Criada com
+
+@ 0 1 0 021acbbda11311df0c7c47e10614a7f1
++   entry .Service   o handle de um servidor em execução, emprestado por `listen`; `stop()` encerra-o
+
+@ 0 3 0 0b182aad3af4a88710bab54b79ca3e82
++         aceitação e das tarefas de ligação supervisionadas até ser encerrado, e a verificação de
++         capturas confina-o ao bloco ao qual `listen` o empresta, de modo que um laço de aceitação
++         nunca pode escapar do código que o iniciou. `Multicast.Subscription` estende-o com envios
+
+@ 0 3 0 1435e008849f85481e959b1702e86206
++         Regista `Socket.Event.Closed`. O empréstimo chama-o quando o seu bloco termina, então
++         chamá-lo explicitamente só é necessário para encerrar o servidor antes de o bloco acabar.
++   entry .Error   lançado quando uma ligação falha depois de uma vinculação bem-sucedida, com um `Reason`
+
+@ 0 1 0 01ff88c10a0919681089224e6975b172
++         Erro `↯/s.101.2`: _the connection failed because `reason`_. Lançado por cada operação do
+
+@ 0 1 0 0cbca19e5859cc0e0d09aa5606cd4455
++         recebimento que expirou, ligar, uma recusa, a resolução de nomes — e pelas operações
+
+@ 0 2 0 15ffce63f729ae330452b86d44dd5b64
++         um empréstimo `listen`, uma falha de uma ligação é absorvida pela própria tarefa da
++         ligação, de modo que encerra apenas aquela ligação.
+
+@ 0 1 0 05867dc8b113c67b0f993e7e0cb6e070
++     entry .Reason   por que uma ligação falhou, numerado de 1 a 9
+
+@ 0 2 0 1ea87eccd4b94b5d094b28650eddb6f6
++         row  `Handshake`  4  _the TLS handshake with the peer failed_  um certificado que a política de confiança rejeita, um hostname que não corresponde, ou a recusa de um certificado de cliente por um listener
++         row  `Timeout`  5  _no response arrived before the timeout_  uma receção de datagrama sob uma `Socket.Option.Timeout`, ou uma ligação que expirou
+
+@ 2 1 0 000f64b33935f0e611326b1b2b4b31c1
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 1c84a2b7a31dbec61211fd8d1ae33926
++       `subscribe` lança antes de o seu servidor estar em execução: a porta está em uso, o utilizador não
+
+@ 2 1 0 02bb3d8a67d5395d1f52171343238f5e
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 4 0 0880002f40b80023154d401ad44d9515
++       As instâncias recebem o `Socket.Backend` em âmbito e as opções de socket recolhidas para
++       o seu transporte (`Every[Socket.Option.Tcp]`, `.Udp` ou `.Domain`), de modo que são
++       resolvidas sem nenhum import assim que um backend é escolhido. Um utilizador raramente chama
++       os métodos: `listen` compõe-os no laço de aceitação. Um protocolo sobre um novo tipo de
+
+@ 0 1 0 1a4e762a2447998a0f8fbafbe5ca4946
++       Vincula por meio de `Socket.Backend#listenDomain`, então o ficheiro do socket é criado no
+
+@ 0 2 0 00774a8309fc8ae701bed7e6229ca10f
++       Cada ligação aceite é um `Duplex`; o handler lê o pedido do seu `source`, e a
++       resposta que ele devolve é escrita de volta inteira; depois, a ligação é fechada. Um
+
+@ 0 1 0 0b2f03602ef850a5059d60ea4d2ee99b
++       `Duplex` e devolve um `Data` vazio.
+
+@ 0 1 0 16da1c62e6c922f31bc237ac5ca9ab14
++       Cada datagrama é um `Packet` com o endereço e a porta do seu remetente;
+
+@ 0 2 0 092050531d9c0a49134b81149eb3f411
++   entry #bind   vincula o socket, numa interface ou em todas, lançando `Bind.Error`
++   entry #connect   bloqueia até à próxima chegada numa vinculação, lançando `Socket.Error`
+
+@ 0 1 0 0eb3ec6dda5140e71a787255c8105d5f
++   entry #close   fecha a ligação de uma chegada, depois de a sua resposta ser enviada
+
+@ 0 2 0 011648a62db8d4330b5d2d4ead2c215b
++       A contrapartida de `Serviceable` para protocolos que mantêm uma ligação aberta e leem e
++       escrevem de forma concorrente — HTTP/2, WebSockets, SSH —, em vez de um pedido e uma
+
+@ 0 1 0 14b33f44bc173989197f5d77241a29ef
++       `.apply` cria uma instância a partir de uma função simples, para uma ligação cuja abertura
+
+@ 0 1 0 087358d3ecdc8a7405943e0c89be4c2a
++       Para um endpoint cujo duplex já está em mãos — um `Duplex.pair()` em processo num
+
+@ 0 1 0 1e0e6aa644bcbdf71a82f13db748d23c
++   entry .uds   liga-se a um socket de domínio Unix como um `Duplex`: `Uds is Connectable`
+
+@ 0 1 0 1fc0e1d0f22b22b9070ac0b74011baf1
++       âmbito; um socket de domínio não tem interface, então o argumento de interface é
+
+@ 0 2 0 0c6a09168406721c1c8abf380a0c9480
++   entry .tcpEndpoint   liga-se a um endpoint TCP remoto como um `Duplex`: `Endpoint[Tcp.Port] is Connectable`
++       Por meio de `Socket.Backend#duplexTcp`, com o `Every[Socket.Option.Tcp]` em âmbito. A
+
+@ 0 2 0 1625144fda60da881dae3291277e5427
++       uma capability que carrega essa evidência, de modo que a escolha de aceder à rede fica
++       visível no ponto de uso. Uma falha ao ligar lança `Socket.Error` com `Dns`,
+
+@ 0 1 0 092b15193a39a07306045de1e3fed705
++   entry #connect   abre a ligação, vinculando o lado local a uma interface quando uma é dada
+
+@ 0 1 0 0f64271ba8bdaa201d072356942b82d1
++ entry .Routable   o que o `transmit` de datagramas precisa de um endpoint: ligar e despachar uma mensagem
+
+@ 0 1 0 0e194c830888c655004b5f6afa2c4d0d
++       O papel fire-and-forget: um endpoint `Routable` pode receber uma ligação e ter uma
+
+@ 0 3 0 17ef8061884f4479067b2ef41bd4871f
++       `Udp.Port` (no host local) são `Routable`; `Serviceable` estende-o com uma resposta e um
++       fechamento, e é isso que faz o `transmit` de um endpoint TCP devolver um stream de
++       resposta, enquanto o de um endpoint UDP devolve `Unit`.
+
+@ 0 1 0 12931b173100caab00bb4f56499f3ab5
++       âmbito. O host é resolvido quando o mensageiro é criado.
+
+@ 0 3 0 09777285dd084ae91db0232b167ac32a
++   entry #Connection   o handle do backend para a ligação (um `Courier` para um endpoint de datagramas)
++   entry #connect   abre a ligação, lançando `Socket.Error`
++   entry #transmit   escreve um stream inteiro na ligação, consumindo-o
+
+@ 0 1 0 011ec4c9afe634fe043e0808f04195a3
++ entry .Serviceable   o que `transmit` e `react` precisam de um endpoint: um pedido de ida, um stream de resposta de volta
+
+@ 0 2 0 11826aa4e86c95f5139087b7c32d969a
++       O papel de pedido/resposta: um endpoint `Serviceable` recebe uma ligação, recebe um
++       pedido transmitido em stream enquanto a sua saída está semifechada e devolve um stream
+
+@ 0 1 0 084f364241b6c2731fa7017ed6f6c3a7
++       elas retêm a `Tactic[Truncation.Error]` através da qual os seus streams de resposta lançam
+
+@ 0 1 0 1513215e0c6c674c01ba95d86331d6e9
++       onde a tática está no âmbito.
+
+@ 0 1 0 19ef381c70a1a5b7119bff8bd9ca973b
++   entry .uds   uma troca de pedido/resposta sobre um socket de domínio Unix: `Uds is Serviceable`
+
+@ 0 1 0 170af38a2cdb0c990551522d412165a7
++       `Every[Socket.Option.Domain]` e uma `Tactic[Truncation.Error]` no âmbito. Não está
+
+@ 0 1 0 1854e096481d66d1007e6fcb0aa25523
++   entry .tcpEndpoint   uma troca de pedido/resposta com um endpoint TCP remoto: `Endpoint[Tcp.Port] is Serviceable`
+
+@ 0 1 0 1645af364f29b0cd10b4fa72c92af694
++       de uma `Tactic[Truncation.Error]`. Uma falha ao ligar lança `Socket.Error` com `Dns`,
+
+@ 0 1 0 024335fd5273ea5e15a3ad01178d2c35
++   entry .tcpPort   uma troca de pedido/resposta com uma porta TCP no host local: `Tcp.Port is Serviceable`
+
+@ 0 1 0 0b6c0d5de577d67600693f4094d55dfc
++   entry #receive   um stream pull novo, de uso único, sobre o lado de leitura da ligação, que termina no semifechamento do par
+
+@ 0 2 0 0c7c2faa6acbd55e129d02c1d73220f8
++       instância, de modo que o seu tipo é relativo à instância, e ele é lido onde foi criado.
++   entry #close   desliga a ligação
+
+@ 0 1 0 07b4886e54dfd0bb16a07ddfbe3cb334
++     ligação. Só um transporte assim pode enviar *proativamente* — antes da primeira mensagem
+
+@ 0 1 0 123b1896c9efe8981d63582eaf1cfa63
++     pedido/resposta tem apenas o `react` reativo. O trait não acrescenta membros: é uma
+
+@ 0 2 0 1c4fcb6029deae3405d9e406c8f19597
++       `Socket.Backend` no âmbito, e o empréstimo `subscribe` compõe os métodos num laço de
++       receção com uma `Multicast.Subscription` que também pode enviar. `Multicast.bindable`
+
+@ 0 1 0 076ff72ebfc014e70447b3c51d7c1722
++   entry #receive   bloqueia até ao próximo datagrama que o grupo entrega, lançando `Socket.Error`
+
+@ 0 1 0 1209aed45edc5aaf1802e47149c09400
++ entry .Duplex   uma ligação bidirecional persistente: leituras e escritas independentes, nunca semifechada
+
+@ 0 1 0 07ed146c1a7d75400a9e15d928c55286
++       handler de `listen` TCP ou de domínio Unix recebe: uma ligação aberta cujo lado de
+
+@ 0 3 0 0f38a23c61bb58b40cf6f8175dc06392
++       HTTP/2, em que um lado transmite pedidos em stream e recebe, concorrentemente,
++       quadros iniciados pelo servidor; o `transmit` de pedido/resposta é o outro formato,
++       que encerra a sua saída depois de enviar.
+
+@ 0 2 0 159d914bde091de8022294c7cf48dece
++       leitor, por isso `#source` é aberto uma só vez. Um duplex apoiado num socket captura
++       os recursos do sistema operativo por trás dele, de modo que o código que guarda um
+
+@ 0 1 0 1571ce89e9651eef02632166cb61c11f
++   entry .pair   um par ligado em processo: tudo o que um lado envia, o outro recebe
+
+@ 0 1 0 108c9ef4681a940e02f6569f446a5e48
++       socket. As fronteiras dos chunks são preservadas — cada envio é memoizado num único
+
+@ 0 1 0 153b457127241eb70b97998e20487667
++   entry #send   grava um stream inteiro na ligação, consumindo-o; pode ser repetido
+
+@ 0 1 0 055426c02e7fc3620a1ceb01543b9ded
++   entry #close   fecha a ligação
+
+@ 0 2 0 161e6be2605c695e0fd846416edb4814
++       Precisa de um `Buffering` para o tamanho da sua janela. O `^` do resultado é
++       essencial: o stream tem estado e retém a ligação. Abra-o uma vez por ligação.
+
+@ 0 1 0 1a779bd68346c6f50cf77a1110346d59
++       `Unset` para uma ligação em texto puro, ou quando o par não selecionou nenhum dos
+
+@ 0 1 0 0f23ffe78ff2c30700ddbd2eb2e58ac2
++       vez, logo após ligar, para escolher um driver HTTP/2 ou HTTP/1.1 sobre esse mesmo
+
+@ 0 1 0 103ddb53189d6ca81dbc99f67ba1029d
++       As escritas são reunidas num bloco e enviadas quando ele enche; `flush()` e `finish()`
+
+@ 0 1 0 1e1ee49baeb9cc6a03bf13375a50fd58
++       copiar um stream para a ligação.
+
+@ 0 1 0 18598c3b4012069c07f157aba0113caa
++ entry .Transmitter   um handle para enviar mensagens a qualquer momento sobre uma ligação full-duplex aberta
+
+@ 0 1 0 10a8db2f20e7fc8509b4427979057054
++       mensagem com o seu `Transmissible` e envia-a pela ligação, antes que chegue a primeira
+
+@ 0 1 0 184287b6ddfed94b130815aed0472e23
++         pode ser marcado como `consume`. `exchange` cria um sobre o transmit da ligação.
+
+@ 0 1 0 1ce92312628521fb074d9238df0de459
++   entry #send   serializa uma mensagem e envia-a pela ligação
+
+@ 0 2 0 11c8ea73d08064f11ec3598e442155f0
++       As mensagens são serializadas por meio de `Transmissible` à medida que o controlo é
++       construído, de modo que um `Reply` ou um `Conclude` guarda os seus bytes de transmissão
+
+@ 0 1 0 000010a31a71cd3107fa8584f0c1ddd1
++   entry .Interactive   o marcador de um controlo que mantém a conversa aberta: `Continue` e `Reply`
+
+@ 0 2 0 1d2c9a6ecb3cbaa40100bfa3212bcc44
++         `Reply(message, state)` aceita qualquer mensagem `Transmissible` e serializa-a de
++         imediato; a case class guarda o `Data` resultante. O estado tem `Unset` como valor por omissão.
+
+@ 0 2 0 1eec363ee5b5ce9301aa7ebd88851149
++         `Conclude(message, state)` aceita qualquer mensagem `Transmissible` e serializa-a de
++         imediato. O laço envia-a, atualiza o estado e termina; o estado final é o resultado
+
+@ 0 1 0 0a90af7a062941b7043e0bcb55fb9829
++ entry .Transmissible   como uma mensagem se torna bytes na saída: `serialize` para um stream
+
+@ 0 2 0 151d381327b8949103860bb0446f0096
++       WebSocket) podem memoizar o stream numa única unidade enquadrada; transportes de
++       stream de bytes gravam-no através da janela, sem cópia. Tudo o que `transmit`, `Reply`,
+
+@ 0 1 0 09dc716c8d9bc50605f03fcbed57d354
++       `Codepage` no âmbito), uma `Chain[Data]` e qualquer valor `Encodable in Text`.
+
+@ 0 1 0 09615a46f647987109219f4f0cb53a20
++       numa captura curinga que não consegue fluir de volta, de modo que um `Data` com marca
+
+@ 0 1 0 19101922ce7106321ad23e3bd9113ed6
++   entry .text   `Text is Transmissible`, por meio do `Codepage` no âmbito
+
+@ 0 1 0 12fbadd1692422111334c186d31cd3c7
++       Uma `Port`, por exemplo, é transmitida como o seu texto decimal.
+
+@ 0 1 0 1edf432bdaa73f081366733c99cb4a11
++       precisa de ser pura (`->`).
+
+@ 0 1 0 0bef802df2b54d3404f8d46fd6319ebb
++ entry .Ingressive   como bytes se tornam uma mensagem na entrada: `deserialize` de uma mensagem enquadrada
+
+@ 0 2 0 10e2b8e24eb4162012287b04c391c0f4
++       A contraparte de entrada de `Transmissible`: `react` e `exchange` descodificam cada
++       mensagem recebida — uma janela de refill do stream da ligação — por meio do
+
+@ 0 1 0 13c1c7a12745937a001891a38e95bbfb
++   entry .text   `Text is Ingressive`, descodificado por meio do `Charset` no âmbito
+
+@ 0 3 0 1f24bebf7242f7bc0c913d641d5f7d83
++   entry .decoder   qualquer tipo `Decodable in Text`, descodificado a partir de texto por meio do `Charset`
++       Uma falha de descodificação é lançada por meio da própria tática do `Decodable`.
++   entry #deserialize   uma mensagem a partir dos seus bytes
+
+@ 0 1 0 1b9f34b9bbb2b15e12f24d1ee55c138d
++ entry .Packet   um datagrama recebido: os seus bytes, e o endereço e a porta do remetente
+
+@ 0 1 0 1b232ef2838eea3a0e5e20465c53a1ec
++       próprio; e, numa troca de uso único, é como quem chama verifica se a resposta veio do
+
+@ 0 1 0 181a25420f0f50c708893bf5273ea9bf
++ entry .Uds   um socket de domínio Unix, pelo caminho do seu ficheiro de socket; pode ser servido e ligado
+
+@ 0 3 0 0f0a5935036f64b00dbba66178d19670
++       Um `Uds(path)` é um socket no sistema de ficheiros local — `/var/run/docker.sock`, o
++       socket de controlo de um daemon — que pode ser servido com `listen` (o ficheiro é criado
++       no caminho, que não pode existir ainda), ligado para um pedido/resposta com
+
+@ 0 1 0 12db364f7f30649316a319f175e766cf
++       bloqueantes e o utilizador do par, para um daemon que precise deles. Um socket de domínio
+
+@ 0 1 0 11a73ab91d889bd31048b10991745c1a
++   entry .showable   renderiza o socket como o seu caminho
+
+@ 0 1 0 14564be99bea248b073dd68f5b245a2b
++   entry .Endpoint   um socket emparelhado com um caminho de pedido: o endereço de um recurso por trás de um socket de domínio
+
+@ 0 1 0 1661e7ad5299220414bafe76f53ae932
++         para bibliotecas que encaminham pedidos por sockets de domínio.
+
+@ 0 1 0 0c9d57682693340b1e48199f955f9cef
++   entry #path   o caminho do ficheiro de socket, como qualquer tipo de caminho (`Instantiable across Paths from Text`)
+
+@ 0 2 0 10d01d16d1a9a38e195ffe6ec1401833
++       `Multicast(group, port)` nomeia um grupo pelo seu endereço IPv4 ou IPv6 e por uma porta
++       UDP. Um programa assina-o: entra no grupo em cada interface adequada, recebe os
+
+@ 0 1 0 0af608febe3c9a2f098cbea1bc602850
++       programas num mesmo host o assinam lado a lado. Suportado pelos backends JVM e Scala
+
+@ 0 1 0 04bb7a75ce23863515912426fc487b69
++       `Group(data)` responde ao grupo inteiro, a norma do multicast, para que cada membro
+
+@ 0 1 0 0890abd4af770b9611f41c85e5d8d067
++         pode alcançar para enviar fora do formato de pedido/resposta: um anúncio ao
+
+@ 0 1 0 11a43a1fe2c1a13b151e63cf87a55bc9
++   entry .subscribable   `Multicast is Subscribable`, sobre o `Socket.Backend` e o `Every[Socket.Option.Udp]` no âmbito
+
+@ 0 3 0 08d25802676f9cc209a3a712dce138f6
++       Cada opção do tipo flag é um given nomeado, declarado no seu tipo concreto —
++       `Socket.Option.NoDelay` em vez de `Socket.Option` —, de modo que as buscas por ligação
++       de `Every[Socket.Option.Tcp]`, `.Udp` e `.Domain` a recolhem exatamente para os
+
+@ 0 1 0 1a177eabf233f5e517d4242b38934111
++       `given Socket.Option.ReceiveBuffer = socketOptions.receiveBuffer(65536)` é recolhido da
+
+@ 0 1 0 1f8f996e07aa068912a162ecb1b75ed9
++       partir dos seus imports.
+
+@ 0 1 0 1836899ffb8650f417759217a7aef631
++       Cada operação de socket passa pelo único `Socket.Backend` no âmbito, e a escolha nunca
+
+@ 0 1 0 1cce6cb186f12f481c8b48ea2bb91392
++       Java de que o seu papel precisa — um servidor TCP é um `ServerSocket` (que respeita um
+
+@ 0 1 0 186e590a2c4efcf31f093f7b61902b6b
++       pedido/resposta um `Socket` bloqueante para TCP e um `SocketChannel` para um socket
+
+@ 0 1 0 1e9e39a6dbbb4e180afb3e3ab493a97b
++       de vinculação e de ligação são classificadas em motivos de `Bind.Error` e
+
+@ 0 2 0 1bd3a466d40cffc00824441e270c9db9
++       `start-connect`/`accept` são levados até ao fim bloqueando sobre o pollable do socket; a
++       rede precisa de ser concedida pelo host (`wasmtime run -S inherit-network`). Sockets de
+
+@ 0 1 0 0b416ea6a828c6890a11339e23bff648
++       `/coaxial/sockets.wit`, carregado pelo given daqui; ela funde-se ao pacote `wasiApis`
+
+@ 0 1 0 0bb257255cc456d51d85cacc20a7e242
++ entry .query   uma consulta DNS a um servidor de nomes sobre UDP: uma mensagem de ida, a sua resposta de volta; em `coaxial.dns`
+
+@ 0 1 0 1325c50b30b508d600f3df425a5b913a
++       precisa de carregar o ID da consulta e a sua primeira pergunta, caso contrário pertence a
+
+@ 0 1 0 172f595f32f253861158dbc7623d6d6d
++       `endpoint.query(name, rtype = Dns.Type.A)` faz a pergunta comum — os registos de
+
+@ 0 1 0 0b1c5c9e8c4a1cdd1661b3b95a612bbc
++       A espera é limitada por um `Socket.Option.Timeout` no âmbito, ou por cinco segundos; um
+
+@ 0 1 0 18001110393ae18712f83b0ba7f6c4e6
++       no âmbito, e lança `Dns.Error` e `Socket.Error`. Os tipos de mensagem e de registo são
+
+@ 0 1 0 11ccd2ce18a59e041a13fe06dc063cf6
++ entry .Tls   a configuração de uma ligação TLS: confiança e chaves, verificação, ALPN, versões, autenticação mútua
+
+@ 0 2 0 0aae1ee458d2d81a089472f7c666c334
++       Um valor `Tls` é a configuração contextual com que cada ligação `SecureEndpoint` e cada
++       listener `SecurePort` são criados. O given predefinido anónimo, `Tls()`, é totalmente seguro:
+
+@ 0 1 0 0dff8c4045202d2e15a5a21ce484d7ee
++       construída com os campos, ou apresentada a partir de uma `TlsAcceptance` com as suas
+
+@ 0 1 0 03d2069a1713d57911244080dc3905a8
++       O `Tls` da JVM tem cinco campos: `#context` (um `SSLContext`, ou `Unset` para o predefinido
+
+@ 0 1 0 10631ae6a7c0362a1a0b6d5af460c926
++       um, `#verify`: o contexto do OpenSSL é construído a cada ligação a partir do
+
+@ 0 2 0 10f0052e17ca9f1807a0ab4dd0dfc7df
++       contexto predefinido da JVM não tem chave privada, e um servidor vinculado com ele falharia
++       em cada handshake), ou com que um cliente se autentica a um par. A confiança é a predefinida
+
+@ 0 1 0 1d16540e2acf36e405f2552b7a3450a7
++   entry #context   o `SSLContext` que fornece confiança e chaves, ou `Unset` para o predefinido da JVM; apenas JVM
+
+@ 0 1 0 1d404df3fcc1163007e1b3cd499b873c
++       Ativado por omissão (identificação de endpoint da RFC 2818). Desativado apenas para um
+
+@ 0 1 0 054895b0351f78421d5c6bb9b767e45e
++       `TlsAcceptance` com fixação desativa-o por conta própria, já que o pin nomeia o par. No
+
+@ 0 4 0 03ae76a8dd60b7251d50eff5f5769562
++   entry #versions   as versões do protocolo TLS a permitir (`TLSv1.3`, …); vazio para os valores predefinidos do contexto; apenas JVM
++   entry #mutual   se um `SecurePort` que escuta com esta configuração exige um certificado de cada cliente; apenas JVM
++       O contexto do cliente precisa então de apresentar um (`TlsAcceptance#keyed`); se o
++       certificado apresentado é aceite é decisão do trust manager do listener.
+
+@ 0 1 0 09d7bd536a848c6704e70546de817818
++ entry .TlsAcceptance   quais configurações de par uma ligação TLS aceita: estrita por omissão, relaxada apenas sob autorizações
+
+@ 0 1 0 0e66e8160c1a9fcd0945fb788882f161
++       Uma `TlsAcceptance` é a política de confiança pela qual uma ligação TLS é julgada,
+
+@ 0 1 0 075b8090be3b628407fd733465a6de5f
++       criptográficas do gastronomy: a predefinição estrita (`.strict`) não precisa de permissão,
+
+@ 0 1 0 1dc3e60fb55a48450706c2b36fb8d09f
++       verificação de hostname, revogação — são aplicados a cada ligação por meio de um trust
+
+@ 0 1 0 0937c62a0f7f81b41c6a7d6f0cf72d01
++       manager personalizado, e a predefinição estrita sem chaves é exatamente o próprio contexto da
+
+@ 0 1 0 04dc6b95ed9ca89510a953858985b83a
++       é diferente: o JSSE trata as restrições por ligação como puramente adicionais à
+
+@ 0 1 0 0600498771cd834e0152f7450834bfa7
++   entry .strict   o given predefinido: `TlsAcceptance()` — versões da plataforma, confiança estrita, revogação com falha branda
+
+@ 0 1 0 05d2dd4ac87f596a134d6aa1c3c3ab8e
++       que cada ponta de uma ligação com autenticação mútua precisa, já que `Tls.keyed`
+
+@ 0 1 0 144cf6573ad6f63a079eb43d62cacb00
++   entry #versions   as versões de TLS a permitir, ou `Nil` para o conjunto predefinido da plataforma
+
+@ 0 1 0 1a473077155181e11c09d56e27499e2f
++   entry #revocation   como a revogação é verificada: `Required`, `SoftFail` (o predefinido) ou `Unchecked`
+
+@ 1 1 0 1504f16a163b78400c87a9ce17659882
++       `import cryptoPermits.permitUntrustedCertificates` concede-a.
+
+@ 1 1 0 06534f6390ac5a0d170abbc33a0f53bc
++       `import cryptoPermits.permitUntrustedCertificates` concede-a.
+
+@ 0 3 0 085d57ec125092f41aea5c8454f3fe91
++       `import cryptoPermits.permitUntrustedCertificates` concede-a.
++   entry #requireRevocationChecks   faz falhar uma ligação cujo status de revogação não pode ser determinado
++       Define `revocation` como `Required`, onde o predefinido `SoftFail` tolera um status
+
+@ 0 1 0 08673ca8b106f9f504dbc6629e4dc3d2
++       `import cryptoPermits.permitUncheckedRevocation` concede-a.
+
+@ 0 1 0 03feefb898d4117b014bb434201422f5
++       por um canal à parte. Uma cadeia fixada é aceite apenas pelo digest da sua folha — sem
+
+@ 0 4 0 0a33a96b67e544700ce34a3deca47fcd
++       mais precisão do que qualquer uma delas poderia —, e qualquer outra cadeia é rejeitada. A
++       verificação de hostname é desativada. Num listener (`keyed(…, mutual = true)`), o pin
++       nomeia o único cliente admitido, e nenhum emissor é nomeado no pedido de
++       certificado, para que um cliente autoassinado ofereça o seu certificado.
+
+@ 0 2 0 0d7f64b2808fefa50fdaf2e2f22d1d3d
++       Um `Trust` diz quais cadeias de certificados são aceites além de uma cadeia íntegra e
++       vigente até uma âncora da plataforma: se uma cadeia `#expired` é aceite, se uma
+
+@ 0 1 0 16c662d95825a9601ff8784db72da420
++       `pinning` de `TlsAcceptance` constroem-no; `.Strict` é o predefinido. O objeto companheiro
+
+@ 0 1 0 1d5735173004a23c1dd08dee58943f3a
++         basta por si só: o JSSE desativa-as para todo o processo, por isso `.unlock` precisa de
+
+@ 0 2 0 1260a184652678780b4e1240b5e4b6d6
++       `Required` faz falhar uma ligação cujo status não pode ser determinado; `SoftFail`, o
++       predefinido, tolera um status indeterminado, mas rejeita um certificado revogado;
+
+@ 0 1 0 1f97f1ae9c47a56b0ddff2a1965f58d7
++   entry .Strict   os critérios predefinidos: não expirado, não autoassinado, hostname verificado, âncoras da plataforma, nada fixado
+
+@ 0 1 0 063cbe78d91426bb00e4d237d9d6ef34
++       `jdk.tls.disabledAlgorithms`. Precisa de ser executado antes que qualquer maquinaria do
+
+@ 0 3 0 1955a7880ea84fa8146358c58089867b
++       `import cryptoPermits.permitLegacyTls`, e não um ajuste por ligação.
++   entry #expired   se uma cadeia expirada é aceite
++   entry #selfSigned   se uma cadeia sem caminho até uma âncora é aceite
+
+@ 0 1 0 1666097a258b9bdc169650741ec79c86
++   entry #pinned   a impressão digital SHA-256 do único certificado aceite, ou `Unset`
+
+@ 0 2 0 0bb4b55bc5e252ee1e47bc47710b5cb2
++       `SecureEndpoint(host, port)` é ligado com `duplex` e `session`, sob o `Tls` no
++       âmbito: o seu `Connectable` abre uma ligação TLS com o SNI definido como `host`, verifica
+
+@ 0 2 0 126890db03400eea13cc06463432928f
++       `Tls#protocols` para ALPN e restringe-se às `Tls#versions`, conclui o handshake e
++       apresenta a ligação como um `Duplex` cujo `alpnProtocol` é o que o par selecionou. Uma
+
+@ 0 1 0 0ec17a66a72b24410c63e020f05330bb
++       Na JVM, a ligação é um `SSLSocket` obtido de `Tls#context` (ou do predefinido da JVM), e as
+
+@ 0 3 0 0827c30162e716f41b743a110c6e7fcb
++       ligar. No Scala Native, que não tem `javax.net.ssl`, a ligação é um *connect BIO* do
++       OpenSSL que confia no repositório de certificados predefinido do sistema, com SNI e
++       verificação de hostname por `SSL_set1_host`; um connect BIO abre o seu socket
+
+@ 0 1 0 12a5e5b3fad5efd21de45953a9bade37
++       oferecido e qualquer falha de resolução, ligação ou handshake é `Socket.Error(Handshake)`.
+
+@ 0 1 0 05e6201f357bf546096d8d0d71aa47cd
++   entry .connectable   `SecureEndpoint is Connectable`, sob o `Tls` e o `Every[Socket.Option.Tcp]` no âmbito
+
+@ 0 4 0 11ba63da4406a16b1236686c6d74f2a3
++       `SecurePort(port)` é servida com `listen`, como uma `Tcp.Port`, sob o `Tls` no âmbito —
++       cujo contexto **precisa** de carregar o material de chave do servidor (`Tls.keyed` ou
++       `TlsAcceptance#keyed`): o contexto predefinido da JVM não tem chave privada, e um servidor
++       vinculado com ele falharia em cada handshake. Cada ligação aceite conclui o seu
+
+@ 0 1 0 1e10e2fd1ba2cbcf104945dceef3d2e6
++       apenas a tarefa daquela ligação, como qualquer outra falha por ligação —, em vez de
+
+@ 0 5 0 1dbc994ff5f9e82116b3fb14c36466f9
++       Com `Tls#mutual`, o listener exige um certificado de cada cliente, e o trust manager do
++       contexto julga-o: um `Tls` obtido de um `TlsAcceptance#keyed` com fixação admite
++       exatamente o cliente fixado. Sob TLS 1.3, um cliente conclui o seu handshake antes de o
++       listener ter julgado o seu certificado, de modo que uma recusa pode chegar ao cliente
++       como o listener fechando a ligação sem responder, e não como um erro de handshake.
+
+@ 0 1 0 005e827122aece9b1a34a861ba8209d3
++   entry .bindable   `SecurePort is Bindable`, sob o `Tls` e o `Every[Socket.Option.Tcp]` no âmbito; handler `Duplex => Data`
+
+@ 0 1 0 03e790d7a35973fe159c41af3fd31ce9
++ entry .Connection   uma ligação bruta de domínio Unix: streams Java bloqueantes e o utilizador do par; apenas JVM
+
+@ 0 1 0 014137a708db9483196ade7fcb75a7e9
++       bloqueantes de uma ligação de domínio Unix aceite, para um consumidor que precise
+
+@ 0 2 0 05d7d6c70c50c5c60aad25f92cba686b
++       daemon que executa comandos em nome de um cliente, por exemplo. `#peer` é o utilizador que
++       o sistema operativo informa na outra ponta (`SO_PEERCRED`), que é a resposta do
+
+@ 0 1 0 12f684090854bc6c0a348b590aac2df5
++   entry #peer   o nome principal do utilizador que se liga, tal como o kernel o informa, ou `Unset` onde a plataforma não oferece nenhum
+
+@ 0 5 0 16fb268182e14b3211c5bbf1022c7221
++       cujo handler recebe uma `Connection` — o par de streams bloqueantes e o utilizador da outra
++       ponta — em vez de um `Duplex`. O laço de aceitação e a supervisão por ligação são os de
++       `listen`: cada ligação é servida na sua própria tarefa `async` (então uma falha do handler
++       ou um cliente que caiu encerra apenas aquela tarefa, e a ligação é sempre fechada), uma
++       falha ao aceitar salta uma iteração, e o servidor em execução é emprestado a `block` como
+
+@ 0 1 0 1c463b66d02f6e6512ed67a77a23e1af
++       Com `ownerOnly`, o ficheiro do socket recebe o modo 0600 assim que é vinculado — caso
+
+@ 0 2 0 0ea66e31feb9c738192f021caaf7df7a
++       este utilizador possa ligar-se; um sistema de ficheiros sem permissões POSIX é deixado como
++       está. O handler é executado numa tarefa, então só pode capturar capabilities duráveis.
+
+@ 0 1 0 0af677adbb3234cd1d20736833a607b2
++     outro par de streams Java e a API de coaxial usa-o diretamente.

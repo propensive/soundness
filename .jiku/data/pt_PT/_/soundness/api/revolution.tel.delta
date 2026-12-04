@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 1 0 17e0f96846d4e7911745da94b06cc344
++     valores nomeados no pacote `manifestAttributes`, cada um lendo e escrevendo o seu próprio tipo:
+
+@ 0 1 0 0b39d73bbbc22abc06801b929618a0b4
++     - `revolution.core` — `Manifest`, as suas classes de tipos `EncodableManifest` e
+
+@ 0 1 0 1ef3358fe10fbdd4027c5a077375004e
++     espelhado lá como um pacote. Os seus membros são objetos, e não givens, de modo que
+
+@ 0 1 0 190c6a88835f67e915f8e8cd8790a097
++       nos demais casos. Ela é escrita como um literal verificado com `v"…"`, descodificada a
+
+@ 0 3 0 16344dafef08346211a61b3390791783
++       No objeto companheiro, portanto no âmbito implícito: `version.encode`. Uma versão
++       descodificada a partir de texto é codificada no mesmo texto.
++   entry .showable   exibe uma versão como o seu texto SemVer, tal como `.encodable` a escreve
+
+@ 0 1 0 05194087af7c628109efae42f261d6e1
++       prerelease) livres de zeros à esquerda. Cada falha é lançada com o seu próprio
+
+@ 0 1 0 0dae002cd5e641f30d2774cbabc52d13
++     entry .Reason   por que o texto não é uma versão semântica: formato inválido, um identificador vazio, um zero à esquerda ou um carácter inválido
+
+@ 0 1 0 1de4f8335192480e1118ab63dd89b4df
++           O subnúmero de cada caso no erro `↯/s.97.1` é o seu `#number`:
+
+@ 0 1 0 183c7a41913e653512504c1d7ad1a0eb
++       `#compatibility` trata qualquer par que envolva uma delas como `Breaking`, e `#next` incrementa
+
+@ 0 1 0 08b74c1409f0097414abf00f196f8670
++     A classificação que `Semver#compatibility` devolve e que `Semver#next` recebe. `Breaking`
+
+@ 0 1 0 06e4e0775e588d15137ee51e15ff61e7
++   entry .semver   a macro por trás de `v"…"`: valida o literal e depois o descodifica em tempo de execução
+
+@ 0 2 0 1d7c324953ccb2e9127c895fcada935e
++       Um `Manifest` é a secção principal do `META-INF/MANIFEST.MF` de um JAR, mantida como um mapa
++       dos nomes de atributos para o seu texto. Os atributos são nomeados pelos objetos do pacote
+
+@ 0 1 0 00aafa06c1e997620ee81fb479556230
++       atributo ao seu valor:
+
+@ 0 2 0 06ea741e867c30cc108bfa64001e3663
++       Analisa a secção principal por meio de `java.util.jar.Manifest`, mantendo o nome e o texto
++       de cada atributo; as secções por entrada não são mantidas.
+
+@ 0 2 0 1f381ea4c30f1e930241a3083f3266c8
++   entry .subtractable   `manifest - attribute`: remove um atributo, pelo seu objeto
++       `manifest - MainClass` é o manifesto sem o seu atributo `Main-Class`; remover um atributo
+
+@ 0 1 0 14e6a142121b65521c362bc04119a952
++   entry .Attribute   um atributo de manifesto, nomeado pelo tipo literal da sua chave
+
+@ 0 2 0 0c93c0d150a186c9026a4b015240ab8e
++         similares. A chave de um atributo é o seu parâmetro de tipo literal, e as instâncias de
++         `EncodableManifest` e `DecodableManifest` para esse tipo literal decidem qual é o seu valor:
+
+@ 0 1 0 03e952358e61ec410ebac9b338262d4f
++         Um novo atributo é um objeto da mesma forma, com instâncias para a sua chave:
+
+@ 0 1 0 05e376c0c60ef2371448d41f8def9ff6
++     entry #parse   descodifica texto como o valor deste atributo, por meio do seu `DecodableManifest`
+
+@ 0 1 0 1cf9b1491be9f3441c72fb67461af6ca
++   entry .Entry   um atributo de um manifesto, como a sua chave e o seu texto codificado
+
+@ 0 1 0 18098386ad06465a1ccc4db0ea10591e
++   entry #apply   o valor de um atributo, descodificado para o seu tipo, ou `Unset` se o manifesto não o tiver
+
+@ 0 1 0 149c7c88e30f89860b458f64f96bf8e2
++   entry #serialize   o manifesto como os bytes de um ficheiro `MANIFEST.MF`, com a quebra de linha que o formato exige
+
+@ 0 1 0 0f0798b88b6aa40c14072344fb153177
++       atributo como um tipo literal, e `Topic` é o tipo que o seu valor tem. É o que permite que
+
+@ 0 1 0 0cc398acbcc789470d34c45f3b05e84a
++       atributo como um tipo literal, e `Topic` é o tipo para o qual o seu texto é descodificado. É o
+
+@ 0 1 0 1da045d95ee5ec5b1d02a0a365e022aa
++   entry #decoded   descodifica o texto do atributo para o seu valor
+
+@ 0 1 0 0e7fa01c6ac7f1c3056bc1198274c067
++       traz todos eles para o âmbito.
+
+@ 0 1 0 1e1d5550fc78372512feaee7f260953e
++       instâncias de `EncodableManifest` e `DecodableManifest`; os outros nomeiam os seus atributos,
+
+@ 0 1 0 1bc68ecfbb9dca191a205728a299e964
++   entry .SignatureVersion   `Signature-Version`: a versão do formato de um ficheiro de assinatura

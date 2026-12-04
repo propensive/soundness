@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0503eb2a9d3b36da1e07f0e7bc84f64f
++ # JSON lido diretamente de uma entrada
+
+@ 0 2 0 1e8da56ed278c78a1ae0d0afcff3f05b
++ de bytes. O conteúdo de uma entrada é analisado e descodificado com os métodos usados num ficheiro
++ ou numa resposta, e nenhuma das bibliotecas ouviu falar da outra.
+
+@ 0 1 0 0be3aa14727c4a711315c6b0e0ad3ff7
++ qualquer tipo, e [JSON](../../soundness/modules/json.md) como um valor é descodificado.

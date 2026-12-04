@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 074fd33970dac9b1130934a367ec5239
++ # Nada cria uma tarefa depois de o âmbito terminar
+
+@ 0 2 0 14191fcd3c2884590aa2f45ee633af40
++ escrita. Se uma função assim pudesse ser devolvida de `supervise`, ela criaria a tarefa num
++ âmbito que já terminou, então o compilador mantém a função dentro do âmbito com a mesma firmeza
+
+@ 0 2 0 1a91d1bf9b84a03f1506abeb0e5b1432
++ [Um âmbito supervisionado](../../soundness/modules/concurrency.md#a-supervised-scope) descreve o
++ âmbito, e [concorrência estruturada](../../philosophy/structured-concurrency.md) explica por que

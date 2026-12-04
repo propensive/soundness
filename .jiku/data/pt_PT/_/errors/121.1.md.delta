@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1af85ea4ccbd38f209608e603bbaac52
++ **Resolução.** Confirme que todos os tipos de argumento têm os codificadores e descodificadores
++ necessários no âmbito e que produzem bytes bem formados.
+
+@ 0 1 0 1e8ff58dbbbf0f4e14c506e7f1f41eef
++ **Resolução.** Verifique se o processo remoto está a produzir a forma de payload esperada;

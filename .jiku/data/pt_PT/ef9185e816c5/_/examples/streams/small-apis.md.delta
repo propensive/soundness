@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 124c7522ee51ab3c1064914d6df2745d
++ sob a codificação no âmbito, e nenhum método leva o nome de um tipo.
+
+@ 0 1 0 1a3b6c295d3e097c1114cef980bff543
++ [Ler uma fonte](../../soundness/modules/streams.md#reading-a-source) nomeia as outras fontes,

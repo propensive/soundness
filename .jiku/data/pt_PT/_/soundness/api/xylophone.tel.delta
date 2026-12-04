@@ -1,0 +1,1192 @@
+jiku 2 language
+
+@ 0 1 0 0483648896ddf14f131ccb31a17c67af
++ info   XML como valores tipados imutáveis: parsing, literais, codecs derivados, namespaces, XPath e registos guiados por schema
+
+@ 0 1 0 19ac11c2628436090e681153c7be9758
++     analisados num valor `Xml`, uma árvore cujos tipos de nó são tipos distintos no objeto companheiro
+
+@ 0 1 0 07a7a24cbeda81481c6f35e57f184f5b
++     derivados da sua forma; os elementos de um documento são navegados com acesso dinâmico a
+
+@ 0 1 0 167dcccaee5f5c65114412b4a9d9a402
++     Tudo vem do guarda-chuva `soundness`, com uma estratégia de erro e um schema no âmbito. O schema
+
+@ 0 1 0 0ab6f4339b371c92058824b432856a63
++     - `Xml` é o tipo de nó e a casa de quase tudo: o seu objeto companheiro contém as classes de nó, os
+
+@ 0 1 0 01eec06467c3769b055d76817adcbae5
++     - `XPath` e o seu motor e parser privados ao pacote implementam o XPath 1.0 sobre uma árvore
+
+@ 0 1 0 0e8de2340ee733da11c972e4dc9224c8
++       savagery constroem os seus vocabulários; `Inlinable` e `inlining` geram parsers e printers
+
+@ 0 1 0 14e7f4adbad630200bf7e939083a43a8
++     A navegação dinâmica (`xml.child().grandchild()`) é desbloqueada pelo given
+
+@ 0 2 0 0b233cea519277831a47fff5b2f3c9a2
++       então uma origem de bytes (um ficheiro, um corpo HTTP, um recurso do classpath) é analisada
++       à medida que chega, sem `Charset` no âmbito, e uma origem de texto é codificada em UTF-8
+
+@ 0 1 0 0521d742a8e3911012a5403b3fad68e6
++       que um valor `Xml` seja o corpo de um pedido ou resposta HTTP com o tipo de média
+
+@ 0 1 0 001e4827b0ed5ea50834d6d694786813
++       pelo utilizador no momento da expansão. Ele é carregado pelo nome a partir de
+
+@ 0 1 0 0d1871ff921d55ea187bb979ff99ec3e
++     encontra no âmbito implícito por meio do seu tipo, de modo que dispensam importação);
+
+@ 0 1 0 1e6c49f85d59b884160d181fdefc641c
++     selecionam, para cada registo no âmbito, se `read[T in Xml]` e `in[Text over Xml]` usam um
+
+@ 0 1 0 01f56a5db4a3a28e1c4906cb16633efa
++     colidem com nomes do honeycomb ali e são acedidos como `xylophone.Tag` e assim por diante;
+
+@ 0 1 0 17b22517003e2c1205085fe0ea1d3040
++       `Xml` é o tipo selado de cada valor XML: um `Node` — um `Element`, `Text`, `Cdata`,
+
+@ 0 3 0 14712943de3fe2eb121f885121a6de7c
++       sequência de nós sem um único pai, que é o que um parsing devolve (o prólogo mais a raiz)
++       e o que uma seleção de vários filhos produz. Cada `Xml` é imutável: uma atualização
++       devolve um novo valor. Um `Fragment` de um só nó é igual ao seu nó, então
+
+@ 0 1 0 06ca6282874992b70fa9d35b4b2ef797
++       `.loadableData`); `source.read[T in Xml]` analisa e descodifica num só passo
+
+@ 0 1 0 0fcd0cd631c775c71d382ee7bb99ce06
++       `Xml.Namespacing` (os objetos companheiros fornecem as predefinições para os dois últimos) e de uma
+
+@ 0 1 0 010d0a4dac899ad104155906bef6624e
++       `Charset` no âmbito.
+
+@ 0 1 0 0c858535f401e5b107647b0ff1e97b5a
++       **Descodificação e codificação.** `xml.as[T]` descodifica por meio do `Decodable in Xml` de
+
+@ 0 3 0 17be324f49c4972706cba4e2b3f5a18f
++       bytes. Uma descodificação que falha lança `Xml.Error` e, sob uma estratégia acumulativa
++       (`validate[Xml.Focus]`), cada campo inválido é relatado de uma vez, cada um com o
++       `Xml.Focus` que nomeia o seu caminho.
+
+@ 0 3 0 1a084b44cf3e2bcf11fe97eee4f3873c
++       **Escrita.** `xml.show` renderiza um nó sob o `Xml.Formatting` no âmbito (compacto por
++       omissão; `formatting.indentedXmlFormatting` indenta o conteúdo formado só por elementos). Um
++       `Document[Xml]` inteiro é emitido em streaming por `.emit` (na forma pull, numa fibra, ou
+
+@ 0 2 0 1ad8d821847bcd1e0417bc46ce1661b3
++       associações em vigor nele como o seu `scope`, e `Element#namespace`, `#localName` e
++       `#qualified` leem o nome resolvido. Dois nomes são o mesmo quando as suas URIs e partes locais
+
+@ 0 2 0 1b7cd6594ca78cd20cd9fed65b7a2528
++       `namespaceOptions.lenientNamespaces` esteja no âmbito. O serializador escreve a declaração
++       de que o âmbito de um elemento precisa e nada que já tenha sido declarado acima dele, então
+
+@ 0 1 0 029c8160b50ee01201fe20ace0b6e518
++       quanto a namespaces. Um codec derivado coloca um tipo num namespace com `@xmlns("uri")`,
+
+@ 0 1 0 0d34bf38ae175c1e11143de8b0c008fb
++       construir nenhuma árvore, por meio de um `Xml.Reader` ou de um `Xml.Out`. Um registo adere
+
+@ 0 1 0 1326364a4cbfb1b604fe5bf545435510
++       para todos os registos de uma vez, com `import codecs.direct`.
+
+@ 0 1 0 1c43aec77ed9019c09dc3da68c6eda18
++       tempo de compilação, e `Orders.record(xml)` é um registo com um membro tipado para cada
+
+@ 0 1 0 1f7700a574bee76b13081e7bed37ea27
++       que ordenam os seus givens por prioridade: os caminhos de leitura direto e por árvore,
+
+@ 0 1 0 111eb5ea91b2679018ddc1745ca93feb
++       refinam-no para que os filhos de uma tag possam ser verificados contra o seu `Transport`.
+
+@ 0 1 0 1d63bec2d0a6020e19f79535cbf80c1d
++   entry #Metadata   os metadados de um `Document[Xml]`: o seu `Xml.Header`
+
+@ 0 1 0 1860935ae51d57530ab412e8d4066beb
++       foi carregado com `parsing.trackPositions` no âmbito.
+
+@ 0 2 0 10d8d0dd6f84671709c18d9c668443ec
++   entry #as   descodifica este valor para um tipo, por meio do seu `Decodable in Xml`
++       `xml.as[T]` desembrulha um `Fragment` de um só nó e descodifica o nó. Ele precisa de um
+
+@ 0 2 0 11395ad4eb0818040d1fc3f2b38d55a8
++   entry #elements   cada elemento filho com um nome resolvido, como um `Fragment`
++       `xml.elements(Xml.Name(t"urn:a", t"x"))` é cada filho, de cada nó de elemento aqui, cuja
+
+@ 0 1 0 1f34a010e753ace30e350ad57086ff9c
++   entry #element   o elemento filho num ordinal com um nome resolvido, como um `Fragment` de um só nó
+
+@ 0 2 0 1530f393210189db0bb228a8ee1d84d8
++   entry #selectDynamic   `xml.child`: cada elemento filho com o nome, como um `Fragment`
++       Navegação dinâmica, desbloqueada por um `Xml is Dynamical` apagado — `import
+
+@ 0 1 0 139d10fab08212d61ac7aeedd4bc47fc
++       âmbito. `xml.book` seleciona cada elemento filho rotulado `book` de cada nó de elemento do
+
+@ 0 1 0 0741d43511e44b201c347a062a448d08
++   entry #applyDynamic   `xml.child(ordinal)`: um elemento filho com o nome, por omissão o primeiro
+
+@ 0 1 0 08308ccaf57bf9e11f3ecf8a54b623e4
++       Libertado como `#selectDynamic`, de modo que os passos se encadeiam: `data.b().c().as[Int]`.
+
+@ 0 1 0 08976d9f1ede4a641291cb35e604e1c3
++       `children` de um `Element` é um `Array[Xml.Node]`. Cada nó é puro, então pode ser guardado
+
+@ 0 1 0 0a7653194e35f1c317b3b3e0fba601fb
++         como foi escrito (`p:a` mantém o seu prefixo), cujos `attributes` são um `Attributes` na
+
+@ 0 1 0 0569599f287428d219f79a9a5cba6542
++         `Element` é uma classe comum, não uma case class, porque o âmbito é proveniência: ele não
+
+@ 0 1 0 0d795c7db00f90b61b330591374198e1
++         misturado, para que possa ser aplicado a filhos; os seus atributos são lidos e escritos com
+
+@ 0 3 0 136f77eecf781d6711b861007ba21680
++     entry .apply   cria um elemento a partir de um rótulo, atributos, filhos e um âmbito opcional
++         `Xml.Element(label, attributes, children)` tem um âmbito vazio; passe um `Xml.Scope`
++         como quarto argumento para um elemento cujos prefixos (ou namespace predefinido) devam ser
+
+@ 0 1 0 0f0049b252663671038bf9eef043a35f
++     entry .unapply   o padrão `Xml.Element(label, attributes, children)`: três campos, nunca o âmbito
+
+@ 0 1 0 0ad1a0ed924e28450d3c0c6aab9efb76
++     entry #scope   as associações de namespace em vigor neste elemento, dos seus ancestrais e dele mesmo
+
+@ 0 3 0 094cfd3a7756bb360331a97f4aeb9f6d
++         construído à mão sem âmbito informado. Não faz parte da igualdade.
++     entry #bindings   o âmbito estendido por quaisquer declarações `xmlns` entre os próprios atributos deste elemento
++         Para um elemento construído à mão com declarações nos seus atributos, mas sem âmbito, é
+
+@ 0 1 0 0a562c74a89d43bc041fbaaf2af9d560
++         `element.resolve(Unset)` é o namespace predefinido. Um prefixo associado pelos próprios
+
+@ 0 1 0 0b764f0aa2afb91f0ef28df3297ee511
++         o namespace predefinido.
+
+@ 0 1 0 1ce062a8c82d48680992051a6faa1c17
++         `"href" is Xml.XmlAttribute on element.Topic in element.Form` esteja no âmbito, de modo
+
+@ 0 1 0 13ef72b100a30388030444f346090daf
++         Para tags tipadas: devolve um novo `Element` com os mesmos `Topic`, `Transport` e `Form`,
+
+@ 0 2 0 149872a10f8583bf1f3079a31b67370e
++         `Xml.Text(t"hello")` é um nó de texto; o seu `Topic` é `"#text"`. As entidades são
++         resolvidas na entrada (`&amp;` é o carácter `&` em `text`) e escapadas de novo na saída;
+
+@ 0 1 0 0c37b644a5de27bc1eea88da58824b91
++         possa reescrevê-lo. Valores `Text` e `String` são convertidos implicitamente num
+
+@ 0 1 0 0b7f2999dabe3c20143c03f19358b1f5
++   entry .Cdata   uma secção `<![CDATA[…]]>`, mantida como secção
+
+@ 0 1 0 0d731521fabf733e056fd54066f0b0ab
++         coisa. Uma secção CDATA não é texto para fins de descodificação: um elemento cujo único
+
+@ 0 1 0 04f292d256f83889004cce12059133bc
++         Uma instrução de stylesheet num prólogo sobrevive a uma leitura e a uma escrita. O
+
+@ 0 1 0 0ae6d55ff581320010f4caeaee90169b
++         Os metadados de um `Document[Xml]`: `load[Xml]` preenche-os a partir da declaração (e
+
+@ 0 2 0 0a59c2d521a9271109e480c2d3460e55
++         `emit` escrevem-nos de volta. `positionIndex` está presente quando o documento foi
++         carregado com `parsing.trackPositions` no âmbito, e fica excluído de `equals` e de
+
+@ 0 1 0 05c6c39888204bd917f07ad86edeaebd
++     entry #positionIndex   o índice de posições na origem registado por um carregamento rastreado, ou `Unset`
+
+@ 0 2 0 11f1f5c4eb5b40b21c9987b55b3d66a5
++         O que um parsing devolve (os nós do prólogo mais a raiz), o que uma seleção dinâmica
++         devolve (zero ou mais filhos correspondentes) e o que um encoder de `Optional` ou de
+
+@ 0 2 0 18407f1efdbd40f814ca61d11b7965e2
++         de `topic`, achata os fragmentos aninhados nos seus nós e tipa o resultado como
++         `Fragment of topic`; as tags tipadas usam-no para os filhos de uma tag.
+
+@ 0 2 0 05a1d54c48eeea5b03d6adb71ef6d680
++         lançar-e-continuar: um decoder regista o erro por meio da sua `Tactic[Xml.Error]` e
++         continua com uma sentinela zero ou vazia, de modo que um registo com vários campos
+
+@ 0 1 0 1ff4e84ac59533b40f856dda277018c5
++     entry .Reason   por que o XML não pôde ser lido, cada caso com o seu número
+
+@ 0 1 0 1f62c57273c6bb7c04089748c34a9e82
++         row  `AbsentProduct(product)`  4  _no element supplied the required `product`, which has no default_  um registo aninhado
+
+@ 0 1 0 1f92fa14d2439fe81eb08149c829381f
++   entry .Issue   o que o parser ou a macro `x"…"` encontrou de errado num texto XML
+
+@ 0 1 0 1fe2d363dbf91804052cf05875e4b1c3
++         ferramenta pode sublinhar exatamente a tag de fecho que não corresponde.
+
+@ 0 1 0 0e72912616807c940ef11ade930650be
++         bytes, que é do que um editor precisa para sublinhar um trecho num ficheiro UTF-8, e são
+
+@ 0 2 0 04462885fa80ba5908bc4e4d7aa912ff
++         `XPath` para uma posição num documento carregado com `parsing.trackPositions` no
++         âmbito.
+
+@ 0 1 0 04327c97bb0642ca111addd72265039e
++   entry .PositionIndex   o registo compacto de onde está cada elemento de um documento rastreado
+
+@ 0 2 0 0dc7670fe5c71c6313e2c6d93eedb2e1
++       (por meio de `.positionable`) e `asTracked` leem-no.
++   entry .Focus   onde, num documento, ocorreu um erro de descodificação: o XPath, e a posição se rastreada
+
+@ 0 2 0 184e954f6dc19ac71c58d6f99e8cc29a
++         O tipo de foco da descodificação de XML: `validate[Xml.Focus]` recolhe cada `Xml.Error`
++         lançado durante a descodificação de um documento, junto com o `XPath` do campo com
+
+@ 0 1 0 08699a9e28cef1761277c827fa0da59f
++         `parsing.trackPositions` e descodificado por meio de `asTracked`, que procura cada caminho
+
+@ 0 1 0 12e1e3124d352c8c0c2d35081cf6f580
++     entry #path   o XPath até ao nó que está a ser descodificado
+
+@ 0 1 0 0b190a8f5ceb216e0a31ff38d8f513e8
++   entry .positionable   resolve um `XPath` para uma `Xml.Position` num `Document[Xml]` rastreado
+
+@ 0 1 0 1fe87b8e76264a241abe02371a637e4b
++       que o XML não tem posições de chave distintas dos seus elementos.
+
+@ 0 2 0 1d3cd0869dfa3e480166c378f1459fb7
++   entry .asTracked   descodifica um documento rastreado, dando a cada foco acumulado a sua posição na origem
++       Uma extensão sobre `Document[Xml]`. `document.asTracked[T]` descodifica como `Xml#as` e
+
+@ 0 1 0 1bb530c7eff481030f0b34a74af53a85
++       envolve com a posição para a qual o seu XPath se resolve no índice do documento, para que
+
+@ 0 1 0 111024092aa8e40b1ea5a47e1ce65ec5
++       genérica de descodificação.
+
+@ 0 1 0 1a9e7d0d0e3dfb7d19be7922d247a7bb
++       ser reunido antes; uma declaração `<?xml …?>` inicial é aceite e descartada, então um
+
+@ 0 2 0 0dd306bd767d535c1dfe17768cdb36aa
++       lê bytes UTF-8 diretamente, então um ficheiro, um corpo HTTP ou um recurso do classpath é
++       analisado sem `Charset` no âmbito.
+
+@ 0 1 0 06b69fdf90ba076f0b498da2e9b3267c
++   entry .loadable   `text.load[Xml]`: um `Document[Xml]` com o seu cabeçalho `<?xml …?>` mantido como metadados
+
+@ 0 1 0 1e04f880be17efe61a4fea2319452663
++       `PositionTracking`: com `parsing.trackPositions` no âmbito, o parser regista um
+
+@ 0 1 0 107d698991767f461bae0d6f85c33218
++       Como `.loadable`, a partir de bytes: um ficheiro, um recurso do classpath ou um corpo HTTP
+
+@ 0 1 0 084ce4268f7388af16b9276ad3b079f7
++   entry .streamable   um `Document[Xml]` é transmitido em streaming como `Text`, serializado numa fibra
+
+@ 0 1 0 178694a095e111500f6605439e3c0711
++       renderiza o documento inteiro, com cabeçalho e tudo, sob o `Xml.Formatting` no âmbito.
+
+@ 0 1 0 096f451a2735f62b1a9c4feae7c5fab1
++       âmbito. Os givens `postables.xmlPostable` e `servables.xmlServable` de `xylophone.http`
+
+@ 0 1 0 12db205a79d73950117fbdac4d198e60
++   entry .instantiable   o corpo de um pedido ou resposta HTTP, lido de volta como `Xml`
+
+@ 0 4 0 177e65e3c4a78a0602b307bc0f598215
++       contexto de parsing no âmbito, lançando `Parse.Error` para XML malformado.
++   entry .showable   renderiza qualquer `Xml` como texto, sob o `Xml.Formatting` no âmbito
++       `xml.show` renderiza um nó, um fragmento ou um cabeçalho num único `Text`: compacto, numa
++       só linha, por omissão, ou indentado quando `formatting.indentedXmlFormatting` é importado.
+
+@ 0 1 0 1edf2abc321f19261622c2dfca6ed917
++       atributos também para `"`, tabulação e nova linha, e o conteúdo de comentários, secções
+
+@ 0 1 0 19f446d97737b15e12a4abd604375788
++       âmbito associa um prefixo que ele usa e que nenhum ancestral declarou recebe a declaração
+
+@ 0 3 0 192824dd9ce4882312b9e4accd5ac018
++       Um elemento com dados de caracteres entre os seus filhos é sempre escrito em linha, para que a
++       indentação nunca possa alterar o seu conteúdo.
++   entry .inspectable   uma renderização de depuração como um literal `xml"…"`, compacta e numa linha
+
+@ 0 1 0 1bbc7049adb81ad30ffdb6e6bb21370f
++       renderiza o próprio código-fonte do nó, escapado, num literal:
+
+@ 0 1 0 0dcf303366abd75d0716370868542ff7
++         formado só por elementos, ou `Unset` para manter tudo numa linha; `trailingNewline`
+
+@ 0 2 0 199239858b0f242f1a0a0a3b8ca5723e
++         espaços, com uma nova linha final), a importar pelo nome. Cada renderizador — `show`,
++         `emit`, `lend`, o `Streamable` e `in[Text over Xml]` — usa o `Xml.Formatting` no âmbito.
+
+@ 0 1 0 0b723753720f7e2b0346036e2d2db2d0
++     entry #indent   a unidade de indentação, ou `Unset` para saída numa só linha
+
+@ 0 2 0 0e4094d9daf55bf21177fd0963fc1d81
++       Duas formas. `Xml.emit(document)` serializa numa fibra e entrega o texto por meio de um
++       `Iterator[Text]`, de modo que um documento grande é escrito num socket ou ficheiro antes
+
+@ 0 1 0 02581404159761ca0415fda94cacf25a
++       `Probate`, por isso é executado sob `supervise`. `Xml.emit[medium](document, deliver)` é a forma
+
+@ 0 2 0 0b63b1fe3bb1cd4d18a55c8bc97f781b
++       enche, sem fibra e sem passagem de thread a cada bloco — a forma certa para escrever num
++       ficheiro, um socket ou um `OutputStream`. O meio é escolhido pelo argumento de tipo, por
+
+@ 0 1 0 14b7634e26bb21d805f94de30e86c706
++       `Region[Data]` com um intervalo com marca que prova que cada índice está dentro dos
+
+@ 0 1 0 1b3555ba252e00d30ae6d3d16ba6e9ee
++       precisa de guardar os bytes materializa-os por conta própria; `emit[Data]` é esse consumidor
+
+@ 0 1 0 0b69eb9c99d6489d1a77421f1c53cd1d
++         `emit` pull) quanto à saída de bytes (`lend`, `emit[Data]`). As suas implementações são
+
+@ 0 2 0 18f278f000b4c48e1b70ae012def04b9
++         Um documento repete os seus nomes, então uma saída em nível de bytes pode guardar em cache
++         as suas codificações.
+
+@ 0 1 0 14c7122ca04187f91caa881c26c972c9
++   entry .header   o cabeçalho predefinido, `<?xml version="1.0"?>`, para um documento lido sem nenhum
+
+@ 0 2 0 0f8482d500b85b96120e482dd392c392
++   entry .nodes   achata uma `List[Xml]` num único `Array[Xml.Node]`, incorporando os fragmentos
++       Uma extensão sobre `List[Xml]`: cada `Fragment` contribui com os seus nós e cada nó consigo
+
+@ 0 1 0 0b92e3382d8a9dd4195696cbf4068d41
++   entry .text   converte um `Text` num `Xml.Text`, para os filhos de uma tag tipada
+
+@ 0 1 0 0cf8ec2622a6a5701f23b624444f453d
++       `p(t"hello")` funcione numa tag tipada. Não é para uso geral: só é encontrada por meio
+
+@ 0 1 0 1fb06e06e3e578bf16df3d4a538e1e21
++   entry .string   converte uma `String` num `Xml.Text`, como faz `.text`
+
+@ 0 1 0 1a989cbb7efed57d1503eeb6d2a996e6
++       ou um `Text` e codifica-o. Outros formatos pedem uma importação como
+
+@ 0 1 0 0b671e5f12921f39130995060a073219
++       O given `Interpolable` que a extensão `x` sobre `StringContext` usa. A sua macro analisa as
+
+@ 0 1 0 08b6dfd486ec4d5617f10d37cf8cbb54
++       givens `Namespace` no âmbito (um prefixo não declarado e não associado é um erro de
+
+@ 0 1 0 05b47978f9c221381a47d62abec19397
++       lacuna conforme a sua posição: um `Text` ou qualquer `Encodable in Xml` como conteúdo, um
+
+@ 0 1 0 195620a8974950b90c93b5166d7a9ab0
++   entry .extrapolator   a implementação do padrão `x"…"`: corresponde a uma forma literal e vincula as suas lacunas
+
+@ 0 1 0 0c925f2c1fd6cfb51a4fcde1d09486fe
++       contexto em que ele cai e rejeita um que esteja numa posição sem significado, como dentro
+
+@ 0 1 0 15d65433e4bbfd8f00f7e15c585716e3
++   entry .select   avalia um XPath contra esta árvore e devolve os nós correspondentes como um `Fragment`
+
+@ 0 1 0 0165bf3824102ed0085b0e0c6eed61ff
++       (`//a/@href`) não produz nada aqui, já que atributos não são nós: leia os seus valores com
+
+@ 0 1 0 173885f15a0d068903c9c4581b67c45b
++       pelo próprio âmbito do caminho (`XPath#in(scope)`, ou os givens `Namespace` sob os quais um
+
+@ 0 1 0 0bf92f7e897668e603391cc7bb4348ef
++   entry .Scope   as associações de namespace em vigor num ponto: de prefixo para URI, com o predefinido indexado pelo prefixo vazio
+
+@ 0 2 0 15c1f04a241353ad05af97af6ce6ef40
++         `Xml.Scope` é o opaco `xylophone.internal.Scope`, acedido aqui porque o guarda-chuva já
++         exporta um `Scope` próprio (ele também é exportado como `xylophone.Scope`). Um âmbito é
+
+@ 0 3 0 0405789f33776fce02fe2a4990e45f0d
++         namespace predefinido) para uma URI, em que a associação posterior de um prefixo prevalece.
++         Cada `Xml.Element` carrega um como o seu `scope`; o parser empilha cada declaração `xmlns`
++         no âmbito do elemento e dos seus descendentes; e o given `Scope` no âmbito é aquele em que
+
+@ 0 1 0 0dd9daec69a97cb70fac8b81b8e0b76c
++         Um âmbito associado por um given permite que o código selecione por um prefixo que o
+
+@ 0 4 0 01733858db967f621693d163749359ee
++         Um given de âmbito também associa um prefixo para o parsing, então `<q:x/>` é analisado
++         sem uma declaração enquanto o given estiver no âmbito, e um elemento construído com um
++         âmbito declara aquilo de que precisa quando é escrito. Um `Xml.Scope[("svg", "xlink")]` é
++         o âmbito que associa cada prefixo da tupla por meio do seu given `Namespace`.
+
+@ 0 1 0 1cde72eba50ffc910cbc381b559ee5ca
++         O par pelo qual elementos e atributos são identificados depois de os prefixos terem sido
+
+@ 0 1 0 0f7642caa79985130a603015f2981cd3
++         cada prefixo esteja associado, então o predefinido (o given do objeto companheiro) é `Strict`: analisar
+
+@ 0 1 0 0b71ebd6d0839fde116a7fcd86fc0e66
++         nenhum namespace; `namespaceOptions.strictNamespaces` reafirma o predefinido.
+
+@ 0 1 0 04ce6f982451d3d71a9aa998a1a7c4b1
++         os elementos dos seus campos no mesmo namespace, e que o seu decoder corresponda elementos
+
+@ 0 1 0 1ed3480e0b519c481327cc993559d241
++     entry .Bound   a classe que um given `Namespaced` é: uma URI e se os campos a partilham
+
+@ 0 1 0 0162eafce8d227af1e6d7898f7d2c69b
++       entry #qualified   se os elementos dos campos partilham o namespace
+
+@ 0 1 0 0a338ae139d4fd0c0648d79ca8ee0569
++   entry .xmlns   a anotação que coloca os elementos de um tipo derivado num namespace
+
+@ 0 2 0 00bf258695677e0d18a1e25904b42695
++         `<Order xmlns="urn:shop">`, com os elementos dos seus campos no mesmo namespace, e é
++         descodificado a partir de qualquer documento cujos elementos se resolvam para esse
+
+@ 0 1 0 02872f1dbb14c9c60306007e6e6a6f00
++         Um tipo sem namespace próprio corresponde os elementos dos seus campos apenas pelo nome
+
+@ 0 1 0 0b4a16ced88dd27d0a09111c8dde851a
++     entry #qualified   se os elementos dos campos partilham o namespace (o predefinido) ou não estão em nenhum
+
+@ 0 1 0 05acc92940dcfad21aa236cf3a84416b
++       `@unqualified reference: Text` num campo de um tipo `@xmlns` escreve
+
+@ 0 1 0 09cb6d4a6f4b55e118a9bacfa047e418
++       `<Play year="1603"><title>Hamlet</title></Play>` e descodifica o atributo de volta. Um
+
+@ 0 1 0 009517bbfdf1e34c0d94e5701ff5bf50
++       acedida como `@attribute` por meio do alias de tipo `soundness.attribute` do guarda-chuva
+
+@ 0 1 0 1f51233a1401b2ce1accef9a47124435
++   entry .XmlAttribute   o atributo de uma tag tipada: o seu rótulo, os elementos aos quais se aplica, ou `global`
+
+@ 0 1 0 1e45ffd5fb679ba80837203a532e8e8c
++         A classe de tipos com a qual as tags tipadas (`Tag`) declaram os seus atributos: um given
+
+@ 0 2 0 1f413f5e4b23a8ec12a4b53fd50e2144
++         `Element#selectDynamic` e `#updateDynamic` resolvem-no. Não é para uso comum com XML;
++         honeycomb e savagery constroem os seus vocabulários sobre ela.
+
+@ 0 1 0 10693a948d597c3c1b74d077804ce91e
++     entry #global   se ele se aplica a cada elemento
+
+@ 0 1 0 073a1ba1b75ff3911184b76737251b22
++       tipo tem uma (de modo que `Text`, identificadores e qualquer tipo descodificável a partir
+
+@ 0 1 0 0db6467c5214cc871b2ceb5dd2c7acad
++       torna-se uma folha `Xml.Text`, e uma case class ou enumeração é codificada por meio de
+
+@ 0 1 0 175c8eec8828878e1b8d6221d056e541
++       de modo que um registo com vários campos inválidos relata todos eles sob
+
+@ 0 2 0 05acf8423631cc470cbdcf2972b99cdc
++       usar; os outros primitivos são codificados por meio dos seus encoders de texto.
++   entry .Repeatable   marca um codec cuja forma de transmissão é cada filho de mesmo nome, não apenas o primeiro
+
+@ 0 2 0 15e395f0e2f7c534051266a09045622f
++         elementos filhos que partilham o nome do campo, um por item, e lido de todos eles na
++         ordem do documento (não precisam de ser contíguos). A derivação de produtos reconhece o
+
+@ 0 1 0 196861e40d4b0c59076cea620f79f283
++   entry .collectionDecodable   lê qualquer coleção `Iterable` a partir de cada elemento com o nome do campo
+
+@ 0 1 0 023431152fff170305bfd76ca26e6755
++       `Decodable in Xml`: cada filho correspondente é descodificado como um item, zero filhos
+
+@ 0 1 0 11caa8d5be77f25b143a6b0a952c85db
++       elemento solitário é descodificado como uma coleção de um item, que é a forma que
+
+@ 0 3 0 18bddeed7f9767080df8f5b2a040ac4e
++       descodificado como `Unset`, ou lança `Xml.Error` com `Missing` sob
++       `optionalityOptions.strictXmlAbsence`; um elemento presente é descodificado como `T`, ou
++       como `Unset` quando o decoder interno rejeita-o sob `optionalityOptions.lenientXmlFaults`.
+
+@ 0 1 0 1b381bc4401c74d61b10a61ba44db52f
++       Chaves e valores são de qualquer tipo codificável em XML, então uma chave não precisa de ser
+
+@ 0 2 0 100e72ddca0861950856dd75849005b8
++   entry .mapDecodable   lê um `Map[K, V]` a partir de cada elemento de entrada com o nome do campo
++       Os filhos `<key>` e `<value>` de cada elemento reunido são descodificados como os tipos de
+
+@ 0 4 0 034e53eaf3f420b50fd41006259e78dd
++       primitivo regista um erro com foco e um valor `Optional` é lido como `Unset`.
++   entry .xmlDiscriminable   o discriminador predefinido de tipos soma: o nome local do elemento é a variante
++       Uma sealed trait com os casos `Book` e `Magazine` é descodificada a partir de `<book …/>` e
++       `<magazine …/>` pelos seus rótulos, sem campo discriminador; `<s:Book>` continua a ser a
+
+@ 0 1 0 0c5224e699a0fb4d053f11cea8ec7534
++       lança `Xml.Error` com `UnknownVariant`. `@name[Xml](t"red")` numa variante renomeia o seu
+
+@ 0 1 0 00dc871e731b1bc51e2e6940997ed451
++         dele, no lugar do esquema predefinido de rótulo como variante (`.xmlDiscriminable`). O parser
+
+@ 0 1 0 1d43741cf8ea1abb04a15af280bcb6eb
++     entry #discriminate   o valor do atributo num elemento, ou `Unset`
+
+@ 0 1 0 03c68704221f2e5108e5067e182eb15e
++         Um produto é descodificado a partir de um elemento com um elemento filho por campo,
+
+@ 0 1 0 0581d8dadcdc034317c986f28de5a541
++         campo marcado com `@attribute` é lido de um atributo; um campo repetível reúne cada filho
+
+@ 0 1 0 105a621acfc35e8302b2e7a4d01858f0
++         modo que um `Optional` é lido como `Unset`, um primitivo lança e continua, e um registo
+
+@ 0 2 0 0555e83364c443cf1ac3be1d0e0ce925
++         filhos são ignorados. Uma soma seleciona a sua variante por meio do `Discriminable in Xml`
++         no âmbito. Cada campo é descodificado sob um foco que nomeia o seu caminho, para
+
+@ 0 1 0 17d4bd8c3a9e3500197fa6b3b82744e6
++         do campo (renomeando o que quer que o seu próprio encoder tenha produzido), um campo
+
+@ 0 2 0 0684f96af6eb59c605dc92d8a230e94b
++         elementos de um tipo `@xmlns` ou `Xml.Namespaced` colocados no seu namespace, com a
++         declaração na raiz. Uma soma codifica a sua variante e renomeia o elemento com o nome da
+
+@ 0 1 0 01013bd2139f6feb11089429f0385956
++       para cada registo no âmbito, sobrepondo-se a uma instância direta.
+
+@ 0 2 0 1cc5980a6903e90e0828cb19619af36f
++         recém-aberto no reader (o seu nome e atributos consumidos) e deve consumir por completo o
++         conteúdo e a tag de fecho do elemento, por meio de exatamente um dos consumidores de
+
+@ 0 1 0 173e6dc182104d880338ad2399c4049c
++     entry #absent   o que um campo deste tipo produz quando nenhum elemento filho ou atributo carrega o seu nome
+
+@ 0 1 0 155b861495c368dd00bc95ea6d864228
++         Por omissão, é `absent()`, já que uma forma que não pode ser lida a partir de uma folha de
+
+@ 0 2 0 0425de3de6dad8f8091875b0abd6a297
++         Um `Xml.Parsing` nominal. Assim que um tipo tem um `Xml.Parsable` no âmbito,
++         `source.read[T in Xml]` (por meio de `Xml1#aggregableParsed`) condu-lo sobre a entrada
+
+@ 0 2 0 0def837cbd87913f1a446f50e796953d
++         `@attribute`, duplicados em que vence a primeira correspondência, reunião de campos
++         repetidos, valores predefinidos, campos ausentes e focos de erro. Uma case class que tenha
+
+@ 0 1 0 085bc2c001b0ef011ed1991460eb2249
++         aqui e divergiria do seu descodificador; o remédio é uma linha, `given MyType is
+
+@ 0 1 0 056c526b4c34bfe21edce5c6774858df
++         `Xml.Parsable[T](reader => …)`: a função é chamada com o elemento aberto e precisa de
+
+@ 0 3 0 0f2c4a64c87f65260e170d72d432e979
++     entry .fromDecodable   a ponte a partir do mundo das árvores: materializa um elemento e descodifica-o
++         A válvula de escape de uma linha quando um descodificador personalizado precisa vencer
++         um parser direto derivado. Um descodificador repetível (uma coleção personalizada)
+
+@ 0 2 0 1ec4ab0c82232cd20af6dee9811f88d8
++         descodificada em conjunto como um `Fragment` sintético. A ausência e as leituras de
++         atributos são delegadas ao descodificador sobre as mesmas entradas sentinela que a
+
+@ 0 1 0 16312ae85b7a337f1f56f8416d8d5459
++         estrutural ou a ponte sobre um `Decodable in Xml`, de modo que registos aninhados
+
+@ 0 1 0 01a04c22bdb03f951beaa0a2ac328ef3
++         compactados, e o registo é construído por uma chamada direta ao construtor — sem
+
+@ 0 1 0 03972f2cc0f3443e1d505ca43fceede6
++         `derived`. Exige uma case class de nível superior ou aninhada num objeto, com uma
+
+@ 0 1 0 0b3ceb94bdb44d021f6d4fed9aa926c0
++     entry .childIndex   o índice do rótulo de um filho entre as chaves de campos não atributos de um registo, ou `-1`
+
+@ 0 1 0 1f9377b330b88bf71d0ff6e99d03c5dc
++     entry .product   o motor de produtos derivado: campos, um valor predefinido de fallback e um construtor, como um `Xml.Field`
+
+@ 0 3 0 159d4f74de829ea00698894490f8b7a3
++         filho pelo seu nome de transmissão, reunindo campos repetidos, saltando filhos
++         desconhecidos e duplicados, e preenchendo os campos ausentes por meio dos seus parsers
++         ou do valor predefinido do registo. Não é para uso direto.
+
+@ 0 1 0 0bdbdeb73850ad3b047d7f38e8c265f6
++         transmissão, as flags de atributo, os parsers de campo e os valores predefinidos dos seus
+
+@ 0 1 0 0be49bd4f1755b3306e9e5d7216be24a
++     entry .disjunction   deriva o parser de uma soma, ligado por ponte ao seu descodificador
+
+@ 0 2 0 144992698e00001b09b7f41a9c7e30b6
++     entry #generated   sob `import codecs.direct`, um parser gerado para cada registo onde for necessário
++         Abaixo do próprio `declared` de `Xml.Parsable`: um tipo que não é um registo falha em
+
+@ 0 1 0 07fe5cb23a4733ec16e655a5e9e9861c
++     entry #generated   sob `import codecs.direct`, um printer gerado para cada registo onde for necessário
+
+@ 0 1 0 02d5ed8681d255fb04d8a1061ea319a9
++         campo, rotulado, num `Xml.Out`. Ele é acedido por meio de `in[Text over Xml]` e
+
+@ 0 1 0 1b65e9fcfdf7b994174a1e087ab66e54
++         a formatação indentada continua a renderizar pela árvore. A sua superfície são
+
+@ 0 2 0 02d668d827b790c90b450ba8c7a6f898
++         O printer é gerado em tempo de compilação para um registo sem anotações `@name` ou
++         `@attribute` e sem namespace; os outros registos são impressos pela árvore.
+
+@ 0 1 0 0038e03a76132daa00fafca9a9f949b3
++         inseridos nos módulos do utilizador; não são para uso escrito à mão.
+
+@ 0 1 0 0d787c29c9fdc9a500e290b6115154f5
++         aparecer ela mesma numa cláusula `derives`; `Xml.Direct[Play]` contém o
+
+@ 0 3 0 04c4ecb1005ed3d01b2257887f5d0677
++         `long`, `double`, `boolean`), `skipElement` ou `element` — precisa então de consumir por
++         completo o conteúdo do elemento e a sua tag de fecho. O leitor pertence a uma
++         chamada de `parse` de cada vez, e nada dele pode ser retido depois. Ele carrega a sua
+
+@ 0 1 0 1d9e588c25e11d550328593738e063d5
++         de leitura, de modo que os erros de descodificação que um parser lança se acumulam na
+
+@ 0 2 0 0dabfd1c19b0c38b0917a5f848ec1240
++     entry .NameEnd   `-1`: a sentinela de `childWord` para a tag de fecho
++     entry .NameOpaque   `-2`: a sentinela de `childWord` para um nome que não pode ser compactado num `Long`
+
+@ 0 3 0 0574508d2f936f2509edd1b024c07943
++     entry #name   o `Xml.Name` resolvido do elemento recém-aberto, por meio dos vínculos em âmbito
++     entry #nextChild   abre o próximo elemento filho e dá o seu nome, ou `Unset` depois de a tag de fecho é consumida
++         Dados de caracteres, comentários, secções CDATA e instruções de processamento entre
+
+@ 0 1 0 040a1c48dbe369f81a8f715e28cff493
++     entry #childWord   o nome do próximo filho compactado num `Long`, ou `NameEnd` ou `NameOpaque`
+
+@ 0 3 0 1d15b97998c270d4140244db80c72e09
++     entry #text   o conteúdo textual do elemento, consumido com a sua tag de fecho, ou `Unset` a menos que haja exatamente uma sequência de texto
++         CDATA não é texto aqui, de acordo com as regras de forma dos descodificadores de árvore.
++     entry #int   o conteúdo analisado como um `Int` diretamente dos bytes, consumido com a tag de fecho, ou `Unset`
+
+@ 0 1 0 1b827ad5437ee2df1b684708a5768daa
++     entry #skipElement   salta a subárvore inteira do elemento, validando cada tag de fecho, sem construir nada
+
+@ 0 1 0 13c25e80c70ec1fe1eb402ea1e1fc9f8
++       eles são resolvidos pelo seu âmbito implícito; são declarados, e documentados, aqui.
+
+@ 0 1 0 12296352c724e5af07fe524b7202fdab
++       `Tactic[Xml.Error]`, de um `Foci[Xml.Focus]` (para que os erros de descodificação
+
+@ 0 1 0 1bb5c8e243225a3c0add1e9ef7210b1a
++       Analisa no lugar em vez de envolver os bytes num stream.
+
+@ 0 1 0 1711b4443742c9bc19517b36a5529f42
++       `Xml.Formatting` em âmbito é compacta, o texto é escrito sem construir nenhuma árvore;
+
+@ 0 1 0 084b231352befbd911735cd6de9bc57c
++       herda estes givens e eles são resolvidos pelo seu âmbito implícito; são declarados, e
+
+@ 0 1 0 04f54bde55f537611c5165ed38e06521
++       Codifica pelo `Encodable in Xml` e renderiza sob a `Xml.Formatting` em âmbito, como
+
+@ 0 2 0 0b79bff0c4e548f406bf1328d87faab5
++   entry #encodableOverData   `value.in[Data over Xml]`: o mesmo texto como bytes, na `Codepage` em âmbito
++   entry #aggregableIn   `source.read[T in Xml]` a partir de bytes: analisa a árvore e descodifica-a num único passo
+
+@ 0 1 0 1f9ee65e38e1f9960826811562f7e013
++       `Xml.Parsable` com `Xml.Parsable.fromDecodable` para manter o seu descodificador.
+
+@ 0 6 0 08c4f3d924abc4060943be12a8a367b1
++     entry #dateTimeText   lê `xs:dateTime` como `Text`, quando nenhuma interface de instante está em âmbito
++     entry #dateText   lê `xs:date` como `Text`, quando nenhuma interface de data está em âmbito
++     entry #timeText   lê `xs:time` como `Text`, quando nenhuma interface de hora está em âmbito
++     entry #durationText   lê `xs:duration` como `Text`, quando nenhuma interface de duração está em âmbito
++     entry #anyUriText   lê `xs:anyURI` como `Text`, quando nenhuma interface de URL está em âmbito
++   entry #Provider   um provider de tipos sobre um XML Schema: registos tipados a partir de documentos correspondentes, verificados em tempo de compilação
+
+@ 0 1 0 02549755e55ecc0b1d3699052358779f
++         `PurchaseOrder.record(xml)` é um registo de polyvinyl com um membro tipado por
+
+@ 0 1 0 01287be44fedca2403d56597d3cb82fa
++         precisa de estar em âmbito onde o provider é declarado. Onde um schema declara vários
+
+@ 0 1 0 04392392d983f24604dea73491b6df71
++         atributo que partilha o nome com um elemento filho é acedido como `` `@name` ``, e
+
+@ 0 1 0 17c105a9f3f52eb7150f2c78debf1aa0
++         `Instantiable` em âmbito fizer deles, senão `Text`; os tipos `xs:list` como
+
+@ 0 1 0 1c7b86ee20c60ae80ba1d3cd7973d153
++         valor que o seu tipo não consegue ler; cada erro passa pela `Tactic` do código que lê
+
+@ 0 1 0 1fa4f7e3d368a679091d3a56b3997ce6
++         declara sem eles; um `import` ou um `include` é registado no `Xsd`, mas não é buscado.
+
+@ 0 1 0 05099697b3d79eb8033284181b791e39
++     entry .dateTime   lê `xs:dateTime` por meio de um `Instantiable across Instants from Text` em âmbito
+
+@ 0 1 0 13103ab1fcf49cf91727ba2a2e850e8b
++         onde o registo é lido (`instantInterfaces.…`, `urlInterfaces.soundnessUrl`), de modo
+
+@ 0 1 0 1608da283557173708f68ac359a31830
++         nenhuma interface em âmbito, os leitores `…Text` dão o texto.
+
+@ 0 1 0 1396eee37735fb371aeb5e4dd128a996
++     entry .layout   percorre um `Xsd` até ao `Layout` do seu elemento raiz
+
+@ 0 1 0 0665d5abe5e28a5c1f88d277b03fcdbc
++     entry .Error   lançado quando o campo de um registo não está em conformidade com o seu schema
+
+@ 0 1 0 153970ca0eec067e134e5d315bef074e
++           pela `Tactic[Xml.Provider.Error]` do código que lê um campo de registo — de modo que
+
+@ 0 1 0 08e11345cedd8b1306f4d32d2b6e5cde
++     entry #Origin   `Xml`: aquilo a partir do qual um registo é lido
+
+@ 0 1 0 06c676c799ffa2f30b110560fdf53ed5
++     entry #repeated   cada filho não nil para o qual o nome é resolvido, para um campo `List`
+
+@ 0 2 0 061a9a2518a1b6311961b5b05b47216e
++       em âmbito, e um prefixo sem vínculo não compila. Não precisa de nenhum schema nem
++       âmbito em âmbito.
+
+@ 0 1 0 169aba3bdd7478d20231881abc7a4861
++       Uma lacuna dentro de texto CDATA ou de comentário, numa instrução de processamento,
+
+@ 0 1 0 16dcb73ea1c80d53140715ed2780c30a
++     expressão malformada é um erro de compilação. O ordinal de um passo tem como predefinição a
+
+@ 0 1 0 0ca013acebcab05c0c92af2c48198167
++     eixos, predicados sobre atributos e texto, a biblioteca de funções básica — é aceite. Um
+
+@ 0 1 0 1ead2e3241e9e60809322a6ac0d051bc
++     em âmbito e casa por namespace; `XPath#in(scope)` revincula os prefixos de um caminho. O
+
+@ 0 1 0 111d8f1cb2e9a40b049f66fee52eca97
++ entry .construables   os givens `Construable` que analisam um corpo HTTP com um tipo de média XML como `Xml`
+
+@ 0 3 0 103ded77cedb1cd90b79a8130ed9d411
++       Em `xylophone.http`. Um corpo de resposta ou de pedido de telekinesis cujo tipo de
++       média é `application/xml` ou `text/xml` é construído como um valor `Xml` por meio
++       deles, com o contexto de parsing em âmbito. Importados pelo nome:
+
+@ 0 1 0 1a357ea08c8c71a60b25bf6ced4b46e6
++ entry .postables   o given `Postable` que envia um valor `Xml` como corpo de pedido HTTP
+
+@ 0 1 0 04034aa9d77969cc1edb2d79b2487e2e
++   entry .xmlPostable   um valor `Xml` como corpo de pedido: `application/xml; charset=UTF-8`, o seu `show` codificado na `Codepage` em âmbito
+
+@ 0 1 0 098e6d857ca1810b02fc08d10e397250
++   entry .xmlServable   um valor `Xml` como corpo de resposta fixo: `application/xml; charset=UTF-8`, codificado na `Codepage` em âmbito
+
+@ 0 1 0 1a5bbb86da43f4071bcc157481cc553e
++       escrito pelo utilizador durante a expansão, e ler o `Xml.DiscriminantAttribute` de uma
+
+@ 0 1 0 11172ef1b5cd09bf135cb1811e798505
++       curso é recusado e o gerador se degrada para uma costura em tempo de execução. Uma
+
+@ 0 1 0 0701aa0976f34bbe1b42cbdfc056e782
++   entry .evaluate   convoca o `Inlinable` de um tipo de campo num compilador em estágios, ou `None`
+
+@ 0 1 0 1cdc29190de64db903ffb014d3e0d0e6
++       carácter da falha) e renderizada com `encode`, e o interpolador `xp"…"` verifica a
+
+@ 0 1 0 07493a927a36d182108c5bc40e28c3f3
++       testes de nome usam: um teste com prefixo cujo prefixo o âmbito vincula casa pelo
+
+@ 0 1 0 13812703d26a74891e7547cb947e77ee
++         Uma `Format.Position` cujo `Span` está no modo de deslocamento — um índice de carácter
+
+@ 0 3 0 0c013eca638e57c71fb27096dd841686
++         deteta uma falha num ponto e não ao longo de um intervalo. O interpolador `xp"…"` a
++         mapeia de volta para um circunflexo no ficheiro-fonte.
++     entry .at   a posição num deslocamento de carácter, como um trecho de comprimento zero
+
+@ 0 1 0 0759b9b828767f2c010dfd044202aa15
++         `axis::test` (`following-sibling`). Cada eixo exceto `Namespace` é avaliado; um passo
+
+@ 0 1 0 0b66d85163cffdcc171c968bdaea835a
++         `parent::node()` e `@name` é `attribute::name`. Um `Text` simples é convertido num
+
+@ 0 1 0 0a0cc825e953161d11a896d4eca6d995
++         Cada produção da gramática de expressões é um caso: os operadores booleanos `Or` e
+
+@ 0 2 0 1ee5e585cbd8a1611f126ac81aaa4223
++         uma inserção de `xp"…"` durante a expansão de macro e nunca aparece numa expressão
++         descodificada ou avaliada.
+
+@ 0 1 0 022747dde6596c0f13d290ce84ea769c
++         coisa que se converta numa `Expression`: um `Text` torna-se um literal de string, um
+
+@ 0 2 0 15f6f40e9eb8616219e810b3b5c1a352
++       qual as posições registadas por `parsing.trackPositions` podem ser resolvidas, e como o
++       qual os descodificadores derivados relatam a localização de um erro.
+
+@ 0 1 0 1b5a9aa20598efb9183863cfa8efb46d
++   entry .literalConversion   um `Text` como um literal de string numa expressão
+
+@ 0 2 0 1d6fea196fec106b0ea86ac2d99c92d5
++   entry .integerConversion   um `Int` como um número numa expressão
++   entry .decimalConversion   um `Double` como um número numa expressão
+
+@ 0 1 0 102a6320558c36b31c9b6a46182dcefb
++       Para que um caminho possa figurar num predicado:
+
+@ 0 1 0 0557ddb50ab322eb0c51d148477e856c
++       Utilizável como caminho, ou por meio de `pathConversion` num predicado.
+
+@ 0 1 0 035357413987ea870dfac727c3dc2bee
++       Os argumentos aceitam qualquer coisa que se converta numa `Expression`. Um nome de
+
+@ 0 1 0 1624136848ed66a00408743b1f8828c7
++         `#path`, o caminho de índices de filhos da raiz virtual até ao nó. O caminho de índices
+
+@ 0 1 0 1edad5ee1c8c19a514d1d0c9fa9c8dda
++         `Fragment` singleton dele. Um atributo é um pseudonó que partilha o caminho do
+
+@ 0 1 0 1cba45ba65b2ac7b0d542c0a402bb152
++     entry #path   os índices de filhos da raiz virtual até ao nó
+
+@ 0 1 0 0ab22ae434f12d860f890570589e2eb8
++         sem duplicados; `Truth(value)`; `Numeric(value)`, um `Double`; e `Textual(value)`. As
+
+@ 0 1 0 04b3cfc67da86a161c440d9ba59be900
++       carácter culpado no código-fonte. As substituições são permitidas onde quer que a
+
+@ 0 1 0 1ffaf5862fc44edb14a3c92796343a13
++       em âmbito.
+
+@ 0 1 0 12c75735b924e0831f803ad9ea571afc
++       `XPath.Position` dá o deslocamento de carácter.
+
+@ 0 1 0 1d2a8383c9db7fbf160b45299eaca7c2
++   entry .Issue   o que estava errado no texto de um XPath, num `Parse.Error`
+
+@ 0 1 0 1f5cbac306df7ec51a8ed3fbd7eca88a
++       Por omissão, é `Xml.Scope.xml`, que vincula apenas o prefixo reservado `xml`. Um teste de
+
+@ 0 1 0 1283a820ac5e0b0c134c3d7a0c33e00e
++   entry #in   o mesmo caminho com os seus prefixos revinculados a outro âmbito
+
+@ 0 1 0 1fd533885c3c95c505e63522be2858c8
++       expressão torna-se a cabeça de um caminho de filtro, como em `(//a)[1]/b`.
+
+@ 0 1 0 141769f031b515c216c70198529e8fc6
++       O predicado é qualquer coisa que se converta numa `Expression`: um `Text` é um
+
+@ 0 2 0 14ae005779f981420e39a214f01831a7
++   entry #element   acrescenta `name[ordinal]`, com o ordinal tendo 1 como predefinição
++       O passo a partir do qual os descodificadores derivados constroem a localização de um
+
+@ 0 1 0 092174885c1be734062434ff593785a7
++       `(XPath / t"root").attribute(t"id")` é `/root/@id`. Um caminho que termina num passo
+
+@ 0 1 0 17b8ac107dc47f180e4fce15e9bdfac1
++ entry .Xsd   um XML Schema (XSD 1.0) como modelo imutável das suas declarações
+
+@ 0 1 0 15007ef90a5dae610403ace50ec4953b
++       `Xsd.parse` lê um documento de schema para um valor: os seus `#elements`,
+
+@ 0 1 0 1cce2b298e4eb358132a2debbd35932c
++       valores predefinidos de forma, os `#imports` e `#includes` que ele nomeia e a sua `#documentation` de
+
+@ 0 3 0 15cb5e65060ae22b0de577c9367f31d1
++       que um schema recursivo é representável e o parsing é feito numa única passada; imports
++       e includes são registados, não buscados. Os elementos são despachados pelo nome
++       resolvido, então `xs:`, `xsd:` e um namespace XSD predefinido são lidos da mesma forma.
+
+@ 0 1 0 031c96e454011b9a0ca04892919a5ad2
++       O modelo é de onde um `Xml.Provider` lê os campos dos seus registos tipados; ele não
+
+@ 0 1 0 05e4c1e16deacfe31ef3dd57d83179ed
++         `max` é `Unset` para `unbounded`; ambos têm 1 como predefinição, como os atributos do schema.
+
+@ 0 1 0 07fea30ea113114a0d0fa5d66df5e12f
++   entry .TypeRef   como uma declaração nomeia o seu tipo: por nome, ou por uma definição inline
+
+@ 1 1 0 02239cc6743f1e5816ebb8e3131bd286
++     entry #name   o nome do tipo, ou `Unset` para um anónimo
+
+@ 1 1 0 03e34f140d396ab404d9893951ce490a
++     entry #documentation   o texto dos seus filhos `annotation/documentation`
+
+@ 0 1 0 0edd2c44469ffd8810b5d7537a872acf
++         global. O seu tipo é um `#typeRef`, por nome ou inline, ou `Unset` para `anyType`.
+
+@ 0 1 0 15ddb27807f186411d4e4d70ffcd1fcc
++     entry #form   o próprio `form` do elemento, que sobrepõe o predefinido do schema, ou `Unset`
+
+@ 1 1 0 0ca160cb20f2873b1316a2a2abfb250d
++     entry #documentation   o texto dos seus filhos `annotation/documentation`
+
+@ 0 1 0 16a29cf0784b855a17304e8aa664e5d4
++   entry .AttributeUse   um uso de atributo num tipo complexo: uma declaração, uma referência a grupo ou `anyAttribute`
+
+@ 0 3 0 1cbc790cd2dc01aa01def4003a447f57
++   entry .ComplexType   uma declaração `complexType`, nomeada ou anónima
++     entry #name   o nome do tipo, ou `Unset` para um anónimo
++     entry #mixed   se dados de carácter podem aparecer entre os elementos filhos
+
+@ 0 2 0 158cf39989f1f07204dfeaefc5d85a51
++     entry #documentation   o texto dos seus filhos `annotation/documentation`
++   entry .Import   um `import` de outro schema: o seu namespace e a sua localização, cada um opcional
+
+@ 0 1 0 1cd8fa16d51997631411a244a1acca21
++         `Xsd.parse` por meio da sua `Tactic[Xsd.Error]`.
+
+@ 0 1 0 0aa8d8db188716b8133d678be2a345f5
++         row  `UnknownPrefix(prefix)`  5  _the prefix `prefix` is not bound to a namespace_  num atributo cujo valor é um QName
+
+@ 0 1 0 1c7f6534b1b607f717a10653c145cf8f
++   entry .parse   lê um schema de um documento `Xml`, ou do seu texto
+
+@ 0 1 0 028cd846ebd95dc106079250441fd14d
++       cada prefixo que usa, e por isso também precisa de uma `Tactic[Parse.Error]`.
+
+@ 0 2 0 1deca8d5322ed03b196275e91d5e945c
++   entry #elementFormDefault   se elementos locais são qualificados por omissão
++   entry #attributeFormDefault   se atributos locais são qualificados por omissão
+
+@ 0 1 0 1ec47050efcbd90313e8aac64adf09c0
++   entry #groups   os grupos de modelo nomeados, por nome, cada um como o seu único compositor
+
+@ 0 2 0 1f4322f3c8570d3a1f326953b0609d6d
++   entry #imports   os `import`s do schema, em ordem; registados, não buscados
++   entry #includes   os `schemaLocation`s dos seus `include`s e `redefine`s; registados, não buscados
+
+@ 0 1 0 08a1fca80c1f9a900b0f3d4f99a69964
++   entry #local   se um nome resolvido aponta para dentro deste schema: o seu namespace é o namespace alvo
+
+@ 0 1 0 1e4de3ff20142cbb18ef073f1f26f923
++       Um parsing de XML precisa de um `XmlSchema` no âmbito, assim como precisa de um `Codepage`
+
+@ 0 2 0 0403b82b8a0f2e7200df08113e79051e
++       entidades predefinidas, e é a escolha usual quando nenhum vocabulário está em jogo. Cada
++       valor `Xml` carrega o seu schema como o seu membro de tipo `Form`, de modo que um documento
+
+@ 0 3 0 12bcbbfa00e129ae17a4262035d838e4
++       Um vocabulário próprio é um objeto que estende `XmlSchema` com os seus `#elements`, como
++       `Tag`s, os seus `#attributes` e as suas `#entities`; um parsing sob ele rejeita um elemento que
++       falta ao vocabulário (`Xml.Issue.InvalidTag`) ou um que não pode ser filho do seu pai
+
+@ 0 2 0 0b2bdd7c2b40385f1ab7d5723afc440f
++       Nenhum elemento ou atributo próprio, as entidades predefinidas e `freeform` verdadeiro, de modo
++       que o parser aceita cada elemento e atributo que encontra. Importado como o given
+
+@ 0 3 0 1199122ae0043e7a089dd34ba65c838c
++   entry #entities   as entidades nomeadas e as suas expansões
++   entry #infer   a tag a inserir entre um pai e um filho que não pode ser o seu filho direto, ou `Unset`
++   entry #generic   uma tag raiz que admite cada elemento do vocabulário como filho
+
+@ 0 1 0 1b7e34245063ebd10c5f165136f344ca
++       Um `Namespace` vincula um prefixo, o seu `Self`, a uma URI, o seu `Topic`, ambos como tipos
+
+@ 0 2 0 05cb44988ebc3ac20aa9d02209f2fed7
++       vincula `svg` onde quer que esteja no âmbito. Os interpoladores `x"…"` e `xp"…"` consultam
++       os givens para os prefixos que os seus literais usam mas não declaram — `x"<svg:rect/>"`
+
+@ 0 1 0 01dae294133a5bcb03c931caaf0a68a8
++       como um tipo tupla, constrói um âmbito a partir deles, por meio do qual um parsing ou uma
+
+@ 0 2 0 161091757a3b4c7f074a7569d0fa1ec0
++       nomes são o mesmo nome quando as suas URIs e partes locais coincidem, sejam quais forem os
++       prefixos que os vinculam, então o prefixo que o código usa não precisa de ser o que o
+
+@ 0 1 0 1b362f41193e7f1704eca0643aea72ce
++       O prefixo reservado `xml` é vinculado em cada documento sem declaração, pelo given `xml`
+
+@ 0 1 0 1868db0d3493adad0d8d7a0b743ba957
++   entry .Bound   a classe que um `Namespace()` cria: um prefixo e uma URI como valores, tipados pelos seus literais
+
+@ 0 1 0 1c24db195e332f430bea2afd238ecb55
++       No âmbito implícito por meio do objeto companheiro, de modo que cada documento e literal o tem.
+
+@ 0 1 0 0fc2481df39a847500cf015d72bca786
++ entry .Tag   um elemento de um vocabulário: o seu nome, os seus atributos predefinidos e quais filhos ele admite
+
+@ 0 1 0 1ca98134a06efc9b1ed42a240a84fd9c
++       filhos `#admissible` e as `#presets` com que cada instância começa. Aplicá-la com
+
+@ 0 2 0 0d368d5b53a8536e1e273e655887056a
++   entry .freeform   uma tag contentor de qualquer nome, que não admite nenhum filho em particular
++   entry .container   uma tag contentor tipada pelo seu rótulo, pelos seus filhos admissíveis e pelo seu schema
+
+@ 0 1 0 017ed3190b7d2bc01e9b5600de4d91d7
++         ele pode receber os seus filhos numa segunda aplicação: `div(id = t"x")(child, child)`.
+
+@ 0 1 0 1e6d8b4df74b1d81057807786e455eb2
++   entry #presets   os atributos com que cada instância da tag começa
+
+@ 0 1 0 0c3e8d1c734659f713860b03121b3370
++       `tag(width = 10)` precisa de transformar `10` no texto do atributo `width`, e somente se o
+
+@ 0 1 0 19819152e9db68bd147409635929c2ba
++       textuais; um vocabulário acrescenta instâncias para os seus próprios tipos de atributo.
+
+@ 0 1 0 1c20e657722b9baa03b214d667ccfa76
++       transforma um valor `Self` num `Xml of Form`, onde `Form` nomeia o vocabulário ao qual a
+
+@ 0 1 0 05d0bcb4daefa2fb03b972c16b96eb0f
++ entry .Inlinable   um gerador de código em tempo de compilação para ler um tipo de XML, composto num único parser plano
+
+@ 0 3 0 099d5e01b2e8147f17e506a7d6765b7b
++       posicionado logo dentro de um elemento aberto e devolve uma `Expr` do valor descodificado,
++       que a macro geradora insere diretamente no parser que constrói. Registos aninhados,
++       recolha de coleções e parsers de folha personalizados são todos expandidos inline num
+
+@ 0 2 0 0e77637eba9c169e05edf7cbabd86a10
++       `Inlinable.printable[T]`, a sua contraparte de escrita, um `T is Xml.Printable` que
++       escreve o texto XML compacto de um registo diretamente num writer, sem construir
+
+@ 0 1 0 14997c7e46221eec1f3a7da7d00cc47a
++       macro própria, e a escada de resolução numa expansão de `parsable[T]` é: uma folha
+
+@ 0 1 0 0fedfd61ce073cc315e6172a2f44343d
++       valores iguais e erros iguais), depois uma instância escrita pelo utilizador avaliada ao vivo
+
+@ 0 2 0 1781c10edca32cba06a8d32bad7b2a7f
++       instância escrita pelo utilizador toma a costura de tempo de execução. Uma instância (e o seu
++       tipo) também deve ser compilada numa execução anterior à da expansão: uma instância da
+
+@ 0 1 0 0e8bd8072a69a10b150394daa83ffccd
++       que registos aninhados, coleções e folhas personalizadas sejam expandidos inline num
+
+@ 0 1 0 18f1d9295279c54c161a29291f4d8051
++       Escreve o texto XML compacto de um registo diretamente num writer, alcançado por meio
+
+@ 0 1 0 05913a4f09c962de03a0e2138cbd9203
++   entry .Generates   evidência de que o gerador constrói o codec de um tipo estruturalmente, como um registo
+
+@ 0 2 0 1f081cbf21f6f4810db2d4c5e0829e24
++         A condição das instâncias geradas por `import codecs.direct`: o seu given `generates` só
++         tem sucesso para um tipo que o gerador trata como registo, de modo que, para qualquer
+
+@ 0 3 0 156df5761957d1980f2af59a9ad06448
++         no seu lugar.
++     entry .generates   o given, uma macro que tem sucesso para um tipo registo e falha caso contrário
++   entry .Stager   o compilador de execução em estágios dentro da macro que avalia uma instância escrita pelo utilizador na expansão
+
+@ 0 1 0 1b5244edc3ec39df05ae3c3d6ef12ea3
++         chamar o seu `parse` avaliando o given dentro da macro, o que exige um compilador de
+
+@ 0 1 0 0a27f8309e1e74450660836803e686a0
++         aparecer numa cláusula `derives`; `ForXml[value]` é uma subtrait parametrizada que *é*
+
+@ 0 1 0 0b1d1295a8b8e2451f1769f6f4537c81
++         instâncias estruturais mantêm as identidades dos seus geradores.
+
+@ 0 1 0 0f947c81c3ad5dee0a3dfa2ba39d91a7
++       Em posição de campo, o gerador de registos nunca o chama: ele reúne cada filho de mesmo
+
+@ 0 1 0 1daf68ba29b749da1c7d17706c6d65ea
++   entry #absent   o que um campo deste tipo produz quando nenhum filho leva o seu nome
+
+@ 0 1 0 0f2edf6df8f035b013896b31b7573383
++       coleção fica vazia, e um registo lança uma vez e toma um `Default` ou constrói os seus
+
+@ 0 2 0 0fc3ae252555f8570c64556739bbd206
++   entry .fieldInstance   a costura de tempo de execução: o `Xml.Parsing` de um tipo de campo, com um `Parsable` nominal no âmbito em primeiro lugar
++       Um método inline que o corpo de registo gerado vincula uma vez por parsing, preferindo
+
+@ 0 3 0 16a7c3c8932fcb8b04c9e6d7e2cb0dee
++       `` xml.`svg:rect` `` — é desbloqueada por uma permissão apagada `Xml is Dynamical`, de modo que
++       um âmbito que não a pediu mantém os seus nomes de membros digitados errado como erros de
++       compilação. A permissão é concedida ao restante de um âmbito importando o given, ou a um
+
+@ 0 1 0 02e2fa941d79e6761caf610f17dccf9d
++   entry .dynamicXml   concede `Xml is Dynamical` ao âmbito que o importa
+
+@ 0 1 0 1706fb3dbe5453c01a6017f037af6056
++       já tem outro `Scope`); as suas páginas sob o pacote têm a descrição completa.
+
+@ 0 1 0 045ec00a686f7fae1e3f22a4741d4d75
++       Analisa o literal em tempo de expansão com o mesmo parser que o descodificador de tempo de
+
+@ 0 1 0 12784ab2499c63d916a5ae1439254e3e
++       enxerta as inserções no lugar das suas lacunas, eleva a árvore inteira e vincula os
+
+@ 0 1 0 10ed87d5ef60d26e0398391537193e51
++       por um given `Namespace` no local da sua chamada, e então verifica ela mesma cada prefixo
+
+@ 0 2 0 18be6ab62e829dbb1db958dab43143be
++       `namespaceOptions.lenientNamespaces` esteja no âmbito.
++   entry .attributes   a macro por trás de `tag(key = value, …)`: verifica cada atributo e converte o seu valor
+
+@ 0 1 0 095819d6c38fab240942200ce7d949ea
++       tag de abertura, e o registo é construído por uma chamada direta ao construtor, com a
+
+@ 0 1 0 090cb7f5c301a7721f86d0fdb92a96f9
++         As chaves da esquerda mantêm as suas posições, com os valores da direita onde ambos têm uma
+
+@ 0 1 0 09eb628b12fb4042154462c3166f4ce8
++   entry .Scope   os vínculos de namespace em vigor num elemento; veja `xylophone.Scope`
+
+@ 0 3 0 0fcb86b99b0c89350aad684568293fcb
++     entry .xml   apenas o prefixo reservado `xml`: o âmbito em que um documento é analisado, a menos que outro seja informado
++     entry .default   o âmbito given, `xml`, no âmbito implícito por meio do objeto companheiro
++     entry .inspectable   renderiza um âmbito como `xmlns{"" ="urn:d", p="urn:p"}`
+
+@ 0 1 0 05a9d45c634eb3b1143e98663e6ec8f4
++         texto vazio como prefixo do namespace predefinido. A forma em nível de tipo recebe um tipo
+
+@ 0 1 0 1e07e9155f3daa880ddfa2431ed79303
++     entry .isEmpty   se o âmbito não tem vínculos
+
+@ 0 1 0 0796e99c3249c295110441702afdd81b
++     entry .resolve   a URI vinculada a um prefixo, `Unset` para o namespace predefinido; `Unset` se não vinculado ou desdeclarado
+
+@ 0 5 0 11aa625726a8bda804ae513a5dab5833
++         predefinido, e `Unset` que nenhum prefixo está vinculado a ela. O serializador usa-o para
++         escrever um nome num namespace.
++     entry .bind   o âmbito com mais um vínculo acrescentado, que sombreia qualquer vínculo anterior do prefixo
++     entry .++   este âmbito com os vínculos de outro acrescentados, de modo que os do outro sombreiam os deste
++     entry .bindings   os vínculos em ordem, como pares `(prefix, uri)`, `Unset` para o namespace predefinido
+
+@ 0 2 0 0a8c8b236738f2031cb81e40902f6438
++       value)` navega até um elemento filho pelo nome e substitui-o, e as óticas `Each` e
++       ordinal endereçam todos os elementos filhos, ou o n-ésimo. Cada atualização reconstrói o
+
+@ 0 2 0 0241f63553087a3c1d32703a9ebd3b9a
++       valor atribuído não precisa de já ser XML: qualquer coisa `Encodable in Xml` é codificada ao
++       ser atribuída. Os givens estão num pacote de escolhas, importados pelo nome, e precisam
+
+@ 0 4 0 0b304703545bebb51f3efe5521f07298
++   entry .xmlLens   uma lente de um elemento para o seu primeiro elemento filho de um nome, que o substitui na atualização
++       Navega até ao primeiro elemento filho com o nome informado e substitui-o na atualização,
++       ou acrescenta o novo valor se tal filho não existir. Precisa de um `Xml.Scope` no âmbito
++       (o predefinido do objeto companheiro vincula apenas `xml`) e da permissão `Xml is Dynamical`.
+
+@ 0 1 0 17aa154ec9f99aee1e69052b04997863
++   entry .xmlEachOptical   uma ótica para cada elemento filho: `_(Each) = …`
+
+@ 0 1 0 1f7050ffacd25dd01e058611309f7dc6
++       Duas políticas para um campo `Optional` de um descodificador derivado, cada uma um given a
+
+@ 0 3 0 1eaa0246e9a1409a0a1f5b99dca533f1
++       tolerante por omissão, dando `Unset`; `strictXmlAbsence` torna-a um `Xml.Error` com
++       `Reason.Missing`. As *falhas* — um elemento presente que o descodificador interno rejeita —
++       são estritas por omissão, lançando; `lenientXmlFaults` lê tal campo como `Unset`. XML não
+
+@ 0 3 0 0490d4323889c3a21ed3d6294898b9fa
++   entry .lenientXmlAbsence   um elemento ou atributo ausente para um campo `Optional` é `Unset`; a predefinição
++   entry .strictXmlFaults   um elemento presente que o descodificador interno rejeita lança; a predefinição
++   entry .lenientXmlFaults   um elemento presente que o descodificador interno rejeita é lido como `Unset`
+
+@ 0 1 0 00dd564f1f90ff5e0fa8a341ec8f80be
++       A recomendação Namespaces faz de um prefixo não vinculado um erro, e essa é a predefinição:
+
+@ 0 1 0 11c743a06fe47f171007669d54fab503
++   entry .strictNamespaces   um prefixo não vinculado é um erro; a predefinição
+
+@ 0 1 0 0593dc382a2cd49b1cb414e3ffb992c3
++       Cada parsing de XML precisa de um `XmlSchema` no âmbito. `freeformXmlSchema` é
+
+@ 0 2 0 0d15a04ee29d2002110e116141d6858a
++       indentada coloca cada elemento na sua própria linha, indentado dois espaços por nível, e
++       termina com uma quebra de linha. Um registo com um `Xml.Printable` é escrito
+
+@ 0 1 0 1b62de4100e6e43e1552e8cfe0fbe3b3
++   entry .indentedXmlFormatting   cada elemento na sua própria linha, indentado dois espaços por nível, com uma quebra de linha final
+
+@ 0 1 0 12ce442b260474090fdb1efdb359c943
++       um ao tokenizar a tag de abertura, os `attributes` de um elemento são um, e cada
+
+@ 0 1 0 00bb13abc843945d1ded002457e1809e
++       `xml{id="x", class="y"}`, como os atributos apareceriam numa tag de abertura.
+
+@ 0 1 0 1f52852e230a684b1cf9a99d863f5103
++ entry .Scope   os vínculos de namespace em vigor num elemento: prefixos pareados com URIs
+
+@ 0 1 0 0b25d515e97f79b310545f5a9ceb4d08
++       Um `Scope` é a lista de declarações `xmlns` e `xmlns:prefix` que se aplicam num ponto
+
+@ 0 2 0 113e17fbcd5e9bda0ac8373484334992
++       sombreando um anterior; o namespace predefinido é o vínculo do prefixo vazio, e um
++       `xmlns=""` que desdeclara vincula-o à URI vazia. Cada `Xml.Element` carrega o seu âmbito,
+
+@ 0 2 0 0be244b28155ae9d048cf83908720820
++       um caminho vincula os prefixos que os seus testes de nome usam. É declarado em
++       `xylophone.internal`, exportado para o pacote `xylophone` e acedido como `Xml.Scope` a
+
+@ 0 1 0 0e0b1a2c6df247411a8b46481f3dffda
++       Um given `Scope` no âmbito decide como uma seleção prefixada é resolvida, seja qual for o
+
+@ 0 2 0 07ecf55f1fa66f7a157468506908a085
++       O given `default` do objeto companheiro, no âmbito implícito, é `xml`: apenas o prefixo
++       reservado `xml`, que cada documento tem sem declaração. Um âmbito não participa da
+
+@ 0 1 0 0f428232658a3a621cae472bc056cbd6
++       mão, e, quando uma árvore é escrita, um elemento cujo âmbito vincula um prefixo que ele

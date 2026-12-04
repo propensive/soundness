@@ -1,0 +1,401 @@
+jiku 2 language
+
+@ 0 2 0 15fda04a7329c2c10806ff6f891206e5
++     diretamente com `digest`: os primitivos, `Text`, `Data`, as coleções e cada case class e
++     enum, cujas instâncias são derivadas dos seus campos. Um stream, um ficheiro ou um diretório
+
+@ 0 1 0 1f5c3b0c187787740e66393f37e98eed
++     - **O fornecedor.** Um fornecedor `Hashing` fornece a implementação de cada algoritmo e é
+
+@ 0 1 0 1238e4513aa3a57712c25c129201d808
++       `java.util.zip` do JDK (e, fora da JVM, o mesmo código em Scala puro que o fornecedor do
+
+@ 0 1 0 10caabbf320cdb2e1dbd61fe305eef67
++       fornecedor com o método desse algoritmo, de modo que `digest[Blake3]` apenas com o fornecedor
+
+@ 0 1 0 1b03c833930cf36410d3fbb3daf3daf3
++       tempo de execução. Importar os dois fornecedores não é problema; o `SoundnessHashing`
+
+@ 0 2 0 008fc437e667b61e012fa555caf91a5d
++       `serialize[Base64]` de monotonous sob um import de `alphabets`; `show` renderiza-o como
++       Base64 sob o `Alphabet[Base64]` em âmbito, e `inspect` é sempre hexadecimal minúsculo com
+
+@ 0 1 0 06abf0ddad7f50790ca61b1187cd3f0c
++     Além dos digests, a biblioteca contém o **vocabulário partilhado de autorizações
+
+@ 0 1 0 03edd3c00388c8671a8717584491dd70
++     `Multicodec` associando cada algoritmo ao seu código registado.
+
+@ 0 1 0 13aee8fa780967971fe8afa1c794bd3e
++       `SoundnessHashing`, de modo que a seleção do fornecedor é o mesmo código-fonte em toda a parte.
+
+@ 0 2 0 1189e36a77536ea80bc63273a9f31167
++     `cryptoPermits` fundem-se com os do próprio guarda-chuva, de modo que o utilizador escreve
++     `import soundness.*` e depois importa por nome um fornecedor e quaisquer autorizações.
+
+@ 0 1 0 10b101e0bbf34aa606700fe8a946c11d
++       `Digestible` os define, numa `Digestion` nova do algoritmo e devolve o resultado como um
+
+@ 0 1 0 0f40edc43315c5421bbddc5097ee8b15
++       algoritmo deriva do fornecedor `Hashing` em âmbito, por isso `import
+
+@ 0 1 0 02dc2107b2993eb500b4b872cb8cd877
++       precisa de ser importada de `cryptoPermits` para MD5, SHA-1, os checksums e MurmurHash3.
+
+@ 0 1 0 004f721050677a4b05be1ae383d65cb2
++       algoritmo, que é a forma habitual num modelo de dados:
+
+@ 0 1 0 047ed064dad5c6a6134b535adb2e5614
++       precisa: SHA-256 precisa apenas de um fornecedor; SHA-1 está obsoleto, por isso precisa de
+
+@ 0 1 0 009d7c61ba82fd5800bb9e5e73101dcd
++       precisa do fornecedor do Soundness, que falta ao JDK:
+
+@ 0 2 0 17d0b754d7fa7e2d1d41a9876a29fb63
++       um valor (os chunks de um stream, o conteúdo de um ficheiro) sem retê-lo, e `Digester`
++       calcula o digest de vários valores num único acumulador. Sem uma autorização, o erro de
+
+@ 0 1 0 0cc226bc3dfa752e16c50198aa65f6d6
++       checksum in place of a hash; import the matching permit …_; sem um fornecedor, ele nomeia o
+
+@ 0 1 0 103182d1fdbdeb7a1b1408ef4ad8bfe9
++ entry .checksum   o digest do conteúdo por trás de um valor: os bytes de um stream, um ficheiro, um diretório
+
+@ 0 3 0 0075236a99ee0d9410f0ef223e9e5bbb
++       calculado em memória limitada; para um `Path` de galilei, os bytes de um ficheiro ou os
++       ficheiros regulares de um diretório — e devolve um `Digest in Sha2[256]`. Precisa do `Hash
++       in algorithm` que o fornecedor em âmbito fornece e da `Permit[HashWeakness[algorithm]]`
+
+@ 0 2 0 0f220ec201dad59f0f40908d2ac1d795
++       e ela recebe a política `DereferenceSymlinks` em âmbito), leva a sua `Tactic` no seu
++       conjunto de capturas, de modo que `path.checksum[Blake3]` precisa de ficar dentro de `safely`,
+
+@ 0 1 0 1f7991f3fe7bc26110195e4db0af1872
++       `Digestion` exclusiva. A instância `.streamable` do objeto companheiro cobre cada origem de
+
+@ 0 1 0 0de597bca7bcf8ce1cc04061cc338103
++       com uma `Chain[Data]`, um stream, um ficheiro ou um diretório. Um `Checksummable` pode
+
+@ 0 1 0 068702011ca734b8182c90d8504bd5f5
++     Um match type de um `Algorithm` para a ressalva de que um chamador precisa de ter uma `Permit`:
+
+@ 0 1 0 00f9e3be0fd1c8051ececd483ff23181
++     row  qualquer outro: a família SHA-2, BLAKE3  `Concession.Acceptable`, cuja autorização `Permit.acceptable` está sempre em âmbito
+
+@ 0 1 0 08b84bec0549c327136d5ad11bcc3d21
++       é por isso que existe um `Multihash` para um digest que precisa de se descrever através de uma
+
+@ 0 1 0 1719fa8a54e00e4f1a4e89214f6dec29
++       resultados com ele; um chamador usa-o para um digest lido de um armazenamento ou recebido de
+
+@ 0 1 0 1af084bf06a878a216e5425cbb4f24c6
++   entry .showable   renderiza um digest como texto Base64, sob o `Alphabet[Base64]` em âmbito
+
+@ 0 1 0 036a6fcfe67ec1b905cc8b7ea73c5456
++       A instância por trás de `digest.serialize[Hex]`, de `serialize[Base64]` e de qualquer outro
+
+@ 0 2 0 01a7da3bc5b47bce159751768265803f
++       Desserializa o texto como `Hex` sob o alfabeto hexadecimal em âmbito, que decide quais
++       maiúsculas ou minúsculas são aceites, e envolve os bytes com `.apply`. Precisa de um
+
+@ 0 1 0 04c36443391b22bb081c118f5eb94ef9
++       Sempre disponível, sem alfabeto em âmbito, de modo que um digest pode ser inspecionado onde
+
+@ 0 1 0 0bcdc9f42762b3a319f77d1c0996df15
++       deriva uma para cada tipo produto e tipo soma, de modo que uma case class recebe o hash
+
+@ 0 1 0 10e02f0ae6d7ad7e110a6bcdaec78d8b
++       de cada campo precisa de ter o seu próprio `Digestible`, resolvido de forma preguiçosa, para
+
+@ 0 2 0 0657e7370d158def189020b57e0afcc4
++       Sempre UTF-8, qualquer que seja o import de `codepages` em âmbito, de modo que o digest de
++       um texto é o mesmo em toda a parte.
+
+@ 0 1 0 183048147d4b32890d11843ba73c70ad
++       `Encodable in Data` — um `Hmac`, uma chave, um valor do próprio utilizador com a forma de um
+
+@ 0 1 0 0681251ff5826fa61e5cd005e6fbeb41
++   entry #digest   escreve os bytes de um valor numa `Digestion` exclusiva
+
+@ 0 1 0 0df91b986b1d87601fdae44a9a64187f
++       nome. A função precisa de ser pura (`->`), para que a instância construída continue pura e
+
+@ 0 2 0 1439b16977e2ef1d0bab0566305e0870
++       para o `Hash` do algoritmo em âmbito, aplica cada passo e devolve o `Digest`. É assim que o
++       digest de vários valores é calculado num único hash sem antes concatenar os seus bytes, e
+
+@ 0 3 0 10412e3fa7b3e7ce1350dbd0f8033f9a
++   entry #apply   executa os passos num acumulador novo para `algorithm` e devolve o `Digest`
++       `digester.apply[Sha2[256]]` precisa de um `Hash in Sha2[256]` do fornecedor em âmbito.
++       Diferentemente de `digest` sobre um valor, não recebe autorização: o controlo fica no
+
+@ 0 1 0 0483a3f53937927e194cf7e3e1e45926
++ entry .Hash   a implementação de um algoritmo como valor, derivada do fornecedor `Hashing` em âmbito
+
+@ 0 2 0 123ab54b1bfef4a4013eadee04cf59f4
++       `Hashing.Function` do fornecedor. O objeto companheiro de cada algoritmo deriva a sua
++       instância *estruturalmente* de qualquer `Hashing` que esteja em âmbito: `Sha2.hash` precisa
+
+@ 0 1 0 11754ea5aee62afd1647ed2107911871
++       def blake3: Hashing.Function }`, de modo que um algoritmo que o fornecedor selecionado não
+
+@ 0 1 0 04d644c2e482486713a4f932473c7b74
++       `Hash(name, hmacName, function)` constrói uma instância para um fornecedor próprio.
+
+@ 0 1 0 127a57ab3f3e800c11ea66860a31160a
++   entry .crc32   `Hash in Crc32`, de um fornecedor com `crc32`: os dois fornecedores têm-no
+
+@ 0 1 0 0cdbe8947020a6dd0ef325b01617d64c
++   entry .crc64   `Hash in Crc64`, de um fornecedor com `crc64`: apenas o fornecedor do Soundness
+
+@ 0 1 0 01c449bd2fc60aae05b89dcf7d11f31c
++   entry .adler32   `Hash in Adler32`, de um fornecedor com `adler32`: os dois fornecedores têm-no
+
+@ 0 1 0 09b154d22ab126410af15c050765525c
++   entry .apply   `Hash[algorithm](name, hmacName, function)`: uma instância sobre a função de um fornecedor
+
+@ 0 2 0 17b332f676c2dbea018d55809ea6b7c1
++       companheiros usam-no; um utilizador só precisa dele para acrescentar um algoritmo ou um
++       fornecedor.
+
+@ 0 4 0 143f03dbf167fedd1e4aeec00ff5877e
++       O que o `hmac[algorithm](key)` de enigmatic passa ao fornecedor criptográfico, de modo que
++       um HMAC sobre um hash de gastronomy está disponível para cada algoritmo que o MAC do
++       fornecedor criptográfico suporta. Para BLAKE3, MurmurHash3 e os checksums, o nome é
++       `HMAC-…`, que nenhum fornecedor JCE implementa.
+
+@ 0 1 0 06fa49bf4919144619eb9181ddb301c4
++       uma única vez. É `Digestion^`, por isso não pode ser partilhada nem armazenada.
+
+@ 0 1 0 16cb450cf387e4fd13d15b4cef1c1dbe
++ entry .Hashing   um fornecedor de hashing: uma `Hashing.Function` para cada algoritmo que implementa
+
+@ 0 1 0 0defe39edcc1dec10645e4ac7c26e097
++       Um fornecedor `Hashing` fornece a implementação de cada hash como uma `Hashing.Function`, uma
+
+@ 0 2 0 1773af87c625571b16500b2125b0a422
++       algoritmo refina-o estruturalmente (`Hashing { def sha2(bits: Int): Hashing.Function }`),
++       de modo que os fornecedores são *disjuntos*, e não ordenados por prioridade —
+
+@ 0 1 0 01388b2f1e04536c10a6421dc5f5a8df
++       Um fornecedor é selecionado por nome no pacote `providers`. `providers.soundnessProvider` é
+
+@ 0 1 0 08fe10ee552063fe0f6f9f637214d1bc
++       fornecedor próprio é um objeto que estende `Hashing` com os métodos nomeados acima, vinculado
+
+@ 0 2 0 14a5982159ab7c5d05306e330d27ddb6
++         `function.digestion()` devolve um novo acumulador exclusivo; o método de um fornecedor para
++         cada algoritmo (`sha2(bits)`, `blake3`, `crc32`) devolve uma destas, e `Hash` envolve-a.
+
+@ 0 2 0 09b5a20de8d967021e6d33f30f1e923f
++       Um given no âmbito implícito de `Hashing`, derivado do marcador `Provider.JavaBase.type`,
++       de modo que importar por nome o fornecedor do JDK habilita o hashing sem um segundo import.
+
+@ 0 1 0 04f1b436d141c03815f5097d9d1ccc90
++ entry .Provider   os marcadores de fornecedores com várias capabilities; `Provider.JavaBase` é o do JDK
+
+@ 0 1 0 0f6c47ba422a13d7142a268c8f2a6df1
++       Um fornecedor que fornece mais de uma capability — o JDK fornece tanto hashing quanto
+
+@ 0 1 0 082ff9f5fe1dacf209b67ef6f297efcc
++       enigmatic derivam cada um a sua implementação a partir dele. Fornecedores de uma única
+
+@ 0 1 0 1ab719d1d696e0d1076cb0931fc1038d
++   entry .JavaBase   o fornecedor do JDK: hashing com `MessageDigest` e `java.util.zip`, criptografia JCE
+
+@ 0 1 0 18cb0c0f9b4066d11c0d6ccfd76d785f
++ entry .JavaBaseHashing   o fornecedor de hashing apoiado no JDK: MD5, SHA-1, SHA-2, CRC-32 e Adler-32
+
+@ 0 1 0 0448ef6b18b1ae39128f1b4a370751f1
++       O fornecedor predefinido, alcançado por `import providers.javaBaseProvider`. É o único objeto
+
+@ 0 1 0 1dd5ff65a0574cd01513ca5285af7132
++       um código que seleciona o fornecedor do JDK calcula hashes idênticos em todas as plataformas,
+
+@ 0 1 0 030b0144d9ffd8de157540cf66b82f7f
++ entry .SoundnessHashing   o fornecedor em Scala puro: todos os algoritmos, inclusive BLAKE3, MurmurHash3 e CRC-64
+
+@ 0 4 0 0b4116f5b21645721c5af237f0151342
++       acumuladores CRC-32, CRC-64 e Adler-32 de corpuscular. É o único fornecedor com `.blake3`,
++       `.murmur3` e `.crc64`, por isso um programa que calcula digests com eles importa-o, sozinho
++       ou junto com o fornecedor do JDK. Quando os dois são importados, este, por estar lexicalmente
++       em âmbito, serve todos os algoritmos; o `MessageDigest` nativo do JDK é mais rápido para
+
+@ 0 1 0 15418aa147d33efd073eaa4bf831e9f8
++       âmbito dos imports.
+
+@ 0 1 0 1cc478fecd774eaa118ff881bfc555fb
++   entry .crc64   CRC-64/ECMA, o acumulador de corpuscular; nenhum outro fornecedor o tem
+
+@ 0 1 0 0e3c53fc5fcc760d0ee9cc14b604050e
++       misturam. Não precisa de autorização, por ser `Concession.Acceptable`, e os dois fornecedores
+
+@ 0 2 0 1a2549d001b054c31f3d4f17cbc0476f
++   entry .hash   `Hash in Sha2[bits]`, de qualquer fornecedor com `sha2(bits: Int)`
++       Derivado no âmbito implícito a partir do `Hashing` em âmbito, com o número de bits tirado
+
+@ 0 2 0 0d5b415b8dafa19900eaae14f4547f89
++       `permitDisallowedCrypto`, `permitCryptoThrough2030`) em âmbito, já que
++       `HashWeakness[Sha1]` é `Concession.Sha1`. Os dois fornecedores implementam-no; o código
+
+@ 0 1 0 1027ef3ca685100408e8671e52b72632
++   entry .hash   `Hash in Sha1`, de qualquer fornecedor com `sha1`
+
+@ 0 2 0 0a2a7deda0dc82d61419cf56043f518d
++       `permitCryptoThrough2014` ou posterior) em âmbito, já que `HashWeakness[Md5]` é
++       `Concession.Md5`. Os dois fornecedores implementam-no; o código multihash é `0xd5`.
+
+@ 0 1 0 064fb9fc0d0a7896170a2b30d9f1556a
++   entry .hash   `Hash in Md5`, de qualquer fornecedor com `md5`
+
+@ 0 2 0 099859e1b97f10b71287a3e332452c47
++   entry .hash   `Hash in Blake3`, de um fornecedor com `blake3`: o fornecedor do Soundness
++       Com o nome `BLAKE3` e o nome HMAC `HMAC-BLAKE3`, que nenhum fornecedor JCE implementa; um
+
+@ 0 1 0 191d5ff6bd59829d0e265961b969cbd6
++       o estado inicial do algoritmo. A chave precisa de ter exatamente 32 bytes; qualquer outro
+
+@ 0 1 0 05e2addee3ee94330956fc8fe9edd81e
++       derivação de chave, resultando numa chave sob a qual o material recebe então o hash, de
+
+@ 0 1 0 109539556786c7cd0f85e7f9accdfb02
++       que as rondas de um digest criptográfico custariam várias vezes mais trabalho sem nenhum
+
+@ 0 1 0 12124948a083f8cb106f62d016b88f2c
++       autorização dos checksums — e só é implementado pelo fornecedor do Soundness. A saída são as
+
+@ 0 1 0 0a41e97fe417a98f0ab918dca45fa8a9
++       Uma digestion com semente é `.digestion(seed)`; a do fornecedor usa a semente 0. O
+
+@ 0 1 0 0c9c8e81df0add030010fa2b8a3206d3
++   entry .hash   `Hash in Murmur3`, de um fornecedor com `murmur3`: o fornecedor do Soundness
+
+@ 0 1 0 161ef46f8da81a7b0f51fe6c2f316c33
++       `Murmur3.digestion(seed)` inicia as duas palavras de estado em `seed` (0 por omissão), para
+
+@ 0 1 0 08a640773cf228381711a866e40e6615
++     Um `Algorithm` de 384 bits cuja instância de `Multicodec` partilha o código de
+
+@ 0 1 0 07c77c5d17c9675b110ce3b5c98cebcf
++     Um `Algorithm` de 512 bits cuja instância de `Multicodec` partilha o código de
+
+@ 0 2 0 0507a5824908e01d013e1e7276a0ef19
++ entry .Feistel   uma rede de Feistel sobre um valor de 64 bits, a partir de uma lista de subchaves e de uma função de ronda
++     `Feistel(subkeys, round)(input)` executa uma ronda por subchave: cada ronda move a palavra
+
+@ 0 1 0 011d42b0320bfe201fcb8518da72bf30
++     alta XOR `round(low, subkey)`. A função de ronda pode devolver qualquer `Int`, inclusive
+
+@ 0 1 0 133f17260f199aad032e912b1aa2656f
++     devolvida inalterada; as rondas são reversíveis executando-as de trás para a frente com as
+
+@ 0 1 0 0761e27ed1fb594a03da90e035b9bb17
++     sharding. Não é criptografia, a menos que a função de ronda seja criptográfica.
+
+@ 0 1 0 0b13414d915dee500b3f9e78e7ddf981
++       apagada, por isso não custa nada em tempo de execução; é um controlo em tempo de
+
+@ 0 2 0 1fc1eceb890e099b142fbddc02da0204
++       `Permit.acceptable`, para `Concession.Acceptable`, está sempre em âmbito, e é por isso que
++       SHA-2 e BLAKE3 não precisam de import. Qualquer outra autorização é importada por nome do
+
+@ 0 1 0 14dd247648f80bc20b944ca2baae1704
++   entry .acceptable   `Permit[Concession.Acceptable]`, sempre em âmbito: algoritmos fortes não precisam de import
+
+@ 0 1 0 108d3c8df15a86280ea0120721b59d68
++   entry .acceptable   `ProcessingPermit[Concession.Acceptable]`, sempre em âmbito
+
+@ 0 1 0 11140c6ffb47af5003fb7dbb718dc11a
++       de enigmatic e o TLS de telekinesis partilham um único vocabulário e um único conjunto de
+
+@ 0 1 0 1e1b71f61e7d549e1bcbb00d73304ae6
++       `SmallDh` (DH efémero de menos de 2048 bits), `CbcCipher`, `ExpiredCertificate`,
+
+@ 0 1 0 0f0fa74665a47a57014795e3f725596a
++   entry .Acceptable   nenhuma fraqueza: SHA-2, BLAKE3, AES-GCM; a sua autorização está sempre em âmbito
+
+@ 0 1 0 14f05c97b71e43de0f1bca05d2f7fb48
++   entry .SmallDh   aceitar Diffie-Hellman efémero com menos de 2048 bits; liberada por `permitLegacyTls`
+
+@ 0 1 0 0aeec8997239dba71ef7f71eeaed7859
++   entry .UncheckedRevocation   ligar sem verificar a revogação de certificados; liberada por `permitUncheckedRevocation`
+
+@ 0 1 0 1a0e6e6b38ab8dcf1d3d87fc63f2cf24
++ entry .providers   os fornecedores de hashing, cada um deles um given a importar por nome
+
+@ 0 1 0 02fde36a22ea8b2b10be39bf38d5ee2d
++       Qual implementação calcula um digest é decidido pelo given `Hashing` em âmbito, e a escolha
+
+@ 0 2 0 073fd242b0a4ed9919ca2382a6f8c5b3
++       O `Hash` de cada algoritmo é derivado de um fornecedor que tem o método desse algoritmo, de
++       modo que os dois são complementares, e não ordenados por prioridade: falta ao fornecedor do
+
+@ 0 3 0 093007577807b024062a6f43fb62aa88
++       âmbito, o fornecedor do Soundness, por ser importado lexicalmente, enquanto o do JDK é
++       derivado no âmbito implícito, serve todos os algoritmos; para usar lado a lado o SHA-2
++       nativo do JDK e o BLAKE3, delimite o âmbito dos imports com `locally`.
+
+@ 0 1 0 0872435da82c2dab0997ff31dd5039bd
++       Fornece `SoundnessHashing` diretamente. O único fornecedor de `Blake3`, `Murmur3` e
+
+@ 0 1 0 0e2506d098c4541116ce760217ce0c65
++       configurações TLS de enigmatic e telekinesis. Os níveis aninham-se por inclusão:
+
+@ 0 2 0 00a756a1de478bee1b34f06f9615ffc7
++       Nenhuma está em âmbito por omissão; `import soundness.*` não importa givens, e uma
++       autorização importada num bloco com `locally` tem o âmbito limitado a esse bloco.
+
+@ 0 1 0 0a2b7c97ffcb0f42136ead50aa5f74c5
++       ameaças — deteção de corrupção, tabelas hash, filtros de Bloom —, o que é uma ressalva
+
+@ 0 1 0 1708ec1bfcf29e970939ec32e574b5ba
++       import para um programa que ainda precisa de calcular SHA-1, como para os nomes de objetos do
+
+@ 0 1 0 0f45a5f5ebd129de0987e0a6955ee620
++       `Permit[Concession.Unauthenticated]`: cada modo de cifra de bloco exceto os AEAD, que
+
+@ 0 1 0 0bb63169b818f7b90df9777da67ee412
++   entry .permitLegacyTls   TLS 1.0 e 1.1, DH efémero pequeno e suítes CBC, para telekinesis
+
+@ 0 1 0 1c64a99ede909360103d14e504598d7f
++   entry .permitUncheckedRevocation   ligar sem verificar a revogação de certificados, para telekinesis
+
+@ 0 1 0 18ac4b1fa77014f50c73de2cc994df9d
++   entry .permitCryptoThrough2030   como 2024, mais SHA-1: a eliminação gradual planeada pela NIST
+
+@ 0 1 0 0317fa96f48ef9e31c6bf5eee5062416
++       registados na tabela multiformats:
+
+@ 0 1 0 1a39cf8aa72f28710bde6983ac3d3d73
++       nenhuma — o Adler-32 não está registado, e o CRC-32 e o CRC-64 estão registados como
+
+@ 0 2 0 0adaee0a408b5db608289c40a39fab78
++       Fica em `gastronomy.multihash`. `.name(code)` dá o nome registado de um código que esta
++       biblioteca conhece, para descrever um envelope descodificado cujo algoritmo não pode ser
+
+@ 0 1 0 05bbd9d63052684712f4b0dff3671201
++   entry .name   o nome registado de um código que esta biblioteca conhece, ou `Unset`
+
+@ 0 1 0 1d295a2286e8e8261408bd830297bcac
++       acima é válido e representável num `Multihash`, mas não tem nome aqui.
+
+@ 0 2 0 12e389c5e430f5da19487e8e2e325cae
++   entry #code   o código multicodec do algoritmo, tal como registado na tabela multiformats
++   entry #name   o nome multicodec registado do algoritmo, como `sha2-256`
+
+@ 0 1 0 1af5634f04906fae0f20c9f226056201
++       comparável, encaminhável —, e não um erro; `#algorithm` nomeia-o quando o código é
+
+@ 0 1 0 078d14df97fc324b0adbe26fd8849e38
++       partir do seu tipo `Digest in algorithm`, de modo que um algoritmo sem código registado —
+
+@ 0 2 0 1acea2ad05d907e904e15a3347af6df4
++       Descodifica os varints de código e de comprimento e toma exatamente `length` bytes depois
++       deles. O comprimento declarado precisa de corresponder aos bytes que seguem: menos é
+
+@ 0 2 0 18468ad62560caf719bf22077e02b098
++   entry #algorithm   o nome registado do código, como `sha2-256`, ou `Unset` se for desconhecido
++       `Multicodec.name(code)`: um envelope descodificado que nomeia uma função que esta biblioteca
+
+@ 0 1 0 0a618800fdad950314af2fce8adfa3ba
++       O que é armazenado ou enviado; `Multihash.parse` lê-o de volta, e os dois fazem a ida e

@@ -1,0 +1,306 @@
+jiku 2 language
+
+@ 0 1 0 14f3c71dd31f834407e2d5053baaf44b
++ ## Sistema de ficheiros
+
+@ 0 1 0 0c0abecf621661291acf9422e70454a8
++ Os ficheiros num disco são lidos e escritos por meio dos [caminhos](paths.md) tipados que já os
+
+@ 0 1 0 053b49d0489ebcf5081127b82269a52a
++ escrita, criá-lo como ficheiro ou como diretório, listar os seus filhos, copiar, mover e
+
+@ 0 1 0 159d847425523cc4108194c19a357f9d
++ âmbito. Elas dizem, por exemplo, se uma cópia sobrescreve um ficheiro existente e se uma remoção
+
+@ 0 1 0 10e96be97d60acc4129ec80e13eb486f
++ Além dos ficheiros individuais, os diretórios padrão de um sistema, como o diretório pessoal, o
+
+@ 0 1 0 1d1a6d51c12a312a05877ad5c2694806
++ mudanças. Um ficheiro pode ser travado, mapeado na memória, marcado com atributos estendidos ou
+
+@ 0 1 0 1061b15951c15b8b131742504c638916
++ ### Sobre o sistema de ficheiros
+
+@ 0 2 0 05a805c268491cc802e953d9ccf6543d
++ A API de sistema de ficheiros da JVM está cheia de arestas sem tipo. Um caminho é uma string, ou
++ um objeto sem tipo. Um ficheiro ausente é um `null` aqui e uma exceção ali. As questões cruciais
+
+@ 0 1 0 0fd75d5aeb6bc17c0b2c8c05dd49db59
++ - Uma operação declara `raises Io.Error`, e o erro tem um motivo específico: um ficheiro
+
+@ 0 1 0 0d325d203d93578905b207ede0f4ec7c
++   recursivamente, é uma decisão que o código declara, e não uma predefinição que ele herda.
+
+@ 0 1 0 112f4783cacb47d616b80eb94e0fac26
++ precisam, são trazidas para o âmbito:
+
+@ 0 1 0 1c90c118163b4462167bded6bd290acb
++ row  `charsets`, `codepages`, `textSanitizers`  como bytes se tornam texto, e texto se torna bytes; [Caracteres](characters.md) descreve-os
+
+@ 0 1 0 08ab931a64988b570e762f1698ae1fdb
++ Os exemplos trabalham num diretório próprio, abaixo do diretório temporário do sistema:
+
+@ 0 1 0 167933a2852d2e6f0de1fe055959e676
++ ### Ficheiros e diretórios
+
+@ 0 1 0 0e03ad6f963f789f196ed82e1881a26a
++ Um caminho nomeia um local. Se ele é um ficheiro ou um diretório depende do que é criado ali.
+
+@ 0 3 0 002437a74fc90b85012ffbb928c25839
++ Por omissão, a criação se recusa a destruir qualquer coisa. Criar sobre algo que existe, ou sob
++ um pai que não existe, é um `Io.Error`. Onde uma dessas coisas é a intenção, uma flag di-lo, no
++ lugar onde acontece, em vez de uma importação dizê-lo para o ficheiro inteiro:
+
+@ 0 1 0 0dd90a30f57ef7ed08be134228f26b30
++ Onde se quer um ficheiro pequeno inteiro, `read` e `write` atuam diretamente sobre o caminho:
+
+@ 0 3 0 167fe36b261738610f86c1bf6199c973
++ `read` recebe o tipo como o qual ler o ficheiro. `Text` é descodificado com o charset no âmbito, e
++ um tipo com um descodificador para um formato é lido da mesma forma, de modo que
++ `file.read[Json]` analisa um ficheiro [JSON](json.md#parsing).
+
+@ 0 1 0 07197145cbb995360aa239e11f8ae1f5
++ Um ficheiro maior é lido e escrito *abrindo-o*. `open` nomeia a forma como a qual abrir o
+
+@ 0 4 0 16e4cc8694bfe7051c2c5489e5f3d51c
++ O handle só existe durante o bloco, de modo que o descritor do ficheiro não pode sobreviver ao
++ âmbito que o possui. É a forma descrita em
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md), e a
++ [verificação de capturas](../../philosophy/capture-checking.md) impõe-a.
+
+@ 0 1 0 0a710560855ea94908c7422ce1963b65
++ conjunto de *concessões*. Abrir com o modo predefinido, `Read`, dá um handle que concede apenas a
+
+@ 0 2 0 01d8e48f4d60168d0a048198f2bae58c
++ Uma classe inteira de erros torna-se assim um erro de compilação: escrever por meio de um
++ handle somente leitura e manter um descritor além do seu âmbito.
+
+@ 0 1 0 07283b05c7ac92c81cadae0213a6ccae
++ caminhos derivados do handle vivem num *plano novo* próprio. `..` não compila num caminho
+
+@ 0 1 0 1f5170fa9b35d0b90bc63f0e93066d1a
++ ### Acesso exclusivo e partilhado
+
+@ 0 2 0 1c40dc6791bbfffa0a582c54d16a2c3d
++ Nenhum outro âmbito do programa pode manter aberto um caminho sobreposto enquanto ela durar. A
++ sobreposição é por inclusão, e não por igualdade: um diretório e algo abaixo dele sobrepõem-se,
+
+@ 0 1 0 1c19f3befddfe46e14aee44e965fbf03
++ sobreposta em qualquer direção, seja o âmbito exclusivo o externo ou o interno. O conflito é um
+
+@ 0 1 0 02d0f2216260237702ae99a76e3e9d30
++ como corrupção. A reserva é libertada quando o âmbito termina, como quer que termine.
+
+@ 0 1 0 115c62eaad22e686150b7aa33bbe29b2
++ Para um *ficheiro*, e não um diretório, `Exclusive` também obtém um lock do sistema operativo,
+
+@ 0 1 0 0a46ba90c3970d7b11e8778d07e5fd34
++ a contrapartida do leitor. Qualquer número de detentores partilhados pode coexistir, e uma
+
+@ 0 2 0 182432881474e6940127f0e7e1de12b0
++ bloquear. Um lock também pode cobrir um intervalo de bytes em vez do ficheiro inteiro, para os
++ layouts orientados a registos que as bases de dados usam.
+
+@ 0 1 0 07c9b9649d9dc13b10d712d2bcbe488d
++ row  `Read`  ler, e é o modo predefinido  uma abertura `Exclusive` sobreposta
+
+@ 0 2 0 07af6c549fa5e1391051423bf72f90fd
++ row  `Exclusive`  nenhuma outra abertura sobreposta no programa e, para um ficheiro, um lock do SO  qualquer abertura sobreposta, como `Busy`
++ row  `Shared`  para um ficheiro, um lock partilhado do SO, mantido junto com qualquer número de outros  uma abertura `Exclusive`, que espera por ele
+
+@ 0 1 0 15ec4dc0de6224ee02b9cd4c926746d5
++ ### Criação como âmbito
+
+@ 0 3 0 1ab2bd4a252e0ba90704924df5bf5028
++ `create` é a contrapartida de `open`. Onde abrir atua sobre algo que existe, criar trá-lo à
++ existência e dá um handle sobre ele para o mesmo âmbito. O conteúdo escrito dentro do âmbito é
++ efetivado quando o bloco termina, e um âmbito que falha não deixa nada para trás:
+
+@ 0 4 0 1fcd6f702f15e873136b6babcf7a6a56
++ Um diretório *temporário* é criado e removido pelo seu âmbito, quer o âmbito tenha sucesso,
++ quer falhe. Um *ficheiro* temporário também, para um índice descartável ou uma fixture de
++ teste. O seu handle também conhece o seu `path`, para o que quer que precise de saber onde o
++ ficheiro está:
+
+@ 0 1 0 0042de52aaef7b5a0b2f7e91a481e17a
++ Um processo cria ficheiros sob a sua *umask*: os bits de permissão que o sistema operativo
+
+@ 0 1 0 131759aa5ad30dfc0b5ad70536e9b96c
++ Por isso a máscara pode ser um valor contextual. Uma `Umask` no âmbito é aplicada a cada ficheiro
+
+@ 0 2 0 192e798e619a0a47180903d20e91251c
++ existe com permissões mais amplas do que as pedidas. Onde não há nenhuma no âmbito, vale
++ `Umask.process`, que é a do próprio sistema operativo, exatamente como antes:
+
+@ 0 1 0 11201c79e724314e0dda83da3c62e780
++ `0x3f` é a máscara escrita `077` em octal, que deixa um ficheiro legível e gravável apenas pelo
+
+@ 0 1 0 08983fb5f89ca40203bef2442168e03a
++ `Umask.parse(t"022")`, e `octal` escreve-a de volta na mesma forma. O handle de serviço de um
+
+@ 0 1 0 126522c88d51fde01f3913659b4cd781
++ está no âmbito, sem mais nenhuma declaração.
+
+@ 0 1 0 0904f00a1ebede0c195d2b11198ad842
++ `open` não é específico de ficheiros. Muitíssimas coisas partilham a mesma forma. Um valor diz
+
+@ 0 1 0 0c49aba07c1a192713692f7f3641879b
++ um ato distinto, com âmbito. Dar nome a esse padrão uma vez significa que ele se lê da mesma
+
+@ 0 1 0 0c06aa1ca021c38c1940705d6d06ef02
++ argumento de tipo, e não fica implícita no alvo. O mesmo caminho abre-se como um `File`, como um
+
+@ 0 5 0 07fe87c4ace2fde605f342acb8ac1f39
++ row  `File`  o conteúdo do ficheiro, para ler ou escrever conforme as concessões permitirem
++ row  `Directory`  caminhos confinados abaixo do diretório, num plano novo
++ row  `Scratch`  um diretório removido quando o âmbito termina
++ row  `Scratch.File`  um ficheiro removido quando o âmbito termina, e o seu `path`
++ row  `Ram`  leituras e escritas posicionais sobre um ficheiro mapeado na memória, de qualquer tamanho
+
+@ 0 1 0 1822aa39c2f02cc10db56fa2def3f5ff
++   a ser aberta, e uma flag irrelevante não passa na verificação de tipos.
+
+@ 0 2 0 18eec92f797609840e9c49b4770749c6
++ um [programa a ser depurado](debugging.md), e não um handle sobre bytes armazenados. Em cada
++ caso, o âmbito é o tempo de vida, e o fim do bloco é o fim do acesso.
+
+@ 0 1 0 1bc00981415aca3a07e52cc5137aa428
++ Um ficheiro aberto como `Ram` é mapeado na memória e atende a leituras e escritas em qualquer
+
+@ 0 1 0 022c2c5aeb69ea420f1aaf9e4ecfc913
++ toda a parte:
+
+@ 0 1 0 17d1c888110ce2cd1f06207cd233b7db
++ `mapped` mapeia um ficheiro inteiro para leitura e empresta uma visão `Terrain` dele durante um
+
+@ 0 2 0 1139959fa082a36c17f8ae67f88bc1cd
++ memória. Vários processos que mapeiam um ficheiro partilham uma única cópia dele, no cache de
++ páginas do sistema operativo, e é isso que faz de um ficheiro mapeado uma forma de partilhar
+
+@ 0 2 0 1e1a16dcc0066538084f13f29ade56a7
++ row  `read`  alguns dos bytes como `Data`, para um valor que precisa de sobreviver à visão
++ row  `same`  se os bytes num deslocamento são os de um `Data`, comparados no lugar
+
+@ 0 1 0 1ca2f9e3bbb1b2c41cd6a5d1d2a6adbf
++ O ficheiro é desmapeado quando o bloco termina. A visão, e cada fatia dela, é uma [capability]
+
+@ 0 1 0 12a4d03ceffe32f8108ffcde1977b890
++ mapeada. Um método que recebe uma visão declara-a como `Terrain^`. As mesmas cargas estão
+
+@ 0 2 0 10ae374d80a155790b5144bb58dea880
++ Um ficheiro mapeado deve ser substituído, movendo um ficheiro novo para o seu nome, e não
++ reescrito no lugar: uma visão continua a ver o ficheiro que mapeou, inalterado, enquanto for
+
+@ 0 1 0 0d4a9c45a2e785200ed291497c83a605
++ formato projetado para um ficheiro mapeado. Um caminho é `Viewable`, a classe de tipos de um
+
+@ 0 3 0 190364a3b26f4f380baa0285bfd8a4ac
++ diretamente a partir do seu ficheiro. O [RaTEL](tel.md#ratel) é um formato assim, um documento
++ TEL disposto de modo que um registo seja encontrado sem ler o resto, e `file.open[Ratel]()`
++ mapeia o ficheiro durante o seu bloco.
+
+@ 0 1 0 0177354d58454d541847e6577e7c6681
++ Um ficheiro mapeado é uma forma de um programa partilhar um valor grande com outros, sem uma
+
+@ 0 1 0 1e9f4437409fb1470134bb843b1bff97
++ - Um ficheiro publicado nunca muda. Cada versão é escrita ao lado do nome e movida sobre ele em
+
+@ 0 1 0 0192e64e44b4052309ba90df2a2298c5
++ - Um nome tem um único proprietário. `claim` mantém um lock do sistema operativo sobre
+
+@ 0 1 0 14d3915d62996ffc054aad4268e445aa
++ `Encodable in Data` der, e devolve a `Edition` que publicou:
+
+@ 0 1 0 1782c718738088cc1f1af3924453d03d
++ ele mantém, e o seu `refresh` move-o para a versão a que o nome agora leva, e diz se havia
+
+@ 0 2 0 0ae2491180e5fbb31f514b07dcb20ce8
++ continua válida até ao fim do seu bloco. Duas edições são iguais exatamente quando são a mesma
++ versão do ficheiro; elas não têm ordem.
+
+@ 0 2 0 107cf32167b7c57202f1f320fabc8ca5
++ consultivo, e é confiável entre programas que cooperam nos sistemas de ficheiros da própria
++ máquina, mas não sobre um sistema de ficheiros de rede.
+
+@ 0 2 0 0527587f6abfca8f0595e09917ff19d1
++ Um `Slice` é uma janela sobre parte de um ficheiro, com um deslocamento e uma extensão. Ele é
++ aberto para leitura ou escrita como se fosse um ficheiro próprio. Uma região de um ficheiro grande
+
+@ 0 1 0 04b3a520c0d6600d007692322ce0662f
++ Cada uma consulta as políticas no âmbito para os casos complicados, e cada uma pode lançar um
+
+@ 0 1 0 1620a0f4063a8e021d02a3547068b2cc
++ Essas políticas não são predefinições que se possa deixar de lado. Mover um ficheiro para um caminho
+
+@ 0 1 0 0af0ada43be9f81a1fe03e3b56382258
++ `moveTo` exige `overwritePreexisting` ou `failOnPreexisting` no âmbito, e chamá-lo sem nenhum
+
+@ 0 1 0 09fc7262c93779f51345f7cc98f4ba35
++ percebido que a pergunta precisava de resposta fica a saber que precisa.
+
+@ 0 1 0 1e1c848659e918e51569d41a5dd9122f
++ A escolha também muda o que precisa de ser tratado. Com `failOnPreexisting` no âmbito, uma colisão
+
+@ 0 1 0 1ed1a199be1037701c0817f96156043b
++ As políticas são valores contextuais, por isso podem ser importadas para um ficheiro inteiro, ou
+
+@ 0 2 0 1f54f4a0562371e61ed0fc72fb59f105
++ Substituir uma entrada existente remove-a primeiro, por isso `overwritePreexisting` também
++ precisa de uma das políticas de remoção no âmbito.
+
+@ 0 2 0 1b2a5f8238be127700717d5c99038139
++ `Io.Error`, cujo motivo é `DirectoryNotEmpty`, a menos que `deleteRecursively` esteja no âmbito.
++ A remoção recursiva é, portanto, uma política que precisa de ser habilitada deliberadamente.
+
+@ 0 1 0 18fa7c21aa52e74518aa411b75ac1f3f
++ de ficheiros o conhece, com todos os links resolvidos. É esse o caminho que um registo indexado
+
+@ 0 1 0 12cf4a039e6cb4e90d10c0c8c94df18b
++ [algoritmo de hash](hashing.md) está no seu tipo, e no tipo de cada digest que ele aceita, de
+
+@ 0 1 0 092ec991770e6c260c353fd8aeedc923
++ row  `store() = data`  armazena os dados sob o seu próprio digest e devolve-o; nada, se o blob já estiver lá
+
+@ 0 1 0 08d23105bb3a0a00162cd708040115d2
++ row  `store.prune(digests)`  remove cada blob que não está no conjunto e devolve quantos removeu
+
+@ 0 1 0 07750b728b3e55ac0141a2b528448f86
++ Um blob é escrito num irmão com um nome único e movido para o lugar atomicamente, de modo que
+
+@ 0 2 0 16ac3e30df258e0707948d985f0013d2
++ O sistema de ficheiros em que um caminho está é um facto tipado sobre ele. `Ext4`, `Btrfs`,
++ `Apfs`, `Ntfs` e `Dos` são os *eixos* com que um caminho pode ser casado. Um sistema de ficheiros
+
+@ 0 1 0 1c8d84c20388f6650dc6cc5c55349c33
++ utilizador mover, como `$XDG_CONFIG_HOME`, são dados por `Xdg`. Aplicar um layout constrói um valor
+
+@ 0 2 0 0b2d45acee10967f02a3bedba36d549f
++ Muitos ficheiros são procurados não num local, mas ao longo de uma lista deles: um ícone em
++ qualquer um dos diretórios de dados XDG que o contenha, ou um ficheiro de configuração no
+
+@ 0 1 0 1389772ec0464de911b666975e64bb13
++ sistema do utilizador os guarde.
+
+@ 0 1 0 0989582576186c8b0cfe134be9f9d09b
++ `Watch.Event`s: um ficheiro criado, modificado ou removido, ou um diretório criado. O registo
+
+@ 0 1 0 10f29aa6b635c20c1402f31ef1aa7fe4
++ Os editores guardam em rajadas, e uma reconstrução quer uma notificação por rajada, e não uma
+
+@ 0 2 0 1598810af20fd53f1d15d1533c01f5ca
++ O observador predefinido usa as próprias notificações do sistema operativo sobre mudanças em
++ ficheiros. Onde elas não estão disponíveis, `watchers.polling` verifica a intervalos.
+
+@ 0 2 0 1ad8febfe6993bf20291b427d32b90b6
++ Nada acima nomeia a API de uma plataforma. As operações primitivas que um sistema de ficheiros
++ precisa de oferecer, que são stat, abrir, ler, escrever, listar, linkar e remover, são reunidas em
+
+@ 0 1 0 150d87a796d030ee0e2753cb67110b6e
++ código lê e escreve ficheiros na JVM e dentro de um componente. Uma operação que um backend não
+
+@ 0 1 0 1e8fc89255709d131e00416c4da86baa
++ - [Streams](streams.md) lê e escreve ficheiros uma parte de cada vez.
+
+@ 0 2 0 111f4ae02f0501c7075fbea8bd5e67c9
++ - [Compressão](compression.md#compressing-a-stream) escreve um ficheiro comprimido.
++ - [Hashing](hashing.md#hashing-a-stream) calcula o checksum de um ficheiro ou de um diretório.

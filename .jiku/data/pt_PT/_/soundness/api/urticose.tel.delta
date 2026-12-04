@@ -1,0 +1,673 @@
+jiku 2 language
+
+@ 0 1 0 05454dcfb7019e5414efb090a2650dff
++     _Urticose_ dá a cada identificador de uma rede o seu próprio tipo e valida-o no momento mais
+
+@ 0 1 0 1b8c4fe8c8e46bc81ca6d81543a22b60
++     texto, no instante em que é descodificado, por meio de `as[T]`. Um `Hostname`, um endereço
+
+@ 0 4 0 13baae89be38831211ac9373df0f0568
++     portanto, sabidamente bem formado onde quer que seja mantido, e as suas partes também são
++     tipadas: o host de uma URL é um `Hostname | Ipv4 | Ipv6` (o alias `Host`), a sua porta é um
++     número, e o tipo de uma porta regista o seu transporte (`Port over
++     Tcp`) e, para um literal, o seu número (`Port over Tcp of 25`).
+
+@ 0 3 0 1744a17b8ef49df010f1a6a4613cf74e
++     (ou o seu supertipo `Internet`) como parâmetro contextual, e um programa concede-o importando
++     `internetAccess.online` pelo nome, ou delimita-o com `internet(true)` e testa-o com
++     `online`; `internetAccess.offline` nega-o, lançando `Internet.Error` assim que a capability
+
+@ 0 1 0 0489d76ab0ba43b800b86b374b6b544e
++       colorida num terminal, com `UrlPalette` para a sua cor; mantido à parte para que analisar
+
+@ 0 2 0 090028088867ef1b0c08c216855a815e
++     - `urticose.dns` — `Dns`: o vocabulário da RFC 1035 de nomes, perguntas, registos e
++       mensagens, o seu codec de transmissão, `Dns.resolve` por meio do resolvedor da plataforma,
+
+@ 0 1 0 0587aff084982bc907b0474796574487
++     próprio guarda-chuva, de modo que um utilizador escreve `import soundness.*` e depois importa
+
+@ 0 1 0 0a354753907f14b8170edb6805bdf79b
++       enquanto o código compila) ou descodificada a partir de texto com `as[Hostname]`, que lança
+
+@ 0 1 0 13140d7d706638740bf02dee5c0d4966
++       converte num `Dns.Name` e `Dns.resolve` consulta-o. `Localhost` é o hostname `localhost`.
+
+@ 0 1 0 0de9b2d283a0802a1c3bf104ad460401
++   entry .showable   renderiza um hostname como os seus rótulos unidos por pontos
+
+@ 0 1 0 108d480eaa90f09f109311a260f97c32
++       Precisa de uma `Tactic[Hostname.Error]`; o given captura-a.
+
+@ 0 1 0 1587238aa088f353122025860b647b62
++         `host"…"`. O `#text` é o texto inteiro que foi descodificado e o `#reason` diz o que
+
+@ 1 1 0 0d1c44075f2ea272053ddf987ad22c30
++     entry #text   o texto que foi descodificado
+
+@ 0 1 0 04fc8b76cabc68af1ccf76a6d8ac0f9c
++       Um tipo opaco sobre `Text`, criado com `DnsLabel(text)` e lido de volta com a sua extensão
+
+@ 0 2 0 04893c18003756d51e7e9eabe2b5e1ea
++       um rótulo. Um `Hostname` é uma sequência deles, e `Hostname#dnsLabels` devolve-os. Ele é
++       `Showable` como o seu texto. A extensão `text` é declarada em `urticose.internal.Opaques`, a
+
+@ 0 1 0 1f5e8a44ec411b781dc1557e68d31e8c
++       Os membros do seu objeto companheiro são declarados em `internal.Opaques.DnsLabel`, de
+
+@ 0 1 0 078258a782a7ebb9177d3c092cab3cbe
++     entre colchetes como faz uma URL (`[::1]`), e é descodificado a partir de texto por meio de
+
+@ 0 2 0 1c3b8bc511c4fa5614306d39c6b39903
++       partir dos seus octetos com `Ipv4(192, 168, 0, 1)` ou a partir de um `Int` compactado, ou
++       descodificado a partir de texto com `as[Ipv4]`, que lança `IpAddress.Error` para qualquer
+
+@ 0 3 0 1f282f7d6c1ff7b418ee7d0ea2f9bcef
++       para `Data` e descodificado a partir dele (`in[Data]`, `data.as[Ipv4]`), como um resolvedor
++       ou um registo DNS `A` o transporta. O interpolador `ip"…"` atende às duas famílias e
++       obtém o seu tipo de resultado do literal.
+
+@ 0 1 0 061d0873e0da4e47070a063c7b6179e7
++       Os membros do seu objeto companheiro são declarados em `internal.Opaques.Ipv4`, de onde o
+
+@ 0 1 0 0d1415e3ab489845122f3dda5344ad14
++       partir dos seus oito grupos com `Ipv6(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1)` ou descodificado a
+
+@ 0 1 0 10019ea5c2d6564b07718c5f5af66705
++       os quatro últimos grupos compactados, cada um, num `Long`.
+
+@ 0 3 0 1ebeb9db9ac32e000e2c31f2e89e7ec2
++       dezasseis octetos em ordem de rede; ambas são declaradas em `urticose.internal`. Um
++       endereço é codificado para `Data` e descodificado a partir dele (`in[Data]`,
++       `data.as[Ipv6]`), como um registo DNS `AAAA` o transporta. O objeto companheiro também
+
+@ 0 1 0 0a48214b71a3f3160ca1b77613c16010
++       Os seus campos e os membros do seu objeto companheiro são declarados em `internal.Ipv6`, de
+
+@ 0 1 0 0901a4b9bf7625e41301758c693c5ab7
++     de `IpAddress.Error`, com as mesmas verificações da descodificação em tempo de execução: para
+
+@ 0 1 0 1b04355842612e700a31e905cdf112b4
++       endereços e os dois tipos de sub-rede lançam, para que um programa que descodifica qualquer
+
+@ 0 1 0 152ab74854fc65021d8cd9b5446b9e30
++         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4Subnet]` e `as[Ipv6Subnet]`, pelos descodificadores de
+
+@ 0 1 0 1403b74fcfe86ff9069f022dd1eb5796
++         como o motivo de um `EmailAddress.Error` ou `Url.Error` cuja parte de endereço é inválida.
+
+@ 0 1 0 06c72751e49addec1172d64e4135bb76
++           Um enum de catorze casos numerados, cada um com uma mensagem por meio de
+
+@ 0 2 0 18d743d050d177680d4043af29321523
++       Criada com `address.subnet(size)` num `Ipv4`, escrita `subnet"192.168.0.0/24"` ou
++       descodificada a partir de texto com `as[Ipv4Subnet]`. Os bits de host abaixo do prefixo são
+
+@ 3 1 0 0020bb5d6dca80a91fdaa691e662a3b1
++       Os seus campos e os membros do seu objeto companheiro são declarados em
+
+@ 0 2 0 1d6456b57be441791880badaebf7b7c2
++       Criada com `address.subnet(size)` num `Ipv6`, escrita `subnet"2001:db8::/32"` ou
++       descodificada a partir de texto com `as[Ipv6Subnet]`. Os bits de host abaixo do prefixo são
+
+@ 3 1 0 0eacacbba9a5a9541a1be128437dd0ab
++       Os seus campos e os membros do seu objeto companheiro são declarados em
+
+@ 0 1 0 1d9f8224367a75ac15d870b5352b757f
++     interpolador é transparente e obtém a sua família conforme o endereço contenha ou não um
+
+@ 0 2 0 12a4489047a9716d0b4b5eb9cf47b1b2
++       construído a partir de seis bytes com `MacAddress(1, 2, 3, 4, 5, 6)` ou a partir do seu
++       `Long` compactado, ou descodificado a partir de texto com `as[MacAddress]`, que exige seis
+
+@ 0 1 0 1c0d430ffbf4f4a41bad13d683eea415
++       lança `MacAddress.Error`. Uma `NetworkInterface` informa o seu endereço de hardware como um
+
+@ 0 1 0 0148fd77fef2dee9012eba7be314dbfb
++       Os membros do seu objeto companheiro são declarados em `internal.Opaques.MacAddress`, de
+
+@ 0 1 0 1a214615713755b70127c73377ebdac1
++ entry .Port   um número de porta cujo tipo regista o seu transporte e, para um literal, o seu número
+
+@ 0 1 0 06cbe7b745ebab8918b19eea9dcdba1b
++       `Port[Tcp]()` sem número pede ao sistema operativo uma porta efémera, vinculando e
+
+@ 0 1 0 11005bb5c67690b8110297da146f1107
++       codificada como o seu número; ela é inspecionada como `⌗25`, para que não seja confundida
+
+@ 0 1 0 003ff21075d61c2417f0cab893bdd034
++       Os membros do seu objeto companheiro são declarados em `internal.Opaques.Port`, de onde o
+
+@ 0 2 0 07caeca39e20195618f2a8affca3cd46
++     consultado no registo de nomes de serviço da IANA incluído na biblioteca, especificamente
++     para o transporte TCP, de modo que um serviço registado apenas sobre UDP, ou um nome
+
+@ 0 1 0 1a545aa35b122b6e1558fab8a74108ed
++     of 53`, e um nome registado apenas sobre TCP não compila (`[↯/s.100.11] docker is not a
+
+@ 0 1 0 17e3ccecc8175c5a08941a2857e33e17
++       cria. O given `allocatable` do seu objeto companheiro permite que `Port[Tcp]()` encontre
+
+@ 0 1 0 0d141301de9055ca01fe950d94803f0a
++       cria. O given `allocatable` do seu objeto companheiro permite que `Port[Udp]()` encontre
+
+@ 0 1 0 1ef97ec68c538c4a1355e202bcff3395
++     QUIC funciona sobre UDP, mas uma `Port over Quic` é um tipo distinto de uma `Port over Udp`.
+
+@ 0 1 0 00416b0a5a40be31191e0ce2f2c13526
++ entry .Allocatable   um transporte para o qual o sistema operativo consegue encontrar uma porta não usada
+
+@ 0 1 0 0f5951486b891e3a00dd730603ff27e0
++       são as suas instâncias, cada uma vinculando um socket de sondagem do tipo certo na porta 0 e
+
+@ 0 1 0 03222a020a62f3da12937b98bf0d3d06
++       apagado em tempo de execução e a sondagem ainda precisa de ser do tipo certo.
+
+@ 0 1 0 0ce3ed266168484508c65a03e0198f32
++       O que um servidor `Protocolic` (e `serve`) devolve em plataformas cujos servidores são
+
+@ 0 1 0 05abbe18bc6a62e50f1903c76af51e27
++       maneira sem condição de corrida de executar um servidor numa porta livre.
+
+@ 0 5 0 1940ef85c84d55a21667798800456ac9
++       of 8080)` e os seus irmãos, de modo que `tcp"8080".serve[Http](handler)` inicia um servidor
++       web. A classe de tipos fixa um tipo `Request` (uma capability, já que um pedido é uma
++       ligação viva), um tipo `Response` e um tipo `Server`, e o seu método `server` recebe um
++       handler que recebe cada pedido contextualmente e pode devolver uma resposta que
++       captura esse pedido — um corpo transmitido em stream retém legitimamente a ligação à
+
+@ 0 2 0 1535df9333873bed00191b42dbafe011
++   entry #Request   o tipo de um pedido que o handler recebe, uma capability
++   entry #Response   o tipo de uma resposta que o handler devolve
+
+@ 0 1 0 061498efd12ffbde0d33874452daf2c2
++   entry #server   inicia um servidor numa porta, com um handler para cada pedido
+
+@ 0 1 0 1223794ec2c57d520183caaee6a81947
++ entry .serve   `port.serve[Protocol](handler)`: inicia um servidor para um protocolo numa porta
+
+@ 0 4 0 19184e4255832a2704195faac79c2c46
++     request ?=> …` inicia o servidor que o given `Http is Protocolic` no âmbito descreve, com
++     o handler invocado para cada pedido, e devolve o `Server` do protocolo (um `Service`,
++     no caso do de scintillate). O given traz as suas próprias necessidades — uma `Tactic`, um
++     `Monitor`, logging — e são elas que o ponto de chamada precisa de ter no âmbito.
+
+@ 0 1 0 00dbdb80f029c6a90d1647d43fb79433
++ entry .Endpoint   um remoto e uma porta: onde uma ligação é feita
+
+@ 0 1 0 156039f9ca29d3220bdbf68759c4f7e4
++       tcp"80"`. Bibliotecas de sockets recebem um para se ligar, e um `Endpoint[Udp.Port]` é
+
+@ 0 1 0 1c9e0f66accaab8e08f4750d7513491c
++       o tipo de porta e a porta mantenha a marca do seu próprio tipo.
+
+@ 0 1 0 076f042311a0dc2f0038610aecbb4db5
++     `Ipv4` ou um `Ipv6` — que emparelha o seu texto renderizado com uma porta de qualquer tipo:
+
+@ 0 2 0 0859180ba84193541f04ac69669cb87f
++   entry .ipv6   um endereço IPv6 como remoto, na sua forma mais curta (sem colchetes)
++   entry .hostname   um hostname como remoto, como os seus rótulos separados por pontos
+
+@ 0 1 0 1b177348c1cf6c9518c5c94d915c0391
++       compila) ou descodificado a partir de texto com `as[EmailAddress]`, que lança
+
+@ 0 1 0 1c3ebf8b077daf2d142bf56049994788
++       Um endereço descodificado não tem nome de exibição; `EmailAddress(t"Hamlet", localPart, domain)`
+
+@ 0 1 0 048119bbe1150da31caf2955520698aa
++       Precisa de uma `Tactic[EmailAddress.Error]`; o given captura-a. Um domínio inválido é
+
+@ 0 2 0 1f660a65d6962f2201d61d935a3eefef
++   entry .encodable   codifica um endereço como o seu texto, com o nome de exibição, se houver um
++   entry .showable   renderiza um endereço como o seu texto
+
+@ 0 4 0 1e6e593614b42f06043af75c2a3c977b
++           row  `TerminalPeriod`  4  _the local part ends in a period, which is not allowed_  numa parte local sem aspas
++           row  `SuccessivePeriods`  5  _the local part contains two adjacent periods_  numa parte local sem aspas
++           row  `InitialPeriod`  6  _the local part starts with a period, which is not allowed_  numa parte local sem aspas
++           row  `UnescapedQuote`  7  _the local part contains a quote character which is not escaped_  numa parte local entre aspas
+
+@ 0 1 0 1e92e9d52190d77f1975c87a0fcbed7e
++       Uma parte local entre aspas é renderizada com as suas aspas, e um domínio IPv6 entre
+
+@ 0 1 0 1ed7f20f06684ad00ee5b8dc8fd6d30b
++     Um enum de dois casos, cada um contendo o seu `text`: `Unquoted(text)`, a forma comum, e
+
+@ 0 1 0 0730518cf64495f2108ca022ed62ad7a
++ entry .NetworkInterface   uma das interfaces de rede da máquina, com os seus endereços
+
+@ 0 1 0 1bc462173b578aa30fcc438db138d9e6
++       Um retrato de uma `java.net.NetworkInterface` como valor: o seu nome e nome de exibição,
+
+@ 0 1 0 19a622e9bb8020f71536e6aaa40c9f4b
++   entry .showable   renderiza uma interface como o seu nome
+
+@ 0 1 0 1bfad53c554379970e0b69eb28974e65
++   entry .Error   lançado quando a plataforma não consegue enumerar ou inspecionar as suas interfaces
+
+@ 0 1 0 13fcd0e718287fc91d1449b3a82449c1
++   entry #addresses   os endereços vinculados à interface, cada um com o seu prefixo e o seu endereço de broadcast
+
+@ 0 1 0 08ef86d069fea61e1311f54ee2622da2
++   entry #pointToPoint   se a interface é uma ligação ponto a ponto
+
+@ 0 1 0 1961bf074bf9df8c1ffc1ed44458c732
++ entry .InterfaceAddress   um endereço vinculado a uma interface de rede, com o seu comprimento de prefixo e o seu endereço de broadcast
+
+@ 0 1 0 1b6efd9be5448f3b116114ace821757e
++       comprimento do seu prefixo de sub-rede e, para IPv4, o endereço de broadcast.
+
+@ 0 3 0 14ea9c99b7cdb8061876cef278f735af
++       Uma `Internet` contém um único facto, `#online`, e é uma capability: um método que depende
++       de conectividade recebe uma contextualmente, para que o seu alcance apareça na sua
++       assinatura e nos conjuntos de captura do que ele devolve. `Online` é o subtipo que afirma
+
+@ 0 1 0 063ddd99c71468be08c0b49ae5494dfa
++       uma `Internet` que pode estar offline é transformada num com `#require` (lançando
+
+@ 0 2 0 07f2bdca47de4ff31bdd4bd91e727b50
++       `internet(online)` executa um bloco com uma `Internet` no âmbito, e `online` lê o facto da
++       que está no âmbito.
+
+@ 0 1 0 19e43214151fc3b51336b02c37f825b5
++       A capability não tem âmbito e é durável: não carrega estado, então pode ser armazenada e
+
+@ 0 1 0 17a05c58557fea8618d60e0c3285e8d9
++         `Internet#require` numa `Internet` offline, e por `internetAccess.offline` assim que um
+
+@ 0 1 0 00cdc4a9f1060671060999e84284d741
++ entry .internet   `internet(online)(block)`: executa um bloco com uma `Internet` no âmbito
+
+@ 0 1 0 13ef86a57f54797f0422b5a2cef73a57
++     o seu código sob `internet(false)`.
+
+@ 0 2 0 13e8fafb3c3c36b618345b5de8ae1336
++ entry .online   se a `Internet` no âmbito diz que a rede está disponível
++     Lê `Internet#online` da `Internet` contextual; precisa de uma no âmbito, como a que
+
+@ 0 1 0 03f092d24fcb99ec12a4a87f5f9b0c87
++       Se o código pode alcançar a rede é decidido pela presença de um `Online` no âmbito, e a
+
+@ 0 1 0 05236a0568cd3d0f0a6b69c1cf06d52c
++       `online` concede a capability em qualquer lugar onde é importado; `offline` faz qualquer tentativa
+
+@ 0 1 0 0f861d3a06cbb93e0b063ef1f48551f3
++       Um given inline, de modo que cada convocação cria um `Online` novo em vez de partilhar
+
+@ 0 2 0 1000c01213ac64f4062dbd6a50bc6d0c
++       compila) ou descodificada a partir de texto com `as[HttpUrl]` ou `as[Url[Label]]`, que lança
++       `Url.Error` quando o texto não é uma URL. O seu parâmetro de tipo é o esquema como um tipo
+
+@ 0 1 0 0503bbe8a3438ca00055929d7fc7e18b
++       tipadas: `#scheme` é um `Scheme`, `#authority` uma `Authority` (informações de utilizador,
+
+@ 0 3 0 19983d35156d7762060154f5e93fa991
++       da web e a codificação por percentagem. A autoridade é lida de forma estrita: um hostname
++       ou endereço IPv6 inválido é um `Url.Error` com o motivo `BadHostname` ou `BadIpv6`, e uma
++       porta precisa de ser um número em 0–65535. Uma URL sem `//` depois do seu esquema (`mailto:`,
+
+@ 0 1 0 073825c12921503102646a2e7e2a9c82
++       “qualquer tipo de URL”; `urlInterfaces.soundnessUrl` nomeia-a como a representante desse
+
+@ 0 2 0 063750d2b274e8f91bc3dd0373f5260b
++   entry .encodable   codifica uma URL como o seu texto
++   entry .inspectable   uma renderização de depuração, o texto canónico da URL
+
+@ 0 1 0 0fcc4e563fbcdb231d8b9f998d5633ac
++       o seu `toString`; o texto da URL mostra todas as partes que o tipo carrega.
+
+@ 0 1 0 02f6e414bc97d7c51bd8811fca81bd6a
++       Precisa de uma `Tactic[Url.Error]`; o given captura-a. O esquema é tudo o que vem antes do
+
+@ 0 1 0 0d8e832c4026ca6a04320d75737e9abc
++       autoridade vai até ao próximo `/`, `?` ou `#` e é descodificada como uma `Authority`; depois,
+
+@ 0 3 0 1dc8d8b48fc95abd0b7c345f8f659e13
++         `Expected(expectation)` para um carácter ou uma parte que não estava onde deveria;
++         `BadHostname(hostname, reason)`, que embrulha o `Hostname.Error.Reason` de um host inválido;
++         e `BadIpv6(reason)`, que embrulha o `IpAddress.Error.Reason` de um endereço inválido entre
+
+@ 1 1 0 1945931f6995ff690f7a39a7e8d0229f
++     entry #text   o texto que foi descodificado
+
+@ 0 3 0 0561fb613044121217ebe1bbfb333432
++     entry .text   substitui `Text` numa URL, codificado
++     entry .int   substitui um `Int` numa URL como número de porta, depois de um `:`
++     entry .encodable   substitui qualquer valor `Encodable in Text` numa URL, codificado
+
+@ 0 2 0 18ef2cf9f33c3845161b94f1b75e9bde
++   entry #authority   a autoridade — informações de utilizador, host e porta — ou `Unset` para uma URL sem `//`
++   entry #requestTarget   a localização e a consulta juntas, como uma linha de pedido HTTP as carrega
+
+@ 0 2 0 1cd371caf77b3efb16475012d68f46a0
++   entry #path   a localização como um `Path on Www`, com cada segmento descodificado por percentagem
++       A descodificação não pode falhar: a raiz de um caminho web é a `/` inicial, presente ou não.
+
+@ 0 1 0 07ef43141259139e1831796c003c5b04
++     se referem como "uma URL" por meio do domínio `Urls` de anticipation. Descodificar texto com
+
+@ 0 1 0 1d8b521292b961f114603a6730a80217
++     (`t"Hello world!"` torna-se `Hello+world%21`). O literal é verificado com valores de exemplo
+
+@ 0 1 0 0487e3c129dba6d719115e0d7cf458be
++   entry .showable   renderiza um esquema como o seu nome
+
+@ 0 1 0 10fd6422f1cbf38a1b5250f791c4e115
++ entry .Authority   a autoridade de uma URL: informações de utilizador opcionais, um host e uma porta opcional
+
+@ 0 2 0 04386c34301b684a1fcbeb9eff8c4368
++       descodificada de texto com `as[Authority]`, que lança `Hostname.Error`, `IpAddress.Error` ou
++       `Url.Error`: tudo antes de um `@` são as informações de utilizador, o host é um hostname, um
+
+@ 0 1 0 08a8c62e2a14128f08f689308c081a19
++       Requer uma `Tactic` para cada um dos três; o given captura-as.
+
+@ 0 1 0 01abdf8560d582fc15edb769b7e14d96
++       pelo seu nome literal, e a autoridade, que é `Unset` para uma URL sem `//`.
+
+@ 0 2 0 151e637e67b002fb163e8f7dc33bcc06
++       Um trait selado usado como o tipo de plano de `Path on Www`, que `Url#path` devolve e que
++       `url / "segment"` estende. O seu companheiro contém o `Filesystem` da web — chamado
+
+@ 0 2 0 053cc5c90ab8eca70e4d7f698d156b0c
++       codificação percentual como o seu escape — e os givens de raiz: a raiz é `%`, codificada como
++       `/`, e descodificá-la não pode falhar, já que o `/` inicial de um caminho da web é lido como a
+
+@ 0 1 0 1e13025bd621a6d2021cff9769ad6841
++       Puro, então um `Path on Www` é descodificado sem tática.
+
+@ 0 1 0 0c6cbcd727de937c1e538011850e3ffe
++       Não é um sistema de ficheiros de raiz única: um caminho na web pode ser relativo.
+
+@ 0 1 0 15cd025d3e3fd0b81fbfced54b720b47
++       Um `Teletypeable` diz como um valor é renderizado numa string teletype `e"…"`; este pacote
+
+@ 0 1 0 0305f8fb93666d331572dfc95d17904b
++       soundness.*` não traz nenhum given de um pacote, e funde-se com o pacote `teletypeables` de
+
+@ 0 1 0 1ff7a0b03438090a052815d1ee605c22
++       Sem o import, uma URL ainda é renderizada numa string `e"…"`, por meio do fallback de
+
+@ 0 1 0 060b662abd6c01a50880dcc5907d8942
++       Requer um given `UrlPalette` no âmbito para a cor. O texto simples da renderização é a
+
+@ 0 1 0 059333eebaf9b6020b8731e3ff55f324
++ entry .Dns   o vocabulário de DNS da RFC 1035: nomes, tipos de registo, perguntas, registos, mensagens e a sua forma de transmissão
+
+@ 0 1 0 0db586ed592062d719257414880c2dbf
++       o DNS compara nomes. Uma `Dns.Question` pede um `Dns.Type` de registo num nome; um
+
+@ 0 1 0 0a6169c23ba5a4890a61e99bf0545f73
++       `Unknown` que carrega os seus bytes; e uma `Dns.Message` carrega perguntas e registos com as suas
+
+@ 0 1 0 09c650935972ee9707096d7bf1d4c28f
++       As mensagens são codificadas para `Data` e descodificadas de `Data` com `in[Data]` e
+
+@ 0 2 0 0bdf3765f1cd33520184996fc91e75d8
++       dois bits, que aparecem como campos simples com valor predefinido `false`: o `unicast` de uma pergunta e
++       o `flush` de um registo. Trocar mensagens com um servidor de nomes é tarefa de
+
+@ 0 1 0 134030e7be95a7250e8f73ffea71c9f4
++         ou uma barra invertida, `\DDD` é um código de carácter decimal, e um ponto final é
+
+@ 0 1 0 01e3af2e70367bc51daffd79845909ac
++         `\.`, `\\` e `\DDD`; um escape malformado é `BadEscape`, e os limites aplicam-se.
+
+@ 0 1 0 1a274d85d953df281a3fad46b9a55254
++     entry .encodable   codifica um nome como a sua forma de apresentação
+
+@ 0 1 0 10e8c342eef71b99130e71b20fd64510
++         Requer uma `Tactic[Dns.Error]`; o given captura-a.
+
+@ 0 1 0 010b80737eadc5e10dffbbcdbee7c301
++     entry #parent   o nome sem o seu primeiro rótulo, ou `Unset` para a raiz
+
+@ 0 2 0 1e0e12ef4027aa620fdf845b58a80e50
++     entry #octets   o comprimento na transmissão, sem compressão: cada rótulo mais o seu byte de comprimento, mais o terminador
++   entry .Type   um tipo de registo por número, com os conhecidos como valores
+
+@ 0 1 0 17c96337c3f8fc9d17e85f25ce6be51e
++         o seu mnemónico, ou como `TYPE99` (RFC 3597) para um número desconhecido.
+
+@ 0 1 0 08653e9d0241a43600888f3ff424c2ab
++     entry .Cname   tipo 5: um nome canónico
+
+@ 0 1 0 1231bcdbdef6e75b0150c7c51efe8983
++     entry .Opt   tipo 41: o pseudorregisto EDNS(0)
+
+@ 0 2 0 1c3138e476c82cb00c477ed971101111
++     entry .Any   tipo 255: qualquer tipo, numa pergunta
++     entry .showable   renderiza um tipo como o seu mnemónico, ou `TYPE1234` para um número desconhecido
+
+@ 0 1 0 021d2a7a4df89738186753bb98d17ee0
++   entry .NetClass   a classe de um registo: `Internet`, `Any` ou qualquer número
+
+@ 0 2 0 174ccb2b591fc16e0ba537e1989be176
++         O campo de classe sem o seu bit mais alto, que na transmissão é uma flag do mDNS e não parte
++         da classe — exceto num registo `OPT`, cujo campo de classe é o tamanho do payload UDP de
+
+@ 0 1 0 139916e4064565901efa7652c0306708
++     entry .Any   classe 255, numa pergunta
+
+@ 0 1 0 0f129fcbec3c622b104239dd69de8c1a
++         resposta repete o da sua consulta.
+
+@ 0 1 0 0282c5b6c2c9d4d30c783cb0f9585771
++         Os quatro bits baixos das flags de uma resposta; o `extendedRcode` de um registo `OPT`
+
+@ 0 1 0 01ffd47d08faa04d19a2e4f5f9886951
++     entry .showable   renderiza um código como o seu mnemónico, ou `RCODE12` para um número desconhecido
+
+@ 0 1 0 0f0cd8ca399bb9de06ade4574ee5ee03
++   entry .Question   uma pergunta numa mensagem: um nome, um tipo e uma classe
+
+@ 0 1 0 028c3925a3358aaf1333ff3c7544ce0c
++     entry #rtype   o tipo de registo pedido
+
+@ 0 2 0 12a5c954fb9c363a0119023c00dfd2bb
++     entry #unicast   se uma resposta unicast é aceite (mDNS)
++   entry .Rdata   os dados tipados de um registo: um caso por tipo reconhecido, ou `Unknown`
+
+@ 0 1 0 1c6c4e04e567e9940c288e079dab3fe4
++         os seus bytes estruturalmente, já que o próprio `Data` compara por referência.
+
+@ 0 2 0 1488ffff7c6468940428747646b51e17
++     entry .Cname   o nome canónico de um alias
++       entry #target   o nome canónico
+
+@ 0 1 0 1b79553d8e73754e14ec979c44f95828
++     entry .Mx   um servidor de correio, com a sua preferência
+
+@ 0 1 0 0fd94f26435c5b4c01fb75a8134e1730
++     entry .Soa   o início de autoridade: o servidor primário, a caixa de correio responsável e os tempos da zona
+
+@ 0 1 0 1736713364e22b6015391374aaf5bf4b
++       entry #rname   a caixa de correio da pessoa responsável, como um nome
+
+@ 0 1 0 1b9fbc680a446c4d0d0c4495f97031f8
++           codificada como uma única string vazia. Compara os seus bytes estruturalmente.
+
+@ 0 2 0 06db1f84e5e43e2f17dae792abadb6a2
++       entry #texts   as strings descodificadas como UTF-8
++     entry .Opt   as opções EDNS(0) de um registo `OPT`, como pares `(code, data)`
+
+@ 0 4 0 05bfca334a209c9a120acdf9051f081a
++           Os outros campos do registo são reinterpretados num registo `OPT`: veja `Record.opt`.
++           Compara os seus bytes estruturalmente.
++       entry #options   as opções, cada uma um código e os seus dados
++     entry .Unknown   um tipo de registo que este vocabulário não interpreta, carregado como os seus octetos de transmissão
+
+@ 0 2 0 0225e8061032b6ae1d47d5c50447eaf7
++           Faz ida e volta de qualquer tipo (RFC 3597). Compara os seus bytes estruturalmente.
++       entry #rtype   o tipo de registo
+
+@ 0 3 0 10d99b545501e0b61293347a5353d0cb
++     entry .showable   renderiza os dados como um ficheiro de zona faria: um endereço, um nome, `pref name`, strings entre aspas, …
++     entry #rtype   o tipo de registo ao qual estes dados pertencem
++   entry .Record   um registo de recurso: um nome, um TTL, dados tipados, uma classe e o bit de flush do mDNS
+
+@ 0 3 0 14292f0fd7c1b6eb0d3c0054ec7e6010
++         registo é o dos seus dados. O campo `flush` é o bit de limpeza de cache do mDNS (RFC 6762
++         §10.2): o conjunto de registos de quem envia para este nome e tipo substitui o que quer
++         que um recetor tenha em cache. Ele é escrito como o bit mais alto da classe na
+
+@ 0 3 0 157cf74bd8b4354901707539905eafe8
++     entry .opt   um pseudorregisto EDNS(0) `OPT`, com o tamanho do payload UDP de quem envia e o bit DO
++         `Dns.Record.opt(udpPayload = 1232, dnssecOk = false, options = Nil)`: o nome do registo
++         é a raiz, o seu campo de classe carrega o tamanho do payload, e o seu campo de TTL, o RCODE
+
+@ 0 1 0 132d9446b3b785c1082e65f8ad1d1deb
++     entry .showable   renderiza um registo como `name ttl class type data`, com ` (flush)` quando o bit está ligado
+
+@ 0 4 0 1b06ba611d14ea8a19a80c69343d6486
++     entry #flush   se um recetor deve limpar a sua cache para este nome e tipo (mDNS)
++     entry #rtype   o tipo de registo, tomado dos dados
++     entry #key   a identidade do registo numa cache: o seu nome, tipo e dados, sem TTL nem bit de flush
++     entry #rdataBytes   os dados na sua forma de transmissão sem compressão
+
+@ 0 3 0 01925616318332b9180e30a1bdb5548d
++     entry #udpPayload   para um registo `OPT`, o tamanho do payload UDP de quem envia; caso contrário, `Unset`
++     entry #extendedRcode   para um registo `OPT`, os bits altos do código de resposta; caso contrário, `Unset`
++     entry #dnssecOk   para um registo `OPT`, o bit DO; caso contrário, `Unset`
+
+@ 0 1 0 003632999972fdac08311a57aa4dc6df
++     entry #truncated   se a mensagem foi cortada para caber no seu transporte (TC)
+
+@ 0 1 0 1beafccbd1ddea080ac6eb661c971f04
++   entry .Message   uma mensagem DNS: um ID, flags e as secções de pergunta, resposta, autoridade e adicional
+
+@ 0 1 0 133486ee7e8c140b0599fab6f2a518c2
++         `Data` com `in[Data]` e descodificada com `as[Dns.Message]`, que lança `Dns.Error` para
+
+@ 0 1 0 1205ca38e2e7fffe1b4519737fd0def7
++         violar são garantidos por `Name` e `Rdata.Txt` desde a construção; uma secção com mais de
+
+@ 0 1 0 056271dee888d476092e17a414e1f896
++     entry .encodable   escreve uma mensagem na sua forma de transmissão da RFC 1035, comprimindo nomes
+
+@ 0 1 0 015a5c4a400018d40c8dbfbc6be3db42
++     entry .decodable   lê uma mensagem da sua forma de transmissão, lançando `Dns.Error` se estiver malformada
+
+@ 0 2 0 0bd46bf4cce0512114366cfd5209ac1c
++         de registo com o comprimento errado são `BadRdata`, e bytes depois do último registo são
++         `Trailing`. Um alvo `SRV` comprimido é aceite, já que remetentes mDNS o emitem.
+
+@ 0 4 0 0f7b7ce404e9ff1f148f737117a51ffc
++     entry #questions   a secção de perguntas
++     entry #answers   a secção de respostas
++     entry #authority   a secção de autoridade
++     entry #additional   a secção adicional
+
+@ 0 1 0 0ac3e1b49862406610b40df0bfe756dd
++       `InetAddress.getAllByName`) todos os endereços do nome e devolve-os como uma lista de
+
+@ 0 1 0 13c365018cda704f0121ba78bacaff5b
++         e pela análise de nomes, por `Rdata.Txt`, pela descodificação de uma mensagem a partir de
+
+@ 0 1 0 028bc8af84b90603072762c3911a4278
++ entry .reverseName   o nome de proprietário do registo `PTR` de mapeamento reverso de um endereço
+
+@ 0 1 0 0f4156f5bce4b6551d1837f3a68dac7a
++       os seus métodos de extensão tenham uma sede estável, onde as representações dos tipos opacos
+
+@ 0 3 0 1120db812358b4e707f4a5d0be400a18
++       `urticose`, onde estão as suas páginas; os métodos de extensão declarados aqui são resolvidos
++       sobre esses tipos pelo âmbito implícito do seu prefixo.
++   entry .Opaques   os tipos opacos `Ipv4`, `MacAddress`, `DnsLabel` e `Port`, com as suas extensões
+
+@ 0 1 0 01955d4383aef4d813a3be47417b226e
++         extensão sobre os tipos são declarados aqui, ao lado das suas definições opacas.
+
+@ 0 1 0 1819c9206aa6693c149cfef8c3dbc4e9
++       entry .encodable   codifica um endereço como o seu texto em notação decimal com pontos
+
+@ 0 1 0 1649c7e7a2bfc5131ec5b05b59f49ee9
++           Requer uma `Tactic[IpAddress.Error]`; o given captura-a. São exigidos quatro grupos
+
+@ 0 1 0 0f9e5138ce0601a304dee09da84c1bbf
++       entry .dataEncodable   codifica um endereço como os seus quatro octetos na ordem de rede
+
+@ 0 2 0 1522fc05392ef71f1d6dfa44d93fe6fa
++       entry .apply   um endereço a partir de quatro octetos, ou do seu `Int` compactado
++           `Ipv4(192, 168, 0, 1)` compacta quatro octetos (cada um mascarado para os seus oito bits
+
+@ 0 1 0 1ebbfce3416579a51bf49ed153434f21
++       entry .encodable   codifica um endereço como o seu texto com hifens
+
+@ 0 3 0 165f7e5940e0a93b15f7af111d810259
++           Requer uma `Tactic[MacAddress.Error]`; o given captura-a. Este given chama-se `decoder`,
++           enquanto os outros descodificadores de texto da biblioteca se chamam `decodable`.
++       entry .apply   um endereço a partir de seis bytes, ou do seu `Long` compactado
+
+@ 0 1 0 08c8d06d4999f5211a10890d47d0db4b
++       entry .showable   renderiza um rótulo como o seu texto
+
+@ 0 2 0 16a78000e354bbf21daaeddc96f2b105
++       entry .showable   renderiza uma porta como o seu número
++       entry .encodable   codifica uma porta como o texto do seu número
+
+@ 0 1 0 15514fbd59e3e597071b449f50dff5a0
++           Parametrizado sobre qualquer subtipo de `Port`, já que uma porta é refinada rotineiramente
+
+@ 0 1 0 0c7c1a2e6583aa6f14de66bded22ec30
++       entry .showableOver   renderiza uma `Port over transport` refinada por transporte como o seu número
+
+@ 0 1 0 0cd725aacaf4d4b80fdaeb5c4d6f9722
++           coberta por nenhum dos dois e recorre ao seu `toString` quando exibida; `number.show` é a
+
+@ 0 1 0 121e8a8fbca68c8a114308fcf06e7d70
++       entry .decodable   lê uma porta a partir do texto do seu número, lançando `Number.Error` ou `Port.Error`
+
+@ 0 1 0 1b4f5fa21718e30d0a7d9ee2d7de2613
++       entry .unsafe   converte um número numa `Port over transport` sem verificar o intervalo
+
+@ 0 1 0 1c52e9967ad24372114f4674441e23e7
++           socket de sondagem desse tipo para encontrar uma porta efémera, então o resultado estava
+
+@ 0 1 0 0571b3c903135fb4103f99c6f1417362
++             `Port[transport](number)` e pela descodificação de uma porta a partir de texto; os
+
+@ 0 1 0 0cb83bdbc98e9d501c15b300c0017a17
++     entry .long   um `MacAddress` como o seu `Long` compactado
+
+@ 0 2 0 0ca6170b741109e7166ba2c7fdc83ac3
++     entry .int   um `Ipv4` como o seu `Int` compactado
++   entry .subnetPrefix   lê um prefixo de sub-rede de texto e verifica o seu intervalo, para os parsers de sub-rede
+
+@ 0 1 0 02ca650cdb17ab7e1fbb2455c747ba93
++         A case class `Ipv4Subnet` e o seu companheiro, exportados para o pacote `urticose`.
+
+@ 0 1 0 091bb53ad7919f6e175a71cd29717042
++         A case class `Ipv6` e o seu companheiro, exportados para o pacote `urticose`.
+
+@ 0 1 0 0ab11f1be57f80f813d7c250960f0774
++     entry .dataEncodable   codifica um endereço como os seus dezasseis octetos na ordem de rede
+
+@ 0 1 0 031248a69c8a3cff1de640f3ccc95484
++     entry .dataDecodable   lê um endereço de dezasseis octetos, lançando `IpAddress.Error` caso contrário
+
+@ 0 1 0 0d2a9432a3c5971d17e8b7d4e726898e
++         Tenta cada um de cada vez e lança `Hostname.Error` quando o texto não é nenhum deles; requer
+
+@ 0 1 0 1fac44a9676c3dee01442adbdf349a08
++     entry .showable   renderiza um endereço na sua forma mais curta, com `::` para a sequência mais longa de zeros
+
+@ 0 1 0 141cdcc7c61018ae18393711c0782f8f
++     entry .pack   compacta uma lista de grupos de 16 bits num `Long`, o grupo mais alto primeiro
+
+@ 0 2 0 04f8e5cda4d0357f096b32a14e539d05
++     entry #highBits   os quatro primeiros grupos, compactados num `Long`
++     entry #lowBits   os quatro últimos grupos, compactados num `Long`
+
+@ 0 2 0 11319a4d0f8a0e9406ddb3bb78c9e69d
++         A case class `Ipv6Subnet` e o seu companheiro, exportados para o pacote `urticose`.
++     entry .showable   renderiza uma sub-rede como `address/prefix`, com o endereço na sua forma mais curta
+
+@ 0 1 0 0e57846b08cafafd1b277b3d80bb106f
++   entry .bytes   os octetos de um `Ipv4 | Ipv6` na ordem de rede, quatro ou dezasseis, como `Data`
+
+@ 0 1 0 04c83ed34ab0bb6107822ccb45f3d16c
++       obtida da IANA se o recurso estiver a faltar), para o transporte pedido.
+
+@ 0 1 0 194cc712569855370416b47cfcbfb865
++     entry .substitute   ocupa o lugar de uma substituição com o seu valor de exemplo, em tempo de compilação

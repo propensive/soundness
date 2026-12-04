@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 059f0922207f041114515b8ab12e9533
++ # `SN-326` — Alinhamento de `=>` numa sequência de cases (aposentado)
+
+@ 0 1 0 04dd651f75e867ea0f8f02b7bf81ff14
++ Este erro já não existe. A página é mantida para que o código não seja reutilizado, e para
+
+@ 0 1 0 14230749fd6748fd133de260e4dd95ba
++ agora é o [Consequent](https://github.com/propensive/consequent), um verificador autónomo do

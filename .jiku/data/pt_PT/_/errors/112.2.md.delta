@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0e25c1ded1fa22821d7b3995d2362ca6
++ **Resolução.** Confirme que o produtor escreveu um quadro completo; verifique se a ligação foi
+
+@ 0 1 0 1e2968d07c9c68fa04d177095bc0164c
++ **Resolução.** Verifique se o produtor está a usar finais de linha CR-LF; entradas só com LF ou
+
+@ 0 1 0 1fd1655dc07c4b490f2c156bf40a9b6f
++ **Resolução.** Inspecione os bytes do cabeçalho; o valor precisa de ser um inteiro decimal simples.

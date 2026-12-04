@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0607beffe49cdee30ab2bf710c9eb9de
++ # Duas pontas que precisam de concordar
+
+@ 0 1 0 03241c7a8c9e95aa02e3b84c8de36517
++ Uma ligação enquadrada é tipada pelo que lê e pelo que envia: `Framed from Reply to Cue` recebe
+
+@ 0 1 0 02a95ebbe0c03ee00e6773bc9ac59973
++ modo errado não tem o tipo com que foi declarada.
+
+@ 0 1 0 00f95be2fb53d5541b90954b0b5d8256
++ [Enquadramento](../../soundness/modules/rpc.md#framing) descreve os registos na transmissão, e

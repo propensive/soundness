@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 2 0 017db55598b12fb61791553788735f8e
++ Um caminho é uma sequência de nomes que conduz através de uma hierarquia, e os factos sobre um
++ caminho são mantidos no seu tipo:
+
+@ 0 1 0 170b8bff0ffbfa2104b902dbfd26e278
++   [tipos infixos](../../philosophy/infix-types.md) usados em toda a parte.
+
+@ 0 4 0 122a1bf0e9a0038109f54e22b6ec5218
++ Estes são caminhos abstratos. Tratam da *forma* de um caminho, não de um ficheiro num disco. O
++ mesmo mecanismo está por trás de caminhos do sistema de ficheiros, de URLs e de qualquer outra
++ hierarquia. Ler e escrever ficheiros de verdade é assunto do
++ [sistema de ficheiros](filesystem.md).
+
+@ 0 1 0 1b18fc411e96699f15184e68e1a9e68d
++ absolutos, tomar o pai de uma raiz ou misturar um caminho Windows num POSIX, é descoberto em
+
+@ 0 2 0 1ce3eaba9c7a7ece09ef2c0fa8787da8
++ Aqui cada distinção é registada no tipo. Caminhos absolutos e relativos são tipos diferentes,
++ então um não pode ser confundido com o outro. A plataforma é um parâmetro de tipo, então os seus
+
+@ 0 1 0 19b1f5039f4f622e0165d8ed44b4e02b
++ permite que eles imprimam os seus resultados:
+
+@ 0 1 0 056a6210d4d2ddf60b2d2eaf3b2adb81
++ ### Construir um caminho
+
+@ 0 1 0 0e1f06d42d121c910ad84bb72c3e2891
++ row  `%`  a raiz do sistema de ficheiros POSIX
+
+@ 0 1 0 09c88de3c0abff6b0966f19d7a14021a
++ row  `/:`  num padrão, um nome retirado da frente
+
+@ 0 1 0 183f3af22727e6b411b4417d3717aeee
++ Um caminho absoluto desce de uma raiz com `/`. A raiz `%` é a raiz de um sistema de ficheiros
+
+@ 0 1 0 124cc5cf53c23c2e03db284d9d95b1d5
++ O [interpolador] `p"…"` escreve um caminho literalmente e verifica-o em tempo de compilação. Ele
+
+@ 0 1 0 10857995124672f3168948364077da94
++ Um caminho construído com `/` é, de início, neutro entre plataformas. `on` prende-o a uma
+
+@ 0 1 0 0b255164db584524150faa48a56e6f36
++ `toward` calcula o caminho relativo de um local para outro, e `conjunction` encontra o seu ancestral
+
+@ 0 1 0 00d832157d9ff04f0e3dda3416cb23b8
++ [descodificado](decoding.md#decoding-a-value):
+
+@ 0 1 0 12e5da4efac23bf61f6ac7f9965911fc
++ ### Desconstruir
+
+@ 0 1 0 12925b430f9cc2f61cbe67ddd8618b29
++ Um caminho é casado num padrão com o extrator `/:`, que retira nomes da frente. Um caminho pode,
+
+@ 0 1 0 0eb11735d68b57f01bca983d69a1135b
++ unidade do Windows ou uma partilha UNC, já que a raiz é parte do que um caminho *é*, e não
+
+@ 0 1 0 14e92508f336bb670335731da1a21350
++ Os nomes dos elementos de um caminho podem ser carregados no seu tipo, de modo que um caminho
+
+@ 0 1 0 0f89f53be66bea5c0ac6c3f921561b0d
++ [classpath](classpath.md), ou um ficheiro relativo a um projeto, seja verificado enquanto o código
+
+@ 0 2 0 07b3ba1f87bcdb48173a7fadc0d182b5
++ Onde os elementos não são conhecidos, como num caminho construído a partir de texto em tempo de
++ execução, ou lido de uma listagem do [sistema de ficheiros](filesystem.md), o tipo diz simplesmente
+
+@ 0 2 0 01f9c32eb5e7cd2809f613dff46892d7
++ Um caminho relativo também carrega a sua plataforma, então um `Relative on Linux` não pode ser
++ aplicado a um caminho Windows. Ele também carrega até onde sobe, na sua `Relation`. Um caminho
+
+@ 0 1 0 11a9ad9e04ffb4dd18380964f54cd8b0
++ - [Sistema de ficheiros](filesystem.md) lê, escreve e lista os ficheiros que os caminhos nomeiam.

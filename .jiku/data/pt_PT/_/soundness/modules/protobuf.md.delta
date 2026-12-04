@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 2 0 15b005a0cc3743b908b36eb763cf4716
++ Aqui ele é codificado e descodificado diretamente a partir de tipos Scala. Uma case class com
++ campos numerados *é* a definição de uma mensagem. Não há ficheiro `*.proto` a escrever, nem
+
+@ 0 3 0 1073e5d9861a93f00818b6a2b091dfd2
++ em ficheiros `*.proto`, um gerador emite código-fonte, e o build mantém os dois em sincronia. Essa
++ indireção compra schemas partilhados entre linguagens. Para um programa Scala que conversa com
++ um programa Scala, ou para um que simplesmente precisa de falar um protocolo proto3 existente, é
+
+@ 0 1 0 065fbef28aec82ce03413cac26a5d505
++ importações permitem que imprimam os seus resultados, com os bytes escritos em hexadecimal:
+
+@ 0 1 0 0797670d884e70fa07e43ab213c8f990
++ Uma mensagem é uma case class cujos campos carregam os seus números de campo do proto3:
+
+@ 0 2 0 023eefedf102530a0e8ee22dafaf847b
++ A descodificação também pode parar na mensagem genérica, para ser inspecionada ou convertida
++ depois. `read[Protobuf]` produz um valor `Protobuf`, e `as[Person]` converte-o.
+
+@ 0 2 0 16da83efa5d1f332135061208a498765
++ que são [lidos ou escritos diretamente](#parsing-directly). O parser preenche-o sem alocar uma
++ célula para cada elemento, e sem fazer boxing de um número, e o printer percorre-o por índice.
+
+@ 0 1 0 134d0a166227b9c90ae8b7edfb15c341
++ Um campo `List` é repetido. Ele mantém a sua ordem, e mantém os elementos que têm o valor predefinido:
+
+@ 0 1 0 040332ed15b372561055b8e2711d2c65
++ compactados num único campo delimitado por comprimento, como o proto3 exige de quem escreve.
+
+@ 0 1 0 1a38fb619f80d8fa1767eab6e7befbdb
++ Um `Map` torna-se as mensagens repetidas padrão de uma chave e um valor, então um
+
+@ 0 1 0 19622d56131d942b053b3ff515a5ae0b
++ ### Navegação numa mensagem
+
+@ 0 1 0 0babaf3ef526662518ae6ed2f2050bf4
++ campo pelo seu número: `Prim` é o campo 1, `Sec` é o campo 2, e assim por diante. Uma
+
+@ 0 1 0 049631db982ae8390bf60d1324638b24
++ É isso que se deve usar quando uma mensagem precisa de ser repassada com um campo alterado, e todo
+
+@ 0 1 0 1360d9cd335ec02702c83f5046e0bfe5
++ bytes, o seu offset, então uma falha na transmissão é depurada a partir do erro, e não de um dump
+
+@ 0 2 0 0f2bf1d73e4795790ffb457d87f8d230
++ row  `UnexpectedWireType`  um campo tem um tipo de transmissão que o seu tipo Scala não consegue ler
++ row  `Overflow`  um número é grande demais para o seu tipo
+
+@ 0 2 0 16ff446f643ecb74055d828be04daecc
++ O offset é uma posição dentro da mensagem, ou da mensagem aninhada, que está a ser analisada.
++ Aqui o último byte de um `Person` codificado perde-se:
+
+@ 0 2 0 1a0bcab62a7901de1e8e243751e1b15b
++ A compatibilidade com o `protoc` vem da construção, e dos testes. A mensagem de exemplo canónica
++ da documentação do Protocol Buffers é codificada nos seus bytes documentados, `08 96 01`:
+
+@ 0 1 0 03d4ae57408bc45805298afdec977ef9
++ completo. Uma mensagem sem anotações numera os seus campos a partir de um, na ordem em que são
+
+@ 0 1 0 0f2f778bef91734a1f50d4d6ae50c6d5
++ instâncias enquanto o código compila. Sem ele, um campo assim é descodificado por meio do seu
+
+@ 0 1 0 08142488c79a75ec01459b9d5063497d
++ que está a ser lido, exceto ao longo de um oneof, cuja mensagem é mantida enquanto a sua variante é
+
+@ 0 3 0 0e1c65e8219a634c1dbcad0f0c58e590
++ aninhado e outra para escrever. Nenhum campo é codificado num valor `Protobuf` intermediário,
++ e nenhuma mensagem aninhada é codificada e depois copiada para dentro da sua mãe. Com uma
++ instância no âmbito, `in[Protobuf]` usa-a:
+
+@ 0 1 0 1ad2a7ef0be1139d0dfe539822a9d3bc
++ impressa diretamente de um lado de uma ligação e descodificada por meio do valor `Protobuf` do
+
+@ 0 1 0 19681ac00683155f178abaab12b07156
++ `in[Data over Protobuf]` escreve os bytes num único passo, como o espelho de
+
+@ 0 1 0 0c73bfebe87a23e00aae35db7cba3085
++ as suas duas instâncias de uma vez, no seu objeto companheiro:
+
+@ 0 1 0 133cadbd5534696b1dc75ecbdefc1754
++ Uma única importação então seleciona a rota para cada mensagem e cada oneof no âmbito, sem
+
+@ 0 1 0 0dc8131203ac9a9e1a91a01909a80f22
++ row  `codecs.derived`  os codecs derivados, mesmo onde há uma instância direta no âmbito  os codecs derivados
+
+@ 0 1 0 19c5153a9010b00301c70fc9bacfe54a
++ Um valor `Protobuf` é um corpo de pedido ou um corpo de resposta, com o tipo de média

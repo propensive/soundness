@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06732a84668f57880dc34499a73a81fe
++ BASE-256 é a codificação que o TEL usa para transportar dados binários num documento de texto.
++ Este erro significa que o texto codificado contém um carácter que o alfabeto não define.

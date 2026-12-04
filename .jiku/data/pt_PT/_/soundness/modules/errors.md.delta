@@ -1,0 +1,162 @@
+jiku 2 language
+
+@ 0 1 0 06b8e4218f5666b807e28c79a5c615d3
++ a declaração: o seu código precisa de tratar a falha ou declará-la por sua vez.
+
+@ 0 1 0 08e4fc12404f6b3f0216a41680264823
++ pode fazer com que ela seja lançada como exceção, substituída por um fallback, recolhida junto com
+
+@ 0 1 0 170730dc27a5d3e514cb1eec8b1ffec8
++ trocando a [estratégia] no âmbito, sem reescrever a operação.
+
+@ 0 1 0 1505172fc5d51fd0024cb71f017bbf5a
++ row  exceções verificadas do Java  visível em cada assinatura ao longo da cadeia de chamadas  flexibilidade: há uma única resposta fixa, lançar
+
+@ 0 1 0 1728dd346ec90a6516a2411a762d97ff
++ é por isso que chamadas falíveis continuam a ler-se como código comum em
+
+@ 0 2 0 10f0b7d0257015a7069c10e472980623
++ Tudo vem do pacote `soundness`. Mais uma escolha decide se um erro regista um stack trace, e o
++ último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 14d0e0fca4d86c1f026afc86a5ec4fdf
++ Os exemplos giram em torno de uma única operação falível: ligar-se a uma porta, o que falha
+
+@ 0 1 0 1c743f221494d9ed1f5bf502816823aa
++ Um erro é uma case class que estende `Error`. A sua mensagem é escrita com o [interpolador]
+
+@ 0 1 0 0e79abd76ca55b8519222f1805f48acc
++ O interpolador `m"…"` constrói uma `Message`, que é um valor estruturado e não uma `String`. As suas
+
+@ 0 1 0 17242b72cc806bba0fc362d013629b16
++ Uma `Message` mantém a fronteira entre as suas palavras fixas e os seus valores substituídos. Uma
+
+@ 0 1 0 1c6146d64cd8ab7e1ebea894bca1de06
++ estrutura do que a sua renderização simples quando se escreve uma instância de `Communicable` para
+
+@ 0 1 0 12cbd3c533d1206c0720a108856873be
++ A exigência propaga-se. O código que chama `connect` precisa ele mesmo de declarar
+
+@ 0 1 0 07a6ea72bf9b54c80a4651541678dec2
++ Um método que pode falhar de mais de uma maneira nomeia cada erro com o seu próprio `raises`.
+
+@ 0 1 0 1beb5684738ce8880aed0c0a4d13b5cf
++ argumento a maneira de tratar os seus erros, a [tática], e `abort` é o que a chama.
+
+@ 0 1 0 1d136685f40e35f81c49baee0d6303f5
++ Onde uma operação falível é usada, uma *estratégia* no âmbito decide o que uma falha faz. A
+
+@ 0 1 0 1e54db0fe46db9a4137e3f37c83fd381
++ Uma estratégia aplica-se a tudo no seu âmbito. Outras maneiras de tratar uma falha aplicam-se a
+
+@ 0 1 0 0510057bf53156e018223fb36e3c1c5a
++ secções abaixo, comparam-se assim:
+
+@ 0 1 0 067799447d6e9d8200bb592b74b3a388
++ row  `safely`  um bloco  torna-se `Unset`
+
+@ 0 1 0 092ea2d9ca72411901ce80ae69c98ff3
++ row  `tolerate`  um método da tática ambiente  torna-se `Unset`, e o que foi registado é desfeito
+
+@ 0 1 0 1a310774d3d76c0713c1cbf2ea607579
++ *Tática* e *estratégia* são o mesmo tipo, `Tactic`. Elas distinguem-se apenas pelo âmbito a que
+
+@ 0 1 0 0dc3562abe1d71df1ee16f461c9404b2
++ bloco `safely` ou `unsafely`. Uma estratégia é importada uma vez e aplica-se amplamente, como faz
+
+@ 0 1 0 0f978d56d589f743126f5d47990c96dd
++ [classe de tipos] sem membros, então o seu given pode ser `erased`:
+
+@ 0 1 0 17eceb8c7fdde57b17b91f2c8d93b9e4
++ Os quatro tipos de falha diferem quanto a precisarem de ser tratados e quanto ao que acontece quando
+
+@ 0 1 0 18b1896fe8b2b8040c659e06793c5332
++ column  Precisa de ser tratada
+
+@ 0 1 0 1d46e8851ecb388a0f598c84531bc6ee
++ row  um `Error`  sim, ou declarada com `raises`  a tática no âmbito decide
+
+@ 0 1 0 1133c09582daac26103f254208079f74
++ Os dois compõem-se. Um `mitigate` dentro de um `recover` transforma um erro em outro e depois o
+
+@ 0 1 0 13e6eb7e684f51ba1dfb30ae97e255cf
++ Por omissão, o primeiro erro interrompe o trabalho. Algumas tarefas deveriam, em vez disso, reunir
+
+@ 0 1 0 035cf66fdd315e30161b691f6006b43c
++ contrário de `abort`, regista um erro e continua, e `accrue` combina os erros registados num só:
+
+@ 0 2 0 1d90bc6c3bfb5c4f150965b4332a6ff7
++ provisório que permite à execução prosseguir localmente enquanto o erro é registado na tática.
++ Assim que qualquer coisa tenha sido lançada, o resultado final do âmbito envolvente é descartado,
+
+@ 0 5 0 0c83fcf29652ced310cb9f26928e9c7a
++ `venture(…)` avalia o seu bloco imediatamente, sob a tática ambiente, de modo que cada erro que ele
++ lança se acumula exatamente como se acumularia fora dele. O seu resultado é um `Venture[Value]`: o
++ valor computado, se o bloco não registou nada, ou o marcador `Failed`, se registou. Um `abort`
++ dentro de uma empreitada é *delimitado*. Ele regista o seu erro e abandona apenas aquela
++ empreitada, não o âmbito inteiro, de modo que empreitadas irmãs contribuem cada uma com todos os
+
+@ 0 6 0 0cca473dd68d57da0d4aea1eddd853ac
++ `name()` *força* uma empreitada, o que dá o seu valor. Forçar só é permitido dentro de um `venture`
++ ou `guard` envolvente, chamado *âmbito de salto*. Forçar uma empreitada que falhou escapa para esse
++ âmbito e não regista mais nada, já que os erros da empreitada já foram registados. No exemplo,
++ se `name` falhou, a verificação de consistência é inteiramente saltada, enquanto `age`, que foi
++ avaliada na sua declaração, já contribuiu com os seus erros. Forçar uma empreitada fora de qualquer
++ âmbito de salto é um erro em tempo de compilação, porque não haveria um lugar bem definido para
+
+@ 0 2 0 05571c8a0ebece3e15393e2615e7fbec
++ `guard` executa o seu bloco apenas se a tática ambiente estiver *limpa*, sem nada registado até
++ ali. Se algo foi registado, o bloco é saltado, e o âmbito desiste em favor dos erros já reunidos.
+
+@ 0 2 0 1e3ed88b15cc8fa6126513b5110c7711
++ Nada disso custa coisa alguma quando os erros não estão a ser acumulados. Sob uma tática que para
++ no primeiro erro, qualquer erro já escapou, então `guard` simplesmente executa o seu bloco e
+
+@ 0 1 0 026f51616638d6c31980f1b9190c587d
++ valor do bloco, ou `Unset` se o bloco registou um erro ou abortou. Ao contrário de `safely`, ele
+
+@ 0 1 0 003caaabac7b61371bb15743dae26f82
++ acumulativa desfaz o que o bloco registou:
+
+@ 0 1 0 1e2fd520baa6d59b11910de726f78d02
++ É assim que um codec descodifica um campo opcional de forma tolerante. O descodificador do campo foi
+
+@ 0 1 0 0bc9caaeffee15f21b2f16dbe87908a6
++ Juntas, estas são as operações para relatar e conter uma falha enquanto os erros estão a ser
+
+@ 0 5 0 1fcfe84e7669a40e0521809a132341d7
++ row  `abort(error)`  `Nothing`  sai do âmbito, ou apenas da empreitada em que está
++ row  `raise(error)`  um valor substituto  continua, com o erro registado
++ row  `venture(…)`  um `Venture[Value]`, `Failed` se o bloco registou algo  as suas irmãs continuam a ser executadas
++ row  `guard(…)`  o valor do bloco  o bloco é saltado se algo foi registado antes dele
++ row  `tactic.tolerate(…)`  um valor `Optional`, `Unset` em caso de falha  o que o bloco registou é desfeito
+
+@ 0 2 0 1c150e733d5065170704e6f2c8337b04
++ dentro de uma estrutura, na qual o código está a trabalhar no momento, e `track` a mantém à
++ medida que um percurso desce. Sob `validate`, um erro registado é emparelhado com o foco no
+
+@ 0 1 0 147bae6cf41b3b8e0438631ef3790748
++ Este é o mecanismo por trás de cada relato de “qual campo falhou” nos formatos de dados.
+
+@ 0 1 0 12854949b9304f560e4006b0688e878f
++ ele mesmo um erro, um `Expectation.Error`, já que o código estava a verificar a coisa errada:
+
+@ 0 1 0 1b88e73296be06d80110e6a9aab38b3e
++ Um `Error` pode registar um stack trace ou omiti-lo. O given `Diagnostics` no âmbito decide:
+
+@ 0 2 0 0ac697bab46e2cb41e830475c3de00af
++ row  `errorDiagnostics.stackTracesDiagnostics`  regista um stack trace, para depuração
++ row  `errorDiagnostics.emptyDiagnostics`  não regista nenhum, o que é mais barato onde um erro é esperado e tratado
+
+@ 0 1 0 1ca7c3f46214edac05b32003d2768289
++ registado é lido e exibido.
+
+@ 0 1 0 19c936286a357e590f3ce47926650742
++ Muito do que foi dito acima depende de haver um given no âmbito. O relato comum do compilador
+
+@ 0 2 0 15088d63a19454ed1203d6eaa68894fa
++ não onde. Com `import soundness.*`, há no âmbito um gancho de diagnóstico que, em vez disso,
++ explica a falha. A sua mensagem nomeia o valor a ser resolvido e as instâncias candidatas que foram
+
+@ 0 1 0 0dc9b0f544679f8c016c330385e903c0
++ Um descodificador que não pode ser [derivado](derivation.md#when-derivation-fails) porque o tipo

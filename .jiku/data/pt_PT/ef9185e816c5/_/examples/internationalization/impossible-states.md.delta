@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1862b2d11fa687010cdbeb82c65f3242
++ Uma `Locale` regista no seu tipo os idiomas que pode representar, e um `Polyglot` só é lido sob

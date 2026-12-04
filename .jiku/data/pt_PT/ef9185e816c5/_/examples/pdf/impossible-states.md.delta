@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1b70a20c3601e0a300ebfded2e1edf54
++ Se as páginas são contadas a partir de zero ou de um é uma pergunta que cada biblioteca de PDF
+
+@ 0 1 0 12f189ac5f8c2cd80d2d0220f4db4143
++ então um número puro, que poderia significar qualquer um dos dois, não é aceite.
+
+@ 0 1 0 1fe246770a279abe096ace9b47879127
++ O exemplo é compilado, e não é executado, já que lê um ficheiro.

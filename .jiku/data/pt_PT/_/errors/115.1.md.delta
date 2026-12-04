@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0282491ca0eea12f1249829b3acaa718
++ de controlo, validade UTF-8 dos quadros de texto e os códigos de fechamento permitidos.
+
+@ 0 1 0 00e1d530dfb6d2020fb049f67128d70b
++ ligação com o código de fechamento apropriado, o que a implementação faz. A mensagem nomeia o

@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 0bcc04e50da492801e10c2aca7667f12
++ Este documento define os significados canónicos dos métodos de fábrica e de inicialização
+
+@ 0 1 0 0870c9c0b0d8b7be1e044ffd20560621
++ Cada nome tem um único significado; as secções abaixo dão cada um por completo:
+
+@ 0 1 0 0a95cc4c641185cc0a868b181c708bc8
++ row  `create`  padrão  faz um recurso passar a existir num sistema externo  diretórios, ficheiros, sockets, FIFOs
+
+@ 0 1 0 0386fc72bff5b45205b3e7cb12d3620a
++   de quem chama para ser preenchida, e depois congelada num resultado imutável. Exemplos:
+
+@ 0 2 0 02626111056907fa1b7370eefa62b866
++ Faz um recurso passar a existir num sistema externo, e sempre tem efeitos colaterais. Usado
++ para recursos do sistema de ficheiros (diretórios, ficheiros, sockets, FIFOs). É a contrapartida
+
+@ 0 1 0 0c01459b3a8413a91c8168ba6278b0db
++ Devolve um contexto operacional novo para uma operação repetível. Os exemplos incluem uma nova
+
+@ 0 1 0 10ef1dec82d81ed61a0beabe7d33d9fb
++ transporte de ficheiro aberto (`Openable.initialize`) ou uma nova sessão
+
+@ 0 2 0 0fc51f678534cd64109e6064ce0dc1c8
++ de ter o token, o que na prática significa escrever `(using Unsafe)` ou estar dentro de um bloco
++ `unsafely`. Cada método assim é nomeado com um prefixo `unsafe` seguido de uma letra maiúscula —
+
+@ 0 1 0 177e564eb316c67a186c8b7e4d6b840d
++ Isso é verificado. A regra `S1.1` do Consequent é `strict` para cada componente, então um método
+
+@ 0 1 0 0b2348b7230084d9045385fd5f1ad2c1
++ método é renomeado em vez de isentado: `Regex.apply(parts)(using Unsafe)` tornou-se
+
+@ 0 1 0 19887b7e032ce44d107cff3d399a47be
++ restrição é sólida deve ficar num comentário ao lado delas.
+
+@ 0 1 0 1c8e2fd327a88e8b1223ef15c5b67948
++ A recíproca — um método com prefixo `unsafe` precisa de ser restrito — é `S1.2`, e por enquanto é
+
+@ 0 1 0 002c6f79c2dee4ae169dfb16b574dcff
++ Restringi-las é desejado e está registado como acompanhamento, e não recusado: um teste mostrou
+
+@ 0 3 0 19af2adfec18cc1009c90d5d0c50d200
++ própria: ele está num grupo de extensões que carrega uma cláusula
++ `using Optionality[optional.type]`, e um `(using Unsafe)` explícito vincula-se a essa cláusula
++ inicial, então o método precisa de sair do grupo antes de poder ser restrito.
+
+@ 0 2 0 1fd55f0afe247d681271a801e0bc0349
++ Até lá, o censo as conta como `unsafe-ungated`, que é o registo confiável: um aviso `S1.2` é
++ descartado sempre que o compilador já relatou algo numa posição envolvente no mesmo ficheiro.
+
+@ 0 1 0 1e11b945608b78c603d24da9ef98d3dd
++ O próprio `unsafely` não é coberto: o prefixo precisa de ser uma palavra inteira — `unsafe` sozinho,

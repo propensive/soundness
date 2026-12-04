@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 18f71a3d3a1db00e00aa627677f1f7f4
++ ### Pedidos de assinatura de certificado
+
+@ 0 1 0 0dfee08909cfa90004a2959c423b046e
++ Não se envia uma chave a uma autoridade certificadora. Envia-se um *pedido de assinatura*,
+
+@ 0 1 0 17880b3a56facf5f124609e81638e399
++ privada para mostrar que quem pede a possui. `Certificate.Request` cria um:
+
+@ 0 2 0 18ab804e53af51100ee7cd4b6223ccea
++ Um pedido é codificado em DER e em PEM como um certificado, e o
++ `openssl req` lê-o. O sujeito pode ficar vazio, já que uma autoridade que valida
+
+@ 0 3 0 1b9017a0dc9e34230dca857978a4a14d
++ chave do pedido, como uma chave de uma cifra nomeada. `proven` verifica-o
++ pelo algoritmo que o próprio pedido nomeia, que é o que uma autoridade faz. O
++ [HTTPS automático](automatic-https.md) envia um pedido assim para obter um certificado.

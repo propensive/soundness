@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1726ac0264c344d910bbf861fce577d2
++ Cada pergunta é um pedido HTTP, e uma resposta em streaming chega em fragmentos por uma ligação
+
+@ 0 1 0 0e60080cdfff1d180abed7b68822de86
++ O exemplo é compilado, e não é executado, já que chamaria um fornecedor pela rede.

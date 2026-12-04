@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0fd5c41c900bdca61e28d709b6f5a498
++ `show` gera um documento inteiro num só `Text`, do que um documento grande não precisa.

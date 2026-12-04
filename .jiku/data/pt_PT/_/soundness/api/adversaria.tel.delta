@@ -1,0 +1,140 @@
+jiku 2 language
+
+@ 0 1 0 134e0559f38d60b3155ab7350355ea3a
++     Convocar `Annotated` para um tipo produz as anotações do próprio tipo, dos seus campos ou das
+
+@ 0 1 0 17f381e39953402002cf9acb3db34522
++     A biblioteca também define `@name`, a anotação que cada formato de serialização do Soundness
+
+@ 0 1 0 0517b57f517cf06c112ef4bdb05252f8
++     campos de um registo pelo nome em tempo de execução por meio de uma tabela de acessores
+
+@ 0 1 0 0040b2eca36ab10105bd4f2a4dec913e
++ entry .Annotated   uma classe de tipos cujas instâncias contêm as anotações estáticas de um tipo, dos seus campos ou das suas variantes
+
+@ 0 1 0 1ff829dc3e677393150afcb47abcd450
++       inline no objeto companheiro, gera uma para o que for pedido. O pedido é um tipo
+
+@ 0 1 0 1c0cd4740a826cbc0ccc483f3c3f6fe4
++       - `T is Annotated` — todas as anotações do próprio tipo `T` e dos seus campos;
+
+@ 0 1 0 18a112086af2c5d919d702975f868a7f
++       A restrição observa-se melhor uma preposição de cada vez:
+
+@ 0 1 0 071387f7bac413c3025fd9d6da857be9
++       As anotações são reconstruídas no código gerado a partir das suas árvores, então os
+
+@ 0 3 0 1fa6279740e27229009bf9460eba5ff2
++   entry .annotations   gera a instância de `Annotated` para qualquer pedido, enquanto o código compila
++       Um given transparent inline no objeto companheiro, portanto no âmbito implícito:
++       `summon[T is Annotated by A on "field"]` expande-o com o tipo de anotação
+
+@ 0 1 0 156245e79c3eedc31169d0c8e0f577c6
++       variantes (o `Limit`). O seu tipo de resultado é o mais preciso entre `Annotated.Fields`,
+
+@ 0 1 0 1adfdf94d276532917567f55859ca60c
++   entry .Fields   a instância para uma consulta sobre um tipo e os seus campos: as suas anotações, por nome de campo
+
+@ 0 2 0 0d4a186fe7e61ec41c9bee9fb8b91995
++         *qualquer* tipo para as suas anotações do tipo pedido, de modo que um campo com apenas
++         outras anotações aparece com um conjunto vazio; `fieldAnnotations` filtra-os.
+
+@ 1 1 0 1a50b28bc055125b1ca9e535f512206a
++     entry #fields   o nome de cada campo anotado, com as suas anotações do tipo pedido
+
+@ 0 1 0 050b56f4dbbd74661b01c2804d563329
++         encontrou. É o que `summon[T is Annotated]` devolve, então os seus membros são os que quem
+
+@ 1 1 0 09a9686ae4b7279b1b29557b74fa5a25
++     entry #fields   o nome de cada campo anotado, com as suas anotações do tipo pedido
+
+@ 0 1 0 1cb4caf57721b72417517c4282d25cad
++         carrega nenhum `unique`, não importa o que os seus campos carreguem.
+
+@ 0 1 0 08bfa7e153f2a87a0eaab2f4c48a0db5
++   entry .Field   a instância para uma consulta que casou exatamente um campo: o seu nome, e uma lente sobre ele
+
+@ 0 1 0 1b66397b7ab33cf21a6033d6b4da7997
++         `field` e `lens` não compilam: o tipo da instância regista se o casamento foi único.
+
+@ 0 1 0 1d07cd2df4ce165e0225edb8bbe9075e
++         `lens.update(value, replacement)` devolve uma cópia com ele substituído.
+
+@ 0 1 0 0815918707b8b250069cd1b40cc56080
++         campo e cujo `Target` é o seu nome como tipo literal.
+
+@ 0 1 0 0643acd004875a5700670e812c3a6c5e
++         enum `S` para as suas anotações do tipo pedido.
+
+@ 0 2 0 0487bc9bc78927e80b9464a0b7ef43a8
++     entry #subtypes   o nome de cada variante, com as suas anotações do tipo pedido
++     entry #apply   o nome de cada variante, com as suas anotações: o mesmo mapa que `#subtypes`
+
+@ 0 2 0 14052c2bb27ca2891429c6771ce906e1
++     entry #subtypes   o nome de cada variante, com as suas anotações do tipo pedido
++     entry #apply   o nome de cada variante, com as suas anotações
+
+@ 0 1 0 022d9ca83ea53ae71f024998f09178f7
++ entry .Dereferenceable   uma classe de tipos para alcançar os campos de um registo pelo nome, como valores de um único tipo
+
+@ 0 3 0 1850c226d254942b00f6ec450e062ae8
++       instância é um given inline no objeto companheiro, portanto no âmbito implícito para
++       qualquer tipo. Um registo cujos campos são todos `Int` é desreferenciado `to Int`;
++       qualquer registo é desreferenciado `to Any`, cobrindo todos os campos.
+
+@ 0 1 0 02a0e3fcb0e151c0001d3a003560b883
++       A leitura cobre cada membro campo do tipo certo, inclusive os `val`s de um objeto. A
+
+@ 0 2 0 172532958c766d070a54e1d14ddbb23a
++       cujo tipo aceita qualquer valor do tipo `Result` da instância: um `val` calculado num corpo
++       não tem nada a escrever, e um campo `Long` de um registo desreferenciado `to Any` não
+
+@ 0 1 0 05b8bea37fc5bed707e5fb650c0d9916
++       `select(entity, name)` lê o campo por meio do seu acessor gerado. O nome deve ser um dos
+
+@ 0 3 0 0467a786b4bde5b009e723ecc612a4e7
++       tipo mais estreito que `Result`. A lente reconstrói o registo com o construtor primário,
++       substituindo um campo. Por ser uma ótica, ela compõe-se com qualquer outra.
++   entry #update   uma cópia do registo com o campo nomeado substituído, ou `Unset` se ele não pode ser escrito
+
+@ 0 1 0 0c8bdec471068a1a03ef9d4f1ebf92b6
++   entry #modify   uma cópia do registo com uma função aplicada ao campo nomeado, ou `Unset`
+
+@ 0 1 0 05e15faecbc48df31699beccf991fd04
++   entry #members   todos esses campos, como um mapa do seu nome para o seu valor
+
+@ 0 2 0 1d283e5e4de7864c086ceb324aa4ad9f
++ entry .membersOfType   os valores de todos os campos de um registo que têm o tipo pedido
++     Uma extensão sobre qualquer valor: `record.membersOfType[Int]` são os `values` da sua
+
+@ 0 2 0 186fe3d5e8399dfb10243576be0047e1
++     carregam nenhum `A`, indexados pelo nome do campo como `Text`. Devolve um mapa vazio para
++     um tipo cuja instância não é baseada em campos, de modo que quem chama não precisa de casar
+
+@ 0 1 0 185c6d03d9c64151178c574d15dd8040
++ entry .relabelling   os nomes serializados dos campos de um tipo para um formato, a partir das suas anotações `@name`
+
+@ 0 2 0 0cf366a3417533080e612f1fe5bf1474
++     que vale para todos os formatos. Os campos sem `@name` estão ausentes e mantêm os seus
++     próprios nomes. A derivação de cada formato do Soundness lê-o, então uma única anotação
+
+@ 0 1 0 1d6dfc46790209ca095d541ea30769bb
++ entry .variantRelabelling   os nomes serializados das variantes de um tipo soma para um formato, a partir das suas anotações `@name`
+
+@ 0 1 0 1f71b1306357ba770a8e559de105d2e4
++     cada variante renomeada é mapeado para o seu discriminador em `Format`, com um
+
+@ 0 1 0 0562c0cdaa7dae841f24155e465dd00c
++     precisa de saber *quais* campos estão marcados — o `@attribute` e o `@unqualified` do
+
+@ 0 1 0 15f18008ee4f576f1852e964bf945930
++     constrói as anotações de cada campo num `Set` dentro de um `Map`.
+
+@ 0 2 0 00c7bbd1ccc1ddfe1ed9c6b78653e026
++     `typeAnnotation[T, A]` é o `A` que anota o tipo `T` — não os seus campos —, reconstruído uma
++     vez, onde é pedido, ou `Unset`. Lê o payload de uma anotação numa classe, como o
+
+@ 0 3 0 10bec867dc510c111d636049ad4dd917
++       campo ou variante em cada formato de serialização; `@name[Json](t"first_name")`, apenas
++       em JSON. Vários `@name`s com formatos diferentes podem estar num mesmo campo, e um
++       específico de formato tem precedência sobre o sem formato para o seu formato. As derivações

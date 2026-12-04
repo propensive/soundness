@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 05605b0eaf0492f71579b678e983c7fb
++ # Uma paragem de gradiente além do fim
+
+@ 0 3 0 0faaeca58ca91c2c07b1fd8f01142387
++ Uma paragem de um gradiente tem um deslocamento entre zero e um. O deslocamento é um número
++ limitado, então o compilador lê o literal, e uma paragem que fica além do fim do seu gradiente
++ nunca é escrita num desenho.

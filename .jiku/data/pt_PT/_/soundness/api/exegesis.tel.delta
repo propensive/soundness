@@ -1,0 +1,1013 @@
+jiku 2 language
+
+@ 0 1 0 12415a71b6fc6899025de6ff62d7bc05
++     **servidor** é uma única chamada a `Lsp.listen`, cujo bloco regista um handler tipado para
+
+@ 0 1 0 1a7d3dbdf00ec9e61274de4369b4f1f6
++     uma sessão com um `Lsp.Server` — um comando a executar, ou um par de streams já ligados a
+
+@ 0 1 0 17a7c60f11e953f40a352bfd5ce1bf1f
++     cada pedido e notificação que um editor envia. Um **proxy**, `Lsp.proxy`, é as duas
+
+@ 0 1 0 0612847a0e4cfaf913200dbde2ea9a7b
++     encaminhando tudo e alterando o que os combinadores `rewrite` registam.
+
+@ 0 1 0 0f7419211c048592165ed2342730f2c1
++     implementação dela num despachante JSON-RPC, e `Lsp.Connection` guarda o proxy de cliente
+
+@ 0 1 0 17a1698683efc3a905f75a3d6444d813
++     A forma de um servidor é o **registo**: o bloco passado a `Lsp.listen` recebe emprestado
+
+@ 0 1 0 165c88ca64f232a21315018df59b73db
++     ali o seu handler. As `ServerCapabilities` do servidor são derivadas do que foi registado,
+
+@ 0 1 0 1753b268e47195a91acd2736e4b3f0cc
++     registo. Quando o bloco retorna, o registo é consumido: nada pode ser registado assim que
+
+@ 0 1 0 15fc3f514d7f4b9618abf46ef75c2670
++     Um **handler** é uma função de contexto. Um handler com âmbito de documento (`Focused`)
+
+@ 0 2 0 1cb02039bc7363001ee8af619d29548c
++     âmbito de workspace (`Ambient`) recebe apenas o workspace e o emissor; e o payload de cada
++     pedido chega como um parâmetro de contexto marcado com tag, lido por um acessor de mesmo
+
+@ 0 1 0 099013026cdfbe2f194e297b1dc78a30
++     transmissão do motivo, no caso de um pedido, ou um `window/logMessage`, no caso de uma
+
+@ 0 1 0 0d03ccaab9bf831913ba895e18c82e7d
++     `query` e o tipo `Document` partilham os seus nomes com membros de outras bibliotecas do
+
+@ 0 1 0 0fc23d0db2a00f1d020922cabcc747bf
++     `Lsp.Connection`; os pedidos devolvem `Optional[Hover]`, `CompletionList` e
+
+@ 0 1 0 1afedbcdb37ee7af11fc21775b478f4c
++       o outro um proxy que executa o servidor indicado pelos seus argumentos.
+
+@ 0 1 0 11c43cf3166a06f6022cf6953cc69997
++     `soundness`. As traits de transmissão e as demos não são, e são acedidas com
+
+@ 0 1 0 1e0c22584aa7a4bf0fff326eb601395c
++     `Lsp.Observer.silent` e `Lsp.Server.sessional` — ficam nos objetos companheiros dos seus sujeitos,
+
+@ 0 1 0 176df1d8eb4b2c0815a337462b9de4d3
++ entry .Lsp   o protocolo: os seus tipos, o registo de handlers, `listen`, `proxy` e a metade cliente
+
+@ 0 1 0 1023a31146ad36de195daa099955de09
++       `Lsp` são duas coisas que partilham um nome. Como **trait**, é a superfície de
+
+@ 0 1 0 1311ad771be6f623180c2b38514e7121
++       própria é possível (`dispatcher` roteia-a), mas a API de registo é a forma prevista de
+
+@ 0 1 0 00a8a716da74bdef0d97cb71d281b1d8
++         …), os combinadores de registo (`hover`, `complete`, `opened`, `command`, …), o
+
+@ 0 1 0 0b914110b84edcb8170e8171b851d184
++       O registo é possível onde quer que um `Lsp.Registry^` esteja em âmbito — o bloco de
+
+@ 0 1 0 124422b64198959a1be553ccc7e458ec
++       grande divide os seus recursos entre métodos.
+
+@ 0 1 0 139176d2044e3b1b1f85f8d7de12c40a
++       Importe `Lsp.*` dentro do objeto que o usa: vários dos seus membros (`document`,
+
+@ 0 1 0 08bdb48db4bfa2eb1873514fc48a8d76
++   entry .Position   uma linha e um carácter, ambos a partir de zero, em unidades de código UTF-16
+
+@ 0 1 0 13cec29db293725502d36350d76d751a
++         um deslocamento em unidades de código UTF-16, a codificação predefinida do protocolo e a
+
+@ 0 1 0 118b6ea3b579ebc3144148b02fefce50
++     entry #span   a posição como um `Span` de largura zero na sua linha
+
+@ 0 1 0 1087def22b32f3241569c7dd68be383e
++         para que cada uso o partilhe.
+
+@ 0 1 0 1551ef370a7675fa0cd2c6c29e1dbdeb
++     entry #span   o intervalo como um `Span` sobre a sua área
+
+@ 0 3 0 1a94325c032f0f491d051458f634ff31
++         Uma mensagem lida apenas pelo seu `method`, que falta a uma resposta, e pelo seu `id`,
++         que falta a uma notificação. Ambos são opcionais, então cada mensagem é descodificada, e
++         um proxy usa um envelope para classificar uma mensagem sem conhecer a sua forma: sem
+
+@ 0 1 0 099743bb311e61a30134361e3049af5a
++   entry .TextDocumentIdentifier   um documento identificado pelo seu URI
+
+@ 0 1 0 0ea0e99997a9649717317a7e7b77dac7
++   entry .VersionedTextDocumentIdentifier   um documento identificado pelo seu URI e pela sua versão
+
+@ 0 1 0 031703cd984a991f0045370ade23ffb4
++         a sessão regista como `Document#version`.
+
+@ 0 1 0 06b6e35ab9c0b7d315bb0e9bd0e0756b
++         `Lsp.listen(name, version)` envia-os; `Connection#initialize` devolve-os dentro do
+
+@ 0 1 0 0637d1a12376138a136a1875dce4d331
++   entry .Folder   uma pasta do workspace: o seu URI e o seu nome de exibição
+
+@ 0 2 0 01def58d23fca3ef124384278953dcc5
++         Derivado por `Registry#capabilities` a partir de um registo `complete(triggers*)`, com
++         `resolveProvider` definido quando `resolveCompletion` também foi registado.
+
+@ 0 1 0 10a0470f0bdcb8510c37a7b44fa637a6
++         Derivado de `formatOnType(first, more*)`: o protocolo exige um carácter de disparo e
+
+@ 0 1 0 1338fb65243a04491df7cf147c6e0585
++     entry #firstTriggerCharacter   o carácter que deve disparar a formatação
+
+@ 0 1 0 00242a38c4a970081537f84fd602fc47
++   entry .SemanticTokensOptions   a legenda que os tokens semânticos de um servidor usam, e quais pedidos ele serve
+
+@ 0 1 0 0f511fadd7dcea2f04bc6b4727878a9b
++         `range` quando `semanticTokensRange` foi registado.
+
+@ 0 2 0 10d9e7dd2f65125a0195ad9fa73f4189
++         As opções que `diagnostics(options)` recebe no registo: o protocolo exige que um
++         servidor diga se os diagnósticos de um documento dependem de outros ficheiros e se ele
+
+@ 0 1 0 07cbf7dfe7128c5f0298dcae8c7d84cc
++     entry #interFileDependencies   se uma alteração num ficheiro pode alterar os diagnósticos de outro
+
+@ 0 2 0 0a69ae9f34365a2705bfc2f62b33a44d
++         Derivado de cada registo `command(name)`; ausente quando não há nenhum.
++     entry #commands   os nomes dos comandos registados
+
+@ 0 3 0 111d6d2c80dfec7902930599b672a5df
++         O registo enviado no resultado de `initialize`. Um servidor construído com
++         `Lsp.listen` nunca escreve um: `Registry#capabilities` deriva-o dos handlers
++         registados, com cada flag de fornecedor definida exatamente quando o seu handler existe,
+
+@ 0 1 0 0255bd01114a52f006ded0bc7fcd4e7b
++         o registo derivado por último. Um proxy altera o registo do servidor upstream com
+
+@ 0 1 0 1caad5bf0c4cb63211ab7b4572d3a047
++         Cada campo é opcional e tem `Unset` por omissão, que o codec omite.
+
+@ 0 1 0 1a0d46a49ba3e6cf1d3d47b17f695efd
++     entry #completionProvider   conclusão, com as suas opções
+
+@ 0 1 0 1451ff52f24e77f412ab68c8e34c7251
++     entry #signatureHelpProvider   ajuda de assinatura, com os seus caracteres de disparo
+
+@ 0 3 0 06a650cc14b43665083ead605264ff8d
++     entry #documentLinkProvider   links de documento, com as suas opções
++     entry #codeLensProvider   code lenses, com as suas opções
++     entry #documentOnTypeFormattingProvider   formatação durante a digitação, com os seus caracteres de disparo
+
+@ 0 1 0 0134144f38c0089b1dd514103776062d
++     entry #semanticTokensProvider   tokens semânticos, com a sua legenda
+
+@ 0 1 0 08c43d85ea77d8c21dc9ac86ca549014
++     entry #diagnosticProvider   diagnósticos por pull, com as suas opções
+
+@ 0 2 0 073b105012a54ef8133464d66278fc83
++     entry #executeCommandProvider   comandos, com os seus nomes
++   entry .InitializeResult   a resposta do servidor a `initialize`: as suas capacidades e a sua identidade
+
+@ 0 1 0 1e01477a2567a49a0d33f69f78269187
++         num proxy. O objeto companheiro guarda o codec JSON derivado.
+
+@ 0 1 0 17de742cc83344e417596e0082bbfd96
++   entry .MarkupContent   texto para exibição, em Markdown a menos que o seu tipo diga o contrário
+
+@ 0 2 0 0360f342428a7e6f10f08df7c72631c1
++         `markdown` por omissão; `plaintext` é o outro valor que o protocolo conhece.
++     entry #kind   `markdown` (o predefinido) ou `plaintext`
+
+@ 0 3 0 102ef3262f392c301b089d68f11046e9
++         O `triggerKind` é o número do protocolo: 1 para um pedido explícito, 2 para um
++         carácter de disparo (então informado em `triggerCharacter`), 3 para um novo pedido de
++         uma lista incompleta. Um handler `complete` lê-o como `context`, que é `Unset` quando
+
+@ 0 2 0 0d8b7677e3322bcd0abf3840ff151ebf
++     entry #triggerCharacter   o carácter digitado, quando um carácter de disparo pediu conclusão
++   entry .CompletionItem   uma conclusão: o seu rótulo, tipo, detalhe, documentação e texto de inserção
+
+@ 0 1 0 063454bfaf0346bb1ff726b31cfc981f
++         completa-o em `resolveCompletion`, levando em `data` o que for preciso.
+
+@ 0 1 0 1f94d5db4acc5c7e18df9aeee1f20b8d
++   entry .CompletionList   os itens que um pedido de conclusão devolve, e se há mais
+
+@ 0 1 0 0d211df7bdd2b7010374384ac1718e27
++         à medida que o utilizador digita, em vez de filtrar a lista que já tem.
+
+@ 0 1 0 17222d5418087e180636c6fbe89d9885
++   entry .ReferenceContext   se um pedido de referências quer incluir a declaração
+
+@ 0 1 0 0d7c14f01a687629083662c0439a5066
++   entry .DocumentSymbol   um símbolo num documento, com o seu tipo, intervalos e filhos
+
+@ 0 2 0 1380a2076d0634c1189cfd61929eb47d
++         símbolo do protocolo (em oposição ao `WorkspaceSymbol` plano): um símbolo aninha os seus
++         `children`, e o seu `range` abrange a definição inteira, enquanto `selectionRange`
+
+@ 0 1 0 1784a3c2186677241c3f68762d8ec4b5
++         `deletingFiles` podem devolver para alterar uma operação de ficheiro antes que ela
+
+@ 0 1 0 0211a28f4c8052b107e453151053fbb2
++         Um handler `codeActions` lê-o como `context`; uma correção rápida costuma ser calculada
+
+@ 1 1 0 0e521d845c3c02fb17e822a52ab10d28
++     entry #title   o título mostrado ao utilizador
+
+@ 0 1 0 16c2ff0e44ee7c6704520db5f0a3e38c
++   entry .ParameterInformation   um parâmetro de uma assinatura, pelo seu rótulo
+
+@ 0 1 0 0d695050335058e01a14d0fa95b280b6
++   entry .SignatureInformation   uma assinatura: o seu rótulo, documentação e parâmetros
+
+@ 0 1 0 1324907e0636f18d17c896e47a250da5
++   entry .SignatureHelp   as assinaturas num ponto de chamada, e qual delas está ativa
+
+@ 0 1 0 048b8c389e2aadee16ad7cc90c5e627e
++     entry #startCharacter   o carácter da primeira linha em que a dobra começa, se não for o fim
+
+@ 0 1 0 01deaa384782ad8811d1cb9694cb612a
++     entry #endCharacter   o carácter da última linha em que a dobra termina, se não for o fim
+
+@ 0 1 0 16c4a192c2c735090900449d1d781d76
++         executa o comando enviando `workspace/executeCommand`, ao qual um registo
+
+@ 1 1 0 0052f8c0902ac1fc0c671e2057bcb12a
++     entry #title   o título mostrado ao utilizador
+
+@ 0 1 0 11642db8a46e1f9d0fce89d853d0818a
++   entry .CodeLens   um comando mostrado inline num intervalo
+
+@ 0 1 0 018dc8b8b293aeac01e5e3bb51c41af5
++     entry #tooltip   texto mostrado ao passar o rato sobre o link, se houver
+
+@ 0 1 0 092ceb12056e41100310a69de63eba42
++   entry .ColorInformation   um literal de cor num documento: o seu intervalo e o seu valor
+
+@ 0 1 0 15abc8e2ec59128412e5ea1768cc3bb1
++         da cor que o utilizador escolheu (`#ff0000`, `rgb(255, 0, 0)`, …) com a edição que a
+
+@ 0 1 0 02de03477d98e4d2100a1310765abd4a
++     entry #label   a grafia mostrada ao utilizador
+
+@ 0 1 0 0d02c098f875bdac0fc6b2b9b8ccda2f
++   entry .CallHierarchyItem   um chamável na hierarquia de chamadas: um símbolo com a sua localização
+
+@ 0 1 0 00cdf0590f3018bc156fe4616d323ef4
++         os seus handlers de entrada e de saída recebem como `item`. `data` leva o que o servidor
+
+@ 0 1 0 0e4e9e78c32245870370727090ce3106
++   entry .TypeHierarchyItem   um tipo na hierarquia de tipos: um símbolo com a sua localização
+
+@ 0 1 0 04eea926f4da5a5e11f4231f7295f3ee
++         os seus handlers de supertipos e de subtipos recebem como `item`.
+
+@ 0 2 0 1914df11ea0fba1e1773116f20eae1de
++         Informada no registo, `semanticTokens(legend)`, e anunciada nas capacidades: cada
++         token em `SemanticTokens#data` indica o seu tipo e os seus modificadores por índice nessas
+
+@ 0 1 0 04cb6a253d78937406ca3b96870f621a
++         codificação do protocolo: cinco inteiros por token — delta de linha, delta do carácter
+
+@ 0 1 0 0ba4f75e76f38cac18565ef96843a55e
++     entry #resultId   um identificador para este resultado, que um pedido de delta posterior indica
+
+@ 0 1 0 0312a401736961771f47702888cb23e2
++   entry .SemanticTokensEdit   uma inserção num array de tokens anterior
+
+@ 0 1 0 088d5897ec99f0e218199281a0304fa3
++   entry .InlayHint   um rótulo mostrado inline numa posição, como um tipo inferido
+
+@ 0 1 0 039b6f47e118d1bb1a235374c5cb2996
++     entry #tooltip   texto mostrado ao passar o rato sobre a dica, se houver
+
+@ 0 1 0 002c3a27bae216a01602d2bee5d72212
++   entry .InlineValueContext   o estado do depurador sob o qual um pedido de valores inline é feito
+
+@ 0 1 0 10e559327aec4f63013cc3b669e02195
++   entry .InlineValueText   um valor mostrado inline num intervalo durante a depuração
+
+@ 0 1 0 0bd67ad4f3098dbc14d5852ec874a671
++         tipo `full` é modelado: `kind` tem-no por omissão, e um relatório inalterado é expresso
+
+@ 0 2 0 1f9f7b1dd5fea5b7184ce30de821335f
++     entry #kind   `full`, o predefinido
++     entry #resultId   um identificador para este resultado, que um pedido posterior indica
+
+@ 0 1 0 004fba5f8108b7cb00da6bbf9e8f202a
++   entry .WorkspaceSymbol   um símbolo em qualquer lugar do workspace, com a sua localização
+
+@ 0 1 0 146d7ec27edabb9303de43c9aaf9e329
++     entry #containerName   o nome do contentor do símbolo, se houver
+
+@ 0 1 0 0b56e65c25d15b2a01dabd5ca8667603
++   entry .FileEvent   um ficheiro observado que foi criado, alterado ou eliminado
+
+@ 0 2 0 0f78b7cedec759470230008f831c5c49
++     entry #uri   o URI do ficheiro
++     entry #type   se ele foi criado, alterado ou eliminado
+
+@ 0 1 0 1a43c8565cc1394d14a8401b9a90bf35
++   entry .FileCreate   um ficheiro prestes a ser criado, ou recém-criado
+
+@ 0 2 0 169e08a10bc7db7718f2e5b6ae74a0d7
++     entry #uri   o URI do ficheiro
++   entry .FileRename   um ficheiro prestes a ser renomeado, ou recém-renomeado
+
+@ 0 1 0 1a4b22baf2f5b502095943322c32782a
++   entry .FileDelete   um ficheiro prestes a ser eliminado, ou recém-eliminado
+
+@ 0 2 0 0baeb4f3a7d3aead09c319eb0d31742d
++     entry #uri   o URI do ficheiro
++   entry .Diagnostic   um problema num intervalo: a sua severidade, código, origem e mensagem
+
+@ 0 2 0 12c5afde44b31b2a1951980ac4ccf6f0
++     entry #message   a mensagem mostrada ao utilizador
++   entry .MessageActionItem   um botão de um `window/showMessageRequest`, pelo seu título
+
+@ 0 1 0 1e43c46128a88440162296ff5040c1c3
++         de quem chama e a captura, então descodificar uma severidade exige uma tática em âmbito,
+
+@ 0 2 0 08d1cc88a5e5d7e007f82ef5059a1e73
++     entry .encodable   codifica a severidade como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 2 0 1bbdd59282d07f1f1aed8fe2904342ff
++     entry .encodable   codifica o nível como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 2 0 11d1d398de5f09df1e830fb103318f73
++     entry .encodable   codifica o tipo como o seu número no protocolo, a partir de 0
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 2 0 1eeec82d248f73730aba04e80f546a93
++         `TypeParameter`. Alguns partilham o nome com tipos Scala (`Text`, `Unit`), o que é
++         inofensivo para casos de enum, mas significa que `CompletionItemKind.Unit` precisa de ser
+
+@ 1 2 0 02ccd1ad299d15340d8478999a3f6275
++     entry .encodable   codifica o tipo como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 1 0 0f9f06dc4be4ecbc13580a3975ffbfd2
++         crases no código-fonte e precisam de ser qualificados (`SymbolKind.String`). O decoder
+
+@ 1 2 0 1d5d26d273ca816f1da02144d97941c1
++     entry .encodable   codifica o tipo como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 3 0 1fb2deffb80241ad08e670074e7c099d
++     entry .encodable   codifica o tipo como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
++   entry .TextDocumentSaveReason   por que um documento está a ser guardado: `Manual`, `AfterDelay` ou `FocusOut`
+
+@ 0 3 0 14ba986d7a39b9ad06b66c44ee172810
++     entry .encodable   codifica o motivo como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
++   entry .SymbolTag   uma tag num símbolo; apenas `Deprecated` está definida
+
+@ 0 2 0 0c0635d8a0ce9f5b0c3d17509df32736
++     entry .encodable   codifica a tag como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 3 0 0c815ab36ac81c670be4e4d9bc519184
++     entry .encodable   codifica o tipo como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
++   entry .FileChangeType   o que aconteceu com um ficheiro observado: `Created`, `Changed` ou `Deleted`
+
+@ 0 2 0 137b16a218509955028c985fd1521e44
++     entry .encodable   codifica a alteração como o seu número no protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
+
+@ 0 2 0 1e2e9087eec601a013fe77a5933bc8ed
++         O handle que um handler com âmbito de documento lê como `document`: o texto que o
++         editor informou até agora para o documento indicado pelo pedido, com as alterações
+
+@ 0 2 0 0a99801c0fd729fe128a121b1c376c64
++         `document` a uma variável externa, ou capturá-lo numa tarefa, é um erro de
++         compilação —, enquanto cada valor que ele devolve (`Text`, `Position`, `Range`) é um
+
+@ 0 2 0 042a54762749528a15df012ccd339979
++         a codificação de posição predefinida do protocolo e a unidade dos caracteres de `Text`. Uma
++         posição além do fim do texto ou da sua linha é limitada, como o protocolo exige. As
+
+@ 0 2 0 171752ec72eb5e59114c25b2d4ccbea7
++         Um pedido que indica um documento que o editor nunca abriu não chega a nenhum
++         handler: a sessão regista um `Lsp.Error` com o motivo `InvalidParams`, _the document
+
+@ 0 1 0 0dce6b4aba8b23bc0c7b4615d364c21e
++     entry #fullRange   o intervalo da primeira posição até ao fim do texto
+
+@ 0 1 0 1bee70826c97d3630f10d6447d7f3fd6
++         O handle que cada handler lê como `workspace`: os URIs dos documentos abertos, um
+
+@ 0 1 0 1ad6840e4fc6a5c31d998ac2054391f5
++         Não são modeladas, pois o registo de capacidades do cliente é grande e um servidor lê
+
+@ 0 1 0 0c38930207b9f78a028eb77b580b0de5
++   entry .Focused   a forma de um handler com âmbito de documento sem payload
+
+@ 0 1 0 1ed41a1d19d740fe06ca47dea7a251dc
++       handler recebe emprestados o documento indicado pelo pedido, o workspace e um
+
+@ 0 1 0 1ef6cb0df9298f6c14da1d69c3c8e1b0
++   entry .Focused1   um handler com âmbito de documento com um payload com tag
+
+@ 0 1 0 0e9fb6e92ca4cf7f1141a85334084c7f
++   entry .Focused2   um handler com âmbito de documento com dois payloads com tag
+
+@ 0 1 0 0d81ce36fe9b22290b9434960a325235
++   entry .Focused3   um handler com âmbito de documento com três payloads com tag
+
+@ 0 1 0 0b75e4fc4f9191ee03bbafd2f0fbf199
++   entry .Ambient   a forma de um handler com âmbito de workspace sem payload
+
+@ 0 1 0 0b7e655034c77c8c10b3c87fa82c28e1
++   entry .Ambient1   um handler com âmbito de workspace com um payload com tag
+
+@ 0 1 0 1c7d1b14ead1145d0f213d1bbf9b0823
++       `CommandHandler` os seus `arguments`, `ResolveHandler` o seu `item`.
+
+@ 0 1 0 12f9cdc5e8a999800f8d1e007a3a6c0d
++   entry .SavingEditsHandler   o handler de `textDocument/willSaveWaitUntil`: edições a aplicar antes de guardar
+
+@ 0 1 0 0f74f1d78a7ff32119de0582a2aefe86
++   entry .CodeActionsHandler   o handler de `textDocument/codeAction`: um `range` e o seu `context`
+
+@ 0 1 0 0fe98b7d70afab0e02d65580925e7b46
++   entry .ColorPresentationsHandler   o handler de `textDocument/colorPresentation`: uma `color` e o seu `range`
+
+@ 0 2 0 1c4c88a0aea7dd57191b9f80846a8bac
++   entry .SupertypesHandler   o handler de supertipos de `typeHierarchy`: de um `item` aos seus supertipos
++   entry .SubtypesHandler   o handler de subtipos de `typeHierarchy`: de um `item` aos seus subtipos
+
+@ 0 1 0 04300abfa8cfd96f1a29d6b3029bda78
++   entry .InlineValuesHandler   o handler de `textDocument/inlineValue`: um `range` e o seu `context`
+
+@ 0 1 0 0307d28c099941340bed275227459c8d
++   entry .ResolveHandler   o handler de um pedido `*/resolve`: um `item` devolvido preenchido
+
+@ 0 1 0 03ca98d290913a1304de36eb32f59180
++       recebeu antes, e o handler devolve-o com os seus campos calculados sob demanda já
+
+@ 0 1 0 1309892698c6ab2f0e057e2855f1af43
++   entry .document   o documento atual, dentro de um handler com âmbito de documento
+
+@ 0 1 0 0b94b83406dcbbc913b024ac94d53f14
++       handler `Focused` estão em âmbito.
+
+@ 0 1 0 1b7def857b60a0420d71e786a01cb07a
++   entry .position   o payload `position` de um pedido de hover, definição, renomeação ou similar
+
+@ 0 4 0 056803a82e0de68118a74be2d0662b36
++   entry .range   o payload `range` de um pedido de ação de código, inlay hint, formatação de intervalo ou similar
++   entry .options   o payload `FormattingOptions` de um pedido de formatação
++   entry .newName   o novo nome que um pedido de renomeação pede
++   entry .character   o carácter digitado, num pedido de formatação durante a digitação
+
+@ 0 6 0 03b59fb8d66f6bc212652640a2ba14f1
++   entry .reason   por que um documento está a ser guardado, num handler `saving` ou `savingEdits`
++   entry .color   a `Color` de que trata um pedido de apresentação de cor
++   entry .positions   as posições sobre as quais um pedido de intervalo de seleção pergunta
++   entry .previousResultId   o id de resultado sobre o qual um pedido de delta de tokens semânticos se baseia
++   entry .identifier   o identificador de diagnóstico que um pedido de diagnósticos por pull indica, se houver
++   entry .query   o texto de consulta de um pedido de símbolos do workspace
+
+@ 0 3 0 0b694b950a11e1e317e5e8e575982da1
++   entry .includeDeclaration   se um pedido de referências quer incluir a declaração
++   entry .item   o item de que trata um pedido de resolve, de hierarquia de chamadas ou de hierarquia de tipos
++       Genérico sobre o tipo do item, então o handler nomeia-o: `item[CompletionItem]`,
+
+@ 0 2 0 0db45e48280923cb08b9be99f613a82b
++   entry .context   o contexto de um pedido de conclusão, ação de código ou valor inline
++       Genérico: `Optional[CompletionContext]` num handler `complete`, `CodeActionContext` em
+
+@ 0 5 0 1746cfac07f518590b2c07564aaa987f
++   entry .changes   as alterações de conteúdo de um handler `changed`, ou os eventos de ficheiro de `watchedFiles`
++   entry .files   os ficheiros de que trata um handler de operação de ficheiro
++   entry .ready   regista o que executa assim que o editor envia `initialized`
++       Cada combinador de registo recebe um handler e precisa de um `Lsp.Registry^` em âmbito
++       — o bloco de `listen`, ou um método que recebe `(using Lsp.Registry^)` — e regista o
+
+@ 0 1 0 0da2953de71f76f81b80f37cf072f625
++       contexto de um handler é tipada uma única vez, na definição. Um segundo registo do
+
+@ 0 1 0 05bab2a63b104542003cc0e7854d6b99
++   entry .terminating   regista o que executa quando o editor envia `shutdown`
+
+@ 0 1 0 146088fb583f859a010cd39d081a5dea
++   entry .opened   regista o que executa quando o editor abre um documento
+
+@ 0 1 0 1aa9770767e234ab057d951374b8f673
++   entry .changed   regista o que executa depois de as alterações do editor num documento serem aplicadas
+
+@ 0 5 0 13e3bffb99a904c2120cf02eab3f79d0
++   entry .saved   regista o que executa quando o editor guarda um documento
++       Um `SavedHandler`; `savedText` é o conteúdo guardado, se o editor o incluir.
++   entry .closed   regista o que executa quando o editor fecha um documento
++       Um `ClosedHandler`; o documento é removido do armazenamento depois de ele executar.
++   entry .saving   regista o que executa antes que um documento seja guardado
+
+@ 0 1 0 1a08abb393b552800973eec1a086eaf7
++   entry .savingEdits   regista as edições aplicadas antes que um documento seja guardado
+
+@ 0 1 0 0b7fb298d2e6c3230fcf2bcffb414417
++   entry .hover   regista o handler de hover e anuncia `hoverProvider`
+
+@ 0 2 0 14599bf3ad62c57510199db0473fd734
++   entry .complete   regista o handler de conclusão, com os seus caracteres de disparo
++       `complete(triggers*)(handler)`: os caracteres de disparo tornam-se as
+
+@ 0 1 0 15d5fa3206b71363067aee9f2f5196be
++       estiver registado. O handler é um `CompleteHandler`, que lê `position` e o `context`
+
+@ 0 1 0 0236fdc362b892660055b5c4fba3cf56
++   entry .definition   regista o handler de ir para a definição
+
+@ 0 1 0 13e3d579260e11d40520c5aec99e0e8e
++   entry .references   regista o handler de encontrar referências
+
+@ 0 2 0 0194c1aac85fc4ef0a41115d8ee4f94a
++   entry .documentSymbols   regista o handler de símbolos do documento
++   entry .format   regista o handler de formatação do documento inteiro
+
+@ 0 1 0 051839fb48a32bc402938b65abdf45c3
++   entry .rename   regista o handler de renomeação
+
+@ 0 4 0 1398ba896626648c1209137ba1c52233
++   entry .codeActions   regista o handler de ações de código
++       Um `CodeActionsHandler`, que lê o `range` e o `context` que guarda os seus diagnósticos.
++   entry .signatureHelp   regista o handler de ajuda de assinatura, com os seus caracteres de disparo
++       `signatureHelp(triggers*)(handler)`: os caracteres de disparo tornam-se as
+
+@ 0 6 0 1a7e510759481a8518cd9b7282fbe01e
++   entry .declaration   regista o handler de ir para a declaração
++   entry .typeDefinition   regista o handler de ir para a definição de tipo
++   entry .implementation   regista o handler de ir para a implementação
++   entry .documentHighlights   regista o handler de destaques no documento
++   entry .foldingRanges   regista o handler de intervalos de dobra
++   entry .selectionRanges   regista o handler de intervalos de seleção
+
+@ 0 2 0 126cc0c9c77d33a70e26ae979c616f97
++   entry .documentLinks   regista o handler de links de documento
++   entry .codeLenses   regista o handler de code lenses
+
+@ 0 6 0 1465e06e3f5101a40b220061a4fb5001
++       estiver registado.
++   entry .documentColors   regista o handler de cores do documento e anuncia `colorProvider`
++   entry .colorPresentations   regista o handler de apresentações de cor
++   entry .formatRange   regista o handler de formatação de intervalo
++   entry .formatOnType   regista o handler de formatação durante a digitação, com os seus caracteres de disparo
++       `formatOnType(first, more*)(handler)`: o protocolo exige um carácter de disparo; o
+
+@ 0 3 0 0d12baff3c8d20d007131d19a9f0114a
++   entry .prepareRename   regista o handler que diz o que uma renomeação numa posição abrangeria
++   entry .callHierarchy   regista juntos os três handlers da hierarquia de chamadas
++       `callHierarchy(prepare)(incoming, outgoing)`: a capacidade é atómica, então o handler
+
+@ 0 2 0 1228c6566d50753f1f2c4b6ebac7b4e2
++       de chamadas de saída (cada um de um `item` a chamadas) são registados de uma só vez.
++   entry .typeHierarchy   regista juntos os três handlers da hierarquia de tipos
+
+@ 0 1 0 1f4043e60bef061619c5555acf89cf6c
++   entry .semanticTokens   regista o handler completo de tokens semânticos, com a sua legenda
+
+@ 0 1 0 0990043b4802806619a10d3ab75429cf
++   entry .semanticTokensDelta   regista o handler de delta de tokens semânticos
+
+@ 0 1 0 140a81d5a998daa40d881f664114ae77
++   entry .semanticTokensRange   regista o handler de tokens semânticos por intervalo
+
+@ 0 6 0 0e48e9cac20f193d19d98efaf9293c1f
++       `semanticTokens` também tiver sido registado.
++   entry .inlayHints   regista o handler de inlay hints
++   entry .inlineValues   regista o handler de valores inline
++   entry .linkedEditingRange   regista o handler de intervalos de edição vinculada
++   entry .monikers   regista o handler de monikers
++   entry .diagnostics   regista o handler de diagnósticos por pull, com as suas opções
+
+@ 0 1 0 0e2934787c4d2907189ac73d0e26c78c
++   entry .workspaceSymbols   regista o handler de busca de símbolos do workspace
+
+@ 0 3 0 15a77662474a2ade131e540e7c454e9f
++   entry .command   regista um comando por nome
++       `command(name)(handler)`: os pedidos `workspace/executeCommand` são multiplexados
++       entre os nomes registados, que são anunciados em `ExecuteCommandOptions`. O handler é
+
+@ 0 1 0 092a04fb889a55d316358410122cc75f
++       resultado JSON opcional. Um pedido para um nome que ninguém registou é respondido
+
+@ 0 1 0 0aaeb131777eca6d1562b6be98ad921b
++   entry .configuration   regista o que executa quando a configuração do editor muda
+
+@ 0 1 0 06a43ee1459bfd291bd41fba60baa1ab
++   entry .watchedFiles   regista o que executa quando um ficheiro observado muda
+
+@ 0 9 0 1760c575bdb91d8805b6ecc4a9fcfe52
++   entry .foldersChanged   regista o que executa quando pastas do workspace são adicionadas ou removidas
++   entry .creatingFiles   regista o que executa antes que ficheiros sejam criados, devolvendo uma edição opcional
++   entry .createdFiles   regista o que executa depois de ficheiros serem criados
++   entry .renamingFiles   regista o que executa antes que ficheiros sejam renomeados, devolvendo uma edição opcional
++   entry .renamedFiles   regista o que executa depois de ficheiros serem renomeados
++   entry .deletingFiles   regista o que executa antes que ficheiros sejam eliminados, devolvendo uma edição opcional
++   entry .deletedFiles   regista o que executa depois de ficheiros serem eliminados
++   entry .resolveCompletion   regista o handler que preenche um item de conclusão sob demanda
++       Um `ResolveHandler[CompletionItem]`, lido como `item[CompletionItem]`; registá-lo
+
+@ 0 2 0 02a57bb3895dacb10af2b45149026155
++   entry .resolveCodeAction   regista o handler que preenche uma ação de código sob demanda
++   entry .resolveCodeLens   regista o handler que preenche uma code lens sob demanda
+
+@ 0 1 0 1361c502ab738ba90da8a64ce30ad02f
++   entry .resolveDocumentLink   regista o handler que preenche um link de documento sob demanda
+
+@ 0 3 0 083084e37886bd7d1d0314d235d7d60c
++   entry .resolveInlayHint   regista o handler que preenche uma inlay hint sob demanda
++   entry .resolveWorkspaceSymbol   regista o handler que preenche um símbolo do workspace sob demanda
++   entry .capabilities   regista um ajuste nas capacidades derivadas, aplicado por último
+
+@ 0 1 0 0df8b84b9a09f2d90df140c7eaf465aa
++       em `initialize`, sobre o registo que `Registry#capabilities` derivou.
+
+@ 0 1 0 083f9c2aeb6c00381a8b6c4f1bbdb606
++         ao descodificar também é observada, e na saída, antes do enquadramento, de modo que os
+
+@ 0 1 0 1eea0ea2831e97d01eacad6fc9b37b29
++         escrita e pela tarefa de leitura, então uma implementação precisa de ser segura para
+
+@ 0 1 0 05b8f09e845dfb4705d4b906f3c4452e
++         `Observer.Silent` é o predefinido, e `Observer.silent` fornece-o contextualmente a uma
+
+@ 0 1 0 0f5fdc0f5ff58d3d0a2220641fd90046
++     entry .silent   o given que fornece `Silent` a um `LspSessional`; no âmbito implícito
+
+@ 0 1 0 09ff22693ec91f25018822fc44652666
++     entry #sent   chamado com cada mensagem escrita, como o seu corpo codificado, antes do enquadramento
+
+@ 0 3 0 139e9ab93de1673f1c6634674ee84e8d
++         progresso, cancelamentos) e os pedidos que ele faz ao seu cliente. Cada método tem
++         uma predefinição que não faz nada, então um listener implementa só aquilo sobre o que age, e
++         `Listener.Quiet` é o predefinido, fornecido pelo given `Listener.quiet`. Um listener é
+
+@ 0 2 0 031c96907e66f8da09e49bc475a79bea
++         um pedido da mesma ligação: a resposta chegaria na thread que ele está
++         a bloquear.
+
+@ 0 4 0 04bfa49e11cc1e5b063cb5ca93ba4fcc
++     entry .quiet   o given que fornece `Quiet`; no âmbito implícito
++     entry #diagnostics   diagnósticos que o servidor publicou para um documento, com a sua versão, se informada
++     entry #message   um `window/showMessage`, para mostrar ao utilizador, com o seu nível
++     entry #log   um `window/logMessage`, para o log do editor, com o seu nível
+
+@ 0 1 0 0c298f143d00d576156bad5786b788ca
++     entry #progress   uma notificação `$/progress`: o seu token e o seu valor, como JSON bruto
+
+@ 0 1 0 0cb84ac648baf820192213eaf64d08f9
++     entry #request   um pedido que o servidor fez ao seu cliente, respondido em forma bruta
+
+@ 0 2 0 1a0482cbd702062701a3a4dfd7aafa26
++         o método e os parâmetros são brutos e a resposta é JSON bruto. `Unset`, o predefinido,
++         responde com `null` JSON, que um servidor precisa de tolerar para uma capacidade que o seu
+
+@ 0 1 0 097f4eff604339781305134dad65e61f
++         sobre elas; um cliente normal deixa o valor predefinido `false`.
+
+@ 0 1 0 01754216ef85bf5707b612240205b8d9
++         `Rewrite(message)` repassa outra mensagem no lugar; `Drop` engole-a — uma solicitação
+
+@ 0 1 0 1d153c1599691936078483e3c2852166
++         solicitação em vez disso; e `Answer(result)` responde aqui a uma solicitação de saída,
+
+@ 0 1 0 131c5a0e18f6f9d80a59273fb4eae58a
++         solicitação e para uma mensagem de entrada.
+
+@ 0 1 0 168ac9a1ae3721c91c5bf2a9166af10a
++         emprestada durante o bloco, e ambos são descartados depois, então a ligação não pode
+
+@ 0 1 0 08aa654bae71b3790d27b158c5f56dad
++     entry .sessional   o given que abre uma sessão com um `Server`; no âmbito implícito
+
+@ 0 1 0 00f8258bbb4090d412d7310752adf3b1
++         `Observer^` — os silenciosos, a menos que haja no âmbito um given próprio. Um listener
+
+@ 0 1 0 140cd59daaef926e0fe9cec3a450b613
++         cada mensagem entre eles, alterando o que o bloco regista no `Lsp.Proxy` emprestado
+
+@ 0 2 0 04ee2fb8f7550d8e194a225e639ced9c
++         então há pedidos em andamento em qualquer número, respondidos em qualquer ordem, e
++         os ids de pedido passam sem alteração. Tudo o que não está registado — métodos que
+
+@ 0 1 0 0c9b5f6fff06c6ef1850350c4e05596e
++         `Truncation.Error` (um stream interrompido). O bloco de registo executa uma vez, de
+
+@ 0 1 0 018cd7513a0d9bf607a26d89ad72cfb9
++   entry .listen   atende um servidor de linguagem pela entrada e saída padrão, a partir de handlers registados
+
+@ 0 2 0 0f372d15c0cbebe306e31e6a282db932
++         `Lsp.listen(name, version, observer)(register)`: o bloco regista os handlers do
++         servidor num `Lsp.Registry` emprestado; quando ele retorna, o registo é consumido, as
+
+@ 0 1 0 06af4cc6cf2973fc0375e376677c474d
++         Um servidor cresce por registo, e as suas capacidades crescem com ele:
+
+@ 0 1 0 14e48760fbfca4cc1671cccffbcdf560
++         que reinicia o seu servidor de linguagem com frequência se reconecte a uma JVM já em
+
+@ 0 1 0 09acfb4de67059f418aa46dac701d2cf
++         que não descodifica um erro de parâmetros inválidos `-32602`, qualquer outra exceção num
+
+@ 0 2 0 10e09a663d18fc450659e247a020d4ad
++         erro com o código de transmissão do motivo e o id do pedido — ou, no caso de uma
++         notificação, um `window/logMessage`. O registo, a sessão e o dispatcher são todos
+
+@ 0 1 0 066c90117ebe477e0b3894d41afa780a
++         handler alcança-a como `client` e envia `publishDiagnostics`, `showMessage`,
+
+@ 0 1 0 1c1a759d3a13b5bb19a44876855a470d
++         são expostas, nunca pedidos: um handler executa na thread que lê as mensagens do
+
+@ 0 1 0 116bbae598dc3d0707d5f0eef3e1fd4d
++         essa thread precisa de ler, e entraria em deadlock. Um cliente que precisa da resposta do
+
+@ 0 1 0 19b154d3f8d10e0204a66966a0a3e263
++         que o proxy gerado implementa; os métodos nomeados envolvem-nos com os valores predefinidos habituais
+
+@ 0 1 0 0d3079b405fed4f708c929452ff140b6
++         Um `Client` é uma capability partilhada: publicar a partir de uma tarefa criada num
+
+@ 0 1 0 04f92cefbbba32fd0b6073534057c194
++         confinado ao âmbito de atendimento que o criou e não pode ser guardado para uso depois
+
+@ 0 3 0 02de2d1a8e6a7b500c8e5be06977a81e
++     entry #publishDiagnostics   envia os diagnósticos de um documento, substituindo os que estão a ser mostrados
++         Uma lista vazia apaga-os. A versão do documento não é enviada.
++     entry #showMessage   mostra ao utilizador uma mensagem no nível `Info`
+
+@ 0 1 0 06db05aca56c08ae1cf32621707c0edf
++     entry #cancelRequest   pede ao editor que cancele um pedido que fez, pelo id
+
+@ 0 1 0 04f0a6da389ef5f7115dde67c5e475a0
++         proxy, enquanto está aberta. Cada pedido que o protocolo define tem um método —
+
+@ 0 3 0 199641a722fb940c1e31331ecd6ce22a
++         parâmetros do pedido e devolve os mesmos tipos que os handlers de um servidor
++         devolvem, e cada notificação (`#open`, `#edit`, `#save`, `#close`, `#initialized`,
++         `#exit`, `#configure`) não devolve nada. Uma solicitação bloqueia quem chama até que a sua
+
+@ 0 1 0 08ddc40490f8d95f12cc7ba8e7e4efc4
++         Cada pedido precisa de um `Tactic[Lsp.Error]`: uma resposta de erro do servidor é
+
+@ 0 2 0 08a80bf0cce253e319d5d650745f2faa
++         para um código fora do conjunto padrão, em vez de ser aguardada para sempre. A ligação
++         é uma capability partilhada, conduzida ao mesmo tempo pelo seu escritor, pelo seu
+
+@ 0 2 0 06520ab7d5b8c3791aeb64f0755f5022
++         trait de transmissão, para um pedido que os métodos nomeados não cobrem
++         (intervalos de seleção, cores, as hierarquias, resoluções, operações de ficheiro): cada
+
+@ 0 1 0 17c929d54c7068481a3493ae1b78d926
++         descodificador do seu resultado sob a tática da chamada.
+
+@ 0 1 0 04838e7bebadfcc617353362f65b40a3
++     entry #Origin   a outra ponta da ligação: `Lsp`
+
+@ 0 2 0 0b58e3d40b7c64da167416c835656d0c
++     entry #workspace   o cliente gerado para `LspWorkspace`: símbolos, comandos, operações de ficheiro
++     entry #resolve   o cliente gerado para `LspResolve`: os pedidos `*/resolve`
+
+@ 0 1 0 09111b65ddf94881173fc1aa6d7160d2
++     entry #initialize   o handshake: envia `initialize` e devolve as capacidades do servidor
+
+@ 0 1 0 111801d393fd96db0f062444ad960f70
++     entry #shutdown   pede ao servidor que se desligue e aguarda a sua confirmação
+
+@ 0 1 0 143a5441f9e77a0e0fb6b257dda00094
++     entry #open   informa ao servidor que um documento está aberto, com a sua linguagem, texto e versão
+
+@ 0 1 0 15ca63eb44da9b321c2b66d7be924ca0
++     entry #edit   envia um lote de alterações a um documento aberto, com a sua nova versão
+
+@ 0 1 0 13a0f260a761cc5813ce2b8faa22a097
++     entry #save   informa ao servidor que um documento foi guardado, com o seu texto se o servidor o quiser
+
+@ 0 1 0 06d9f4e61ef842ee1788597882d72e3b
++     entry #references   as referências ao símbolo numa posição, incluindo a sua declaração por omissão
+
+@ 0 1 0 0f9b258340acec8e00680777e47a6a0e
++     entry #codeActions   as ações de código num intervalo, dado o seu contexto
+
+@ 0 1 0 0a1e6c228aba53bc05e28979c2de8180
++     entry #execute   executa um comando pelo nome com argumentos de JSON bruto, devolvendo o seu resultado bruto
+
+@ 0 1 0 1371bb13e64f6f110448ee9b1543bfba
++         declara, devolvendo a resposta, ou `Unset` no caso de uma notificação; uma mensagem sem
+
+@ 0 1 0 0bedcd92f3de3bf318fe696ce405f7a0
++     entry .apply   o dispatcher de um servidor, que encaminha cada mensagem pela trait que declara o seu método
+
+@ 0 1 0 168eec8d440db24601af86895b001a9d
++         responde ao pedido com uma resposta de erro que carrega o código do motivo e
+
+@ 0 2 0 10fb57e239834a6018b62b48b35ff6c1
++         própria sessão lança `InvalidParams` para um pedido sobre um documento que não está
++         aberto e para um comando que ninguém registou.
+
+@ 0 1 0 1900318b886f2b641e418df86b642fdf
++         Do lado do cliente, os pedidos de `Connection` lançam um para uma resposta de erro,
+
+@ 0 2 0 0f07b833b7086e85116c7440f94d3f43
++         `Diagnostics` no âmbito, como cada erro de fulminate.
++     entry .Reason   por que a operação falhou, cada um com o seu `code` de transmissão JSON-RPC e o seu `number`
+
+@ 0 1 0 051320196f20ff4506709e74b12b2550
++     entry .communicable   renderiza um motivo como a sua mensagem, _the request failed_ e afins
+
+@ 0 1 0 038ae0e5414c9a0a0f53dd9cc14fb146
++   entry .Registry   onde os handlers de um servidor são registados, emprestado ao bloco dado a `listen`
+
+@ 0 4 0 07fa8a518d6aa36f034e76989c947dcd
++         O alvo dos combinadores de registo: `Lsp.listen` cria um, empresta-o ao bloco de
++         registo como parâmetro de contexto e consome-o quando o bloco retorna, de modo que
++         registar depois de o atendimento começar é impossível por construção. É uma
++         capability partilhada que não pode escapar do bloco — a verificação de capturas
+
+@ 0 1 0 0832edce19d4221f123c32c42bb5faf4
++         e `#capabilities` deriva do que foi registado as `ServerCapabilities` que o servidor
+
+@ 0 2 0 1f9acf8e5b4eafae0feb0abf565b8a49
++         Os seus slots — uma `var` pública por recurso, com o nome do combinador seguido de `0`,
++         mais as opções registadas ao lado de um handler — são públicos só porque os
+
+@ 0 1 0 04f1629560524d9911370f67afb076ab
++         que mencionasse um tipo de função de contexto renovaria os seus conjuntos de captura a
+
+@ 0 1 0 18286d57e7b0061411e71e857f89fc3a
++         que se fecha sobre o registo é rejeitado, e a sessão restaura o tipo ao despachar.
+
+@ 0 1 0 0a633c5b334fce1600c0c0e032cb4d33
++     entry .Slot   a caixa em que um handler registado é guardado
+
+@ 0 3 0 14ec80b7826c0dad1db7787e40ae5983
++           Um valor de função de contexto adapta-se a qualquer tipo esperado que não seja uma
++           função de contexto a ser aplicado, então um handler não pode ocupar diretamente um
++           slot `Optional` ou `AnyRef`: `Slot[handler](value)` mantém-no intacto, e a sessão o
+
+@ 0 3 0 1186caed5e446e7308da917d68aa9b38
++     entry #capabilities   as `ServerCapabilities` que os registos implicam, com o ajuste aplicado por último
++         Cada flag de fornecedor é ativada exatamente quando o seu handler foi registado; as opções
++         dadas no registo (gatilhos de conclusão e de ajuda de assinatura, caracteres de
+
+@ 0 2 0 12e13ed0135b3253132218bb47c6ede6
++         nomes de comandos) preenchem os fornecedores estruturados; `textDocumentSync` é sempre
++         `Incremental`; e `capabilities(adjust)`, se registado, executa sobre o resultado.
+
+@ 0 1 0 06d29cf255490e6e06fe250c04ab8fdd
++     entry #completeTriggers0   os caracteres de disparo com que `complete` foi registado
+
+@ 0 1 0 1511ea852c68be031afe282de595555d
++     entry #signatureHelpTriggers0   os caracteres de disparo com que `signatureHelp` foi registado
+
+@ 0 2 0 0ffaba6140393d351fc139449adf1c9a
++     entry #formatOnTypeFirst0   o primeiro carácter de disparo com que `formatOnType` foi registado
++     entry #formatOnTypeMore0   os demais caracteres de disparo com que `formatOnType` foi registado
+
+@ 0 1 0 05d4dbd04cacfef21f336f1d6c3e9550
++     entry #semanticTokensLegend0   a legenda com que `semanticTokens` foi registado
+
+@ 0 1 0 05b0d96d3dfa75220c5e4e7bdef86cf7
++     entry #diagnosticOptions0   as opções com que `diagnostics` foi registado
+
+@ 0 2 0 0a1c637ceb4ba32c0c45c02271530feb
++     entry #commands0   os comandos registados: cada nome com o seu handler em caixa
++     entry #commandNames0   os nomes dos comandos registados, mantidos à parte para as capacidades
+
+@ 0 2 0 10515406dd13c43f0b500cff5b1fe9d0
++     entry #adjust0   o ajuste puro de capacidades que `capabilities(adjust)` registou, se houver
++   entry .Proxy   onde os reescritores e ganchos de um proxy são registados, emprestado ao bloco dado a `Lsp.proxy`
+
+@ 0 1 0 1a9ac3b9472a558a1d87b2fc792858a9
++         método e agem sobre um payload descodificado, e os ganchos brutos (`rewrite.outbound`,
+
+@ 0 2 0 0e63332eed810b4f071ff1c18795bead
++         exclusiva, confinada ao bloco de registo; os seus slots públicos são atribuídos pelos
++         combinadores e lidos uma única vez, por `Proxy.run`, quando o registo termina.
+
+@ 0 1 0 142a42c0c9ff4d6507f14d4ff3cd0c90
++         um reescritor ou gancho é registado antes que a sessão exista, mas executa enquanto
+
+@ 0 1 0 19942442f8c249e21aaa3d45f8ea9b22
++           consegue descodificar passa sem alteração — um hover `null`, por exemplo, é
+
+@ 0 2 0 0718b35389c2837913be691a750853f8
++         classificadas por método e encaminhadas com os seus próprios ids; as do servidor são
++         interceptadas por um listener que retipa cada resposta pelo método do pedido a
+
+@ 0 1 0 0868336a4807bb5d11415c7280879488
++         padrão. Uma resposta a um pedido que o próprio proxy fez (cujo id é uma string
+
+@ 0 2 0 1cac3bca8fa5695618e9ec0b1a057854
++     entry #results   os reescritores de respostas, pelo método do pedido a que respondem
++     entry #notices   os reescritores de notificações e de pedidos do servidor ao cliente, por método
+
+@ 0 2 0 0d450636370e525c12ecce58c70e52e6
++     é o cliente gerado para ela, e a sessão de `Lsp.listen` implementa-a. Não é exportada para
++     o guarda-chuva `soundness`: é acedida com `import exegesis.*` e só é necessária para um
+
+@ 0 1 0 140526d18a4475f91435b72030b6cca7
++     `LspLifecycle` para saber por que a superfície é dividida; `Lsp.Connection#language` é o seu
+
+@ 0 1 0 1f22ffd92e188f2a1fd124da179df18c
++     `textDocument/colorPresentation`. `Lsp.Connection#navigation` é o seu cliente.
+
+@ 0 1 0 077459b62674bca608cae6fd5f3b884a
++ entry .LspEditing   a trait de transmissão para formatação de intervalo e durante a digitação, preparação de renomeação, gravações e hierarquias
+
+@ 0 1 0 06507da149c5373f1d9346434e4490f2
++     `typeHierarchy/supertypes` e `typeHierarchy/subtypes`. `Lsp.Connection#editing` é o seu
+
+@ 0 1 0 091c32f83c5767e2081c765a5a9f9a74
++     e `textDocument/diagnostic`. `Lsp.Connection#advanced` é o seu cliente.
+
+@ 0 1 0 029ca89a8ea91040167351cfdd2681b8
++ entry .LspWorkspace   a trait de transmissão para símbolos do workspace, comandos, configuração e operações de ficheiro
+
+@ 0 1 0 1efb10b2a41c12f30349658b1ade37fa
++     `Lsp.Connection#workspace` é o seu cliente.
+
+@ 0 1 0 15fdc8c9ee008dc8105126024f7eae0f
++ entry .LspResolve   a trait de transmissão para os pedidos `*/resolve`
+
+@ 0 2 0 19180729df5a45e803af10727daa0aa8
++     próprio item como os seus `params`, não um objeto com campos nomeados, então o parâmetro é
++     marcado com `@bare`. `Lsp.Connection#resolve` é o seu cliente.
+
+@ 0 1 0 077a54ee74e086090822a1a5405692cb
++       da ligação e uma tarefa de leitura que encaminha o que volta, empresta uma
+
+@ 0 1 0 018535e4ec35f0121f7365af14413ea3
++       vez de esperar por ele. O seu `Self` é `Lsp.Server` e o seu `Result` é `Lsp.Connection^`.
+
+@ 0 2 0 05870ad54d7f98b8035abff3712a32b5
++       listener; qualquer outro método é um pedido que o servidor faz ao seu cliente,
++       respondido por `Listener#request`; uma resposta é associada ao pedido que a aguarda.
+
+@ 0 1 0 16829a5b946acd350f9e4ccd4388cb63
++       listener e de observer no âmbito; construa uma explicitamente só para passar um listener
+
+@ 0 1 0 01fe937969234f120e1f254b5a7ecd53
++   entry #session   abre o canal para um servidor, empresta uma ligação ao bloco e fecha-o depois
+
+@ 0 1 0 0dbad67bd68d3cde15be3d02adfeae7a
++ entry .rewrite   os combinadores de registo do proxy: alteram o que um servidor upstream diz
+
+@ 0 2 0 1e06c616b3c032e104819915663cf8f3
++       devolveu) e `Lsp.hover` (servir um hover) nunca colidam. Cada combinador tipado é
++       indexado por método, descodifica o payload no mesmo tipo `Lsp` que o lado do servidor
+
+@ 0 3 0 0b72e0312c903b4605fe54cccdcf05a6
++       payload que não descodifica — o `null` que um servidor envia para um hover que não tem —
++       passa como está, então um reescritor nunca precisa de escrever o caso vazio. Cada um precisa
++       de um `Lsp.Proxy^` no âmbito: o bloco de `Lsp.proxy`.
+
+@ 0 10 0 022443d5f9a531220ef887b1b65dff3d
++       Reescreve o resultado de `initialize`: um proxy que acrescenta um recurso precisa de
++       declará-lo, e um que remove um recurso precisa de deixar de declará-lo.
++   entry .hover   altera cada hover que o servidor devolve
++   entry .completions   altera cada lista de sugestões de conclusão que o servidor devolve
++   entry .definitions   altera cada lista de localizações de definição que o servidor devolve
++   entry .symbols   altera cada lista de símbolos de documento que o servidor devolve
++   entry .codeActions   altera cada lista de ações de código que o servidor devolve
++   entry .codeLenses   altera cada lista de code lenses que o servidor devolve
++   entry .inlayHints   altera cada lista de inlay hints que o servidor devolve
++   entry .signatureHelp   altera cada ajuda de assinatura que o servidor devolve
+
+@ 0 1 0 1e321e1585e891cd0ad9cab529d2f22c
++   entry .result   altera o resultado de qualquer pedido, por método, como JSON bruto
+
+@ 0 2 0 03b268736db6db0e0a636a3f5ba6d23c
++       notificação ou de um pedido que o servidor faz ao seu cliente; a mensagem é
++       reconstruída com o seu id, se tinha um.
+
+@ 0 3 0 03cdd8a19371c3a00fa5d403ab1201c5
++       `rewrite.outbound { (method, message) => … }`, que devolve um `Transit`: encaminhar,
++       reescrever, descartar, ou responder aqui ao pedido para que o servidor nunca o veja.
++       Executa no laço que lê o editor, então um pedido a `upstream` pode ser aguardado,
+
+@ 0 1 0 0ed19c56a0ae7baa15f77b7b3ba31032
++       solicitação a que uma resposta responde, ou `Unset`. Devolve um `Transit`; `Answer` é
+
+@ 0 1 0 11fe7934363606a400be42195d555058
++       resposta a qualquer solicitação feita a `upstream`, então uma solicitação assim precisa de ser
+
+@ 0 1 0 1be62393b123fa99176af8c31b346320
++       O lugar para o que um proxy precisa de perguntar ao servidor antes de poder alterar
+
+@ 0 1 0 173dc64ef8a1d95f14b4b5aaeef456c9
++       editor não espera por ele, já que o primeiro pedido de um editor pode chegar antes
+
+@ 0 1 0 1b2bb312929f452d12e6ce6fabfa5111
++     `upstream` (que precisa de um `Lsp.Proxy^` no âmbito) é a `Lsp.Connection` que um proxy
+
+@ 0 2 0 0c26f4e4465987ac0d1dc162e04b1a67
++     método, não um valor, porque o registo executa antes que o proxy tenha um servidor com
++     quem falar: chamá-lo dentro do bloco de registo, mas fora de um gancho, antes que a
+
+@ 0 2 0 1ebdde1af11432000122b407778261af
++     que lê o servidor — a tarefa que entregaria a resposta —, então uma solicitação aguardada
++     ali espera para sempre, e precisa de ser feita num bloco `async`.

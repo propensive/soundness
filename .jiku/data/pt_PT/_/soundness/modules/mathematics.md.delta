@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 1 0 1d13c150a6496bf517716b0db07c3713
++   os seus tipos, de modo que uma incompatibilidade de dimensões não compila;
+
+@ 0 1 0 13b33293ff270e5f02e2e90aad1faf03
++   armazenados numa forma canónica compacta.
+
+@ 0 1 0 1f11f23e612cb381010c9cdd4425949c
++ Os três compõem-se com o resto da aritmética. Um vetor de comprimentos multiplicado escalarmente
+
+@ 0 2 0 0ca5c387bf7e33e9050e5d379a105adc
++ mantém as suas unidades, porque as operações são definidas pelas mesmas
++ [classes de tipos aritméticas](numbers.md#overloading-the-operators) em toda a parte.
+
+@ 0 1 0 196bf2fb50b862e5167cf2d572f663db
++ Um vetor não é uma lista. Uma lista de três números e uma de quatro concatenam-se sem problema.
+
+@ 0 1 0 1b3fc5e8d397b02a06848647dc066174
++ import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1332f8063dc064fb0a57c008d73519d3
++ Isso inclui grandezas, de modo que uma impedância complexa mantém as suas unidades. Uma grandeza é
+
+@ 0 1 0 04168e32479ba98c0e64db5018ade6bd
++ partilham um tipo. É isso que um vetor euclidiano é, e é por isso que nenhuma das duas
+
+@ 0 2 0 119ddf5244cf16b809c40bb05d1af634
++ Vetores da mesma dimensão somam-se e subtraem-se. Um vetor nega-se, e multiplica-se e divide-se
++ componente a componente, por um escalar ou por outro vetor da mesma dimensão, sempre que as suas
+
+@ 0 1 0 1e1a17b34aff2f5d07fe2a4bf20a4ef0
++ Uma `Matrix` tem os seus números de linhas e de colunas no seu tipo. Eles são escritos como
+
+@ 0 1 0 05ea3071b739d8d10a1bc555fe029570
++ Uma matriz multiplica outra matriz, um vetor ou um escalar, e nega-se:
+
+@ 0 1 0 1dcae13ba7ffe22906d5a1c73e7022ca
++ row  `frobeniusNorm`  qualquer matriz  a raiz quadrada da soma dos quadrados das suas entradas
+
+@ 0 1 0 02c8945a6c9815b90339e36ec0049117
++ um autovetor, como um `Optional`, já que nem todas as matrizes têm autovalores reais:
+
+@ 0 1 0 1f86e46aec9debe41afe5813f9318d76
++ seus elementos, e as suas operações são encontradas pelas classes de tipos aritméticas, então
+
+@ 0 1 0 09fc442c0aca8dd60c1e3121031fdede
++ Uma sequência de índices que não é uma permutação, por ter um duplicado ou um buraco, é um erro
+
+@ 0 1 0 11a2172ae494e97710f3938e7127444f
++ Internamente, uma permutação é armazenada como o seu
+
+@ 0 1 0 03df84042db1c2050910362e97684939
++ Uma permutação deixa intacta cada posição fora do seu próprio alcance. Aplicá-la a uma sequência
+
+@ 0 1 0 156af7d1e4f4c39709f3774394d1fb38
++ - [Notação matemática](mathematical-markup.md) compõe tipograficamente o que é calculado aqui, e [aleatoriedade](randomness.md) amostra as suas distribuições.

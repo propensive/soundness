@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0a24f388eaf48a881436832a7c741f1f
++ Uma página muda depois de carregar, então um teste precisa de esperar pelo que espera encontrar.
+
+@ 0 1 0 1f9737a83d9100ac1171ac24de85193a
++ âmbito, e o cronograma é um import, e não um número de milissegundos em cada chamada.
+
+@ 0 1 0 1a861e9a5e18c258175435f5f26a68de
++ [Esperar](../../soundness/modules/web-automation.md#waiting) descreve o que é consultado, e

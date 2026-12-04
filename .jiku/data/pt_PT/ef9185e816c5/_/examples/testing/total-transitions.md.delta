@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 1868c13ffd8e5b001aa0c15ee7ecec73
++ # Uma grelha com lacunas honestas
+
+@ 0 1 0 01db58fdc781b45f1e0405f2d48ee147
++ Um teste sobre dois eixos preenche uma grelha. Onde uma combinação não se aplica, o corpo
+
+@ 0 1 0 0da2a2cd67af82e308ea26ccf1a36b1c
++ fora é registada como vazia, e não como uma falha ou um sucesso vazio.
+
+@ 0 2 0 1b8f644c074053200c4b5e2c7d8fe6ad
++ [Distribuir um teste sobre eixos](../../soundness/modules/testing.md#spreading-a-test-over-axes)
++ mostra como a grelha é relatada, e [transições totais](../../philosophy/total-transitions.md) por

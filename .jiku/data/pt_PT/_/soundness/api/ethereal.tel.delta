@@ -1,0 +1,564 @@
+jiku 2 language
+
+@ 0 1 0 0694b8d506f72226041986d456f1ffdd
++ info   aplicações de linha de comando como daemons: uma JVM aquecida que atende a cada invocação por meio de um launcher nativo
+
+@ 0 2 0 1867b3e9c25f91f41d089ab2ab679c9d
++     _Ethereal_ transforma uma aplicação de linha de comando num **daemon**: uma JVM que inicia
++     na primeira invocação e permanece residente, de modo que cada invocação posterior é
+
+@ 0 1 0 0bf1a4243b4bb892067edd1d769828f0
++     ferramenta nativa, com o custo de inicialização da JVM e o aquecimento do seu compilador
+
+@ 0 1 0 0a3844a21d8ec3a8143840c38556afc5
++     e os seus argumentos, ambiente, diretório de trabalho, streams padrão e sinais são os do
+
+@ 0 3 0 049693c87f5c3354043a0378e608b7c9
++     tempo, e *nenhuma* dessas coisas é global: cada invocação chega na sua própria ligação, com
++     os seus próprios argumentos, o seu próprio `Environment`, o seu próprio diretório de trabalho, os seus
++     próprios stdin, stdout e stderr, o seu próprio status de saída e os seus próprios sinais, todos
+
+@ 0 1 0 1392ed12fca6273410bd9800678f9e1a
++     escreve no `System.out` do daemon, que não chega a nenhum utilizador: a saída passa por `Out`
+
+@ 0 3 0 16226dc6e1114d2201c7d3c3a310954d
++     (`curl -fsSL https://propensive.dev/xek | sh` instala-o), e `xek build mytool.jar` junta o
++     stub da plataforma, um registo de configuração e o JAR da aplicação num único
++     executável. Uma invocação desse executável é uma ligação com o daemon por um socket de
+
+@ 0 1 0 18fe1054bf566da014e594442c7bf023
++     com os argumentos, o ambiente, o diretório de trabalho, o utilizador, as flags de terminal e
+
+@ 0 1 0 127ad35b32d57e370b4ad3e1ae065646
++     encerre a sessão. Cada documento carrega a assinatura de 33 bytes do schema, de modo que um
+
+@ 0 1 0 144cf7a9a0f0136a1489b0ecb0d4860a
++     e `Launcher.encode`/`Launcher.decode`, o seu codec.
+
+@ 0 6 0 0a05ee317a8c63c10aab6bc5d6844741
++     o seu estado em `$XDG_RUNTIME_DIR/<name>/` (ou no diretório de estado): um `socket`, um
++     ficheiro `pid`, um ficheiro `build` que regista o launcher a partir do qual foi iniciado e
++     um ficheiro `acceptance` que nomeia o schema que ele fala; ele regista `DaemonLogEvent`s no
++     syslog sob `ethereal`, aposenta-se após seis horas ocioso, quando um ficheiro de estado é
++     removido, quando o seu launcher é reconstruído ou quando solicitado, e o subcomando embutido
++     `'{admin}'` informa o seu pid (`pid`), encerra-o (`kill`) ou drena-o (`shutdown`: nenhuma
+
+@ 0 1 0 034642f90059724700e385e06a9e7b63
++     `ETHEREAL_DEBUG=1` no shell para que o launcher registe o que faz no stderr.
+
+@ 0 1 0 1ad1391b65e5b71000d0e3bcd2cac081
++     canónico do terminal, `terminal` para executar um editor ou `sudo` no terminal do cliente, e
+
+@ 0 1 0 0a791acdb6c59a8d1ea7c5a09318b501
++     A biblioteca é um único source set, `ethereal.core`, para a JVM; ela baseia-se em
+
+@ 0 1 0 094e6ac578be5e000f568564d16fd084
++     observa os ficheiros de estado), `galilei`, `guillotine`, `profanity` e `turbulence`. Um
+
+@ 0 1 0 1ba1396c55ace58b083a1bc23af10de7
++     escolhas `environments` e `workingDirectories` fundem-se com os do próprio guarda-chuva.
+
+@ 0 1 0 0489a6ba026b8f261cbc4d795880791e
++ entry .cli   executa o corpo como um daemon: uma JVM residente, que atende a cada invocação do launcher na sua própria ligação
+
+@ 0 1 0 074cad866146a6fd12ff1e998e1e32e9
++       processo que permanece residente e atende a cada invocação do executável até se
+
+@ 0 2 0 108e16b3520ed1b61b574fbbdcea273b
++       invocação — e o bloco é executado uma vez por ligação de cliente, com o
++       `Resident over bus` da invocação, a `Interface` do executivo (o `Cli`), o seu `Environment`
+
+@ 0 3 0 1ba32a6b4afcad6518c110e177e0a479
++       um `Threading` e um `Backstop` — mais um `Watcher`, com o qual ele observa os seus ficheiros de
++       estado (a predefinição vem do objeto companheiro de `Watcher`). O bloco é executado na tarefa da
++       ligação, então só pode capturar capabilities *duráveis* — o monitor, o logger e os streams
+
+@ 0 1 0 1575db99f51bb3df1c52f2c7e3b0c6b8
++       `ethereal.name` (o nome do executável), `ethereal.script` (o seu caminho),
+
+@ 0 5 0 07453813318858e414d9162a78bbedf5
++       `ethereal.environment=stdin`, e `cli` lê `DaemonEnvironment` da sua entrada padrão,
++       escreve o seu ficheiro `acceptance`, vincula o socket, escreve os ficheiros `build` e `pid` (o
++       launcher espera por eles antes de se ligar) e inicia uma tarefa que observa esses
++       ficheiros e o próprio launcher, de modo que um ficheiro de estado apagado ou um executável
++       reescrito encerra o daemon prontamente, em vez de deixá-lo a atender com no-ops quebrados.
+
+@ 0 1 0 0e0da453d36a45d7037e6edad8373d51
++       Cada ligação então começa com um `Launcher.Message`: um `Init` inicia uma `Session` e
+
+@ 0 5 0 0c1bf4448b5cd3a50b2a6f1115ccecf4
++       responde se o ficheiro do launcher ainda tem o conteúdo a partir do qual o daemon foi
++       iniciado, e drena-o caso contrário; um documento de outro schema é registado como
++       `DaemonLogEvent.ProtocolMismatch` e a ligação é fechada, e um par que não é o proprietário
++       do socket, ou um `Init` de outro utilizador, é recusado (`PeerRefused`). Uma invocação que
++       chega enquanto o daemon está a ser drenado é recusada com status de saída 2.
+
+@ 0 1 0 01cb1b14c87fcca90b45ce018c49b963
++       escrita num stream cujo leitor se foi, `mytool | head -1` depois de `head` sair)
+
+@ 0 1 0 05d3139661583df10db515dd53513eac
++       throwable — inclusive um `java.lang.Error` — é registado como `DaemonLogEvent.Failure` e
+
+@ 0 1 0 081be49b6da04885192ea39350a152e1
++       aposenta-se após seis horas ocioso (`DaemonLogEvent.IdleTimeout`), e uma drenagem — por
+
+@ 0 1 0 1b8d04b1c43918bf09576593660ec964
++       bytes problemáticos, como a própria JVM os entregaria, e os seus bytes originais são
+
+@ 0 1 0 1a9a2591a7fd801d03929582c8141c32
++     resto se leem naturalmente dentro do bloco. É uma capability, então o resultado retém-na:
+
+@ 0 1 0 1ff7c9d96d4684b708e48226368b365e
++ entry .Resident   o handle de uma invocação para o daemon: o que o launcher lhe disse sobre o cliente, e os controlos do daemon
+
+@ 0 2 0 05871e4319091c410fe8d8da23fe52be
++       processo do cliente — junto com os controlos do próprio daemon: um bus de mensagens
++       tipadas entre invocações concorrentes, os pedidos de modo de terminal e de execução no
+
+@ 0 3 0 0d80a576484dcfc10dd0518f065af165
++       Ele é um `Entrypoint` (`#script`, `#executable`, `#retire`), um `Umask.Provider` (a sua
++       `#umask` é o que a biblioteca de sistema de ficheiros aplica a tudo o que a invocação cria)
++       e um `Fdtable.Provider` (a sua `#fdtable` é como `/dev/stdin` ou `/dev/fd/63` de
+
+@ 0 1 0 07cc4b94a77e962316beac1f44d424a8
++       A maioria dos seus parâmetros de construtor são `val`s públicos que o daemon preenche a
+
+@ 0 1 0 1f349dd677d4d7251ecdf1285023180d
++       `Message` e `#bus` produz-as. Um daemon sem argumento de tipo não troca nada.
+
+@ 0 1 0 15605df1b19a5a9a18c67c73c4f57bee
++       bloqueia até à próxima mensagem. As próprias difusões de uma invocação não são entregues a
+
+@ 0 2 0 02ffaa59c15548cd08d9e9c74008ee21
++       Entrega a mensagem ao `#bus` de cada invocação ligada no momento, exceto a do
++       remetente. É assim que um `watch` em execução fica a saber que outra invocação acabou de
+
+@ 0 1 0 080ea15c4f3112501583a9bde9ed848e
++       não faz nada numa aplicação comum, de modo que uma ferramenta escrita com base em
+
+@ 0 2 0 04ba99b246d12b030a607dc706076e22
++       O pid do processo *launcher* que atende o shell do utilizador, não o do daemon; ele é a chave
++       da tabela de clientes ligados do daemon, e `DaemonLogEvent.Init` e `CloseConnection` o
+
+@ 0 1 0 069368dc70c169b9057f582c12f044ea
++       `Pipe` caso contrário. O daemon não consegue saber por si só — os seus streams são o socket do
+
+@ 0 2 0 009f8a5c6c626bb21ebd55aae49fe50e
++       Informado separadamente do stdin, já que os dois de facto diferem: `mytool > file`
++       executado num terminal tem o stdin no terminal e o stdout num ficheiro. Quando o stdout
+
+@ 0 2 0 1b1701f635c506f21cc715f83dc38c22
++       O campo `script` do documento `init`, como um `Path on Local`: o caminho canónico do
++       executável. `Installer.install` copia este ficheiro para o `PATH`.
+
+@ 0 1 0 007875d7561840c2053d728f988779da
++       também nomeia o diretório de estado do daemon e o seu diretório de dados.
+
+@ 0 1 0 0988da469cd57c8c173d57e181b86691
++       `#started` e `#uptime` leem-no como valores tipados.
+
+@ 0 1 0 11de427d5e0c741d141b6cb26cc38143
++       cliente, e um launcher cujo stdin não é um terminal que ele possui ignora o pedido.
+
+@ 0 1 0 079abd7847187268119cc4c16347ab09
++   entry #run   o gancho por trás de `#terminal`: um comando, os seus argumentos e um diretório, para o status com que terminou
+
+@ 0 2 0 0abaad3f3abb93181eec0ab5c6209373
++       links simbólicos pode despachar com base nisto, enquanto todos os aliases partilham um
++       único daemon aquecido; o caminho é como quem chama o escreveu, então tome o seu último
+
+@ 0 1 0 1e4bf58021ac95820fa93a535537093b
++   entry #umask   a máscara de criação de ficheiros da invocação, se o launcher a informou
+
+@ 0 2 0 1ea5967353599f5713645a6f97de9b7a
++       meio de `Umask.Provider`, a biblioteca de sistema de ficheiros aplica-a a tudo o que a
++       invocação cria, de modo que um ficheiro criado pelo daemon tem o modo que o shell do cliente
+
+@ 0 1 0 038e136de067aab41b9c7e58596c07b7
++       Uma `Fdtable` que a biblioteca de sistema de ficheiros consulta antes de abrir qualquer
+
+@ 0 1 0 15ef7b11e47bce100ded34773b1fb1c3
++       os descritores *do cliente* — os próprios streams da sessão para 0, 1 e 2; um ficheiro
+
+@ 0 2 0 15027cfeb4f784c214f087daf3add058
++       Os registos `Launcher.Raw` do documento `init`: vazios no caso comum, em que cada valor
++       era UTF-8 válido. `#rawArgument`, `#rawEnvironment` e `#rawWorkingDirectory` consultam-nos.
+
+@ 0 1 0 1367a959575a90f70929b570e76d96c7
++       Medido na ligação e de novo a cada `WINCH` e `CONT`, então é atual; o `Termcap` da
+
+@ 0 2 0 1d57238ac9216a8c02c6e8b21730ea10
++   entry #cooked   executa um bloco com o terminal do cliente em modo canónico, com eco
++       O launcher coloca o terminal em modo raw antes de se ligar, para que pressionamentos de
+
+@ 0 2 0 1987fca64dddb91f142841716ca57d5f
++       linha. `cooked` pede ao launcher o modo canónico durante o bloco — o driver do terminal
++       então fornece eco e edição de linha — e restaura o modo raw depois, num `finally`. É um
+
+@ 0 1 0 1ba3d4b038352caa1e6f86fd64b8695a
++       antigo demais para oferecer o canal de controlo.
+
+@ 0 1 0 1075d29558b4a81407eb7788ce26b1cb
++   entry #concealed   executa um bloco em modo canónico sem eco: como uma palavra-passe é lida
+
+@ 0 1 0 18a19d959380b70318871aa5467de858
++       encaminhar a entrada do terminal e retém a saída da invocação, restaura o estado guardado do
+
+@ 0 1 0 1bc99911da854bdd16677955d56ba589
++       resposta quando o stdin do cliente não é um terminal. Um comando é executado de cada vez. A sua
+
+@ 0 1 0 081fdd4fc1a5a3c100ebe7b8229d93f1
++   entry #rawArgument   os bytes do próprio sistema operativo para o argumento num índice, onde o seu texto perdeu algo
+
+@ 0 1 0 15a050dcad3ff0951174bc7e71e6c487
++       argumento em `index`, contado a partir de 0. `Unset` para um argumento que o seu texto
+
+@ 0 1 0 17b1043ad3f2a7ed0c6440b9636080f1
++   entry #rawEnvironment   os bytes do próprio sistema operativo para a entrada de ambiente (`NAME=value`) num índice
+
+@ 0 1 0 0b79f5b16685100e04b998a1f700770e
++   entry #rawWorkingDirectory   os bytes do diretório de trabalho, onde o seu texto não pôde carregá-los
+
+@ 0 1 0 1a22ebe1cdebcd850cb7ecf288c80f20
++       em modo de conclusão com tab para descobrir a sua árvore de subcomandos e flags. Só
+
+@ 0 1 0 111c816b9be449991e51bc5fd71f5ff3
++       Precisa do `Cli` da invocação: `help().local(cli.matches)`, de modo que uma secção da
+
+@ 0 1 0 12cc332858628f861efe95de5d3c4b38
++ entry .Launcher   o protocolo do launcher para o daemon: o schema TEL `ethereal-launcher`, as suas mensagens e o seu codec BinTEL
+
+@ 0 1 0 0a60416a430e11830ba2cb5e9d112ad7
++       `propensive/xek` — e o seu daemon. Uma invocação é uma ligação: começa com um documento
+
+@ 0 1 0 0861b59db3422f3d1fdee9e29922e9e9
++       solicitados em ligações curtas próprias. O schema TEL é a especificação: o seu texto é o
+
+@ 0 1 0 0c8f5fbb69cb928904859b4f21540d0f
++       `spec/ethereal-launcher.tel` do xek, e `.Message` espelha-o variante por variante. Cada
+
+@ 0 1 0 1da1a3014502d41c06cc1681e42f77c0
++       Uma aplicação nunca fala o protocolo ela mesma: `cli` e `Session` fazem-no. O objeto é
+
+@ 0 1 0 01fb03730678aa2d0197f253cd61b8cc
++       pode ter qualquer classloader de contexto. A sua ausência é um erro de empacotamento e lança
+
+@ 0 1 0 0b848b92eea98cf70f62b908a68c0087
++   entry .signature   a assinatura palimpsesto de 33 bytes do schema, carregada por cada documento
+
+@ 0 2 0 0115f25fb119757e1e08700551a57c62
++       carrega outra assinatura. O daemon também a escreve no seu ficheiro de estado
++       `acceptance`, para que um launcher a consulte antes de se ligar.
+
+@ 0 2 0 0d426a965b86b66c136119fe3b59a253
++       mão, com os seus bytes indo direto para o quadro sem texto BASE-256 no meio, já que todo
++       chunk de cada stream passa por aqui. Não pode falhar: os elementos são construídos com
+
+@ 0 1 0 067422ceaaa6a0d51446635b21a5f42e
++       fim da entrada, num cabeçalho malformado, num comprimento acima de `.maximumLength`, ou
+
+@ 0 1 0 1e5b7b1614f7d5cd05da994e476a018c
++   entry .Descriptor   um descritor de ficheiro que o cliente detém, tal como o documento `init` o anuncia
+
+@ 0 2 0 056d84fa4581a38303d713d4577d355d
++         cada um com a sua direção, a sua categoria e, para um ficheiro comum, o caminho real que o
++         daemon pode abrir diretamente; qualquer outro é acedido abrindo o descritor como um
+
+@ 0 2 0 02af69448cface0000ed59b1075cd693
++     entry #path   o caminho real, para um ficheiro comum; `Unset` caso contrário
++   entry .Raw   um valor do documento `init` tal como o sistema operativo o forneceu, onde o seu texto perdeu algo
+
+@ 0 1 0 17261dcaf0ed40c80396b9194d86057c
++         cada caso é o seu índice de variante na transmissão. O launcher envia `Init`, `Data`,
+
+@ 0 1 0 1adc7006cac2b6861fbcbe6abaff6c94
++         `Verify` pergunta, numa ligação própria, se o ficheiro do launcher a partir do qual o
+
+@ 0 2 0 01988bc7943a0e8a0df383f9f809cfd5
++         ficheiro discorda do ficheiro `build` do daemon); o daemon responde com um `Verdict` e, se
++         desatualizado, drena a si mesmo para que o daemon novo do launcher possa tomar o seu lugar.
+
+@ 0 1 0 09384e5a4fac42910cfdcc13cc67af70
++           O primeiro documento da ligação de cada invocação. As três flags de tty dizem quais
+
+@ 0 3 0 1ab4bb44a0a363141f1420c4d20c83e2
++           determinar por si só; o utilizador é o identificador da plataforma (numérico no Unix, um
++           SID no Windows), e um `Init` de um utilizador diferente do próprio daemon é recusado com
++           status de saída 2. Um daemon que está a ser drenado recusa-o da mesma forma.
+
+@ 0 3 0 087af669b0d101671317cf95fbdaeed7
++       entry #uid   o identificador da plataforma para o utilizador: numérico no Unix, um SID no Windows
++       entry #username   o nome de login do utilizador
++       entry #script   o caminho canónico do executável
+
+@ 0 1 0 11e98ed44297e169135ba6a4f50ab9a7
++       entry #raws   os valores cuja forma de texto perdeu algo, tal como o sistema operativo os forneceu
+
+@ 0 1 0 1a783e7292485307156673daf08f1881
++           descritor aberto, e um remetente nunca tem mais bytes pendentes num stream do que o
+
+@ 0 1 0 112899cea1029e07171183d398b289e3
++     entry .End   o stream nomeado terminou, depois de cada chunk enviado antes dele
+
+@ 0 1 0 0da13411c5bf258c1be20da055c32d1e
++           Fim de ficheiro para o leitor do daemon do stdin ou de um descritor aberto para
+
+@ 0 1 0 05e943527abd5f120b686a156944fe31
++     entry .Credit   o recetor de um stream pode receber mais esta quantidade de bytes dele
+
+@ 0 2 0 149bc0615a196ebe1f98544369413790
++           Controlo de fluxo: cada stream começa com 65536 bytes de crédito em cada direção, e um
++           recetor concede mais à medida que consome, em metades da janela e não por chunk. Um
+
+@ 0 1 0 0cb220e5c26a16ef06f38b4924fa146f
++     entry .Signal   um sinal que o cliente recebeu, ou um evento de controlo do console do Windows
+
+@ 0 1 0 1aa8e60e96582e5b112111d9fab8d7d1
++           Nomeado sem o seu prefixo `SIG`. `WINCH` e `CONT` carregam o tamanho atual do terminal;
+
+@ 0 1 0 0bb776e23da1a4350637210c1f15f106
++           antes de encerrar o cliente de qualquer forma. O daemon despacha-o para os traps da
+
+@ 0 1 0 1812af92a38717671d2ef997649c3070
++       entry #name   o nome do sinal sem o seu prefixo `SIG`, ou o evento do Windows
+
+@ 0 1 0 167e1b948f8dfb0001ffec3c23f68831
++           permite que o launcher recorra ao comportamento predefinido do sistema operativo para o
+
+@ 0 1 0 1e6e4e0613f141610e64d0901d97e29e
++     entry .Mode   pede ao launcher que coloque o terminal do cliente em modo canónico ou raw
+
+@ 0 2 0 0286d199987279400a688bb40a9bfa5f
++           `canonical` pede o modo canónico, com eco se `echo` também estiver definido; canónico
++           sem eco é como uma palavra-passe é lida; nenhuma das flags é o modo raw. O launcher não
+
+@ 0 2 0 1cc5b8a45923ca81095df192d1fd9798
++           `Resident#concealed` enviam-no.
++       entry #canonical   modo canónico, ou raw quando falso
+
+@ 0 1 0 00c01cae2f27494a1bec66e9e5ca541e
++     entry .Closed   o stream nomeado perdeu o seu leitor
+
+@ 0 1 0 016f2f68c24ed2531baf0a32f245d575
++           Vindo do launcher: não foi possível escrever no stdout ou stderr do cliente, ou num
+
+@ 0 1 0 00c41dfa381681a31c5c1a4dcc8ade14
++           descritor que abriu para leitura antes de lê-lo até ao fim, e o launcher para de
+
+@ 0 2 0 0bf5a2031e357d9907c68dda6327f1ad
++           O último documento que o daemon escreve, depois de cada chunk de cada stream; a
++           ligação é fechada assim que o launcher o recebe.
+
+@ 0 1 0 0e4afcc0b5a5abcb18634873401b7f93
++     entry .Verdict   a resposta do daemon a `Verify`: se o seu ficheiro de launcher está inalterado
+
+@ 0 1 0 16bdc293a8fe9fc01dce881c936ffea3
++           `fresh` quando o conteúdo do ficheiro do launcher é aquele a partir do qual o daemon
+
+@ 0 2 0 036e3ba620609eff1cb469a8bc0a69a4
++           launcher, aguardando a sua morte, inicia um novo.
++       entry #fresh   se o ficheiro do launcher ainda tem o conteúdo de que o daemon se lembra
+
+@ 0 1 0 076b37fb85c854fe1688a50e01cac0c5
++           terminal, retém a saída da invocação, restaura o estado guardado do terminal, executa o
+
+@ 0 1 0 00193889c88e563b086d4c1ae9469cbf
++           responde `Exited(127)` imediatamente. `Resident#terminal` envia-o.
+
+@ 0 1 0 194a557710aaac9a034d4f61091aed8f
++       entry #arguments   os seus argumentos
+
+@ 0 1 0 0c789b593a12cc4f0dc92b0c5159f9ea
++ entry .Session   a metade do daemon na sessão de uma invocação: uma ligação, uma thread leitora e uma thread escritora
+
+@ 0 8 0 13457857f046ce27086dc6905e81e2a0
++       sobre os seus streams. Ela transporta cada stream da invocação como documentos
++       `Launcher.Message.Data` sob crédito por stream, com o tráfego de controlo no meio: o
++       leitor nunca espera por nada além do socket — deposita cada chunk no seu stream, age sobre
++       cada documento de controlo imediatamente e entrega um sinal a uma thread própria, já que
++       um trap pode dormir — e o escritor é a única thread que escreve na ligação, com os
++       documentos de controlo à frente dos dados. O produtor de um stream espera por crédito fora
++       de qualquer lock, então um stream que o cliente demora a esgotar trava apenas o seu próprio
++       produtor. O seu objeto companheiro contém os números do protocolo, `.window` e `.chunk`, e
+
+@ 0 1 0 1335262b6ad579f51447f3d98e5aa84a
++   entry #send   enfileira um documento de controlo para o escritor, à frente de quaisquer dados
+
+@ 0 2 0 0889fdd36e30e1ce04ce255119314f82
++   entry #push   deposita um chunk; ignorado depois de o stream terminar
++   entry #end   marca o stream como terminado: uma leitura além dos chunks depositados fornece fim de ficheiro
+
+@ 0 1 0 05615d1b65b22c550c03974e19a4f264
++   entry #severed   definido quando o leitor do stream no cliente deixa de existir: cada escrita posterior lança `Egress.Error`
+
+@ 0 1 0 1d1c70a78320f8820c715781a80a41ae
++   entry #close   faz flush; a ligação é fechada pela sessão, não pelo stream
+
+@ 0 1 0 1133f66669f5dbab1c17d0274410958a
++ entry .Client   o que o daemon guarda de uma invocação fora da sua sessão: o seu barramento e o seu `Cli`
+
+@ 0 1 0 0ad6ec18b27c335f0e17d475a0995582
++       Não é para uso direto: o registo que o daemon mantém de um cliente ligado, indexado
+
+@ 0 1 0 0ab2bb6f66869712155204d050dc0f81
++   entry .apply   um registo de cliente para um pid, tipado conforme o barramento do daemon
+
+@ 0 1 0 0e1bfa275138594d08f652945ae355c7
++       `cli` chama-o quando o daemon inicia, antes de o socket ser vinculado: o launcher envia
+
+@ 0 1 0 0c1491083f26f3a71a06263bda568ce1
++       até ao fim.
+
+@ 0 1 0 13ea3280d8eb407106aabb3de6cb23b1
++ entry .DaemonLogEvent   o que o daemon regista no syslog enquanto atende, drena e se aposenta
+
+@ 0 1 0 00757ed99a2804691f3bdd18848abafc
++       Cada evento que o daemon regista sob a identidade de syslog `ethereal`, cada um marcado
+
+@ 0 1 0 026b7ab6958e0d06046ff50121072a2b
++       DaemonLogEvent` que permite a um logger recebê-los, ambos no âmbito implícito.
+
+@ 0 2 0 01da9109d55dfdad0e48f8556ff3200c
++       Os casos singleton: `Shutdown` (encerrando); `Termination` (encerrando a ligação do
++       cliente: o launcher foi reescrito ou foi dado um veredito de desatualização, registado
+
+@ 0 1 0 0c05849d0a71dce9152ad5aba8f85943
++       sessão a chegar fora de uma); `ProtocolMismatch` (um documento de outro schema de
+
+@ 0 1 0 1b16568acfc614971dd7c65a41a3cc1d
++       terminarem). `Installer.install` regista `WriteExecutable`, e `cli` regista o resto.
+
+@ 0 2 0 077cdfd9fbebe64e10347852c81dec4f
++   entry .WriteExecutable   o instalador está a gravar o executável: _writing the executable to `location`_
++     entry #location   o caminho a ser gravado
+
+@ 0 1 0 1329e148a34ec3ac16fa18fc5228c33c
++         Registado como falha antes de o throwable ser entregue ao `Backstop`, que o informa
+
+@ 0 1 0 035517bec73d637f02c28b4426805c01
++   entry .PeerRefused   uma ligação de outro utilizador foi recusada: _refusing a connection from another user: `user`_
+
+@ 0 4 0 024ca712a610137d062c43f7a7be2059
++         O socket admite apenas o seu dono: um par cujo utilizador informado pelo kernel não é o
++         do daemon, ou um `Init` que alega outro id de utilizador, é recusado sem ser lido.
++     entry #user   o utilizador do par
++   entry .Refused   uma invocação chegou enquanto o daemon estava a drenar: _refusing invocation `pid`: the daemon is shutting down_
+
+@ 0 1 0 1b73660bab0b12d90fcc02a0fa872bc7
++ entry .Egress   o stdout ou o stderr de uma invocação: um stream que falha quando o launcher informa que o seu leitor deixou de existir
+
+@ 0 1 0 1a20283aa3bce6ec183ddc3c990ffff4
++       que `head` tiver saído — e a partir daí cada escrita lança `.Error`, para que um
+
+@ 0 1 0 1309f62139ffc06a02821e111cdb8486
++       a escrever num pipe. `cli` captura o erro e termina a invocação com status 141, como
+
+@ 0 2 0 0c2698dbd8876405086e5862748a7dad
++         um processo a escrever num pipe receberia. Deliberadamente, não é uma
++         `IOException`, que `java.io.PrintStream` engoliria: ele precisa de chegar à invocação,
+
+@ 0 1 0 08471909b76ca4c4009e167770203cc9
++         da sua saída captura-o como `case error: Egress.Error`.
+
+@ 0 2 0 121de08eaeeb336d19f852b47b88176b
++       Uma aplicação construída com `xek build` é um único ficheiro — o stub nativo do
++       launcher, um registo de configuração e o JAR — e `Installer.install` coloca uma cópia
+
+@ 0 2 0 14aca6b651e514850b13ac7d52f6b1bf
++       deslocamento, de modo que o ficheiro instalado é um launcher simples para a plataforma
++       em que é executado. Ele é gravado num irmão oculto e renomeado por cima do alvo, o que dá ao
+
+@ 0 1 0 06e3640dbfde62f10b9a4d4cab02f329
++       sobrescrever no lugar o conteúdo de um binário já executado envenena-o, de modo que todo
+
+@ 0 1 0 0533042ee06e15440342b31208264db3
++         variable was writable_, quando o ficheiro temporário não pôde ser criado. O
+
+@ 0 2 0 1e74d3f573d23dde0a3d96c12a1ca46d
++       Cada diretório existente e gravável da variável `PATH` (lida do `Environment` no
++       âmbito — o da invocação, dentro de um bloco `cli`), ordenados com o diretório `bin` do
+
+@ 0 1 0 134f171242b3a1070659149974a2c461
++       ficheiros) e um `DaemonLogEvent is
+
+@ 0 2 0 153dc99eaf5c693b14ffb052ec28fdfe
++   entry .install   instala o executável em execução no `PATH`, ou num diretório escolhido
++       `install(force, target)`: `target` é o diretório em que instalar, por omissão o primeiro
+
+@ 0 2 0 00ed9684911cbd671b83db5160bb8b7a
++       sistema de ficheiros), de `Diagnostics`, de uma `Tactic[Install.Error]` e de um
++       `DaemonLogEvent is Loggable`, e regista `DaemonLogEvent.WriteExecutable` enquanto
+
+@ 0 4 0 1c7059e2fdfdf8c517bb0da999d0d724
++       verifica o candidato contra as chaves e o identificador de aplicação no registo do
++       executável *em execução*, exige que o seu build id seja mais novo, coloca-o no lugar,
++       mantém o executável substituído ao lado dele, faz re-exec e regista o que fez em
++       `.upgrade-result`. A sua verificação de desatualização então desloca o daemon em execução
+
+@ 0 1 0 0682531a01948d820365c6dde9c1560d
++       daemon está a atender continuam sem perturbação. O lado Scala não verifica nada: a
+
+@ 0 1 0 162197023362e3621b8f2a53c33afed0
++       Cada método precisa de um `Environment` e de um `System` (o ambiente da invocação,
+
+@ 0 1 0 05b3a3d036fa4d6c14651f354df54c51
++       com o último candidato, e `.acknowledge` apaga-o para que cada desfecho seja informado
+
+@ 0 2 0 0c070b283eceba61076664f7660c9528
++       Recebe qualquer origem que seja `Readable to Data` — um ficheiro, uma resposta HTTP, um
++       stream —, lê-a inteira, grava-a num ficheiro temporário ao lado de `.pending` e o
+
+@ 0 3 0 1ddf862dcfdffad505f9d4f3b2a7a0a6
++       que o comando for executado, o que a aplicação deve dizer ao utilizador. Lança
++       `Upgrade.Error` com o motivo `CannotResolveName` quando o daemon não recebeu o seu nome de
++       um launcher, `CannotWritePending` quando o diretório de dados ou o ficheiro não podem ser
+
+@ 0 1 0 0626727b53c4413b11f5571b2d0fc9d6
++   entry .pending   se há um candidato preparado à espera do launcher
+
+@ 0 1 0 04bd9f6ec8c896480737eaf6ef4a0270
++       candidato e do executável anterior e quando aconteceu. `Unset` quando não há registo,
+
+@ 0 1 0 0a6b7ca101a4906b0405d90edabc6973
++       desenvolvimento, cujo launcher recusa cada candidato — e falsa quando a propriedade
+
+@ 0 2 0 16521622a1fcbf2219dce966b1d93ee6
++         Lido de volta por `Upgrade.outcome` a partir do registo que o launcher grava.
++         `candidate` é o build id do executável preparado (zero se ele não tinha registo) e
+
+@ 0 1 0 1d0967ecbbc108390c5ab38c3e64d910
++           _the candidate's signature does not verify_, o que um ficheiro não assinado ou
+
+@ 0 1 0 0a28209cfc702b3212f27efef4bc64df
++     entry #candidate   o build id do executável preparado, ou zero se ele não tinha registo
+
+@ 0 1 0 19f7f98bfff2f4cd1c4fad152ce12bcc
++       `Terminal` ou `Pipe`. O daemon não consegue saber por si mesmo — os seus streams são o
+
+@ 0 3 0 13fa059ab9069f8b07d5e922840b90a9
++       `init`, e os três de facto diferem: `mytool > file` executado a partir de um terminal tem
++       o stdin no terminal e o stdout num ficheiro. Um ficheiro, um socket ou o dispositivo
++       nulo contam como `Pipe`. Ele é codificado para e descodificado a partir do texto em
+
+@ 0 1 0 023dc53600a30cef0a8c342e23a9091e
++ entry .Tty   o modo pedido ao terminal do cliente: raw, canónico com eco, ou canónico sem eco
+
+@ 0 1 0 0306aa31986304391a98fd1a133c8051
++       O launcher põe em modo raw um stdin de terminal antes de se ligar, para que
+
+@ 0 1 0 05828e9d9cb859991485bef7fac4028a
++       canónico sem nenhum eco, que é como se lê uma palavra-passe; `Raw` restaura-o. `Resident#cooked`
+
+@ 0 1 0 1806b8cffb17478714c33650a4b45c20
++   entry #canonical   se o modo é canónico: verdadeiro para `Canonical` e `Concealed`
+
+@ 0 2 0 1df5365d7a3a9ba41a1396875fde46f6
++ entry .Transcoder   recodifica a entrada de um console do Windows da sua página de código para UTF-8, um carácter de cada vez
++     Um `java.io.InputStream` sobre outro, que descodifica bytes na página de código de
+
+@ 0 5 0 1797022283ff58fe10e95c1e4f7a1a2b
++     65001, UTF-8) e entrega a sua codificação em UTF-8, para que o resto do daemon leia a
++     entrada da invocação como UTF-8. Ele lê um carácter de cada vez — um par substituto como
++     um só — para que não se tome da ligação mais entrada do cliente do que a invocação pediu.
++     `cli` envolve o stdin da sessão num deles quando a página de código o exige;
++     `available()` são os bytes pendentes do último carácter, e `close()` fecha o leitor

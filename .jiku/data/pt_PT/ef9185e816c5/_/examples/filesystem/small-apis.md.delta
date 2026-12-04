@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 125caac4c2be512b0e678bba82fca451
++ # Um método lê um ficheiro como qualquer tipo
+
+@ 0 2 0 0c8cf6df6a1d0a24006aba00f7cc3fd6
++ Um ficheiro inteiro é lido com `read`, que recebe o tipo desejado. O texto é descodificado com o
++ conjunto de caracteres no âmbito, os bytes são tomados como estão, e o JSON é analisado, tudo pelo
+
+@ 0 1 0 1416b76698327efe1802fceab2f8db38
++ O exemplo é compilado, e não é executado, já que não há ficheiro para ler.
+
+@ 0 1 0 078bb2066717dbac0da730868ed11baf
++ para ficheiros maiores, e [APIs pequenas](../../philosophy/small-apis.md) os motivos para um só

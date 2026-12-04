@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1c76b0058f0159d11eeed7cdf5ab7b0d
++ Um bloco `stochastic` fornece-a, então onde um programa é aleatório, e onde não é, pode ser lido
+
+@ 0 1 0 08fc12c014deaad6006d8948138213db
++ A fonte aqui tem semente, então cada execução dá o mesmo número.

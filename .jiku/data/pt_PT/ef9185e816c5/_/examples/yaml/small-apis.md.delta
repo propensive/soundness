@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1677f3f7eec59c4d0ca159a58c9814e8
++ outro descodificando e codificando de novo.
+
+@ 0 1 0 17131fa6a1c4e0271da462ff5c29310b
++ [Análise e descodificação](../../soundness/modules/yaml.md#parsing-and-decoding) traz o lado do YAML,

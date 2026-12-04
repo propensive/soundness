@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 3 0 15612a2243c19aba1f2c7889e38b67c7
++ O logging é tipado. Um método que regista logs di-lo no seu tipo de retorno, com o tipo
++ infixo `logs`, e emite um valor de um tipo de evento, não uma string. Em vez de devolver
++ `Long`, ele devolve `Long logs Backup.Event`.
+
+@ 0 3 0 192c899509980891159ff2844250b062
++ Um logger colocado no âmbito de quem chama recebe esses eventos e escreve-os em algum lugar:
++ um terminal, um ficheiro ou o log do sistema. Sem nenhum logger em âmbito, o logging é
++ silencioso e não custa nada, de modo que declarar que um método regista logs não impõe
+
+@ 0 1 0 04eefd7f1a335b8813eb7eacb1dba77c
++ facto emite, de modo que quem chama sabe o que há para encaminhar.
+
+@ 0 3 0 13a104115e7870db17d2729d0f6de644
++ Um logger é um [valor contextual] comum. Vários podem estar em âmbito ao mesmo tempo, e cada
++ evento vai para cada um deles. Cada logger tem o seu próprio limiar de severidade, o seu próprio
++ formato e o seu próprio destino. A decisão de para onde vão os logs, e com que nível de
+
+@ 0 1 0 0ad11e20d7ade11013985c9e38a5a8dc
++ em âmbito é [contexto declarativo](../../philosophy/declarative-context.md).
+
+@ 0 1 0 08dedff79f900b2b1875227c2d9e0141
++ formata a sua mensagem de forma ansiosa, quer algo vá lê-la, quer não. O custo de construir a
+
+@ 0 1 0 10be3161e3a8b947042a4d6ea797d534
++ que quem a recebe não pode reformatá-la, filtrar pelo seu conteúdo nem ocultar um campo que
+
+@ 0 1 0 03f423ce8d6b9c2719925047e49df74f
++ - Um método declara *que* regista logs, e *o que* regista, no seu tipo.
+
+@ 0 1 0 01fcdb691569a5e21103d873ecc68e0b
++ - *Para onde* o evento vai, e *como* é escrito, é decidido pelos loggers em âmbito.
+
+@ 0 2 0 0d8fdd784cf9f76d0a83e2852649f2eb
++ registá-lo. Uma instrução desativada não avalia nada, então as chamadas de log podem ser
++ escritas livremente, sem proteções. Quando não há nenhum logger em âmbito, o mecanismo
+
+@ 0 1 0 180ec58165ed5fdf125d8c840121ae8b
++ Tudo vem do pacote `soundness`. Um programa que regista logs também precisa de um formato,
+
+@ 0 1 0 0ca8f27eab48c42107f1dfdd356f060a
++ row  `threads`, `probates`  como é executada a tarefa em segundo plano do logger
+
+@ 0 1 0 015c837d7c35f61304ba28550d2e44ad
++ ### Configurar um logger
+
+@ 0 2 0 1009ed64917519ab04e2afbbdff69efe
++ Um `Logger` escreve eventos num destino. Colocar um em âmbito, como um [given], faz dele o
++ destino de tudo o que é registado dentro desse âmbito. Os seus dois parâmetros de tipo dizem
+
+@ 0 2 0 0de76f0d902bbc630e2c2c5f23cc4a76
++ `Logger` executa as suas escritas numa thread em segundo plano, então precisa do contexto de
++ concorrência que `supervise` fornece. O formato em âmbito decide como um evento é escrito.
+
+@ 0 1 0 10ee09387331fa2a0f7823fa83eba642
++ row  `timestampedLogFormat`  o carimbo de tempo e o nível como texto  um destino de texto puro, como um ficheiro
+
+@ 0 1 0 1f5f4efffde752081770283e00a2bf79
++ ### Registar uma mensagem
+
+@ 0 1 0 02196cb68e16ccf109ed926a8c412231
++ A coisa mais simples a registar é uma mensagem, escrita com o
+
+@ 0 2 0 016b5fe98142156510662a889242e146
++ definir um [tipo de evento](#event-types) dedicado, para que os seus eventos continuem
++ estruturados e possam ser filtrados. Quatro métodos registam uma mensagem, cada um num
+
+@ 0 2 0 15f03bd653888d2d114a6ee7f64ea73d
++ Sem um logger em âmbito, `report` compila e não regista nada. Uma mensagem é `Loggable` por
++ omissão, então um método que regista apenas mensagens não precisa de declaração.
+
+@ 0 4 0 00e151c39c2d52351f78d76b317e7492
++ row  `Fine`  `Log.fine`  detalhes de alta frequência, por unidade, úteis só durante a depuração  cada quadro, cada pacote, cada ficheiro aberto
++ row  `Info`  `Log.info`  uma linha por operação significativa ou marco do ciclo de vida  uma ligação estabelecida, um servidor que passa a escutar, um download concluído
++ row  `Warn`  `Log.warn`  uma condição recuperável, ou inesperada mas tratada  um kill forçado, uma ligação reiniciada, um fallback adotado
++ row  `Fail`  `Log.fail`  uma operação que falhou de forma irrecuperável, emitida junto com o erro a ser lançado
+
+@ 0 1 0 1b1ce3a3324a7c5919a598889fd7f5cb
++ é pareado com uma instância de `Communicable` no seu objeto companheiro, que mapeia cada caso
+
+@ 0 1 0 0ea482e31508e3b4091d7abab9fc0e35
++ ### Declarar que um método regista logs
+
+@ 0 2 0 13b913c06c61a677141d28fcba5768d5
++ Um método adere ao logging nomeando o seu tipo de evento no seu tipo de retorno, com `logs`. Ele
++ então regista o evento por valor, no ponto em que o efeito colateral acontece:
+
+@ 0 2 0 14f2d2aba79efc9e189756ce7cbb6f39
++ O requisito propaga-se. Um método que chama `backup` deve ele mesmo admitir `Backup.Event`,
++ seja declarando-o, seja tendo um logger para ele em âmbito. Um método que regista mais de uma
+
+@ 0 2 0 01281fb1ae5135a613dea6c9aa911890
++ Uma biblioteca que se apoia no trabalho de outra reutiliza os seus eventos, e não os duplica.
++ *Transcrever* um evento num caso de outro faz o evento embrulhado passar sem alteração.
+
+@ 0 1 0 18f1d6c4237807390224f462e81130d7
++ Com a transcrição em âmbito, os eventos de `backup` são aceites pela declaração de `nightly`,
+
+@ 0 3 0 1ff639a7f9ec838301ac66fe6d3aea2d
++ O argumento de cada método de `Log` é recebido por nome, e o nível é verificado antes que o
++ argumento seja avaliado. Quando nenhum logger aceita um evento no seu nível, o que inclui o
++ caso em que não há nenhum logger em âmbito, o evento nunca é construído, e os seus campos nunca
+
+@ 0 5 0 13491a28b77057101bf8bb7b7f4485a0
++ É por isso que um evento deve conter os seus valores tipados originais e deixar a formatação para
++ o seu `Communicable`: a formatação só acontece se o evento for de facto registado. A exceção é
++ um valor cuja formatação depende de um contexto disponível apenas onde ele é registado. Esse
++ deve ser formatado ali, dentro do evento. A formatação continua a ser executada apenas quando o evento
++ é registado, porque o argumento é passado por nome.
+
+@ 0 1 0 1a92157d3d9113660832593938c3b906
++ ### Encaminhar para vários lugares
+
+@ 0 3 0 182eb4a0ef8c068c1a63bb114907d2f5
++ Um logger é apenas um valor contextual, então mais de um pode estar em âmbito, e um evento
++ chega a cada um. Dois loggers, um para um ficheiro e outro para o terminal, recebem ambos cada
++ evento, e cada um aplica o seu próprio limiar. O ficheiro pode manter o detalhe de `Fine`,
+
+@ 0 1 0 15d794e2b901235e18d634b1172a8266
++ O ficheiro é escrito como texto, então o seu logger importa o formato de texto. Esse import está
+
+@ 0 2 0 104f06c57249f25f144f28a44601cfbf
++ A primeira mensagem chega apenas ao ficheiro, e a segunda chega a ambos.
++ [Sistema de ficheiros](filesystem.md) descreve o caminho em que o logger de ficheiro escreve.
+
+@ 0 1 0 13e85b8a98a391d61580bafae2d8e830
++ ### Silenciar
+
+@ 0 1 0 00bf048bc3748b5f100b1c1fa4e2a122
++ os loggers em âmbito, com `mute`:
+
+@ 0 3 0 1667d9a7debfe6d41d6eb403f868d8c3
++ Importar `logging.silentLogging` suprime todo o logging de um ficheiro inteiro, o que é útil
++ quando uma dependência regista logs e a sua saída não é desejada. Os tutoriais do
++ [cliente HTTP](http-client.md) e de [processos](processes.md) importam-no por esse motivo.
+
+@ 0 1 0 06521e9a486ad7e01439c0732e3f045c
++ ### Escrever bons logs
+
+@ 0 2 0 07a88725ee9ce640015dd15170813b18
++ Registe apenas efeitos colaterais que podem ser observados e que levam tempo ou podem falhar:
++ operações na rede, no sistema de ficheiros, em processos e em serviços externos. Trabalho puro
+
+@ 0 2 0 1154e041d5d4db3312d3edf48c9759df
++ - Nunca registe segredos: credenciais, tokens, cookies, material de chaves, ou o corpo inteiro
++   de um pedido ou de uma resposta. Registe uma versão ocultada, um tamanho ou uma breve
+
+@ 0 1 0 1de8114687d33b25063725cbe76ec441
++ Nomeie o que falhou e inclua o seu identificador.
+
+@ 0 2 0 0450fa9f556fa5900edefdd8d24178e1
++ - [Concorrência](concurrency.md) descreve `supervise`, sob o qual um logger é executado.
++ - [Stack traces](stack-traces.md) apresenta o stack trace de um erro registado.
+
+@ 0 1 0 1f7bbdebe5771cbe127a93fc0f3931e0
++   [metaprogramação](metaprogramming.md) registam os seus eventos pelos sinks em âmbito.

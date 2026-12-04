@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 092dda961b62411c1f88b74dc8ea29be
++ O Soundness paga pela sua segurança em tempo de compilação, e não em tempo de execução. Tipos
+
+@ 0 1 0 1776fbf72ec1302a04cb2f9b16615c08
++ Nada, no caso comum, porque eles não estão lá. Um tipo opaco é a sua representação subjacente com
+
+@ 0 1 0 159b3e1ddedd640b0b071d7088adb03b
++ Um `Quantity[Metres[1]]` é um `Double`. Um milhão deles num array são um milhão de doubles, e
+
+@ 0 1 0 0fce35693ae7589918e33e77762a0d2d
++ e já sumiram quando ele é executado.
+
+@ 0 1 0 0e0ef4c27cd63b5a0eb71c0d112b45f8
++ verificá-la em cada build.
+
+@ 0 1 0 0bfe129ef663f5ca1270fef19248d85f
++ acrescenta um teste real a cada soma. A predefinição é sem verificação, então o custo só é pago onde é
+
+@ 0 2 0 07455ed81a62c16202155e6df23b4464
++ **A validação custa uma vez, na construção.** Transformar texto numa `Port` analisa-o e
++ verifica o seu intervalo. A economia é que nada a jusante verifica de novo, e não que a primeira
+
+@ 0 1 0 1c989f59923c66571d6a659ce99bc352
++ macros são trabalho feito em cada build para evitar trabalho em cada execução. Um projeto
+
+@ 0 2 0 15ff8ac85dfe9fe1169e4913501a0353
++ configuração que de vez em quando precisa de ser aumentada. Essa é a troca, declarada na direção em
++ que de facto acontece.
+
+@ 0 1 0 1978b5d602b5e96f063cafac0d4ab97e
++ Sem ele, todos os outros princípios desta coleção tornam-se uma negociação. Uma equipa que acredita
+
+@ 0 1 0 18470c7ea7c03c2a18628e21aa24b36a
++ Veja [correção](correctness.md) para o que a conta do tempo de compilação compra, e

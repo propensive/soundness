@@ -1,0 +1,469 @@
+jiku 2 language
+
+@ 0 3 0 04c17475a4e5585f14309c9b62b4f641
++     marcados com anotações: um método `@tool` é uma ferramenta chamável, com os seus schemas de
++     entrada e saída derivados dos tipos dos seus parâmetros e do seu resultado; um método
++     `@resource("uri")` serve conteúdo numa URI; um método `@prompt` devolve uma conversa
+
+@ 0 2 0 03324dc25f9bc94602f4a41911c5b751
++     O servidor é montado num handler HTTP chamando `AssistantTools.serve`, que responde a
++     pedidos JSON-RPC enviados por `POST`, transmite server-sent events em stream para um
+
+@ 0 2 0 0f9f9387eafb318a02b340e5bb03e652
++     pode falar de volta com o cliente enquanto é executada: `log` transmite o progresso e `elicit`
++     pede ao utilizador uma entrada estruturada, cujo formulário é um schema derivado de uma case
+
+@ 0 1 0 16c212070f4633171b7b56b7f9d84cc0
++     - `synesthesia.content` — o vocabulário de blocos de conteúdo partilhado com o Agent
+
+@ 0 1 0 1814a512ef2acb4f0ae93c976534c093
++     - `synesthesia.core` — apenas na JVM: `Mcp` com os seus registos do protocolo,
+
+@ 0 1 0 1c229d6030698ee60c0db84063b8adfa
++     (`Content`, no guarda-chuva, é o payload com tipo de média do gesticulate); os seus membros
+
+@ 0 1 0 062727e5de2837550e475eebb9ff4f49
++ entry .Mcp   o Model Context Protocol: os seus registos, a sua interface JSON-RPC, servidores, clientes e sessões
+
+@ 0 1 0 1b825c7605e33ea413b2597074fc7c81
++       `Mcp` é a casa de tudo o que o protocolo define. Os seus registos — `Tool`, `Resource`,
+
+@ 0 3 0 07836ebada2e60e11cef2165e9b3830e
++       e descodificável a partir dele por derivação, com campos `Optional` ausentes da transmissão
++       quando `Unset`. As suas enumerações (`LoggingLevel`, `TaskStatus`, `Role`, …) levam codecs
++       escritos à mão para as grafias minúsculas do protocolo, e os seus tipos soma
+
+@ 0 1 0 0af006d22a1198ca0128d0c873224b56
++       os seus métodos com `@tool`, `@resource` ou `@prompt`; a macro `.Specification` lê essas
+
+@ 0 1 0 14cf5d5614dfc06310f7b46c35ac1ad5
++       para uma sessão, construída sobre essa especificação; e `.send` mapeia um pedido
+
+@ 0 1 0 12cba1b555d35bbc14ae8c9c1f9d8527
++       Enviada como o cabeçalho `Mcp-Protocol-Version` de cada resposta e como o
+
+@ 0 1 0 05754393b28587a90d79581252f7b1ad
++   entry .send   responde a um pedido HTTP do transporte HTTP streamable contra uma interface
+
+@ 0 1 0 10c1125b620ce4cc02e39ac393e47793
++         `Mcp.send(sessionId, server, interface)(dispatch)` mapeia um pedido para o
+
+@ 0 1 0 099638de83db97c71c8f55b79e937155
++         `POST` lê o corpo como JSON, passa-o a `dispatch` (normalmente
+
+@ 0 1 0 0a84f46e496823850a49d014845e507f
++         antes de chegar aqui. Cada resposta carrega os cabeçalhos `Mcp-Protocol-Version` e
+
+@ 0 1 0 1f75a6d5177ed2df08e1b55bb1bddf2d
++         Uma falha é um erro JSON-RPC num corpo `200 OK`, sob o `id` do pedido, para que o
+
+@ 0 1 0 1faf89c8d9f047a8075181f0cc75fc78
++         um pedido válido `-32600`, um `Mcp.Error` (uma ferramenta desconhecida, um
+
+@ 0 2 0 128e8e273d84256417c9255b580cca4c
++         `-32603`. A exceção da própria ferramenta não é uma falha aqui: `Mcp.Interface`
++         responde-a como um resultado marcado com `isError`.
+
+@ 0 5 0 07128e6a4d400e811ef18b4ad2bf8b92
++         Exige um `Monitor`, uma `Probate`, um `Online` e a `Http.Request` no âmbito, como os
++         tem o corpo de um handler HTTP. `Mcp.Server#serve` chama-o; um programa chama-o
++         diretamente apenas para pôr o seu próprio despacho na frente da interface.
++   entry .ParseError   o código de erro JSON-RPC `-32700`: o corpo do pedido não pôde ser analisado
++   entry .InvalidRequest   o código de erro JSON-RPC `-32600`: o corpo não era um pedido válido
+
+@ 0 1 0 05b7391b6bd3f4a7074ce98d8a209312
++   entry .UrlElicitationRequired   o código de erro JSON-RPC `-32042`: o pedido exige primeiro uma elicitação por URL
+
+@ 0 1 0 1a7696af93468898001b02d6213fc88d
++         Ids de pedido e tokens de progresso no protocolo podem ser uma string ou um número.
+
+@ 0 1 0 1352cd0ccb42b38809607335d7d61901
++         e descodifica um número JSON como `Int` e qualquer outra coisa como `Text`. É o único
+
+@ 0 3 0 13afd155f7a2379f0af11172fe1f603b
++   entry .TaskAugmented   os metadados `task` opcionais de um pedido, pedindo que ele seja executado como tarefa
++     entry #task   o `TaskMetadata`, se o pedido deve ser uma tarefa
++   entry .TaskMetadata   os metadados que um pedido carrega para ser executado como tarefa: um tempo de vida
+
+@ 0 1 0 15dcbd28983ed0250383643904128cac
++   entry .BaseMetadata   um nome e um título legível opcional, a base de cada registo com nome
+
+@ 0 1 0 11e099398467d1951216cd008c85802e
++         Os dois campos que todas as ferramentas, prompts, recursos e implementações partilham. O seu
+
+@ 0 1 0 188ef144e114c0bf1af5f55771e5c39d
++         exige uma `Tactic[Json.Error]`), ancorados uma vez para que cada registo que o embute
+
+@ 0 1 0 19b7b2762d6b74b10454a577a9fed986
++         `initialize`, e um servidor na sua resposta `Initialize`, onde `Mcp.Interface` o
+
+@ 0 1 0 15559b58fb9f39181898d62def26d6dc
++         codecs JSON derivados ancorados; descodificar exige uma `Tactic[Json.Error]`.
+
+@ 0 1 0 091b18f477b1305f0ca5c158b46ff62a
++         `Mcp.Interface#initialize` responde com `Mcp.version`, um `ServerCapabilities()` predefinido
+
+@ 0 2 0 0d7fd1bb5ba4523c1a10ed6724301e78
++     entry #subscribe   se um cliente pode assinar um recurso, `true` por omissão
++     entry #listChanged   se o servidor notifica quando a lista de recursos muda, `true` por omissão
+
+@ 0 3 0 1272416f3bb45e7e15d3146d5a09687f
++   entry .RequestsElicitation   os pedidos de elicitação que uma tarefa pode fazer
++     entry #create   se `elicitation/create` pode ser executado como tarefa, se declarado
++   entry .Call   se `tools/call` pode ser executado como tarefa
+
+@ 0 3 0 149e08e5b4323d3713e0e6169cc20f46
++   entry .RequestsSampling   os pedidos de amostragem que uma tarefa pode fazer
++     entry #createMessage   se `sampling/createMessage` pode ser executado como tarefa, se declarado
++   entry .Tasks   a capacidade de tarefas: listagem, cancelamento e quais pedidos podem ser tarefas
+
+@ 0 1 0 03e13b54485264b209fae6a1db280bcd
++     entry #requests   quais pedidos podem ser executados como tarefas, como `Requests`, se declarado
+
+@ 0 3 0 09941c766b7ea7310b136b1c036c3e13
++   entry .Requests   quais pedidos podem ser executados como tarefas: amostragem, elicitação e chamadas de ferramentas
++     entry #sampling   pedidos de amostragem, como `RequestsSampling`, se declarado
++     entry #elicitation   pedidos de elicitação, como `RequestsElicitation`, se declarado
+
+@ 0 1 0 1e6f463da896cc540e14b7a7d5e1f840
++         As predefinições descrevem o que `Mcp.Interface` implementa: `prompts` e `tools` com
+
+@ 0 3 0 16fbc69d8b4b56d712b9bd36559e0452
++     entry #prompts   a capacidade de prompts, com notificação de mudança de lista por omissão
++     entry #resources   a capacidade de recursos, como `Resources`, com as suas predefinições
++     entry #tools   a capacidade de ferramentas, com notificação de mudança de lista por omissão
+
+@ 0 1 0 1cc6d696456536240421737a33571f74
++     entry #roots   se o cliente expõe raízes do sistema de ficheiros, se declarado
+
+@ 0 1 0 0a8e57f0dfd284510d2929a6036a11c0
++   entry .Resource   um recurso tal como listado: o seu nome, URI, descrição, tipo MIME e metadados
+
+@ 0 1 0 0b3deced31497c170b5cccea918a6cc3
++     entry #uriTemplate   o modelo RFC 6570 com que as URIs dos seus recursos casam
+
+@ 0 1 0 0bacdda9dc9a2e310c127e46d033d554
++     entry #mimeType   o tipo MIME dos seus recursos, se partilham um
+
+@ 0 1 0 02f311fb692dcf4309de96dfdeb61288
++   entry .TaskSupport   se uma ferramenta pode, deve ou não deve ser executada como tarefa
+
+@ 0 2 0 0b0b763228b29af81954d18965abcbc5
++         `required`; qualquer outro texto falha ao descodificar com um `Json.Error`.
++     entry .encodable   escreve o caso como o seu nome em minúsculas
+
+@ 0 1 0 01a117c2623994470d90f3b8b74d006b
++         codificados como os seus nomes em minúsculas. `Mcp.Client#log` envia em `Info`, e
+
+@ 1 1 0 00c5f4bded51611d1ed11fe7a590cf71
++     entry .encodable   escreve o caso como o seu nome em minúsculas
+
+@ 0 1 0 034ca1946d7f04b607f289ce58a93693
++     entry .encodable   escreve o caso na sua grafia de transmissão
+
+@ 0 1 0 16d02687793393c105c540f8707de9ea
++         `@prompt`, com o seu `title` e a sua `description` vindos do próprio `@title` e `@about` do
+
+@ 0 2 0 1df6e2de15786eeb08fc4db9b3fd9bd1
++     entry #required   se o argumento precisa de ser fornecido, se declarado
++   entry .Prompt   um prompt tal como listado: o seu nome, título, descrição e argumentos
+
+@ 0 2 0 1cd49b963a48f51d142dc78fe36568e6
++     entry .encodable   escreve a referência com o seu discriminador `type`
++     entry .decodable   lê uma referência pelo seu `type`, lançando `Json.Error` para um desconhecido
+
+@ 0 2 0 1642db5cde380b261f08fde2c9602318
++         `Mcp.Interface#prompts/get` transforma uma mensagem `Discourse.Human` num
++         `TextContent` de `User` e uma mensagem `Discourse.Agent` num de `Assistant`.
+
+@ 0 1 0 0b8b4f1172e9ed460ec3f601d183db57
++   entry .ListRoots   a resposta a `roots/list`: as raízes do sistema de ficheiros do cliente
+
+@ 0 1 0 19f68be100e0c2600c52fbd493d131c7
++   entry .Root   uma raiz do sistema de ficheiros que o cliente expõe: uma URI e um nome
+
+@ 0 2 0 004a536447a65a6e0b26f34b05e6a214
++         schema derivado do tipo do parâmetro, a sua `description` do `@about` do parâmetro), cuja
++         lista `required` omite cada parâmetro de tipo `Optional` ou com argumento por omissão;
+
+@ 0 1 0 0d3f444a08988e9b14d6bd33a5be9aa8
++     entry #execution   se a ferramenta pode ser executada como tarefa, se declarado
+
+@ 0 3 0 19f80568710e3b6c1af57238a0e25501
++     entry #_meta   metadados do protocolo, se houver; o recurso de interface de utilizador de uma ferramenta `@ui` é nomeado aqui
++   entry .ToolExecution   como uma ferramenta executa: o seu suporte a tarefas
++     entry #taskSupport   se a ferramenta pode ser executada como tarefa, se declarado
+
+@ 0 2 0 0e07bc69bb1fed3b04e0d891f6ee4223
++     entry #openWorldHint   se a ferramenta alcança algo fora do seu próprio mundo fechado, se declarado
++   entry .ToolChoice   como um pedido de amostragem deixa o modelo escolher ferramentas
+
+@ 1 1 0 085e8055c90f8e731d477ecc5dbf2352
++     entry .encodable   escreve o caso como o seu nome em minúsculas
+
+@ 0 1 0 0cec1733253495d41010004ac170d6e3
++   entry .SamplingMessage   uma mensagem num pedido de amostragem: um papel e blocos de conteúdo
+
+@ 0 2 0 0206c742448367fe0e8f3291d553b9cc
++         alias de tipo em vez de um trait selado, porque três dos seus membros pertencem a
++         `Content`, num componente sobre o qual este se constrói; os seus codecs JSON ficam no
+
+@ 0 1 0 0f219891d8006c13048628d15c20ab44
++         âmbito implícito da união. São codificados com um discriminador `type` igual a `text`,
+
+@ 0 1 0 001d7c6236e3ae74136b7c4be507f402
++   entry .ToolUseContent   o pedido de um modelo para chamar uma ferramenta, numa mensagem de amostragem
+
+@ 0 2 0 17d228fbdce9710016b98181f2a09a90
++     entry .encodable   escreve qualquer `SamplingMessageContentBlock` com o seu discriminador `type`
++     entry .decodable   lê um `SamplingMessageContentBlock` pelo seu `type`, lançando `Json.Error` para um desconhecido
+
+@ 0 1 0 0da65e7c5750c99b0ae6cb1d28a31d00
++   entry .ToolResultContent   o resultado de uma chamada de ferramenta, numa mensagem de amostragem
+
+@ 0 1 0 1ba6d9b7ca8f0828012458494cf582fb
++   entry .Task   um pedido de longa duração: o seu id, estado, timestamps e intervalo de consulta
+
+@ 0 1 0 0482c8387516191c0a1f112fec3c3731
++   entry .CreateTaskResult   a resposta a um pedido que se tornou uma tarefa
+
+@ 0 1 0 1f8af4695bee5c960788a0d0aaeb235e
++   entry .ElicitAction   o que o utilizador fez com uma elicitação: aceitou, recusou ou cancelou
+
+@ 1 1 0 11ecfc09f54c4d9518515d313a6badf0
++     entry .encodable   escreve o caso como o seu nome em minúsculas
+
+@ 0 3 0 0443abe4cc2a16b717fb4e48c2ac6436
++     entry #action   o que o utilizador fez, como `ElicitAction`
++     entry #content   os valores enviados, como JSON, se aceite
++   entry .ElicitRequest   um pedido de entrada do utilizador: um formulário ou uma URL
+
+@ 0 2 0 0a96cbc67a668f8c1c1115dddc2ba7d1
++   entry .ElicitRequestForm   uma elicitação que pede ao utilizador que preencha um formulário descrito por um schema
++     entry #message   o que perguntar ao utilizador
+
+@ 0 1 0 07a3f1770ad865481c80379563b83aaa
++   entry .ElicitRequestUrl   uma elicitação que pede ao utilizador que visite uma URL
+
+@ 1 1 0 072a1fe4bd37c1cc0ada06e7df6c95a5
++     entry #message   o que perguntar ao utilizador
+
+@ 0 1 0 0f875a309b77c5900d57a3df3416b69b
++   entry .Api   a interface JSON-RPC de um servidor MCP: cada método que um cliente pode chamar, como métodos `@rpc`
+
+@ 0 2 0 06a2531b31f5af1616b8457a56971187
++         `notifications/message`. Cada um recebe os parâmetros do pedido por nome, com um
++         `_meta: Optional[Json]` final, e devolve o registo de resultado do protocolo
+
+@ 0 1 0 0cd24c9faf3cedc005275f7b00998143
++         O seu `Origin` é `Mcp.Client`.
+
+@ 0 1 0 0effa9441b42bbf51d0b6a2dabed8577
++         `Mcp.Interface` é a implementação; `JsonRpc.serve(interface)` despacha um pedido
+
+@ 0 2 0 024a8c6c65627d4107da13d4f60cc35f
++         chamada com o mesmo id devolve a mesma interface; `Mcp.Server#terminate` remove-a, o que
++         também encerra o seu stream de eventos, de modo que um `GET` aberto termina. Exige um
+
+@ 0 1 0 1217e7da979e916015d22871121979f0
++         paginação. `tools/call` executa `spec.invokeTool` sob a sua própria supervisão e responde
+
+@ 0 2 0 12d5944cb058a556023bd50a08bd7989
++         `prompts/get` executa `spec.invokePrompt` e transforma cada `Discourse.Human` numa
++         mensagem `User` e cada `Discourse.Agent` numa `Assistant`. `resources/read` responde
+
+@ 0 1 0 016241ff848329cf1535915ee06e52c3
++         com as `ServerCapabilities` predefinidas, e `logging/setLevel` regista o nível. `ping`,
+
+@ 0 1 0 01a7bcbef95949a00d6bc8551effabba
++         âmbito, derivado pela macro fornecida em `Mcp.Specification`; a interface é lembrada
+
+@ 0 1 0 001fa471efb83f3819c6640c8a218828
++     entry #initialize   responde `Initialize` com a versão do protocolo, as capacidades predefinidas e a identidade do servidor
+
+@ 0 2 0 1a2bac36267f3edf0869e696e800651e
++         ele enquanto a chamada decorre. `#log` envia uma `notifications/message` que o cliente
++         mostra como progresso; `#elicit[Form](message)` pede ao utilizador que preencha um
+
+@ 0 2 0 1883d1f45cb0c678043054b641185500
++         cliente a mostra como progresso enquanto a ferramenta é executada.
++     entry #elicit   pede ao utilizador uma entrada estruturada, como um formulário descrito pelo schema de um tipo
+
+@ 0 1 0 018a2f92b33e82a013089ddde64bb8b3
++   entry .Specification   o que a macro deriva de um servidor: as suas listagens e o seu despacho
+
+@ 0 4 0 0e7ee81fd8f211f61651b8c53996e84e
++         o método anotado, descodificando os seus argumentos a partir de JSON e codificando o seu
++         resultado. É derivado pelo given inline `.mcpSpecification`, que está no âmbito
++         implícito de cada subtipo de `Mcp.Server` e exige uma `Tactic[Json.Error]` e uma
++         `Tactic[Mcp.Error]` no ponto em que é convocado — `Mcp.Server#serve` recebe-o como
+
+@ 0 5 0 0e3e5ca89f994e970da2f1cb9fc538c1
++         de cada parâmetro e o do resultado de um `@tool` precisam de ser `Schematic over
++         JsonSchema` (_There was no JSON schema for `name`_), e o parâmetro precisa de ser
++         descodificável a partir de JSON; um método `@resource` não recebe parâmetros (_MCP
++         resource methods cannot have any parameters_) e o seu resultado precisa de ser `Streamable
++         by Text` ou `Streamable by Data`; um método `@prompt` precisa de devolver
+
+@ 0 1 0 1bcf0be2306dcd901c7b4b2ffdff0d22
++         A derivação é limpa quanto a capturas, então um objeto servidor pode ficar num módulo
+
+@ 0 1 0 0b34832c56925f971320d468cf754947
++         Está no âmbito implícito por meio do objeto companheiro de `Specification`, então
+
+@ 0 1 0 0feca4faabb257421b67f912955bbf07
++     entry #invokeTool   chama uma ferramenta pelo nome com argumentos JSON, devolvendo o seu resultado como `{"result": …}`
+
+@ 0 2 0 1fa8e46ead04f2c21a5c95b42267de49
++         argumento de tipo `Optional` é `Unset` quando ausente, e um com valor por omissão assume
++         esse valor. A exceção da própria ferramenta propaga-se.
+
+@ 0 1 0 06903dbfe16e49e009448306053e1308
++     entry #invokePrompt   executa um prompt pelo nome com argumentos de texto, devolvendo as suas mensagens `Discourse`
+
+@ 0 1 0 10efaee21a3f4ea518e157097c72fae4
++   entry .Server   a base de um servidor MCP: identidade, sessões e os métodos anotados que são as suas capacidades
+
+@ 0 2 0 0d03e2819a0c78921cd4a84332ba52d1
++         Um servidor é um objeto (ou classe) que estende `Mcp.Server()`, fornece os seus `#name`,
++         `#description`, `#version` e `#prompts`, define o seu tipo `#Session` e um
+
+@ 0 2 0 11e155dd27c46a320563fbafeb5cd407
++         macro `Mcp.Specification` transforma-os no protocolo, e `#serve` responde com ele a um
++         pedido HTTP. Veja um servidor crescer:
+
+@ 0 2 0 1b892bab9111f4091879b6582cc48d6d
++         esquece uma sessão e a sua `Mcp.Interface`, o que `#serve` faz diante de um `DELETE`. O
++         servidor é montado num handler HTTP:
+
+@ 0 1 0 1cfff616a0de17b01007479c3f3f1d33
++         `#terminate` e precisa de ser renomeado ou marcado com `override`.
+
+@ 0 1 0 09066c795c728d69029cf4cf27b2ca2e
++         As sessões ficam numa tabela indexada pelo valor do cabeçalho `Mcp-Session-Id` até que
+
+@ 0 3 0 1a9c23752397c18e0243a4c9eb071475
++     entry #terminate   encerra uma sessão: esquece o seu estado e a sua `Mcp.Interface`, respondendo se ela era conhecida
++         Remover a interface encerra o seu stream de eventos, então o `GET` aberto de um cliente
++         termina. `#serve` chama-o para um pedido `DELETE`.
+
+@ 0 1 0 0ac27070572c998d1f1af1fdb3dde2de
++     entry #serve   responde a um pedido HTTP do transporte HTTP streamable
+
+@ 0 3 0 12a2d24716137a8902bff36608222b15
++         `Mcp-Session-Id` que nomeia uma sessão conhecida encerra-a e responde `204 No Content`;
++         um id desconhecido responde `404 Not Found`, e nenhum id, `400 Bad Request`. Qualquer outro
++         pedido tira a sua sessão do cabeçalho (ou de um UUID novo), encontra ou constrói a
+
+@ 0 1 0 0cf67838f5f6f9b50200635d21a867d9
++     entry #name   o nome do servidor, enviado como a sua `Implementation` em `initialize`; abstrato
+
+@ 0 1 0 08b9dd89dc81770c1e2420990bdbd118
++         `-32602` sob o id do pedido, de modo que um erro de protocolo se distingue da falha
+
+@ 0 2 0 1c9b0855559b5ea412ce7a0ab30b0900
++         especificação exige uma `Tactic[Mcp.Error]` no âmbito, e `Mcp.Interface` relança o erro
++         fora de qualquer âmbito.
+
+@ 0 1 0 0454d061c23a637f05889d8733471b14
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 101953e3e66296421b7dd472fb7c4e43
++   entry .ImageContent   uma imagem em Base64 com o seu tipo MIME; reexportado de `Content`
+
+@ 0 1 0 1814c54013406b9c10657533f8abefa3
++   entry .AudioContent   áudio em Base64 com o seu tipo MIME; reexportado de `Content`
+
+@ 0 1 0 0413bc746719870d0b6b66b94e222523
++ entry .Content   o vocabulário de blocos de conteúdo que o MCP e o Agent Client Protocol partilham
+
+@ 0 1 0 0a0e6199c024e97f0adf14ba16652737
++       `Annotations` e `Role` são os registos que eles partilham. Ele fica no source set
+
+@ 0 1 0 1b6c80fb07ddff9801913d23119632f7
++       agentes como subprocessos e não tem uso para um servidor HTTP — pode partilhar esses
+
+@ 0 4 0 12d1c2541779565f1f55df76d4304d95
++       Cada membro é reexportado de `Mcp`, de modo que o código MCP escreve `Mcp.TextContent`; no
++       módulo guarda-chuva `soundness` o próprio objeto chama-se `McpContent`, já que ali
++       `Content` é o payload com tipo de média do gesticulate. Os codecs JSON dos registos são
++       derivados uma vez nos seus objetos companheiros e estão no âmbito implícito; descodificar
+
+@ 0 1 0 002d34457b3b99d31a51c71cd7796f16
++   entry .Icon   um ícone: a sua origem, o seu tipo MIME, os seus tamanhos e o seu tema
+
+@ 0 1 0 149673538479c3e41e1ca5027287a0d0
++         descodificado tentando primeiro texto (`.decodable`).
+
+@ 0 1 0 097bd346277465cf183be9b73032b7c7
++         resultado é transmitido em stream como `Text`; o seu `mimeType` é o da anotação, ou
+
+@ 0 1 0 0a04261396ee292b15ed4c077173436b
++         resultado é transmitido em stream como `Data`; o seu `mimeType` é o da anotação, ou
+
+@ 0 1 0 1288a77d4e09f2dd1522480857079167
++   entry .Annotations   indicações sobre o conteúdo: o seu público, a sua prioridade e a sua última modificação
+
+@ 0 1 0 01541857b23ca44d13da0ab0b31ee892
++   entry .Role   de quem é uma mensagem: do utilizador ou do assistente
+
+@ 0 2 0 0f7b46fc1990ffb312d4933b4dc9205a
++     entry .encodable   escreve um bloco com o seu discriminador `type`
++     entry .decodable   lê um bloco pelo seu `type`, lançando `Json.Error` para um desconhecido
+
+@ 0 1 0 101a3ff78bdb64510f44d7eb79856d5a
++   entry .ImageContent   uma imagem como dados em Base64, com o seu tipo MIME
+
+@ 0 1 0 07beaa8b401e277207e788e15d058f90
++   entry .AudioContent   áudio como dados em Base64, com o seu tipo MIME
+
+@ 0 1 0 060d973e1043988e02596e95f408be93
++   entry .EmbeddedResource   o conteúdo de um recurso levado inline numa mensagem
+
+@ 0 2 0 1d4de6c574f5a3ec06096015371b25ea
++     Num método `@tool`, `@resource` ou `@prompt`, `@about` fornece a `description` que o
++     modelo lê ao decidir se o usa. No parâmetro de uma ferramenta, ela torna-se a `description`
+
+@ 0 3 0 0d702f4959ee187f06c48c0b66ba0511
++     O seu nome é o do método; o seu schema de entrada tem uma propriedade por parâmetro, derivada do
++     tipo do parâmetro (que precisa de ser `Schematic over JsonSchema` e descodificável a partir de
++     JSON), e exige cada parâmetro que não é nem `Optional` nem tem valor por omissão; o seu schema de
+
+@ 0 1 0 0fe70276f47d44841906412ec143c071
++     `(using client: Mcp.Client)` para registar em log no cliente, ou elicitar dele uma entrada,
+
+@ 0 2 0 18eed16618465e920cf1bb710729fe63
++     `Unset` e `20`. `@title` dá um título à ferramenta, e `@ui` nomeia o recurso que é a sua
++     interface de utilizador.
+
+@ 0 2 0 07593198e02eaf5e0a1c46c9e04d31cc
++ entry .resource   a anotação `@resource("uri")`: o resultado de um método é servido numa URI
++     Um método `@resource(uri)` de um `Mcp.Server` não recebe parâmetros e devolve qualquer coisa
+
+@ 0 2 0 14b6b7690446b8851791657e42abd93e
++ entry .prompt   a anotação `@prompt`: um método devolve um modelo de conversa
++     Um método `@prompt` de um `Mcp.Server` devolve uma `List[Discourse]`, escrita com os
+
+@ 0 2 0 19e609f39950843c1aca262319c0f21d
++     com o seu nome, com um `PromptArgument` por parâmetro, e executado por `prompts/get` com os
++     argumentos como texto. Cada mensagem `Discourse.Human` torna-se uma `PromptMessage` `User`,
+
+@ 0 2 0 1b96aaf67efaec0a10d6745c4a4c65af
++ entry .ui   a anotação `@ui("uri")`: nomeia o recurso que é a interface de utilizador de uma ferramenta
++     Num método `@tool`, `@ui(uri)` acrescenta
+
+@ 0 1 0 09d762b2c3beb2061787e24f05becc4e
++     com essa URI tenha por omissão o tipo MIME `text/html;profile=mcp-app`.
+
+@ 0 2 0 1c20148af95080e70c6f4f58e678e8d2
++       `@prompt` devolve uma `List[Discourse]`, escrita mais facilmente com os interpoladores
++       `human"…"` e `agent"…"`; `Mcp.Interface` transforma cada uma numa `PromptMessage` com o
+
+@ 0 1 0 16a3a9f689beaf4d064d3cf09f34e9af
++   entry .Human   uma mensagem de prompt do utilizador
+
+@ 0 1 0 1463c1462e7b4b4319ade4c4f06bc82c
++     Cada `$substitution` precisa de ser `Showable`, e é renderizada com o seu `Showable`; um valor
+
+@ 0 1 0 1b02fa209a2126990282dfb44c7b10fb
++       em métodos sobrescritos), deriva os seus schemas e insere uma `Mcp.Specification` com as

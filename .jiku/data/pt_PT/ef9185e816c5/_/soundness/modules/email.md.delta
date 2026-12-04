@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 2 0 10c98c0803714bab1a2f5abaf80d1464
++ Tudo vem do pacote `soundness`. Um courier e um remetente estão no âmbito. Nenhum courier é
++ fornecido, então os exemplos desta página usam um que não entrega nada e relata o que recebeu:
+
+@ 0 1 0 0ddd59e1500028cf1938493458f6e079
++ vez de manter um num campo.
+
+@ 0 1 0 0790ca4ac8544cc40106815035063ceb
++ O resultado de `send` é o que o courier devolver, que aqui é `Text`. Um documento HTML é enviado
+
+@ 0 5 0 1d70742f7da4b96602cbea840d958cad
++ O courier é o mecanismo de entrega, e é fornecido como um [given]. Nenhum é fornecido: um serviço de
++ entrega é ligado implementando o trait `Courier`, como `Herald` faz acima, sem mexer em nenhum
++ código que compõe mensagens. O trait tem um método, `send`, que recebe o e-mail como um documento
++ cujos metadados são o seu `Envelope`, e um membro de tipo, `Result`, que é o que `send` devolve: um
++ recibo com o identificador que o serviço deu à mensagem, talvez, ou `Unit`.

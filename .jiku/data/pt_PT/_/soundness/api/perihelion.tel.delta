@@ -1,0 +1,258 @@
+jiku 2 language
+
+@ 0 1 0 1c5cb18abccd97f915910b9d84a3ae93
++ info   WebSockets: uma ligação HTTP após upgrade como um laço de mensagens tipado, como handler de servidor e como cliente
+
+@ 0 4 0 0f0b74a05246d443113da5530479586c
++     _Perihelion_ fala o protocolo WebSocket (RFC 6455) dos dois lados de uma ligação. No
++     **servidor**, um handler de scintillate devolve `webSocket(initial)(handle)`: o pedido
++     passa por upgrade com um handshake `101 Switching Protocols`, e a ligação torna-se uma
++     máquina de estados — cada mensagem recebida é descodificada no tipo de mensagem do handler e
+
+@ 0 1 0 02636ce010aabbc51912c00deb4b949b
++     { message => … }` liga-se, realiza o handshake e executa o mesmo laço na direção contrária,
+
+@ 0 1 0 166e071c466466191b76ff98a685f643
++     transporta um registo como o texto do formato num quadro de texto, por meio de
+
+@ 0 1 0 052d217bb31aa2f209f242aa7fe14baf
++     são tratadas pelos `Reader` e `Channel` partilhados, nunca aparecem num handler e estão
+
+@ 0 1 0 170df0269dfa754d1b411fcfcead5185
++ entry .webSocket   faz o upgrade do pedido em atendimento para um WebSocket, tratado como um laço de mensagens com estado
+
+@ 0 5 0 1ba4ec5a8ca472b8058dd9d926534c97
++     `Http.Request` (a ligação) em contexto, e devolve um `Websocket[message,
++     state]`, que é `Servable`: devolvê-lo do handler envia o handshake `101` e a ligação torna-se
++     o laço. `initial` é o estado inicial (por omissão `()`), e `handle` é uma função de contexto
++     `(state: state) ?=> message => Control[state]`: cada mensagem descodificada é passada com o
++     estado em contexto, e o `Control` devolvido diz o que enviar e qual é o próximo estado
+
+@ 0 1 0 1858909397d8af411a1d5c452f93b877
++     então é anotado ali; um handler que lê o seu estado nomeia-o com um parâmetro de contexto
+
+@ 0 1 0 0ebda09bf63e28d502f6e15535a0d8fb
++     O tipo de mensagem precisa de ser `Ingressive`: a `Message` bruta (descodificada pela
+
+@ 0 3 0 182283156a58f61e10ca33e6d31c2f99
++     qualquer valor `Transmissible`, serializado num único quadro completo. O handler é executado
++     na sua própria tarefa, sob o `Monitor` e o `Probate` em âmbito; um `Websocket.Error` no laço
++     fecha a ligação com o código de fechamento do motivo, e o `Close` do par encerra-a com o tipo
+
+@ 0 1 0 18d9cd2c9e565b1d05f7cb237a75f67c
++ entry .Websocket   o WebSocket do lado do servidor: a resposta do handshake, o seu canal e a tarefa do seu handler
+
+@ 0 1 0 0da526960af91d8405c46019649d5035
++       `Websocket[message, state]` é o que `webSocket` devolve: um valor `Servable` cuja
+
+@ 0 1 0 09e001db11a5a8ce0ef968a59df9e5b6
++       partir do `Sec-WebSocket-Key` do pedido e de `.magic`, `Connection: Upgrade`,
+
+@ 0 3 0 0fd08a86a14341ac0e5e19b44a74e1f0
++       bombeia para o socket enquanto a ligação durar. Na construção, ele inicia `#task`, que lê
++       os quadros do cliente, remonta-os em mensagens, descodifica cada uma em `message` e executa
++       o laço do handler. Um handler pode guardar o valor antes de devolvê-lo, para enviar uma
+
+@ 0 4 0 13ad22ff26a383480ba6e7b1e0839f41
++       O construtor recebe o pedido, o estado inicial, um descodificador de `Message` para o
++       tipo do handler, e o handler; `webSocket` constrói o descodificador e é a forma prevista de
++       criar um. Um pedido sem cabeçalho `Sec-WebSocket-Key` faz o programa entrar em pânico:
++       o handler só deve fazer upgrade de um pedido que o solicitou. O objeto companheiro contém
+
+@ 0 1 0 1d2cbcd5ef1c9afa172c44a3b77d8bc1
++       texto; o servidor calcula-o em `.servable`, e o cliente confere-o em `wsClient`.
+
+@ 0 1 0 1c36a4ccc682a40c1f9f8eff1a82bdc3
++       O given que permite a um handler devolver um `Websocket`. O corpo é `Flowing`, e a sua
+
+@ 0 5 0 1ba69eea04e619eb049865a7174de3ef
++       Descodificada a partir de texto como qualquer `Url` (`t"ws://localhost:8080/".as[Websocket.Url]`),
++       sem nenhum mecanismo de esquema sob medida; a porta é por omissão `80` para `ws` e `443`
++       para `wss` quando a autoridade a omite. Uma ligação `wss://` é aberta sobre TLS por meio
++       do `SecureEndpoint` de coaxial, configurado pelo given `Tls` em âmbito — o repositório de
++       confiança do sistema com verificação de hostname por omissão, ou
+
+@ 0 3 0 050e4cd3b751cd68069177c20c1af73a
++       âmbito, a URL é um transporte `Duplexable`, então `url.react`, `url.exchange` e (com
++       `wsSessional`) `url.session` aplicam-se a ela.
++   entry .Connection   uma ligação de cliente ativa: mensagens recebidas remontadas, `send` e `close`
+
+@ 0 1 0 191a5ca7e0183dca02db7a264c3dc8fb
++         O que `wsClient` liga a uma `Websocket.Url` e o que `url.session` empresta: o
+
+@ 0 1 0 01eee2a9a0795268115c2c15c3713482
++         conduzem-na como uma máquina de estados; um âmbito de sessão usa `#messages`, `#send` e
+
+@ 0 1 0 03b4dcbef40be32f0abc9a30623d02ad
++         Executa o `Reader` partilhado sobre a ligação: `Ping`s são respondidos, `Pong`s
+
+@ 0 1 0 06c7755c2135bfc00a080cdb460032f3
++   entry #channel   o lado de saída: `send` envia uma mensagem ao cliente, `close` encerra a ligação
+
+@ 0 1 0 0a87f7bcc6956f83095203e5a044a812
++       chamar `channel.send(Message.Text(…))` antes de devolvê-lo, para saudar um cliente que
+
+@ 0 4 0 0e63a635a00d0e861793f9fed876c993
++   entry #task   o laço do handler, em execução desde a construção; o seu resultado é o estado final
++       Termina com o estado que o handler devolveu por último quando o cliente fecha ou quando o
++       handler conclui ou termina, ou com o estado inicial depois de um `Websocket.Error` ter fechado
++       a ligação com o código de fechamento do motivo.
+
+@ 0 2 0 1a786c1989748a9e0a51b1eea402fd31
++         quando a ligação é interrompida antes do tempo. O laço do lado do servidor captura-o,
++         fecha a ligação com `reason.closeCode` e devolve o estado inicial; um cliente vê-o por
+
+@ 0 1 0 1a6ee0b6ebd2cfd90bcff6301d3a8a98
++     entry .Reason   por que o protocolo foi violado, cada caso com o seu código de fechamento da RFC 6455
+
+@ 0 2 0 14d8faa437f65eef16a0ce85b21a08f1
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  código de fechamento 1002: a URL não tinha host, o servidor não respondeu `101`, ou o seu `Sec-WebSocket-Accept` estava errado
++           row  `Truncated`  11  _the connection closed before the frame was complete_  código de fechamento 1006: os bytes da ligação terminaram no meio de um quadro
+
+@ 0 1 0 06dc3ae5ba0fa3040afb80ab544e633b
++   entry .Event   o que uma ligação regista no log: mensagens enviadas e recebidas, e o fechamento
+
+@ 0 1 0 1e47458894c9584f0786e99fad5ec3f3
++         Todo `Event` é marcado com `Log.Network` e `Log.Protocol`. `Sent` é registado em `fine`
+
+@ 0 2 0 1c23ebb2ec007d970ec571c720588179
++         código de fechamento. Um `Websocket.Event is Loggable` precisa de estar em âmbito onde quer
++         que `Channel#send` ou `Channel#close` seja chamado; `logging.silentLogging` descarta-os.
+
+@ 0 1 0 1cca5430eb06deeb1cfc978cfe2ac5f8
++     entry .Closed   a ligação foi fechada: _closed the websocket connection with code `code`_
+
+@ 0 1 0 073fe37a569f827d1a92437980e28ca7
++         A enumeração dos tipos de quadro, cada um com o seu `#opcode` e o seu `#payload`:
+
+@ 0 1 0 1b2ab7a1f77eaa231c73fb83094ea2fa
++         um motivo; `Ping(data)` e `Pong(data)` são os quadros de controlo. `.parse` lê um a
+
+@ 0 2 0 19db0570731814070ff3a652516530a4
++     entry .maxPayload   o maior payload de quadro aceite, 16 MiB; um maior fecha com `1009`
++     entry .maxControlPayload   o maior payload de quadro de controlo, 125 bytes
+
+@ 0 1 0 12e5faa364339b121358d6c0375a100d
++     entry .parse   descodifica um quadro a partir de um cursor, ou `Unset` num fim de stream limpo
+
+@ 0 1 0 08631ffe4e1170471e2c2186a968b2ac
++         descodificado com o código sentinela `1005`. O parser bloqueia apenas no início de um
+
+@ 0 2 0 01899e091cc2f8c318cfd023e311322c
++         devolvido sem esperar pelo próximo quadro do par.
++     entry .unmask   aplica XOR a um payload com uma chave de máscara de quatro bytes, ou devolve-o inalterado para uma chave vazia
+
+@ 0 1 0 05d45383550536e90356c3c0aa33ae83
++     entry #fin   se este quadro completa a sua mensagem; sempre `true` para um quadro de controlo
+
+@ 0 1 0 1458a96bcb26c98b01b7a56853afe777
++   entry .Masking   qual lado da ligação é este e, portanto, se os quadros são mascarados
+
+@ 0 1 0 08e0957e03d6ee5513521354f72db864
++         modo errado. Um `Masking` fixa o lado: `#outbound(frame)` mascara (ou deixa passar) um
+
+@ 0 1 0 1db8846b71ac955b15c702074ba478c5
++         de estar mascarados. `Websocket` instala `.Server`, e `wsClient` um `.Client()`; um uso
+
+@ 0 1 0 05e522dbd56b8a0c1eb3fb6dfa3efecd
++         `Masking.Client()` mantém um `SecureRandom` por ligação para as chaves, então dois
+
+@ 0 2 0 1598fd6363faa70a177b3a419edf02cc
++     entry #outbound   mascara um quadro completo e sem máscara para envio, ou devolve-o inalterado no servidor
++     entry #inbound   se os quadros lidos do par precisam de estar mascarados
+
+@ 0 1 0 1cf0ed244e04837816385f8a46a1fc06
++ entry .Message   uma mensagem WebSocket completa: `Text` remontada e descodificada como UTF-8, ou `Binary` como bytes
+
+@ 0 1 0 04db270e49f65617022dfaa27b2c2bca
++       A enumeração das duas categorias de mensagem que um handler vê quando o seu tipo de mensagem
+
+@ 0 1 0 1ec9aa0e0612b03a1b0761c19425ae0e
++       remontados e descodificados, e `Message.Binary(data)` para uma binária. Quadros de controlo
+
+@ 0 1 0 1821c8e7e4d14af214fb17be66a5d7bf
++       O leitor já produz uma `Message`, então um canal de `Message` é descodificado pela
+
+@ 0 2 0 08e2b86c9176cc93024d718e7723d1ba
++   entry .transmissible   serializa uma mensagem num único quadro completo e sem máscara
++       Um `Text` torna-se um quadro de texto com os seus bytes UTF-8, e um `Binary` um quadro
+
+@ 0 1 0 0c0e0e73a3732bbc0beed641a87bd1f2
++ entry .Channel   o lado de saída de uma ligação: uma fila thread-safe de quadros bombeados para o socket
+
+@ 0 1 0 17f843d3a3b2a5a51e1738058cf20211
++       ou o daemon do cliente — esgota-o para o socket, de modo que uma fila cheia aplica
+
+@ 0 1 0 019859f04af66bbe1d333bce75ae9649
++       `Websocket.Masking` em âmbito: passado adiante por `Websocket.Masking.Server`, mascarado
+
+@ 0 2 0 02ed1cb3cb46a16c057ff322b2f3955b
++       `Websocket.Masking` e um `Buffering`; `Websocket#channel` e a ligação do cliente contêm o
++       da sua ligação, e um programa alcança-o por meio deles. Público no pacote, não exportado
+
+@ 0 1 0 09d723b6e1bd40c60e888282e0081cc4
++   entry #send   enfileira uma mensagem como um único quadro completo, registando `Websocket.Event.Sent`
+
+@ 0 1 0 07e85900385a36fb1532ec483c4b508d
++       precisa de entregar cada quadro prontamente em vez de encher um bloco. Precisa de um
+
+@ 0 2 0 09fc75ea3a49dc1c18c1b33876eb7fa4
++   entry #stop   encerra o stream de saída, para que a bomba termine e o corpo da ligação acabe
++   entry #close   enfileira um quadro de fechamento com um código (por omissão `1000`), regista `Websocket.Event.Closed` e para
+
+@ 0 2 0 0cd02ca8485417e20dc792046e33862b
++       `Reader(body, channel)` é a metade de entrada partilhada pelo servidor e pelo cliente.
++       O seu `#messages` é uma `Chain[Message]` preguiçosa sobre os quadros analisados de `body`
+
+@ 0 2 0 0aa2994cf2e8c7620622a0d79b3cccbe
++       dados são acumulados até ao que tem FIN, uma mensagem de texto é validada como UTF-8 de
++       forma incremental para que bytes inválidos derrubem a ligação de imediato, um `Ping` é
+
+@ 0 1 0 0143cba49343299009b280edf059008a
++       enviar o seu `101`, e um cliente o seu primeiro quadro, antes que qualquer leitura bloqueie.
+
+@ 0 1 0 18bb5badf331c52209a100599407cb31
++     formato, o formato em texto, e o texto envolvido num único quadro de texto sem máscara, de
+
+@ 0 1 0 1b5d0a2b0f3e39cf0841e042a32a503a
++ entry .overIngressive   descodifica os bytes de um quadro de texto como `value over format`
+
+@ 0 2 0 11a7e751d0baf6c719c3dbe3d0446fe2
++     `Charset` para descodificar os bytes e, como os descodificadores de formato são condicionados
++     a uma tática, de uma `Tactic[Hazard]` diretamente — `strategies.throwUnsafely` satisfá-la —,
+
+@ 0 2 0 05f381d70dc675bf0d970301f9320642
++     O given que liga um cliente. `connect` abre TCP (`ws`) ou TLS (`wss`, por meio de
++     `SecureEndpoint` e do `Tls` em âmbito) para o host e a porta da URL, envia o handshake com um
+
+@ 0 1 0 19fa9e8c0b77acd105d5000896966ba5
++     além dele, num quadro que o servidor não enviou), verifica o `101` e o
+
+@ 0 1 0 1559ebd67590a01c0b534161e0cdf520
++     é o `messages` da ligação; `transmit` mascara e enfileira uma mensagem como um único quadro;
+
+@ 0 1 0 04b774cb64001517010bd2cc504f4e16
++     Ambos devolvem o estado final assim que o handler conclui ou o servidor fecha. O given
+
+@ 0 1 0 076eef046909a0261ea2f71f0d548bbf
++     para `soundness`, já que um encaminhador sintetizado perderia o seu refinamento:
+
+@ 0 1 0 07683511b5f55dfe130270befbc3cb8d
++ entry .WsSessional   empresta uma `Websocket.Connection` ligada a um âmbito: `url.session { connection ?=> … }`
+
+@ 0 3 0 070683bfc580cdeb090d0ef1c36a7429
++       `#session` liga-se por meio de `wsClient`, empresta a `Websocket.Connection` — handshake
++       feito, bomba em execução — à lambda e fecha-a com um quadro de fechamento `1000` quando a
++       lambda termina, seja retornando, seja lançando uma exceção. A ligação é uma capability
+
+@ 0 1 0 0c0dd532c0208e2a0deaac48673ec376
++       uma interação que não se encaixa num handler por mensagem.
+
+@ 0 1 0 1f6d007028dc8b8f10e84b3d27efacef
++       `Tactic[Socket.Error]` para a falha da ligação.
+
+@ 0 1 0 1213a94e742750680cb555aaecfd8356
++   entry #session   liga-se à URL, empresta a ligação à lambda e fecha-a depois
+
+@ 0 1 0 1ea8d323daea63d11317d617999ec702
++     o seu tipo com anotações de captura.

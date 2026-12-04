@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 117d111a6e7bbd1c041df230365ebcd5
++ Um arquivo OCI pode conter um sistema de ficheiros a descompactar ou um componente WebAssembly a
++ instanciar. Um leitor não precisa de saber qual antes de abri-lo: `config` dá um de dois tipos, e
+
+@ 0 1 0 0539037df18c38920e6de0033105163b
++ [Ler uma imagem](../../soundness/modules/docker.md#reading-an-image) descreve `config`, e
+
+@ 0 1 0 0f14f0ca4fdc846212cd23437208e275
++ tipos de artefacto.

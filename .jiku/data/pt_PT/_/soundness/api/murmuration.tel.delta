@@ -1,0 +1,386 @@
+jiku 2 language
+
+@ 0 1 0 04a6161713a21d001c8b90d5304a7f19
++     uma coleção *pode fazer* — ser percorrida, ser reconstruída na sua própria forma, ser
+
+@ 0 2 0 06000fa960e1adbb0c28ef4e2da07265
++     recetor uma `List`, um `Set`, um `Map`, uma `Chain`, um `Array` congelado, um `Text` (que é
++     percorrido como os seus caracteres) ou uma coleção Java. Os próprios *tipos* de coleção —
+
+@ 0 2 0 0251f18892381f6714f9982f630521d5
++     num `Set` dá um `Set`, `remap` num `Map` dá um `Map` quando os resultados são pares e uma
++     `List` quando não são, e `filter` em `Text` dá `Text`. O seu sub-trait `Reshapable.Stable`
+
+@ 0 1 0 12d09c439fae4b9204fc4a9734f41203
++     `Map` mapeie os seus *valores* e mantenha as suas chaves, enquanto `remap` é a forma por pares.
+
+@ 0 4 0 055a614edc2beb3a1da5dfa8f24a460b
++       pelo mesmo motivo de conversão. `fold` é o `foldLeft` da stdlib, `trace` o seu `scanLeft`,
++       `sweep` o seu `collect`, `group` o seu `groupBy`, `batched` o seu `grouped`, `excerpt` o seu
++       `slice`, `deduplicate` o seu `distinctBy`, `has` o seu `contains`, `flat` o seu `flatten`,
++       `keep`/`skip` (rudiments) o seu `take`/`drop`, `order` o seu `sortBy`, e `except` o seu `diff`.
+
+@ 0 1 0 1116eee3668cad871d0ad576ffa6eed9
++       sugere — `size` e `last` numa `List`, `size` numa `Chain`, o `at` posicional numa
+
+@ 0 2 0 1c8af4400f26bf2b16e99ad2ebdbc60b
++       importado *pelo nome* no ficheiro ou no bloco que aceita o custo. `nil` (vazio) é O(1) em
++       toda a parte e nunca é restrito. Não contorne uma restrição com `.stdlib`: abra-a onde o custo
+
+@ 0 1 0 15172d363a2d36b815e4cadf4c4dc50b
++       padrão sobrevive apenas em recetores da stdlib, que têm o seu próprio membro `to`. (Um
+
+@ 0 3 0 00b88bfe79b6cbdc09f435f0d8c222f3
++     - **A ordenação nomeia o seu algoritmo.** `sort` e `order` (rudiments) precisam de um given
++       `SortAlgorithm` em âmbito, escolhido importando um de `sortingAlgorithms` pelo nome — não
++       há predefinição, e dois imports são uma ambiguidade — e de um `Comparable` para o elemento ou a
+
+@ 0 1 0 0c8bbae316a7a12e11ef43ba20001a6d
++       volta. Cada travessia desse tipo é fácil de encontrar com grep, e é isso que permite que o
+
+@ 0 1 0 1f34c58474563481079bc7afeb11a548
++     `scala.Iterator` em todo o Soundness. `Traversable.traverse` produz um e cada operação
+
+@ 0 1 0 0db1d76d94ce707f19f44f8a41140c2b
++     `Optional`: as operações que devolvem um `Optional` (`head`, `last`, `find`, `where`,
+
+@ 0 1 0 134cdd1cbdf48c20132c5e097b2aa8cd
++     nunca os dois — as reexportações tornariam todas as operações ambíguas) é tudo o que um utilizador
+
+@ 0 1 0 0e821328c4d2be5b180f443925dd260c
++       instância diz quais são os elementos (o seu `Operand`, vinculado com `by`: `List[Int] is
+
+@ 0 1 0 02f4f0570ed1d3641285d6005be08db1
++       e como produzir um `Iterator` novo e de uso único sobre eles (`#traverse`). Cada operação
+
+@ 0 1 0 08aad1789bf586b3050e4b2b4ab49c5a
++       `Ledger` (como pares), para o array congelado `Array[e]^{refs}` e a sua forma `Sized`, para
+
+@ 0 1 0 08cf8592fae591ac0cd604c622bf750d
++       (`list <: List[element]`), de modo que um recetor tipado como `List[e] & Populated` — um
+
+@ 0 1 0 0c036e7bb8d108dd06dcb59b0efc4bbf
++       Como `Text` é `Traversable`, cada operação genérica se aplica a texto, e uma extensão só
+
+@ 0 1 0 0e0ccd6651c8d7fe0d15ba4f400277a4
++       O iterador que `traverse` devolve é exclusivo (`Iterator[Operand]^`): uma travessia
+
+@ 0 1 0 01b3dcdf5b40f27b0a9c8cb5b1f6d555
++       com o seu próprio membro `to[List]`.
+
+@ 0 2 0 0aa1557328af6d5512f20e9bffca702f
++   entry .set   o `Set` opaco, na sua própria ordem de iteração (não ordenada)
++   entry .map   o `Map` opaco, percorrido como os seus pares `(key, value)`
+
+@ 0 1 0 1ef2b82a8ca2f1561bf2b0f6241e8b45
++       referência `any.rd` casam todos. Ler por meio de uma referência partilhada é correto sob
+
+@ 0 1 0 1627b2bddf3853250593243108f872e0
++   entry .sizedFrozenArray   um array congelado `Sized[length]`, pela sua própria instância
+
+@ 0 1 0 06e57045ad8330fb1def355b454b8b95
++       compilador de outra forma relataria como ambíguas para um recetor que é um alias.
+
+@ 0 1 0 0d1cc68eb351c433095fdd55bbf1fa87
++       por meio do seu próprio `iterator`. Tem prioridade menor que todas as instâncias do objeto
+
+@ 0 2 0 02c1b8ce2907a552165ec38c9b11721b
++       `Reshapable` é a relação de reconstrução por trás de cada operação de transformação:
++       `remap`, `bind`, `filter`, `sweep`, `group`, `partition`, `flat` e as demais leem a sua
+
+@ 0 1 0 11fa5f9c89d730fd1f39ae1c8917bcb6
++       resultado `Stable` — um `Ledger` (`.mapToLedger`); `Text` se reconstrói a partir dos seus
+
+@ 0 1 0 0661cc1995f1de8f19b6599937764e34
++       existem em `Set` nem em `Map`: um conjunto ordenado perderia a sua ordem de novo na saída, e
+
+@ 0 1 0 020679a64e91937d036d291fb2453d87
++       e mantém a preguiça da origem. Uma instância estrita própria escreve-se numa linha por
+
+@ 0 1 0 1ea7284d5a0b6b9b1e8cad5473a232fa
++       O iterador é exclusivo e pode capturar a lambda que produziu os seus elementos; uma instância
+
+@ 0 2 0 103d334b7f9caed21f1e61f567427157
++       um recetor não ordenado, e é assim que `Set(3, 1, 2).sort` deixa de compilar em vez de
++       devolver um conjunto em nenhuma ordem particular. O nome diz respeito a uma *forma* que
+
+@ 0 1 0 11edb95919ead2070497825ae371afa5
++       Paramétrica em subtipos na origem (`list <: List[element]`), de modo que um recetor
+
+@ 0 1 0 0ad7b9fb55e010910ba13dd50cad350d
++       já puxou. `naturals.filter(_%2 == 0)` numa chain infinita, portanto, funciona.
+
+@ 0 1 0 19e33e2870c9d03f00f5634e3763f514
++       são pares continuam a ser um `Map`. Não é `Stable`; uma reconstrução estável a partir de
+
+@ 0 1 0 157899ad2daf563b134a645ba766d024
++         Um trait pai do objeto companheiro de `Reshapable`, de modo que as suas instâncias ficam
+
+@ 0 1 0 1353ee04e55a768619768cbea6fa687f
++   entry .build   esgota um iterador num `Builder` da stdlib e devolve o que ele construiu
+
+@ 0 1 0 13f29c4be80ce46e17f5eff8abbcb0b4
++ entry .Mappable   o `map` que preserva a forma: um contentor, o que a sua lambda vê e o contentor mapeado
+
+@ 0 1 0 0f36e15b1b833a880e096d5c212b4ac5
++       motivo: um `Map` deve mapear os seus *valores* e manter as suas chaves, enquanto uma travessia
+
+@ 0 2 0 0fbed193a17873120360d43bd5ea552b
++       contentor, o que a lambda recebe (`Operand`: o elemento, ou o valor para um `Map`) e o
++       construtor do contentor mapeado (`Result[_]`, de kind `* -> *`, e é por isso que esta não
+
+@ 0 1 0 135d98f459f9edc811414172e554c735
++       casa com um recetor `List[e] & Populated` e com os aliases reexportados do guarda-chuva;
+
+@ 0 1 0 129c7f7c9058d8551327313d0fea8981
++       alcançado pelo fallback mapeia as suas *entradas*, e não os seus valores, de modo que um ficheiro
+
+@ 0 1 0 0f5a764c855fe26402a3b446f2e1bd38
++   entry #Result   o construtor do contentor mapeado, aplicado ao novo tipo de elemento
+
+@ 0 2 0 0bb90cf95813de4419b57acb32cd7d36
++   entry .map   um `Map` mapeia os seus valores, mantendo as suas chaves: `Operand` é o valor, `Result[v2] = Map[key, v2]`
++   entry .ledger   um `Ledger` mapeia os seus valores na ordem de inserção, mantendo as suas chaves
+
+@ 0 1 0 0d3ff9a71e01cf1e11c7554efaeb2881
++         Um trait pai do objeto companheiro de `Mappable`, de modo que a sua única instância perde
+
+@ 0 1 0 1d76d5546b18606c15396919662eadf8
++         Mantém `.map` a funcionar em ranges, vectors e outras coleções brutas, como fazia o
+
+@ 0 2 0 1f381bb8ea29c28a17923dff7b22f668
++       Cada instância aqui deriva de `Traversable`, de modo que qualquer coisa percorrível — uma
++       coleção do Soundness, um `Text`, uma coleção Java, um valor com a sua própria instância de
+
+@ 0 1 0 142f19862fced2da19622c4cec288419
++       conversão *para* um tipo como `Text` é fornecida por esse tipo (gossamer), no seu próprio
+
+@ 0 1 0 0fd93b4408f6e8ab0292a0379559c106
++       sobrevive apenas onde o próprio membro `to` de um recetor da stdlib vence; num recetor
+
+@ 0 3 0 0aa7e09900e616291d635b38f7be77c9
++       ele é esgotado com o seu próprio membro `iterator.to[List]`. A extensão `to` é `transparent
++       inline`, de modo que, onde nada fixa o tipo esperado (`xs.to[List] == List(1, 2)` numa
++       asserção), a comparação pode precisar que o recetor seja primeiro vinculado a um `val`
+
+@ 0 2 0 0286bb2f2b1a96f00f68552bcac49666
++   entry .list   qualquer `Traversable` para uma `List` dos seus elementos
++   entry .set   qualquer `Traversable` para um `Set` dos seus elementos
+
+@ 0 1 0 1dfb97a3b887132b1bb2cf6513fb53a5
++     entry #iterable   qualquer `scala.Iterable` é `Inclusive by` o seu elemento exato, por meio de `exists`
+
+@ 0 3 0 18f26e784ca9294704a2f8c685e5ba0f
++   entry .sequence   uma `Sequence` é `Inclusive by` o seu elemento
++   entry .set   um `Set` é `Inclusive by` o seu elemento, por hashing
++   entry .list   uma `List` é `Inclusive by` o seu elemento, por uma passada linear (não restrita)
+
+@ 0 1 0 1492ca4adf5693ba10741035fd2d14c6
++ entry .Intersectable   álgebra de conjuntos sobre um recetor abstrato: `intersect` e `except`
+
+@ 0 1 0 0d96a9d13f603f1d0605539dcdfacc2a
++       pode esvaziar um recetor não vazio, de modo que uma marca `& Populated` não deve
+
+@ 0 1 0 00b0a9c16549849e0d2ac8acb5061091
++   entry .set   `Set[element] is Intersectable`, com outro `Set[element]` como o seu `Operand`
+
+@ 0 1 0 0ee640f814cb658510d91a07ebf39a3c
++     Uma extensão sobre `self is Intersectable by operand`; num `Set`, `right` é outro `Set` do
+
+@ 0 1 0 144ef35cbdbae2f1069460698540228a
++     O `diff` da biblioteca padrão, sob um nome que se lê como uma frase. Num `Set`, `right` é
+
+@ 0 1 0 15f2a0b206874d281358744e227826e5
++ entry .Keyed   a superfície dos contentores com chaves: `keys` e `values`, tipados pelo contentor
+
+@ 0 1 0 08674e0318ed9fc207b1ad75a12bc634
++       inserção é a sua identidade), e os valores dos dois contentores são uma `List`. Os tipos de
+
+@ 0 4 0 14fe17d67bd8571f12ed030c5428858e
++   entry #Keys   o tipo que `keys` devolve: `Set[key]` para um `Map`, `List[key]` para um `Ledger`
++   entry #Values   o tipo que `values` devolve: `List[value]` para os dois
++   entry #keys   as chaves do contentor, como `Keys`
++   entry #values   os valores do contentor, como `Values`
+
+@ 0 1 0 1900ec1ac958b5111a1ea47683c0bcdf
++ entry .keys   `container.keys`: as chaves de qualquer contentor `Keyed`, como o seu tipo `Keys`
+
+@ 0 1 0 0fdffc64958792fe11abeaa065d1d6e9
++ entry .values   `container.values`: os valores de qualquer contentor `Keyed`, como uma `List`
+
+@ 0 1 0 163113a205b4bc9f08d25d286705c086
++       Uma única extensão `reverse` atende a `List`, `Sequence` e a qualquer tipo textual, porque o
+
+@ 0 3 0 07dc8f5fc3676dfc02e9c4d323e17bc4
++   entry #reverse   o valor com os seus elementos na ordem oposta
++   entry .list   uma `List` é invertida numa `List`
++   entry .sequence   uma `Sequence` é invertida numa `Sequence`
+
+@ 0 2 0 07a0dae271afe97c01af692d99b641d4
++     Listas e sequências são invertidas na sua própria forma; um `Text` (ou qualquer tipo
++     textual, por meio da instância do gossamer) é invertido como os seus caracteres. Ausente em
+
+@ 0 1 0 1cb9588733a81a1e0aa05ec1bfdb5bfc
++       `java.util.Comparator`, e é só isso que o trait é. Cada operação que ordena — o `sort` e o
+
+@ 0 3 0 17dffa80248cdf1e0210ffe7ae11f666
++       arranjos para colocar os elementos num array e tirá-los de volta, de modo que o
++       algoritmo não é parametrizado pela coleção a que serve. (Já foi; cada implementação
++       esgotava o seu recetor num array de qualquer forma, e a única que não fazia isso era de
+
+@ 0 2 0 0427bfc81e0b062a0dd1d05afb6c1115
++       Qual algoritmo ordena é o given `SortAlgorithm` em âmbito, escolhido importando um de
++       `sortingAlgorithms` pelo nome. Deliberadamente não há predefinição: sem nenhum em âmbito, um
+
+@ 0 1 0 1490ba0caa4c1f7b1e7f1ee8deb29f5e
++       A estabilidade — se elementos iguais mantêm a sua ordem de origem — é uma propriedade do
+
+@ 0 1 0 10995715fa1ac11018e48f8c3b8971de
++       a sua ordem original; sob `quicksort`, pode não deixar. Não deve ser confundida com
+
+@ 0 1 0 159c7acdf9f514391b3a8e94ac555cf4
++       partilhado é expandido inline pelo JIT melhor do que uma cópia por ponto de chamada,
+
+@ 0 1 0 09985ff65a8be619021e2175ed6c7f16
++       Cada ordenação no Soundness — `sort`, `order` e o `sort()` no lugar — recebe um
+
+@ 0 2 0 1f8dbc532568aaa91f38cb3a0f305495
++       e exatamente um é importado pelo nome no ficheiro ou no bloco que ordena. Dois em âmbito
++       tornam todas as ordenações ambíguas, e essa é a forma pretendida de dizer que um programa ordena
+
+@ 0 1 0 110c7db3494a89ba050aff0827262a02
++       O import com âmbito de bloco é o idioma quando uma parte de um programa precisa de um
+
+@ 0 1 0 12a55b649eba8d04005988d5d7df6aa5
++     Uma extensão sobre qualquer recetor `Inclusive`. O tipo consultado é o tipo de elemento
+
+@ 0 1 0 1213d30b7b3d214e0ce0291fbd63c15d
++ entry .map   `xs.map(lambda)`: o map que preserva a forma, que num `Map` mapeia os valores
+
+@ 0 2 0 1c25f6d3244bc9bb004d6f8490e900ba
++     resultados são pares continua a ser um `Map`, um cujos resultados não são torna-se uma
++     `List`, e numa `List` `remap` é simplesmente `map`.
+
+@ 0 2 0 18d151ad7746f740036afdf046337faa
++     subsequência vazia está sempre presente. Os dois lados precisam de ter o mesmo tipo; não se
++     pode perguntar sobre `List.empty` a um recetor literal tipado como `& Populated` sem antes
+
+@ 0 2 0 00af946c56f4037b12a1b4d07b209774
++ entry .bind   `xs.bind(lambda)`: o bind monádico, que achata uma lambda que devolve coleções
++     O nome preferido para o que a biblioteca padrão chama de `flatMap`. A lambda pode devolver
+
+@ 0 1 0 0184346b0c573aa502da54eaf53fa9b0
++     é uma `List` — e o resultado é reconstruído na forma do recetor. `flatMap` é a mesma
+
+@ 0 1 0 0ca01b9f4febcf5900bd532aa5c074c9
++     Mantido apenas para que `for a <- xs; b <- f(a) yield …` seja convertido; num ponto de
+
+@ 0 1 0 1fe4942af4db5b020a2f3109368d29e2
++     uma `Chain` de forma preguiçosa para uma `Chain`, um `Map` (pelos seus pares) para um `Map`, e
+
+@ 0 1 0 0a0bec9066e2e35800fea2d321d4a703
++     O nome em que um laço `for (x <- xs) do …` é convertido. Num ponto de chamada explícito, o
+
+@ 0 1 0 0c89094800011c060849684cb7273208
++     `6`; num recetor vazio, é `initial`. Um `Map` faz o fold sobre os seus pares `(key,
+
+@ 0 1 0 0cc61e7bd918b2ca0f728cc9e89760f2
++     achatada numa `List[e]` e `List(List(1, 2), List(3)).flat` é `List(1, 2, 3)`. O `flatten`
+
+@ 0 1 0 0ed130965d23e08f195d24935008ea14
++ entry .trace   `xs.trace(initial)(lambda)`: cada estado intermediário de um fold, com o estado inicial primeiro
+
+@ 0 1 0 127691cd67a3e96204fb3ce618f8ef68
++     precisa de ser `Reshapable.Stable`. `List(1, 2, 3).zip(List(t"a"))` é `List((1, t"a"))`.
+
+@ 0 1 0 10d59ea98303cc4b1c1fd022861e1573
++ entry .group   `xs.group(lambda)`: os elementos indexados por uma função, num `Map` de grupos na forma da origem
+
+@ 0 1 0 0d0b3e5893243f2106ef34f3a5d43b68
++     -> List(2, 4))`. Cada grupo é reconstruído na própria forma do recetor, de modo que
+
+@ 0 1 0 00874378ae5bfebf1ca32dfc2bedd348
++     e está honestamente indisponível num `Set` (que não tem repetições) ou num `Map`.
+
+@ 0 1 0 1fb63ce6b091c8771c45199d35dd3530
++     `(Set(2, 4), Set(1, 3))`; numa `List`, os dois lados mantêm a sua ordem.
+
+@ 0 1 0 031a897e1481c1520be5be44228d039c
++ entry .sweep   `xs.sweep { case … }`: filtrar e mapear numa única passada, por meio de uma função parcial
+
+@ 0 1 0 186dedb6466d75ff1dd53c7ad5207b56
++     de uma `Tactic` é aceite; ela é aplicada de forma ansiosa e não retém nada. A sua irmã de
+
+@ 0 1 0 08562adf1368ba6604c51ddc79f984c4
++       produz um, e cada operação consome um — e o tipo honesto de qualquer coisa lida do mundo
+
+@ 0 1 0 180440f33a45eba004be689e29e1f521
++       um iterador da stdlib escreve-se `scala.collection.Iterator`.
+
+@ 0 1 0 1e9deae8599f916f09fa364fe09fe4fd
++       - **`#next`**, para um consumidor com estado que guarda o iterador num campo (uma
+
+@ 0 1 0 1513dabdc37702ab1a629c75b54cafe7
++       `#flatMap` — consomem o iterador que transformam e *partilham* a lambda que recebem,
+
+@ 0 1 0 06bab43ed9f07c6917a1a39d154f952d
++       `update def advance(): Boolean`, que passa ao próximo elemento e o materializa numa
+
+@ 0 3 0 158bd5ac29227afe01c37861ff7d0776
++       classe não pode guardar um iterador novo numa `val` ("hides enclosing instance"): crie-o
++       numa fábrica e capture a variável local, recrie-o a cada acesso sobre um estado
++       partilhado, ou receba-o como parâmetro do construtor.
+
+@ 0 1 0 197b13d6d3fb124002a711492b654205
++       separação proíbe. Por isso, esgota-se com o seu próprio membro `#to`, e não com o `to`
+
+@ 0 1 0 0174816974a8bfa01cd021fe6b7f7a21
++       A biblioteca padrão e o Java só são alcançados numa fronteira: `.from` embrulha um
+
+@ 0 1 0 1fe26e8beb1740a5035e0729db9121d2
++       um laço de `#next` ou num casamento de `#pull`; instâncias de `CanEqual` permitem
+
+@ 0 1 0 1e0511075ceea11606457fc46fc659e5
++       origem de uso único são assumidos por este iterador. A sobrecarga da stdlib consome o seu
+
+@ 0 1 0 00fd19ca18cd82111e940668d57eee5d
++   entry #pull   consome o iterador: um `Cursor` sobre o seu primeiro elemento, ou `Exhausted`
+
+@ 0 1 0 184137ecb1acf0660b79d990b4f88e0d
++       Para um consumidor com estado que guarda o iterador num campo, onde um token linear não
+
+@ 0 1 0 03e8b35b309b5934046ffcb745f011ef
++       `case Iterator.Exhausted => … case value: Int => …`. Depois do esgotamento, cada chamada
+
+@ 0 1 0 1dcc9c8f173e4b570225683fa24371ec
++   entry #all   se cada elemento restante satisfaz o predicado, parando no primeiro que não satisfaz
+
+@ 0 1 0 028814b93c4bb8b1093dda4b4e568ea2
++       `Optional`, para que o elemento chegue a quem chama com o seu próprio tipo, sem teste e sem
+
+@ 0 4 0 11ea8f05c5a96362167cb7d31319b8ac
++   entry #chain   os elementos restantes como uma `Chain` preguiçosa, puxados uma célula de cada vez à medida que ela é forçada
++       A única forma que permite a um iterador sobreviver ao seu dono: a cadeia memoiza o que
++       puxou, e nada regista o iterador do qual ela puxa, já que uma `Chain` é pura.
++   entry #to   `iterator.to[List]`, `to[Set]`, …: esgota numa coleção da forma dada
+
+@ 0 1 0 0f539af06bc200e619823994325d882b
++       companheiro, porque o `to` genérico do rudiments, de âmbito léxico, teria precedência sobre
+
+@ 0 3 0 158c8c2267a8339d087309094e749e43
++   entry #map   cada elemento restante passado pela lambda, de forma preguiçosa; consome o recetor
++   entry #filter   os elementos restantes que satisfazem o predicado, de forma preguiçosa; consome o recetor
++   entry #sweep   filtrar e mapear numa única passada por meio de uma função parcial, de forma preguiçosa
+
+@ 0 1 0 183a97495688bf430d56057aa0d0bc42
++   entry #indexed   cada elemento pareado com a sua posição a partir de zero, como um `Int`
+
+@ 0 1 0 0ed5db6816663b3b1f2e19578640aac6
++       `keep(3)` é o `take` da biblioteca padrão, `keep(_ < 7)` o seu `takeWhile`.
+
+@ 0 2 0 1cda70b1b03c02c508fe55e50da50498
++       `skip(2)` é o `drop` da biblioteca padrão, `skip(_ < 2)` o seu `dropWhile`.
++   entry #trace   cada estado intermediário de um fold, o inicial primeiro; o `scanLeft` da stdlib
+
+@ 0 1 0 1552b2556453f3b71a1065644a4e70e5
++       tipada como pura, como qualquer iterador da stdlib, então pode ser entregue a fábricas de

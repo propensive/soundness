@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 1a5eec12907a5647130e8720c72ab16d
++ O import é uma permissão, não uma escolha: alcançar o interior de um documento pelo nome de um
++ membro é [acesso dinâmico](json.md#fields-as-members), que cada formato concede com o seu próprio
++ import.
+
+@ 0 1 0 0dc09e157dab38ad036727a96a3143b4
++ formatos pedem um import de `conversions`. As óticas de um formato são encontradas no seu

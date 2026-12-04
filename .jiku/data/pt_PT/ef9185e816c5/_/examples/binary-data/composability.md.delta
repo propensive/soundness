@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1ec33a412dabc6e7154a770f94e42363
++ # Um registo, empacotado e escrito em hexadecimal
+
+@ 0 2 0 068857816ddd39c611d8ce00b8716015
++ `pack` dá os bytes de um registo, e bytes são o que as codificações de base escrevem. Um valor
++ vai de uma case class ao hexadecimal da sua forma de transmissão numa expressão, e volta em

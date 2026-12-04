@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 3 0 135793fbbb5554f91187fb63334259a3
++ O Soundness tira os seus exemplos de Shakespeare. Cada tutorial, sobreposição de API, teste,
++ benchmark e comentário de código-fonte que precisa de um nome, um lugar, um registo ou uma string
++ arbitrária tira-o das peças, de preferência das mais conhecidas. Os exemplos passam então a ser
+
+@ 0 2 0 12e8e103ce5ec31b1a1d36f2ff3d6b7c
++ `etc/check-example-data.py`, executado por `make build`, mantém a regra: nenhum ficheiro pode
++ ganhar um exemplo do vocabulário aposentado além do que `etc/example-data-baseline.tsv` regista.
+
+@ 0 1 0 07313525f2d3eb82113919bf499eb8b4
++   `salary` ou `boss`, e nada de `Role`, `Worker`, `Team` ou `Crew` a fazer as vezes de um deles.
+
+@ 0 3 0 1198d0dc5c8590c5035bd4330b087936
++ - **Exemplifique o recurso, não o exemplo antigo.** Um substituto não precisa de se parecer com o
++   que substitui. Um `Employee` não se torna um cortesão: o exemplo antigo é descartado e um novo é
++   escolhido pelo que a amostra ou o teste precisa de mostrar — um registo aninhado, dois campos de um
+
+@ 0 1 0 0ed9505dd1874b59140b7cdf7bd2ac87
++   é a única coisa que um exemplo precisa de manter.
+
+@ 0 1 0 088d0566daf33fd405a5d1d05d889669
++ - **Reutilize a paleta.** As formas abaixo repetem-se em toda a parte. Recorra a uma delas antes de
+
+@ 0 3 0 199285960227978d0e220cb730370060
++ - **Evite os personagens que partilham um nome aposentado.** Peter Quince, John of Gaunt e
++   Paulina são lidos como as pessoas arbitrárias que substituem, e a verificação conta-os.
++ - **Cuidado com as exportações.** Uma amostra que importa `soundness.*` partilha o seu espaço de
+
+@ 0 1 0 1199136e598d169005c75282668a0e76
++ - **Shakespeare é a única pessoa real.** Um livro de exemplo pode nomeá-lo como o seu autor.
+
+@ 0 2 0 0d12b8b8e338b4150b5d20b418c52531
++ row  um registo plano de `Text` e `Int`  `Person(name: Text, age: Int)`  Hamlet 30, Juliet 13, Lear 80; uma idade plausível onde o texto não dá nenhuma
++ row  um registo dentro de um registo; dois campos de um mesmo tipo; caminhos de campos  `Play(title: Text, hero: Person, villain: Person)`, `Duel(challenger: Person, opponent: Person)`  Othello e Iago; Hamlet e Laertes; `hero.name`, `villain.age`
+
+@ 0 1 0 12221e07465e634817af75852c0d6cae
++ row  uma lista de registos  `Troupe(name: Text, players: List[Person])`  Quince, Bottom, Flute, Snug, Snout, Starveling
+
+@ 0 1 0 1ec5d535e10959e61479586f0de1b3c9
++ row  um campo opcional ou com valor predefinido  `Person(name: Text, age: Optional[Int])`, `aside: Boolean = false`  o Bobo, o Porteiro
+
+@ 0 1 0 14fae9532ed6bcbc0b219185c81303b2
++ row  um atributo ao lado de um elemento; um registo com chave  `Play(title: Text, @attribute year: Int)`  *Hamlet* 1603, *Macbeth* 1606
+
+@ 0 1 0 02a61d715387e2af0b88abe59736eec8
++ row  hosts, utilizadores, caminhos, endereços    `elsinore.local`, o utilizador `hamlet`, `/home/hamlet`, `juliet@example.com`, "Hamlet's Printer"
+
+@ 0 2 0 1f451755e032fa3c1944c7884865d911
++ Um exemplo que existe para mostrar um defeito mantém o defeito: `verona..capulet` continua a ser
++ um caminho com um segmento vazio, e um nome Unicode inventado ainda precisa de não existir.
+
+@ 0 1 0 0a015f21cc231f6212d73a141f9a7023
++ - dados incorporados e capturados: o registo da IANA, a especificação CommonMark, documentos e
+
+@ 0 1 0 1ce8bceec14ef08f17919cf7a01f2fbd
++ - vetores de teste publicados por um padrão, cujos bytes são fixos (os seus nomes de variáveis não
+
+@ 0 1 0 0eaf4e8d97855c4305959b35a7152a1f
++ - notas de migração já publicadas, que são um registo do que foi escrito;
+
+@ 0 1 0 1d67045af1951def195f40b2766a9cbd
++ Quando a verificação contar um destes, nomeie o ficheiro na tabela `GENUINE` do script em vez de
+
+@ 0 1 0 010ac5dcb317a9af12e254a50b42a165
++ ## Trabalhar o resíduo
+
+@ 0 2 0 18fd32c5675773dd10147c743d5e601a
++ uma fila; `--totals` imprime o indicador. Diminua a linha de um ficheiro com `--update` assim que
++ uma mudança tiver removido os seus exemplos.

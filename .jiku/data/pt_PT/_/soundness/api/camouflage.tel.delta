@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 069f4f731031bc9e1da8be350a1f2bd8
++     cada cache feito à mão toma implicitamente — quando descartar, o que fazer quando duas
+
+@ 0 1 0 0201de20b5a9180809d820f23a78b5ae
++     calcula sob um lock, então chamadas concorrentes partilham um resultado em vez de
+
+@ 0 1 0 1a571384ffa3a1661875ba6a3fe1f0c8
++     só é executada numa falta.
+
+@ 0 1 0 085172aad590a76615ca2bdacf0f1ed5
++ entry .LruCache   um cache limitado com chaves que descarta a sua entrada menos usada recentemente quando está cheio
+
+@ 0 2 0 1438d92f2f3ff85400ce57703c1a9d48
++       presente e, caso contrário, avalia a computação, armazena o seu resultado e descarta as
++       entradas menos usadas recentemente até que o cache volte a estar dentro do seu tamanho.
+
+@ 0 1 0 075a8e9146204cbd17d3dfd341255bb3
++       Ler ou escrever uma entrada marca-a como recente, então as entradas que sobrevivem são
+
+@ 0 2 0 17c5610f93d8f9101925d9019b89f07b
++       A computação é passada por nome e avaliada apenas numa falta. Um acerto marca a
++       entrada como a usada mais recentemente; uma falta acrescenta-a como a mais recente e
+
+@ 0 1 0 0c0a0c2dd587350c0cb4aa6ee3b46326
++       Um `Cache[Value]` contém no máximo um valor. `#establish` devolve-o, calculando-o apenas
+
+@ 0 1 0 117142542b99e4c10dfca1367b0ad085
++       calcula e as demais recebem o seu resultado: a corrida ao cache que um simples `lazy val`
+
+@ 0 1 0 12d4cf584fd346f50330ca8f7178c531
++   entry .apply   um cache com um tempo de vida, ou sem nenhum, `Cache[Value]()`, que guarda o seu valor para sempre

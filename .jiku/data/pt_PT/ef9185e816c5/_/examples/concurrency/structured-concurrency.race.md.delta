@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1d0af90b4680032a0851404ce998230e
++ `race` dá o resultado da tarefa que terminar primeiro. As outras são canceladas, já que os seus
++ resultados já não são desejados, e o âmbito não termina até que elas tenham parado.
+
+@ 0 1 0 0d9c9e9c505a311e0dbd5c02a9f397c2
++ [Combinar tarefas](../../soundness/modules/concurrency.md#combining-tasks) traz `sequence` ao

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0eca61c9c344cd4d0f969419de20ba8f
++ possível, e cresce até ao seu maior membro. Ele convém a um conjunto de números pequenos que é
+
+@ 0 1 0 1ce457f3f59949921d2108b94c83988a
++ Os seus membros são `Ordinal`s, e ele é uma coleção como qualquer outra. `has` testa um membro, `+` e
+
+@ 0 1 0 15b13414a0aa068304d7dbddca45af3f
++ Um conjunto que é preenchido num laço é construído no local. `Bitset.build` empresta a um bloco

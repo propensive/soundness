@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1f399b4f4455ca180159a07eadbad419
++     Uma macro que analisa o literal em tempo de compilação e expande-se para `Uuid(msb, lsb)` com as
++     duas metades como constantes, de modo que nenhuma análise acontece em tempo de execução. Um
++     literal malformado é um erro de compilação: _not-a-uuid is not a valid UUID: n is not a
++     hexadecimal digit_. A mensagem diz em que o literal está malformado, no carácter errado. O
++     interpolador não aceita substituições.

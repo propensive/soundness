@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 3 0 17638c5dd7bfe99501f53d73abbbd565
++ row  em tempo de compilação  `externalize`  regista contra quais dependências a aplicação foi construída, como hashes de conteúdo em vez de coordenadas
++ row  depois do build  `repackage`  reescreve o JAR, substituindo cada dependência que tem uma sede pública por uma referência a ela, e mantendo tudo o que não tem
++ row  em tempo de execução  o loader de bootstrap  busca as dependências referenciadas, verifica cada uma contra o seu hash, guarda-a em cache e inicia a aplicação
+
+@ 0 1 0 08ee74ec412d5ad001694c43f7ce621b
++ Assim, a primeira inicialização descarrega, todas as seguintes são instantâneas, e uma dependência
+
+@ 0 4 0 1d8675ae21231a580eb509908cd86792
++ uma versão, e confiam que as mesmas coordenadas resolvem para os mesmos bytes em todo o lado. O
++ Burdock a identifica pelo SHA-256 do JAR que o compilador de facto leu. Essa é a afirmação mais
++ forte. Uma referência num JAR reempacotado nomeia os bytes exatos, e o bootstrap recusa
++ qualquer outra coisa, seja porque um registo serviu um build diferente sob a mesma versão, seja
+
+@ 0 1 0 05863068eef97a9f1f7bc9315adc10fb
++ [deps.dev](https://deps.dev/) qual artefacto Maven tem aquele hash, e consulta os assets de
+
+@ 0 1 0 0433128b8d2e2b2708759e53f9fd51a5
++ nenhum dos dois é incluída a partir do cache local. Assim vale o invariante de completude: cada
+
+@ 0 1 0 0c471159106d525705adc2d097f77c43
++ ### Externalizar uma aplicação
+
+@ 0 1 0 135268ba4be79f0a168365742246ccfa
++ A aplicação envolve o seu ponto de entrada em `externalize`. Em [tempo de execução], a macro deixa
+
+@ 0 1 0 148b524647f7bde21a61e66e283906e9
++ Nada mais na aplicação muda. Ela continua a ser construída, testada e executada como um JAR
+
+@ 0 1 0 0344c8a35fd1c03611460e20bf15713c
++ ### Reempacotar
+
+@ 0 1 0 1ecc399961f70f371fbcd264dcd12b06
++ JAR encontrando o recurso `META-INF/burdock.deps` no seu próprio classpath, e reescreve-o no
+
+@ 0 2 0 1d38968cea38d62303f472a413bd23cf
++ downloads. A opção pode ser repetida, ou os seus valores separados por vírgulas. O GitHub não mantém
++ um índice global por hash, então as dicas são indexadas de antemão, com alguns pedidos por
+
+@ 0 1 0 100260aea62434e800c4e2f101c969dd
++ consultadas antes do deps.dev, já que um repositório que o utilizador nomeou tem precedência sobre o
+
+@ 0 1 0 12d69684f9bb8c5618d9dece114d90c0
++ row  uma dependência que ele conseguiu resolver  removidas, e referenciadas no seu lugar
+
+@ 0 1 0 0638a08002abc6711d41a3fd9303c818
++ execução. O manifesto regista o arranjo:
+
+@ 0 1 0 1a74efaa4ed138b01a052b1c6e0a38b6
++ só num terminal real, para que a saída redirecionada fique limpa.
+
+@ 0 1 0 19da8da4f3deceff09ab4d73e5e43383
++ progresso, e devolve um `Repackager.Summary` em vez de imprimir qualquer coisa. O ponto de
+
+@ 0 1 0 174c023fcece8ae71474cc2cf0043267
++ ### Executar um JAR reempacotado
+
+@ 0 2 0 0e74abf792ff997517f36f00bdbcc2cc
++ `Burdock-Require` e descarrega cada requisito que ainda não está em `~/.cache/soundness/jars/`, em
++ paralelo, limitado a um punhado de ligações por host. Ele verifica o SHA-256 de cada download
+
+@ 0 2 0 1c0e340c9b5ce4d9108f7e85deef19dc
++ caminho de ficheiro. O bootstrap escreve `<completed> <total> <bytes>` nele atomicamente à medida
++ que avança. Um launcher que não consegue ler o ficheiro recorre ao seu prazo fixo.
+
+@ 0 1 0 0a7c9ff67d3675b707726319abf0e49a
++ O reempacotamento relata as suas falhas com dois erros, e uma consulta que não encontra nada com um
+
+@ 0 1 0 1923450d86036daf0b63b338211f7e92
++ row  `Repackager.UserError`  o JAR não foi construído com o Burdock, é um diretório em vez de um ficheiro, um argumento está malformado, ou as releases de um repositório GitHub não podem ser listadas
+
+@ 0 1 0 0f633a1a3a5c8ec812696af49565f60a
++ A resolução é registada em log por meio de `DepsEvent`, com um evento para cada hash resolvido,

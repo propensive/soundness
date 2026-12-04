@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 008f30f1e544402602890d1e45f8b926
++ Quaisquer bytes podem ser escritos como Base64, e nem todos os textos podem ser lidos de volta a partir
++ dele. Por isso, `deserialize` levanta um `Serialization.Error`, e um método que o chama precisa de

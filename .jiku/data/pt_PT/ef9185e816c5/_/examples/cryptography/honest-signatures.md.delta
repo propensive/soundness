@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0a637ef92d89b60c13f34de0804e3740
++ Uma palavra-passe precisa de repousar em algum lugar entre os usos: no heap ou fora dele, em claro ou cifrada.
++ Não há predefinição. Um segredo não pode ser construído até que um `Cloak` no âmbito diga onde.
+
+@ 0 1 0 13637e501e9156a70ecda79647b762c0
++ Mesmo quando exibida, uma palavra-passe não se revela. [Onde os segredos são

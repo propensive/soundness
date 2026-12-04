@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 0266be7480e734861a14ce437ddfeb0f
++ formato projetado para um ficheiro mapeado. Um caminho é `Viewable`, a classe de tipos de um valor
++ que pode emprestar uma visão dos seus bytes, de modo que um formato lido no lugar é aberto
++ diretamente a partir do seu ficheiro. O [RaTEL](tel.md#ratel) é um formato assim, um documento TEL
++ disposto de modo que um registo seja encontrado sem ler o resto, e `file.open[Ratel]()` mapeia o
++ ficheiro durante o seu bloco. Um ficheiro lido por meio de `Viewable` é mapeado sob um lock
++ partilhado, enquanto `mapped` não toma nenhum: qualquer número de leitores o mantém em
++ conjunto, e ele fica `Busy` enquanto durar um `hold` do mesmo ficheiro, assim como um `hold` fica
++ enquanto qualquer leitor o mantiver. O lock é tomado na JVM; no Scala Native o ficheiro é mapeado
++ sem lock.

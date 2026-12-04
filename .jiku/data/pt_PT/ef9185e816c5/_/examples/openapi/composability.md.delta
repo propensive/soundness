@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 171f88f5ee2acd581c13ecebae9cf09a
++ Uma resposta do tipo de média `image/png` é transportada por um `Raster in Png`, o tipo de uma
+
+@ 0 1 0 182b62f62c2c042e0df10c591fa5e99f
++ transporta o tipo de média, e o próprio leitor da imagem faz o resto.
+
+@ 0 1 0 1e022bba4711db7e134df2a5e1dca022
++ O exemplo é compilado, e não é executado, já que precisa da rede. [Tipos de média e os seus
+
+@ 0 1 0 1a725a5a8b0296c3113dfd57dbd86157
++ cada tipo de média, e [imagens](../../soundness/modules/images.md) o que se pode fazer com um

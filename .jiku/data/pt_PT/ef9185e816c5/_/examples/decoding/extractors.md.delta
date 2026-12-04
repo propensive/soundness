@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1eb1fa80d9a92ef707e3937cea3dbccc
++ # Um padrão que descodifica enquanto casa
+
+@ 0 1 0 1b5028cd61f51cb118cb75b691da6f56
++ aninha dentro de qualquer outro padrão, então uma lista de textos é desmontada e descodificada em
+
+@ 0 1 0 194dd2fd984ed9eb039bb925876c7f0c
++ [Extrair em padrões](../../soundness/modules/decoding.md#extracting-in-patterns) traz mais.

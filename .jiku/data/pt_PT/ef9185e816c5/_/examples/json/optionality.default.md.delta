@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 05226963bc73cac1149171fb91cfa3c4
++ valor predefinido recebe a predefinição, e um campo `Optional` é lido como `Unset`. Não há um quarto caso em
++ que um campo ausente se torna um `null`.
+
+@ 0 2 0 15da7264aacb4fc0001d7539c583ffdd
++ O `fool` do primeiro quadro é `Unset`, já que o documento não é descodificado. [Campos opcionais e
++ valores predefinidos](../../soundness/modules/json.md#optional-fields-and-defaults) traz cada caso.

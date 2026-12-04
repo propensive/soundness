@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1d302acea8f486b916a28caede3e98a9
++       Descodifica como `Locale[en & pl & fr & de & es]`: `t"pl"`, `t"fr"`, `t"de"` e `t"es"` são
++       os seus idiomas, em qualquer caixa e ignorando qualquer subtag de região, de modo que `t"FR"`,
++       `t"fr-CA"` e `t"fr_CA"` são todos francês. Qualquer outro texto é silenciosamente `en`.

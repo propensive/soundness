@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 1 0 0d30e08af377a6de0e9fed0e72ee3d07
++ Lançado quando o Distillate não consegue descodificar um valor de texto num tipo numérico.
+
+@ 0 1 0 0b684796a97a63890c2970ac4a2f3b8b
++ O construtor regista o `text` problemático, o `specializable` (o tipo de destino) e um
+
+@ 0 1 0 01265ff339747efb1b36129b8a580487
++ um dos seus irmãos) lançou uma `NumberFormatException`.
+
+@ 0 1 0 08c776a40d7fa6741312cec13b9ee39c
++ **Resolução.** Sanitize a entrada antes de descodificá-la, ou proteja-se contra valores não
+
+@ 0 2 0 187d37d51309a7410fc6ddeef838c109
++ tipo de destino — atualmente lançado pelos descodificadores de `Byte` e `Short` quando o inteiro
++ está fora dos seus limites.
+
+@ 0 2 0 0bde35e9bae747900c98f132b57e41f5
++ **Resolução.** Descodifique para um tipo mais largo (por exemplo, `Int`), ou limite o valor antes
++ de descodificá-lo.

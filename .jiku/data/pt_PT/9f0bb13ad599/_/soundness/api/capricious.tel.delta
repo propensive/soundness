@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 2 0 151d680a5b0319b81414327670d6fc5a
++     `toss()` sorteia do `Random` no âmbito, pela mesma regra que `arbitrary[Boolean]()` (o
++     sinal de um `Long`), de modo que um lançamento é reproduzível a partir de uma `Seed`.
+
+@ 0 5 0 0eacd90afdd13f3902024f2e20395752
++       `random` usa-o.
++   entry .apply   um novo `Random` a partir da `Randomization` no âmbito, com a semente da `Seed` dada
++       `Random(seed)` inicializa um gerador a partir da `Randomization` contextual, que é
++       resolvida com `seed` no âmbito: sob `seededRandomization`, o gerador começa a partir de
++       `seed`, como em `Seed#stochastic`, e uma randomização sem semente ignora-a.
+
+@ 0 2 0 089c33676e107d0a07f83ed75943f2c6
++   entry .conjunction   a instância derivada de um produto: cada campo sorteado de cada vez do mesmo `Random`
++   entry .disjunction   a instância derivada de uma soma: uma variante escolhida uniformemente e depois sorteada do mesmo `Random`

@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 1 0 12e3a6a832da626c167be67d662060f4
++ info   auxiliares de metaprogramação: cada instância given em âmbito, tipos de resultado de macros, imports num local de chamada
+
+@ 0 5 0 1915af870dfab9770d3fccb9543869a9
++     O seu recurso central é `every[T]`, que reúne *toda* instância given de `T` visível onde é
++     chamado — incluindo instâncias mutuamente ambíguas, que um `summon` comum rejeita — num
++     `Every[T]`. É assim que uma biblioteca permite que um utilizador ative várias opções de uma vez
++     importando vários givens: o descodificador de `Boolean` reúne `Every[Truth]`, e os sockets de
++     coaxial reúnem `Every` opção de socket em âmbito.
+
+@ 0 1 0 00dfc45a126ba9b6117a10fb24b127a4
++     `metaprogramming.imports`, que lista os imports em âmbito no local de chamada de uma macro.
+
+@ 0 1 0 09145d1eb1681924099eff4302176375
++     `every` e `metaprogramming` acedem à API interna do compilador (`dotty.tools.dotc`), então
+
+@ 0 1 0 1a7e41c43a4ccabf0a1092b06002fb87
++ entry .Every   cada instância given de um tipo visível num local de chamada, reunida numa lista
+
+@ 0 1 0 0c9152b97bc207dc0dc8a6be46fdc6d4
++       Um `Every[T]` guarda todos os `T` givens em âmbito onde foi convocado, em `#values`. Ele é
+
+@ 0 1 0 1d065c8fd0c3bfd51d4f799afb485b2e
++       `(using Every[Option])` vê cada given de `Option` que quem o chama tem em âmbito.
+
+@ 0 3 0 02a6ecc45013f6ff02b00e913ef37af0
++       As instâncias são encontradas sejam locais, importadas pelo nome ou no âmbito implícito, e as
++       mutuamente ambíguas são todas incluídas; uma instância fora de âmbito não é. A ordem dos
++       valores não é especificada. Sem nenhuma instância em âmbito, `#values` é vazio.
+
+@ 0 4 0 10066c83d6a7937a17fc62b0184415f4
++   entry .default   convoca um `Every[T]` de todas as instâncias de `T` em âmbito, como parâmetro de contexto
++       Um given transparent inline: ele expande-se em cada local de uso, então vê as instâncias em
++       âmbito ali.
++   entry .summonAll   a macro que reúne cada instância de um tipo em âmbito no seu local de expansão
+
+@ 0 1 0 1d80bf81530b88151079b0bbea564206
++       `List.from(every[T].values)` converte-a.
+
+@ 0 3 0 19cd3692ab465ef0014f8b2a691c89a5
++ entry .every   reúne cada instância given de um tipo visível no local de chamada, como um `Every`
++     `every[T]` expande-se para um `Every[T]` que guarda cada `T` given em âmbito na chamada,
++     incluindo instâncias ambíguas entre si. Ele não falha quando não há nenhuma em âmbito: o
+
+@ 0 1 0 1f2a303a4076c421103beae2b9b1733d
++     Uma implementação de macro declarada como devolvendo `Macro[T]` recebe o `Quotes` como
+
+@ 0 5 0 11f9f4814e0b45d800c50035db23d7eb
++       Os equivalentes de `Expr.ofList` e `Varargs` para código de macro que guarda as suas expressões
++       elevadas numa `List` do Soundness, e não numa `Seq` da biblioteca padrão.
++   entry .list   eleva uma `List` de expressões numa expressão de uma `List`
++   entry .varargs   eleva uma `List` de expressões num argumento varargs, `Expr[Seq[T]]`
++   entry .Varargs   casa com um argumento varargs, fornecendo as expressões dos seus elementos como uma `List`
+
+@ 0 2 0 0b8d7b2d26cf22b613bf9b71e6592543
++ entry .metaprogramming   recursos do compilador além da API pública de reflexão, para o `Quotes` em âmbito
++     Dentro de uma implementação de macro, `metaprogramming` envolve o `Quotes` em âmbito como um
+
+@ 0 1 0 087639dddc435fa401d6896144bedc9b
++       Criado com `metaprogramming` dentro de uma implementação de macro. Ele acede ao contexto
+
+@ 0 1 0 173ddb42ac3830681e76df6a2b139202
++   entry #imports   cada import em âmbito no local de chamada da macro, do mais externo primeiro

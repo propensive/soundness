@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1758453919e7911504fd35fbb7027c41
++ Uma tarefa nomeada aparece num stack trace como um caminho, como `play/scene-one`, que espelha
++ a árvore de âmbitos. Um nome que contivesse ele próprio um separador quebraria esse caminho, então
+
+@ 0 1 0 1332b858e8642a300025fd10f3fe72b3
++ [Nomear tarefas](../../soundness/modules/concurrency.md#naming-tasks) descreve para que servem

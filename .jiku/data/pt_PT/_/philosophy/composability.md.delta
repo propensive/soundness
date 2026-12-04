@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 4 0 013d9dc078b5505f0c21e6e481b21fad
++ O Soundness é construído para se compor: peças pequenas combinam-se em peças maiores sem casos
++ especiais, e a combinação comporta-se como as partes levam a esperar. As APIs são projetadas para
++ que o resultado de uma operação seja a entrada da próxima, os tipos combinam-se para descrever
++ tipos mais ricos, e as capabilities aninham-se dentro de capabilities. A composabilidade é o que
+
+@ 0 1 0 14dc5eef21b349211fe55ecb366ad157
++ depois do facto.
+
+@ 0 1 0 02632ae0726e8c551b1e7eeb1169e142
++ ## Os valores compõem-se
+
+@ 0 1 0 1372dc2805c8963117b72140f7ceb801
++ stream e produz um stream, de modo que os estágios encadeiam-se sem adaptadores e em qualquer
+
+@ 0 3 0 01923926d42a28371ee8fc1ee99ee460
++ Nada nessa linha tem tratamento especial para os vizinhos. A descompressão não sabe que está a ler
++ de um ficheiro; o descodificador não sabe que a sua entrada estava comprimida. Como cada estágio é um
++ valor, a cadeia pode ser montada em tempo de execução, guardada numa variável ou construída por
+
+@ 0 1 0 0667f71687add0871413b406e55f4e20
++ ## Os tipos compõem-se
+
+@ 0 1 0 0a79d77c3dbf00a10e4c402cedf19a29
++ ## As capabilities compõem-se
+
+@ 0 2 0 1f4b98ea355e20e418162dc5c3abc431
++ Duas capabilities no âmbito são duas capabilities; não há tipo combinado a construir nem ordem a
++ escolher. Código falível, assíncrono e com logging compõe-se por ser escrito lado a lado:
+
+@ 0 1 0 05c2a0a66df4bac01ea95706711dcb6d
++ ## Os âmbitos compõem-se
+
+@ 0 1 0 1d9b7bf9cf45cf3213e9abd43cb69c7d
++ recursos aninham-se:
+
+@ 0 1 0 1f9ffc0951cbe0ff126c5eab576d0351
++ O âmbito interno vê as duas capabilities; cada uma é retirada na sua própria fronteira, na ordem
+
+@ 0 1 0 14d2423a559dd5fe153e974cf6915bfb
++ **Devolva o tipo que aceita.** Uma operação que recebe um stream devolve um stream, de modo
+
+@ 0 1 0 0f9801dfbdf67bde102ff34b8d8d430a
++ Esse imposto é aceite porque é limitado, e a alternativa não é: as operações fundidas se
+
+@ 0 1 0 1b258d64435533790f481b08a1385119
++ podem afastar-se um do outro.
+
+@ 0 1 0 1adfe8c7b561aa900e76cd52ed4a75fc
++ [desacoplamento](decoupling.md) para como módulos independentes conseguem, afinal, compor-se.

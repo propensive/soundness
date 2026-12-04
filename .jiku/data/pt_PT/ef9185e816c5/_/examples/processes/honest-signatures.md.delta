@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0ad796914123d1841d92d35e29a78a7b
++ Um subprocesso começa num diretório e com um ambiente, e `exec` pede os dois como valores
+
+@ 0 1 0 1a42a3cadfedc7421922bd7f7be99062
++ O exemplo é compilado, e não é executado, já que a sua saída depende de onde ele é executado.

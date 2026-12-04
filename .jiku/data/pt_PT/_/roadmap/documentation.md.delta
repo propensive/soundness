@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 1 0 1d77a240e691c0960edf06922745274b
++ # Documentação e facilidade de aprendizagem
+
+@ 0 2 0 1816444d36599b9d12e8809746a8daf2
++ cobertura total: cada módulo documentado, cada código de erro explicado, cada ideia nova
++ especificada, e cada mensagem seguindo uma convenção escrita.
+
+@ 0 1 0 107fe81551bd8be8119d6d0b13e100be
++ `lib/*/doc/`, herdados da época em que cada módulo era o seu próprio repositório, e uma cópia
+
+@ 0 1 0 12893e0e9d3a6c511990985e7e233292
++ divergência significa que um deles está a mentir. Esta trilha reduz-os a um, completa a cobertura
+
+@ 0 1 0 1b5bb4716a098d0e0a8fd9b56b8cb4e6
++ termina com o teste de facilidade de aprendizagem mais forte que existe: um agente, tendo apenas a
+
+@ 0 1 0 12026b8a38003a8d0092d3e2aaa34758
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista em que ponto cada um está:
+
+@ 0 1 0 09d64555deb9feb9080c46151b6d16df
++ row  doc-1  cada tipo de erro tem um código e uma página  próximo
+
+@ 0 2 0 0f320e0463a31a7b01f4d094fd7f3fe0
++ row  doc-3  os sistemas de documentação legados aposentam-se  próximo
++ row  doc-4  cada módulo é coberto por um tópico  médio
+
+@ 0 1 0 16fbf5203f66bb501c4da07daf8e81d0
++ ## doc-1: cada tipo de erro tem um código e uma página
+
+@ 0 1 0 10fcad98ef0165000155b5e2ad98eec6
++ paridade entre tipos, códigos e páginas torna-se uma verificação de CI para que não possa
+
+@ 0 1 0 1b124eb731d5d8a01237a3b939f0ad42
++ estrutural em todos os módulos. O padrão agora está escrito: registo, estrutura, vocabulário, o
+
+@ 0 1 0 1bfe0a3fe2f9438814dab9fc9c5f5ba0
++ ## doc-3: os sistemas de documentação legados aposentam-se
+
+@ 0 1 0 103c59a1483201a70aa9f7bb87834d0f
++ A linha de base era de 92 ficheiros de texto padrão de readme por módulo, e 98 diretórios
+
+@ 0 1 0 1da513232e3e363d0c0d7b36de3adc1d
++ ## doc-4: cada módulo é coberto por um tópico
+
+@ 0 1 0 1dd6bad48637b72b0e3bb3506ce8ab76
++ Cada módulo publicado é coberto por pelo menos um tópico de `doc/modules/`, e um script de
+
+@ 0 1 0 03c6f3b9417760fe1ad39a3c648d86dc
++ O pipeline de extração é a base partilhada: o fluence pesquisa nele (`tool-7`) e o
+
+@ 0 1 0 09f78cccc530edfb1557badf70a1768e
++ Concluído quando: o artefacto de documentação de cada componente publicado não está vazio, e a
+
+@ 0 1 0 08bda2d1166eecfd07b822f819007d10
++ Concluído quando: `web/res/content/` não contém nenhum duplicado mantido à mão de nenhuma página
+
+@ 0 2 0 13f7397cb686b0c01b6e6fd944f337cc
++ Cada ideia nova do Soundness — a verificação de capturas na prática, a mutabilidade verificada
++ por separação, os âmbitos delimitados, os erros declarados — tem uma página de filosofia, e toda
+
+@ 0 1 0 0157d53aed9f1fb000af86eb6fc79eed
++ O teste integrador da facilidade de aprendizagem, e o critério final do portão: um tutorial a
+
+@ 0 1 0 18451c797c841105045e577f44179c0d
++ Concluído quando: o passo a passo é executado por um agente na CI e a execução é registada a cada

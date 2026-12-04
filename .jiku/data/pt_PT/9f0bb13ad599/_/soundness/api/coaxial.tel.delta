@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 2 0 06a421f6eaea13db0cd4e4001fe23173
++     - `coaxial.dns` — `ask` num `Endpoint[Udp.Port]`: uma mensagem DNS para um servidor de
++       nomes e a sua resposta, sobre a troca de datagrama de uso único do backend.
+
+@ 0 1 0 0b62949879fb73041664be8a6eeb26e3
++   entry .subscribable   qualquer `Multicast` (ou um tipo refinado pela sua porta literal) `is Subscribable`, sobre o `Socket.Backend` e o `Every[Socket.Option.Udp]` no âmbito
+
+@ 0 1 0 0e32f0a5a876eb851f16c1b8dc4c61ed
++ entry .ask   uma consulta DNS a um servidor de nomes sobre UDP: uma mensagem de ida, a sua resposta de volta; em `coaxial.dns`
+
+@ 0 1 0 0af48ac31b7a3f8510adccd2511556e4
++       `endpoint.ask(name, rtype = Dns.Type.A)` faz a pergunta comum — os registos de

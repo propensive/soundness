@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 116597aa20d2607416752734c894d5e2
++ Uma sessão com um modelo de linguagem mantém uma ligação, que é fechada quando o bloco termina. Uma
+
+@ 0 2 0 0f7ed2f058a9e4e00f8e94689f90ade1
++ O exemplo é compilado, e não é executado, já que chamaria um fornecedor pela rede. [Uma
++ conversa](../../soundness/modules/llm.md#a-conversation) descreve o que uma sessão regista.

@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 1 0 07977ca1c624e79810d4845db5c23406
++ Um `StackTrace` captura um trace como um valor [imutável], com os seus frames, posições e cadeia de
+
+@ 0 2 0 093109dc36d705fc1ae3d01f28e963b6
++ O stack trace de um `Throwable` é um estado mutável e imprimível. O idioma padrão escreve-o num
++ stream. Inspecioná-lo num programa significa vasculhar `StackTraceElement`s, cujos nomes são os
+
+@ 0 1 0 00de8616136508ce0701b35a2cca8787
++ Aqui, os [erros](errors.md) são valores. Os seus traces também deveriam ser valores: comparáveis,
+
+@ 0 1 0 03b75044b939b6e30d20e614cce7323e
++ resolvido e renderizado como valor leva a [imutabilidade](../../philosophy/immutability.md) até aos
+
+@ 0 1 0 0f63f55ae192193501e9c5863788ac74
++ Tudo vem do pacote `soundness`, e o segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 09832a5f76254a74062a8cc1a7c631df
++ ### Capturar um trace
+
+@ 0 2 0 06bacfd45292f4db1dc9f7706174fd54
++ Qualquer `Throwable` converte-se num `StackTrace`. O valor contém a classe da exceção, a sua
++ mensagem, os seus frames e a sua causa como outro `StackTrace`:
+
+@ 0 1 0 067a9cecd910e98f1358ea8eb75a4ace
++ Cada frame nomeia a sua classe e o seu método, já após o demangle. Os frames de um trace capturado
+
+@ 0 1 0 13e9135b72ed46e005d8c1112bcef726
++ Um operador torna-se o seu símbolo:
+
+@ 0 2 0 0f1f7518a601aeed186f5ce9831ab582
++ Os marcadores sintéticos do compilador tornam-se glifos compactos. Um número depois de um `$`
++ torna-se um subscrito, e o `$$` que une um membro privado à classe em que foi expandido torna-se um
+
+@ 0 1 0 12ce4dc3d8dd3bbb1a78e81235e36653
++ Um escape `$uXXXX` torna-se o carácter que ele codifica. Estes são os glifos:
+
+@ 0 1 0 17af60e95fafa4921ec1a42a49311223
++ row  `α`  `$anon`  classe anónima
+
+@ 0 1 0 1c593f23624bf5b402ccac5e63f76f32
++ row  `ℓ`  `$lzyINIT`, `$lzy`, `$lzyHandle`  valor lazy: o seu inicializador, campo ou handle
+
+@ 0 1 0 002dd0f7ff54836e08a4c2676f2b9d48
++ row  `δ`  `$default`  argumento predefinido
+
+@ 0 1 0 04d9620a843d468c1b6841973565ccf5
++ row  `⁅⁆`  `$package`  ficheiro de pacote
+
+@ 0 1 0 10d3e45372a0cf7400a89094a7d2df91
++ row  `Σ`  `$mc…$sp`  método especializado, com a sua assinatura
+
+@ 0 1 0 187120c2c192a61d0d8a9c85d08dcd2f
++ ### Resolver frames até ao código-fonte
+
+@ 0 1 0 1ba1329adcd8a68704e2583bd0f18643
++ O demangle só consegue arrumar um nome compilado. `$anonfun$3` torna-se `λ₃`, o que diz que uma
+
+@ 0 1 0 04cf6c26ad080fd70df98e4344a7e8c6
++ justamente os que o compilador cria depois de a sua saída ser serializada: funções anónimas,
+
+@ 0 1 0 04459c6da54825191eb494422803feb1
++ A posição faz o que o nome não consegue. O compilador regista a extensão de cada definição, de
+
+@ 0 1 0 021b9fb9b7415c3b15017489c25cc8d1
++ Importar um resolvedor faz cada trace capturado no seu âmbito carregar essa informação:
+
+@ 0 1 0 0fbba4e6b9d70f73125b6e928c35e358
++ Um `Frame` resolvido ganha um `Source`: o caminho do ficheiro, a cadeia de definições envolventes, o
+
+@ 0 1 0 0e52aa7126941b1c0abb6b08d7cfe2b9
++ A resolução custa uma leitura de ficheiro para cada classe de nível superior nomeada no trace,
+
+@ 0 3 0 1feb2caa3ddd9a9f096d7c1d2130d21f
++ A [capability] para ler esses ficheiros é uma que esta camada deliberadamente não tem. O resolvedor
++ predefinido não faz nada, e uma implementação vem de um módulo que tem um classpath. É isso que mantém
++ os stack traces a funcionar sem mudanças onde tal capability não existe: num navegador, num
+
+@ 0 1 0 0d95b02e59fde65117b98a8f39c53490
++ Um `Codepoint` é o ficheiro-fonte e a linha de um ponto de chamada. Ele é capturado automaticamente
+
+@ 0 2 0 1278a59e025d3b5b1de6391b78bf6a88
++ Um `Fqcn` é um nome de classe totalmente qualificado que satisfaz as regras da JVM: cada segmento
++ é válido, e nenhum é uma palavra-chave. O [interpolador] `fqcn"…"` verifica-o em
+
+@ 0 1 0 05ad0dbc10da02d619be8d475f33bfa4
++ - [Classpath](classpath.md) descreve os classloaders que resolvem um frame até ao seu código-fonte.
+
+@ 0 1 0 0993efd848bc2c391749a9b7f44ed8e8
++ - [Concorrência](concurrency.md) e [compilador](compiler.md) relatam as suas falhas com traces como valores.

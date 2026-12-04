@@ -1,0 +1,638 @@
+jiku 2 language
+
+@ 0 1 0 0e092d14d432a729085cd0f199e03021
++     precisa de valer para esse resultado. Uma asserção de igualdade que falha é relatada não como
+
+@ 0 1 0 19f79b1c0f4bc9e21764c82b95c8cd31
++     `Juxtaposition` do chiaroscuro), e cada resultado sai da suíte como um `TestEvent`
+
+@ 0 1 0 0c63f0ba6597c59313ba6619e4aa8d99
++     beneficence lista cada objeto `Suite` em `META-INF/services/probably.Suite`, e cada teste
+
+@ 0 1 0 0d46eec80dfa6c640054bbf989badbac
++     índices num classpath construído, conduz cada uma por meio de `Suite#invoke` com um
+
+@ 0 1 0 0b3995c1e618b7bc19893adced908b3b
++       do pacote; cada uma precisa de um `Testable` em âmbito (o de uma `Suite`, o de um bloco
+
+@ 0 1 0 14b87472987eaf9b0b9a4ed4b2f8b9e1
++       `Inclusion`s para o seu tipo de relatório, executam o corpo e registam um `Verdict`.
+
+@ 0 1 0 067042ba06e069af097f9ca656e7c4f6
++       que permite a um executor com fila (`--workers=<n>`) executá-lo numa thread de
+
+@ 0 1 0 0443b9f79ce723651e193ef034881831
++       combinação de dois), registando cada veredito naquela coordenada de um único teste
+
+@ 0 2 0 0fdb46d92ceac5a10eec40917f5a4884
++       biblioteca sedentary), cada um com um `Inclusion[Report, …]` que o regista como
++       métricas numa coordenada.
+
+@ 0 1 0 14e7d551bb6d3fc60cfe1bd9fad06a0d
++     HTML do honeycomb: escreva `probably.Tag` quando o tipo precisar de ser nomeado (as tags
+
+@ 0 2 0 0bf318d7bf04aedc10b6d3c175b070eb
++     coisa) executa todo o `run()`: os corpos de `assert` são saltados quando não
++     selecionados, mas cada corpo de `check` é executado, assim como cada instrução entre
+
+@ 0 1 0 0faebc486a100de80785617c3c829a02
++       `test(m"…")` cria um `Test.Id` a partir de uma descrição, do `Testable` em âmbito (que
+
+@ 0 1 0 00ca83de9be2487e0e4b7f6bcbcabb4a
++       Um `test` sem `Testable` em âmbito é um erro de compilação, _a test must be declared for
+
+@ 0 1 0 0c036df858c2296200c5518360dde6f5
++       — or inside an `impromptu` block_. Um método que declara testes para uma suíte nomeia-a
+
+@ 0 1 0 0f1bb18d9b45c8c5031674163500c3ec
++ entry .suite   agrupa testes sob um nome, como uma suíte aninhada na que está em âmbito
+
+@ 0 2 0 186cb93023fd92661583816426d9cf7f
++       Testes que um programa cria durante a execução — um por ficheiro de um corpus de
++       conformidade — ou testes executados num `Runner` do próprio chamador, fora de
+
+@ 0 1 0 0f5f1fe2a6a825c80888e1918c259d57
++       escreve, e um host só fica a saber deles à medida que são executados.
+
+@ 0 1 0 05cba3848f2de94802de925c1ad4d5a4
++ entry .aspirationally   regista cada asserção do bloco como uma aspiração, que nem falha nem é esquecida
+
+@ 0 1 0 18d5f3464b6c20a20dac34d0d7f775f7
++       outro, dentro de um bloco `aspirationally`. Cada veredito dentro dele é registado como
+
+@ 0 1 0 08ca85b109bd0cba039a3ce3a15700af
++       que a execução não falha por causa dele, e um host relata-o de forma distinta quando ele
+
+@ 0 2 0 15b366047aa5c3f4170f6c89d8d64db9
++       partilha o seu estado e o seu relatório e difere só na forma como os vereditos são
++       registados; uma aspiração pura é enfileirada como qualquer outra asserção sob
+
+@ 0 1 0 0e088ada0150f1410c3652747820f04a
++       o plugin beneficence regista cada objeto `Suite` no índice
+
+@ 0 1 0 1cbaef417664132911db8209046acdcd
++       testes para a suíte di-lo com `(using Testable of "parser")`. Uma suíte com id derivado
+
+@ 0 1 0 1639c748b43871931aa2525591151cec
++       escritos no seu corpo ou num método genérico no tópico.
+
+@ 0 1 0 06cd1e795165b836097ae17a1a217c64
++       modo que cada asserção lê o atual.
+
+@ 0 2 0 123850710b06d2e10872adc81bdef4ca
++       o tópico `Derived`. Não é algo que um utilizador escreva.
++   entry .derivation   o given `Derivation[Derived]`, no âmbito implícito
+
+@ 0 1 0 0cb4c66a03a155ec017a6ef1b952b423
++       Cada sequência de qualquer coisa que não seja letra ou dígito torna-se um único `-`,
+
+@ 0 1 0 0f49f246b74a55580b8a6164262adee4
++   entry .run   executa suítes com um relatório em texto simples no `Stdio` em âmbito, devolvendo o seu status
+
+@ 0 1 0 0b56e23d14f69e771f5b65fdf8cf1568
++       `Suite.main(arguments, Tests)` é `.run` sobre o `Stdio` predefinido, seguido de
+
+@ 0 2 0 035cf25e1e05c4090a8e91498e3a469e
++       Com `--workers=<n>`, o executor usa o maior entre o número do host e este; o predefinido, 1,
++       mantém a ordem de declaração. Sobrescreva-o numa suíte cujas asserções puras possam
+
+@ 0 1 0 1d26936b4f0c3b710ef84123941ab458
++       enfileiradas, de modo que nada delimitado pelos blocos da suíte pode ser partilhado
+
+@ 0 1 0 026df3313bba1fd500c81edf1a14e6cf
++       propriedades do sistema, uma biblioteca presa a uma thread) continuam a ser
+
+@ 0 1 0 11ac053bbcb2e1f4009f3027f169eaf7
++       Inline, de modo que cada convocação lê o executor *atual*: um alias memoizado manteria
+
+@ 0 1 0 09e1855c669e1f6b16ef12f6209f7446
++       uma vez num classloader, por um host que executa várias suítes por meio de um único
+
+@ 0 1 0 0f7d86dbedd100c5043d0712b3aee257
++       Abstrato; cada instrução nele é executada a cada invocação, incluindo uma com `--list`,
+
+@ 0 1 0 0a346539a68066251e44c471e9c8e749
++   entry #apply   executa o corpo da suíte como uma suíte aninhada do executor em âmbito
+
+@ 0 1 0 03f0ab7b2d10015d14b32525db4545fa
++       por quebras de linha num único `Text`, com o texto vazio significando nenhum), instala
+
+@ 0 1 0 09a0a45b081754f4007969b6d557230c
++       Com `--list` entre os argumentos, nada é executado: a travessia regista o que a seleção
+
+@ 0 1 0 0a3a9786c137abce0ec2c661399570ce
++       trabalho sob `--workers`, então precisa de ser seguro chamá-lo de forma concorrente.
+
+@ 0 3 0 13bb6908879d6c1a1f649c311b40c19f
++       Cada declaração `test` e `suite` recebe um `Testable` como parâmetro contextual, que
++       diz a que lugar o teste pertence; o seu `#Topic` di-lo **estaticamente**: o id literal
++       da `Suite` para a qual o teste é declarado (`Testable of "parser"`), que cada grupo
+
+@ 0 1 0 09b3401fc8ef6cb201c683fb02042c0d
++       de cada declaração que compila, lista os testes de cada suíte sem executar nada.
+
+@ 0 1 0 1aebfacb0b16d1f205fde985a3a02735
++   entry .orphan   o erro de compilação para um `test` sem `Testable` em âmbito
+
+@ 0 1 0 148fa4cfd2f322cb122e0875cc160228
++       onde ele foi declarado. `suite` usa-o para criar o `Testable` de cada grupo a partir do
+
+@ 0 1 0 133cf6565091f09e03fd4b3f2ffe516d
++       Ao contrário de um apelido, um id não precisa de ser um identificador Java (`html-5` é
+
+@ 0 1 0 17658e9855fbd7981d5258de1c98d366
++     em âmbito — o seu corpo — ou num método genérico no tópico,
+
+@ 0 2 0 0542e09db0e40a131f8f3174b983fe5a
++       - `.assert(predicate)` executa o corpo, aplica o predicado, regista um `Verdict` e
++         devolve `Unit`. O seu corpo precisa de ser **puro** — não pode fechar sobre nenhuma
+
+@ 0 3 0 05c2aa453e785969148435756b2e2dab
++         iniciado) —, já que um executor com fila pode executá-lo num worker quando o
++         bloco que delimitava a capability já terminou. Um corpo que precisa de uma cria-a
++         dentro de si, ou o teste torna-se um `check`. Um `assert` não selecionado nunca é
+
+@ 0 4 0 1e741bd92e0db07b092e40ab1973c742
++       - `.check(predicate)` aceita qualquer corpo, executa-o inline, regista o veredito e
++         **devolve o valor**, para que testes posteriores possam apoiar-se nele. Um `check` não
++         selecionado ainda é executado (o seu valor segue adiante), mas não regista nada.
++       - `.matches { case … }` afirma que o valor se encaixa num padrão.
+
+@ 0 1 0 036380a423dcbdcc1a67563635479c6a
++       Tanto `assert` quanto `check` são macros que encontram o `Runner` em âmbito (senão, um
+
+@ 0 1 0 1cc8d928eea1247b12f1be02f42286f9
++       relatório. Nada mais é resolvido na asserção: ela regista onde o seu predicado está
+
+@ 0 1 0 03d3d7513aa8d4c1177a4c6f862612bd
++       igualdade, um `Verdict.Detail.Compare` dos seus dois lados — é registado e emitido
+
+@ 0 1 0 0db9707145a8c4870c21c7a8d17aa428
++       exceção regista
+
+@ 0 1 0 0c80bfc6ec5383c616a0eaf405fbbea5
++       com `Harness#capture` durante um teste que falha são registados como
+
+@ 0 2 0 0fed44be82b12de615dfaaeb812c0995
++   entry .assert   executa um teste puro e regista se o seu predicado valeu; `assert()` regista que ele foi executado
++       Uma extensão sobre `Test[test]`. `assert(predicate)` regista `Pass` ou `Fail` (ou,
+
+@ 0 1 0 08055cdfd344ef58097e5ca9be507288
++       sempre que o corpo retorna. O corpo precisa de ser puro: numa unidade com verificação de
+
+@ 0 1 0 0ebe07cf59619f3b05ee127588116271
++   entry .check   executa qualquer teste inline, regista o veredito e devolve o valor
+
+@ 0 1 0 14a0028c26df00c30fc32e80b0a7f901
++       relança depois de registar `Verdict.Throws`, já que não há valor a devolver. Um `check`
+
+@ 0 1 0 0e1d02dd9553d0cd0246a4e2ba82beca
++       computação longa necessária só para asserções posteriores pesa em cada listagem.
+
+@ 0 1 0 101a2bf091bdd9a6169962a7a31fc9cf
++         qual cada linha de relatório, evento e seleção é indexada. O seu `#id` são seis dígitos
+
+@ 0 1 0 16c2699e7902ac2e0e290d0673475409
++         Aplicar um id a um bloco cria um `Test`; `#over`, em vez disso, espalha-o por um ou
+
+@ 0 1 0 0a4885ec3662884d0839ffd078eb6e67
++     entry #codepoint   onde o teste foi declarado: ficheiro-fonte e linha
+
+@ 0 1 0 1be8e8f6bc570a681491a691e32cdfee
++     entry #ids   os ids desta entrada até à raiz, esta primeiro
+
+@ 0 1 0 09adf6ea5d64d6ae13fc5514f11fde91
++     entry #apply   cria um `Test` a partir de um corpo, que pode usar o `Harness` em âmbito
+
+@ 0 1 0 093e977bd5b14b2c124c4fcc44a0f7a1
++         cada veredito é registado na coordenada daquele valor deste único teste nomeado. Um
+
+@ 0 1 0 09145b58ed6209df092aa093a1557ca3
++ entry .Tag   um rótulo num teste, ortogonal ao seu nome: `slow`, `network`, `nightly`
+
+@ 0 1 0 075fbc32f40c8d99080bbca3eb35e3db
++       descrição com uma tag, e um tipo `into`, para que um literal `Name[Tagging]` seja aceite
+
+@ 0 1 0 0d7cb22327a8fc3d02914e4e65c0ece8
++       HTML do honeycomb: nomeie-o como `probably.Tag` quando o tipo precisar de ser escrito.
+
+@ 0 1 0 0d611c4e6d30ee1d09425160bc51fc4c
++       Com o plano de `Probing` também em âmbito, um literal que é um identificador Java
+
+@ 0 1 0 1eebb74356dc7505038d62b58848b209
++   entry .nominative   a regra que o nome de uma tag precisa de satisfazer: caracteres de identificador e `-`
+
+@ 0 1 0 1301a22c6f444cd7124ea6b96554aa95
++   entry .nominative   a regra que um apelido precisa de satisfazer: um identificador Java válido
+
+@ 0 1 0 11102cbdc8da2a3307a71f59148b94c3
++     Este e `taggingNominative` estão em âmbito juntos, de modo que um literal válido nos dois
+
+@ 0 1 0 1d21a46bed07f2fb17d8b5e4e3407f88
++     quanto como tag; um com `-` é só uma tag. O guarda-chuva `soundness` exporta-o com o
+
+@ 0 1 0 191ba8bfe85dfa9215d181d6daf48d80
++     qualquer valor estritamente dentro da margem, para `===` numa asserção numérica em que
+
+@ 0 3 0 0f21a9af72f064e71b8d4c3d22366255
++       Cada corpo de teste é um `Harness ?=> result`; o executor fornece um `Harness` novo por
++       execução, e `#capture` regista nele um valor nomeado. Quando o teste falha, os valores
++       capturados são registados como `Verdict.Detail.Captures` e emitidos como
+
+@ 0 1 0 04a0bbdbf21e6e860d3b7f804b4db78d
++   entry #capture   regista um valor nomeado, decomposto para o relatório, e devolve-o inalterado
+
+@ 0 1 0 149788a18c743bcd180fa66a953e5af4
++ entry .Diagnosis   como uma asserção que falhou é diagnosticada depois do facto: o pedido e o local
+
+@ 0 1 0 18c54ee26eb02dec01510f0d22dbb10a
++       instâncias de `Inspectable`, `Showable` e `Contrastable` — num objeto companheiro, por
+
+@ 0 1 0 1c9d4c70270d903f0a2ada855e458c2a
++       lados de uma igualdade que falhou; `Dissect` dá cada valor intermediário do predicado.
+
+@ 0 1 0 159167e9c5e731620543c4edf595b9cf
++     entry .none   nenhum diagnóstico, o predefinido
+
+@ 0 1 0 09271087031c0343101a8ac211955003
++       instalado, uma falha diagnosticada regista o `toString` do valor como uma mensagem.
+
+@ 0 1 0 13264c8e4933690e08ea6be3f6b0380f
++       envolvida num gravador inline, o parâmetro torna-se o valor que falhou e cada
+
+@ 0 1 0 11ce1e514a01c8960bb3e57a81078809
++ entry .decimalizers   a renderização predefinida de decimais em comparações numéricas, um given a importar pelo nome
+
+@ 0 1 0 051f33a3034b85250106ac41f0a884c1
++       este pacote fornece o predefinido, em vez de `import probably.*` o fazer silenciosamente.
+
+@ 0 1 0 1b91cc012088930a0b9e4d905d5ee743
++       falha, exceção ou mistura fá-lo falhar. Na transmissão, um veredito é um
+
+@ 0 1 0 0d329bd09d42321401bf7c92a6075971
++       diagnóstico; e `Message(message)` texto livre. Cada um é registado por meio de
+
+@ 0 1 0 050cef8218e900d11340f805e3bd71ad
++       transformam um trial num `Verdict`.
+
+@ 0 1 0 1a48b9d2435f30fb13b5cf3ea1a19b9c
++       registar resultados: ele guarda a `Selection` que decide o que é executado, o `#report`
+
+@ 0 2 0 0caa8f9e083c44130eda5df86b60edbd
++       cada invocação e fornece-o como given; fora de uma suíte, `Runner()` cria um sobre
++       `Selection.all`, com o `Reporter[Report]` no âmbito implícito.
+
+@ 0 1 0 108df0e94c7396f80b60c3a637894737
++       executada onde a travessia a encontra: o seu thunk é posto na fila, anunciado ao reporter e
+
+@ 0 2 0 1bd6099a0c825bc90eda60e33a4e241d
++       **Listagem.** Com `--list` (`Selection#listOnly`), `#skip` regista cada teste admitido em
++       vez de executá-lo, e `#listed` é o cronograma: uma linha por teste, com a sua categoria, o tempo
+
+@ 0 1 0 0abf9b97d5faeaf71620a5d80daae9f2
++   entry .apply   um runner raiz sobre uma seleção, com uma contagem opcional de workers, relatando ao `Reporter` em âmbito
+
+@ 0 1 0 04f467e4cf40401001630cc5473fb721
++   entry .Scheduled   uma linha de uma listagem: um teste, a sua categoria, o seu tempo esperado e os seus eixos
+
+@ 0 1 0 008862318fa90a3e0306db003e50852f
++         testes, de modo que o `#expected` da linha é a soma sobre as suas células admitidas e os seus
+
+@ 0 2 0 04a38271e6b9a07a1ca1d47f929c962b
++     entry #expected   os nanossegundos que o teste vai gastar a medir, somados sobre as suas células; ausente para as categorias sem tempo
++     entry #axes   os eixos do teste, com os valores, ou os limites declarados, das suas células admitidas
+
+@ 0 4 0 19fc763f5f37e9071d2883d1ec55ef6f
++   entry .Aspirational   o runner dentro de um bloco `aspirationally`: o runner base, registando os vereditos como aspirações
++       Partilha o estado e o relatório do runner base; só `#aspirational` difere.
++   entry .Root   o runner que `Runner.apply` cria: seleção, listagem, fila e relatório num só
++   entry #aspirational   se os vereditos são registados como `AspirePass`/`AspireFail`; `false`, exceto em `Runner.Aspirational`
+
+@ 0 1 0 1f1945c42ae49d6f1996b4e207936b28
++   entry #scale   o multiplicador de duração da seleção, que as categorias cronometradas aplicam aos seus alvos
+
+@ 0 1 0 101ef1880f5631821e74cd25b2b07df6
++       no modo de listagem, cada teste é saltado, e um admitido é anotado para `#listed` com
+
+@ 0 2 0 05f2aacb6fde024e13c4a643d30fa061
++   entry #declare   anuncia, para uma listagem, um eixo emergente de um teste, com os limites dentro dos quais os seus valores vão ficar
++       O `N` de uma varredura de stress só adquire os seus valores à medida que a execução os
+
+@ 0 1 0 197f481b4ffb1e67076e187111d89270
++   entry #suite   entra num grupo: declara-o, executa o seu bloco com o seu `Testable` e termina-o
+
+@ 0 1 0 057a3fd4e6ed97af0f68ff9839c7f5b9
++   entry #maybeRun   executa um teste, a menos que a seleção o salte, devolvendo o `Trial` ou `Unset`
+
+@ 0 1 0 1b16550dee4896db0accd6778534ad3d
++ entry .Reporter   como um runner declara, delimita e conclui os resultados que regista, para um tipo de relatório
+
+@ 0 1 0 1c3ffdc1bda2a29301cec8e6b1308d40
++       de givens `Inclusion[report, …]`. `.report` é o reporter predefinido sobre `Report`; uma `Suite`
+
+@ 0 1 0 0c97f3535eae939a070f392bdfc7a3d9
++   entry .report   o given `Reporter[Report]`, no âmbito implícito: um `Report` novo por execução
+
+@ 0 1 0 113652d973a574e906d28bdb14c5039c
++   entry #declare   entrou-se num grupo ou uma suíte
+
+@ 0 2 0 08848b627f39148014ec894591c32ba8
++   entry #started   um teste (ou, quando `suite` é verdadeiro, um grupo) começou; por omissão, não faz nada
++   entry #ended   um teste ou um grupo terminou; por omissão, não faz nada
+
+@ 0 1 0 0f7fcfbea6cd73410317acf8c69d425f
++       consumidor: com um sink instalado (como faz `Suite#invoke`), cada dado registado também
+
+@ 0 1 0 1f5d9d94adc10dc11ec0ff63c6238468
++       cada um dos quais regista um `Run` numa coordenada e emite o evento correspondente.
+
+@ 0 2 0 04ffeb7b55b6978c0ce5095dd01a3465
++   entry .verdict   a `Inclusion[Report, Verdict]`: regista um veredito como um `Run` com a sua duração, e emite `TestCompleted`
++       Um veredito `Throws` ou `CheckThrows` também regista o seu stack trace como um detalhe e
+
+@ 0 1 0 11d165a77c563f0e10d7dc32340fa937
++   entry .detail   a `Inclusion[Report, Verdict.Detail]`: regista um detalhe e emite o evento `Detail…` correspondente
+
+@ 0 7 0 0b29361d93dcebca1c156f79364268db
++   entry #declare   regista uma suíte ou um grupo, emitindo `SuiteStarted`; uma segunda declaração do mesmo id é fundida
++       Duas suítes distintas podem partilhar um `Test.Id` (a identidade é o nome e o pai, e
++       cada suíte de nível superior com o mesmo nome tem o mesmo id), de modo que declarar funde
++       no nó existente, em vez de substituir a sua subárvore.
++   entry #fail   regista um encerramento: o erro e os testes ativos quando ele aconteceu; emite `RunTerminated`
++   entry #record   regista um `Run` numa coordenada de um teste, criando a entrada na primeira vez que a vê
++       Execuções repetidas das mesmas coordenadas acumulam-se na célula; `headline`, quando
+
+@ 0 1 0 0edad95232c70ddc0a91ebc9363960ae
++   entry #anchor   define a âncora de comparação da entrada de um teste; não faz nada se o teste não registou células
+
+@ 0 2 0 1edad04461da06280d2f2217fba1d069
++ entry .ReportLine   um nó de um `Report`: uma suíte com os seus filhos, ou um item que guarda uma `Entry`
++     `ReportLine.Suite(suite, tests)` é um nó de namespace cujo `tests` é um `TestsMap` dos seus
+
+@ 0 1 0 0324553c1b25d4840c0e74d601fba692
++   entry #list   as linhas na ordem de inserção, com os seus ids
+
+@ 0 1 0 1be2ec06711f5ce30a7ea048edc80946
++ entry .Inclusion   como um dado de teste é incluído num relatório, nas coordenadas de um teste
+
+@ 0 2 0 1e76c6766bb9b3800313a915a3812983
++       medição convocam para registar um `Verdict`, um `Verdict.Detail`, um `Benchmark`, um
++       `Strain`, um `Hotspots` ou uma `Anchor` num relatório do tipo `report`. `Report` tem
+
+@ 0 1 0 075bc70e7254454704a1cdb87ef74e9d
++       registados sem coordenadas pertencem à única célula do teste.
+
+@ 0 2 0 1103871d7578bb5610a4eef6183e1f49
++   entry #include   regista o dado nas coordenadas dadas do teste dado, devolvendo o relatório
++       A forma com três argumentos regista em `Nil`, a única célula de um teste sem eixos.
+
+@ 0 1 0 12e723a8ba76fae30384a816cc7a5467
++ entry .Entry   um teste nomeado e os seus resultados: uma lista ordenada de eixos e um mapa esparso de células
+
+@ 0 2 0 090d1853d2a3327b0509e2b9ca6adf95
++       Uma folha do `Report`. Os seus `#axes` podem crescer durante a execução, à medida que eixos
++       emergentes adquirem coordenadas; as suas `#cells` são indexadas por coordenadas no espaço dos
+
+@ 0 1 0 1aa51c41de187d5b01151064398e8ec7
++       dos eixos sem célula são buracos, renderizados como posições vazias numa grelha.
+
+@ 0 1 0 01df372784564b6a13a7aaeb35d47f17
++   entry #headline   a métrica que uma grelha ou uma comparação mostra para esta entrada, se uma foi designada
+
+@ 0 1 0 19eb8cc563bb9d3215fae79c746bb1e4
++   entry #cells   cada célula com os valores das suas coordenadas
+
+@ 0 1 0 1869ef7332f3f62305c5c4a6e162dd09
++       Acrescenta quaisquer eixos ainda não vistos e regista os valores de cada eixo na ordem de
+
+@ 0 1 0 04062849196952ed1fa33dde4407f039
++ entry .Run   uma execução de uma célula: um veredito, as métricas registadas, os detalhes de falha e qualquer payload
+
+@ 0 1 0 0089d3b771e5e3d20c735c0687cfad3b
++       um benchmark. Numa busca de capacidade, `#sustained` marca a execução vencedora.
+
+@ 0 1 0 1f4537919d1415211eaa8a82d8504492
++   entry #metrics   as métricas registadas, na ordem de apresentação
+
+@ 0 1 0 1e3a5e4875ecd64e0f33e8a193a844b1
++ entry .Tally   as execuções acumuladas numa coordenada de um teste
+
+@ 0 1 0 0bf0f99b06a5791d11a9781853fe50d7
++       As execuções repetidas da mesma célula reúnem-se aqui, o que generaliza a acumulação de
+
+@ 0 1 0 197a4bd23e88b2191620f89269baf747
++       workers de um runner com fila registam concorrentemente.
+
+@ 0 1 0 0f6ba9b834d040bf0f63908b8477c3c6
++       valor e regista cada veredito na coordenada desse valor de um único teste nomeado; um
+
+@ 0 2 0 0f8f771c9a6cdc080c9a3e8008d26620
++       enumeração em minúsculas e cujos valores são os seus casos. `Axis` é um tipo `into`, de modo
++       que o objeto companheiro de uma enumeração é aceite diretamente onde quer que se espere um
+
+@ 0 1 0 1562f18ef21123931bbc7d911a50eaa1
++   entry .Spec   a descrição apagada de um eixo, tal como um relatório a regista: o seu rótulo, o seu domínio e se ele é emergente
+
+@ 0 1 0 0f5d60509013cd2b1abf89d7f1bec5b5
++         O que a seleção, a renderização e os gráficos consomem. Um eixo emergente adquire os seus
+
+@ 0 1 0 04cae5a66bf1df2e194d00766edfb43e
++         produtor os declarou, os limites dentro dos quais os seus valores vão ficar. Um host
+
+@ 0 1 0 184db9f62a1b7a5c09eae728a840a7d8
++   entry .Value   uma coordenada num eixo: um rótulo discreto, um inteiro ou um decimal
+
+@ 0 1 0 01f03707ddbdbb6c00046446e507e98a
++         meio do `Axable` em âmbito: `Discrete(label)` para um domínio discreto, `Integral(number)`
+
+@ 0 1 0 026345996e0e23a819cb54d4b4191cc3
++     entry .apply   um valor a partir de um valor do domínio, por meio do seu `Axable`
+
+@ 0 1 0 1ee15b668e79cc830f944fd6db132f4e
++ entry .Axable   como um valor do domínio se torna um ponto num eixo: um rótulo estável e, para domínios numéricos, um número
+
+@ 0 1 0 1ef1c5286ce314a61887474a6c2211ce
++       (inteiros), `Double` (decimal, rotulado com o `Decimalizer` em âmbito), `Text` (discreto)
+
+@ 0 6 0 0a272d9cc5ac9b47061955f62eb239cc
++   entry .int   `Int` num eixo inteiro
++   entry .long   `Long` num eixo inteiro
++   entry .double   `Double` num eixo decimal
++   entry .text   `Text` num eixo discreto, rotulado por si mesmo
++   entry .enumerable   qualquer enumeração com um `Enumerable`, num eixo discreto rotulado pelo nome do caso
++   entry #domain   o domínio de eixo do tipo; `Discrete` por omissão
+
+@ 0 1 0 19e1d3f56a9f1492073e86fa5e8c6f0a
++   entry #numeric   o valor como um número, para domínios numéricos; `Unset` por omissão
+
+@ 0 1 0 0d4c04e8968474880e17c427271e2c3b
++ entry .Anchor   o ponto de comparação destacado de um teste: um valor num eixo, com as configurações de `Baseline`
+
+@ 0 1 0 0089eaaa001e1d3b0086af7d29d6170a
++       desse eixo são renderizadas em relação a ele. Registada por meio de `Report.anchor` e
+
+@ 0 1 0 05bd09091f4aa04d05d783fdc35e94f6
++       `Baseline(compare, metric, mode)` tem como predefinição a `Mean` da métrica `Cadential` sob o
+
+@ 0 1 0 0586e832a7b3cc330fad1d1110551a37
++       O que o `Bench` da biblioteca sedentary produz para uma célula e regista por meio de
+
+@ 0 1 0 030957f6d5366333013ab7244376feba
++   entry .inclusion   a `Inclusion[Report, Benchmark]`: regista os números como métricas numa coordenada, e emite `BenchmarkRecorded`
+
+@ 0 1 0 1b16f201af9006a70b5bdf86ae554c6e
++       vivo depois de uma recolha posterior à execução (um design com memória limitada mostra um
+
+@ 0 1 0 0a70b07ac5f702c014dc2ba8f4d9957b
++       por operação, em nanossegundos. Numa busca de capacidade, `#compliance` é a fração de
+
+@ 0 2 0 1a2c0d5955d0c62b108f475744b0fd6d
++   entry .inclusion   a `Inclusion[Report, Strain]`: regista os números como métricas no eixo emergente `N`, e emite `StrainRecorded`
++       A concorrência é uma coordenada, e não uma métrica: cada strain cai num eixo inteiro
+
+@ 0 3 0 043b97cda3cee924182e72a6a9806265
++   entry #retained   o conjunto vivo depois de uma recolha posterior à execução, em bytes
++   entry #gcCount   as recolhas durante a janela
++   entry #gcTime   o tempo em recolha, em milissegundos
+
+@ 0 1 0 17d777e434c294041655774505b1cf78
++   entry #compliance   a fração de operações dentro do limite de latência, numa busca de capacidade
+
+@ 0 1 0 1cf1e6b3ad4adec30f4f5b507590ccc0
++       amostras foram recolhidas durante a janela de profiling, e `#frames` são os métodos mais
+
+@ 0 2 0 0bc66772b224f9ef194ad5e4106a4b3c
++   entry .inclusion   a `Inclusion[Report, Hotspots]`: regista `Samples` como a métrica, com os stack frames como payload, e emite `HotspotsRecorded`
++   entry .Frame   um método quente: os seus nomes de classe e de método, com demangle, e quantas amostras caíram nele
+
+@ 0 1 0 0c88103cee8457dd10c6aac042f4c3ea
++   entry #total   quantas amostras foram recolhidas
+
+@ 0 1 0 037d4472b453f3bb135764c006f7b588
++ entry .Metric   o conjunto fechado de grandezas que uma execução pode registar, cada uma com uma dimensão, um sentido e um rótulo
+
+@ 0 1 0 01b32efb7143057a0f6e99eccf2472ba
++       métrica é indexada pelo nome do seu caso, que é estável onde o seu rótulo não é.
+
+@ 0 1 0 086fd7bed2cdbb8c0034b67e5cb6f1ad
++   entry #dimension   a dimensão da métrica, que escolhe a sua formatação
+
+@ 0 1 0 058f70395fb8c71005ce4779341d5ea2
++ entry .Selection   quais testes, e quais das suas células, uma execução admite, analisados a partir de termos da linha de comando
+
+@ 0 1 0 1cc308f9dcf3b0890d996cd010aa4dfc
++       identidade — hashes de seis dígitos hexadecimais, monikers e globs de nomes — unem-se entre
+
+@ 0 1 0 0c2937d875c22c5a1861516eaa155f53
++       união; e os termos `not:<term>` são subtraídos por último, cada um removendo o que o seu
+
+@ 0 1 0 1cd6f315aa72e11c0190a0275c2dc388
++       (enumerar, sem executar nada), `--scale=<factor>` (multiplicar cada duração de medição
+
+@ 0 1 0 1f53f64c0ebb49f8140ec918cceff21e
++       `--workers=<n>` (pôr as asserções puras na fila em `n` workers; 0, o predefinido, executa tudo
+
+@ 0 1 0 0b4d8cfa3eea38f310e650104dc6e361
++   entry #scale   o multiplicador de cada duração de medição declarada; 1.0 por omissão
+
+@ 0 1 0 0f5777fae5a29c1e0a7c1f5e1b9fa9d8
++   entry #diagnosis   como as asserções que falharam devem ser diagnosticadas (`--diagnose=…`); por omissão, não são
+
+@ 0 1 0 080ca4fb2c59ee6516845f804a71a4f6
++ entry .Spread   um teste distribuído sobre o domínio de um eixo, aguardando a sua asserção
+
+@ 0 2 0 154415751ec9e9220d61bc50234c7e6d
++       `test(m"…").over(axis)(body)` é um `Spread[value, result]`. O seu `.assert` executa o corpo
++       uma vez para cada valor do eixo que o corpo define e regista cada veredito na coordenada
+
+@ 0 1 0 1a6a87d17a096a7a19550838d1c03453
++       Precisa de um `Runner` e das `Inclusion`s para vereditos e detalhes em âmbito, como
+
+@ 0 1 0 183ebca625bda9f613be984987244597
++       como uma grelha com buracos nas combinações não definidas. O predicado dado a `.assert` pode
+
+@ 0 1 0 03205fae92ccd0eb1ef59b4232156f95
++   entry .assert   faz a asserção sobre cada célula definida da grelha
+
+@ 0 1 0 0d0ce91a0be5534419717158265a191a
++       A contraparte de baixo nível do acumulador `Report`: cada dado que uma execução regista
+
+@ 0 2 0 07ceb1f999ecfe610d23ad3f56a8bfd6
++       (o fume, ou `Suite.run`) renderiza-os como uma exibição de terminal, HTML ou qualquer outra
++       coisa. Os eventos são ricos, mas **seguros para transmissão**: cada payload é uma case
+
+@ 0 2 0 0b843666f89488520e075501839966ad
++       são achatadas estruturalmente: um stack trace torna-se a sua cadeia de causas em ordem
++       (`Trace`), uma `Juxtaposition` torna-se linhas indexadas por profundidade (`CompareRow`),
+
+@ 0 1 0 12358a3f108a45f80d0f7f8696363e4d
++         de medição numa coordenada, campo a campo como `Benchmark`, `Strain` e `Hotspots`.
+
+@ 0 1 0 0fe4b8f635a110930953b3c60cc7d9a3
++         `path` é o caminho completo de nomes ou monikers da suíte raiz até à entrada, incluindo
+
+@ 0 1 0 1e248a463de22e3b17ec1a87ecfd5fb3
++         Para uma suíte, `name` é o seu título e `moniker`, o seu id.
+
+@ 0 1 0 05ed9669dfbd77be0520219b6a19f103
++     entry #file   o ficheiro-fonte da declaração
+
+@ 0 1 0 0ead01c4d4600c9217c4e618795411d7
++   entry .Frame   um stack frame: classe, método, ficheiro e linha
+
+@ 0 1 0 13e79d639e4e59ff155df0258a3cb3bc
++     entry #file   o ficheiro-fonte
+
+@ 0 1 0 077d091f6a35021e0bbafb5113bf5ea0
++   entry .TraceComponent   uma exceção de uma cadeia de causas achatada: o nome da sua classe, a sua mensagem e os seus stack frames
+
+@ 0 3 0 14a1c7020b1759de11a5b43129767f81
++     entry #message   a sua mensagem renderizada
++     entry #frames   os seus stack frames
++   entry .Trace   um stack trace achatado na sua cadeia de causas, da mais externa para a mais interna
+
+@ 0 1 0 182110cf96fd8504056fe0b5ad69fd95
++   entry .Outcome   um veredito sem a sua exceção viva: `pass`, `fail`, `throws`, `check-throws`, `aspire-pass` ou `aspire-fail`
+
+@ 0 1 0 05f92cd9ed999fe405e50353fe5b2883
++         `difference`, e os seus filhos vêm em seguida em `depth + 1`, de modo que um renderizador
+
+@ 0 1 0 0f52c092fcd1630f0f370b03e8fb669d
++     entry #metric   o nome do caso, estável entre versões onde o seu rótulo não é
+
+@ 0 1 0 0bd9db0c98724cfd0c56ac313d991b7a
++   entry .AxisSchedule   um eixo de um teste agendado: a sua especificação, os rótulos dos valores admitidos e os limites declarados
+
+@ 0 3 0 1433f1c5f84fce9e077c0cbfe0e69e3b
++   entry .check   a macro por trás de `Test.check`: um `Trial` cujo valor é devolvido
++   entry .assert   a macro por trás de `Test.assert`: passa o teste por `pure` e regista se a unidade passou pela verificação de capturas
++   entry .pure   uma identidade sobre `Test[test]` que o verificador de capturas restringe ao seu tipo de parâmetro puro
+
+@ 0 4 0 12821fe26d02bcc30a357b0f2cca7638
++   entry .assertion   executa, julga e regista uma asserção, inline ou na fila
++       Salta um `assert` não selecionado, executa um `check` não selecionado sem registar, põe na
++       fila um `assert` puro selecionado quando o runner tem workers, e caso contrário executa-o
++       inline; regista o veredito, o contraste de uma igualdade que falhou quando uma
+
+@ 0 1 0 0ba883f10b2c6c2d01db9ffa15e479c3
++       transmissão é detetada antes que qualquer evento seja descodificado. Cada quadro é um
+
+@ 0 2 0 0430432a5f2e893b0a577ff7d68f1bbd
++       Um host sonda este método por reflexão; a sua ausência indica um Probably mais antigo,
++       cujas suítes memoizavam o seu primeiro executor e precisavam de um loader novo a cada vez.
+
+@ 0 4 0 151ecf74dd242d3403b586c7ebc7c5d4
++   entry .read   descodifica o payload de um quadro de volta num `TestEvent`
++       O inverso da descodificação, para um host cujos próprios módulos são verificados por
++       separação e não conseguem expandir eles mesmos o descodificador derivado. Uma falha de
++       descodificação lança uma exceção; envolva as chamadas em `safely`.
+
+@ 0 2 0 1caf8fc2b6ffcf801000ee8cdc57825d
++       partir deste classloader), invoca-o com os termos separados por quebras de linha,
++       escreve cada evento sob um mutex, fecha o stream e devolve o status da suíte: 0 passou,
+
+@ 0 1 0 07706d67f22d9511162739b67eae1c67
++ entry .Standalone   o ponto de entrada para executar uma suíte numa JVM própria
+
+@ 0 1 0 19904e63f2e091d01aae4c73946e86fc
++       uma suíte não pode partilhar o seu processo. A execução é transmitida exatamente como

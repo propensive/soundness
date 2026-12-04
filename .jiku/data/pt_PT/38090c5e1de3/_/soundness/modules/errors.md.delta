@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1a66185bf901dfc915fddcf3cfdc2b96
++ Cada handler aqui lida com uma `Exception`, o que é certo para código que relata os seus erros. Uma
+
+@ 0 1 0 0b25abe69dd5b0fb07e319afde0433c7
++ `pacify` aceita qualquer throwable que não é fatal para o programa, e os três tipos de
+
+@ 0 1 0 17bab5eb5192b5c6006f96fb0bfafd27
++ não é estrangeiro: ele passa por `pacify` intacto, até ao handler para o qual foi relatado.

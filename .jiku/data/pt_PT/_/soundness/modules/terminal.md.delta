@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 1 0 1ca517674c55405a19542a57ed056fa3
++ Um programa interativo num terminal precisa de três coisas que a consola crua não oferece:
+
+@ 0 1 0 1b53c51320b019ae159f690fdbbc236c
++ do ecrã. As três são fornecidas:
+
+@ 0 1 0 117c328eafc2cf0213f905f215d154d9
++ - Um bloco `interactive` coloca o terminal em modo raw e transforma as teclas digitadas num
+
+@ 0 1 0 02d0a01bcd4add4604482ab784617189
++ - Uma camada de layout compõe painéis, editores e menus em interfaces, de ecrã inteiro ou inline,
+
+@ 0 1 0 1aefc428e0963caf07040d6e0140287b
++ O terminal é um protocolo em que o controlo trafega no mesmo canal que o conteúdo. Estilos,
+
+@ 0 4 0 12ba237e88a5a5920d1d957a2a529c41
++ Um programa que imprime códigos de escape diretamente prende-se ao dialeto de um único
++ terminal e corrompe a saída que acaba num ficheiro. Um programa que lê a sua entrada um byte
++ de cada vez precisa de descodificar as sequências de vários bytes que as teclas enviam. E um modo raw
++ que fica ativado depois de um crash destrói o shell do utilizador.
+
+@ 0 1 0 19350fe7cc79de7918b52625723f3fd3
++ - Texto com estilo é um `Teletype`: um valor que carrega os seus estilos. Ele é renderizado
+
+@ 0 3 0 0bc5a706db115a87164b95c0d473a7ba
++ - A entrada chega como eventos tipados, descodificados a partir das sequências.
++ - A sessão em modo raw é um bloco com âmbito, que restaura o terminal seja qual for a forma
++   como termina. Isso são os [âmbitos delimitados](../../philosophy/delimited-scopes.md),
+
+@ 0 1 0 0cd294f630dc75aa10961cb54706a76b
++ `Bold`, `Italic`, `Underline` e os seus irmãos marcam trechos, e `Fg` e `Bg` colorem-nos.
+
+@ 0 3 0 0c31ccfd1dc23cb8095ca38b30c2921e
++ As cores aninham-se, o que o ANSI cru não permite. Um código de escape define uma cor. Ele
++ não consegue restaurar a cor que havia antes, e só pode voltar à predefinida, então uma região
++ colorida dentro de outra região colorida acaba por limpar as duas. Um `Teletype`, em vez disso,
+
+@ 0 3 0 1e16cb54062888341aa0ca2a6f4473a6
++ Um `Teletype` comporta-se como [texto](text.md#any-textual-type). Ele é cortado, unido e
++ preenchido com os seus estilos preservados. Ele é renderizado para cada terminal: em cor completa
++ de 24 bits num terminal capaz, na cor mais próxima da paleta num terminal mais antigo, e
+
+@ 0 1 0 17d21881cf2eedbe13712e9311fb4c0f
++ terminal real são detetadas.
+
+@ 0 2 0 10df7b2b585b026d0244eedf7efacc03
++ colagens. A sessão é executada sob [supervisão](concurrency.md) e obtém a consola e o
++ [ambiente](environment.md) do contexto. A [`Cli`](cli.md) de uma aplicação fornece a consola:
+
+@ 0 1 0 1683bfa0f15c2a7f1b83c7ce913de613
++ A descodificação cobre combinações de modificadores, teclas de função, o protocolo de teclado
+
+@ 0 2 0 1e12e953f88ab3d20122ea8dca716f4c
++ descodifica sequências de escape nesses valores, e a [automação web](web-automation.md) os
++ transforma nas ações que um navegador entende, sem que nenhum dos dois precise de conhecer o
+
+@ 0 1 0 1af743fec9994c2210d1ff027a1aa535
++ Capacidades opcionais, como o rastreamento do rato, o relato de foco e o ecrã alternativo,
+
+@ 0 1 0 0e8e35075836204710a7ce9155789cb2
++ pura, que recebe um evento e devolve um novo estado, e cujo resultado é pedido numa única
+
+@ 0 1 0 154dd21a7729b68f1cccd2aeaea4e373
++ `conduct` executa o arranjo. Ele é executado em ecrã inteiro, no buffer alternativo, ou *inline*, como
+
+@ 0 1 0 17b266d6c2d7a7ed0eab0a9824118be3
++ medidores e indicadores de etapas. [Indicadores](gauges.md) descreve-os.
+
+@ 0 1 0 009c08a05f6f45b4006947634fd36fd1
++ A renderização mantém um modelo do que está de facto no ecrã, e cada quadro é comparado com
+
+@ 0 1 0 1f32ca3462a40c0419580fd6d89700ad
++ não emite nada. A saída em ecrã inteiro é bufferizada e descarregada numa única escrita, e não
+
+@ 0 1 0 01599fbacbe4a0211b97e04ad3e5a39e
++ reorganizar as suas linhas quando a janela se estreita, tirando o bloco de baixo do cursor. Por
+
+@ 0 2 0 17586e2e182ab8a21f5446f2ba075fec
++ - [Tabelas](tables.md) e [Indicadores](gauges.md) desenham saída estruturada num terminal.
++ - [Interfaces de linha de comando](cli.md) lê os argumentos de um programa e completa-os.
+
+@ 0 1 0 185a0c1c9358108d027af2b96b593e59
++ - [Processos](processes.md#on-a-terminal) executa outro programa num pseudoterminal.

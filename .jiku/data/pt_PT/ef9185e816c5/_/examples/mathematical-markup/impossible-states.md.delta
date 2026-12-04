@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1cdac41a13bea75116acfdd995578fdb
++ Num texto MathML, um `<mfrac>` com um só filho é um engano que o navegador descobre. Como

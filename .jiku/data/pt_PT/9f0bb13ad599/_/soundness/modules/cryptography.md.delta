@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 06a8db5350d85edd06322cbe53ad8162
++ Uma assinatura ECDSA é um par de inteiros, que um fornecedor escreve como DER. O JOSE e o COSE
+
+@ 0 1 0 0f0788f5dd00a7d20fe2007d621deff9
++ O segredo que um acordo de chaves produz não é ele mesmo uma chave, e uma palavra-passe também não é.
+
+@ 0 1 0 124d3807d4fa2f541de542686574b038
++ row  `pbkdf2`  RFC 8018  uma chave a partir de uma palavra-passe, deliberadamente devagar
+
+@ 0 2 0 1e035bd6892e40611d6d6d3fb66339cb
++ pelo da autoridade que o emitiu. Cada certificado deve estar dentro do seu período de validade,
++ pelo `Clock` no âmbito, e deve ser assinado pelo seguinte. Cada emissor deve ser uma
+
+@ 0 1 0 093091b5dd8b05911217b6c7815c43f7
++ [WebAuthn](webauthn.md) descreve a chave de uma nova credencial. Ela regista o algoritmo com
+
+@ 0 1 0 1c55cbba949f2dbc1def451c2a0fa78c
++   de um utilizador.

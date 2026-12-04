@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 09eda39d5cf59b1a03915ef46f743548
++ # Uma cor e um comprimento, numa folha de estilos
+
+@ 0 2 0 0c919b5ecc51f59e00837abb0e0d14ec
++ Um literal `css"…"` recebe valores tipados onde o CSS tem valores. Uma cor é escrita como o seu
++ código hexadecimal e um comprimento com a sua unidade, então nenhum dos dois é jamais montado a
+
+@ 0 1 0 1c4fe0e1130f4f271ab3fa2b1e0677a0
++ [Escrever CSS](../../soundness/modules/css.md#writing-css) descreve o literal, e

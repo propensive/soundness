@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 0e9f400c16bc3e3e03779dc5509e494f
++ `Acp.connect` recebe dois blocos. O primeiro regista handlers, antes que exista qualquer
++ agente. O segundo recebe emprestada a ligação ativa, e quando ele termina o processo do agente é
++ encerrado. Um prompt escrito no primeiro bloco não tem ligação pela qual ser enviado.
+
+@ 0 2 0 18a1ff3dc44606541489e87d4b6f0392
++ [Ligar](../../soundness/modules/acp.md#connecting) descreve os dois blocos, e
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) o padrão.

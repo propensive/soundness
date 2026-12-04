@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0820ccd469936eb71d63ae6494492ca6
++ [Fornecer um valor reserva](../../soundness/modules/optional-values.md#supplying-a-fallback) e
++ [Transformar](../../soundness/modules/optional-values.md#transforming) descrevem cada um, e

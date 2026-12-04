@@ -1,0 +1,503 @@
+jiku 2 language
+
+@ 0 4 0 1a902fe2c64b511a19dc1b53ec1d4e0d
++     conversão acontece sob uma predefinição de plataforma presumida. O que fazer com bytes que não
++     podem ser descodificados é uma escolha à parte, igualmente explícita: um `TextSanitizer` do
++     pacote `textSanitizers`, que os salta, substitui por `?`, lança `Charset.Error` na primeira
++     falha ou acumula todas as falhas enquanto descodifica o resto.
+
+@ 0 3 0 0e45c679e542b46b10b68c2145fe7648
++     de descodificar: `enc"ISO-2022-CN".decoder` compila, `enc"ISO-2022-CN".encoder` não.
++     A codificação e a descodificação também funcionam como estágios de stream
++     (`Codepage#encoded` e `Charset#decoded` sobre uma `Chain`), e um carácter multibyte ou
+
+@ 0 1 0 006282a9b9302bd006417da35acdf007
++     Ao lado das codificações estão os factos ao nível do carácter de que um programa às vezes
+
+@ 0 1 0 065705510e1192f10c39701f215fd2e1
++       `Measurable` no âmbito, escolhido em `textMetrics`: `uniformMetric` conta cada carácter
+
+@ 0 1 0 0ea081506d8d598118a5f29241786acf
++       controlo;
+
+@ 0 1 0 1047dcbd86db73c71103d161ed6a26c3
++       `Char`, o interpolador `ucs"…"` para um carácter pelo seu nome Unicode, e as tabelas de
+
+@ 0 2 0 1c8aa80847ce426a05ad883756f18b2f
++       carácter percebido pelo utilizador e começa o próximo, pelas regras do UAX #29;
++     - **normalização e collation** — `Normalization.decompose` dá a decomposição canónica de
+
+@ 0 1 0 1c1a8e84a534f1f10c3c578c17f11048
++       collation são acedidos como `hieroglyph.CollationTable`, `hieroglyph.CollationRule` e
+
+@ 0 2 0 15bb948817556774003773b1a2ddc133
++     em `/hieroglyph/` no primeiro uso; na JVM, uma tabela ausente do classpath é descarregada de
++     unicode.org, enquanto no Scala Native as tabelas precisam de estar embutidas no binário, e
+
+@ 0 1 0 1fc75e8d8f6a9a7618e1239646911e2c
++     `textSanitizers`, `textMetrics` e `communication` — fundem-se com os pacotes de mesmo
+
+@ 0 2 0 1de336a103bac4ef1dc66a2a72a96cfd
++       bytes. O seu membro de tipo `#CanEncode` regista, como `true` ou `false`, se a
++       plataforma consegue codificar com ele, e `.encoder` só existe num
+
+@ 0 1 0 0f62550d9b54e7400725cae4171bc382
++       codificação que só descodifica.
+
+@ 0 1 0 17906971774aecbf0adb1df2541850ee
++       um `Option`, com `CanEncode` deixado abstrato. `#name` é o nome de exibição canónico da
+
+@ 0 1 0 0349292ae43419c91e68664c0a211462
++   entry .textualizable   renderiza uma codificação pelo seu nome canónico
+
+@ 0 1 0 1b064c7c7233c05b0ec29bac3ef68f50
++       O given que permite interpolar um `Encoding` numa mensagem `m"…"`, como fazem
+
+@ 0 1 0 0a7dd603b475ead41e7f6ce8619ef080
++       `enc"…"` dá o tipo preciso. É um extrator, então também serve num match:
+
+@ 0 2 0 0e8f2a69bcea7b1a06ca07da40ced557
++       Uma extensão disponível apenas num `Encoding { type CanEncode = true }`, então não
++       compila numa codificação que só descodifica, como `enc"ISO-2022-CN"`.
+
+@ 0 1 0 0cbbda4f32e6cd6005b06e69103e9c3f
++   entry #name   o nome de exibição canónico da codificação, tal como a plataforma o grafa
+
+@ 0 2 0 0a8048b64ad2f44416cf6a2d3a0452e1
++       Um membro de tipo limitado por `Boolean`. `enc"…"` fixa-o em `true` ou `false` a partir
++       da tabela da plataforma; `Encoding.unapply` deixa-o abstrato. Só uma codificação cujo
+
+@ 0 3 0 14c17f52ed6127f1058bb51f916ac6bb
++   entry #decoder   o `Charset` que descodifica bytes desta codificação como texto
++       Precisa de um `TextSanitizer` no âmbito, que o charset guarda como seu e consulta a cada
++       sequência de bytes não descodificável. Cada codificação consegue descodificar, então isto
+
+@ 0 1 0 0c04b8da4084b32107b9e4ed422180ca
++       busca pelo nome a cada chamada é mensurável num pipeline com muitos bytes.
+
+@ 0 1 0 002df092b3d0954f04978d7b5a7bdb6d
++ entry .Charset   descodifica bytes como texto numa codificação, tratando a entrada inválida como manda o seu sanitizador
+
+@ 0 1 0 0080954a159f610903b922e6a94b0eec
++       Um `Charset` é a direção de descodificação de um `Encoding`: `#decoded` transforma `Data`
+
+@ 0 3 0 0852c78c974a0d0419c0167ae27c0286
++       Cada charset carrega um `TextSanitizer`, tomado como valor contextual quando é feito
++       (`#sanitizer`), que decide o que acontece numa sequência de bytes que a codificação
++       não consegue descodificar: `textSanitizers.skipSanitizer` descarta-a,
+
+@ 0 1 0 0f98ff3bc513c48d066b5384f4412adb
++       sua posição, e `accrueSanitizer` escreve `?` e regista um `Charset.Error` em cada
+
+@ 0 3 0 1a5c37392893fbac18a50fdb84117a12
++       Descodificar um stream de chunks (`decoded(stream: Chain[Data])`) é incremental: um
++       carácter multibyte dividido entre dois chunks é levado através da fronteira e
++       descodificado inteiro, e uma sequência ainda incompleta quando a entrada termina é uma
+
+@ 0 1 0 066508ba0595f2cc1a17394872576487
++       duto de descodificação nos estágios de stream do turbulence.
+
+@ 0 1 0 13a7e90ada35a824064518e642a3fc91
++   entry .system   o charset predefinido da plataforma, com o sanitizador no âmbito
+
+@ 0 1 0 1bc90f8773561e5815f3729172517447
++       programa que quer o predefinido da plataforma pede-o por este nome. Precisa de um
+
+@ 0 1 0 010ab5b4f5e5b15e17b37b87b172e9ea
++       com o `TextSanitizer` no âmbito: `Some` se a plataforma tiver a codificação (pelo nome
+
+@ 0 2 0 19f2da47ba3b6efd0748e24fdc206b2e
++       contrário. Pode ser usado como extrator num match. É assim que os givens de
++       `charsets` são construídos, e como é resolvido um charset nomeado num cabeçalho
+
+@ 0 1 0 0191a0a2a55ddcdc021538670ad33e03
++   entry .Focus   a posição a ser descodificada, para o bloco `validate` de um sanitizador acumulativo
+
+@ 0 1 0 0cd737a794eaa0ec001989e77940620d
++   entry .Error   lançado quando uma sequência de bytes não pode ser descodificada e o sanitizador é estrito
+
+@ 0 2 0 03eeb02112ac24f2089cf04edad1284a
++         `textSanitizers.strictSanitizer` na primeira sequência não descodificável, e por
++         `textSanitizers.accrueSanitizer` em cada uma delas (que continua a descodificar). A
+
+@ 0 8 0 0f3532ff042b64541407fc8e9446477e
++         descodificado, e uma sequência deixada incompleta no fim da entrada é relatada no
++         comprimento da entrada. Os sanitizadores que saltam e que substituem nunca o lançam.
++     entry #position   o offset em bytes da sequência não descodificável
++     entry #encoding   a codificação que não conseguiu descodificá-la
++   entry #encoding   a codificação que este charset descodifica
++   entry #sanitizer   o sanitizador consultado a cada sequência de bytes não descodificável
++       O `TextSanitizer` que estava no âmbito quando o charset foi feito. Um given de
++       `charsets` toma-o do ponto de uso, então o mesmo `charsets.utf8Charset` é estrito num
+
+@ 0 1 0 00a45d6fe759bc560c0ccb5c1d1008f4
++       fixa `skipSanitizer`, já que cada byte é Latin-1 válido e não há nada a sanitizar.
+
+@ 0 2 0 1c8c76f6a8c138031f1e82ef7cb63b4b
++       `decoded(bytes)` descodifica um `Data` inteiro como um único `Text`. `decoded(stream)`
++       recebe uma `Chain[Data]` e dá uma `Chain[Text]`, descodificando cada carga de buffer à
+
+@ 0 1 0 12a856ae600901711bfdff5d721076c6
++ entry .Codepage   codifica texto como bytes numa codificação, inteiro ou como um stream de chunks
+
+@ 0 1 0 12bd842e801a0d2717a80dc050c002cf
++       Um carácter que a codificação não consegue representar é substituído (pelo substituto
+
+@ 0 1 0 1fff18543267f5b2055f8b0bd8374506
++       dois chunks é codificado como um único carácter astral, enquanto codificar cada chunk
+
+@ 0 1 0 156db37f17a20a0f0eb14ed73c183b8a
++   entry .system   o charset predefinido da plataforma como codepage
+
+@ 0 1 0 0e0de6ae77b9508a0f17e899f89e8138
++       de `file.encoding`, então não é um given: um programa que quer o predefinido da plataforma o
+
+@ 0 3 0 1590caf7e710bea11255a4c0c5b7a037
++       codificar, e `None` para um nome desconhecido ou que só descodifica. Pode ser usado como
++       extrator num match. É assim que os givens de `codepages` são construídos.
++   entry .Error   um carácter que a codificação não consegue representar
+
+@ 0 3 0 0ef9f9c08ab919280597b6cb91c4ff6a
++         tipo de erro para um carácter fora do repertório de uma codificação.
++         `Codepage#encoded` não o lança — um carácter não mapeável é substituído, como
++         `String#getBytes` o substitui —, então ele serve para quem chama e deteta a condição
+
+@ 0 1 0 12d301af4767d6910c29df6f0f74f5da
++     entry #char   o carácter que não pôde ser codificado
+
+@ 0 1 0 0e8a6ccee33caacf1cf4fb4d5b140570
++ entry .TextSanitizer   o que um descodificador faz com uma sequência de bytes que não consegue descodificar
+
+@ 0 2 0 0a392bcf576051b41fb5a95265760ce3
++       codificação não consegue descodificar, com a posição da falha e a codificação, e responde
++       com o carácter a escrever no lugar, ou `Unset` para não escrever nada. É um valor
+
+@ 0 1 0 0b4262f02ec5256410eef0c794de70aa
++       código que descodifica.
+
+@ 0 2 0 19971113912e6b0801cbd3021841eb56
++       `accrueSanitizer` lança um `Charset.Error` em cada falha, num `Charset.Focus`, para que
++       um bloco `validate` o recolha, e então responde `?` e deixa a descodificação continuar.
+
+@ 0 1 0 04083769e21e23f91321a60db7447b69
++       '�'` substitui pelo carácter de substituição do Unicode.
+
+@ 0 3 0 180e2ae253c4d08c1356f0f12091f99a
++   entry #sanitize   o carácter a escrever numa falha, ou `Unset` para nada
++       Chamado com o offset em bytes da sequência não descodificável (contado através dos
++       chunks quando um stream é descodificado) e a codificação. O descodificador então salta os
+
+@ 0 1 0 189a93bb04590b850d72f32320aa1d17
++ entry .Measurable   quão largo é um carácter ou um texto, em colunas de uma exibição monoespaçada
+
+@ 0 1 0 1e3119ea0d1dd34510f07336d4327645
++       `Char is Measurable` diz quantas colunas um carácter ocupa, e `Measurable.general`
+
+@ 0 1 0 0b62b0ffb52d875c1ab491f9b2cadf81
++       Nenhuma métrica está no âmbito por omissão: uma é importada pelo nome do pacote
+
+@ 0 1 0 1df69259d54a440d1b5675363b1836fb
++       `wideCharacterWidthMetric`, cada carácter é procurado e somado.
+
+@ 0 1 0 1beb7cb8a8ea81220c9adc768ccaf9bc
++       `Char` no âmbito, que mede um cluster de grafemas como um todo.
+
+@ 0 2 0 0219504771d9c22b0a2266ca47636141
++   entry .general   `Text is Measurable`, como a soma das larguras dos seus caracteres sob a métrica de `Char` no âmbito
++       Está no âmbito implícito, então um import de `Char is Measurable` é tudo de que a
+
+@ 0 1 0 1b88296154bf3af3072e69772c62e29f
++ entry .metrics   a largura de um carácter ou de um texto, por meio do `Measurable` no âmbito
+
+@ 0 1 0 1c4c6313caa39566163554aec81fcab5
++       A métrica que mede um carácter é decidida pelo given `Char is Measurable` no âmbito, e
+
+@ 0 2 0 191f082a13bfd3c418806cf19638c6f7
++       combinantes e caracteres de controlo como nada.
++   entry .uniformMetric   cada carácter é uma coluna
+
+@ 0 2 0 1b31599badb957f11352f9ba3dd545fb
++   entry .eastAsianScriptsMetric   um carácter largo ou de largura total ocupa duas colunas, qualquer outro, uma
++       Procura cada carácter na tabela `EastAsianWidth.txt` do Unicode
+
+@ 0 1 0 1ae003a66beec1540926a1ab43705ac0
++       `HalfWidth`, `Neutral`, `Ambiguous` e um carácter ausente da tabela ocupam uma. As
+
+@ 0 2 0 09f889c9b298bfba159a4cb556eadb26
++   entry .wideCharacterWidthMetric   o `wcwidth` de Markus Kuhn: o largo ocupa dois, o combinante e o de controlo, zero
++       `WideCharacterWidth.width` para cada carácter: zero para `NUL`, os controlos C0 e C1,
+
+@ 0 1 0 1705e741df374c310efcd0ab60172174
++       O objeto `Unicode` lê os ficheiros de dados do Unicode a partir do classpath, de forma
+
+@ 0 1 0 1a12e8e8eec193cb01f1ffd3772b4175
++       carácter em qualquer das direções, por meio de `.unicodeData` e `.unicodeNames`;
+
+@ 0 1 0 1f3860b93703cc0c09cbc9052d2bcf54
++       Unicode 16.0.0, em `/hieroglyph/` no classpath; na JVM, uma tabela ausente é descarregada de
+
+@ 0 1 0 19a71c284ef506ce0240f2e83f0af929
++       precisam de estar embutidos no binário.
+
+@ 0 2 0 1b1ccf691af2748c0810598a610fc576
++       O nome de um carácter também é acedido como `char.description` ou
++       `char.designation`, e um carácter pelo seu nome como `ucs"…"`, verificado enquanto o
+
+@ 0 1 0 0dc0450189c027f20c7ace48bc8da3b2
++       carácter.
+
+@ 0 1 0 1769e4ed31c996b01075e12ed36e1305
++         (`W`), `Ambiguous` (`A`), `FullWidth` (`F`) e `HalfWidth` (`H`). `#width` reduz-as a
+
+@ 0 1 0 0bc818b41f311f5612f11c3665eeae8c
++         legados do leste asiático e estreitos nos demais; `#width` conta-os como um.
+
+@ 0 1 0 1d3def543f741a8f1631e780c1cee526
++   entry .eastAsianWidth   o `EaWidth` de um carácter ou de um ponto de código, ou `Unset` se a tabela não tiver nenhum
+
+@ 0 1 0 0c75c4ac55f8cd6f1e5e78e97ae730b8
++       tabela, então custa um logaritmo do tamanho da tabela por carácter; um ponto de código
+
+@ 0 2 0 04c7b80026235605074fd06a3782482d
++   entry .visible   um carácter de controlo como o seu glifo de Control Pictures, para exibição
++       `DEL` torna-se `␥`, um espaço `␣`, e qualquer outro carácter igual ou abaixo de um
+
+@ 0 1 0 0c8d9fe77711d1010d25c7ecd1e02d9a
++       caracteres são eles mesmos. Para mostrar texto cujos caracteres de controlo seriam, de
+
+@ 0 1 0 0a7e49f715af46f91ac96bb299c5aa85
++   entry .apply   o carácter com um nome Unicode, ou `Unset`
+
+@ 0 1 0 1ab974ecd59d2a730d40c9131ae79739
++       `UnicodeData.txt`, em maiúsculas. Um carácter além do Basic Multilingual Plane é um
+
+@ 0 1 0 0e462ce85ee656ff07d43b6336294201
++   entry .name   o nome Unicode de um carácter, com iniciais maiúsculas, ou `Unset`
+
+@ 0 2 0 09a7b645a890a1d60d4653df9c9488f8
++       palavra em maiúscula inicial. `Unset` para um carácter que a tabela não nomeia, como
++       um carácter de controlo ou um ponto de código não atribuído. Também acedido como
+
+@ 0 1 0 091a36ffb19e1426184e40626fbeb362
++   entry .unicodeData   cada carácter nomeado, pelo seu nome tal como `UnicodeData.txt` o grafa
+
+@ 0 1 0 10243e6f6fbca7550f9cb525cf5859a8
++       o carácter — um `Char`, ou um `Text` de dois substitutos para um carácter além do
+
+@ 0 1 0 0510bd159b7cef5d18e80f1a55b4e29b
++   entry .unicodeNames   o nome de cada carácter nomeado, com iniciais maiúsculas, pelo carácter
+
+@ 0 1 0 1e1c91c9cbc6f7501e2b639b923b953f
++       em maiúscula inicial: `Unicode.name` lê-o.
+
+@ 0 1 0 18f76bc40a825e56083c79f437f7803b
++       zero para `NUL`, para os controlos C0 (abaixo de `0x20`) e C1 (`0x7f`–`0x9f`), e para
+
+@ 0 1 0 0220038ad8625a0418d951de8c06524a
++       `textMetrics.wideCharacterWidthMetric` aplica-o a cada `Char`.
+
+@ 0 1 0 1247e9e8841bcc230ff3d851a98b6256
++       Duas funções parciais de um carácter para a sua forma sobrescrita ou subscrita do
+
+@ 0 1 0 0861142f7819e35e1737e83e5a0d19e5
++       acedidas como `char.superscript` e `char.subscript`, que dão `Unset` onde não existe
+
+@ 0 1 0 0c5b7318e0775701075a74976f6a6c48
++ entry .superscript   a forma sobrescrita de um carácter, ou `Unset`
+
+@ 0 1 0 0cd0c5c0bce380e01881a836f4ef900e
++ entry .subscript   a forma subscrita de um carácter, ou `Unset`
+
+@ 0 1 0 085f249fb246b4a012d0bdf15394f465
++     carácter que não seja `0`–`9`, `(`, `)`, `+`, `-` ou `=` é `Unset`. Por meio de
+
+@ 0 1 0 08a4d11fb092744306181490519723a0
++ entry .description   o nome Unicode de um carácter, com iniciais maiúsculas, ou `Unset`
+
+@ 0 1 0 052e538f6987e45811198866adda7dd3
++     carácter que a base de dados do Unicode não nomeia é `Unset`. O mesmo que
+
+@ 0 1 0 094e8e76f045f3f415496d4620c8b904
++ entry .designation   o nome Unicode de um carácter, com iniciais maiúsculas, ou `Unset`
+
+@ 0 1 0 0b78de7214b60181150bb0ee7a7a27d8
++     um carácter numa mensagem por meio dela.
+
+@ 0 1 0 1e35cac43ccfa0520b764d1b664af81f
++ entry .minuscule   um carácter em minúscula
+
+@ 0 1 0 028b56ae0e6a60dc1397f8ee567e79ec
++ entry .majuscule   um carácter em maiúscula
+
+@ 0 1 0 0886ebb04990f8821b92cab385a38778
++ entry .whitespace   se um carácter é espaço em branco
+
+@ 0 1 0 18b47811ee9903181fd661ad2d615b3b
++ entry .control   se um carácter é um carácter de controlo ISO
+
+@ 0 2 0 1550b85def478f2702c4c509b9a34b6b
++ entry .printable   se um carácter não é nem um carácter de controlo nem espaço em branco
++     Uma extensão em `Char`: `!control && !whitespace`. Um carácter que deixa marca na página.
+
+@ 0 1 0 1dd0b6d8ef89cf9005424fab02399384
++ entry .letter   se um carácter é uma letra em qualquer sistema de escrita
+
+@ 0 1 0 04d77d4b4b80e8fa0b432a235e02c0ea
++ entry .digit   se um carácter é um dígito em qualquer sistema de escrita
+
+@ 0 1 0 06004701edab540c121f6ede34f808d3
++ entry .alphanumeric   se um carácter é uma letra ou um dígito
+
+@ 0 1 0 17b81a2bfc989a340a6ca3decb72f002
++ entry .majuscular   se um carácter é maiúsculo
+
+@ 0 1 0 0e23c5f8d8fcf5740e37962ced3eacf6
++ entry .minuscular   se um carácter é minúsculo
+
+@ 0 2 0 092e84af04d9a1ae08d2c31dde33b0ef
++     Uma extensão em `Int`: o `Text` do carácter com esse ponto de código, que são duas
++     unidades de código UTF-16 para um carácter além do Basic Multilingual Plane. Um ponto de
+
+@ 0 1 0 0b007740ce28174f0a88c379bd595f9c
++     registado na IANA compila com um aviso de que pode não estar disponível em toda a parte.
+
+@ 0 1 0 1685c51220474acf15febe234a9d4683
++ entry .ucs   o interpolador `ucs"…"`: um carácter pelo seu nome Unicode, verificado enquanto o código compila
+
+@ 0 1 0 03a9914e5ac3c98b0026fd319c4c0d7d
++     substituto de U+1F600: o resultado é `Char | Text`, um `Char` para um carácter no Basic
+
+@ 0 1 0 1d9c5fe6ee557d2b1b2db466a14ca1f8
++     maiúsculas, então a caixa não importa, e um nome que a base de dados não tem é um erro
+
+@ 0 1 0 0a6a3b16caa8d35a11d0df70951a96c1
++ entry .GraphemeBreak   onde termina um carácter percebido pelo utilizador e começa o próximo, pelo UAX #29
+
+@ 0 1 0 1aaeae8787995d6812f612cd4d18349b
++       O que um leitor vê como um carácter pode ser vários pontos de código — uma bandeira são
+
+@ 0 1 0 0875f78f503805080ed7647dc9f27b58
++ entry .Normalization   decomposição canónica (NFD) e classes de combinação, de `UnicodeData.txt`
+
+@ 0 1 0 167ddb883cb2c8450fed65e9cac89305
++       A normalização de que `CollationTable` precisa: a decomposição canónica de um texto,
+
+@ 0 1 0 13c7cc3116ac1b9a1297d3ae73b11497
++   entry .combiningClass   a classe de combinação canónica de um ponto de código, `0` para um inicial
+
+@ 0 1 0 17da6da4f9c0d0d10825a468bb546b63
++   entry .decompose   a decomposição canónica de um texto, ou de um array de pontos de código, como pontos de código
+
+@ 0 1 0 0a4866824c4d9fd90e268ca4ba5f2310
++       A tabela não é exportada para o guarda-chuva `soundness`: é acedida como
+
+@ 0 1 0 1efee93c8c40419e14db0d52f54f3eba
++       tabela é então partilhada.
+
+@ 0 1 0 15b33a69f3e36d340fb058a723820532
++       partilhado daí em diante. Entra em pânico se o ficheiro não estiver no classpath nem,
+
+@ 0 1 0 11de58273247e2090252113e34f2e69c
++       `compareKeys(key(left), key(right))`: calcula a chave dos dois textos e compara-as. Zero
+
+@ 0 1 0 13bb17347f1bc8991dde2218acbbd456
++       ter um mapeamento nesta tabela, e no máximo 255 regras podem partilhar uma mesma base
+
+@ 0 1 0 146e6435c0612ba401de623949cd29cd
++ entry .CollationRule   uma adaptação: um alvo é ordenado imediatamente após uma base, diferindo num nível
+
+@ 0 1 0 0ddd02e26cad6d6708b3370f365db824
++ entry .charsets   os descodificadores padrão, cada um um given `Charset` a importar pelo nome
+
+@ 0 1 0 0270de7b7f24fde01b15e9ac513d23d5
++       A codificação em que os bytes são lidos é decidida pelo given `Charset` no âmbito, e a
+
+@ 0 1 0 0ec30cd1688f48221bf52e0610078c1c
++       pelo nome. Cada um resolve o `TextSanitizer` no âmbito no ponto de uso, então o mesmo
+
+@ 0 1 0 171883fc324b1db515cec2a4ecd6fad5
++       `skipSanitizer` é; só `iso88591Charset` fixa o sanitizador que salta, já que cada byte é
+
+@ 0 5 0 0699199f4ef0674a1fc270e74af94279
++   entry .utf8Charset   UTF-8, com o sanitizador no âmbito
++   entry .utf16Charset   UTF-16, lendo uma marca de ordem de bytes e usando big-endian por omissão, com o sanitizador no âmbito
++   entry .utf16LeCharset   UTF-16 little-endian, com o sanitizador no âmbito
++   entry .utf16BeCharset   UTF-16 big-endian, com o sanitizador no âmbito
++   entry .asciiCharset   US-ASCII, com o sanitizador no âmbito
+
+@ 0 3 0 038d9d3cfe416fcf026662360e3c8c78
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), sempre com o sanitizador que salta
++       Cada byte é um carácter Latin-1 válido, então não há nada a sanitizar e nenhum
++       `TextSanitizer` é necessário no âmbito. Declarado apenas em `hieroglyph.charsets`; o
+
+@ 0 1 0 15d6a7015a5c361b19cb279b2e93061c
++       A codificação em que o texto é escrito é decidida pelo given `Codepage` no âmbito, e a
+
+@ 0 2 0 03728743f221ba9802169a1dcde21f76
++   entry .asciiCodepage   US-ASCII; um carácter acima de `0x7f` é escrito como `?`
++   entry .iso88591Codepage   ISO-8859-1 (Latin-1); um carácter acima de `0xff` é escrito como `?`
+
+@ 0 1 0 1b086dbb649e974919b586ef366ed558
++ entry .textSanitizers   as políticas para bytes não descodificáveis, cada uma um given `TextSanitizer` a importar pelo nome
+
+@ 0 3 0 0cfd52a06648deff1d0271b7e7126849
++       Um `Charset` consulta o `TextSanitizer` no âmbito a cada sequência de bytes que a sua
++       codificação não consegue descodificar, e `import soundness.*` não traz nenhum deles: o
++       código que descodifica diz qual quer, no seu import. A rigidez convém a uma entrada em
+
+@ 0 2 0 0c56ae4e789b02c31a8d30aab7c4ea4a
++   entry .skipSanitizer   descarta uma sequência não descodificável e continua
++       Responde `Unset` em cada falha: o texto é o que pôde ser descodificado, sem nenhum sinal
+
+@ 0 3 0 198e48921031b971140534b197e3f906
++   entry .substituteSanitizer   escreve `?` no lugar de uma sequência não descodificável e continua
++   entry .strictSanitizer   aborta com `Charset.Error` na primeira sequência não descodificável
++       Precisa de uma `Tactic[Charset.Error]` no âmbito onde é resolvido —
+
+@ 0 2 0 098b0c73b76883b4076807bd62bb79cc
++       tanto quanto o âmbito que o resolveu.
++   entry .accrueSanitizer   regista cada sequência não descodificável, escreve `?` e continua
+
+@ 0 1 0 1596628617e39b8f19b5414e8a7bbdb0
++       então substitui por `?` e continua, de modo que a descodificação se completa e todas as
+
+@ 0 1 0 1be160f9055899f01967200a03deb06d
++       e o seu bloco `protect` faz a descodificação.
+
+@ 0 2 0 1265870b19d7a5b91e4715ed04be918b
++       Como um `Char` é renderizado quando interpolado numa mensagem `m"…"` é uma escolha, e
++       o given deste pacote faz dele o nome Unicode do carácter. Ele funde-se com o pacote
+
+@ 0 1 0 12977af8d1ad327b137999d7f2c875dd
++   entry .unicodeCharNamesCommunicable   renderiza um carácter numa mensagem pelo seu nome Unicode, em versaletes
+
+@ 0 1 0 00dc787fa7d63bee1a8d25fbd5b32ba2
++       seguido do próprio carácter entre colchetes, se for imprimível. Um carácter sem nome
+
+@ 0 1 0 1d303d4790c4bec00782268b47a70cc9
++ entry .Nul   o carácter `NUL`, `'\u0000'`, como uma constante de tipo literal
+
+@ 0 1 0 15e4c4a18f684f090275f4b575000d59
++     `Dqt` e `Bsl` é um `final val` do tipo singleton do carácter, então pode ser usada
+
+@ 0 2 0 1cbaa9fae1846bb612c0e67a0ef06978
++ entry .Bel   o carácter de campainha, `'\u0007'`
++ entry .Bs   o carácter de backspace, `'\u0008'`
+
+@ 0 1 0 0345b145df8af3521d08a855bcb2b752
++ entry .Esc   o carácter de escape, `'\u001b'`, que inicia uma sequência de controlo de terminal
+
+@ 0 1 0 17c2f956c71b7d74112fd8aa824acfb9
++   entry .CharRange   um intervalo inclusivo de pontos de código, compactado num `Long`
+
+@ 0 1 0 04c9e1a33d4e431916dcb2fb6ab9a90d
++     entry .apply   um intervalo a partir de dois pontos de código, ou de um único carácter ou ponto de código
+
+@ 0 1 0 151e4ce7060f19210f27c371bdeb9626
++   entry .contains   se um `CharRange` inclui um carácter
+
+@ 0 1 0 11d7b1ca86e6e4a11fc72b00658f84e4
++       registado na IANA, e insere uma busca cujo tipo `CanEncode` é fixado a partir da
+
+@ 0 1 0 15ea0e5204df871f0105c4751a06ecf9
++   entry .char   a macro por trás de `ucs"…"`: um carácter pelo seu nome Unicode

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0078b56faa5d2348164fd0f713e46f5a
++ Um fornecedor transforma um documento num registo, cujos campos são lidos à medida que são usados,
++ ou numa tupla nomeada, cujos campos são todos lidos de uma vez. Os nomes, os tipos e a ordem da
+
+@ 0 1 0 17eec676638704e711823435413a61ab
++ [Tuplas em vez de registos](../../soundness/modules/records.md#tuples-instead-of-records) compara

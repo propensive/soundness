@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 2 0 13b584ca5368361e19e87aa7d09a1007
++       da `Randomization` no âmbito, ou alcançado pelo nome como `Random.global` ou
++       `Random.secure`.
+
+@ 0 10 0 036a51ac0042605f1e77d02df9e4621d
++       Ele é nomeado onde é usado, como em `arbitrary[Int]()(using Random.global)`: nada sorteia
++       dele sem ser pedido.
++   entry .secure   um `Random` sobre um único gerador partilhado e criptograficamente seguro
++       Como `global`, sobre `randomization.secureUnseededRandomization`: a fonte para um valor
++       que deve ser difícil de adivinhar, como o identificador de uma sessão, quando nenhum
++       `Random` é passado.
++   entry .apply   um novo `Random` a partir da `Randomization` no âmbito, com a semente da `Seed` dada
++       `Random(seed)` inicializa um gerador a partir da `Randomization` contextual, que é
++       resolvida com `seed` no âmbito: sob `seededRandomization`, o gerador começa a partir de
++       `seed`, como em `Seed#stochastic`, e uma randomização sem semente ignora-a.
+
+@ 0 1 0 077aa336a1709729111160b891d2965c
++       instância sem nenhuma estratégia de erros no âmbito.

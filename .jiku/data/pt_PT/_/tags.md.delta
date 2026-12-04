@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 1 0 0500148a7806150419b4ab11983f5c66
++ anamnesis: base-de-dados entidade persistência armazenamento acesso-a-dados
+
+@ 0 1 0 03b54221154b0eda1cab9d4f2b6fe40d
++ beneficence: plugin-de-build publicação artefactos distribuição
+
+@ 0 1 0 0585b6349d6db679071d2bd1856311fd
++ caesura: csv tsv dsv folha-de-cálculo folha valores-delimitados
+
+@ 0 1 0 1073c3daf4e7c3bb02e24328e9a8922a
++ coaxial: socket tcp udp multicast dns redes socket-de-domínio vinculável ligação
+
+@ 0 2 0 09df2cda1949250e17e12bf2fe20a196
++ dissonance: diff diff-de-myers diff-de-texto distância-de-edição deteção-de-mudanças
++ distillate: descodificador codificador classe-de-tipos conversão extração
+
+@ 0 1 0 0d56614375e040e707a43f539c0101ff
++ embarcadero: docker contentor runtime-de-contentores
+
+@ 0 1 0 1f28868a6d9f86ff169fa2ec49e5f91f
++ escritoire: tabela tabulação grelha desenho-de-caixas tabelas-de-terminal alinhamento-de-colunas
+
+@ 0 1 0 1448ee3ee443acc209dbe4be1d01f2ee
++ galilei: sistema-de-ficheiros e/s ficheiros diretórios links-simbólicos volumes posix
+
+@ 0 1 0 06eb7963894d92f007421a5de2ed1c48
++ gesticulate: mime tipos-de-média multipart content-type recursos
+
+@ 0 1 0 04873af87bd8a1391f53e07b4a90d835
++ imperial: estrutura-de-diretórios diretório-home diretório-base estrutura-do-sistema-de-ficheiros xdg
+
+@ 0 2 0 1ed54725e987da011c842e6d335dd340
++ mandible: bytecode jvm classfile ficheiro-de-classe
++ mercator: functor mónada aplicativo classe-de-tipos programação-funcional
+
+@ 0 2 0 17788d3a4a14e25805bc8249d6fc214d
++ octogenarian: git controlo-de-versão repositório-git commit url-ssh
++ orthodoxy: oauth autenticação autorização oauth2 âmbito
+
+@ 0 2 0 07f931c46188e3750e818c5647d6e219
++ polyvinyl: tipos-estruturais registos registos-anónimos provedores-de-tipos
++ praxinoscope: regex re2 autómato tempo-linear motor-de-regex redos
+
+@ 0 1 0 0ee4d6d8b816482b07a3f3d97b5dde33
++ profanity: terminal tui teclado editor-de-linha interativo consola
+
+@ 0 1 0 019dce73200ce9da06d80a445725d0e3
++ serpentine: caminho caminhos-do-sistema-de-ficheiros posix windows linux caminho-relativo caminho-absoluto
+
+@ 0 1 0 1451031aeb32b1891a9e14b9b509a294
++ stratiform: tel linguagem-de-configuração registos schema tel-binário
+
+@ 0 1 0 1b60558615dd3670106d8d2b63e3ff73
++ surveillance: observador-de-ficheiros sistema-de-ficheiros eventos-de-ficheiros monitorização-de-diretórios nio
+
+@ 0 2 0 1b1b007ac17a531015046756ad0a4b75
++ tasseomancy: gráficos diagramas plotagem visualização-de-dados svg benchmarks gráfico-de-barras gráfico-de-linhas gráfico-circular histograma
++ telekinesis: http cliente-http cookies autenticação cliente-rest pedidos-web
+
+@ 0 1 0 021be9e31be07f2618cf025edf825899
++ typonym: nível-de-tipos lista-de-tipos mapa-de-tipos heterogéneo reflexão
+
+@ 0 1 0 0aa16a3c178b52b100fde61853290ccb
++ vicarious: catálogo proxy indexado-por-tipo registos
+
+@ 0 1 0 1137afc2281333840aeb73a96f23a21a
++ yossarian: pty emulador-de-terminal escapes-ansi buffer-de-ecrã vt100 cursor

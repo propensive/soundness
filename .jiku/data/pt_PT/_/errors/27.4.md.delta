@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1ca22e64faf6d5de19fb1b06f7c3009d
++ # `↯/s.27.4` — O literal hexadecimal contém um carácter não hexadecimal
+
+@ 0 1 0 04f16a6ea0c5666c052555660f7490a9
++ contém um carácter que não é um dígito hexadecimal.
+
+@ 0 1 0 0b2a37e64bc133a610d81d5f34f6317d
++ Remova ou corrija o carácter problemático.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 164031f95fb3e6641b0c941c03b78feb
++   entry .Notice   um diagnóstico: a sua importância, ficheiro, mensagem, trecho, marcação semântica e código bolt
+
+@ 0 2 0 10c0760cfdef0c1b164f6bb477d61e3a
++       Sob esta opção, o Proscala dá a cada erro e aviso um código bolt, `↯/p.1.7`, e um
++       `Compiler.Notice` carrega-o como o seu `code`.

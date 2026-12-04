@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 17c2f66e0a5d95d91552f91f2886e92c
++ Um nome inválido não precisa de ser um erro. `safely` torna o resultado da validação um `Optional`,
+
+@ 0 1 0 001822ed663e894d0d01631547599d92
++ [Validar em tempo de execução](../../soundness/modules/names.md#validating-at-runtime) mostra

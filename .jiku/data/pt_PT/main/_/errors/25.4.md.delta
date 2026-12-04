@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0ff3ca3622a596d2090b13a4602654e6
++ Lançado quando um texto é descodificado como um `Char`, mas não é exatamente um carácter.
+
+@ 0 2 0 04c9db128998df5a1ee23891c34cb06d
++ `distillate.Decodable.char` descodifica texto de um único carácter como esse `Char`. Texto
++ vazio, e texto de mais de um carácter, lançam este erro. Um carácter além do Basic
+
+@ 0 2 0 1d01057339b2586b1ed9c2b612e96bcf
++ Descodifique texto que tenha sido verificado como sendo um carácter, ou extraia
++ explicitamente um carácter de um texto mais longo. Antes de este erro existir, o texto vazio

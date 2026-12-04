@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 152400400ed58a5916b58e3e71739a50
++ algoritmo de hash é escolhido como um tipo. Um filtro pode ser preenchido no lugar enquanto é
++ novo, e depois é congelado. Um filtro congelado é [imutável]: `+` e `++` dão um novo filtro e
++ deixam o antigo inalterado, então filtros congelados são partilhados e acumulados com a mesma
++ segurança que qualquer outro valor.

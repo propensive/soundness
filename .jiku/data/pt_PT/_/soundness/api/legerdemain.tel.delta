@@ -1,0 +1,199 @@
+jiku 2 language
+
+@ 0 1 0 0f2d548a8184b9991006a7ba69fc3281
++ info   Formulários HTML derivados de tipos de dados, e a `Query` codificada como formulário da qual as suas submissões são descodificadas
+
+@ 0 1 0 0ebd5187aaad08871d805f4cac5429ff
++     _Legerdemain_ trata um formulário HTML como uma interface de utilizador para um tipo de dados. Uma
+
+@ 0 3 0 088d6b139b2ef54e15266b9dfc58dced
++     chave–valor, é descodificada de volta na case class, com qualquer falha apontando para o campo que
++     a causou. O tipo é a única fonte de verdade para as duas metades, então o formulário não pode
++     afastar-se dos dados que coleta.
+
+@ 0 1 0 1028704d4fe01ac81e6cf9f3683189fd
++     As peças encaixam-se por meio de três classes de tipos. `Elicitable` diz com qual `Widget` o tipo
+
+@ 0 1 0 06eb81fdde1ca6f802bd70f5b435a95f
++     `Formulaic` é derivado para um tipo produto a partir dos `Elicitable`s dos seus campos e produz as
+
+@ 0 1 0 036232ebad5f34bb16832ace38734ccf
++     a única escolha predefinida é `formulations.postFormulation`, importada pelo nome, já que `import
+
+@ 0 1 0 06ec34d66acff92c000d1e212a88835d
++ entry .elicit   renderiza o formulário de um tipo, opcionalmente preenchido a partir de uma `Query` submetida, com as suas mensagens de validação
+
+@ 0 2 0 1f630c6bcf8bdf8d01d86ccf5432165d
++     ser `Formulaic`, por meio da `Formulation` given no âmbito. `query` é o que foi submetido, para
++     mostrar de novo o que o utilizador digitou (`Unset` para um formulário em branco); `validation`
+
+@ 0 1 0 08b01beda776f82d1c507bdd6936fd14
++     para nenhuma); e `submit` é o rótulo do botão de envio, ou `Unset` para o predefinido da formulation.
+
+@ 0 1 0 0deed63d2e9b2d670d7c53fc065beb2a
++     Cada campo recebe um rótulo a partir do seu nome, dividido nas maiúsculas e com a inicial
+
+@ 0 2 0 0fd7b77423156f9418a6f0af47f63e5a
++     próprios campos do valor codificados como uma `Query`, para alterar um registo existente. Exige
++     uma `Formulation` no âmbito.
+
+@ 0 1 0 139370c8ed4628420aa316ef04db9b25
++ entry .formulations   as maneiras predefinidas de enquadrar um formulário em HTML, cada uma um given a importar pelo nome
+
+@ 0 1 0 178cd67b313b88481e3be51e43c9b3cc
++       Como um formulário e as suas linhas são renderizados é uma `Formulation` no âmbito, e `import
+
+@ 0 1 0 185f2363375dc57b1876ea56e8296acf
++       Uma `Formulation` é a apresentação de um formulário, separada de como os seus campos são
+
+@ 0 2 0 01ab87846d3a55940a9f047ad181fe79
++       a sua legenda e a sua mensagem de validação. `elicit` e `edit` recebem uma como valor contextual;
++       `formulations.postFormulation` é a predefinida, e uma aplicação define a sua própria para a sua
+
+@ 0 2 0 184a7087b18a90fa0948e36a021cbd54
++   entry #form      envolve as linhas de um formulário e o seu botão de envio, com o rótulo do texto ou um predefinido
++   entry #element   enquadra um widget com a sua legenda, a sua mensagem de validação e se ele é obrigatório
+
+@ 0 1 0 14b025916f99132f1aeb36993c4255d0
++       produto a partir dos seus campos — cada campo precisa de ser ele mesmo `Formulaic` — e é fornecida
+
+@ 0 1 0 1cf23dbeb19124330b26a1bfd150986f
++       `#fields` recebe o `Pointer` do valor dentro do formulário inteiro, a sua legenda, a parte da
+
+@ 0 3 0 173de27bb7b4a7c31074cd043558be85
++   entry .elicitable   a linha de um campo isolado: o seu widget `Elicitable`, renderizado e enquadrado com a sua mensagem
++       Cria o widget para o valor com o nome pontuado, a legenda e o valor submetido do campo,
++       renderiza-o e enquadra-o com o `element` da formulation.
+
+@ 0 3 0 109c0f43f9be9ec71a0b20bd3cb5ea2a
++       A derivação que `Formulaic` usa para produtos. A legenda de cada campo é o seu nome dividido nas
++       maiúsculas e com a inicial maiúscula, e o seu ponteiro estende o do pai com o nome do campo.
++   entry #fields   as linhas de formulário de um valor, dados o seu ponteiro, a sua legenda, a query submetida, a validação e a formulation
+
+@ 0 1 0 16adc51aedf367b21f3751d4b4b810ed
++       `value is Elicitable` diz como é um campo de formulário do tipo `value`: o seu `Operand` é um
+
+@ 0 1 0 07cd91f5d048d2341af1758413384edf
++   entry .enumerable   edita um tipo `Enumerable` com um `Combobox` dos nomes dos seus valores
+
+@ 0 1 0 061d7143f995f9fb1e50de28db6ea7a8
++   entry #widget   o widget de um campo, a partir do seu nome, da sua legenda e do seu texto atual
+
+@ 0 1 0 01a4bb68ad1bda5f14f31872c88aec46
++       do valor, e a submissão é descodificada separadamente, por meio de `Query`.
+
+@ 0 1 0 114e5e7f1fcaecef0e7bf136c6e137c1
++ entry .Widget   um controlo de formulário, com o nome sob o qual é submetido e o seu valor atual
+
+@ 0 2 0 0287e5faf28d764e1b80f56b2f0ee882
++   entry #name    o nome sob o qual o controlo é submetido: o caminho pontuado do campo dentro do formulário
++   entry #value   o texto que o controlo contém, vindo da query submetida ou do valor a ser editado
+
+@ 0 1 0 1822bf56346b20fd09b324312bac061b
++   entry #name    o nome sob o qual o campo é submetido: o seu caminho pontuado dentro do formulário
+
+@ 0 1 0 0dd62ce170d831b90fc68feda17fd092
++       É renderizado como `<input type="checkbox">`, marcado quando o seu valor não está vazio. Uma
+
+@ 0 3 0 151b63c55ee632d50e8287793c058097
++       `Boolean` é descodificado de uma `Query` pela presença ou ausência da sua chave.
++   entry .renderable   renderiza uma caixa de seleção, marcada se o seu valor não estiver vazio
++   entry #name    o nome sob o qual a caixa é submetida: o seu caminho pontuado dentro do formulário
+
+@ 0 2 0 19da505340495c880d163ab291089d5a
++       para que o navegador sugira os valores e ainda aceite texto digitado, que então precisa de ser
++       descodificado. O id do datalist é o nome do widget, então o nome precisa de ser um id DOM válido:
+
+@ 0 1 0 159d3ba07e2221cb064480be44c646bd
++   entry .renderable   renderiza um combobox como um `<input>` e o seu `<datalist>`
+
+@ 0 1 0 1e974a48bd90144b105d1a104383bf27
++       É renderizado como um `<select>` de `<option>`s, cada uma submetendo a sua `key` e mostrando o seu
+
+@ 0 1 0 1a69595be884591e033c7f30fd9328ab
++   entry .renderable   renderiza um dropdown como um `<select>` das suas opções
+
+@ 0 1 0 154a2ae1783dfb6e0d431e64b127c186
++ entry .RadioGroup   um conjunto de botões de opção que partilham um nome, dos quais um é escolhido
+
+@ 0 1 0 06a6b5b2741f45fa1d97fcda5450d5d1
++       `Elicitable` predefinido produz um; um tipo que deva ser escolhido por botões de opção precisa de um
+
+@ 0 1 0 08b8a4fd3e555bbf1d50ffb3c23702ac
++ entry .Query   pares chave–valor codificados como formulário: uma query string de URL ou uma submissão de formulário, e os seus codecs
+
+@ 0 2 0 0580d676e28b03ba0da417e2bc3c1ffc
++       em chaves pontuadas — `speaker.name` — de modo que uma case class é codificada numa `Query`
++       campo a campo e descodificada a partir de uma, e é assim que submissões de formulário e
+
+@ 0 1 0 12f0cacaa9d5a0bb19776005abb9ad33
++       Texto é descodificado numa `Query` com `as[Query]`, e uma `Query` é codificada, ou mostrada
+
+@ 0 2 0 05215e1e0e9d16fe1a2c7d6dec5bd570
++       codificado numa `Query` de um único valor sem nome, e qualquer case class cujos campos sejam
++       codificáveis é codificada campo a campo; a descodificação espelha ambos, lançando `Query.Error`
+
+@ 0 2 0 0ffe67767796dab407a735bbd6d2ec05
++       inválido de uma case class é relatado, cada um com o seu `Pointer` pontuado, e o construtor da
++       case class só é executado se todos os campos foram descodificados.
+
+@ 0 1 0 1255b12a1696e93d0591dac6dd5944c6
++       Dois givens partilham o nome. Um renderiza uma `Query` como pares `key=value` unidos por
+
+@ 0 3 0 045070ecef40bb8617512f1ddb4a2564
++   entry .decodable   descodifica texto codificado para URL como uma `Query`; e uma `Query` como qualquer valor descodificável ou case class
++       Dois givens partilham o nome. Um divide o texto em `&` e cada parte no seu primeiro `=`,
++       descodificando os dois lados da URL; uma parte sem `=` é uma chave com valor vazio. O outro, um
+
+@ 0 2 0 1f6fae7b6819777b0a1612ac86a8b2e6
++       descodificado a partir do valor sem nome da query, e uma case class campo a campo a partir dos
++       parâmetros sob os nomes dos seus campos.
+
+@ 0 1 0 1afb5d61d1340f2618757583df1d2103
++       `Default`, que é usado depois de o erro ser lançado. Sob uma estratégia acumulativa, cada campo
+
+@ 0 2 0 1f79720a0e042fd014c7bf96097ec7a8
++       não é executado sobre valores de fallback — então o construtor de um tipo refinado nunca relata erros
++       fantasmas de campos que o utilizador não preencheu.
+
+@ 0 2 0 1fae7a1473d6ab8b0384dfdbfc046591
++     entry .conjunction   codifica um produto como a união das queries dos seus campos, cada uma prefixada com o nome do campo
++   entry .DecodableDerivation   a derivação de produtos de `Decodable in Query`: cada campo descodificado a partir dos seus parâmetros
+
+@ 0 4 0 075278a4b3f7a0a71a618b8a7af7afbc
++         Descodifica os campos numa única travessia, foca os erros de cada campo no seu `Pointer`
++         (o erro de um registo aninhado cai em `outer.inner`) e constrói o produto apenas quando
++         todos os campos foram descodificados sem erros.
++     entry .conjunction   descodifica um produto campo a campo, construindo-o apenas se todos os campos foram descodificados
+
+@ 0 1 0 1790151c6ede19e31437e9d3278ec67c
++   entry .booleanDecodable   descodifica um `Boolean` como a submissão de uma caixa de seleção: verdadeiro se o valor estiver presente
+
+@ 0 2 0 11eb40484122bb2f1f88ac3e24b9c75d
++       Cada nome de parâmetro precisa de um given `Parametric` no âmbito que diga de que tipo é o seu
++       valor, e cada valor precisa de ser `Encodable in Query`; ambos são verificados durante a
+
+@ 0 1 0 1976cf0a09569b47084c6b52c39adfad
++   entry .Error   lançado quando falta numa query um parâmetro de que um valor precisa
+
+@ 0 1 0 090082e6b51fd9d612fda947d503cbe9
++         descodificada, para que uma estratégia acumulativa relate cada campo ausente de um formulário.
+
+@ 0 1 0 1f4639c0be9489b3178d139dd17865e0
++   entry #selectDynamic   `query.name`: o parâmetro `name`, descodificado no tipo que o seu `Parametric` nomeia
+
+@ 0 1 0 117adcd8341d83e315a01000a2c4bbfb
++       `name` (o seu próprio valor e quaisquer filhos pontuados) é descodificada, lançando `Query.Error`
+
+@ 0 3 0 0d7b00ee0e40c4f90f51abf3a88d2a73
++       codificado num único valor sem nome é acrescentado sob `name`; um estruturado é acrescentado
++       sob `name.` e cada uma das suas próprias chaves. O recetor não é alterado.
++   entry #at      o valor sob uma chave, descodificado a partir de texto, ou `Unset` se não houver
+
+@ 0 3 0 0fcb627b9a5c927e17c3ef28dd53a12a
++       parâmetro `page` tem um valor próprio. Exige uma `Tactic` para a descodificação.
++   entry #as      a query inteira descodificada como um valor, com os erros focados nos seus `Pointer`s
++       `query.as[Person]` descodifica por meio de `Person is Decodable in Query`, então um campo
+
+@ 0 1 0 1ca873e92c7bae2a1389f96b85bc149e
++       num tipo fixo, verificado durante a compilação do código. Não carrega comportamento, então

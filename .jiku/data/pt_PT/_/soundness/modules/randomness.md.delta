@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 0ccdea03413603a21c5b81d48719e06e
++ Uma instância é [derivada][derivação] para uma case class ou uma enumeração a partir da sua
+
+@ 0 1 0 1aaecad7aacbae680af54e5726aa98b9
++ explícitas. A origem é um [given] no âmbito, e é ou semeada e reproduzível, ou
+
+@ 0 1 0 0d2bb5217bb2d50d086fcaa0d5d277f8
++   uma simulação, e fatal num gerador de tokens.
+
+@ 0 1 0 169871f1f9cb283504e8d22eae306fa0
++ âmbito, e não da disciplina.
+
+@ 0 1 0 1b731a494b39828115e1aa3f27c43a34
++ e a última importação permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 0d850d1d0ae1444905e6c65638567004
++ `stochastic` abre um âmbito que tem uma origem de aleatoriedade. Dentro dele, `arbitrary` produz
+
+@ 0 1 0 1aa58fa8575cc68013c51485b5156cc3
++ instâncias, e uma case class ou uma enumeração deriva uma a partir dos seus membros:
+
+@ 0 1 0 0feebd3be131f2dd0b23b0359588f3b1
++ Um `Double` aleatório precisa de uma forma, que uma `Distribution` no âmbito fornece. Até que o
+
+@ 0 1 0 15f02893f52178c31d5784edec5d2c7c
++ row  `Gaussian`  `mean`, por omissão `0.0`, e `std`, por omissão `1.0`  uma [distribuição normal](https://en.wikipedia.org/wiki/Normal_distribution)
+
+@ 0 1 0 1c6a58288ee59a1512a7754496fded64
++ O gerador por trás de um âmbito é escolhido por uma importação do pacote `randomization`. Os
+
+@ 0 1 0 1bc016ad6972668202e84df5b867db5f
++ row  `seededRandomization`  comum, a partir da `Seed` no âmbito  sim
+
+@ 0 1 0 16a1f84564752dfd0b5f9c0b59a06e76
++   cell  seguro, semeado a partir da `Seed` no âmbito
+
+@ 0 1 0 0978b7214c4ce39d1226a17934b96278
++ `randomSizes.uniformSizeUpto100` limita-o a cem elementos.
+
+@ 0 1 0 142c3659622f22ed0e8cc03dfc9ff913
++ randomizáveis é randomizável, e uma hierarquia selada escolhe entre as suas variantes. É disso que
+
+@ 0 1 0 147fab7e0d5dd7940c4fcf0db9a7858e
++ `seededRandomization`, o âmbito inteiro é uma função da sua `Seed`. Registar a semente de uma
+
+@ 0 1 0 040a8fb8799835391147c44458d311f6
++ O aninhamento também é determinístico. O gerador de um âmbito é derivado do gerador do âmbito
+
+@ 0 2 0 09e89d1905e0d11f162b3a4eb1840519
++ que os faz. Código de uma única thread sorteia numa ordem fixa, e reproduz exatamente. Código
++ [concorrente](concurrency.md) que sorteia de um mesmo âmbito, não. As suas threads intercalam-se
+
+@ 0 2 0 119ce70107df87b4013d84a67825a40b
++ diferentes. Onde uma computação concorrente precisa de ser reproduzível, cada fio precisa de um
++ âmbito próprio, semeado de forma determinística.
+
+@ 0 1 0 0f00105b277496760d64ef6779399785
++ Um `Random` no âmbito também embaralha uma sequência, e responde a um cara ou coroa justo. São

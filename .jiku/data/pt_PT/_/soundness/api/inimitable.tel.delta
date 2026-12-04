@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 198208e5347066011d6935870e84888d
++     as duas metades de 64 bits e os dezasseis bytes do identificador estão disponíveis diretamente.
+
+@ 0 2 0 099668ffc9523297094475cf09fbcb9b
++     Um `Uuid` é exibido, codificado e descodificado como o seu texto canónico com hífens por meio de
++     givens no seu objeto companheiro, de modo que `as[Uuid]` lê um a partir de texto sem nenhum
+
+@ 0 1 0 1b8ce89ea62cb907151b371828535db3
++     desse domínio é `uuidInterfaces.soundnessUuid`, um given que precisa de ser importado pelo nome,
+
+@ 0 1 0 11ce6bd8e9f5ac2a1bc5b63161339d66
++ entry .Uuid   um identificador universalmente único de 128 bits, como as suas duas metades de 64 bits
+
+@ 0 1 0 19242d1a69a7450f1f87911ea4dd1e3a
++       Um `Uuid` é uma case class dos seus 64 bits mais e menos significativos, `#msb` e `#lsb`. Ele
+
+@ 0 1 0 14f32285310abd5c135560d4180c8310
++       construído diretamente a partir das suas duas metades.
+
+@ 0 2 0 12d0b015e1da15751ae57fd5131d6538
++       Um `Uuid` é renderizado na sua forma canónica minúscula com hífens por meio de `#text`,
++       `show`, `encode`, `inspect` e como mensagem; `uuid.in[Data]` fornece os seus dezasseis bytes,
+
+@ 0 2 0 0bfa51d9b872760f1f398fa1b3a288ea
++       case class, `Uuid(msb, lsb)`, constrói um a partir das suas duas metades.
++   entry .parse   lê um UUID a partir do seu texto, lançando `Uuid.Error` se o texto não for um
+
+@ 0 1 0 19164d104d2d32bb047a41ff0da291c0
++   entry .extract   lê um UUID a partir do seu texto, ou `Unset` se o texto não for um
+
+@ 0 6 0 0d48d043519c5d020218a1df2f324927
++   entry .decodable   descodifica um `Uuid` a partir de texto, lançando `Uuid.Error` se ele for malformado
++       Precisa de uma `Tactic[Uuid.Error]`, então `t"…".as[Uuid]` lança pela estratégia em âmbito.
++       Ele está no âmbito implícito, como todos os givens do objeto companheiro.
++   entry .showable   exibe um UUID como o seu texto canónico com hífens
++   entry .inspectable   inspeciona um UUID como o seu texto canónico com hífens, o mesmo que `show`
++       A forma canónica já mostra as duas metades por completo e tem uma forma inconfundível,
+
+@ 0 4 0 097ca68ba84df5031eaf57963984b4b2
++   entry .communicable   renderiza um UUID numa mensagem como o seu texto canónico
++   entry .encodable   codifica um UUID como o seu texto canónico com hífens
++   entry .encodableInData   codifica um UUID como os seus dezasseis bytes, com a metade mais significativa primeiro
++       Cada metade de 64 bits é escrita em big-endian. Alcança-se com `uuid.in[Data]`: um simples
+
+@ 0 1 0 1b4184ec4596319500960a8f0496ff7a
++         descodificação de um `Uuid` a partir de texto. O interpolador `uuid"…"` informa a mesma
+
+@ 0 1 0 1697b4a17b6e135a00c529492d675a45
++   entry #text   a forma canónica minúscula com hífens, como `a0cb16f0-d41e-4c28-862f-bd6164bbcc8c`
+
+@ 0 1 0 14fd627164cccf8a077b5b3f36656f17
++       Combina as duas metades bit a bit. Como o ou exclusivo é o seu próprio inverso,
+
+@ 0 1 0 0e6570ca742ff35e1e8d9db21485f7c1
++     Uma macro que analisa o literal em tempo de compilação e expande-se para `Uuid(msb, lsb)` com
+
+@ 0 1 0 06b388e6c7ed431d1581d23dc54ae697
++     logs, ou num lock ou uma mensagem que precise nomear o seu proprietário.

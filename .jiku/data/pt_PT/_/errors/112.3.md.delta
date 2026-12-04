@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1237a679bf81c12309109708100bff86
++ A macro exige um `Probate` para rastrear e libertar os recursos
+
+@ 0 2 0 16adf8e002fc97e901ed088d3fcc0714
++ Traga um `Probate` para o âmbito no ponto de chamada (por exemplo, por meio de um `Daemon`
++ ou de um âmbito de recursos semelhante).

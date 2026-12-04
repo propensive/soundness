@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 190d105121dd10bf1b892a74de25f1dc
++ O aninhamento também é determinístico, mas um âmbito aninhado não continua a sequência do âmbito
++ que o envolve. Cada âmbito recomeça a partir da `Randomization` no âmbito, então, sob a mesma
++ semente, um âmbito interno repete os primeiros sorteios do externo.

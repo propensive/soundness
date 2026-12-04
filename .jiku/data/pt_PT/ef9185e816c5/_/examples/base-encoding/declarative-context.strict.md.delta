@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 0086eddb5afaffd810294358d14d8906
++ # Quão estrito é um descodificador, por import
+
+@ 0 2 0 17a07b9dd35293f703d4aa736235993d
++ O hexadecimal é escrito em maiúsculas ou em minúsculas, e um descodificador pode aceitar as duas ou
++ insistir nas suas. Essa é uma propriedade do alfabeto no âmbito: `hexLowerCase` lê as duas, e

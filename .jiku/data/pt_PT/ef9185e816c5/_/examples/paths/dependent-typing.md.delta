@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1a7af19af27a703e1bb6d5e0cb73e77c
++ # Um caminho cujos nomes estão no seu tipo
+
+@ 0 1 0 039715522f7831330c83c8ef3578b099
++ Um caminho construído a partir de literais carrega cada nome no seu tipo, do mais interno para o

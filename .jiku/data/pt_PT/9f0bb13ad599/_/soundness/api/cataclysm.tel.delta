@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0db1cc9a72c9c0501e3acb1fb8121065
++       única origem `Generic` e `Font.Coverage.Unknown`, que admite qualquer face; não renderiza
+
+@ 0 2 0 136761adac36c9300d1046063e62132f
++       across Urls to Text` (um `HttpUrl` de `url"…"`, ou texto), a `Font.Coverage` que o ficheiro é
++       declarado ter — já que o ficheiro não está à mão para ser lido, só se admite o que é
+
+@ 0 2 0 0c1f1f0ea4da0977198583e1b162598e
++       esta é a provisão mais fraca, e a sua cobertura — `Font.Coverage.Unknown`, a menos que seja
++       dada, o que admite qualquer face — diz apenas o que é declarado.

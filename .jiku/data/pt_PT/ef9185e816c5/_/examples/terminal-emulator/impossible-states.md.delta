@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 167442533d2ae55a037b39d4446cf119
++ Uma célula do ecrã é endereçada por ordinais, que não são nenhuma das duas contagens, então as duas
++ não podem ser confundidas, e um número solto não é aceite.
+
+@ 0 1 0 19cfcd4daa18cc2914c930da77d4f707
++ [Inspecionar o ecrã](../../soundness/modules/terminal-emulator.md#inspecting-the-screen) lê o

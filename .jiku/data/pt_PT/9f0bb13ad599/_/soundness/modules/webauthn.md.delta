@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 1 0 02b53a9afc0580f91ada64ef2a1b8c84
++ ## WebAuthn: login sem palavra-passe
+
+@ 0 5 0 0dbb07a9b33a28910a74715a9ca432cc
++ O [Web Authentication](https://www.w3.org/TR/webauthn-2/) permite que um utilizador faça login em
++ um site com uma chave em vez de uma palavra-passe. Um *autenticador*, que pode ser uma chave de
++ segurança, um telemóvel ou o hardware seguro de um laptop, cria um par de chaves para o site,
++ guarda a chave privada e assina um desafio com ela de cada vez que o utilizador faz login. Uma
++ credencial desse tipo que é sincronizada entre os dispositivos de um utilizador é uma *passkey*.
+
+@ 0 1 0 0ae25b81a6fc4b8c01374dd3904bc21c
++ ### Sobre as cerimónias
+
+@ 0 1 0 1b0f32f0b98e450904646c42411c9c8a
++ Não há nada para um servidor lembrar além de uma chave pública, e nada que um utilizador possa
+
+@ 0 1 0 153cbd45db505caf19fa6dc74d383953
++ página que se parece com ele. Ela deve ser feita para esta parte confiante, com o utilizador
+
+@ 0 1 0 0a74e501f7a2abd10467a8d8bd113799
++ Cada uma das duas *cerimónias* é uma chamada para criar as opções e uma para verificar a
+
+@ 0 1 0 1ddf5d350532c6b509c9d3db59fa8218
++ Tudo vem do pacote `soundness`. Um fornecedor de algoritmos está no âmbito, como está para
+
+@ 0 1 0 19675741fa8af33413f3d1a8318131e2
++ ### Registo
+
+@ 0 2 0 0470910e364caf871edf577b56ea1d71
++ Uma credencial é registada para uma conta, que é um `WebAuthn.User`. O seu `id` é um handle
++ de até 64 bytes que identifica a conta. Um autenticador armazena-o, então ele não deve dizer
+
+@ 0 1 0 0930b7d793e912650cd190c49e5a17f8
++ Uma cerimónia começa com um `WebAuthn.Challenge` novo, que o servidor guarda até que a
+
+@ 0 2 0 11981bd89ee4c5d80177735393260e27
++ A página envia de volta o `toJSON()` da credencial, e `WebAuthn.register` verifica-o. O que ele
++ devolve é a `WebAuthn.Credential` a armazenar para a conta:
+
+@ 0 1 0 03687fe2ee4c8ab50cae7f22411b4baa
++ verificar que o `id` ainda não está registado para outra conta, e armazenar a credencial.
+
+@ 0 1 0 1d8ac6f3a3d3f83301c4b3a3dcbd474a
++ `registration` recebe outros parâmetros, cada um com um valor por omissão:
+
+@ 0 1 0 0489cac385b063d20abe9ba7ae2be379
++ column  Por omissão
+
+@ 0 1 0 083d4d877c20f6df0cbae4a723de47b6
++ row  `existing`  nenhum  os identificadores das credenciais que a conta já tem, para que um mesmo autenticador não seja registado duas vezes
+
+@ 0 1 0 0d2cfa6e5934bd2f1995d2be636420bf
++ row  `verification`  `false`  se o utilizador deve ser verificado, por um PIN ou uma impressão digital, e não apenas estar presente
+
+@ 0 1 0 0d71f865b80414dd0ce176d3779f918e
++ A credencial que é devolvida tem o seu contador avançado, e é armazenada no lugar da antiga.
+
+@ 0 2 0 0ff86feec7f7dfd9049370f00871e659
++ Cada recusa é um `WebAuthn.Error`, cujo motivo diz qual verificação falhou. Um desafio é para
++ uma única cerimónia, e é descartado quer a resposta seja aceite, quer não.
+
+@ 0 1 0 0abc242727b92a8e0c8ef66fa81d01eb
++ ### Numa aplicação web
+
+@ 0 4 0 14814af60157c0e71a3bf73c3443e368
++ Um desafio precisa de ser guardado desde o pedido que cria as opções de uma cerimónia até ao
++ pedido que traz a sua resposta. `Ceremonies` é um armazenamento para isso, com a `Session`
++ do utilizador como chave. `begin` cria o desafio de uma sessão e memoriza-o. `conclude` devolve-o,
++ uma única vez, e esquece-o:
+
+@ 0 1 0 182711db228b14da1de54b41cd7d6a0b
++ encontra nenhuma cerimónia em andamento, e é recusada.
+
+@ 0 1 0 1ec4d1ab73659dd10fcb7860dd7bd7af
++ que confia como `anchors`. Uma atestação `Certified` só é aceite, então, se a sua cadeia levar

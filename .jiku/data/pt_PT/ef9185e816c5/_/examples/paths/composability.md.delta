@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 04802a5006a4f5c911adaabc2f030b5b
++ # Um caminho num comando de shell
+
+@ 0 2 0 145b7b3ab945aea9154d2677e5b6c8af
++ Um caminho é substituído num comando tal como é, sem conversão para texto. Seja qual for a
++ grafia dos seus nomes, ele é um único argumento, então um espaço num nome não o divide em dois.

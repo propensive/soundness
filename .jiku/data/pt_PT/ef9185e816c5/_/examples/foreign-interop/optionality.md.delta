@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 073238f57bb9c9381fa05c9733933341
++ O Kotlin marca no seu tipo um resultado que pode ser `null`, e um compilador Kotlin regista isso
++ no classfile. Uma fachada lê-o: `Regex.find` devolve um `MatchResult?`, então aqui ele devolve um

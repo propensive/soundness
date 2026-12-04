@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 2 0 107b28db6b7f09da03166ca8aaa304e8
++ O Soundness usa a verificação de capturas do Scala para reforçar as garantias que as suas
++ [capabilities com âmbito](delimited-scopes.md) já expressam. A verificação de capturas rastreia
+
+@ 0 1 0 13a59c92a88d524606ea92ed09cc02a8
++ âmbito declara pela estrutura, a verificação de capturas impõe pelo tipo.
+
+@ 0 1 0 0c19836b79d962590ed7308e03e2deeb
++ O que se torna impossível é a família de bugs de escape que o âmbito sozinho não consegue
+
+@ 0 1 0 1b74be5a65fecee81af92ab38c43150a
++ captura uma capability que não pode sobreviver ao seu âmbito. A correção que o compilador impõe
+
+@ 0 2 0 1605a1e3b175158e04f9bff60cc56fb0
++ row  a closure  a `Tactic`  executar o código falível onde o seu handler vive
++ row  a tarefa  o `Monitor`  aguardar a tarefa sob o seu supervisor
+
+@ 0 2 0 154649529b66926e135ac5cacf839a70
++ *quando* o código executa do *onde* ele foi escrito. A verificação de capturas religa-os — o
++ âmbito da capability viaja no tipo, de modo que um escape é impossível de escrever, e não apenas
+
+@ 0 1 0 08f1b4bc7a60059c19b3b0f96516c68b
++ A verificação de capturas responde “este valor pode sobreviver àquele âmbito?”. A sua companheira,
+
+@ 0 1 0 15f3815ef4a6d0ab05aaf32e50daa8b4
++ Alguns recursos podem ser partilhados com segurança e outros não. Um `Stream` no núcleo de
+
+@ 0 1 0 04712960eceb69891d390771a008b15e
++ Os módulos que dependem disso — o próprio núcleo e os seus consumidores imediatos — são compilados
+
+@ 0 1 0 1a1f7cd8de45afa8017e739919f1fed5
++ ## O que o compilador pede
+
+@ 0 1 0 0d9108231c23e38204c2b90df275ba2e
++ **Anotações aparecem nas assinaturas.** Um método que devolve um valor que captura algo di-lo —
+
+@ 0 2 0 1948fdd23cdae3e7012b9c6faed315e5
++ marcado com `consume`. Isso é sintaxe real que um leitor precisa de aprender, e ela propaga-se: uma
++ assinatura que devolve um valor que captura obriga as assinaturas de quem a chama a reconhecê-lo.
+
+@ 0 1 0 1ee3b07890f1f26319d8bd42ae9eb610
++ ficheiro”. Ler um erro desses com fluência exige prática, e essa prática não se transfere do
+
+@ 0 1 0 055522d71fd038590705e86e44a20bcb
++ **Ela ainda está a amadurecer.** A verificação de capturas é um recurso do compilador de nível
+
+@ 0 3 0 1a890da7d69ac6f01c4609425cb42df2
++ Um stream lido depois de o seu ficheiro ter sido fechado é um bug que se reproduz de forma
++ intermitente, sob carga, num stack trace que aponta para a leitura e não para o escape. Uma
++ closure que lança um erro sem handler no âmbito falha num ponto de chamada distante de onde a
+
+@ 0 2 0 18393df97e4c1839083266e38b394be8
++ Veja [âmbitos delimitados](delimited-scopes.md) para a estrutura que isso impõe, e
++ [erros expressivos](expressive-errors.md) para saber por que os erros precisam de ser puros —

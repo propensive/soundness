@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0fd73e34d6745e5b0617f46d465c112f
++ `verify` verifica um documento TEL contra a forma de uma case class, e dá-lhe essa forma como

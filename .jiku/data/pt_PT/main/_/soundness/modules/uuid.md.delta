@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 17c8fa5c9fa9afbe10e00b141ae2f830
++ row  `Uuid()`  um novo identificador aleatório, do `Random` no âmbito
+
+@ 0 1 0 18e117b7b0aa927501f9daf7f326e630
++ âmbito, então é chamado dentro de um bloco `stochastic`, cuja fonte um import escolhe: uma segura

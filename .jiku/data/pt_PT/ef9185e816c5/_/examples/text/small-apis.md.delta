@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 068b142cef2c702219f4d99b7f178ad4
++ [Dividir e juntar](../../soundness/modules/text.md#splitting-and-joining) traz `words`, `lines`

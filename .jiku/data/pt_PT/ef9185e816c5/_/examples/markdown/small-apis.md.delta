@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 108aa5cd3d3ff930015bfc036f669f2c
++ `show` dá Markdown de novo, e `terminal` dá texto estilizado para uma consola, tudo a partir da
+
+@ 0 1 0 025861b655aff4ac12a5b2947f3a5ed4
++ [Escrever Markdown de volta](../../soundness/modules/markdown.md#writing-markdown-back) e [saída

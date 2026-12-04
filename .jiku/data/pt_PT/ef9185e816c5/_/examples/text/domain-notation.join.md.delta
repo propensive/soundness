@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 010a94db0bfc43aa0b8361ba567b4976
++ Uma lista numa frase tem vírgulas entre os seus itens, e uma palavra diferente antes do último.
+
+@ 0 1 0 0abba381a5ef467f11bd5c10a39cde67
++ [Dividir e juntar](../../soundness/modules/text.md#splitting-and-joining) contrapõe `join` a

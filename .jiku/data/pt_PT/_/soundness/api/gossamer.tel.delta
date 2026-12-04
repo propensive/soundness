@@ -1,0 +1,562 @@
+jiku 2 language
+
+@ 0 1 0 0b26b86bc34bb0ed0fa19704257feb6c
++     da JVM que o Soundness usa no lugar de `String` em toda a parte — e as classes de tipos que
+
+@ 0 2 0 1ba1264a3a884e1e0b2f45aa9634971a
++     junta num só um parágrafo escrito em várias linhas do código-fonte. As suas operações
++     são verbos simples: `cut` divide num delimitador e `join` remonta; `keep`, `skip`,
+
+@ 0 1 0 1c12116c6fb9965e052597a207d85888
++       `caseInsensitive` ou `smartCase`), que cada medida de proximidade consulta.
+
+@ 0 1 0 1f9da3f292d19b9e177bd72a49ebb14b
++       `Collation` no âmbito torna `Text` `Comparable`.
+
+@ 0 1 0 074cfd05083b6d510d733f9aae41e486
++     - `gossamer.codec` — a metade voltada para o `distillate`: `textDecodable`, que descodifica
+
+@ 0 2 0 00e57be0c62b211d0833117edef1f1c1
++     Tudo é exportado para o guarda-chuva `soundness`, e os pacotes de escolhas fundem-se com os
++     do próprio guarda-chuva, de modo que um utilizador escreve `import soundness.*` e depois
+
+@ 0 1 0 0d7bf4799e04ae32021dc1df318406a7
++       compilação no carácter culpado), e cada substituição é renderizada por meio da
+
+@ 0 1 0 1c1172d5abb0592f049173f9f2edd37b
++ entry .txt   o interpolador `txt"…"`: um `Text` com as linhas quebradas do código-fonte juntadas numa
+
+@ 0 3 0 12e590849cd884f817c6bd373d31bab5
++     código-fonte normalizado: cada sequência de espaços em branco (incluindo uma única quebra
++     de linha e a indentação depois dela) torna-se um espaço, e uma linha em branco — duas
++     quebras de linha — torna-se um único `\n`, de modo que um parágrafo quebrado para quem lê
+
+@ 0 2 0 0c43f3e7e23591101a4fb91c2251bf24
++     um byte cada. Um carácter fora do ASCII é um erro de compilação (número 824, _`é` is not
++     a valid ASCII character_) informado na posição do próprio carácter no código-fonte, e
+
+@ 0 2 0 0e014165068eebc01d8ba541a657c8c1
++       igualdade com o valor examinado. Ele existe para que `t"…"` possa ser escrito tanto num
++       padrão quanto numa expressão; raramente há motivo para construir um diretamente.
+
+@ 0 2 0 179bf162560302c61143459cd778b915
++       conhecido, que pode ser fatiada, mapeada, pesquisada e concatenada, construída num
++       `Builder` e renderizada como `Text` simples. Cada operação genérica do gossamer — `cut`,
+
+@ 0 1 0 04eda79d3038de2607fede8e1db31ebb
++       — é uma extensão sobre um recetor com uma instância de `Textual`, de modo que um novo
+
+@ 0 1 0 0b59f7366cb372ef00e26b483ce33a7f
++       `#Show[value]` é a classe de tipos que um valor precisa de satisfazer para ser acrescentado
+
+@ 0 1 0 039d5acbd63b13a408c9ffa84195260a
++       `Writing` estão no âmbito implícito. Um tipo cujo `reverse` e cuja travessia devam
+
+@ 0 1 0 031083682891c5951017ba9cd79676dc
++       O given de `Concatenable` que dá `+` a qualquer tipo textual. É um given do companheiro de
+
+@ 0 1 0 1b6418a67735f1041e6bf94b8c097a3e
++       pode escolher uma mais rica. `append` num bloco `Text.build` exige-a de tudo o que não
+
+@ 0 2 0 1012d25b38fec77a001ebf18c6fce0fe
++   entry #concat   dois valores unidos num só
++   entry #access   o elemento numa posição ordinal; não se verifica se ela está dentro do intervalo
+
+@ 0 2 0 05c08ae649f7775c037e502be85f3103
++       Por omissão, uma varredura de chamadas repetidas a `#indexOf`; a instância de `Text`
++       substitui-a pela primitiva de `String`. Uma substring vazia é `Unset`.
+
+@ 0 2 0 0bcff75c9a848be102ab53204eca9f57
++       Um builder é estado mutável e não é seguro partilhá-lo entre threads; para texto,
++       prefira `Text.build`, que restringe um ao âmbito de um bloco.
+
+@ 0 3 0 126847f15d2c5056150b55bac08c8743
++   entry #append   adiciona um valor do tipo textual, ou um único `Char`; devolve o builder
++   entry #build   executa um bloco com este builder como o `builder` contextual e depois devolve o resultado
++       Dentro do bloco, `append(value)`, `appendln(value)` e `builder` referem-se a este
+
+@ 0 1 0 1586e7fc42fab90d0293cda1c7325ab6
++   entry #clear   descarta tudo o que foi acrescentado até agora; devolve o builder
+
+@ 0 3 0 0f8524eca4a03b8705c8bd8d613c5cf8
++       comprimento é conhecido. `Textual.text.builder` devolve um, e `Text.build` restringe um
++       ao âmbito de um bloco.
++   entry #put   acrescenta um carácter
+
+@ 0 3 0 074f00472efda50a0a9b57905c806321
++       acrescentado contribui com os seus bytes. A instância de `Textual` de `Ascii` usa-o em
++       cada operação de construção.
++   entry #put   acrescenta um carácter como um byte
+
+@ 0 1 0 00197d00cdf8d43703bf183e66059b3b
++     onde um `Builder[textual]` está no âmbito como o valor contextual `builder`. Um `Text` é
+
+@ 0 1 0 127ac882645deb3714fed675d3f016e1
++     `Text.build` ou `Builder#build` está a escrever, para as operações que `append` não cobre,
+
+@ 0 2 0 0ff90ba825ef1656099649a422e2b005
++ entry .build   `Text.build` restringe um `TextBuilder` ao âmbito de um bloco; `Array.build` preenche um array novo
++     Duas extensões partilham o nome. `Text.build { … }` executa o bloco com um novo
+
+@ 0 1 0 140e6305411b0c7e00432b9c7fda28b3
++     referem-se a esse builder — e devolve o texto construído, de modo que um texto montado a
+
+@ 0 2 0 15dc3fccc61285910723ba520b065787
++     elementos, entrega-o à lambda para que o preencha e devolve-o congelado como
++     `Array[element]^{}`; `Pue.apply` e a concatenação de `Ascii` usam-no. O array da lambda não
+
+@ 0 1 0 0ed38789a4a8ed1f19e121fafedad653
++ entry .fill   `Text.fill(length)(index => char)`: um texto de um comprimento dado, um carácter por índice
+
+@ 0 4 0 05bc160ea30c5ca61d71634f2cbcd7d6
++ entry .ascii   `Text.ascii(bytes)` e `bytes.ascii`: descodifica um `Data` como texto US-ASCII
++     Ambas as formas descodificam cada byte como um carácter ASCII; um byte acima de 127
++     torna-se o carácter de substituição. Para UTF-8, use `utf8`; para um charset arbitrário,
++     descodifique com `data.as[Text]` sob um given de `Charset` (`textDecodable`).
+
+@ 0 1 0 1a93fadac8513f331c9f60b239e71dc0
++ entry .utf8   descodifica um `Data` como texto UTF-8
+
+@ 0 1 0 0d7d14ef8fac774b03753934832c755e
++     malformadas tornam-se o carácter de substituição, em vez de falharem.
+
+@ 0 1 0 06880e67fbae11b40bb88ad6f27d22f3
++ entry .utf16   descodifica um `Data` como texto UTF-16, respeitando uma marca de ordem de bytes
+
+@ 0 1 0 07516aa6ce7aad4b1e8492769d5e6615
++ entry .pue   renderiza um `Data` como um texto em que cada byte é um carácter imprimível
+
+@ 0 2 0 1ad060ac150b5f0f085c544fe4f31965
++     texto em que cada byte é um carácter, escolhida de modo que nenhum seja um carácter de
++     controlo — um byte que seria de controlo (com os seus sete bits menos significativos no
+
+@ 0 1 0 136ade5309f86f26056bd7d8f99eaf46
++     carácter do seu próprio valor. `Pue(text)` desfá-la. O resultado serve para exibição e
+
+@ 0 1 0 0d05329c7ed2c2201919abd3b525fe49
++ entry .Pue   descodifica um texto em codificação Unicode imprimível de volta para os seus bytes
+
+@ 0 1 0 0af86164f0f2b7fa17afd5cbe17843c7
++       `Pue(text)` é o inverso de `bytes.pue`: o byte menos significativo de cada carácter é um
+
+@ 0 1 0 044c9e86179efa0218a844c6c5865d1c
++       um carácter de controlo volta para baixo. Um texto que não veio de `pue` é reduzido aos
+
+@ 0 2 0 1985cbb6b65afe040e0842ca59732473
++ entry .cut   divide um texto em cada ocorrência de um delimitador, numa lista que está provado não ser vazia
++     `text.cut(delimiter)` divide num `Text`, um `Char` ou uma `Regex` (um literal `r"…"`),
+
+@ 0 1 0 19dde7fccd97fc4806d77a4065a79ed9
++     `List(t"a", t"")`. `words`, `lines`, `unkebab` e `unsnake` são cortes num espaço, numa
+
+@ 0 1 0 0fdad0100bc7a1420b78f5c76b084220
++ entry .Cuttable   a classe de tipos por trás de `cut`: como um tipo textual é dividido numa categoria de delimitador
+
+@ 0 1 0 1d13538efc5434cd1359f6c8cdabec43
++       e tem de devolver pelo menos um pedaço. Existem instâncias para `Text` cortado por
+
+@ 0 1 0 1af126048f6abda41454d84d4e718de1
++       um `Char`. Todas são givens de companheiro, no âmbito implícito.
+
+@ 0 1 0 1c9004b9c9101c7b1e630cd0c4b8e8b0
++       Dois givens partilham o nome. O primeiro serve a qualquer `Textual` com `Countable`,
+
+@ 0 1 0 1b892876921e08b904aea0be102e54d5
++       O `limit` é passado a `split` tal como dado (depois de `cut` substituir um limite não
+
+@ 0 1 0 04fc2e8a54de0e400d51e0bbe8b5c507
++   entry #cut   os pedaços de um texto dividido num delimitador, no máximo `limit` deles, nunca nenhum
+
+@ 0 1 0 065f48a281b52508163ee6e395568266
++     Quebra antes de cada letra maiúscula depois do primeiro carácter e coloca cada palavra em
+
+@ 0 1 0 10947a8b47377e060f22b0fa163c4785
++     um *elemento*, intercalado numa coleção reconstruída com a forma do recetor:
+
+@ 0 1 0 0d881e94fc4d473715ec5e24ec571b79
++       `Iterable` de valores num só. As instâncias no companheiro cobrem cada tipo `Textual`
+
+@ 0 1 0 15cd3347f2c761931de2fc574af9586c
++       lado do recetor de `join` é `Joinable.Source` (qualquer coisa `Traversable`), e o que o
+
+@ 0 7 0 16068c9bbe1f471e0cd4f3fbf3fdb51f
++   entry .textual   cada tipo `Textual` é `Joinable`, por meio do seu `Builder`
++   entry .message   `Message`s unem-se por concatenação
++   entry .list   `List[element]`s unem-se numa única `List`, por concatenação
++   entry .chain   `Chain[element]`s unem-se numa única `Chain`
++   entry .sequence   `Sequence[element]`s unem-se numa única `Sequence`
++   entry .set   `Set[element]`s unem-se num único `Set`, por união
++   entry .Source   o lado do recetor de `join`: uma coleção percorrida até aos seus elementos
+
+@ 0 8 0 1708f0ad3ed72cbe0f0d38786cd876f7
++         `self is Joinable.Source by element` produz os elementos de um recetor como um
++         iterador. A única instância, `.traversable`, serve a qualquer recetor `Traversable`,
++         que é cada forma nativa e qualquer `Iterable` padrão. Uma classe de tipos, e não uma
++         extensão `join` por recetor, porque extensões de mesmo nome com formas de cláusula
++         diferentes tornariam cada recetor ambíguo.
++     entry .traversable   cada recetor `Traversable` é uma `Source` dos seus elementos
++     entry #traverse   os elementos do recetor, em ordem, como um iterador
++   entry .Assembly   como `join` monta os elementos de um recetor, e o tipo dos seus separadores
+
+@ 0 1 0 0a7122f34153da2e0627b8d95ac56661
++         `self is Joinable.Assembly by element to result` decide o que `join` devolve. `#Part`
+
+@ 0 1 0 1d853dfe6c5bfbdf1c31c141ad40c0c0
++         resultado é uma coleção reconstruída com a forma do recetor, por meio de
+
+@ 0 1 0 0433971dd4c92fc01566791b2ae29997
++     entry .joinable   os elementos que são `Joinable` unem-se num deles, com separadores desse tipo
+
+@ 0 1 0 04e2d2436a01c79c01809c24a4547d46
++ entry .length   o número de elementos num valor textual: caracteres, bytes ou grafemas
+
+@ 0 1 0 1f8db7095d058e6d10ffcdea6c992b9b
++     `t"abcdefg".slices(3)` é `List(t"abc", t"def", t"g")`: cada pedaço, menos o último, tem
+
+@ 0 1 0 1b9c682abba897371eb4a95aa680c6ae
++ entry .punch   divide um valor textual num ordinal, descartando o elemento que está ali
+
+@ 0 2 0 03cfd746b9d1ef12014e530bb3473c16
++ entry .contains   se um valor textual contém uma substring, ou um carácter
++     `t"hello world".contains(t"ello")` e `t"hello".contains('e')` são `true`; cada texto
+
+@ 0 2 0 1eb330ff1e446aca07a711117d646187
++     `t"hello".ends(t"lo")` é `true`. Comparado sobre o texto simples; `chomp(suffix, Rtl)`
++     remove-o, se presente.
+
+@ 0 1 0 0f261b169ae812cd1b7ecb7e71f5a20e
++     `t"file"`; um texto sem o afixo é devolvido inalterado, de modo que é seguro aplicar
+
+@ 0 1 0 0759a3c6312b126a053b88184be65d4c
++     `offsetOf` encontra uma substring; `pinpoint` encontra um carácter por predicado, e
+
+@ 0 1 0 185f97a4f45e56f81cd472f6a2b1f02b
++     recetor (de modo que as correspondências de um texto com estilo mantêm o seu estilo).
+
+@ 0 1 0 10634b49e3f5f3db0844f17236288b69
++     `Regex.Engine` no âmbito, que a forma do literal `r"…"` fornece. Para os pedaços *entre*
+
+@ 0 2 0 0990d7b297b6aee105f2ef29c82a32e2
++     do texto, a partir de `start` (`Prim` por omissão), produzindo uma `Chain` dos valores que
++     os casos correspondentes produzem; a varredura avança até ao fim de cada correspondência.
+
+@ 0 1 0 1c2c16ddf43daa5006baea89fe2c3bbd
++     cada posição, com um `Scanner` que regista onde a sua correspondência começou e
+
+@ 0 1 0 0757fbfa8e8d24741d1e10f172a3e5d6
++     `t"Hello World".lower` é `t"hello world"`, mapeando cada carácter com `Char#toLower`.
+
+@ 0 2 0 10ba1c40f59e961912b6d2a71ea2cba5
++     `t"Hello World".upper` é `t"HELLO WORLD"`, mapeando cada carácter com `Char#toUpper`; um
++     carácter sem maiúscula de um único carácter (`ß`) é deixado como está.
+
+@ 0 1 0 01db95dec2a8691518c111ba33280778
++ entry .capitalize   um valor textual com o primeiro carácter em maiúscula
+
+@ 0 1 0 115f97ac180e6eb315ac3e21546f0a80
++ entry .uncapitalize   um valor textual com o primeiro carácter em minúscula
+
+@ 0 2 0 037252aaacc263b4015ecf99f6f71464
++     os outros separadores de espaço do Unicode. Um texto composto só de espaço em branco
++     reduz-se ao texto vazio.
+
+@ 0 1 0 1fc180cdd1440463087b117867beb897
++ entry .pinpoint   o ordinal do primeiro carácter que satisfaz um predicado, a partir de um início, em qualquer direção
+
+@ 0 1 0 0de08c7bed70ac570b1c7294c4a77873
++     `pinpoint(_.isUpper, Sen)` começa a busca no sexto carácter e encontra `W`; e
+
+@ 0 2 0 1426e27b3605110503e8633a11300d6d
++     quando nenhum carácter satisfaz o predicado. É a primitiva posicional por baixo de
++     `trim`, `blank` e `uncamel`, e alcança cada carácter por acesso direto, e não por
+
+@ 0 1 0 12fc570fec5197f81060b5194049e641
++ entry .tr   mapeia cada carácter; ou substitui um carácter por outro
+
+@ 0 1 0 1320182889e7c8b60957865e749b919c
++     transliteração carácter a carácter que nunca muda o comprimento; para uma substring,
+
+@ 0 2 0 11ac9b80997d8ecc0a871ff18a46fada
++ entry .broken   insere um carácter de quebra onde quer que dois caracteres adjacentes satisfaçam um predicado
++     `text.broken((left, right) => …)` testa cada par adjacente e insere `break` — por omissão,
+
+@ 0 1 0 0a036e8522a74a4e13f69c076ed01556
++ entry .pad   estende um valor textual com um carácter até uma largura, à direita ou, com `Rtl`, à esquerda
+
+@ 0 2 0 1145020bac7125291fbc2014992beb5a
++     meio do given `Text is Measurable` no âmbito (`textMetrics.uniformMetric` conta uma
++     coluna por carácter; `wideCharacterWidthMetric` conta duas para CJK e emoji), de modo
+
+@ 0 1 0 0f0b4eb9b65555991de16de3ecfb28fd
++     meio do given `Text is Measurable` no âmbito, como `pad`.
+
+@ 0 1 0 1b9d65d87cf707f91d1e89179107d772
++     âmbito.
+
+@ 0 2 0 12ac092532c2f1431372679d595462ce
++ entry .subscripts   um valor textual com cada carácter substituído pela sua forma subscrita
++     `t"2".subscripts` é `t"₂"`; um carácter sem subscrito no Unicode torna-se um espaço.
+
+@ 0 2 0 0336a42e214b10151d99a95cf969f02d
++ entry .superscripts   um valor textual com cada carácter substituído pela sua forma sobrescrita
++     `t"23".superscripts` é `t"²³"`; um carácter sem sobrescrito no Unicode torna-se um espaço.
+
+@ 0 2 0 0a14da231df9876804bc37dac7dd7e03
++ entry .sub   substitui ocorrências de uma substring, ou as correspondências de uma expressão regular, num `Text`
++     `t"naive".sub(t"i", t"ï")` é `t"naïve"`, e cada ocorrência é substituída, a menos que um
+
+@ 0 2 0 178a215a3cc9bdf208fcbf469ac37d0b
++     `t"a.b".sub(t".", t"\\.")` dá `a\.b`. Com uma `Regex` como padrão, `$1` na substituição
++     refere-se ao primeiro grupo: `t"ab".sub(r"(a)b", t"$$1c")` é `t"ac"`. As correspondências não
+
+@ 0 1 0 1c65db7dcdb20f8c0ab5431c18d661b9
++     codificação de formulário, em que um espaço é `+`. `urlDecode` desfá-la.
+
+@ 0 1 0 011fba4df9a313e0064e44d8aeb1ec81
++ entry .urlDecode   descodifica um `Text` com codificação percentual, com `+` como espaço
+
+@ 0 1 0 0433bc3a55ecdaf9000172c270b5978c
++     use `text.in[Data]` com um given de `codepages` no âmbito.
+
+@ 0 1 0 174828c45cd749950b6243b5ccc959c0
++ entry .proximity   a distância entre dois `Text`s segundo a medida de `Proximity` no âmbito
+
+@ 0 1 0 090fca515c6334980632a7ae96e89c34
++     Levenshtein normalizada. Tanto uma `Proximity` quanto uma `CaseSensitivity` precisam de ser
+
+@ 0 1 0 18a6c9960ae113fb1c73fa15b62a1f4f
++     texto segundo a medida `Proximity by Double` no âmbito — `proximities.normalized
+
+@ 0 1 0 1dac1a43f8ccdf190381dde68c059396
++     anterior. Um `threshold` limita a distância até à qual um caso pode ser escolhido; um texto
+
+@ 0 1 0 18ed8761b241704103a25d005d1e4141
++     pode vincular o texto, e lança `MatchError` se não houver nenhum. Cada caso que não seja o
+
+@ 0 1 0 024e56e65f35133601d0fcd8c3d46cb1
++       coincidentes, um `Double` para uma pontuação normalizada. Não há predefinição: uma medida é
+
+@ 0 1 0 1f216be82cf74a871117e568f768ed5c
++       âmbito para decidir se dois caracteres são o mesmo, de modo que ela também é importada.
+
+@ 0 1 0 1413cbc5389978cb0426c19f4877bcce
++       triangular (Levenshtein), que é aquilo de que um `Lexicon` precisa para podar a sua busca; as
+
+@ 0 1 0 07bcbd6dd4d6fa201d38ca304befc9c6
++       `CaseSensitivity`, de que cada medida precisa para comparar caracteres.
+
+@ 0 1 0 03c2ae1a1e32543711ad7f9246cd79e1
++   entry .levenshteinProximity   a distância de edição de Levenshtein: inserções, remoções e substituições de um carácter
+
+@ 0 1 0 193b1f37933ef39e16c88d5f6f75a0f0
++       `1.0` para textos idênticos, `0.0` para textos que não partilham nenhum carácter a
+
+@ 0 1 0 0dd9cc26d6b9398c0f424d5180fa4df9
++ entry .CaseSensitivity   se dois caracteres contam como o mesmo: uma política que cada medida de proximidade consulta
+
+@ 0 1 0 0c03f5feffa63dbd0bf46252dc3a106b
++       Uma `CaseSensitivity` é uma função de dois `Char`s para o facto de eles coincidirem ou
+
+@ 0 1 0 00e4832a462a9a2f15cb047326cdc07a
++       uma `Proximity` seja usada, já que cada medida pergunta a ela se dois caracteres são o
+
+@ 0 1 0 061fa7575a85654c13eea9c0037ac7a0
++   entry .smartCase   um carácter minúsculo à esquerda coincide com qualquer caixa; qualquer outro carácter só coincide consigo mesmo
+
+@ 0 1 0 0181ad035311f57208f1c206b8c29c1e
++       minúsculas não diferencia maiúsculas de minúsculas, e uma maiúscula na consulta tem de
+
+@ 0 1 0 18ae13d0815868db02971ea9b6c91585
++       ou escrever `t"a" < t"b"`, exige uma `Collation` no âmbito, e não compila sem ela. Uma
+
+@ 0 2 0 0ba6bc21f0f10594031347f5f8e74346
++       partir de uma `CollationTable` do hieroglyph com `.apply`, e `collationComparable`
++       transforma-a no `Text is Comparable` que os operadores de comparação e as ordenações
+
+@ 0 1 0 0c26c04d5e4d9f4e09e39ba2f6e1832b
++ entry .collationComparable   torna `Text` `Comparable` sempre que há uma `Collation` no âmbito
+
+@ 0 1 0 01c12b9b7d85a3b518a6fa5d5566324f
++     resolvidas. Ele precisa de uma `Collation` no âmbito, de modo que o texto se torna
+
+@ 0 1 0 1faa386c064864e61e8cbb6324006ce3
++     podem referir-se ao gossamer, por isso precisa de ser importado pelo nome —
+
+@ 0 2 0 0c23c8b7b8025a990a1735436beb5126
++       collation e não custa nada para carregar; adequada a listagens de ficheiros e a outras
++       saídas que precisam de ser reproduzíveis, e não legíveis. Não é a ordem de `String`, que
+
+@ 0 1 0 1409ed833fcf144c1d288eb7b38cc1d9
++       alcança `#exponentThreshold` potências de dez (três por omissão) são escritos em notação
+
+@ 0 1 0 1f9545085f3bd58f105f7d60fce92f25
++       Um `given Decimalizer(3)` no âmbito faz então com que cada `show` de um número de ponto
+
+@ 0 1 0 0264b65ece4fbac80010cd7c99640e93
++       um given, e não uma busca por strings de formatação. O arredondamento propaga-se
+
+@ 0 1 0 10523aedccf46f9201f93a0317d03553
++   entry #decimalPoint   o carácter separador decimal, `.` por omissão
+
+@ 0 4 0 0e3e1183fad7a67c09116f64714b162c
++   entry #minusSign   o carácter escrito antes de um número negativo, `-` por omissão
++   entry #plusSign   o carácter escrito antes de um número positivo, ou `Unset` (o valor por omissão) para nenhum
++   entry #exponent   o texto entre a mantissa e o expoente, `×10` por omissão
++   entry #exponentThreshold   a magnitude, em potências de dez, a partir da qual começa a notação científica; `3` por omissão
+
+@ 0 1 0 044f2e21d2f0f00a0ba81f14440e8ee4
++   entry #superscript   se o expoente é escrito com dígitos sobrescritos (`10²³`), por omissão, ou simples (`10-34`)
+
+@ 0 1 0 14cc05d443a6c1b004119e5f658ebe6e
++   entry #exponentMultiple   arredonda o expoente para baixo até um múltiplo, `3` para a notação de engenharia; `1` por omissão
+
+@ 0 2 0 0c33f8af94d48fd51aadc8bcc76ef004
++   entry #infinity   o texto para um valor infinito, `∞` por omissão
++   entry #nan   o texto para um valor que não é um número, `∉ℝ` por omissão
+
+@ 0 1 0 01e92fc9b734b201167c65846fb60a61
++       Um `Double` é mostrado por meio do `DecimalConverter` no âmbito. Um `Decimalizer`
+
+@ 0 1 0 0a768f318999d82402c6f664757ec3f7
++       terminações são `s` e nada por omissão, e são informadas para palavras irregulares:
+
+@ 0 2 0 08476006917dcfcf1b475c980189f124
++   entry #pluralEnd   a terminação para qualquer contagem que não seja um; `s` por omissão
++   entry #singularEnd   a terminação para uma contagem de um; vazia por omissão
+
+@ 0 1 0 01ba9ba7af147ee90180b977fb78e635
++       operações que precisam de rejeitar um índice, como o movimento do cursor de um editor de
+
+@ 0 2 0 00d13577869b8b7f0511c20925303454
++     `chomp`, `offsetOf` e `pinpoint` recebem cada um um `Bidi`, `Ltr` por omissão, e `Rtl`
++     fá-los trabalhar a partir do fim: `t"Hello".keep(2, Rtl)` é `t"lo"`.
+
+@ 0 1 0 0e28fc8f9e19312e1b1846bc133c4424
++ entry .Ltr   da esquerda para a direita: a partir do início do texto, a direção predefinida
+
+@ 0 1 0 02bd3c3b78a47ec51a29f27d4656836e
++     `Reversible` do rudiments; mas um given genérico para cada tipo `Textual` não pode ser
+
+@ 0 1 0 12c6bc9968067db51b2ec750fd5c3bdb
++     O refinamento precisa de estar entre parênteses como mostrado, senão as chaves são lidas como
+
+@ 0 1 0 0928536be83abf2d059d50ffbc376632
++       Um `Char` não é o que uma pessoa chama de carácter: `é` pode ser um code point ou dois,
+
+@ 0 1 0 0392fb5144cde9fa105e098d2fba2c79
++       (Unicode UAX #29) uma única vez, e então apresenta-o como um `Textual` cujos elementos
+
+@ 0 1 0 14e359589304a704095454897cb382ca
++       Com um `Grapheme is Measurable` no âmbito (de um given de `textMetrics`), `.measurable`
+
+@ 0 1 0 19a5841e9bb9fc8e1fc70291d9958741
++       Precisa de um `Grapheme is Measurable` no âmbito, que `textMetrics.wideCharacterWidthMetric`
+
+@ 0 1 0 0f95cbefad928ed50474238b549e4e53
++       `indexOf` só devolve uma posição quando a substring começa num limite de grafema.
+
+@ 0 1 0 08afae331c7963ef143795992d38c751
++   entry #boundaries   os deslocamentos de caracteres dos limites de grafemas, de `0` até ao comprimento do texto
+
+@ 0 1 0 00d259c833c7180f02e4a086cb396b8a
++ entry .Grapheme   um cluster de grafemas: um carácter base com as suas marcas combinantes, ou uma sequência unida
+
+@ 0 1 0 0bde31099b179de10f59a26aa0da6cf4
++       de um único carácter percebido pelo utilizador. `Grapheme("é")` envolve um; `#text` é ele
+
+@ 0 1 0 1f4220540b5587600570a3da26b124c1
++       Um tipo opaco sobre um `Array[Byte]` congelado, um byte por carácter, com uma instância
+
+@ 0 2 0 0096785fe9e8f3a206f5cdd9201b2067
++       sobre ele e `plain` converte-o em `Text`. O interpolador `a"…"` verifica que todo
++       carácter é ASCII enquanto o código compila; `Ascii(bytes)` envolve bytes que já se têm
+
+@ 0 1 0 1b75c167850a8bec1034d46f694da188
++ entry .textDecodable   descodifica um `Data` em `Text` por meio do `Charset` no âmbito, para `data.as[Text]`
+
+@ 0 1 0 08281301384da79411cf34da63a73271
++     no `Charset` dado no âmbito (`charsets.utf8Charset`, `asciiCharset`, …), e é a
+
+@ 0 1 0 16a325990815536516cc35293575fcca
++     precisa de ser importado pelo nome: `import soundness.textDecodable`.
+
+@ 0 2 0 0177de35a7733e260b571f832ef1bbf6
++       Um caso `Verbosity.Loud` pode aparecer numa linha de comando, num ficheiro de
++       configuração ou num documento JSON como `loud`, `LOUD`, `Loud` ou `loud-level`; qual
+
+@ 0 1 0 01b912cf5e3f002c11f69f2413ab00de
++       importado pelo nome. Cada um codifica o nome de um caso na convenção e descodifica texto
+
+@ 0 1 0 1b633a9934b026cb15909782a2e0ef12
++       A descodificação trata `_` como um limite de palavra, como faz o given de snake case,
+
+@ 0 3 0 04d7457559d338ad00fa1ece473216d9
++       de ortografia precisa de ser rápida. Um `Lexicon` indexa termos numa árvore de
++       Burkhard–Keller segundo a `Proximity by Int` no âmbito, e usa a desigualdade triangular —
++       à qual a medida precisa de obedecer, de modo que o seu `Triangulable` precisa de ser `true`,
+
+@ 0 1 0 09dfb385f9bf6f8f132dc852fbf39a16
++       (`Lexicon(Map(t"colour" -> Colour.Blue))`), caso em que uma busca devolve os valores. Ele
+
+@ 0 1 0 1142dff696893f041dd8b70114f610cb
++       segura para ser partilhada entre threads enquanto está a ser construída.
+
+@ 0 1 0 0d1d684dac5338ab018d5d8656f98075
++       chaves e devolve os valores de uma busca; e `Lexicon[element]()` é vazio, para ser
+
+@ 0 1 0 010f57f61ee6a3e2163f317a4f15119f
++         da sua raiz até ao termo deste nó, o que permite que uma busca salte cada subárvore cuja
+
+@ 0 1 0 033dda910f20598b1d09909c31249843
++     entry #children   as subárvores filhas, indexadas pela sua distância até ao termo deste nó
+
+@ 0 1 0 04f4d343b53d83f3171cdd4557c27df4
++       assim que uma sugestão de "quis dizer" é produzida a partir de uma grande lista de
+
+@ 0 1 0 060704ecb4b0e6741784e378ffcb4b7f
++       busca custa uma leitura de array por carácter da chave, sem calcular o hash da chave
+
+@ 0 2 0 059bbc1f7cc750a21bd2a34feb66987b
++       um carácter fora do alfabeto é descartada silenciosamente. `.aho` constrói também os
++       links de falha de um autómato de Aho–Corasick, de modo que uma única passada sobre uma
+
+@ 0 1 0 03f532648149801708426cd8ee01bcf2
++       que pode ser partilhado livremente; `#add`, `#+` e `#++` reconstroem um novo com um
+
+@ 0 1 0 1f607bb9fdde9c5e1eea2ba7da28a8e6
++       são armazenados em caixa num array de `AnyRef`.
+
+@ 0 1 0 1ccfd7a1618afc761c87d40da4d3e3d9
++         Um mapeamento fixo de `Char` para um slot em `[0, size)`, com `-1` para um carácter
+
+@ 0 3 0 033517503cb2821905a17f8b72c2652f
++         builders predefinidos derivam um das chaves automaticamente, por isso a maioria de quem chama
++         nunca cria um. Só caracteres abaixo de 128 podem estar num alfabeto. Um alfabeto é
++         puro e pode ser partilhado por todos os dicionários construídos sobre ele.
+
+@ 0 2 0 19d501c871a41e4a160c5479f8886360
++     entry #slot   o slot de um carácter, ou `-1` se ele não está no alfabeto
++     entry #char   o carácter num slot
+
+@ 0 1 0 1fd1662a3243bc600c1f82a217c8d5f4
++       O seu alfabeto é vazio; `+` e `++` reconstroem-no com um alfabeto derivado das chaves.
+
+@ 0 1 0 0682a0cc1778859c18da84d90d620533
++       Uma chave com um carácter fora do alfabeto é descartada.
+
+@ 0 3 0 0166bda454a5f3fb161808ac081b3dba
++   entry #step   o nó alcançado a partir de um nó por um carácter, ou `-1` se nenhuma chave continua por esse caminho
++       A primitiva de cada busca: comece em `#root` e avance uma vez por carácter.
++   entry #value   o valor num nó, ou `null` onde nenhuma chave termina ali
+
+@ 0 1 0 1c55c9037babe77219c92dcb67325725
++       `dictionary + (t"key" -> value)`. O tipo de valor alarga-se para um supertipo comum.
+
+@ 0 1 0 1409fc502a65d1691c7ec8967a671b92
++   entry .ascii   a macro por trás de `a"…"`: verifica que cada carácter literal é ASCII, relatando o erro na sua posição
+
+@ 0 1 0 07985df86c7193420f94c9bf5f217ea4
++   entry .fuzzyMacro   a macro por trás de `fuzzy`: recolhe os padrões literais e escolhe o mais próximo em tempo de execução
+
+@ 0 1 0 1b47ee12612481ee0d6e1117918a25b0
++           Precisa de um `Char is Measurable` no âmbito (um given de `textMetrics`). O máximo, e

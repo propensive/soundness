@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 0d68a63de1e15ffb1ade298c0db68e5e
++ ordenação, e `Semver` implementa-as exatamente. Um literal de versão é verificado em
+
+@ 0 1 0 06ef840345c1ca6b068341f0a3cf8fe5
++ quanto as regras de precedência, incluindo as subtis:
+
+@ 0 1 0 14d70f274d2ae7ea0c7a2cddcae20b05
++ permite que imprimam os seus resultados:
+
+@ 0 1 0 0d50a3d589e13def1a7783295ce3edec
++ O [interpolador] `v"…"` escreve uma versão e verifica-a em tempo de compilação:
+
+@ 0 1 0 1fb4c9f46d514173021b6986fcbb656b
++ O texto é [descodificado](decoding.md#decoding-a-value) para o mesmo tipo com `as[Semver]`, e uma
+
+@ 0 1 0 15bdfdb5252b67031cacbc012ca9f885
++ sobre as suas próprias pré-versões:

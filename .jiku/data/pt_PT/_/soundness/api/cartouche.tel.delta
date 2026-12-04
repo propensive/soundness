@@ -1,0 +1,168 @@
+jiku 2 language
+
+@ 0 3 0 1e6c9c90aab152d31b7fbdc2d6bf7f1b
++     nomeia — uma nota junto a um ponto, um nome junto a uma cidade, uma percentagem numa fatia —
++     e, quando duas coisas estão próximas, os seus rótulos colidem. Cartouche toma cada rótulo (uma
++     `Caption`: o seu tamanho medido, o ponto que descreve e os lados em que pode ficar), junto com
+
+@ 0 3 0 03782839a5047d280b5c908aaf873b02
++     `Caption.Position` para cada um. Os gráficos usam-no para os seus rótulos; um mapa usá-lo-ia para
++     os seus nomes de lugares. O motor vê apenas geometria, num referencial com y para baixo, como o
++     SVG o tem: quem desenha o texto mede-o.
+
+@ 0 1 0 0996f94350f1943e19cb9438469138ba
++     por isso `arrange` executa esse código duas vezes. A primeira execução regista cada chamada
+
+@ 0 1 0 11c02490eb9231a30d1b488f7b67a8e8
++     `Arranger` em âmbito então resolve o arranjo inteiro; e a segunda execução responde a cada
+
+@ 0 1 0 1a8c2c82db579cef0d58dfb89682aad0
++     O algoritmo que faz o arranjo é o `Arranger` em âmbito: o guloso predefinido, do objeto
+
+@ 0 1 0 0baa0bdb97365a041a34e3d5cfe93aa4
++     Tudo é exportado para o guarda-chuva `soundness`, e o pacote de escolhas `arrangers` funde-se
+
+@ 0 2 0 1ca99a3dd4a2ce26091a03d723a9faba
++       `arrange(body)` executa `body` uma vez com um `Arranger.Pass` de registo, em que cada
++       `position` responde com `Caption.provisional` — o rótulo onde foi pedido, no seu lado de
+
+@ 0 3 0 1fd27fb53d18265e0d7e8d0303ff8853
++       descartado. O `Arranger` em âmbito então posiciona todas as legendas registadas em relação
++       aos obstáculos e ao canvas registados, e o corpo é executado de novo, com cada chamada de
++       `position` respondida pela sua `Caption.Position` resolvida, associada às chamadas da
+
+@ 0 1 0 05823818476a7845012ceebe9dac3df9
++       O corpo precisa de fazer as mesmas chamadas na mesma ordem nas duas execuções e não ter outros
+
+@ 0 1 0 0c346f1bb0d5842015d934c6db245af6
++       diferente, é respondida de forma provisória e registada como `Arranger.Pass#diverged`.
+
+@ 0 1 0 183418f9d417ce12146501505763a92d
++     opcionalmente, `attachments` (os lados em que pode ficar, do melhor para o pior; por omissão,
+
+@ 0 1 0 1bb49d510b4ab8310b5b06e31cc7f380
++     um marcador — e acrescenta-os ao arranjo. Precisa do `Arranger.Pass` que `arrange` fornece; só
+
+@ 0 1 0 066c99649d166b4f13c7c02f6c48aba2
++ entry .Caption   um pedido para posicionar um rótulo: o seu tamanho, o ponto que descreve e como pode ser posto
+
+@ 0 1 0 0f1ad300a365c03d11bd1e7995ed9864
++       Uma case class com a geometria de um rótulo. `width` e `height` são o seu tamanho medido; `x`
+
+@ 0 1 0 11b909488f87fbdc1394c2477573b703
++       melhor para o pior (por omissão, `Caption.Attachment.compass`); uma legenda sem nenhum é
+
+@ 0 2 0 1d596fa8d028cb1f0d98507f32f16250
++       bloqueados; o valor por omissão, zero, fixa-a. `padding` é a folga exigida em torno do rótulo. As
++       legendas com `priority` mais alta são posicionadas primeiro e, assim, mantêm os seus alvos.
+
+@ 0 2 0 0cc5784d25869f7004b54c0a1c372df7
++       houver ali, e tudo o que vem depois contorna-a: é assim que os rótulos das marcas de escala
++       e o quadro de legenda de um gráfico ficam parados enquanto os rótulos dos seus pontos se
+
+@ 0 2 0 09b7676082599fea1a21690d2b9a2136
++   entry #priority   a ordem de posicionamento: uma prioridade mais alta é posicionada antes e mantém o seu alvo
++   entry #fallback   se um rótulo que colide em toda a parte é desenhado mesmo assim ou ocultado
+
+@ 0 1 0 0b9170ae5689bbe10393f9e4ea8a1c71
++   entry .provisional   a resposta antes do arranjo: o rótulo no seu alvo, no seu primeiro lado
+
+@ 0 1 0 129c94decde1aea01deeee07080cdef3
++         Um enum, num referencial com y para baixo, de modo que `North` fica acima do alvo. Os seus
+
+@ 0 1 0 05f2b43c054bcf8816b1d18007d9124d
++         `Northwest` e `Center`. A âncora de um rótulo é a sua borda mais próxima do alvo: para
+
+@ 0 1 0 06d69c995def320c05bc0ec23c10d664
++         o seu centro; assim, um renderizador deriva o seu próprio alinhamento a partir do lado de
+
+@ 0 2 0 1ec0b945ed04177400258bcb08b5e22c
++     entry #dx   o deslocamento horizontal unitário do alvo até à borda mais próxima do rótulo: -1, 0 ou 1
++     entry #dy   o deslocamento vertical unitário do alvo até à borda mais próxima do rótulo: -1, 0 ou 1
+
+@ 0 2 0 0a464a33207d22420620f912a62e64d5
++       Um enum de dois casos. `Overlap`, o predefinido, desenha o rótulo na posição em que ele menos se
++       sobrepõe. `Hide` não o desenha: a sua `Caption.Position#visible` é `false`, o corpo não
+
+@ 0 2 0 1ee72b4189e966a9175e592f386a1323
++         Desenhada para um rótulo afastado do seu alvo além do limiar de linha de chamada do
++         arranjador. Ela vai do ponto mais próximo da caixa do rótulo até ao alvo. Os rótulos
+
+@ 0 1 0 11bf49b6cd1f166004315489ab1f8476
++         O que `position` responde. O texto é posto em (`#x`, `#y`) com o alinhamento que o seu
+
+@ 0 1 0 1521809f6e2087551a76c6f97d787dbd
++     entry #attachment   o lado do alvo em que o rótulo fica, do qual decorre o seu alinhamento
+
+@ 0 1 0 1878f4aba7d4f50a1e08c31c6ce8719a
++       disjuntas, e a sua magnitude só serve para classificar posições candidatas umas em relação às
+
+@ 0 2 0 0b7ba73e6d08904707fe17f5da9cd6b4
++         Dado pelas suas bordas `#left` e `#top` e pela sua `#width` e `#height`. Como obstáculo, a sua
++         sobreposição com outra caixa é a área que as duas partilham.
+
+@ 0 1 0 1705e82aa82d707303b6a292cae9dbab
++         borda esquerda da caixa; para `North`, o centro da borda inferior; para `Center`, o seu
+
+@ 0 1 0 12a8707fb754b65a009913d8b49c7077
++         De (`#x1`, `#y1`) a (`#x2`, `#y2`), com uma `#width` de traço que por omissão é 1. A sua
+
+@ 0 2 0 0020912e8820dfa70e61fc9748a53b70
++         recorte de Liang–Barsky, vezes a sua largura, de modo que um rótulo não pode tocá-lo. Uma
++         polilinha é evitada como o conjunto dos seus segmentos.
+
+@ 0 1 0 1588ea9614cba63913ef166703d02032
++       `arrange` usa o que estiver em âmbito: `.greedy`, do objeto companheiro, a menos que outro
+
+@ 0 2 0 1537d34ef8c7564d14609fe6d1f30f50
++       direções a um `step` de distância, depois a dois passos, e assim por diante até ao `reach` da
++       legenda ou até `rings` passos. A colisão de um candidato é a área da sua área ocupada, com a
+
+@ 0 1 0 170afa7d1b5ed1f611b362a8af0212e5
++       posicionada, mais a sua área fora do canvas e o comprimento da sua própria linha de chamada
+
+@ 0 3 0 0c6210b1b7cad12d0f1b8228bfc41935
++   entry #arrange   posições para as legendas, na sua ordem, dados os obstáculos e o canvas
++   entry .greedy   o arranjador predefinido: `Arranger.Greedy()` com os seus parâmetros predefinidos
++       No âmbito implícito, de modo que `arrange` não precisa de import; um given importado de
+
+@ 0 1 0 162fa3abc831b3ec18a9a2e606905d9a
++   entry .Pass   uma execução de um corpo de `arrange`: regista pedidos na primeira, responde na segunda
+
+@ 0 1 0 10840cf8ec56dc2214d0f3708807793c
++         O valor contextual que `arrange` fornece ao seu corpo, e de que `position`, `avoid` e
+
+@ 0 1 0 0ac556d72169dd99121c4b951b23d67b
++         partilhado e não pode ser construído em outro lugar.
+
+@ 0 1 0 0cd3b585b9c43cbd1c00fd2e344e6cc1
++         Uma chamada além das registadas, ou uma cuja legenda difere da da primeira execução na
+
+@ 0 1 0 06bfb5166d3257850ce6c730c9939d2e
++   entry .Greedy   posiciona cada legenda, em ordem de prioridade, no seu melhor lugar, dadas as já posicionadas
+
+@ 0 3 0 078e27f70e9b024711f8c5a588fdb203
++         Os parâmetros: `step` (por omissão, 4) é a distância entre anéis de candidatos, `rings` (por omissão,
++         8), quantos anéis buscar para fora, `leaderThreshold` (por omissão, 6), o deslocamento além do
++         qual uma linha de chamada é desenhada, e `leaderWidth` (por omissão, 1), o traço atribuído a uma
+
+@ 0 1 0 074815c7b2b2f1511e795365e94cf7b8
++         Parte do arranjo guloso e então move repetidamente uma legenda aleatória para um dos seus
+
+@ 0 1 0 023839af170cb20d19a401cb0ecaaf0c
++         forma todas as vezes, e `iterations` limita o trabalho com exatidão. As legendas que ainda
+
+@ 0 1 0 1d6322eb52d51051181250840f952deb
++         Parâmetros, com os seus valores por omissão: `seed` (`Seed(0L)`), `iterations` (4000), `temperature`
+
+@ 0 1 0 1ece2ce6f6fd9f9f18da5a36eb98bae4
++     entry #temperature   a temperatura inicial, que regula a facilidade com que um movimento pior é aceite
+
+@ 0 2 0 150c22cd56ee61281e11af5dcaa62ef4
++     entry #displacementWeight   quanto a distância de um rótulo até ao seu alvo pesa contra ele
++     entry #arrange   faz o recozimento do arranjo a partir do início guloso, depois oculta o que precisa de ser ocultado
+
+@ 0 3 0 11cc6aa7d7f5754d1b917bb60dd4f200
++       O `Arranger` em âmbito decide como `arrange` posiciona os rótulos. O objeto companheiro de
++       `Arranger` fornece o guloso por omissão; importar um destes pelo nome, ou vincular um
++       `Arranger.Greedy` ou `Arranger.Annealing` configurado como given local, substitui-o.

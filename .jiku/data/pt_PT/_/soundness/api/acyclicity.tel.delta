@@ -1,0 +1,425 @@
+jiku 2 language
+
+@ 0 1 0 06b84842c5051d8c0ff645876843c620
++     o grafo acíclico. O seu tipo central é `Dag`, um grafo que **não pode conter um ciclo**: toda
+
+@ 0 1 0 05fd9083c5b56fc118e41172a5a26023
++     dele estão `Digraph`, o grafo dirigido geral que pode conter um ciclo e é convertido num
+
+@ 0 1 0 1694c628a1bdbd271992732484186bd4
++     mantém a sua ordem topológica atualizada à medida que as arestas chegam e que, congelado, é a
+
+@ 0 2 0 14a2a3edbdbc484e1957296fa8e28be7
++     Cada aresta é lida como uma **dependência**: `a -> b` significa que `a` depende de `b`,
++     então os `successors` de um nó são as suas dependências, os seus `predecessors` são os seus
+
+@ 0 2 0 00e21fb3e511e8560e85badf2899eba5
++     `sinks` são os nós dos quais nada depende. Uma ordem topológica lista cada nó *depois* de
++     as suas dependências.
+
+@ 0 1 0 1f2867cda17d1aae1e67a9dfd18806dc
++     `Map[node, Set[node]]`, um `Ledger` — partilham um vocabulário por meio da classe de
+
+@ 0 1 0 018bcd1873e9633a1b8787e693a6e8e2
++     com o do próprio guarda-chuva. O único given que um utilizador importa pelo nome é
+
+@ 0 1 0 1fca723ee0f6fa551015eb3737ab527a
++       na leitura de dependências, as suas dependências. Cada destino de aresta é ele próprio um
+
+@ 0 1 0 0b869070c6d340d70be64dcd432e0c25
++       `Dag(topology)` consome um `Topology`, que é acíclico por invariante. Cada edição então
+
+@ 0 2 0 0176666ecc41f1d40a9570f242dd3843
++       tenham. Como coleção, um `Dag` são os seus nós em ordem topológica (`traversable`), então
++       `dag.has(n)`, `dag.size`, `dag.each(…)` e `dag.map(…)` aplicam-se; `map` responde um
+
+@ 0 1 0 1f60298fff971b721b3eba13ac8fb1bf
++       vez de um fold de `add`s, e um grafo editado muitas vezes fica melhor descongelado num
+
+@ 0 1 0 12a6ceee2d730d490c42ec12170e8e4e
++       Dois `Dag`s são iguais quando as suas adjacências são, qualquer que seja a ordem em que os seus
+
+@ 0 1 0 00c4c81e5eb630d6012f6d3a245ef2cf
++   entry .apply   um `Dag` a partir de arestas, de nós com os seus sucessores, de um conjunto de nós e uma função, de um `Map` ou de um `Topology`
+
+@ 0 1 0 10630c08de50f36a1f69600be36142cd
++       - `Dag(a -> b, a -> c, …)` apenas a partir de arestas: as duas pontas de cada aresta se
+
+@ 0 2 0 0c481249c89832b804adf05fea0cdb54
++       - `Dag(a -> Set(b, c), b -> Set(), …)` a partir de cada nó com o seu conjunto de
++         dependências; um sucessor sem entrada própria torna-se um nó sem dependências.
+
+@ 0 1 0 1e0bcd9d562822220d8148918c55ab6d
++         sucessor fora do conjunto torna-se um nó. Este recebe o seu `Tactic[Dag.Error]` como um
+
+@ 0 1 0 190c92d6525dd225005b3f88bf52722c
++         sobre cada destino.
+
+@ 0 1 0 1ad80147365c7a10020703a71bb60537
++   entry .dot   um `Dag[Text]` como um digraph DOT do GraphViz, com o texto de cada nó como o seu identificador
+
+@ 0 1 0 133383cf6b0d38960a1853d27df23a7e
++       `"a" -> "b"` para cada aresta. O texto de um nó dá nome ao seu nó DOT, então precisa de ser
+
+@ 0 1 0 00bfc82a3ef1050c007c9b09cdb45073
++       nó que não seja lança `Name.Error`; um `Tactic[Name.Error]` precisa de estar no âmbito.
+
+@ 0 1 0 0dc3aed4b8cef00115e1e4e161b9a826
++         uma aresta cujo destino já alcança a sua origem e, da mesma forma, por `Topology#add`; o
+
+@ 0 1 0 147a369d673e9fa00cdbce2834f627d2
++         `lineage` para um nó que o grafo não tem — num `Dag`, num `Digraph` e pela extensão
+
+@ 0 1 0 17257913cdd259af005a1fdf9bcde180
++     entry .communicable   renderiza um motivo como a sua mensagem
+
+@ 0 1 0 18fd61d1923498d005e6889685112640
++       No âmbito implícito pelo companheiro. `nodes` são os nós na ordem em que foram dados,
+
+@ 0 1 0 05758c6d498edcfa1e40bf48207beaa9
++       Um `Dag` armazena apenas a direção para a frente, então os seus predecessores vêm de uma
+
+@ 0 1 0 018137104e27be830d6ca64e3293b1db
++       que é o que a extensão genérica `predecessors` precisa num `Dag`. Um `Topology`
+
+@ 0 1 0 064f1c8e8c16d67204b97bf8b609a01d
++       A instância `Topological`, no âmbito implícito. É ela que admite um `Dag` em
+
+@ 0 1 0 01e5929032eb36220558b054cd047983
++   entry .traversable   um `Dag` como coleção dos seus nós, em ordem topológica
+
+@ 0 1 0 11bcf04f99600f6217a2c346f37622e3
++       vocabulário de coleções veem os nós com cada nó depois das suas dependências.
+
+@ 0 1 0 073afb380290b2fa0be9ee144fe5e224
++       mapeados para um só, o que une as suas arestas e pode fechar um ciclo, então o resultado não
+
+@ 0 1 0 067a8a17afe9f4f60aed7e0754a55ae1
++   entry #successors   os nós para os quais um nó aponta: as suas dependências, ou o conjunto vazio para um nó ausente
+
+@ 0 1 0 0411f6d4732c1ec409c673e5d435657c
++       Onde um build ou uma instalação começa. O âmbito é o grafo inteiro, então nenhum
+
+@ 0 1 0 16efaad5098cfe3f1de7a9fbe37529dc
++   entry #linearized   os nós em ordem topológica: cada nó depois de tudo de que depende
+
+@ 0 1 0 092ea145eebf8d7c08a26832328e70e9
++       Constrói um `Topology` com os nós já em ordem topológica e congela-o. A forma congelada
+
+@ 0 2 0 02d5fe656eccbb32183e13d5328003d9
++       reconhecimento, e responde `reaches` em O(1) depois de a sua matriz de alcançabilidade ser
++       construída; `closure` e `reduction` num `Dag` passam por ela. Um grafo consultado
+
+@ 0 1 0 1abad53b87d33e6e04f4304ca4336e8b
++       custo é o tamanho desse alcance, não do grafo. Um novo destino torna-se um nó. O
+
+@ 0 1 0 0eed3a070647acb1125e0bddaa158477
++       O resultado pode conter um ciclo, então é um `Digraph`; `acyclic` verifica-o de volta
+
+@ 0 1 0 014c76df5c5b64a80787f39c4af358b8
++       Dois grafos acíclicos podem unir-se num cíclico, então o resultado é um `Digraph`.
+
+@ 0 1 0 11d611ada8a47fa31ae5be155c7952a5
++   entry #-   `dag - node`: o nó e todas as arestas em qualquer das suas pontas descartados
+
+@ 0 2 0 1d7b3dfa6dcc7f140466802ea53d8c9c
++   entry #bypass   o nó descartado, com cada um dos seus dependentes redirecionado para cada uma das suas dependências
++       Cada caminho que passa pelo nó sobrevive: cada predecessor ganha cada sucessor como
+
+@ 0 2 0 1bc08002119eb2421108cfdbee719238
++       Para cada aresta `a -> b`, cada nó de `lambda(a)` aponta para cada nó de `lambda(b)`, e
++       os nós de `lambda(a)` mantêm as suas próprias arestas dentro dele. O resultado pode conter
+
+@ 0 1 0 00e6ae9baf3e3e1a1dfe92dd4304bef0
++   entry #closure   cada aresta implícita tornada explícita: uma aresta onde quer que exista um caminho
+
+@ 0 1 0 1b2b0792cea5a9f7110f37eee6226e6f
++   entry #reduction   o grafo mínimo com a mesma alcançabilidade: cada aresta implicada por um caminho mais longo, removida
+
+@ 0 1 0 1b989d4be4b1bca104f3c21570f133d7
++       Calculada na forma congelada pelo método de Aho, Garey e Ullman sobre a sua matriz de bits.
+
+@ 0 4 0 0ba1b21360b9e20004dd234dea0b88a2
++       abordagem em camadas de Sugiyama, como o `dot` do GraphViz desenha. O `Ranking` no âmbito
++       decide a camada: a predefinição do companheiro, `Ranking.LongestPath`, coloca cada nó uma
++       camada abaixo da sua dependência mais profunda; `import rankings.balancedRanking` puxa
++       cada nó que tem dependentes para baixo, até à camada acima do seu dependente mais raso. O
+
+@ 0 1 0 16fdb9288d89691219114c9b484d5565
++   entry #traversal   um valor para cada nó, calculado a partir dos valores das suas dependências
+
+@ 0 1 0 0bb81506b2042b1a16227634e90d2b86
++       nó como um `Set`, e responde um `Map` de cada nó para o seu valor. Essa é a forma da maior
+
+@ 0 1 0 135f815186b3af1102d63bc1ebfe8966
++       propagada, um conjunto transitivo acumulado — sem recursão escrita à mão nem controlo
+
+@ 0 3 0 0d9711c7e63ea1ed0e1ea27896f778cf
++       nó para o conjunto de nós para os quais ele aponta — as suas dependências, na leitura de
++       dependências. Cada destino de aresta é um nó, então os construtores fecham o conjunto de
++       nós e uma aresta pendente é irrepresentável. Nada num `Digraph` pressupõe
+
+@ 0 2 0 126344da4e1a3a3017d66afe0c9651ad
++       os recortes totais num grafo cíclico (um conjunto de visitados, não recursão). Como
++       coleção, ele são os seus nós na ordem em que foram dados.
+
+@ 0 1 0 115df01853c9d62a1b6f31a4045f9b2d
++       `Dysasymptotic.LinearSize`. Dois `Digraph`s são iguais quando as suas adjacências são.
+
+@ 0 1 0 16b639811fa27f780f19bf14b1d2b530
++   entry .apply   um `Digraph` a partir de arestas, de nós com os seus sucessores, de um conjunto de nós e uma função, ou de um `Map`
+
+@ 0 3 0 169115bee7ffe409083abe0855f56fc7
++       `Digraph(a -> b, …)` a partir de arestas (as duas pontas tornam-se nós, na ordem da
++       primeira aparição), `Digraph(a -> Set(b, c), …)` a partir de cada nó com os seus sucessores
++       (um sucessor sem entrada torna-se um nó), `Digraph(nodes)(node => successors)` a partir
+
+@ 0 1 0 056f25542b6ccec30306f0201afce805
++       `Map[node, Set[node]]`, fechado sobre cada destino.
+
+@ 0 1 0 0a5caeae1bb201cf1ce324b118034137
++       No âmbito implícito pelo companheiro; `has` é uma consulta ao mapa.
+
+@ 0 1 0 01034bef77472e3d1ab5329c0c502d7f
++   entry .traversable   um `Digraph` como coleção dos seus nós, na ordem em que foram dados
+
+@ 0 1 0 0ef1066f8dc008b116b4097f5ce7c2b2
++       Para que código escrito sobre a superfície de `Dag`/`Digraph` possa pedir a qualquer um deles o seu `Digraph`.
+
+@ 0 1 0 0b5fcbcbf7343b7c0beffa980a18850f
++       Um novo destino torna-se um nó. `+` recebe a aresta como um par.
+
+@ 0 1 0 1543e99f0ee87b181e69ff1a0706f409
++   entry #-   `graph - node`: o nó e todas as arestas em qualquer das suas pontas descartados
+
+@ 0 2 0 02ea492ce888ea850f2a56acc6f98c39
++   entry #bypass   o nó descartado, com cada um dos seus predecessores redirecionado para cada um dos seus sucessores
++       Cada caminho que passa pelo nó sobrevive. Precisa de `Dysasymptotic.LinearScan`.
+
+@ 0 1 0 1eebf3283e0cddf109c448cbd1018de1
++       Total num grafo cíclico: `Digraph(1 -> 2, 2 -> 1).reachable(1)` é `Set(1, 2)`.
+
+@ 0 1 0 044f7d5e59e370f11809a3a08cd12850
++       profundidade que também deteta um ciclo fechado através de um nó que um ramo anterior
+
+@ 0 1 0 1deb7b945daedecb0715e96fce840385
++ entry .Topology   um grafo editado no lugar que mantém a sua ordem topológica atualizada e que, congelado, é a forma para consultas
+
+@ 0 1 0 07ed98ca326bc2f91f7e052d0574013c
++       posse exclusiva. O seu nome vem do que só ele mantém: uma ordem topológica dos nós, mantida
+
+@ 0 1 0 19e9affe02092edd1dd0994429adbe52
++       editável, e `Topology.freeze` consome-o para dar um `Topology[node]^{}`, no qual `add`,
+
+@ 0 1 0 1076f79812080b6005e6b18eebb07b1f
++       reconhecimento `LinearScan`. A sua matriz de alcançabilidade, construída no primeiro uso em
+
+@ 0 1 0 02673205229cd77d0cfb09dac1c3dd5d
++       Um `Topology[node]` sem anotação numa assinatura significa a forma editável `^`.
+
+@ 0 1 0 1233546999c8d56a1b0da05f2e9f6daf
++       pode ser editado, mantém-na, e um editável que tenha sido editado desde então recalcula-a
+
+@ 0 1 0 0a8a00fd287983e317524f13fd403f48
++       congelada. As chaves dos nós passam por boxing e são indexadas por hash numa tabela de
+
+@ 0 1 0 00bced8581ad0d3c06a7ed73e764cc87
++       duas cópias acrescentam os nós em ordem topológica, então nenhuma aresta precisa de ser
+
+@ 0 1 0 05a05f60601bec770c8b541a8fd4067a
++   entry .freeze   consome uma topologia editável e devolve-a congelada, como um `Topology[node]^{}`
+
+@ 0 3 0 00910ae4e58dd8681da845c21f18007b
++       editável (`Dag#freeze` constrói a sua própria). O handle é **consumido**: cada escritor é
++       aposentado estaticamente, então a referência que sobrevive abandona a sua exclusividade sem
++       uma cópia, e os métodos de edição já não podem ser chamados nela.
+
+@ 0 1 0 19d2185b49f6c9b611b9e3df8bcf0059
++       Os seus nós em ordem topológica, os sucessores de cada nó a partir da sua lista de saída, e
+
+@ 0 1 0 0155a31527d7946e197f77b38d497a3a
++   entry .traversable   uma topologia congelada como coleção dos seus nós, em ordem topológica
+
+@ 0 1 0 1dbd7f34b42702400e9534af2e80a550
++       classe, para que o verificador de separação veja apenas os seus argumentos.
+
+@ 0 1 0 0787301e319cde800fe553f4db37df9d
++   entry .hash   o hash de uma chave com os seus bits altos dobrados sobre os baixos; um auxiliar da implementação
+
+@ 0 2 0 09f887da23e1907718becd72533c2017
++       Apenas num handle editável. `add(node)` acrescenta um nó ao final da ordem, se
++       ausente, e responde o seu id interno; `add(from, to)` acrescenta a aresta (`from` depende
+
+@ 0 1 0 0abc9bee47667c7a1384d5454fd232e9
++       (`Reason.Cyclic`) é lançado pelo `Tactic[Dag.Error]` no âmbito e o grafo fica exatamente
+
+@ 0 5 0 073e66401de4b1f81e27102ec0558180
++   entry #remove   descarta um nó e todas as arestas em qualquer das suas pontas
++       Apenas num handle editável. Nós desconhecidos são ignorados.
++   entry #bypass   descarta um nó, redirecionando cada um dos seus dependentes para cada uma das suas dependências
++       Apenas num handle editável. Nenhuma reordenação pode ser necessária, já que todo
++       dependente já está acima de cada dependência na ordem.
+
+@ 0 1 0 05b19a2d8a39e6a51e94564df78fa5c4
++       mantida num handle congelado. `false` se qualquer dos dois nós estiver ausente.
+
+@ 0 2 0 135f0c699511861317e1c57207f00a60
++   entry #closure   cada aresta implícita tornada explícita, como um `Dag`, a partir da matriz de alcançabilidade
++       Para um handle congelado. A linha de cada nó na matriz torna-se o seu conjunto de sucessores.
+
+@ 0 1 0 1195ef29fbd823e512c3c91cbd7101ef
++       em ordem decrescente de posição, com uma união acumulada das suas linhas, decide cada
+
+@ 0 1 0 0c025b9272190c0819835d9e9c052378
++       sobre `node`: pode enumerar os seus `nodes`, responder os `successors` de qualquer nó — os
+
+@ 0 1 0 10b61de827d0b5cb0873aac1c57706ae
++       (`a -> b` significa que `a` requer `b`) são as suas dependências — e dizer se `has` um nó,
+
+@ 0 1 0 1a14a53b9e668cfc02820864a361a70a
++       um nó depois dos seus sucessores.
+
+@ 0 1 0 06029fe3fbb0f8690b15a99be4b4647e
++       uma no seu próprio companheiro), e aqui para qualquer `Map[node, Set[node]]` e
+
+@ 0 1 0 1e506382d9a9733a13993d14f19d4677
++       Os métodos devolvem `murmuration.Iterator`s, a coisa mais barata que cada representação
+
+@ 0 1 0 0d2c822fb235089200721049a3b1b749
++       própria que tenha um iterador da stdlib embrulha-o com `Iterator.from(…)`. Uma *função*
+
+@ 0 2 0 045aef64bd839ebe0d2fc07eab5b53fa
++       conjunto finito de nós nem um `has` decidível — e `explore` materializa uma num
++       `Digraph`. Uma representação que também armazena predecessores declara-o por meio de
+
+@ 0 1 0 00bf28896fb7d7501c2db47dda9f1958
++       No âmbito implícito pelo companheiro da classe de tipos, já que `Map` pertence ao
+
+@ 0 1 0 0e45c9cb10e844e30555c6b8ec146caa
++       Como `.map`, para um `Ledger`: as suas chaves são os nós, na ordem delas, e uma chave
+
+@ 0 1 0 08d82346f71bb2fb0087805fe53a635a
++   entry #has   se o grafo tem um nó, sem varrer os seus nós
+
+@ 0 1 0 1eff1f30669725e408ac2a0779da169e
++       um nó — os seus dependentes, na leitura de dependências — sem varrer todas as arestas. Um
+
+@ 0 1 0 19296161f6ebd3d9017942ce05fc4e7d
++       restrição. Um `Dag` ou `Digraph` armazena apenas a direção para a frente, e a sua instância
+
+@ 0 1 0 1afab773a1a3df950994b8dc2aee281b
++       transposta de todas as arestas, um custo fora do âmbito da pergunta, que
+
+@ 0 1 0 015404575161bf3d17ba36986cda1896
++     `reduction`, `traversal` e `layered` exigem-na, assim como os diagramas de `dendrology`,
+
+@ 0 1 0 022d28b293d1d0c200f7510ce3d9e40b
++       extensões tomam como o valor predefinido do seu parâmetro contextual, então um `Map` ou um
+
+@ 0 3 0 1ab03c2d3a36bdfc1e85b7a525371416
++       Um método em vez de um given: as extensões `reachable` e `closure` tomam-no como o valor
++       predefinido do seu parâmetro `using`, de modo que ele é alcançado sem uma busca aninhada de
++       given — que, para um recetor opaco como `Map`, veria o alias desfeito e não casaria com
+
+@ 0 2 0 108eb4846ef67ff61e188fc9ce3b9674
++       como um valor do tipo mais adequado para contê-lo: um `Dag` inverte-se num `Dag`, já que
++       inverter todas as arestas preserva a aciclicidade; um `Hasse` num `Hasse` em O(1),
+
+@ 0 2 0 05ae02c7353593ef1f2513472d44a040
++       congelado; e qualquer outra coisa `Nodal` num `Digraph`, por um fold sobre as suas
++       arestas por meio de `.generic`, que a extensão `invert` toma como o valor predefinido do seu
+
+@ 0 4 0 1a3ac6b615a54de00c390674c128c02f
++   entry .digraph   `Digraph` inverte-se em `Digraph`
++   entry .dag   `Dag` inverte-se em `Dag`: inverter todas as arestas preserva a aciclicidade
++   entry .topology   um `Topology[node]^{}` congelado inverte-se em outro
++   entry .hasse   `Hasse` inverte-se em `Hasse`, em O(1), trocando as suas duas direções armazenadas
+
+@ 0 2 0 1dfb8530fa633b4313d65f9b3eb61cf3
++       Um método, e não um given, pelo mesmo motivo de `Reachable.generic`: a extensão toma-o
++       como o seu valor predefinido, evitando uma busca aninhada de given que um recetor opaco
+
+@ 0 1 0 12c5e1c6915703dc1bcd5b818a174314
++       (`children`), deixando de fora cada comparação que um caminho já implica. Os divisores de
+
+@ 0 1 0 1cbe99e99798e1f31bff3e83ecc049ac
++       posterior torna-se um alias do primeiro, e as consultas sobre qualquer um deles respondem
+
+@ 0 1 0 1f14baf7b4603682136554b9e8e10e95
++       `dendrology` desenham-no diretamente. `dag` é a mesma relação como um `Dag`, e `Poset#dag`
+
+@ 0 1 0 012d228bfa087e60046a8c4baca6362d
++   entry #bottom   um novo elemento ligado abaixo de cada mínimo atual, numa única passada sem comparações
+
+@ 0 1 0 0bed64cc9d9b96a00ac7f1f00f5405f0
++       de modo que não precise de ser comparado com cada elemento. Ele torna-se o único mínimo, e
+
+@ 0 2 0 023afe9a54d4315f16cc18f8a0364ec5
++   entry #top   um novo elemento ligado acima de cada máximo atual, numa única passada sem comparações
++       A contraparte de `#bottom`: `Any` entre os tipos. Ele torna-se o único máximo.
+
+@ 0 1 0 0dbdf57be28a94341c8cf8f3d53b7310
++       não precisa de relacionar todos os pares. Um given é escrito como uma lambda:
+
+@ 0 3 0 05cbdd2161a8e42516bf843418fd1d41
++       Cada nó é atribuído a uma camada — por `Ranking.LongestPath`, uma camada abaixo da sua
++       dependência mais profunda, de modo que as origens partilham a camada 0; ou, com
++       `import rankings.balancedRanking`, puxado para baixo até à camada acima do seu dependente
+
+@ 0 1 0 0f67106920aa9ea2182f5104bceb409c
++       `Layering.Vertex.Virtual` em cada camada intermediária, de modo que cada ligação no
+
+@ 0 1 0 14c3aa5220d0bc23036f074ca2ecde1f
++   entry .Vertex   um slot numa camada: um nó do grafo, ou o ponto onde uma aresta mais longa passa
+
+@ 0 1 0 1534cf811b0790161dd465b8252dca53
++       Cada ligação une camadas adjacentes: uma aresta que abrange mais é quebrada nos seus
+
+@ 0 3 0 017bec8cb9ebe1e519f8eee8e2f8d65a
++       `LayeredDagDiagram` de `dendrology`. `LongestPath` coloca cada nó uma camada abaixo da sua
++       dependência mais profunda, de modo que cada nó que não depende de nada partilha a
++       camada 0. `Balanced` parte disso e então puxa cada nó que tem dependentes para baixo, até à
+
+@ 0 2 0 1d8e49ee310e36531b4463a5a055b0cb
++   entry .longestPathRanking   `Ranking.LongestPath`: cada nó uma camada abaixo da sua dependência mais profunda
++   entry .balancedRanking   `Ranking.Balanced`: cada nó com dependentes puxado para baixo até à camada acima do seu dependente mais raso
+
+@ 0 1 0 1b4f48e7e2ed2afc07eaa4b2dbdf1f4b
++       Cada identificador é emitido entre aspas duplas, então a regra `Dot.Identifier` é
+
+@ 0 1 0 080a89d4f46180200c256852b9fc6aef
++   entry .digraph   um grafo dirigido, nomeado ou anónimo, das declarações fornecidas
+
+@ 0 1 0 10d6f1eeae958c09139408388832dff1
++   entry .subgraph   uma declaração `subgraph { … }`, nomeada ou anónima, aninhada num grafo ou como alvo de uma aresta
+
+@ 0 1 0 1c69bd22f17c5f9f1bf71d8bae9e8074
++       num subgrafo: `a --> Dot.subgraph(b, c)`.
+
+@ 0 1 0 0fe783f01a2fd6400746972dc6c773c3
++       os operadores em `Name[Dot.Id]` produzem-nas; um `Subgraph` também pode servir de alvo de
+
+@ 0 1 0 1bd8519c196ad8d80aef3e41778e8bce
++ entry .explore   `start.explore(dependencies)`: materializa uma função de sucessores num `Digraph` explorando a partir de um nó
+
+@ 0 1 0 1212885cdd77c07908723b9fd16d6dc9
++     `acyclic` verifica-o.
+
+@ 0 1 0 0a7072e297b715c718bbad38ee61fd26
++     Abrange o grafo inteiro, então nenhum reconhecimento é necessário numa representação que
+
+@ 0 1 0 0d059e140e131cbb0efd9cd7b1e5149f
++     para um `Dag` ou um `Digraph`, que precisa de transpor todas as arestas para responder.
+
+@ 0 1 0 0fe5df2ea236c7051888f20a0630c866
++     `has` da instância; a busca em si é total num grafo cíclico. Um grafo com a sua própria
+
+@ 0 2 0 1a4ccdce1eaad66c1fc5a8c17f57e537
++     Um `Dag` num `Dag`, um `Hasse` num `Hasse`, um `Topology` congelado em outro, e
++     qualquer outra coisa — um `Map`, um `Ledger` — num `Digraph` por meio de
+
+@ 0 1 0 0a0571164d77e9cb16ee9e188e1869a7
++ entry .linearized   os nós de qualquer grafo `Topological` em ordem topológica: cada nó depois dos seus sucessores
+
+@ 0 1 0 03b601b84cfd5bee15ba769907ec27f2
++     Toma o `Ranking` no âmbito (`Ranking.LongestPath` por omissão;

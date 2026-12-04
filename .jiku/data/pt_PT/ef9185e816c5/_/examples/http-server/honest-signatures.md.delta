@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 05bd146872139716125f7e92150beb95
++ # Um método que precisa do pedido declara-o
+
+@ 0 3 0 011b1540ba3d77480d1151af705ccf5f
++ Dentro de um handler, `request` é o pedido a ser respondido. Ele é um valor contextual, então um
++ método que o lê precisa de pedi-lo, e pode então ser chamado de um handler, ou de um teste que criou
++ um pedido à mão, sem servidor nenhum.

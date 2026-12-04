@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c5ccf9e1a1459ec14820492149b73f1
++ `Mandatable` é a classe de tipos que converte um `Optional[T]` num
+
+@ 0 1 0 009d74ddf6446904175f13707575b556
++ `Unset.type` na sua união.

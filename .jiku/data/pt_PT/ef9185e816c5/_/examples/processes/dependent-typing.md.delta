@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0d24f71ad2acbb5f020dfd82d3fa09f6
++ # Um comando que conhece a sua própria saída
+
+@ 0 1 0 12e40a15ea3e75310c75237113f6adcb
++ Aplicado sem um tipo, um comando dá a saída que o seu nome sugere. O nome é lido do literal
+
+@ 0 1 0 1fe246770a279abe096ace9b47879127
++ O exemplo é compilado, e não é executado, já que lê um ficheiro.

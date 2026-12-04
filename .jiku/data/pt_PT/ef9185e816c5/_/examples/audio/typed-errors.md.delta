@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 013dd496bfc300d91c89c28d417d1b1d
++ Um dispositivo de entrada pode estar desligado, ou ocupado, ou incapaz de gravar na taxa que
++ lhe foi pedida. `record` nomeia essa falha no seu tipo, então um método que grava precisa de tratar

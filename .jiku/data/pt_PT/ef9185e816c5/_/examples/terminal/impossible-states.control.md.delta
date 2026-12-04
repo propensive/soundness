@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0fb1de2aa41444351183dc6162b59522
++ # Caracteres de controlo, e nenhum outro
+
+@ 0 1 0 04c409b80e8c260e07f0d2aa74b6c5b9
++ os caracteres de controlo que o ASCII tem. O tipo de `Ctrl` admite exatamente esses caracteres,

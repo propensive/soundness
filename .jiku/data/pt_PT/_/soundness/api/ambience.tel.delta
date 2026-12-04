@@ -1,0 +1,411 @@
+jiku 2 language
+
+@ 0 1 0 09aff62bbfbad30f03f20752acfad839
++     _Ambience_ representa o que um programa herda do lugar onde foi iniciado — as suas
+
+@ 0 3 0 0ba6108923ff45440becb2195dff0b71
++     um **diretório temporário**, as capacidades do **terminal**, o **sistema operativo** e o
++     **processador** em que é executado — como valores contextuais tipados, em vez das strings anuláveis
++     da plataforma crua, acedidas por chamadas estáticas globais.
+
+@ 0 1 0 19d6520ec37f61900ff309d55ff6cced
++     Cada origem é um trait pequeno: um `Environment` responde ao nome de uma variável com o seu texto
+
+@ 0 2 0 17f0423faf46076c1d91622469a86c93
++     `TemporaryDirectory` nomeiam, cada um, um diretório. Um método que lê de um deles recebe-o como
++     parâmetro `using`, de modo que a sua dependência do entorno fica visível na assinatura, e um
+
+@ 0 2 0 01890fab189c21081211ed126a8aac50
++     nome em camel case torna-se `EDITOR`), uma propriedade como um caminho de membros separados por
++     pontos de `System.properties` (`System.properties.user.home[Text]()`), e cada uma é descodificada
+
+@ 0 1 0 1d3d2a46725a45d20d750d57f5f9fd20
++     O ambiente e as propriedades reais nunca estão em âmbito por si sós: cada um é um given num
+
+@ 0 1 0 00f7108546f63fd8012dde2c4284a669
++     uma lambda, e `variables(name = value)` sobrepõe uma variável ao ambiente em âmbito.
+
+@ 0 1 0 16244b44953eb741059215566677eb03
++     base directory (e os seus equivalentes no Windows) como caminhos de qualquer tipo, um
+
+@ 0 1 0 02a6d6f3b72ce0271c94c84f1be03a09
++     prefixo, e `Searchpath` é o marcador de um plano de caminhos que faz busca numa lista de
+
+@ 0 2 0 048cea526083c11609acac0531de2d4b
++     ficheiro que importe `soundness.*`. Um `System.nanoTime`, `System.out` ou `System.arraycopy`
++     sem qualificação em tal ficheiro falha com _value nanoTime is not a member of object
+
+@ 0 1 0 0e1ca538b0c14f8b0eba05c2895494e2
++       um nome com o seu texto, ou `Unset` se ela não estiver definida, e `#entries` enumera todas as
+
+@ 0 1 0 05b1d4c325a5834e04aa7a722dd4ecec
++       um nome de membro em camel case torna-se o nome convencional da variável em upper snake case
+
+@ 0 1 0 14db88e54f8f888e03e5e1d17bef18a0
++       descodificado, por meio de uma instância de `Variable` para aquele nome e tipo. O companheiro
+
+@ 0 1 0 0741cfe7f8073dc5115fe0120edba028
++       As duas formas precisam de um `Environment` em âmbito e lançam `Environment.Error` quando a
+
+@ 0 1 0 0d9deac0d777b5b313e34c16d43b31be
++       O ambiente é uma capability, então um bloco pode ser executado com outro, e um given num âmbito
+
+@ 0 2 0 12b247d68c8742330627e1ef9d215450
++       Um daemon residente atende a invocações de muitos shells, cada um com o seu próprio ambiente,
++       e o ambiente global da JVM pertence ao shell que iniciou o daemon: num daemon, o ambiente
+
+@ 0 1 0 1c7f2ddee03a687d0e972b152bf3f05f
++       uma biblioteca de sistema de ficheiros oferecer isso.
+
+@ 0 1 0 1bbef63dcb2ae2f204c1a920e8724d82
++   entry .apply   lê uma variável pelo nome em tempo de execução, descodificada para o tipo pedido
+
+@ 0 1 0 00aca80f56e70491158a47e9d8e1d633
++       `Environment.Error` se ela não estiver definida. Precisa de um `Environment` em âmbito. Esta
+
+@ 0 3 0 145731858115a241064d0df4e3459899
++       `defaultName` da instância de `Variable`, a variável é lida do `Environment` em âmbito, e
++       o seu texto é descodificado pela instância para o nome e o argumento de tipo.
++       `Environment.Error` é lançado, por meio da `Tactic` em âmbito, quando a variável não está
+
+@ 0 1 0 0623786bc17091090bc7ffb107c564bf
++   entry .provided   um `Environment` a partir de qualquer `Environment.Provider` em âmbito
+
+@ 0 1 0 0bd02333f1c2de39039a3fe94a8bbf41
++   entry .Provider   algo que carrega um ambiente canónico, como uma invocação de CLI
+
+@ 0 3 0 0e08f3cfc355172d086a156eaf9dd914
++         invocação de um daemon, por exemplo) estende-o, e `Environment.provided` torna esse
++         ambiente o que está em âmbito onde quer que o fornecedor seja um given.
++     entry #environment   o ambiente que este fornecedor carrega
+
+@ 0 1 0 03d97f8623579a940ef6a0d97fa5478e
++         em âmbito; `safely(Environment.editor[Text])` resulta em `Unset`.
+
+@ 0 2 0 1d5c17450829590501d46152b617d277
++       O único método abstrato: o texto cru da variável, não descodificado. `Environment.apply` e a
++       forma de acesso a membro chamam-no e descodificam o resultado.
+
+@ 0 1 0 073def1e99047d880f79c57dc27a253d
++       as suas substituições às entradas, além das buscas.
+
+@ 0 1 0 1b5fcf213bd2bdb11a5cc89adcc3e9b1
++ entry .Variable   como uma variável de ambiente é nomeada e descodificada, pelo seu rótulo em camel case
+
+@ 0 1 0 1e717e6495251028081c8c22d8a7e80a
++       ler (`#read`) o seu texto como um `T`.
+
+@ 0 1 0 1beace117d22d1eb04912ac20d5912a2
++       O companheiro tem instâncias para as variáveis conhecidas, cada uma indexada pelo seu rótulo:
+
+@ 0 1 0 0e5a708a644e68ea1dae55d910c6928c
++       separada pela propriedade `path.separator` do `System` em âmbito (ou por `:` onde ele não a
+
+@ 0 1 0 0c99a7afba1063cf09dee6c7aa9ce16d
++       e `decoder` lê-o como qualquer tipo `Decodable in Text`.
+
+@ 0 2 0 1ffefbce8593d46102efe6ec52534940
++       Um programa pode declarar a sua própria instância para uma variável, como um given
++       `Variable["myVar", MyType]`, e `Environment.myVar[MyType]` lê-a.
+
+@ 0 3 0 1e70c84c1469c2820c6c476fb2d67444
++       `"xdgDataHome"` torna-se `XDG_DATA_HOME` e `"term"` torna-se `TERM`.
++   entry #name   um nome explícito de variável, que substitui o derivado; `Unset` por omissão
++   entry #read   descodifica o texto da variável para o tipo da instância
+
+@ 0 1 0 005fe5cf3345343c08037d7aa950fb46
++ entry .Protovariable   as instâncias de `Variable` de fallback para qualquer rótulo: como texto, ou como qualquer tipo descodificável
+
+@ 0 1 0 1c2534ab9962b41d0f221ca9ec4f7f81
++       descodifica-a com a instância `Int is Decodable in Text`. Normalmente não é referido
+
+@ 0 2 0 19b2277c0082799805dd9158bdaa4dc8
++   entry #generic   qualquer variável, como o seu texto cru
++   entry #decoder   qualquer variável, descodificada para um tipo que é `Decodable in Text`
+
+@ 0 1 0 0f9231e1899325280b7fba190f84ba0f
++ entry .variables   executa um bloco com variáveis nomeadas sobrepostas ao ambiente em âmbito
+
+@ 0 1 0 01716adf08a91b9e12d506f2c560ed49
++       `variables(name = value, …)(block)` nomeia cada variável em camel case e define-a na forma
+
+@ 0 1 0 13d43b2425be6a2f10eda00ca9e31960
++       `Environment` em âmbito, durante o bloco, que recebe o novo ambiente como parâmetro de
+
+@ 0 1 0 07c6ad41864b4c511ffc0e1d6c2372f2
++       bloco herda-as.
+
+@ 0 1 0 05e9e54d4b4ba6ac0c2c11673f85ab58
++       Um `System` responde ao nome de uma propriedade com o seu texto, ou `Unset`; o da própria JVM
+
+@ 0 2 0 16250cb6fc01a5060bb797f482266c27
++       caminho de membros que termina numa aplicação cujo argumento de tipo diz para o que o
++       valor é descodificado: `System.properties.user.home[Text]()`,
+
+@ 0 1 0 030ffb3f8102fd590c90b1741f6f487f
++       Propriedades e variáveis de ambiente parecem-se por serem dados textuais de chave e valor, e
+
+@ 0 1 0 0daec90a503ef2dd157c9c9b0e375a2b
++       case. Cada uma é descodificada no ponto de leitura, em vez de ser repassada adiante como
+
+@ 0 1 0 06980b7f4e27d38b171e43ed0b6f2fe1
++       Num ficheiro que importa `soundness.*`, este `System` oculta `java.lang.System`: escreva
+
+@ 0 2 0 07ced722f1e606450bc1b720e513efa2
++   entry .os   o sistema operativo em execução, descodificado da propriedade `os.name`
++       `System.os` lê `os.name` do `System` em âmbito e descodifica-o como `Os`, de modo que um
+
+@ 0 2 0 051dc10e5ed917ba1d5f59f68cdc4585
++   entry .architecture   a arquitetura do processador em execução, descodificada da propriedade `os.arch`
++       `System.architecture` lê `os.arch` e descodifica-o como `Architecture`, `Arm(64)` para
+
+@ 0 1 0 0c3eae7979ef03ca03d12a753cf045f4
++         em âmbito por meio da instância de `Property` para aquele nome e tipo.
+
+@ 0 1 0 15eb5eac6cc9e97d10bf364b6db487f0
++     entry .apply   lê uma propriedade pelo nome em tempo de execução, descodificada para o tipo pedido
+
+@ 0 1 0 13c1c86dafdc8c6f0c5bc69f6a0e3427
++       O único método abstrato, o texto cru. As leituras tipadas chamam-no e descodificam o
+
+@ 0 1 0 0654913897f66ca204ab2ece62a05231
++ entry .Property   como uma propriedade do sistema, pelo seu nome pontuado, é descodificada para um tipo
+
+@ 0 1 0 091f32c95f2272470b4668ee955c13b3
++       padrão da JVM, de modo que cada uma é lida como o seu tipo natural: `java.home`, `user.home` e
+
+@ 0 1 0 0d8f317194d8b64016cdb79624a300e9
++       da `Tactic` em âmbito se não estiver definida.
+
+@ 0 1 0 12bf1d875653dec5170d28ebcd772ab1
++       `Property[name, T](text => …)` é a instância que descodifica uma propriedade definida com a
+
+@ 0 2 0 1ef27e258fa47f030bebcd91c8c992d3
++   entry .generic   qualquer propriedade, como o seu texto cru; lança `Property.Error` se não estiver definida
++   entry .decoder   qualquer propriedade, descodificada para um tipo que é `Decodable in Text`; lança `Property.Error` se não estiver definida
+
+@ 0 1 0 0c8cb56c36430a3c1e2a582395ccf605
++       A propriedade é um decimal como `65.0`; o que se quer é a sua parte inteira. Lança
+
+@ 0 1 0 1223d1ee89d01bbf0455cbf5513e28b9
++   entry .osName   `os.name`, como texto; `System.os` descodifica-o como `Os`
+
+@ 0 2 0 1b94dd0a7f8636f9162eaf01c0e2ff32
++         `System.properties.user` é um `Property.Access["user"]`; `.home` estende-o para
++         `Property.Access["user.home"]`, e `[Text]()` lê-o. O nome é carregado no tipo, de modo
+
+@ 0 1 0 0501488eff155d5912df4a5996b2c0dd
++     entry #applyDynamic   estende o nome com mais um segmento e lê a propriedade num único passo
+
+@ 0 1 0 152f3b16687047941af14613752ca1fb
++     entry #apply   lê a propriedade nomeada do `System` em âmbito, descodificada para o argumento de tipo
+
+@ 0 1 0 0b5303e456a441e017e890a9ea4cd433
++         meio da `Tactic[Property.Error]` em âmbito; também por outras bibliotecas que leem uma
+
+@ 0 1 0 08f17b465f0c971f0fd9e5c68284e4fd
++   entry #read   descodifica o texto opcional de uma propriedade, dado o seu nome, para o tipo da instância
+
+@ 0 1 0 00ace17dafef9376060f5c5ad81ead7a
++ entry .Os   o sistema operativo em que um programa é executado, como um valor descodificado de `os.name`
+
+@ 0 1 0 0ef9aa45865785c9114bd1b446c01e02
++       Um enum dos sistemas operativos que a JVM informa — `Linux`, `MacOs`, `Windows`,
+
+@ 0 2 0 10674c459e6e59641d61bdfb843da42d
++       âmbito, e `text.as[Os]` descodifica qualquer texto de `os.name`, casando com o prefixo em
++       minúsculas, de modo que `Mac OS X`, `Windows Server 2022` e `SunOS` são descodificados como
+
+@ 0 1 0 08207bb45c9110e70d11b441847b0c74
++       `solaris`; `aix`; qualquer outra coisa é `Other(name)`. A descodificação nunca falha.
+
+@ 0 1 0 17a817e1d95a8f2b1ce3402f1ada0a10
++ entry .Architecture   a arquitetura do processador, como um valor descodificado de `os.arch`
+
+@ 0 1 0 0956786c23e996471524d263ed265ece
++       Um enum de famílias de processadores com o seu tamanho de palavra: `X86(32 | 64)`,
+
+@ 0 1 0 191ca40d1b2153950a0b4799c4d9d5e5
++       `System.architecture` lê a que está em execução a partir do `System` em âmbito, de modo que
+
+@ 0 1 0 1a412c85181b3f490ba9a9f556e142a6
++       A descodificação nunca falha; um nome não reconhecido é guardado como `Other(name)`:
+
+@ 0 3 0 0da6b23583393f790a01f9a9e39e0f7d
++ entry .Vm   a máquina virtual em que o programa é executado: o alvo de `Vm.intercept`
++     Um objeto sem membros próprios. É onde os eventos que a máquina virtual gera — o seu
++     desligamento, uma exceção não capturada, uma recolha de lixo — são interceptados, por meio de
+
+@ 0 1 0 0a269d4f91638f990119df383efa3abe
++       `systemWorkingDirectory` lê `user.dir` do `System` em âmbito, `wasiWorkingDirectory` é o
+
+@ 0 1 0 0b0578a5d5513eb11410611ae49be8ae
++       `workingDirectory[Path on Linux]` de nível superior resolve o que está em âmbito para um
+
+@ 0 4 0 1974764ca125345204156354e892d299
++   entry .provided   um `WorkingDirectory` a partir de qualquer `WorkingDirectory.Provider` em âmbito
++       Um given no companheiro, então dispensa import: onde quer que um fornecedor, como uma
++       invocação de CLI, seja um given, o seu diretório de trabalho pode ser convocado diretamente.
++   entry .Provider   algo que carrega um diretório de trabalho canónico, como uma invocação de CLI
+
+@ 0 4 0 1eaf8947677269c3046de7d5dc949147
++         Um trait com um único membro, `#workingDirectory`. Cada cliente de um daemon tem o seu
++         próprio diretório de trabalho, então o tipo da invocação fornece-o, e
++         `WorkingDirectory.provided` torna-o o que está em âmbito.
++     entry #workingDirectory   o diretório de trabalho que este fornecedor carrega
+
+@ 0 1 0 1efb2888b2385b130660c3b8d3f06dc8
++         Erro `↯/s.62.3`: _there is no working directory_. Lançado por código que precisa de resolver
+
+@ 0 1 0 1c5d48107c55717c178d950ae2c3d69d
++ entry .TemporaryDirectory   um diretório para ficheiros temporários, como um valor contextual
+
+@ 0 1 0 0149022adb849cb21bfe60a939f1bdc0
++       `systemTemporaryDirectory` lê a mesma propriedade do `System` em âmbito, e
+
+@ 0 2 0 0e6a4ef1255192761438b8cbd55e7962
++       em âmbito. O `temporaryDirectory[Path on Linux]` de nível superior resolve o que está em
++       âmbito para um tipo de caminho.
+
+@ 0 1 0 14e7c4b598fca8030e5254337258251b
++ entry .workingDirectory   o `WorkingDirectory` em âmbito, resolvido para um tipo de caminho: `workingDirectory[Path on Linux]`
+
+@ 0 1 0 00918acacfdca8f212f5d26468d05a2c
++     de trabalho vem do sistema operativo, então não é validado — e, caso contrário, a partir de
+
+@ 0 1 0 1f574fde262f57a01db5b17b6679f328
++ entry .temporaryDirectory   o `TemporaryDirectory` em âmbito, resolvido para um tipo de caminho: `temporaryDirectory[Path on Linux]`
+
+@ 0 1 0 1e0b31cecdd845850630af2173422ed8
++ entry .Xdg   os diretórios base do XDG, do ambiente quando definidos e dos valores predefinidos da especificação quando não
+
+@ 0 2 0 17f8667a53aa400e096274d3bc9a60ba
++       estado de um programa, respeitando o ambiente do utilizador (`XDG_DATA_HOME`,
++       `XDG_CONFIG_DIRS`, …) quando definido e recorrendo aos valores predefinidos da especificação sob o
+
+@ 0 1 0 0ea9f19a6b6ccd2e09e2f5a7b4ced16a
++       tipo o tipo de caminho a devolver, e precisa de um `Environment` e de um `System` em âmbito.
+
+@ 0 2 0 0130467e0a35fe99139f29ca64f02983
++       Usar estes, em vez de um `~/.myapp` fixo no código, é o que faz os ficheiros de um programa
++       irem parar onde as ferramentas de backup, sincronização e limpeza do utilizador os esperam.
+
+@ 0 1 0 13e412fb8945b81f0437a0ec39860fef
++   entry .runtimeDir   `$XDG_RUNTIME_DIR`, ou `Unset`: a especificação não lhe dá um valor predefinido
+
+@ 0 1 0 196887f05fe09c6e073237b28b4241ff
++ entry .Directories   os diretórios padrão do utilizador, com os locais do Windows no Windows e os do XDG nas demais plataformas
+
+@ 0 2 0 14e4fe8c41d5647f08a61b049e455eb9
++       Os mesmos diretórios de `Xdg`, escolhidos pela plataforma: quando o `System` em âmbito
++       informa um `os.name` que se descodifica como `Os.Windows`, os diretórios home de dados,
+
+@ 0 1 0 1e1a9bee66a177f10d7022b6fd9e53a3
++       `LOCALAPPDATA`, com os valores predefinidos convencionais sob o diretório home quando não definidos), o
+
+@ 0 1 0 14f82dc53baeb28408f75e8f65692fc7
++   entry .home   o diretório home do utilizador, de `user.home`, como um caminho de qualquer tipo
+
+@ 0 1 0 0738d444d840e37d0c744b6ad6d712e2
++   entry .homeText   o diretório home do utilizador, de `user.home`, como texto
+
+@ 0 1 0 0b9adbbb0bfdff171618fac487da8c5b
++ entry .Searchpath   o marcador de um plano de caminhos que busca numa lista ordenada de diretórios reais
+
+@ 0 1 0 05a54a5d422733450f31c1ecb7da7ea2
++       Um _plano de searchpath_ junta uma lista ordenada de diretórios numa única visão
+
+@ 0 1 0 0f5b56c3122d92d209bae6b153c002d2
++       no âmbito implícito, os givens de `serpentine` de que cada plano assim precisa: os caminhos
+
+@ 0 1 0 0cac64ed371da80f1f58198e6bc82ced
++       caminho absoluto de `galilei`, limitadas por um `Filesystem`, não se devem aplicar a um
+
+@ 0 1 0 0c6e9debdd03e50d034aab9d1a827174
++       apenas pelos seus segmentos.
+
+@ 0 3 0 0139ef14ac858e9e15e74f6b28fc0f4a
++       Um `Configurator` lê uma configuração pelo seu nome canónico em camel case (`logLevel`) de uma
++       origem, que é dona do mapeamento para o seu namespace nativo: `Configurator.environment` lê
++       `MYAPP_LOG_LEVEL` do `Environment` em âmbito e `Configurator.properties` lê
+
+@ 0 1 0 05cd67632bda75e20a17e9af69bc0278
++       Configuradores compõem-se com `#++`, e a ordem de composição é a ordem de prioridade: a
+
+@ 0 1 0 1281f2e68c6ba75302113ba962507011
++       Declarar um given `Prefix` é o que ativa a cascata predefinida, `.default`: as propriedades do
+
+@ 0 2 0 044310d6baf6eeac0ef9f642bf54bceb
++       duas, é tratada pelo tipo que consultar o configurador. Um given `Configurator` no âmbito
++       léxico substitui a predefinida, de modo que um ficheiro de configuração em qualquer formato entra
+
+@ 0 1 0 0007eb1d762257e30a31caf1f55d021a
++       `using Configurator`. Ele é partilhado, não exclusivo, já que a leitura não tem efeitos
+
+@ 0 1 0 12dbac734a54e4ca0e00ac67091d5505
++   entry .Prefix   o nome da aplicação, que prefixa as suas variáveis (`MYAPP_`) e propriedades (`myapp.`)
+
+@ 0 1 0 0141e2280c356c94166d1ac184ece6cc
++   entry .environment   o configurador sobre o `Environment` em âmbito: `logLevel` lê `MYAPP_LOG_LEVEL`
+
+@ 0 1 0 16d2afe621d33ff0127229127627f19c
++   entry .properties   o configurador sobre o `System` em âmbito: `logLevel` lê `myapp.log.level`
+
+@ 0 1 0 129d147b8e0e95f900272ddc4a8bd22c
++   entry .default   a cascata predefinida, propriedades antes do ambiente, ativada por um given `Prefix`
+
+@ 0 2 0 11de1c757544406d17b11854163679c7
++       `Prefix`, um `Environment` e um `System` estejam em âmbito; um given `Configurator` no
++       âmbito léxico tem precedência sobre ele.
+
+@ 0 1 0 1ece2f6e10a9ac3b025cc5aa90bf7fb4
++       O ambiente de que `Environment.editor[Text]` lê é o given `Environment` em âmbito, e a
+
+@ 0 1 0 0f4e94f1098979480d585f83a23c2e06
++       Enumerável: `entries` é o ambiente inteiro. Num daemon, este não é o ambiente de nenhuma
+
+@ 0 1 0 12264d80bb35943c13180ca09b158168
++       Para um teste ou um sandbox: cada leitura é `Unset`, então cada leitura tipada lança
+
+@ 0 1 0 14f60a9316a21d750628a1f0bfea729b
++       vinculada ao WASI convoca-o uma vez. Ele não consegue enumerar: `entries` é `Unset`.
+
+@ 0 1 0 0275861ca312cbc20b877ae962b2efd9
++       Precisa de um `Cli` em âmbito, a invocação, e é o ambiente dela: as variáveis do shell que
+
+@ 0 1 0 1f6aacff2c7cad7207165bcc5e0317ac
++       O `System` em âmbito é de onde `System.properties.user.home[Text]()`, `System.os` e os
+
+@ 0 1 0 1ced517a692e54111c21823f9e3d25b4
++       Para um teste que não deve depender da JVM em que é executado: cada leitura é `Unset`, então cada
+
+@ 0 1 0 17795a914a9907fa1bcdf3a267736911
++       O `WorkingDirectory` em âmbito é o que `workingDirectory[Path on Linux]` resolve, e aquele
+
+@ 0 1 0 0b64cff2900cb3761f108b51ea798a30
++       Num daemon, o diretório a partir do qual cada invocação foi feita é
+
+@ 0 1 0 1a0dd2be9569908e1832555ad00b5230
++   entry .systemWorkingDirectory   `user.dir` lido do `System` em âmbito
+
+@ 0 1 0 056212dfc6c16645021bebdc4e6a1697
++       Precisa de um `Cli` em âmbito, a invocação, e é o diretório de trabalho dela. Cada cliente
+
+@ 0 1 0 15e855ce7666331711d770c697f92a46
++       O `TemporaryDirectory` em âmbito é o que `temporaryDirectory[Path on Linux]` resolve. Um é
+
+@ 0 1 0 16f5882b9c4319dd190cc28aaec7f108
++   entry .systemTemporaryDirectory   `java.io.tmpdir`, exigindo um `System` em âmbito
+
+@ 0 1 0 1e29a2cf56a537501900cd0165fee8fc
++   entry .environmentTemporaryDirectory   a primeira de `TMPDIR`, `TMP` e `TEMP` no `Environment` em âmbito
+
+@ 0 2 0 0d745b7aa24aacd10c27e3ead33b5429
++       Um `Termcap` diz o que o terminal sabe fazer — se aceita escapes ANSI, a sua profundidade de
++       cor, a sua largura e altura — e a saída estilizada é renderizada para se ajustar a ele. Os
+
+@ 0 1 0 186758248beeb73a006045a691038706
++       um ficheiro ou um pipe, por exemplo — a largura é ilimitada e nada quebra linha. A
+
+@ 0 1 0 0eb34a24e64758b10bccda887b7cded0
++       O materializador `call` de um import WASI consulta a interface em âmbito para o id de

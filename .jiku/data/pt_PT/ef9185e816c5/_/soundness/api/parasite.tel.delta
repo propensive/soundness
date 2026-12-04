@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 9 0 1963af1247314b21161004391822564b
++     nenhuma delas automaticamente, já que `import pkg.*` nunca importa givens. O **modelo de threads**
++     é um `Threading` do objeto `threads`: `virtualThreads` executa cada tarefa numa thread
++     virtual da JVM, `platformThreads` numa thread de plataforma, `adaptiveThreads` na que a JVM
++     tiver, `pooledThreads` em threads portadoras reutilizáveis para fan-out de granularidade
++     fina, e `javascriptThreads` de forma ansiosa num único fio para o laço de eventos. A
++     **sucessão**, do pacote `probates`, decide o destino de um filho que ainda está em execução
++     quando o corpo do seu pai termina: `awaitProbate` espera por ele, `cancelProbate` cancela-o,
++     e `panicProbate` entra em pânico. Cada suspensão também precisa de uma `Tactic[Async.Error]`
++     no âmbito, que `strategies.throwUnsafely` ou um bloco `safely` fornece.
+
+@ 0 4 0 02624bf09fe8fdba01409949142ae550
++     próximo `snooze` ou `relent()`. Só uma tarefa cujo corpo sabidamente chega a um ponto
++     desses tem um `cancel`: `async` dá uma `Task[result] & Cancellable` quando o seu corpo é um
++     `Relenting[result]` — um que termina em `relent()`, `relent(value)` ou um `snooze` — e
++     uma simples `Task[result]` caso contrário.
+
+@ 0 3 0 0a172cdf22563cd51f2f2597b31de3aa
++       Quando o bloco termina, retornando ou lançando uma exceção, a `Probate` no âmbito decide
++       o destino de cada tarefa iniciada diretamente sob ele que ainda esteja em execução, e
++       cada daemon nessa situação é cancelado: nenhuma tarefa sobrevive ao bloco.
+
+@ 0 2 0 1b438aede536be2c0b2db710a68854c9
++       `probates`) e de um `Codepoint`, e o seu resultado é um `Tactic[Async.Error] ?=> result`, então
++       uma `Tactic[Async.Error]` precisa de estar no âmbito onde ele é chamado, o que
+
+@ 0 1 0 1c34831d0311ef7707543a932343f48c
++       O tipo do handle acompanha o do corpo. Um corpo que é um `Relenting[result]` — a sua
+
+@ 0 1 0 1775eb6bddf4485b0fded4f584d1f905
++     O seu resultado é um `Relenting[Unit]`, que também é um `Unit`. `relent(value)` faz o
+
+@ 0 1 0 11eea07a5afaa0b616aaf5f4e24bd25e
++     Uma `Task` só é um se o seu corpo era um `Relenting`, então `async(relent(6*7))` é uma
+
+@ 0 1 0 03276ad42e99fa5b037c35d0d41899e2
++       modo que, no retorno, nada do corpo ainda está em execução; o seu `await` então lança
+
+@ 0 1 0 1b6d5351d22237910bb4ef5f14554523
++     partir de um valor comum: as suas fontes são `relent()` e `snooze`, que dão um
+
+@ 0 1 0 07fb1c96be16354b0f7723e40480e8e0
++     tem de decidir onde o seu corpo pararia.
+
+@ 0 5 0 0be0bddaef5b32550a7f5237315f7ad3
++       Uma extensão sobre uma `List`, uma `Sequence`, uma `Chain` ou um `Set` de tarefas, e
++       sobre um `Iterable[Task[result]]`: `tasks.race()` aguarda uma promessa à qual cada
++       tarefa oferece o seu resultado, devolve o primeiro oferecido e cancela todas as tarefas
++       num `finally`, já que os outros resultados não eram desejados. Uma tarefa já concluída
++       vence de imediato. Precisa de um `Monitor`, de um `Probate.Shared` e de um
+
+@ 0 2 0 0766c0692282432e13a24adc6ae06212
++       `task.await()` espera sem limite; `task.await(duration)` lança `Async.Error(Timeout)` se
++       a tarefa não se tiver resolvido quando o prazo passar, e abandona-a nesse ponto sem
+
+@ 0 3 0 09a63b0542118d380be2dad299a42b4f
++       que o corpo lançou chega tipado como o `Error` do corpo, e o cancelamento como
++       `Async.Error(Cancelled)`. Uma tarefa pode ser aguardada qualquer número de vezes; os
++       joins seguintes devolvem diretamente o valor entregue.
+
+@ 0 3 0 0640a8643162b2a81264da4ee1d0e1c3
++       `awaitProbate`, para que cada filho execute até ao fim; trabalho puro pode usar
++       `cancelProbate`; e código cujo design é aguardar cada tarefa que cria pede
++       `panicProbate`, para que um `await` esquecido seja um erro, e não uma espera silenciosa.
+
+@ 0 2 0 12751773bfd1753117699bd845aa48e1
++       `probates` conformam-se trivialmente; uma sucessão que fecha sobre um recurso exclusivo,
++       ou sobre um `Tactic`, não pode ser entregue a uma tarefa.
+
+@ 0 2 0 0c90f47274f4a7140972539483bca168
++       design é aguardar cada tarefa que cria pede `panicProbate`, para que um `await`
++       esquecido seja um erro, e não uma espera silenciosa.

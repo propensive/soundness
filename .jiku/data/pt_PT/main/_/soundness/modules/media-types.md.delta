@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 11fed246ca872c12166aa065fa7a6250
++ primeiro delimitador é saltado, e um corpo que esse boundary não delimita lança

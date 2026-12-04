@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 00bd08584c197838127f6419de702450
++ **Este código já não é lançado, e o tipo já não existe.** `BoundsError` duplicava o motivo
+
+@ 0 1 0 0d5a78f1d7cb8a5008343f223e5688ee
++ agora lança `↯/s.106.3.3` no seu lugar. Ele era declarado no gossamer, que nunca o usou.

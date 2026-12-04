@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 12286f58c538a3561eb672f65000a42b
++ # Um ficheiro, lido como um valor
+
+@ 0 3 0 1f574908137d81af08b821f278a3e4c4
++ Um caminho, um documento JSON e uma case class vêm de três bibliotecas. Um ficheiro é lido como
++ JSON pelo `read` que o lê como texto, e o JSON é descodificado pelo `as` que descodifica qualquer
++ coisa, então um ficheiro torna-se um valor numa linha.
+
+@ 0 1 0 1416b76698327efe1802fceab2f8db38
++ O exemplo é compilado, e não é executado, já que não há ficheiro para ler.

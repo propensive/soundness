@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 058c24e00745ac57025aa18933f94396
++ que devolva `Optional`.
+
+@ 0 1 0 044852853585850b119c23980125eca8
++ **Resolução.** Garanta que os dois caminhos partilhem a mesma raiz antes de relativizar; caso
+
+@ 0 1 0 031b65c34d27d5c1126bae0ebc639035
++ Um componente (nome) do caminho é inválido para o sistema de ficheiros de destino: por exemplo,
+
+@ 0 1 0 183a08ea2a3754010bacf5fa3c83b314
++ de compô-los num caminho.

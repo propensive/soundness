@@ -1,0 +1,98 @@
+jiku 2 language
+
+@ 0 2 0 0d2234b32e8e9b8f121f05735597c5b6
++ O Soundness está a ser construído rumo a um único destino: o ponto em que uma equipa séria pode
++ adotá-lo em aplicações reais. Não um número de versão, nem uma cerimónia — um conjunto de
+
+@ 0 1 0 0dbfb63cba2073211a93c29c75222ab1
++ descreve o caminho: nove trilhas paralelas, cada uma com o seu próprio estado final, distribuídas
+
+@ 0 2 0 1cb87754ae6dbad70fe2a7eb31a52e1a
++   partilham uma única API; a variação é um parâmetro, não um nome. Se duas coisas
++   partilham um nome, elas são a mesma coisa; se têm nomes diferentes, não são.
+
+@ 0 2 0 1adbe75a6b83a3c5004eea9f29730260
++ - **Aprendível, documentado, especificado.** Cada API é documentada; cada mensagem de erro é
++   informativa e tem uma página documentada; cada ideia nova tem uma especificação. A
+
+@ 0 1 0 07f43e9c700287010fccd224f0444ff8
++   Soundness acontece por meio das suas próprias ferramentas — `fury`, `fume`, `flame`, `fluence`,
+
+@ 0 2 0 1636c32f5577011e0b777029349777ce
++   flame, fluence — são desenvolvidas nos seus próprios repositórios; este roadmap acompanha
++   apenas o que o Soundness precisa de fornecer a elas. O Soundness é construído com o compilador
+
+@ 0 1 0 158c37561e90b9bd15a929d846d7de73
++   artefactos publicados continuam legíveis pelo compilador Scala oficial.
+
+@ 0 2 0 0f2c498c218ddd8b0e44153ec1d2e39d
++ Cada trilha fica no seu próprio ficheiro e segue a mesma forma: um breve preâmbulo a dizer por
++ que o seu estado final importa, seguido de uma sequência de itens numerados. Cada item usa um
+
+@ 0 5 0 017f13a445112358116b0023427a0953
++   mantém o seu título, ganhando uma linha `Done:` que nomeia o commit ou o pull request que o
++   encerrou. A única exceção é um item cujo critério *é* a remoção de um artefacto.
++ - **Cada critério é um comando ou um facto observável.** Um bloco `Done when:` contém um comando
++   executável com a sua saída esperada como comentário no fim, ou declara um facto sobre a
++   existência de um ficheiro, o seu vazio ou o status de uma verificação de CI. Nada mais é
+
+@ 0 1 0 0d66294ac945fee70160c1050087e4eb
++   silenciosamente num número desatualizado.
+
+@ 0 1 0 13de41929c848eeb18714c76962aabda
++   horizonte próximo desbloqueia; o *longo* aproxima-se do estado final da trilha. O progresso é
+
+@ 0 2 0 13f31f288aa45c0808707b7d336cf3d6
++ - **O status fica em [`status.tel`](status.tel).** Os ficheiros em prosa dizem o quê e por quê;
++   `status.tel` — um registo por item, legível por máquina, escrito em TEL — diz em que pé está
+
+@ 0 1 0 148507905ba39c7b18358267521429c5
++ Cada trilha tem um ficheiro, um prefixo de item e um estado final:
+
+@ 0 1 0 030a6dac7ee5b8d80ce29da0926bce2e
++ row  [O esgotamento da biblioteca padrão](core.md)  `core`  nenhum módulo acede às bibliotecas padrão de Java ou Scala exceto pela fronteira opaca de proscenium; nada com forma de Java fica visível em tempo de desenvolvimento ou de depuração
+
+@ 0 1 0 0ae5c999d24ae8f41676d1a011c3f971
++ row  [Documentação e facilidade de aprendizagem](documentation.md)  `doc`  um único sistema de documentação, cobertura completa, documentação de API publicada e um caminho do zero até uma aplicação funcional que um agente consiga seguir
+
+@ 0 2 0 1f4e5f6fbaa1da5c0da6650911d723d7
++ row  [Amplitude de padrões](breadth.md)  `brd`  os padrões restantes que uma equipa de produção espera: JOSE, TOML, WebAuthn, QUIC, IMAP
++ row  [Fronteiras entre módulos](modularity.md)  `mod`  cada módulo serve apenas ao propósito declarado; cada algoritmo tem uma única implementação; dependências rígidas tornam-se interfaces de classes de tipos; o build fica mais raso e mais largo
+
+@ 0 1 0 1ab84bb0ff4fb8701337850a17e47e28
++ `Needs:` de um item regista as suas dependências rígidas, inclusive as de dentro da sua própria
+
+@ 0 1 0 0d3687fda57d7a8d1b231d62514a8dcb
++ row  `dist-5`  `tool-4`  fury precisa de conseguir fazer build antes de poder publicar
+
+@ 0 1 0 07c855a479387c7a05e8317251599b6e
++ **Portões externos** — condições que bloqueiam itens, mas não estão sob o controlo deste
+
+@ 0 2 0 0f1d4ba1a9f6b72b18a25da8f1521d37
++ row  fury, desenvolvido no seu próprio repositório, passa a conseguir fazer o build deste repositório  `tool-4` e, por meio dele, `dist-5` e `doc-8`
++ row  A implementação de LIRA, agora no repositório `lira` (`dist-10`), faz a ida e volta de uma release do Soundness e publica-a  `dist-3`, `dist-6`, `dist-7`
+
+@ 0 1 0 172e1486a8b927151da5ba6f174ed99d
++ exigência de que os artefactos publicados continuem legíveis pelo Scala oficial (`safety-5`).
+
+@ 0 1 0 06f59b787989eb4e1aa83b3b25f20c67
++ row  Nenhum ficheiro fora de proscenium importa `scala.collection`  `core-3`
+
+@ 0 4 0 1a1fbca8dc0caee10301c83722565c1b
++ row  O manifesto de plataformas é imposto em CI, as suas exclusões têm motivos, e um APK Android é construído e assinado em CI  `plat-1`, `plat-2`, `plat-3`
++ row  `doc/api-reduction-candidates.md` já não existe  `api-5`
++ row  Cada tipo de erro tem um código bolt e uma página de documentação, verificados em CI  `doc-1`
++ row  Cada módulo publicado é coberto por um tópico de `doc/en/modules/`  `doc-4`
+
+@ 0 2 0 1fcc0333d8488f4b0827cca5e7356894
++ row  Cada mudança incompatível nas últimas dez releases consecutivas foi publicada com instruções de migração executáveis por agentes  `dist-2`
++ row  Cada release é publicada como arquivos LIRA atestados  `dist-7`
+
+@ 0 1 0 1a22971e7b31ff8413503966e75c7dc3
++ row  Um agente, seguindo apenas a documentação em `doc/`, leva um projeto novo do zero a uma aplicação web JVM e JavaScript testada e implantada, usando apenas ferramentas do ecossistema, e esse passo a passo é executado e registado em CI  `doc-8`
+
+@ 0 1 0 02e4eb3f268aac8c08a09565107c17ef
++ paridade total assim que o seu portão externo se abrir (`plat-4`, `plat-5`); e a garantia de
+
+@ 0 1 0 062da445869aeb1f125f43229144146d
++   compatíveis “as APIs mudam livremente” e “o código continua a funcionar”.

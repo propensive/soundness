@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1b2f5405b97911d10667ac155e0e5084
++ # `↯/s.68.8` — O nome não é válido em nenhum espaço de nomes no âmbito
+
+@ 0 2 0 146df16c9ff5492009dbe3bbea7914cd
++ Um literal `n"…"` é resolvido contra os espaços de nomes no âmbito. Este erro significa que
++ nenhum espaço de nomes no âmbito o admite.
+
+@ 0 1 0 1e3663cbb70d162b1d7353b9d5995cc6
++ Corrija o nome, ou traga para o âmbito o espaço de nomes pretendido, para que as suas regras se

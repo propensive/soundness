@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 12ef77fbd43e6c251bbf47c84ccc4b50
++ Descodificar um nome de host levanta um `Hostname.Error`, e descodificar um endereço IP um
+
+@ 0 1 0 08b26e7997d43a221d08661a39dc6123
++ exatamente o que pode correr mal.

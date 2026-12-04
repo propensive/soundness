@@ -1,0 +1,308 @@
+jiku 2 language
+
+@ 0 1 0 180be9fb06db369406d02c27b3da469c
++ info   grandezas físicas cujas unidades vivem nos seus tipos, com análise dimensional durante a compilação
+
+@ 0 2 0 0f6519031dbef20c084d6b3a9da3b37d
++     quando se encontram. Nada disso sobrevive até ao tempo de execução: um `Quantity`
++     é um `Double` opaco, cada operação é `inline`, e a suíte de testes inspeciona o bytecode
+
+@ 0 1 0 169db8be9c4dd2a71aa48c89af9f2a02
++     precisa de um given `Ratio` apagado, encontrado pelo âmbito implícito, e a unidade
+
+@ 0 1 0 0dd65ee0968b89c51b4e004ca4d95837
++     Um `Amount` dá a uma combinação de dimensões o seu nome físico (`velocity`,
+
+@ 0 1 0 0eddb1ab8b5911f31ed5369e858ac4b4
++     dá a uma unidade o seu símbolo para `show`; uma `Redesignation` dá a uma medida derivada um
+
+@ 0 2 0 1abf39107eef5a07166e892dc9952520
++     A temperatura é a única grandeza medida a partir de um zero arbitrário, por isso tem o seu
++     próprio tipo opaco, `Temperature`, criado numa escala (`Celsius(30)`,
+
+@ 0 2 0 10303ff01cc38a271982a69d94411286
++     - `quantitative.core` — `Quantity`, `MetricUnit`, `Temperature` e a sua aritmética, as
++       sete dimensões e os seus tipos `Units` do SI, `Amount`, `Ratio`, `Principal`,
+
+@ 0 1 0 092f4ffe14556214144a01ef20a170c2
++       unidades imperiais com os seus tipos `Units` (`Foot`/`Feet`, `Pound`/`Pounds`, …), unidades
+
+@ 0 1 0 1947c90272a3d34607a5ca5ca4a9cc8c
++     `constants` fundem-se com os do próprio guarda-chuva. A escala de temperatura é uma
+
+@ 0 1 0 0edb588887c1ba981b1040ef830759d2
++ entry .Quantity   um número com as suas unidades no tipo: um `Double` opaco com aritmética verificada
+
+@ 0 1 0 15f244c7fb317e0b1af5c29371c63f00
++       `Double` cujo argumento de tipo, um `Measure`, regista as unidades em que é medido. É
+
+@ 0 1 0 1808c6d3300081aa0a6433c9e9e6620b
++         do mesmo tipo de unidade, e é exato até ao último bit.
+
+@ 0 1 0 03b6c9c3840d0bec06da731d2ab0d31b
++         cada potência por dois ou por três e são erros de compilação quando uma potência não é
+
+@ 0 1 0 1c12067bde38fe0c17fa98625eab0597
++       Uma grandeza é renderizada por `show`, que precisa de um `Decimalizer` no âmbito e
+
+@ 0 1 0 18ee9ecb5baddb0319ab07e5df7c348b
++       argumento de tipo; os mesmos nomes numa instância — `convert`, `normalize`, `invert`,
+
+@ 0 1 0 1f5c06b5af871b051468084b9500c9e3
++     companheiro marca-o como um `Double` por baixo.
+
+@ 0 1 0 106ecfa6ebef12ef043a4559a5db24bd
++ entry .Temperature   uma temperatura absoluta, medida a partir do zero absoluto, mostrada na escala que estiver no âmbito
+
+@ 0 2 0 038d32dacfa5109e1ab90c5abca6dd5d
++       Uma temperatura é criada numa escala, `Celsius(30)`, `Fahrenheit(86)`,
++       `Kelvin(303.15)` (este último precisa de `import quantitative.*`, pois o seu `apply` não
+
+@ 0 1 0 195e6bc9a3089abe1eb21061fdea93e8
++       comparam-se com `<`, `>`, `<=` e `>=`, pelo given `orderable` que o companheiro herda de
+
+@ 0 1 0 1bc5a9d3511c0a9b0df61ebc7e6c7056
++       Cada unidade é um construtor de tipo sobre a sua potência, um `Nat` (um
+
+@ 0 1 0 1d302e2fd261aaa4063880c1da6e8761
++       unidade e uma `Designation` para o seu símbolo; pode ser selado, já que nada o implementa
+
+@ 0 2 0 112311ea7a725359009a13729a428fe0
++     Símbolo `kg`: a sua `Designation` é `g` com o prefixo `Kilo`, e é por isso que o *valor* da
++     unidade é `Gram` (um milésimo de quilograma) e um quilograma escreve-se `Kilo(Gram)`. As
+
+@ 0 1 0 10e251c51cad9f381876ed36e1882451
++     degrau de um período ou carimbo de tempo de aviation e continuar a ser uma unidade comum.
+
+@ 0 3 0 087d11d6d1cf86f7130f5d5a3eb4f427
++     O trait que cada dimensão estende, cada uma um trait selado sem membros: um tipo
++     `Units[power, dimension]` nomeia uma, e a análise dimensional compara grandezas pelas suas
++     dimensões e potências, e não pelas suas unidades. As sete dimensões de base do SI são
+
+@ 0 1 0 0006ebbb9951c49e1fa44d3a50a8ffb6
++     dimensão própria é um trait que estende `Dimension`, com um tipo `Units` e, se as suas
+
+@ 0 1 0 03a5678c6c95be3f010595df77acf18c
++       `Ratio` entre duas unidades não principais não precisa de existir, já que cada uma pode ser
+
+@ 0 1 0 115daeefcb956841041b30ea40a2ec8d
++       no âmbito, ou a aritmética entre as suas unidades falha com _the operands both represent
+
+@ 0 3 0 0c99ffef14ad7ca0066c7a5c4a984d25
++     *tipo*, um literal `Double & Singleton`, então o given é apagado e a conversão reduz-se à
++     única multiplicação que denota; cada given `ratio` em `quantitative.units` é declarado
++     `erased`. As macros de aritmética encontram uma razão pelo âmbito implícito, tentando o
+
+@ 0 2 0 17e405c878c0df7f11e294b69ab54559
++       `NoPrefix` para qualquer unidade exceto o quilograma. `text` são os dois juntos. Os givens
++       das sete unidades de base do SI estão aqui, e cada unidade em `quantitative.units` traz
+
+@ 0 1 0 199bdc198a701158196f32e7c5d792e6
++   entry #siPrefix   o prefixo métrico com que a unidade é escrita por convenção; `NoPrefix` por omissão
+
+@ 0 1 0 10d854f5e9f4d764009fc4a7aaa98644
++       combinação: com `Redesignation.joules` no âmbito, `(45*Joule).show` é `45.0 J` em vez de
+
+@ 0 1 0 14dd2f4db5275d4102b17a317bdcb22e
++       âmbito, então nunca é escrita à mão; um `result` de dimensionalidade diferente é um erro
+
+@ 0 1 0 0a0ab9502ff33827118dc2fb64020bc0
++ entry .Quantifiable   transforma um tipo próprio numa grandeza: `value.quantify`
+
+@ 0 1 0 1685ae22aa7af85108c3fcd4172385d8
++     `quantify` transforma um valor num `Quantity[units]`, depois do que ele participa da
+
+@ 0 1 0 03887abf79248cbf12e8768029e20099
++ entry .Distributive   separa uma grandeza na sua parte numérica e nas unidades com que ela é recolocada
+
+@ 0 1 0 0d1b4dd9f0b6dd6001989d86e880571c
++       componentes numéricos de um valor (um só, para uma grandeza: o seu `Double`), e `place`
+
+@ 0 2 0 0b6b2ac150185f851d9e195336850eef
++       dos símbolos das suas unidades. `Distributive[measure](units)` constrói uma para um dado
++       texto de unidades, e o given inline `.distributive` deriva-a para qualquer
+
+@ 0 1 0 00bd9b16de3b2e640a36d647dda000d9
++ entry .MetricPrefix   um prefixo métrico, aplicado a um `MetricUnit` para ajustar a sua escala: `Kilo(Metre)`, `Mebi(Byte)`
+
+@ 0 1 0 1c671b7e59ab86161420d90b16638082
++       `10*Kibi(Metre)` é 10240 m. Cada prefixo SI de `Quecto` (10⁻³⁰) a `Quetta` (10³⁰) é um
+
+@ 0 1 0 1235c4670446ab850166437aa8b9f518
++       O prefixo aplica-se apenas a um `MetricUnit`, não a qualquer `Quantity`: `Kilo(Metre)` é
+
+@ 0 1 0 0c104befbb51d68610b54393a8b131ad
++       Os prefixos, com os seus símbolos e os fatores que denotam:
+
+@ 0 1 0 0c7d40e6319f6b6519c4b12dab200918
++ entry .Prefixes   os prefixos métricos para os quais `show` pode ajustar a escala de uma grandeza, como um given para as suas unidades
+
+@ 0 3 0 1a1ce2aee10911db1c2a3a3eba6a6392
++       given `Prefixes on units` no âmbito lista os prefixos entre os quais escolher, e `show`
++       escolhe o maior cujo valor ajustado seja pelo menos `minimum` (1.0 por omissão),
++       escrevendo o seu símbolo antes das unidades:
+
+@ 0 1 0 162f26f87d6a6cb60b79b3caed0c21ba
++       O prefixo é escolhido pela magnitude do valor, então um valor negativo ajusta-se como o
+
+@ 0 1 0 1de6b5532ae83dd41a657c1f7cb1d8d6
++       (`1.50 GB·s¯¹`); um given `Prefixes` simples, sem plano, aplica-se a qualquer grandeza.
+
+@ 0 1 0 155bd64aff4366fa1488244f7f99889f
++   entry #minimum   o menor valor ajustado que um prefixo pode produzir, 1.0 por omissão
+
+@ 0 1 0 1a94789d33b7c4d410a2562330eef261
++       a ser uma unidade comum; as outras radices são de aviation.
+
+@ 0 1 0 0eede009f3989f7d00b59e1aa4fe6dc0
++   entry .Irregular   um radix cujo comprimento depende da sua posição, como um mês
+
+@ 0 1 0 080c92b5f5af6952074d5a3338f487e0
++ entry .TemperatureScale   uma escala na qual um `Temperature` é lido: o seu sufixo e a sua leitura
+
+@ 0 1 0 0f4893011470cbf7146b9833ca96c44a
++       âmbito: `suffix` é escrito depois da leitura (`°C`), `kelvin(temperature)` é a leitura de
+
+@ 0 1 0 0c5d838c41c334d905ee36b727131863
++       âmbito, e a escolha nunca é implícita: `import soundness.*` não traz nenhum deles, e um
+
+@ 0 1 0 131b9f5897f2b7da0847a5ceb6b14cc9
++     `5*Metre` são cinco metros; `Kilo(Metre)` um quilómetro; `Metre*Metre` um metro
+
+@ 0 1 0 14e92eab6f023b1717eae3ac8be301a6
++     Um `Quantity[Ems[1]]` na dimensão `Typometry`, partilhado por CSS e pelas métricas de
+
+@ 0 1 0 0224ba241944e5380f31655a0456bfb9
++     `3*Foot` converte-se em metros quando encontra um: `2*Metre + 2*Foot` dá 2,61 m.
+
+@ 0 1 0 185b0369e04682ee08d50dace2962147
++       Símbolo `in`; uma polegada são 0,0254 metro. O seu valor de unidade é `Inch`.
+
+@ 0 1 0 1fa6e0750080a3c90d10a86112edcb70
++       Símbolo `ft`; um pé são 0,3048 metro. O seu valor de unidade é `Foot`, e
+
+@ 0 1 0 074cb909760c3ac710b6336880db80a3
++       Símbolo `yd`; uma jarda são 0,9144 metro. O seu valor de unidade é `Yard`.
+
+@ 0 1 0 0c37171c2e251b8b055ea4b2ba480fe9
++       Símbolo `mi`; uma milha são 1609,344 metros. O seu valor de unidade é `Mile`.
+
+@ 0 1 0 1ef4fe9711da2f9813a0c6b43d6ff47d
++       Símbolo `fur`; um furlong são 201,168 metros. O seu valor de unidade é `Furlong`.
+
+@ 0 1 0 0cee91b210fb5e2112958e9d1ea9fc2a
++       Símbolo `NM`; uma milha náutica são 1852 metros. O seu valor de unidade é `NauticalMile`.
+
+@ 0 1 0 0a5dd53ca8613c1015613244994bc1ef
++       Símbolo `ly`. O seu valor de unidade é `Lightyear`.
+
+@ 0 1 0 145653f46a3bc1a2019a3ee7fd76376e
++       Símbolo `gr`; um grão são 64,8 miligramas. O seu valor de unidade é `Grain`.
+
+@ 0 1 0 09dc720a03533fe00ee6f5db6777b3c7
++       Símbolo `oz`; uma onça são 28,35 gramas. O seu valor de unidade é `Ounce`.
+
+@ 0 1 0 0149d8a5d453200e1c0f1b66a4a0cf55
++       Símbolo `lb`; uma libra são 0,4536 quilograma. O seu valor de unidade é `Pound`.
+
+@ 0 1 0 168f53bfc00e348c1381161cdd382c3a
++       Símbolo `st`; um stone são catorze libras, 6,35 quilogramas. O seu valor de unidade é `Stone`.
+
+@ 0 1 0 00d4c07bf2e7314114b6f4343e8772ff
++       Símbolo `cwt`; um hundredweight são oito stones, 50,8 quilogramas. O seu valor de unidade é
+
+@ 0 1 0 0b090dd3e8db57a20119442e8b7ea4c0
++       Vinte hundredweights, 1016 quilogramas. O seu valor de unidade é `Ton`. Ela não tem
+
+@ 0 1 0 127798dde3ccc51608111ee4f5c41129
++       86400 segundos. O seu valor de unidade é `SolarDay`. O seu given `designation` é declarado
+
+@ 0 2 0 1f444c561ec7f11b0f26fb13e9c4de30
++       partilhada por CSS e pelas métricas de fonte — é um `Quantity[Ems[1]]` que não pode ser
++       somado a um comprimento físico nem convertido nele. `quantity` nomeia a sua grandeza `em`.
+
+@ 0 1 0 01cf31f836bbce931b07ea5133506336
++       Símbolo `em`. O seu valor de unidade é `Em`. Não há `Ratio` dele para nenhuma outra
+
+@ 0 1 0 0eb15a0a035afb451e5a36110e6f890e
++ entry .constants   as constantes físicas, como grandezas com as suas unidades
+
+@ 0 1 0 1be6a684ea06b0070d7e48e74dc5b93b
++       `PlanckConstant` como `6.63×10¯³⁴ m²·kg·s¯¹`. O pacote funde-se com o do próprio
+
+@ 0 2 0 10fbc96941e3beb411c83d0bbfddef3b
++       Não é para uso direto: o objeto existe para que os três tipos opacos tenham um âmbito em
++       que a sua representação como `Double` seja visível, e para que as macros aritméticas
+
+@ 0 1 0 0564c188cbec03e109931f6f07a3361a
++       `Temperature` são exportados daqui para o pacote `quantitative`, e as suas páginas lá trazem
+
+@ 0 2 0 0b0bd5bcd41b241c0c9a6e983e199c53
++         O `Map[Text, Int]` dos símbolos de unidade de uma medida e das suas potências, calculado em
++         tempo de compilação a partir dos givens `Designation`; `expressUnits` renderiza-o como
+
+@ 0 1 0 1441a1b0ab36487c0f761b53a4163ac9
++         que o `+` de symbolism expande inline num único `dadd`.
+
+@ 0 1 0 1af04b515c666ff1114e238b32479dd3
++         Como `.addable`, para a subtração: `2*Metre - 2*Foot` dá 1,39 m. `quantitySubOp` é a sua
+
+@ 0 1 0 0ab4e7b60a651dd10db290ad794a7094
++     entry .multiplicable   `*` entre duas grandezas: as unidades multiplicam-se, ou cancelam-se num `Double`
+
+@ 0 1 0 1d666be760980deb1405a1fc3e61f363
++     entry .divisible   `/` entre duas grandezas: as unidades dividem-se, ou cancelam-se num `Double`
+
+@ 0 1 0 0c24ea750fdc0ac21e74c384382a4769
++         um `Double` ou um `Int` por uma grandeza, invertendo as suas unidades; `divisibleDouble` e
+
+@ 0 1 0 0c29d8a96e3058700f9697f5f183fca7
++         É expandido inline num único `dneg`.
+
+@ 0 1 0 053734476c230d1116a4e7f3f66ba31a
++     entry .quantityAddOp   a forma `AddOp` de `.addable`, que o `+` de symbolism expande inline num `dadd`
+
+@ 0 1 0 05d9ba08dc626fd21fddce8d0caaff0b
++     entry .QuantityMulOpDouble   a classe `MulOp` por trás de `*` quando as unidades se cancelam num `Double`
+
+@ 0 1 0 1ad94e3f0f5bb7060d33521d30a6dc84
++     entry .QuantityDivOpDouble   a classe `DivOp` por trás de `/` quando as unidades se cancelam num `Double`
+
+@ 0 1 0 1a7bfc8e77f1ac9d0e4b365e4f583146
++         `Prefixes` em âmbito; veja `express`.
+
+@ 0 1 0 014a21478bbf7c901e6ff3de3d54b584
++         passada onde quer que uma duração genérica seja aceita, como num sleep ou um timeout.
+
+@ 0 1 0 02c533b72a419d46158088f1c87f6a09
++     entry .showable   renderiza uma temperatura na `TemperatureScale` em âmbito: `30.0 °C`
+
+@ 0 4 0 1d86031703eb0fbc04c910c7854fb491
++     entry .addable   `temperature + kelvins`: eleva uma temperatura num `Quantity[Kelvins[1]]`
++     entry .addable2   `temperature + rankines`: eleva uma temperatura num `Quantity[Rankines[1]]`
++     entry .subtractable   `temperature - kelvins`: abaixa uma temperatura num `Quantity[Kelvins[1]]`
++     entry .subtractable2   `temperature - rankines`: abaixa uma temperatura num `Quantity[Rankines[1]]`
+
+@ 0 1 0 1a1912864cc587aa02cb21172fb05dd5
++     entry #normalize   `quantity.normalize[Seconds[1]]`: converte uma dimensão para uma unidade escrita com a sua potência
+
+@ 0 2 0 0811cc3a2559547e05ce0aea5b10e5b6
++     entry #express   a grandeza como texto, escalada para um prefixo métrico se houver um `Prefixes` em âmbito
++         O que `show` chama. Com um given `Prefixes on units` (ou qualquer `Prefixes`) em âmbito,
+
+@ 0 1 0 12b1a33f00e3126b153872759787b138
++ entry .protointernal   a álgebra de unidades em tempo de compilação por trás de qualquer operação com grandezas
+
+@ 0 2 0 1fcc637fa3dc3fde02ba074e8c2f929b
++       implementações das macros. Uma medida é lida num `UnitsMap` de dimensão para
++       `UnitPower`; `normalize` converte as dimensões que dois mapas partilham para uma única
+
+@ 0 1 0 0c1285d8fa088050054e05d7ab8422ea
++       `Normalizable`. `Temperature2` é o trait que dá a `Temperature` o seu given `orderable`.
+
+@ 0 2 0 07b547b6958f4624148d8135131a6c8c
++   entry #UnitRef   uma referência a um tipo de unidade, com a sua `designation` e a sua `dimensionRef`
++   entry #DimensionRef   uma referência a um tipo de dimensão, com a sua unidade `principal`
+
+@ 0 1 0 021e1d44778f7fa603d35a42dc0eb518
++   entry #readUnitPower   lê um tipo `Units[power, dimension]` num `UnitPower`

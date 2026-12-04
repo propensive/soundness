@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 185e93bad6584532149135045fd27438
++ Uma case class descreve uma linha duas vezes: para o leitor de CSV, como os campos a descodificar,
+
+@ 0 1 0 1cd7ee6be53465a31070f2da32c3870b
++ [Tabelas](../../soundness/modules/tables.md#a-table-from-a-case-class) desenha-as.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 02d08ea332ca3dc802840453cd3591fa
++ Todos os charsets usam o sanitizador no âmbito.
+
+@ 0 2 0 175dea5e918f9a1001ff367aa691fc4c
++ A codificação tem o problema oposto: um carácter para o qual a codificação não tem bytes, como `é`
++ em ASCII. Por omissão, um `Codepage` escreve no seu lugar o substituto da codificação, `?`. Com
+
+@ 0 1 0 0f6307029c7fce0c17e92d76290d8851
++ que nomeia o carácter.

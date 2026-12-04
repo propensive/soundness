@@ -1,0 +1,111 @@
+jiku 2 language
+
+@ 0 1 0 0fd964a25f4804e0184fc956d5f152cb
++ disciplina, e não detetam nada automaticamente.
+
+@ 0 1 0 1fec3733070aa20f1a2de4e85e12932d
++ Aqui, as unidades de cada grandeza ficam registadas no seu tipo, e a
+
+@ 0 1 0 00f9d7323014e6841cb2b039c3fe2e99
++ comprimento e uma duração são tipos diferentes, e o compilador recusa-se a somá-los. A aritmética
+
+@ 0 1 0 09bcb52614849a8d1832d5f4c5209067
++ então esse recurso da linguagem também é habilitado. Um `Decimalizer` no âmbito fixa com quantos
+
+@ 0 1 0 0c953c9f139ae7081a0226c91e415794
++ inferidos, então raramente precisam de ser escritos, mas são eles que o compilador verifica.
+
+@ 0 2 0 093acfcd8cd86146090e1051f19085d0
++ Grandezas da mesma unidade somam-se e subtraem-se. A multiplicação e a divisão combinam
++ unidades, e produzem uma grandeza cujo tipo regista as novas dimensões:
+
+@ 0 1 0 0ee05244d71c117214be24420e8cec9e
++ ### Misturar unidades
+
+@ 0 1 0 0e91be37c4bcf45e1a4f91e4f9063c35
++ Unidades diferentes da *mesma* dimensão combinam-se livremente, e são convertidas
+
+@ 0 1 0 09a1b6adf9d6eda81cf734bef64e2491
++ definida numa linha:
+
+@ 0 1 0 02d854022f93e83009f54ab58b0bcfa0
++ `Mega`, `Giga`, `Milli`, `Micro`, `Nano` e os demais aplicam-se a uma unidade, para produzir uma
+
+@ 0 1 0 145739bd465ba8d3039fe34fb73f7cae
++ A massa é o único caso incómodo entre as unidades de base, porque a sua unidade de base no SI é
+
+@ 0 1 0 1a0a6bdf5ec43f3e126182507d198fae
++ quando os seus valores subjacentes coincidem até ao último bit. Uma conversão que introduz uma
+
+@ 0 1 0 11500d54a04f3c681b52b6b096d29706
++ O `==` simples é reservado para grandezas que já partilham um tipo de unidade, caso em que ele
+
+@ 0 2 0 1d3ca06bc25f1e2f088596b561374937
++ comprimento em metros multiplicam-se numa energia. Cada grandeza também pode nomear a sua
++ própria dimensão, calculada a partir das suas unidades, e até uma combinação incomum resolve-se
+
+@ 0 1 0 16c927ef8ab647bb1262e2c20166f90f
++ `show` escreve uma grandeza, e precisa de um `Decimalizer` no âmbito para fixar o número de
+
+@ 0 1 0 074866905255ac83122198f222f6b4d6
++ grandeza substituída numa string simples, portanto, perde silenciosamente justamente aquilo
+
+@ 0 1 0 1a091334b0522a031c0020556c20bd8e
++ Em vez da notação científica, uma grandeza pode escalar-se para um prefixo métrico na exibição.
+
+@ 0 1 0 19e7dc210aa9822c15daeb294f17422c
++ ### Definir uma unidade própria
+
+@ 0 1 0 1e99700c9b5992300e598c7a8007d899
++ unidades de segundos inversos. Dar-lhe uma dimensão própria torna-o distinto de qualquer
+
+@ 0 1 0 003ed4c60bf5a24516d424bd88d6d5a5
++ `Quantity[Flops[1] & Seconds[1]]`, e uma `Designation` dá-lhe um símbolo para exibição.
+
+@ 0 1 0 02bdc858c0c9efc7062f082f1eb42c75
++ contribui com nenhum trabalho em tempo de execução além da multiplicação que ela de facto denota.
+
+@ 0 1 0 090514b9734dd6ce168b4d077e4205b1
++ Nem todas as medidas são um único número numa única unidade. Antes do sistema métrico, as grandezas
+
+@ 0 1 0 19b8de156c0d04050c66785ef68c05df
++ Um `Quanta` representa um desses valores: um número inteiro de cada unidade numa cascata
+
+@ 0 2 0 15d89eed09f93a601241699af08ec391
++ A cascata é verificada à medida que é escrita. Cada unidade nela deve ter a mesma dimensão, então
++ misturar segundos numa cascata de comprimentos não compila, e a base deve ser uma unidade, e
+
+@ 0 1 0 08bd31a22e205f7f009ea79a9c1c5bdd
++ que toda a gente precisa.
+
+@ 0 2 0 0b7c7b45292d405d0b4c19eec146a4cb
++ A temperatura é medida a partir de um zero arbitrário, e não a partir do nada, então ela
++ comporta-se de forma diferente de um comprimento ou de uma massa. Trinta graus mais trinta graus não
+
+@ 0 1 0 0f83eca44d8ac11b1c813abedada471d
++ Quatro escalas aparecem, e elas dividem-se em dois tipos. Kelvin e Rankine medem a partir do zero
+
+@ 0 1 0 06afc748f5c4edd30fe09333686e6c32
++ Uma temperatura é criada numa escala nomeada, e exibida na escala que estiver no âmbito:
+
+@ 0 1 0 00ac8c282428d21a09dab34a6587a82a
++ Ler a mesma temperatura numa escala diferente é, assim, uma questão de importar outra escala,
+
+@ 0 1 0 1d5c5da67fb2e0df09df5c3620283a6d
++ Uma coleção de grandezas que partilham uma unidade reduz-se a uma grandeza, e cada redução
+
+@ 0 1 0 188f2e6f99ecf2060266eac4ab88cdb1
++ ### Quantificar os seus próprios tipos
+
+@ 0 1 0 1bb99e22232b66c012a38ba8f78071d9
++ ponto tipográfico, que é um setenta e dois avos de polegada, torna-se um comprimento real:
+
+@ 0 1 0 189fd7e7b1a67ac10070e5e7e4146dbe
++ Os dois termos da soma resultam numa distância: uma velocidade vezes um tempo, e uma aceleração
+
+@ 0 2 0 1f8bc6c96ec171970015ced1869f83b7
++ Nada disso sobrevive até ao bytecode. Uma `Quantity` é um tipo opaco sobre um `Double`, as suas
++ unidades existem apenas no tipo, e cada operação é `inline`. Um cálculo dimensional, portanto,
+
+@ 0 1 0 19930a78573183ac081d3c0e731e45d8
++ - [Geografia](geography.md) e [Química](chemistry.md) baseiam-se em grandezas.

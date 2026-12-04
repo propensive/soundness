@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 2 0 0ea16ba8b26306960ae5aa8c7ba1b161
++     Internamente, uma permutação é a sua
++     [tabela de inversões](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics))
+
+@ 0 1 0 16fb77c548171b5c086eb7fbd0712d8d
++ entry .Permutation   um rearranjo reversível de uma sequência, armazenado como a sua tabela de inversões fatorádica
+
+@ 0 7 0 1634dfcc2b15dadc0f01ab997b85c75f
++       Aplicada a uma lista, ela rearranja os elementos (`#apply`); `#inverse` desfaz-a. Uma
++       permutação não regista o comprimento a partir do qual foi construída, apenas as posições
++       iniciais que ela rearranja, a sua `#extent`: a identidade de qualquer tamanho é
++       `Permutation(Factoradic(0))`, e `Permutation(Sequence(0, 2, 1))` é igual a
++       `Permutation(Sequence(0, 2, 1, 3, 4))`. É uma permutação dos números naturais que move
++       uma quantidade finita deles. Aplicada a uma lista mais longa, ela rearranja os primeiros
++       `#extent` elementos e deixa o restante onde está.
+
+@ 0 12 0 15dd4eb5d3172c8c1eee55e6330ef55f
++   entry #extent   quantas posições iniciais a permutação rearranja: uma a mais que a última posição que ela move
++       Zero para a identidade. Cada posição a partir de `#extent` é fixa.
++   entry #inversions   a tabela de inversões: para cada posição, quantas posições anteriores guardam um índice maior
++       Uma entrada para cada uma das primeiras `#extent` posições, em ordem. A entrada da posição
++       *i* é no máximo *i*, de modo que é um dígito na base *i* + 1: estes são os dígitos de
++       `#factoradic`, do menos significativo para o mais. Uma posição que fica no lugar depois de
++       todas as que se movem não tem nenhum índice maior antes dela, e é por isso que posições
++       fixas finais não acrescentam nada ao número.
++   entry #expansion   os índices reordenados: a permutação aplicada a `0` a `extent - 1`
++       Os índices que `.apply` recebeu, até ao último que se move: para
++       `Permutation(Sequence(3, 1, 4, 2, 0, 5))`, `List(3, 1, 4, 2, 0)`. Ela é tão longa quanto
++       `#extent`, então omite quaisquer índices finais que a permutação deixa no lugar.
+
+@ 0 3 0 05c4ec9b40e023d60efda81e1212829f
++       `permutation(list)` rearranja uma lista pelo menos tão longa quanto `#extent`, lançando
++       `Permutation.Error` com `TooShort` caso contrário; uma lista mais longa tem os seus primeiros
++       `#extent` elementos rearranjados e mantém o restante no lugar.

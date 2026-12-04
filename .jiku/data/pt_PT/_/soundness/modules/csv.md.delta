@@ -1,0 +1,142 @@
+jiku 2 language
+
+@ 0 1 0 11be9d068cd7f1620e53b771e4872c2c
++ O [CSV](https://en.wikipedia.org/wiki/Comma-separated_values), o seu primo separado por tabulações,
+
+@ 0 1 0 042eed27e258bc3008ac9864e68c1959
++ analisado numa `Sheet`, que é uma série de linhas. Cada linha, um `Dsv`, é descodificada numa
+
+@ 0 1 0 19106dc0582bc75e1471c89594590a89
++ uma linha da mesma forma. O codificador e o descodificador são obtidos por [derivação] a partir
+
+@ 0 3 0 1049140f7d78ae631539939f49e6ac97
++ escolhido no âmbito, de modo que os mesmos dados são lidos como CSV ou TSV mudando um import.
++ Case classes aninhadas espalham-se por várias colunas, campos opcionais são suportados, e uma
++ coluna pode ser acedida pelo seu cabeçalho em vez da sua posição.
+
+@ 0 2 0 092c831a7032adf31e1d0f1b95ff821f
++ - Um ficheiro pode começar ou não com uma linha de cabeçalho.
++ - Um ficheiro “CSV” tem a mesma chance de ser separado por tabulações ou por ponto e vírgula que
+
+@ 0 3 0 09d4f38f5daa86c11b090931c1621519
++ Aqui esse mapeamento é derivado da case class em que os dados devem transformar-se. A análise
++ respeita as aspas e os escapes. O formato é um valor explícito, não um palpite. Descodificar uma
++ linha num tipo, ou um tipo numa linha, é uma única operação derivada, pela mesma derivação
+
+@ 0 2 0 0334001372ad5d6f05365b6f5fe3e3f1
++ Tudo vem do pacote `soundness`. Um formato e uma [estratégia] de erro estão no âmbito, e o último
++ import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 0cd0a5e5eafe14a7085400f6fc4c8b45
++ `read[Sheet]` analisa texto numa `Sheet`. As suas `rows` são valores `Dsv`, um para cada linha,
+
+@ 0 2 0 1cb3927db4b1c42b05022f9b7079cca0
++ Uma `Sheet` guarda todas as suas linhas na memória, num array, de modo que elas podem ser
++ repetidas, indexadas e comparadas a baixo custo. Um ficheiro grande demais para ser guardado não
+
+@ 0 1 0 0becb356ada33d780aa8eb1319ddafca
++ ### Descodificando para uma case class
+
+@ 0 1 0 10512cafd45edf7f0a30b10d9bd9ae8c
++ `as` descodifica uma linha numa case class, tomando as células em ordem. Uma case class aninhada
+
+@ 0 1 0 1aa48f5e2a626a200d3effde4d38f7b7
++ modo que `let` descodifica a linha se houver uma.
+
+@ 0 1 0 01b8b18e762ebfd60b7a0a91231d2d73
++ Ler diretamente para um tipo combina as duas etapas e descodifica um único registo a partir de
+
+@ 0 1 0 156632690ce776f70ed8768ef9e584db
++ Uma célula que não pode ser descodificada como o tipo do seu campo é um erro:
+
+@ 0 2 0 1076096ff959ec0e0eb612fcef31f50c
++ `in[Text over Dsv]` codifica um valor como um único registo num só passo, e
++ `in[Data over Dsv]` escreve o mesmo texto como bytes, na `Codepage` no âmbito:
+
+@ 0 1 0 1e93ef11b7c9db8f126f530b4448be05
++ coluna ao campo do mesmo nome, de modo que a ordem das colunas não precisa de coincidir com a ordem
+
+@ 0 1 0 13051c6f2f3ff4ff0a0bd6e691e691c1
++ O formato no âmbito decide o delimitador e as aspas. Cada delimitador tem um formato simples e
+
+@ 0 1 0 11ce89b779a0eeff0dd874e96998979f
++ Importar outro formato num âmbito interno muda o delimitador:
+
+@ 0 2 0 1d38906a3e4e370a05c45a637269704d
++ colunas ele consome, de modo que um descodificador sabe onde termina um campo e começa o seguinte,
++ mesmo quando vários estão aninhados. `Person` estende-se por quatro colunas no total:
+
+@ 0 3 0 1671cad229c7d31f05ab000aa356f5b5
++ A descodificação por posição é frágil por natureza. Acrescentar um campo a uma case class aninhada
++ desloca todas as colunas depois dele, e nada no ficheiro diz isso. É assim que os dados
++ posicionais se comportam, e nenhum descodificador pode mudar isso. É por isso que vale a pena usar
+
+@ 0 1 0 07c8a981dcf71ca81f463460c34394d9
++ [acedidas pelo nome](#addressing-cells-by-name).
+
+@ 0 2 0 0d79d9c8940fafdc18654ffed2c16ee0
++ Um campo `Optional` ocupa uma coluna. Uma linha que termina antes dela descodifica-o como `Unset`,
++ que é o que uma coluna opcional final significa numa folha de cálculo real:
+
+@ 0 1 0 1c21d4f51e39849613da010f0bf94a88
++ [Descodificação](decoding.md#policies-for-optional-fields) descreve, cada uma variada por um given
+
+@ 0 2 0 0a4f7f4b51339ea1163952241d5ea298
++ row  numa coluna que falta à linha  `Unset`  `strictDsvAbsence` o torne um erro
++ row  presente mas rejeitado pelo descodificador interno  um erro  `lenientDsvFaults` o leia como `Unset`
+
+@ 0 1 0 0da0c1f28dd701991942dd7c4448885f
++ nomeado e descodificada para o tipo pedido. Uma *redesignação* no âmbito diz como o nome de um
+
+@ 0 1 0 045682679bfa1f3e0b6d4387f9bd1694
++ Os nomes de colunas num ficheiro raramente se parecem com os nomes do Scala. Outra redesignação
+
+@ 0 1 0 01c3f920ff99370a04a4d7e9aab5b166
++ Sem uma redesignação no âmbito, uma célula não pode ser lida pelo nome:
+
+@ 0 2 0 0f383968566cc07c0c4b3e78ed99e4d0
++ O import de `dynamicDsv` concede a permissão `Dsv is Dynamical` ao resto do seu âmbito.
++ `dynamically[Dsv]:` concede-a, em vez disso, a um único bloco, como
+
+@ 0 1 0 096aa7a9f1b42404019f5698b80e4e9b
++ ### Relatando todas as células más
+
+@ 0 3 0 0534a9ead37687d60c458eca00647275
++ Uma folha de cálculo exportada de outro lugar raramente está errada num só ponto, e um descodificador
++ que para na primeira célula má transforma a sua correção numa série de palpites. Sob uma
++ estratégia que [acumula falhas](errors.md#accumulating-failures), cada célula que falha é
+
+@ 0 1 0 12cf9541dde81d941d272b4900970ad1
++ coluna, de modo que uma passada sobre um ficheiro dá a lista inteira do que corrigir.
+
+@ 0 1 0 074f108627b467dc19a86038492dbfe4
++ A acumulação é um valor escolhido por quem chama, aqui um erro que recolhe cada falha com a coluna
+
+@ 0 1 0 10619cb1112296f3058be865658e94bc
++ `CellRef` que o descodificador estava a ler:
+
+@ 0 2 0 0b4f5e1e7ab35c5616aa077fc11b0732
++ Construir um `Dsv` para cada linha só para descodificá-lo e jogá-lo fora é trabalho desperdiçado.
++ Um tipo com uma instância de `Dsv.Parsable` é analisado diretamente a partir da origem. As suas
+
+@ 0 1 0 0073a4624f294d590fff7df948f84949
++ Um stream dá registos da mesma forma, por meio de `rowsOf`:
+
+@ 0 2 0 12028ae22939979109bb4c8fbeff59b7
++ row  `codecs.direct`  analisado diretamente, sem instância declarada  o descodificador de linhas, a menos que tenha um `Dsv.Parsable`
++ row  `codecs.derived`  o descodificador de linhas, mesmo onde há um `Dsv.Parsable` no âmbito  o descodificador de linhas
+
+@ 0 2 0 18345cb1e0db7fbe08488e6e46a0a824
++ Os modos são alternativos, então importe um de cada vez. Ler uma `List[Play] in Dsv` é direto em
++ todos os modos, já que o descodificador de linhas não tem contraparte para uma sheet inteira.
+
+@ 0 1 0 147da686df04538a1b768ecfb1c8a856
++ instância de `Decodable in Dsv` mantém o seu tipo no descodificador de linhas: não declare nenhum
+
+@ 0 3 0 117b1e43803e2a5c1151936cca485c90
++ - [Tabelas](tables.md) dispõe linhas de dados para exibição num terminal.
++ - [Descodificação](decoding.md) descreve as instâncias de `Decodable in Text` que leem cada célula.
++ - [JSON](json.md) e [YAML](yaml.md) descodificam documentos aninhados com a mesma derivação.
+
+@ 0 1 0 03e070a9603ffa98181fd28ba3f89cc2
++ - [Derivação](derivation.md) explica como uma linha é descodificada numa case class sem uma instância escrita à mão.
