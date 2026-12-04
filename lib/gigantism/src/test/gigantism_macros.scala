@@ -37,9 +37,6 @@ import scala.quoted.Quotes
 import soundness.*
 
 object Macros:
-  // Here, not at the top of the file: the splices below it take their types from the compiler.
-  import soundness.quotedTypeWitness
-
   private def lift(text: Text)(using Quotes): Term of Text = '{${Term(text.s)}.tt}
 
   // Describes the shape of an expression, matching on the tree alone.
@@ -76,7 +73,7 @@ object Macros:
     lift(description)
 
   // Builds a value of a type which is known only as a `Type of topic`.
-  def none[topic](using Type of topic, Quotes): Term of Option[topic] = '{Option.empty[topic]}
+  def none[topic: Lucid](using Quotes): Term of Option[topic] = '{Option.empty[topic]}
 
   // Describes the definition a type refers to, by its kind.
   def kind[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =

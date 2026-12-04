@@ -43,7 +43,7 @@ object internal:
     case '[type tail <: Tuple; head *: tail] => Type[head] :: untuple(Type[tail])
     case _                                   => Nil
 
-  def reifyAs[result](phantom: Type)(using Type of result, Quotes): Term of result =
+  def reifyAs[result: Lucid](phantom: Type)(using Quotes): Term of result =
     reify(phantom).as[result]
 
   def reify(phantom: Type)(using Quotes): Term of Any =
