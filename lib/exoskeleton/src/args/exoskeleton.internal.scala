@@ -32,20 +32,25 @@
                                                                                                   */
 package exoskeleton
 
-import scala.collection.immutable as sci
-import scala.quoted.*
+import scala.quoted.Quotes
+
+import anticipation.*
+import fulminate.*
+import gigantism.*
+import prepositional.*
+import rudiments.*
+import symbolism.*
+import vacuous.*
 
 object internal:
   // Reify a union of `Status` singleton types as the list of their values. Each member of the
   // union is a `TermRef` — the singleton type of the stable value the application declared —
   // so the status values are recovered by referring to those terms again. `Nothing`, the
   // instantiation when a block returns no status at all, contributes nothing.
-  def admissible[result: Type](using Quotes): Expr[result is Status.Admissible] =
-    import quotes.reflect.*
-
-    def decompose(repr: TypeRepr): sci.List[TypeRepr] = repr.dealias match
-      case OrType(left, right) => decompose(left) ++ decompose(right)
-      case other               => sci.List(other)
+  def admissible[result: Lucid](using Quotes): Term of (result is Status.Admissible) =
+    def decompose(tpe: Type): List[Type] = tpe.dealias match
+      case Type.Union(left, right) => decompose(left) + decompose(right)
+      case other                   => List(other)
 
     // A status declared as `object CannotConnect extends Status(…)` appears in the union as a
     // `TypeRef` to its module class, and one referred to by a stable path as a `TermRef`; both
@@ -54,32 +59,31 @@ object internal:
     // document, and so contributes nothing. A non-singleton `Status` member has no value to
     // recover: it means the union has been widened (soundness#1811), so the error is raised
     // here rather than letting the statuses silently vanish from the documentation.
-    val statusType = TypeRepr.of[Status]
-    val terminationType = TypeRepr.of[rudiments.Termination]
+    val values: List[Term of Status] =
+      decompose(Type[result]).distinct.bind: tpe =>
+        if tpe =:= Type[Nothing] then Nil
+        else if tpe <:< Type[Status] then
+          val term = tpe.term.or:
+            halt
+              ( m"""
+                  every status an execute block returns must be a singleton object extending
+                  Status, but the result type includes ${tpe.show}, which is not a singleton.
+                  Declare each status as a top-level object; if this type is Status itself, the
+                  union of statuses has been widened (soundness#1811).
+                """ )
 
-    val values: sci.List[Expr[Status]] =
-      decompose(TypeRepr.of[result]).distinct.flatMap: repr =>
-        if repr =:= TypeRepr.of[Nothing] then sci.Nil
-        else if repr <:< statusType then repr match
-          case ref: TermRef => sci.List(Ref.term(ref).asExprOf[Status])
+          List(term.narrow[Status])
 
-          case other =>
-            val symbol = other.termSymbol
-
-            if symbol.exists then sci.List(Ref(symbol).asExprOf[Status]) else
-              report.errorAndAbort
-                ( "every status an execute block returns must be a singleton object " +
-                  "extending Status, but the result type includes "+other.show+", which is not " +
-                  "a singleton. Declare each status as a top-level object; if this type is " +
-                  "Status itself, the union of statuses has been widened (soundness#1811)." )
-        else if repr <:< terminationType then sci.Nil
+        else if tpe <:< Type[rudiments.Termination] then Nil
         else
-          report.errorAndAbort
-            ( "an execute block must return a Termination, such as an Exit or a " +
-              "Status, but the result type includes "+repr.show+", which is neither." )
+          halt
+            ( m"""
+                an execute block must return a Termination, such as an Exit or a Status, but the
+                result type includes ${tpe.show}, which is neither.
+              """ )
 
     ' {
         new Status.Admissible:
           type Self = result
-          def statuses: List[Status] = List.from(${Expr.ofList(values)})
+          def statuses: List[Status] = ${Term.list(values)}
       }
