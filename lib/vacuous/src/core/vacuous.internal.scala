@@ -33,66 +33,64 @@
 package vacuous
 
 import scala.collection.immutable.List
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes, quotes}
 
 import fulminate.*
 import gigantism.*
 import prepositional.*
 
 object internal:
-  def check[value: Type]: Macro[Optionality[value]] =
-    import quotes.reflect.*
-
-    if TypeRepr.of[Unset.type] <:< TypeRepr.of[value].widen
+  def check[value: Lucid](using Quotes): Term of Optionality[value] =
+    if Type[Unset.type] <:< Type[value].widen
     then '{null.asInstanceOf[Optionality[value]]}
-    else halt(20, 3, m"the type ${TypeRepr.of[value].uninferred.widen.show} is not an `Optional`")
+    else halt(20, 3, m"the type ${Type[value].widen.show} is not an `Optional`")
 
-  def concrete[typeRef: Type]: Macro[typeRef is Concrete] =
-    import quotes.reflect.*
+  def concrete[typeRef: Lucid](using Quotes): Term of (typeRef is Concrete) =
+    Type[typeRef].symbol match
+      case Symbol.Abstract(_) => halt(20, 5, m"type ${Type[typeRef].show} is abstract")
+      case _                  => '{Concrete[typeRef]()}
 
-    if TypeRepr.of[typeRef].typeSymbol.isAbstractType
-    then halt(20, 5, m"type ${TypeRepr.of[typeRef].uninferred.show} is abstract")
-    else '{Concrete[typeRef]()}
-
-  def distinct[typeRef: Type, union: Type]: Macro[typeRef is Distinct from union] =
-    import quotes.reflect.*
+  def distinct[typeRef: Lucid, union: Lucid](using Quotes)
+  :   Term of (typeRef is Distinct from union) =
 
     concrete[typeRef]
 
-    if TypeRepr.of[typeRef] <:< TypeRepr.of[union] then
+    if Type[typeRef] <:< Type[union] then
       halt
         ( 20, 2,
           m"""
-            type ${TypeRepr.of[typeRef].uninferred.show} cannot be proven distinct from
-            ${TypeRepr.of[union].uninferred.show}
+            type ${Type[typeRef].show} cannot be proven distinct from ${Type[union].show}
           """ )
     else
       '{Distinct[typeRef, union]()}
 
-  def mandatable[typeRef: Type]: Macro[typeRef is Mandatable] =
-    import quotes.reflect.*
-
+  def mandatable[typeRef: Lucid](using Quotes): Term of (typeRef is Mandatable) =
     var seen = false
 
-    def recur(repr: TypeRepr): TypeRepr = repr.uninferred match
-      case OrType(left, right) =>
-        if left <:< TypeRepr.of[Unset] then
+    def recur(tpe: Type): Type = tpe match
+      case Type.Union(left, right) =>
+        if left <:< Type[Unset] then
           seen = true
           recur(right)
-        else if right <:< TypeRepr.of[Unset] then
+        else if right <:< Type[Unset] then
           seen = true
           recur(left)
         else
-          OrType(recur(left), recur(right))
+          Type.Union(recur(left), recur(right))
 
       case other =>
         other
 
-    recur(TypeRepr.of[typeRef]).asType.absolve match case '[type result <: typeRef; result] =>
+    recur(Type[typeRef]).absolve match case '[type result <: typeRef; result] =>
       if seen then '{Mandatable[typeRef, result]()}
       else halt(20, 1, m"the value is not an `Optional`")
 
-  def optimizeOr[value: Type](optional: Expr[Optional[value]], default: Expr[value]): Macro[value] =
+  // Not converted. It implements `or`, so it can use neither that nor `let` and `lay` (their
+  // evidence is `check`, above, in this file) on the `Optional`s which Gigantism returns; and
+  // it rebuilds an `Inlined` node around its call, which Gigantism has no constructor for.
+  def optimizeOr[value: Lucid](optional: Expr[Optional[value]], default: Expr[value])
+  :   Macro[value] =
+
     import quotes.reflect.*
 
     optional.absolve match case '{$optional: optionalType} => check[optionalType]
