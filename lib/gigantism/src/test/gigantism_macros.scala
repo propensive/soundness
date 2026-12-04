@@ -77,6 +77,32 @@ object Macros:
     given scala.quoted.Type[topic] = tpe.quoted
     '{None}
 
+  // Describes the definition a type refers to, by its kind.
+  def kind[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =
+    val description: Text = tpe.symbol.lay(t"none"):
+      case Symbol.Class(symbol) =>
+        val owner = symbol.owner.lay(t"nothing")(_.name)
+        val companion = symbol.companion.lay(t"no companion"):
+          case Symbol.Module(module) => t"companion ${module.name}"
+          case _                     => t"no companion"
+
+        t"class ${symbol.name} in $owner, $companion, as ${symbol.tpe.show}"
+
+      case Symbol.Alias(symbol) => t"alias ${symbol.name}"
+      case symbol               => t"other ${symbol.name}"
+
+    lift(description)
+
+  // Describes the definition a term refers to, by its kind.
+  def termKind(term: Term of Any)(using Quotes): Term of Text =
+    val description: Text = term.uninlined.symbol.lay(t"none"):
+      case Symbol.Method(symbol) => t"method ${symbol.name}"
+      case Symbol.Module(symbol) => t"module ${symbol.name}"
+      case Symbol.Field(symbol)  => t"field ${symbol.name}, as ${symbol.ref.show}"
+      case symbol                => t"other ${symbol.name}"
+
+    lift(description)
+
   // The `Expr`-typed entry points: a top-level splice admits no conversion.
   def shapeEntry(expr: Expr[Int])(using Quotes): Expr[Text] = shape(expr)
   def swapEntry(expr: Expr[Int])(using Quotes): Expr[Int] = swap(expr)
@@ -87,6 +113,11 @@ object Macros:
   def noneEntry[topic: scala.quoted.Type](using Quotes): Expr[Option[topic]] =
     none(Type[topic])
 
+  def kindEntry[topic <: AnyKind: scala.quoted.Type](using Quotes): Expr[Text] = kind(Type[topic])
+  def termKindEntry(expr: Expr[Any])(using Quotes): Expr[Text] = termKind(expr)
+
+inline def kind[topic <: AnyKind]: Text = ${Macros.kindEntry[topic]}
+inline def termKind(inline value: Any): Text = ${Macros.termKindEntry('value)}
 inline def shape(inline value: Int): Text = ${Macros.shapeEntry('value)}
 inline def swap(inline value: Int): Int = ${Macros.swapEntry('value)}
 inline def typeShape[topic <: AnyKind]: Text = ${Macros.typeShapeEntry[topic]}

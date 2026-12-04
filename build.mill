@@ -856,7 +856,8 @@ object soundness extends Fork:
     praxinoscope.core, prepositional.core, vacuous.core, wisteria.core, vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
-    typonym.core, zephyrine.core, frontier.core, gigantism.core, stenography.core,
+    typonym.core, zephyrine.core, frontier.core, gigantism.core, gigantism.symbols,
+    stenography.core,
     prophesy.core, murmuration.core, beneficence.core, proscenium.core, prescience.core,
     prescience.leaves,
     hypotenuse.check, anticipation.codec, anticipation.color, anticipation.generic,
@@ -2345,7 +2346,14 @@ object gigantism extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
-  object test extends Tests(core):
+  // The operations which may find no symbol, as `Optional`s: `vacuous` is above `core`, which
+  // its own macros depend on.
+  object symbols extends Component(core, vacuous.core):
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+
+  object test extends Tests(core, symbols):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 

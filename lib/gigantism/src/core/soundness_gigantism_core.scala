@@ -43,6 +43,8 @@ type Term = gigantism.Term
 val Term: gigantism.Term.type = gigantism.Term
 type Type = gigantism.Type
 val Type: gigantism.Type.type = gigantism.Type
+type Symbol = gigantism.Symbol
+val Symbol: gigantism.Symbol.type = gigantism.Symbol
 
 // Written by hand: the forwarder which `export gigantism.term` synthesizes gives its result a
 // `Topic` which the capture checker does not equate with the one a caller wrote, so a term from
