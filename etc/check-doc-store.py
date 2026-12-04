@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Check that the Orthant store of the documentation (.orthant) has kept up with the repository.
+"""Check that the Jiku store of the documentation (.jiku) has kept up with the repository.
 
 The store's `release` axis has a value for each release, and `main` for what is not yet
-released. A release is a git tag, and `orthant sync` makes a value of it: everything stored at
+released. A release is a git tag, and `jiku sync` makes a value of it: everything stored at
 `main` becomes that release's, and `main` starts again beneath it. If the sync is not run, the
 release has no snapshot, and whatever is stored next is mixed into the text which was released.
 So this script, which `make docs` runs before anything reads the documentation, fails if
 
   - a release tag which HEAD contains is not a value of the `release` axis.
 
-With `--translations` it instead reads `orthant grid`, and fails if any language, at any
+With `--translations` it instead reads `jiku grid`, and fails if any language, at any
 release, has a line which is not translated, a passage whose English has changed beneath it, or
 a conflict: run it (`make translations`) before a change to the documentation is proposed.
 
@@ -20,8 +20,8 @@ Usage:
 import fnmatch, os, re, subprocess, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-CONFIG = os.path.join(ROOT, '.orthant', 'config.tel')
-ORTHANT = os.environ.get('ORTHANT', 'orthant')
+CONFIG = os.path.join(ROOT, '.jiku', 'config.tel')
+JIKU = os.environ.get('JIKU', 'jiku')
 
 def git(*arguments):
     """The output of a git command, or None if it failed."""
@@ -68,17 +68,17 @@ def releases():
     def order(tag): return [int(part) if part.isdigit() else part for part in re.split(r'[.-]', tag)]
     names = ', '.join(sorted(missing, key=order))
     print(f'check-doc-store: the documentation store has no snapshot of {names}.', file=sys.stderr)
-    print('  Run `orthant sync` and commit .orthant/ before anything else is stored with '
-          '`orthant tag`;', file=sys.stderr)
+    print('  Run `jiku sync` and commit .jiku/ before anything else is stored with '
+          '`jiku tag`;', file=sys.stderr)
     print('  if documentation has been stored since the release, see "A release which was not '
-          'synced" in .orthant/readme.md.', file=sys.stderr)
+          'synced" in .jiku/readme.md.', file=sys.stderr)
     return 1
 
 def translations():
-    done = subprocess.run([ORTHANT, 'grid', 'language', 'release'], cwd=ROOT, capture_output=True,
+    done = subprocess.run([JIKU, 'grid', 'language', 'release'], cwd=ROOT, capture_output=True,
                           text=True)
     if done.returncode != 0:
-        print(f'check-doc-store: `{ORTHANT} grid` failed: {done.stderr.strip()}', file=sys.stderr)
+        print(f'check-doc-store: `{JIKU} grid` failed: {done.stderr.strip()}', file=sys.stderr)
         return 1
     lines = [re.sub(r'\x1b\[[0-9;]*m', '', line) for line in done.stdout.splitlines()]
     header = next((index for index, line in enumerate(lines) if line.split()[:1] == ['en']), None)
@@ -101,7 +101,7 @@ def translations():
     for language, release, work in behind:
         print(f'check-doc-store: {language} at {release}: {work}', file=sys.stderr)
     if behind:
-        print('  `orthant todo <language>` lists the work where it is best done; AGENTS.md says '
+        print('  `jiku todo <language>` lists the work where it is best done; AGENTS.md says '
               'how it is stored.', file=sys.stderr)
         return 1
     print(f'check-doc-store: every translation is complete at {len(columns)} releases')

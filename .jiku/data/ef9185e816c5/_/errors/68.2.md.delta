@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 4 0 0c81d811ef12c0eb05887962a67158e5
++ row  `↯/s.68.2.1`  `Unreadable`  `↯/s.68.2.1 the vocabulary could not be read`
++ row  `↯/s.68.2.2`  `OutOfRange`  `↯/s.68.2.2 the number <n> is outside the representable range`
++ row  `↯/s.68.2.3`  `Malformed`  `↯/s.68.2.3 <name> is not of the form <adjective>-<animal>`
++ row  `↯/s.68.2.4`  `UnknownWord`  `↯/s.68.2.4 the word <word> does not appear in the vocabulary`

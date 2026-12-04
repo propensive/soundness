@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   cómo se pretende presentar una parte: `Inline`, `Attachment` o `FormData`
++       El token de la cabecera `Content-Disposition` de la parte. Las partes de una subida de
++       formulario son `FormData`; `Inline` y `Attachment` son las disposiciones de las partes de
++       un mensaje. Un token distinto de estos hace fallar el análisis con
++       `Multipart.Error.Reason.BadDisposition`.
++   entry .parse   analiza un cuerpo multiparte desde cualquier fuente de bytes, prestando cada parte cuando se llega a ella
++       `Multipart.parse(input)` recibe cualquier valor que `is Streamable by Data over Credit`
++       (una `Chain[Data]`, el cuerpo de una petición, un fichero) y lee la frontera de su primera
++       línea (`--boundary`), así que no hace falta conocer la frontera de antemano. Quien tenga
++       la frontera de una cabecera `Content-Type` la pasa como segundo parámetro, `boundary`:
++       entonces se busca el primer delimitador, así que se salta cualquier preámbulo que lo
++       preceda, y un cuerpo que esa frontera no delimita lanza `NoBoundary(boundary)`. Necesita
++       una `Tactic[Multipart.Error]`, que el resultado retiene (el cuerpo de una parte lanza a
++       través de ella una lectura interrumpida), y lanza `Multipart.Error` en el primer byte mal
++       formado: `Expected(char)` para una frontera o un final de línea que no está,
++       `BadDisposition` para un `Content-Disposition` ilegible. Las cabeceras se leen como ASCII;
++       una parte sin `Content-Disposition` es `FormData` sin nombre.
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         Error `↯/s.81.2`: _multipart data could not be read because `reason`_. Se lanza a
++         través de una `Tactic[Multipart.Error]` desde `Multipart.parse` cuando llega al fallo,
++         lo que, como las partes se leen de forma perezosa, puede ocurrir al forzar una parte
++         posterior y no en la llamada. El número del `.Reason` es el subnúmero del error (937.1
++         a 937.7).
++     entry .Reason   por qué no se pudo leer un cuerpo multiparte
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  se lanza solo cuando se pasa una frontera a `parse`
+
+@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
++       entry #number   el número del motivo, de `1` a `7`, que es el subnúmero del error
++     entry .communicable   representa cada motivo como su mensaje
++     entry #reason   por qué no se pudo leer el cuerpo
++   entry #parts   las partes, en orden, como una cadena perezosa
++       Cada parte se analiza a medida que se fuerza la cadena, y forzar la sucesora de una parte
++       salta y cierra el cuerpo de esa parte. La cadena memoiza, así que se puede recorrer más de
++       una vez, pero un cuerpo solo se puede leer mientras su parte sea la última forzada.
++   entry #at   la parte con un nombre de campo dado, o `Unset`
++       `upload.at(t"avatar")` encuentra la primera parte cuyo `Content-Disposition` nombra el
++       campo. Encontrarla fuerza todas las partes hasta ella, y por tanto cierra los cuerpos de
++       las partes anteriores.

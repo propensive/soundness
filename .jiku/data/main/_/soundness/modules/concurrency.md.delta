@@ -1,0 +1,55 @@
+jiku 2 release
+
+@ 2 0 0 1c11eed5f783ca1d1b3b767f9ca7d200
++ - `snooze`, which pauses the task
++ - `await`, on another task or on a promise
++ - `relent()`, which does nothing else
++
++ A `snooze` is the simplest, so a task which is pausing in one wakes to its cancellation, and
++ does not run on:
++
+
+@ 0 7 0 0b15b17beb898d551121e5d1bb513243
+
+@ 2 0 0 12c4aa6d76812f81174d99d2acbc7a02
++ Not every task has a `cancel` to call. It is a member of `Cancellable`, and a task is
++ `Cancellable` only if its body is `Relenting`, a type which only a cancellation point
++ makes. `snooze` and `relent()` each give a `Relenting[Unit]`. `relent(value)` checks for
++ cancellation, and then gives its argument as a `Relenting`. A body which ends in one of
++ the three makes a `Task[result] & Cancellable`. That is why the body above ends in
++ `relent(expensiveComputation())`. Any other body makes a plain `Task[result]`, which cannot
++ be canceled through its handle:
++
+
+@ 0 8 0 15874765a479801c01b98e109b0d82c5
+
+@ 3 0 0 113d8c1c0f49cb9712407b5b9d10f1de
++ compile
++ errors show
++ ##
++ supervise(async(expensiveComputation()).cancel())
++ ```
++
++ An `await` is a cancellation point too, but what it gives is the value which was awaited. A
++ body which ends in one says so with `relent(task.await())`.
++
++ The type promises little. It shows that the body reaches a cancellation point once, and it
++ makes whoever wants to cancel a task choose where its body would stop. It cannot show that
++ the body reaches one often enough.
++
++ A body whose only cancellation point is its last line runs all the way there, however long
++ that takes. The `cancel` which was called on it does not return until then, and the value
++ which the body produced is discarded: to await the task raises an `Async.Error`, as it does
++ for any task which was canceled. One `relent()` is therefore not enough for a long
++ computation. A task can stop only at the moments when it is called, so it belongs inside the
++ loop, where every iteration reaches it:
++
++ ```scala fuel
+
+@ 0 21 0 1f2f4b4ddb59f53b02e6db001565b6b7
+
+@ 2 0 0 127574127323047e13f66b00fa29c62b
++     relent()
++
+
+@ 0 2 0 0bf854f53e901dd205d8031f4be63bc0

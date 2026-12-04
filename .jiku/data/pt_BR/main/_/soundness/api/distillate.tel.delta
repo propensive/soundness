@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 19 0 1aada1d7fa8883a41480cbf187422aad
++   entry .long   decodifica um `Long` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
++       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.long`. Texto que não é um
++       inteiro lança `Number.Error` com `Reason.Unparseable`; um inteiro fora do intervalo de um
++       `Long` o lança com `Reason.OutOfRange`.
++   entry .double   decodifica um `Double` a partir de texto, lançando `Number.Error` se não puder ser analisado
++       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.double`, então expoentes,
++       `NaN` e `Infinity` são aceitos como o Java os aceita.
++   entry .float   decodifica um `Float` a partir de texto, lançando `Number.Error` se não puder ser analisado
++       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.float`.
++   entry .char   decodifica um `Char` a partir de texto de exatamente um caractere, lançando `Character.Error`
++       Precisa de uma `Tactic[Character.Error]`. Texto vazio, e texto de mais de um caractere,
++       lançam `Character.Error`; um caractere além do Basic Multilingual Plane são dois `Char`s,
++       então também é recusado.
++   entry .boolean   decodifica um `Boolean` a partir de qualquer grafia de `Truth` em escopo, sem distinção de maiúsculas, lançando `Truth.Error`
++       Precisa de uma `Tactic[Truth.Error]` e reúne toda `Truth` em escopo (`Every[Truth]`). O
++       texto é aparado e convertido para minúsculas, e então oferecido a cada grafia por vez;
++       texto que nenhuma reconhece lança `Truth.Error`. `Truth.trueFalse`, no objeto companheiro
++       de `Truth`, está sempre em escopo, e cada given de `truths` importado acrescenta uma grafia
++       ao lado dela, em vez de substituí-la.
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   o lar de `Character.Error`, lançado quando o texto não é um único caractere
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Um objeto sem membros além do seu tipo de erro. Recebe o nome de `java.lang.Character`, e
++       o encobre onde quer que `distillate` ou `soundness` seja importado: os membros desse
++       objeto que recebem um `Char` são métodos de extensão em `Char` no _Hieroglyph_, como
++       `char.letter`, `char.majuscule` e `char.highSurrogate`.
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   texto que não pôde ser decodificado como um `Char`
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Erro `↯/s.25.4`: _`text` is not a single character_. Lançado pelo decodificador de
++         `Char` para texto vazio e para texto de mais de um caractere.
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   o texto, tal como foi dado

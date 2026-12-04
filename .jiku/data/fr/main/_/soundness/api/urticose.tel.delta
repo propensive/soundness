@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 4 0 166ea1d261627ec1130fdd7d08242462
++   detail
++       `host"www.example.com"` est un `Hostname`, et un texte qui n'est pas un nom d'hôte valide
++       est une erreur de compilation portant le message de `Hostname.Error` (`↯/s.100.10.4 the
++       hostname is not valid because a DNS label cannot be empty` pour `host"www..com"`).
++       L'interpolateur ne prend aucune substitution. Déclaré dans `urticose.url`.
+
+@ 0 5 0 0bc24be0c55cb265058b397b5d497418
++   detail
++       `subnet"192.168.0.0/24"` est un `Ipv4Subnet` et `subnet"2001:db8::/32"` un `Ipv6Subnet` :
++       l'interpolateur est transparent et tire sa famille de la présence ou non d'un point dans
++       l'adresse. Le préfixe est vérifié par rapport à la plage de la famille (0–32 ou 0–128), de
++       sorte qu'un masque impossible est une erreur de compilation
++       (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), et les bits d'hôte sous
++       le préfixe sont masqués. Il ne prend aucune substitution.
+
+@ 0 4 0 113862bc672b87950610bacbc9340ddc
++   detail
++       `mac"01-23-45-ab-cd-ef"` est une `MacAddress` ; un texte qui n'est pas six paires de
++       chiffres hexadécimaux séparées par des tirets est une erreur de compilation portant le
++       message de `MacAddress.Error` (`↯/s.100.7.2 the MAC address is not valid because group 5
++       should be two hex digits, but its length is 1`). Il ne prend aucune substitution.
+
+@ 0 5 0 1b8e7cc8392c313802733ccf8ae86605
++   detail
++       `tcp"443"` est un `Port over Tcp of 443` et `tcp"smtp"` un `Port over Tcp of 25` : un nom
++       est recherché dans le registre IANA des noms de services fourni avec la bibliothèque, pour
++       le transport TCP spécifiquement, de sorte qu'un service enregistré seulement sur UDP, ou un
++       nom inconnu, est une erreur de compilation (`↯/s.100.11 abcdef is not a valid TCP port`),
++       de même qu'un numéro hors de 1–65535 (`↯/s.100.5`). Il ne prend aucune substitution.
+
+@ 0 3 0 1a11532ac01cb8fe050830b7819a5525
++   detail
++       Comme `tcp"…"`, pour le transport UDP : `udp"53"` et `udp"domain"` sont chacun un
++       `Port over Udp of 53`, et un nom enregistré seulement sur TCP ne compile pas
++       (`↯/s.100.11 docker is not a valid UDP port`).

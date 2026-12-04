@@ -1,0 +1,159 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       Ein `Semver` ist eine Version im Sinne von [SemVer 2.0](https://semver.org/): drei
++       Zahlen, ein optionales Prerelease (`-rc.1`) und optionale Build-Metadaten (`+build.5`),
++       jeweils eine Liste von Bezeichnern, die Zahlen sind, wo sie sich als Zahlen parsen
++       lassen, und sonst Text. Sie wird mit `v"…"` als geprüftes Literal geschrieben, mit
++       `as[Semver]` aus Text dekodiert und genau so zurückkodiert, wie sie geschrieben wurde.
+
+@ 1 0 0 1cd3f231e59a66c3166fe92426b83920
++       `Semver(1, 4, 2)` erzeugt eine aus ihren Teilen und benötigt eine `Tactic[Semver.Error]`:
++       eine negative Zahl oder ein Bezeichner, den die Grammatik nicht zulässt, wird als derselbe
++       Fehler ausgelöst.
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   erzeugt eine Version aus ihren Teilen und löst `Semver.Error` aus, wenn eine Zahl negativ oder ein Bezeichner ungültig ist
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         Fehler `↯/s.97.1`: _`version` is not a valid semantic version because …_, mit einem von
++         fünf Gründen: `BadFormat` (_the string did not match the SemVer 2.0 grammar_, etwa
++         `1.2` oder `1.2.3.4`), `EmptyIdentifier` (_a prerelease or build identifier was
++         empty_, wie in `1.2.3-`), `LeadingZero` (_a numeric identifier had a leading zero_,
++         wie in `01.1.1` oder `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a
++         character outside `[0-9A-Za-z-]`_) und `Negative` (_a version number or a numeric
++         identifier was negative_, wie in `Semver(-1, 0, 0)`). Ausgelöst von `Semver.decodable`
++         und von `Semver(…)`; ein `v"…"`-Literal meldet dieselben Probleme stattdessen als
++         Kompilierfehler.
++     entry .Reason   warum Text keine semantische Version ist: falsches Format, ein leerer Bezeichner, eine führende Null, ein ungültiges Zeichen oder eine negative Zahl
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   ein Manifest aus den gegebenen Einträgen
++       `Manifest(entries*)` nimmt `Manifest.Entry`-Werte entgegen, die meist durch Anwenden
++       eines Attributs auf seinen Wert entstehen:
++       `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`. Ein späterer Eintrag
++       für dasselbe Attribut ersetzt einen früheren.
++   entry .streamable   streamt ein Manifest als die Bytes von `MANIFEST.MF`
++   entry .aggregable   liest ein Manifest aus einem Byte-Stream, `source.read[Manifest]`
++       Parst den Hauptabschnitt über `java.util.jar.Manifest` und behält Namen und Text jedes
++       Attributs; Abschnitte pro Eintrag werden nicht behalten.
++   entry .addable   `manifest + entry`: fügt ein Attribut hinzu oder ersetzt es
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`: entfernt ein Attribut, anhand seines Objekts
++       `manifest - MainClass` ist das Manifest ohne sein Attribut `Main-Class`; das Entfernen
++       eines fehlenden Attributs lässt das Manifest, wie es war.
++   entry .Attribute   ein Manifest-Attribut, benannt durch den Literaltyp seines Schlüssels und den Typ seines Werts
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         Die Objekte von `manifestAttributes` erweitern `Manifest.Attribute["Main-Class", Fqcn]`
++         und dergleichen. Der Schlüssel eines Attributs ist sein erster Typparameter, ein
++         Literaltyp, und sein zweiter ist der Typ seines Werts: `Fqcn` für `MainClass`, `Semver`
++         für `ImplementationVersion`, `Text` für `CreatedBy`. Ein Wert eines anderen Typs wird
++         als Abweichung von diesem Typ abgelehnt.
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         Ein neues Attribut ist ein Objekt derselben Gestalt. Ist sein Wert `Text`, ein `Fqcn`,
++         ein `Semver`, ein `Boolean` oder eine `List[Text]`, ist nichts weiter nötig; für einen
++         anderen Typ werden Instanzen für seinen Schlüssel gegeben:
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   der Typ des Werts des Attributs
+
+@ 0 10 0 092836e118e6f69e032add8df8411713
++     entry #key   der Name des Attributs, wie er im Manifest erscheint
++     entry #parse   dekodiert Text als Wert dieses Attributs, über seinen `DecodableManifest`
++         `MainClass.parse(t"com.example.Main")` ist ein `Fqcn`. Benötigt die
++         `DecodableManifest`-Instanz für den Typ des Werts und alles, was diese benötigt (eine
++         `Tactic[Fqcn.Error]` für ein `Fqcn`).
++     entry #apply   erzeugt den Manifest-Eintrag für einen Wert vom Typ dieses Attributs
++         `MainClass(fqcn"com.example.Main")` ist ein `Manifest.Entry`; der Typ des Werts ist der
++         zweite Typparameter des Attributs. Ein Attribut, dessen Wert `Unit` ist, wie bei
++         `ManifestVersion`, wird auf nichts angewendet: `ManifestVersion()`.
++   entry .Entry   ein Attribut eines Manifests, als sein Schlüssel und sein kodierter Text
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         Erzeugt von `Manifest.Attribute#apply`, etwa `MainClass(fqcn"com.example.Main")`, und
++         gesammelt von `Manifest(entries*)` oder mit `+` hinzugefügt.
++     entry #key     der Name des Attributs
++     entry #value   der Wert des Attributs, als Text kodiert
++   entry #entries   Name und Text jedes Attributs, als Map
++   entry #apply   der Wert eines Attributs, zu seinem Typ dekodiert, oder `Unset`, wenn es im Manifest fehlt
++       `manifest(MainClass)` ist ein `Optional[Fqcn]`. Benötigt die
++       `DecodableManifest`-Instanz für den Typ des Werts.
++   entry #serialize   das Manifest als die Bytes einer `MANIFEST.MF`-Datei, umbrochen, wie das Format es verlangt
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       Eine Instanz wird `"Main-Class" is EncodableManifest of Fqcn` geschrieben: `Self` ist der
++       Name des Attributs als Literaltyp, und `Topic` ist der Typ seines Werts.
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       Das Begleitobjekt hat eine Instanz für jeden Attributnamen, für jeden der Typen `Text`,
++       `Fqcn`, `Semver`, `Boolean` und `List[Text]`, und eine allein für `Manifest-Version`
++       (`Unit`, immer als `1.0` geschrieben). Sie decken jedes Attribut von `manifestAttributes`
++       ab.
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   schreibt `Manifest-Version`, immer als `1.0`
++   entry .text   schreibt ein Attribut, dessen Wert Text ist
++   entry .fqcn   schreibt ein Attribut, dessen Wert ein `Fqcn` ist
++   entry .texts   schreibt ein Attribut, dessen Wert eine Liste von Text ist, mit einem Leerzeichen zwischen ihren Elementen
++   entry .semver   schreibt ein Attribut, dessen Wert ein `Semver` ist, als dessen SemVer-Text
++   entry .boolean   schreibt ein Attribut, dessen Wert ein `Boolean` ist, als `true` oder `false`
++   entry #encode   schreibt einen Wert als Text des Attributs
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       Eine Instanz wird `"Main-Class" is DecodableManifest of Fqcn` geschrieben: `Self` ist der
++       Name des Attributs als Literaltyp, und `Topic` ist der Typ, zu dem sein Text dekodiert
++       wird.
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       Das Begleitobjekt hat eine Instanz für jeden Attributnamen, für jeden der Typen `Text`,
++       `Fqcn` (das eine `Tactic[Fqcn.Error]` benötigt), `Semver` (das eine
++       `Tactic[Semver.Error]` benötigt), `Boolean` und `List[Text]`. `Manifest-Version` hat
++       keine, sodass sein Lesen über `Manifest#apply` nicht kompiliert; `Manifest#entries` hält
++       seinen Text trotzdem.
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   liest ein Attribut, dessen Wert Text ist
++   entry .fqcn   liest ein Attribut als `Fqcn` und löst `Fqcn.Error` aus, wenn es kein gültiger Klassenname ist
++   entry .semver   liest ein Attribut als `Semver` und löst `Semver.Error` aus, wenn es keine semantische Version ist
++   entry .boolean   liest ein Attribut als `Boolean`: `true`, in beliebiger Groß-/Kleinschreibung, und sonst `false`
++   entry .texts   liest ein Attribut als Liste von Text, an seinen Leerzeichen getrennt
++   entry #decoded   dekodiert den Text des Attributs zu seinem Wert
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       Jedes hat den Typ seines Werts: `MainClass` ein `Fqcn`, `ImplementationVersion` einen
++       `Semver`, `Sealed` einen `Boolean`, `ClassPath` und `ExtensionList` eine `List[Text]`,
++       `ManifestVersion` nichts und die übrigen `Text`.
++   entry .ManifestVersion   `Manifest-Version`: die Version des Manifest-Formats, von `ManifestVersion()` als `1.0` geschrieben
++   entry .MainClass   `Main-Class`: die Klasse, deren `main`-Methode `java -jar` ausführt, als `Fqcn`
++   entry .CreatedBy   `Created-By`: das Werkzeug, das das Archiv erstellt hat, als Text
++   entry .ClassPath   `Class-Path`: weitere JARs, die auf den Klassenpfad gelegt werden, relativ zu diesem
++   entry .ContentType   `Content-Type`: der MIME-Typ einer gebündelten Ressource
++   entry .ExtensionList   `Extension-List`: die optionalen Pakete, die das Archiv benötigt
++   entry .ExtensionName   `Extension-Name`: der Name des optionalen Pakets, das das Archiv bereitstellt
++   entry .ImplementationTitle   `Implementation-Title`: der Titel der Implementierung
++   entry .ImplementationVendor   `Implementation-Vendor`: die Organisation, die die Implementierung erstellt hat
++   entry .ImplementationVersion   `Implementation-Version`: die Version der Implementierung, als `Semver`
++   entry .Sealed   `Sealed`: ob die Pakete des Archivs gegen Klassen von anderswo versiegelt sind
++   entry .SignatureVersion   `Signature-Version`: die Version des Formats einer Signaturdatei
++   entry .SpecificationTitle   `Specification-Title`: der Titel der implementierten Spezifikation
++   entry .SpecificationVendor   `Specification-Vendor`: die Organisation, der die Spezifikation gehört
++   entry .SpecificationVersion   `Specification-Version`: die Version der implementierten Spezifikation

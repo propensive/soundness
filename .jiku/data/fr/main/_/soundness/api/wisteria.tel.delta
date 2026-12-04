@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       Les remplacements pour un chemin de champ passent par vicarious : avec un
++       `Duel is Specific over Display` dans la portée, construit sous la forme
++       `specifically { case root.opponent.name() => shout }`, l'instance dérivée utilise `shout`
++       exactement à ce chemin et les valeurs par défaut ailleurs, que ce given soit local ou
++       membre d'un objet ou d'un package.

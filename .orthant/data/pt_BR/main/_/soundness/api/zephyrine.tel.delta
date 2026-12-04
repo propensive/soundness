@@ -1,6 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
-+   entry #rebuild   como `hold`, emprestando além disso dois holdings vazios, para o que um bloco guarda enquanto refaz os bytes do valor
-+       Ao lado de um arquivo, os dois são arquivos, apagados quando o bloco termina; para
-+       qualquer outra coisa, ficam no heap.

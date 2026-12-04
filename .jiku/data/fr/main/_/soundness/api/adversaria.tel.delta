@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 062240ab51c3bb87034dfbfdf2b1f9b8
++     detail
++         Ce que donne `summon[T is Annotated]` ou `summon[T is Annotated by A]` lorsque la réponse
++         n'est pas un champ unique. `#fields` associe chaque champ portant une annotation du type
++         demandé à ces annotations, de sorte qu'un champ qui ne porte que d'autres annotations n'y
++         figure pas.
+
+@ 0 1 0 1a6f5debf9f429d60880b818a809a445
++   entry #names
++     info
++         les noms des champs dont le type est conforme au `Result` de l'instance, dans l'ordre de
++         déclaration

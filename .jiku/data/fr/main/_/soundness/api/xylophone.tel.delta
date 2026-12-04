@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     Les packages de choix sont des givens à importer par leur nom, puisque
++     `import xylophone.*` (et `import soundness.*`) n'importe pas les givens :
++     `xmlSchemas.freeformXmlSchema` ; `formatting.compactXmlFormatting` et
++     `formatting.indentedXmlFormatting` ; `namespaceOptions.strictNamespaces` et
++     `namespaceOptions.lenientNamespaces` ; `optionalityOptions.strictXmlAbsence`,
++     `lenientXmlAbsence`, `strictXmlFaults` et `lenientXmlFaults` ;
++     `dynamicAccess.dynamicXml` ; et, depuis le composant HTTP,
++     `construables.xmlConstruable`, `construables.textXmlConstruable`,
++     `postables.xmlPostable` et `servables.xmlServable`. Chaque package fusionne avec le
++     package du même nom du package parapluie, si bien que
++     `import formatting.indentedXmlFormatting` fonctionne après `import soundness.*`. Les
++     modes de codec `codecs.direct`, `codecs.derived` et `codecs.strict` proviennent de
++     distillate et choisissent, pour chaque enregistrement dans la portée, si
++     `read[T in Xml]` et `in[Text over Xml]` utilisent un codec généré sans arbre, le codec
++     d'arbre dérivé, ou le codec généré avec une erreur de compilation là où aucun ne peut
++     être généré.
+
+@ 0 7 0 0a25e47460e48b07097c82d19f243416
++   entry .lens   une lentille d'un élément vers son premier élément enfant d'un nom donné, qui le remplace à la mise à jour
++       L'un des givens qui permettent de mettre à jour une valeur `Xml` par une lentille, dans le
++       compagnon, donc trouvé sans import. Il navigue jusqu'au premier élément enfant du nom donné
++       et le remplace à la mise à jour, ou ajoute la nouvelle valeur si un tel enfant n'existe pas.
++       Chaque mise à jour reconstruit l'élément de façon immuable, en conservant à leur place les
++       nœuds de texte et de commentaire. Requiert un `Xml.Scope` dans la portée (celui par défaut
++       du compagnon ne lie que `xml`) et la permission `Xml is Dynamical`.
+
+% 2 1 0 167a753d91fe1748126e62fe97879c83
+
+% 3 1 0 12a56093eb1dde590dbd73e3292940ce
+
+% 4 1 0 071dbc2151db581c1ad69973dbbccf00
+
+% 5 1 0 0cdd686fbd4acc4d01e411dca474307f
+
+% 6 1 0 0af937ede61c7d66104f438f59264218
+
+% 0 1 0 104e7264cc82fee80216cddebf124d61
+
+% 0 1 0 13045cf33ece0028158f3d35daccbf0d
+
+% 0 1 0 0c026befb3be4efc1ada09ac22d5879c
+
+% 0 1 0 17f04173a64d5dd21c5316b71123c4d1
+
+% 1 1 0 0e89906801490e9b06afb40cf60cd298
+
+@ 0 4 0 04376e5d533bd84a1ad6c8b9f337a128
++   entry .ordinalOptical   une optique vers le n-ième élément enfant : `_(Sec) = …`
++       Ne compte que les enfants qui sont des éléments, si bien que le texte et les commentaires
++       situés entre eux ne décalent pas l'ordinal.
++   entry .eachOptical   une optique vers chaque élément enfant : `_(Each) = …`
+
+@ 0 3 0 1f1d61ed11fcaf330ee16070e1073192
++     detail
++         La coercition derrière `document.lens(_.Person = Person(t"Percy", 30))` : le membre droit
++         d'une affectation par lentille, ou tout paramètre `Xml`, accepte une case class, un `Int`
++         ou un `Text` et l'encode. Elle réside dans le compagnon, et ne demande donc aucun import.

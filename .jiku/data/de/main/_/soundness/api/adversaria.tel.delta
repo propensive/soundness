@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         Was `summon[T is Annotated]` oder `summon[T is Annotated by A]` liefert, wenn die Antwort
++         nicht ein einzelnes Feld ist. `#fields` bildet jedes Feld, das eine Annotation des
++         angefragten Typs trägt, auf diese Annotationen ab, sodass ein Feld mit nur anderen
++         Annotationen darin nicht vorkommt.
+
+@ 0 14 0 1d560a6ea922b006046c0bbfeaba3407
++   entry #names   die Namen der Felder, deren Typ dem `Result` der Instanz entspricht, in Deklarationsreihenfolge
++   entry #select   der Wert des genannten Feldes
++       `select(entity, name)` liest das Feld über seinen erzeugten Accessor. Der Name muss
++       einer aus `#names` sein; jeder andere schlägt zur Laufzeit mit einem fehlenden Schlüssel
++       fehl, daher prüfen Sie `#names` (oder verwenden `#members`) für einen Namen von außerhalb
++       des Programms.
++   entry #values   die Werte aller solchen Felder, in Deklarationsreihenfolge
++   entry #lens   eine panopticon-`Lens` auf das genannte Feld, oder `Unset`, wenn es nicht geschrieben werden kann
++       `Unset`, wenn der Name kein Feld ist, kein Parameter des primären Konstruktors ist oder
++       einen engeren Typ als `Result` hat. Die Linse baut den Datensatz mit dem primären
++       Konstruktor neu auf und ersetzt dabei ein Feld. Als Optik lässt sie sich mit jeder
++       anderen kombinieren.
++   entry #update   eine Kopie des Datensatzes mit ersetztem genanntem Feld, oder `Unset`, wenn es nicht geschrieben werden kann
++       `update(entity, name, value)` ist das angewendete `lens(name)` und ist daher in
++       denselben Fällen `Unset` wie `#lens`.
++   entry #modify   eine Kopie des Datensatzes mit einer auf das genannte Feld angewendeten Funktion, oder `Unset`

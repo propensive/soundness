@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 0 1 0 1a05de06b6fc0eec0405fc6f5de6d829
+
+@ 0 1 0 1d453e4c3bceda610ec9283c193f78bd
++ Veröffentlicht am 23. November 2026, mit 8 Pull-Requests seit 0.78.0. Die Änderungen, die eine Anpassung des Codes erfordern, sind in den [Migrationshinweisen](https://github.com/propensive/soundness/blob/main/etc/migration/0.79.0.md) aufgeführt.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Allgemein
+
+@ 0 4 0 078ce3180f8ff0db1338b4b3ac22906a
++ - Soundness wird mit Proscala 1.2.0 gebaut, und die englische Dokumentation auf `main` wird in `doc/` geführt, als gewöhnliche Dateien, als lebender Baum des Jiku-Speichers. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Die Bedeutung jedes Bolt-Codes von Soundness ist als `bolt.tel` neben den [Fehlerseiten](../errors/modules.md) festgehalten, und jedes Modul, jeder Fehler und jede Variante hat einen Namen, mit dem ein Code in einer Langform geschrieben werden kann. ([#2558](https://github.com/propensive/soundness/pull/2558))
++ - Die Dokumentation ist ins Polnische und Chinesische übersetzt. ([#2552](https://github.com/propensive/soundness/pull/2552))
++ - Der Jiku-Speicher wechselt zu seinem Format 2, das 40 % kleiner ist. ([#2549](https://github.com/propensive/soundness/pull/2549))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Kern
+
+@ 0 5 0 0538b9ad1b1e75fa11f447945e0fa6cc
++ - `contingency.pacify` verwandelt ein fremdes Throwable in einen `Disturbance`-[Fehler](../soundness/modules/errors.md). ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting` hält Elemente in einer bekannten Reihenfolge und durchsucht sie in logarithmischer Zeit, `intersect` und `except` funktionieren auf `List`, `Sequence` und `Chain` als Multimengen-Operationen, und `Map.build` bezieht seine Schlüsselrichtlinie aus den neuen Typklassen `Hashable` und `Equatable`. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Parasite startet Threads mit einer gewählten Stackgröße, und `Lane` ist ein eigener Thread, der die ihm übergebenen Blöcke der Reihe nach ausführt, für [Nebenläufigkeit](../soundness/modules/concurrency.md). ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Err.divert(Out)` leitet den Fehlerstrom in den Ausgabestrom um, und Umleitungen erfassen auch die `Console` von Scala. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Attempt`-Werte können inspiziert werden, für die [Anzeige](../soundness/modules/display.md). ([#2551](https://github.com/propensive/soundness/pull/2551))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Kommandozeile und System
+
+@ 0 1 0 06649cd6549a51891c74988e8bf11946
++ - Strg-C unterbricht den Aufruf eines [Daemons](../soundness/modules/daemons.md), selbst wenn er gerade nicht von seiner Tastatur liest. ([#2559](https://github.com/propensive/soundness/pull/2559))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Daten
+
+@ 0 3 0 0aedc2fda3358655117423bd38363b2e
++ - Wenn ein Codec für JSON, CBOR, TEL, YAML oder XML nicht [abgeleitet](../soundness/modules/derivation.md) werden kann, nennt der Fehler das Feld, den Typ, dem es gehört, und den Typ ohne Instanz, statt der Meldung des Compilers über `summonFrom`. ([#2551](https://github.com/propensive/soundness/pull/2551))
++ - `Bitset` ist eine unveränderliche, wachsende Menge von Ordinalzahlen. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - Ein [TEL](../soundness/modules/tel.md)-Dokument legt seinen Baum über `document`, `blocks` und `transform` offen, und drei Fehler beim Zurückschreiben eines Dokuments nach einem Quellatom sind behoben. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Wissenschaft
+
+@ 0 1 0 0af8e96eb561fbe71a3526d580ecbb38
++ - Die Formel über abstrakte Einheiten im Tutorial zu [Größen](../soundness/modules/quantities.md) wird wieder ausgeführt und getestet. ([#2550](https://github.com/propensive/soundness/pull/2550))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Werkzeuge
+
+@ 0 4 0 14234e69facdc181083ec61d8b006a57
++ - Das native [Git](../soundness/modules/git.md)-Backend liest ein Objekt aus einem Pack in logarithmischer Zeit, über eine einzige Abbildung jedes Packs, sodass das Durchlaufen der Historie dieses Repositorys 2,4 Sekunden dauert, wo es 140 dauerte. ([#2548](https://github.com/propensive/soundness/pull/2548))
++ - Fragen nach Git-Abstammung und Merge-Basis werden allein aus der Historie beantwortet, die zwei Commits nicht gemeinsam haben. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Eine Erklärung eines fehlenden givens ist ein Baum in den semantischen Diagnosen des [Compilers](../soundness/modules/compiler.md), gelesen als `Markup.Tree` und `Markup.Node`. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Hellenism listet die Module, exportierten Pakete und Klassen der Java-Laufzeitumgebung auf dem [Classpath](../soundness/modules/classpath.md) auf. ([#2553](https://github.com/propensive/soundness/pull/2553))

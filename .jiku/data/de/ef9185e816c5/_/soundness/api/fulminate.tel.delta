@@ -1,0 +1,65 @@
+jiku 2 language
+
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
+
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       Ein Fehler wird durch drei Nummern identifiziert, die seinen Bolt-Code bilden. `module`
++       ist die Nummer der Bibliothek, in der der Fehler liegt, wie sie die `s.tel` der
++       Registry `bolt` vermerkt; `number` ist die eigene Nummer des Fehlers innerhalb dieser
++       Bibliothek, die nächste freie, wenn der Fehlertyp geschrieben wird, und nie
++       wiederverwendet (eine ausgemusterte Nummer bleibt in der Registry, als solche markiert);
++       und `variant` ist die Nummer des Grundes des Fehlers — die `number` seines
++       `Reason`-Falls, eines Enums, das `Clarification` erweitert — oder 0, wenn der Fehler
++       keine Gründe hat. Der Fehler ist unter `doc/work/errors/<module>.<number>.md` mit seiner
++       Ursache und den üblichen Abhilfen dokumentiert, sodass sich `↯/s.25.1` im Bericht eines
++       Benutzers nachschlagen lässt, statt erraten zu werden. Ein als `Error(message)`
++       geschriebener Fehler hat `module = 0`: keinen Code, und `getMessage` ist allein seine Meldung. Der Code ist das `↯/s.25.1.2`, mit dem `#labelled`, `getMessage` und die Meldung eines `halt` zur Kompilierzeit beginnen.
+
+@ 0 11 0 000cbaad378af5e01b203f7247b049d1
++   entry #fullClass   der vollqualifizierte Name der Fehlerklasse, als seine Segmente
++   entry #className   der einfache Name der Fehlerklasse
++   entry #component   das erste Segment des Klassennamens: die Bibliothek, die ihn definiert
++       Das erste Segment des vollqualifizierten Klassennamens, das bei einem Soundness-Fehler
++       das Paket auf oberster Ebene ist. Ein Stacktrace nennt es zusammen mit der Klasse des Fehlers und sagt so, woher der Fehler kam; keiner Meldung wird es vorangestellt.
++   entry #errorCode   der Code als Text, `↯/s.25.1` oder `↯/s.25.1.2`; leer bei einem Fehler ohne Nummer
++   entry #colourCode   der Code als `↯/s.25.1.2`, mit ANSI-Farben; leer bei einem Fehler ohne Nummer
++   entry #labelled   die Meldung mit vorangestelltem Code: `↯/s.25.1.2 message`
++       Allein die Meldung, wenn der Fehler keine Nummer hat. Das meldet `HaltTactic`, wenn ein
++       Fehler zu einem Kompilierfehler wird.
+
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   der Buchstabe, mit dem Bolt-Codes Soundness benennen, `s`
++   entry .Uncoded   der Code einer Diagnose, die keinen hat
++   entry .prefix   der Code, mit dem ein Text beginnt, ob in Klammern oder nicht, und wie viele Zeichen er belegt
++       `Uncoded` und null, wenn der Text nicht mit einem Code beginnt. Die Zählung schließt ein
++       auf den Code folgendes Leerzeichen ein, sodass das Weglassen so vieler Zeichen die
++       Meldung übrig lässt.
++   entry .parse   der Code, aus dem ein Text besteht; `Uncoded`, wenn er nicht genau ein Code ist
++   entry #project   der Buchstabe des Projekts
++   entry #subdivision   die Nummer des Teils des Projekts: bei Soundness der Bibliothek
++   entry #error   die Nummer des Fehlers innerhalb der Untergliederung
++   entry #variant   die Nummer der Variante des Fehlers oder 0
++   entry #site   die Nummer der Stelle, von der aus der Fehler gemeldet wird, oder 0
++   entry #cause   der Code, dessentwegen dieser Fehler gemeldet wurde, oder `null`
++   entry #coded   ob dies überhaupt ein Code ist: nur für `Uncoded` falsch
++   entry #carrier   der gemeldete Fehler, ohne seine Ursache
++   entry #carrying   dieser Code, der einen anderen trägt, der in einem zusammengesetzten Code ganz nach innen kommt
++   entry #text   der Code so, wie er geschrieben wird, `↯/s.25.1.2`; leer für `Uncoded`
++   entry #label   der Code, wie er vor einer Meldung geschrieben wird: `#text`, ohne Klammern
++   entry #colorLabel   der Code mit ANSI-Farben
+
+@ 0 12 0 115df4bb9c1488181c02d03ec4f8a293
++ entry .halt   meldet einen Kompilierfehler aus einem Makro und bricht die Expansion ab
++     Für Makroimplementierungen, mit `Quotes` im Geltungsbereich. `halt(message)` meldet den
++     Text der `Message` (farbig, über `Message#colorText`, wenn die Einstellung `-color` des
++     Compilers eingeschaltet ist) mit `report.errorAndAbort`; `halt(message, position)` hängt
++     eine Position an. Die nummerierten Überladungen stellen der Diagnose den Code des Fehlers
++     als `↯/s.25.1 ` voran — `halt(module, number, message)`, `halt(module, number,
++     message, position)` — oder die Nummer seines Grundes als `↯/s.25.1.2 `:
++     `halt(module, number, reason, message)` und `halt(module, number, reason, message,
++     position)`, wobei `reason` eine `Clarification` ist. Der Positionsparameter der
++     nummerierten Formen ist `Matchable`, und ein Wert, der keine
++     `quotes.reflect.Position` (oder `null`) ist, meldet ohne Position. Jeder von einem Makro
++     ausgelöste Code hat eine Seite in `doc/work/errors`, wie der eines Laufzeitfehlers.

@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
++   entry .int   dekodiert einen `Int` aus Dezimaltext und unterscheidet nicht parsbar von außerhalb des Bereichs
++       Benötigt einen `Tactic[Number.Error]`. Parst mit `Numerals.int`, daher muss der Text eine
++       optional vorzeichenbehaftete ganze Zahl aus ASCII-Dezimalziffern ohne umgebende Leerzeichen
++       sein. Text, der keine ganze Zahl ist, löst `Number.Error` mit `Reason.Unparseable` aus;
++       eine ganze Zahl außerhalb des Bereichs eines `Int` löst ihn mit `Reason.OutOfRange` aus.
++   entry .byte   dekodiert ein `Byte` aus Dezimaltext und unterscheidet nicht parsbar von außerhalb des Bereichs
++       Benötigt einen `Tactic[Number.Error]`. Text, der keine ganze Zahl ist, löst `Number.Error`
++       mit `Reason.Unparseable` aus; eine ganze Zahl außerhalb von −128 bis 127 löst ihn mit
++       `Reason.OutOfRange` aus.
++   entry .short   dekodiert einen `Short` aus Dezimaltext und unterscheidet nicht parsbar von außerhalb des Bereichs
++       Benötigt einen `Tactic[Number.Error]`. Text, der keine ganze Zahl ist, löst `Number.Error`
++       mit `Reason.Unparseable` aus; eine ganze Zahl außerhalb des Bereichs eines `Short` löst
++       ihn mit `Reason.OutOfRange` aus.
++   entry .long   dekodiert einen `Long` aus Dezimaltext und unterscheidet nicht parsbar von außerhalb des Bereichs
++       Benötigt einen `Tactic[Number.Error]`; parst mit `Numerals.long`. Text, der keine ganze
++       Zahl ist, löst `Number.Error` mit `Reason.Unparseable` aus; eine ganze Zahl außerhalb des
++       Bereichs eines `Long` löst ihn mit `Reason.OutOfRange` aus.
++   entry .double   dekodiert einen `Double` aus Text und löst `Number.Error` aus, wenn er nicht parsbar ist
++       Benötigt einen `Tactic[Number.Error]`; parst mit `Numerals.double`, sodass Exponenten,
++       `NaN` und `Infinity` so akzeptiert werden, wie Java sie akzeptiert.
++   entry .float   dekodiert einen `Float` aus Text und löst `Number.Error` aus, wenn er nicht parsbar ist
++       Benötigt einen `Tactic[Number.Error]`; parst mit `Numerals.float`.
++   entry .char   dekodiert einen `Char` aus Text aus genau einem Zeichen und löst `Character.Error` aus
++       Benötigt einen `Tactic[Character.Error]`. Leerer Text und Text aus mehr als einem Zeichen
++       lösen `Character.Error` aus; ein Zeichen jenseits der Basic Multilingual Plane besteht
++       aus zwei `Char`s und wird daher ebenfalls abgelehnt.
++   entry .boolean   dekodiert einen `Boolean` aus jeder `Truth`-Schreibweise im Geltungsbereich, in beliebiger Groß-/Kleinschreibung, und löst `Truth.Error` aus
++       Benötigt einen `Tactic[Truth.Error]` und sammelt jede `Truth` im Geltungsbereich
++       (`Every[Truth]`). Der Text wird getrimmt und in Kleinbuchstaben umgewandelt und dann jeder
++       Schreibweise der Reihe nach angeboten; Text, den keine erkennt, löst `Truth.Error` aus.
++       `Truth.trueFalse` im Begleitobjekt von `Truth` ist immer im Geltungsbereich, und jedes
++       importierte `truths`-Given fügt eine Schreibweise daneben hinzu, statt sie zu ersetzen.
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   die Heimat von `Character.Error`, ausgelöst, wenn Text kein einzelnes Zeichen ist
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       Ein Objekt ohne andere Member als seinen Fehlertyp. Es ist nach `java.lang.Character`
++       benannt und verdeckt es überall, wo `distillate` oder `soundness` importiert ist: Die
++       Member jenes Objekts, die ein `Char` nehmen, sind in _Hieroglyph_ Erweiterungsmethoden
++       auf `Char`, etwa `char.letter`, `char.majuscule` und `char.highSurrogate`.
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   Text, der nicht als `Char` dekodiert werden konnte
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         Fehler `↯/s.25.4`: _`text` is not a single character_. Ausgelöst vom `Char`-Decoder
++         für leeren Text und für Text aus mehr als einem Zeichen.
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   der Text, so wie er übergeben wurde

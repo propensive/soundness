@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 2 0 0 098e6f72a911caf50522cf0199773d00
++     A request which has no `Sec-WebSocket-Key` cannot be upgraded, so `webSocket` needs a
++     `Tactic[Websocket.Error]`, and raises the reason `Handshake` for one before any
++     response is made. A handler which recovers from it can answer `400 Bad Request`.
++
+
+@ 0 4 0 1a64e1116b5f47ed17dadc8f42e1bdcb
+
+@ 1 0 0 0f66ac3e9b5854d51230f9f22d5c5f70
++   entry .key   the `Sec-WebSocket-Key` of a request to upgrade
++       Raises a `Websocket.Error` with the reason `Handshake` for a request whose header is
++       missing or empty: the header is the client's to send, so its absence is bad input.
+
+@ 0 3 0 1fb00782047e7ecb1055cf4955c9d65f
+
+@ 0 1 0 1ef4acd2ac2f4abe08d1787d03019511
++     handler parameter typed `(ping: Ping over Json)`. Exported to `soundness`, where it is
++     the `over` of every value; one whose type has a `Transferable` instance, as an `Instant`
++     has, is transferred through it and not cast, so `instant.over[Tai]` converts the instant.

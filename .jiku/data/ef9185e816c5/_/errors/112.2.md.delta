@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0bd2030ca60c97ae0ecac2c8afd657ae
++ **Example.** `↯/s.112.2.1 could not deframe the message because the input ended before a complete frame could be read`
+
+@ 0 1 0 1685d38f67cb281c120f8d57957870f5
++ **Example.** `↯/s.112.2.2 could not deframe the message because a carriage return was not followed by a line feed`
+
+@ 0 1 0 1383eb28e26587a300536838c5238cfe
++ **Example.** `↯/s.112.2.3 could not deframe the message because the content-length header value could not be parsed`
+
+@ 0 1 0 102c6e42affdf75c04abda25241bb6d9
++ **Example.** `↯/s.112.2.4 could not deframe the message because an unrecognized header was encountered`

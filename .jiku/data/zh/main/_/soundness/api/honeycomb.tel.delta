@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 58 0 00328958a118cc0119fcf574450d9e15
++   entry #Meter   `<meter>`：已知范围内的标量度量，包含短语内容
++       接受 `value`、`min`、`max`、`low`、`high` 和 `optimum`，每个都是 `Decimal`。
++   entry #Nav   `<nav>`：导航链接，包含流内容
++   entry #Noscript   `<noscript>`：脚本关闭时的后备内容；透明的，另加 `<link>`、`<style>` 和 `<meta>` 子项
++       在 `<body>` 中，它接受其父元素所接受的内容。规范在 `<head>` 中只允许 `<link>`、`<style>` 和
++       `<meta>`，而 `<head>` 本来也不接受其他内容；无论该元素在哪里，这三者都被接受。
++   entry #Object   `<object>`：外部资源；透明的，带有 `data`、`type`、`name`、`form`、`width` 和 `height`
++       对格式化元素而言是边界标签。
++   entry #Ol   `<ol>`：有序列表，包含 `<li>` 元素；它们之间只能有空白
++       接受 `reversed`、`start` 和 `type`。
++   entry #Optgroup   `<optgroup>`：带有 `<legend>` 的一组 `<option>`；自动闭合，其间只能有空白
++       接受 `disabled` 和 `label`。
++   entry #Option   `<option>`：`<select>` 或 `<datalist>` 中的选项，包含文本；自动闭合
++       接受 `disabled`、`label`、`selected` 和 `value`。
++       在 `import htmlDoms.whatwg.*` 之内会遮蔽 `scala.Option`，这又是一个优先使用 `Optional` 的理由。
++   entry #Output   `<output>`：计算的结果，包含短语内容；`for` 指名其输入
++   entry #P   `<p>`：段落，包含短语内容；自动闭合
++       正是自动闭合使 `<p>one<p>two` 解析为两个段落；`P(Div(…))` 无法编译，因为 `<div>` 不是短语内容。
++   entry #Picture   `<picture>`：带有备选 `<source>` 的图像，包含 `<source>` 和 `<img>`；其间只能有空白
++   entry #Pre   `<pre>`：预格式化文本，包含短语内容
++       其中的空白由序列化器保留，而在其他地方缩进格式可能会重排空白。
++   entry #Progress   `<progress>`：任务完成度，包含短语内容；`value` 和 `max`
++   entry #Q   `<q>`：行内引用，包含短语内容；`cite` 给出其来源
++   entry #Rp   `<rp>`：ruby 注音的后备括号，包含文本；自动闭合
++   entry #Rt   `<rt>`：ruby 注音，包含短语内容；自动闭合
++   entry #Ruby   `<ruby>`：带 ruby 注音的文本，包含短语内容以及 `<rt>` 和 `<rp>`
++   entry #S   `<s>`：不再准确的文本，包含短语内容
++   entry #Samp   `<samp>`：示例输出，包含短语内容
++   entry #Script   `<script>`：脚本，包含原始文本
++       `Html.Mode.Raw`：内容读到第一个 `</script>` 为止，不解码实体、不识别标签，并按原样写出。
++       接受 `src`、`type`、`async`、`defer`、`nomodule`、`crossorigin`、`integrity`、`referrerpolicy`、`blocking` 和 `fetchpriority`。
++   entry #Search   `<search>`：搜索表单或控件组，包含流内容
++   entry #Section   `<section>`：通用分节，包含流内容
++   entry #Select   `<select>`：下拉控件，包含 `<option>`、`<optgroup>`、`<hr>`、`<button>` 和 `<noscript>`
++       子项之间只能有空白。
++       接受 `name`、`multiple`、`size`、`disabled`、`required`、`form` 和 `autocomplete`。
++   entry #Selectedcontent   `<selectedcontent>`：可定制 `<select>` 所选选项的镜像内容；空标签
++   entry #Slot   `<slot>`：影子树插入点；透明的，带有 `name`
++   entry #Small   `<small>`：旁注和附属细则，包含短语内容
++   entry #Source   `<source>`：媒体或图像源；空标签
++       接受 `src`、`type`、`srcset`、`sizes`、`media`、`width` 和 `height`。
++   entry #Span   `<span>`：通用短语容器
++   entry #Strong   `<strong>`：重要性强，包含短语内容
++   entry #Style   `<style>`：嵌入的 CSS，包含原始文本
++       `Html.Mode.Raw`：`Style(".a { color: red }")` 按原样写出其文本，不做实体编码，解析器也不做任何解码。
++       接受 `media` 和 `blocking`。
++   entry #Sub   `<sub>`：下标，包含短语内容
++   entry #Summary   `<summary>`：`<details>` 的说明，包含短语内容或一个标题
++   entry #Sup   `<sup>`：上标，包含短语内容
++   entry #Svg   `<svg>`：SVG 内容，对 HTML 而言是外来的
++       外来标签：其子项是 `Html.Element.foreign` 节点，解析器为其中的任何标签构建这种节点，保留属性的大小写并接受 `<![CDATA[…]]>`。
++       接受 `width` 和 `height`。

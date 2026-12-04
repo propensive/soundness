@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 1d67717e857f67601301144d839ea261
++ new document, since `Xml` values are immutable. The lens and its optics are found with no
++ import, though a path which names a child element needs the permission above:
+
+@ 0 2 0 158d4aca91d4f5f11f99f4463f624da0
+
+@ 0 1 0 0f0c7d35ef7a13db042a2ca91d02ffaf

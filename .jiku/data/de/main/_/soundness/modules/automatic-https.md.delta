@@ -1,0 +1,330 @@
+jiku 2 language
+
+@ 0 1 0 07f45ec82fc2eb94108eaafd321f19d1
++ ## Automatisches HTTPS
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Überblick
+
+@ 0 4 0 0a6027a826e6ce2f0463e0bf19641d52
++ [ACME](https://www.rfc-editor.org/rfc/rfc8555) ist das Protokoll, mit dem eine Zertifizierungsstelle
++ ein Zertifikat für einen Namen an denjenigen ausstellt, der nachweist, dass er ihn kontrolliert,
++ ohne dass jemand dazwischensteht. Es ist das, was [Let's Encrypt](https://letsencrypt.org/)
++ spricht, ebenso wie mehrere andere Stellen, öffentliche wie private.
+
+@ 0 5 0 086049fdac5bde28126810f62feaf065
++ Ein Server bezieht hier seine Zertifikate selbst, weist sie vor und erneuert sie,
++ ohne einen separaten Client daneben, eine Keystore-Datei oder einen Neustart. Die
++ Bestandteile sind ein Konto bei einer Stelle, eine Bestellung für einige Namen, eine für
++ jeden Namen beantwortete Challenge und das Zertifikat, das daraus hervorgeht. Sie alle
++ sind Werte, und ein einziger Aufruf hält mit ihnen die Zertifikate einer Site aktuell.
+
+@ 0 1 0 14e0ad0f43e032d214e9f1b37bc65532
++ ### Über die Wahl der Zertifizierungsstelle
+
+@ 0 2 0 0107b6a23ec0f9010373beb0a170b61c
++ Keine Stelle ist besonders. Eine Stelle ist durch die URL ihres
++ Verzeichnisses bekannt, und alles andere wird von dort gelesen:
+
+% 2 1 0 0fb62a15476d495819c62a0bca6e3745
+
+@ 0 2 0 14b934a11f74037c0f99dd7550dd1f6d
++ column  Zertifizierungsstelle
++ column  Verzeichnis
+
+% 0 1 0 0613e6b26a78669b08cb51d2fa5a15b5
+
+@ 0 1 0 0212b8af327eb69c07b441cb2cb6664c
++ row  Let's Encrypt, Staging  `https://acme-staging-v02.api.letsencrypt.org/directory`
+
+% 1 1 0 07b18050d8287cdb179fbc83694794ca
+
+@ 0 4 0 11160e8613a2077d07b7b2d6468440f6
++ Beginnen Sie mit dem Staging-Dienst. Seinen Zertifikaten vertraut kein Browser, sodass ein Fehler
++ nichts kostet, und seine Grenzen liegen weit höher. Der Produktionsdienst begrenzt, wie viele
++ Zertifikate eine Domain je Woche haben und wie viele Validierungen je Stunde scheitern dürfen, und
++ eine Neustartschleife erreicht diese [Grenzen](https://letsencrypt.org/docs/rate-limits/) schnell.
+
+@ 0 3 0 0e5cb75727b371970b45221ed62bd230
++ Alles kommt aus dem Paket `soundness`. Ein Provider von Algorithmen, ein Ort zum
++ Aufbewahren von Schlüsseln, ein [HTTP-Client](http-client.md) und der Kontext der
++ [Nebenläufigkeit](concurrency.md), unter dem ein Server läuft, sind im Geltungsbereich:
+
+% 2 1 0 18867cd1a25425091cacfd0c6b6e6d24
+
+% 3 1 0 0f99875ccf1392cf14d8ad4e514c649f
+
+% 4 1 0 0855f0de1fc8626f12fe342c929b3dfd
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0e420dc0f15b9ffe1bcc5f9461b53f86
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 10f3a48df498661a02c4d4f728eadb5c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 1002601e5c5dc4540f182d5a2321f2b1
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1a5f0810171768050438e8ec953a7a2e
+
+% 1 1 0 19860bffbad0a9f915356f72c7757ae8
+
+@ 0 1 0 1e2e7f917c71bad91e580aba3b5815dc
++ ### Zertifikate aktuell halten
+
+@ 0 4 0 18fe85daa0a0f6cf12281fb99da63acf
++ `Acme.maintain` erhält eine Stelle, einen Ort, an dem es aufbewahrt, was es bezieht,
++ und die zu zertifizierenden Namen. Es kehrt sofort zurück. Was der Speicher bereits
++ enthält, wird vom ersten Handshake an ausgeliefert; was fehlt, wird bezogen; und jedes
++ Zertifikat wird erneuert, bevor es abläuft, solange das umgebende `supervise` andauert.
+
+@ 0 3 0 14be5403757f82fd04915b6b1b0db8b9
++ Die Stelle prüft jeden Namen, indem sie über einfaches HTTP auf Port 80 nach
++ einer Datei fragt. `acmeChallenge` beantwortet diese Requests und gibt jedem
++ anderen Request seine eigene Response, die meist eine Weiterleitung auf HTTPS ist:
+
+% 2 1 0 1bc03fe3d3b8a26f18f48bc653f8b673
+
+% 3 1 0 1ad964ee0f4f9759074fecee2d26c735
+
+% 4 1 0 015f49e6f83d73791677f74c0e1551c3
+
+% 0 1 0 0ebb80f2dec453e807ccad2638afef6e
+
+% 0 1 0 1c3d641093e8220d0d3ba74195470ec2
+
+% 1 1 0 108591f72cfda367149df5792f35b30b
+
+% 0 1 0 19165254f64e61c112824473fc7d944a
+
+% 0 1 0 1d10995976ecc14e1d1fee2ff2bdca9a
+
+% 0 1 0 00890bca0f2f43a008a4c91f65e53aa4
+
+% 0 1 0 1b6b6df2aa2442dd1fd1fc78ea790edc
+
+% 0 1 0 0f97468cef71056210f300cf35ed3419
+
+% 0 1 0 0dc136c01d5a62190788d4835621bf3f
+
+% 0 1 0 0e943c37f06317ea12024c8d24d2a3e0
+
+% 0 1 0 05a113d69aea2d1f12671457eed9fbd4
+
+% 1 1 0 0f41631d530d8d981255c2a9490cc564
+
+@ 0 3 0 1f4020d9c1d27d970db52042d83e1ccb
++ Zwei Token werden übergeben, damit dort, wo es geschieht, sichtbar ist, wozu sie
++ zustimmen. `Acme.Consent` stimmt den Nutzungsbedingungen der Stelle zu, deren URL
++ `authority.terms` ist. `Divulgence` erlaubt, dass die Schlüssel dem Speicher übergeben werden.
+
+@ 0 3 0 064d4234576540561cea68e45ac5dda6
++ Ein Zertifikat deckt alle Namen eines Aufrufs ab. Ein Server über `certified.tls` wählt sein
++ Zertifikat nach dem Namen, nach dem jeder Client fragt, und weist ab dem nächsten Handshake
++ ein erneuertes vor, wie [der HTTP-Server](http-server.md#certificates-by-name) beschreibt.
+
+@ 0 1 0 090858c58820ac7a0abe62440aee9c12
++ ### Was aufbewahrt wird
+
+@ 0 3 0 1b87da4df0c300130a3ddcac6782fdea
++ Ein Konto bei der Stelle und jedes Zertifikat mit seinem Schlüssel müssen
++ einen Neustart überdauern. Ohne sie legt jeder Start ein neues Konto und
++ eine neue Bestellung an, und die Grenzen der Stelle sind bald erreicht.
+
+@ 0 4 0 13971407fdfba031074e409548458e40
++ `Acme.Store.directory` bewahrt sie als Dateien in einem Verzeichnis auf, das es anlegt,
++ falls es fehlt. Jede Datei ist PEM oder reiner Text und nur für ihren Eigentümer lesbar.
++ `Acme.Store.memory()` bewahrt sie für die Lebensdauer des Prozesses auf, was zu einem Test
++ passt. Alles andere ist eine Implementierung von `Acme.Store`, das vier Methoden hat.
+
+@ 0 1 0 024cbb31d8d2d4ac11bb5d76c0dbe473
++ ### Erneuerung und Fehlschlag
+
+@ 0 4 0 07d5731f295cd5320baf6e6755c3dd65
++ Ein Zertifikat wird nach der `Clock` im Geltungsbereich erneuert. Eine Stelle, die
++ [Erneuerungsinformationen](https://www.rfc-editor.org/rfc/rfc9773) veröffentlicht, schlägt ein
++ Zeitfenster vor, und die Erneuerung geschieht darin. Sonst geschieht sie nach zwei Dritteln der
++ Laufzeit des Zertifikats, wie lang sie auch ist: nach sechzig von neunzig Tagen oder vier von sechs.
+
+@ 0 4 0 0bedc40636747c3b044d11870d03094b
++ Ein Fehlschlag ändert nichts. Das Zertifikat, das ausgeliefert wurde, bleibt, der Fehlschlag
++ wird protokolliert, und der Versuch wird später wiederholt. Die Wartezeit ist so lang, wie
++ die Stelle verlangt, und verdoppelt sich sonst mit jedem Fehlschlag in Folge. Was geschehen
++ ist, ist ein `Acme.Event`, das wie jedes andere Ereignis [protokolliert](logging.md) wird:
+
+% 2 1 0 1e6b5ff4a91da3db1405905a6f774f4a
+
+@ 0 8 0 14a1b13d0972aa440ccbc4108f4bb7e3
++ column  Ereignis
++ column  Bedeutung
++ row  `Registered`  ein Konto wurde angelegt oder ein bestehendes gefunden
++ row  `Ordered`  ein Zertifikat wurde angefordert
++ row  `Validated`  die Kontrolle über einen Namen wurde nachgewiesen
++ row  `Issued`  ein Zertifikat wurde ausgestellt
++ row  `Renewed`  das soeben ausgestellte Zertifikat hat ein früheres ersetzt
++ row  `Failed`  ein Versuch ist mit seinem Fehler fehlgeschlagen und wird wiederholt
+
+% 1 1 0 187317d7ab60c34304b6e063045b65b0
+
+@ 0 1 0 1687b1fae216d0a40ab65e22948c0db5
++ ### Das Protokoll, Schritt für Schritt
+
+@ 0 2 0 1c180357c09d5baa1e6520a28d5b92d5
++ `maintain` besteht aus Schritten, die sich einzeln von Hand tun lassen. Ein Konto ist ein Schlüssel,
++ den die Stelle unter einer URL kennt. Er signiert jeden Request und ist daher aufzubewahren:
+
+% 2 1 0 0684a9db1f8a1ae6154a7140d5bb2ed3
+
+% 3 1 0 1821edcf680423171e5f8b9ae48c753a
+
+% 4 1 0 118f0d78863b1650199254303cb35fd1
+
+% 0 1 0 1cdeae474a0788d6177576b5c99c73ed
+
+% 1 1 0 1db972aed53c27b70691329975aa3980
+
+% 1 1 0 104f2873234988181df0b8f98902eacd
+
+% 0 1 0 0dc4dbd7032696890a5391c08fa27893
+
+% 0 1 0 0a60ba5c70d5aac700d501f415b0f7bc
+
+% 2 1 0 076fa5e1a1a80c7408b66c47f4f52988
+
+% 0 1 0 1e0cb1353583810a0f261f312dd29c1d
+
+% 0 1 0 1b74046cb41e08f31909c29ce3364147
+
+% 0 1 0 1da502b69c6c68491a6683827491afdb
+
+% 0 1 0 0b82908de540060205845ddf349181bd
+
+% 0 1 0 1726764c46728b7a1f628da933545166
+
+% 0 1 0 0b8d72daa07bc49b08c26f18d4af1c7c
+
+% 0 1 0 153117cba87819c31d49b9b6be5d7824
+
+% 1 1 0 15bd71f12151c14d0435467f8c4fa0d2
+
+@ 0 4 0 16798583de4c880c0371be6f9559a276
++ Eine Bestellung hat eine Autorisierung je Name, und eine Autorisierung bietet mehrere Challenges
++ an, von denen jede einzelne genügt. Die Antwort muss bereitstehen, bevor `accept` die Stelle
++ nachsehen lässt, und `await` wartet auf das, was sie findet. Eine Autorisierung, die die
++ Stelle aus einer früheren Bestellung kennt, ist bereits `Valid` und erfordert nichts weiter.
+
+@ 0 3 0 07f9095af3b0920609657c2e7cd2af49
++ `conclude` sendet eine [Signieranfrage](cryptography.md#certificate-signing-requests) für
++ den Schlüssel, wartet darauf, dass die Stelle ausstellt, und lädt die Kette herunter. Der
++ Schlüssel des Zertifikats darf nicht der Schlüssel des Kontos sein, was eine Stelle ablehnt.
+
+@ 0 3 0 0a113effb00351b70c3f25f93893c7af
++ Bestellungen, Autorisierungen und Challenges sind einfache Werte, die zu einem Zeitpunkt
++ von der Stelle gelesen wurden. `account.refresh` liest einen erneut. Ein Konto wird später
++ aus seinem Schlüssel und seiner URL wiederverwendet, mit `authority.account(key, url)`.
+
+@ 0 1 0 13f5d1bcae511e171918308b0637be66
++ ### Andere Challenges
+
+@ 0 3 0 13de488998d4632613401de739150b9c
++ Eine Challenge ist ein Wert, sodass die Kontrolle über einen Namen auf eine Weise nachgewiesen
++ werden kann, die die Bibliothek nicht automatisiert. Die DNS-Challenge verlangt einen
++ `TXT`-Eintrag und ist die einzige Challenge, die eine Stelle für einen Wildcard-Namen anbietet:
+
+% 2 1 0 0598d697fad8ca0c05381956de834756
+
+% 3 1 0 147e11da0921889108733c3d431d5ec8
+
+% 4 1 0 02a8c7b172adb7f9194ed7879caf71e0
+
+% 0 1 0 007bd0e239e5a50b15a19f059c5a0c93
+
+% 0 1 0 16875fdc97aa53491aabb1c1bcec4eff
+
+% 2 1 0 1725488d6351c47a0811af1298ae0d26
+
+% 0 1 0 1582ddffafd56abe1a161f6b4eae035a
+
+% 0 1 0 0b1eeee030abc3d00da3abaf7d217fc3
+
+% 1 1 0 1df740dae8b7427b067adb7f2c39b336
+
+@ 0 2 0 1fcb0f602b031b8e0f32a484639b0a84
++ Der Eintrag wird so veröffentlicht, wie es der Anbieter der Zone erlaubt. Sobald er sichtbar
++ ist, folgen `account.accept(challenge)` und `account.await(authorization)` wie bei HTTP.
+
+@ 0 1 0 173e764e060ff6f91a7a0511cbecead7
++ ### Andere Zertifizierungsstellen
+
+@ 0 3 0 15ae947fbfdbc41b1dce4c33078f0952
++ Manche Stellen verlangen, dass ein neues Konto an eines gebunden wird, das sein
++ Inhaber bereits bei ihnen hat, und vergeben dafür einen Schlüsselbezeichner und ein
++ Geheimnis. `authority.bind` erzeugt daraus die Bindung, und `register` sendet sie:
+
+% 2 1 0 13a9cbfee7974c210f8a388b43a528c1
+
+% 3 1 0 0e5ac0db972b34b600e01a47daa07e63
+
+% 4 1 0 10a4cfcf9b69b4af0ac768ecb1671b72
+
+% 0 1 0 108648722b7a760b03230c584e04abc4
+
+% 1 1 0 14dd9472d9ae2f271055bb07a7f7085d
+
+% 0 1 0 0a448792421dbfc418c0d78f9316d82f
+
+% 0 1 0 02b5585c9489accb1946ec5e946facc7
+
+% 1 1 0 0cd1903ee2720d4e070a0ab4cf862e2f
+
+@ 0 2 0 052bc6f61881af2c0e5322f812017919
++ Eine Stelle, die Zertifikate mehrerer Arten anbietet, nennt diese Profile, und
++ eine Bestellung benennt eines mit `account.order(names, profile = t"shortlived")`.
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### Fehler
+
+@ 0 2 0 0d89ac41a95f8d7c132c7ed2dc9c1210
++ Alles, was verhindert, dass ein Zertifikat bezogen wird, ist ein
++ `Acme.Error`, dessen Grund sagt, was die Stelle gemeldet hat:
+
+% 2 1 0 18a46ef51a93e6f00f432557d79e377a
+
+@ 0 12 0 1bf2f962d5b62d6e0409abe5a653f1af
++ column  Grund
++ column  Bedeutung
++ row  `RateLimited`  eine Grenze wurde erreicht; der Grund trägt, wie viele Sekunden zu warten ist, falls die Stelle es gesagt hat
++ row  `Unauthorized`  die Stelle hat den Request abgelehnt
++ row  `RejectedIdentifier`  die Stelle stellt für einen Namen nicht aus
++ row  `BadCsr`  die Signieranfrage wurde nicht angenommen
++ row  `OrderNotReady`  die Bestellung wurde abgeschlossen, bevor jeder Name nachgewiesen war
++ row  `UserActionRequired`  der Inhaber des Kontos muss handeln, meist um neuen Bedingungen zuzustimmen
++ row  `ExternalAccountRequired`  die Stelle verlangt ein gebundenes Konto
++ row  `Invalid`  die Kontrolle über einen Namen wurde nicht nachgewiesen, mit dem, was die Stelle vorgefunden hat
++ row  `Timeout`  die Stelle wurde nicht rechtzeitig fertig
++ row  `Connection`, `Malformed`  die Stelle konnte nicht erreicht oder nicht verstanden werden
+
+% 1 1 0 0df5f544d0c0912d1f8a833ce09e8a60
+
+@ 0 2 0 1734fe915fd190a71369a61086683b3c
++ Eine Nonce, die die Stelle nicht erkennt, ist kein Fehler.
++ Der Request wird mit einer frischen erneut signiert.

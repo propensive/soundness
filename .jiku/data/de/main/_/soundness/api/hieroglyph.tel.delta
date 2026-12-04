@@ -1,0 +1,194 @@
+jiku 2 language
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   ein Text, dessen ASCII-Kleinbuchstaben durch Kapitälchen ersetzt sind
++       `a`–`z` werden zu `ᴀ`–`ᴢ` (mit `ꜰ` für `f`, `ǫ` für `q`, während `s` und `x`, die keine
++       Kapitälchenformen haben, bleiben, wie sie sind); jedes andere Zeichen bleibt unverändert.
++       Wird von `communication.unicodeCharNamesCommunicable` verwendet, um den Namen eines
++       Zeichens zu setzen.
++   entry .Category   die allgemeine Unicode-Kategorie eines Zeichens, mit Unicodes Abkürzung dafür
++     detail
++         Die dreißig Kategorien, die Unicode vergibt, von `UppercaseLetter` (`Lu`) bis
++         `PrivateUse` (`Co`), mit `Unassigned` (`Cn`) für ein Zeichen, das Unicode nicht
++         zugewiesen hat. Die Kategorie eines Zeichens ist `char.category`, gelesen aus den
++         Tabellen der JVM. Die Prädikate `#letter`, `#mark`, `#number`, `#punctuation`,
++         `#symbol`, `#separator` und `#other` gelten jeweils für eine Hauptklasse, die
++         Kategorien, deren Abkürzung mit `L`, `M`, `N`, `P`, `S`, `Z` oder `C` beginnt.
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   die Kategorie eines Zeichens
++     entry #abbreviation   Unicodes zweibuchstabige Abkürzung für die Kategorie, etwa `Lu`
++     entry #letter   ob die Kategorie ein Buchstabe ist: `Lu`, `Ll`, `Lt`, `Lm` oder `Lo`
++     entry #mark   ob die Kategorie ein Markierungszeichen ist: `Mn`, `Mc` oder `Me`
++     entry #number   ob die Kategorie eine Zahl ist: `Nd`, `Nl` oder `No`
++     entry #punctuation   ob die Kategorie ein Satzzeichen ist: `Pc`, `Pd`, `Ps`, `Pe`, `Pi`, `Pf` oder `Po`
++     entry #symbol   ob die Kategorie ein Symbol ist: `Sm`, `Sc`, `Sk` oder `So`
++     entry #separator   ob die Kategorie ein Trenner ist: `Zs`, `Zl` oder `Zp`
++     entry #other   ob die Kategorie ein Steuer-, Format-, Surrogat-, Privatnutzungs- oder nicht zugewiesenes Zeichen ist
++   entry .EaWidth   die ostasiatische Breitenkategorie eines Codepoints, aus `EastAsianWidth.txt`
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   ein Zeichen in Kleinschreibung
++     Eine Erweiterung auf `Char`: `java.lang.Character.toLowerCase`. Das Prädikat ist
++     `minuscular`. Das Paar ist nach den Buchstabenformen benannt statt `lower`/`upper`, die
++     gossamers Umwandlungen der Groß- und Kleinschreibung von `Text` sind und mit ihnen im
++     Umbrella `soundness` kollidieren würden.
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   ein Zeichen in Großschreibung
++     Eine Erweiterung auf `Char`: `java.lang.Character.toUpperCase`. Das Prädikat ist
++     `majuscular`.
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   ein Zeichen in Titelschreibung
++     Eine Erweiterung auf `Char`: `java.lang.Character.toTitleCase`. Ein Digraph hat zwischen
++     seiner Groß- und seiner Kleinform eine Titelform: `'ǆ'.titlecase` ist `'ǅ'`, während
++     `'ǆ'.majuscule` `'Ǆ'` ist. Bei anderen Buchstaben ist die Titelform ihre Großform. Das
++     Prädikat ist `titular`.
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   ob ein Zeichen Leerraum ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isWhitespace`, das Leerzeichen,
++     Tabulatoren, Zeilenumbrüche und die Unicode-Leerzeichentrenner zählt, nicht aber das
++     geschützte Leerzeichen.
+
+@ 0 2 0 1e100b8469bdf9fc143aed4a529c4909
++ entry .control   ob ein Zeichen ein ISO-Steuerzeichen ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isISOControl`, also `0x00`–`0x1f` und
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   ob ein Zeichen ein Buchstabe in irgendeiner Schrift ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isLetter`, sodass `'é'.letter` und
++     `'身'.letter` ebenso gelten wie `'a'.letter`, `'7'.letter` und `'.'.letter` dagegen nicht.
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   ob ein Zeichen eine Ziffer in irgendeiner Schrift ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isDigit`, das neben `0`–`9` auch die
++     Ziffern anderer Schriften umfasst (Arabisch-Indisch, Devanagari, …).
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   ob ein Zeichen ein Buchstabe oder eine Ziffer ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isLetterOrDigit`. Satzzeichen und
++     Leerraum sind keines von beiden.
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   ob ein Zeichen ein Großbuchstabe ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isUpperCase`. `'A'.majuscular` gilt;
++     `'a'` und das schreibungslose `'7'` nicht. Die Umwandlung ist `majuscule`.
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   ob ein Zeichen ein Kleinbuchstabe ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isLowerCase`. `'a'.minuscular` gilt;
++     `'A'` und das schreibungslose `'7'` nicht. Die Umwandlung ist `minuscule`.
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   ob ein Zeichen in Titelschreibung steht
++     Eine Erweiterung auf `Char`: `java.lang.Character.isTitleCase`. Das tun nur wenige
++     Digraphen, etwa `'ǅ'`. Die Umwandlung ist `titlecase`.
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   ob ein Zeichen alphabetisch ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isAlphabetic`. Weiter gefasst als
++     `letter`: Es gilt auch für Buchstabenzahlen wie `'Ⅻ'`.
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   ob ein Zeichen ein CJK-Ideogramm ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isIdeographic`, sodass
++     `'身'.ideographic` gilt.
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   die allgemeine Unicode-Kategorie eines Zeichens
++     Eine Erweiterung auf `Char`: eine `Unicode.Category`, gelesen aus
++     `java.lang.Character.getType`.
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   ob ein Zeichen ein Unicode-Leerzeichen-, Zeilen- oder Absatztrenner ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isSpaceChar`, die Kategorien `Zs`, `Zl`
++     und `Zp`. Anders als `whitespace` schließt es das geschützte Leerzeichen ein und den
++     Tabulator und den Zeilenvorschub aus.
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   ob Unicode das Zeichen zuweist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isDefined`. `'\uffff'.defined` gilt
++     nicht.
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   ob ein Zeichen in Text von rechts nach links gespiegelt wird
++     Eine Erweiterung auf `Char`: `java.lang.Character.isMirrored`, sodass `'('.mirrored` gilt:
++     In Text von rechts nach links wird es als `)` dargestellt.
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   die bidirektionale Klasse eines Zeichens
++     Eine Erweiterung auf `Char`: `java.lang.Character.getDirectionality`, ein `Byte`, das
++     eine der `DIRECTIONALITY_`-Konstanten von `java.lang.Character` ist.
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   ob ein Zeichen einen Java-Bezeichner beginnen darf
++     Eine Erweiterung auf `Char`: `java.lang.Character.isJavaIdentifierStart`. Buchstaben, `$`
++     und `_`.
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   ob ein Zeichen einen Java-Bezeichner fortsetzen darf
++     Eine Erweiterung auf `Char`: `java.lang.Character.isJavaIdentifierPart`. Ziffern ebenso
++     wie alles, was einen beginnen darf, und die ignorierbaren Zeichen.
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   ob ein Zeichen einen Unicode-Bezeichner beginnen darf
++     Eine Erweiterung auf `Char`: `java.lang.Character.isUnicodeIdentifierStart`. Anders als
++     nach der Regel von Java dürfen `$` und `_` das nicht.
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   ob ein Zeichen einen Unicode-Bezeichner fortsetzen darf
++     Eine Erweiterung auf `Char`: `java.lang.Character.isUnicodeIdentifierPart`.
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   ob ein Zeichen innerhalb eines Bezeichners ignoriert wird
++     Eine Erweiterung auf `Char`: `java.lang.Character.isIdentifierIgnorable`. Die
++     Steuerzeichen, die kein Leerraum sind, und die Formatzeichen, etwa das Leerzeichen ohne
++     Breite.
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   der Wert eines Zeichens als Ziffer in einer Basis, oder `Unset`
++     Eine Erweiterung auf `Char`: `java.lang.Character.digit`. `'f'.numeral(16)` ist `15`,
++     `'g'.numeral(16)` ist `Unset`, und die Ziffern anderer Schriften zählen, sodass
++     `'٣'.numeral(10)` `3` ist.
+
+@ 0 4 0 0ff7792ded8c1d6109e63faacc301f7d
++ entry .numeric   der numerische Wert eines Zeichens in Unicode, oder `Unset`
++     Eine Erweiterung auf `Char`: `java.lang.Character.getNumericValue`. `'Ⅻ'.numeric` ist
++     `12`. Ein Zeichen ohne numerischen Wert oder eines, dessen Wert keine ganze Zahl ist, wie
++     `'½'`, ist `Unset`.
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   ob ein Zeichen ein UTF-16-Surrogat ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isSurrogate`. Ein Codepoint jenseits
++     der Basic Multilingual Plane besteht aus zwei `Char`s, einem hohen Surrogat, gefolgt von
++     einem niedrigen.
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   ob ein Zeichen ein hohes (führendes) UTF-16-Surrogat ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isHighSurrogate`.
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   ob ein Zeichen ein niedriges (nachfolgendes) UTF-16-Surrogat ist
++     Eine Erweiterung auf `Char`: `java.lang.Character.isLowSurrogate`.
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   ob ein Zeichen und das übergebene ein hohes und ein niedriges Surrogat sind
++     Eine Erweiterung auf `Char`: `high.surrogatePair(low)`,
++     `java.lang.Character.isSurrogatePair`.
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   der Codepoint, den ein hohes Surrogat und das übergebene niedrige kodieren
++     Eine Erweiterung auf `Char`: `high.codepoint(low)`, `java.lang.Character.toCodePoint`.
++     Das Paar wird nicht geprüft: Verwenden Sie zuvor `surrogatePair`.
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   ein Zeichen mit vertauschten Bytes
++     Eine Erweiterung auf `Char`: `java.lang.Character.reverseBytes`.

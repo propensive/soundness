@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       显示的每个分量都是其数字后跟其名称，各分量在 `#prefix` 之后用 `#separator` 连接。
++       与默认呈现一样，零分量会被省略，而每个名称始终对应它自己的单位：作为 `Height` 的 `Quanta(5, 0)` 显示为 `5'`。
++       所有分量都为零的值显示为其最小单位的零，`0"`。
+
+@ 0 3 0 19e74022b2a2f4d10373b7f097bfa2af
++   entry #prefix   位于所显示分量之前的文本：默认为空
++   entry #separator   显示的各分量之间的文本：默认为一个空格
++   entry #units   级联中各单位的名称，最大的在前
+
+@ 0 27 0 1e16b1758e2bb0a112516b9e5eb9c7b5
++     entry .divisible   除以 `Double` 的 `/`，四舍五入到最近的基本单位
++     entry .negatable   `Quanta` 上的一元 `-`，对每个分量取负
++     entry .showQuanta   为 `Quanta` 类型构建 `Showable`：使用 `UnitsNames` given 的名称，或单位的符号
++         `.showable` 和 `.showableBare` 背后的实现。
++         没有 `UnitsNames` 时，每个非零分量是其数字加上其单位的符号，以空格连接（`1st 3lb 2oz`）；所有分量都为零的值显示为其最小单位的零（`0oz`）。
++     entry .inspectQuanta   为 `Quanta` 类型构建 `Inspectable`：每个分量，包括零
++         `.inspectable` 和 `.inspectableBare` 背后的实现，呈现为 `Quanta(0st 3lb 2oz)`，这样打包后的 `Long` 永远不会被当作裸数字检视。
++     entry .inspectable   把带 `Form` 的 `Quanta` 检视为 `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   把裸 `Quanta[Base]` 检视为 `Quanta(9s)`
++     entry .showable   按非零分量显示带 `Form` 的 `Quanta`，如 `3lb 2oz`
++     entry .showableBare   按计数和单位显示裸 `Quanta[Base]`，如 `9s`
++     entry .distributiveQuanta   按分量为 `Quanta` 类型构建 `Distributive`
++         `.distributive2` 和 `.distributive2Bare` 背后的实现：值的各部分是其以 `Long` 表示的分量，最大的单位在前，格式化后的各部分排列为 `2 st, 3 lb, 4 oz`。
++     entry .distributive2   逐个分量地格式化带 `Form` 的 `Quanta`，作为 `Distributive by Long`
++     entry .distributive2Bare   把裸 `Quanta[Base]` 格式化为其唯一的分量，作为 `Distributive by Long`
++     entry .distributive   根据拆分函数和排列函数构造 `Distributive by Long`
++   entry .long   作为一个 `Long` 的值：以其最小单位计数的整个值
++       每个 `Quanta` 上的扩展方法。
++       `Quanta(1, 30, 0)` 的 `TimeSeconds` 是 `5400`。
++   entry .apply   `Quanta` 在其某个单位中的分量，写作 `value[Minutes]`
++       每个 `Quanta` 上的扩展方法，接收单位的类型构造器（`Feet`，而不是 `Feet[1]`）。
++       不在级联中的单位是编译错误，_the Quanta does not include this unit_（557）。

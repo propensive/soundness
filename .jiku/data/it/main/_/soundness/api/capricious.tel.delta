@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       Un `Random` incapsula uno `scala.util.Random`. È una capability (`caps.Unscoped`), così il
++       codice che ne estrae lo porta nel suo insieme di cattura, ed è un `Findable`, così lo si
++       raggiunge come valore contestuale. Si crea con `stochastic` o `Seed#stochastic` dalla
++       `Randomization` nell'ambito, oppure lo si raggiunge per nome come `Random.global` o
++       `Random.secure`.
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   un `Random` su un unico generatore condiviso e senza seme, da usare senza ambito
++       Ogni chiamata incapsula lo stesso generatore valido per tutto il processo, creato pigramente
++       da `randomization.unseededRandomization`, così le estrazioni da esso non sono mai
++       riproducibili. Lo si nomina dove lo si usa, come `arbitrary[Int]()(using Random.global)`:
++       nulla ne estrae senza che sia richiesto.
++   entry .secure   un `Random` su un unico generatore condiviso e crittograficamente sicuro
++       Come `global`, su `randomization.secureUnseededRandomization`: la sorgente per un valore
++       che dev'essere difficile da indovinare, come l'identificatore di una sessione, dove non
++       viene passato alcun `Random`.
++   entry .apply   un nuovo `Random` dalla `Randomization` nell'ambito, con il seme del `Seed` dato
++       `Random(seed)` inizializza un generatore dalla `Randomization` contestuale, che viene
++       risolta con `seed` nell'ambito: sotto `seededRandomization` il generatore parte da `seed`,
++       come fa in `Seed#stochastic`, e una randomizzazione senza seme lo ignora.
++   entry .Size   quanti elementi ha una collezione casuale, come valore contestuale

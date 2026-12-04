@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1d0d77212c0b2e9304a57f77e98950f1
++ column  代码
++ column  原因
++ column  含义
++ column  消息
++ column  解决方法
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  该行中的某个时间值无法解析。  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  修复源 TZDB 文件，或使用另一份副本。
++ row  `↯/s.73.6.2`  `UnexpectedRule`  在解析器不期望出现 `Rule` 行的地方出现了一行。  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  确认该文件遵循文档所述的 TZDB 结构。
++ row  `↯/s.73.6.3`  `UnexpectedLink`  `Link` 行出现在意外的位置。  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  确认该文件遵循文档所述的 TZDB 结构。
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  时区信息行出现在不该出现的地方。  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  确认该文件遵循文档所述的 TZDB 结构。
++ row  `↯/s.73.6.5`  `UnparsableDate`  该行中的某个日期字段无法解析。  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  修复出错的那一行。
++ row  `↯/s.73.6.6`  `BadZoneInfo`  时区信息行的内容在结构上无效。  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  确认该行各列的数量和顺序正确。
++ row  `↯/s.73.6.7`  `BadName`  某个名称（时区或规则）在语法上无效。  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  只使用 TZDB 语法允许的字符。
++ row  `↯/s.73.6.8`  `NoTzdbFile`  在类路径上找不到所指名的 TZDB 文件。  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  确保 TZDB 资源已打包到类路径上；Aviation 发行版提供了这些资源。

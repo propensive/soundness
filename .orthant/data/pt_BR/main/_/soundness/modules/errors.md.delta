@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 0 4 0 167f4a7d7f8a9c4d11d5d22ca5d2e9f1
-+ Um caso pode casar só com alguns erros de um tipo, ao nomear um valor onde ligaria uma
-+ variável: `case PortError(80)` responde apenas a uma falha da porta 80. O tratador recebe todo
-+ erro do tipo, então outro caso, como `case PortError(port)`, precisa casar com o resto, e sem
-+ ele o código não compila.

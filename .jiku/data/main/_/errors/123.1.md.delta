@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 1 0 0 1e3517a73c04107a08183d6ccb71b794
++ row  `↯/s.123.1.35`  `Busy`  The repository is already open with `Exclusive` by another handle in this program, and the open did not ask to wait.  `↯/s.123.1.35 the Git operation could not be completed because the repository at /srv/globe.git is already open exclusively elsewhere in this program`  Open it once the other handle has closed, or pass `Git.OpenFlag.Await` to wait for it.

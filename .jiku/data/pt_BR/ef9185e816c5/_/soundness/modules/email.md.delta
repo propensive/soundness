@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Tudo vem do pacote `soundness`. Um courier e um remetente estão no escopo. Nenhum courier é
++ fornecido, então os exemplos desta página usam um que não entrega nada e relata o que recebeu:
+
+% 0 1 0 02d06dba79e994aa188b6d222a9ccf55
+
+% 0 1 0 168ae4276c93b04801f592add4aa1a02
+
+% 0 1 0 07575c6b4544f8961ad3ad112f8306a9
+
+% 0 1 0 0960a5ced8d273d10cfc75bf2bfc74c6
+
+% 0 1 0 13336c5e94651d110bd2c326e5c023db
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Um courier é uma [capability], então o given cria um a cada vez que é solicitado, com `() =>`, em
++ vez de manter um em um campo.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ O resultado de `send` é o que o courier retornar, que aqui é `Text`. Um documento HTML é enviado
++ como uma mensagem HTML da mesma forma. Um courier que não consegue entregar pode lançar um
++ `Courier.Error`, que nomeia o remetente, o destinatário e o assunto em questão.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ O courier é o mecanismo de entrega, e é fornecido como um [given]. Nenhum é fornecido: um serviço de
++ entrega é conectado implementando o trait `Courier`, como `Herald` faz acima, sem mexer em nenhum
++ código que compõe mensagens. O trait tem um método, `send`, que recebe o e-mail como um documento
++ cujos metadados são o seu `Envelope`, e um membro de tipo, `Result`, que é o que `send` retorna: um
++ recibo com o identificador que o serviço deu à mensagem, talvez, ou `Unit`.

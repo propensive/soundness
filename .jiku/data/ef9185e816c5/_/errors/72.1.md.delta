@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 07301000989a625914b129bd825dd83a
++ row  `↯/s.72.1.1`  `NodeMissing`  `↯/s.72.1.1 the node <node> is not present in the graph`
++ row  `↯/s.72.1.2`  `Cyclic`  `↯/s.72.1.2 the graph contains a cycle`

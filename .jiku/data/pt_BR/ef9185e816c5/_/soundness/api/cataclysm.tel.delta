@@ -1,0 +1,88 @@
+jiku 2 language
+
+@ 0 1 0 103824356dd531aa090b1ccd3d5abc40
++     entry .Reason   por que o CSS era inválido: as dez categorias de falha, cada uma numerada
+
+@ 0 1 0 0d328bb2fc31e46a1ad4548da82a3197
++           row  `UnknownDescriptor(rule, name)`  10  _`name` is not a recognized descriptor of the @`rule` rule_  uma declaração no bloco de uma regra-at como `@font-face`
+
+@ 0 6 0 1cee0f3071fca5d014d2ac12d14ccdc7
++       entry .communicable   renderiza cada motivo como a sua mensagem
++       entry #number   o número do motivo, de 1 a 10, que é o subcódigo do erro
++     entry #reason   o que estava errado
++     entry #line   a linha da falha, como `Ordinal`
++     entry #column   a coluna da falha, como `Ordinal`
++   entry .Errors   cada `Css.Error` encontrado ao ler uma folha de estilo, lançado uma única vez
+
+@ 0 38 0 15177b5972e74eeb18897d1f690c0e42
++     entry .pixels   uma quantidade `Pixels` como `<length>`: `4px`
++     entry .ems   uma quantidade `Ems` (de quantitative) como `<length>`: `2em`
++     entry .rems   uma quantidade `Rems` como `<length>`: `2rem`
++     entry .exs   uma quantidade `Exs` como `<length>`: `1ex`
++     entry .chs   uma quantidade `Chs` como `<length>`: `40ch`
++     entry .vws   uma quantidade `ViewportWidths` como `<length>`: `100vw`
++     entry .vhs   uma quantidade `ViewportHeights` como `<length>`: `100vh`
++     entry .vmins   uma quantidade `ViewportMins` como `<length>`: `50vmin`
++     entry .vmaxes   uma quantidade `ViewportMaxes` como `<length>`: `50vmax`
++     entry .metres   qualquer comprimento físico (uma quantidade `Metres`) como `<length>`, em `mm`
++         Uma quantidade `Distance` — escrita como `3.0*Cm`, `10.0*Mm`, `1.0*Metre` ou qualquer
++         comprimento de quantitative — é renderizada em milímetros, já que CSS lê `cm`, `mm` e
++         `m` da mesma forma: `3.0*Cm` é `30mm`. Polegadas, pontos e paicas mantêm as suas
++         próprias unidades.
++     entry .inches   uma quantidade `Inches` como `<length>`: `1in`
++     entry .points   uma quantidade `Points` como `<length>`: `12pt`
++     entry .picas   uma quantidade `Picas` como `<length>`: `1pc`
++     entry .percents   uma quantidade `Percents` como `<percentage>`: `50%`
++     entry .chromatic   qualquer cor com uma instância `Chromatic` como `<color>`, renderizada em hexadecimal
++         Cobre o `Chroma` de anticipation e todas as formas de cor de iridescence (`Srgb`,
++         `Hsl`, `Cielab`, …, e o literal `rgb"#3344ff"`) por meio da sua instância
++         `Color.chromatic`, cada uma renderizada como um tripleto hexadecimal de seis dígitos a
++         partir dos seus canais vermelho, verde e azul, limitados a 0–255. A instância é
++         procurada para qualquer supertipo da cor, de modo que uma classe de cor que obtém o seu
++         `Chromatic` da sua forma é encontrada quando `Css.Style(…)` pede o tipo exato do valor.
++     entry .seconds   qualquer tempo (uma quantidade `Seconds`) como `<time>`, em `ms`
++         `200.0*Ms` é `200ms`; `1.5*S` é `1500ms`.
++     entry .degrees   uma quantidade `Degrees` como `<angle>`: `90deg`
++     entry .radians   uma quantidade `Radians` como `<angle>`: `1rad`
++     entry .turns   uma quantidade `Turns` como `<angle>`: `0.5turn`
++     entry .flexes   uma quantidade `Flexes` como `<flex>`: `2fr`
++     entry .integer   um `Int` como `<integer>`
++     entry .decimal   um `Double` como `<number>`, sem um `.0` redundante
++     entry .keyword   uma `Css.Keyword` com a sua grafia CSS, válida para qualquer propriedade
++         O tópico é `"*"`, que a verificação de propriedades aceita para qualquer propriedade
++         conhecida.
++     entry .colorKeyword   uma `Css.ColorKeyword` como `transparent` ou `currentcolor`
++     entry #value   renderiza um valor nativo como texto CSS
++   entry #rules   os nós da folha de estilo, em ordem
++   entry .Syntax   a gramática de valores de uma propriedade, na sintaxe de definição de valores de CSS, como uma árvore
+
+@ 0 1 0 10aaf54c52c3fe0b0d316f1cd65e1109
++     entry .Matcher   verifica um valor de propriedade contra a sua gramática: válido, inválido ou não suportado
+
+@ 0 1 0 149d2567dd24c50e02387fde71dee163
++ entry .SyntaxMatching   o trait que contém `Css.Syntax.Matcher.check`
+
+% 1 1 0 11404277c923a1900ed4fa47e53f37fb
+
+@ 0 1 0 15a0a0021e50426100f5c798f9730d18
++       `object Matcher extends SyntaxMatching`, de modo que `check` é alcançado por meio dele, como
+
+% 0 1 0 0e5406930c31b54001c9d097474150af
+
+@ 0 5 0 1faf72e6fe088cd01a48ddf10a68931c
++   entry #check   um valor contra a gramática de uma propriedade, ou diretamente contra uma `Css.Syntax`
++       Duas sobrecargas: `check(property: PropertyDef, value)` usa a gramática analisada da
++       propriedade, e `check(grammar: Css.Syntax, value)`, qualquer gramática. Ambas
++       precisam de uma `Tactic[Css.Error]`, lançado apenas quando o texto do valor não pode
++       ser tokenizado (uma string não terminada).
+
+@ 0 9 0 0f6b192ddb5b9646140987a0b248e2c4
++   entry .list   cada propriedade conhecida, na ordem do conjunto de dados
++   entry .all   cada propriedade conhecida, indexada pelo nome em um `Dictionary`
++   entry .descriptors   todos os descritores conhecidos de uma regra-at, indexados como `rule/descriptor` em um `Dictionary`
++   entry .descriptor   a definição de um descritor de uma regra-at, como `src` em `font-face`, ou `Unset`
++   entry .descriptive   se uma regra-at é daquelas cujo bloco contém descritores que o conjunto de dados define
++   entry .of   a definição de uma propriedade nomeada, ou `Unset` se ela não for uma propriedade reconhecida
++   entry #name   o nome da propriedade, em kebab-case
++   entry #syntax   a gramática de valores tal como o conjunto de dados a escreve, `<length> | auto`
++   entry #grammar   a gramática de valores analisada em uma `Css.Syntax`, calculada no primeiro uso

@@ -1,0 +1,191 @@
+jiku 2 language
+
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
+
+@ 0 10 0 05fe1bed0fd54a730b1f731858c52236
++     - `gitBackends.commandlineGit` lance la commande `git` trouvée par
++       `gitCommands.searchpathGitCommand`, dans le `WorkingDirectory` et l'`Environment` de la
++       portée, en journalisant chaque invocation comme un `Commandline.Event`. C'est le choix à
++       faire quand on veut tout le comportement propre de git : hooks, filtres, credential
++       helpers, sous-modules.
++     - `gitBackends.soundnessGit` est `Native`, le backend qui lit et écrit lui-même les
++       fichiers du dépôt, dans les formats de git, de sorte qu'un dépôt est toujours un dépôt que
++       `git` comprend, et qu'une opération arrêtée sur un conflit par l'un peut être poursuivie
++       par l'autre. Il n'a besoin d'aucun binaire `git`, et fonctionne donc partout où tournent la
++       JVM ou Scala Native. Les objets (libres et empaquetés), les refs, l'index, la
++       configuration, les notes, les worktrees liés, la fusion, le rebase et le stash sont tous
++       gérés par lui.
+
+@ 0 8 0 11a9314004bca58806235e62f60b7a26
++     Le backend natif atteint un dépôt situé sur le même système de fichiers par son chemin. Un
++     dépôt distant exige un **transport**, et le package `gitTransports` propose un given pour
++     chacune des façons dont git atteint un serveur : `smartHttp` (le protocole smart de git sur
++     le `Http.Backend` présent dans la portée), `sshCommand` (un `ssh` lancé en processus) et
++     `soundnessSsh` (le client SSH natif, sans binaire `ssh`). `gitBackends.soundnessGit` prend
++     ceux d'entre eux qui sont importés à ses côtés, et parle le protocole réseau, version 2, sur
++     chacun ; un `Native(List(SmartHttp(), SshCommand()))` les nomme lui-même. Le backend en
++     ligne de commande n'a besoin de rien de tout cela : `git` apporte ses propres transports.
+
+@ 0 38 0 1a70bc839a4062ab1db418ea72aab1fc
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `CannotExecuteGit`  1  _the `git` command could not be executed_
++           row  `NoRepository(path)`  2  _`path` is not a Git repository_  levée à l'ouverture
++           row  `NoWorktree`  3  _the repository has no working tree_  il ne peut donc pas être ouvert comme `Git.Worktree`
++           row  `Moved(ref, expected, actual)`  4  _`ref` was `expected` when read but is now `actual`_  un compare-and-swap a échoué ; chaque hachage peut être `Unset`, rendu _rien_ ; `ref` est nommée comme l'appelant l'a utilisée (`HEAD`), comme le fait git
++           row  `NoSuchRef(ref)`  5  _the reference `ref` does not exist_
++           row  `NoSuchObject(hash)`  6  _the object `hash` does not exist_
++           row  `RefExists(ref)`  7  _the reference `ref` already exists_
++           row  `Unmerged(branch, tip)`  8  _the branch `branch` at `tip` is not fully merged_  `deleteBranch` a refusé sans `force`
++           row  `Conflict(paths)`  9  _there are conflicts in `paths`_
++           row  `NothingToCommit`  10  _there is nothing to commit_  l'arbre est inchangé et `allowEmpty` n'a pas été donné
++           row  `Detached`  11  _HEAD is detached_  là où une branche était nécessaire (`pull`)
++           row  `Dirty(paths)`  12  _local changes would be overwritten in `paths`_
++           row  `NotFastForward`  13  _the update is not a fast-forward_
++           row  `OutsideWorktree(path)`  14  _`path` is outside the working tree_
++           row  `Untracked(path)`  15  _`path` is not tracked_
++           row  `NoOperationInProgress`  16  _no merge, rebase, cherry-pick or revert is in progress_
++           row  `OperationInProgress(operation)`  17  _an operation is already in progress_
++           row  `NoSuchRemote(name)`  18  _the remote `name` does not exist_
++           row  `RemoteExists(name)`  19  _the remote `name` already exists_
++           row  `Unauthorized(remote)`  20  _authentication with `remote` failed_
++           row  `Unreachable(remote)`  21  _the remote `remote` could not be reached_
++           row  `RemoteRejected(ref, reason)`  22  _the remote rejected `ref`: `reason`_
++           row  `LeaseFailed(ref, expected, actual)`  23  _the remote's `ref` was expected to be `expected` but is `actual`_  une attente de `Push.Force.Lease` était fausse
++           row  `NoteNotFound`  24  _no note was attached to the given object_
++           row  `NoSuchConfig(key)`  25  _the configuration key `key` is not set_  le `user.name` ou le `user.email` du committer, lors de la création d'un commit
++           row  `InvalidConfig(key, value)`  26  _`value` is not a valid value for `key`_
++           row  `BadSignature(detail)`  27  _the signature could not be verified: `detail`_
++           row  `SigningFailed(detail)`  28  _the object could not be signed: `detail`_
++           row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
++           row  `Unexpected`  30  _git reported an unexpected failure_  un échec que la table des raisons ne connaît pas ; le message de git est conservé comme `detail` de l'erreur
++           row  `NoteExists(target)`  31  _a note is already attached to `target`_
++           row  `NoSuchWorktree(path)`  32  _`path` is not a linked working tree_
++           row  `NoSuchStash`  33  _the stash entry does not exist_
++           row  `Locked(ref)`  34  _the lock file for `ref` is held by another process_
+
+@ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
++           row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  une seconde ouverture `Exclusive` dans cette JVM, sans `Git.OpenFlag.Await`
+
+@ 0 4 0 0687d42c88e840c318abf2723592e291
++     detail
++         `Await` attend la fermeture d'une poignée exclusive concurrente dans cette JVM, plutôt que
++         d'échouer aussitôt avec `Busy`. Passé sous la forme
++         `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`. L'exclusivité n'est arbitrée
++         qu'entre les poignées de cette JVM, via le même registre que les poignées de répertoire de
++         galilei ; un autre processus n'est jamais attendu.
+
+@ 0 6 0 04f4132ac27f2a7c1e9d7e7a0a9657c4
++       `commandlineGit` lance la commande `git` et dispose donc de tout le comportement, de tous
++       les transports et de tous les credential helpers de git. `soundnessGit` est `Native`, qui
++       lit et écrit lui-même les fichiers du dépôt et n'a besoin d'aucun `git` ; un dépôt distant
++       exige alors un `Transport`, et `soundnessGit` prend tous ceux qui sont donnés là où il est
++       invoqué. Ainsi, un programme qui clone, récupère ou pousse via le réseau sous le backend
++       natif importe à ses côtés les transports qu'il veut depuis `gitTransports`.
+
+@ 0 7 0 10bf1b2acf5e12c4151987945fc13837
++     detail
++         `Native` avec tous les `Transport` donnés dans la portée là où il est invoqué. Sans aucun,
++         il atteint les dépôts du même système de fichiers par leur chemin, et lève
++         `Git.Error(Unsupported(the transport for <url>))` pour toute autre URL ; un programme qui
++         récupère depuis un dépôt distant ou pousse vers lui en HTTP ou en SSH importe à ses côtés
++         `gitTransports.smartHttp`, `sshCommand` ou `soundnessSsh`. Importé par son nom, puisque
++         `import soundness.*` n'importe pas les givens ; `gitBackends.commandlineGit` est
++         l'alternative qui lance la commande `git`.
+
+@ 10 1 0 0fd6e307eb9be4030b5fcb944212f975
++         val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 5 0 0cfa649a799579a9055e4e4bcc13f111
++   detail
++       Un `Transport` est la façon dont `Native` atteint une URL : `SmartHttp` en HTTP(S),
++       `SshCommand` via un `ssh` lancé en processus, et `SshNative` via le client SSH natif. Les
++       givens d'ici construisent chacun à partir du contexte dont il a besoin, et
++       `gitBackends.soundnessGit` prend ceux qui sont importés à ses côtés. Le backend en ligne de
++       commande n'a besoin d'aucun d'eux.
+
+% 2 1 0 0411d32720ea301f0c8f503cbe59c880
+
+% 0 1 0 0def6380f37aba280673fb268c180d6d
+
+@ 0 7 0 1c1056c1ca801121143585742454edf4
++   detail
++       `Native` est l'implémentation en pur Scala de `Git.Backend` : chaque opération qu'effectue
++       une poignée `Git.Repo` ou `Git.Worktree` est réalisée en lisant et en écrivant les fichiers
++       propres du dépôt, dans les formats de git, de sorte qu'un dépôt qu'il touche est toujours un
++       dépôt que `git` comprend, et qu'une opération arrêtée sur un conflit par l'un peut être
++       poursuivie par l'autre. `gitBackends.soundnessGit` est le given construit à partir de
++       `Native`, que l'on choisit en l'important par son nom ; `gitBackends.commandlineGit` est
++       l'alternative qui lance la commande `git`.
+
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
+
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **Objets** : les objets libres sous `objects/`, les packfiles sous `objects/pack/` avec
++         leurs index `.idx` (deltas par décalage et par référence résolus), et les magasins nommés
++         dans `objects/info/alternates`. Les objets qu'il écrit sont toujours libres, écrits sous
++         un nom temporaire puis mis en place, si bien qu'un lecteur concurrent ne voit jamais un
++         objet partiel ; un pack reçu par un fetch ou un clone est tenu en entier en mémoire puis
++         dépaqueté en objets libres.
++       - **Refs** : les refs libres, `packed-refs`, les refs symboliques et les reflogs. Toute
++         écriture qui déplace une ref est un compare-and-swap sous un fichier `<ref>.lock` pris
++         par une création exclusive : un verrou déjà détenu donne `Git.Error(Locked)`, et une ref
++         qui ne contient plus ce que disait la lecture `Stale` de l'appelant donne
++         `Git.Error(Moved)`, signalée sous le nom qu'a utilisé l'appelant (`HEAD`), comme le
++         signale git.
++       - **Configuration** : le fichier système (`/etc/gitconfig`, ou sous Windows
++         `%PROGRAMDATA%\Git\config` et le `etc\gitconfig` de l'installation de git trouvée dans le
++         `PATH`), les fichiers XDG et `~/.gitconfig`, le `config` du dépôt et, quand
++         `extensions.worktreeconfig` est défini, `config.worktree`, dans l'ordre de git, avec les
++         fichiers `include.path` insérés. L'identité du committer vient de `user.name` et
++         `user.email`, et `core.logallrefupdates` décide si les reflogs sont écrits. Lorsque
++         `core.fileMode` vaut false, le bit exécutable d'un fichier de travail est ignoré, et lorsque
++         `core.symlinks` vaut false, un lien est extrait comme un fichier contenant sa cible, comme
++         le fait git sous Windows. Un chemin que git a écrit sous la forme `C:/…` est le chemin
++         enraciné au lecteur qu'il désigne.
++       - **L'index et l'arbre de travail** : le fichier d'index (version 2, les extensions
++         inconnues étant préservées), les fichiers `.gitignore` et `info/exclude`, status, add,
++         remove, move, restore, clean, checkout et switch.
++       - **Séquencement** : la fusion (avec une fusion à trois voies diff3 et des marqueurs de
++         conflit), le cherry-pick, le revert, le rebase et le stash, avec les mêmes fichiers d'état
++         que git (`MERGE_HEAD`, `CHERRY_PICK_HEAD`, `sequencer/`, `rebase-merge/`, `refs/stash`),
++         si bien que `git` peut poursuivre ou abandonner une opération que `Native` a arrêtée, et
++         inversement.
++       - Les **notes** sous n'importe quelle ref de notes, les **worktrees liés** (registre
++         `worktrees/`), et les **transferts** : fetch, push, clone et `remoteRefs`, vers un dépôt
++         du même système de fichiers par son chemin, ou via le protocole réseau à travers un
++         `Transport`.
+
+@ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
++       Un dépôt du même système de fichiers est atteint par son chemin, ou par une URL `file://`,
++       `./` ou `../`, comme un `Peer.Local`, sans aucun transport. Toute autre URL exige un
++       `Transport` qui l'accepte, issu de la liste `transports` avec laquelle le backend est
++       construit : `SmartHttp()` (le composant `http`) pour `http://` et `https://`, et
++       `SshCommand()` (le composant `ssh`) ou `SshNative()` (le composant `sshNative`) pour les
++       URL `ssh://` et les adresses `host:path` à la manière de `scp`. `gitBackends.soundnessGit`
++       est `Native` avec les transports donnés dans la portée, et sans aucun n'atteint que les
++       dépôts locaux ; une URL qu'aucun transport n'accepte donne
++       `Git.Error(Unsupported(the transport for <url>))`.
+
+@ 0 8 0 1bde4f3516e2dc4e1cf9d23a46f5fe77
++     detail
++         Crée `objects/`, `refs/heads/`, `refs/tags/`, `info/` et le reste, écrit `HEAD` comme ref
++         symbolique vers la branche (`main` si aucune n'est nommée), un `config` avec
++         `core.repositoryformatversion`, `core.filemode`, `core.bare` et, pour un dépôt non nu,
++         `core.logallrefupdates`, ainsi que le fichier `description`. Comme git, il éprouve le
++         système de fichiers : `core.filemode` vaut false là où un bit exécutable ne reste pas tel
++         qu'il a été fixé, et `core.symlinks = false` est ajouté là où un lien symbolique ne peut pas
++         être créé. Un dépôt nu est créé à la cible elle-même, sinon dans son `.git`. Les fichiers
++         déjà présents sont conservés : réinitialiser est donc sans danger. `Git.init` est la porte
++         d'entrée.
+
+@ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
++       Les transports sont interrogés dans l'ordre de la liste, et le premier qui accepte l'URL s'y
++       connecte : le `Peer` qu'il renvoie est l'autre extrémité du fetch ou du push, piloté par le
++       protocole réseau (version 2 pour `ls-refs` et `fetch`, l'échange `receive-pack` en version
++       0 pour pousser). Un transport maison implémente les deux méthodes ; un transport qui se
++       connecte via le protocole réseau construit son `Peer` à partir d'un `Channel`, qui porte
++       l'annonce du service ainsi que chaque requête et chaque réponse. `gitBackends.soundnessGit`
++       prend tous les `Transport` donnés là où il est invoqué.

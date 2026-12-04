@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 5 0 013394f7b5efbe7d09d6c805115564aa
++   detail
++       Un `Random` enveloppe un `scala.util.Random`. C'est une capacité (`caps.Unscoped`), si bien
++       que le code qui tire depuis lui le porte dans son ensemble de captures, et c'est un
++       `Findable`, si bien qu'on y accède comme valeur contextuelle. Il est créé par `stochastic`
++       ou `Seed#stochastic` à partir de la `Randomization` dans la portée, ou atteint par son nom,
++       `Random.global` ou `Random.secure`.
+
+@ 0 1 0 0c7d71c499161fc11b92cafcc20cdbc6
++   entry .global   un `Random` sur un unique générateur partagé et sans graine, à utiliser sans portée
+
+@ 0 12 0 07ab354c536ad63b0ba0e28070fbd906
++     detail
++         Chaque appel enveloppe le même générateur commun au processus, créé paresseusement par
++         `randomization.unseededRandomization`, si bien que les tirages qui en sont issus ne sont
++         jamais reproductibles. On le nomme là où il sert, comme dans
++         `arbitrary[Int]()(using Random.global)` : rien n'en tire sans qu'on le demande.
++   entry .secure
++     info
++         un `Random` sur un unique générateur partagé et cryptographiquement sûr
++     detail
++         Comme `global`, sur `randomization.secureUnseededRandomization` : la source d'une valeur
++         qui doit être difficile à deviner, tel l'identifiant d'une session, là où aucun `Random`
++         n'est passé.
++   entry .apply
++     info
++         un nouveau `Random` issu de la `Randomization` dans la portée, avec la `Seed` donnée pour
++         graine
++     detail
++         `Random(seed)` initialise un générateur à partir de la `Randomization` contextuelle, qui
++         est résolue avec `seed` dans la portée : avec `seededRandomization`, le générateur part de
++         `seed`, comme dans `Seed#stochastic`, et une randomisation sans graine l'ignore.

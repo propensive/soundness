@@ -1,0 +1,172 @@
+jiku 2 language
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   小文字の ASCII 英字をスモールキャピタルに置き換えたテキスト
++       `a`–`z` は `ᴀ`–`ᴢ` になり（`f` には `ꜰ`、`q` には `ǫ` を使い、スモールキャピタルの形がない `s` と `x` はそのまま残す）、それ以外の文字は変わらない。
++       `communication.unicodeCharNamesCommunicable` が文字の名前を組むのに使う。
++   entry .Category   文字の Unicode の一般カテゴリと、Unicode によるその略号
++     detail
++         Unicode が割り当てる三十のカテゴリであり、`UppercaseLetter`（`Lu`）から `PrivateUse`（`Co`）まで、さらに Unicode が割り当てていない文字のための `Unassigned`（`Cn`）がある。
++         文字のカテゴリは `char.category` であり、JVM の表から読み取られる。
++         述語 `#letter`、`#mark`、`#number`、`#punctuation`、`#symbol`、`#separator`、`#other` は、それぞれ一つの大分類、すなわち略号が `L`、`M`、`N`、`P`、`S`、`Z`、`C` で始まるカテゴリについて成り立つ。
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   文字のカテゴリ
++     entry #abbreviation   Unicode によるカテゴリの二文字の略号。`Lu` など
++     entry #letter   カテゴリが文字（`Lu`、`Ll`、`Lt`、`Lm`、`Lo`）かどうか
++     entry #mark   カテゴリがマーク（`Mn`、`Mc`、`Me`）かどうか
++     entry #number   カテゴリが数（`Nd`、`Nl`、`No`）かどうか
++     entry #punctuation   カテゴリが句読点（`Pc`、`Pd`、`Ps`、`Pe`、`Pi`、`Pf`、`Po`）かどうか
++     entry #symbol   カテゴリが記号（`Sm`、`Sc`、`Sk`、`So`）かどうか
++     entry #separator   カテゴリが区切り（`Zs`、`Zl`、`Zp`）かどうか
++     entry #other   カテゴリが制御文字、書式文字、サロゲート、私用文字、未割り当て文字のいずれかかどうか
++   entry .EaWidth   `EastAsianWidth.txt` による、コードポイントの東アジアの文字幅の分類
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   小文字にした文字
++     `Char` に対する拡張メソッドで、`java.lang.Character.toLowerCase` である。
++     述語は `minuscular` である。
++     この組が `lower`/`upper` ではなく字形にちなんで名付けられているのは、それらが gossamer の `Text` の大文字小文字変換であり、`soundness` のアンブレラで衝突するからである。
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   大文字にした文字
++     `Char` に対する拡張メソッドで、`java.lang.Character.toUpperCase` である。述語は `majuscular` である。
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   タイトルケースにした文字
++     `Char` に対する拡張メソッドで、`java.lang.Character.toTitleCase` である。
++     二重音字には大文字と小文字の間にタイトルケースの形がある。`'ǆ'.majuscule` が `'Ǆ'` であるのに対し、`'ǆ'.titlecase` は `'ǅ'` である。
++     その他の英字のタイトルケースは大文字である。述語は `titular` である。
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   文字が空白文字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isWhitespace` である。空白、タブ、改行、Unicode の空白区切り文字を含むが、ノーブレークスペースは含まない。
+
+@ 0 3 0 07004f73e34bdcda0efef18684e277c9
++ entry .control   文字が ISO の制御文字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isISOControl` である。範囲は `0x00`–`0x1f` と `0x7f`–`0x9f` である。
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   文字がいずれかの文字体系の英字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isLetter` である。そのため `'a'.letter` と同じく `'é'.letter` と `'身'.letter` も成り立ち、`'7'.letter` と `'.'.letter` は成り立たない。
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   文字がいずれかの文字体系の数字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isDigit` である。`0`–`9` だけでなく他の文字体系の数字（アラビア・インド数字、デーヴァナーガリー数字、…）も含む。
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   文字が英字か数字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isLetterOrDigit` である。
++     句読点と空白文字はどちらでもない。
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   文字が大文字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isUpperCase` である。
++     `'A'.majuscular` は成り立ち、`'a'` と大文字小文字の区別がない `'7'` は成り立たない。
++     変換は `majuscule` である。
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   文字が小文字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isLowerCase` である。
++     `'a'.minuscular` は成り立ち、`'A'` と大文字小文字の区別がない `'7'` は成り立たない。
++     変換は `minuscule` である。
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   文字がタイトルケースかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isTitleCase` である。
++     タイトルケースであるのは `'ǅ'` のような少数の二重音字だけである。変換は `titlecase` である。
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   文字がアルファベット的かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isAlphabetic` である。
++     `letter` より広く、`'Ⅻ'` のような文字としての数字についても成り立つ。
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   文字が CJK の表意文字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isIdeographic` である。そのため `'身'.ideographic` は成り立つ。
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   文字の Unicode の一般カテゴリ
++     `Char` に対する拡張メソッドで、`java.lang.Character.getType` から読み取った `Unicode.Category` を返す。
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   文字が Unicode の空白、行、段落の区切り文字かどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isSpaceChar` である。カテゴリ `Zs`、`Zl`、`Zp` にあたる。
++     `whitespace` と異なり、ノーブレークスペースを含み、タブと改行文字を含まない。
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   Unicode がその文字を割り当てているかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isDefined` である。`'\uffff'.defined` は成り立たない。
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   右から左へのテキストで文字が鏡像になるかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isMirrored` である。そのため `'('.mirrored` は成り立つ。右から左へのテキストでは `)` として表示される。
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   文字の双方向クラス
++     `Char` に対する拡張メソッドで、`java.lang.Character.getDirectionality` である。`java.lang.Character` の `DIRECTIONALITY_` 定数のいずれかである `Byte` を返す。
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   文字が Java の識別子の先頭になれるかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isJavaIdentifierStart` である。英字、`$`、`_` が該当する。
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   文字が Java の識別子の続きになれるかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isJavaIdentifierPart` である。
++     先頭になれる文字に加え、数字と無視可能な文字が該当する。
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   文字が Unicode の識別子の先頭になれるかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isUnicodeIdentifierStart` である。
++     Java の規則と異なり、`$` と `_` は先頭になれない。
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   文字が Unicode の識別子の続きになれるかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isUnicodeIdentifierPart` である。
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   文字が識別子の中で無視されるかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isIdentifierIgnorable` である。
++     空白文字でない制御文字と、ゼロ幅スペースのような書式文字が該当する。
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   ある基数での数字としての文字の値。なければ `Unset`
++     `Char` に対する拡張メソッドで、`java.lang.Character.digit` である。
++     `'f'.numeral(16)` は `15`、`'g'.numeral(16)` は `Unset` であり、他の文字体系の数字も数えるので `'٣'.numeral(10)` は `3` である。
+
+@ 0 4 0 0ff7792ded8c1d6109e63faacc301f7d
++ entry .numeric   Unicode における文字の数値。なければ `Unset`
++     `Char` に対する拡張メソッドで、`java.lang.Character.getNumericValue` である。`'Ⅻ'.numeric` は `12` である。
++     数値を持たない文字や、`'½'` のように数値が整数でない文字は `Unset` である。
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   文字が UTF-16 のサロゲートかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isSurrogate` である。
++     基本多言語面を超えるコードポイントは二つの `Char`、すなわち上位サロゲートとそれに続く下位サロゲートである。
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   文字が UTF-16 の上位（先行）サロゲートかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isHighSurrogate` である。
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   文字が UTF-16 の下位（後続）サロゲートかどうか
++     `Char` に対する拡張メソッドで、`java.lang.Character.isLowSurrogate` である。
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   文字と与えられた文字が上位サロゲートと下位サロゲートの組かどうか
++     `Char` に対する拡張メソッドで、`high.surrogatePair(low)` として使い、`java.lang.Character.isSurrogatePair` である。
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   上位サロゲートと与えられた下位サロゲートが符号化するコードポイント
++     `Char` に対する拡張メソッドで、`high.codepoint(low)` として使い、`java.lang.Character.toCodePoint` である。
++     組は検査されないので、先に `surrogatePair` を使うこと。
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   二つのバイトを入れ替えた文字
++     `Char` に対する拡張メソッドで、`java.lang.Character.reverseBytes` である。

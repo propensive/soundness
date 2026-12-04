@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 2 6 0 06562909828a88011fdb394bae673eb9
++       Una seconda estensione con lo stesso nome, su una `Map` da qualsiasi `Path on Classpath` a
++       `Data`, costruisce un classloader su classi e risorse tenute in memoria. La classe
++       `verona.Juliet` viene definita dai byte che si trovano in
++       `Classpath / "verona" / "Juliet.class"`, e ogni voce è una risorsa al proprio percorso, letta
++       con `Classloader#resource` o attraverso l'URL che dà `getResource`. La delega si sceglie come
++       sopra, e il genitore è obbligatorio.
+
+% 9 1 0 1009b36cdd3601d01d52f88213484bc0
+
+% 10 1 0 0b0d93846240ed2902930734f806bd64
+
+% 12 1 0 0f9ec00c5d2a8c9f1816ed1f219d380e
+
+% 13 1 0 0f244cb6a22a6b020caffc92597a0a12
+
+% 14 1 0 1bbd976f0f1c88af1167a8305e169f06

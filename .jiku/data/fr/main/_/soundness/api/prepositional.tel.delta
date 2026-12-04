@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 08ffb47967e846f200f45e928e7169cf
++ entry .Transferable   comment une valeur portée sur un transport est reportée sur un autre, quand cela change plus que son type
+
+% 1 1 0 1bc37505a6b87a731bda8314fb14e55a
+
+@ 0 5 0 0b1a2305d427536019ef4f3730d49dcc
++       `(Instant over Unix) is Transferable by Tai to (Instant over Tai)` convertit un instant
++       d'une échelle de temps à une autre. `value.over[transport]` utilise une instance s'il en
++       existe une, et sinon ne fait que nommer le transport qui doit porter la valeur. `Self` est
++       le type de la valeur, `Operand` le transport où elle est reportée, `Result` son type ensuite.
++   entry #transfer   la valeur, reportée sur l'autre transport

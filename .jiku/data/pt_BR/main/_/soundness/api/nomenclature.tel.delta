@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
++     entry .verify   `Name.verify[literal, plane]`: um literal verificado contra um único plano enquanto o código compila
++         Um método `inline` que recebe o nome como um tipo literal de string e o plano como um tipo,
++         e ou se expande no literal convertido para `Name[plane]` ou faz a compilação falhar com as
++         palavras da própria regra, _the name 0day is not valid because it must not start with 0_. O
++         interpolador `n"…"` é a forma usual de escrever um literal verificado; `verify` é a forma
++         para código que já tem o plano em mãos e não quer a inferência sobre todos os planos no
++         escopo que `n"…"` realiza.
++     entry .encodable   um nome é codificado como o texto que ele é
++         O given `Encodable in Text` para qualquer `Name[plane]`: a identidade, então um nome é
++         serializado exatamente como seu texto.
++     entry .inspectable   um nome é inspecionado como `n"…"`, distinguível do texto que ele é
++         O given `Inspectable` para qualquer subtipo de `Name[Any]`. Um `Name` é um `Text`, então,
++         sem uma instância própria, chegaria à instância de `Text` e seria renderizado como
++         `t"…"`, e um nome validado seria indistinguível de um texto não verificado; esta o
++         renderiza como `n"puck"`, com os caracteres escapados como os de um literal de texto. Ela
++         é escrita para todo subtipo de `Name[Any]`, e não para um único plano, já que o `Self` de
++         uma classe de tipos é invariante e uma instância para `Name[Linux]` não cobriria
++         `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: decodificação validada, por meio da classe de tipos `Decodable`
++         Um given `inline`, disponível para qualquer `plane` com um given `Nominative` no escopo,
++         que decodifica texto por `Name[plane](text)`. Requer uma `Tactic[Name.Error]` no escopo,
++         lançado com a primeira regra em que o texto falha, então qualquer formato que decodifique
++         seus campos por meio de `Decodable` — um documento JSON, um argumento de linha de comando,
++         um elemento de caminho — pode ler um `Name[plane]` diretamente e rejeitar um inválido na
++         fronteira.

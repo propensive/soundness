@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     Pakiety wyboru to givens importowane z nazwy, ponieważ `import xylophone.*` (ani
++     `import soundness.*`) nie importuje givens: `xmlSchemas.freeformXmlSchema`;
++     `formatting.compactXmlFormatting` i `formatting.indentedXmlFormatting`;
++     `namespaceOptions.strictNamespaces` i `namespaceOptions.lenientNamespaces`;
++     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` i
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; oraz, z komponentu HTTP,
++     `construables.xmlConstruable`, `construables.textXmlConstruable`, `postables.xmlPostable` i
++     `servables.xmlServable`. Każdy pakiet łączy się z pakietem modułu zbiorczego o tej samej
++     nazwie, więc `import formatting.indentedXmlFormatting` działa po `import soundness.*`.
++     Tryby kodeków `codecs.direct`, `codecs.derived` i `codecs.strict` pochodzą z distillate i
++     wybierają, dla każdego rekordu w zasięgu, czy `read[T in Xml]` i `in[Text over Xml]`
++     używają wygenerowanego kodeka bez drzewa, derywowanego kodeka drzewa, czy wygenerowanego
++     kodeka z błędem kompilacji tam, gdzie żadnego nie da się wygenerować.
+
+@ 0 88 0 01fea68e730246381ba224d59662cc51
++         Wyłączna, stanowa zdolność, przez którą zapisują serializator i wygenerowane drukarki,
++         dzięki czemu jedno przejście obsługuje zarówno wyjście tekstowe (`show`, `emit` w
++         postaci pull), jak i bajtowe (`lend`, `emit[Data]`). Jej implementacje są wewnętrzne;
++         ręcznie napisany `Xml.Printable` wywołuje te metody lub metody pomocnicze z
++         `Xml.Printable`, takie jak `writeLeaf`.
++     entry #ascii   znaczniki, o których wiadomo, że są w ASCII: ograniczniki i słowa kluczowe
++     entry #name   nazwa elementu lub atrybutu albo prefiks, zapisywane dosłownie
++         Dokument powtarza swoje nazwy, więc wyjście bajtowe może buforować ich zakodowane postacie.
++     entry #raw   tekst zapisywany dosłownie, bez sekwencji ucieczki: komentarze, CDATA, deklaracje doctype i PI
++     entry #text   dane znakowe, z sekwencjami ucieczki dla zawartości tekstowej
++     entry #attribute   wartość atrybutu, z sekwencjami ucieczki dla atrybutu w cudzysłowie podwójnym
++   entry .header   domyślny nagłówek, `<?xml version="1.0"?>`, dla dokumentu odczytanego bez nagłówka
++   entry .name   nazwa formatu, `XML`, jako `Format`
++   entry .Topic   własny temat obiektu towarzyszącego, `"xml"`, jako `Tag.Container`
++       `object Xml` sam jest `Tag.Container` z etykietą `xml`, dopuszczającym `head` i `body`,
++       i w ten sposób mechanizm typowanych tagów dociera do korzenia; nie jest to `Topic`
++       wartości `Xml`, który jest składową instancji.
++   entry .Transport   dopuszczalne dzieci samego obiektu towarzyszącego jako kontenera: `"head" | "body"`
++   entry .Integral   nieużywany trait znacznikowy
++   entry .Decimal   nieużywany trait znacznikowy
++   entry .Id   nieużywany trait znacznikowy
++   entry .nodes   spłaszcza `List[Xml]` do jednej `Array[Xml.Node]`, wplatając fragmenty
++       Rozszerzenie na `List[Xml]`: każdy `Fragment` wnosi swoje węzły, a każdy węzeł samego
++       siebie, więc lista dzieci zbudowana z różnorodnych wartości staje się tablicą, którą
++       przyjmuje `Xml.Element`.
++   entry .text   przekształca `Text` w `Xml.Text` dla dzieci typowanego tagu
++       `Conversion[Text, Xml of label]` dla dowolnej etykiety dopuszczającej `"#text"`, dzięki
++       czemu `p(t"hello")` działa na typowanym tagu. Nie jest przeznaczona do ogólnego użytku:
++       znajduje się ją przez obiekt towarzyszący tylko tam, gdzie oczekiwany jest
++       `Xml of label`.
++   entry .string   przekształca `String` w `Xml.Text`, tak jak `.text`
++   entry .conversion3   poszerza `Xml of label` do `Xml of content`, gdy etykieta mieści się w zawartości
++   entry .comment   dopuszcza `Xml.Comment` jako dziecko dowolnego typowanego tagu
++   entry .lens   soczewka z elementu na jego pierwszy element potomny o danej nazwie, zastępująca go przy aktualizacji
++       Jeden z givens, dzięki którym wartość `Xml` można aktualizować przez soczewkę, w obiekcie
++       towarzyszącym, więc znajdowany bez importu. Nawiguje do pierwszego elementu potomnego o
++       podanej nazwie i zastępuje go przy aktualizacji albo dołącza nową wartość, jeśli takiego
++       dziecka nie ma. Każda aktualizacja odbudowuje element niemutowalnie, zachowując węzły
++       tekstowe i komentarze na miejscu. Wymaga `Xml.Scope` w zasięgu (domyślny z obiektu
++       towarzyszącego wiąże tylko `xml`) oraz zezwolenia `Xml is Dynamical`.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   optyka na n-ty element potomny: `_(Sec) = …`
++       Liczy tylko dzieci będące elementami, więc tekst i komentarze między nimi nie przesuwają
++       liczby porządkowej.
++   entry .eachOptical   optyka na każdy element potomny: `_(Each) = …`
++   entry .xmlConversion   przekształca dowolną wartość `Encodable in Xml` w `Xml` tam, gdzie oczekiwany jest `Xml`
++       Koercja stojąca za `document.lens(_.Person = Person(t"Percy", 30))`: prawa strona
++       przypisania przez soczewkę lub dowolny parametr `Xml` przyjmuje klasę case, `Int` lub
++       `Text` i je koduje. Znajduje się w obiekcie towarzyszącym, więc nie wymaga importu.
++   entry .sequences   podnosi konwersję na elementy `Seq`
++   entry .interpolator   implementacja interpolatora `x"…"`: parsuje i sprawdza literał podczas kompilacji
++       Given `Interpolable`, którego używa rozszerzenie `x` na `StringContext`. Jego makro
++       parsuje części literału tolerancyjnie, sprawdza każdy używany w literale prefiks
++       względem givens `Namespace` w zasięgu (niezadeklarowany, niezwiązany prefiks jest
++       błędem kompilacji), zgłasza źle sformowany literał dokładnie w wadliwym spanie i
++       podstawia każdą lukę według jej pozycji: `Text` lub dowolny `Encodable in Xml` jako
++       zawartość, `Xml` jako węzeł, `Text` jako wartość atrybutu. Zobacz `x`.
++   entry .extrapolator   implementacja wzorca `x"…"`: dopasowuje kształt literału i wiąże jego luki
++       Given `Extrapolable` stojący za `case x"<a id=$value>$child</a>"`. Kształty, jakie może
++       przyjąć wzorzec, i to, co wiąże każda luka, opisuje `x`.
++   entry .Hole   pozycje, w których literał lub wzorzec `x"…"` może mieć lukę
++       `Text` (dane znakowe), `Tagbody` (wewnątrz tagu otwierającego, dla atrybutów),
++       `Comment`, `Element(tag)` (cały element), `Attribute(tag, attribute)` (wartość atrybutu)
++       oraz `Node(parent)` (węzeł potomny). Makro interpolatora klasyfikuje każdy `$` według
++       kontekstu, w którym się znajduje, i odrzuca taki, który stoi w pozycji bez znaczenia,
++       na przykład wewnątrz CDATA, z `Xml.Issue.BadInsertion`.
++   entry .select   wyznacza XPath na tym drzewie i zwraca pasujące węzły jako `Fragment`
++       Rozszerzenie na `Xml`. `xml.select(xp"//book[@id='1']")` to `Fragment` pasujących
++       węzłów drzewa w kolejności dokumentu. Ścieżka wybierająca atrybuty (`//a/@href`) nic
++       tu nie daje, ponieważ atrybuty nie są węzłami: ich wartości odczytuje się za pomocą
++       `selectText` lub `evaluate`. Wyrażenie, którego wartość nie jest zbiorem węzłów, zgłasza
++       `XPath.Error` z `NotNodeSet`; wyrażenie nieobsługiwane przez silnik lub zmienna, której
++       mu nie podano, również zgłaszają `XPath.Error`. Testy nazw z prefiksem rozwiązują się
++       przez własny zasięg ścieżki (`XPath#in(scope)` lub givens `Namespace`, przy których
++       zapisano literał `xp"…"`).
++   entry .selectText   wartość tekstowa pierwszego pasującego węzła lub wyrażenia skalarnego
++       `xml.selectText(xp"//a/@href")` to wartość atrybutu, `Unset`, gdy nic nie pasuje; dla
++       wyrażenia liczbowego, logicznego lub napisowego jest to tekst wartości.

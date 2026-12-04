@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 3 0 0aca68f72ad8780301275b74365a3673
++     Une requête sans `Sec-WebSocket-Key` ne peut pas être promue ; `webSocket` a donc besoin d'un
++     `Tactic[Websocket.Error]`, et lève pour elle la raison `Handshake` avant qu'aucune réponse ne
++     soit produite. Un gestionnaire qui la rattrape peut répondre `400 Bad Request`.
+
+@ 0 5 0 1012511b7e0bd4f815e9491f27af77ab
++       Le constructeur prend la requête, sa clé, l'état initial, un décodeur de `Message` vers le
++       type du gestionnaire, et le gestionnaire ; `webSocket` lit la clé avec `.key`, construit le
++       décodeur et constitue la manière prévue d'en créer un. Le compagnon contient les autres pièces
++       du protocole : la `.Url` et la `.Connection` du client, la `.Frame` au niveau du fil, et les
++       types `.Error` et `.Event`.
+
+@ 0 3 0 1fb00782047e7ecb1055cf4955c9d65f
++   entry .key   le `Sec-WebSocket-Key` d'une requête de promotion
++       Lève une `Websocket.Error` avec la raison `Handshake` pour une requête dont l'en-tête est
++       absent ou vide : il revient au client d'envoyer l'en-tête, son absence est donc une entrée
++       invalide.
+
+@ 0 15 0 05db54e392aa24e615e89981cf69eca3
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `Unmasked`  1  _the client sent an unmasked frame_  code de fermeture 1002
++           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  code de fermeture 1002
++           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  code de fermeture 1002
++           row  `BadFragmentation`  4  _the message fragmentation was invalid_  code de fermeture 1002 : une trame de données est arrivée alors qu'un message fragmenté était ouvert, ou une continuation n'avait rien à continuer
++           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  code de fermeture 1009 : une charge utile de plus de 16 Mio
++           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  code de fermeture 1007 : également une raison de fermeture invalide
++           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  code de fermeture 1002 : aucune extension n'a été négociée
++           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  code de fermeture 1002 : une charge utile de fermeture d'un octet, ou un code de fermeture invalide
++           row  `Masked`  9  _the server sent a masked frame_  code de fermeture 1002
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  code de fermeture 1002 : l'URL n'avait pas d'hôte, le serveur n'a pas répondu `101`, son `Sec-WebSocket-Accept` était incorrect, ou une requête de promotion n'avait pas de `Sec-WebSocket-Key`
++           row  `Truncated`  11  _the connection closed before the frame was complete_  code de fermeture 1006 : les octets de la connexion se sont arrêtés au milieu d'une trame
+
+@ 0 9 0 03c11ec7a5a7184310281b906aa15f6a
++   entry .Message
++     info
++         un message WebSocket complet : `Text` réassemblé et décodé en UTF-8, ou `Binary` sous forme
++         d'octets
++     detail
++         L'énumération des deux genres de messages que voit un gestionnaire lorsque son type de
++         message est `Message` lui-même : `Message.Text(text)` pour un message texte, fragments
++         réassemblés et décodés, et `Message.Binary(data)` pour un message binaire. Les trames de
++         contrôle et la fragmentation n'apparaissent jamais ici. Un `Message` est à la fois
++         `Ingressive` et `Transmissible` ; il peut donc être le type du paramètre du gestionnaire et
++         l'argument d'un `Reply`, et un `Channel#send` en prend un. Il n'est pas exporté dans
++         `soundness` — le `Message` de fulminate occupe ce nom dans le package parapluie — ; il
++         s'importe donc par son nom : `import perihelion.Websocket.Message`.
+
+% 0 3 0 105477f718694768199d83dcababcce3
+
+@ 0 11 0 153c72d6d809a64d096c30341c33a4c6
++         def describe(message: Message): Text = message match
++           case Message.Text(text)   => t"text: $text"
++           case Message.Binary(data) => t"${data.length} bytes"
++         ```
++     entry .ingressive
++       info
++           le `Message is Ingressive` formel, pour que `Message` satisfasse la borne de message de
++           `webSocket`
++       detail
++           Le lecteur produit déjà un `Message` ; un canal de `Message` est donc décodé par
++           l'identité et cette instance n'est jamais appliquée ; elle existe pour que le type brut
++           satisfasse l'exigence `Ingressive`, et réside dans le compagnon pour qu'aucun import ne
++           soit nécessaire.
++     entry .transmissible
++       info
++           sérialise un message en une trame complète non masquée
++       detail
++           Un `Text` devient une trame texte de ses octets UTF-8 et un `Binary` une trame binaire ;
++           un `Message` peut donc être l'argument d'un `Reply` ou d'un `Conclude` et est écrit tel
++           quel.
++
++   entry .Channel
++     info
++         le côté sortant d'une connexion : une file de trames thread-safe pompée vers le socket
++     detail
++         Un `Channel` est un conduit borné de trames encodées. Le lecteur (qui répond aux `Ping` et
++         aux `Close`), la boucle du gestionnaire (`Reply` et `Conclude`) et le `#send` propre à un
++         programme y mettent tous en file, sous un verrou, et une seule pompe — l'écrivain de
++         réponse du serveur ou le démon du client — la vide vers le socket ; une file pleine exerce
++         donc une contre-pression sur chaque producteur. Chaque trame est masquée une seule fois à
++         cette frontière par le `Websocket.Masking` dans la portée : laissée telle quelle par
++         `Websocket.Masking.Server`, masquée avec une nouvelle clé par `Websocket.Masking.Client`.
++         Il est construit avec un `Websocket.Masking` et un `Buffering` ; `Websocket#channel` et la
++         connexion client détiennent celui de leur connexion, et un programme l'atteint par leur
++         intermédiaire. Public dans le package, non exporté dans `soundness`.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send
++       info
++           met en file un message sous forme d'une trame complète, en journalisant
++           `Websocket.Event.Sent`
++       detail
++           Prend un `Message` ; la trame est vidée immédiatement, puisqu'un protocole interactif doit
++           livrer chaque trame sans délai plutôt que remplir un bloc. Requiert un `Websocket.Event is
++           Loggable`.
++     entry #stop
++       info
++           termine le flux sortant, de sorte que la pompe finit et que le corps de la connexion se
++           termine
++     entry #close
++       info
++           met en file une trame de fermeture avec un code (par défaut `1000`), journalise
++           `Websocket.Event.Closed`, et s'arrête
+
+@ 0 19 0 1893c3ff97b916690ffcf1d8c5fffdb6
++   entry .Reader
++     info
++         lit les trames d'un pair en messages : réassemblage, `Ping`/`Pong`, `Close`, validation
++         UTF-8
++     detail
++         `Reader(body, channel)` est la moitié entrante partagée par le serveur et le client. Son
++         `#messages` est une `Chain[Message]` paresseuse sur les trames analysées depuis `body` (un
++         `Spring[Data]`, reprêté chaque fois que la chaîne est forcée) : les trames de données sont
++         accumulées jusqu'à celle qui porte FIN, un message texte est validé en UTF-8 de façon
++         incrémentale pour que des octets invalides fassent échouer la connexion immédiatement, un
++         `Ping` reçoit un `Pong` en réponse par le canal, un `Pong` est ignoré, et un `Close` est
++         renvoyé en écho (avec `1000` pour un code absent), le canal arrêté et la chaîne terminée.
++         Une violation lève une `Websocket.Error`, avec `Truncated` pour un corps interrompu
++         prématurément. Il requiert une `Tactic[Websocket.Error]` et le `Websocket.Masking` de son
++         côté. Le curseur sur le corps n'est créé que lorsque le premier message est forcé ; un
++         serveur peut donc envoyer son `101`, et un client sa première trame, avant qu'aucune
++         lecture ne bloque. Public dans le package, non exporté dans `soundness`.
+
+@ 0 14 0 0d99cb022e5a4b9f0bd2973ebe181820
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
+
+@ 2 3 0 15bb63a56a6e7e6f0a9503bdb5260988
++         given Websocket.Masking = Websocket.Masking.Server
++         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
++         val spring: Spring[Data] = new Spring[Data]:
++           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+
+@ 0 4 0 00c478669b4906510696be516edc2cb4
++         Reader(spring, Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages
++       info
++           les messages réassemblés, paresseusement, jusqu'à ce que le pair ferme ou que le corps se
++           termine
+
+@ 0 6 0 16152582ff6205521c9d8324b4553a50

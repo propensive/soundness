@@ -1,4 +1,0 @@
-orthant 2 language
-
-@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
-+         row  `BadCompression`  14  _the compressed archive could not be decompressed_  um arquivo aberto com um `Tar.Flag` que não está nesse formato

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 1b1113efe3b8acc60d20ec0829f77660
++ Typ pola musi sam być dekodowalny: musi to być typ z własnym dekoderem, inna case class,
++ wyliczenie albo zapieczętowany trait. Typ, który nie jest żadnym z nich, powoduje błąd kompilacji,
++ a komunikat wskazuje pole, case class, do której ono należy, i typ, którego nie da się zdekodować.
++ `Vial(label: Text, contents: Poison)`, gdzie `Poison` jest zwykłą klasą, zostaje odrzucona z komunikatem:
+
+% 0 1 0 0736081462a28f320c0fe2269c20d303

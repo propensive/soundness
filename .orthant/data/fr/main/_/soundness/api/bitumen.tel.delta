@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 0 1 0 01650613b139c4f706d097f7d860bd05
-+     entry .apply
-+       info
-+           une entrée de fichier, horodatée à l'instant présent, tel que le donne le `Timekeeper`
-+           dans la portée

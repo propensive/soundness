@@ -1,8 +1,0 @@
-orthant 2 language
-
-@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
-+       Substituições para um caminho de campo vêm de vicarious: com um
-+       `Duel is Specific over Display` no escopo, construído como
-+       `specifically { case root.opponent.name() => shout }`, a instância derivada usa `shout`
-+       exatamente nesse caminho e os padrões no resto, seja esse given local ou membro de um objeto
-+       ou de um pacote.

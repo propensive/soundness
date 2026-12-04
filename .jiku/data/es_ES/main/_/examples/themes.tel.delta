@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 05f90c953e10148c0318449609ec29b3
++       Tareas que pertenecen al ámbito que las inició. Un ámbito no termina hasta que han
++       terminado sus tareas, un fallo llega al código que la espera, y no se puede iniciar una
++       tarea donde nada la supervisa.

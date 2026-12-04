@@ -1,0 +1,38 @@
+jiku 2 language
+
+% 8 7 0 09e99ceb466810141dc055d90dff4fcc
+
+% 0 1 0 0d3521f7ce74ec2d0812d9d92f42d70a
+
+@ 0 2 0 063de80885638ad60115bc802435e0d0
++     `send` 的结果是投递器自己的 `Result` 类型：这个投递器返回 `Text`，其他投递器可能返回其投递服务的回执，或 `Unit`。
+
+@ 0 4 0 0d32317e41836fc6163c2c0de72d58b2
++     这个库有一个源集 `caduceus.core`：`Email`、`Envelope`、`Sender`、`Courier`、类型类 `Sendable` 和 `Attachable`，以及扩展 `send`，全部导出到 `soundness` 伞包。
++     它不提供投递器：程序为自己使用的投递服务以 given 的形式提供一个。
+
+% 8 7 0 133b9e628ffe12db17fc4f8d99a98800
+
+@ 0 2 0 14fdd37241415eae06a96ccf896233db
++     结果类型是投递器的 `Result`，失败由投递器负责报告：无法投递的投递器可以抛出 `Courier.Error`。
+
+@ 0 6 0 1348ca02caf0ae2311be1d15d0d52a83
++         内联部分有一个内容 ID `cid`（HTML 以 `cid:…` 引用它）、一个媒体类型和一个正文。
++         它的存在使内容成为 `multipart/related`。
++     entry #cid   HTML 所引用的内容 ID
++     entry #contentType   内联内容的媒体类型
++     entry #body   内联内容
++   entry .Content   一个正文，连同它所引用的内联内容
+
+@ 0 3 0 07b4baf79f3bddd21c4bc0fa40db7055
++       `Courier` 发送一个 `Document[Email]`——电子邮件及其 `Envelope`——并返回一个由它自己选择的 `Result`。
++       库中没有提供投递器；投递服务只需实现这一个方法即可接入：
+
+@ 0 7 0 14ec814b33b8694b0d3e507e91125d33
++         错误 `↯/s.107.1`：_unable to send email from `from` to `to` with subject `subject`_。
++         它由投递器抛出，用于无法连接到其服务或无法读取响应的情况。
++         它指明一个收件人，例如信封的 `to` 中的第一个。
++     entry #from   发件人的地址
++     entry #to   第一个主要收件人的地址
++     entry #subject   电子邮件的主题
++   entry #send   投递一封电子邮件及其信封，返回投递器的 `Result`

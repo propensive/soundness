@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0d46de5c23e57cfd1720ad66e53d9be4
++ **示例。** `↯/s.102.2.1 the mDNS responder could not start because the multicast group 224.0.0.251:5353 could not be joined`
+
+@ 0 1 0 0f6c2ef26806d7b318d686cf0aa34849
++ **示例。** `↯/s.102.2.2 the mDNS responder could not start because no interface is up and capable of multicast`

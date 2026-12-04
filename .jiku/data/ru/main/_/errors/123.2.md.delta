@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 18741361fd21b034136a3992fe059d8d
++ column  Код
++ column  Причина
++ column  Значение
++ column  Сообщение
++ column  Решение
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  Сегмент пути ссылки начинается или заканчивается на `.`.  `↯/s.123.2.1 .verona is not a valid Git reference because a path segment starts or ends with .`  Уберите точку в начале или в конце сегмента.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Сегмент пути соответствует `*.lock` — образцу, который Git резервирует для файлов блокировки.  `↯/s.123.2.2 feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  Выберите имя, не соответствующее `*.lock`.
++ row  `↯/s.123.2.3`  `ReservedSequence`  Имя содержит `@{`, которое Git резервирует для селекторов reflog (например, `HEAD@{1}`).  `↯/s.123.2.3 verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  Удалите или замените последовательность `@{`.
++ row  `↯/s.123.2.4`  `DoubleDot`  Имя содержит `..`, которое Git резервирует для селекторов диапазонов.  `↯/s.123.2.4 verona..capulet is not a valid Git reference because the name contains ..`  Замените `..` одной `.` или другим разделителем.
++ row  `↯/s.123.2.5`  `EmptySegment`  Имя содержит пустой сегмент пути — обычно это `/` в начале, в конце или удвоенный.  `↯/s.123.2.5 verona//capulet is not a valid Git reference because the name contains an empty path segment`  Удалите пустой сегмент.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  Имя содержит символ, который Git запрещает в ссылках: любой из `*`, `[`, `\`, ` `, `^`, `~`, `:` или `?`.  `↯/s.123.2.6 verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Замените запрещённый символ на `-` или `_`.
++ row  `↯/s.123.2.7`  `BadHash`  Значение, переданное в `Git.Hash`, не является 40-символьной шестнадцатеричной строкой в нижнем регистре.  `↯/s.123.2.7 abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  Укажите полный 40-символьный хеш коммита SHA-1.
++ row  `↯/s.123.2.8`  `BadRefspec`  Значение, переданное в `Git.Refspec.parse`, не является refspec: в нём больше одного `:`, разделяющего источник и назначение.  `↯/s.123.2.8 a:b:c is not a valid Git reference because the value is not a valid refspec`  Запишите refspec как `source`, `source:destination` или `:destination`, с необязательным `+` в начале.

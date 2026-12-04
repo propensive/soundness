@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 0cf2507239a0857706feecb320f15ef9
++ La frontera se lee de la primera línea del cuerpo. Cuando una cabecera `Content-Type` ha declarado
++ una, pásala como segundo argumento, `Multipart.parse(body, t"xyz")`: cualquier preámbulo anterior al
++ primer delimitador se salta, y un cuerpo que esa frontera no delimita lanza
+
+% 0 1 0 1cef628dfaba376f1260a46754c819ac

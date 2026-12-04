@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 1828591975a8bf7c000a8c398e9a8a3d
++ # `↯/s.24.9` – Przypadki pasują tylko do niektórych wartości
+
+@ 0 3 0 03a967b7a64caf261715ea6797a43b0f
++ Zgłaszany przez makro analizy wzorców z Contingency, gdy przypadki, które procedura obsługi
++ ma dla typu błędu, łącznie nie pasują do każdej wartości tego typu.
+
+@ 0 5 0 190ca69cdf613abe13af7aa3862e924e
++ Procedura obsługi `recover`, `mitigate` lub `accrue` otrzymuje każdy błąd każdego typu, który
++ nazywają jej przypadki. Przypadek może pasować tylko do niektórych wartości typu, gdy jego
++ wzorzec nazywa literał lub stabilny identyfikator, ale wtedy inny przypadek musi pasować do
++ reszty. To zatrzymanie następuje, gdy żaden tego nie robi.
+
+% 0 1 0 0783921e002065b50fef1c03c2ca4389
+
+@ 0 2 0 10abaa6b174f370e1fafd2d47b673cb1
++ Dodać przypadek, który pasuje do każdej wartości typu, po przypadkach pasujących do
++ poszczególnych wartości.

@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 3 0 0269c9c35286868002e05e5a49a112ea
++ Eine Anfrage kann nur hochgestuft werden, wenn sie einen `Sec-WebSocket-Key`-Header trägt, den der
++ Client zu senden hat. Für eine Anfrage ohne ihn löst `webSocket` einen `Websocket.Error` aus, sodass
++ ein Handler, der ihn abfängt, stattdessen mit `400 Bad Request` antworten kann:
+
+% 2 1 0 052645b927d4269418360abef326358b
+
+% 0 1 0 0a5daaf083d9e59e1d6e57499894748a
+
+% 1 1 0 080c014b953a628614d7142c2c2b2347
+
+% 0 1 0 142bc3e7400a208b0c178898c6eb8a18
+
+% 0 1 0 17df4fdc96fbe13906761e5c11b996fe
+
+% 0 1 0 0c0160d3257fb6a10c94550168644b54
+
+% 0 1 0 14f38f4227d8c55a17be001d4910d0bb
+
+% 0 1 0 0064bc44e8f85623061e01a48f034049
+
+% 1 1 0 1fcf5e788a80ff9313928575cdef19f8
+
+% 0 2 0 0d49b2b47441b07d1f0e859907e0f399
+
+@ 0 1 0 16a078bb3431fc4e191008228355f1cb
++ ### Zertifikate nach Namen
+
+@ 0 3 0 1387b25d8c7ed04d0657b703ea64c563
++ Ein Server über TLS erhält ein `Tls`, das sagt, was er vorweist. Eine *Identität* ist ein
++ privater Schlüssel mit der Kette von Zertifikaten, die ihn zertifiziert, das Zertifikat über
++ dem Schlüssel selbst zuerst. `Tls.keyed` weist jedem Client eine einzige Identität vor:
+
+% 2 1 0 19626715162a24281c00a82b8655fd6e
+
+% 3 1 0 0dfe65de64391ba50e9de997cb6ba2ca
+
+% 4 1 0 087d4eb755f1987015578b30daaac2cc
+
+% 0 1 0 095118f374ecf6a11b3efde853371125
+
+% 0 1 0 058f685c44104d7a015e732dad629e0e
+
+% 0 1 0 1726764c46728b7a1f628da933545166
+
+% 0 1 0 0338d8e3c59300b51220cbb7b00544d9
+
+% 0 1 0 13c4baef14475eec0da3619cfafbc6a3
+
+% 0 1 0 18082736880930091ba903acd4c24d03
+
+% 0 1 0 15ca07acf0192e400ae66aaa22f7e54b
+
+% 0 1 0 15a06143c02edbcb07a0d313405341fd
+
+% 0 1 0 03319e0ab6fb395e1032dbfb46a86106
+
+% 0 1 0 0c81aa31554df38112123f54d392c5cb
+
+% 0 1 0 04c289dc572dbcb904cb7f9d839b54c9
+
+% 1 1 0 176fd1dc9d3015591fe14aa584794b16
+
+@ 0 6 0 10420aa86361372a0d99ac0198d25a29
++ Ein Server weist sein Zertifikat während des Handshakes vor, bevor irgendein Request
++ gesendet wurde. Der `Host`-Header liegt innerhalb des verschlüsselten Stroms und kommt
++ zu spät an, um danach ein Zertifikat zu wählen. Der Name, nach dem ein Client im
++ Handshake selbst fragt, seine [SNI](https://www.rfc-editor.org/rfc/rfc6066#section-3),
++ ist das, woran man sich halten kann. Ein `Tls.Identities` hält eine Identität für jeden
++ Namen, und jeder Handshake erhält die für den Namen, nach dem sein Client gefragt hat:
+
+% 2 1 0 1adbf7bd64dd3c2a196499802e21f6a5
+
+% 3 1 0 13e2f4e2e1fad8db1717c6ccaff7c856
+
+% 4 1 0 1242b6bcd0e2395d01e3fe3690f4f787
+
+% 0 1 0 1b4bfbd540d80ffd02124533d5b30434
+
+% 0 1 0 0b1552d4f108b9c7030a7ebdc9570042
+
+% 0 1 0 09f536e5b10a5f9a1e1bcf871efd342f
+
+% 0 1 0 18da61f1a446622405b7e880b837209f
+
+% 0 1 0 01d21aff7b80bbeb0bd8fbde90049a20
+
+% 0 1 0 154fe678c0eb93f4082003b8b96d8236
+
+% 1 1 0 1c8f03c5a5474ea20d570f2537050d38
+
+@ 0 1 0 06acafca7afccfcb0c88ccf2971e7774
++ Die Wahl wird so getroffen:
+
+% 2 1 0 1a1d38d4c430cf8708aa5921d1ba99ec
+
+@ 0 6 0 1b2b863bc5603d911908683aa0ce08b2
++ column  Der Client fragt nach
++ column  Ihm wird vorgewiesen
++ row  einem Namen, unter dem eine Identität registriert ist  diese Identität
++ row  einem Namen, den das Zertifikat einer Identität abdeckt  diese Identität; ein Wildcard deckt ein weiteres Label ab
++ row  einem anderen Namen oder keinem Namen  der Fallback, falls `Tls.Identities(fallback)` einer übergeben wurde
++ row  einem anderen Namen, ohne Fallback  nichts: Der Handshake schlägt als `unrecognized_name` fehl
+
+% 1 1 0 0bde750ce9ef7555192470fb1212d815
+
+@ 0 3 0 1360b21c86e0e60a1ba66a23f4120555
++ Der Speicher darf sich ändern, während der Server läuft. Eine ersetzte Identität wird ab dem
++ nächsten Handshake vorgewiesen, und eine bereits offene Verbindung läuft mit der weiter, mit der
++ sie begann. [Automatisches HTTPS](automatic-https.md) nutzt das, um Zertifikate ohne Neustart zu erneuern.
+
+@ 0 3 0 1d4871119973cf8b181a1ea9aba38175
++ Der `Host` eines Requests kann von dem Namen abweichen, für den seine Verbindung
++ aufgebaut wurde, da ein Client eine Verbindung für jeden Namen wiederverwenden
++ darf, den ihr Zertifikat abdeckt. Das Routing erfolgt daher weiterhin nach `Host`.

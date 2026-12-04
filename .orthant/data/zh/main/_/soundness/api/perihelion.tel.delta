@@ -1,6 +1,0 @@
-orthant 2 language
-
-@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
-+ entry .over   用值所承载的格式为其打上标记，`value.over[Json]`，使回复通过该格式序列化
-+     `over` 是一个幻影类型成员，因此 `value.over[Json]` 是到 `value over Json` 的无操作转型，它会为 `Reply` 或 `Conclude` 选中 `overTransmissible`，并匹配类型为 `(ping: Ping over Json)` 的处理函数参数。
-+     导出到 `soundness`，在那里它是每个值的 `over`；类型具有 `Transferable` 实例的值（`Instant` 就是如此）会通过该实例转移而不是转型，因此 `instant.over[Tai]` 会转换该瞬时。

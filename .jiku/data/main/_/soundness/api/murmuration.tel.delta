@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 4 0 0f92f1eebc57a2af0974ed877b7613b0
++       A pure `case object`, and the type of its singleton, so that a match with a case for it
++       and a case for the element type is seen to be exhaustive and needs no `@unchecked`. A
++       union `element | Iterator.Exhausted` is pure whenever `element` is, and `.nn` does not
++       strip it, as it is not `null`. Matched first — `case Iterator.Exhausted =>` —

@@ -1,0 +1,79 @@
+jiku 2 release
+
+@ 0 1 0 01dad18e5871fc340bd19a8973f87743
++     val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 1 0 18a07bbd71e6379b0b7ea58dfcb9b19f
++     - `gitBackends.soundnessGit` is `Native`, the backend which reads and writes the
+
+@ 0 2 0 11dc286dd64f27911850013717d663c7
++     `ssh` binary). `gitBackends.soundnessGit` takes whichever of them are imported beside it, and
++     speaks the wire protocol, version 2, over each; a `Native(List(SmartHttp(), SshCommand()))`
++     names them itself. The command-line backend needs none of this: `git` brings its own
++     transports.
+
+@ 0 1 0 168a5e7bbb94c1f41bd9c8816ff0aa5c
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
+
+@ 1 0 0 0f3566af75830478033f0718f2537211
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  a second `Exclusive` open in this JVM, without `Git.OpenFlag.Await`
+
+@ 0 1 0 0c0d068603ddbdad1243068be0206770
++       failing at once with `Busy`. Passed as `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
+
+@ 0 5 0 06d799d7efab535e1fac89ade309dbd8
++       credential helper. `soundnessGit` is `Native`, which reads and writes the repository's
++       files itself and needs no `git`; a remote repository then needs a `Transport`, and
++       `soundnessGit` takes every one given where it is summoned. So a program which clones,
++       fetches or pushes over the network under the native backend imports the transports it
++       wants from `gitTransports` beside it.
+
+@ 0 4 0 05b60c90fc37f59b12b1e260610417b6
++       `Native` with every `Transport` given in scope where it is summoned. With none it
++       reaches repositories on the same filesystem by path, and raises
++       `Git.Error(Unsupported(the transport for <url>))` for any other URL; a program which
++       fetches from or pushes to a remote over HTTP or SSH imports `gitTransports.smartHttp`,
++       `sshCommand` or `soundnessSsh` beside it. Imported by name,
+
+@ 10 1 0 036bf9066d570f29022a415c70c5e6d5
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 3 0 01a40c1f7824cd1e1ca452ba78ec87f6
++       make each from the context it needs, and `gitBackends.soundnessGit` takes those which
++       are imported beside it. The command-line backend needs none of them.
+
+@ 6 0 0 05ee239d1e284a9f02163d33cd642498
++       import gitBackends.soundnessGit
+
+@ 0 1 0 0a0f4f5eca29fea90e3a32f5adec57e4
++       val backend: Git.Backend = summon[Git.Backend]
+
+@ 0 1 0 1c3b0b09b2e34a1b12f9df0d3a3da538
++       `gitBackends.soundnessGit` is the given built from `Native`, chosen by importing it by
+
+@ 10 1 0 0190b5c8d08cdd9d1d46bc8bde34a48f
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 4 0 1080048b3c6d62991b92ccf6b91540f0
++       - **Configuration**: the system file (`/etc/gitconfig`, or on Windows
++         `%PROGRAMDATA%\Git\config` and the `etc\gitconfig` of the git installation on the
++         `PATH`), the XDG and `~/.gitconfig` files, the repository's `config` and, when
++         `extensions.worktreeconfig` is set, `config.worktree`, in git's order, with
++         `include.path` files spliced in. The committer identity comes from `user.name` and
++         `user.email`, and `core.logallrefupdates` decides whether reflogs are written. Where
++         `core.fileMode` is false, a working file's executable bit is ignored, and where
++         `core.symlinks` is false, a link is checked out as a file holding its target, as git
++         does on Windows. A path git wrote as `C:/…` is the drive-rooted path it names.
+
+@ 0 2 0 1e2799d9758368fc047aed06d702913c
++       `host:path` addresses. `gitBackends.soundnessGit` is `Native` with the transports given
++       in scope, and with none reaches local repositories only; a URL no transport accepts is
+
+@ 0 1 0 102be8254aa396620da953b64bc48c1f
++       repository, `core.logallrefupdates`, and the `description` file. As git does, it tries
++       the filesystem: `core.filemode` is false where an executable bit does not stay as it was
++       set, and `core.symlinks = false` is added where a symbolic link cannot be made. A bare repository is
+
+@ 0 2 0 0d85e9e5bf13f66d113bed2139275489
++       advertisement and each request and response. `gitBackends.soundnessGit` takes every
++       `Transport` given where it is summoned.

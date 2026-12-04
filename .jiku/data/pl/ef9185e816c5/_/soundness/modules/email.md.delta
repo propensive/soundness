@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Wszystko pochodzi z pakietu `soundness`. W zasięgu znajdują się kurier i nadawca. Żaden kurier nie
++ jest dostarczany, więc przykłady na tej stronie używają takiego, który niczego nie doręcza i
++ zgłasza, co otrzymał:
+
+% 0 1 0 02d06dba79e994aa188b6d222a9ccf55
+
+% 0 1 0 168ae4276c93b04801f592add4aa1a02
+
+% 0 1 0 07575c6b4544f8961ad3ad112f8306a9
+
+% 0 1 0 0960a5ced8d273d10cfc75bf2bfc74c6
+
+% 0 1 0 13336c5e94651d110bd2c326e5c023db
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Kurier jest [zdolnością][zdolność], więc given tworzy nowego za każdym razem, gdy jest o niego
++ proszony, za pomocą `() =>`, zamiast przechowywać jednego w polu.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ Wynikiem `send` jest to, co zwraca kurier, czyli tutaj `Text`. Dokument HTML wysyła się w ten sam
++ sposób jako wiadomość HTML. Kurier, któremu nie uda się doręczenie, może zgłosić `Courier.Error`,
++ który wskazuje nadawcę, odbiorcę i temat, których dotyczy.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ Kurier jest mechanizmem doręczania i dostarcza się go jako [given]. Żaden nie jest dostarczany:
++ usługę doręczania podłącza się, implementując trait `Courier`, tak jak robi to powyżej `Herald`, bez
++ dotykania kodu składającego wiadomości. Trait ma jedną metodę, `send`, która otrzymuje e-mail jako
++ dokument, którego metadanymi jest jego `Envelope`, oraz jeden typ składowy, `Result`, czyli to, co
++ zwraca `send`: na przykład potwierdzenie z identyfikatorem wiadomości w usłudze albo `Unit`.

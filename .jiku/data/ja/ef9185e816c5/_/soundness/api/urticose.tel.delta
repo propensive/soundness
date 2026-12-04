@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
++ entry .host   `host"…"` 補間子：コンパイル時に検査されるホスト名
++     `host"www.example.com"` は `Hostname` であり、有効なホスト名でないテキストは `Hostname.Error` のメッセージを伴うコンパイルエラーになる（`host"www..com"` に対しては `↯/s.100.10.4 the hostname is not valid because a DNS label cannot be empty`）。
++     この補間子は置換を受け付けない。
++     `urticose.url` で宣言されている。
+
+@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
++ entry .subnet   `subnet"…"` 補間子：コンパイル時に検査される IPv4 または IPv6 のサブネット
++     `subnet"192.168.0.0/24"` は `Ipv4Subnet` であり、`subnet"2001:db8::/32"` は `Ipv6Subnet` である。
++     この補間子は transparent であり、アドレスがドットを含むかどうかでファミリーを決める。
++     プレフィックスはファミリーの範囲（0–32 または 0–128）に照らして検査されるので、ありえないマスクはコンパイルエラーになり（`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`）、プレフィックスより下のホスト部のビットはマスクされる。
++     置換は受け付けない。
+
+@ 0 5 0 0ec5184b37b702b211871fe5b5951ca8
++ entry .mac   `mac"…"` 補間子：コンパイル時に検査される MAC アドレス
++     `mac"01-23-45-ab-cd-ef"` は `MacAddress` である。
++     ダッシュで区切られた 16 進数の二桁の組が六つ並んだものでないテキストは、`MacAddress.Error` のメッセージを伴うコンパイルエラーになる（`↯/s.100.7.2 the MAC address is not valid because group 5 should be two hex digits, but its length is 1`）。
++     置換は受け付けない。
+
+@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
++ entry .tcp   `tcp"…"` 補間子：番号または IANA サービス名で指定し、コンパイル時に検査される TCP ポート
++     `tcp"443"` は `Port over Tcp of 443` であり、`tcp"smtp"` は `Port over Tcp of 25` である。
++     名前はライブラリに同梱された IANA のサービス名レジストリで、特に TCP トランスポートについて検索される。
++     そのため UDP でのみ登録されたサービスや未知の名前はコンパイルエラーになり（`↯/s.100.11 abcdef is not a valid TCP port`）、1–65535 の範囲外の番号も同様である（`↯/s.100.5`）。
++     置換は受け付けない。
+
+@ 0 4 0 0b8410f3616b9abd08c2a0e37efc4a5e
++ entry .udp   `udp"…"` 補間子：番号または IANA サービス名で指定し、コンパイル時に検査される UDP ポート
++     `tcp"…"` と同様で、UDP トランスポート用である。
++     `udp"53"` と `udp"domain"` はどちらも `Port over Udp of 53` であり、TCP でのみ登録された名前はコンパイルできない（`↯/s.100.11 docker is not a valid UDP port`）。

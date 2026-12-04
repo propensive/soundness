@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 167f4a7d7f8a9c4d11d5d22ca5d2e9f1
++ Ein Fall darf nur auf einige Fehler eines Typs zutreffen, indem er einen Wert nennt, wo er sonst
++ eine Variable bände: `case PortError(80)` beantwortet allein einen Fehler von Port 80. Der Handler
++ erhält jeden Fehler des Typs, also muss ein anderer Fall, etwa `case PortError(port)`, auf den
++ Rest zutreffen; ohne ihn kompiliert der Code nicht.

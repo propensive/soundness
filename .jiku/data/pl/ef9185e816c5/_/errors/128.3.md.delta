@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0328e4edae00a06504391bb13ac7c424
++ column  Kod
++ column  Przyczyna
++ column  Znaczenie
++ column  Komunikat
++ column  Rozwiązanie
++ row  `↯/s.128.3.1`  `NotSchema`  Elementem dokumentu nie jest `schema` w przestrzeni nazw XML Schema.  `↯/s.128.3.1 the XML Schema could not be read because the document element is root, not an XML Schema`  Przekazać sam dokument schematu, z prefiksem `xs:`, `xsd:` lub domyślnym powiązanym z `http://www.w3.org/2001/XMLSchema`.
++ row  `↯/s.128.3.2`  `Unexpected`  Element pojawia się tam, gdzie gramatyka schematu na to nie pozwala.  `↯/s.128.3.2 the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  Poprawić schemat albo zgłosić konstrukcję, jeśli model jeszcze jej nie odczytuje.
++ row  `↯/s.128.3.3`  `MissingAttribute`  Deklaracji brakuje wymaganego atrybutu, takiego jak `name` elementu globalnego.  `↯/s.128.3.3 the XML Schema could not be read because the element has no name attribute`  Dodać atrybut.
++ row  `↯/s.128.3.4`  `BadOccurs`  `minOccurs` lub `maxOccurs` nie jest ani liczbą, ani `unbounded`.  `↯/s.128.3.4 the XML Schema could not be read because lots is not a valid number of occurrences`  Użyć nieujemnej liczby całkowitej albo `unbounded` dla `maxOccurs`.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  `type`, `ref`, `base`, `itemType`, `memberTypes` lub `substitutionGroup` używa prefiksu, którego dokument nie wiąże.  `↯/s.128.3.5 the XML Schema could not be read because the prefix zz is not bound to a namespace`  Zadeklarować prefiks przez `xmlns:zz="…"` na elemencie schematu lub jego przodku.
++ row  `↯/s.128.3.6`  `BadFacet`  Wartość aspektu nie jest tego rodzaju, jaki aspekt przyjmuje, na przykład nienumeryczne `length`.  `↯/s.128.3.6 the XML Schema could not be read because many is not a valid value for the maxLength facet`  Nadać aspektowi wartość właściwego rodzaju.
++ row  `↯/s.128.3.7`  `Duplicate`  Globalny element, typ, atrybut lub grupa jest zadeklarowany dwukrotnie pod jedną nazwą.  `↯/s.128.3.7 the XML Schema could not be read because the element a is declared more than once`  Usunąć jedną z deklaracji lub zmienić jej nazwę.

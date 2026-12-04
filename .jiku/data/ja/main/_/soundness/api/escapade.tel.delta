@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         メッセージが `#detail` である `Exception` である。
++         `e"…"` マクロはコンパイル時にパーサーを走らせ、同じ詳細をコンパイルエラーとして報告するので、実行時には `Runtime` を直接駆動したときにだけ起こる。
++     entry #detail   何が誤っていたか。`Message` として
++   entry .Escapes   各スタイル属性をエスケープシーケンスとしてどう綴るか：トレイトと、`Standard` の SGR の綴り

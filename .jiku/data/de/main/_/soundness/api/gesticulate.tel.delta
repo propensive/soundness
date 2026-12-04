@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   wie ein Teil dargestellt werden soll: `Inline`, `Attachment` oder `FormData`
++       Das Token des `Content-Disposition`-Headers des Teils. Die Teile eines Formular-Uploads
++       sind `FormData`; `Inline` und `Attachment` sind die Dispositionen der Teile einer
++       Nachricht. Ein anderes Token lässt das Parsen mit
++       `Multipart.Error.Reason.BadDisposition` fehlschlagen.
++   entry .parse   parst einen Multipart-Body aus einer beliebigen Bytequelle und leiht jeden Teil, sobald er erreicht wird
++       `Multipart.parse(input)` nimmt jeden Wert, der `is Streamable by Data over Credit` ist –
++       eine `Chain[Data]`, einen Request-Body, eine Datei –, und liest die Begrenzung aus seiner
++       ersten Zeile (`--boundary`), sodass die Begrenzung nicht im Voraus bekannt sein muss. Ein
++       Aufrufer, der die Begrenzung aus einem `Content-Type`-Header hat, übergibt sie als zweiten
++       Parameter, `boundary`: Dann wird nach dem ersten Trenner gesucht, sodass eine Präambel
++       davor übersprungen wird, und ein Body, den diese Begrenzung nicht begrenzt, löst
++       `NoBoundary(boundary)` aus. Es braucht eine `Tactic[Multipart.Error]`, die das Ergebnis
++       festhält (der Body eines Teils löst darüber einen abgebrochenen Lesevorgang aus), und löst
++       `Multipart.Error` beim ersten fehlerhaften Byte aus: `Expected(char)` für eine Begrenzung
++       oder ein Zeilenende, das nicht da ist, `BadDisposition` für eine unlesbare
++       `Content-Disposition`. Header werden als ASCII gelesen; ein Teil ohne
++       `Content-Disposition` ist `FormData` ohne Namen.
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         Fehler `↯/s.81.2`: _multipart data could not be read because `reason`_. Ausgelöst über
++         eine `Tactic[Multipart.Error]` von `Multipart.parse`, sobald es den Fehler erreicht,
++         was, da die Teile lazy gelesen werden, auch beim Erzwingen eines späteren Teils statt
++         beim Aufruf sein kann. Die Nummer des `.Reason` ist die Unternummer des Fehlers (937.1
++         bis 937.7).
++     entry .Reason   warum ein Multipart-Body nicht gelesen werden konnte
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  wird nur ausgelöst, wenn `parse` eine Begrenzung übergeben wird
+
+@ 0 11 0 0e16fbbcd678e858004f571f4b321de5
++       entry #number   die Nummer des Grundes, `1` bis `7`, die die Unternummer des Fehlers ist
++     entry .communicable   stellt jeden Grund als seine Meldung dar
++     entry #reason   warum der Body nicht gelesen werden konnte
++   entry #parts   die Teile, in Reihenfolge, als lazy Kette
++       Jeder Teil wird geparst, wenn die Kette erzwungen wird, und das Erzwingen des
++       Nachfolgers eines Teils überspringt und schließt dessen Body. Die Kette memoisiert, daher
++       kann sie mehr als einmal durchlaufen werden, aber ein Body kann nur gelesen werden,
++       solange sein Teil der zuletzt erzwungene ist.
++   entry #at   der Teil mit einem Feldnamen, oder `Unset`
++       `upload.at(t"avatar")` findet den ersten Teil, dessen `Content-Disposition` das Feld
++       nennt. Ihn zu finden, erzwingt jeden Teil bis zu ihm und schließt damit die Bodys der
++       Teile davor.

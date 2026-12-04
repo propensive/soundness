@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
++ Listener przedstawia *tożsamość*: klucz prywatny wraz z łańcuchem certyfikatów,
++ który go poświadcza. `Tls.keyed(identity)` przedstawia jedną tożsamość bez względu
++ na to, o jaką nazwę prosi klient. `Tls.keyed(identities)` przedstawia jedną z kilku,
++ przechowywanych w `Tls.Identities` i wybieraną dla każdego uzgadniania według nazwy,
++ o którą prosi jego klient. Magazyn można zmieniać podczas działania listenera.
++ [Serwer HTTP](http-server.md#certificates-by-name) opisuje, jak dokonuje się wyboru.

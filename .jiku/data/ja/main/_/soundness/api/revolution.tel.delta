@@ -1,0 +1,134 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       `Semver` は [SemVer 2.0](https://semver.org/) の意味でのバージョンである。三つの番号、任意のプレリリース（`-rc.1`）、任意のビルドメタデータ（`+build.5`）からなり、後の二つはそれぞれ識別子のリストで、識別子は数としてパースできれば数、そうでなければテキストである。
++       `v"…"` で検査済みのリテラルとして書かれ、`as[Semver]` でテキストからデコードされ、書かれたとおりにエンコードし直される。
+
+@ 1 0 0 1cd3f231e59a66c3166fe92426b83920
++       `Semver(1, 4, 2)` は部品からバージョンを作り、`Tactic[Semver.Error]` を必要とする。
++       負の数や、文法が認めない識別子は、同じエラーとして発生する。
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   部品からバージョンを作る。数が負であるか識別子が有効でなければ `Semver.Error` を発生させる
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         エラー `↯/s.97.1`：_`version` is not a valid semantic version because …_。理由は五つのうちの一つである。`BadFormat`（_the string did not match the SemVer 2.0 grammar_。`1.2` や `1.2.3.4` など）、`EmptyIdentifier`（_a prerelease or build identifier was empty_。`1.2.3-` のように）、`LeadingZero`（_a numeric identifier had a leading zero_。`01.1.1` や `1.2.3-0123` のように）、`InvalidCharacter`（_an identifier contained a character outside `[0-9A-Za-z-]`_）、`Negative`（_a version number or a numeric identifier was negative_。`Semver(-1, 0, 0)` のように）。
++         `Semver.decodable` と `Semver(…)` によって発生する。`v"…"` リテラルは同じ問題を、代わりにコンパイルエラーとして報告する。
++     entry .Reason   テキストがセマンティックバージョンでない理由。不正な形式、空の識別子、先頭のゼロ、不正な文字、または負の数
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   与えられたエントリーからなるマニフェスト
++       `Manifest(entries*)` は `Manifest.Entry` の値を受け取る。これは通常、属性をその値に適用して作る。`Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))` のように書く。
++       同じ属性に対する後のエントリーは、前のものを置き換える。
++   entry .streamable   マニフェストを `MANIFEST.MF` のバイトとしてストリームする
++   entry .aggregable   バイトのストリームからマニフェストを読む。`source.read[Manifest]`
++       メインセクションを `java.util.jar.Manifest` を通じてパースし、すべての属性の名前とテキストを保持する。エントリーごとのセクションは保持されない。
++   entry .addable   `manifest + entry`。属性を一つ追加するか置き換える
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`。オブジェクトによって属性を取り除く
++       `manifest - MainClass` は `Main-Class` 属性を持たないマニフェストである。存在しない属性を取り除いても、マニフェストは元のままである。
++   entry .Attribute   キーのリテラル型と値の型によって名付けられた、マニフェストの属性
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         `manifestAttributes` のオブジェクトは `Manifest.Attribute["Main-Class", Fqcn]` などを継承する。
++         属性のキーはその一つ目の型パラメーターであるリテラル型であり、二つ目は値の型である。
++         `MainClass` には `Fqcn`、`ImplementationVersion` には `Semver`、`CreatedBy` には `Text` である。
++         別の型の値は、その型との不一致として拒否される。
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         新しい属性は同じ形のオブジェクトである。
++         値が `Text`、`Fqcn`、`Semver`、`Boolean`、`List[Text]` のいずれかであれば、他に何も要らない。
++         別の型については、そのキーに対するインスタンスを与える。
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   属性の値の型
+
+@ 0 10 0 092836e118e6f69e032add8df8411713
++     entry #key   マニフェストに現れるとおりの、属性の名前
++     entry #parse   `DecodableManifest` を通じて、テキストをこの属性の値としてデコードする
++         `MainClass.parse(t"com.example.Main")` は `Fqcn` である。
++         値の型に対する `DecodableManifest` インスタンスと、それが必要とするもの（`Fqcn` なら `Tactic[Fqcn.Error]`）を必要とする。
++     entry #apply   この属性の型の値に対するマニフェストのエントリーを作る
++         `MainClass(fqcn"com.example.Main")` は `Manifest.Entry` である。値の型は属性の二つ目の型パラメーターである。
++         `ManifestVersion` のように値が `Unit` である属性は、何にも適用しない。`ManifestVersion()` と書く。
++   entry .Entry   キーとエンコードされたテキストとしての、マニフェストの一つの属性
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         `MainClass(fqcn"com.example.Main")` のように `Manifest.Attribute#apply` によって作られ、`Manifest(entries*)` で集められるか、`+` で追加される。
++     entry #key     属性の名前
++     entry #value   テキストとしてエンコードされた、属性の値
++   entry #entries   すべての属性の名前とテキストのマップ
++   entry #apply   属性の値をその型にデコードしたもの。マニフェストにその属性がなければ `Unset`
++       `manifest(MainClass)` は `Optional[Fqcn]` である。
++       値の型に対する `DecodableManifest` インスタンスを必要とする。
++   entry #serialize   形式が要求するとおりに折り返された、`MANIFEST.MF` ファイルのバイトとしてのマニフェスト
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       インスタンスは `"Main-Class" is EncodableManifest of Fqcn` と書く。`Self` はリテラル型としての属性の名前で、`Topic` はその値の型である。
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       コンパニオンには、すべての属性の名前に対して、`Text`、`Fqcn`、`Semver`、`Boolean`、`List[Text]` の各型のインスタンスがあり、
++       `Manifest-Version` だけに対するインスタンス（`Unit`、常に `1.0` と書かれる）が一つある。
++       これらは `manifestAttributes` のすべての属性をカバーする。
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   `Manifest-Version` を書く。常に `1.0` となる
++   entry .text   値がテキストである属性を書く
++   entry .fqcn   値が `Fqcn` である属性を書く
++   entry .texts   値がテキストのリストである属性を、要素の間に空白を入れて書く
++   entry .semver   値が `Semver` である属性を、その SemVer のテキストとして書く
++   entry .boolean   値が `Boolean` である属性を、`true` または `false` として書く
++   entry #encode   値を属性のテキストとして書く
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       インスタンスは `"Main-Class" is DecodableManifest of Fqcn` と書く。`Self` はリテラル型としての属性の名前で、`Topic` はそのテキストのデコード先の型である。
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       コンパニオンには、すべての属性の名前に対して、`Text`、`Fqcn`（`Tactic[Fqcn.Error]` を必要とする）、
++       `Semver`（`Tactic[Semver.Error]` を必要とする）、`Boolean`、`List[Text]` の各型のインスタンスがある。
++       `Manifest-Version` にはインスタンスがないので、`Manifest#apply` を通じてそれを読むコードはコンパイルされない。
++       それでも `Manifest#entries` はそのテキストを保持している。
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   値がテキストである属性を読む
++   entry .fqcn   属性を `Fqcn` として読む。有効なクラス名でなければ `Fqcn.Error` を発生させる
++   entry .semver   属性を `Semver` として読む。セマンティックバージョンでなければ `Semver.Error` を発生させる
++   entry .boolean   属性を `Boolean` として読む。大文字小文字を問わず `true` なら真、それ以外は偽である
++   entry .texts   属性を、空白で分割したテキストのリストとして読む
++   entry #decoded   属性のテキストをその値にデコードする
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       それぞれが値の型を持つ。`MainClass` は `Fqcn`、`ImplementationVersion` は `Semver`、`Sealed` は `Boolean`、
++       `ClassPath` と `ExtensionList` は `List[Text]`、`ManifestVersion` は値なし、残りは `Text` である。
++   entry .ManifestVersion   `Manifest-Version`。マニフェストの形式のバージョンで、`ManifestVersion()` によって `1.0` として書かれる
++   entry .MainClass   `Main-Class`。`java -jar` がその `main` メソッドを実行するクラス。`Fqcn` として
++   entry .CreatedBy   `Created-By`。アーカイブを作ったツール。テキストとして
++   entry .ClassPath   `Class-Path`。クラスパスに加える他の JAR。このアーカイブからの相対パス
++   entry .ContentType   `Content-Type`。同梱されたリソースの MIME タイプ
++   entry .ExtensionList   `Extension-List`。アーカイブが必要とするオプションパッケージ
++   entry .ExtensionName   `Extension-Name`。アーカイブが提供するオプションパッケージの名前
++   entry .ImplementationTitle   `Implementation-Title`。実装の名称
++   entry .ImplementationVendor   `Implementation-Vendor`。実装を作った組織
++   entry .ImplementationVersion   `Implementation-Version`。実装のバージョン。`Semver` として
++   entry .Sealed   `Sealed`。アーカイブのパッケージが、他所のクラスに対してシールされているかどうか
++   entry .SignatureVersion   `Signature-Version`。署名ファイルの形式のバージョン
++   entry .SpecificationTitle   `Specification-Title`。実装された仕様の名称
++   entry .SpecificationVendor   `Specification-Vendor`。仕様を所有する組織
++   entry .SpecificationVersion   `Specification-Version`。実装された仕様のバージョン

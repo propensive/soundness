@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 6 0 0aaa5261434db0f9012492040d71c8de
++ column  Код
++ column  Причина
++ column  Значение
++ column  Сообщение
++ column  Решение
++ row  `↯/s.128.1.1`  `Malformed`  У элемента был текст, но он не представлял значение ожидаемого типа.  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  Исправьте содержимое или читайте поле как тип, который его допускает.
+
+% 0 1 0 09b0a986568a7aa902266995b18767ba
+
+@ 0 1 0 153fb584f821941d12de62a5d958de13
++ row  `↯/s.128.1.6`  `UnknownVariant`  Атрибут-дискриминант не назвал ни одного варианта читаемой суммы.  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  Используйте одно из имён вариантов суммы или переименуйте вариант.

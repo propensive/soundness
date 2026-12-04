@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 15 0 1d4f5133af4ac2430197713e8ba9a69b
++ column  工程
++ column  状態
++ row  legerdemain.query  導入済み
++ row  hypotenuse.Bcd による jacinta の除去  導入済み
++ row  jacinta.optics  導入済み、その後 2026-12-02 に差し戻し：レンズの given は再び `Json` のコンパニオンにある（#2604）
++ row  stratiform.optics  導入済み
++ row  turbulence.stdio  導入済み
++ row  concordance  導入済み
++ row  gossamer.lexicon  導入済み
++ row  ethereal.dist  上に記録したとおり行き詰まり
++ row  ypsiloid.pointer  上に記録したとおり行き詰まり
++ row  stratiform.schema  上に記録したとおり行き詰まり
++ row  jacinta.url  未導入：`JsonPointer` のキーはまだ `HttpUrl` である
++ row  stratiform.editing  未導入
++ row  stratiform.base256 の monotonous への移動  未導入
+
+@ 0 4 0 04a7eb55be9a4cfd013f14771617fcf8
++ 2026-12-02 に決定（#2612）：`Uuid()` は `capricious.Random` を受け取り、
++ そこから 122 ビットを引く。
++ ライブラリ自身の呼び出しは `Random.secure` を名指す。これは `randomization.secureUnseededRandomization` に対する共有の生成器であり、
++ JS、Native、WASI でのそのエントロピーは、`capricious.wasi` がしているように、その `Randomization` が供給すべきものである。

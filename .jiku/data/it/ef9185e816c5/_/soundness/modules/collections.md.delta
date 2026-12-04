@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 2 3 0 191a1da0b137b67e1fb4a9e614bf6512
++ Una mappa con molte voci si riempie più in fretta sul posto che facendola crescere un `define` alla
++ volta. `Map.build` presta a un blocco un builder su cui scrivere, e restituisce una normale `Map`
++ quando il blocco finisce:
+
+% 6 1 0 104391ea2b313dd11aa9a0418df0d88c
+
+% 7 1 0 044e934917eda3cb0b9616b2b072b3c2
+
+% 8 1 0 0a40c905a0d41e7401112e8c26edb23f
+
+% 9 1 0 0600fad0e9fcc5e103f8df639fb31454
+
+% 10 1 0 18773e1570235ab0094b0cbd8b7f193b
+
+% 11 1 0 081c57f9de0a22850d3d8be158a424e1
+
+% 12 1 0 1625990ebedfbaa70076bb965445d928
+
+% 14 1 0 0c7340e5890440be17681be35e70ecda
+
+% 15 1 0 1bd2ecfe989433ba0b4f867dd8bbf305
+
+% 16 1 0 160fab80e68b2e0b0c9abc94ecb0bce9
+
+@ 18 3 0 0bd2e7e59bcd1fe00a015e475af015ea
++ Solo il builder può scrivere sulla mappa, e il builder non può uscire dal suo blocco: conservarne
++ un riferimento per dopo è un errore di compilazione. Così la mappa è immutabile dal momento in cui
++ `build` restituisce il controllo, ed è uguale a qualunque altra mappa con le stesse voci, comunque
++ sia stata creata.
+
+@ 59 1 0 08ff17bfa727a2561fe13cbf2a5acf7e
++ ### Mappe con chiavi note in anticipo
+
+@ 61 4 0 168ac20945dbf77716e0355dd6147c18
++ Una mappa le cui chiavi sono tutte scritte dove viene creata si può leggere ancora più in
++ fretta. `Map.fixed` trova un *hash perfetto* delle sue chiavi durante la compilazione del
++ codice: un piccolo calcolo che manda ogni chiave in uno slot tutto suo. Una lettura è allora quel
++ calcolo più un confronto, che la chiave ci sia o no:
+
+% 66 1 0 0bd7018eb604b6280fd6daa163f3ce80
+
+% 67 1 0 1ecf0a614cb8027f1cee6da2d65cac4f
+
+% 68 1 0 112e071087f6ffb7038f15c0ea8d5068
+
+% 69 1 0 023571f32aad1fd403c98be5b9b80e0e
+
+% 71 1 0 1b59d4179de079dc0cddb60b62c4d3a4
+
+% 72 1 0 1ceb5fb75397c67f095c3da9f755c00d
+
+% 73 1 0 0d5c86babe906b0d1b9d225d070467dc
+
+% 74 1 0 1dec1db9cfb32ee0187ce0312770ed0d
+
+@ 76 3 0 0aa008565999546b1ea2012dfdbaa016
++ Le chiavi devono essere letterali: testi, `Int`, `Long` o `Char`, tutti dello stesso genere, e
++ ciascuna data una sola volta. I valori possono essere espressioni qualsiasi. Una mappa fissa è
++ una normale `Map` per tutto ciò che la usa, e `define` e `omit` vi funzionano come su qualsiasi
++ altra.
+
+@ 80 2 0 184f7e6d8e3354a7183920acfdf04519
++ Una mappa che non si può fissare non compila, quindi una mappa creata con `fixed` non è mai una
++ mappa più lenta sotto mentite spoglie. Dare una chiave due volte è uno di questi errori:
+
+% 83 1 0 0ce8d21da4a0930316a441213bfe05d6
+
+% 84 1 0 1df8fb7dc92edb600f76328ce9125aec
+
+% 85 1 0 108acb51a517284d043c54d38933bbcb
+
+% 86 1 0 14705caaa9ac147d16449c137e846272
+
+% 87 1 0 0c0b2ddfc7913c1a0500ec51b5b34d7c
+
+% 88 1 0 0564caf51459c7d112bbfaaceadf8b6c
+
+@ 90 3 0 164b458f1d05859c0564568e333b77ce
++ Una chiave che non è un letterale è un altro errore, come lo sono chiavi di generi diversi e due
++ testi che per caso hanno lo stesso hash code. Una mappa di più di 1.024 voci è troppo grande per
++ essere scritta per esteso in questo modo, ed è meglio riempirla con `Map.build`.
+
+@ 94 2 0 07726f53299d8261109ca1da5dbe7c2f
++ Quando le chiavi sono note solo a programma in esecuzione, `optimize` riserva lo stesso
++ trattamento a una mappa esistente. Trova l'hash in quel momento, e lo compila con il compilatore
++ Scala:
+
+% 97 1 0 0be75a6856328a4318f5177dae6fab48
+
+% 98 1 0 1d4d7d65c471e4de16a218906107eb01
+
+% 99 1 0 1208a4af56496a7b182ae343967903c5
+
+% 101 1 0 1d04f974f58c1ee81c91901fa71f65fd
+
+% 102 1 0 0f7ec86eaa94584f02297c753ea38086
+
+% 103 1 0 1e190a6de67dc8c11efd072f55e9d946
+
+% 104 1 0 09e5a87e436bc9451bf8cde3e686f890
+
+% 105 1 0 06cb878073a1bd5506522d2e0c17a1bc
+
+@ 107 4 0 0ca446cd126c4bb8081e478779e19754
++ Il compilatore deve quindi essere nel classpath quando il programma viene eseguito, ed è per
++ questo che `optimize` viene da un modulo a sé, nel bundle `staged`, e solo sulla JVM. La
++ compilazione richiede circa un decimo di secondo per ogni mappa, e diversi secondi per la prima,
++ quindi si addice a una mappa che viene creata una volta e letta moltissime volte.
+
+@ 112 5 0 0dd103bbcc640dd20f5b85982f1b6090
++ Giova soprattutto a una mappa con chiavi numeriche, che si legge circa due volte più in fretta.
++ Una mappa con chiavi testuali si legge più in fretta quando le sue chiavi di solito vengono
++ trovate, e più lentamente quando di solito non lo sono, perché un testo assente va comunque
++ confrontato con quello nel suo slot. Una mappa di quattro voci o meno, o una le cui chiavi non
++ sono tutte testi, tutte `Int`, tutte `Long` o tutte `Char`, viene restituita così com'era.

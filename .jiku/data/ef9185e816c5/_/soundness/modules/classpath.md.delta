@@ -1,0 +1,39 @@
+jiku 2 release
+
+@ 3 0 0 148014b7bdcff7f302f01d49f33ac6cb
++ The `JavaRuntime` entry can say what it is made of, which a tool that indexes or documents the
++ JDK's own API needs. `modules` names the runtime's modules, `exports` the packages which a
++ module exports to every other module, and `classes` the classes of one of those packages, each
++ by its full name:
++
++ ```scala fuel
++ run
++ ##
++ val runtime = Classpath.Entry.JavaRuntime
++
++ Out.println(runtime.modules.has(t"java.base").inspect)
++ Out.println(runtime.exports(t"java.base").has(t"java.util").inspect)
++ Out.println(runtime.classes(t"java.base", t"java.util").has(t"java.util.Optional").inspect)
++ ```
++
++ A package which a module exports only to named modules is not among its `exports`, and a
++ nested class is named as the runtime names it, such as `java.util.Map$Entry`. A module or a
++ package which does not exist has nothing in it, so each gives an empty list. These are for
++ the JVM only: a program compiled by Scala Native has no runtime image to list.
++
+
+@ 0 20 0 14c7a1d7ce2d3b3e0810c004a98f6351
+
+@ 2 0 0 096d4562f89bba8f1945403dbe30906b
++ Classes need not be in files at all. A map from paths on the classpath to bytes builds a
++ classloader in the same way, which defines each class from the bytes at its path, and offers
++ every entry as a resource. It is how code which was compiled in memory is run:
++
++ ```scala
++ def run(classes: Map[Path on Classpath, Data]): Classloader =
++   classes.classloader(Classloader.Delegation.Preferential, shared)
++ ```
++
++ Its parent is always named, since code which has just been compiled was compiled against
++ something.
++

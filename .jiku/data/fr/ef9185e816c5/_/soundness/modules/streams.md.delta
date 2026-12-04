@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 8 0 0e1d7bd5116b163c0167d6a37913e98f
++ La conception a une exigence. Une fenêtre appartient à un seul consommateur, si bien qu'un flux ne
++ doit pas être lu deux fois, ni partagé. Cela est vérifié, et pas seulement documenté. Un flux est
++ une [capacité] exclusive, et les bibliothèques de flux sont compilées avec le [contrôle des
++ captures et de la séparation](../../philosophy/capture-checking.md) activé. Réutiliser un flux
++ après qu'il a été consommé, ou en laisser un s'échapper de la portée qui possède sa source, est
++ une erreur de compilation dans le code qui active les deux contrôles. Là où l'on veut réellement
++ rejouer, `memoize` vide le flux une fois dans une valeur [immuable], qui peut ensuite être
++ partagée librement. C'est le remplacement explicite et borné de la mise en cache implicite d'une
++ liste paresseuse.
+
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
+@ 0 5 0 12ca85145116b4c61780eb29f34a75ef
++ Un `mark` enregistre un point auquel revenir, ou à partir duquel copier. `grab` donne tout ce qui
++ se trouve entre deux marques sous forme d'une seule valeur, même lorsque cela chevauche les blocs
++ dans lesquels la source a été fournie. Une marque ne peut être prise, lue par `grab` et reprise
++ qu'à l'intérieur de `hold`, qui conserve la région marquée dans le tampon jusqu'à la fin du bloc.
++ Hors de `hold`, le curseur est libre de jeter ce qu'il a déjà dépassé :

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 2 2 0 0b6c1935771927470e3b2129d96e88a9
++ Ścieżka odczytana z tekstu jest tak samo poprawna jak zapisana w kodzie. Jej korzeń musi być
++ korzeniem platformy, a każda z jej nazw musi być taką, którą `/` by przyjął.
+
+% 0 1 0 0c1c20ba9bf3e1960e62cd90432db0c9

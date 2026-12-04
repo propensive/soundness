@@ -1,0 +1,66 @@
+jiku 2 release
+
+@ 0 3 0 1d2ac803b75007250b83692188810a35
++   entry .char   decodes a `Char` from text of exactly one character, raising `Character.Error`
++       Needs a `Tactic[Character.Error]`. Empty text, and text of more than one character, raise
++       `Character.Error`; a character beyond the Basic Multilingual Plane is two `Char`s, so it
++       is refused too.
+
+@ 2 0 0 11a2e1dac5e0588d155c36d1f0e7d89f
++ entry .Character   the home of `Character.Error`, raised when text is not a single character
++   detail
++       An object with no members but its error type. It is named for `java.lang.Character`, and
++       shadows it wherever `distillate` or `soundness` is imported: the members of that object
++       which take a `Char` are extension methods on `Char` in _Hieroglyph_, as `char.letter`,
++       `char.majuscule` and `char.highSurrogate`.
++   refer distillate.Decodable.char
++   entry .Error   text which could not be decoded as a `Char`
++     detail
++         Error `↯/s.25.4`: _`text` is not a single character_. Raised by the `Char` decoder for
++         empty text and for text of more than one character.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         t"x".as[Char]                       // 'x'
++         capture[Character.Error](t"xy".as[Char]).text   // t"xy"
++         ```
++     entry #text   the text, as it was given
++
++ entry .Numerals   parsers reading numbers out of text without exceptions, each with a fallback
++   detail
++       Each parser takes the text and, by name, the value to yield when the text is not a number
++       of its type. So `Numerals.int(text)(Unset)` is an `Optional[Int]`, `Numerals.int(text)
++       (abort(…))` raises, and `Numerals.int(text)(0)` is a plain `Int`, unboxed. The parsers are
++       inline, and replace `try Integer.parseInt(…) catch case _: NumberFormatException => …`;
++       the numeric `Decodable` and `Extractable` instances are built on them.
++
++       ```scala
++       import soundness.*
++
++       Numerals.int(t"42")(Unset)        // 42
++       Numerals.int(t"ff", 16)(Unset)    // 255
++       Numerals.int(t"forty")(-1)        // -1
++       Numerals.double(t"1e3")(Unset)    // 1000.0
++       ```
++   entry .int   reads an `Int` in a radix from 2 to 36, or yields the fallback
++       An optional `+` or `-`, then one or more digits of the radix, which are the ASCII digits
++       and, above ten, the ASCII letters of either case. Unlike `Integer.parseInt`, a digit of
++       another script is not read. A number outside the range of an `Int` yields the fallback.
++   entry .long   reads a `Long` in a radix from 2 to 36, or yields the fallback
++       As `int`, over the range of a `Long`.
++   entry .short   reads a `Short` in a radix from 2 to 36, or yields the fallback
++       As `int`, over the range of a `Short`.
++   entry .byte   reads a `Byte` in a radix from 2 to 36, or yields the fallback
++       As `int`, over the range of a `Byte`.
++   entry .double   reads a `Double` as `Double.parseDouble` reads it, or yields the fallback
++       The text is checked against the grammar `Double.parseDouble` accepts — surrounding
++       whitespace, a sign, then `NaN`, `Infinity`, a decimal significand with an optional
++       exponent, or a hexadecimal one with a binary exponent, and an optional `f`, `F`, `d` or
++       `D` — and then converted by it, so the result is correctly rounded.
++   entry .float   reads a `Float` as `Float.parseFloat` reads it, or yields the fallback
++       As `double`, converted by `Float.parseFloat`.
++
+
+@ 0 34 0 0a553416cf78572d0cc48c0ca38163d9

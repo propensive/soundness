@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 2 0 0 0764349828a3028d1d235a17258b9a9d
++ ```
++ the field `contents` of `Vial` needs a `Json.Decodable` instance for `Poison`, but
++ none could be found or derived: `Poison` is not a case class, an enum or a sealed trait; a
++ `Decodable in Text` instance would also serve
++ ```
++
++ Encoding a `Vial` is refused in the same words, for want of a `Json.Encodable`.
++ [Derivation](derivation.md#when-derivation-fails) explains the other ways in which a derivation
++ can fail, and [Decoding](decoding.md) describes the decoders that turn a single text value, such as
++ a JSON string, into a type of one's own.
++
+
+@ 0 11 0 163d5f3281f32b8704fc59d454867568

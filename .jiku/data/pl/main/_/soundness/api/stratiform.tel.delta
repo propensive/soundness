@@ -1,0 +1,311 @@
+jiku 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   treść schematu inline dokumentu, jako dokument schematu, jeśli dokument go zawiera
++       Elementy potomne pragmy (TEL §8.4) jako dokument schematu, którym byłyby, gdyby zapisano je
++       osobno: `Tel.Pragma#body`, z pozycjami jego związków, gdy ten dokument został sparsowany z
++       `parsing.trackPositions`, tak że błąd w treści schematu jest lokalizowany w źródle tego
++       dokumentu. `Unset`, gdy pragma nie ma żadnego związku potomnego.
++       `SchemaResolver.inlineSchema` daje schemat dokumentu, który ta treść definiuje.
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   jeden krok: słowo kluczowe i opcjonalny indeks wystąpienia wśród elementów siostrzanych o tym słowie
++     entry .Empty   wskaźnik na korzeń dokumentu
++     entry .of   wskaźnik ze słów kluczowych, z których każde wybiera pierwsze wystąpienie
++     entry #steps   kroki, od korzenia
++     entry #/   `pointer / keyword` lub `pointer / (keyword, index)`: wskaźnik wydłużony o jeden krok
++     entry #isEmpty   czy to wskaźnik na korzeń
++   entry .LineEndings   znaki końca wiersza dokumentu: `Lf` lub `Crlf`, zachowywane w pełnym obiegu
++   entry .Pragma   wiersz `tel 1.0 …`: wersja, odwołanie do schematu, wybory warstw, sygnatura i sigil oraz jego elementy potomne
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         Parametry pozycyjne pragmy (TEL §8), każdy sklasyfikowany według postaci: para
++         wersji, opcjonalne `Reference` do schematu, warstwy wybrane w kolejności deklaracji
++         schematu, opcjonalna sygnatura schematu w BASE-256 oraz opcjonalny sigil komentarza
++         zastępujący `#`. `Tel.Metadata` niesie pragmę wczytanego dokumentu,
++         a `Tel.Document#pragma` przechowuje ją w drzewie.
++
++         Wiersz pragmy jest zwykłym wierszem o wcięciu 0: jego początkowe spacje są marginesem
++         dokumentu, a wiersze wcięte pod nim to jego `#children`, które nigdy nie należą do
++         elementów potomnych dokumentu. Gdy któryś z nich zawiera związek, tworzą one *schemat
++         inline* (§8.4): dokument niesie swój schemat, zapisany dokładnie tak, jak byłby zapisany
++         we własnym dokumencie schematu, a `#body` jest tym dokumentem schematu.
++     entry .Reference   współrzędna schematu, `domain/name[:selector]`: opublikowane wydanie według wersji lub tagu albo lokalny uchwyt
+
+@ 0 27 0 1eab5792ebbf27080f1b4326f3e472fd
++           Odwołanie do schematu LIRA (§8.1). Domena to nazwa DNS, nazwa modułu to segmenty
++           w kebab-case połączone znakiem `/` lub `.`, a selektor zaczynający się od cyfry ma
++           dokładnie postać `x.y.z`, natomiast zaczynający się od litery jest tagiem.
++           Odwołanie bez selektora to wyłącznie lokalny uchwyt deweloperski. `.tels`
++           i `.acceptance` to przypięte współrzędne dwóch wbudowanych schematów, które
++           `SchemaResolver` rozpoznaje bez dostępu do sieci.
++       entry .Selector   `Version(major, minor, patch)` lub `Tag(name)`, każdy przedstawiany jako `#text`
++       entry .tels   `specification.tel/tels:2.1.0`, współrzędna wbudowanego metaschematu
++       entry .telsEarlier   `specification.tel/tels:2.0.0`, wcześniejsze przypięcie, na które wbudowany schemat nadal odpowiada
++       entry .acceptance   `specification.tel/acceptance:1.0.0`, współrzędna wbudowanego schematu akceptacji
++       entry .parse   odwołanie z jego tekstu albo `Unset` przy każdym naruszeniu gramatyki
++       entry #domain   domena DNS
++       entry #name   nazwa modułu
++       entry #selector   wersja lub tag albo `Unset` dla lokalnego uchwytu
++       entry #text   odwołanie w postaci zapisanej: `domain/name:selector`
++       entry #isTels   czy to współrzędna wbudowanego metaschematu, z przypięciem lub bez
++       entry #is   czy wskazuje ten sam moduł co inne odwołanie, z pominięciem selektorów
++     entry #version   wersja TEL jako para `(major, minor)`
++     entry #reference   odwołanie do schematu, jeśli pragma je zawiera
++     entry #layers   wybory warstw, każdy jako `+name`, w kolejności deklaracji
++     entry #signature   sygnatura schematu jako słowo BASE-256, jeśli podano
++     entry #sigil   sigil komentarza, jeśli zadeklarowano inny niż `#`
++     entry #children   bloki pod wierszem pragmy: treść schematu inline, jeśli któryś z nich zawiera związek
++     entry #body   dokument schematu, który tworzą elementy potomne, albo `Unset` dla pragmy bez związku potomnego
++         Pragma, której jedynymi elementami potomnymi są komentarze, nie niesie schematu inline.
++         `SchemaResolver.inlineSchema` daje schemat, który ta treść definiuje.
++   entry .Metadata   prolog wczytanego dokumentu: dyrektywa interpretera, pragma, znaki końca wiersza i kontynuacja
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17. `#margin` to margines dokumentu (§7), ponownie wypisywany w każdym wierszu
++         podczas serializacji dokumentu. `Document` przedstawia się za pomocą `show`
++         (`.documentShowable`). Dokument zbudowany ręcznie dla zakodowanej wartości, tak jak
++         robią to `Tel.compound` i `show`, nie ma dyrektywy ani pragmy, ma znaki końca wiersza
++         `Lf` i zerowy margines.
++     entry #interpreterDirective   ładunek wiersza `#!`, jeśli istnieje
++     entry #pragma   pragma, jeśli istnieje
++     entry #lineEndings   znaki końca wiersza użyte w źródle
++     entry #margin   margines dokumentu, w spacjach
++         Początkowe spacje pierwszego niepustego wiersza, którym jest wiersz pragmy, jeśli
++         istnieje; zero po dyrektywie interpretera.
++     entry #children   bloki najwyższego poziomu
++         Elementy potomne pragmy do nich nie należą.
++     entry #sigil   rozstrzygnięty sigil treści: sigil pragmy albo ten, który deklaruje poprawny schemat inline, albo `#`
++     entry #bodySigil   sigil, pod którym zapisane są elementy potomne pragmy: sigil pragmy albo `#`
++     entry #continuation   wiersz źródła po separatorze `##` albo `Unset` na końcu wejścia
++   entry .Block   ciąg komentarzy, opcjonalny nagłówek tabeli, związki i końcowe puste wiersze
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         Dzięki blokom przetrwają puste wiersze i komentarze: potomkami dokumentu są bloki,
++         z których każdy jest grupą związków poprzedzoną swoimi komentarzami, a po niej
++         następuje `#trailingBlankLines` pustych wierszy. Końcowy znak nowego wiersza dokumentu
++         to jedyny końcowy pusty wiersz ostatniego bloku – a dla związku z potomkami:
++         najgłębszego ostatniego bloku potomnego – i każda mutacja zachowuje te liczniki, więc
++         dokument w wyniku edycji ani nie zyskuje, ani nie traci końcowego znaku nowego wiersza.
++
++         Puste wiersze między wierszem związku, albo wierszem pragmy, a pierwszym z jego elementów
++         potomnych stanowią osobny blok, pierwszy wśród tych elementów potomnych, bez komentarzy,
++         tabeli i związków: tylko ich liczba (TEL §17). Żaden inny blok nie jest pusty w ten
++         sposób.
++     entry #comments   wiersze komentarzy poprzedzające związki
++     entry #tabulation   nagłówek tabeli, jeśli związki bloku są wierszami tabelarycznymi
++     entry #compounds   związki, po kolei
++     entry #trailingBlankLines   ile pustych wierszy następuje po bloku
++   entry .Comment   tekst wiersza komentarza, bez jego sigila
++     entry #text   tekst komentarza
++   entry .Tabulation   nagłówek tabeli: przesunięcia znaczników kolumn i nagłówek każdej kolumny
++     entry #markerOffsets   kolumna, w której stoi każdy znacznik-sigil
++     entry #headings   tekst nagłówka po każdym znaczniku
++   entry .Compound   jeden wiersz ze słowem kluczowym: słowo kluczowe, jego atomy, opcjonalna uwaga i bloki potomne
+
+@ 0 12 0 0852bded7522b5841b4ab6aa903b9abc
++         `IgnoreMisplacedPhrase`, `ReorderLayerSelections`, `CollapseHardSpace`, `DiscardAtom`,
++         `UseInlineSchema` oraz, dla każdego błędu schematu i walidacji, `IgnoreErroneousNode`.
++         `Reason.recoveryOf` podaje strategię dla danej przyczyny.
++
++         `SkipOverIndented` pomija w dokumencie wiersz o nadmiernym wcięciu, a każdy wiersz po nim
++         jest umieszczany względem ostatniego wiersza związku, który nie został pominięty.
++         `RestartFromPragma`, odzyskiwanie dla `PragmaNotFirst`, zachowuje swoją nazwę, ale niczego
++         nie uruchamia ponownie: wiersz związku o wcięciu 0, którego słowem kluczowym jest `tel`,
++         inny niż wiersz pragmy, jest zgłaszany przy każdym wystąpieniu i pozostaje zwykłym
++         związkiem. `IgnoreVersion` odczytuje błędnie zapisaną wersję pragmy jako 1.0.
++     entry .Reason   kody błędów, od E101 do E501, każdy z numerem i komunikatem
+
+% 0 4 0 15de0b0858641de80797be5a5f19f13f
+
+@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
++       Obraz zawsze niesie swój złożony schemat wraz z jego sygnaturą, a obraz zapieczętowany
++       niesie hasz wartości dokumentu i może nieść skróty swojej treści i swojego nagłówka.
++       Obraz roboczy nie jest deterministyczny bajtowo, ale zapieczętowany jest: jego bajty są
++       funkcją samego dokumentu.
++   entry #Topic   typ, którego wartością jest obraz, jeśli jest znany: `Ratel of Cast`
++   entry .encode   korzeń `Tel.Element` z przypisanymi typami jako obraz RaTEL, zapisany kanonicznym zapisywaczem ze specyfikacji
++       `Ratel.encode(element, schema, codecs, digests)` układa dokument według `schema`,
++       podanego tak, jak jest zadeklarowany – wraz z warstwami – i osadzonego jako BinTEL obok
++       swojej sygnatury. `codecs` domyślnie wynosi `Tel.Codec.Bindings.all`; `digests`
++       (domyślnie `true`) dodaje sekcję skrótów. To, co zapisuje, jest zapieczętowane. Zgłasza
++       `Ratel.Error`: `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`),
++       `WidthMismatch` (`↯/t.5.22`) dla wartości, której bajty nie mają szerokości deklarowanej
++       przez jej skalar, `Unencodable` dla modelu, którego schemat nie opisuje, oraz
++       `Oversized` dla obrazu o rozmiarze 2 GiB lub większym; a także
++       `Tel.Error(EncodingRejected)` dla wartości odrzuconej przez jej kodek. Wywołują to
++       rozszerzenia `tel.ratel(schema)`, `element.ratel(schema)` i `value.ratel`.
++   entry .openable   otwiera cokolwiek `Viewable` – ścieżkę, obraz, posiadany `Terrain` – jako `Ratel`, do odczytu na miejscu
++       `source.open[Ratel]()` pożycza widok `Terrain` źródła przez jego instancję
++       `zephyrine.Viewable`, kopiuje i sprawdza nagłówek, dekoduje osadzony schemat, ponownie
++       oblicza jego sygnaturę, wyprowadza układ i sprawdza względem niego katalogi tabel i
++       indeksów (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), po czym daje
++       blokowi `Ratel.Reader`, który nazywa akcesor `ratel`. Niczego więcej nie czyta, dopóki
++       nie zostanie o to poproszony. Czytnik przechwytuje widok i nie może przeżyć bloku. Flagi
++       to `Ratel.Flag`.
++
++       W trybie, który obejmuje `Write`, źródło pożycza swoje bajty do zmiany przez
++       `Viewable#hold` – plik jest odwzorowywany w pamięci pod blokadą na wyłączność, `Holding`
++       jest brany taki, jaki jest – a obraz otwiera jego właściciel: zapieczętowany zostaje
++       odpieczętowany, na czas bloku jest oznaczony jako brudny, a czytnik przyjmuje zmiany
++       `Ratel.Row` i `Ratel.Rows`. Źródło, którego nie da się zmienić, takie jak wartość
++       `Ratel`, jest odrzucane z `Unwritable`.
++   entry .typedOpenable   otwiera cokolwiek `Viewable` jako `Ratel of topic`: obraz wartości typu `topic` i niczego innego
++       Jak `openable`, ale obraz, którego sygnatura schematu nie jest sygnaturą schematu
++       derywowanego z `topic`, jest odrzucany z `Mismatched`, zanim blok się wykona.
++   entry .surveyable   czyta obraz na miejscu z widoku, który pożycza coś innego: to, przez co otwiera go `Observer` opublikowanej nazwy
++   entry .typedSurveyable   jak `surveyable`, dla obrazu wartości typu `topic`, odrzucając każdy inny z `Mismatched`
++   entry .State   stan, w którym czyta się obraz: `Sealed` albo `Unsealed`
++       Obraz zapieczętowany jest zwarty i niezmienny i może być współdzielony; odpieczętowany
++       to obraz roboczy, który jego właściciel zamknął. Obraz, który jest właśnie zmieniany,
++       jest brudny i w ogóle się go nie czyta.
++   entry .Flag   o co można poprosić `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` i `Validators(registry)`
++       `Verify` uruchamia `verify` czytnika przed blokiem, czyniąc go czytnikiem weryfikującym w
++       rozumieniu specyfikacji. `Canonical` sprawia, że każda wartość zakodowanego skalara jest
++       przy odczycie kodowana ponownie i odrzucana, jako `CodecNoncanonical`, jeśli jej bajty nie
++       są tymi, do których koduje się jej tekst. `Salvage` pozwala właścicielowi otworzyć obraz,
++       który został pozostawiony brudny, po zweryfikowaniu go w całości. `Codecs(bindings)` wiąże
++       kodeki dla kodowań, których ten moduł nie definiuje, przed `Tel.Codec.Bindings.all`, a
++       `Validators(registry)` – walidatory, które nazywa schemat, przed wbudowanymi.
++   entry .viewable   obraz jako widok jego bajtów tam, gdzie leżą na stercie, tak by otwierało się go jak plik
++   entry .Reader   otwarty obraz: jego schemat, wiersz korzenia i operacje na całym dokumencie
++     entry #Topic   Marka tego czytnika: własny typ, który niesie każdy wydany przez niego wiersz
++     entry #root   korzeń dokumentu, jako `Ratel.Row of reader.Topic`
++     entry #schema   złożony schemat, który niesie obraz
++     entry #signature   sygnatura schematu, którą niesie obraz i którą porównuje czytnik wymagający zaufanego schematu
++     entry #valueHash   hasz wartości dokumentu, jeśli niesie go nagłówek
++     entry #materialise   model semantyczny kodowany przez obraz, taki, jaki dałby `Bintel.decode`
++     entry #verify   sprawdza skróty, cały dokument, nagłówek każdego wiersza, każdy indeks jako drzewo i względem jego wierszy oraz hasz wartości
++     entry #state   czy obraz został otwarty jako zapieczętowany, czy jako obraz roboczy
++     entry #seal   dokument tego obrazu, zapisany od nowa jako obraz zapieczętowany: te same bajty niezależnie od jego historii
++     entry #sealAs   jak `seal`, dla obrazu wartości pewnego typu: `Ratel of topic` albo `Mismatched`
++     entry #repack   dokument tego obrazu, zapisany od nowa jako obraz roboczy, z miejscem na wzrost i bez śmieci
++         `seal(to)` i `repack(to, slack)` zapisują nowy obraz do `to`, czegokolwiek `Viewable`, co
++         da się przytrzymać – ścieżki albo `Holding` – z wierszy tego obrazu, nie tworząc na
++         stercie dokumentu ani nowego obrazu. Bajty są tymi, które dają `seal()` i `repack(slack)`.
++         To, co trzeba w tym czasie przechować, jest przechowywane, obok pliku, w plikach, które są
++         potem usuwane. Cel, którego nie da się zmienić, jest odrzucany z `Unwritable`.
++     entry #renumber   jak `repack(to, slack)`, dając blokowi odwzorowanie z wierszy tego obrazu na wiersze nowego
++     entry #committed   koniec przestrzeni, którą obraz zaalokował, będący długością obrazu zapieczętowanego
++     entry #garbage   liczba bajtów poniżej zatwierdzonej długości, których nic nie używa i które odzyskuje przepakowanie
++     entry #reserve   wydłuża obraz otwarty do zapisu tak, by miał tyle bajtów rezerwy
++   entry .Row   jeden rekord, czytany na miejscu: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 42 0 0c6851504bc0e79d09b25eea2067b868
++         Zwykła wartość – tabela i indeks rekordu – która mówi, gdzie leży rekord. Każdy
++         akcesor przyjmuje `Ratel.Reader` kontekstowo, tak jak daje go blok `open[Ratel]`, więc
++         wiersz można przechować, zebrać lub zwrócić, ale czyta się go tylko tam, gdzie dany
++         jest czytnik. Jego typem jest `Ratel.Row of brand`, gdzie marką jest `Topic` czytnika,
++         z którego pochodzi, a każdy akcesor wymaga `Ratel.Reader of brand`: gdy otwartych jest
++         kilka obrazów, wiersz czyta się przez jego własny czytnik i nie da się go odczytać
++         przez czytnik innego obrazu ani po zakończeniu jego bloku.
++
++         W obrazie otwartym do zapisu `set`, `unset`, `delete` i `replace` zmieniają rekord.
++         Każda z tych operacji jest sprawdzana, zanim cokolwiek zostanie zapisane – wartość
++         względem jej skalara, klucz względem kluczy elementów siostrzanych rekordu, składowa,
++         która nie może być nieobecna – a operacja odrzucona z `Tel.Error` zostawia obraz takim,
++         jaki był. Przez czytnik, którego nie otwarto do zapisu, każda z nich zgłasza
++         `Ratel.Error` z przyczyną `Unwritable`.
++     entry #Topic   marka czytnika, z którego pochodzi ten wiersz
++     entry #set   nadaje składowej skalarnej wartość, powtarzalnemu skalarowi jego wartości albo sprawia, że flaga jest obecna
++     entry #updateDynamic   `set` jako przypisanie do nazwy składowej: `row.firstLine = value` ustawia `first-line`
++     entry #unset   zostawia bez wartości składową skalarną, która może być nieobecna, albo sprawia, że flaga jest nieobecna
++     entry #delete   wyjmuje rekord, który musi należeć do kolekcji, z tej kolekcji wraz z każdym rekordem w nim zawartym
++     entry #replace   wstawia wartość na miejsce rekordu w jego kolekcji i zwraca rekord, który się tam teraz znajduje
++     entry #fill   nadaje składowej będącej strukturą, która nie jest powtarzalna, rekord albo wybiera wariant selecta, który przechowuje rekord
++     entry #values   wartości powtarzalnej składowej skalarnej, jako `Ratel.Values`
++     entry #selections   wypełnienia powtarzalnego selecta, nazwanego tak jak jego definicja, jako `Ratel.Selections`
++   entry .Values   wartości powtarzalnej składowej skalarnej: `count`, `apply`, `each` oraz `insert`, `update`, `delete` i `move`
++       Każdą wartość czyta się tam, gdzie leży. W obrazie otwartym do zapisu wartość się wstawia,
++       nadaje się jej inną wartość, wyjmuje albo przenosi bez ponownego zapisywania pozostałych;
++       indeks nad wartościami jest utrzymywany w zgodzie.
++   entry .Selections   wypełnienia powtarzalnego selecta: `count`, `keyword`, `text`, `record` oraz `insert`, `fill`, `replace`, `refill`, `delete` i `move`
++       Wypełnienie należy do jednego z wariantów selecta, nazwanego jego słowem kluczowym. `insert`
++       wstawia takie, którego wariant jest flagą albo przechowuje wartość; `fill` – takie, którego
++       wariant przechowuje rekord; `replace` i `refill` wstawiają jedno w miejsce innego.
++   entry .Renumbering   gdzie wiersze obrazu leżą w obrazie, do którego go przepakowano
++       Zastosowane do wiersza starego obrazu, w bloku, który ma otwarty nowy obraz, daje wiersz,
++       który ma tam ten sam rekord, albo `Unset` dla takiego, do którego dokument nie dotarł.
++   entry .Rows   rekordy składowej powtarzalnej: `size`, `apply`, `each`, `find`, `where`, `sorted` oraz `insert` i `move`
++     entry #count   ile jest teraz rekordów, co dla obrazu, który jest właśnie zmieniany, może nie być `size`
++     entry #insert   wstawia wartość do kolekcji jako nowy rekord, za pozostałymi albo przed daną pozycją, i zwraca ten rekord
++         Obraz musi być otwarty do zapisu. Wartość jest sprawdzana tak, jak sprawdza się
++         dokument typu rekordu, a jej klucz – względem kluczy pozostałych rekordów, zanim
++         cokolwiek zostanie zapisane.
++     entry #move   przenosi rekord z jednej pozycji na inną
++   entry .Cell   to, nad czym tworzony jest rekord `Ratel.Provider`, i to, z czego odczytuje się jego składowe
+
+@ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
++         Błąd `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_.
++         `Ratel.Error.Reason` numeruje swoje przypadki od 1 do 30 według kodu `↯/t.5`
++         specyfikacji RaTEL, który niesie kod błędu – `BadMagic`, `UnsupportedVersion`,
++         `ReservedSet`, `BadLength`, `BadDirectory`, `ExtentsOverlap`, `DigestMismatch`,
++         `BadSignature`, `SchemaUndecodable`, `SignatureMismatch`, `SchemaUnlayoutable`,
++         `BadTableDirectory`, `BadRootTable`, `BadRef`, `BadRecordIndex`, `RowRevisited`,
++         `BadTag`, `BadUtf8`, `CodecUnresolved`, `CodecDecodeFailed`, `CodecNoncanonical`,
++         `WidthMismatch`, `BadIndex`, `BadTree`, `IndexDisagrees`, `NonzeroPadding`,
++         `ValueHashMismatch`, `InvalidState`, `Dirty`, `BadRowHeader` – i kontynuuje
++         przypadkami spoza tej taksonomii: `NestingLimitExceeded` (31), `Unencodable` (32),
++         `Oversized` (33), `Unindexed` (34) dla wyszukiwania, na które nie odpowiada żaden
++         indeks, oraz `Unknown` (35), `Inapplicable` (36) i `Absent` (37) dla składowej, której
++         wiersz nie ma, ma w innym rodzaju albo nie ma dla niej wartości, `Unwritable` (38) dla
++         obrazu, którego nie da się zmienić, albo zmiany przez czytnik, którego nie otwarto do
++         zapisu, oraz `Mismatched` (39) dla obrazu zapisanego z innym schematem niż ten, według
++         którego jest czytany. `↯/t.5.1` do `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28` i `↯/t.5.29` są
++         zgłaszane przy otwieraniu obrazu; pozostałe – przez dostęp, który na nie natrafi, albo
++         przez `verify`. `CodecNoncanonical` jest zgłaszany tylko przez czytnik otwarty
++         z `Ratel.Flag.Canonical`, a `NonzeroPadding` tylko przez `verify`.
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. schematu, który niesie dokument: schematu inline pod jego pragmą (§8.4) albo osadzonego
++           schematu samowystarczalnego kontenera BinTEL, jeśli został przekazany;
++       1. schematów wbudowanych – metaschematu `tels` i schematu `acceptance` – według ich
++           ustalonych współrzędnych (`specification.tel/tels:2.1.0` lub wcześniejszego
++           `tels:2.0.0`, z ustaloną wersją lub bez niej) albo według
++           ich sygnatur, bez dostępu do sieci;
++       2. każdego adresowanego treścią `Tels.Resolution.Store` (pamięci podręcznej schematów,
++           magazynu LIRA), według sygnatury;
++       3. *biblioteki* posiadanych już dokumentów schematów, według sygnatury, z wyborami warstw
++           jako wskazówkami dekompozycji;
++       4. `Tels.Resolution.Delegate` (rozwiązywanie LIRA), według sygnatury lub selektora, z
++           zapisaniem zwróconego wyniku w pierwszym magazynie;
++       5. porażki, jako `Tels.Resolution.Error(Unresolved(step, identifier))` nazywającego
++           najgłębszy podjęty krok.
+
+@ 0 22 0 1a74cab0c16dbdde059e5ff3ede2093c
++   entry .telsSignature   ustalona sygnatura BASE-256 wbudowanego metaschematu `tels`
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`: wartość wzorcowa, ponownie obliczana przez zestaw
++       testów z kanonicznego `tels.tel`. Pragma deklarująca ją rozwiązuje się na kroku
++       schematów wbudowanych.
++   entry .acceptanceSignature   ustalona sygnatura wbudowanego schematu `acceptance`, `Tel.Acceptance.signature`
++       Rozpoznawana na kroku schematów wbudowanych obok `tels`, dzięki czemu druga strona może
++       sparsować akceptację, zanim nastąpi wymiana jakiegokolwiek schematu.
++   entry .builtins   tabela schematów wbudowanych: ustalone odwołanie każdego schematu, jego sygnatura i odpowiadający za niego `Tels`
++       Dwa wiersze, `tels` i `acceptance`, każdy dopasowywany według współrzędnych (z ustaloną
++       wersją lub bez niej) albo według sygnatury.
++   entry .Resolved   wynik rozwiązania: złożony schemat, jego dokument źródłowy, tożsamość jego sygnatury i krok
++     entry #schema   schemat złożony z wyborem warstw z pragmy
++     entry #document   dokument schematu, z którego pochodzi, albo `Unset` dla schematu wbudowanego
++     entry #signature   tożsamość sygnatury, pod którą go dopasowano: baza i wybrane warstwy
++         Także klucz, pod którym jest zapisywany w pamięci podręcznej, gdy odpowiedź delegata
++         jest przechowywana.
++     entry #step   który `Tels.Resolution.Step` udzielił odpowiedzi: `Embedded`, `Builtin`, `Cache`, `Library` lub `Lira`
++   entry .inlineSchema   schemat, który definiuje treść schematu inline, złożony ze wszystkimi warstwami, które ona deklaruje
++       `SchemaResolver.inlineSchema(body)`, dla dokumentu schematu, który dają `Tel.Pragma#body`
++       lub `Tel#schemaBody`. Treść jest interpretowana dokładnie jak dokument schematu pod
++       wbudowanym `tels`, więc sygnatura `.Resolved` jest sygnaturą tego samego schematu zapisanego
++       w osobnym pliku, a jego krokiem jest `Embedded`. Treść, która nie jest poprawnym schematem,
++       zgłasza `Tel.Error`, który wywołuje, i dokument nie ma wtedy schematu dokumentu.
++   entry .resolve   uruchamia kroki rozwiązywania dla pragmy nad podanymi magazynami, biblioteką, delegatem i osadzonym schematem
+
+@ 0 7 0 1cd32119b58bbb921e3801357dfd937a
++       embedded = Unset, axiom = Tels.Axiom.tels)`: `stores` są sprawdzane po kolei, a w
++       pierwszym zapisywana jest odpowiedź delegata; `library` to lista dokumentów `Tel`
++       schematów; `embedded` to para sygnatury i treści schematu niesiona przez
++       samowystarczalny kontener BinTEL, z którą musi się zgadzać deklarowana sygnatura pragmy.
++       Wynikiem jest `.Resolved`.
+
+@ 1 0 0 0ade74510cf66fb90d53a2e3181b0dae
++       Pragma ze schematem inline jest rozwiązywana do `.inlineSchema` jej treści i niczego się nie
++       wyszukuje: jej odwołanie i wybory warstw są ignorowane, a sygnatura, którą deklaruje, musi
++       być tą obliczoną.

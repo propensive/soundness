@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 12 0 12c19c996e9a8cce12962b5a6ea1a928
+
+@ 0 1 0 15dd22858b8ffac31a325b1ddb59c01e
++       `Randomization` in scope, or reached by name as `Random.global` or `Random.secure`.
+
+@ 0 2 0 17e12ea988320fbd14362f2756af4d10
++       `randomization.unseededRandomization`, so draws from it are never reproducible. It is
++       named where it is used, as `arbitrary[Int]()(using Random.global)`: nothing draws from
++       it unasked.
++   entry .secure   a `Random` over one shared, cryptographically secure generator
++       As `global`, over `randomization.secureUnseededRandomization`: the source for a value
++       which is to be hard to guess, such as a session's identifier, where no `Random` is
++       passed in.

@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 12 0 1a6ad26b765d63a314f4189fe2b46b3c
++   entry .int   decodifica un `Int` a partir de texto decimal, y distingue lo que no se puede analizar de lo que está fuera de rango
++       Necesita una `Tactic[Number.Error]`. Analiza con `Numerals.int`, así que el texto debe ser
++       un entero de dígitos decimales ASCII con signo opcional y sin espacios alrededor. El texto
++       que no es un entero lanza `Number.Error` con `Reason.Unparseable`; un entero fuera del
++       rango de un `Int` lo lanza con `Reason.OutOfRange`.
++   entry .byte   decodifica un `Byte` a partir de texto decimal, y distingue lo que no se puede analizar de lo que está fuera de rango
++       Necesita una `Tactic[Number.Error]`. El texto que no es un entero lanza `Number.Error` con
++       `Reason.Unparseable`; un entero fuera de −128 a 127 lo lanza con `Reason.OutOfRange`.
+
+@ 0 18 0 10c01d2f140be7c3068dd55a110dc674
++   entry .short   decodifica un `Short` a partir de texto decimal, y distingue lo que no se puede analizar de lo que está fuera de rango
++       Necesita una `Tactic[Number.Error]`. El texto que no es un entero lanza `Number.Error` con
++       `Reason.Unparseable`; un entero fuera del rango de un `Short` lo lanza con
++       `Reason.OutOfRange`.
++   entry .long   decodifica un `Long` a partir de texto decimal, y distingue lo que no se puede analizar de lo que está fuera de rango
++       Necesita una `Tactic[Number.Error]`; analiza con `Numerals.long`. El texto que no es un
++       entero lanza `Number.Error` con `Reason.Unparseable`; un entero fuera del rango de un
++       `Long` lo lanza con `Reason.OutOfRange`.
++   entry .double   decodifica un `Double` a partir de texto, y lanza `Number.Error` si no puede analizarlo
++       Necesita una `Tactic[Number.Error]`; analiza con `Numerals.double`, así que los
++       exponentes, `NaN` e `Infinity` se aceptan como los acepta Java.
++   entry .float   decodifica un `Float` a partir de texto, y lanza `Number.Error` si no puede analizarlo
++       Necesita una `Tactic[Number.Error]`; analiza con `Numerals.float`.
++   entry .char   decodifica un `Char` como el primer carácter del texto
++       No necesita táctica. Se ignora todo el texto que siga al primer carácter, y no se
++       comprueba si el texto está vacío: es preferible `As[Char]`, que solo coincide con texto
++       de exactamente un carácter.
++   entry .boolean   decodifica un `Boolean` a partir de cualquier grafía de `Truth` del ámbito, sin distinguir mayúsculas, y lanza `Truth.Error`
++       Necesita una `Tactic[Truth.Error]` y recoge todas las `Truth` del ámbito (`Every[Truth]`).
++       Al texto se le quitan los espacios de los extremos y se pasa a minúsculas, y después se
++       ofrece a cada grafía por turno; el texto que ninguna reconoce lanza `Truth.Error`.
++       `Truth.trueFalse`, en el objeto compañero de `Truth`, está siempre en el ámbito, y cada
++       given de `truths` que se importa añade una grafía junto a ella en lugar de sustituirla.
+
+@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
++ entry .Numerals   analizadores que leen números a partir de texto sin excepciones, cada uno con un valor de reserva
+
+% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+
+@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
++       Cada analizador recibe el texto y, por nombre, el valor que debe producir cuando el texto no
++       es un número de su tipo. Así, `Numerals.int(text)(Unset)` es un `Optional[Int]`,
++       `Numerals.int(text)(abort(…))` lanza un error, y `Numerals.int(text)(0)` es un `Int`
++       simple, sin boxing. Los analizadores son inline, y sustituyen a
++       `try Integer.parseInt(…) catch case _: NumberFormatException => …`; las instancias
++       numéricas de `Decodable` y `Extractable` se construyen sobre ellos.
+
+% 2 1 0 159167428bdb263d13c151308a9a6584
+
+% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+
+% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+
+% 0 1 0 14ca14ef91aee5471c81d476282a5430
+
+% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+
+% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+
+% 1 1 0 0d33b8976d74933016eabb561934c4c5
+
+@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
++   entry .int   lee un `Int` en una base de 2 a 36, o produce el valor de reserva
++       Un `+` o un `-` opcional, y después uno o más dígitos de la base, que son los dígitos ASCII
++       y, por encima de diez, las letras ASCII en mayúsculas o minúsculas. A diferencia de
++       `Integer.parseInt`, no se lee un dígito de otra escritura. Un número fuera del rango de un
++       `Int` produce el valor de reserva.
++   entry .long   lee un `Long` en una base de 2 a 36, o produce el valor de reserva
++       Como `int`, sobre el rango de un `Long`.
++   entry .short   lee un `Short` en una base de 2 a 36, o produce el valor de reserva
++       Como `int`, sobre el rango de un `Short`.
++   entry .byte   lee un `Byte` en una base de 2 a 36, o produce el valor de reserva
++       Como `int`, sobre el rango de un `Byte`.
++   entry .double   lee un `Double` tal como lo lee `Double.parseDouble`, o produce el valor de reserva
++       El texto se comprueba con la gramática que acepta `Double.parseDouble` —espacios
++       alrededor, un signo, y después `NaN`, `Infinity`, una mantisa decimal con un exponente
++       opcional, o una mantisa hexadecimal con un exponente binario, y una `f`, `F`, `d` o `D`
++       opcional— y después se convierte con él, de modo que el resultado se redondea
++       correctamente.
++   entry .float   lee un `Float` tal como lo lee `Float.parseFloat`, o produce el valor de reserva
++       Como `double`, convertido con `Float.parseFloat`.

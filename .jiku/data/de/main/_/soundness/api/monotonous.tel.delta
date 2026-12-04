@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       Das Objekt `Hex` ist auch ein Extraktor für eine als Text geschriebene Hexadezimalzahl
++       (`.unapply`).
++   entry .unapply   gleicht Text ab, der eine Hexadezimalzahl ist, und liefert ihren Wert als `Int`
++       `case Hex(n)` passt auf Text, den `Numerals.int(text, 16)` liest — ASCII-Hexadezimalziffern
++       in beiden Schreibweisen, mit optionalem Vorzeichen —, und bindet seinen Wert; jeder andere
++       Text und jede Zahl, die für einen `Int` zu groß ist, passt nicht.

@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 1 0 1f8691b1782495660b01673b3ac9d434
++   entry .Absement   distanza·tempo
+
+@ 0 1 0 0edadcd7e13188130ec3c32ae9d558c0
++   entry .Capacitance   distanza⁻²·massa⁻¹·tempo⁴·corrente²
+
+@ 0 6 0 161c3d23bcbbd1ec0e6853ee867cd79c
++       Il trait che implementano le quattro scale — `Celsius`, `Fahrenheit`, `Rankine`, e la
++       scala kelvin fornita in `temperatureScales` — e il given di cui `Temperature.showable` ha
++       bisogno nell'ambito: `suffix` si scrive dopo la lettura (`°C`), `reading(temperature)` è la
++       lettura di una temperatura *su questa scala*
++       (`Celsius.reading(Celsius(30))` è 30.0), e `unapply` permette di usare una scala come
++       estrattore, `case Celsius(reading) =>`. Ogni oggetto scala ha anche un `apply` che crea
++       una `Temperature` da una lettura su di essa.
+
+@ 0 3 0 04812de87fd322af0d841a8215f10d35
++   entry #suffix   il testo scritto dopo una lettura: `K`, `°C`, `°F`, `°R`
++   entry #reading   la lettura di una temperatura su questa scala, come `Double`
++   entry #unapply   estrae la lettura su questa scala: `case Celsius(degrees) =>`
+
+@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
++ entry .Dyne   la dina, l'unità CGS di forza, una `MetricUnit`
++ entry .Erg   l'erg, l'unità CGS di energia, una `MetricUnit`
++ entry .Barye   la barye, un decimo di pascal: l'unità CGS di pressione, una `MetricUnit`
++ entry .Poise   il poise, un decimo di pascal-secondo: l'unità CGS di viscosità dinamica, una `MetricUnit`
++ entry .Galileo   il gal, un centimetro al secondo quadrato: l'unità CGS di accelerazione, una `MetricUnit`
++ entry .Stokes   lo stokes, l'unità CGS di viscosità cinematica, una `MetricUnit`
++ entry .Gauss   il gauss, l'unità CGS di densità di flusso magnetico, una `MetricUnit`
++ entry .Maxwell   il maxwell, l'unità CGS di flusso magnetico, una `MetricUnit`
++ entry .Oersted   l'oersted, 1000/4π ampere per metro: l'unità CGS di intensità del campo magnetico, una `MetricUnit`
++ entry .Gilbert   il gilbert, 10/4π ampere: l'unità CGS di forza magnetomotrice, una `MetricUnit`
++ entry .Biot   il biot, dieci ampere: l'unità CGS di corrente, una `MetricUnit`
++ entry .Emu   l'unità elettromagnetica di momento magnetico, 10⁻³ ampere-metro quadrato, una `MetricUnit`
++ entry .Franklin   il franklin, 3,33564×10⁻¹⁰ coulomb: l'unità CGS di carica, una `MetricUnit`
++ entry .Debye   il debye, 3,33564×10⁻³⁰ coulomb-metro: un'unità di momento di dipolo elettrico, una `MetricUnit`
++ entry .Lambert   il lambert, l'unità CGS di luminanza, una `MetricUnit`
++ entry .Phot   il phot, l'unità CGS di illuminamento, una `MetricUnit`
++ entry .Langley   il langley, 41840 joule per metro quadrato, una `MetricUnit`
++ entry .Kayser   il kayser, un numero d'onda di uno al centimetro, una `MetricUnit`
++ entry .Darcy   il darcy, 9,869233×10⁻¹³ metri quadrati: un'unità di permeabilità, una `MetricUnit`
+
+@ 0 4 0 11dd2cb54430e583136b34be56733427
++       Simbolo `ly`. Il suo valore di unità è `Lightyear`.
++   entry .designation   il simbolo `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: un metro è 1.057×10⁻¹⁶ anni luce
++ entry .Points   il punto tipografico, un'unità di `Distance`: `Points[power]`
+
+@ 0 4 0 06684336247de2650612dacbfebbbc39
++       Simbolo `gr`; un grano è 64.8 milligrammi. Il suo valore di unità è `Grain`.
++   entry .designation   il simbolo `gr`
++   entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`: un grano equivale a tanti chilogrammi
++ entry .Drams   la dramma, un'unità imperiale di `Mass`: `Drams[power]`
+
+@ 0 3 0 16f56a75328c46bd108084892900e17f
++   entry .designation   il simbolo `dr`
++   entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`: una dramma equivale a tanti chilogrammi
++ entry .Ounces   l'oncia, un'unità imperiale di `Mass`: `Ounces[power]`
+
+@ 0 4 0 1c659626824ed96b04fbdbfa23244631
++       Simbolo `oz`; un'oncia è 28.35 grammi. Il suo valore di unità è `Ounce`.
++   entry .designation   il simbolo `oz`
++   entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`: un'oncia equivale a tanti chilogrammi
++ entry .Pounds   la libbra, un'unità imperiale di `Mass`: `Pounds[power]`
+
+@ 0 4 0 03d0034fee54f8a40b28d3214e5c0819
++       Simbolo `lb`; una libbra è 0.4536 chilogrammi. Il suo valore di unità è `Pound`.
++   entry .designation   il simbolo `lb`
++   entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`: una libbra è 0.45359237 chilogrammi
++ entry .Stones   lo stone, un'unità imperiale di `Mass`: `Stones[power]`
+
+@ 0 4 0 1008a4c9eb8087b2018f81e92b30155e
++       Simbolo `qr`; un quarter è due stone, 12.7 chilogrammi. Non ha un valore di unità.
++   entry .designation   il simbolo `qr`
++   entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`: un quarter è 12.7 chilogrammi
++ entry .Hundredweights   l'hundredweight, un'unità imperiale di `Mass`: `Hundredweights[power]`
+
+@ 0 3 0 12812edc6f5f501b11d72b235eb87bf8
++       Simbolo `ton`; venti hundredweight, 1016 chilogrammi. Il suo valore di unità è `Ton`.
++   entry .designation   il simbolo `ton`
++   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`: una tonnellata è 1016 chilogrammi
+
+@ 0 4 0 0e85e9f1e929b9550cd3e5aa24c19a0d
++       Simbolo `sd`; 86164.0905 secondi, la rotazione della Terra rispetto alle stelle. Non ha un
++       valore di unità.
++   entry .designation   il simbolo `sd`
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: un giorno siderale è 86164.0905 secondi
+
+@ 0 3 0 12f8597aaa26af821243e5cc625c3273
++   entry .MagneticConstant   μ₀, la permeabilità magnetica del vuoto, 1.25663706127×10⁻⁶ N·A⁻²
++   entry .ElectricConstant   ε₀, la permittività elettrica del vuoto, 8.8541878188×10⁻¹² F·m⁻¹
++   entry .CharacteristicImpedanceOfVacuum   Z₀, 376.730313412 Ω

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 1e9662c8f7b461c400ab25013eb5f3d3
++       detail
++           Une méthode `inline` qui prend le nom sous forme de type littéral de chaîne et le plan
++           sous forme de type, et qui soit se développe en le littéral converti en `Name[plane]`,
++           soit fait échouer la compilation avec les propres termes de la règle, _the name 0day is
++           not valid because it must not start with 0_. L'interpolateur `n"…"` est la manière
++           habituelle d'écrire un littéral vérifié ; `verify` est la forme destinée au code qui a le
++           plan sous la main et ne veut pas de l'inférence sur chaque plan dans la portée qu'effectue
++           `n"…"`.

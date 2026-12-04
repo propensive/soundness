@@ -1,0 +1,95 @@
+jiku 2 language
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 7 0 195dbd45b08c36b71507a5df2359f03b
++       `Cielab(lightness, greenRed, blueYellow)`：L* は `0`（黒）から `100`（白）であり、二つの反対色の軸 a*（`greenRed`、負が緑の方向）と b*（`blueYellow`、負が青の方向）は、それぞれおよそ `-128`–`127` である。
++       この空間は、等しい距離が等しい知覚上の違いに対応するように作られており、それを測るのが `#delta` である：デルタが小さいことは、二つの色を見分けにくいことを意味する。
++       背景に対して読みやすい前景を選ぶのに適したモデルであり、そこでは生の RGB の距離は誤解を招く。またここでの `#mix` は、画面の値を混ぜるよりも自然な中間点を与える。
+
+@ 0 8 0 1aef1505cfc639df1d292ea0cdddd4ad
++   entry .xyz   `Colorimetry` の 2° 基準白色に対する、`Cielab` から `Xyz` へ
++   entry .srgb   `Xyz` を通した `Cielab` から `Srgb` へ。`Colorimetry` が必要
++   entry #lightness   L*：`0` が黒、`100` が白
++   entry #greenRed   a*：負が緑の方向、正が赤の方向
++   entry #blueYellow   b*：負が青の方向、正が黄の方向
++   entry #delta   三つの軸すべてにわたる、別の色までのユークリッド距離：ΔE*ab
++   entry #mix   この色と別の色を、三つの軸すべてである比率で混ぜたもの
++       `mix(that)` は中間点である。`mix(that, ratio)` は `that` に向かって `ratio` だけ進んだものである。
+
+@ 0 10 0 19a43446efa8914c190fe826f28ae648
++   entry .identity   どの色も、それ自身のモデルには変わらずに変換される
++   entry .unconverted   決して見つからない。あるモデルが別のモデルに変換されない理由を述べて中止する
++       `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` であり、求められるすべての変換の候補になる。
++       そのマクロは常に中止する：変換元か変換先が `Cielab` か `Xyz` で、スコープに `Colorimetry` がないときは、`Colorimetry` をインポートするようにという助言とともに、それ以外のときは _there is no conversion from a `Hsl` to a `Cmyk`_ とともに中止する。
++       コンパイラオプション `-Zdiagnostic-givens` のもとでは、それがコンパイラの報告する内容になる。
++   entry #Self   変換元のモデル
++   entry #Form   変換先のモデル
++   entry #convert   変換。`Self` の色から `Form` の色へ
+
+@ 0 1 0 1f556b1173e185e812ecdfdd884c9964
++       コンパニオンのただ一つの given である `unmixed` はインスタンスではない：決して見つからない。
+
+@ 0 5 0 1e7eafb0048151d50c556f60f54ba73d
++   entry .unmixed   決して見つからない。あるモデルに混色モードが適用されない理由を述べて中止する
++       `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` である。
++       `Cielab` がそうであるように `Tonal` でないモデルについては、唯一の混色モードは
++       `mixing.proportionalMixing` であると述べ、`Tonal` であるモデルについては、モードを
++       `mixing` からインポートすべきであると述べる。
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`。`Chroma` を `Srgb` にしたもので、各チャンネルを `255` で割る
++     anticipation の `Chroma` に対する拡張である。
++     `Chroma` はすでに sRGB であり、チャンネルが整数であるだけなので、変換はチャンネルごとに一回の割り算で、何も失わない。これは、`rgb"…"` リテラルや他の任意の `Chroma` から、ライブラリの残りの部分へ進むための一つの段階である。
+
+@ 0 8 0 1b8042b34049a07311d39c61acf3fba3
++ entry .Pixel   チャンネルの配置に従って整数にパックされた一つの色。`Pixel[Rgb]`、`Pixel[Rgba]`、`Pixel[Cmyk8]`、…
++     `Pixel[layout]` は不透明型 `iridescence.PixelOpaque.Pixel` であり、ここにエクスポートされている。これは、`layout`（`(Red[5], Green[6], Blue[5])` のような anticipation のチャンネル型のタプルで、最上位のものが先）のチャンネルを下位のビットに保持する `Long` である。
++     各チャンネルのシフトとマスクはコードのコンパイル中にタプルから導かれるので、チャンネルの読み取りは定数のオペランドによる一回のシフトとマスクであり、実行時のディスパッチはない。また、配置が持たないチャンネルは読むべきものが存在しない。`Pixel[Rgb]` には `alpha` がなく、それを求めると _this pixel's layout has no alpha channel_ というコンパイルエラーになる。
+
+@ 0 6 0 0cb8ce7e155bad911b4ff68c70b80420
++ entry .Rgb12   12 ビット、チャンネルあたり 4 ビットの色。CSS の短縮形の `#rgb`
++     `Rgb12` は不透明型 `iridescence.Rgb12Opaque.Rgb12` であり、ここにエクスポートされている。これは赤、緑、青をそれぞれ 4 ビットで保持する `Int` である。
++     `Rgb12(red, green, blue)` は各チャンネルを `0`–`15` で受け取り、下位の 4 ビットだけを残す。拡張 `red`、`green`、`blue` はそれらを読み戻す。
++     `color` は `Srgb`（各チャンネルを `15` で割る）を与え、`chroma` は各チャンネルに `17` を掛けた 24 ビットの `Chroma` を与えるので、`f` は `ff` になる。
+
+@ 0 10 0 1c0b4f85d5f075bd04385da6906970f6
++         不透明型 `Rgb12 = Int` とそのコンパニオンである。
++     entry .underlying   `Rgb12` の実体が `Int` であることを示す `Underlying` given
++     entry .inspectable   `Rgb12` は 3 桁の 16 進数 `#f0f` として検査用に表示される
++     entry .chromatic   `Rgb12` は `chroma` によって `Chromatic` である
++     entry .apply   `Rgb12(red, green, blue)`。三つの 4 ビットのチャンネルで、それぞれ `0`–`15` にマスクされる
++   entry .red   赤のチャンネル。`0`–`15`
++   entry .green   緑のチャンネル。`0`–`15`
++   entry .blue   青のチャンネル。`0`–`15`
++   entry .color   `Srgb` としての色。各チャンネルを `15` で割る
++   entry .chroma   24 ビットの `Chroma` としての色。各チャンネルに `17` を掛ける
+
+@ 0 7 0 05d2cffc5006e76300cca0400c7c6dec
++ entry .Rgb32   32 ビットの色。赤が 10、緑が 12、青が 10 ビット
++     `Rgb32` は不透明型 `iridescence.Rgb32Opaque.Rgb32` であり、ここにエクスポートされている。これは赤を `0`–`1023`、緑を `0`–`4095`、青を `0`–`1023` で保持する `Int` で、緑の余分なビットは、緑に対する目のより高い感度に合わせたものである。
++     `Rgb32(red, green, blue)` は各チャンネルをその幅にマスクし、拡張 `red`、`green`、`blue` はそれらを読み戻し、`color` は `Srgb` を与え、`chroma` は最も近い段階に丸めた 24 ビットの `Chroma` を与える。
+
+@ 0 10 0 19b7b8a5d584033a033833cbc0b23dd7
++         不透明型 `Rgb32 = Int` とそのコンパニオンである。
++     entry .underlying   `Rgb32` の実体が `Int` であることを示す `Underlying` given
++     entry .chromatic   `Rgb32` は `chroma` によって `Chromatic` である
++     entry .inspectable   `Rgb32` は三つのチャンネル `rgb32(1023, 4095, 0)` として検査用に表示される
++     entry .apply   `Rgb32(red, green, blue)`。10、12、10 ビットのチャンネルで、それぞれその幅にマスクされる
++   entry .red   赤のチャンネル。`0`–`1023`
++   entry .green   緑のチャンネル。`0`–`4095`
++   entry .blue   青のチャンネル。`0`–`1023`
++   entry .color   `Srgb` としての色。各チャンネルをその最大値で割る
++   entry .chroma   24 ビットの `Chroma` としての色。各チャンネルを `0`–`255` に拡大縮小して丸める
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   `rgb"…"` と診断用の given の背後にあるマクロ
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       直接使うためのものではない。このオブジェクトは、これらのマクロに安定した置き場を与えるために存在する。
++   entry .unconverted   `Perceptual.unconverted` の背後にあるマクロ。あるモデルが別のモデルに変換されない理由
++   entry .unmixed   `Mixing.unmixed` の背後にあるマクロ。あるモデルに混色モードが適用されない理由
++   entry .rgbMacro   コードのコンパイル中に `rgb"…"` リテラルをパースし、`Chroma` をスプライスする
++       先頭の `#` の有無にかかわらず 6 桁の 16 進数を受け付け、それ以外の場合やリテラルが埋め込みを持つ場合は、メッセージとともにコンパイルを停止する。

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 004be0c045b2290218d5ea60cfd66bdd
++ column  Współrzędne
++ column  Pasuje do
++ row  `Srgb`  `red`, `green`, `blue`  ekranu
++ row  `Hsl`  `hue`, `saturation`, `lightness`  intuicyjnej korekty
++ row  `Hsv`  `hue`, `saturation`, `value`  intuicyjnej korekty oraz rozjaśnień i przyciemnień
++ row  `Cielab`  `lightness`, `greenRed`, `blueYellow`  odległości percepcyjnej i mieszania
++ row  `Xyz`  `x`, `y`, `z`  odniesienia niezależnego od urządzenia
++ row  `Cmy`  `cyan`, `magenta`, `yellow`  druku
++ row  `Cmyk`  `cyan`, `magenta`, `yellow`, `key`  druku z czarnym tuszem

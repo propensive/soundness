@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
++   entry .int   十進のテキストから `Int` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要である。
++       `Numerals.int` でパースするので、テキストは前後に空白のない、符号を任意に付けた ASCII の十進数字からなる整数でなければならない。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       `Int` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .byte   十進のテキストから `Byte` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要である。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       −128 から 127 の外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .short   十進のテキストから `Short` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要である。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       `Short` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .long   十進のテキストから `Long` をデコードする。パース不能と範囲外を区別する
++       `Tactic[Number.Error]` が必要であり、`Numerals.long` でパースする。
++       整数でないテキストは `Reason.Unparseable` で `Number.Error` を発生させる。
++       `Long` の範囲外の整数は `Reason.OutOfRange` でそれを発生させる。
++   entry .double   テキストから `Double` をデコードする。パースできなければ `Number.Error` を発生させる
++       `Tactic[Number.Error]` が必要である。
++       `Numerals.double` でパースするので、指数、`NaN`、`Infinity` は Java が受け付けるとおりに受け付けられる。
++   entry .float   テキストから `Float` をデコードする。パースできなければ `Number.Error` を発生させる
++       `Tactic[Number.Error]` が必要である。
++       `Numerals.float` でパースする。
++   entry .char   ちょうど一文字のテキストから `Char` をデコードする。`Character.Error` を発生させる
++       `Tactic[Character.Error]` が必要である。
++       空のテキストと二文字以上のテキストは `Character.Error` を発生させる。
++       基本多言語面を超える文字は二つの `Char` なので、これも拒否される。
++   entry .boolean   スコープ内の任意の `Truth` の綴りから、大文字小文字を問わず `Boolean` をデコードする。`Truth.Error` を発生させる
++       `Tactic[Truth.Error]` が必要で、スコープ内のすべての `Truth` を集める（`Every[Truth]`）。
++       テキストはトリムされて小文字にされ、それから各綴りに順に渡される。
++       どれも認識しないテキストは `Truth.Error` を発生させる。
++       `Truth` のコンパニオンにある `Truth.trueFalse` は常にスコープ内にあり、インポートした `truths` の given はそれぞれ、それを置き換えるのではなく、その横に綴りを加える。
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   テキストが一文字でないときに発生する `Character.Error` の置き場所
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       エラー型以外にメンバーを持たないオブジェクトである。
++       `java.lang.Character` にちなんで名付けられており、`distillate` または `soundness` をインポートした場所ではそれを隠す。
++       そのオブジェクトのメンバーのうち `Char` を取るものは、_Hieroglyph_ の `Char` に対する拡張メソッドになっている。`char.letter`、`char.majuscule`、`char.highSurrogate` などである。
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   `Char` としてデコードできなかったテキスト
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         エラー `↯/s.25.4`：_`text` is not a single character_。
++         `Char` のデコーダーが、空のテキストと二文字以上のテキストに対して発生させる。
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   与えられたままのテキスト

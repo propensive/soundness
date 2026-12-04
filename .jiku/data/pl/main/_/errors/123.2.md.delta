@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 18741361fd21b034136a3992fe059d8d
++ column  Kod
++ column  Przyczyna
++ column  Znaczenie
++ column  Komunikat
++ column  Rozwiązanie
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  Segment ścieżki referencji zaczyna się lub kończy znakiem `.`.  `↯/s.123.2.1 .verona is not a valid Git reference because a path segment starts or ends with .`  Usunąć kropkę z początku lub końca segmentu.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Segment ścieżki pasuje do `*.lock`, wzorca, który Git rezerwuje dla plików blokady.  `↯/s.123.2.2 feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  Wybrać nazwę, która nie pasuje do `*.lock`.
++ row  `↯/s.123.2.3`  `ReservedSequence`  Nazwa zawiera `@{`, które Git rezerwuje dla selektorów reflogu (np. `HEAD@{1}`).  `↯/s.123.2.3 verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  Usunąć lub zastąpić sekwencję `@{`.
++ row  `↯/s.123.2.4`  `DoubleDot`  Nazwa zawiera `..`, które Git rezerwuje dla selektorów zakresów.  `↯/s.123.2.4 verona..capulet is not a valid Git reference because the name contains ..`  Zastąpić `..` pojedynczą `.` lub innym separatorem.
++ row  `↯/s.123.2.5`  `EmptySegment`  Nazwa zawiera pusty segment ścieżki – zwykle początkowy, końcowy lub podwojony `/`.  `↯/s.123.2.5 verona//capulet is not a valid Git reference because the name contains an empty path segment`  Usunąć pusty segment.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  Nazwa zawiera znak, którego Git zabrania w referencjach: dowolny z `*`, `[`, `\`, ` `, `^`, `~`, `:` lub `?`.  `↯/s.123.2.6 verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Zastąpić zabroniony znak przez `-` lub `_`.
++ row  `↯/s.123.2.7`  `BadHash`  Wartość przekazana do `Git.Hash` nie była 40-znakowym napisem szesnastkowym z małych liter.  `↯/s.123.2.7 abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  Podać pełny 40-znakowy skrót SHA-1 commitu.
++ row  `↯/s.123.2.8`  `BadRefspec`  Wartość przekazana do `Git.Refspec.parse` nie była refspekiem: zawierała więcej niż jeden `:` oddzielający źródło od celu.  `↯/s.123.2.8 a:b:c is not a valid Git reference because the value is not a valid refspec`  Zapisać refspec jako `source`, `source:destination` lub `:destination`, z opcjonalnym początkowym `+`.

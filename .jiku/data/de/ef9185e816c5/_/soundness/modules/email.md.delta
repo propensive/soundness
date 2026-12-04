@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Alles stammt aus dem Paket `soundness`. Ein Kurier und ein Absender sind im Geltungsbereich. Ein
++ Kurier wird nicht mitgeliefert, daher verwenden die Beispiele auf dieser Seite einen, der nichts
++ zustellt und meldet, was ihm übergeben wurde:
+
+% 0 1 0 02d06dba79e994aa188b6d222a9ccf55
+
+% 0 1 0 168ae4276c93b04801f592add4aa1a02
+
+% 0 1 0 07575c6b4544f8961ad3ad112f8306a9
+
+% 0 1 0 0960a5ced8d273d10cfc75bf2bfc74c6
+
+% 0 1 0 13336c5e94651d110bd2c326e5c023db
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Ein Kurier ist eine [Capability], daher erzeugt das Given mit `() =>` jedes Mal einen neuen, wenn
++ danach gefragt wird, statt einen in einem Feld zu halten.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ Das Ergebnis von `send` ist das, was der Kurier zurückgibt, hier also `Text`. Ein HTML-Dokument wird
++ auf dieselbe Weise als HTML-Nachricht versendet. Ein Kurier, dem die Zustellung misslingt, kann
++ einen `Courier.Error` auslösen, der den Absender, den Empfänger und den Betreff nennt, um die es
++ geht.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ Der Kurier ist der Mechanismus der Zustellung und wird als [Given][given] geliefert. Mitgeliefert
++ wird keiner: Ein Zustelldienst wird eingesteckt, indem man den Trait `Courier` implementiert, wie es
++ `Herald` oben tut, ohne Code anzurühren, der Nachrichten zusammensetzt. Der Trait hat eine Methode,
++ `send`, die die E-Mail als Dokument erhält, dessen Metadaten ihr `Envelope` sind, und einen
++ Typ-Member, `Result`, den `send` zurückgibt: etwa eine Quittung mit der Kennung des Dienstes für die
++ Nachricht, oder `Unit`.

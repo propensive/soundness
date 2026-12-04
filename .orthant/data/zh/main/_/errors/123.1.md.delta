@@ -1,4 +1,0 @@
-orthant 2 language
-
-@ 0 1 0 095cb701d8cd9c641e0be95adcf88d83
-+ row  `↯/s.123.1.35`  `Busy`  该仓库已被本程序中的另一个句柄以 `Exclusive` 打开，而这次打开没有要求等待。  `↯/s.123.1.35 the Git operation could not be completed because the repository at /srv/globe.git is already open exclusively elsewhere in this program`  等另一个句柄关闭后再打开它，或者传入 `Git.OpenFlag.Await` 来等待它。

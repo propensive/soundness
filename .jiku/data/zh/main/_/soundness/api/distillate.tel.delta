@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 31 0 04fb5206ffc072460c6aca9463e9e566
++   entry .int   从十进制文本解码 `Int`，区分无法解析和超出范围
++       需要一个 `Tactic[Number.Error]`。
++       用 `Numerals.int` 解析，因此文本必须是由 ASCII 十进制数字组成、可带符号的整数，两侧不能有空格。
++       不是整数的文本以 `Reason.Unparseable` 抛出 `Number.Error`；超出 `Int` 范围的整数以 `Reason.OutOfRange` 抛出它。
++   entry .byte   从十进制文本解码 `Byte`，区分无法解析和超出范围
++       需要一个 `Tactic[Number.Error]`。
++       不是整数的文本以 `Reason.Unparseable` 抛出 `Number.Error`；超出 −128 到 127 的整数以 `Reason.OutOfRange` 抛出它。
++   entry .short   从十进制文本解码 `Short`，区分无法解析和超出范围
++       需要一个 `Tactic[Number.Error]`。
++       不是整数的文本以 `Reason.Unparseable` 抛出 `Number.Error`；超出 `Short` 范围的整数以 `Reason.OutOfRange` 抛出它。
++   entry .long   从十进制文本解码 `Long`，区分无法解析和超出范围
++       需要一个 `Tactic[Number.Error]`；用 `Numerals.long` 解析。
++       不是整数的文本以 `Reason.Unparseable` 抛出 `Number.Error`；超出 `Long` 范围的整数以 `Reason.OutOfRange` 抛出它。
++   entry .double   从文本解码 `Double`，无法解析时抛出 `Number.Error`
++       需要一个 `Tactic[Number.Error]`；用 `Numerals.double` 解析，因此指数、`NaN` 和 `Infinity` 按 Java 的规则被接受。
++   entry .float   从文本解码 `Float`，无法解析时抛出 `Number.Error`
++       需要一个 `Tactic[Number.Error]`；用 `Numerals.float` 解析。
++   entry .char   从恰好一个字符的文本解码 `Char`，抛出 `Character.Error`
++       需要一个 `Tactic[Character.Error]`。
++       空文本和多于一个字符的文本会抛出 `Character.Error`；基本多文种平面之外的字符是两个 `Char`，因此也会被拒绝。
++   entry .boolean   根据作用域中任何 `Truth` 拼写、不区分大小写地解码 `Boolean`，抛出 `Truth.Error`
++       需要一个 `Tactic[Truth.Error]`，并收集作用域中的每个 `Truth`（`Every[Truth]`）。
++       文本先去除首尾空白并转为小写，然后依次交给每种拼写；没有任何拼写能识别的文本会抛出 `Truth.Error`。
++       位于 `Truth` 伴生对象中的 `Truth.trueFalse` 总在作用域中，每导入一个 `truths` given，就在它之外增加一种拼写，而不是替换它。
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   `Character.Error` 的所在之处，在文本不是单个字符时抛出
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       一个除错误类型外没有其他成员的对象。
++       它以 `java.lang.Character` 命名，在导入 `distillate` 或 `soundness` 的地方都会遮蔽后者：那个对象中接受 `Char` 的成员，在 _Hieroglyph_ 中都是 `Char` 上的扩展方法，如 `char.letter`、`char.majuscule` 和 `char.highSurrogate`。
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   无法解码为 `Char` 的文本
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         错误 `↯/s.25.4`：_`text` is not a single character_。
++         由 `Char` 解码器在文本为空或多于一个字符时抛出。
+
+% 2 3 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   原样给出的文本
