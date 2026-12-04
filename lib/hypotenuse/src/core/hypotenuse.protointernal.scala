@@ -35,29 +35,24 @@ package hypotenuse
 import java.lang.{Integer as JInt, Long as JLong}
 
 import scala.language.experimental.genericNumberLiterals
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
+import vacuous.*
 
 object protointernal:
-  def bin(expr: Expr[StringContext]): Macro[AnyVal] =
-    import quotes.reflect.*
-
-    val bits = expr.valueOrAbort.parts.head
+  def bin(context: Term of StringContext)(using Quotes): Term of AnyVal =
+    val bits = context.value.or(halt(m"the binary value is not a literal")).parts.head
 
     bits.indexWhere { ch => ch != '0' && ch != '1' && ch != ' ' }.match
       case -1 => ()
 
       case index =>
-        val startPosition = expr.asTerm.pos
-
-        val position =
-          Position
-            ( startPosition.sourceFile,
-              startPosition.start + index,
-              startPosition.start + index + 1 )
+        val start = context.position.start + index
+        val position = context.position.span(start, start + 1)
 
         halt(27, 2, m"a binary value can only contain characters '0' or '1'", position)
 
@@ -65,17 +60,16 @@ object protointernal:
     val long: Long = java.lang.Long.parseUnsignedLong(bits2, 2)
 
     bits2.length match
-      case 8  => Expr[Byte](long.toByte)
-      case 16 => Expr[Short](long.toShort)
-      case 32 => Expr[Int](long.toInt)
-      case 64 => Expr[Long](long)
+      case 8  => Term(long.toByte)
+      case 16 => Term(long.toShort)
+      case 32 => Term(long.toInt)
+      case 64 => Term(long)
       case _  => halt(27, 5, m"a binary literal must be 8, 16, 32 or 64 bits long")
 
-  def hex(expr: Expr[StringContext]): Macro[Array[Byte]^{}] =
-    import quotes.reflect.*
-
-    val startPosition = expr.asTerm.pos
-    val nibbles = expr.valueOrAbort.parts.head
+  // The result stays an `Expr`: its type has a capture set, which a `Term`'s invariant `Topic`
+  // cannot carry through the capture checker.
+  def hex(context: Term of StringContext): Macro[Array[Byte]^{}] =
+    val nibbles = context.value.or(halt(m"the hexadecimal value is not a literal")).parts.head
     val nibbles2 = nibbles.map(_.toLower)
 
     nibbles2.indexWhere: char =>
@@ -85,11 +79,8 @@ object protointernal:
       case -1 => ()
 
         case index =>
-          val position =
-            Position
-              ( startPosition.sourceFile,
-                startPosition.start + index,
-                startPosition.start + index + 1 )
+          val start = context.position.start + index
+          val position = context.position.span(start, start + 1)
 
           halt(27, 4, m"${nibbles(index)} is not a valid hexadecimal character", position)
 
@@ -99,46 +90,46 @@ object protointernal:
     then halt
       ( 27, 3,
         m"a hexadecimal value must have an even number of digits",
-        Position.ofMacroExpansion )
+        Position.expansion )
 
     val bytes = nibbles3.grouped(2).map(Integer.parseInt(_, 16).toByte).to(List)
 
     // The cast happens on the `Expr`, outside the quote: any frozen-array-typed term inside
     // the quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
     // [quote-wall] a frozen literal built inside the quote re-minted at the splice
-    '{Array.from(${Expr(bytes.stdlib)})}
+    '{Array.from(${Term(bytes.stdlib)})}
     . asInstanceOf[Expr[Array[Byte]^{}]]
 
-  def parseU64(digits: Expr[String]): Macro[Long] = digits.value match
-    case None         => '{JLong.parseUnsignedLong($digits)}
-    case Some(digits) => Expr(JLong.parseUnsignedLong(digits))
+  def parseU64(digits: Term of String)(using Quotes): Term of Long = digits.value.absolve match
+    case Unset          => '{JLong.parseUnsignedLong($digits)}
+    case digits: String => Term(JLong.parseUnsignedLong(digits))
 
-  def parseS64(digits: Expr[String]): Macro[Long] = digits.value match
-    case None         => '{JLong.parseLong($digits)}
-    case Some(digits) => Expr(JLong.parseLong(digits))
+  def parseS64(digits: Term of String)(using Quotes): Term of Long = digits.value.absolve match
+    case Unset          => '{JLong.parseLong($digits)}
+    case digits: String => Term(JLong.parseLong(digits))
 
-  def parseU32(digits: Expr[String]): Macro[Int] = digits.value match
-    case None         => '{JInt.parseUnsignedInt($digits)}
-    case Some(digits) => Expr(JInt.parseUnsignedInt(digits))
+  def parseU32(digits: Term of String)(using Quotes): Term of Int = digits.value.absolve match
+    case Unset          => '{JInt.parseUnsignedInt($digits)}
+    case digits: String => Term(JInt.parseUnsignedInt(digits))
 
-  def parseS32(digits: Expr[String]): Macro[Int] = digits.value match
-    case None         => '{JInt.parseInt($digits)}
-    case Some(digits) => Expr(JInt.parseInt(digits))
+  def parseS32(digits: Term of String)(using Quotes): Term of Int = digits.value.absolve match
+    case Unset          => '{JInt.parseInt($digits)}
+    case digits: String => Term(JInt.parseInt(digits))
 
-  def parseU16(digits: Expr[String]): Macro[Short] = digits.value match
-    case None => '{JInt.parseInt($digits).toShort}
+  def parseU16(digits: Term of String)(using Quotes): Term of Short = digits.value.absolve match
+    case Unset => '{JInt.parseInt($digits).toShort}
 
-    case Some(digits) =>
+    case digits: String =>
       val int = JInt.parseInt(digits)
       if int < 0 then halt(27, 12, m"a U16 may not be less than ${0}")
       if int > 0xffff then halt(27, 14, m"a U16 may not be greater than ${0xffff}")
 
-      Expr(int.toShort)
+      Term(int.toShort)
 
-  def parseS16(digits: Expr[String]): Macro[Short] = digits.value match
-    case None => '{JInt.parseInt($digits).toShort}
+  def parseS16(digits: Term of String)(using Quotes): Term of Short = digits.value.absolve match
+    case Unset => '{JInt.parseInt($digits).toShort}
 
-    case Some(digits) =>
+    case digits: String =>
       val int = JInt.parseInt(digits)
 
       if int < Short.MinValue then
@@ -147,42 +138,45 @@ object protointernal:
       if int > Short.MaxValue
       then halt(27, 7, m"an S16 may not be greater than ${Short.MaxValue.toInt}")
 
-      Expr(int.toShort)
+      Term(int.toShort)
 
-  def parseU8(digits: Expr[String]): Macro[Byte] = digits.value match
-    case None => '{JInt.parseInt($digits).toByte}
+  def parseU8(digits: Term of String)(using Quotes): Term of Byte = digits.value.absolve match
+    case Unset => '{JInt.parseInt($digits).toByte}
 
-    case Some(digits) =>
+    case digits: String =>
       val int = JInt.parseInt(digits)
       if int < 0 then halt(27, 8, m"a U8 may not be less than ${0}")
       if int > 0xff then halt(27, 9, m"a U8 may not be greater than ${0xff}")
 
-      Expr(int.toByte)
+      Term(int.toByte)
 
-  def parseS8(digits: Expr[String]): Macro[Byte] = digits.value match
-    case None => '{JInt.parseInt($digits).toByte}
+  def parseS8(digits: Term of String)(using Quotes): Term of Byte = digits.value.absolve match
+    case Unset => '{JInt.parseInt($digits).toByte}
 
-    case Some(digits) =>
+    case digits: String =>
       val int = JInt.parseInt(digits)
       if int < Byte.MinValue then halt(27, 6, m"an S8 may not be less than ${Byte.MinValue.toInt}")
 
       if int > Byte.MaxValue then
         halt(27, 13, m"an S8 may not be greater than ${Byte.MaxValue.toInt}")
 
-      Expr(int.toByte)
+      Term(int.toByte)
 
 
   def commensurable
-    ( expr:        Expr[Boolean],
-      bound:       Expr[Int | Double | Char | Byte | Short | Long | Float],
-      strict:      Expr[Boolean],
-      greaterThan: Expr[Boolean] )
-  :   Macro[Boolean] =
+    ( expr:        Term of Boolean,
+      bound:       Term of (Int | Double | Char | Byte | Short | Long | Float),
+      strict:      Term of Boolean,
+      greaterThan: Term of Boolean )
+    ( using Quotes )
+  :   Term of Boolean =
 
     val errorMessage = m"this cannot be written as a range expression"
+    val greater: Boolean = greaterThan.value.or(halt(27, 16, errorMessage))
+    val strictly: Boolean = strict.value.or(halt(27, 16, errorMessage))
 
     val value =
-      if greaterThan.valueOrAbort then expr match
+      if greater then expr match
         case '{($bound: Int) > ($value: Int)}        => value
         case '{($bound: Int) >= ($value: Int)}       => value
         case '{($bound: Double) > ($value: Double)}  => value
@@ -217,7 +211,7 @@ object protointernal:
         case _                                       => halt(27, 16, errorMessage)
 
     val (lessStrict, less) =
-      (if greaterThan.valueOrAbort then (bound, value) else (value, bound)) match
+      (if greater then (bound.expr, value) else (value, bound.expr)) match
         case ('{$left: Int}, '{$right: Int})       => ('{$left < $right}, '{$left <= $right})
         case ('{$left: Float}, '{$right: Float})   => ('{$left < $right}, '{$left <= $right})
         case ('{$left: Double}, '{$right: Double}) => ('{$left < $right}, '{$left <= $right})
@@ -227,4 +221,4 @@ object protointernal:
         case ('{$left: Short}, '{$right: Short})   => ('{$left < $right}, '{$left <= $right})
         case _                                     => halt(27, 16, errorMessage)
 
-    '{$expr && ${if strict.valueOrAbort then lessStrict else less}}
+    '{$expr && ${if strictly then lessStrict else less}}

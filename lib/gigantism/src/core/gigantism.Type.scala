@@ -125,6 +125,23 @@ object Type extends scala.caps.Pure, TypeFallback:
     infix def <:< (other: Type)(using Quotes): Boolean =
       tpe.rawType.<:<(other.rawType)(using context)
 
+    // Whether two types have the same values.
+    infix def =:= (other: Type)(using Quotes): Boolean =
+      tpe.rawType.=:=(other.rawType)(using context)
+
+    // The term a singleton type is the type of, where it can be referred to: a stable path, or
+    // an object. A literal's type has a value instead, as a `Type.Constant`.
+    def term(using Quotes): Optional[Term] =
+      given Contexts.Context = context
+
+      tpe.rawType match
+        case ref: Types.TermRef =>
+          positioned[Term](tpd.ref(ref))
+
+        case other =>
+          val symbol = other.termSymbol
+          if symbol.exists then positioned[Term](tpd.ref(symbol)) else Unset
+
     // Whether a type has exactly one value: the type of a stable path, or of a literal.
     def singleton(using Quotes): Boolean = tpe.rawType.isSingleton(using context)
 
