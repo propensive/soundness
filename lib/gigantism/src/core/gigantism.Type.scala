@@ -43,6 +43,7 @@ import dotty.tools.dotc.core.{Constants, Contexts, Flags, Symbols, Types}
 import anticipation.*
 import murmuration.*
 import prepositional.*
+import vacuous.*
 
 // A type of a program, as a macro sees it: the one type which stands for both
 // `scala.quoted.Type[topic]` and `quotes.reflect.TypeRepr`. A `Type of topic` is statically known
@@ -94,6 +95,22 @@ object Type extends scala.caps.Pure, TypeFallback:
       tpe.rawType.asInstanceOf[TypeRepr].show.tt
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
+
+    // The definition a type refers to, if it refers to one: its class, or the alias it names.
+    def symbol(using Quotes): Optional[Symbol] =
+      given Contexts.Context = context
+      optional(tpe.rawType.typeSymbol)
+
+    // The class of a type's values, seen through its aliases, if it has one.
+    def classSymbol(using Quotes): Optional[Symbol.Class] =
+      given Contexts.Context = context
+      optional(tpe.rawType.classSymbol).asInstanceOf[Optional[Symbol.Class]]
+
+    // The companion object of a type: the object of the same name as the class or the alias
+    // which the type refers to, if it has one.
+    def companion(using Quotes): Optional[Symbol.Module] =
+      given Contexts.Context = context
+      optional(tpe.rawType.typeSymbol.companionModule).asInstanceOf[Optional[Symbol.Module]]
 
     // The methods which a value of this type has, its class's own and those it inherits.
     def methods(using Quotes): List[Symbol.Method] =

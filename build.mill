@@ -856,11 +856,11 @@ object soundness extends Fork:
     nomenclature.lexicon,
     parasite.core, parasite.jvm, polysyllabic.core, rudiments.core, spectacular.core, symbolism.core,
     pneumatic.core, pneumatic.flate, pneumatic.brotli, pneumatic.lzma, pneumatic.lzw,
-    praxinoscope.core, prepositional.core, vacuous.core, wisteria.core, vicarious.core,
+    praxinoscope.core, prepositional.core, vacuous.core, vacuous.optional, wisteria.core,
+    vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
-    typonym.core, zephyrine.core, frontier.core, gigantism.core, gigantism.symbols,
-    stenography.core,
+    typonym.core, zephyrine.core, frontier.core, gigantism.core, stenography.core,
     prophesy.core, murmuration.core, beneficence.core, proscenium.core, prescience.core,
     prescience.leaves,
     hypotenuse.check, anticipation.codec, anticipation.color, anticipation.generic,
@@ -1918,7 +1918,7 @@ object dissonance extends Library:
       settings.sep(super.scalacOptions())
 
 object distillate extends Library:
-  object core extends Component(contingency.core, gigantism.symbols):
+  object core extends Component(contingency.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, urticose.url)
@@ -2241,7 +2241,7 @@ object fulminate extends Library:
 
 object galilei extends Library:
   object core extends Component(aperture.core, serpentine.core, ambience.core, turbulence.core,
-      kaleidoscope.core, inimitable.core, gastronomy.core, gigantism.symbols):
+      kaleidoscope.core, inimitable.core, gastronomy.core):
     // The native `FilesystemBackend` (`filesystemBackends.scalaNativeFilesystem`) is folded into the native cross
     // via `nativeSources` — native has a single OS filesystem, so (unlike the JVM/WASI backends,
     // which are separate modules) it need not be an opt-in dependency.
@@ -2344,19 +2344,13 @@ object gesticulate extends Library:
       super.scalacOptions().filterNot(Set("-Yexplicit-nulls", "-Yno-flexible-types"))
 
 object gigantism extends Library:
-  object core extends Component(prepositional.core, murmuration.core, anticipation.text):
+  object core extends Component(prepositional.core, murmuration.core, anticipation.text,
+      vacuous.optional):
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
-  // The operations which may find no symbol, as `Optional`s: `vacuous` is above `core`, which
-  // its own macros depend on.
-  object symbols extends Component(core, vacuous.core):
-    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
-    override def scalacOptions = Task:
-      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-
-  object test extends Tests(core, symbols):
+  object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 
@@ -2755,7 +2749,7 @@ object locomotion extends Library:
     def mvnDeps = Seq(mvn"com.google.protobuf:protobuf-java:4.29.3")
 
 object mercator extends Library:
-  object core extends Component(fulminate.core, gigantism.symbols):
+  object core extends Component(fulminate.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -3210,7 +3204,7 @@ object punctuation extends Library:
 
 object quantitative extends Library:
   object core extends Component(hypotenuse.core, gossamer.core, anticipation.opaque,
-      anticipation.time, hypotenuse.check, gigantism.symbols):
+      anticipation.time, hypotenuse.check):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   object units extends Component(core):
@@ -3274,7 +3268,7 @@ object rudiments extends Library:
 
 object archimedes extends Library:
   object core extends Component(xylophone.core, honeycomb.core, contextual.core, gigantism.core,
-    gigantism.symbols, quantitative.core, baroque.core, mosquito.core):
+    quantitative.core, baroque.core, mosquito.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, quantitative.units):
@@ -3357,8 +3351,7 @@ object sedentary extends Library:
       settings.sep(super.scalacOptions())
 
 object serpentine extends Library:
-  object core extends Component(nomenclature.core, anticipation.path, anticipation.print,
-      gigantism.symbols):
+  object core extends Component(nomenclature.core, anticipation.path, anticipation.print):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The platform types (`Linux`, `Windows`, …) that the path-algebra tests exercise now live in
@@ -3774,7 +3767,12 @@ object umbrageous extends Library:
       settings.sep(super.scalacOptions())
 
 object vacuous extends Library:
-  object core extends Component(fulminate.core):
+  // `Unset` and `Optional`, with nothing beneath them but the prelude: so that Gigantism, which
+  // Fulminate and so `core` depend on, can return an `Optional`.
+  object optional extends Component(proscenium.core):
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object core extends Component(optional, fulminate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core)

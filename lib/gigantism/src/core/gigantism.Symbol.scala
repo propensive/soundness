@@ -37,10 +37,11 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
-import dotty.tools.dotc.core.{Contexts, Flags, Symbols}
+import dotty.tools.dotc.core.{Contexts, Flags, Names, Symbols}
 
 import anticipation.*
 import murmuration.*
+import vacuous.*
 
 object Symbol extends scala.caps.Pure:
   // The kinds of definition a symbol can stand for, each a subtype of `Symbol`. They are nested
@@ -53,6 +54,12 @@ object Symbol extends scala.caps.Pure:
       def unapply(symbol: Symbol): Option[symbol.type & kind] =
         if test(using context)(symbol.raw) then Some(symbol.asInstanceOf[symbol.type & kind])
         else None
+
+  // Inside this object a kind is seen as what it is made of, so an element of a list of
+  // methods is said to be a symbol before it is asked its name.
+  private def named(methods: List[Method], name: Text)(using Quotes): Optional[Method] =
+    val found = List.iterator(methods).find(_.asInstanceOf[Symbol].name == name)
+    found.getOrElse(Unset).asInstanceOf[Optional[Method]]
 
   private def declared(symbol: Symbols.Symbol)(using Contexts.Context): List[Symbols.Symbol] =
     List.from(symbol.info.decls.toList)
@@ -71,6 +78,16 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isClass && !raw.is(Flags.Module)
 
     def unapply(symbol: Class): Some[Class] = Some(symbol)
+
+    extension (symbol: Class)
+      // The object of the same name as the class, if it has one.
+      def companion(using Quotes): Optional[Module] =
+        given Contexts.Context = context
+        optional(symbol.raw.companionModule).asInstanceOf[Optional[Module]]
+
+      // The method of a given name which the class declares itself, if it declares one.
+      def method(name: Text)(using Quotes): Optional[Method] =
+        named(symbol.ownMethods, name)
 
     // A class is also a type.
     extension (symbol: Class)
@@ -101,6 +118,16 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && raw.is(Flags.Module, butNot = Flags.Package)
 
     def unapply(symbol: Module): Some[Module] = Some(symbol)
+
+    extension (symbol: Module)
+      // The class of the same name as the object, if it has one.
+      def companion(using Quotes): Optional[Class] =
+        given Contexts.Context = context
+        optional(symbol.raw.companionClass).asInstanceOf[Optional[Class]]
+
+      // The method of a given name which the object declares itself, if it declares one.
+      def method(name: Text)(using Quotes): Optional[Method] =
+        named(symbol.ownMethods, name)
 
     // An object is also a term.
     extension (symbol: Module)
@@ -212,12 +239,29 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       symbol.raw.show.tt
 
+    // The definition a symbol is declared in; the root package has none.
+    def owner(using Quotes): Optional[Symbol] =
+      given Contexts.Context = context
+      optional(symbol.raw.maybeOwner)
+
+    // The type of a given name which a definition has as a member, if it has one.
+    def typeMember(name: Text)(using Quotes): Optional[Symbol] =
+      given Contexts.Context = context
+      optional(symbol.raw.info.member(Names.typeName(name.s)).symbol)
+
 // A definition in a program, as a macro sees it: a class, an object, a method, a field, a
 // package or a type alias, which a `Symbol.Class` and its like say it is known to be.
 // Every `Symbol` is a definition which exists: an operation which may find none yields an
-// `Optional[Symbol]`, and there is no `noSymbol` to test for. Those operations are in the
-// `symbols` component, since `Optional` is defined above this one.
+// `Optional[Symbol]`, and there is no `noSymbol` to test for.
 opaque type Symbol <: scala.caps.Pure = AnyRef & scala.caps.Pure
+
+// A symbol of the compiler's as one of the program's definitions, if it is one. A phantom
+// symbol is one the compiler invents — the constructor proxy which lets `Lonely()` be written
+// for `new Lonely()` looks like a companion object — and is no definition of the program.
+private[gigantism] def optional(symbol: Symbols.Symbol)(using Contexts.Context)
+:   Optional[Symbol] =
+
+  if symbol.exists && !symbol.is(Flags.PhantomSymbol) then wrapSymbol(symbol) else Unset
 
 // The bridge between a symbol and the compiler's, for other files, where `Symbol` is opaque.
 private[gigantism] def wrapSymbol(symbol: Symbols.Symbol): Symbol = symbol.asInstanceOf[Symbol]
