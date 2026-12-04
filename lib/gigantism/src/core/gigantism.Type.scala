@@ -79,6 +79,9 @@ object Type extends scala.caps.Pure, TypeFallback:
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
 
+    // Whether a type has exactly one value: the type of a stable path, or of a literal.
+    def singleton(using Quotes): Boolean = tpe.rawType.isSingleton(using context)
+
   // The shape of a type which refers to a named type through a prefix.
   opaque type Ref <: Type = Type
 
