@@ -34,6 +34,8 @@ package gigantism
 
 import scala.quoted.*
 
+import prepositional.*
+
 type Macro[result] = Quotes ?=> Expr[result]
 
 // The native-typed counterparts of `Expr.ofList` and `Varargs`: macro code holding a native
@@ -58,6 +60,15 @@ object Lifts:
       scala.quoted.Varargs.unapply(expr).map(List.from(_))
 
 inline def every[value]: Every[value] = ${Every.summonAll[value]}
+
+// The `scala.quoted.Type` which a quote needs for a type it mentions, from a `Type of topic` in
+// scope. It is at the top level, to be imported, since the companion of `Type` is not in the
+// implicit scope of a `scala.quoted.Type`. And it is in this file, not beside `Type`: a splice
+// which the compiler interprets cannot load the top-level definitions of a file whose name has a
+// dot in it.
+given quotedTypeWitness: [topic <: AnyKind] => (tpe: gigantism.Type of topic) => Quotes
+=>  scala.quoted.Type[topic] =
+  gigantism.Type.quoted(tpe)
 
 // A type the compiler inferred, where a macro expected one which was written, can arrive marked
 // `@scala.caps.internal.inferred` (Scala 3.11, as Proscala 1.3.0 builds it): the type argument

@@ -35,6 +35,7 @@ package typonym
 import scala.quoted.Quotes
 
 import gigantism.*
+import gigantism.quotedTypeWitness
 import murmuration.*
 import prepositional.*
 
@@ -43,8 +44,7 @@ object internal:
     case '[type tail <: Tuple; head *: tail] => Type[head] :: untuple(Type[tail])
     case _                                   => Nil
 
-  def reifyAs[result](phantom: Type, result: Type of result)(using Quotes): Term of result =
-    given scala.quoted.Type[result] = result.quoted
+  def reifyAs[result](phantom: Type)(using Type of result, Quotes): Term of result =
     reify(phantom).as[result]
 
   def reify(phantom: Type)(using Quotes): Term of Any =

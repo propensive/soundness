@@ -44,18 +44,19 @@ import murmuration.*
 import prepositional.*
 
 // A term of a program, as a macro sees it. One type stands for what `scala.quoted` splits into
-// `Expr[topic]` and `quotes.reflect.Term`: the two aspects are independent refinements, so a
-// `Term of Int` is a term whose static type is `Int`, a `Term in Apply` is one whose syntactic
-// shape is an application, and a `Term of Int in Apply` is both. A bare `Term` is known to be
-// neither: its shape is unknown, and it need not be a value at all (the `fun` of an `Apply` is
-// a method reference), which is why only a `Term of topic` converts to an `Expr[topic]`.
+// `Expr[topic]` and `quotes.reflect.Term`. A `Term of Int` is a term whose static type is `Int`.
+// A term whose syntactic shape is known has a subtype of `Term` — a `Term.Apply` is an
+// application — which is refined in the same way, so a `Term.Apply of Int` is both. A bare
+// `Term` is known to be neither: its shape is unknown, and it need not be a value at all (the
+// `fun` of a `Term.Apply` is a method reference), which is why only a `Term of topic` converts
+// to an `Expr[topic]`.
 //
 // The representation is the compiler's own tree, so no value of this type is path-dependent on
 // a `Quotes`; operations which need the compiler's context take a `Quotes` as usual.
 // It is `caps.Pure`, an erased marker, since a tree holds no capability: without it, a `Term`
 // bound to a name is a tracked capability to the capture checker.
-into opaque type Term <: scala.caps.Pure & { type Topic; type Form } =
-  tpd.Tree & scala.caps.Pure & { type Topic; type Form }
+into opaque type Term <: scala.caps.Pure & { type Topic } =
+  tpd.Tree & scala.caps.Pure & { type Topic }
 
 object Term extends scala.caps.Pure:
   given termIsExpr: [topic] => Quotes => Conversion[Term of topic, Expr[topic]] = _.expr
@@ -107,6 +108,52 @@ object Term extends scala.caps.Pure:
       case _ =>
         term
 
+  // The shape of a term which applies a function to one clause of arguments.
+  opaque type Apply <: Term = Term
+
+  object Apply:
+    given test: TypeTest[Term, Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
+
+    def unapply(term: Apply): (Term, List[Term]) = (term.fun, term.args)
+
+    extension (term: Apply)
+      def fun: Term = wrapTerm(term.tree.asInstanceOf[tpd.Apply].fun)
+
+      def args: List[Term] =
+        List.from(term.tree.asInstanceOf[tpd.Apply].args).map(wrapTerm(_))
+
+  // The shape of a term which selects a member of a qualifier.
+  opaque type Select <: Term = Term
+
+  object Select:
+    given test: TypeTest[Term, Select] = shapeTest(_.isInstanceOf[tpd.Select])
+
+    def unapply(term: Select): (Term, Text) = (term.qualifier, term.name)
+
+    extension (term: Select)
+      def qualifier: Term = wrapTerm(term.tree.asInstanceOf[tpd.Select].qualifier)
+      def name: Text = term.tree.asInstanceOf[tpd.Select].name.toString.tt
+
+  // The shape of a term which is a bare identifier.
+  opaque type Ident <: Term = Term
+
+  object Ident:
+    given test: TypeTest[Term, Ident] = shapeTest(_.isInstanceOf[tpd.Ident])
+
+    def unapply(term: Ident): Some[Text] = Some(term.name)
+
+    extension (term: Ident) def name: Text = term.tree.asInstanceOf[tpd.Ident].name.toString.tt
+
+  // The shape of a term which is a literal constant.
+  opaque type Literal <: Term = Term
+
+  object Literal:
+    given test: TypeTest[Term, Literal] = shapeTest(_.isInstanceOf[tpd.Literal])
+
+    def unapply(term: Literal): Some[Any] = Some(term.value)
+
+    extension (term: Literal) def value: Any = term.tree.asInstanceOf[tpd.Literal].const.value
+
 private[gigantism] def context(using quotes: Quotes): Contexts.Context =
   quotes.asInstanceOf[QuotesImpl].ctx
 
@@ -115,14 +162,14 @@ private[gigantism] def context(using quotes: Quotes): Contexts.Context =
 private[gigantism] def wrapTerm(tree: tpd.Tree): Term = tree.asInstanceOf[Term]
 extension (term: Term) private[gigantism] def tree: tpd.Tree = term
 
-// The test which guards a shape's extractor: a `Term in form` is erased to the same class as
-// any other term, so that it has the shape is checked by a predicate on the tree.
-private[gigantism] def shapeTest[form](predicate: tpd.Tree -> Boolean)
-:   TypeTest[Term, Term in form] =
+// The test which guards a shape's extractor: a shape is erased to the same class as any other
+// term, so that a term has it is checked by a predicate on the tree.
+private[gigantism] def shapeTest[shape <: Term](predicate: tpd.Tree -> Boolean)
+:   TypeTest[Term, shape] =
 
-  new TypeTest[Term, Term in form]:
-    def unapply(term: Term): Option[term.type & (Term in form)] =
-      if predicate(term) then Some(term.asInstanceOf[term.type & (Term in form)]) else None
+  new TypeTest[Term, shape]:
+    def unapply(term: Term): Option[term.type & shape] =
+      if predicate(term) then Some(term.asInstanceOf[term.type & shape]) else None
 
 extension [topic](expr: Expr[topic])
   def term: Term of topic = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term of topic]

@@ -37,21 +37,24 @@ import scala.quoted.Quotes
 import soundness.*
 
 object Macros:
+  // Here, not at the top of the file: the splices below it take their types from the compiler.
+  import soundness.quotedTypeWitness
+
   private def lift(text: Text)(using Quotes): Term of Text = '{${Term(text.s)}.tt}
 
   // Describes the shape of an expression, matching on the tree alone.
   def shape(term: Term of Int)(using Quotes): Term of Text =
     val description: Text = term.uninlined match
-      case term@Apply(function@Select(qualifier, name), arguments) =>
-        val application: Term of Int in Apply = term
-        val selection: Term in Select = function
+      case term@Term.Apply(function@Term.Select(qualifier, name), arguments) =>
+        val application: Term.Apply of Int = term
+        val selection: Term.Select = function
         t"apply ${qualifier.show} $name ${List.size(application.args)}"
 
-      case Apply(_, _)     => t"apply"
-      case Select(_, name) => t"select $name"
-      case Ident(name)     => t"ident $name"
-      case Literal(value)  => t"literal ${value.toString.tt}"
-      case _               => t"other"
+      case Term.Apply(_, _)     => t"apply"
+      case Term.Select(_, name) => t"select $name"
+      case Term.Ident(name)     => t"ident $name"
+      case Term.Literal(value)  => t"literal ${value.toString.tt}"
+      case _                    => t"other"
 
     lift(description)
 
@@ -64,7 +67,7 @@ object Macros:
   def typeShape[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =
     val description: Text = tpe match
       case tpe@Type.Applied(Type.Ref(name), arguments) =>
-        val applied: Type in Type.Applied = tpe
+        val applied: Type.Applied = tpe
         t"applied $name ${List.size(applied.args)}"
 
       case Type.Ref(name) => t"ref $name"
@@ -73,9 +76,7 @@ object Macros:
     lift(description)
 
   // Builds a value of a type which is known only as a `Type of topic`.
-  def none[topic](tpe: Type of topic)(using Quotes): Term of Option[topic] =
-    given scala.quoted.Type[topic] = tpe.quoted
-    '{None}
+  def none[topic](using Type of topic, Quotes): Term of Option[topic] = '{Option.empty[topic]}
 
   // Describes the definition a type refers to, by its kind.
   def kind[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =
@@ -108,4 +109,4 @@ inline def termKind(inline value: Any): Text = ${Macros.termKind('value)}
 inline def shape(inline value: Int): Text = ${Macros.shape('value)}
 inline def swap(inline value: Int): Int = ${Macros.swap('value)}
 inline def typeShape[topic <: AnyKind]: Text = ${Macros.typeShape(Type[topic])}
-inline def none[topic]: Option[topic] = ${Macros.none(Type[topic])}
+inline def none[topic]: Option[topic] = ${Macros.none[topic]}
