@@ -74,14 +74,17 @@ object Term extends scala.caps.Pure:
     Expr(value).term.asInstanceOf[Term of topic]
 
   // The term for a list of terms, and for a list of terms as a repeated argument.
-  def list[element: scala.quoted.Type](terms: List[Term of element])(using Quotes)
+  def list[element](terms: List[Term of element])(using element: Type of element, quotes: Quotes)
   :   Term of List[element] =
 
+    given scala.quoted.Type[element] = element.quoted
     Lifts.list(terms.map(_.expr)).term
 
-  def varargs[element: scala.quoted.Type](terms: List[Term of element])(using Quotes)
+  def varargs[element](terms: List[Term of element])
+       ( using element: Type of element, quotes: Quotes )
   :   Term of scala.Seq[element] =
 
+    given scala.quoted.Type[element] = element.quoted
     Lifts.varargs(terms.map(_.expr)).term
 
   extension [topic](term: Term of topic)
@@ -93,7 +96,8 @@ object Term extends scala.caps.Pure:
 
     // The same term, at a static type it is checked to have; a term which does not is an
     // error in the macro, reported where it is expanded.
-    def as[result: scala.quoted.Type](using Quotes): Term of result =
+    def as[result](using result: Type of result, quotes: Quotes): Term of result =
+      given scala.quoted.Type[result] = result.quoted
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asExprOf[result].term
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
 
