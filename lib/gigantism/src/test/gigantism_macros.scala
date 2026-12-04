@@ -116,6 +116,281 @@ object Macros:
 
     lift(description)
 
+  // Describes each case of a partial function by the shape of its pattern.
+  def cases(function: Term of PartialFunction[Any, Any])(using Quotes): Term of Text =
+    def describe(pattern: Pattern): Text = pattern match
+      case Pattern.Wildcard()                 => t"wildcard"
+      case Pattern.Sequence()                 => t"sequence"
+      case Pattern.Bind(symbol, inner)        => t"bind ${symbol.name} (${describe(inner)})"
+      case Pattern.Typed(inner, tpe)          => t"typed (${describe(inner)})"
+      case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.length}"
+      case Pattern.Extractor(_, patterns*)    => t"extractor ${patterns.length}"
+      case Pattern.Value(Term.Literal(value)) => t"literal ${value.toString.tt}"
+      case Pattern.Value(term)                => t"value ${term.show}"
+      case _                                  => t"other"
+
+    val description: Text = function.uninlined match
+      case Term.Lambda(parameters, Term.Match(_, cases)) =>
+        val shapes = cases.map: clause =>
+          val guard = clause.guard.lay(t"")(_ => t" if")
+          t"${describe(clause.pattern)}$guard"
+
+        shapes.join(t"; ")
+
+      case other =>
+        t"not a partial function: ${other.show}"
+
+    lift(description)
+
+  // Builds a `match` of a number from cases which are made, not written.
+  def numeral(number: Term of Int)(using Quotes): Term of Text =
+    val bind = Pattern.Bind("other".tt, Type[Int], Pattern.Wildcard())
+    val other: Term of Int = bind.symbol.ref.narrow[Int]
+    val large: Term of Boolean = '{$other > 100}
+    val few = Pattern.Alternatives(Pattern.Value(Term(2)), Pattern.Value(Term(3)))
+
+    val cases: List[Term.Case] =
+      List
+        ( Term.Case(Pattern.Value(Term(1)), lift(t"one")),
+          Term.Case(few, lift(t"few")),
+          Term.Case(bind, large, lift(t"many")),
+          Term.Case(Pattern.Typed(Pattern.Wildcard(), Type[Int]), lift(t"some")) )
+
+    Term.Match(number, cases).narrow[Text]
+
+  // Builds a loop over two local variables: the sum of the numbers up to a limit.
+  def triangle(limit: Term of Int)(using Quotes): Term of Int =
+    val total = Definition.Var("total".tt, Type[Int], Term(0))
+    val index = Definition.Var("index".tt, Type[Int], Term(1))
+    val sum: Term of Int = total.ref.narrow[Int]
+    val next: Term of Int = index.ref.narrow[Int]
+    val condition: Term of Boolean = '{$next <= $limit}
+    val unit: Term of Unit = '{()}
+
+    val step =
+      Term.Block
+        ( List(Term.Assign(total.ref, '{$sum + $next}), Term.Assign(index.ref, '{$next + 1})), unit )
+
+    Term.Block(List(total, index, Term.While(condition, step)), total.ref).narrow[Int]
+
+  // Builds a local method, with a local value in its body, and calls it twice.
+  def quadrupled(number: Term of Int)(using Quotes): Term of Int =
+    val double = Definition.Method("double".tt, List("value".tt -> Type[Int]), Type[Int]):
+      arguments => arguments.absolve match
+        case argument :: _ =>
+          val value: Term of Int = argument.narrow[Int]
+          val copy = Definition.Val("copy".tt, Type[Int], '{$value + 0})
+          val second: Term of Int = copy.ref.narrow[Int]
+          val small: Term of Boolean = '{$value == 0}
+          Term.Block(List(copy), Term.If(small, Term(0), '{$value + $second}))
+
+    val once = Term.Apply(double.ref, number)
+    Term.Block(List(double), Term.Apply(double.ref, once)).narrow[Int]
+
+  // Builds a function of three parameters, and applies it.
+  def summed(first: Term of Int, second: Term of Int, third: Term of Int)(using Quotes)
+  :   Term of Int =
+
+    val parameters = List("first".tt -> Type[Int], "second".tt -> Type[Int], "third".tt -> Type[Int])
+
+    val function = Term.Lambda(parameters, Type[Int]): arguments =>
+      arguments.fold[Term of Int]('{0}): (sum, next) =>
+        val addend: Term of Int = next.narrow[Int]
+        '{$sum + $addend}
+
+    Term.Apply(function.select("apply".tt), first, second, third).narrow[Int]
+
+  // The names of the parameters of a function literal.
+  def parameters(function: Term of Any)(using Quotes): Term of Text =
+    val description: Text = function.uninlined match
+      case Term.Lambda(parameters, _) => parameters.map(_.name).join(t", ")
+      case other                      => t"not a function literal"
+
+    lift(description)
+
+  // Every string literal in a term, wherever it is.
+  def strings(term: Term of Any)(using Quotes): Term of List[Text] =
+    val found: List[Text] = term.sweep { case Term.Literal(text: String) => text.tt }
+    Term.list[Text](found.map(lift(_)))
+
+  // The number of names a term refers to, and the number of parts it is directly made of.
+  def names(term: Term of Any)(using Quotes): Term of Int =
+    val count = term.fold(0): (count, next) =>
+      next match
+        case Term.Ident(_) => count + 1
+        case _             => count
+
+    Term(count)
+
+  def parts(term: Term of Any)(using Quotes): Term of Int =
+    Term(List.size(term.uninlined.children))
+
+  // The same term, with one added to each of its integer literals.
+  def bumped(term: Term of Int)(using Quotes): Term of Int =
+    term.rewrite { case Term.Literal(value: Int) => Term(value + 1) }
+
+  // The shapes which are found in a term, each once.
+  def forms(term: Term of Any)(using Quotes): Term of Text =
+    val found: List[Text] = term.sweep:
+      case Term.If(_, _, _)         => t"if"
+      case Term.While(_, _)         => t"while"
+      case Term.Assign(_, _)        => t"assign"
+      case Term.Match(_, _)         => t"match"
+      case Term.This(_)             => t"this"
+      case Term.New(_)              => t"new"
+      case Term.Closure(_)          => t"closure"
+      case Term.Repeated(_*)        => t"repeated"
+      case Definition.Method(_, _)  => t"def"
+      case Definition.Val(_, _)     => t"val"
+
+    lift(found.distinct.join(t" "))
+
+  // Function types, and a type constructor, which are made from their parts.
+  def arrows[first: Lucid, second: Lucid, result: Lucid](using Quotes): Term of Boolean =
+    val function = Type.function(List(Type[first], Type[second]), Type[result])
+    val contextual = Type.contextual(List(Type[first]), Type[result])
+
+    Term:
+      function =:= Type[(first, second) -> result] && contextual =:= Type[first ?-> result]
+
+  def constructed[topic: Lucid](using Quotes): Term of Boolean =
+    val lambda = Type.Lambda("element".tt): arguments =>
+      arguments.absolve match
+        case element :: _ => Type.Applied(Type[Option], Type.Applied(Type[Option], element))
+
+    Term(Type.Applied(lambda, Type[topic]).dealias =:= Type[Option[Option[topic]]])
+
+  def bounded[topic: Lucid](using Quotes): Term of Boolean =
+    val wildcard = Type.Applied(Type[Option], Type.Bounds(Type[Nothing], Type[topic]))
+
+    val upper = wildcard match
+      case Type.Applied(_, Type.Bounds(_, upper)) => upper =:= Type[topic]
+      case _                                      => false
+
+    Term(upper && Type[Option[topic]] <:< wildcard && !(Type[Option[Any]] <:< wildcard))
+
+  // The signature of the method of a given name which a type's class declares.
+  def signature[topic: Lucid](name: Term of String)(using Quotes): Term of Text =
+    val method = name.value.let: name =>
+      Type[topic].classSymbol.let(_.method(name.tt))
+
+    val description: Text = method.lay(t"no method"): method =>
+      Type[topic].memberType(method) match
+        case tpe@Type.Method(parameters, result) =>
+          val text = if result =:= Type[Text] then t"Text" else t"another type"
+          t"(${tpe.names.join(t", ")}) ${List.size(parameters)} => $text"
+
+        case _ =>
+          t"not a method"
+
+    lift(description)
+
+  def prefixed[topic: Lucid](using Quotes): Term of Boolean =
+    val prefix: Boolean = Type[topic] match
+      case ref: Type.Ref => ref.prefix.present
+      case _             => false
+
+    Term(prefix)
+
+  // A definition which is found by its name in full.
+  def lookup(name: Term of String)(using Quotes): Term of Text =
+    val text: Text = name.value.or(halt(m"the name must be a literal")).tt
+    val found: Optional[Symbol] = Symbol.Class.named(text)
+    val module: Optional[Symbol] = Symbol.Module.named(text)
+    val method: Optional[Symbol] = Symbol.Method.named(text)
+
+    val description: Text =
+      found.let { symbol => t"class ${symbol.fullName}" }
+      . or(module.let { symbol => t"object ${symbol.fullName}" })
+      . or(method.let { symbol => t"method ${symbol.name}" })
+      . or(t"nothing")
+
+    lift(description)
+
+  // What each value of a class was declared to be.
+  def adjectives[topic: Lucid](using Quotes): Term of Text =
+    val symbol = Type[topic].classSymbol.or(halt(m"not a class"))
+
+    val fields = symbol.values.map: field =>
+      val words: List[Text] =
+        List
+          ( if field.mutable then t"mutable" else t"",
+            if field.contextual then t"contextual" else t"",
+            if field.restricted then t"restricted" else t"",
+            if field.parameter then t"parameter" else t"",
+            if field.synthetic then t"synthetic" else t"" )
+
+      t"${field.name}:${words.filter(_ != t"").join(t"+")}"
+
+    val kinds: List[Text] =
+      List
+        ( if symbol.sealedClass then t"sealed" else t"open",
+          if symbol.interface then t"trait" else t"class",
+          if symbol.enumeration then t"enumeration" else t"plain",
+          t"types ${symbol.typeMembers.map(_.name).join(t",")}" )
+
+    lift(t"${kinds.join(t" ")} ${fields.join(t" ")}")
+
+  // The name of the definition the macro is expanded in.
+  def enclosing(using Quotes): Term of Text = lift(Symbol.enclosing.name)
+
+  // Whether there is a given instance of a type held as a value, and why not; and whether
+  // there is another when the one which is found is ignored.
+  def available[topic: Lucid](using Quotes): Term of Text =
+    val tpe: Type = Type[topic]
+
+    val description: Text = Term.summon(tpe).lay(t"missing: ${Term.unavailable(tpe).or(t"")}"):
+      instance =>
+        val again = instance.underlying.symbol.let(Term.summon(tpe, _))
+        if again.present then t"found twice" else t"found once"
+
+    lift(description)
+
+  // A term made from another: ascribed a type, selected from by name, beta-reduced, and put
+  // in place of the body of an inlined argument.
+  def ascribed(term: Term of Int)(using Quotes): Term of Text =
+    lift(Term.Typed(term, Type[AnyVal]).tpe.show)
+
+  def lengthOf(text: Term of String)(using Quotes): Term of Int =
+    Term.Apply(text.select("length".tt)).narrow[Int]
+
+  def reduced(number: Term of Int)(using Quotes): Term of Boolean =
+    val application: Term of Int = '{((value: Int) => value + 1)($number)}
+    Term(application.betaReduce.sweep { case Term.Closure(_) => () } == List())
+
+  def replaced(term: Term of Int)(using Quotes): Term of Int = term match
+    case inlined: Term.Inlined =>
+      if inlined.call.present then Term(-2) else inlined.wrap(Term(7)).narrow[Int]
+
+    case _ =>
+      Term(-1)
+
+inline def cases(inline function: PartialFunction[Any, Any]): Text = ${Macros.cases('function)}
+inline def numeral(inline number: Int): Text = ${Macros.numeral('number)}
+inline def triangle(inline limit: Int): Int = ${Macros.triangle('limit)}
+inline def quadrupled(inline number: Int): Int = ${Macros.quadrupled('number)}
+inline def summed(inline first: Int, inline second: Int, inline third: Int): Int =
+  ${Macros.summed('first, 'second, 'third)}
+
+inline def parameters(inline function: Any): Text = ${Macros.parameters('function)}
+inline def strings(inline value: Any): List[Text] = ${Macros.strings('value)}
+inline def names(inline value: Any): Int = ${Macros.names('value)}
+inline def parts(inline value: Any): Int = ${Macros.parts('value)}
+inline def bumped(inline value: Int): Int = ${Macros.bumped('value)}
+inline def forms(inline value: Any): Text = ${Macros.forms('value)}
+inline def arrows[first, second, result]: Boolean = ${Macros.arrows[first, second, result]}
+inline def constructed[topic]: Boolean = ${Macros.constructed[topic]}
+inline def bounded[topic]: Boolean = ${Macros.bounded[topic]}
+inline def signature[topic](inline name: String): Text = ${Macros.signature[topic]('name)}
+inline def prefixed[topic]: Boolean = ${Macros.prefixed[topic]}
+inline def lookup(inline name: String): Text = ${Macros.lookup('name)}
+inline def adjectives[topic]: Text = ${Macros.adjectives[topic]}
+inline def enclosing: Text = ${Macros.enclosing}
+inline def available[topic]: Text = ${Macros.available[topic]}
+inline def ascribed(inline value: Int): Text = ${Macros.ascribed('value)}
+inline def lengthOf(inline text: String): Int = ${Macros.lengthOf('text)}
+inline def reduced(inline number: Int): Boolean = ${Macros.reduced('number)}
+inline def replaced(inline value: Int): Int = ${Macros.replaced('value)}
 inline def kind[topic <: AnyKind]: Text = ${Macros.kind(Type[topic])}
 inline def described(inline value: Int): String = ${Macros.described('value)}
 inline def gathered(inline first: Int, inline second: String): List[Any] =

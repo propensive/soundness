@@ -37,13 +37,20 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
-import dotty.tools.dotc.core.{Annotations, Contexts, Flags, Names, Symbols}
+import dotty.tools.dotc.core.{Annotations, Contexts, Flags, Names, Symbols, Types}
 
 import anticipation.*
 import murmuration.*
 import vacuous.*
 
 object Symbol extends scala.caps.Pure:
+  // The definition a macro is being expanded in: the method or the value whose body its call
+  // is part of. What the macro defines is local to it.
+  def enclosing(using Quotes): Symbol =
+    given Contexts.Context = context
+    val owner = context.owner
+    wrapSymbol(if owner.is(Flags.Macro) && owner.maybeOwner.exists then owner.owner else owner)
+
   // The kinds of definition a symbol can stand for, each a subtype of `Symbol`. They are nested
   // here since `Method` and `Field` are names other libraries already export.
   //
@@ -63,7 +70,7 @@ object Symbol extends scala.caps.Pure:
 
   // Inside this object a kind is seen as what it is made of, so an element of a list of
   // methods is said to be a symbol before it is asked its name.
-  private def named(methods: List[Method], name: Text)(using Quotes): Optional[Method] =
+  private def methodNamed(methods: List[Method], name: Text)(using Quotes): Optional[Method] =
     val found = List.iterator(methods).find(_.asInstanceOf[Symbol].name == name)
     found.getOrElse(Unset).asInstanceOf[Optional[Method]]
 
@@ -85,6 +92,16 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Class): Some[Class] = Some(symbol)
 
+    // The class of a given name in full, `scala.Option`, if there is one.
+    def named(name: Text)(using Quotes): Optional[Class] =
+      given Contexts.Context = context
+      val found = Symbols.getClassIfDefined(name.s)
+
+      // An object has a class file of its own name, which the compiler takes for a class
+      // until it is asked what the class is.
+      if !found.exists || found.isAbsent() || found.is(Flags.Module) then Unset
+      else optional(found).asInstanceOf[Optional[Class]]
+
     extension (symbol: Class)
       // The object of the same name as the class, if it has one.
       def companion(using Quotes): Optional[Module] =
@@ -93,7 +110,7 @@ object Symbol extends scala.caps.Pure:
 
       // The method of a given name which the class declares itself, if it declares one.
       def method(name: Text)(using Quotes): Optional[Method] =
-        named(symbol.ownMethods, name)
+        methodNamed(symbol.ownMethods, name)
 
     // A class is also a type.
     extension (symbol: Class)
@@ -142,6 +159,30 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         symbol.raw.primaryConstructor.asInstanceOf[Method]
 
+      // The types which are members of the class, its own and those it inherits, without its
+      // type parameters.
+      def typeMembers(using Quotes): List[Symbol] =
+        given Contexts.Context = context
+
+        val all = symbol.raw.typeRef.typeMembers.iterator.map(_.symbol).filter: member =>
+          !member.is(Flags.Param)
+
+        List.from(all.toList).map(wrapSymbol(_))
+
+      // Whether every class which extends this one is known: it is `sealed`, or an enumeration.
+      def sealedClass(using Quotes): Boolean =
+        given Contexts.Context = context
+        symbol.raw.is(Flags.Sealed)
+
+      // Whether the class is an enumeration, and whether it is a trait.
+      def enumeration(using Quotes): Boolean =
+        given Contexts.Context = context
+        symbol.raw.is(Flags.Enum)
+
+      def interface(using Quotes): Boolean =
+        given Contexts.Context = context
+        symbol.raw.is(Flags.Trait)
+
   // An object, as the value it is.
   opaque type Module <: Symbol = Symbol
 
@@ -151,6 +192,13 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Module): Some[Module] = Some(symbol)
 
+    // The object of a given name in full, `scala.None`, if there is one.
+    def named(name: Text)(using Quotes): Optional[Module] =
+      given Contexts.Context = context
+      val found = Symbols.getModuleIfDefined(name.s)
+      if !found.exists || found.isAbsent() || !found.is(Flags.Module) then Unset
+      else optional(found).asInstanceOf[Optional[Module]]
+
     extension (symbol: Module)
       // The class of the same name as the object, if it has one.
       def companion(using Quotes): Optional[Class] =
@@ -159,7 +207,7 @@ object Symbol extends scala.caps.Pure:
 
       // The method of a given name which the object declares itself, if it declares one.
       def method(name: Text)(using Quotes): Optional[Method] =
-        named(symbol.ownMethods, name)
+        methodNamed(symbol.ownMethods, name)
 
     // An object is also a term.
     extension (symbol: Module)
@@ -183,6 +231,47 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && raw.is(Flags.Method)
 
     def unapply(symbol: Method): Some[Method] = Some(symbol)
+
+    // The method of a given name in full, `scala.Predef.identity`, of an object or of a class,
+    // if there is one; the first, where it is overloaded.
+    def named(name: Text)(using Quotes): Optional[Method] =
+      given Contexts.Context = context
+      val separator = name.s.lastIndexOf('.')
+
+      if separator < 0 then Unset else
+        val owner = name.s.substring(0, separator).nn
+        val member = Names.termName(name.s.substring(separator + 1).nn)
+        val module = Symbols.getModuleIfDefined(owner)
+
+        val scope =
+          if module.exists && !module.isAbsent() && module.is(Flags.Module) then module.moduleClass
+          else Symbols.getClassIfDefined(owner)
+
+        if !scope.exists || scope.isAbsent() then Unset else
+          val found = scope.info.member(member).alternatives.map(_.symbol).find(_.is(Flags.Method))
+          found.map(optional(_)).getOrElse(Unset).asInstanceOf[Optional[Method]]
+
+    // A new method, local to the place the macro is expanded, of one clause of parameters,
+    // each a name and a type, which is not yet defined: `Definition.Method(symbol)(body)`
+    // defines it. It is declared apart from its definition only so that the bodies of several
+    // methods may call each other; `Definition.Method(name, parameters, result)(body)` does
+    // both for a method which stands alone.
+    def local(name: Text, parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
+      given Contexts.Context = context
+      val names = List.iterator(parameters).map(parameter => Names.termName(parameter(0).s)).toList
+      val types = List.iterator(parameters).map(_(1).rawType).toList
+      val signature = Types.MethodType(names)(_ => types, _ => result.rawType)
+
+      Symbols.newSymbol(context.owner, Names.termName(name.s), Flags.Method, signature)
+      . asInstanceOf[Method]
+
+    // A method is also a term, where it is in scope by its name alone — a local method, or one
+    // of an object — to be applied to its arguments. A method of an instance is selected from
+    // the term it belongs to, with `select`.
+    extension (symbol: Method)
+      def ref(using Quotes): Term =
+        given Contexts.Context = context
+        positioned(tpd.ref(symbol.raw))
 
     // A method's signature: its type parameters, and its clauses of parameters, each a list.
     extension (symbol: Method)
@@ -310,6 +399,52 @@ object Symbol extends scala.caps.Pure:
     def inline(using Quotes): Boolean =
       given Contexts.Context = context
       symbol.raw.is(Flags.Inline)
+
+    // What else a definition was declared to be, each an adjective. They stand for the stock
+    // `symbol.flags.is(Flags.…)`; a flag which says what kind of definition a symbol is — a
+    // module, a method, a package — is asked by matching on the kind instead.
+    //
+    // Whether it may be given another value: a `var`.
+    def mutable(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Mutable)
+
+    // Whether it is found by a search for a given instance: a `given`, a `using` parameter, or
+    // an `implicit` definition.
+    def contextual(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.isOneOf(Flags.GivenOrImplicit)
+
+    // Whether the compiler made it, and it was not written.
+    def synthetic(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Synthetic)
+
+    // Whether it is the forwarder which an `export` clause makes.
+    def exported(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Exported)
+
+    // Whether it is a parameter, of a method or of a class.
+    def parameter(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Param)
+
+    // Whether it is declared without being defined: an abstract member.
+    def deferred(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Deferred)
+
+    // Whether it is `private` or `protected`, and so not a member for all to use.
+    def restricted(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.isOneOf(Flags.AccessFlags)
+
+    // Whether it is a case of an enumeration or a `case object`: a value which is one of its
+    // type's cases. (A case class is asked `caseClass`.)
+    def caseValue(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Case) && !symbol.raw.isClass
 
     // The definition a symbol is declared in; the root package has none. A member of an object
     // is declared in the object, a `Symbol.Module`, and not in the class the compiler gives it.
