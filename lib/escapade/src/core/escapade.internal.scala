@@ -66,7 +66,7 @@ object internal:
       . parts.to(List)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => terms.stdlib.toList
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
 
     // Determine each insertion's substitution label (e.g. "esc" for stylize
     // markup, "t" for text-input). Returns None for insertions that aren't
