@@ -35,7 +35,7 @@ package aviation
 import java.time as jt
 
 import scala.collection.immutable.Seq
-import scala.quoted.{Type, *}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
@@ -163,17 +163,10 @@ object internal:
 
     given showable: Day is Showable = _.toString.tt
 
-  def tzInterpolator[parts <: Tuple: Type](insertions: Expr[Seq[Any]]): Macro[Timezone] =
-    import quotes.reflect.*
+  def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
+  :   Term of Timezone =
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-      case _               => strings
-
-    val name: String = recur[parts](Nil) match
+    val name: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a timezone literal cannot have substitutions")
 
@@ -181,7 +174,7 @@ object internal:
     catch case _: jt.zone.ZoneRulesException =>
       halt(m"${name.tt} is not a valid timezone identifier")
 
-    '{Timezone.unsafeFrom(${Expr(name)}.tt)(using Unsafe)}
+    '{Timezone.unsafeFrom(${Term(name)}.tt)(using Unsafe)}
 
   // A timestamp literal classified by its precision. The `ts"…"` macro maps each case to a
   // distinct result type: a bare year to `Year`, a year-month to `Monthstamp`, a date to
@@ -357,19 +350,10 @@ object internal:
 
     t"$n$suffix"
 
-  def tsInterpolator[parts <: Tuple: Type](insertions: Expr[Seq[Any]])
-  :   Macro[Year | Monthstamp | Date | Timestamp | Moment] =
+  def tsInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
+  :   Term of (Year | Monthstamp | Date | Timestamp | Moment) =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-      case _               => strings
-
-    val part: String = recur[parts](Nil) match
+    val part: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a timestamp literal cannot contain substitutions")
 
@@ -378,46 +362,39 @@ object internal:
         halt(error)
 
       case Right(parsed) =>
-        val result: Expr[Year | Monthstamp | Date | Timestamp | Moment] = parsed match
+        val result: Term of (Year | Monthstamp | Date | Timestamp | Moment) = parsed match
           case TsParsed.YearOnly(year) =>
-            '{Year(${Expr(year)})}
+            '{Year(${Term(year)})}
 
           case TsParsed.MonthOnly(year, month) =>
-            '{Monthstamp(Year(${Expr(year)}), Month.fromOrdinal(${Expr(month - 1)}))}
+            '{Monthstamp(Year(${Term(year)}), Month.fromOrdinal(${Term(month - 1)}))}
 
           case TsParsed.DateOnly(jdn) =>
-            '{Date.julianDay(${Expr(jdn)})}
+            '{Date.julianDay(${Term(jdn)})}
 
           case TsParsed.TimeOnly(jdn, hour, minute, second, nanos) =>
-            '{Timestamp(Date.julianDay(${Expr(jdn)}), Clockface(Base24(${Expr(hour)}),
-                Base60(${Expr(minute)}), Base60(${Expr(second)}), ${Expr(nanos)}))}
+            '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
+                Base60(${Term(minute)}), Base60(${Term(second)}), ${Term(nanos)}))}
 
           case TsParsed.ZoneOnly(jdn, hour, minute, second, nanos, zone) =>
             // A leap second is stored as `:60`; build the moment at `:59` and flag it `Inserted`.
             if second == 60 then
-              '{Timestamp(Date.julianDay(${Expr(jdn)}), Clockface(Base24(${Expr(hour)}),
-                  Base60(${Expr(minute)}), Base60(59), ${Expr(nanos)}))
-                  .in(Timezone.unsafeFrom(${Expr(zone)}.tt)(using Unsafe))
+              '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
+                  Base60(${Term(minute)}), Base60(59), ${Term(nanos)}))
+                  .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))
                   .copy(leap = Leap.Inserted)}
             else
-              '{Timestamp(Date.julianDay(${Expr(jdn)}), Clockface(Base24(${Expr(hour)}),
-                  Base60(${Expr(minute)}), Base60(${Expr(second)}), ${Expr(nanos)}))
-                  .in(Timezone.unsafeFrom(${Expr(zone)}.tt)(using Unsafe))}
+              '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
+                  Base60(${Term(minute)}), Base60(${Term(second)}), ${Term(nanos)}))
+                  .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))}
 
         result
 
 
-  def durInterpolator[parts <: Tuple: Type](insertions: Expr[Seq[Any]]): Macro[Timespan] =
-    import quotes.reflect.*
+  def durInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
+  :   Term of Timespan =
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-      case _               => strings
-
-    val part: String = recur[parts](Nil) match
+    val part: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a duration literal cannot contain substitutions")
 
@@ -426,26 +403,19 @@ object internal:
         halt(error)
 
       case Right((years, months, weeks, days, hours, minutes, seconds)) =>
-        '{ Timespan(${Expr(years)}, ${Expr(months)}, ${Expr(weeks)}, ${Expr(days)},
-              ${Expr(hours)}, ${Expr(minutes)}, Quantity(${Expr(seconds)})) }
+        '{ Timespan(${Term(years)}, ${Term(months)}, ${Term(weeks)}, ${Term(days)},
+              ${Term(hours)}, ${Term(minutes)}, Quantity(${Term(seconds)})) }
 
   // Compile-time `rec"R[n]/<start>/<period>"` literal — an ISO 8601 repeating interval. The start
   // is parsed by the timestamp parser (so its precise `Date`/`Timestamp`/`Moment` type flows out
   // via the transparent inline), and the period by the duration parser, tagged with the Gregorian
   // month radix so its calendar components add correctly.
-  def recInterpolator[parts <: Tuple: Type, origins <: Tuple: Type](insertions: Expr[Seq[Any]])
-  :   Macro[Recurrence.Literal] =
+  def recInterpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions: Term of Seq[Any] )
+    ( using Quotes )
+  :   Term of (? <: Recurrence.Literal) =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-      case _               => strings
-
-    val parts = recur[parts](Nil)
+    val parts = Interpolation.decodeParts[parts]
 
     val literal: String = parts match
       case List(part) => part
@@ -472,45 +442,48 @@ object internal:
               ( m"$repeats is not a valid repetition count (expected `R` or `Rn`)",
                 segment(0, repeats.length) )
 
-        val periodExpr: Expr[Timespan of Month.type] = parseDuration(period) match
+        val period2: Term of (Timespan of Month.type) = parseDuration(period) match
           case Left(error) =>
             halt(error, segment(periodOffset, period.length))
 
           case Right((y, mo, w, d, h, mi, s)) =>
-            '{Timespan(${Expr(y)}, ${Expr(mo)}, ${Expr(w)}, ${Expr(d)}, ${Expr(h)}, ${Expr(mi)},
-                  Quantity(${Expr(s)})).asInstanceOf[Timespan of Month.type]}
+            '{Timespan(${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
+                  Quantity(${Term(s)})).asInstanceOf[Timespan of Month.type]}
 
-        def build[point: Type](startExpr: Expr[point])
-        :   Expr[Recurrence of point by (Timespan of Month.type)] =
+        def build[point: Lucid](start: Term of point)
+        :   Term of (Recurrence of point by (Timespan of Month.type)) =
 
           repetitions match
             case None =>
-              '{Recurrence[point, Timespan of Month.type]($startExpr, $periodExpr)}
+              '{Recurrence[point, Timespan of Month.type]($start, $period2)}
 
             case Some(n) =>
-              '{Recurrence[point, Timespan of Month.type]($startExpr, $periodExpr, ${Expr(n)})}
+              '{Recurrence[point, Timespan of Month.type]($start, $period2, ${Term(n)})}
 
         parseTimestamp(start) match
           case Left(error) =>
             halt(error, segment(startOffset, start.length))
 
           case Right(TsParsed.DateOnly(jdn)) =>
-            build('{Date.julianDay(${Expr(jdn)})})
+            build[Date]('{Date.julianDay(${Term(jdn)})})
 
           case Right(TsParsed.TimeOnly(jdn, hour, minute, second, nanos)) =>
-            build('{Timestamp(Date.julianDay(${Expr(jdn)}), Clockface(Base24(${Expr(hour)}),
-                Base60(${Expr(minute)}), Base60(${Expr(second)}), ${Expr(nanos)}))})
+            build[Timestamp]:
+              '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
+                  Base60(${Term(minute)}), Base60(${Term(second)}), ${Term(nanos)}))}
 
           case Right(TsParsed.ZoneOnly(jdn, hour, minute, second, nanos, zone)) =>
             if second == 60 then
-              build('{Timestamp(Date.julianDay(${Expr(jdn)}), Clockface(Base24(${Expr(hour)}),
-                  Base60(${Expr(minute)}), Base60(59), ${Expr(nanos)}))
-                  .in(Timezone.unsafeFrom(${Expr(zone)}.tt)(using Unsafe))
-                  .copy(leap = Leap.Inserted)})
+              build[Moment]:
+                '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
+                    Base60(${Term(minute)}), Base60(59), ${Term(nanos)}))
+                    .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))
+                    .copy(leap = Leap.Inserted)}
             else
-              build('{Timestamp(Date.julianDay(${Expr(jdn)}), Clockface(Base24(${Expr(hour)}),
-                  Base60(${Expr(minute)}), Base60(${Expr(second)}), ${Expr(nanos)}))
-                  .in(Timezone.unsafeFrom(${Expr(zone)}.tt)(using Unsafe))})
+              build[Moment]:
+                '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
+                    Base60(${Term(minute)}), Base60(${Term(second)}), ${Term(nanos)}))
+                    .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))}
 
           case Right(_) =>
             halt
@@ -524,67 +497,67 @@ object internal:
   // compile-time literals (the `2012-Mar-8` form), validate the date against the Gregorian
   // calendar at compile time and emit its Julian day number directly. Otherwise emit the runtime
   // check, preserving today's behaviour. (Calendar-awareness is layered on in a later step.)
-  def monthstampMinus(left: Expr[Monthstamp], right: Expr[Int]): Macro[Date] =
-    import quotes.reflect.*
+  def monthstampMinus(left: Term of Monthstamp, right: Term of Int)(using Quotes): Term of Date =
+    // The names which inlining bound to the operators' arguments are replaced by those
+    // arguments; any `val` which is left in either tree is gathered, so that a reference to it
+    // can be followed to its value.
+    val left2 = left.underlying
+    val right2 = right.underlying
 
-    // `underlyingArgument` beta-reduces the inlined operators and exposes the proxy-val bindings as
-    // part of the tree; gather every `ValDef` so proxy references can be followed to their values.
-    val leftTree = left.asTerm.underlyingArgument
-    val rightTree = right.asTerm.underlyingArgument
+    def gather(statement: Statement, env: Map[Symbol, Term]): Map[Symbol, Term] =
+      def all(statements: List[Statement], env: Map[Symbol, Term]): Map[Symbol, Term] =
+        statements.fold(env): (env, statement) => gather(statement, env)
 
-    val collector = new TreeAccumulator[scala.collection.immutable.Map[Symbol, Term]]:
-      def foldTree(env: scala.collection.immutable.Map[Symbol, Term], tree: Tree)(owner: Symbol)
-      :   scala.collection.immutable.Map[Symbol, Term] =
+      statement match
+        case Definition.Val(symbol, body) =>
+          body.lay(env): body => gather(body, Map.define(env, symbol, body))
 
-        val env2 = tree match
-          case valDef: ValDef => valDef.rhs match
-            case Some(rhs) => env.updated(valDef.symbol, rhs)
-            case None      => env
+        case Term.Inlined(bindings, body) => gather(body, all(bindings, env))
+        case Term.Block(statements, body) => gather(body, all(statements, env))
+        case Term.Typed(body, _)          => gather(body, env)
+        case Term.TypeApply(function, _*) => gather(function, env)
+        case Term.Select(qualifier, _)    => gather(qualifier, env)
+        case application: Term.Apply      => all(application.args, gather(application.fun, env))
+        case _                            => env
 
-          case _ =>
-            env
-
-        foldOverTree(env2, tree)(owner)
-
-    val owner = Symbol.spliceOwner
-    val leftEnv = collector.foldTree(scala.collection.immutable.Map(), leftTree)(owner)
-
-    val env: scala.collection.immutable.Map[Symbol, Term] =
-      collector.foldTree(leftEnv, rightTree)(owner)
+    val env: Map[Symbol, Term] = gather(right2, gather(left2, Map()))
 
     // Matches the synthesized `asInstanceOf`/`$asInstanceOf$` casts inlining inserts.
     object Cast:
       def unapply(term: Term): Option[Term] = term match
-        case TypeApply(Select(body, "asInstanceOf" | "$asInstanceOf$"), _) => Some(body)
-        case _                                                             => None
+        case Term.TypeApply(Term.Select(body, name), _*)
+        if name == "asInstanceOf".tt || name == "$asInstanceOf$".tt =>
+          Some(body)
+
+        case _ =>
+          None
 
     // Strip the wrappers inlining inserts (`Typed`, `Block`, `Inlined`, casts) and follow proxy
     // `Ident`s to their bound right-hand sides.
     def strip(term: Term): Term = term match
-      case Inlined(_, _, body)                         => strip(body)
-      case Typed(body, _)                              => strip(body)
-      case Block(_, body)                              => strip(body)
-      case Cast(body)                                  => strip(body)
-      case ident: Ident if env.contains(ident.symbol)  => strip(env(ident.symbol))
-      case _                                           => term
+      case Term.Inlined(_, body) => strip(body)
+      case Term.Typed(body, _)   => strip(body)
+      case Term.Block(_, body)   => strip(body)
+      case Cast(body)            => strip(body)
+      case ident: Term.Ident     => ident.symbol.let(env.at(_)).lay(term)(strip(_))
+      case _                     => term
+
+    def named(function: Term, names: Text*): Boolean =
+      function.symbol.lay(false): symbol => names.has(symbol.name)
 
     // An `Int` constant, also peering through opaque wrappers like `Year(_)`/`Day(_)`.
     def constInt(term: Term): Optional[Int] = strip(term) match
-      case Literal(IntConstant(value))                       => value
-
-      case Apply(fn, scala.collection.immutable.List(arg)) if fn.symbol.name == "apply" =>
-        constInt(arg)
-
-      case _                                                 => Unset
+      case Term.Literal(value: Int)                                      => value
+      case Term.Apply(function, argument) if named(function, "apply".tt) => constInt(argument)
+      case _                                                             => Unset
 
     // The zero-based ordinal of a `Month` enum-case reference (e.g. `Mar`).
     def monthOrdinal(term: Term): Optional[Int] =
-      val name = strip(term).symbol.name
-      monthNames.where(_ == name).let(_.n0)
+      strip(term).symbol.let(_.name.s).let: name => monthNames.where(_ == name).let(_.n0)
 
     // The calendar contextually in scope, if any. Used at runtime for the deferred check, and at
     // compile time when we recognise it as one whose validation we can run here.
-    val summoned: Option[Expr[RomanCalendar]] = Expr.summon[RomanCalendar]
+    val summoned: Optional[Term of RomanCalendar] = Term.summon[RomanCalendar]
 
     // `Monthstamp - day` is for dates the expansion can check: when a year, month, day or
     // calendar is not known here, the expression is a compile error naming it, rather than a
@@ -604,37 +577,34 @@ object internal:
     // alias of one (`given julian: RomanCalendar = calendars.julianCalendar`) is followed to its
     // right-hand side, which is available for a definition in the current compilation unit.
     // Anything else is `Unset`, and the expansion halts.
-    def recognise(expr: Expr[RomanCalendar]): Optional[RomanCalendar] =
-      val symbol = strip(expr.asTerm).symbol
-
-      if symbol.fullName.contains(".calendars.") then symbol.name match
+    def recognise(term: Term): Optional[RomanCalendar] = strip(term).symbol.let: symbol =>
+      if symbol.fullName.s.contains(".calendars.") then symbol.name.s match
         case "gregorianCalendar" => calendars.gregorianCalendar
         case "julianCalendar"    => calendars.julianCalendar
         case "papalCutover"      => calendars.papalCutover
         case "britishCutover"    => calendars.britishCutover
         case _                   => Unset
-      else if symbol.isValDef then symbol.tree match
-        case ValDef(_, _, Some(rhs)) => recognise(rhs.asExprOf[RomanCalendar])
-        case _                       => Unset
-      else Unset
+      else symbol match
+        case field: Symbol.Field => field.body.let(recognise(_))
+        case _                   => Unset
 
     // The calendar to validate against at compile time: the recognised contextual one, or the
     // Gregorian default when none is in scope.
     val staticCalendar: Optional[RomanCalendar] =
-      summoned.map(recognise).getOrElse(calendars.gregorianCalendar)
+      summoned.lay[Optional[RomanCalendar]](calendars.gregorianCalendar)(recognise(_))
 
     // Validate a literal `Monthstamp(Year(y), month)` minus a literal `day` at compile time. Note
     // the plain control flow (no `Optional.lay`/`let` around the quoted trees): wrapping inline
     // `Optional` combinators around quotes crashes the compiler in `pickleQuotes`.
-    strip(leftTree) match
-      case Apply(fn, scala.collection.immutable.List(yearArg, monthArg))
-      if fn.symbol.name == "apply" || fn.symbol.name == "<init>" =>
-        (constInt(yearArg), monthOrdinal(monthArg), constInt(rightTree)) match
+    strip(left2) match
+      case Term.Apply(function, yearArg, monthArg)
+      if named(function, "apply".tt, "<init>".tt) =>
+        (constInt(yearArg), monthOrdinal(monthArg), constInt(right2)) match
           case (year: Int, month: Int, day: Int) =>
             staticCalendar match
               case calendar: RomanCalendar =>
                 jdnOf(calendar, year, month + 1, day, named = true) match
-                  case Right(jdn)  => '{Date.julianDay(${Expr(jdn)})}
+                  case Right(jdn)  => '{Date.julianDay(${Term(jdn)})}
                   case Left(error) => halt(error)
 
               case _ =>
@@ -646,28 +616,27 @@ object internal:
       case _ =>
         unresolved(m"the month is not a literal `Monthstamp`")
 
-  def validTime(time: Expr[Double], pm: Boolean): Macro[Clockface] =
-    import quotes.reflect.*
-
-    time.asTerm match
-      case Inlined(None, Nil, lit@Literal(DoubleConstant(d))) =>
+  def validTime(time: Term of Double, pm: Boolean)(using Quotes): Term of Clockface =
+    time.uninlined match
+      case lit @ Term.Literal(d: Double) =>
         val hour = d.toInt
         val Base60(minutes: Base60) = ((d - hour) * 100 + 0.5).toInt: @unchecked
 
-        if minutes >= 60 then halt(73, 2, m"a time cannot have a minute value above 59", lit.pos)
-        if hour < 0 then halt(73, 11, m"a time cannot be negative", lit.pos)
-        if hour > 12 then halt(73, 1, m"a time cannot have an hour value above 12", lit.pos)
+        val position = lit.position
+
+        if minutes >= 60 then halt(73, 2, m"a time cannot have a minute value above 59", position)
+        if hour < 0 then halt(73, 11, m"a time cannot be negative", position)
+        if hour > 12 then halt(73, 1, m"a time cannot have an hour value above 12", position)
 
         val Base24(hours: Base24) = (hour + (if pm^(hour == 12) then 12 else 0))%24: @unchecked
-        val length = lit.pos.endColumn - lit.pos.startColumn
 
-        Position.ofMacroExpansion.sourceCode.get.tt match
+        Position.expansion.source.or(t"") match
           case r"[0-9][0-9]?\.[0-9][0-9][^0-9]*" =>
 
           case other =>
-            halt(73, 7, m"the time should have exactly two minutes digits", lit.pos)
+            halt(73, 7, m"the time should have exactly two minutes digits", lit.position)
 
-        '{Clockface(${Expr[Base24](hours)}, ${Expr[Base60](minutes)}, 0)}
+        '{Clockface(${Term[Base24, Base24](hours)}, ${Term[Base60, Base60](minutes)}, 0)}
 
       case _ =>
         halt(73, 8, m"expected a literal double value")
