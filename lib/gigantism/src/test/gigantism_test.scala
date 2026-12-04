@@ -40,6 +40,8 @@ case class Shape(name: Text)
 
 case class Missing(name: Text)
 
+class Lonely
+
 object Colours:
   given red: Colour = Colour(t"red")
   given green: Colour = Colour(t"green")
@@ -127,3 +129,33 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       test(m"A type known only as a value can be quoted"):
         none[Text]
       . assert(_ == None)
+
+    suite(m"Symbols"):
+      test(m"A class is known by its kind, owner and companion"):
+        kind[Colour]
+      . assert(_ == t"class Colour in gigantism, companion Colour, as gigantism.Colour")
+
+      test(m"A class without a companion says so"):
+        kind[Lonely]
+      . assert(_ == t"class Lonely in gigantism, no companion, as gigantism.Lonely")
+
+      test(m"An opaque type is an alias, not a class"):
+        kind[Text]
+      . assert(_ == t"alias Text")
+
+      test(m"A method call refers to a method"):
+        termKind(Colour(t"red"))
+      . assert(_ == t"method apply")
+
+      test(m"An object refers to a module"):
+        termKind(Colours)
+      . assert(_ == t"module Colours")
+
+      test(m"A local value refers to a field"):
+        val count: Int = 3
+        termKind(count)
+      . assert(_ == t"field count, as count")
+
+      test(m"A literal refers to no definition"):
+        termKind(42)
+      . assert(_ == t"none")
