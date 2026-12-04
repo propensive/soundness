@@ -37,12 +37,13 @@ import scala.reflect.TypeTest
 import dotty.tools.dotc.ast.tpd
 
 import murmuration.*
+import prepositional.*
 
 object Apply:
-  given test: [scrutinee <: Term] => TypeTest[scrutinee, Shaped[Apply]] =
+  given test: TypeTest[Term, Term in Apply] =
     shapeTest(_.isInstanceOf[tpd.Apply])
 
-  def unapply(term: Shaped[Apply]): (Term, List[Term]) = (term.fun, term.args)
+  def unapply(term: Term in Apply): (Term, List[Term]) = (term.fun, term.args)
 
   extension (term: Term { type Form <: Apply })
     def fun: Term = wrapTerm(term.tree.asInstanceOf[tpd.Apply].fun)

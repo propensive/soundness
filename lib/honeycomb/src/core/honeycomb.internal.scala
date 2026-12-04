@@ -228,8 +228,10 @@ object internal:
                   nextHole()
                   '{$array(${Expr(index)}) = $scrutinee.attributes(${Expr(head)}); true}
 
+                // The scrutinee is an `Optional[String]`, which the variable's type keeps
+                // (`-Zscrutinee-binders`), so the type to lift at is given.
                 case text: Text =>
-                  '{$scrutinee.attributes(${Expr(head)}) == ${Expr(text)}}
+                  '{$scrutinee.attributes(${Expr(head)}) == ${Expr[Text](text)}}
 
               '{$expr && $boolean}
 

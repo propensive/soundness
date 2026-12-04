@@ -35,12 +35,13 @@ package gigantism
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
+import prepositional.*
 
 object Literal:
-  given test: [scrutinee <: Term] => TypeTest[scrutinee, Shaped[Literal]] =
+  given test: TypeTest[Term, Term in Literal] =
     shapeTest(_.isInstanceOf[tpd.Literal])
 
-  def unapply(term: Shaped[Literal]): Some[Any] = Some(term.value)
+  def unapply(term: Term in Literal): Some[Any] = Some(term.value)
 
   extension (term: Term { type Form <: Literal })
     def value: Any = term.tree.asInstanceOf[tpd.Literal].const.value

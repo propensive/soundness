@@ -49,8 +49,6 @@ import prepositional.*
 opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind; type Form } =
   Types.Type & scala.caps.Pure & { type Topic <: AnyKind; type Form }
 
-opaque type TypeShaped[form] <: Type in form = Type in form
-
 object Type extends scala.caps.Pure:
   given typeIsQuoted: [topic <: AnyKind] => Quotes
   =>  Conversion[Type of topic, scala.quoted.Type[topic]] =
@@ -90,9 +88,9 @@ private def unmarked(tpe: Types.Type)(using Contexts.Context): Types.Type = tpe 
 private[gigantism] def wrapType(raw: Types.Type): Type = raw.asInstanceOf[Type]
 extension (tpe: Type) private[gigantism] def rawType: Types.Type = tpe
 
-private[gigantism] def typeShapeTest[scrutinee <: Type, form](predicate: Types.Type -> Boolean)
-:   TypeTest[scrutinee, TypeShaped[form]] =
+private[gigantism] def typeShapeTest[form](predicate: Types.Type -> Boolean)
+:   TypeTest[Type, Type in form] =
 
-  new TypeTest[scrutinee, TypeShaped[form]]:
-    def unapply(tpe: scrutinee): Option[tpe.type & TypeShaped[form]] =
-      if predicate(tpe) then Some(tpe.asInstanceOf[tpe.type & TypeShaped[form]]) else None
+  new TypeTest[Type, Type in form]:
+    def unapply(tpe: Type): Option[tpe.type & (Type in form)] =
+      if predicate(tpe) then Some(tpe.asInstanceOf[tpe.type & (Type in form)]) else None

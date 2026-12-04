@@ -37,12 +37,13 @@ import scala.reflect.TypeTest
 import dotty.tools.dotc.ast.tpd
 
 import anticipation.*
+import prepositional.*
 
 object Ident:
-  given test: [scrutinee <: Term] => TypeTest[scrutinee, Shaped[Ident]] =
+  given test: TypeTest[Term, Term in Ident] =
     shapeTest(_.isInstanceOf[tpd.Ident])
 
-  def unapply(term: Shaped[Ident]): Some[Text] = Some(term.name)
+  def unapply(term: Term in Ident): Some[Text] = Some(term.name)
 
   extension (term: Term { type Form <: Ident })
     def name: Text = term.tree.asInstanceOf[tpd.Ident].name.toString.tt

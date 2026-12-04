@@ -37,12 +37,13 @@ import scala.reflect.TypeTest
 import dotty.tools.dotc.ast.tpd
 
 import anticipation.*
+import prepositional.*
 
 object Select:
-  given test: [scrutinee <: Term] => TypeTest[scrutinee, Shaped[Select]] =
+  given test: TypeTest[Term, Term in Select] =
     shapeTest(_.isInstanceOf[tpd.Select])
 
-  def unapply(term: Shaped[Select]): (Term, Text) = (term.qualifier, term.name)
+  def unapply(term: Term in Select): (Term, Text) = (term.qualifier, term.name)
 
   extension (term: Term { type Form <: Select })
     def qualifier: Term = wrapTerm(term.tree.asInstanceOf[tpd.Select].qualifier)

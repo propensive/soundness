@@ -43,7 +43,7 @@ object Macros:
   def shape(term: Term of Int)(using Quotes): Term of Text =
     val description: Text = term.uninlined match
       case term@Apply(function@Select(qualifier, name), arguments) =>
-        val application: Term in Apply = term
+        val application: Term of Int in Apply = term
         val selection: Term in Select = function
         t"apply ${qualifier.show} $name ${List.size(application.args)}"
 
@@ -57,8 +57,8 @@ object Macros:
 
   // Swaps the operands of an addition, matching on a quote.
   def swap(term: Term of Int)(using Quotes): Term of Int = term match
-    case Quoted('{ ($left: Int) + ($right: Int) }) => '{$right + $left}
-    case _                                        => term
+    case '{ ($left: Int) + ($right: Int) } => '{$right + $left}
+    case _                                => term
 
   // Describes a type by its shape.
   def typeShape[topic <: AnyKind](tpe: Type of topic)(using Quotes): Term of Text =
@@ -103,22 +103,9 @@ object Macros:
 
     lift(description)
 
-  // The `Expr`-typed entry points: a top-level splice admits no conversion.
-  def shapeEntry(expr: Expr[Int])(using Quotes): Expr[Text] = shape(expr)
-  def swapEntry(expr: Expr[Int])(using Quotes): Expr[Int] = swap(expr)
-
-  def typeShapeEntry[topic <: AnyKind: scala.quoted.Type](using Quotes): Expr[Text] =
-    typeShape(Type[topic])
-
-  def noneEntry[topic: scala.quoted.Type](using Quotes): Expr[Option[topic]] =
-    none(Type[topic])
-
-  def kindEntry[topic <: AnyKind: scala.quoted.Type](using Quotes): Expr[Text] = kind(Type[topic])
-  def termKindEntry(expr: Expr[Any])(using Quotes): Expr[Text] = termKind(expr)
-
-inline def kind[topic <: AnyKind]: Text = ${Macros.kindEntry[topic]}
-inline def termKind(inline value: Any): Text = ${Macros.termKindEntry('value)}
-inline def shape(inline value: Int): Text = ${Macros.shapeEntry('value)}
-inline def swap(inline value: Int): Int = ${Macros.swapEntry('value)}
-inline def typeShape[topic <: AnyKind]: Text = ${Macros.typeShapeEntry[topic]}
-inline def none[topic]: Option[topic] = ${Macros.noneEntry[topic]}
+inline def kind[topic <: AnyKind]: Text = ${Macros.kind(Type[topic])}
+inline def termKind(inline value: Any): Text = ${Macros.termKind('value)}
+inline def shape(inline value: Int): Text = ${Macros.shape('value)}
+inline def swap(inline value: Int): Int = ${Macros.swap('value)}
+inline def typeShape[topic <: AnyKind]: Text = ${Macros.typeShape(Type[topic])}
+inline def none[topic]: Option[topic] = ${Macros.none(Type[topic])}

@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-a98892d42642338d-pro-1.3.0"
+  val scalaVersion = "3.11.0-a98892d42642338d-pro-1.4.0"
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -99,8 +99,13 @@ object settings:
     "-Zpure-iarrays",
     "-Zfrozen-pure",
     "-Zgatherable-varargs",
+    // A pattern whose type is a refinement is tested by a given `TypeTest`, and the variable it
+    // binds keeps the scrutinee's type: gigantism's `case term@Apply(..)` on a `Term of Int`
+    // is checked against the tree's class, and binds a `Term of Int in Apply`.
+    "-Zrefined-type-tests",
     "-Zretains-bounds",
     "-Zretains-skolems",
+    "-Zscrutinee-binders",
     "-Zspreadable-varargs",
     "-Zunboxed-pure-types",
     "-Zunion-captures",
