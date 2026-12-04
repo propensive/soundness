@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1c427858cb9c310e01718766bdcff197
++ The type-level collections do that. A macro which is parameterised by static data, such as a
+
+@ 0 1 0 14884fb48f70109f0ddc47ba746b5396
++ the same for an `Expr` or a `Symbol`. The result is coloured through a `TastyPalette`, so it
+
+@ 0 1 0 015cc8664c212cc317a01d4c07928af9
++ for performance work which must verify what the optimiser did, and not assume it.

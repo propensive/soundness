@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 14618dbc5850c4ec0238dea2b1cae9cf
++ row  `Unknown`  the failure was not recognised as one of the others
+
+@ 0 1 0 1d2253c442515e400ea29d9c1cc96b0a
++ - [OAuth](oauth.md#credentials-for-a-typed-client) obtains the token an authorised request sends.

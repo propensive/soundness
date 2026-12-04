@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 0fd43ef46a127153119ad58523e7098b
++     `Calendar` is only a way of labelling it with a year, a month and a day, so the
+
+@ 0 1 0 10131d613c57053a034aec526e5f337c
++       localised description of an `Rrule` need. One is imported by name;
+
+@ 0 1 0 08bd6b63328929061e7b67bac9bbcb5e
++       `Timestamp.monthShowable` and the localised description of an `Rrule` need. One is
+
+@ 0 1 0 00ba2fe4c3db3f6c097d3f5340ba6cd5
++       twenty-four hours centred on the leap instant, so there is no `23:59:60` and the clock
+
+@ 0 1 0 12bdc716caafaf260abc45d668993e3f
++       splices `Date.julianDay(n)`. A non-literal year, month or day, or an unrecognised
+
+@ 0 1 0 048930f1ba4c032f1a93926c85fc3c07
++         The `Abstractable` and `Instantiable` for every `Quantity[units]` normalisable to
+
+@ 0 1 0 1b4f4d42c5fc5a4e1e3e09f3f42110db
++       honours the same gap policy as a moment; with no overlap selector it grounds at the
+
+@ 0 1 0 104db40214ecb5d91d60e2beebd1cf9b
++       The difference of the two grounded instants, in seconds, so it honours DST (an hour
+
+@ 0 1 0 1923a1538f843d0008c4177f78fc51c4
++       `t"MAR"` (the name is lower-cased and capitalised before lookup).
+
+@ 0 1 0 0f6560b5f0c6b32f0b4d21ccacc18ff5
++       `2012-Feb-30`; a non-literal operand, or an unrecognised calendar, is a compile error
+
+@ 0 1 0 096971b140e847b80701d50599878042
++       add correctly — `1*Month` honours calendar months (and so needs a `Calendar` and a
+
+@ 0 1 0 0c3b88b95318d39605df8d2ab0a7185f
++       apply to it. Note the month-end behaviour: a monthly recurrence from the 31st drifts
+
+@ 0 1 0 1cf4a138619c59101d8287ef2e35b422
++       Takes any `Quantity` normalisable to seconds (`3*Second`, `500*Milli(Second)`), and
+
+@ 0 1 0 1d5b770c0a5a1f21194e05cf2ada549e
++       (it has no months) but a labelling of a Gregorian date, so the `RomanCalendar` is
+
+@ 0 1 0 0779933a7545cdef0a3766d88b24e2bb
++     materialiser consults for each function's module id. `wasiApis.wasiClockApi` is its one
+
+@ 0 1 0 1cd1e43b407f62f8155ed8bf426c9e97
++       WASI host's clocks. Both givens are `inline`, so the Wasm component import materialises

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 129d0e484d2496120153c5b31ef66d65
++ row  `Xml.Doctype`  a `<!DOCTYPE>` declaration, which serialises back verbatim
+
+@ 0 2 0 10b4b74bd90b198610f384dacbcb9eea
++ row  `Xml.emit(document)`  a fibre  the text, through an iterator
++ row  `Streamable` by `Text`  a fibre  the text, as a stream
+
+@ 0 1 0 0f8634b5a8c64a621ed893b5b88bf88a
++ The push form of `Xml.emit` serialises a `Document[Xml]`, with its header, and hands each block
+
+@ 0 1 0 065e3b5556e6eee00b17483589a09e20
++ `Document[Xml]` serialise on a fibre, under a [`supervise`](concurrency.md) block:

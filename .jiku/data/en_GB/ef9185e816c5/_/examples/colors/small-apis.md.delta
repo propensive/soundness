@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 0f94b54aa5dc6d370a561d3f6f663dfb
++ # One method converts to every colour space
+
+@ 0 2 0 1811eb0205f8647b01b77a050a9e4219
++ There is no `toHsl`, `rgbToLab` or `asCmyk`. A colour is converted with `to`, which takes the
++ space that is wanted, and reaches it from whichever space the colour is in.

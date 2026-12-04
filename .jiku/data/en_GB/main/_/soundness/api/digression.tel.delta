@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 1b677330583a048a061e867507b99329
++     - `digression.ansi` — `StackTracePalette` and the `teletypeables` package: coloured,
+
+@ 0 1 0 0e67cfb59cf08c0906bfe831a4a47e12
++       which is how `idempotent` recognises a site. It is `Findable`, so it may be summoned as
+
+@ 0 1 0 163dcfd99c68583200726b91e9399d3a
++       (`.communicable`), and, with the `digression.ansi` component, in colour with `teletype`
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   the colours a terminal stack trace is drawn in: message, file, method, line and accents
+
+@ 0 4 0 07bf89586b62de5412dad5d19e59e4a5
++       An `iridescence.Palette` of sRGB colours for the `teletypeables` renderings, in the
++       `digression.ansi` component: the `#message`, `#file`, `#method` and `#line` colours, a
++       `#separator`, and five accents which colour the frames' packages in turn, so frames from
++       one package share a colour. The companion's `.default` is in implicit scope; a given of
+
+@ 0 6 0 0da9874e8e08c4740102d056d0d5a2af
++   entry #Form   the colour space of the palette, `Srgb`
++   entry #message   the colour of the exception line and of `caused by:`
++   entry #file   the colour of file names
++   entry #method   the colour of method names
++   entry #line   the colour of line numbers
++   entry #separator   the colour of separators: `at`, `.`, `:`
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   the coloured terminal renderings of traces, frames, methods and exceptions, imported by name
+
+@ 0 1 0 0f6d00e8b7ac43910697d65ab461a559
++   entry .stackTraceTeletype   a trace as a borderless table: one row per frame, aligned, coloured by package

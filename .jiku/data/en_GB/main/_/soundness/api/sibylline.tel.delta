@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1cfd7e125fa595a71021b2087ef5afb9
++     detail and agree in every concept, so the concepts are modelled once — `Llm.Message`,
+
+@ 0 1 0 0829427f4fe79c72027e1679899f6921
++         says whether it honours `Exchange#format` natively. The library's four dialects

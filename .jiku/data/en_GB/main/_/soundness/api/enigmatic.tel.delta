@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 1 0 1a7e93fef0163e3f1f7cb4f3d44a5667
++         The contract `#aes` and the legacy block ciphers fulfil. `transformation` is the full
+
+@ 0 1 0 0bff6ee2851135571d670c329c4764d2
++         The contract `#rsa` fulfils. Keys are PKCS#8 (private) and `SubjectPublicKeyInfo`
+
+@ 0 1 0 144c53e7917a6c0f0d48ce00edd641a9
++         members, fulfil. `verify` answers `false` rather than throwing when a signature is
+
+@ 0 1 0 028e80b834b6766616025e5bdaffad61
++         The contract the structural `x25519` and `ecdh` members fulfil. `generateKeyPair`
+
+@ 0 1 0 1a8597a928bb3b761e2a2b2587dd49ed
++         The contract the structural `chaCha20` member fulfils: `xor` applies the keystream for
+
+@ 0 1 0 0d1ef270d6bc644a0cc71e4f79337860
++         The contract the structural `aesGcm` and `chaCha20Poly1305` members fulfil. `seal`
+
+@ 0 1 0 1cd96a8d4f3f49db06aab6d5d3fa2eb2
++       The array is materialised from wherever the cloak stores it and zeroed in a `finally`
+
+@ 0 1 0 00bfbe7c27b1860c1663c89e5a220701
++       (`#public`, `#sign`, `uncloak`, `agree`) materialise it transiently through the cloak and
+
+@ 0 1 0 0c3782d99d85094b0dea72ddce603454
++       library knows, for recognising an identifier and for naming what was found.
+
+@ 0 1 0 1a6dd82abb0ea7d216fe27286190e1b4
++       The module-lattice signature scheme standardised from CRYSTALS-Dilithium, as
+
+@ 0 1 0 074c2ff0278dda7716da8a3f650cbf0b
++       `Encodable in Data`, so it serialises through any base encoding.
+
+@ 0 1 0 05887d8c878e793013c1cc6a71ae68d2
++       capture set_, _outlives its scope_). The key material is materialised through the key's
+
+@ 0 1 0 1d7b68f8c8a6bcc31c38ed20d1f6c114
++       Decoding is **total**: a tag not modelled here — `T61String`, `BMPString`,
+
+@ 0 1 0 0f17d606c5cc2b411345e254125b37de
++       of every modelled type, and the `tagClass` of an `Asn1.Unknown` holding an unmodelled
+
+@ 0 1 0 110edc3d846de98d09ef7427d6c034eb
++       Application-class tags are not modelled, so a value with one decodes to `Asn1.Unknown`
+
+@ 0 1 0 0aee074b8e7c0eca18b32792df9297bc
++       Private-class tags are not modelled, so a value with one decodes to `Asn1.Unknown`
+
+@ 0 1 0 047956a622715303099a5573203f4b44
++       would recognise.

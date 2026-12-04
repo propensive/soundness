@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 18f5196867be3432118d5ecc6ce7ac26
++     immutable, typed values, so that a program can inspect what the compiler and the optimiser
+
+@ 0 1 0 155c5559d63c07020bf79fa70b80ba39
++       Constructors appear as `<init>`, a static initialiser as `<clinit>`, and the compiler's
+
+@ 0 1 0 10229fdfb41cb445128fd1b23978b412
++         `L(t"top")`, and an uninitialised object to `L(t"uninit")`.
+
+@ 0 1 0 18e07f7b267c4c721b2131ca9304dec0
++   entry .Linearized   one instruction of a linearised listing, with its inlining depth and the method it came from
+
+@ 0 1 0 0718c4730e3914de0d9c1e5c29359049
++     entry .teletypeable   renders a linearised listing, indented two spaces per level of depth
+
+@ 0 1 0 064e174785643f29141474877ff06845
++       resolution, including a failed one, is memoised, which keeps a walk over many classes'
+
+@ 0 1 0 06c4574ef4801a24125fed1158f5c42b
++       and its optimiser produce, not for a hot path.
+
+@ 0 1 0 0810a6f060803bb215375b578a2b1514
++     method a linearised instruction came from; `sourceCode`, for line numbers; and `outline`,

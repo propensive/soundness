@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0b821bff3c6dad26133126a318251184
++ row  `logFormats.ansiTimestampedLogFormat`  how an event is written: here, with colour, for a terminal
++ row  the `LogPalette`  the colours which that format uses
+
+@ 0 1 0 1f5337a17cdf50d6022e8e10cbdf5381
++ row  `ansiTimestampedLogFormat`  a dimmed timestamp and the level on a coloured ground  a terminal

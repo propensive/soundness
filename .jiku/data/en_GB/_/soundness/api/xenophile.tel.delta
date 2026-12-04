@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 2 0 0f6936cf522e428108e736714918e259
++       `Emission` is not a materialiser's name_, and none loadable is _xenophile: no
++       materialiser for this foreign source language is on the classpath_.
+
+@ 0 1 0 1d820d22d9a622431434ec9dbcf19574
++       finding an ecosystem's dialect and materialiser reflectively, and the per-compilation
+
+@ 0 1 0 1b8ebf91e1e18e95130e4ffca02ca005
++   entry .invoke   the macro behind `call`: finds the receiver's materialiser and lets it emit the call
+
+@ 0 1 0 0ac1508e4195a6ab032a0fd342ff3ba3
++       Registration belongs in the initialiser of the object which makes the calls, before any
+
+@ 0 1 0 045db9b834ec9686055fdae6442e53aa
++       initialiser, so no concurrent call races the registration.
+
+@ 0 1 0 121587de9e37039115f61852bede3148
++       materialises in a `.js` compilation.
+
+@ 0 1 0 0219a97e817affd70ffbc221ab08d922
++       This backend materialises nullary calls, `receiver.method()`; marshalling arguments
+
+@ 0 1 0 056de0d9b4f8d2381bdf4680aff40e67
++       compiles on the JVM, where the macro runs, and the call materialises only at a
+
+@ 0 1 0 1fb457df746d71b213dc32aff8528d62
++       classfile (through `KotlinDialect`), and materialises immediately as a direct, statically
+
+@ 0 1 0 1381bfbaa2da863f1c1ef0549397db60
++       `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `invoke` materialises the
+
+@ 0 1 0 19533e8420bd9c0b00d7c2d1cf0262e5
++   entry #Emission   the materialiser's name, `xenophile.KotlinInvoke`
+
+@ 0 1 0 1959d622d07817381597d3d8f9e4ed70
++       identity (`JvmMember`) for the materialisers `KotlinInvoke` and `KotlinFacade` to emit
+
+@ 0 1 0 1fac76508b0396f7169aee0d18b3cc8e
++         The side-table entry the materialisers emit from. It records the declaring class
+
+@ 0 1 0 076df285618c45491f08594903357b26
++ entry .KotlinInvoke   the materialiser which turns a Kotlin `Foreign` navigation into a direct JVM call
+
+@ 0 1 0 093497c4c371023f04b1c620f6bada84
++       reflection. It materialises calls to top-level (static) functions; an instance member, or
+
+@ 0 1 0 0c5b8ed7ec814453077c1d1c5da938e9
++       access against `KotlinDialect`'s metadata and materialise it as a direct JVM call. The
+
+@ 0 1 0 0d01ddd7a9c5f81318290efd2efa513b
++       `TypescriptDialect`, the `#Grammar`, and a navigation materialises through the JS backend
+
+@ 1 1 0 06549fed71487ae30cbfaccbca6daaf5
++   entry #Emission   the materialiser's name, `xenophile.JsInvoke`
+
+@ 0 1 0 15b7ab5b79a0bac8104a4c9ff181fd4d
++       partials are resolved by `WebIdlDialect`, the `#Grammar`. A navigation materialises
+
+@ 1 1 0 0d4ac79484fc68d304c653eedbf6f4be
++   entry #Emission   the materialiser's name, `xenophile.JsInvoke`
+
+@ 0 1 0 03c2bda6481e254e00673319a836999d
++       `WitDialect`, the `#Grammar`, and `invoke` materialises it through the Wasm backend
+
+@ 0 1 0 1b137199793be58106a5030b275f2e3d
++   entry #Emission   the materialiser's name, `xenophile.WasmInvoke`

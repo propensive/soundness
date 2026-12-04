@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 195a88d85ac20c61021894a9dcb932fe
++   copied verbatim into ypsiloid) becomes a gossamer-level helper; a CSI tokeniser in
+
+@ 0 2 0 063f117b558a6038101b8da318e08910
++   and friends generate sequences -- and contains no parser, so this means writing a tokeniser,
++   not moving one. The two consumers then differ in the ways that make a tokeniser hard to share:
+
+@ 0 1 0 18e2eb36a9bddbe30db4835345f9c9cb
++   `Keypress.Escape` rather than failing, because a user may type anything. A shared tokeniser
+
+@ 0 1 0 055817ba926298ff11a97d84254544ba
++ and degustation atomisers, and gastronomy's multihash.
+
+@ 0 1 0 1fdc33e7d286c8110c082f7698df0891
++ *not* free them from the scala3-compiler jar itself: the tokeniser imports
+
+@ 0 1 0 02ae48d711490eea0b4db0f92e7c6663
++ abstracted into a resolver interface that `harlequin.scala` supplies, with the tokenised

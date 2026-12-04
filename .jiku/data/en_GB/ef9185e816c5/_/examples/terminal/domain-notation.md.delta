@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0d442a1a3529af810a3b7298fa7ce2d8
++ An escape code sets a colour and cannot restore the one before it. In the `e"…"` interpolator a

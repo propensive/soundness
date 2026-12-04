@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 126278b463bc63ba0e37d830443031f3
++     **Why some forwarders are hand-written.** A synthesised `export` forwarder is a plain
+
+@ 0 1 0 0a95fd7b214769d90bc119a0f7b75fe7
++     running application's JAR in place, externalising its published dependencies; burdock's
+
+@ 0 1 0 1c7c05983cf8c53510c4ec4710763830
++     `Transport`, needing a `Buffering`. A synthesised forwarder would lose the dependent
+
+@ 0 1 0 151410642f5656b5155bf286d0bc6e7d
++     Model import; like `invoke`, it is plain `inline` so the import materialises at the
+
+@ 0 1 0 1f7a810a4b5c08c006ffdde3c7728117
++       hand-written forwarders to `scintillate.httpServers`, because a synthesised export

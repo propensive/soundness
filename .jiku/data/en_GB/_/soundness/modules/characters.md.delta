@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0611093ceb1692c018b1501a0906377f
++ in scope. Three sanitisers decide between failing, dropping and replacing:
+
+@ 0 1 0 16427fbeb917787b0896030eb2b2e734
++ column  Sanitiser
+
+@ 0 1 0 00b4cb6e5fd64eca14744532543c3c43
++ Which behaviour is right depends on the data. Strictness suits input which should be trusted
+
+@ 0 1 0 044634f91d430c951faba2d5f5417b78
++ A fourth sanitiser keeps both. `accrueSanitizer` carries on decoding, as the skipping one does,
+
+@ 0 1 0 05cb83fe09c9402d06b87bac709680c5
++ Every other charset uses the sanitiser in scope.

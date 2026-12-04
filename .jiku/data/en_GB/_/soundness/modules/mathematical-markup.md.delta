@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 124631dc214e34d31c3f1ba07fdde382
++ of rows, fractions, scripts and roots, which browsers render natively. That tree is modelled
+
+@ 0 1 0 142bd4d441be4e6c05c0f947e60d0e10
++ tree, and serialises back out of it.
+
+@ 0 1 0 009096ae60044d5204169d7c85c3f37b
++ role, which parses to MathML and serialises back. The source stays readable, the output is a
+
+@ 0 1 0 10ed88631cbedc3d19cfebb2aa385e43
++ The other elements, such as `Mtext`, `Mspace`, `Mstyle` and `Mpadded`, are modelled the same
+
+@ 0 1 0 07a80dde61ee0771049f6558a3e32a7d
++ `largeop="true"`, *times* `(a)`. Open-valued attributes, which are lengths, colours and integers,
+
+@ 0 2 0 1b5470ab4995d54f120ad1008a5ebc15
++ Grouping decides what a directive applies to. `(x↗2)●(red)` colours the whole superscript, while
++ `x↗2●(red)` colours only the `2`:
+
+@ 0 2 0 1094f5ea18e4fd000cac77a89fb63f53
++ row  `●[colour]`  `mathcolor`  foreground colour
++ row  `▨[colour]`  `mathbackground`  background colour
+
+@ 0 1 0 06febcc542bdb52d07f5bbabb45d863d
++ row  `⦱`  `mathvariant`  upright, cancelling automatic italicisation
+
+@ 0 1 0 1dad174a2d0edf890c00470d68f8d609
++ parsed expression serialises and parses again to the same tree:
+
+@ 0 1 0 10f8f84db4e4bdb10a1f1b4491e56a6b
++ serialised approximately, so the round trip is a guarantee and not a hope:

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1c0c6cceec82bfed0ba5671fba350f1a
++ define armoured
+
+@ 0 1 0 010791cca673962600120d4ea1ae99da
++       when the body of its parent completes: whether it is cancelled, waited for, or treated as
+
+@ 0 1 0 0ebab6e85c28f0a2049eb62d453c843d
++       in a later one. Soundness generalises it, so that quoted code can run in another
+
+@ 0 1 0 199bbbffe8d1bc4a00c6b484ec53dee2
++       A small sample of a colour, such as the square beside the name of a series in the legend of
+
+@ 0 1 0 0014815a9747dd39073fd46abbc0d477
++ define tokeniser
+
+@ 0 1 0 06d9f52062c2aea719c81872c920195b
++       identifiers, literals and punctuation, before their structure is analysed.
+
+@ 0 1 0 1eefed5bface573300d43811cbc39468
++       The form a value takes when it is sent between programs, in a protocol or a serialised

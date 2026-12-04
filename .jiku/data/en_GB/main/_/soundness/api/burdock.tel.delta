@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1c52f3704512dc2d17a9eb1140a3c51a
++     bootstrap honours `XDG_CACHE_HOME`, using `$XDG_CACHE_HOME/soundness/jars` when it is set
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   the repackager's progress bar: a forty-cell gauge in ember colours

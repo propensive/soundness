@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 04e51c71ef7da10f1b98b31160b9c821
++       deserialised once per slot, however often the staged code reads it — even inside a hot
+
+@ 0 1 0 01880c62ada129c801a370f43b34f31d
++     entry .Reason   why a remote operation failed: serialisation, deserialisation, staging or invocation
+
+@ 0 1 0 084082e2fd02d85c00cb8ea95662741c
++   entry .Boxed   a transported value already extracted, memoised in its array slot
+
+@ 0 1 0 08722e025134c029062bffd90ad71079
++       memoising the decoded value as a `References.Boxed`.

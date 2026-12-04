@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 1 0 13632661f9b0226a117b9e445ee5bb6b
++ That last property is a constraint on the design, not an optimisation, as
+
+@ 0 1 0 06cf7bbbf712781f13c8238a821bd4d9
++ defences are naming conventions, comments, and a wrapper class for each unit. They rely on
+
+@ 0 1 0 111ea5c01ac1596b13b07ab29a3560c1
++ dimension are left exactly as they were. Normalising a speed to seconds therefore rescales
+
+@ 0 1 0 1995c7d72626937519b0746634c7676a
++ dimension is `Kilograms`, and masses are always normalised and displayed in kilograms. So
+
+@ 0 2 0 110105569e43caf00b0ab75ddddf291a
++ row  `Pascal`  newton per square metre  pressure
++ row  `Joule`  newton-metre  energy
+
+@ 0 1 0 038b448222d7c6bc13273df624a73b49
++ row  `Tesla`  weber per square metre  magnetic flux density
+
+@ 0 1 0 19f2df5c3aa376af158d2fbec5222bc6
++ row  `Lux`  candela per square metre  illuminance
+
+@ 0 1 0 0eb11b806ea344760bd2a7575d59b073
++ meaningful. It is modelled as a separate type, `Temperature`, and the scales with an

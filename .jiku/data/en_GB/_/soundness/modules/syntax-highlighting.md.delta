@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 012317ef6dcceee409a0db89acffda7e
++ approximated with regular expressions. The real tokeniser, and, when asked, the whole front
+
+@ 0 1 0 1f3b743bb8e4eb071fbdf2fc5d0c2e41
++ which always tokenises Scala correctly is the compiler, so the reliable highlighter is the
+
+@ 0 1 0 0610e113f31c3034022922e3ec95c249
++ row  tokenised  `tokenizedScala`, the default  the text alone  classified tokens
+
+@ 0 1 0 1512886379497c690bb80370bcf53885
++ `Scala.highlight` tokenises source into lines of accented tokens, such as keywords,
+
+@ 0 1 0 19ff25aa2684c8091cb812827eca9a5c
++ The accents are the categories to which a palette assigns colours:
+
+@ 0 1 0 14ba855b0fd7fd961e55cadaa4cdf580
++ The default depth is tokenised, which needs nothing but the text. `Java.highlight` does the
+
+@ 0 1 0 16e09c1783ecb3960936e6ca23ba8d20
++ A palette, as a given, maps the accents to [colours](colors.md), and the ANSI renderers,
+
+@ 0 1 0 003a5afce5597bcb1223e28f54b0bf1e
++ difference between colouring `xs` as an identifier, and knowing that it is a `List[Int]`:

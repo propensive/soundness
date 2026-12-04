@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1a478bc776ae300714f833fc790e53ad
++ Version control, synchronisation and test output all depend on diffs. They are usually met as
+
+@ 0 1 0 1da160773259276e0cc7739731c7e4c4
++ in the first version and the last is recognised as the same value, even if it disappeared and

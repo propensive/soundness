@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c478f94125d8128179a1af5b02cc2b7
++ The client-credentials grant is a request to an authorisation server and a response to parse.
+
+@ 0 1 0 17da9488f34b9434018c6b097a403665
++ The example is compiled, and is not run, since it would contact an authorisation server.

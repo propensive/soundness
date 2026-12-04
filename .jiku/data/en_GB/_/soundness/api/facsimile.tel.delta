@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 1 0 068c880e82f5e01107e9c4600b09b66f
++       dictionary or from the catalogue. An individual offset which does not hold the object it
+
+@ 0 1 0 09897d8f9278c47503fc50f30de9504c
++         materialised when `Pdf#attachments` lists it, but its `#data` still reads through the
+
+@ 0 1 0 074fc3979899490405d85ded03090ce5
++         A `Pdf.Font` is a pure, fully-materialised value — it outlives the scope — read from a
+
+@ 0 1 0 169a60de47fe6d44054ce9aabc338126
++           without a subset tag such as `ABCDEF+`, is recognised as `#standard` and its built-in widths
+
+@ 0 1 0 1a55840a895abdec1412bff2273c05b6
++   entry .Info   the document information dictionary, fully materialised
+
+@ 0 1 0 0c4cb4356f762a0617e51647421f85a3
++         WinAnsi font). The enum is symmetric enough to serialise back exactly.
+
+@ 0 1 0 1ca2e109648df8e50f0651137665b00c
++         file is normalised to lower-left and upper-right whatever order the file gave its
+
+@ 0 1 0 00e7a9ce1585e20412653454c0543fd3
++       catalogue found by scanning.
+
+@ 0 1 0 04f2236ac854ac761aaa2afe15f8bc15
++   entry #catalog   the document catalogue, the `/Root` dictionary
+
+@ 0 1 0 11b2b8c1feb9bb34049fb492d4130697
++       in the catalogue, resolving each to a `Destination` with the page given as its ordinal
+
+@ 0 1 0 03d9c96fc60dcc3f0211845266b49594
++       Walks the `/Outlines` tree through `/First` and `/Next`, materialising each item's
+
+@ 0 1 0 0f532e981cb0147c0831748267131516
++       The page's label under the catalogue's `/PageLabels` number tree (ISO 32000-2 §12.4.2):
+
+@ 0 2 0 11192dde3847a3171f81242779335ff7
++   entry #xmp   the XMP metadata stream's bytes, if the catalogue has one
++       The decoded payload of the catalogue's `/Metadata` stream, which is XML, or `Unset` if
+
+@ 0 2 0 13fadde310200eaf11b9a6222b9923a4
++   entry #spring   a stream's decoded bytes as a re-materialisable `Spring` of chunks
++       Where `#payload` materialises a stream whole, `spring` returns a `Spring[Data]` whose
+
+@ 0 1 0 05863176344f6d86106bc7d09f839b3d
++       normalised: `Quarter` is 90, `Half` 180, `ThreeQuarters` 270, and any value which is
+
+@ 0 1 0 1fde2441867dfe3404ea53da400daae7
++       Every dictionary the library reads — a page, the catalogue, the trailer, a font — is a
+
+@ 0 1 0 12e7f67fbc5ab80104feddbed453d85d
++       the tree as a `List[Bookmark]`, fully materialised, so it is a pure value which
+
+@ 0 1 0 15a54f0c0c2dfa501275775fdc6ff7a0
++     An extension on the write-granted handle. The operators are serialised to a fresh,
+
+@ 0 1 0 058c697be917dbfc18ac121e35df9110
++     an explicit array, and the catalogue's `/Outlines` is pointed at the new root. The
+
+@ 0 1 0 0a26a85fa03b7a000abeef07aba64145
++     resources)` allocates a page with the media box, a content stream serialised from the
+
+@ 0 1 0 102183133b6a076813e59b6e2143f1bf
++     `TypeMismatch(Pages, a reference)` if the catalogue's page tree is absent or inline.
+
+@ 0 1 0 0d822a220410fe0214c48ebadd5526c1
++       its size; when the scope closes with edits, the overlay is serialised as an
+
+@ 0 1 0 1699b8fed11c8dac062a19d3df40fd22
++         fresh, empty document — a catalogue and an empty page tree, version 1.7 — through the

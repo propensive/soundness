@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0baa0cec0022c848018805a2bcb8d8ee
++ so the value survives the crossing without its class travelling with it.
+
+@ 0 1 0 0b5b09a5e53ee2a61f4b2fd730f1b081
++ Full serialisation solves this with heavy machinery. Passing strings solves it by giving up
+
+@ 0 1 0 03102bd8adabdaae1e54f39e8ccb6f92
++ variant becomes a labelled pair, and a primitive becomes its boxed self. All of these are types

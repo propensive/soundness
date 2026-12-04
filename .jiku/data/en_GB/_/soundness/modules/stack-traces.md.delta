@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 2 0 1ca5389484feb4051edd8b69706a43e9
++ row  `ι`  `<clinit>`, `$init$`  initialiser, of a class's statics or of a trait
++ row  `ℓ`  `$lzyINIT`, `$lzy`, `$lzyHandle`  lazy value: its initialiser, field or handle
+
+@ 0 1 0 118d9ee8fad8517f1d0778cbce352daf
++ row  `Σ`  `$mc…$sp`  specialised method, with its signature
+
+@ 0 2 0 176a9f8410cb0820046ea50067b73e37
++ compiler mints after its output is pickled: anonymous functions, initialisers, bridges,
++ specialisations. No rewriting recovers them, because the information is not in the name.
+
+@ 0 1 0 08dc384aefec92b101cf8e7eee85ee68
++ the compiler synthesised, so a renderer can dim or drop them:

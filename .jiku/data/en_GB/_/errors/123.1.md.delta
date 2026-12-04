@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1dd69065c2f70eaa173b9a0ccfb71d06
++ row  `↯/s.123.1.2`  `NoRepository`  The path opened as a repository is not one: neither a bare repository, a `.git/` directory, a working tree containing one, nor a linked worktree's `<worktree>/.git` file.  `[↯/s.123.1.2] the Git operation could not be completed because /tmp/x is not a Git repository`  Open a path that `git rev-parse --git-dir` would accept, or initialise one with `Git.init`.

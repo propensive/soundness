@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 184707c4a432241e12f1af334011e99e
++       Deserialises the text as `Hex` under the hexadecimal alphabet in scope, which decides
+
+@ 0 1 0 13fa4844dc36ee9615a50347f020ccd7
++       sum type, so a case class is hashed as its fields in order, with no serialisation step:
+
+@ 0 1 0 0ea8ebb9d00c934a1aaea85a2ad51552
++       of a value, not a serialisation. For an encoding with framing, digest the value's

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 06696ba8033d9ae518a2667eb453591f
++ # Two catalogues, joined without matching names
+
+@ 0 1 0 0c7a7cf81dcea670005eec0ed0e940c6
++ `braid` combines two catalogues entry by entry. Both must be catalogues of the same type, so every
+
+@ 0 1 0 12d19755c3ea00dd018a2eda41a0d0e0
++ [Combining catalogues](../../soundness/modules/catalogs.md#combining-catalogs) shows a table's

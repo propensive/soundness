@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1d31d1c6fb4ef67f1452fef38d6ebebe
++ Binary formats favour repeated sections, and a section of records is unpacked by its offset
++ and its count, as one array:
+
+@ 0 1 0 0ac90e508e6c4dba16f44d9e8dab777c
++ do not offer, such as three bytes of colour:

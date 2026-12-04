@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 02be789bb550013d0d0f3946782a8aaf
++       renders as a coloured table at a terminal, and `disassemble` compiles a quoted block
+
+@ 0 1 0 04cc1654d5fea746175a282f58e7eeb5
++     the colours for source references, source lines and the stack outline; no default
+
+@ 0 1 0 05547d2b533460a502d7289842c2696b
++       of source position, offset, opcode (coloured by `Opcode#cost`) and stack, and
+
+@ 0 1 0 115c99e7113ce28d10bbc6414c0b26fe
++   entry .teletypeable   renders bytecode as a coloured table: source line, offset, opcode and stack
+
+@ 0 2 0 1cc484a404a5ab0515e1e6ed291156df
++       instruction begins a line, the byte offset as subscripts, the opcode coloured by its
++       `Opcode#cost`, and the simulated stack, outlined in the palette's `outline` colour. The
+
+@ 0 1 0 1a8c37fcc729c11905ceff1b638ef37f
++       bottom-first, separated by `┊` and outlined with `┃` in the palette's `outline` colour.
+
+@ 0 1 0 1bf2bf02303ab77d0854f1d6a885a058
++         `bytecode` colour, and followed by the opcode.
+
+@ 0 2 0 1e6003d2339d5af7188bbc094839ffea
++         `dup²∕₁`), followed by its operands; and `Teletypeable`, which colours the mnemonic by
++         `#cost` and italicises the operands. Both givens are anonymous, in the companion, so
+
+@ 0 1 0 0886014feed9f79911ed95ca13125548
++         the map gets `0`. An opcode the decoder does not recognise is a panic.
+
+@ 0 1 0 0145582d429a819208757cbaebec6d02
++         A coarse ranking used to colour a listing: `0` for constants, loads, stores, stack
+
+@ 0 1 0 1870d168de64089b0e471f8799011587
++     entry #highlight   the colour for the instruction's `#cost`, from teal (`0`) to crimson (`3`)
+
+@ 0 1 0 0108bc6b6c8fc1211039ac041bbafdfd
++         changing its value does not break linkage, but does change consumers' behaviour
+
+@ 0 2 0 043def459e65055d1384ee5200587f8f
++ entry .BytecodePalette   the colours a bytecode listing is rendered with
++     A `Palette` in sRGB with, beyond the `background` and `foreground` every palette has, three colours: `bytecode`, for the source-file reference and the
+
+@ 0 1 0 1cb208a77a018e53076b3fa25b98157d
++     library supplies no default, so a program defines one. Opcode colours are not in the

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 07c4ee551a5f68f219fbf79902653368
++       parameterised over the concrete collection type, since an `Openable`'s `Self` is matched
+
+@ 0 1 0 0dc16b56eeec458001b0a13696496ebc
++         directory and the entry's name and normalises the result.

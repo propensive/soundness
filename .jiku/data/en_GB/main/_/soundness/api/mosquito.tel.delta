@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 154b34ae8fec7ce60ef73c20360b913e
++       specialised to the six live entries. Needs the element's `Multiplicable`, `Addable`,
+
+@ 0 1 0 0ede64ddbe235bed06f7b2493f2ae57d
++         sum: `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` is in metres.
+
+@ 0 1 0 1aa7775fe4fc9c4108e7af34feae87c8
++         multiply to a vector of square metres. The scalar product is `dot`. Different sizes do
+
+@ 0 1 0 09a42c3073b385f900ab6dabf99c557d
++       element: `Vector(3.0, 4.0).norm` is 5.0, and a vector of meters has a norm in metres.
+
+@ 0 1 0 0493306477e3bcf810d440770704c6a8
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` is a vector of square metres.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1862b1d772361c7b0213df1bd1115c6d
++     serialises back with `Ergo.serialize`. The `ergo"…"` interpolator checks a literal while
+
+@ 0 1 0 15c1099e92c0f988085001fdfa0d3883
++   entry .showable   serialises a `Document[Math]` as MathML text with an XML header
+
+@ 0 1 0 0db670b4fb0b5eca1c784bb8b4b666d2
++       attributes are preserved verbatim, so a parse–serialise round trip is lossless even for
+
+@ 0 1 0 02f23852897ee8271bdf30aeb9612f3c
++       MathML Core dropped; they parse and serialise, but have no Ergo form.
+
+@ 0 1 0 0c9cf62d7df969e016bfaf1410d696e9
++ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and serialises back
+
+@ 0 1 0 0f766ce86927164319c6351829f27c26
++       restores it. A parsed expression serialises and re-parses to an equal tree. Raises
+
+@ 0 1 0 1bb3cd904f0c6ce108d13419a7cf99bb
++     entry #offset   the character position at which parsing stopped, or `-1` from serialisation

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 13d0b95133b517fb1db704171975e7f9
++ # A colour and a length, in a stylesheet
+
+@ 0 1 0 0459b633f636ffeb0469198d6c7c1042
++ A `css"…"` literal takes typed values where CSS has values. A colour is written as its hex code
+
+@ 0 1 0 00130f49bb3855f701c5b20f6d700c26
++ [colours](../../soundness/modules/colors.md) the values it takes.

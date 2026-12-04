@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 05772917a1ce118015eec2e617a18b5c
++ info   minimal edit scripts between sequences, as values to apply, invert, align, serialise and redraft
+
+@ 0 1 0 01bb8254d60a6d6811c376bc87b54958
++     the insertions that replaced them as substitutions (`Diff.Sub`), serialised in the unix `diff`
+
+@ 0 1 0 123cdfeea8113de0136af07e8c31e699
++       A diff of `Text` lines serialises to the unix `diff` format with `.serialize`, and that
+
+@ 0 1 0 1f1b887ba82c473609688b07925dc6dd
++     present in. An element which disappears and later returns is recognised as the same atom

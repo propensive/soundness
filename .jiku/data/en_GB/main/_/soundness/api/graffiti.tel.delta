@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1321fb7bd952d2b50130da18c6589360
++       `Servable` is synthesised wherever an HTTP handler returns a page.
+
+@ 0 1 0 1ec322ad1c3d0d570f9edb337ca1a288
++       headline and whatever the `#hero` slot supplies beneath it, centred with generous
+
+@ 0 1 0 1bdb699f5f0fc74502958e44688f8b67
++   entry #heroStyles   this feature's rules, padding and centred text; protected, override to restyle it
+
+@ 0 1 0 0069d6120ea3027d14c0c97b33da5458
++     `ThemeColor(color)` takes the colour as CSS colour text, such as `t"#336699"`.

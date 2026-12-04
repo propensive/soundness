@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 10b048a548b285651b403d69fb7bb285
++ `Chart.Standard(hole = 0.3)` hollows the centre. `sectorGap` and `bandGap` are the widths of the
++ grout between sectors and between bands. `Annulus.Style` has `shade` for the colour of a sector

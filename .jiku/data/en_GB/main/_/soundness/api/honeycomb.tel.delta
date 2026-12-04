@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 041a39b68dc1884f0724381ab195d7d9
++   entry .Color   the value marker of a CSS colour, as `<link color>` takes
+
+@ 0 1 0 1166422c3640969f0f81f6201c45f92b
++   entry .alpha   `alpha` on `<input>`: whether a colour input has an alpha channel, as `Presence`
+
+@ 0 1 0 1be84cad245412531e7058a4dc18d4e5
++   entry .color   `color` on `<link>`: a mask icon's colour, as `Color`
+
+@ 1 1 0 16fa9fcdb3d08bfe0f15e2f9ec553f8c
++   entry .for   `for` on `<label>`: the id of the labelled control, as `Id`
+
+@ 0 1 0 1de8b2deb7e2a1f20ac5bc6bca8a8c2e
++     entry .Circle   a `shape="circle"` area, with `coords` as centre x, centre y, radius
+
+@ 0 1 0 089ac560d369a29d161475105c4d7ea8
++       entities or recognising tags, and written as it is. Takes `src`, `type`, `async`,
+
+@ 0 1 0 1181671653e858ad190c3cc319e7626e
++   entry #Selectedcontent   `<selectedcontent>`: the mirrored content of a customisable `<select>`'s chosen option; void
+
+@ 0 1 0 040ecdb2db6e91780523d125de748a94
++       `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognised, so
+
+@ 0 1 0 0500715f8a97c6e61c9b8deb8c0b884d
++       parser recognises the HTML 4 doctype, and `Html.Provenance(htmlDoms.html4Transitional)`
+
+@ 0 1 0 02689810d361771b1965d07f24d0cf85
++   entry .Color   `Whatwg.Color`: a colour value, as `bgcolor`, `text`, `link` and `color` take
+
+@ 1 1 0 07f18f91355a50df1a89a25310a25beb
++   entry .for   `for` on `<label>`: the id of the labelled control, as `Id`
+
+@ 0 4 0 1b185d7a8c25ebf71c76479647c220cc
++   entry .text   `text` on `<body>`: the text colour, as `Color`
++   entry .link   `link` on `<body>`: the unvisited link colour, as `Color`
++   entry .vlink   `vlink` on `<body>`: the visited link colour, as `Color`
++   entry .alink   `alink` on `<body>`: the active link colour, as `Color`
+
+@ 0 1 0 121dca3e5076083b00d7ed663cba0d5b
++   entry #Basefont   `<basefont>`: the base font size, colour and face; void, deprecated in HTML 4
+
+@ 0 1 0 103d55085c1546a5147f6018a0bfbc14
++   entry #Center   `<center>`: centred flow content; deprecated in HTML 4, absent from the Living Standard

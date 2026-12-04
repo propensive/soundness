@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1fa443b6d8e26c7b0d7268ee8493cc1b
++       In implicit scope, so plain text served or attached is labelled `text/plain` with no
+
+@ 0 1 0 1bb9d11ea8ffbd0713b471cd852e1535
++       after which it reads as empty. A `Chain` memoises, so `parts.size` followed by
+
+@ 0 1 0 0725ba68ecf9ce2a18760e7860d2d219
++       closes the part's body. The chain memoises, so it may be traversed more than once, but

@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 1 0 11a7c295cb46424801c15ee33ff508e2
++       produced on a separate fibre, so it needs a `Monitor` and a `Probate`: an ambient
+
+@ 0 1 0 1a22959ee4c187710d3dbcaf23882688
++       `threads.virtualThreads` and `probates.cancelProbate`. The serialiser is the one
+
+@ 0 1 0 0835edc0095a698f034bafd41df94cb5
++         serialised through. `positionIndex` is set only by a `load[Html]` under
+
+@ 0 1 0 1b127ebc762d060c0cfc1fd703f2f8d5
++     entry #dom   the `Dom` the document was parsed against, and is serialised through
+
+@ 0 2 0 09d3acd9d51876af0fc0e1709c93bb82
++   entry .Mode   how an element's content is tokenised and laid out: raw, RCDATA, whitespace or normal
++       Every `Tag` carries a `Mode`, which the parser and the serialiser look up in the DOM by
+
+@ 0 1 0 1588cbf72684239e045d91bc4f5e2d06
++       tokenised and which named character references are defined all come from a `Dom`,
+
+@ 0 1 0 0d121c1f14b360e900f8cfc45f0cba02
++       and serialiser read.
+
+@ 1 1 0 0f8edee9adf6377518d9882903499475
++       Written `httpEquiv = …`; the attribute serialises as `http-equiv`.
+
+@ 0 1 0 0062f5b5a9524ae01d3e892908e774ea
++         label `input`, so `Area.Rect` serialises as `<input shape="rect">`.
+
+@ 0 1 0 01a73b9f4c4cb3a514e171fba07b1823
++       no children and serialises as `<iframe …>` with no end tag, where the specification
+
+@ 0 1 0 0476e63820cfe079095a644995386060
++       serialises as `<label>`; the parser's `<legend>` resolves through `#elements` by that
+
+@ 0 1 0 088f5ae6d63b354f143e8ed06ec386b3
++       Whitespace inside it is preserved by the serialiser where elsewhere the indented
+
+@ 0 1 0 12fe61bd313403eb017eb742759e652d
++       Written `acceptCharset = …`; the attribute serialises as `accept-charset`.
+
+@ 1 1 0 15d8f5b1af166c3501cf9c743a752c90
++       Written `httpEquiv = …`; the attribute serialises as `http-equiv`.
+
+@ 0 1 0 15efd28a97a36d580a7cec267e4978b0
++   entry .object   `object` on `<applet>`: a serialised applet, as `Textual`
+
+@ 0 1 0 1fb578d5ee4b9a420e5b2c9a713963b0
++       serialiser, and `admissible` is the runtime form of `Transport`.
+
+@ 0 1 0 182804b987ab0a280fc79133e9f135b6
++       the parser, serialiser and `h"…"` interpolator need: a `Dom` given — imported by

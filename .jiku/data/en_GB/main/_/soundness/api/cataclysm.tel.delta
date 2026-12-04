@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 0446987a9262f49e07d8b10ef653078f
++     in CSS's own units (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), a colour renders as a
+
+@ 0 1 0 1f128aecf4ff76571c2c5e866642459f
++       `.revert`, `.revertLayer`) and the colour keywords (`.transparent`, `.currentColor`)
+
+@ 0 1 0 124a62d478f1a69a12150441d9f6c724
++         accepts — a `4.0*Px` for a length, a colour for a colour, `Css.inherit` anywhere:
+
+@ 0 1 0 0bc3677290a7ad930f1dd43773862231
++         quantity, a colour, an `Int` — is accepted wherever a `Css.Value of` its topic is
+
+@ 0 1 0 1e397db9fdfe1255171c22b6bd30cf1e
++   entry .ColorKeyword   the colour keywords `transparent` and `currentcolor`
+
+@ 0 2 0 09d748cbeed1ee7b035576edcaa8375e
++   entry .transparent   the `transparent` colour keyword
++   entry .currentColor   the `currentcolor` colour keyword
+
+@ 0 1 0 0b608f420a74a277035358a23e562875
++         units, `Int` and `Double`, the keywords, and any colour with a `Chromatic` instance.
+
+@ 0 1 0 1ba51dccc9c094fa1549e463547f301e
++         quantitative length — renders in millimetres, since CSS reads `cm`, `mm` and `m`
+
+@ 0 2 0 1998b2c08f8f14b2167a3a6ed12c4325
++     entry .chromatic   any colour with a `Chromatic` instance as `<color>`, rendered as hex
++         Covers anticipation's `Chroma` and every iridescence colour form (`Srgb`, `Hsl`,
+
+@ 0 1 0 189ca24e60302b29013131c53a9d400b
++         to 0–255. The instance is sought for any supertype of the colour, so a colour
+
+@ 0 1 0 11c4e591533e83f50283e69fcece4cc0
++     accepts: a colour for `color`, a length for `width`, a time for `transition-duration`,
+
+@ 0 1 0 11531b7151492f4e193373bf75c40cba
++ entry .Cm   one centimetre, as quantitative `Metres`: `3.0*Cm` renders as `30mm`
+
+@ 0 2 0 0c58b319de7cac0a1faa213e5ec87824
++     physical length renders in millimetres through `Css.Convertible.metres`.
++ entry .Mm   one millimetre, as quantitative `Metres`: `10.0*Mm` renders as `10mm`
+
+@ 0 1 0 04f1459e91a7bc791573c62abda251f2
++       infix operand cannot be a literal type, so the typeface is parenthesised:
+
+@ 0 1 0 06da7fa37d4bbc711c466dfc616ce65a
++       parenthesised, as a given type with a literal must be. A stylesheet which cannot be

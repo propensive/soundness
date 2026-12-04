@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 00b13756a85cf19e1a749f1a23a7490a
++     _Typonym_ carries static data in types and turns it back into values. A macro parameterised by

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 184359180ebfc84c1eecd38a4025d993
++ [decoded](decoding.md#decoding-a-value) to a `Locale`, and a code which is not recognised
+
+@ 0 1 0 0970b0e5d70fd32d0f77f73ebc91b3da
++ [Catalogues](catalogs.md) keeps translations in files where that is wanted.

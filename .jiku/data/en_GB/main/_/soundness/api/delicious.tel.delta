@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0bd64f09226d05e10facf9f8bb1aaf36
++     No library ships a `ScalaSyntaxPalette`, since a palette is a choice of colours: a
++     program defines one as a given, as the sample does, with a colour for each accent.

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 1b763c4fa7b86cf61247796248552fc9
++ sequences produce the same screen. Asserting on nothing leaves the interactive behaviour
+
+@ 0 1 0 154264f2aad964b106805cda99d65689
++ cursor is, and what colour a cell became.
+
+@ 0 1 0 11f0c55d7961cabc1f03d0a1053adbb4
++ and colours, and any hyperlink which is attached to it. A cell is addressed by its column and
+
+@ 0 1 0 187edc7970052a7509360d77165ec41e
++ The last line confirms that the cell's foreground is the colour which the sequence asked for,
+
+@ 0 2 0 191f589fe8abe2eb128746f106d34661
++ Styling through `SGR` covers the attribute flags, the sixteen colours of the palette, with
++ their bright variants as distinct entries, the palette of 256 colours, and 24-bit colour.
+
+@ 0 1 0 0057e9aff99add3b197d1c75664e5a09
++ DEC private modes are honoured where they change what a test would observe, and are silently

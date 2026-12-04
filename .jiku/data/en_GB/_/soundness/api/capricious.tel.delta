@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1c41fe6114d3888615438a82a2788a6d
++     `stochastic(block)` initialises a new generator from the `Randomization` given — which must
+
+@ 0 1 0 1c066520e7d232d0156635f5c3b51acd
++     a function of the seed, so a failing randomised test can be replayed by supplying the same
+
+@ 0 1 0 17f14dd4803b621d1fbf9e23bbe1cf10
++       `Random(seed)` initialises a generator from the contextual `Randomization`. The `seed`
+
+@ 0 1 0 1d4b1966a046493604a45413f4ca62da
++       scope), and a derivation: a case class of randomisable fields draws each field, and an
+
+@ 0 1 0 10da9e5e0b22dad70f444a5d533d146d
++       generator, initialised from the `Randomization` found where the instance is expanded.
+
+@ 0 1 0 1f2eddce1a22e9240ffccc30dcbee10a
++       `randomization.secureSeededRandomization` initialise their generators from.
+
+@ 0 1 0 0090fa4680f3b78802d25072607ea7c8
++       Needs a `Seed` given. Every generator it initialises starts from the same seed, so two

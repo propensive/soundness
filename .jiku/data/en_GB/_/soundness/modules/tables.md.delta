@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 15b7cc4e0894fa571c797ccb2e3cdb9f
++ would have made it a `Scaffold[Codebase, Teletype]`, with colour and style available in every
+
+@ 0 1 0 01443cbc2c2c676a0ea7744d3af9b43a
++ The search rests on one requirement, which any custom `Columnar` must honour: a column must
+
+@ 0 1 0 14ecfdde1fabdd080211ade28837bc0a
++ or coloured values is laid out by its visible width, not by the length of its escape codes.
+
+@ 0 1 0 01ba42aae867124116cd6ecad291f59c
++ A derived table titles its columns from the names of the fields, capitalised, so
+
+@ 0 1 0 1042b10a63facca01ee5dcf3cd0eef66
++ cells between neighbours. Columns of equal width, each as wide as the widest item, are
+
+@ 0 1 0 160f4fbcd231846b048996f930a46aa1
++ a policy, not a fixed behaviour. The `columnAttenuation` given decides:
+
+@ 0 1 0 0d3f383de3ff4a0c1efc59a6dea80039
++ - [Catalogues](catalogs.md), [daemons](daemons.md), [display](display.md) and [trees](trees.md) lay out values as text in the same spirit.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 191f5c47ae476c8315ebd94bdf845c5b
++ info   Unix manual pages as a typed document tree, serialised to roff with correct escaping
+
+@ 0 1 0 182c7302e79d2beb10d1086c8ad1bc6b
++     and serialises it to the roff source that `man` renders, using the man macro package
+
+@ 0 1 0 04ba6ff3899deabc08e9d19eca78aa46
++ entry .Roff   a Unix manual page: its `.TH` title line and a list of blocks, serialised as roff

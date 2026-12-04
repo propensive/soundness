@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 0ca47225e81b158717f86b416764cf29
++ The `@name` annotation, which renames fields in every serialisation format, is defined here and
+
+@ 0 1 0 1488430e3d5338260ea6151c6bda64d7
++ This is how a serialisation library finds "the field marked as the identifier" without being
+
+@ 0 1 0 143f21e85ec9f8440d1427085997dec3
++ The `@name` annotation is defined here, and honoured by every serialisation format. It renames a
+
+@ 0 1 0 184ae819aa13bea600f0a98d59f8033a
++ its serialised name, and a rename for one format overrides the bare default:
+
+@ 0 1 0 18350e048681902f11c4477fb78a616c
++ record as a map. The instance is parameterised by the type which the fields yield. A record
+
+@ 0 1 0 0ba5d0f459983909033bf93564d24c3b
++ - [JSON](json.md#renaming-fields), [XML](xml.md), [YAML](yaml.md) and the other formats honour

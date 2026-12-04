@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 11a4d0868d88cf17104b49f1990c26a6
++ [`linearSize` acknowledgement](collections.md#positions-and-access):
+
+@ 0 1 0 16e23eeb4b731f640d34c29bb8055b54
++ command's behaviour by listing its subcommands and flags, and sometimes goes further, to keep
+
+@ 0 1 0 1fe6ea8411636a8412c35a02a122350e
++ running the prelude again with synthesised prefixes of arguments, and lays it out, aligned,

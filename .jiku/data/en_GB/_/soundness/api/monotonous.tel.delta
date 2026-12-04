@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 1 0 04e748d5abc147ea0f322784d775419e
++     _Monotonous_ serialises bytes to text, and deserialises text back to bytes, in the
+
+@ 0 1 0 0aa0a3f5ec4899b401b7d1e12283dad9
++     This is *serialisation*, not encoding in the sense of JSON or XML: bytes become text with
+
+@ 0 2 0 06318a55ceba5d640ef5b48b73f25c51
++     An `Alphabet` is also a stream stage: a `Stream[Data]` serialises as it flows, and a
++     `Stream[Text]` deserialises, with the same results as the whole-value forms whatever the
+
+@ 0 1 0 09a6013dbe4da3a00ace34a7ee8f3f34
++     The same name is an extension on a `Stream[Data] over Credit`, which serialises the stream
+
+@ 0 1 0 08203d776b8383b80bdc56ad22ef4042
++     The same name is an extension on a `Stream[Text] over Credit`, which deserialises as the
+
+@ 0 1 0 1faa862aa2236e1c0adc23a99d6494d5
++   entry .Error   raised when text to be deserialised holds a character not in the alphabet
+
+@ 0 1 0 0c42b65c9c502ccb038bb263b54b07c8
++         and by the streaming deserialiser when a character is neither one of the alphabet's
+
+@ 0 1 0 14d1e6e72cc8d37b11c04c6ebcf85297
++       deserialisation also accepts: this is what makes `hexLowerCase` read upper-case digits,
+
+@ 0 2 0 0d1cbca701e0578113fe93ad2fdd1e60
++       `.deserialization` givens: `stream.via(alphabet)` serialises a `Stream[Data]` or
++       deserialises a `Stream[Text]`, chosen by the stream's element type. The `serialize` and
+
+@ 0 1 0 1f1a4ce3423fb92708b6de9c90ade159
++       The `Ductile` given which lets `via(alphabet)` serialise a `Stream[Data] over Credit`
+
+@ 0 1 0 15fbe56ed1bbf3870a64a7a49d7e86d0
++       The `Ductile` given which lets `via(alphabet)` deserialise a `Stream[Text] over Credit`
+
+@ 0 1 0 094aa0bfee8137e9029a838ad01ae590
++   entry #tolerance    further characters accepted when deserialising, mapped to the values they stand for
+
+@ 0 1 0 1b893478371e1b201761d2a543face10
++       Computed once, lazily, so that deserialisation reads an array rather than a `Map` for
+
+@ 0 1 0 16075aadb21ba65b0780c9120e331f60
++       hexadecimal are specialised, and all write ASCII bytes directly, so a serialised `Text`
+
+@ 0 7 0 1b11ade749c6bc0f0d0cc21192ff8ab1
++   entry .binary       serialises `Binary`, with the `Alphabet[Binary]` in scope
++   entry .quaternary   serialises `Quaternary`, with the `Alphabet[Quaternary]` in scope
++   entry .octal        serialises `Octal`, with the `Alphabet[Octal]` in scope
++   entry .hex          serialises `Hex`, with the `Alphabet[Hex]` in scope
++   entry .base32       serialises `Base32`, with the `Alphabet[Base32]` in scope
++   entry .base64       serialises `Base64`, with the `Alphabet[Base64]` in scope
++   entry #Form         the encoding this instance serialises to
+
+@ 0 7 0 1c404a81c526a7450d43a3e6375a059e
++   entry .base64       deserialises `Base64`, with the `Alphabet[Base64]` in scope
++   entry .base32       deserialises `Base32`, with the `Alphabet[Base32]` in scope
++   entry .hex          deserialises `Hex`, with the `Alphabet[Hex]` in scope
++   entry .octal        deserialises `Octal`, with the `Alphabet[Octal]` in scope
++   entry .quaternary   deserialises `Quaternary`, with the `Alphabet[Quaternary]` in scope
++   entry .binary       deserialises `Binary`, with the `Alphabet[Binary]` in scope
++   entry #Form         the encoding this instance deserialises from
+
+@ 0 1 0 06e26c2c9f1e422e0b30566d85bc3f01
++       For most encodings there is a *strict* alphabet, which deserialises only its own

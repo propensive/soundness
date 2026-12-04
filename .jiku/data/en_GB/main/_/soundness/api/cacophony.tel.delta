@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1887f5f9def10dcf02a3d67928c08676
++       `audio(channel, frame)` decodes one sample from the bytes, honouring the format's
+
+@ 0 1 0 0985f3a18c1a5bb809dc93f54b5f9744
++         Recording from a feed which is unavailable or cannot honour the configuration raises
+
+@ 0 1 0 04752d50e0dbc5c900b8a8e68d544fa8
++     big-endian, which `Audio#apply` honours when indexing a sample.

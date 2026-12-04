@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 11f63e8d5f7f428908125b8f94da49cb
++ # An adjustment gives a new colour
+
+@ 0 2 0 076c18ddd662882f19d3849ba729ad8a
++ A colour is a value, and lightening it or draining its saturation gives another. The colour
++ which was adjusted is as it was, so a palette can be derived from one colour without a copy

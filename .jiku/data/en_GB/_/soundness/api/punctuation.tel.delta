@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0e8db20a23528f011b912ddd7f286cf5
++         formatting values of the other serialisers.
+
+@ 0 1 0 0b0ba3130bbf59cc0de736dc1c8fcd48
++       through harlequin's tokeniser, and are imported by name. A `Formattable` for another
+
+@ 0 1 0 03ce9d865a594c7c14df176dc23762f7
++       harlequin's tokeniser, and colours the tokens by the `ScalaSyntaxPalette` given in
+
+@ 0 1 0 15d22d9e8914b5640c82c76e36419ff9
++       claims one language by the first word of a fence's info string, tokenises the block
+
+@ 0 1 0 12120961ab47f37709a7f15a42fac242
++       inline parser tokenises a paragraph into a doubly-linked list of `InlineNode`s, each

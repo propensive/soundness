@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1aedb4367cd6c10c10e6e50c2454c79d
++       A series is immutable; `#add` appends a point in amortised constant time, which is what
+
+@ 0 1 0 0d1fed5cf1f54ac91745c500e5372545
++   entry #add   the series with one more point, appended in amortised constant time
+
+@ 0 1 0 177c5f15b2367c0319ddcb3bfb6541c2
++ entry .Samples   raw measurements under one name, before any summary: what a histogram bins and a box plot summarises
+
+@ 0 1 0 0409573a974695cd0c5b30ea831e3f3f
++       cuts their range into bins and counts them; `Boxes` summarises them as quartiles and

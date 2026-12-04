@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 1872c4a898d3d459008378c752330639
++ colours it uses, and which characters it may draw with are three separate decisions. Each is
+
+@ 0 1 0 1c74578d086ca87a1bc04e7eb0bdc6d2
++ row  `palettes.solarizedDarkGaugePalette`  the colours; with none, a palette is chosen from what the terminal reports
+
+@ 0 1 0 153fb3de838d2fe0004c10f1f2eec1d3
++ Color is an independent choice. A `GaugePalette` names its colours by *role*, so one design
+
+@ 0 1 0 1a8fddeb4468316109be98bbe13ba5fa
++ `ansiSixteenGaugePalette`, whose colours are the canonical values which a sixteen-colour
+
+@ 0 1 0 041c83230b538aec1f4e5efbca0873e8
++ meaning in colour alone, so a gauge which is written to a file, or read by someone who cannot
+
+@ 0 1 0 0eb4d6ce4cebc5c41c9cb8eefaeff455
++ - [Colors](colors.md) describes the colours which a palette names.

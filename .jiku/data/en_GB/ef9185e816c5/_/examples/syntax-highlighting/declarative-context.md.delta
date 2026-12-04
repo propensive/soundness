@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 08fde812f0822e290bcf54e2e03b567c
++ The call which highlights source is the same whether the compiler only tokenises it or
+
+@ 0 1 0 1bc8ed9cb8335e0d07b37296d79b046f
++ import turns coloured identifiers into identifiers which know their types.

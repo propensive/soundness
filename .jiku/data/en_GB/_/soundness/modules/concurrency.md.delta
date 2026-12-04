@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1d8bdd9b988ca71907161744a9d85290
++ outlives its scope. A failure travels up to the scope, and cancelling the scope cancels its
+
+@ 0 1 0 06968386d17060040fc266085bb3040b
++ A task may not finish, whether by producing a result or by being cancelled, until its
+
+@ 0 1 0 19e2d19a7830effd0f7a85f8cbfc471f
++ made. Under `cancelProbate`, the child is cancelled instead, and the parent still does not
+
+@ 0 1 0 06ea3d7e6a85cfb90ad1bb3411d58b24
++ result of the first to finish, and the rest are cancelled, since their results were not
+
+@ 0 1 0 1c4ff9b5eea6c492095f972672fc5a01
++ A task is cancelled with `cancel`. A task which can be cancelled cooperates, by pausing at
+
+@ 0 1 0 0f88e0998e37e0870522123dadeb4648
++ point. While the task is running normally, it does nothing. If the task has been cancelled,
+
+@ 0 1 0 1355a6d36bfce36614fb065f6d0d2ff3
++ never pauses, cannot be cancelled at all, and must run to completion.
+
+@ 0 1 0 06002d2011c9eedb1db861c2ad1e0268
++ A task which is cancelled at the `relent()` never reaches the increment on the next line. It
+
+@ 0 1 0 13f1586156040c7c1722f06ad6f17d13
++ end early, because the task was cancelled.
+
+@ 0 1 0 0f36c175e985adac133448e71062a645
++ column  When the task is cancelled during the pause
+
+@ 0 1 0 039c99bd21bd4f4f1103824c232fb9f4
++ awaits it, and the other fulfils it, which is how work which runs elsewhere hands back a
+
+@ 0 1 0 012af569d5e45976050621a703c0fd50
++ row  `cancelProbate`  is cancelled
+
+@ 0 1 0 18eb7f1b9759acfb17f4586900a3c4e9
++ the `Hook` which is returned is cancelled:

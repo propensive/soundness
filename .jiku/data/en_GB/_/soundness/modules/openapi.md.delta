@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0613eb1b862dc60c0c96efe980067ef4
++ An OpenAPI document is a machine-readable contract. The usual way to honour it is code
+
+@ 0 1 0 09aa0cc120e886890e81793567f02ebc
++ row  OAuth 2, OpenID Connect  `Credential to Authorization`, or `Credential to Auth` for a token obtained elsewhere  as a `Bearer` authorisation

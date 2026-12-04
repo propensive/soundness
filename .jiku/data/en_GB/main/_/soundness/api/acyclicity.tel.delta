@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 1 0 1b06d6895193368508962fb87b467334
++     arranges one in crossing-minimised layers for it.
+
+@ 0 1 0 05d0e1e19b4c69091ebf94b22f4144ed
++       Where a build or an installation starts. Whole-graph in scope, so no acknowledgement is
+
+@ 0 1 0 1d46144e27c7d7251c8614eaebf8d61f
++       form keeps both directions of adjacency, so `predecessors` needs no acknowledgement, and
+
+@ 0 1 0 1a7dc4bef1fcddf70cb71d794c79864a
++       `subgraph(reachable(node))`, with no acknowledgement needed: the induced subgraph of
+
+@ 0 1 0 085518106d42af6812741e8beb594be3
++       reduce the crossings between the links joining it to its neighbours — Sugiyama's layered
+
+@ 0 1 0 0578930a58a0607c0c251046642c11d9
++       edits of a `Dag` (`+`, `++`, `map`, `flatMap`) answer, what `explore` materialises from a
+
+@ 0 1 0 12d7ec3ae01f7ff5124ce6605a2b3005
++       One pass over the edges; no acknowledgement is needed, as the question is whole-graph.
+
+@ 0 1 0 1a6a50e67e380d0001798f6aed06f134
++       sources and sinks maintained, so `predecessors` needs no `LinearScan` acknowledgement. Its
+
+@ 0 1 0 0cfe2f0e3650ff4a09c6ba1928fd7dfc
++   entry .bidirectional   the `Bidirectional` instance of a frozen topology, with no acknowledgement
+
+@ 0 1 0 077fa3c7621ccf92104e7e40b5f4d315
++       No acknowledgement is needed: the topology stores both directions.
+
+@ 0 1 0 1b880474f0a4c8ce1ab09325564bf532
++       `has` — and `explore` materialises one into a `Digraph`. A representation which also
+
+@ 0 1 0 0d6266a789ba115b0efdf0e508c3578c
++       comparison is memoised, so far fewer than all ordered pairs are compared. Two elements
+
+@ 0 1 0 15b18c60429d93970ba3c743a53b93f3
++       neighbours, by alternating weighted-median sweeps and adjacent transpositions, up to
+
+@ 0 1 0 1786b8c11ff6b132093bd14fdac2141d
++ entry .explore   `start.explore(dependencies)`: materialises a successor function into a `Digraph` by exploring from a node
+
+@ 0 1 0 17150df723ffb939017f0532d2e84740
++     Whole-graph in scope, so no acknowledgement is needed on a forward-only representation.
+
+@ 0 1 0 0dd5fde4d9bc21470b21c9720306d503
++     One pass over every edge, so no `Bidirectional` instance and no acknowledgement is needed:
+
+@ 0 1 0 002e91282346bc550fb8b18a41879869
++ entry .layered   any `Topological` graph arranged in crossing-minimised layers, as a `Layering`
