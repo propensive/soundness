@@ -48,9 +48,15 @@ object Windows:
       MustNotContain["*"] & MustNotContain["?"] & MustNotContain["\""] & MustNotContain["<"] &
       MustNotContain[">"] & MustNotContain["|"] & MustNotEnd["."] & MustNotEnd[" "] &
       MustNotEqual[""] &
-      MustNotMatch["(?i)CON(\\.[^.]+)?"] & MustNotMatch["(?i)PRN(\\.[^.]+)?"] &
-      MustNotMatch["(?i)AUX(\\.[^.]+)?"] & MustNotMatch["(?i)NUL(\\.[^.]+)?"] &
-      MustNotMatch["(?i)COM[0-9](\\.[^.]+)?"] & MustNotMatch["(?i)LPT[0-9](\\.[^.]+)?"]
+      // The device names, reserved in any case and with any extension
+      MustNotBeReserved["CON"] & MustNotBeReserved["PRN"] & MustNotBeReserved["AUX"] &
+      MustNotBeReserved["NUL"] & MustNotBeReserved["COM0"] & MustNotBeReserved["COM1"] &
+      MustNotBeReserved["COM2"] & MustNotBeReserved["COM3"] & MustNotBeReserved["COM4"] &
+      MustNotBeReserved["COM5"] & MustNotBeReserved["COM6"] & MustNotBeReserved["COM7"] &
+      MustNotBeReserved["COM8"] & MustNotBeReserved["COM9"] & MustNotBeReserved["LPT0"] &
+      MustNotBeReserved["LPT1"] & MustNotBeReserved["LPT2"] & MustNotBeReserved["LPT3"] &
+      MustNotBeReserved["LPT4"] & MustNotBeReserved["LPT5"] & MustNotBeReserved["LPT6"] &
+      MustNotBeReserved["LPT7"] & MustNotBeReserved["LPT8"] & MustNotBeReserved["LPT9"]
 
   inline given Windows is Nominative under Rules = !!
 

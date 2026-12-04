@@ -89,6 +89,19 @@ object Tests extends Suite("names", m"Nomenclature tests"):
       capture[Name.Error](Name[Id2](t"..")).message.show
     . assert(_ == t"the name .. is not valid because it must not equal ..")
 
+    suite(m"Reserved names"):
+      test(m"A reserved name is described by the name"):
+        MustNotBeReserved.describe(t"AUX").text
+      . assert(_ == t"must not be AUX, with or without an extension, since that name is reserved")
+
+      test(m"A reserved name is refused in any case, alone or with an extension"):
+        List(t"AUX", t"aux", t"Aux.txt").map(MustNotBeReserved.check(_, t"AUX"))
+      . assert(_ == List(false, false, false))
+
+      test(m"A name which only starts with a reserved name is accepted"):
+        List(t"AUXILIARY", t"AUX.tar.gz", t"AUX.").map(MustNotBeReserved.check(_, t"AUX"))
+      . assert(_ == List(true, true, true))
+
     test(m"Covariance probe: a wider plane intersection is a subtype"):
       val wide: Name[Id2 & EndsO] = t"hello".asInstanceOf[Name[Id2 & EndsO]]
       val narrow: Name[EndsO] = wide

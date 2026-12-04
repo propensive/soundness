@@ -35,6 +35,6 @@ package soundness
 export
   nomenclature
   . { Check, CssClass, CssIdentifier, disintersect, DomId, DomIdentifier,
-      MustContain, MustEnd, MustMatch, MustNotContain, MustNotEnd, MustNotEqual, MustNotMatch,
-      MustNotStart, MustStart, n, Name, Nominative, Required, Rule,
+      MustContain, MustEnd, MustMatch, MustNotBeReserved, MustNotContain, MustNotEnd, MustNotEqual,
+      MustNotMatch, MustNotStart, MustStart, n, Name, Nominative, Required, Rule,
       staticCompanion }
