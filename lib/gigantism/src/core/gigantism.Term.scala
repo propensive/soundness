@@ -111,6 +111,10 @@ object Term extends scala.caps.Pure:
       tpd.Lambda(signature, arguments => body(arguments.map(wrapTerm(_))).tree)
 
   // The term for a list of terms, and for a list of terms as a repeated argument.
+  // The class of a type's values, as `classOf` gives it.
+  def classOf(tpe: Type)(using Quotes): Term of Class[?] =
+    positioned[Term](tpd.clsOf(tpe.rawType)(using context)).asInstanceOf[Term of Class[?]]
+
   def list[element: Lucid](terms: List[Term of element])(using Quotes): Term of List[element] =
     Lifts.list(terms.map(_.expr)).term
 

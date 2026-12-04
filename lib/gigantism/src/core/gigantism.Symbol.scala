@@ -193,6 +193,13 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Package): Some[Package] = Some(symbol)
 
+    extension (symbol: Package)
+      // Whether the package is the one every other is in, or the one a definition with no
+      // `package` clause is in: neither has a name to write.
+      def root(using Quotes): Boolean =
+        given Contexts.Context = context
+        symbol.raw.isRoot || symbol.raw.isEmptyPackage
+
   // A type which is defined to be another: an alias, or an opaque type.
   opaque type Alias <: Symbol = Symbol
 
@@ -239,15 +246,20 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       symbol.raw.show.tt
 
-    // The definition a symbol is declared in; the root package has none.
     // Whether the definition is `inline`.
     def inline(using Quotes): Boolean =
       given Contexts.Context = context
       symbol.raw.is(Flags.Inline)
 
+    // The definition a symbol is declared in; the root package has none. A member of an object
+    // is declared in the object, a `Symbol.Module`, and not in the class the compiler gives it.
     def owner(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
-      optional(symbol.raw.maybeOwner)
+      val owner = symbol.raw.maybeOwner
+
+      if owner.exists && owner.is(Flags.ModuleClass) && !owner.is(Flags.Package)
+      then optional(owner.sourceModule)
+      else optional(owner)
 
     // The type of a given name which a definition has as a member, if it has one.
     def typeMember(name: Text)(using Quotes): Optional[Symbol] =

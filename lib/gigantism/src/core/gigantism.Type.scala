@@ -271,6 +271,40 @@ object Type extends scala.caps.Pure, TypeFallback:
       val union = tpe.rawType.asInstanceOf[Types.OrType]
       (wrapType(union.tp1), wrapType(union.tp2))
 
+  // The shape of a type which says more of one of its parent's members: for a type member,
+  // what it is.
+  opaque type Refinement <: Type = Type
+
+  object Refinement:
+    given test: TypeTest[Type, Refinement] = typeShapeTest(_.isInstanceOf[Types.RefinedType])
+
+    // A type which is its parent's, with a type member of the given name fixed as an alias.
+    def apply(parent: Type, name: Text, alias: Type)(using Quotes): Refinement =
+      given Contexts.Context = context
+
+      wrapType:
+        Types.RefinedType
+          ( parent.rawType,
+            dotty.tools.dotc.core.Names.typeName(name.s),
+            Types.TypeAlias(alias.rawType) )
+
+    def unapply(tpe: Refinement)(using Quotes): (Type, Text, Type) =
+      (tpe.parent, tpe.name, tpe.member)
+
+    extension (tpe: Refinement)
+      def parent: Type = wrapType(tpe.rawType.asInstanceOf[Types.RefinedType].parent)
+      def name: Text = tpe.rawType.asInstanceOf[Types.RefinedType].refinedName.toString.tt
+
+      // What the member is refined to: the type a type member is an alias of, the type of a
+      // value member, or, for a type member which is only bounded, its upper bound.
+      def member(using Quotes): Type =
+        given Contexts.Context = context
+
+        tpe.rawType.asInstanceOf[Types.RefinedType].refinedInfo match
+          case Types.TypeAlias(alias) => wrapType(alias)
+          case bounds: Types.TypeBounds => wrapType(bounds.hi)
+          case other                  => wrapType(other)
+
   // The shape of a type whose values are those of both of two types.
   opaque type Intersection <: Type = Type
 
