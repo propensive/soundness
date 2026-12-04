@@ -94,10 +94,17 @@ object Fqcn:
       case JavaKeyword(keyword: Text) extends Reason(4)
 
     given communicable: Reason is Communicable =
-      case Reason.InvalidChar(char)    => m"a package name may not contain the character $char"
-      case Reason.InvalidStart(char)   => m"a package name may not start with the character $char"
-      case Reason.EmptyName            => m"a package name cannot be empty"
-      case Reason.JavaKeyword(keyword) => m"a package name cannot be the Java keyword, $keyword"
+      case Reason.InvalidChar(char) =>
+        m"a segment of the name may not contain the character $char"
+
+      case Reason.InvalidStart(char) =>
+        m"a segment of the name may not start with the character $char"
+
+      case Reason.EmptyName =>
+        m"a segment of the name cannot be empty"
+
+      case Reason.JavaKeyword(keyword) =>
+        m"a segment of the name cannot be the Java keyword, $keyword"
 
   case class Error(name: Text, reason: Fqcn.Error.Reason)(using Diagnostics)
   extends fulminate.Error(63, 1, reason.number)

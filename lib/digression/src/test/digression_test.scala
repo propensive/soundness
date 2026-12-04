@@ -40,6 +40,13 @@ case class Person(name: Text, age: Int)
 
 object Tests extends Suite("stacktrace", m"Digression Tests"):
   def run(): Unit =
+    suite(m"Class names"):
+      test(m"A class segment starting with a digit is not called a package"):
+        capture[Fqcn.Error](Fqcn(t"verona.2Gentlemen")).message.text
+      . assert:
+          _ == t"the class name verona.2Gentlemen is not valid because a segment of the name may "+
+            t"not start with the character 2"
+
     suite(m"Demangling compiled names"):
       test(m"An operator name is decoded"):
         StackTrace.rewrite("$plus$plus", method = true)
