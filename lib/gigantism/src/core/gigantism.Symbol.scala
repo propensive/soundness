@@ -37,7 +37,7 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
-import dotty.tools.dotc.core.{Contexts, Flags, Names, Symbols}
+import dotty.tools.dotc.core.{Annotations, Contexts, Flags, Names, Symbols}
 
 import anticipation.*
 import murmuration.*
@@ -110,6 +110,17 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         List.from(symbol.raw.children).map(wrapSymbol(_))
 
+      // Whether the class is a case class, and the fields it is then made of, in the order of
+      // its parameters; a class which is not a case class has none.
+      def caseClass(using Quotes): Boolean =
+        given Contexts.Context = context
+        symbol.raw.is(Flags.Case)
+
+      def fields(using Quotes): List[Field] =
+        given Contexts.Context = context
+        val accessors = symbol.raw.asClass.paramAccessors.filter(_.is(Flags.CaseAccessor))
+        List.from(accessors).map(_.asInstanceOf[Field])
+
   // An object, as the value it is.
   opaque type Module <: Symbol = Symbol
 
@@ -163,6 +174,16 @@ object Symbol extends scala.caps.Pure:
         val clauses = symbol.raw.paramSymss.filter(clause => clause.isEmpty || clause.head.isTerm)
         List.from(clauses).map(clause => List.from(clause).map(_.asInstanceOf[Field]))
 
+      // The type of the method's application to every clause of its arguments.
+      def result(using Quotes): Type =
+        given Contexts.Context = context
+        wrapType(symbol.raw.info.finalResultType)
+
+      // The methods this one overrides, in the classes its own class extends, nearest first.
+      def overridden(using Quotes): List[Method] =
+        given Contexts.Context = context
+        List.from(symbol.raw.allOverriddenSymbols.toList).map(_.asInstanceOf[Method])
+
   // A `val`, a `var` or a parameter.
   opaque type Field <: Symbol = Symbol
 
@@ -185,6 +206,15 @@ object Symbol extends scala.caps.Pure:
       def ref(using Quotes): Term =
         given Contexts.Context = context
         wrapTerm(tpd.ref(symbol.raw))
+
+      // What the field is defined as, where the compiler has its definition: it has that of a
+      // field defined in the source file being compiled, and not, as a rule, of any other.
+      def body(using Quotes): Optional[Term] =
+        given Contexts.Context = context
+
+        symbol.raw.defTree match
+          case definition: tpd.ValDef if !definition.rhs.isEmpty => wrapTerm(definition.rhs)
+          case _                                                 => Unset
 
   opaque type Package <: Symbol = Symbol
 
@@ -245,6 +275,13 @@ object Symbol extends scala.caps.Pure:
     def show(using Quotes): Text =
       given Contexts.Context = context
       symbol.raw.show.tt
+
+    // The annotations a definition was written with, each as the term which constructs it.
+    def annotations(using Quotes): List[Term] =
+      given Contexts.Context = context
+
+      val trees = symbol.raw.annotations.filter(!_.isInstanceOf[Annotations.BodyAnnotation])
+      List.from(trees.map(_.tree)).map(wrapTerm(_))
 
     // Whether the definition is `inline`.
     def inline(using Quotes): Boolean =
