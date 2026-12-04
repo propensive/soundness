@@ -32,8 +32,6 @@
                                                                                                   */
 package quantitative
 
-// Deliberate stdlib opt-out: macro-internal unit algebra.
-import scala.collection.immutable.{List, Map, Nil, ::}
 import scala.compiletime.*
 import scala.quoted.Quotes
 import scala.{caps, compiletime, math}
@@ -41,6 +39,7 @@ import scala.{caps, compiletime, math}
 import anticipation.*
 import fulminate.*
 import gigantism.*
+import gossamer.*
 import hypotenuse.*
 import prepositional.*
 import rudiments.*
@@ -77,7 +76,7 @@ trait protointernal extends caps.Pure:
   private object UnitsMap:
     def apply(measure: Type)(using Quotes): UnitsMap =
       def recur(tpe: Type): Map[DimensionRef, UnitPower] = strip(tpe) match
-        case Type.Intersection(left, right) => recur(left) ++ recur(right)
+        case Type.Intersection(left, right) => Map.concat(recur(left), recur(right))
 
         case Type.Applied(_, _) =>
           val unitPower = readUnitPower(tpe)
@@ -89,16 +88,16 @@ trait protointernal extends caps.Pure:
       new UnitsMap(recur(measure))
 
   case class Dimensionality(map: Map[DimensionRef, Int]):
-    def quantityName(using Quotes): Option[String] =
-      val units = map.to(List).foldLeft(Type[Units[?, ?]]: Type): (current, entry) =>
+    def quantityName(using Quotes): Optional[Text] =
+      val units = map.fold(Type[Units[?, ?]]: Type): (current, entry) =>
         Type.Intersection(current, entry(0).power(entry(1)))
 
       units.absolve match
         case '[type units <: Units[?, ?]; units] =>
-          Term.instance[Amount[units, ?]].option.map: amount =>
+          Term.instance[Amount[units, ?]].let: amount =>
             amount.tpe.widen.absolve match
               case '[Amount[?, name]] => Type[name].absolve match
-                case Type.Constant(name: String) => name
+                case Type.Constant(name: String) => name.tt
 
   def readUnitPower(tpe: Type)(using Quotes): UnitPower = strip(tpe).absolve match
     case Type.Applied(unit, constant) => strip(constant).absolve match
@@ -106,49 +105,51 @@ trait protointernal extends caps.Pure:
         case unit: Type.Ref => UnitPower(UnitRef(unit, unit.show.s), power)
 
   case class UnitsMap(map: Map[DimensionRef, UnitPower]):
-    def repr(using Quotes): Option[Type] = apply(map.values.to(List))
+    def repr(using Quotes): Optional[Type] = apply(map.values)
+
+    // The type of these units, where a quantity is known to have some.
+    def tpe(using Quotes): Type = repr.or(halt(m"the quantity has no units"))
 
     def inverseMap: Map[DimensionRef, UnitPower] =
-      map.view.mapValues { case UnitPower(unit, power) => UnitPower(unit, -power) }.to(Map)
+      map.map { case UnitPower(unit, power) => UnitPower(unit, -power) }
 
-    def dimensionality: Dimensionality = Dimensionality(map.view.mapValues(_.power).to(Map))
-    def dimensions: List[DimensionRef] = map.keys.to(List)
+    def dimensionality: Dimensionality = Dimensionality(map.map(_.power))
+    def dimensions: List[DimensionRef] = map.keys.to[List]
     def nil: Boolean = map.values.all(_.power == 0)
 
     @targetName("multiply")
-    infix def * (that: UnitsMap): UnitsMap =
-      new UnitsMap
-        ( (dimensions ++ that.dimensions).toSet.to(List).map: dim =>
-            val dimUnit = unit(dim).orElse(that.unit(dim)).get
-            dim -> UnitPower(dimUnit, (unitPower(dim) + that.unitPower(dim)))
-
-          . to(Map).filter(_(1).power != 0) )
+    infix def * (that: UnitsMap): UnitsMap = combine(that)(_ + _)
 
     @targetName("divide")
-    infix def / (that: UnitsMap): UnitsMap =
-      new UnitsMap
-        ( (dimensions ++ that.dimensions).toSet.to(List).map: dim =>
-            val dimUnit = unit(dim).orElse(that.unit(dim)).get
-            dim -> UnitPower(dimUnit, (unitPower(dim) - that.unitPower(dim)))
+    infix def / (that: UnitsMap): UnitsMap = combine(that)(_ - _)
 
-          . to(Map).filter(_(1).power != 0) )
+    // The units of a product or a quotient: each dimension's unit is this map's, or else the
+    // other's, and its power is the two powers combined, a dimension which a map lacks counting
+    // as the power zero; a dimension whose power comes to zero is dropped.
+    private def combine(that: UnitsMap)(combined: (Int, Int) => Int): UnitsMap =
+      val all = that.map.fold(map): (state, entry) =>
+        val power = entry(1).power
 
-    def apply(types: List[UnitPower])(using Quotes): Option[Type] =
+        val unitPower = state.at(entry(0)).lay(UnitPower(entry(1).ref, combined(0, power))): own =>
+          UnitPower(own.ref, combined(own.power, power))
+
+        state.define(entry(0), unitPower)
+
+      new UnitsMap(all.filter(_(1).power != 0))
+
+    def apply(types: List[UnitPower])(using Quotes): Optional[Type] =
       types.filter(_.power != 0) match
-        case Nil =>
-          None
-
-        case UnitPower(unit, power) :: Nil =>
-          Some(unit.power(power))
-
         case UnitPower(unit, power) :: more =>
-          Some(Type.Intersection(unit.power(power), apply(more).get))
+          apply(more).lay(unit.power(power))(Type.Intersection(unit.power(power), _))
+
+        case _ =>
+          Unset
 
     def sub(dimension: DimensionRef, unit: UnitRef, power: Int): UnitsMap =
-      new UnitsMap(map.updated(dimension, UnitPower(unit, power)))
+      new UnitsMap(map.define(dimension, UnitPower(unit, power)))
 
-    def unit(dimension: DimensionRef): Option[UnitRef] = map.get(dimension).map(_.ref)
-    def unitPower(dimension: DimensionRef): Int = map.get(dimension).map(_.power).getOrElse(0)
+    def unit(dimension: DimensionRef): Optional[UnitRef] = map.at(dimension).let(_.ref)
+    def unitPower(dimension: DimensionRef): Int = map.at(dimension).let(_.power).or(0)
 
   class UnitRef(val ref: Type, val name: String):
     def designation(using Quotes): Term of Text =
@@ -180,8 +181,8 @@ trait protointernal extends caps.Pure:
       case '[type dimension <: Dimension; dimension] =>
         val principal = Term.instance[Principal[dimension, ?]].or:
           val dimensionName =
-            dimensionality.quantityName.map: name => "the physical quantity "+name
-            . getOrElse("the same quantity")
+            dimensionality.quantityName.lay(t"the same quantity"): name =>
+              t"the physical quantity $name"
 
           halt:
             m"""
@@ -244,8 +245,8 @@ trait protointernal extends caps.Pure:
             else
               val quantityName = from.dimensionRef.dimensionality.quantityName
 
-              val dimensionName = quantityName.map("the physical quantity "+_).getOrElse:
-                "the same physical quantity"
+              val dimensionName = quantityName.lay(t"the same physical quantity"): name =>
+                t"the physical quantity $name"
 
               halt:
                 m"""
@@ -267,21 +268,21 @@ trait protointernal extends caps.Pure:
     :   (UnitsMap, Term of Double) =
 
       dimensions match
-        case Nil => (target, term)
-
         case dimension :: dimensions =>
           if other.unitPower(dimension) == 0 || units.unit(dimension) == other.unit(dimension)
           then recur(dimensions, target, term)
           else
-            val unit = target.unit(dimension).get
-            val power = target.unitPower(dimension)
+            val unit = target.unit(dimension).or:
+              halt(m"the dimension ${dimension.name} has no unit")
 
-            val unit2 =
-              if force then other.unit(dimension).orElse(target.unit(dimension)).get
-              else dimension.principal
+            val power = target.unitPower(dimension)
+            val unit2 = if force then other.unit(dimension).or(unit) else dimension.principal
 
             val value: Term of Double = '{$term*${ratio(unit, unit2, power)}}
             recur(dimensions, target.sub(dimension, unit2, power), value)
+
+        case _ =>
+          (target, term)
 
     recur(units.dimensions, units, init)
 
@@ -291,8 +292,6 @@ trait protointernal extends caps.Pure:
     :   Term of proscenium.Map[Text, Int] =
 
       todo match
-        case Nil => term
-
         case UnitPower(unit, power) :: todo2 =>
           unit.power(1).absolve match
             case '[ref] =>
@@ -306,8 +305,11 @@ trait protointernal extends caps.Pure:
                 ( '{proscenium.Map.from($term.stdlib.updated($designation.text, ${Term(power)}))},
                   todo2 )
 
+        case _ =>
+          term
+
     Term.instance[Redesignation[units]].lay[Term of proscenium.Map[Text, Int]]
-      ( recur('{proscenium.Map[Text, Int]()}, UnitsMap(Type[units]).map.values.to(List)) ):
+      ( recur('{proscenium.Map[Text, Int]()}, UnitsMap(Type[units]).map.values) ):
       redesignation => '{proscenium.Map[Text, Int](($redesignation.name -> 1))}
 
 
@@ -323,9 +325,9 @@ trait protointernal extends caps.Pure:
     val resultUnits = left2*right2
     val resultValue: Term of Double = '{$leftValue*$rightValue}
 
-    resultUnits.repr match
-      case Some('[type units <: Measure; units]) => '{Quantity[units]($resultValue)}
-      case _                                     => resultValue
+    resultUnits.repr.lay[Term of Any](resultValue):
+      case '[type units <: Measure; units] => '{Quantity[units]($resultValue)}
+      case _                               => resultValue
 
 
   def divide[left <: Measure: Lucid, right <: Measure: Lucid]
@@ -340,37 +342,27 @@ trait protointernal extends caps.Pure:
     val resultUnits = left2/right2
     val resultValue: Term of Double = '{$leftValue/$rightValue}
 
-    resultUnits.repr match
-      case Some('[type units <: Measure; units]) => '{Quantity[units]($resultValue)}
-      case _                                     => resultValue
+    resultUnits.repr.lay[Term of Any](resultValue):
+      case '[type units <: Measure; units] => '{Quantity[units]($resultValue)}
+      case _                               => resultValue
 
 
   def amount[units <: Measure: Lucid](using Quotes): Term of Text =
-    val amount = UnitsMap(Type[units]).dimensionality.quantityName.getOrElse:
+    val amount = UnitsMap(Type[units]).dimensionality.quantityName.or:
       halt(m"the name of this amount is not known")
 
-    '{${Term(amount)}.tt}
+    '{${Term(amount.s)}.tt}
 
   private def incompatibleTypes(left: UnitsMap, right: UnitsMap)(using Quotes): Nothing =
-    (left.dimensionality.quantityName, right.dimensionality.quantityName) match
-      case (Some(leftName), Some(rightName)) =>
-        halt:
-          m"""
-            the left operand represents $leftName, but the right operand represents $rightName;
-            these are incompatible physical quantities
-          """
+    halt(m"${incompatibleTypeText(left, right)}")
 
-      case _ =>
-        halt(m"the operands represent different physical quantities")
+  private def incompatibleTypeText(left: UnitsMap, right: UnitsMap)(using Quotes): Text =
+    val unnamed = t"the operands represent different physical quantities"
 
-  private def incompatibleTypeText(left: UnitsMap, right: UnitsMap)(using Quotes): String =
-    (left.dimensionality.quantityName, right.dimensionality.quantityName) match
-      case (Some(leftName), Some(rightName)) =>
-        "the left operand represents "+leftName+", but the right " +
-          "operand represents "+rightName+"; these are incompatible physical quantities"
-
-      case _ =>
-        "the operands represent different physical quantities"
+    left.dimensionality.quantityName.lay(unnamed): leftName =>
+      right.dimensionality.quantityName.lay(unnamed): rightName =>
+        val operands = t"the left operand represents $leftName, but the right operand represents"
+        t"$operands $rightName; these are incompatible physical quantities"
 
   // The value of a term which a macro's caller must write as a literal.
   private def literal(term: Term of Boolean)(using Quotes): Boolean =
@@ -390,8 +382,14 @@ trait protointernal extends caps.Pure:
     val (leftNorm, _) = normalize(left, right, '{1.0})
     val (rightNorm, _) = normalize(right, left, '{1.0})
 
-    (leftNorm*rightNorm).repr match
-      case Some('[type result <: Measure; result]) =>
+    def dimensionless: Term of (multiplicand is Multiplicable by multiplier) =
+      ' {
+          Multiplicable[multiplicand, multiplier, Double]: (left, right) =>
+            ${quantitative.internal.multiply[left, right]('left, 'right).narrow[Double]}
+        }
+
+    (leftNorm*rightNorm).repr.lay(dimensionless): units =>
+      units.absolve match case '[type result <: Measure; result] =>
         ' {
             Multiplicable[multiplicand, multiplier, Quantity[result]]:
               (left, right) =>
@@ -399,12 +397,6 @@ trait protointernal extends caps.Pure:
                     quantitative.internal.multiply[left, right]('left, 'right)
                     . narrow[Quantity[result]]
                   }
-          }
-
-      case None =>
-        ' {
-            Multiplicable[multiplicand, multiplier, Double]: (left, right) =>
-              ${quantitative.internal.multiply[left, right]('left, 'right).narrow[Double]}
           }
 
 
@@ -421,20 +413,20 @@ trait protointernal extends caps.Pure:
     val (leftNorm, _) = normalize(left, right, '{1.0})
     val (rightNorm, _) = normalize(right, left, '{1.0})
 
-    (leftNorm/rightNorm).repr match
-      case Some('[type result <: Measure; result]) =>
+    def dimensionless: Term of (dividend is Divisible by divisor) =
+      ' {
+          Divisible[dividend, divisor, Double]: (left, right) =>
+            ${quantitative.internal.divide[left, right]('left, 'right).narrow[Double]}
+        }
+
+    (leftNorm/rightNorm).repr.lay(dimensionless): units =>
+      units.absolve match case '[type result <: Measure; result] =>
         ' {
             Divisible[dividend, divisor, Quantity[result]]: (left, right) =>
               $ {
                   quantitative.internal.divide[left, right]('left, 'right)
                   . narrow[Quantity[result]]
                 }
-          }
-
-      case None =>
-        ' {
-            Divisible[dividend, divisor, Double]: (left, right) =>
-              ${quantitative.internal.divide[left, right]('left, 'right).narrow[Double]}
           }
 
 
@@ -446,22 +438,22 @@ trait protointernal extends caps.Pure:
     val (leftNorm, _) = normalize(left, right, '{1.0})
     val (rightNorm, _) = normalize(right, left, '{1.0})
 
-    (leftNorm/rightNorm).repr match
-      case Some('[type result <: Measure; result]) =>
+    def dimensionless: Term of (Double is Divisible by divisor) =
+      ' {
+          Divisible[Double, divisor, Double]: (left, right) =>
+            $ {
+                quantitative.internal.divide[Nothing, right]('{Quantity[Nothing](left)}, 'right)
+                . narrow[Double]
+              }
+        }
+
+    (leftNorm/rightNorm).repr.lay(dimensionless): units =>
+      units.absolve match case '[type result <: Measure; result] =>
         ' {
             Divisible[Double, divisor, Quantity[result]]: (left, right) =>
               $ {
                   quantitative.internal.divide[Nothing, right]('{Quantity[Nothing](left)}, 'right)
                   . narrow[Quantity[result]]
-                }
-          }
-
-      case None =>
-        ' {
-            Divisible[Double, divisor, Double]: (left, right) =>
-              $ {
-                  quantitative.internal.divide[Nothing, right]('{Quantity[Nothing](left)}, 'right)
-                  . narrow[Double]
                 }
           }
 
@@ -474,26 +466,28 @@ trait protointernal extends caps.Pure:
     val (leftNorm, _) = normalize(left, right, '{1.0})
     val (rightNorm, _) = normalize(right, left, '{1.0})
 
-    (leftNorm/rightNorm).repr match
-      case Some('[type result <: Measure; result]) =>
+    def dimensionless: Term of (Int is Divisible by divisor) =
+      ' {
+          Divisible[Int, divisor, Double]: (left, right) =>
+            $ {
+                quantitative.internal.divide[Nothing, right]
+                  ( '{Quantity[Nothing](left.toDouble)}, 'right )
+
+                . narrow[Double]
+              }
+        }
+
+    (leftNorm/rightNorm).repr.lay(dimensionless): units =>
+      units.absolve match case '[type result <: Measure; result] =>
         ' {
             Divisible[Int, divisor, Quantity[result]]:
               (left, right) =>
                 $ {
                     quantitative.internal.divide[Nothing, right]
                       ( '{Quantity[Nothing](left.toDouble)}, 'right )
+
                     . narrow[Quantity[result]]
                   }
-          }
-
-      case None =>
-        ' {
-            Divisible[Int, divisor, Double]: (left, right) =>
-              $ {
-                  quantitative.internal.divide[Nothing, right]
-                    ( '{Quantity[Nothing](left.toDouble)}, 'right )
-                  . narrow[Double]
-                }
           }
 
 
@@ -506,13 +500,7 @@ trait protointernal extends caps.Pure:
     then halt(m"only quantities with units in even powers can have square roots calculated")
     else
       val unitsType =
-        UnitsMap:
-          units.map.view.mapValues:
-            case UnitPower(unit, power) => UnitPower(unit, power/2)
-
-          . toMap
-
-        . repr.get
+        UnitsMap(units.map.map { case UnitPower(unit, power) => UnitPower(unit, power/2) }).tpe
 
       unitsType.absolve match case '[type result <: Measure; result] =>
         val sqrt: Term = '{(value: Quantity[value]) => Quantity[result](math.sqrt(value.value))}
@@ -530,13 +518,7 @@ trait protointernal extends caps.Pure:
       m"only quantities with units whose powers are multiples of 3 can have cube roots calculated"
     else
       val unitsType =
-        UnitsMap:
-          units.map.view.mapValues:
-            case UnitPower(unit, power) => UnitPower(unit, power/3)
-
-          . toMap
-
-        . repr.get
+        UnitsMap(units.map.map { case UnitPower(unit, power) => UnitPower(unit, power/3) }).tpe
 
       unitsType.absolve match case '[type result <: Measure; result] =>
         val cbrt: Term = '{(value: Quantity[value]) => Quantity(math.cbrt(value.value))}
@@ -559,7 +541,7 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})} else
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
       if !literal(invert)
       then if closed then '{$leftValue <= $rightValue} else '{$leftValue < $rightValue}
       else if closed then '{$leftValue >= $rightValue} else '{$leftValue > $rightValue}
@@ -575,12 +557,12 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})} else
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
       val resultValue: Term of Double = '{$leftValue + $rightValue}
 
-      left2.repr match
-        case Some('[type unitsType <: Measure; unitsType]) => '{Quantity[unitsType]($resultValue)}
-        case _                                             => resultValue
+      left2.repr.lay[Term of Any](resultValue):
+        case '[type unitsType <: Measure; unitsType] => '{Quantity[unitsType]($resultValue)}
+        case _                                       => resultValue
 
 
   def check[left <: Measure: Lucid, right <: Measure: Lucid]
@@ -593,7 +575,7 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})}
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})}
     else '{$leftValue == $rightValue}
 
 
@@ -607,12 +589,12 @@ trait protointernal extends caps.Pure:
     val (left2, leftValue) = normalize(left, right, '{$leftTerm.underlying})
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
-    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right))})} else
+    if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})} else
       val resultValue: Term of Double = '{$leftValue - $rightValue}
 
-      left2.repr match
-        case Some('[type unitsType <: Measure; unitsType]) => '{Quantity[unitsType]($resultValue)}
-        case _                                             => resultValue
+      left2.repr.lay[Term of Any](resultValue):
+        case '[type unitsType <: Measure; unitsType] => '{Quantity[unitsType]($resultValue)}
+        case _                                       => resultValue
 
 
   def subTypeclass
@@ -625,7 +607,7 @@ trait protointernal extends caps.Pure:
 
     val (units, _) = normalize(UnitsMap(Type[left]), UnitsMap(Type[right]), '{0.0})
 
-    units.repr.absolve match case Some('[type measure <: Measure; measure]) =>
+    units.tpe.absolve match case '[type measure <: Measure; measure] =>
       ' {
           Subtractable[quantity, quantity2, Quantity[measure]]:
             (left, right) =>
@@ -643,7 +625,7 @@ trait protointernal extends caps.Pure:
 
     val (units, other) = normalize(UnitsMap(Type[left]), UnitsMap(Type[right]), '{0.0})
 
-    units.repr.absolve match case Some('[type result <: Measure; result]) =>
+    units.tpe.absolve match case '[type result <: Measure; result] =>
       ' {
           Addable[quantity, quantity2, Quantity[result]]: (left, right) =>
             ${quantitative.internal.add[left, right]('left, 'right).narrow[Quantity[result]]}
@@ -713,9 +695,9 @@ trait protointernal extends caps.Pure:
 
     // Incompatible units. Abort, so that `summonFrom` falls through to the regular
     // `Addable`-based path, which produces the canonical error message exactly once.
-    if left2 != right2 then halt(m"${incompatibleTypeText(left, right).tt}")
+    if left2 != right2 then halt(m"${incompatibleTypeText(left, right)}")
     else
-      left2.repr.absolve match case Some('[type result <: Measure; result]) =>
+      left2.tpe.absolve match case '[type result <: Measure; result] =>
         '{new quantitative.internal.Quantity.QuantityAddOp[u, v, result]}
 
 
@@ -727,9 +709,9 @@ trait protointernal extends caps.Pure:
     val (left2, _) = normalize(left, right, '{0.0})
     val (right2, _) = normalize(right, left, '{0.0})
 
-    if left2 != right2 then halt(m"${incompatibleTypeText(left, right).tt}")
+    if left2 != right2 then halt(m"${incompatibleTypeText(left, right)}")
     else
-      left2.repr.absolve match case Some('[type result <: Measure; result]) =>
+      left2.tpe.absolve match case '[type result <: Measure; result] =>
         '{new quantitative.internal.Quantity.QuantitySubOp[u, v, result]}
 
 
@@ -741,12 +723,14 @@ trait protointernal extends caps.Pure:
     val (leftNorm, _) = normalize(left, right, '{1.0})
     val (rightNorm, _) = normalize(right, left, '{1.0})
 
-    (leftNorm*rightNorm).repr match
-      case Some('[type result <: Measure; result]) =>
-        '{new quantitative.internal.Quantity.QuantityMulOp[u, v, result]}
+    def dimensionless
+    :   Term of (Quantity.QuantityMulOp[u, v, ? <: Measure] | Quantity.QuantityMulOpDouble[u, v]) =
 
-      case None =>
-        '{new quantitative.internal.Quantity.QuantityMulOpDouble[u, v]}
+      '{new quantitative.internal.Quantity.QuantityMulOpDouble[u, v]}
+
+    (leftNorm*rightNorm).repr.lay(dimensionless): units =>
+      units.absolve match case '[type result <: Measure; result] =>
+        '{new quantitative.internal.Quantity.QuantityMulOp[u, v, result]}
 
 
   def makeDivOp[u <: Measure: Lucid, v <: Measure: Lucid](using Quotes)
@@ -757,12 +741,14 @@ trait protointernal extends caps.Pure:
     val (leftNorm, _) = normalize(left, right, '{1.0})
     val (rightNorm, _) = normalize(right, left, '{1.0})
 
-    (leftNorm/rightNorm).repr match
-      case Some('[type result <: Measure; result]) =>
-        '{new quantitative.internal.Quantity.QuantityDivOp[u, v, result]}
+    def dimensionless
+    :   Term of (Quantity.QuantityDivOp[u, v, ? <: Measure] | Quantity.QuantityDivOpDouble[u, v]) =
 
-      case None =>
-        '{new quantitative.internal.Quantity.QuantityDivOpDouble[u, v]}
+      '{new quantitative.internal.Quantity.QuantityDivOpDouble[u, v]}
+
+    (leftNorm/rightNorm).repr.lay(dimensionless): units =>
+      units.absolve match case '[type result <: Measure; result] =>
+        '{new quantitative.internal.Quantity.QuantityDivOp[u, v, result]}
 
 
   def checkable
@@ -775,7 +761,7 @@ trait protointernal extends caps.Pure:
 
     val (units, other) = normalize(UnitsMap(Type[left]), UnitsMap(Type[right]), '{0.0})
 
-    units.repr.absolve match case Some('[type result <: Measure; result]) =>
+    units.tpe.absolve match case '[type result <: Measure; result] =>
       ' {
           Checkable[quantity, quantity2]: (left, right) =>
             ${quantitative.internal.check[left, right]('left, 'right)}
@@ -791,18 +777,18 @@ trait protointernal extends caps.Pure:
     val norm: UnitsMap = UnitsMap(Type[norm[1]])
     val (units2, value) = normalize(units, norm, '{$term.underlying}, true)
 
-    units2.repr match
-      case Some('[type unitsType <: Measure; unitsType]) => '{Quantity[unitsType]($value)}
-      case None                                          => value
+    units2.repr.lay[Term of Any](value):
+      case '[type unitsType <: Measure; unitsType] => '{Quantity[unitsType]($value)}
+      case _                                       => value
 
 
   def describe[units <: Measure: Lucid](using Quotes): Term of Text =
-    UnitsMap(Type[units]).dimensionality.quantityName match
-      case Some(name) => '{${Term(name)}.tt}
-      case None       => halt(m"there is no descriptive name for this physical quantity")
+    val name = UnitsMap(Type[units]).dimensionality.quantityName.or:
+      halt(m"there is no descriptive name for this physical quantity")
+
+    '{${Term(name.s)}.tt}
 
   // The same name, or `Unset` where the dimension has none, for callers that can do without.
   def describeOptional[units <: Measure: Lucid](using Quotes): Term of Optional[Text] =
-    UnitsMap(Type[units]).dimensionality.quantityName match
-      case Some(name) => '{${Term(name)}.tt}
-      case None       => '{Unset}
+    UnitsMap(Type[units]).dimensionality.quantityName.lay[Term of Optional[Text]]('{Unset}): name =>
+      '{${Term(name.s)}.tt}

@@ -32,11 +32,11 @@
                                                                                                   */
 package serpentine
 
-import scala.collection.immutable.{List, Nil}
 import scala.quoted.Quotes
 
 import anticipation.*
 import gigantism.*
+import murmuration.*
 import prepositional.*
 import vacuous.*
 
@@ -74,7 +74,7 @@ object internal:
           Right(done.reverse)
 
         case _ =>
-          if done.isEmpty then Unset else Left(done.reverse)
+          if List.nil(done) then Unset else Left(done.reverse)
 
     path match
       case '[type topic <: Tuple; Path { type Topic = topic }] => decompose(Type[topic])
@@ -83,17 +83,18 @@ object internal:
   private def sameRoot(left: Type, right: Type)(using Quotes): Optional[Boolean] =
     val leftPlane = plane(left).let(_.symbol)
 
-    limit(left).present && limit(left) == limit(right) ||
-      leftPlane == plane(right).let(_.symbol) &&
-        {
-          val uniqueRoot = leftPlane.let(_.typeMember("UniqueRoot".tt)).let:
-            case Symbol.Alias(member) => member.tpe.dealias
-            case _                    => Unset
+    // Whether the plane both paths are on says it has one root, so that they share it.
+    def uniqueRoot: Boolean =
+      val member = leftPlane.let(_.typeMember("UniqueRoot".tt)).let:
+        case Symbol.Alias(member) => member.tpe.dealias
+        case _                    => Unset
 
-          uniqueRoot.lay(false):
-            case Type.Constant(boolean: Boolean) => boolean
-            case _                               => false
-        }
+      member.lay(false):
+        case Type.Constant(boolean: Boolean) => boolean
+        case _                               => false
+
+    limit(left).present && limit(left) == limit(right) ||
+      leftPlane == plane(right).let(_.symbol) && uniqueRoot
 
   def toward[subject <: Path: Lucid, target <: Path: Lucid]
     ( subject: Term of subject, target: Term of target )
@@ -108,13 +109,14 @@ object internal:
               case Right(subjectDescent) =>
                 topic(Type[base]).let:
                   case Right(baseDescent) =>
-                    val ascent: Int = subjectDescent.length - baseDescent.length
+                    val ascent: Int = List.size(subjectDescent) - List.size(baseDescent)
 
                     Type.Constant(ascent).absolve match
                       case '[type limit <: Int; limit] =>
                         topic(Type[target]).let:
                           case Right(targetDescent) =>
-                            val descent = targetDescent.dropRight(baseDescent.length)
+                            val descent =
+                              without(targetDescent.reverse, List.size(baseDescent)).reverse
 
                             tuple(descent).absolve match
                               case '[type tuple <: Tuple; tuple] =>
@@ -157,22 +159,28 @@ object internal:
 
   // The elements of a path, as the repeated argument of a `Relative`.
   private def elements(descent: List[String])(using Quotes): Term of scala.Seq[Text] =
-    Term.varargs(proscenium.List.from(descent.map { element => Term(element.tt): Term of Text }))
+    Term.varargs(descent.map { element => Term(element.tt): Term of Text })
 
   private def tuple(elements: List[String])(using Quotes): Type =
-    elements.foldLeft(Type[EmptyTuple]: Type): (tuple, string) =>
+    elements.fold(Type[EmptyTuple]: Type): (tuple, string) =>
       Type.Applied(Type[*:], Type.Constant(string), tuple)
 
-  private def calculate(left: List[String], right: List[String])(using Quotes)
-  :   Type =
+  // A list without the first `count` of its elements: all of it, if `count` is not positive.
+  private def without(list: List[String], count: Int): List[String] = list match
+    case _ :: tail if count > 0 => without(tail, count - 1)
+    case _                      => list
 
-    val difference = left.length - right.length
-    val left0 = left.drop(difference).to(List)
-    val right0 = right.drop(-difference).to(List)
+  private def calculate(left: List[String], right: List[String])(using Quotes): Type =
+    val difference = List.size(left) - List.size(right)
+    val left0 = without(left, difference)
+    val right0 = without(right, -difference)
 
     def recur(left: List[String], right: List[String], size: Int, count: Int): List[String] =
-      if left.isEmpty then left0.drop(size - count)
-      else if left.head == right.head then recur(left.tail, right.tail, size + 1, count + 1)
-      else recur(left.tail, right.tail, size + 1, 0)
+      (left, right) match
+        case (leftHead :: leftTail, rightHead :: rightTail) =>
+          recur(leftTail, rightTail, size + 1, if leftHead == rightHead then count + 1 else 0)
+
+        case _ =>
+          without(left0, size - count)
 
     tuple(recur(left0, right0, 0, 0).reverse)
