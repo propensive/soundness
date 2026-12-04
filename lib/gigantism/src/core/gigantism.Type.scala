@@ -279,9 +279,11 @@ object Type extends scala.caps.Pure, TypeFallback:
     def apply(left: Type, right: Type)(using Quotes): Union =
       wrapType(Types.OrType(left.rawType, right.rawType, soft = false)(using context))
 
-    def unapply(tpe: Union): (Type, Type) =
+    // Either side of a union which the compiler inferred may be marked as `Type[topic]` may
+    // be, and has the mark removed in the same way.
+    def unapply(tpe: Union)(using Quotes): (Type, Type) =
       val union = tpe.rawType.asInstanceOf[Types.OrType]
-      (wrapType(union.tp1), wrapType(union.tp2))
+      (wrapType(unmarked(union.tp1)(using context)), wrapType(unmarked(union.tp2)(using context)))
 
   // The shape of a type which says more of one of its parent's members: for a type member,
   // what it is.

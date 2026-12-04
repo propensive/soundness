@@ -46,14 +46,20 @@ import vacuous.*
 object Symbol extends scala.caps.Pure:
   // The kinds of definition a symbol can stand for, each a subtype of `Symbol`. They are nested
   // here since `Method` and `Field` are names other libraries already export.
+  //
+  // A kind is tested of a symbol which may be absent, so that the result of a lookup is
+  // matched as it is: `tpe.symbol match case Symbol.Class(symbol) => …`. An absent symbol is of
+  // no kind. (`Unset` is `null` beneath its opaque type, which is how it is told apart here.)
   private def kindTest[kind <: Symbol](using Quotes)
     ( test: Contexts.Context ?-> Symbols.Symbol -> Boolean )
-  :   TypeTest[Symbol, kind] =
+  :   TypeTest[Optional[Symbol], kind] =
 
-    new TypeTest[Symbol, kind]:
-      def unapply(symbol: Symbol): Option[symbol.type & kind] =
-        if test(using context)(symbol.raw) then Some(symbol.asInstanceOf[symbol.type & kind])
-        else None
+    new TypeTest[Optional[Symbol], kind]:
+      def unapply(symbol: Optional[Symbol]): Option[symbol.type & kind] =
+        val raw = symbol.asInstanceOf[Symbols.Symbol | Null]
+
+        if raw == null || !test(using context)(raw) then None
+        else Some(symbol.asInstanceOf[symbol.type & kind])
 
   // Inside this object a kind is seen as what it is made of, so an element of a list of
   // methods is said to be a symbol before it is asked its name.
@@ -74,7 +80,7 @@ object Symbol extends scala.caps.Pure:
   opaque type Class <: Symbol = Symbol
 
   object Class:
-    given test: Quotes => TypeTest[Symbol, Class] =
+    given test: Quotes => TypeTest[Optional[Symbol], Class] =
       kindTest: raw => raw.isClass && !raw.is(Flags.Module)
 
     def unapply(symbol: Class): Some[Class] = Some(symbol)
@@ -125,7 +131,7 @@ object Symbol extends scala.caps.Pure:
   opaque type Module <: Symbol = Symbol
 
   object Module:
-    given test: Quotes => TypeTest[Symbol, Module] =
+    given test: Quotes => TypeTest[Optional[Symbol], Module] =
       kindTest: raw => raw.isTerm && raw.is(Flags.Module, butNot = Flags.Package)
 
     def unapply(symbol: Module): Some[Module] = Some(symbol)
@@ -158,7 +164,7 @@ object Symbol extends scala.caps.Pure:
   opaque type Method <: Symbol = Symbol
 
   object Method:
-    given test: Quotes => TypeTest[Symbol, Method] =
+    given test: Quotes => TypeTest[Optional[Symbol], Method] =
       kindTest: raw => raw.isTerm && raw.is(Flags.Method)
 
     def unapply(symbol: Method): Some[Method] = Some(symbol)
@@ -188,7 +194,7 @@ object Symbol extends scala.caps.Pure:
   opaque type Field <: Symbol = Symbol
 
   object Field:
-    given test: Quotes => TypeTest[Symbol, Field] =
+    given test: Quotes => TypeTest[Optional[Symbol], Field] =
       kindTest: raw => raw.isTerm && !raw.isOneOf(Flags.Method | Flags.Module)
 
     def unapply(symbol: Field): Some[Field] = Some(symbol)
@@ -219,7 +225,8 @@ object Symbol extends scala.caps.Pure:
   opaque type Package <: Symbol = Symbol
 
   object Package:
-    given test: Quotes => TypeTest[Symbol, Package] = kindTest: raw => raw.is(Flags.Package)
+    given test: Quotes => TypeTest[Optional[Symbol], Package] =
+      kindTest: raw => raw.is(Flags.Package)
 
     def unapply(symbol: Package): Some[Package] = Some(symbol)
 
@@ -234,7 +241,7 @@ object Symbol extends scala.caps.Pure:
   opaque type Alias <: Symbol = Symbol
 
   object Alias:
-    given test: Quotes => TypeTest[Symbol, Alias] =
+    given test: Quotes => TypeTest[Optional[Symbol], Alias] =
       kindTest: raw => raw.isType && !raw.isClass && !raw.isAbstractOrParamType
 
     def unapply(symbol: Alias): Some[Alias] = Some(symbol)
@@ -250,7 +257,8 @@ object Symbol extends scala.caps.Pure:
   opaque type Abstract <: Symbol = Symbol
 
   object Abstract:
-    given test: Quotes => TypeTest[Symbol, Abstract] = kindTest: raw => raw.isAbstractOrParamType
+    given test: Quotes => TypeTest[Optional[Symbol], Abstract] =
+      kindTest: raw => raw.isAbstractOrParamType
 
     def unapply(symbol: Abstract): Some[Abstract] = Some(symbol)
 
