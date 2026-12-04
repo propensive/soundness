@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 1 0 196654b28c825ef30b348f140fe88cc0
++       declared encoding is honoured. It needs a `Buffering` in scope as well as an `XmlSchema`
+
+@ 0 1 0 10c44daff691928e159c75d9e11917ac
++       unrecognised value becomes `Inline`.
+
+@ 0 1 0 077f1e860d7357411bfabe00b4440fd6
++         `x y` is two. A single-letter identifier is italicised by MathML's own rules; the
+
+@ 0 1 0 0fc2c618f363fb5a0fd51c2e8caab9a5
++       A sealed trait. The corner scripts and the centred limits are positional; `Mmultiscripts`
+
+@ 0 1 0 165b5e3ba8f81b620c6063800f46dad1
++     entry #underscript   the script, centred below
+
+@ 0 1 0 151668f57fd9551300a096cc11427db4
++     entry #overscript   the script, centred above
+
+@ 0 1 0 00f3a176c476fce8191db33ce7e6e853
++         the limits centred above and below the base.
+
+@ 0 1 0 1851470f21d2277a144ea585b3e7601e
++         `<math>` whose tag `Mathml.Parser.decodeNode` does not recognise.
+
+@ 0 1 0 116e8f54e9d4ae410b1ebfc896493398
++         fraction centres its parts over a `─` rule; a square root draws a `┌─` vinculum, with
+
+@ 0 1 0 11800137dff331c61757ac186427d790
++         Both parts are centred within the wider plus a column of margin each side; the
+
+@ 0 3 0 01ec648608296759047f7f76597a566e
++     entry .overscript   centres a cell above a base cell
++     entry .underscript   centres a cell below a base cell
++     entry .underover   centres one cell above and another below a base cell
+
+@ 0 1 0 047b5346b2e3dd6504a13e1f1d0c688a
++     entry #hcenter   centres the block within a wider number of columns; never narrows
+
+@ 0 1 0 17dda475eef41a860643a1d90ec470b0
++       colour or integer) takes its value in the grouping bracket, read verbatim:
+
+@ 0 1 0 1a546e1735207ef71f5e9e6c158ce211
++       Grouping decides the scope: `(x↗2)●(red)` colours the whole power, `x↗2●(red)` only

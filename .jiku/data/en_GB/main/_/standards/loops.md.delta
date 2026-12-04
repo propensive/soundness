@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 12a069ae693df6c3049ed02842a8739e
++ row  `List`, `Chain`  behind a dysasymptotic acknowledgement
+
+@ 0 1 0 1dbc9860b97b77140aabffb6fcda77a3
++ materialises the element into a `var`, and `def current: element`, a plain read — and

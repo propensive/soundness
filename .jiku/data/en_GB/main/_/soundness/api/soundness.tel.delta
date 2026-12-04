@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0810e525dfcc4ffa029447672b2e802e
++       parameterised type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`);
+
+@ 0 1 0 0b798677760f5e240b3ebdd52dcef852
++     **How the documentation is organised.** Each package has its own page, named for it;
+
+@ 0 1 0 0c690439239b23e1184dafc1099a24c3
++     a parameterised alias, since a bare alias of an opaque constructor is not seen through
+
+@ 0 1 0 08c88a6274b1f223165f3723a15985cf
++     describes it. Forwarded as a parameterised alias and a stable `val` for the reasons
+
+@ 0 1 0 0a44412e70f1b56f13399400e3740c47
++     the Proscala compiler honours; frontier's page explains its bounds and the shapes of the

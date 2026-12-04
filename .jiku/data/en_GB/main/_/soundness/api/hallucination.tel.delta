@@ -1,0 +1,97 @@
+jiku 2 language
+
+@ 0 1 0 1e79d571800dcbff0af2470208137d38
++     pixel as a typed colour, and carries its **format** in its type, so that a `Raster in Png`
+
+@ 0 1 0 02c3291f3057b132027d26d66cf32cec
++     `Raster`'s companion. A raster whose format is unknown is recognised from its opening
+
+@ 0 1 0 03ea5d4a07c2e95f02d573dfde127609
++       for `Raster(data)` to recognise any format the library implements; it links every
+
+@ 0 1 0 1f5da604e86b55df0f23acbda70e4eea
++       `data.read[Raster in Png]` (through `.aggregable`) or recognised from its opening bytes
+
+@ 0 1 0 1c1d43dadf008cb5051a250240e040f9
++       `Raster.Formats` in scope names recognises its opening bytes, in the order they were
+
+@ 0 1 0 17474d44a741151013422cff2eae817c
++       (`rasterizable` is `Unset`) when no candidate recognises the data, or the recognised
+
+@ 0 1 0 1753b9f2759f624f0e5ad21518b40309
++       named can be recognised: `import soundness.allRasterFormats` (from
+
+@ 0 1 0 1cc0b2e3225e106102179c8e4471196b
++       The result of the recognising overload is a plain `Raster`, with no form phantom: the
+
+@ 0 1 0 0f8d1aff2f674b600d819a713096f1ce
++       carry it; JPEG and BMP drop alpha, and GIF quantises to a 256-colour palette.
+
+@ 0 1 0 086302d20293f7161fa606b0f9104760
++   entry .aggregable2   decodes bytes as a plain `Raster`, recognising the format from its opening bytes
+
+@ 0 1 0 0f25be448c46014004503dc8548553c0
++       `Raster.Error` with no format when none of the candidates recognises the bytes.
+
+@ 0 1 0 15e52d263e108b6e1f91afc27db7532c
++         `unspecified` when `Raster(data)` found no format which recognised the bytes. It is
+
+@ 0 1 0 1cc1f535d8d6f2a51b8fae054733eec4
++     entry #rasterizable   the format whose codec failed, or `Unset` when no format was recognised
+
+@ 0 2 0 0d325b046bd7039a0a788a963c365461
++         A `Raster` decoded without a named format must recognise one from the data's opening
++         bytes, and it can only recognise a format whose codec has been linked: each codec is
+
+@ 0 2 0 0c81a7a00f58f0360d61823f74380963
++       descriptor: an RGB layout's channels are rescaled to eight bits, a CMYK or greyscale
++       layout is converted through its colour model, and alpha is ignored. Coordinates run
+
+@ 0 2 0 16911e505ea4f52a1898c7e94b4d394b
++       any pixel word as a colour (`#chroma`, `#srgb`, `#alpha`) and packs a colour into one
++       (`#pack`), trying RGB, then CMYK, then grey, according to which channel groups the
+
+@ 0 1 0 1cc04054a7a322a5040d9ebd62fc8816
++   entry #locate   the shift and depth of a labelled channel, or `Unset` if the layout lacks it
+
+@ 0 2 0 1d47130dc32177881a3022e827564e00
++   entry #srgb   the colour of a pixel word as `Srgb`, through whichever model the layout has
++       Tries the RGB channels first, then CMYK, then grey; a layout with an incomplete group
+
+@ 0 1 0 1c1387de72dd3083161719c090aa589f
++   entry #chroma   the colour of a pixel word rescaled to 24-bit RGB, as a `Chroma`
+
+@ 0 1 0 13fa6fa5b42746101c05a3d878037bca
++   entry #pack   a pixel word holding a colour and an opacity, in this layout
+
+@ 0 1 0 144d85aae32664ad079d6f350d81a4a9
++       channels (converted from the colour), or into the grey channel by Rec. 601 luma. The
+
+@ 0 3 0 0a3fafaffb2f92731a0dfb5d2e73070f
++     a colour and an opacity through the raster's descriptor and packed into the new layout:
++     channels are rescaled where the depths differ, the colour is converted where the models
++     differ (RGB, CMYK or grey), alpha is carried over when both layouts have it and set fully
+
+@ 0 1 0 14d5c8a6c483a7c6059de195d9768b90
++       covers every critical chunk and colour type (greyscale, truecolour, palette, with and
+
+@ 0 1 0 144777b1bb121ae805ca32e4f0e5d059
++ entry .Gif   the GIF format: a 256-colour palette, with one transparent entry; `Raster in Gif`
+
+@ 0 2 0 13e437f64d1912130667a24a97e49621
++       always has an `Rgba` layout, since any GIF may declare a transparent colour; an encoded
++       one holds at most 256 colours, so a raster with more is quantised by median cut, and a
+
+@ 0 1 0 17e47f0e29166a921b9d9c618ce7234d
++       global and local colour tables, interlacing and transparency, compositing the first
+
+@ 0 1 0 1c81a0996d9ac5f4049fa61ad8eb5280
++     that order, so that `Raster(data)` and `data.read[Raster]` recognise any of the five
+
+@ 0 1 0 172dfa4b289b85000fa1741f1d65493d
++       baseline sequential JPEG at quality 90, with per-image optimised Huffman tables and full
+
+@ 0 3 0 175c8960abbc103d0b6396b40fe36629
++       a lossless `VP8L` image, with its predictor, colour, subtract-green and colour-indexing
++       transforms, meta-Huffman groups, backward references and colour cache, giving an RGBA
++       raster; a lossy `VP8` keyframe, with intra prediction, dequantisation and the loop

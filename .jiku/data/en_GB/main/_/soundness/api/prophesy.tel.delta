@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1482c5f5d6345fff00fdaa152a0b81bf
++       type argument is recognised by spanning the whole function tree it was wrapped around,
+
+@ 0 1 0 04ee477e9b232e39026a86db5b135f9d
++         wildcard mechanism, letting a curated tree generalise without enumerating every

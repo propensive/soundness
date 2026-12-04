@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c3d87496cfb6e13166ca665866fa04b
++       environment: the launcher starts the daemon with a sanitised environment, and each
+
+@ 0 1 0 1cd256da19d91ee01a1283120aecd944
++       The launcher starts a daemon with a sanitised environment of its own, so that the

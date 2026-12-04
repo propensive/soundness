@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 15c03a574aba332d1c12fd91dadfb18e
++ The turn is modelled directly. `prompt` blocks until the agent reports why the turn ended, while
+
+@ 0 1 0 0e4c6237fa286d6b14944994b850375e
++ initialisation.
+
+@ 0 1 0 038579822f1aa14d1071739f9eae45e5
++ row  `Cancelled`  the client cancelled the turn
+
+@ 0 1 0 1ee17bb8e5855b3314088bf8388a11dc
++ row  `MethodNotFound`  -32601  a method name was not recognised

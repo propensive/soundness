@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 0a7b2de400c12da519d138b82c296243
++     The library also defines `@name`, the annotation every Soundness serialisation format
+
+@ 0 1 0 1ded6cd6851659ca15696d5cc3d7063b
++ entry .relabelling   the serialised names of a type's fields for one format, from its `@name` annotations
+
+@ 0 1 0 0619a87c7ae060700b922ffa892e7d8a
++ entry .variantRelabelling   the serialised names of a sum type's variants for one format, from their `@name` annotations
+
+@ 0 1 0 08c0c46d74f7ed0e1b6a012c7567a8d3
++ entry .name   `@name(t"…")`: renames a field or variant in serialisation, for every format or for one
+
+@ 0 1 0 0ccd189384e98c7e0e521ca0275ba301
++       or variant in every serialisation format; `@name[Json](t"first_name")` only in JSON.
+
+@ 0 1 0 1735ec2b07c6caea13d3e08569f34773
++   entry #name   the name the field or variant takes in serialisation

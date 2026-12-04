@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 14a76b56545f46ad1928e7d1cae38360
++ the optimisation which the just-in-time compiler had built up. That makes even a fast
+
+@ 0 1 0 07cc650b5e4d48be04178ee94e1511f4
++ ### On daemonised applications
+
+@ 0 1 0 1be2592f5fc0924c012beedbf44dab16
++ `cli` is the daemonised counterpart of `application`. It has the same body, and the same

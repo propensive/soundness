@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1ef9053fef24ce890dbc5bdd011ef1ca
++ This document defines the canonical meanings of named factory and initialisation
+
+@ 0 1 0 19971e5a229f3827163ab8046f4f3c0c
++ Used only as an instance method that narrows a type to a phantom-parameterised

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 13cd4bf8aeb329bd0eb653cdb7f06983
++ randomisable fields is randomisable, and a sealed hierarchy picks among its variants. That is
+
+@ 0 1 0 00a8f33f3c207c23026208acbb7a53fb
++ A failing randomised test is worth nothing if it cannot be run again. Under

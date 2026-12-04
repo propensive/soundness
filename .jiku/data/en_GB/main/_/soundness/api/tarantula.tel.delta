@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 00f11d7cea85a13712a814f463a384a7
++           row  `UnknownCommand`  7  _the WebDriver does not recognise the command_  `unknown command`
+
+@ 0 1 0 161fedeb2f9e44d500f93756d61e9a01
++           Total: an unrecognised code is `Other(code)`.
+
+@ 0 2 0 104e0579a28ac7f004e9761644e6095f
++     entry .cm   a length in centimetres, as the `Quantity[Metres[1]]` a print's page and margins take
++         `WebDriver.Session.cm(1.5)` is fifteen millimetres. Any length quantity will do in a
+
+@ 0 1 0 0bcb400fbec845930c03d2ddaf88b569
++           the driver in the centimetres the protocol requires. The defaults are the
+
+@ 0 1 0 0b8d09106ed1cf8d09c35846eb19b770
++     entry .Margin   the four margins of a printed page; one centimetre each by default
+
+@ 0 1 0 0a6f021c9597702207446eab994b628a
++           Lengths are `Quantity[Metres[1]]`, sent to the driver in centimetres. `.uniform` makes
+
+@ 0 1 0 1c7db52a84d0ee421bcb328030d97d6a
++           background graphics, a US Letter `Page`, one-centimetre `Margin`s, shrinking to fit, and
+
+@ 0 1 0 199ffb9069d937581262f49ace37a34c
++       entry #background   whether background colours and images are printed; `false` by default
+
+@ 0 1 0 0ed7313c2c7f9eb304200ab6512a09a8
++       entry .PointerMove   moves the pointer, relative to the viewport or to the centre of an element
+
+@ 0 1 0 188a8d119481aa9c09150d99483556e4
++         entry #origin   the element whose centre the offsets are from, or `Unset` for the viewport
+
+@ 0 1 0 16ba53ae8e8c3443044badc1dc6e07b4
++         the browser and version which answered and says whether optional behaviour, such as
+
+@ 0 2 0 096583f2a6ea3a370c92dea70545a0f1
++     entry #source   the current page's markup, as the browser serialises its DOM
++         The DOM as it now stands, serialised, not the bytes the server sent: whatever the page's
+
+@ 0 2 0 1d99b2f60c38b8d81559a990a9406072
++     entry #maximize   maximises the current window, returning the geometry it actually took
++     entry #minimize   minimises the current window, returning the geometry it actually took
+
+@ 0 1 0 0202bc6b1b2565de17ab4a8e5828cf1c
++     entry #click   clicks an element at its centre, scrolling it into view first
+
+@ 0 1 0 1a6d83f91ade134f00f7012edf3f8ecb
++ entry .click   clicks an element at its centre, through the `WebDriver.Session` in scope

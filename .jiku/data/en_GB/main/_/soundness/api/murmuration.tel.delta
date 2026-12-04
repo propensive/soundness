@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 15ce9d2cc20d58560d55ce7717e269fd
++       shape as a type. The parenthesised `xs.to(List)` of the standard library survives only
+
+@ 0 1 0 1ced42d1ec28de160107242b9db427fd
++       Spelling: `xs.to[List]` (bracket) is the normal form. A parenthesised `xs.to(List)`
+
+@ 0 1 0 00880f1869b52f2709b522bf5f364d34
++       `Data` receiver the parenthesised form can even be ambiguous, and the bracket form is the
+
+@ 0 1 0 067a0afbe3185d0b0f57626fa7f87e0d
++       algorithm is not parameterised by the collection it serves. (It once was; every
+
+@ 0 1 0 1d479a2a1494adb414ed82321254e4e3
++       `update def advance(): Boolean`, which moves to the next element and materialises it

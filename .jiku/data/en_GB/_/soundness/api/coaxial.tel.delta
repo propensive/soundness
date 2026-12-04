@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 1616c5397107f0f6181befff17a1661b
++         serialised message and half-closes its output, then returns the response as a lazy
+
+@ 0 1 0 15582dd425d9aaaf1abb4d3d93fd607a
++     borrowing the live connection cannot escape it while a memoised one can. The `Sessional`
+
+@ 0 1 0 1a44011190fbfb0514074d7066ef4a19
++         The stream is memoised into one datagram, so it must fit in one.
+
+@ 0 1 0 1f0b5140250b370616550e34b688fcfb
++       serialised message dispatched to it, with nothing awaited. `Endpoint[Udp.Port]` and
+
+@ 0 1 0 09a09214e0f9f30f136b390e03497724
++       socket. Chunk boundaries are preserved — each send is memoised to one element, exposed
+
+@ 0 1 0 1674e0fbdb5c05a8109941cc921249a1
++       Handed to the `interact` block of `exchange`: a `Transmitter[message]` serialises each
+
+@ 0 1 0 19871b9f6020406b0976507bbe006f9a
++   entry #send   serialises a message and posts it to the connection
+
+@ 0 1 0 11a785b5be6614e017aec6d9b1e789a7
++       The messages are serialised through `Transmissible` as the control is built, so a
+
+@ 0 1 0 0c4583c9adff7d6508b64d318b41b168
++         `Reply(message, state)` takes any `Transmissible` message and serialises it at once;
+
+@ 0 1 0 145d647c1d67d43d0672d04b100dae5b
++         `Conclude(message, state)` takes any `Transmissible` message and serialises it at
+
+@ 0 1 0 066bab74e51f82c201ae87f32925ca0b
++       Transports with message framing (a UDP datagram, a WebSocket frame) may memoise the
+
+@ 0 1 0 0564d4c7a774264a1b566014bc6cf51e
++       An extension `acceptance.tls(protocols = Nil)`: the materialised context, `verify` from

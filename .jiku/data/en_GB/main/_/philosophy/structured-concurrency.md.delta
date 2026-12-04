@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 086614111ad7568d1d695a14d66597a1
++ cancelling a scope cancels everything beneath it. Concurrent lifetimes nest like the
+
+@ 0 1 0 1caac47b8132dd3c03c2bd3d9fb7d79e
++ row  `probates.cancelProbate`  is cancelled

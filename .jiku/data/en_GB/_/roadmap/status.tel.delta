@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 17c12f5cc707f22e1185882f5d88c7b7
++   baseline  degustation.tasty atomises without the compiler on every platform; degustation.core is its JVM filesystem face (2026-10-23)
++   criterion  degustation.core depends on tasty-core, not the compiler; builds for JavaScript and Native; atomises the Soundness corpus identically to the compiler-driven atomiser; tasty.md describes tasty/2
+
+@ 0 1 0 0c05311144137d8310d037ca3d19d375
++   baseline  exegesis's suite drives an in-process server over JSON-RPC: initialise, open, diagnose, hover, change, completion, with framing over an in-memory Stdio; no definition or references, no CI session (2026-10-21; no completion or transport on 2026-09-25)

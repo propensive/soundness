@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 09ac7628d865990a04d4ab34505045ba
++ `Jws` signs a payload with a private key. The compact serialisation, which is the familiar
+
+@ 0 1 0 1002434472be02a3060f83958e90fe2d
++ ### Other serialisations
+
+@ 0 1 0 01fba32211596328065ee4e5ea729c29
++ The compact serialisation carries one signature, or one recipient. The JSON serialisations

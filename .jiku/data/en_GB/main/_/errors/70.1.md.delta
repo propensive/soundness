@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 088c0edb03623ad008db790d1fe95e6b
++ A relativisation or join was attempted between two paths that have
+
+@ 0 1 0 18bf5c63df698c3802fa21a9c5ef3112
++ relativising; otherwise, work in absolute paths throughout.
+
+@ 0 1 0 1c1e9805a77121380edd9767e01c3e6e
++ **Resolution.** Sanitise component names against the target

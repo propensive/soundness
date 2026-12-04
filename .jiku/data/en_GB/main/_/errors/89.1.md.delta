@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0c7046d9c014e247140f653886fdf819
++ row  `↯/s.89.1.3`  `MagicNumber`  The font's leading bytes did not match the expected magic number, indicating the file is not a font Phoenicia recognises.  `↯/s.89.1.3 the font could not be used because the font did not contain expected check data`  Confirm the file is a TrueType or OpenType font and not corrupted; check that the file was opened in binary mode.

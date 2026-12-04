@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1b2241b40e4a007f1dacd3366d7f973c
++ A hierarchy, such as a file listing or an organisation, is drawn as text with box-drawing
+
+@ 0 1 0 0660bcf69c4b5a9c1d386377a4ddaa93
++ consumer can therefore render the lines itself, colouring the labels of one kind of node or
+
+@ 0 1 0 1f34c01647b946e60a24e13e985891d6
++ A style is parameterised by the type of line, and is not fixed to `Text`. A diagram can
+
+@ 0 1 0 133e36686063c71715edaaaaee1db363
++ tree in one colour and the labels in another, and with the widths still computed correctly.

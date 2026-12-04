@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 11f398af8108e0370f51b74405590f9c
++   entry .emit   a message's bytes as an iterator of blocks, produced on a fibre
+
+@ 0 1 0 0653600876d18ab8006dc10aa77a2518
++         is encoded and then copied into its parent. (protobuf-java memoises a size on each
+
+@ 0 1 0 10c0e3a35f981a581ca2645a3d01eff5
++         is the pull form: the blocks as an `Iterator[Data]^`, written on a fibre as they are

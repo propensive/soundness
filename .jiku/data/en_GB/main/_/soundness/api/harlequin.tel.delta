@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 2 0 09169a223ef9d968042c31b738cb7be1
++     `SourceCode.Token`s, where a token has its text, an `Accent` (the colour category a palette maps
++     to a colour), an optional `Token.Role` (binding or usage), its position as a `Span`, and,
+
+@ 0 1 0 0b6a4e0af2afdc420a2e6396bc0fa151
++     entry #accent   the colour category: keyword, term, type, number, string, symbol, …
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   the colour category of a token, which a palette maps to one colour
+
+@ 0 1 0 0cb0f8206b84ba420969d619d101ac04
++       An accent is a colour category and nothing more. `Error` is a token the scanner could
+
+@ 0 2 0 0c274a741af017e00da08d41137073bc
++       italic or bold to bindings on top of the colour. In the terminal, `ScalaSyntaxPalette`
++       gives each accent its colour; in HTML, `CommonFormattable` makes each accent a CSS class
+
+@ 0 1 0 0203f1770d282055072c8e8066fc3e47
++ entry .ScalaSyntaxPalette   a palette with one colour per accent, for rendering source in the terminal
+
+@ 0 1 0 0c09f071c085eb0916fd818d19ef0810
++     with `Form = Srgb`, refined with a colour for each `Accent` — `scalaError`,
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     No library ships a default, since a palette is a choice of colours; a program defines
++     one as a given, filling the fields with iridescence colours:
+
+@ 0 1 0 00ff72c1b8f85f27152997987b32913a
++     A palette maps each accent to a colour and nothing more: whether a token is a binding
+
+@ 0 2 0 09e342fad88bfa0911ee8f62731b3acd
++   entry .tokenTeletypeable   renders one `Token` in its accent's palette colour
++       Each accent is rendered in the palette colour of the same name (`Error` in
+
+@ 0 1 0 1196f8ca57dd4bee1a54637020929b4b
++       width of the last line's number, in the palette's `accented` colour on its `margin`
+
+@ 0 2 0 090847024ac729f115603fc3c4580578
++   entry .unnumberedTeletypeable   renders a `SourceCode` as its lines alone, coloured by accent
++       The lines joined with newlines, each token in its accent's colour, with no margin and
+
+@ 0 2 0 19c1544b02b9b92e1ffd5be6cdadf11c
++       role. A stylesheet is the styling policy for this front-end: `.keyword` colours the
++       keywords, and `.binding` can italicise bindings on top of their accent's colour.

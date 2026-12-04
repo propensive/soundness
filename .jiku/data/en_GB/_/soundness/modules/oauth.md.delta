@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 0bb52167900124f51597ce77f9cdd464
++ [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749) is how a client is authorised to call an
+
+@ 0 1 0 08349228357a5d1b06bdc81359228e2b
++ authorisation server, and presents it with each request.
+
+@ 0 2 0 1f703e6c97159bad057fc6201f5c5dac
++ authorisation-code flow, and the `Credential` by which a scheme's token or key reaches a typed
++ client. For a web application, the authorisation-code flow is also provided as middleware for
+
+@ 0 1 0 185619aa4d397e5b115d9275c6e8173e
++ The samples on this page contact an authorisation server, so they are compiled but not run.
+
+@ 0 3 0 19219ead17cce23b0f379055f040d7bc
++ An `Issuer` is an authorisation server, as one client sees it. It has the server's token
++ endpoint, and the client's identity and secret. For the authorisation-code flow, it also has
++ the server's authorisation endpoint, and the client's redirect URI.
+
+@ 0 4 0 02702ef03163757207c3f08095837b47
++ row  `clientCredentials`  client credentials (RFC 6749 §4.4)  the client's own authorisation, for the scopes named
++ row  `refresh`  refresh (RFC 6749 §6)  a new authorisation, from a refresh token or an `Authorization` carrying one
++ row  `authorizationUrl`  authorisation code, first step (RFC 6749 §4.1.1)  the URL a user is sent to
++ row  `exchangeCode`  authorisation code, second step (RFC 6749 §4.1.3)  the authorisation, for the code the user brings back
+
+@ 0 1 0 0935f32177c5a6211f89f0ad7c88cd8b
++ `refresh` obtains a new authorisation through the token's refresh token.
+
+@ 0 1 0 0fe6b02e750bc0d601f58fcb35dab6a2
++ An application which acts for a user uses the authorisation-code flow, which has two steps.
+
+@ 0 1 0 11ad291e7f5decfa0d7d0734e75a7abc
++ handler in the authorisation-code flow:
+
+@ 0 1 0 0c43c130f2fdf6bf16ebde79704ee619
++ row  `issuer.require(scope) { … }`  sends a user who has not yet authorised the application to the issuer, and otherwise runs the handler with an `Authorization of scope` in scope
+
+@ 0 1 0 0876768b64ead0300cbcb6d5db4f5d3f
++ - [HTTP client](http-client.md) makes the requests which a token authorises.

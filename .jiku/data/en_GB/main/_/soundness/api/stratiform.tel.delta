@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 2 0 0db9b3b0c0f411541b737acd44f87e45
++         `TelReader`, so `source.read[T in Tel]` never materialises a `Tel`. It is deliberately opt-in: there is no blanket given, so
++         no read changes behaviour until a type declares one, by hand with `.apply`, derived
+
+@ 0 1 0 076e8c5ae4c516b813ace71f8d0ab2bb
++     entry .fromDecodable   bridges a `Tel.Decodable` to direct parsing by materialising each entry as a `Tel`
+
+@ 0 1 0 02537fc2a9805c971bc0fe2670aab461
++         Honours `optionalityOptions`: strict absence raises `Tel.Error(Absent)`. Only absence
+
+@ 0 1 0 1b61264a5bc4f8d0020ce3590b8c09ca
++           `Unset` means the name is not recognised, which is E313 at validation and B13 at
+
+@ 0 1 0 02595b058fa48738125a3a6f913a32ce
++         `Acceptance(data)` reads a framed document — recognised by its magic number and
+
+@ 0 1 0 13825fea247797881b83972189921869
++           pinned coordinates of the two built-in schemas, which `SchemaResolver` recognises
+
+@ 0 1 0 1ab7cc0391e4933a19bb29eab77c1a84
++       lines and never after the last, trailing blank-line counts realised as that many empty
+
+@ 0 1 0 071c5d6907da0ea01204d19073f8d20d
++           row  `UnknownKeyword`  306  _the compound keyword is not recognised for the parent_
+
+@ 0 1 0 147cab71a23616bc09de55f7e486e92c
++       Honours `optionalityOptions`. The inner parser comes from the field chain by name, so
+
+@ 0 1 0 04bddb41eb40de1e1981da12bdf84388
++         is what tells `Phrase.Code` from `Element.Code` while still recognising one type
+
+@ 0 1 0 0239077b4092fa4b038409bfe3c98666
++         Each enclosing name contributes its ASCII letters and digits, capitalised, as part of
+
+@ 0 1 0 17d1f82a91a1f1f11689c3395fd1ef68
++       Parsed straight from the arena bytes, without materialising the text. After an `Unset`,
+
+@ 0 1 0 183ff57fbbe637710d93232dccebd605
++   entry #value   materialises one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
+
+@ 0 1 0 12fba2c3f09348c308c47405e05aaa02
++       `Foci[Tel.Focus]`. Defaults are materialised in the assigned element, so a key supplied
+
+@ 0 1 0 08a4c215181f2d7e122c96131f00b535
++ entry .Patterns   compiled RE2 pattern constraints, memoised by pattern text
+
+@ 0 1 0 0057a44ab35baa3c18699685368de7a2
++       For a child whose index the parser does not recognise; `ValueTruncated` (B06) if the
+
+@ 0 1 0 0bfb5125add770aa027658e17081387c
++       fingerprinted once each — their base and layer hashes, memoised weakly by identity — so
+
+@ 0 1 0 120656fc308dade515b12cf5e4ee9265
++       twice is recognised.
+
+@ 2 1 0 0835604d45e013601300c4dcfd656296
++         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterised
+
+@ 2 1 0 17f7f1ab028dba280a45317213d3f73c
++         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterised

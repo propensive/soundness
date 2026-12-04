@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 1 0 19411ce3bb113827071fa6ff1caea754
++     class linearises — by loading further files lazily from a `Universe.Source`, a classpath
+
+@ 0 2 0 0f0d4faf41a692ed11ba3de7fa9079b8
++     On top of the reader sits the **atomiser**, the reason the library exists: `Degustation.
++     atomize` applies the rules of LIRA's Scala discipline (`tasty/2`) to a module's files,
+
+@ 0 1 0 17d4264f4518099b1f5d12a80046a494
++       atomiser (`Degustation`) and its output (`ScalaAtom`, `ScalaReference`). Compiles for
+
+@ 0 1 0 12e8b271bdb038bc1cf2cb097a301edc
++       is resolved to the tree it shares, memoised by address, so the result is a plain tree in
+
+@ 0 1 0 157fd0022788a157014137848a33d9d6
++       `body` is that right-hand side as declared (a lambda, when parameterised), and `opaque`
+
+@ 0 1 0 0dcb7303c7ca614b12cc712642db2294
++       `#choose`), how a class linearises (`#linearization`, `#derivesFrom`), and what type
+
+@ 0 1 0 03ae69a22b04c63101638cf1b9af0ce2
++   entry .functionArity   the arity of a function class the compiler synthesises, or `-1`
+
+@ 0 1 0 08262b03c5f6c5ab1b6fda7dcf3ac1a6
++       The module being atomised, say: its classes become resolvable like any other's. Returns
+
+@ 0 1 0 09fc6cac5a41b21f1017ea11bd4889a4
++       references to the member of their prefix, searched along its class's linearisation and
+
+@ 0 1 0 1b2f871ea0dd14e51142f66fdde9791c
++   entry #choose   among the members of a name along a class's linearisation, the one a reference denotes
+
+@ 0 1 0 0f1494293d7a3bc10f0edf8597a78f36
++   entry #memberIn   the member of a name and kinds, in a class or the first of its linearisation that declares one
+
+@ 0 3 0 1eeee47a1836245a02b3f27551d7f4e1
++       first, then its linearisation in order.
++   entry #termsIn   every term member of a name along a class's linearisation, declaring class first
++   entry #linearization   the class's linearisation by full name: itself, then its parents' from last to first
+
+@ 0 3 0 002c87bd701e52db1d9063016195fd40
++       more than once, so a superclass's linearisation is a suffix. A class asked for while its
++       own linearisation is being computed contributes only itself.
++   entry #derivesFrom   whether a class has a base of the given full name in its linearisation
+
+@ 0 1 0 1effbf0e9308538f191d9df60f58351e
++ entry .Degustation   the atomiser: a module's TASTy files cut into the `ScalaAtom`s of LIRA's Scala discipline
+
+@ 0 1 0 0185bedf439ca29507ea92815482d049
++       `Degustation.atomize` applies the atomisation rules of the Scala discipline (`tasty/2`)
+
+@ 0 1 0 02cb31911b7b99890e1a0d035efe6fb9
++       conservatively API; an export forwarder atomises exactly as its hand-written
+
+@ 0 1 0 13b069c9ccd0d1f51c53416975c72a2c
++   entry .atomize   atomises a module's `.tasty` files, each named by its classpath-relative path, against a dependency classpath
+
+@ 0 1 0 006d0ab41503b66e12600d4e2ad9f81b
++ entry .Inspection   atomises `.tasty` files on disk against a classpath of directories and jars
+
+@ 0 1 0 0a5c33ca693cf21519a5ff0246a376ac
++       `Universe.Source` over them, and atomises. No compiler is involved, so neither
+
+@ 0 1 0 01f099a75a3a475414ce8acf6ea4ce1b
++   entry .atomize   atomises the named `.tasty` files against the named classpath entries

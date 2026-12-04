@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0e1e169095c59c721c8823c1a9de80bf
++ Both default to preset 6. Presets 0 to 3 favour speed, and 4 to 9 favour ratio. An explicit
+
+@ 0 1 0 01d27dac490d08c5112ba6f0fa5fefb4
++ and every known encoder produce. The parameterised `Lzw.compressor` and `Lzw.decompressor`

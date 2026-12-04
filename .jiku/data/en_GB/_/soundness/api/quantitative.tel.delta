@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 15401cdf78225556051fa64e5962bb38
++     Masses always normalise to and display in kilograms.
+
+@ 0 1 0 19266a1ae9dabbb719e11df3201395e8
++       normalises to when two units meet: `2*Metre + 2*Foot` and `2*Foot + 2*Metre` are both in
+
+@ 0 1 0 0fc8629ecd7ac96c11b38dd4b2291b7b
++ entry .Gray   the grey, one joule per kilogram: the SI unit of absorbed dose, a `MetricUnit`
+
+@ 0 1 0 1d0bd7e685ad82111b6fe5581d262b0c
++ entry .Emu   the electromagnetic unit of magnetisation, amperes per square metre, a `MetricUnit`

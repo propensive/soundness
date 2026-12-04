@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 1 0 1faf392d2fbe65cf1366d167fc49b8c8
++ is an [immutable] grid of pixels. Each pixel is read as a typed [colour](colors.md), and
+
+@ 0 1 0 169e20258e11765402c85f3edc850f7a
++ posing as a PNG is a typed error, not a null. Pixels come back as colours, ready for the colour
+
+@ 0 1 0 0c1ba3cdbc758f700b873993a637ae64
++ raster whose format and colour model are in its type follows
+
+@ 0 2 0 114cd7d778a1c6f10685d1f155b8cabf
++ Applying an image to coordinates reads a pixel as a `Chroma`, a colour with byte channels, which
++ connects the image to all the [colour](colors.md) machinery:
+
+@ 0 2 0 188a0989c906a344188831aeccc430cb
++ row  PNG  every colour type, bit depths 1 to 16, all five filters, Adam7 interlacing  8-bit truecolor, with alpha when the layout has it  `javax.imageio`
++ row  JPEG  baseline and progressive, greyscale, YCbCr and CMYK  baseline  `javax.imageio`
+
+@ 0 1 0 19a41ee4aac630b208dcdd84b5962a1e
++ row  GIF  GIF87a and GIF89a, first frame only  one GIF89a frame of at most 256 colours  `javax.imageio`
+
+@ 0 1 0 180b2202f8dbcd5302f9f6d1a1b4c7dd
++ - [Colors](colors.md) describes `Chroma`, `Srgb` and the operations on a pixel's colour.

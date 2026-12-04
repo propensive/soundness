@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 1997b4165f1cdb8207aabdeae6a0c0ac
++ about the *style*, which is size, colours, type and legend, is a separate value. This is
+
+@ 0 1 0 15239cb77ac866951edf60043523c20d
++ A series is [immutable], and `add` appends a point in constant amortised time, which is what a
+
+@ 0 1 0 0aee8b8cf3d1c46b15fddcc6d73d430d
++ given above titles the ordinate `units sold`, so this chart of heights in metres is titled
+
+@ 0 1 0 15860b077221a25a1272672ec50f6898
++ overlap its neighbour is left out. The note beside a `Noted` point, and the percentage in the
+
+@ 0 1 0 0cb638f6625ae8ec0a090857d1176b4c
++ outward with a leader when the label of a neighbouring wedge is in the way.
+
+@ 0 1 0 146cf99daf1045a3093e92ce0180d0a1
++ A chart renders to an `Svg`, which serialises to XML text like any other:
+
+@ 0 1 0 0982ee57a279dfbb1fd6ff794c8e6cce
++ unless a count of bins is given, and counts the samples in each. `Boxes` summarises each set of
+
+@ 0 1 0 0886837f318782d703d3814191f8ff38
++ rank further out, so a build fills in from the centre outwards. Each node is a sector of its
+
+@ 0 1 0 04727fa6d614145800782972f0edf7a1
++ with the remainder in a subdued tint of the sector's colour. That colour is the first colour of the
+
+@ 0 2 0 0382179508793ab006170f4aad4b9cef
++ `Chart.Standard(hole = 0.3)` hollows the centre. `sectorGap` and `bandGap` are the widths of the
++ grout between sectors and between bands. `Doughnut.Style` has `shade` for the colour of a sector
+
+@ 0 1 0 1e2ade1a9daf2a7d0ac40682e713b2c9
++ close to its dependents as it can be, rather than as close to the centre.
+
+@ 0 1 0 13965176fd1a35b51c19ad3818f5ce3a
++ - [Colors](colors.md) describes the palette's colours.

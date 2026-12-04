@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1eca6718f6354829033b55b1811dc9d3
++   entry .ClientInfo   the editor's name and version, as reported at initialisation
+
+@ 0 1 0 0f83abaae3f43f5d1886eca5361dbe94
++     entry #lifecycle   the generated client for `LspLifecycle`: initialise, shutdown and document sync

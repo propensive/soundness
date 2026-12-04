@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 1 0 0f05a759818ce08b1cc03af86fdb076a
++       canonical `Der` codec and `Pem` armouring that parses a bundle of blocks lazily.
+
+@ 0 1 0 1b67056e06916cd21450038abf0c5380
++       A strategy for producing an initialisation vector of the cipher's block size. It is
+
+@ 0 1 0 101c4734b6fcdc2b16ae5906b6b7f8b2
++     entry #usesIv   whether the mode takes an initialisation vector; only ECB does not
+
+@ 0 1 0 03ff9aba50698e1e05da8b70729e53a8
++       The container `ssh-keygen` has written private keys in since OpenSSH 7.8 (armoured as
+
+@ 0 1 0 0911b8ee6c2f21ec0286946fcfe59fcb
++       bytes (`in[Data]`, or streamed), armoured as PEM with `Pem(label, der)`, and reached
+
+@ 0 1 0 12b10dc4f1c820391acf3c18f9355105
++ entry .Pem   a PEM block: a label and the bytes its base64 armour carries
+
+@ 0 1 0 15e88644036fd3781a84fc94f7e463c2
++       [PEM](https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail) is the armoured text form in
+
+@ 0 1 0 154764039e82380d043e55ccbed444a5
++       `#label` and the decoded `#data`; `#serialize` renders the armour, and
+
+@ 0 1 0 1fc21926b5635197167fad14d0b0a14e
++       Two liftings read a *decoded* value from armoured text in one step: `text.read[X in
+
+@ 0 1 0 04af747d5b4a53640750ceb4209716ef
++   entry .apply   armours a DER document under a label: `Pem(Pem.Label.Certificate, der)`
+
+@ 0 1 0 16612d1b7284916900d7374d5e7b02b1
++       Every label this module knows armours DER, except `OPENSSH PRIVATE KEY`, whose payload
+
+@ 0 1 0 19024f74e93ea66c1c9f116d951fb38d
++       The armoured form is multi-line, so it is not what an inspection shows: the label
+
+@ 0 1 0 0d9bfb3d1f42b1ad0fa012619463dc8c
++   entry .streamable   the armoured form one line at a time, as a `Stream[Text]`
+
+@ 0 1 0 0553bcbee42729620776d075980c8340
++   entry #serialize   the armoured text: `BEGIN` line, base64 in 64-character lines, `END` line
+
+@ 0 1 0 07f6bc9966155e1d0b7e12fd1a6d799b
++       re-serialises to its trimmed source. `Pem.streamable` is the same text as a stream.
+
+@ 0 1 0 19eff17f452b37d002329ce7e8f28f32
++   entry #aggregableIn   `text.read[X in Pem]` for an `X` with a `Decodable in Der`: parses the armour, decodes the payload
+
+@ 0 1 0 16044cd488235a5e02f42ce98c8c360e
++       message: a `#payload`, a `#protectedHeader` (the serialised map of header parameters
+
+@ 0 1 0 13eda8931126d421044290bf4bda6e78
++   entry .encodable   serialises a message to its tagged wire form, as `cose.in[Data]`
+
+@ 0 1 0 15b06b346dd187760733f0a551cb88f8
++     entry #protectedHeader   the recipient's serialised protected header; empty for `Sign1`/`Mac0`
+
+@ 0 1 0 09151d3acc97c58a04decdf565dc5d2e
++   entry #protectedHeader   the serialised protected header: a canonical CBOR map, `{1: alg}` when built here
+
+@ 0 1 0 1f2f1c742b65472619cf1cf5d0751b79
++       COSE signs the serialised form of its headers and structures, so the encoding must be
+
+@ 0 1 0 0d06dc1911d3f10317ee68ecacb5f85b
++       `.decodable`) or from armoured text (`text.read[Certificate in Pem]`), and is armoured as
+
+@ 0 1 0 03c96131140a53e30ef86105f9bb5ed3
++       `text.read[Certificate in Pem]` reads one from its armour.
+
+@ 0 1 0 1301d47aa7b422350551c20fce17a291
++   entry #pem   the certificate armoured as PEM, under the label `CERTIFICATE`
+
+@ 0 1 0 1b7cf053afbfe4541f125b2b072e0eaa
++       general first — country, state, locality, organisation, organizational unit, common

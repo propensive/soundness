@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 1 0 17997a6ec16650e9089c609e8ffac6c2
++     Two typeclasses carry most of the traffic, each parameterised by a **domain**, a sealed
+
+@ 0 1 0 1a74687702b66b1c194278fcd90163c7
++     pixel `Channel`s for colour, `Graphical` for images, `Focusable` for browser locators,
+
+@ 0 1 0 085966a4885bcd99098152a09028bcc2
++       A sink is a `Durable` capability: it is shared and synchronised, since every task
+
+@ 0 1 0 09684b0ac4da62650835b3ce49f6ead6
++       may carry colour or styling (an escapade `Teletype`, a `Message`) degrades to plain
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   the capabilities of a terminal: ANSI support, colour depth and size
+
+@ 0 1 0 152bb4b0d9b58e3406f79c2025de5e55
++       understood, how many colours are available, and the terminal's width and height, which
+
+@ 0 1 0 05c94399ca52fec007260e4a98752987
++   entry #color   how many colours the terminal can show
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   how many colours a terminal can display, from none to 24-bit true colour
+
+@ 0 2 0 1cfc221a3c01baf912ac38050c219e1c
++       ANSI palettes; `Cube4` and `Cube6`, the 88- and 256-colour palettes with a colour cube;
++       and `TrueColor`, 24-bit colour.
+
+@ 0 1 0 14305a53d81e32c1092c5be6d6f036ec
++   entry .apply   the colour depth for a terminal's colour count, as `tput colors` reports it
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   a terminal with no ANSI support and no colour: plain text
++   entry .xterm256Termcap   an ANSI terminal with the 256-colour palette
++   entry .xtermTrueColorTermcap   an ANSI terminal with 24-bit true colour
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   a typeclass reducing a colour of any representation to a packed 24-bit RGB `Chroma`
+
+@ 0 1 0 1e8e3ec2a4b513411e21ddffdfa5ff2e
++       `color is Chromatic` lets an API which draws or styles accept a colour from any
+
+@ 0 1 0 05ec16e7921c32150befed726033bf16
++       `Chromatic` value, and iridescence's colour spaces and pixels provide instances.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   the colour as a `Chroma`
++   entry #chroma   the colour as a `Chroma`: `color.chroma`
++   entry #red     the colour's red component, 0 to 255
++   entry #green   the colour's green component, 0 to 255
++   entry #blue    the colour's blue component, 0 to 255
++   entry #contramap   an instance for another type, by first mapping it to a colour of this one
+
+@ 0 1 0 019f2ddbead180c00b9c52ec18472aa5
++ entry .Chroma   a colour as 24-bit RGB packed into an `Int`, the common currency of `Chromatic`
+
+@ 0 1 0 1bc45424439e3fb90249d75ec401d2ae
++     the `Int` are never part of the colour; `underlying` gives the packed `Int`.
+
+@ 0 1 0 0e42398a207fb490155d921dac4eed3d
++   entry .Chroma   a packed 24-bit RGB colour; see `anticipation.Chroma`
+
+@ 0 1 0 0bcabd5e7e70988a125937fe6b6f9257
++       A channel is a colour component with a bit depth, never instantiated: `Red[10]` is ten
+
+@ 0 1 0 0c78a07b57dd69bd19032da1e3fb3244
++       `(Red[10], Green[12], Blue[10])`, and iridescence's pixel types are parameterised by
+
+@ 0 1 0 1087015807def15b045d70380baed45a
++   entry .Shift   the bit offset of a labelled channel within a layout
+
+@ 0 1 0 1995287f71ef66511fe75b60fc173dc0
++   entry .Depth   the bit depth of a labelled channel within a layout
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   a pixel channel of red, of a given bit depth, labelled `"red"`
++   entry .Green   a pixel channel of green, of a given bit depth, labelled `"green"`
++   entry .Blue   a pixel channel of blue, of a given bit depth, labelled `"blue"`
++   entry .Alpha   a pixel channel of opacity, of a given bit depth, labelled `"alpha"`
++   entry .Cyan   a pixel channel of cyan, for CMYK layouts, labelled `"cyan"`
++   entry .Magenta   a pixel channel of magenta, for CMYK layouts, labelled `"magenta"`
++   entry .Yellow   a pixel channel of yellow, for CMYK layouts, labelled `"yellow"`
++   entry .Key   a pixel channel of black (the K of CMYK), labelled `"key"`
++   entry .Grey   a pixel channel of grey intensity, for monochrome layouts, labelled `"grey"`
+
+@ 0 1 0 1de319dbcb28adbf106a4225b91584f9
++   entry #pixel    the colour of the pixel at a column and row

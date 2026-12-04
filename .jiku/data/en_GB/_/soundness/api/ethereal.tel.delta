@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1cd070e7e6856e821e25c6f6561fc98c
++ info   daemonised command-line applications: one warm JVM serving every invocation through a native launcher
+
+@ 0 1 0 0a8427f9bef9498b15818dec5c799920
++     The **daemon** is started by the launcher with a sanitised environment of its own, in `/`,
+
+@ 0 1 0 05cc047f7b9a0fa71517eb776adceb3d
++       `cli` is the daemonised counterpart of `application`: the same body, the same
+
+@ 0 1 0 09fb8777d13e429009ef264325ec26a2
++       Generated lazily and memoised by the daemon: the application's pure portion is re-run
+
+@ 0 1 0 00f3bbc67cd3f4db07628c77a58d32c0
++       The launcher starts a daemon with a sanitised environment of its own — only `PATH`,

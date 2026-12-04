@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 04099492252f7e481f240a8721cc9ccd
++ pretence or the other badly: either a mutable random-access object which must be opened,
+
+@ 0 1 0 06cafe7143aa48af0315fe936126d5ed
++ bytes. Consuming one entry advances the source past it, so an archive is never materialised. A
+
+@ 0 1 0 17ae4dba91807eb815f52fa635ab80c6
++ one thread. An entry which is passed over remains readable, because its body is memoised when
+
+@ 0 1 0 0b1a1af981372dd005a6feb7311f91f5
++ order, with the body of each member streamed in bounded chunks, and memoised if the sequence
+
+@ 0 1 0 0f73994e59a9cc6e119994f6ac53c6b5
++ `name`. `rawName` keeps the literal field, so a parsed archive serialises again byte for byte,

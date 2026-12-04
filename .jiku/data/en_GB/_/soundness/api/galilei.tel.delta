@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 15e369500fb4e7c40654becea33ef7da
++   entry #realPath   the path as the filesystem knows it: absolute, normalised, every symlink resolved
+
+@ 0 1 0 1d1ab0bf8a551bdf130db30cce39415a
++       Strict — the listing is materialised before returning, so the directory's descriptor
+
+@ 0 1 0 1be303e79e4dd11a036576a9dce850e1
++       expand at the site which summons it, so the component's imports materialise only in
+
+@ 0 1 0 01c42b76cb39e1271a447fc4e885cbd2
++       Wit`, and the WIT definition is a contextual value so that the `call` materialiser can
+
+@ 0 1 0 0fdb986d5d0d25e30276d9e9e911922e
++     `/private/tmp` on macOS) canonicalise to the same path, which is what a registry keyed

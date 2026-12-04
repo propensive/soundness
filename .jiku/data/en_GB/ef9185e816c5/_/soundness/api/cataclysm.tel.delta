@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0d328bb2fc31e46a1ad4548da82a3197
++           row  `UnknownDescriptor(rule, name)`  10  _`name` is not a recognised descriptor of the @`rule` rule_  a declaration in the block of an at-rule such as `@font-face`
+
+@ 0 1 0 03dcbdbee0c0aa0703f30f4fca487492
++       `Tactic[Css.Error]`, raised only when the value's text cannot be tokenised (an

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 13591d67334df00c070d045a4abf04ac
++       tokenised them; `Completion#fullArguments` keeps the raw `{completions}` request.
+
+@ 0 1 0 09ca55872820e4180e81f35b5997511c
++       sanitised and whose working directory is `/`.

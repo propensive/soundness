@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 0898d47422cbe8021b15b89366efb657
++       - `Projection(base, text)`, a type projection `A#B`, parenthesising a refined or infix
+
+@ 0 1 0 13b60098475bb5e917754aeab7d45ca3
++       method does not recognise is retried as its type symbol's reference, and otherwise
+
+@ 0 2 0 10dba1c237758cbb0923a29103a2ae3b
++   entry .symbolic   a name as a `Syntax.Symbolic`, without the `_$` prefix of a compiler-synthesised name
++       For a type parameter or other bare name read from the compiler, whose synthesised form
+
+@ 0 1 0 18477e33a808d3f90e6baeef7ada83c9
++       parenthesised where one to the right is not, since function types associate to the
+
+@ 0 1 0 180139bd6289a01814fabf79afe913dd
++       named node 0, so it is parenthesised wherever it is enclosed.

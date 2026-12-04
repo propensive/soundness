@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   horizontal placement of a line within a wider extent: left, right, centre or justified
+
+@ 0 1 0 14746668fbea49cf030c289d77f11484
++   entry .Center   centres content, putting an odd cell of spare space on the right
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   a track competing for space along an axis: its metrics, weight, bound and collapse behaviour

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 066bb94e6e0a40f01984c463240e7749
++ Soundness configures behaviour declaratively, through contextual values in scope rather
+
+@ 0 2 0 0013d3a9c3e06e2f001e6aa9275ece23
++ **Refactoring can silently change behaviour.** Moving a function to another file moves it
++ out of one set of imports and into another. The types still check; the behaviour may
+
+@ 0 1 0 0a750b4204b3b5f9162cc801ae30f455
++ value must be an ordinary parameter — and recognising which of the two a given choice

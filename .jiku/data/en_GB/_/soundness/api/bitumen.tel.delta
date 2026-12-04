@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 1 0 022664d0ed0fe20d0f0005a314b9a946
++     body is an `Archive.Body`: chunks which pull lazily from the source and memoise, so an
+
+@ 0 1 0 04da3efed8a71aea1bcfbb52805b9ccf
++     stays readable, because its body memoises when the iterator advances. Opening an archive
+
+@ 0 1 0 17be863592f58694054d253e2378d2a1
++       `/`; `Tar.Entry#entryName` adds one when the entry is serialised.
+
+@ 0 1 0 171f3aecde79bd421b4d04899740d625
++         row  `Directory(path, mode, user, group, mtime, pax)`  a directory; its name serialises with a trailing `/`
+
+@ 0 1 0 08ee797d6506d00f0e37d6c8a2485921
++         An entry's own methods give its serialised form: `#header` is its 512-byte USTAR
+
+@ 0 1 0 170876cc80ef46961f579c0a7762176f
++         memoised. The mode defaults to `UnixMode()` (`rw-r--r--`), the owner and group to id
+
+@ 0 1 0 1aff3b3b87ab9e200be0019e1ef8f12b
++         memoises as the iterator advances, but the sequence itself is not replayable within
+
+@ 0 1 0 05a8cd7d8b85b8c60757faaca474efd5
++       `.from` reads a whole archive back into a `Tarfile`, which re-serialises with the same
+
+@ 0 2 0 09fefe5569f70858022ed929805ad404
++       `Tarfile` which re-serialises with the same entries and the default `LongNameFormat`.
++       It consumes the stream and needs a `Tactic[Tar.Error]`. The bodies are memoised, so
+
+@ 0 1 0 19efe7a42fc829221962f4d064ffbd23
++ entry .Archive   what the sequential formats share: the memoising entry body and the archiving flags
+
+@ 0 1 0 1452441a072153d10bc9a8fb4831fd0c
++   entry .Body   the replayable body of an entry: chunks pulled lazily from the source and memoised
+
+@ 0 1 0 1667a5d351d4496110f8b581a5d2f16e
++         reader's cursor in bounded pieces as they are first read, and memoises them, so the
+
+@ 0 1 0 0f2708d52e8feaa9115e74822e412480
++         memoised.
+
+@ 0 1 0 1bb865dffe0e078c0047891bb809559e
++         the archive re-serialises byte for byte. `#name` is always the resolved name: a long
+
+@ 0 1 0 033967c4550d82841f06ed6ecace52ae
++         memoises as the iterator advances, but the sequence is not replayable within the
+
+@ 0 1 0 1ea85c2120e38bc813458aa7d0352e6a
++       stream and `.from` reads a whole archive back, which re-serialises byte for byte.
+
+@ 0 1 0 0bc475a438e25cd2158d7f5bf988296b
++       chunks, memoising if the iterator moves past it, as `Tarfile.read` does. The one
+
+@ 0 1 0 1808f686c7c14cf00b2b6a24c4091500
++       each member keeps its verbatim header and raw name, the result re-serialises byte for
+
+@ 0 1 0 18ae475d42350b0419076bcccebfc14c
++       compressor, so entries accumulate and serialise when the scope closes, each payload

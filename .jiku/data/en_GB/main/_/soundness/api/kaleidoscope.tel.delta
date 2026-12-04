@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1f9f9ff8f24652710678149b6c8b6b48
++       `Regex.Group` recording the offsets of a parenthesised group, a character class or a
+
+@ 0 1 0 01391d6a8051cda60586e02fd324d6ed
++   entry .makePattern   renders a group tree back to pattern text, naming or plainly parenthesising its groups
+
+@ 0 1 0 12d7c5f9eb9ce887050f82f384493822
++         A `Group` records a parenthesised group, a character class or — when captured by a
+
+@ 0 1 0 0867989a58ebae6d19dcbf1711239da1
++     entry #charClass   whether this group is a `[…]` character class rather than a parenthesised group
+
+@ 0 1 0 1c1ae48042b406ba19caf4de5b390107
++         parenthesised group binds `Text`.
+
+@ 0 1 0 16efcedabf01e5531439fa1262047e68
++         parenthesised group gains an inner `(…)` so the name wraps the whole repetition. Used
+
+@ 0 1 0 006cbac68f4bc40a1c14d291369b920c
++   entry #capturePattern   the pattern rendered with every group parenthesised and each capture named `g0`, `g1`, …

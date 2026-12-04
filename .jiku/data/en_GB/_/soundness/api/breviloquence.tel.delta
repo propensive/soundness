@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 158982b2039e2891071dab5d0c71c76a
++       `.lens` and array optics, `.emit` for serialising a block at a time, and the
+
+@ 0 2 0 1c1e3a888445af9e0f98e024e1aa1431
++       block size. `Cbor.emit(cbor)` is an `Iterator[Data]^` which serialises the next block
++       only when it is pulled, without a fibre: a block ends at the first node boundary past
+
+@ 0 1 0 18d0ffc9ae7c4d671f9e6afe67215982
++       serialises on the caller's thread and hands each block to `deliver` as it fills, the
+
+@ 0 1 0 1e176181b7e8a7c714d9e53343729949
++       encoded to a tree through its `Encodable in Cbor` and serialised.
+
+@ 0 1 0 04468e5a2372b1a801d13eb55bbc2d09
++         `.aggregable`, serialised through `.encodable`, and rendered in RFC 8949 diagnostic
+
+@ 0 1 0 079356255c8f52010cf02b278e468dc4
++     entry .encodable   serialises a node to its CBOR bytes: `Cbor.Ast.encodable.encoded(ast)`
+
+@ 0 1 0 080be23a505172cb01afc356da30782b
++         read through this and decoded, materialising just that field's subtree.
+
+@ 0 1 0 14f90fe10bcb787518e9195b96f5e486
++         decoder walks a materialised tree, an instance's `parse(reader)` consumes data items
+
+@ 0 1 0 0269d1e08a7cd155094245dadf1c55a4
++         `Cbor.Printable.emit(value, deliver)` serialises on the caller's thread and never
+
+@ 0 1 0 1ecdffa0c8f3a97a1345daf1ff9f1e54
++       value to a `Cbor` and serialises it. `Cbor.encodableOverPrinted` outranks it whenever the
+
+@ 0 1 0 17cc2685d457602b14c0c93017440e01
++       and anything else bridges through its `Decodable in Cbor`, materialising just that
+
+@ 0 1 0 1f9a90cab95dc6fc089dc69ecc18e687
++         derives Inlinable.ForCbor` synthesises this parameterised subtrait — which *is* a

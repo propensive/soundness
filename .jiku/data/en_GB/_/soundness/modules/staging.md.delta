@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 0e0a460cd585b25410f4207d001eef5d
++ idea is generalised, so that quoted code runs in a different *environment*: a fresh JVM, an
+
+@ 0 1 0 12501df36fd773e917428b9b214627c5
++ inventing a serialisation boundary: a project's worth of infrastructure for what is, in
+
+@ 0 1 0 002ca8a447a3c4171bb44d4e3acb1f87
++ calls it, checked with it, marshalled for it, and maintained in step with it. This is
+
+@ 0 1 0 1638a4b2ec49ee491b16afd39ff9376f
++ the rest: compilation, caching for each call site, and marshalling of captured values in and
+
+@ 0 1 0 1fa9ea1c237b47be1b45785ac4243018
++ What crosses the boundary must be serialisable, and the transport is a `Stageable`. The provided
+
+@ 0 1 0 1867150fae72a31f1e46a56f867353f7
++ used twice in a block refers to the same marshalled value, and `job.name` is not evaluated twice.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0867f723ba10063f01d56199ba33a8d2
++ serialised to JavaScript text, or placed directly in an event-handler attribute of an
+
+@ 0 1 0 019a43d2ea1b66a30823987e7b147ffe
++ A Scala program which generates a page runs on the JVM, but the behaviour which it attaches
+
+@ 0 1 0 04949bf5595104c81e1bcf5c592127f5
++ expression is serialised to JavaScript, and handed to the page.
+
+@ 0 1 0 00c4f28363cdc73c074cb61e2f32dc1a
++ foreign DOM expression does satisfy it, and is serialised to JavaScript when the page is

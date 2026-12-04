@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 128fd23a665a15321eea45305facb677
++       which is the only way to reach it. The compact serialisation is the `Text` codec; the
++       JSON serialisations are `#flattened`, `Jws.general` and `Jws.read`.

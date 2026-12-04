@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 134b13e50777ecb016405f561ea9f20b
++       is typed, and its tree is serialised into a `Tasty.Tree` whose nodes carry the tag, the
+
+@ 0 1 0 028f3ccf14f1100f16856b39f053558c
++ entry .TastyPalette   the colours TASTy trees and symbols are rendered with
+
+@ 0 1 0 153b811700575cfe185e6eb4a5d18a2b
++     on the palette's `flagOn` colour, a row of properties with the set ones on
+
+@ 0 2 0 13fabd9b36d61c740c709e81465e330a
++     coloured as a term or type definition or reference, and a parameter name in the
++     `accented` colour; then its type, demangled with `StackTrace.rewrite`; then the source
+
+@ 0 1 0 1fbefd9bdf33092e0ac27f3ebed3f8e1
++         compiler synthesised — an `object`'s constructor — has an empty extent at whatever
+
+@ 0 1 0 1038461eade5f61b0a1d77a6154b93fa
++     entry #span   the length of the extent, `end - start`: `0` for a synthesised definition

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0d52f944fe4dea291dd0be2280eacf74
++ row  `↯/s.127.1.8`  `Other`  *(any unrecognised code)*  The WebDriver reported an error code that does not map to one of the other cases. The original code is captured in the `Other(code)` parameter.  Consult the W3C WebDriver specification, or the driver's own documentation, for the reported code.
+
+@ 0 1 0 0a74a3a0deb6d4f30c0d3ab56e8761af
++ row  `↯/s.127.1.25`  `UnableToCaptureScreen`  `unable to capture screen`  The screenshot could not be taken.  Check the element has a non-empty rendered area, and that the window is not minimised.

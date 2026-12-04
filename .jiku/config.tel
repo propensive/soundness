@@ -42,6 +42,9 @@ axis
     name pl
     parent en
     translation true
+  value
+    name en/GB
+    parent en
 axis
   name release
   kind git

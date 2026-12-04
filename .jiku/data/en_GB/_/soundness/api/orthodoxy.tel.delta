@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 1 0 14f7f7be3650afc50d162b5220c53090
++     which a client obtains an access token from an API's authorisation server and presents it
+
+@ 0 1 0 0711aba3f99b23490d65e81581562906
++     An `Issuer` is an authorisation server as one client sees it, and each grant is a method
+
+@ 0 1 0 1e3e1e261ab0104a1cacc5946a253f8d
++     For the authorisation-code flow, `Issuer#authorizationUrl` builds the URL a user is sent
+
+@ 0 1 0 026226b87d2672271beae728963a107c
++     - `orthodoxy.server` — the authorisation-code flow as scintillate middleware, the
+
+@ 0 1 0 09f768d499554f1300a170ae5feaf169
++ entry .Issuer   an OAuth 2 authorisation server as one client sees it: its endpoints and the client's identity
+
+@ 0 2 0 0f538c88b27e7663062d6c9d8702b74a
++       and its `#secret` if it has one; and, for the authorisation-code flow, the
++       authorisation endpoint, `#init`, and the `#redirect` URI registered for the client.
+
+@ 0 2 0 0951b27043b8206f10ab9e65d26beb1d
++   entry #init   the authorisation endpoint a user is sent to, or `Unset` if the authorisation-code flow is not used
++   entry #redirect   the redirect URI registered for the client, or `Unset` if the authorisation-code flow is not used
+
+@ 0 1 0 01b9858ece9b62521369530cacbad6fb
++   entry #clientCredentials   the client-credentials grant: the client's own authorisation, for the given scopes
+
+@ 0 1 0 0c8b085c9bc65dba02af4e56b8db41b5
++   entry #refresh   a new authorisation from a refresh token, or from an authorisation which carries one
+
+@ 0 1 0 03a428e338b99a5315877790c1b4da7f
++       token is used; an authorisation with no refresh token raises
+
+@ 0 1 0 0d89209d9be56ee50da733daca17f41f
++   entry #exchangeCode   exchanges an authorisation code for an authorisation, with the PKCE verifier if one was used
+
+@ 0 1 0 13d61773e754120d0e45a6381312c515
++   entry #authorizationUrl   the URL a user is sent to, to authorise the client for some scopes
+
+@ 0 1 0 0912b354068fe3f2011a565bff214e7e
++       `Authorization of scope`, a refinement of its `Topic`, is an authorisation known to
+
+@ 0 1 0 163da6341122aa40095691e3e5b28982
++       verifier with `Issuer#exchangeCode`, so an authorisation code intercepted on its way
+
+@ 0 1 0 09ba8e78b673827211670a40c1d4b9f1
++   entry #challenge   the `S256` challenge sent with the authorisation request: the verifier's SHA-256, in URL-safe base 64
+
+@ 0 1 0 08774685f3804e841230e959bf345bc3
++   entry .Scope   a named set of OAuth scopes, which checks that an authorisation grants them
+
+@ 0 2 0 11d30ec3fd8e8a6207110d2887488929
++     entry #apply   checks the given authorisation grants every scope, and returns it refined to this scope
++         Needs an `Authorization of (? >: this.type)` in scope — an authorisation refined to
+
+@ 0 1 0 1cfe8518d61e9fbe137058c927fdfdb4
++         not grant. Unlike `Authorization#grants`, an authorisation with no named scopes fails
+
+@ 0 1 0 117fdff04b5b323b19483b2711f45e8b
++     entry #Check   the type of an authorisation this scope can check: `Authorization of (? >: this.type)`
+
+@ 0 1 0 0249d91231d4eead00bea2754d2bb1f9
++ entry .Authorizations   a web application's store of each session's authorisation-code flow state
+
+@ 0 1 0 035bdd96150b24ff1b59a1f8ebc48d9d
++     entry #redirect   the path the user asked for, to which they are sent back once authorised
+
+@ 0 2 0 085b3277286f45891c725e5149d59ba9
++     entry #access   the session's authorisation once granted, or `Unset` while the flow is in progress
++     entry #expired   whether the held authorisation has expired; `false` while there is none
+
+@ 0 1 0 1b38a5856b595e5514315d126129bc5a
++ entry .oauth   scintillate middleware which completes the authorisation-code flow on the issuer's redirect
+
+@ 0 1 0 098e32eec6f9512f0ed5b17ea2e2b574
++       session's `Authorizations.State`, its `code` is exchanged for an authorisation (or, if
+
+@ 0 1 0 05e393a2a864e4ab013f1f028d6b4272
++ entry .require   scintillate middleware which sends a user without an authorisation to the issuer
+
+@ 0 1 0 1eded24f41bddf2f07208e722c550db3
++       an authorisation; otherwise it records an `Authorizations.State` for the request's path
+
+@ 0 1 0 0b325362c34034a81450b8cb4b841abe
++       authorisation. The held authorisation is refined to the scopes without checking them

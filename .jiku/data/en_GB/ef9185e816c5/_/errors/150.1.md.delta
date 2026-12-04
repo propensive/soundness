@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1d0a61330054c06705c6d5061bc5eb82
++ row  `↯/s.150.1.5`  `OrderNotReady`  the order could not be finalised yet: <detail>
+
+@ 0 1 0 188c96f12d253bc90976a0f473d191b1
++ `Unsupported` means the authorisation does not offer the challenge asked for. A wildcard is

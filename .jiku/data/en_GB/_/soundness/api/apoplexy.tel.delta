@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1672b5dc9eb0d76d01d0f41b31ad318e
++     authorisation — and an operation whose requirements no credentials in scope satisfy does
+
+@ 0 1 0 02f4349a89310b040175e9985874b0aa
++       `Api.jsonOf(response)` memoises the body's stream and aggregates it as `Json`, raising
+
+@ 0 1 0 178a05a51c7029e203f87261a7bcb018
++   entry .dataOf   a response body's bytes, memoised
+
+@ 0 1 0 0e477a6311347c6a0f2d26a34ab60853
++       entry #authorizationUrl   the authorisation endpoint, for the implicit and authorisation-code flows
+
+@ 0 1 0 016c642a2638238617a40465eefd59b7
++     entry .Flows   the OAuth 2 flows a scheme offers: implicit, password, client-credentials and authorisation-code
+
+@ 0 1 0 0d3c5d7a7c0d3933000ea3bd18f790de
++       entry #authorizationCode   the authorisation-code flow, or `Unset`
+
+@ 0 1 0 121ed97ccf928f6a0463c51364494432
++       the body memoised and aggregated by the carrier's own reader. Needs a

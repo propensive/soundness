@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 144a770de73a10931ee0a20a2a2e4b46
++ row  `camel`  capitalising every word but the first
++ row  `pascal`  capitalising every word
+
+@ 0 1 0 1b60807b1d5380dd0652a1a42ad9b401
++ A `Char` is not a unit of text a person would recognise. `é` may be one code point or two, and a

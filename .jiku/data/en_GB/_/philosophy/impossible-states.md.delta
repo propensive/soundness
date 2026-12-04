@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 060a3123a09d59290e964eb616033705
++ row  parameterisation  a property that would otherwise be a field  `Eur` and `Gbp`
+
+@ 0 1 0 0c0976618645954f0c90be46ecc55a74
++ **By parameterisation.** A property that would otherwise be a field becomes a type

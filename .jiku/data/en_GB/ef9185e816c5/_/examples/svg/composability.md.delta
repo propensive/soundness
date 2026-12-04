@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1634fef1dafa51cb170ef368138248c9
++ # A colour, a style and an angle in one figure
+
+@ 0 2 0 04ec1d6957e14ff71a67578743afa5e5
++ SVG has little languages for colours, styles and angles, and each belongs to another library.
++ A figure takes their values as they are: a typed colour in a typed CSS style, and an angle

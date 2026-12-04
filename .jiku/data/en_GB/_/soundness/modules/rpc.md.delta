@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 07515c05286a130f13e6cab54be432b7
++ A remote procedure call pretends that a method call crosses the network. Here the pretence is
+
+@ 0 1 0 142dafb455f653221a980a4cf2cedcbc
++ replays them from the last id a client saw, which is the reconnection behaviour the protocol
+
+@ 0 1 0 1d5b922cedc82b38006607c6cf11b81a
++ *golden bytes*, the exact octets which each frame must serialise to, written out in the tests,

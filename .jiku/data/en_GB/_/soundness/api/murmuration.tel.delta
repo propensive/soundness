@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 03849d8e460f14e60886e01c6702af85
++       The one non-strict instance: the iterator escapes into the chain, which memoises what it
+
+@ 0 1 0 003a5b14002556200afb5fecceafc0f2
++       The one shape which lets an iterator outlive its owner: the chain memoises what it has

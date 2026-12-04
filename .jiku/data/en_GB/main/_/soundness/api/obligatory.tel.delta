@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 1 0 1f21671c192bbad500dd992158e12ca5
++         rejects (`ContentLength` currently skips unrecognised headers rather than raising it).
+
+@ 0 2 0 0c743a87b3f1494311f6a383a29ed7b0
++       id and promise. `.outcome` awaits it; `.answer` fulfils or cancels it when the response
++       arrives. The id is retained because an error response cannot fulfil the promise and
+
+@ 0 1 0 117cc30c220dd5c61aec3b8660021b89
++       the id: the `Promise[Json]` of the result, which `.answer` fulfils when the response
+
+@ 0 1 0 15ee192316af60dd0d9ce18f2d21497a
++       and fulfils the promise with the response document; it needs a `Monitor`, a `Probate` and
+
+@ 0 1 0 0b8686dfd3b3d51811f91e41ab9af0f5
++       message for the caller to map onto its own vocabulary; and a promise cancelled with no
+
+@ 0 1 0 1cc1480fd0245173176779f640b7c60f
++       `error`: a `result` fulfils the pending promise with `.receive`, and an `error` records
+
+@ 0 1 0 03fc6e87ef61b07107ca80563516d7b0
++   entry .receive   fulfils the pending call of the given id with its result
+
+@ 0 1 0 0f733d809dfebebb1cef1a10547e298c
++       fulfil it with. `.answer` is the usual caller.
+
+@ 0 1 0 050051fc23e5a6821483c3d5d1536796
++         because an error response cannot fulfil the promise and is matched back by id.
+
+@ 0 1 0 1c25de7c3623880a1c187f116662031f
++     entry #promise   the promise `JsonRpc.answer` fulfils with the result, or cancels on a fault
+
+@ 0 1 0 1b4b99fc2a618394014f2c96450363e2
++         cancelled (`Abandoned`). A protocol client recovers its own error vocabulary from the
+
+@ 0 1 0 0654696a2bacc7d60899b72f5f7097a5
++         `UnknownMethod` (1), _the method name was not recognised by the dispatcher_; `Failed`
+
+@ 0 1 0 0941372bbafc03c2015904ead1fe494d
++         then live as they are put — which is the reconnection behaviour the protocol calls
+
+@ 0 1 0 09224db6f0c61b9801dab75514e85a36
++         The source is synchronised, so events may be put from any thread; but each
+
+@ 0 1 0 0aa5e871253c19a30e184048ad3659dd
++     entry .of   the status of a numeric code, or `Unset` for an unrecognised one
+
+@ 0 1 0 19f5860aa0c64d670217c6e3257f7489
++         trailer with this, treating a missing or unrecognised code as `Unknown`.
+
+@ 0 1 0 03cc8d3736271f890726c7223b6b08a7
++         gRPC pseudo-headers — containerd's `containerd-namespace`, an authorisation token. A

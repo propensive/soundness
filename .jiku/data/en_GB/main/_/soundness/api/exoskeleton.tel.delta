@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1be9e70516e333510f2c8dc8667b4d9d
++       recognise a `{completions}` or `{admin}` request.
+
+@ 0 1 0 0652a8b371a539ff05a291af52524a3b
++     entry #invocation   recognises `{completions}` and `{admin}` requests, and builds an `Invocation` otherwise

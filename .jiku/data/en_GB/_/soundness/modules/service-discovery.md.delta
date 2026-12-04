@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 03c187494b71dbbb10a9b668b372d061
++ and a goodbye is sent when the block ends, or when the `Monitor` is cancelled, which unwinds it:

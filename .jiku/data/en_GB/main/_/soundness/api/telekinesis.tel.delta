@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 19e83fce454c76f50127a033693b4f89
++       `Http.Connection`, and serialises with `Http.Response.serialize`. `Http.Session` is
+
+@ 0 1 0 1d413428985aeeca180aeab624a714da
++         Lenient by design: a version the parser does not recognise is taken as `1.0`, the
+
+@ 0 1 0 01a3afee43e6dd580240ae9dd1f3a17d
++         case-insensitively, with anything unrecognised read as `GET`.
+
+@ 0 1 0 01c879e4f60bcf421ecbb7ae66dcae69
++       each call so that a request body `Spring` which returns it can be re-materialised
+
+@ 0 1 0 06176335a8b3d371000100ff6f1e9c80
++   entry .Error   raised when a header value is not a recognised authentication scheme
+
+@ 0 1 0 12f03252c7c8097d015d0fe45d751678
++       made and then failed. The neighbours are differently named on purpose: `Http.Connect`
+
+@ 0 1 0 017d40b2eda354100e5f487c8590e852
++       `Http.Redirection` limit is honoured exactly. A request to a cleartext `http://`
+
+@ 0 1 0 1404e17ab8c3c3b3171d0a5f4b76abf8
++       materialise in code compiled for a Wasm target. The request is assembled from a
+
+@ 0 1 0 016b40629e6d9ead0b0f4cee77a9a83b
++       daemon drains an outbound queue of frames to the socket, so every write is serialised
+
+@ 0 1 0 1fdc8d761eed6dcd004d30e3b7bfab45
++       honoured in both directions — a body larger than the peer's window parks the sending
+
+@ 0 1 0 1cf87c1f6d0672db07d52410d3562872
++         and writer are cancelled, and the duplex is closed. A connection made inside a
+
+@ 0 1 0 0430bf20a8c8a147095b4a3e416753f9
++         stopped (so `#eachStream` returns), the reader and writer are cancelled, and the duplex
+
+@ 0 1 0 19b2a576fec339630b227512099e3d0e
++         `Tactic[Async.Error]` for a connection which is cancelled before it is ready. The
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame   an HTTP/2 frame: a nine-byte header and a type-specific payload, decoded from and serialised to bytes
+
+@ 0 1 0 10b76ad8d178a73913581e2e687fb585
++         row  `Settings(settings, ack)`  a list of `Setting`s, or an empty acknowledgement
+
+@ 0 1 0 0a576babe86ef84a18bbf8a2c0476bfd
++         row  `Ignored(typeId, streamId)`  an inbound frame of a type the engine does not model (`PRIORITY`, `PUSH_PROMISE`, an extension), decoded only to be discarded, as the protocol requires; it can never be serialised

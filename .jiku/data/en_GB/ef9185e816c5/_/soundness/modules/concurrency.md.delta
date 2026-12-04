@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 3 0 1b8b984d52ccb14d1115527605f6eeb5
++ A task is cancelled with `cancel`, but cancellation is cooperative. `cancel` marks the task
++ as cancelled, and waits for it to stop. Nothing stops the task from outside: its body runs on
++ until it reaches a *cancellation point*, and stops there. There are three:
+
+@ 0 3 0 041c16ed959958ca035f0e2bd29a6b78
++ Work which neither pauses nor waits has to volunteer its own cancellation points, with
++ `relent()`. While the task is running normally, it does nothing. If the task has been
++ cancelled, it stops there, without producing a value.
+
+@ 0 1 0 1710e3bd7e392ad20d9dfd3bad049936
++ be cancelled through its handle:
+
+@ 0 1 0 0d368d726a86c0d81234b9a3cd253f8f
++ for any task which was cancelled. One `relent()` is therefore not enough for a long
+
+@ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
++ A task which is cancelled at the `relent()` in the loop never reaches the increment on the
++ next line. It does still wait out the pause first, because `sleep` cannot be interrupted,
++ which is the distinction that the next section is about. The last `relent()` is the one
++ which makes the task `Cancellable`. The loop's own are the ones which let it stop in time.
+
+@ 0 1 0 0cc064b05086da980a990ec189241708
++ passes before the task finishes. Only the wait is abandoned. The task is not cancelled, and
+
+@ 0 1 0 0bd3ef2100207b8d1f02b278d88bb8f0
++ cancelled, so work which has become pointless stops, and under `awaitProbate` they are allowed

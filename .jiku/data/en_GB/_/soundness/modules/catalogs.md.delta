@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 1 0 076508918d43b8df18d2953932cd2e95
++ ## Catalogues
+
+@ 0 1 0 002711a643ac371619c2fbf52a719e89
++ A *catalogue* holds one value for every field of a type. That means not only its immediate
+
+@ 0 1 0 1668ab4278ed066f13f8f22fa0c3d606
++ compile error. A catalogue is built once and read many times, and two catalogues over the same
+
+@ 0 2 0 08f174313ac71acb1ea0eecba8ec3da2
++ Catalogues sit between [optics](optics.md), which walk a path to update what lies at its end,
++ and [records](records.md), whose fields come from a schema outside the program. A catalogue
+
+@ 0 1 0 0e0caa2d85ec7647041b68cf99adab87
++ A catalogue takes the type as the authority on which fields exist. Its entries are laid out
+
+@ 0 1 0 14b4d4ef071c7a8a1419ce76ba9da483
++ ### Building a catalogue
+
+@ 0 1 0 0ce3c8a853dde5b61f8431c2fff5dd12
++ position. The type parameter for the key is what lets two catalogues over the same type be
+
+@ 0 1 0 01b172bdb77595220dad766af7e816e5
++ A catalogue is read with a path, written as selections on a proxy of the key type. The proxy
+
+@ 0 1 0 00ae277d8304596c11890c5b9efdfa87
++ provided for the catalogue's key type, and the accessor only has to navigate it.
+
+@ 0 1 0 0b24b8cd27cb087f152da2bad3f529c1
++ ### Transforming a catalogue
+
+@ 0 1 0 022144afd0e49fd31191f970100601f4
++ `map` applies a function to every entry. It gives a catalogue over the same type, with a new
+
+@ 0 1 0 1e98c43c4111a55611129a316dbcc35c
++ ### Combining catalogues
+
+@ 0 2 0 0d4393d5ba96834e0a29cbf92bfc2ed1
++ `braid` joins two catalogues over the same key type, entry by entry, with a function of both
++ values. The compiler ensures that the catalogues share a key, so their entries align, position
+
+@ 0 2 0 0feb8eb49b7ba736014d6e9854c41de1
++ This is how a table of settings for each field is assembled: a catalogue of labels, a catalogue
++ of widths, and a catalogue of whichever other property matters, built separately and braided
+
+@ 0 1 0 1889d696411b2b83154869673cefcce1
++ The proxy which addresses a catalogue also names a path where no catalogue is involved. A
+
+@ 0 1 0 04a5af63f37ef9ad1253233d2f39e340
++ it visits each field, so the behaviour of one field can be overridden by its path, not by
+
+@ 0 1 0 0cbcd1919cf685610fb929134f173334
++ - [Internationalization](internationalization.md) keeps its translations in a catalogue.

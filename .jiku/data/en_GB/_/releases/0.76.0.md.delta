@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 10e3cb272e3e57061c3246a946e41c36
++ - A [diff](../soundness/modules/diffing.md) chunk directly after another gets the right line number when serialised. ([#2486](https://github.com/propensive/soundness/pull/2486))

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0a2eae3e03257fa30807e67eff307022
++ An order has one authorisation for each name, and an authorisation offers several challenges,
+
+@ 0 1 0 0c3c65da8ac572b80172c0180d9785dd
++ authority to look, and `await` waits for what it finds. An authorisation which the authority
+
+@ 0 1 0 0d1e1e699ee2504a08fe29442c76c5e0
++ Orders, authorisations and challenges are plain values, read from the authority at a

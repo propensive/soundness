@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 05518e6ab94bb16a150437de6c5e9212
++       any units normalisable to seconds: abstraction normalises to seconds and scales to
+
+@ 0 1 0 1fb6695c5ae70eb309ccdfaf3047a653
++   entry .Auth   events about authentication and authorisation, as a marker trait and its `Category`

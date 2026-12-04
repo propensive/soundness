@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0a753b7a6521e2fe1aac16e4933417f8
++ # Two colours must share a space to mix
+
+@ 0 1 0 154d965d6e53c65200a8408b0bcd15da
++ Each colour space is a type of its own, so the compiler knows which space a colour is in. Mixing

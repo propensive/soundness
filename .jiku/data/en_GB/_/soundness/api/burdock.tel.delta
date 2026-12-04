@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 16be615fce055b6d1d4b40d58a59fc9e
++ entry .externalize   wraps an application's entry point so that Burdock can externalise its dependencies
+
+@ 0 1 0 1cbada924fd2db7f021fb2ded0eba203
++ entry .repackage   rewrites the running application's JAR in place, externalising its published dependencies
+
+@ 0 1 0 041661b38a4d71c100bc6d8eee441e34
++       inlined and stripped, the GitHub assets indexed, and each externalised requirement. Any
+
+@ 0 1 0 02c514f1312b8bc41071af964f9d9b1d
++     form, any number of times. An unrecognised argument, a `--github` with no operand, or a
+
+@ 0 1 0 1309aac62f5ca99a18bd94778fa4a1e9
++   entry .Requirement   an externalised dependency: its URL and the SHA-256 it must match
+
+@ 0 1 0 16d31164cb71c5611c77dbbece1c9c2b
++   entry .BurdockRequire   the `Burdock-Require` manifest attribute: the externalised dependencies
+
+@ 0 1 0 0b4c42e8ba91bfee1bce3246ee0ef3f4
++     entry #owner   the user or organisation which owns the repository

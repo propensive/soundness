@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 2 0 1f974e0352f4f0b30d5ad4e4ff2e8bf6
++ entry .LogPalette   the colours `ansiTimestampedLogFormat` paints levels and dates with
++     A `Palette` in `Srgb` with four further colours: `error` for `Fail`, `warning` for
+
+@ 0 1 0 0fb15814218de24706c9b495a5c99ee9
++   entry .ansiTimestampedLogFormat   a teletype: dimmed date and time, the level on a coloured ground, `>` and the message
+
+@ 0 1 0 1fcb8c6694c77de50a2be9f0d3920e32
++       `LogPalette` in scope for its colours. Messages are cut into lines of at most 76
+
+@ 0 1 0 1fdf81ba8f56c4071ae53467dd4635f4
++   entry .teletypeableLogFormat   renders a `Log.Level` as a bold label on the `LogPalette` colour for its level

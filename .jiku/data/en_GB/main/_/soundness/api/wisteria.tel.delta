@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 049448320f51f4501c6a5a497301f7cc
++     a sealed trait; its alternatives are **variants**. The engine recognises each through
+
+@ 0 1 0 1bd91cd9c7d7668e0f141340026d7a20
++         tuple, whose fields are labelled `_1`, `_2`, ….
+
+@ 0 1 0 1c6db8e8583321a002d80a76fc1388c1
++     same field out of another value and type it correctly. It compares and arithmetises as an

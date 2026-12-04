@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 1 0 03f53a2e502677c411d7c3f3822fd5c2
++       JVM's vectorised line search and is fastest for text already in memory; the others
+
+@ 0 1 0 00c6b17cf739f074109ffb307cf83f86
++       `Teletype` of a given column width: headings are bold and coloured, with a `━` rule
+
+@ 0 2 0 0ebe746605723e651485d971b7484e0f
++       emphasis is italic and strong is bold; a code span is coloured on a background; a link
++       is underlined, coloured and wrapped in an OSC 8 hyperlink to its destination, as is an
+
+@ 0 2 0 054ae1a3901b3f0706ff306bf9e4e116
++       The colours come from the `MarkdownPalette` in scope, whose companion default suits a
++       true-colour terminal on a light or dark background; a `Hyphenation` is required, and
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   the colours the terminal renderer uses, as a case class with a default
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       Seven 24-bit `Chroma` colours, each a field with a default chosen to read on both light
++       and dark backgrounds in a true-colour terminal:
+
+@ 0 1 0 1ad024a98004f72f0aeba896351fc796
++       no formattable accepts is shown in the palette's subdued colour. `Self` is the
+
+@ 0 2 0 11a55dcb9f08959806e11e4ac1138f38
++       harlequin's tokeniser, and colours the tokens by the `ScalaSyntaxPalette` given in
++       scope — an iridescence `Palette` with a colour for each accent (`scalaKeyword`,
+
+@ 0 1 0 1ef859395cc2c47b1c249253d83b6398
++       Without any import, code blocks are shown unhighlighted in the subdued colour.
+
+@ 0 1 0 148fd775925dd1410f9c96194ba3c85e
++   entry .scalaTeletypeFormattable   highlights a `scala` code block with harlequin, coloured by the `ScalaSyntaxPalette` in scope
+
+@ 0 1 0 056f8455963163cd17ef7692ddc72489
++   entry .javaTeletypeFormattable   highlights a `java` code block with harlequin, coloured by the `ScalaSyntaxPalette` in scope
+
+@ 0 1 0 0304c7854d8b831a19135ba08c492c18
++       stylesheet decides the colours. Both are `CommonFormattable`s, harlequin's base for
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   parser-internal: a recognised bullet-list marker on a line
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   parser-internal: a recognised ordered-list marker on a line
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   parser-internal: a recognised backtick code span
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   parser-internal: a recognised `<…>` autolink

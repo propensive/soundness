@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 0f4a3a0ab49977a4154b819ee7274ac8
++       and coloured in a terminal, with `UrlPalette` for its colour; kept apart so that parsing
+
+@ 0 1 0 1802bc9227b2d6dd18926b3d129e85c9
++ entry .UrlPalette   the colours a styled URL needs: a `Palette` in sRGB with a `link` colour
+
+@ 0 1 0 11f6e69c34b4ed6502991e5b3af03cb5
++     Srgb }`, which `teletypeables.urlTeletype` takes contextually to colour a URL. Declared
+
+@ 0 2 0 1e43b8eb17f7665e0e911baaf17975e8
++   entry .urlTeletype   renders a `Url` underlined, in the palette's `link` colour
++       Needs a `UrlPalette` given in scope for the colour. The plain text of the rendering is
+
+@ 0 1 0 19a1767edd2efa9d0239198da1acfea8
++         `Aaaa`, `Srv`, `Opt`, `Nsec` and `Any` are the recognised ones. A type shows as its
+
+@ 0 1 0 0d27ed489cd58fc212f3df895f379022
++   entry .Rdata   the typed data of a record: one case per recognised type, or `Unknown`

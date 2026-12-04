@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 194cf93fc361715b1f2431f118bb5bfd
++ # A new catalogue from an old one
+
+@ 0 1 0 0024254e1c05954c1d85e149106a4fcc
++ A catalogue is built once and never changed. `map` gives another catalogue over the same type,
+
+@ 0 1 0 12193f0a0bae952309ae1939c86bbe95
++ [Transforming a catalogue](../../soundness/modules/catalogs.md#transforming-a-catalog) has more,

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 121cd78283d0521000af5c10dbef8a51
++ row  `↯/s.132.1.4`  `BadColor`  A 256-colour or palette parameter referenced a colour index outside the valid range.  `↯/s.132.1.4 an ANSI escape code could not be handled because 300 is not a valid color number`  Use a colour index between 0 and 255 (or 0 and 15 for the basic palette).
++ row  `↯/s.132.1.5`  `BadOscParameter`  An OSC (Operating System Command) used a parameter that is not recognised.  `↯/s.132.1.5 an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  Use an OSC parameter from the documented set.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  The terminating character of a CSI sequence is not a recognised CSI command for the given parameters.  `↯/s.132.1.6 an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  Use a documented CSI final byte for the parameter set in question.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 129888d4f619e21317eaca7dbbe67718
++       row  `Chain[Text]`  the lines as a lazy, memoising chain, pulled as the process writes them, so the call returns at once  a `Buffering`
++       row  `Data`  the whole of standard output as bytes, memoised  a `Buffering`
+
+@ 0 1 0 081d0bdb08f9e3a402ebf5a851733484
++       Needs a `Buffering` in scope. The chain is pure and memoising: forcing it pulls the next
+
+@ 0 1 0 16c6a6ca1f98245d0572220940e7f748
++   entry .data   `Data`: the whole of standard output as bytes, memoised; needs a `Buffering`

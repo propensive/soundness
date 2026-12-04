@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1340fb6da59afa9508bdd458f1e09c91
++         shared libraries shadow the parent's. A `Preferential` loader still honours the
+
+@ 0 2 0 121e4ca7c3534e7a068dca847e5d8d0e
++   entry #on   loads and initialises a class by its binary name, if this loader has it
++       `Class.forName(name, true, java)`: the class is initialised, and the result is `Unset`

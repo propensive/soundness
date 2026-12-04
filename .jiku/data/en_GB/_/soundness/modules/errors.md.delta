@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1723f1301f16c9a6061cc52f6e8000fd
++ during initialisation, where there is no meaningful way to continue:
+
+@ 0 1 0 0a51274ed36962fd1d743881356681be
++ anything has been recorded, the block is skipped, and the scope gives up in favour of the errors
+
+@ 0 1 0 17c2d2dc9ad375b9163d246271302db7
++ Failure is a normal part of a program's behaviour, so it should not cost more than success.
