@@ -32,7 +32,7 @@
                                                                                                   */
 package galilei
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -48,35 +48,33 @@ object internal:
   // a Windows path. It lives here with the OS platform types (`Posix`/`Windows`/`Drive`), whose
   // `Radical` givens it needs at expansion time; the generic compile-time path helpers stay in
   // `serpentine.internal`.
-  def path(context: Expr[StringContext]): Macro[Path] =
-    import quotes.reflect.*
-
-    val name: String = context.valueOrAbort.parts.head
+  def path(context: Term of StringContext)(using Quotes): Term of Path =
+    val name: String =
+      context.constant.or(halt(m"the path is not a literal")).parts.head
 
     // Lifted as `String`s, reconstructing the `Text`s at runtime (`.tt`): `ToExpr[Text]` would
     // lift a reach capability into the generated code.
-    def liftText(text: Text): Expr[Text] = '{${Expr(text.s)}.tt}
+    def liftText(text: Text): Term of Text = '{${Term(text.s)}.tt}
 
     // The literal's `Topic` is the tuple of its elements' literal types, leaf first, as `/`
     // builds it: `p"/verona/capulet/juliet"` is a `Path of ("juliet", "capulet", "verona")`.
-    def topic(descent: scala.Seq[Text]): TypeRepr =
-      descent.foldRight(TypeRepr.of[EmptyTuple]): (element, tail) =>
-        (ConstantType(StringConstant(element.s)).asType, tail.asType).absolve match
-          case ('[element], '[type tail <: Tuple; tail]) => TypeRepr.of[element *: tail]
+    def topic(descent: scala.Seq[Text]): Type =
+      descent.foldRight(Type[EmptyTuple]: Type): (element, tail) =>
+        Type.Applied(Type[*:], List(Type.Constant(element.s), tail))
 
     safely(name.tt.as[Path on Posix]).let: path =>
-      val descent = Lifts.list(List.from(path.descent.map(liftText)))
+      val descent = Term.list(List.from(path.descent.map(liftText)))
 
-      topic(path.descent).asType.absolve match
+      topic(path.descent).absolve match
         case '[type topic <: Tuple; topic] =>
-          '{Path[Posix, %.type, topic](${Expr(path.root)}, $descent)}
+          '{Path[Posix, %.type, topic](${Term(path.root)}, $descent)}
 
     . or:
         safely(name.tt.as[Path on Windows]).let: path =>
-          val descent = Lifts.list(List.from(path.descent.map(liftText)))
+          val descent = Term.list(List.from(path.descent.map(liftText)))
 
-          topic(path.descent).asType.absolve match
+          topic(path.descent).absolve match
             case '[type topic <: Tuple; topic] =>
-              '{Path[Windows, Drive, topic](${Expr(path.root)}, $descent)}
+              '{Path[Windows, Drive, topic](${Term(path.root)}, $descent)}
 
         . or(halt(65, 1, m"The path ${name} is not a valid Windows or POSIX path"))

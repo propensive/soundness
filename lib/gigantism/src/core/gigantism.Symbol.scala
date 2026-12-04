@@ -40,6 +40,7 @@ import dotty.tools.dotc.core.Symbols.toDenot
 import dotty.tools.dotc.core.{Contexts, Flags, Symbols}
 
 import anticipation.*
+import murmuration.*
 
 object Symbol extends scala.caps.Pure:
   // The kinds of definition a symbol can stand for, each a subtype of `Symbol`. They are nested
@@ -52,6 +53,9 @@ object Symbol extends scala.caps.Pure:
       def unapply(symbol: Symbol): Option[symbol.type & kind] =
         if test(using context)(symbol.raw) then Some(symbol.asInstanceOf[symbol.type & kind])
         else None
+
+  private def declared(symbol: Symbols.Symbol)(using Contexts.Context): List[Symbols.Symbol] =
+    List.from(symbol.info.decls.toList)
 
   // A class or a trait, but not the class which implements an object.
   opaque type Class <: Symbol = Symbol
@@ -68,6 +72,16 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         wrapType(symbol.raw.typeRef)
 
+      // The methods a class declares itself, and its cases, if it is an enumeration or is
+      // sealed, in the order they are declared.
+      def methods(using Quotes): List[Method] =
+        given Contexts.Context = context
+        declared(symbol.raw).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
+
+      def children(using Quotes): List[Symbol] =
+        given Contexts.Context = context
+        List.from(symbol.raw.children).map(wrapSymbol(_))
+
   // An object, as the value it is.
   opaque type Module <: Symbol = Symbol
 
@@ -83,6 +97,11 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         wrapTerm(tpd.ref(symbol.raw))
 
+      // The methods an object declares itself.
+      def methods(using Quotes): List[Method] =
+        given Contexts.Context = context
+        declared(symbol.raw.moduleClass).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
+
   opaque type Method <: Symbol = Symbol
 
   object Method:
@@ -90,12 +109,6 @@ object Symbol extends scala.caps.Pure:
       kindTest: raw => raw.isTerm && raw.is(Flags.Method)
 
     def unapply(symbol: Method): Some[Method] = Some(symbol)
-
-    // A method is also a term.
-    extension (symbol: Method)
-      def ref(using Quotes): Term =
-        given Contexts.Context = context
-        wrapTerm(tpd.ref(symbol.raw))
 
   // A `val`, a `var` or a parameter.
   opaque type Field <: Symbol = Symbol
@@ -106,7 +119,8 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Field): Some[Field] = Some(symbol)
 
-    // A field is also a term.
+    // A field is also a term, where it is in scope by its name alone: a local value or a
+    // parameter. A member is selected from the term it belongs to, with `select`, as a method is.
     extension (symbol: Field)
       def ref(using Quotes): Term =
         given Contexts.Context = context

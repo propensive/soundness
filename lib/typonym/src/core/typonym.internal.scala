@@ -44,7 +44,7 @@ object internal:
     case _                                   => Nil
 
   def reifyAs[result: Lucid](phantom: Type)(using Quotes): Term of result =
-    reify(phantom).as[result]
+    reify(phantom).narrow[result]
 
   def reify(phantom: Type)(using Quotes): Term of Any =
     def constant(tpe: Type): Term of Any = tpe.absolve match
@@ -68,7 +68,7 @@ object internal:
       case '[type set; TypeSet[set]] =>
         def recur(tpe: Type): List[Term of set] = tpe.dealias match
           case Type.Union(left, right) => List.concat(recur(left), recur(right))
-          case other                   => List(constant(other).as[set])
+          case other                   => List(constant(other).narrow[set])
 
         '{List[set](${Term.varargs(recur(Type[set]))}*)}
 
