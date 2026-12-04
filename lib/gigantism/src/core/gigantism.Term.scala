@@ -91,6 +91,47 @@ object Term extends scala.caps.Pure:
       case Some(expr) => expr.term
       case None       => Unset
 
+  // Every given instance of a type which is in scope where the macro is expanded, in the order
+  // in which the compiler prefers them: each search ignores the instances already found. Two
+  // which are ambiguous with each other are both found, which the stock API reports only as a
+  // failure, so the compiler's own account of the ambiguity is read here.
+  def summonAll[topic: Lucid](using quotes: Quotes): List[Term of topic] =
+    import quotes.reflect as stock
+    import dotty.tools.dotc.typer.Implicits.AmbiguousImplicits
+
+    def underlying(tree: stock.Term): stock.Symbol = tree match
+      case stock.Inlined(_, _, body)   => underlying(body)
+      case stock.Apply(function, _)     => underlying(function)
+      case stock.TypeApply(function, _) => underlying(function)
+      case stock.Block(_, result)       => underlying(result)
+      case stock.Typed(body, _)         => underlying(body)
+      case other                        => other.symbol
+
+    def collect(ignored: scala.List[stock.Symbol], found: scala.List[stock.Term])
+    :   scala.List[stock.Term] =
+
+      def unusable(symbol: stock.Symbol): Boolean = symbol.isNoSymbol || ignored.contains(symbol)
+
+      stock.Implicits.searchIgnoring(stock.TypeRepr.of[topic])(ignored*) match
+        case success: stock.ImplicitSearchSuccess =>
+          val symbol = underlying(success.tree)
+          if unusable(symbol) then found else collect(symbol :: ignored, success.tree :: found)
+
+        case failure =>
+          failure.asInstanceOf[tpd.Tree].tpe match
+            case ambiguous: AmbiguousImplicits =>
+              val first = ambiguous.alt1.tree.asInstanceOf[stock.Term]
+              val second = ambiguous.alt2.tree.asInstanceOf[stock.Term]
+              val symbols = scala.List(underlying(first), underlying(second))
+
+              if symbols.exists(unusable(_)) then found
+              else collect(symbols ::: ignored, second :: first :: found)
+
+            case _ =>
+              found
+
+    List.from(collect(scala.Nil, scala.Nil).reverse.map(_.asExprOf[topic].term))
+
   // The term for a function of one parameter, or of two, each given as its name and its type,
   // whose body is made from the terms which refer to them.
   def lambda(parameter: (Text, Type))(result: Type)(body: Term => Term)(using Quotes): Term =
