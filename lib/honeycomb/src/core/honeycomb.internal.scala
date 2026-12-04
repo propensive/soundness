@@ -124,7 +124,7 @@ object internal:
         halt(m"the rules for a CSS class name were not found")
 
     val names: List[Expr[Name[CssClass]]] = labels(TypeRepr.of[name]).map: label =>
-      if !nomenclature.protointernal.planeAccepts(label.tt, limit)
+      if !nomenclature.protointernal.planeAccepts(label.tt, gigantism.Type(limit))
       then halt(m"${label.tt} is not a valid CSS class name")
 
       '{${Expr(label)}.tt.asInstanceOf[Name[CssClass]]}
