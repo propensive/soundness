@@ -32,11 +32,14 @@
                                                                                                   */
 package gigantism
 
-import scala.quoted.Quotes
+import scala.annotation.targetName
+import scala.quoted.{FromExpr, Quotes}
 
 import dotty.tools.dotc.core.Symbols.toDenot
 import dotty.tools.dotc.core.{Contexts, Flags, Symbols}
 
+import anticipation.*
+import prepositional.*
 import vacuous.*
 
 // A phantom symbol is one the compiler invents — the constructor proxy which lets `Lonely()` be
@@ -72,3 +75,30 @@ extension (symbol: Symbol)
     given Contexts.Context = context
     val raw = symbol.raw
     optional(if raw.isClass then raw.companionModule else raw.companionClass)
+
+// The object of the same name as a class, if it has one. A kind is erased to `Symbol`, so the
+// two forms of `companion` are told apart to the JVM by name.
+extension (symbol: Symbol.Class)
+  @targetName("classCompanion")
+  def companion(using Quotes): Optional[Symbol.Module] =
+    given Contexts.Context = context
+    optional(symbol.raw.companionModule).let(_.asInstanceOf[Symbol.Module])
+
+// The method of a given name which a class or an object declares, if it declares one.
+extension (symbol: Symbol.Class)
+  @targetName("classMethod")
+  def method(name: Text)(using Quotes): Optional[Symbol.Method] =
+    List.iterator(symbol.methods).find(_.name == name).optional
+
+extension (symbol: Symbol.Module)
+  @targetName("moduleMethod")
+  def method(name: Text)(using Quotes): Optional[Symbol.Method] =
+    List.iterator(symbol.methods).find(_.name == name).optional
+
+// The value of a term which is a constant, or is built only of constants; a macro which needs
+// one says what is wrong where there is none, with `.or(halt(..))`. It is not called `value`:
+// an `Expr` converts to a `Term`, so that name here would be found before `Expr`'s own `value`
+// in every macro not yet converted.
+extension [topic](term: Term of topic)
+  def constant(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
+    extract.unapply(term.expr).optional

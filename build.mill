@@ -1918,7 +1918,10 @@ object dissonance extends Library:
       settings.sep(super.scalacOptions())
 
 object distillate extends Library:
-  object core extends Component(contingency.core):
+  object core extends Component(contingency.core, gigantism.symbols):
+    // Gigantism's `Term` and `Type` are the compiler's own trees and types, so a library
+    // which uses them is compiled against the compiler, though it does not run with it.
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, urticose.url)
@@ -2241,7 +2244,9 @@ object fulminate extends Library:
 
 object galilei extends Library:
   object core extends Component(aperture.core, serpentine.core, ambience.core, turbulence.core,
-      kaleidoscope.core, inimitable.core, gastronomy.core):
+      kaleidoscope.core, inimitable.core, gastronomy.core, gigantism.symbols):
+    // As for `distillate.core`: Gigantism's `Term` and `Type` are the compiler's own.
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     // The native `FilesystemBackend` (`filesystemBackends.scalaNativeFilesystem`) is folded into the native cross
     // via `nativeSources` — native has a single OS filesystem, so (unlike the JVM/WASI backends,
     // which are separate modules) it need not be an opt-in dependency.

@@ -37,6 +37,7 @@ import scala.quoted.{Expr, Quotes, ToExpr}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
+import dotty.tools.dotc.ast.tpd.TreeOps
 import dotty.tools.dotc.core.Contexts
 
 import anticipation.*
@@ -91,9 +92,14 @@ object Term extends scala.caps.Pure:
 
     // The same term, at a static type it is checked to have; a term which does not is an
     // error in the macro, reported where it is expanded.
-    def as[result: Lucid](using Quotes): Term of result =
+    def narrow[result: Lucid](using Quotes): Term of result =
       ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asExprOf[result].term
     def tpe(using Quotes): Type = wrapType(term.tree.tpe)
+
+    // The term which selects a member of this one: a method or a field of its type.
+    def select(member: Symbol.Method | Symbol.Field)(using Quotes): Term =
+      given Contexts.Context = context
+      wrapTerm(term.tree.select(member.raw))
 
   // The term beneath the `Inlined` wrappers which the argument of an inline method arrives in,
   // and the term itself where there are none; a macro applies it to any term whose shape it is
