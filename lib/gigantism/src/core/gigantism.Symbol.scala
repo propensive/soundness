@@ -33,62 +33,75 @@
 package gigantism
 
 import scala.quoted.Quotes
+import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
 import dotty.tools.dotc.core.{Contexts, Flags, Symbols}
 
 import anticipation.*
-import prepositional.*
 
 object Symbol extends scala.caps.Pure:
-  // The kinds of definition a symbol can stand for. They are nested here, not beside the shapes
-  // of terms and types, since `Method` and `Field` are names other libraries already export.
-  private def kinded[kind](symbol: Symbol)(using Quotes)
-    ( test: Contexts.Context ?=> Symbols.Symbol => Boolean )
-  :   Option[Symbol in kind] =
+  // The kinds of definition a symbol can stand for, each a subtype of `Symbol`. They are nested
+  // here since `Method` and `Field` are names other libraries already export.
+  private def kindTest[kind <: Symbol](using Quotes)
+    ( test: Contexts.Context ?-> Symbols.Symbol -> Boolean )
+  :   TypeTest[Symbol, kind] =
 
-    if test(using context)(symbol.raw) then Some(symbol.asInstanceOf[Symbol in kind]) else None
+    new TypeTest[Symbol, kind]:
+      def unapply(symbol: Symbol): Option[symbol.type & kind] =
+        if test(using context)(symbol.raw) then Some(symbol.asInstanceOf[symbol.type & kind])
+        else None
 
   // A class or a trait, but not the class which implements an object.
-  object Class:
-    def unapply(symbol: Symbol)(using Quotes): Option[Symbol in Class] =
-      kinded(symbol): raw => raw.isClass && !raw.is(Flags.Module)
+  opaque type Class <: Symbol = Symbol
 
-  sealed trait Class
+  object Class:
+    given test: Quotes => TypeTest[Symbol, Class] =
+      kindTest: raw => raw.isClass && !raw.is(Flags.Module)
+
+    def unapply(symbol: Class): Some[Class] = Some(symbol)
 
   // An object, as the value it is.
-  object Module:
-    def unapply(symbol: Symbol)(using Quotes): Option[Symbol in Module] =
-      kinded(symbol): raw => raw.isTerm && raw.is(Flags.Module, butNot = Flags.Package)
+  opaque type Module <: Symbol = Symbol
 
-  sealed trait Module
+  object Module:
+    given test: Quotes => TypeTest[Symbol, Module] =
+      kindTest: raw => raw.isTerm && raw.is(Flags.Module, butNot = Flags.Package)
+
+    def unapply(symbol: Module): Some[Module] = Some(symbol)
+
+  opaque type Method <: Symbol = Symbol
 
   object Method:
-    def unapply(symbol: Symbol)(using Quotes): Option[Symbol in Method] =
-      kinded(symbol): raw => raw.isTerm && raw.is(Flags.Method)
+    given test: Quotes => TypeTest[Symbol, Method] =
+      kindTest: raw => raw.isTerm && raw.is(Flags.Method)
 
-  sealed trait Method
+    def unapply(symbol: Method): Some[Method] = Some(symbol)
 
   // A `val`, a `var` or a parameter.
-  object Field:
-    def unapply(symbol: Symbol)(using Quotes): Option[Symbol in Field] =
-      kinded(symbol): raw => raw.isTerm && !raw.isOneOf(Flags.Method | Flags.Module)
+  opaque type Field <: Symbol = Symbol
 
-  sealed trait Field
+  object Field:
+    given test: Quotes => TypeTest[Symbol, Field] =
+      kindTest: raw => raw.isTerm && !raw.isOneOf(Flags.Method | Flags.Module)
+
+    def unapply(symbol: Field): Some[Field] = Some(symbol)
+
+  opaque type Package <: Symbol = Symbol
 
   object Package:
-    def unapply(symbol: Symbol)(using Quotes): Option[Symbol in Package] =
-      kinded(symbol): raw => raw.is(Flags.Package)
+    given test: Quotes => TypeTest[Symbol, Package] = kindTest: raw => raw.is(Flags.Package)
 
-  sealed trait Package
+    def unapply(symbol: Package): Some[Package] = Some(symbol)
 
   // A type which is not a class: an alias, an opaque or abstract type, or a type parameter.
-  object Alias:
-    def unapply(symbol: Symbol)(using Quotes): Option[Symbol in Alias] =
-      kinded(symbol): raw => raw.isType && !raw.isClass
+  opaque type Alias <: Symbol = Symbol
 
-  sealed trait Alias
+  object Alias:
+    given test: Quotes => TypeTest[Symbol, Alias] = kindTest: raw => raw.isType && !raw.isClass
+
+    def unapply(symbol: Alias): Some[Alias] = Some(symbol)
 
   extension (symbol: Symbol)
     def name(using Quotes): Text =
@@ -104,23 +117,22 @@ object Symbol extends scala.caps.Pure:
       symbol.raw.show.tt
 
   // A class or an alias is also a type; an object, a method or a field is also a term.
-  extension (symbol: Symbol { type Form <: Class | Alias })
+  extension (symbol: Class | Alias)
     def tpe(using Quotes): Type =
       given Contexts.Context = context
       wrapType(symbol.raw.typeRef)
 
-  extension (symbol: Symbol { type Form <: Module | Method | Field })
+  extension (symbol: Module | Method | Field)
     def ref(using Quotes): Term =
       given Contexts.Context = context
       wrapTerm(tpd.ref(symbol.raw))
 
 // A definition in a program, as a macro sees it: a class, an object, a method, a field, a
-// package or a type alias, which a `Symbol in Symbol.Class` and its like say it is known to be.
+// package or a type alias, which a `Symbol.Class` and its like say it is known to be.
 // Every `Symbol` is a definition which exists: an operation which may find none yields an
 // `Optional[Symbol]`, and there is no `noSymbol` to test for. Those operations are in the
 // `symbols` component, since `Optional` is defined above this one.
-opaque type Symbol <: scala.caps.Pure & { type Form } =
-  Symbols.Symbol & scala.caps.Pure & { type Form }
+opaque type Symbol <: scala.caps.Pure = Symbols.Symbol & scala.caps.Pure
 
 // The bridge between a symbol and the compiler's, for other files, where `Symbol` is opaque.
 private[gigantism] def wrapSymbol(symbol: Symbols.Symbol): Symbol = symbol.asInstanceOf[Symbol]

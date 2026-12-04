@@ -37,7 +37,6 @@ import scala.quoted.Quotes
 import dotty.tools.dotc.core.Symbols.toDenot
 import dotty.tools.dotc.core.{Contexts, Flags, Symbols}
 
-import prepositional.*
 import vacuous.*
 
 // A phantom symbol is one the compiler invents — the constructor proxy which lets `Lonely()` be
@@ -58,9 +57,9 @@ extension (tpe: Type)
     optional(tpe.rawType.typeSymbol)
 
   // The class of a type's values, seen through its aliases, if it has one.
-  def classSymbol(using Quotes): Optional[Symbol in Symbol.Class] =
+  def classSymbol(using Quotes): Optional[Symbol.Class] =
     given Contexts.Context = context
-    optional(tpe.rawType.classSymbol).let(_.asInstanceOf[Symbol in Symbol.Class])
+    optional(tpe.rawType.classSymbol).let(_.asInstanceOf[Symbol.Class])
 
 extension (symbol: Symbol)
   // The definition a symbol is declared in; the root package has none.
