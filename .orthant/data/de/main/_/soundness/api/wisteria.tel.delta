@@ -1,39 +1,5 @@
 orthant 2 language
 
-@ 0 6 0 0bc93eab1d439e991fab341ac9da8cd6
-+       `object Typeclass extends SumDerivation[Typeclass]` gibt der Typklasse eine Ableitung für
-+       Aufzählungen und versiegelte Traits und keine für Produkte: Die Instanzen der Varianten müssen
-+       anderswoher kommen, in der Regel aus handgeschriebenen Givens. Das Objekt implementiert nur
-+       `disjunction` und erbt `derived`. Die Kombinatoren, mit denen eine Summenregel geschrieben
-+       wird (`variant`, `delegate`, `delegateAt`, `choices`, `singleton`, `complement`,
-+       `variantLabels` und `choice`), sind die Member von `SumDerivation.Methods`.
-
-@ 0 19 0 122c7c1653978d4a19fc1e01f3f57439
-+         - `variant(sum)(lambda)` verteilt nach dem tatsächlichen Fall eines Wertes: Der Parameter
-+           des Lambdas ist der auf seine Variante verengte Wert, sodass der Rumpf am Fall und nicht
-+           an der Summe typisiert ist. Das ist der Kombinator des **Konsumenten**.
-+         - `delegate(label)(lambda)` erfährt anhand ihres Namens, welche Variante es erzeugen
-+           soll, und übergibt dem Lambda die Instanz dieser Variante; das ist der Kombinator des
-+           **Produzenten**, für einen Decoder, dessen Eingabe einen Diskriminator trägt. Ein Name,
-+           der keine Variante benennt, löst `Variant.Error` aus, daher muss eine
-+           `Tactic[Variant.Error]` dort im Geltungsbereich sein, wo die Regel expandiert, in der
-+           Regel mit `provide[Tactic[Variant.Error]]` innerhalb der Instanz versiegelt.
-+         - `delegateAt(index)(lambda)` ist `delegate` über die Position der Variante statt über ihren
-+           Namen, für einen **Produzenten**, der die Variante selbst wählt, wie es ein
-+           Zufallsgenerator tut. Für einen Index im Bereich kann es nicht fehlschlagen und braucht
-+           daher keine `Tactic`.
-+         - `singleton(label)` verwandelt einen Namen zurück in den Wert, den er benennt, für eine
-+           Summe, deren Varianten alle Singletons sind; ein unbekannter Name löst ebenso
-+           `Variant.Error` aus.
-+         - `choices(lambda)` faltet über jede Variante, ohne Wert, nach dem verteilt würde,
-+           übergibt dem Lambda Instanz, Namen und Index jeder Variante und gibt ein eingefrorenes
-+           `Array[result]` zurück: das, was eine Ableitung braucht, die ein Schema statt einer
-+           Instanz erzeugt.
-+         - `complement(sum)` liest den anderen Wert einer Typklasse mit zwei Werten, verengt auf
-+           die aktuelle Variante, als `Optional`, da die beiden nicht dieselbe Variante sein
-+           müssen.
-+         - `variantLabels` listet die Namen der Varianten in Deklarationsreihenfolge auf.
-
 @ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
 +       Überschreibungen für einen Feldpfad kommen über vicarious: Mit einem `Duel is Specific over
 +       Display` im Geltungsbereich, gebaut als `specifically { case root.opponent.name() => shout

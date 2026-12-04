@@ -289,8 +289,8 @@ entry .SumDerivation   the base of a typeclass companion which derives for sums 
       enumerations and sealed traits, and none for products: the variants' instances must come
       from elsewhere, hand-written givens as a rule. The object implements `disjunction`
       alone, and inherits `derived`. The combinators a sum rule is written with — `variant`,
-      `delegate`, `delegateAt`, `choices`, `singleton`, `complement`, `variantLabels` and
-      `choice` — are the members of `SumDerivation.Methods`.
+      `delegate`, `choices`, `singleton`, `complement`, `variantLabels` and `choice` — are the
+      members of `SumDerivation.Methods`.
 
       ```scala
       import soundness.*
@@ -332,9 +332,6 @@ entry .SumDerivation   the base of a typeclass companion which derives for sums 
           decoder whose input carries a discriminator. A label naming no variant raises
           `Variant.Error`, so a `Tactic[Variant.Error]` must be in scope where the rule
           expands — sealed inside the instance with `provide[Tactic[Variant.Error]]` as a rule.
-        - `delegateAt(index)(lambda)` is `delegate` by the variant's position rather than its
-          label, for a producer which chooses the variant itself, as a random generator does. It
-          cannot fail for an index in range, so it needs no `Tactic`.
         - `singleton(label)` turns a label back into the value it names, for a sum whose
           variants are all singletons; an unknown label raises `Variant.Error` likewise.
         - `choices(lambda)` folds over every variant with no value to dispatch on, giving the

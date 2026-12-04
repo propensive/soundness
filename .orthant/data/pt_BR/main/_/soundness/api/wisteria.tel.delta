@@ -1,39 +1,5 @@
 orthant 2 language
 
-@ 0 6 0 0bc93eab1d439e991fab341ac9da8cd6
-+       `object Typeclass extends SumDerivation[Typeclass]` dá à classe de tipos uma derivação para
-+       enumerações e traits seladas, e nenhuma para produtos: as instâncias das variantes precisam
-+       vir de outro lugar, via de regra de givens escritos à mão. O objeto implementa só
-+       `disjunction` e herda `derived`. Os combinadores com que se escreve uma regra de soma —
-+       `variant`, `delegate`, `delegateAt`, `choices`, `singleton`, `complement`, `variantLabels` e
-+       `choice` — são os membros de `SumDerivation.Methods`.
-
-@ 0 19 0 122c7c1653978d4a19fc1e01f3f57439
-+         - `variant(sum)(lambda)` despacha pelo caso real de um valor: o parâmetro da lambda é o
-+           valor estreitado para a sua variante, então o corpo é tipado no caso e não na soma. É
-+           o combinador do **consumidor**.
-+         - `delegate(label)(lambda)` é informado de qual variante produzir, pelo seu rótulo, e
-+           dá à lambda a instância dessa variante; é o combinador do **produtor**, para um
-+           decodificador cuja entrada carrega um discriminador. Um rótulo que não nomeia nenhuma
-+           variante lança `Variant.Error`, então um `Tactic[Variant.Error]` precisa estar no
-+           escopo onde a regra se expande — via de regra selado dentro da instância com
-+           `provide[Tactic[Variant.Error]]`.
-+         - `delegateAt(index)(lambda)` é `delegate` pela posição da variante em vez do seu rótulo,
-+           para um **produtor** que escolhe a variante por conta própria, como faz um gerador
-+           aleatório. Não pode falhar para um índice dentro do intervalo, então não precisa de nenhum
-+           `Tactic`.
-+         - `singleton(label)` transforma um rótulo de volta no valor que ele nomeia, para uma
-+           soma cujas variantes são todas singletons; um rótulo desconhecido também lança
-+           `Variant.Error`.
-+         - `choices(lambda)` faz um fold sobre todas as variantes sem valor pelo qual despachar,
-+           dando à lambda a instância, o rótulo e o índice de cada variante, e retorna um
-+           `Array[result]` congelado: o que precisa uma derivação que produz um schema em vez de
-+           uma instância.
-+         - `complement(sum)` lê o outro valor de uma classe de tipos de dois valores estreitado
-+           para a variante atual, como um `Optional`, já que os dois não precisam ser da mesma
-+           variante.
-+         - `variantLabels` lista os rótulos das variantes, na ordem de declaração.
-
 @ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
 +       Substituições para um caminho de campo vêm de vicarious: com um
 +       `Duel is Specific over Display` no escopo, construído como

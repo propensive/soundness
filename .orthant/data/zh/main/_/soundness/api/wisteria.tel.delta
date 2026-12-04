@@ -1,20 +1,4 @@
 orthant 2 language
 
-@ 0 6 0 0bc93eab1d439e991fab341ac9da8cd6
-+       `object Typeclass extends SumDerivation[Typeclass]` 为类型类提供针对枚举和密封特质的派生，而不提供针对积类型的派生：各变体的实例必须来自别处，通常是手写的 given。
-+       该对象只实现 `disjunction`，并继承 `derived`。
-+       编写和类型规则所用的组合子——`variant`、`delegate`、`delegateAt`、`choices`、`singleton`、`complement`、`variantLabels` 和 `choice`——是 `SumDerivation.Methods` 的成员。
-
-@ 0 19 0 122c7c1653978d4a19fc1e01f3f57439
-+         - `variant(sum)(lambda)` 根据值的实际分支进行分派：lambda 的参数是收窄到其变体的值，因此 lambda 体在该分支而不是和类型上定型。
-+           这是**消费者**的组合子。
-+         - `delegate(label)(lambda)` 通过标注得知要产生哪个变体，并将该变体的实例交给 lambda；这是**生产者**的组合子，用于输入中带有判别字段的解码器。
-+           不对应任何变体的标注会抛出 `Variant.Error`，因此在规则展开之处作用域中必须有 `Tactic[Variant.Error]`——通常用 `provide[Tactic[Variant.Error]]` 封闭在实例内部。
-+         - `delegateAt(index)(lambda)` 是按变体位置而非标注进行的 `delegate`，用于像随机生成器那样自行选择变体的**生产者**。对于范围内的索引它不会失败，因此不需要 `Tactic`。
-+         - `singleton(label)` 将标注转换回它所指的值，用于所有变体都是单例的和类型；未知标注同样抛出 `Variant.Error`。
-+         - `choices(lambda)` 对每个变体进行折叠，无需用于分派的值，将每个变体的实例、标注和索引交给 lambda，并返回冻结的 `Array[result]`：这正是产生 schema 而非实例的派生所需的。
-+         - `complement(sum)` 读取双值类型类的另一个值，收窄到当前变体，以 `Optional` 表示，因为两者不必是同一变体。
-+         - `variantLabels` 按声明顺序列出各变体的标注。
-
 @ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
 +       针对某个字段路径的覆盖通过 vicarious 实现：当作用域中有一个以 `specifically { case root.opponent.name() => shout }` 构建的 `Duel is Specific over Display` 时，派生实例恰好在该路径上使用 `shout`，在其他地方使用默认实例，无论该 given 是局部的，还是某个对象或包的成员。
