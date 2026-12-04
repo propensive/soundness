@@ -234,6 +234,38 @@ object Tests extends Suite("internet", m"Urticose tests"):
         subnet"2001:db8::/32".show
       . assert(_ == t"2001:db8::/32")
 
+      test(m"An IPv4 subnet has an address within it"):
+        ip"10.0.16.0".subnet(20).has(ip"10.0.31.255")
+      . assert(_ == true)
+
+      test(m"A subnet literal has an address within it"):
+        subnet"10.0.16.0/20".has(ip"10.0.31.255")
+      . assert(_ == true)
+
+      test(m"An IPv4 subnet does not have an address beyond it"):
+        ip"10.0.16.0".subnet(20).has(ip"10.0.32.0")
+      . assert(_ == false)
+
+      test(m"A subnet built with host bits set has its addresses"):
+        Ipv4Subnet(ip"10.0.16.77", 20).has(ip"10.0.16.1")
+      . assert(_ == true)
+
+      test(m"The /0 subnet has every IPv4 address"):
+        ip"10.0.16.77".subnet(0).has(ip"255.255.255.255")
+      . assert(_ == true)
+
+      test(m"The /0 IPv4 subnet is shown with a zero address"):
+        ip"10.0.16.77".subnet(0).show
+      . assert(_ == t"0.0.0.0/0")
+
+      test(m"An IPv6 subnet has an address within it"):
+        ip"2001:db8::".subnet(32).has(ip"2001:db8:ffff::1")
+      . assert(_ == true)
+
+      test(m"An IPv6 subnet does not have an address beyond it"):
+        ip"2001:db8::".subnet(32).has(ip"2001:db9::1")
+      . assert(_ == false)
+
       test(m"Parse an IPv4 subnet at runtime"):
         t"10.0.0.0/8".as[Ipv4Subnet]
       . assert(_ == Ipv4(10, 0, 0, 0).subnet(8))

@@ -303,7 +303,9 @@ object internal:
       def byte2: Int = (ip >>> 8) & 255
       def byte3: Int = ip & 255
 
-      def subnet(size: Int): Ipv4Subnet = Ipv4Subnet(ip & (-1 << (32 - size)), size)
+      // A shift is taken modulo 32, so the mask of a `/0` subnet is written out.
+      def subnet(size: Int): Ipv4Subnet =
+        Ipv4Subnet(if size <= 0 then 0 else ip & (-1 << (32 - size)), size)
 
       def int: Int = ip
 
@@ -338,7 +340,9 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv4Subnet(ipv4: Ipv4, size: Int)
+  case class Ipv4Subnet(ipv4: Ipv4, size: Int):
+    // Masked on both sides, since a subnet constructed directly may have host bits set.
+    def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
 
   object Ipv6:
     lazy val Localhost: Ipv6 = apply(0, 0, 0, 0, 0, 0, 0, 1)
@@ -481,7 +485,9 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv6Subnet(ipv6: Ipv6, size: Int)
+  case class Ipv6Subnet(ipv6: Ipv6, size: Int):
+    // Masked on both sides, since a subnet constructed directly may have host bits set.
+    def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
 
   def emailAddress(context: Expr[StringContext]): Macro[EmailAddress] = abortive:
     val text: Text = context.valueOrAbort.parts.head.tt
